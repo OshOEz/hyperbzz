@@ -1,0 +1,52 @@
+# Contribuer à Hyperbzz
+
+Merci de t'intéresser au projet. Tout le monde peut proposer une idée, signaler un
+problème ou ouvrir une PR.
+
+## Où en est le projet
+
+Le projet est en conception. Avant d'écrire du code, lis le
+[document d'orientations](docs/superpowers/specs/2026-12-26-hyperbzz-orientations-design.md) :
+il dit ce qui est décidé, ce qui est hors périmètre et ce qui reste ouvert.
+
+## Proposer une idée ou signaler un problème
+
+Ouvre une issue avec le modèle adapté (« Idée » ou « Problème »). En français ou en
+anglais, comme tu préfères.
+
+Une bonne idée dit ce que le joueur verrait ou ferait, et pourquoi ça rend le jeu
+meilleur. Pas besoin de savoir comment la construire.
+
+## Ouvrir une PR
+
+1. Pour tout changement qui dépasse une correction, ouvre d'abord une issue et attends un
+   retour : tu évites de travailler sur quelque chose qui ne sera pas retenu.
+2. Une PR fait une seule chose et explique laquelle.
+3. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
+   ou refuser une PR qui s'écarte des orientations.
+
+## Ce à quoi tu pourras contribuer
+
+Ces portes s'ouvriront au fur et à mesure que les pièces existent :
+
+- **Tronçons** : retoucher un paysage, en proposer un nouveau.
+- **Familles d'objets** : un nouvel arbre, une maison, un oiseau.
+- **Accessoires d'abeille** : chapeaux, jetpacks et autres.
+- **Sources de données** : une donnée extérieure qui influence le voyage.
+- **Traductions** : les textes du jeu existent en français et en anglais ; d'autres langues
+  sont bienvenues.
+
+## Règles du dépôt
+
+- Les documents du dépôt sont en français. Le code et ses commentaires sont en anglais.
+- Aucun texte affiché au joueur n'est écrit en dur : tout passe par les fichiers de
+  traduction, en français et en anglais.
+- Pour le rendu 3D, nomme la technique précise (« flow map », « particle system ») plutôt
+  qu'un adjectif (« plus beau », « cinématique »). Le lexique est dans le document
+  d'orientations, section 7.1.
+- N'ajoute aucune donnée ni aucun modèle dont la licence interdit la republication.
+
+## Licence de tes contributions
+
+En contribuant, tu acceptes que ton code soit publié sous licence [MIT](LICENSE) et tes
+contenus (tronçons, modèles, textes) sous licence [CC BY 4.0](LICENSE-CONTENU.md).

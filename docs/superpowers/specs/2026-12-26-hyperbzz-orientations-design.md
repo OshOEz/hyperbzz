@@ -1,0 +1,330 @@
+# Hyperbzz — document d'orientations
+
+Date : 2026-12-26. Statut : validé par OshOEz le 2026-12-26.
+
+Hyperbzz est le nom du jeu ; une « O-BEE-SSÉE » est le voyage d'une abeille.
+
+Ce document fixe les grandes orientations du jeu. Il ne décrit pas encore les règles
+détaillées (boutons d'action, stats, déblocages) : elles feront l'objet d'une étape à part,
+après la création du repo. Dans tout le document, « choix de Claude » marque ce qu'OshOEz
+n'a pas décidé lui-même et peut corriger.
+
+## 1. Intention
+
+Le point de départ est une histoire vraie : chaque février, plus de 2 millions de ruches
+sont amenées par camion en Californie pour polliniser les amandiers. D'où le délire : et si
+les abeilles y allaient seules, par un hyperloop à abeilles, vers leur terre promise ?
+
+Le jeu transpose l'idée en France. Chaque joueur crée une abeille en 3D, la personnalise et
+la lance dans une « O-BEE-SSÉE » de plusieurs jours vers la lavande du plateau de Valensole
+(vraie destination de transhumance des ruches en Provence). Le joueur revient la voir quand
+il veut : il lit ses stats, la regarde traverser des paysages stylisés fabriqués à partir
+des vrais lieux, sous la vraie météo du moment, et joue avec le décor du bout du doigt.
+
+Pour qui : le mainteneur (OshOEz), ses proches, puis quiconque le souhaite. Le jeu est open
+source ; chacun peut proposer des PR et des demandes de fonctionnalités. Un serveur officiel
+fait tourner la version de référence.
+
+Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
+
+## 2. Première version réussie
+
+Mots d'OshOEz. Dans la première version réussie, un joueur peut :
+
+1. créer un compte et une abeille ;
+2. la personnaliser et lui donner un pseudo ;
+3. la lancer depuis sa position actuelle : elle rejoint la ligne la plus proche en s'y
+   projetant ;
+4. se reconnecter et voir son abeille foncer, avec ses stats, dans le vent ;
+5. ouvrir le mode vision, regarder le paysage et interagir avec lui ;
+6. voir des paysages différents à chaque reconnexion, sans répétition visible (plusieurs
+   types de maisons, d'arbres, de collines) ;
+7. voir de magnifiques cours d'eau ;
+8. voir des oiseaux autour de l'abeille ;
+9. voir la météo changer selon la météo réelle du lieu traversé ;
+10. voir son abeille s'arrêter et dormir quand il fait nuit là où elle passe (pas de
+    système d'auberges pour l'instant).
+
+## 3. Objectifs, hors périmètre, échecs à éviter
+
+Objectifs :
+
+- un monde stylisé à facettes, éclatant, dans l'esprit de la référence « Weatherglass »
+  (https://claude.ai/artifact/3bhygX763cPdpcHQYmfrPk) : couleurs peintes sur le relief,
+  rivières fluides, arbres sensibles au vent, nuages, pluie, neige, oiseaux ;
+- un monde qui colle aux vrais endroits : relief réel, cours d'eau, forêts et villes à leur
+  place ;
+- un référentiel qui se construit petit à petit, ouvert aux contributions ;
+- des durées de voyage réalistes ;
+- la possibilité, plus tard, de brancher des données extérieures qui accélèrent l'abeille ou
+  nourrissent ses stats.
+
+Hors périmètre pour l'instant :
+
+- la version États-Unis (hyperloop sous pression « façon sarbacane » vers la Californie) ;
+- le multijoueur en temps réel ;
+- le partage entre joueurs des objets déplacés au doigt ;
+- un système d'auberges ou de haltes élaboré ;
+- le photoréalisme ;
+- le mode bêta semi-réaliste (textures détaillées de roche, d'herbe et de bois), voulu par
+  OshOEz pour une étape ultérieure.
+
+Échecs à éviter (choix de Claude, tirés de ce qu'OshOEz a dit) :
+
+- des paysages qui se répètent ;
+- un monde générique qui ne ressemble pas aux vrais lieux ;
+- une abeille qu'on n'a aucune raison de revenir voir ;
+- un numéro secret perdu qui pourrait être récupéré par quelqu'un d'autre.
+
+## 4. Décisions prises
+
+| Sujet | Décision | Options écartées |
+|---|---|---|
+| Pays | France d'abord | États-Unis (plus tard) |
+| Destination | Lavande du plateau de Valensole | — |
+| Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
+| Durée du voyage | Plusieurs jours | Une séance de 40 min ; une saison entière |
+| Première ligne | Paris → Lyon → Valensole, construite depuis l'arrivée | Lyon → Valensole seul |
+| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier) | Vitesse d'un vrai hyperloop |
+| Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est | Nombre d'heures de vol fixe |
+| Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
+| Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
+| Autres abeilles | Présence légère : positions, compteur, arrivées | Solo ; temps réel |
+| Fabrication du monde | Par le serveur, en avance sur les abeilles, puis gardé | Voir section 5 |
+| Identité | Numéro secret à la Mullvad, sans e-mail ni mot de passe | Compte classique |
+
+Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
+voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
+10 °C environ) et la guide sur des centaines de kilomètres (une vraie abeille s'éloigne
+d'environ 3 km de sa ruche).
+
+Ordres de grandeur, distances en ligne droite jusqu'à Valensole : Lyon 232 km, Bordeaux
+535 km, Paris 624 km, Lille 787 km, Brest 953 km. À 25 km/h de jour seulement, Paris prend
+environ 3 jours en décembre (8 h 30 de jour) et moins de 2 jours en juin. Un vent de face
+de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 40 km/h.
+
+## 5. Approches pour fabriquer le monde
+
+| Approche | Principe | Limite |
+|---|---|---|
+| A. Calculé dans le navigateur | Le téléphone invente le paysage à la volée | Plafonné par la puissance du téléphone ; retouche à la main difficile |
+| **B. Fabriqué en avance par le serveur** | Le serveur prépare les tronçons devant les abeilles et les garde | Plus de pièces à construire et à faire tourner |
+| C. Toute la France précalculée | Tout est fabriqué avant l'ouverture | Énorme travail initial, y compris là où personne ne passe |
+
+OshOEz a choisi B. La raison : le voyage est lent. Le serveur sait des heures à l'avance
+quels kilomètres une abeille va traverser ; il a le temps de fabriquer chaque tronçon avec
+soin (vraies données, images satellite, plus tard de l'IA). Le monde grandit là où les
+abeilles volent : un départ de Brest fait naître un morceau de Bretagne, qui reste ensuite
+pour tous.
+
+## 6. Architecture
+
+```
+Vraies données (relief IGN, sol, rivières, satellite)
+        │
+   [ Fabrique ] ──► [ Référentiel ] ──► [ Moteur 3D ] ◄── doigt du joueur
+        ▲                                    ▲
+        │ « il me faut le km 312 »           │ position, journal de bord
+   [ Serveur de jeu ] ◄── [ Sources : météo, données externes, scénarios de test ]
+```
+
+### 6.1 La fabrique
+
+Elle transforme les vraies données en tronçons. Un tronçon est une description légère :
+relief, liste d'objets placés (quel type, où), tracé de l'eau. Ce n'est pas de la 3D
+lourde. Le relief IGN sert à placer les objets ; l'occupation du sol et les images vues du
+ciel disent quoi poser où (forêt, champ, eau, village).
+
+La fabrication est semi-automatique : le générateur produit un tronçon, puis on peut le
+retoucher en « mode atelier ». Le geste du doigt y sert d'outil : on déplace un arbre mal
+placé et la correction est enregistrée dans le tronçon.
+
+Un tronçon ne contient aucun choix de style (choix de Claude) : il dit ce qu'il y a et où,
+pas comment le dessiner. Le futur mode bêta semi-réaliste pourra ainsi afficher les mêmes
+tronçons avec un autre habillage.
+
+Un même endroit donne toujours le même tronçon. La variété vient des familles d'objets
+(plusieurs maisons, arbres, collines), pas du hasard à chaque visite.
+
+### 6.2 Le référentiel
+
+Il range les tronçons, les familles d'objets (arbres, maisons, oiseaux, eau) et les lignes.
+Les tronçons soignés des lignes officielles vivent dans le repo, ouverts aux contributions.
+Les tronçons de raccordement, fabriqués à la demande, sont gardés par le serveur.
+
+### 6.3 Le moteur 3D
+
+Il tourne dans le navigateur avec three.js. Il charge les tronçons autour de l'abeille, les
+met en volume, anime le vent, l'eau et la météo, gère le toucher.
+
+Trois façons de regarder :
+
+- **vue tunnel** : l'abeille dans le tube, effet de vitesse, stats et boutons d'action ;
+- **mode vision** : le système d'observation de l'hyperloop montre l'extérieur comme si
+  l'abeille volait dehors, en première personne ou en caméra cinématique ;
+- **balade et suivi** : on visite librement un tronçon existant, ou on suit l'abeille de
+  quelqu'un d'autre.
+
+Toucher le décor à 25 km/h (7 mètres par seconde, la vitesse d'un cycliste) : la hauteur de
+caméra ralentit le défilement ; une pause fige la vue en diorama pendant que l'abeille
+continue d'avancer, puis la vue la rattrape ; la nuit, le décor est immobile.
+
+Le décor (arbres, maisons, eau) est dessiné par le code, pour rester dans le style et réagir
+au vent. Meshy sert pour l'abeille et ses accessoires (chapeau, jetpack…).
+
+### 6.4 Le serveur de jeu
+
+Il garde les abeilles : numéro secret, code ami, pseudo, apparence, point et heure de
+départ. Il fait avancer chaque abeille à intervalles réguliers et écrit son journal de bord
+(départ, nuit, orage traversé, ville atteinte), qui donne les stats et une raison de
+revenir. Il demande à la fabrique les tronçons dont les abeilles auront besoin.
+
+Le numéro secret est la seule clé de l'abeille : perdu, l'abeille est perdue. Il ne se
+partage jamais. Pour s'ajouter en amis, on échange un code ami public, distinct (choix de
+Claude).
+
+Un numéro secret vaut une seule abeille (choix de Claude). Ce qui se passe après l'arrivée
+(repartir, nouvelle abeille) relève de l'étape des règles.
+
+Départ : l'abeille part de la commune du joueur et vole en ligne droite jusqu'au point le
+plus proche de la ligne la plus proche. Seule la commune est enregistrée, jamais la
+position exacte (choix de Claude).
+
+Premiers kilomètres (choix de Claude) : l'abeille part tout de suite, alors que rien n'est
+encore fabriqué autour de sa commune. La fabrique a donc un mode rapide, entièrement
+automatique, pour les raccordements ; son temps est mesuré dans l'exploration E3. Tant que
+le tronçon n'est pas prêt, le joueur a la vue tunnel, qui n'a pas besoin de paysage.
+
+### 6.5 Les sources de données
+
+Toutes entrent par la même porte : la météo d'abord, des données extérieures ensuite, et
+des scénarios enregistrés (tempête, vent de face, canicule, neige) pour tester sans
+attendre le vrai temps.
+
+Le monde est enregistré une seule fois, sans météo. La météo se résume à quelques valeurs
+(direction et force du vent, pluie, neige, nuages, température, heure, saison) appliquées
+en direct : chaque famille d'objets sait y réagir. Les effets qui durent (neige au sol) se
+déduisent de l'historique météo du lieu. La météo traversée est notée dans le journal de
+bord.
+
+### 6.6 La carte
+
+- une carte du monde cartographié, dessinée dans le style du jeu (choix de Claude) : la
+  France se dévoile au fil des passages ; on y voit les lignes, les zones fabriquées et les
+  abeilles en route, la sienne, celles de ses amis et les autres, « à la Waze » ;
+- depuis la carte, on part en balade dans un tronçon existant ou on suit une abeille ;
+- on ne se balade que là où une abeille est déjà passée : la balade ne déclenche jamais de
+  fabrication ;
+- en suivant une abeille, on voit le monde neutre, pas les objets que son joueur a déplacés.
+
+Qui voit quoi (décidé par OshOEz) : les inconnus voient une abeille seulement une fois
+qu'elle a rejoint une ligne ; ses amis la voient dès le départ. Options écartées : tout
+public dès le départ ; amis seulement.
+
+Conséquence (choix de Claude) : les tronçons de raccordement suivent la même règle. Sur la
+carte publique, seules les lignes sont visibles et ouvertes à la balade ; un raccordement
+n'est visible que par son abeille et ses amis, sinon son tracé montrerait la commune de
+départ.
+
+## 7. Choix techniques
+
+Validés par OshOEz :
+
+- TypeScript pour le moteur 3D et le serveur de jeu ;
+- Python pour la fabrique, pour ses outils de données géographiques ;
+- three.js avec son moteur de rendu WebGPU, repli sur WebGL quand l'appareil ne suit pas ;
+- SQLite pour la base du serveur de jeu.
+
+Décidés par OshOEz sur la page de validation :
+
+- licence permissive : MIT pour le code, CC BY 4.0 pour les tronçons et les modèles 3D ;
+- tous les textes du jeu passent par un système de traduction (i18n), en français et en
+  anglais dès le développement initial ; d'autres langues pourront s'ajouter ensuite.
+
+Choix de Claude :
+
+- les documents du repo (présentation, règles de contribution) sont en français ;
+- un seul repo public pour les cinq pièces et les règles de contribution ;
+- toutes les données géographiques viennent de l'IGN (Licence Ouverte) plutôt que
+  d'OpenStreetMap, pour garder une seule obligation de licence, simple ;
+- three.js sans surcouche, interface minimale par-dessus.
+
+### 7.1 Vocabulaire de rendu
+
+Méthode retenue, tirée de deux vidéos apportées par OshOEz : pour obtenir un beau rendu d'un
+agent IA, on ne demande pas « rends ça cinématique », on nomme la technique précise. Le repo
+tiendra un lexique de ces techniques, pour les contributeurs comme pour les agents.
+
+Première liste, à trier par l'exploration E1 (ce qui tient sur téléphone) :
+
+| Technique | Usage dans le jeu | Statut |
+|---|---|---|
+| Flow map | L'eau des rivières suit le vrai sens du courant | À adopter |
+| Particle system | Brume sous les cascades, pluie, neige, pollen | À adopter |
+| Rayleigh scattering | Les collines lointaines bleuissent | À adopter |
+| Fractal trees | Familles d'arbres variées | À adopter |
+| Quaternion rotation | L'abeille et la caméra s'inclinent en douceur | À adopter |
+| Geometry clipmaps | Le relief va jusqu'à l'horizon | À tester |
+| Wave function collapse | Villages et rues assemblés sans répétition | À tester |
+| Emissive + bloom | Fenêtres allumées la nuit, lavande qui rayonne | À tester |
+| Crepuscular rays / volumetric lighting | Rayons du soleil au lever et au coucher | À tester |
+| Planar reflection | Reflets sur les lacs et les rivières | À tester |
+| Ambient occlusion (GTAO), soft shadows (PCSS) | Profondeur et ombres douces | À tester |
+| Image-based lighting | Le ciel du moment éclaire l'abeille et le décor | À tester |
+| Texture splatting | Herbe, roche et neige peintes selon la pente et l'altitude | À adapter au style à facettes |
+| Wingtip vortices | Traînée derrière l'abeille dans la vue tunnel | À adapter |
+
+Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
+textures, interior mapping.
+
+Écartées : hydraulic erosion (le relief IGN est déjà érodé par la nature), shock diamonds
+et vapor cone (propres aux avions à réaction).
+
+## 8. Explorations et vérifications à faire en amont
+
+À la demande d'OshOEz, ces points sont levés avant de s'engager dans la construction.
+Chacun donne un résultat écrit dans le repo.
+
+| # | Question | Comment |
+|---|---|---|
+| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 |
+| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol |
+| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (estimation actuelle : 100 Ko par km) |
+| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France |
+| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin |
+| E6 | Meshy donne-t-il des abeilles utilisables ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus |
+| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main |
+
+## 9. Ce qui reste à décider
+
+Lors de l'étape des règles :
+
+- ce que le joueur fait pendant le voyage : boutons d'action, stats affichées ;
+- les accessoires, et ceux qui se débloquent en route ;
+- ce qui se passe à l'arrivée, et la saison : la lavande ne fleurit que fin juin ;
+- la vitesse minimale par fort vent de face ;
+- la définition exacte de la nuit.
+
+Sans réponse à ce jour, à redemander à OshOEz :
+
+- la date de fin de l'abonnement Meshy, qui fixe quand choisir l'abeille et ses accessoires ;
+- le téléphone le plus ancien qui doit faire tourner le jeu, qui fixe le niveau de détail.
+
+Par le constructeur de chaque pièce : le format précis d'un tronçon, le rythme auquel le
+serveur fait avancer les abeilles, la longueur du numéro secret, l'hébergement du serveur
+officiel.
+
+## 10. Ordre de travail proposé
+
+Le projet est trop gros pour un seul plan. Chaque étape aura sa propre conception courte et
+son propre plan.
+
+1. Créer le repo public, avec ce document et le cadre de contribution.
+2. Mener les explorations E1 à E8.
+3. Définir les règles du jeu.
+4. Construire une première tranche jouable de bout en bout sur les derniers kilomètres
+   avant Valensole : une abeille, un tronçon fabriqué, la météo réelle, les deux vues.
+5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
+   puis Paris.
+6. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons.
