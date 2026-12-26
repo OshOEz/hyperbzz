@@ -5,7 +5,7 @@ import type { Weather } from './weather.ts';
 /** Instants in milliseconds since 1970, by the server's clock: `now` tells the phone what time it is. */
 export type State = {
   now: number;
-  pseudo: string;
+  pseudo: string;                                       // typed by a player: shown through `textContent` only
   sister: number;                                       // her rank in the hive, from 1
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
   speed: number;                                        // km/h over the ground, 0 when she does not fly

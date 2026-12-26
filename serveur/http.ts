@@ -1,0 +1,106 @@
+// The door of the server: reads requests, checks everything that comes from outside, answers in JSON.
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { DAY, HOUR } from '../commun/sun.ts';
+import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
+import type { Store } from './store.ts';
+import type { World } from './world.ts';
+
+const MAX_BODY = 4096; // bytes
+const PER_HOUR = 10;
+
+/** `cookie`: the secret to leave with the player. The codes in `error` are for the page to translate, never to show. */
+type Answer = { status: number; body?: unknown; cookie?: string };
+class Refused extends Error {
+  status: number;
+  constructor(status: number, code: string) { super(code); this.status = status; }
+}
+
+async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
+  if (!/^application\/json *(;|$)/i.test(request.headers['content-type'] ?? '')) throw new Refused(415, 'json-only'); // a form on another site cannot send it
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) { // the socket stays open, to answer
+    size += chunk.length;
+    if (size > MAX_BODY) throw new Refused(413, 'too-big');
+    chunks.push(chunk);
+  }
+  try { return Object(JSON.parse(Buffer.concat(chunks).toString())); } catch { throw new Refused(400, 'bad-json'); }
+}
+
+function readPseudo(value: unknown): string {
+  const pseudo = typeof value === 'string' ? value.trim() : '';
+  if (!pseudo || [...pseudo].length > 24 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\p{Bidi_Control}]/u.test(pseudo)) throw new Refused(400, 'bad-pseudo');
+  return pseudo;
+}
+
+/** Who is counted: an IPv4 address, or the first 64 bits of an IPv6 one, since a single line owns all the rest (choix de l'agent). */
+export function networkOf(address: string): string {
+  if (address.includes('.')) return address.slice(address.lastIndexOf(':') + 1);
+  const [left, right = []] = address.split('::').map(part => part.split(':').filter(Boolean));
+  return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).join(':');
+}
+
+/** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
+function limiter(now: () => number): (request: IncomingMessage) => void {
+  const seen = new Map<string, number[]>(); // the least recent network first
+  return request => {
+    const since = now() - HOUR, network = networkOf(request.socket.remoteAddress ?? '');
+    for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
+    const recent = (seen.get(network) ?? []).filter(t => t > since);
+    if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
+    seen.delete(network); seen.set(network, [...recent, now()]);
+  };
+}
+
+export function createHttp({ store, world, pepper, now }: { store: Store; world: World; pepper: string; now: () => number }): Server {
+  const countHive = limiter(now), countGuess = limiter(now);
+
+  /** The player behind the cookie. */
+  function player(request: IncomingMessage): { secret: string; hive: number } {
+    const cookie = request.headers.cookie?.split(/; */).find(pair => pair.startsWith('hive='))?.slice('hive='.length);
+    const secret = readCookie(cookie ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
+    if (secret === null || hive === undefined) throw new Refused(401, 'no-hive');
+    return { secret, hive };
+  }
+
+  const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
+    ['POST /api/hive', async request => {
+      const pseudo = readPseudo((await readJson(request)).pseudo), secret = newSecret();
+      countHive(request);
+      world.create(secretHash(secret, pepper), pseudo);
+      return { status: 201, body: { secret }, cookie: secret };
+    }],
+    ['POST /api/session', async request => {
+      const { secret: typed } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
+      if (!/^\d{16}$/.test(secret)) throw new Refused(400, 'bad-secret');
+      countGuess(request);
+      if (store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
+      return { status: 204, cookie: secret };
+    }],
+    ['GET /api/secret', request => ({ status: 200, body: { secret: player(request).secret } })],
+    ['GET /api/state', async request => ({ status: 200, body: await world.state(player(request).hive) })],
+    ['POST /api/wake', async request => {
+      const state = await world.wake(player(request).hive);
+      return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
+    }],
+  ]);
+
+  return createServer(async (request, response) => {
+    const route = `${request.method} ${request.url?.split('?')[0]}`, handle = routes.get(route);
+    let answer: Answer;
+    try {
+      if (!handle) throw new Refused(404, 'not-found');
+      answer = await handle(request);
+    } catch (error) {
+      if (request.socket.destroyed) return; // the player left before the end
+      if (!(error instanceof Refused)) console.error(`${route}: ${(error as Error).stack}`); // only a known route gets here: nothing of the player's is in it
+      answer = error instanceof Refused ? { status: error.status, body: { error: error.message } } : { status: 500, body: { error: 'server' } };
+    }
+    const { status, body, cookie } = answer;
+    response.setHeader('Cache-Control', 'no-store');
+    if (!request.complete) response.setHeader('Connection', 'close'); // the rest of the body is not read
+    if (cookie) response.setHeader('Set-Cookie', `hive=${writeCookie(cookie, pepper)}; Path=/api; Max-Age=${365 * DAY / 1000}; HttpOnly; Secure; SameSite=Strict`);
+    if (body !== undefined) response.setHeader('Content-Type', 'application/json');
+    response.writeHead(status).end(body === undefined ? undefined : JSON.stringify(body));
+  });
+}
