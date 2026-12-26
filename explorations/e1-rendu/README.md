@@ -32,4 +32,5 @@ HTTPS ou sur `localhost` : par l'adresse IP locale, un téléphone aura donc le 
 | `outils/fetch-terrain.mjs` | Télécharge une grille d'altitudes (lancé une fois) |
 | `outils/check.mjs` | Vérifie les calculs de terrain : `node outils/check.mjs` |
 | `outils/capture.mjs` | Captures et console dans un Chromium sans écran (`npm install` d'abord) |
+| `outils/bench-check.mjs` | Vérifie le banc de mesure (fin, page quittée, rechargement, carte graphique perdue) |
 | `captures/` | Meilleures captures |

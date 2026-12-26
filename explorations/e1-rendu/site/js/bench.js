@@ -17,27 +17,46 @@ export class FrameStats {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const WARM = 1300, HOLD = 3000;
+const WARM = 1300, HOLD = 3000, FELL = 1.35; // FELL: how much longer a frame must get to count as slower than the display
+// shortcut: the load stops at 6 Mpx so that a phone keeps its graphics card, raise it once phones finish the bench without their rate falling.
+const MAX_MPX = 6;
+let hides = 0; document.addEventListener('visibilitychange', () => { hides++; });
 
-export async function runBench({ techniques, stats, set, flags, status, getScale, setScale, mpx, rewind, table }) {
-  const names = Object.keys(techniques), start = flags(), alive = () => { if (document.hidden) throw new Error('la page est passée en arrière-plan'); };
+export const outcome = (run) => {
+  if (!run) return 'pas encore lancée';
+  if (run.done) return 'terminée';
+  return run.reason ? `interrompue : ${run.reason}, à l’étape ${run.step} sur ${run.total} : ${run.label}` : `en cours (${run.step} sur ${run.total}) : ${run.label}`;
+};
+
+// `run` is filled and saved as the bench goes, so that an interruption keeps what was already measured.
+export async function runBench({ run, save, lost, techniques, stats, set, flags, status, getScale, setScale, mpx, rewind, table }) {
+  const names = Object.keys(techniques), start = flags(), { rows } = run; run.total = names.length + 2;
+  const enter = (step, label) => { Object.assign(run, { step, label }); save(); status(`${step} sur ${run.total} : ${label}`); };
   const sample = async () => { // the warm-up swallows the shader compilation that follows a switch
-    rewind(); await wait(WARM); alive(); stats.reset(); await wait(HOLD); alive();
-    const s = stats.summary(); if (s.n < 3) throw new Error('moins d’une image par seconde, mesure impossible'); return s;
+    for (;;) {
+      while (document.hidden) await wait(250);
+      const seen = hides;
+      rewind(); await wait(WARM); stats.reset(); await wait(HOLD);
+      if (lost()) throw new Error(lost());
+      if (seen !== hides) { run.restarts++; continue; } // the page left the screen: this sample is worth nothing, take it again
+      const s = stats.summary(); if (s.n < 3) throw new Error('moins d’une image par seconde, mesure impossible'); return s;
+    }
   };
-  status('Mesure de départ…');
-  const normalScale = getScale(), normal = { ...(await sample()), mpx: mpx() };
+  enter(1, 'mesure de départ');
+  const normalScale = getScale(), normal = run.normal = { ...(await sample()), mpx: mpx() };
 
   // The display caps the rate (60 or 120 images/s), which hides the cost of everything that fits in the budget.
   // So the pixel count is raised until the rate falls, and each technique is compared under that load.
-  let loaded = normal, scale = normalScale;
-  for (let i = 0; i < 5 && loaded.mean < normal.median * 1.35 && mpx() < 12; i++) {
-    scale *= 1.45; setScale(scale); status(`Mise en charge : ${mpx().toFixed(1)} Mpx…`); loaded = await sample();
+  let scale = normalScale;
+  for (let i = 0; i < 5 && !run.load?.fell && mpx() < MAX_MPX * 0.98; i++) {
+    const up = Math.min(1.45, Math.sqrt(MAX_MPX / mpx()));
+    enter(2, `mise en charge à ${(mpx() * up * up).toFixed(1)} Mpx`); // saved before the jump, which is what may kill the page
+    scale *= up; setScale(scale); const s = await sample(); run.load = { ...s, mpx: mpx(), fell: s.mean >= normal.median * FELL };
   }
-  const load = { scale, mpx: mpx(), ...loaded }, rows = [], body = table.tBodies[0];
+  const load = run.load ??= { ...normal, fell: false }, body = table.tBodies[0];
   body.replaceChildren(); table.hidden = false;
   for (const [i, name] of names.entries()) {
-    status(`${i + 1} sur ${names.length} : ${techniques[name]}`);
+    enter(i + 3, techniques[name]);
     const parent = name === 'flowmap' && !start.riviere;
     if (parent) set('riviere', true);
     set(name, false); const off = await sample();
@@ -47,7 +66,6 @@ export async function runBench({ techniques, stats, set, flags, status, getScale
     const tr = body.insertRow(); for (const t of [techniques[name], `${(1000 / off.mean).toFixed(0)} i/s`, `${(1000 / on.mean).toFixed(0)} i/s`, `${row.cost >= 0 ? '+' : '−'}${Math.abs(row.cost).toFixed(1)} ms`]) tr.insertCell().textContent = t;
   }
   status(`Fini. Mesuré à ${load.mpx.toFixed(1)} Mpx, contre ${normal.mpx.toFixed(1)} Mpx en temps normal. Appuie sur « Copier les mesures ».`);
-  return { normal, load, rows };
 }
 
 export function report({ engine, forced, info, results, techniques, flags, dpr }) {
@@ -59,10 +77,14 @@ export function report({ engine, forced, info, results, techniques, flags, dpr }
     `En ce moment : ${f(info.fps, 0)} i/s ; ${f(info.median)} ms médiane ; ${f(info.p95)} ms p95 ; ${info.triangles} triangles ; ${info.calls} appels ; ${f(info.mpx, 2)} Mpx`,
     `Techniques actives : ${Object.keys(techniques).filter((k) => flags[k]).join(', ')}`,
   ];
+  out.push(`Mesure par technique : ${outcome(results)}.`);
   if (results) {
-    const { normal, load, rows } = results;
-    out.push(`Départ (${f(normal.mpx, 2)} Mpx) : ${line(normal)}`, `En charge (${f(load.mpx, 2)} Mpx) : ${line(load)}`, 'technique | sans (i/s) | avec (i/s) | coût (ms) | GPU sans | GPU avec');
-    for (const r of rows) out.push(`${r.name} | ${f(1000 / r.off.mean, 1)} | ${f(1000 / r.on.mean, 1)} | ${f(r.cost, 2)} | ${f(r.off.gpu)} | ${f(r.on.gpu)}`);
-  } else out.push('Mesure par technique : pas encore lancée.');
+    const { normal, load, rows, restarts } = results;
+    if (restarts) out.push(`Échantillons repris après une sortie de la page : ${restarts}`);
+    if (normal) out.push(`Départ (${f(normal.mpx, 2)} Mpx) : ${line(normal)}`);
+    if (load) out.push(`En charge (${f(load.mpx, 2)} Mpx) : ${line(load)}`, `La cadence ${load.fell ? 'est' : 'n’est pas'} descendue sous celle de l’écran (de ${f(1000 / normal.mean, 0)} à ${f(1000 / load.mean, 0)} i/s)${load.fell ? '' : ' ; l’écran plafonne la cadence : les coûts ci-dessous sont minorés'}.`);
+    if (rows.length) out.push('technique | sans (i/s) | avec (i/s) | coût (ms) | CPU sans | CPU avec | GPU sans | GPU avec');
+    for (const r of rows) out.push(`${r.name} | ${f(1000 / r.off.mean, 1)} | ${f(1000 / r.on.mean, 1)} | ${f(r.cost, 2)} | ${f(r.off.cpu)} | ${f(r.on.cpu)} | ${f(r.off.gpu)} | ${f(r.on.gpu)}`);
+  }
   return out.join('\n');
 }

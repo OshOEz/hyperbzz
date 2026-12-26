@@ -3,7 +3,7 @@ import { pass, mrt, output, emissive, normalView, screenUV, builtinAOContext } f
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { createWorld, uniforms as U } from './world.js';
-import { FrameStats, runBench, report } from './bench.js';
+import { FrameStats, runBench, report, outcome } from './bench.js';
 
 const $ = (id) => document.getElementById(id);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -15,13 +15,13 @@ export const TECHNIQUES = {
 
 const state = { paused: false, travelled: 0, speed: 12, hour: 18.2, yaw: 0.5, pitch: 0.2, zoom: 6.4, wantedZoom: 6.4, scale: null, forceWebGL: new URLSearchParams(location.search).has('webgl'), error: null };
 const stats = new FrameStats();
-let renderer, world, camera, pipeline, gpuTimer, data, gtaoNode, bloomNode, busy = false;
+let renderer, world, camera, pipeline, gpuTimer, data, gtaoNode, bloomNode, busy = false, lost = null;
 
 async function load(name) { const r = await fetch(`./data/${name}.json`); if (!r.ok) throw new Error(`${name} : ${r.status}`); return r.json(); }
 
 /* ---------- renderer life cycle ---------- */
 async function boot() {
-  busy = true; $('loading').classList.remove('done');
+  busy = true; lost = null; $('loading').classList.remove('done');
   await new Promise((r) => setTimeout(r, 30)); // lets the loading screen paint
   pointers.clear();
   if (renderer) { renderer.setAnimationLoop(null); renderer.domElement.remove(); pipeline?.dispose(); pipeline = null; renderer.dispose(); }
@@ -30,7 +30,11 @@ async function boot() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
   const mine = renderer, logLoss = renderer.onDeviceLost;
-  renderer.onDeviceLost = (info) => { logLoss.call(mine, info); if (mine === renderer && !busy) fail(`Le moteur a perdu la carte graphique (${info?.message ?? 'raison inconnue'}). Recharge la page.`); };
+  renderer.onDeviceLost = (info) => {
+    logLoss.call(mine, info); if (mine !== renderer || busy) return;
+    lost = `le moteur a perdu la carte graphique (${info?.message || info?.reason || 'raison inconnue'})`;
+    if (!$('bench').disabled) fail(`L${lost.slice(1)}. Recharge la page.`); // during the bench, a full-screen message would hide the copy button
+  };
   $('stage').append(renderer.domElement);
   bindTouch(renderer.domElement);
   const kept = world?.flags;
@@ -206,22 +210,32 @@ $('hour').oninput = applyHour; $('force').oninput = applyWind; $('dir').oninput 
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => { last = performance.now(); stats.reset(); });
 
+// The last bench. It is kept through a reload until it ends well; an isolated frame may refuse the storage, then a reload loses it.
+const KEPT = 'hyperbzz-bench';
 let results = null;
+try { results = JSON.parse(sessionStorage.getItem(KEPT)); } catch { /* storage refused */ }
+if (results) { results.reason ??= 'la page a été rechargée pendant la mesure'; $('bench-status').textContent = `Mesure ${outcome(results)}.`; }
+const save = () => { try { if (results.done) sessionStorage.removeItem(KEPT); else sessionStorage.setItem(KEPT, JSON.stringify(results)); } catch { /* storage refused */ } };
 $('bench').onclick = async () => {
-  $('bench').disabled = true; setPaused(false);
+  $('bench').disabled = true; setPaused(false); results = { rows: [], restarts: 0 };
+  const awake = navigator.wakeLock?.request('screen').catch(() => null); // two minutes without a touch outlast a phone's auto-lock
   const before2 = { flags: { ...world.flags }, scale: state.scale };
   try {
-    results = await runBench({
+    await runBench({
+      run: results, save, lost: () => lost,
       techniques: TECHNIQUES, stats, set: setTechnique, flags: () => ({ ...world.flags }), status: (t) => { $('bench-status').textContent = t; },
       getScale: () => renderer.getPixelRatio(), setScale: (s) => { state.scale = s; resize(); }, mpx: pixels, rewind: () => { state.travelled = 60; state.anchor = null; }, table: $('bench-table'),
     });
-  } catch (e) { $('bench-status').textContent = `Mesure interrompue : ${e.message}`; }
+    results.done = true;
+  } catch (e) { results.reason = e.message || String(e); $('bench-status').textContent = `Mesure ${outcome(results)}. Appuie sur « Copier les mesures »${lost ? ', puis recharge la page' : ''}.`; }
+  save(); awake?.then((w) => w?.release());
+  if (lost) return; // nothing left to restore, and a new bench needs a reload
   for (const k in before2.flags) setTechnique(k, before2.flags[k]);
   state.scale = before2.scale; resize(); $('bench').disabled = false;
 };
 $('copy').onclick = async () => {
   const text = report({ engine: isGPU() ? 'WebGPU' : 'WebGL2 (repli)', forced: state.forceWebGL, info: lastInfo, results, techniques: TECHNIQUES, flags: world.flags, dpr: devicePixelRatio });
-  try { await navigator.clipboard.writeText(text); $('bench-status').textContent = 'Mesures copiées.'; }
+  try { await navigator.clipboard.writeText(text); $('bench-status').textContent = `Texte copié. Mesure par technique : ${outcome(results)}.`; }
   catch { const a = $('copy-area'); a.hidden = false; a.value = text; a.focus(); a.select(); $('bench-status').textContent = 'Copie automatique refusée : le texte est sélectionné ci-dessous, copie-le.'; }
 };
 
