@@ -3,8 +3,8 @@
 Date : 2026-12-26. Statut : en cours. Le premier essai (4 images, 5 modèles) a été rejeté par
 OshOEz. Le 2026-12-26 au matin, il a choisi l'abeille, son style et son squelette, et lancé les
 accessoires de départ et les modèles du combat (section 4). Leurs 57 modèles 3D sont faits
-et il les a validés l'après-midi. Deux armures s'y ajoutent : « Méca », un robot entier déjà en 3D, dont
-il doit choisir la taille, et « Exo », en images, dont la 3D attend son oui. Ce qui reste à décider
+et il les a validés l'après-midi. Deux armures s'y ajoutent : « Méca », un robot entier en 3D,
+à 1,5 fois la taille de l'abeille, et « Exo », dont il a validé les images et dont la 3D est lancée. Ce qui reste à décider
 est en section 5.
 
 Cette exploration répond à la question E6 du
@@ -245,8 +245,8 @@ Ordre des essais (choix de l'agent) :
 | Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin). Après avoir revu les huit planches, il a dit oui à la 3D des 37 qui restent à faire, avec l'armure Bricolo et le masque C36 tels qu'ils sont (2026-12-26) | Un ensemble pilote d'abord, que l'agent recommandait |
 | 3D du lot 1 et du combat | Validées ; les cinq armures sont gardées (OshOEz, 2026-12-26 après-midi). Les sept modèles « moyens » du combat ne sont donc pas repris | |
 | Baguette | Pose 3, « brandie », à sa grosseur d'origine (OshOEz, 2026-12-26 après-midi) | La baguette amincie, qu'il a refusée |
-| Sixième armure | Une armure entièrement « méca », en plus des cinq. OshOEz a choisi le concept A, « Méca anguleux », puis sa version A1, plus agressive, et demandé un robot agrandi pour qu'il reste élancé (2026-12-26 après-midi). Lecture de l'agent (choix de l'agent) : un robot entier, qui remplace l'abeille quand elle l'enfile, et non six pièces. Règle : un design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante. Le nom « Méca » et l'identifiant `mecha` sont des choix de l'agent | Le concept B, une combinaison lisse à lignes lumineuses ; la version A2, à rayures ; les six pièces grises C39 à C44, abandonnées |
-| Septième armure | « Exo », une armure volante à propulseurs, bleu nuit et or miel. OshOEz a choisi le concept E1 (2026-12-26 après-midi). Même règle : un design original. Le nom « Exo » et l'identifiant `exo` sont des choix de l'agent | Le concept E2, plus doux, turquoise |
+| Sixième armure | Une armure entièrement « méca », en plus des cinq. OshOEz a choisi le concept A, « Méca anguleux », puis sa version A1, plus agressive, et demandé un robot agrandi pour qu'il reste élancé : 1,5 fois l'abeille (2026-12-26 après-midi). Lecture de l'agent (choix de l'agent) : un robot entier, qui remplace l'abeille quand elle l'enfile, et non six pièces. Règle : un design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante. Le nom « Méca » et l'identifiant `mecha` sont des choix de l'agent | Le concept B, une combinaison lisse à lignes lumineuses ; la version A2, à rayures ; les six pièces grises C39 à C44, abandonnées ; les tailles 1,3 et 1,8 |
+| Septième armure | « Exo », une armure volante à propulseurs, bleu nuit et or miel. OshOEz a choisi le concept E1, puis validé les images des six pièces ; leur 3D est lancée (2026-12-26 après-midi). Même règle : un design original. Le nom « Exo » et l'identifiant `exo` sont des choix de l'agent | Le concept E2, plus doux, turquoise |
 | Pack d'accessoires | Un pack aux couleurs de Nobori Partners, décidé par OshOEz (2026-12-26 après-midi) : casquette et pull noirs, sigle seul, dans le dépôt public. Plus tard, il sera réservé aux abeilles des membres de cette entreprise et se débloquera par une preuve d'appartenance, à concevoir : rien n'est construit. Le sigle est une marque, hors CC BY 4.0 ([détail](../../../explorations/MODELES.md)) | Garder le pack hors du dépôt |
 | Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
 | Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
@@ -295,7 +295,8 @@ le solde lu n'est pas expliqué.
 - **Solde lu après les deux lots de 3D : 1 930 crédits.** Il tombe juste : 3 175 moins les 1 245
   du matin, pack compris.
 - **Dernier solde lu, après les images de l'armure Exo : 1 722 crédits.** Il tombe juste : 1 930 moins
-  les 208 de l'après-midi.
+  les 208 de l'après-midi. La 3D des six pièces Exo, environ 90 crédits, est lancée depuis : relire le
+  solde après.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
@@ -306,22 +307,20 @@ le solde lu n'est pas expliqué.
 
 Une à la fois :
 
-1. La taille du robot Méca : 1,3, 1,5 ou 1,8 fois l'abeille. L'agent recommande 1,5 (section 7).
-2. Son oui ou non à la 3D des six pièces de l'armure Exo, environ 90 crédits (section 7).
-3. Comment dort l'abeille, et quelle inclinaison lui va en vol :
+1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
-4. Les noms sans marque et les vêtements peints sur le corps :
+2. Les noms sans marque et les vêtements peints sur le corps :
    [catalogue](../../explorations/e6-accessoires.md), section 7.
-5. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
+3. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
    section 6.7.
-6. Comment prouver qu'un joueur appartient à l'entreprise du pack, sans compte ni donnée
+4. Comment prouver qu'un joueur appartient à l'entreprise du pack, sans compte ni donnée
    personnelle. Aucune réponse n'est proposée.
 
 ## 6. Prochain pas
 
-1. OshOEz choisit la taille du robot Méca. L'agent corrige alors ses défauts connus et le fait entrer
-   dans le dépôt, avec la copie modifiée de `squeletter.mjs`.
-2. OshOEz dit oui ou non à la 3D des six pièces Exo. L'agent ne la lance pas avant.
+1. L'agent corrige les défauts connus du robot Méca, à 1,5 fois l'abeille, et le fait entrer dans le
+   dépôt, avec la copie modifiée de `squeletter.mjs` (en cours).
+2. L'agent finit la 3D des six pièces Exo (en cours), puis la montre à OshOEz.
 3. L'agent essaie les accessoires sur l'abeille en mouvement, puis sur téléphone.
 
 ## 7. Journal des essais (2026-12-26)
@@ -913,8 +912,8 @@ qui remplace l'abeille**, pas six pièces posées sur elle.
   une coquille rigide par os. Les articulations sont placées à la main. Il tient sur les sept poses.
 - **Rien n'est encore dans le dépôt** : le modèle, la copie de `squeletter.mjs` et la planche sont dans
   `explorations/e6-atelier/bruts/meca/`.
-- **Taille, à choisir par OshOEz** : 1,3, 1,5 ou 1,8 fois l'abeille. L'agent recommande 1,5, la plus
-  petite des trois où la tête de l'abeille tient dans le casque.
+- **Taille choisie par OshOEz : 1,5 fois l'abeille**, parmi 1,3, 1,5 et 1,8. C'est la plus petite des
+  trois où la tête de l'abeille tient dans le casque.
 - **Défauts connus** : alvéoles des évents presque noires ; tache brun-rouge sur l'abdomen, vue de dos ;
   visière peu lumineuse ; épaulière qui entre dans le torse en pose « Coucou » ; tibia qui s'ouvre en
   haut quand le genou plie.
@@ -925,7 +924,8 @@ qui remplace l'abeille**, pas six pièces posées sur elle.
 Une armure volante à propulseurs, bleu nuit et or miel, au design original. Première passe, 27 crédits :
 3 images `nano-banana-pro` pour deux concepts. OshOEz a choisi E1, tâche
 `01a2b18f-770a-7710-95f2-f753748bc4a1`. Seconde passe, 40 crédits : les six pièces, 10 images
-`nano-banana-3`. **Leur 3D attend son oui** : 6 modèles à 15 crédits, soit environ 90. Les verdicts sont
+`nano-banana-3`. **Il les a validées, et leur 3D est lancée** : 6 modèles à 15 crédits, soit
+environ 90 ; le résultat n'est pas encore connu. Les verdicts sont
 ceux de l'agent.
 
 | N° | Pièce | Identifiant | Tâche de l'image retenue | Essai retenu | Verdict |

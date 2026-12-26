@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; deux armures de plus, « Méca » en 3D et « Exo » en images, attendent ses réponses |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; deux armures de plus sont en cours, « Méca » et « Exo » |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
@@ -45,6 +45,7 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
   bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision
   d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de
   l'agent. Le coût est dans les pixels, pas dans les triangles : seul le téléphone dira s'il passe.
+- Deux travaux de sous-agents sont en cours : le robot Méca, et la 3D de l'armure Exo.
 - L'armure Méca, en 3D, et les images de l'armure Exo sont encore hors du dépôt, dans
   `explorations/e6-atelier/bruts/meca/` et `bruts/exo/` : elles n'existent que sur cette machine.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
@@ -76,10 +77,11 @@ sections 4 et 7 :
 3. Le pack aux couleurs de Nobori Partners entre dans le dépôt public. Son sigle est une marque, hors
    CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise, par une
    preuve d'appartenance à concevoir : rien n'est construit.
-4. Une sixième armure, « full méca », sur le concept A1, agrandie pour rester élancée. L'agent en a fait
+4. Une sixième armure, « full méca », sur le concept A1, à 1,5 fois l'abeille. L'agent en a fait
    un robot entier qui remplace l'abeille (choix de l'agent). Les six pièces grises du premier essai
    sont abandonnées.
-5. Une septième armure, « Exo », volante, à propulseurs, sur le concept E1.
+5. Une septième armure, « Exo », volante, à propulseurs, sur le concept E1. Les images de ses six
+   pièces sont validées et leur 3D est lancée.
 
 Règle pour les deux : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
 d'une œuvre existante.
@@ -95,16 +97,12 @@ possible, la refaire sur un téléphone Android ou plus ancien, avec la
 [page E1](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
-**Ensuite, deux réponses sur les armures**, une à la fois. Le détail est en section 7 de la
-[conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) :
-
-1. la taille du robot Méca, 1,3, 1,5 ou 1,8 fois l'abeille (l'agent recommande 1,5) ;
-2. son oui ou non à la 3D des six pièces de l'armure Exo, environ 90 crédits.
-
 Pour l'agent :
 
-1. une fois la taille choisie, corriger les défauts connus du robot Méca et le faire entrer au dépôt,
-   avec la copie modifiée de `squeletter.mjs` ;
+1. finir les deux armures en cours, puis les montrer à OshOEz : corriger les défauts connus du robot
+   Méca et le faire entrer au dépôt, avec la copie modifiée de `squeletter.mjs` ; finir la 3D de
+   l'armure Exo. Le détail est en section 7 de la
+   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) ;
 2. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
    puis « Comparer ») ; l'exploration E7 a montré que la référence est elle-même semi-réaliste ;
 3. essayer les accessoires et une armure sur l'abeille en mouvement ;
@@ -302,7 +300,7 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Dernier solde lu, le 2026-12-26 : 1 722 crédits, après les images de l'armure Exo. Il était de 3 175
+- Dernier solde lu, le 2026-12-26 : 1 722 crédits, avant la 3D de l'armure Exo (environ 90). Il était de 3 175
   en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
