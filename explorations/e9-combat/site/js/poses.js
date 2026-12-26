@@ -69,6 +69,13 @@ export const POSES = {
     },
   },
   frappe: { label: 'Frappe', fade: 0.08, at: (t, wish) => ({ ...flight(t, wish), armR: [[-0.25, 0.1, 1], [-0.1, 0.25, 1]] }) },
+  combat: { // the two modes of pass 3: a key pose of blows.js, already mixed, given by `wish.move`
+    label: 'Combat', fade: 0.12,
+    at(t, { move: m }) {
+      const live = 0.05 * Math.sin(5.2 * t), ant = [m.ant + 0.1 * Math.sin(7 * t), 0, 0];
+      return { height: 0.27 + 0.02 * Math.sin(2.6 * t), tilt: turn(Y, m.yaw).multiply(turn(Z, m.roll)).multiply(turn(X, m.pitch)).multiply(turn(Y, m.spin)), torso: [m.torso[0] + live, m.torso[1], m.torso[2]], head: m.head, tail: [m.tail], antennaL: ant, antennaR: ant, armL: m.armL, armR: m.armR, legL: m.legL, legR: m.legR, flap: 1 };
+    },
+  },
   sommeil: { // from E6: dozing, sitting, legs out, head hanging
     label: 'Dodo', fade: 1.2,
     at(t, { info }) {

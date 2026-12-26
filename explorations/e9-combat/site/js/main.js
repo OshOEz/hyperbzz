@@ -5,6 +5,8 @@ import { createHornets } from './hornets.js';
 import { createDuel, DUEL } from './duel.js';
 import { createHud, FINGER } from './hud.js';
 import { DEFAULTS, Fight, PLACES, WAVES, timing, touchStats } from './rhythm.js';
+import { BLOWS, RUN, createRecogniser } from './gestures.js';
+import { ChainFight, StanceFight, tally } from './modes.js';
 import { MARGIN, createPilot, pilot } from './pilot.js';
 import { FrameStats } from './stats.js';
 import { inside } from './tile.js';
@@ -17,8 +19,9 @@ const VIEWS = { route: { zoom: 5.2, pitch: 0.27, yaw: 0.5, shift: 0.035 }, comba
 const RIGHT = [[0.7, 0.77], [0.44, 0.585], [0.29, 0.83], [0.84, 0.51], [0.65, 0.645]], SLOTS = { droit: RIGHT, gauche: RIGHT.map(([x, y]) => [1 - x, y]), deux: [[0.8, 0.77], [0.2, 0.59], [0.2, 0.77], [0.8, 0.59], [0.5, 0.68]] };
 const REACH = 56, DEAD = 0.12, DRAG = 0.0075; // stick radius in px, dead zone, radians per px
 
-const rules = { ...DEFAULTS }, options = { hand: 'droit', anywhere: false, sound: true, speed: 9, scheme: 'manette', staging: 'duel', pass: 4, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
-const state = { mode: 'embuscade', travelled: START, energy: 100, fight: null, clock: 0, last: 0, bed: null, orbit: 0, tilt: 0, weave: 0, lift: 0, strike: 0, hurt: 0, view: { ...VIEWS.route }, look: null, anchor: new THREE.Vector3(), drift: new THREE.Vector3(), easing: 0, from: new THREE.Quaternion(), rnd: Math.random };
+const rules = { ...DEFAULTS }, options = { hand: 'droit', anywhere: false, sound: true, speed: 9, scheme: 'manette', style: 'rythme', hints: true, staging: 'duel', pass: 4, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const state = { mode: 'embuscade', travelled: START, energy: 100, fight: null, clock: 0, last: 0, bed: null, orbit: 0, tilt: 0, weave: 0, lift: 0, strike: 0, hurt: 0, view: { ...VIEWS.route }, look: null, anchor: new THREE.Vector3(), drift: new THREE.Vector3(), easing: 0, from: new THREE.Quaternion(), rnd: Math.random, style: 'rythme', read: {}, dim: 0, track: 0 };
+const STYLES = { rythme: 'Rythme', enchaine: 'Enchaîne puis regarde', gestes: 'Gestes' }, GESTURES = { direct: 'direct', rafale: 'rafale', balayage: 'balayage', uppercut: 'uppercut', pique: 'piqué' };
 const fights = [], flights = { manette: newFlight(), glisser: newFlight(), toucher: newFlight() }, rates = {};
 let renderer, world, bee, hornets, camera, hud, self, order, course, duel, engine = '';
 function newFlight() { return { seconds: 0, touches: 0, runs: [] }; }
@@ -37,8 +40,8 @@ function beep(freq, length, volume, delay = 0, type = 'sine', slide = 1) {
 }
 
 let hiss = null; // 0.2 s of white noise, for the dry part of an impact
-function smack(big, death = false) {
-  if (!audio || !options.sound) return; const t = audio.currentTime;
+function smack(big, death = false, clank = false) {
+  if (!audio || !options.sound) return; if (clank) { beep(1750, 0.12, 0.2, 0, 'square', 0.9); beep(2630, 0.09, 0.12, 0, 'triangle', 0.95); return; } const t = audio.currentTime;
   if (!hiss) { hiss = audio.createBuffer(1, audio.sampleRate * 0.2, audio.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const n = audio.createBufferSource(), band = audio.createBiquadFilter(), v = audio.createGain(), long = death ? 0.18 : big ? 0.09 : 0.06; n.buffer = hiss; band.type = 'bandpass'; band.frequency.value = death ? 700 : 1900; band.Q.value = 0.8;
   v.gain.setValueAtTime(big ? 0.7 : 0.5, t); v.gain.exponentialRampToValueAtTime(0.001, t + long); n.connect(band).connect(v).connect(audio.destination); n.start(t); n.stop(t + long); beep(death ? 110 : big ? 150 : 190, death ? 0.25 : 0.1, 0.4, 0, 'sine', 0.4);
@@ -54,7 +57,7 @@ const beeOnScreen = () => { const { x, y } = onScreen(bee.group.position); retur
 
 /* ---------- the ambush ---------- */
 function onFight(type, e) {
-  const f = state.fight ?? fights.at(-1)?.fight;
+  const f = state.fight ?? fights.at(-1)?.fight; if (state.style !== 'rythme') { onFreeFight(type, e, f); return; }
   if (type === 'vague') { const T = timing(rules, e.wave); note(rules.foe === 'reine' ? 'La Reine arrive.' : e.wave === 1 ? 'Embuscade ! Touche quand le grand cercle rejoint le petit.' : `Vague ${e.wave} sur ${WAVES} : ${(T.shrink / 1000).toFixed(2).replace('.', ',')} s`, 2.6); beep(70, 0.9, 0.25, 0, 'sawtooth', 1.4); }
   const staged = duel.on ? duel : null; // the duel shows what the rules announce
   if (type === 'vague') staged?.wave();
@@ -70,10 +73,26 @@ function onFight(type, e) {
   if (type === 'manque') { hud.say(e.err === null ? 'Manqué' : `${e.result === 'trop tôt' ? 'Trop tôt' : 'Trop tard'} ${signed(e.err)}`, slot(e.place), false); if (staged) staged.miss(e); else { hornets.of(e.place, f?.queen).lunge = 1; hurt(e.loss); } }
   if (type === 'fin') setTimeout(() => { if (state.fight === f) endFight(); }, 900); // unless the player has already left
 }
+/** The two modes of pass 3: same events, shown by the moves of the bee. */
+function onFreeFight(type, e, f) {
+  const staged = duel.on ? duel : null, chain = state.style === 'enchaine', say = (text, good) => { if (staged?.state.mark) hud.say(text, staged.state.mark, good); };
+  if (type === 'vague') { note(e.wave > 1 ? `Vague ${e.wave} sur ${WAVES}` : `${rules.foe === 'reine' ? 'La Reine !' : 'Embuscade !'} ${chain ? 'Fais les quatre gestes, chacun quand son cercle se ferme. Puis regarde.' : 'Regarde le frelon : frappe quand le cercle se ferme sur lui.'}`, e.wave > 1 ? 2 : 4); beep(70, 0.9, 0.25, 0, 'sawtooth', 1.4); staged?.wave(); }
+  if (type === 'saisie') for (const b of e.beats) beep(990, 0.045, 0.16, (b.at - state.clock) / 1000);
+  if (type === 'cercle') beep(990, 0.045, 0.16, (e.at - state.clock) / 1000);
+  if (type === 'arme') staged?.begin(e.blow, e.at, e.dir ?? 1);
+  if (type === 'final') staged?.free.final(e.at);
+  if (type === 'coup') { staged?.free.coup(e); if (!chain) say(e.got === 'esquive' ? 'Esquivé' : e.reason ? 'Bloqué' : e.result === 'parfait' ? 'Parfait' : 'Bien', !e.reason); }
+  if (type === 'rafale') { staged?.free.rafale(e); if (staged?.state.mark) { const [x, y] = staged.state.mark; hud.say('Rafale', [x, y + 24], true); } }
+  if (type === 'manque') { staged?.free.manque(e); if (!chain) say(e.reason === 'geste' ? 'Il fallait esquiver' : e.err === null ? 'Raté' : e.err < 0 ? 'Trop tôt' : 'Trop tard', false); }
+  if (type === 'salve') staged?.volley(); if (type === 'grace') staged?.grace(); if (type === 'abattu') staged?.fell(f);
+  if (type === 'fin') setTimeout(() => { if (state.fight === f) endFight(); }, 1100);
+}
 const hurt = (loss) => { if (loss) state.hurt = 1; beep(150, 0.25, 0.3, 0, 'square', 0.5); };
 function startFight() {
   wake(); hornets.hide(); $('card').hidden = true; state.clock = 0; state.last = performance.now(); state.orbit = 0;
-  state.fight = new Fight({ ...rules }, state.energy, onFight, state.rnd); if (options.staging === 'duel') enterDuel(); fights.push({ fight: state.fight, hand: options.hand, anywhere: options.anywhere, staging: options.staging, calm: options.calm, from: state.energy }); layout();
+  const style = state.style = options.style, Rules = { rythme: Fight, enchaine: ChainFight, gestes: StanceFight }[style]; state.read = Object.fromEntries(BLOWS.map((k) => [k, 0])); state.dim = state.track = 0;
+  const f = state.fight = new Rules({ ...rules }, state.energy, onFight, state.rnd); if (style !== 'rythme') { f.busy = () => recogniser.busy(state.clock); f.calm = options.calm; f.foe = () => duel.on && duel.foe(); }
+  if (options.staging === 'duel' || style !== 'rythme') enterDuel(); fights.push({ fight: f, style, read: state.read, hand: options.hand, anywhere: options.anywhere, staging: options.staging, calm: options.calm, from: state.energy }); layout();
 }
 function endFight() {
   const f = state.fight; if (!f) return; state.energy = f.energy; state.fight = null; if (duel.on) leaveDuel();
@@ -81,7 +100,7 @@ function endFight() {
   if (f.outcome === 'couchee') goToBed();
   const title = { gagnee: 'Embuscade gagnée', perdue: 'Embuscade perdue', couchee: 'Plus d’énergie. Elle se couche en plein jour.', quittee: 'Combat quitté : il est perdu' }[f.outcome ?? 'quittee'];
   card(title, [`${f.hits} réussis, dont ${f.perfects} parfaits. ${f.misses} manqués. Meilleur combo : ${f.best}. Score : ${f.score}.`, `Énergie : ${f.lost ? `−${f.lost}, il en reste ${f.energy}` : `intacte, ${f.energy}`}.`,
-    s.n ? `Ton retard médian : ${signed(s.median)}. ${Math.round(at150.raw * 100)} % de tes touchers sont à moins de 150 ms ; ${Math.round(at150.centred * 100)} % si on compense ce retard.` : 'Aucun toucher mesuré.'],
+    ...(state.style === 'rythme' ? [] : [`${readLine(state.read)}. ${judged(tally(f, state.read))}.`]), s.n ? `Ton retard médian : ${signed(s.median)}. ${Math.round(at150.raw * 100)} % de tes touchers sont à moins de 150 ms ; ${Math.round(at150.centred * 100)} % si on compense ce retard.` : 'Aucun toucher mesuré.'],
   ...(f.energy > 0 ? ['Rejouer', startFight] : ['Réveil du lendemain', wakeUp]));
 }
 function card(title, lines, label, action) {
@@ -143,7 +162,7 @@ const p0 = V(), p1 = V(), p2 = V(), forward = V(), ahead = V(), offset = V(), ta
 const origin = V(), pathway = V();
 function enterDuel() { // the duel takes the bee and the camera where they are, so nothing jumps
   const { flight } = world; flight.at(state.travelled, pathway); origin.copy(pathway).setY(pathway.y + state.lift); const at = bee.group.position.clone().sub(origin), eyeAt = camera.position.clone().sub(origin), away = eyeAt.clone().sub(at), zoom = away.length();
-  duel.start(state.fight, { bee: at, psi: Math.atan2(away.x, away.z), zoom, pitch: Math.asin(away.y / zoom), shift: state.view.shift }); state.easing = 1; state.from.copy(camera.quaternion);
+  duel.start(state.fight, { bee: at, psi: Math.atan2(away.x, away.z), zoom, pitch: Math.asin(away.y / zoom), shift: state.view.shift }, state.style === 'rythme' ? null : state.style); state.easing = 1; state.from.copy(camera.quaternion);
 }
 function leaveDuel() { // hands both back to the route camera
   const { flight } = world; flight.at(state.travelled, pathway); flight.at(state.travelled + 6, forward); forward.sub(pathway).normalize(); state.drift.copy(bee.group.position).sub(pathway).y -= state.lift;
@@ -153,7 +172,7 @@ function leaveDuel() { // hands both back to the route camera
 function follow(dt) {
   if (duel.on) {
     state.travelled += dt * FIGHT_SPEED; world.flight.at(state.travelled, pathway); state.lift += (LIFT.duel - state.lift) * ease(1.6, dt); origin.copy(pathway).setY(pathway.y + state.lift);
-    bee.group.position.copy(duel.update(dt, state.clock, origin)).add(origin); state.anchor.copy(bee.group.position); if (state.easing > 0) soften(dt); return;
+    bee.group.position.copy(duel.update(dt, state.fight?.stage ?? state.clock, origin)).add(origin); state.anchor.copy(bee.group.position); if (state.easing > 0) soften(dt); return;
   }
   let roll = 0, pose, wanted = VIEWS.route;
   if (state.mode === 'vol') {
@@ -191,18 +210,20 @@ function soften(dt) { state.easing = Math.max(0, state.easing - dt / 0.8); const
 let images = 0, since = performance.now(), info = {};
 function frame() { const now = performance.now(), gap = now - state.last; state.last = now; advance(gap); if (now - since > 1000) { $('chip-fps').textContent = `${Math.round((images * 1000) / (now - since))} i/s`; images = 0; since = now; } }
 function advance(gap) { // one picture, `gap` ms after the last one; outils/essai.mjs calls it by hand to stop on a given picture
-  const dt = Math.min(gap / 1000, 0.1), f = state.fight; state.clock += Math.min(gap, 250); if (f && !f.outcome) f.advance(state.clock); // a hidden page stops the fight's clock
+  const real = Math.min(gap / 1000, 0.1), f = state.fight; state.clock += Math.min(gap, 250); if (f && !f.outcome) f.advance(state.clock); else if (f?.stage) { f.speed = 1; f.stage += Math.min(gap, 250); } // a hidden page stops the fight's clock
+  const dt = real * (f?.speed ?? 1); // slow motion of the bodies, the landscape and the camera; never of the beats
   follow(dt); if (!duel.on) hornets.update(dt, camera, ray, bee.group.position, f?.foes ?? [], f?.queen);
   world.update(dt, camera, state.anchor); renderer.render(world.scene, camera);
   const { drawCalls, triangles } = renderer.info.render; info = { drawCalls, triangles }; // read right after render(): the counters restart at the next frame
-  draw(f, dt);
-  if (gap < 1000) { const k = f ? `combat, mise en scène ${duel.on ? 'duel' : 'fixe'}` : state.mode === 'vol' ? `vol, ${options.scheme}` : 'croisière'; (rates[k] ??= new FrameStats()).push(gap); }
+  draw(f, real);
+  if (gap < 1000) { const k = f ? `combat, ${STYLES[state.style]}, mise en scène ${duel.on ? 'duel' : 'fixe'}` : state.mode === 'vol' ? `vol, ${options.scheme}` : 'croisière'; (rates[k] ??= new FrameStats()).push(gap); }
   images++;
 }
 let shown = '';
 function draw(f, dt) {
-  hud.clear(); if (duel.on && f && !f.outcome) duel.overlay(slot);
-  if (f) for (const z of [...f.zones].reverse()) hud.zone(z, slot(z.place), z.at + rules.lag - state.clock, f.T); // the oldest on top
+  hud.clear(); const chain = !!f && state.style === 'enchaine', input = chain && f.phase === 'saisie' && !f.outcome, go = options.calm ? 1 : ease(9, dt); state.dim += ((input ? 0.34 : 0) - state.dim) * go; state.track += ((input ? 1 : 0) - state.track) * go;
+  if (duel.on && f && !f.outcome) duel.overlay(slot); if (chain) { hud.dim(state.dim); hud.track(f.beats, f.marks, state.clock, rules.lag, f.T, state.track); } document.body.classList.toggle('lecture', chain && f.phase === 'lecture');
+  if (f && state.style === 'rythme') for (const z of [...f.zones].reverse()) hud.zone(z, slot(z.place), z.at + rules.lag - state.clock, f.T); // the oldest on top
   if (touch.stick && state.mode === 'vol' && options.scheme === 'manette') { const { x, y, dx, dy } = touch.stick, k = Math.min(1, REACH / (Math.hypot(dx, dy) || 1)); hud.stick([x, y], [dx * k, dy * k], REACH); }
   if (state.mode === 'vol') {
     const hoop = course.hoops[course.next];
@@ -232,9 +253,22 @@ function strikeAt(e) {
   const oldest = f.zones.reduce((a, b) => (!a || b.at < a.at ? b : a), null);
   f.tap(t, options.anywhere ? null : best.place, { handler, px: options.anywhere && oldest ? Math.round(far(oldest)) : px });
 }
+/* The two modes of pass 3: one thumb, anywhere on the stage. */
+const recogniser = createRecogniser(() => [innerWidth, innerHeight]); let thumb = null;
+function gesture(g) {
+  const f = state.fight; if (!f || f.outcome || (state.style === 'enchaine' && f.phase !== 'saisie')) return;
+  state.read[g.kind]++; if (g.kind === 'rafale') state.read.direct -= 2; if (!options.calm && g.from) hud.read(g); f.gesture(g);
+}
+function follows(e, type) {
+  if (type === 'down') { if (thumb !== null) return; thumb = e.pointerId; try { e.target.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ } } if (e.pointerId !== thumb) return; if (type !== 'move' && type !== 'down') thumb = null;
+  const t = state.clock + clamp(e.timeStamp - state.last, -250, 250), g = recogniser.feed({ t: type === 'cancel' ? Infinity : t, x: e.clientX, y: e.clientY, type: type === 'cancel' ? 'up' : type }); // the moment of the touch, not of its handling
+  if (!options.calm && type !== 'cancel') hud.thumb([e.clientX, e.clientY], type === 'down'); if (g) gesture(g);
+}
+const byHand = () => state.fight && state.style !== 'rythme';
 function bindTouch(el) {
+  for (const type of ['down', 'move', 'up', 'cancel']) el.addEventListener(`pointer${type}`, (e) => { if (byHand() || (type !== 'down' && e.pointerId === thumb)) follows(e, type); });
   el.addEventListener('pointerdown', (e) => {
-    if (state.fight) { strikeAt(e); return; } if (touch.id !== null) return;
+    if (byHand()) return; if (state.fight) { strikeAt(e); return; } if (touch.id !== null) return;
     try { el.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ }
     Object.assign(touch, { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, drag: true, stick: { x: e.clientX, y: e.clientY, dx: 0, dy: 0 } });
     if (state.mode === 'vol') { wake(); flights[options.scheme].touches++; course.touches++; }
@@ -247,44 +281,52 @@ function bindTouch(el) {
   const end = (e) => { if (e.pointerId !== touch.id) return; if (e.type === 'pointerup' && touch.moved < 10 && state.mode === 'vol' && options.scheme === 'toucher') order.goal = goalAt(e.clientX, e.clientY); Object.assign(touch, { id: null, stick: null, drag: false }); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
-addEventListener('keydown', (e) => { if (e.code === 'Space' && state.fight && !e.repeat) { e.preventDefault(); const f = state.fight; if (!f.outcome) f.tap(state.clock + clamp(e.timeStamp - state.last, -250, 250), null, { handler: performance.now() - e.timeStamp }); } });
+const KEYS = { Space: 'direct', ArrowUp: 'uppercut', ArrowDown: 'pique', ArrowLeft: 'balayage', ArrowRight: 'balayage' }, spaces = [];
+addEventListener('keydown', (e) => { // Space is a tap and three of them a rafale; the arrows are the swipes
+  if (!byHand() || !KEYS[e.code] || e.repeat || e.target.closest('input, textarea')) return; e.preventDefault(); const t = state.clock + clamp(e.timeStamp - state.last, -250, 250);
+  if (e.code !== 'Space') { spaces.length = 0; gesture({ kind: KEYS[e.code], t, end: t, dir: e.code === 'ArrowLeft' ? -1 : 1 }); return; }
+  while (spaces.length && t - spaces[0] > RUN) spaces.shift(); spaces.push(t); if (spaces.length < 3) gesture({ kind: 'direct', t, end: t }); else { const [a, b] = spaces; spaces.length = 0; gesture({ kind: 'rafale', t: a, taps: [a, b], third: t, end: t }); }
+});
+addEventListener('keydown', (e) => { if (e.code === 'Space' && state.fight && !byHand() && !e.repeat) { e.preventDefault(); const f = state.fight; if (!f.outcome) f.tap(state.clock + clamp(e.timeStamp - state.last, -250, 250), null, { handler: performance.now() - e.timeStamp }); } });
 
 /* ---------- controls ---------- */
 const ms = (v) => `${v} ms`, FIELDS = [ // [key, label, choices] or [key, label, min, max, step, unit]
+  ['style', 'Mode de combat', Object.entries(STYLES), options],
   ['foe', 'Adversaire', [['frelons', 'Frelons'], ['reine', 'La Reine']]],
   ['command', 'Commande', [['rythme', 'Rythme'], ['tempo-large', 'Tempo large'], ['sans-chrono', 'Sans chrono']]],
-  ['staging', 'Mise en scène', [['duel', 'Duel'], ['fixe', 'Fixe']], options],
-  ['hand', 'Zones sous le pouce', [['gauche', 'Gauche'], ['deux', 'Les deux'], ['droit', 'Droit']], options],
+  ['staging', 'Mise en scène (mode Rythme)', [['duel', 'Duel'], ['fixe', 'Fixe']], options],
+  ['hand', 'Zones sous le pouce (mode Rythme)', [['gauche', 'Gauche'], ['deux', 'Les deux'], ['droit', 'Droit']], options],
   ['tolerance', 'Tolérance, avant et après', 50, 350, 10, ms], ['lag', 'Compensation du retard', -100, 250, 5, ms],
   ['first', 'Resserrement, première vague', 500, 2500, 50, ms], ['last', 'Resserrement, quatrième vague', 400, 2500, 50, ms], ['queen', 'Resserrement, Reine', 400, 2500, 50, ms],
-  ['pass', 'Battements par passe (duel)', 3, 6, 1, String, options],
+  ['pass', 'Battements par passe (duel, mode Rythme)', 3, 6, 1, String, options],
   ['zones', 'Cercles à la fois, au plus', 1, 3, 1, String], ['pause', 'Pause entre deux cercles', 0, 2500, 50, ms], ['perWave', 'Cercles par vague', 5, 30, 1, String], ['health', 'Coups pour abattre un frelon', 1, 10, 1, String],
   ['damage', 'Énergie perdue par coup reçu', 1, 20, 1, String], ['cap', 'Perte maximale par combat', 10, 100, 5, String], ['energy', 'Énergie maintenant', 1, 100, 1, String, state], ['speed', 'Vitesse en vol libre', 4, 20, 1, (v) => `${v} m/s`, options],
 ];
 const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
 function buildFields() {
   $('fields').replaceChildren(...FIELDS.map(([key, label, a, b, c, d, e]) => {
-    if (Array.isArray(a)) { const store = b ?? rules; return make('fieldset', {}, make('legend', { textContent: label }), ...a.map(([value, name]) => make('label', {}, make('input', { type: 'radio', name: key, id: `${key}-${value}`, checked: store[key] === value, onchange: () => { store[key] = value; } }), make('span', { textContent: name })))); }
+    if (Array.isArray(a)) { const store = b ?? rules; return make('fieldset', {}, make('legend', { textContent: label }), ...a.map(([value, name]) => make('label', {}, make('input', { type: 'radio', name: key, id: `${key}-${value}`, checked: store[key] === value, onchange: () => { store[key] = value; layout(); } }), make('span', { textContent: name })))); }
     const store = e ?? rules, out = make('output', { textContent: d(Math.round(store[key])) }), input = make('input', { type: 'range', id: key, min: a, max: b, step: c, oninput: () => { store[key] = +input.value; out.textContent = d(store[key]); if (key === 'energy') { state.bed = null; layout(); } } }); input.value = store[key];
     return make('label', { className: 'field' }, make('span', { textContent: label }), out, input);
   }));
 }
 function layout() {
-  const c = document.body.classList; c.toggle('fight', !!state.fight); c.toggle('duel', duel.on); c.toggle('vol', state.mode === 'vol'); c.toggle('carded', !$('card').hidden);
-  $('leave').hidden = !state.fight; $('schemes').hidden = state.mode !== 'vol'; for (const m of ['embuscade', 'vol']) $(`mode-${m}`).setAttribute('aria-pressed', state.mode === m);
+  const c = document.body.classList; c.toggle('fight', !!state.fight); c.toggle('duel', duel.on); c.toggle('libre', !!byHand()); c.toggle('vol', state.mode === 'vol'); c.toggle('carded', !$('card').hidden);
+  $('leave').hidden = !state.fight; $('schemes').hidden = state.mode !== 'vol'; $('styles').hidden = state.mode !== 'embuscade' || !!state.fight || state.energy <= 0; for (const b of $('styles').children) b.setAttribute('aria-pressed', b.dataset.style === options.style); for (const m of ['embuscade', 'vol']) $(`mode-${m}`).setAttribute('aria-pressed', state.mode === m);
   course.hoops.forEach((h, i) => { h.visible = state.mode === 'vol' && i >= course.next; });
   $('go').textContent = state.energy > 0 ? 'Lancer l’embuscade' : 'Réveil du lendemain';
   if (state.mode === 'embuscade' && !state.fight && $('card').hidden) note(state.energy > 0 ? `Énergie ${state.energy}. Ce combat peut en coûter jusqu’à ${Math.min(rules.cap, state.energy)}.` : 'Elle dort. Plus d’énergie jusqu’au Réveil.', 0);
 }
 function setMode(mode) { state.mode = mode; $('card').hidden = true; state.orbit = state.tilt = 0; state.look = null; if (mode === 'vol') setScheme(options.scheme); layout(); }
-function togglePanel(open) { $('panel').hidden = !open; if (open) buildFields(); document.body.classList.toggle('panel-open', open); $('toggle-panel').setAttribute('aria-expanded', open); $('toggle-panel').textContent = open ? 'Fermer' : 'Réglages'; if (!open) layout(); }
+function togglePanel(open) { $('panel').hidden = !open; if (open) { buildFields(); $('totals').replaceChildren(...totals().map((t) => make('p', { textContent: t }))); } document.body.classList.toggle('panel-open', open); $('toggle-panel').setAttribute('aria-expanded', open); $('toggle-panel').textContent = open ? 'Fermer' : 'Réglages'; if (!open) layout(); }
 $('go').onclick = () => (state.energy > 0 ? startFight() : wakeUp());
 $('leave').onclick = endFight;
 $('card-close').onclick = () => { $('card').hidden = true; layout(); };
 $('mode-embuscade').onclick = () => { togglePanel(false); setMode('embuscade'); }; $('mode-vol').onclick = () => { togglePanel(false); setMode('vol'); };
 $('toggle-panel').onclick = () => togglePanel($('panel').hidden);
 for (const b of $('schemes').children) b.onclick = () => setScheme(b.dataset.scheme);
-$('calm').checked = options.calm; for (const id of ['anywhere', 'sound', 'calm']) $(id).onchange = (e) => { options[id] = e.target.checked; };
+for (const b of $('styles').children) b.onclick = () => { options.style = b.dataset.style; layout(); };
+$('calm').checked = options.calm; for (const id of ['anywhere', 'sound', 'calm', 'hints']) $(id).onchange = (e) => { options[id] = e.target.checked; };
 $('defaults').onclick = () => { Object.assign(rules, DEFAULTS); buildFields(); $('status').textContent = 'Valeurs du document de règles.'; };
 $('use-lag').onclick = () => { // each error was measured with the setting of its own fight
   const errs = fights.flatMap(({ fight: f }) => f.log.filter((q) => q.err !== null).map((q) => ({ ...q, err: q.err + f.rules.lag }))), s = touchStats(errs); if (s.n < 10) { $('status').textContent = 'Il faut au moins dix touchers mesurés : joue une embuscade.'; return; }
@@ -292,20 +334,39 @@ $('use-lag').onclick = () => { // each error was measured with the setting of it
 };
 
 /* ---------- report ---------- */
-function describe({ fight: f, hand, anywhere, from, staging, calm }, i) {
+const readLine = (read) => `Gestes lus : ${BLOWS.map((k) => `${GESTURES[k]} ${read[k]}`).join(', ')}`;
+const judged = (c) => `Parfait ${c.perfect}, Bien ${c.good}, Raté ${c.bad} : mauvais instant ${c.instant}, mauvais geste ${c.wrong} ; bloqué ${c.blocked} (compté Bien, sans dégât)`;
+/** One line per mode played, all its ambushes together. */
+function totals() {
+  return Object.keys(STYLES).flatMap((style) => {
+    const all = fights.filter((q) => q.style === style).map((q) => tally(q.fight, q.read)); if (!all.length) return []; const add = (pick) => all.reduce((n, q) => n + pick(q), 0), sum = Object.fromEntries(['beats', 'exchanges', 'perfect', 'good', 'bad', 'instant', 'wrong', 'blocked'].map((k) => [k, add((q) => q[k])])), read = Object.fromEntries(BLOWS.map((k) => [k, add((q) => q.read[k])]));
+    return [`[${STYLES[style]}] Total : ${all.length} embuscade${all.length > 1 ? 's' : ''}, ${style === 'enchaine' ? `${sum.exchanges} échanges, ` : ''}${sum.beats} battements. ${style === 'rythme' ? '' : `${readLine(read)}. `}${judged(sum)}.`];
+  });
+}
+function describe(entry, i) {
+  const { fight: f, style, read, from, calm } = entry, tag = (lines) => lines.map((t) => `[${STYLES[style]}] ${t}`).join('\n'); if (style === 'rythme') return tag(plain(entry, i));
+  const s = touchStats(f.log), r = f.rules, c = tally(f, read), chain = style === 'enchaine';
+  return tag([`— Embuscade ${i + 1} : ${{ gagnee: 'gagnée', perdue: 'perdue', couchee: 'couchée', null: 'quittée ou en cours' }[f.outcome]}`,
+    `Réglages : ${r.foe}, ${r.command}, tolérance ${r.tolerance} ms, retard compensé ${r.lag} ms, resserrement ${r.foe === 'reine' ? r.queen : `${r.first} à ${r.last}`} ms, ${r.perWave} par vague, ${r.health} coups par frelon, dégâts ${r.damage}, plafond ${r.cap}${chain ? '' : `, aides ${options.hints ? 'affichées' : 'cachées'}`}${calm ? ', moins de mouvement' : ''}`,
+    `${chain ? `${c.exchanges} échanges, ` : ''}${c.beats} battements. ${readLine(c.read)}`, judged(c),
+    `Meilleur combo ${f.best}, score ${f.score}, énergie ${from} → ${f.energy}, durée ${(f.t / 1000).toFixed(0)} s`,
+    `Touchers mesurés ${s.n} : retard médian ${signed(s.median)}, dispersion médiane ${Math.round(s.spread)} ms, instant pris quand le doigt se pose`,
+    `n° | vague | ${chain ? 'demandé' : 'posture'} | lu | écart | issue | raison | combo | énergie`, ...f.log.map((q) => `${q.n} | ${q.wave} | ${chain ? GESTURES[q.wanted] : q.stance} | ${GESTURES[q.gesture] ?? '–'} | ${q.err === null ? '–' : signed(q.err)} | ${q.got === 'esquive' ? `esquive, ${q.result}` : q.result} | ${{ instant: 'mauvais instant', geste: 'mauvais geste', 'bloqué': 'bloqué' }[q.reason] ?? '–'} | ${q.combo} | ${q.energy}`)]);
+}
+function plain({ fight: f, hand, anywhere, from, staging, calm }, i) {
   const s = touchStats(f.log), r = f.rules, pc = (v) => `${Math.round(v * 100)} %`;
   return [`— Embuscade ${i + 1} : ${{ gagnee: 'gagnée', perdue: 'perdue', couchee: 'couchée', null: 'quittée ou en cours' }[f.outcome]}`,
     `Réglages : ${r.foe}, ${r.command}, tolérance ${r.tolerance} ms, retard compensé ${r.lag} ms, resserrement ${r.foe === 'reine' ? r.queen : `${r.first} à ${r.last}`} ms, ${r.zones} cercles au plus, pause ${r.pause} ms, ${r.perWave} par vague, ${r.health} coups par frelon, dégâts ${r.damage}, plafond ${r.cap}, pouce ${hand}, ${anywhere ? 'toucher n’importe où' : 'toucher la zone'}, mise en scène ${staging}${calm ? ', moins de mouvement' : ''}`,
     `Réussis ${f.hits} (parfaits ${f.perfects}), manqués ${f.misses} (dont sans toucher ${s.untouched}), à côté d’une zone ${f.aside}, meilleur combo ${f.best}, score ${f.score}, énergie ${from} → ${f.energy}, durée ${(f.t / 1000).toFixed(0)} s`,
     `Touchers mesurés ${s.n} : retard médian ${signed(s.median)}, dispersion médiane ${Math.round(s.spread)} ms, doigt à ${Math.round(s.reach)} px du centre, événement traité en ${s.handler.toFixed(1)} ms`,
     `Part à moins de : ${s.within.map((q) => `${q.ms} ms ${pc(q.raw)} (${pc(q.centred)} sans le retard)`).join(', ')}`,
-    'n° | vague | zone | écart | issue | combo | énergie | doigt', ...f.log.map((q) => `${q.n} | ${q.wave} | ${q.kind} ${q.place} | ${q.err === null ? '–' : signed(q.err)} | ${q.result} | ${q.combo} | ${q.energy} | ${q.px ?? '–'} px`)].join('\n');
+    'n° | vague | zone | écart | issue | combo | énergie | doigt', ...f.log.map((q) => `${q.n} | ${q.wave} | ${q.kind} ${q.place} | ${q.err === null ? '–' : signed(q.err)} | ${q.result} | ${q.combo} | ${q.energy} | ${q.px ?? '–'} px`)];
 }
 const report = () => ['Hyperbzz, essai E9 : combat et vol libre', `Appareil : ${navigator.userAgent}`, `Moteur : ${engine}. Écran : ${innerWidth} × ${innerHeight}, densité ${devicePixelRatio}, image de ${((renderer.domElement.width * renderer.domElement.height) / 1e6).toFixed(2)} Mpx`,
   `Son : retard annoncé ${audio ? `${Math.round(((audio.outputLatency || 0) + (audio.baseLatency || 0)) * 1000)} ms` : 'inconnu, son pas lancé'}`, 'Le retard mesuré réunit l’écran, le doigt et le joueur : une page ne peut pas les séparer.',
   ...Object.entries(rates).map(([k, s]) => `Cadence, ${k} : ${s.line()}`),
   ...Object.entries(flights).map(([k, f]) => `Vol, ${k} : ${f.seconds.toFixed(0)} s, ${f.touches} touchers ; parcours ${f.runs.map((r) => `${r.seconds.toFixed(1)} s en ${r.touches} touchers à ${r.speed} m/s`).join(', ') || 'pas fini'}`),
-  ...fights.map(describe)].join('\n');
+  ...fights.map(describe), ...totals()].join('\n');
 $('copy').onclick = async () => { const text = report(); try { await navigator.clipboard.writeText(text); $('status').textContent = 'Mesures copiées.'; } catch { $('text').hidden = false; $('text').value = text; $('text').select(); $('status').textContent = 'Copie refusée : le texte est sélectionné ci-dessous.'; } };
 
 try {
@@ -324,5 +385,5 @@ try {
   await renderer.compileAsync(world.scene, camera); course.hoops.forEach((h) => h.position.copy(h.userData.home)); hornets.hide(); for (const h of hornets.all) h.white.visible = false; duel.lamp.visible = false; duel.sparks.clear(); layout();
   state.last = performance.now(); renderer.setAnimationLoop(frame);
   $('loading').classList.add('done');
-  globalThis.essai = { THREE, state, rules, options, world, bee, hornets, duel, DUEL, advance, startFight, course, renderer, camera, fights, flights, slot, report, get self() { return self; }, get order() { return order; }, get info() { return info; } }; // for outils/essai.mjs and the console
+  globalThis.essai = { THREE, state, rules, options, world, bee, hornets, duel, DUEL, advance, startFight, course, renderer, camera, fights, flights, slot, report, recogniser, get self() { return self; }, get order() { return order; }, get info() { return info; } }; // for outils/essai.mjs and the console
 } catch (e) { console.error(e); fail(`Le décor n’a pas pu démarrer : ${e.message}`); }

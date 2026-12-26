@@ -3,9 +3,40 @@ const HONEY = '#ffc53d', CREAM = '#fff6e0', NIGHT = '#2b1d4a', RED = '#ff8f7a', 
 export const ZONE = 36, START = 112, FINGER = 64; // optimal circle, starting circle, how far from the centre a touch still counts
 
 export function createHud(canvas) {
-  const g = canvas.getContext('2d'), words = [], lines = []; let w = 0, h = 0;
+  const g = canvas.getContext('2d'), words = [], lines = [], trail = [], marks = []; let w = 0, h = 0;
   const ring = (x, y, r, colour, width, dash = []) => { g.setLineDash(dash); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.lineWidth = width + 4; g.strokeStyle = '#2b1d4aa8'; g.stroke(); g.lineWidth = width; g.strokeStyle = colour; g.stroke(); g.setLineDash([]); };
+  /** The sign of a gesture: a dot, three dots, arrows. */
+  function sign(kind, x, y, r, colour) {
+    const dot = (a, b, q) => { g.beginPath(); g.arc(a, b, q, 0, 6.2832); g.fill(); }, arrow = (dx, dy) => { const a = x + dx * r, b = y + dy * r, q = r * 0.5; g.beginPath(); g.moveTo(x - dx * r * 0.85, y - dy * r * 0.85); g.lineTo(a, b); g.moveTo(a - dx * q + dy * q, b - dy * q + dx * q); g.lineTo(a, b); g.lineTo(a - dx * q - dy * q, b - dy * q - dx * q); g.stroke(); };
+    g.fillStyle = g.strokeStyle = colour; g.lineWidth = Math.max(3, r * 0.26); g.lineCap = g.lineJoin = 'round';
+    if (kind === 'direct') dot(x, y, r * 0.42); if (kind === 'rafale') for (const i of [-1, 0, 1]) dot(x + i * r * 0.72, y, r * 0.27);
+    if (kind === 'balayage') { arrow(1, 0); arrow(-1, 0); } if (kind === 'uppercut') arrow(0, -1); if (kind === 'pique') arrow(0, 1); g.lineCap = 'butt';
+  }
   return {
+    dim(k) { if (k > 0.01) { g.globalAlpha = k; g.fillStyle = '#1a1033'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; } },
+    /** « Enchaîne puis regarde »: four gestures in the lower third, each with the closing circle of its beat. */
+    track(beats, judged, clock, lag, { shrink, tolerance }, alpha) {
+      if (alpha < 0.02) return; const gap = Math.min(w, 480) * 0.225, y = h * 0.79, R = 31, now = beats.findIndex((b, i) => !judged[i]);
+      beats.forEach((b, i) => {
+        const x = w / 2 + (i - 1.5) * gap, left = b.at + lag - clock, m = judged[i], good = m && !m.reason, colour = !m ? CREAM : !good ? RED : m.result === 'parfait' ? HONEY : CREAM, ready = Math.abs(left) <= tolerance;
+        g.globalAlpha = alpha; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fillStyle = m?.result === 'parfait' ? '#ffc53d4d' : '#2b1d4acc'; g.fill(); ring(x, y, R, colour, 3.5); sign(b.wanted, x, y, 17, colour);
+        if (!m && left <= shrink) { g.globalAlpha = alpha * (i === now ? 1 : 0.4); ring(x, y, Math.max(8, R + ((82 - R) * left) / shrink), ready ? HONEY : CREAM, ready ? 7 : 4); }
+        if (m) { g.globalAlpha = alpha; g.textAlign = 'center'; g.font = '800 15px ui-rounded, system-ui, sans-serif'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = NIGHT; const text = !good ? 'Raté' : m.result === 'parfait' ? 'Parfait' : 'Bien'; g.strokeText(text, x, y + R + 21); g.fillStyle = colour; g.fillText(text, x, y + R + 21); }
+      }); g.globalAlpha = 1;
+    },
+    /** « Gestes »: the same circle around the hornet. Red when it attacks: that beat is a dodge. */
+    target([x, y], r, left, { shrink, tolerance }, danger, behind, armed) {
+      const ready = !behind && Math.abs(left) <= tolerance, colour = danger ? RED : CREAM, start = Math.max(r * 1.5, Math.min(r * 2.7, w * 0.47)); g.globalAlpha = behind ? 0.35 : 1;
+      if (!behind) ring(x, y, r, armed ? HONEY : colour, 3.5, danger ? [10, 8] : []); ring(x, y, Math.max(8, r + ((start - r) * left) / shrink), ready ? HONEY : colour, ready ? 8 : 4); g.globalAlpha = 1;
+    },
+    /** What gets through the stance: the gestures themselves, in a small label above the hornet. */
+    badge([x, y], stance) {
+      const signs = { garde: ['balayage', 'pique'], dessus: ['uppercut'], ouvert: ['rafale'], attaque: ['balayage'] }[stance], danger = stance === 'attaque', half = signs.length * 21 + 6, top = Math.max(100, y); g.beginPath(); g.roundRect(x - half, top - 19, half * 2, 38, 19); g.fillStyle = danger ? '#a8202fe6' : stance === 'ouvert' ? '#ffc53df2' : '#2b1d4ae0'; g.fill();
+      signs.forEach((kind, i) => sign(kind, x + (i - (signs.length - 1) / 2) * 42, top, 12, stance === 'ouvert' ? NIGHT : CREAM));
+    },
+    /** The thumb, for 150 ms: its path, then a line for a swipe or a dot for a tap. */
+    thumb([x, y], fresh) { if (fresh) trail.length = 0; trail.push({ x, y, age: 0 }); },
+    read(gesture) { marks.push({ ...gesture, age: 0 }); trail.length = 0; },
     resize(width, height, ratio) { w = width; h = height; canvas.width = w * ratio; canvas.height = h * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0); },
     clear() { g.clearRect(0, 0, w, h); },
     /** left: ms before the optimal instant, negative after it. */
@@ -24,6 +55,10 @@ export function createHud(canvas) {
     say(text, [x, y], good) { words.push({ text, x, y, good, age: 0 }); },
     tracer(from, to, slash) { lines.push({ from, to, slash, age: 0 }); },
     fade(dt) {
+      for (const list of [trail, marks]) { for (const p of list) p.age += dt; while (list.length && list[0].age > 0.15) list.shift(); }
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = CREAM; if (trail.length > 1) { g.globalAlpha = 0.6; g.lineWidth = 7; g.beginPath(); trail.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke(); }
+      for (const m of marks) { g.globalAlpha = 1 - m.age / 0.15; g.strokeStyle = g.fillStyle = HONEY; g.beginPath(); if (m.kind === 'direct' || m.kind === 'rafale') { g.arc(m.x, m.y, 17, 0, 6.2832); g.fill(); } else { g.lineWidth = 13; g.moveTo(...m.from); g.lineTo(m.x, m.y); g.stroke(); } }
+      g.globalAlpha = 1; g.lineCap = 'butt';
       for (const l of lines) {
         l.age += dt; const k = l.age / 0.3; if (k >= 1) continue; g.globalAlpha = 1 - k; g.lineCap = 'round';
         const [x, y] = l.to, [a, b] = l.from;

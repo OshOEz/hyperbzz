@@ -53,6 +53,37 @@ const STEPPER = () => {
     return { ...out, outcome: f.outcome, hits: f.hits, misses: f.misses, best: f.best, score: f.score, energy: f.energy, seconds: Math.round(f.t / 100) / 10, beats: f.log.map((q) => [Math.round(q.at * 1000) / 1000, q.place, q.err === null ? null : Math.round(q.err * 1000) / 1000]) };
   };
 };
+/** The two modes of pass 3, played with pointer events dated on the trial's own clock. `faults` is the share of beats played wrong. */
+const THUMB = () => {
+  const E = essai, el = E.renderer.domElement, random = (n) => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let queue = [], hand = random(5), faults = 0, spread = 0, seen = 0; const planned = new Set(), WAY = { balayage: [1, 0], uppercut: [0, -1], pique: [0, 1] }, WRONG = { direct: 'pique', rafale: 'uppercut', balayage: 'direct', uppercut: 'direct', pique: 'direct' };
+  const send = (type, at, x, y) => { const e = new PointerEvent(`pointer${type}`, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }); Object.defineProperty(e, 'timeStamp', { value: E.state.last + at - E.state.clock }); el.dispatchEvent(e); };
+  E.stroke = (kind, at, dir = 1) => {
+    const x = innerWidth / 2, y = innerHeight * 0.62, add = (type, t, a, b) => queue.push({ type, at: t, x: a, y: b });
+    if (WAY[kind]) { const [dx, dy] = WAY[kind].map((v) => v * 90 * dir); add('down', at, x, y); for (let i = 1; i <= 6; i++) add('move', at + i * 16, x + (dx * i) / 6, y + (dy * i) / 6); add('up', at + 110, x + dx, y + dy); }
+    else for (const i of kind === 'rafale' ? [0, 1, 2] : [0]) { add('down', at + i * 120, x, y); add('up', at + i * 120 + 60, x, y); }
+  };
+  const RIGHT = { garde: ['balayage', 'pique'], dessus: ['uppercut'], ouvert: ['rafale', 'direct', 'uppercut'], attaque: ['balayage'] };
+  E.thumbStep = (gap = 1000 / 60) => {
+    const f = E.state.fight, now = E.state.clock, play = (kind, at) => { const r = hand(), err = (hand() - 0.5) * 2 * spread, dir = hand() < 0.5 ? -1 : 1; if (r < faults / 3) return; E.stroke(r < (2 * faults) / 3 ? WRONG[kind] : kind, at + (r < faults && r >= (2 * faults) / 3 ? 210 : err), kind === 'balayage' ? dir : 1); };
+    if (f && !f.outcome && f.beats && f.phase === 'saisie' && f.exchanges !== seen) { seen = f.exchanges; for (const b of f.beats) play(b.wanted, b.at); }
+    if (f && !f.outcome && f.stance) { const z = f.zones[0]; if (z && !planned.has(z.at) && z.at - now < 90) { planned.add(z.at); const list = RIGHT[f.stance]; play(list[Math.floor(hand() * list.length)], z.at); } }
+    queue.sort((a, b) => a.at - b.at); while (queue.length && queue[0].at <= now + gap) { const q = queue.shift(); send(q.type, q.at, q.x, q.y); } E.advance(gap);
+  };
+  E.thumbBegin = (values, { miss = 0, err = 0, seed = 11 } = {}) => { faults = miss; spread = err; seen = 0; queue = []; planned.clear(); hand = random(5); E.state.rnd = random(seed); E.state.energy = 100; for (const [k, v] of Object.entries(values)) (k in E.rules ? E.rules : E.options)[k] = v; E.renderer.render = () => {}; E.startFight(); };
+  /** A whole ambush, and what the staging did meanwhile. */
+  E.thumbWhole = (values, how) => {
+    E.thumbBegin(values, how); const f = E.state.fight, out = { bad: 0, lost: 0, gone: 0, frames: 0, jolt: 0, roll: 0, fov: 0, speeds: [1, 0], phases: {}, kinds: {} }, at = new E.THREE.Vector3(); let first = null, moved = 0, act = null;
+    for (let i = 0; i < 60 * 200 && !f.outcome; i++) {
+      E.thumbStep(); if (i % 400 === 0) E.show(); const s = E.duel.state; if (!s) continue; out.frames++; out.phases[s.phase.name] = (out.phases[s.phase.name] ?? 0) + 1; if (s.act && s.act !== act) { act = s.act; out.kinds[act.kind] = (out.kinds[act.kind] ?? 0) + 1; }
+      if (![...E.camera.position.toArray(), ...E.bee.group.position.toArray(), s.psi].every(Number.isFinite)) out.bad++; at.copy(E.bee.group.position).project(E.camera); if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) out.lost++;
+      if (s.target && s.phase.name === 'melee') { at.copy(s.target.group.position).project(E.camera); if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) out.gone++; }
+      out.jolt = Math.max(out.jolt, s.jolt); out.roll = Math.max(out.roll, Math.abs(s.roll)); out.fov = Math.max(out.fov, s.fov); if (f.speed !== undefined) out.speeds = [Math.min(out.speeds[0], f.speed), Math.max(out.speeds[1], f.speed)];
+      if (i > 240) { first ??= s.psi; moved = Math.max(moved, Math.abs(Math.atan2(Math.sin(s.psi - first), Math.cos(s.psi - first)))); }
+    }
+    return { ...out, turned: moved, outcome: f.outcome, hits: f.hits, perfects: f.perfects, misses: f.misses, score: f.score, energy: f.energy, best: f.best, exchanges: f.exchanges, seconds: Math.round(f.t / 100) / 10, reasons: f.log.map((q) => q.reason ?? null).filter(Boolean), got: f.log.map((q) => q.got).filter(Boolean) };
+  };
+};
 const clean = () => { const bad = log.filter((l) => /^(error|pageerror|requestfailed)/.test(l)); assert.equal(bad.length, 0, bad.join('\n')); };
 const brief = ({ beats, ...rest }) => JSON.stringify({ ...rest, late: Math.round(rest.late), turn: Math.round(rest.turn), roll: +rest.roll.toFixed(3), fov: +rest.fov.toFixed(1), jolt: +rest.jolt.toFixed(1), cercles: beats.length });
 
@@ -87,6 +118,28 @@ const SCENARIOS = {
       assert.ok(duel.roll > 0.2 && duel.jolt > 2 && duel.fov > 75, 'roll, shake and FOV kick at work'); assert.deepEqual([calm.roll, calm.jolt, Math.round(calm.fov * 100)], [0, 0, 6000], 'nothing of them with less movement');
     }
     await run('Reine', { staging: 'duel', calm: false, foe: 'reine' }, 0.1); await run('Tempo large', { staging: 'duel', foe: 'frelons', command: 'tempo-large' }, 0.05); clean();
+  },
+  /** Pass 3: whole ambushes in the two new modes, then their pictures and their records. */
+  async passe3(p) {
+    await p.page.evaluate(STEPPER); await p.page.evaluate(THUMB);
+    const run = async (name, values, how) => { const o = await p.page.evaluate(([v, h]) => essai.thumbWhole(v, h), [values, how]), { reasons, got, ...rest } = o; console.log(name, JSON.stringify({ ...rest, instant: reasons.filter((r) => r === 'instant').length, geste: reasons.filter((r) => r === 'geste').length, bloqué: reasons.filter((r) => r === 'bloqué').length, esquives: got.filter((g) => g === 'esquive').length })); await p.page.waitForTimeout(1300); assert.equal(o.bad, 0, 'a position is not a number'); assert.ok(o.lost < o.frames * 0.02, `the bee has left the picture ${o.lost} times`); assert.ok(o.gone < o.frames * 0.02, `the hornet has left the picture ${o.gone} times`); return o; };
+    for (const style of ['enchaine', 'gestes']) {
+      const clear = await run(`${style}, sans faute`, { style, calm: false }, { err: 40 }), some = await run(`${style}, un battement sur quatre raté`, { style }, { err: 80, miss: 0.25 }), calm = await run(`${style}, moins de mouvement`, { style, calm: true }, { err: 40 });
+      assert.deepEqual([clear.outcome, clear.misses, clear.energy, clear.perfects], ['gagnee', 0, 100, clear.hits]); assert.ok(some.misses > 3 && some.reasons.includes('geste') && some.reasons.includes('instant'));
+      assert.deepEqual([calm.score, calm.hits], [clear.score, clear.hits], 'less movement changes nothing to the rules'); assert.deepEqual([calm.jolt, calm.roll, Math.round(calm.fov * 100)], [0, 0, 6000]); assert.ok(calm.turned < 0.01, `the camera has turned by ${calm.turned}`); assert.ok(clear.jolt > 2);
+      await run(`${style}, Reine`, { style, calm: false, foe: 'reine' }, { err: 60, miss: 0.1 }); for (const command of ['tempo-large', 'sans-chrono']) { const o = await run(`${style}, ${command}`, { style, foe: 'frelons', command }, { err: 40 }); assert.equal(o.outcome, 'gagnee'); } await p.page.evaluate(() => { essai.rules.command = 'rythme'; });
+    }
+    console.log(await p.page.evaluate(() => essai.report())); clean();
+  },
+  /** A contact sheet of a new mode, to look at a move: SHEET='{"values":{"style":"gestes"},"how":{"err":20},"until":"f.hits === 1","more":0,"count":8,"every":50,"name":"x"}', or a list of them. `do` is run once the moment is reached. */
+  async planche(p) {
+    await p.page.evaluate(STEPPER); await p.page.evaluate(THUMB);
+    for (const q of [JSON.parse(process.env.SHEET)].flat()) {
+      const { width = 390, count = 8, every = 50, more = 0, name = 'planche', wide = 6 } = q; await p.page.evaluate((q) => { essai.thumbBegin(q.values, q.how); const ok = new Function('s', 'f', 'E', `return ${q.until}`); for (let i = 0; i < 9000 && !ok(essai.duel.state, essai.state.fight, essai); i++) essai.thumbStep(); if (q.do) new Function('s', 'f', 'E', q.do)(essai.duel.state, essai.state.fight, essai); const to = essai.state.clock + (q.more ?? 0); while (essai.state.clock < to - 1) essai.thumbStep(); }, q);
+      const shots = []; for (let i = 0; i < count; i++) { await p.page.evaluate(async () => { essai.show(); document.querySelector('#hud').getContext('2d').getImageData(0, 0, 1, 1); for (let k = 0; k < 3; k++) await new Promise((r) => requestAnimationFrame(r)); }); shots.push((await p.page.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')); if (i < count - 1) await p.page.evaluate((ms) => { const to = essai.state.clock + ms; while (essai.state.clock < to - 1) essai.thumbStep(); }, every); }
+      const cols = Math.min(wide, count), tall = Math.round((width * 844) / 390), page = await browser.newPage({ viewport: { width: width * cols, height: tall * Math.ceil(count / cols) } }); await page.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap">${shots.map((x) => `<img width=${width} height=${tall} src="data:image/jpeg;base64,${x}">`).join('')}`); await page.waitForTimeout(200); await page.screenshot({ path: `${folder}/${name}.jpg`, type: 'jpeg', quality: 82 }); await page.close(); console.log(name, await p.page.evaluate(() => { const f = essai.state.fight; return f && JSON.stringify([f.phase ?? f.stance, f.beats?.map((b) => b.wanted), Math.round(essai.state.clock), f.hits, f.misses]); }));
+      await p.page.evaluate(() => { document.querySelector('#leave').click(); document.querySelector('#card-close').click(); });
+    } clean();
   },
   async apercu(p) { await p.shot('accueil'); await p.click('toggle-panel'); await p.page.waitForTimeout(1500); await p.shot('reglages'); console.log('largeur', await p.page.evaluate(() => [document.documentElement.scrollWidth, document.querySelector('#panel').scrollWidth, essai.info])); await p.click('toggle-panel');
     await p.set({ first: 2500, last: 2500 }); await p.click('go'); await p.page.waitForFunction(() => essai.state.fight?.zones.length === 2, null, { timeout: 60000 }); await p.page.waitForTimeout(500); await p.shot('combat'); console.log('combat', await p.page.evaluate(() => essai.info)); },
@@ -127,7 +180,7 @@ const SCENARIOS = {
 };
 let bad = 0;
 for (const [name, run] of Object.entries(SCENARIOS)) {
-  if (only.length ? !only.includes(name) : name === 'film') continue; strike.seen = [];
+  if (only.length ? !only.includes(name) : name === 'film' || name === 'planche') continue; strike.seen = [];
   const p = name === 'bureau' ? null : await open(); try { await run(p); console.log(`ok ${name}`); } catch (e) { bad++; console.log(`RATÉ ${name}: ${e.message}`); await p?.shot(`rate-${name}`).catch(() => {}); } await p?.page.close();
 }
 console.log([...new Set(log)].join('\n') || 'console: clean'); await browser.close(); process.exit(bad ? 1 : 0);

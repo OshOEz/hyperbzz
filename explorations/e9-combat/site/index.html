@@ -27,6 +27,11 @@
   <p id="chip"><b id="chip-engine">…</b> <span id="chip-fps">–</span></p>
 </header>
 <p id="combo" hidden></p>
+<div id="styles" role="group" aria-label="Mode de combat">
+  <button data-style="rythme">Rythme</button>
+  <button data-style="enchaine">Enchaîne puis regarde</button>
+  <button data-style="gestes">Gestes</button>
+</div>
 <p id="note" role="status"></p>
 
 <div id="schemes" hidden role="group" aria-label="Pilotage">
@@ -42,7 +47,9 @@
   <label class="switch"><input type="checkbox" id="anywhere">Toucher n’importe où, sans viser la zone</label>
   <label class="switch"><input type="checkbox" id="calm">Moins de mouvement : ni secousse, ni roulis, ni recul d’objectif</label>
   <label class="switch"><input type="checkbox" id="sound" checked>Son : un tic à l’instant optimal</label>
+  <label class="switch"><input type="checkbox" id="hints" checked>Aides : un signe au-dessus du frelon montre le geste qui passe (mode Gestes)</label>
   <div class="row"><button id="use-lag">Compenser mon retard</button><button id="defaults">Valeurs des règles</button></div>
+  <div id="totals"></div>
   <button id="copy" class="main wide">Copier les mesures</button>
   <p id="status" role="status"></p>
   <textarea id="text" hidden readonly rows="6" aria-label="Mesures à copier"></textarea>

@@ -14,7 +14,7 @@ export function createSparks(scene) {
     clear() { bits.length = 0; mesh.visible = false; },
     /** Directional burst: `dir` is where the blow goes, `half` the half angle of the cone in radians. */
     burst(at, dir, n, half = 0.35, speed = 13) {
-      side.set(dir.z, 0, -dir.x).normalize(); up.crossVectors(dir, side);
+      side.set(dir.z, 0, -dir.x); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize(); up.crossVectors(dir, side);
       for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.tan(half) * Math.sqrt(rnd()), go = v.copy(dir).addScaledVector(side, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r).normalize(); add({ at: at.clone().addScaledVector(side, 0.5 * (rnd() - 0.5)).addScaledVector(up, 0.9 * (rnd() - 0.5)), go: go.clone().multiplyScalar(speed * (0.2 + 0.8 * rnd())), drag: 6, fall: 0, life: 0.6 * (0.7 + 0.3 * rnd()), size: 0.05 + 0.1 * rnd(), long: 2.2, hot: true }); }
     },
     /** A body bursts: pieces of its own colours that fall, and sparks everywhere. */
