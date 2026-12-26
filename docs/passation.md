@@ -7,71 +7,157 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 
 | Étape | État |
 |---|---|
-| 1. Grandes orientations | Faites, validées par le mainteneur le 2026-12-26 |
+| 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E6 en cours, en premier : conception en brouillon, premier essai fait (4 images, 5 modèles), images rejetées par le mainteneur, essais d'abeille arrêtés. Aucun plan pour les autres |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 très avancée, choix d'OshOEz attendus. E7 bloquée |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu |
 | 8. Mode bêta semi-réaliste | À faire |
 
-Aucun code n'existe. Le dépôt contient les orientations, la présentation, les licences et
-le cadre de contribution. 13 skills three.js sont installés dans `.claude/skills/`, non
-commités (question 3 plus bas).
+L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
+du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
+
+Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient des essais
+jetables : [rendu E1](../explorations/e1-rendu/README.md),
+[tronçon E3](../explorations/e3-troncon/README.md) et
+[squelette E6](../explorations/e6-squelette/README.md).
+
+Deux travaux sont **en cours, résultat à venir** :
+
+- l'atelier 3D qui allège les modèles de Meshy (`explorations/e6-atelier/`) ;
+- un essai d'assemblage « vraie abeille + vrai tronçon de Valensole »
+  (dossier prévu : `explorations/assemblage/` ; document prévu :
+  `docs/explorations/assemblage-valensole.md`).
+
+### Où est le travail
+
+- Tout est sur la branche locale `feat/e6-meshy`, en commits séparés par sujet. **Rien n'est
+  poussé, aucune PR n'est ouverte.**
+- Les fichiers `.glb` et les dossiers `bruts/` ne sont pas dans git (choix de l'agent), en
+  attendant qu'OshOEz tranche la licence des modèles et leur rangement (questions 6 et 7).
+- Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
+- 13 skills three.js sont installés dans `.claude/skills/`, non commités (question 9).
 
 ## Prochaine action
 
-Reprendre avec le mainteneur la direction visuelle de l'abeille. Il a vu les 4 premières
-images le 2026-12-26, les a rejetées (il les trouve laides) et a demandé d'arrêter les
-essais d'abeille : **aucune génération avant sa réponse**. L'abeille « ronde et dodue »
-reste sa décision du matin, mais ce rendu ne lui plaît pas.
+**OshOEz ouvre la page de revue du matin (adresse donnée par l'agent en fin de nuit) et
+répond aux décisions.** Quelques minutes suffisent.
 
-L'exploration E6 passe toujours en premier : l'abeille et ses accessoires doivent être
-générés et téléchargés tant que l'abonnement Meshy est actif. Sa conception est en brouillon
-dans `docs/superpowers/specs/2026-12-26-e6-meshy-design.md`, sur la branche
-`feat/e6-meshy` ; le journal du premier essai est en section 7.
+Juste après, 3 minutes : lancer le banc de mesure E1 sur son téléphone, sur la
+[page privée de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le mode d'emploi
+est au début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que
+cette mesure manque.
 
-Dans l'ordre :
+Ensuite, pour l'agent :
 
-1. la direction visuelle de l'abeille ;
-2. les autres questions de la section 5 de la conception, une à la fois.
+1. inscrire les réponses dans le document d'orientations et y lever les notes « à revoir » ;
+2. reprendre les générations Meshy selon les réponses 1 à 5, tant que l'abonnement est actif ;
+3. définir les règles du jeu avec OshOEz, une question à la fois.
 
-Ne redemande pas la date de fin de l'abonnement : il est actif, et le mainteneur a demandé
-le 2026-12-26 de ne plus poser cette question.
+Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
+2026-12-26 de ne plus poser cette question.
 
-Ensuite : écrire le plan des explorations E1 à E5, E7 et E8, puis définir les règles du jeu.
+## Questions ouvertes pour OshOEz
 
-## Questions ouvertes
+Rangées par ce qu'elles bloquent, le plus urgent d'abord. Les recommandations sont des choix
+de l'agent. Le détail est dans le document cité, pas ici.
 
-1. La direction visuelle de l'abeille.
-2. Les autres questions d'E6, détaillées en section 5 de sa conception : licence des modèles
-   (CC BY 4.0 ou CC0), refus de l'entraînement de Meshy, accessoires de départ, rangement
-   des modèles.
-3. Les skills three.js, demandés par le mainteneur : le fichier de licence de l'un d'eux
-   (vitrine) contient le nom de son auteur, que la licence MIT oblige à garder alors que le
-   dépôt interdit tout nom de personne. À trancher avant de les commiter ; recommandation
-   de l'agent : l'admettre comme exception.
-4. Le téléphone le plus ancien qui doit faire tourner le jeu : il fixe le niveau de détail
-   et dit si le rendu WebGPU est la base ou un bonus.
-5. Tout ce que le document d'orientations renvoie à l'étape des règles (section 9) :
-   actions du joueur, stats, accessoires et déblocages, arrivée et saison de la lavande,
-   vitesse minimale par vent de face, définition de la nuit.
-6. L'hébergement du serveur officiel.
-7. Le mode combat : contre qui se bat-on ? Trois options et une recommandation en
-   section 6.7 du document d'orientations. Son armure est à générer avec Meshy tant que
-   l'abonnement est actif.
+### Elles bloquent les générations Meshy
+
+| # | Question | Recommandation | Détail |
+|---|---|---|---|
+| 1 | L'abeille et ses objets : jouet lisse ou facettes ? | Juger les deux posés dans un décor à facettes ; la piste de l'agent est le lisse | [Conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), section 8 |
+| 2 | Laquelle des quatre abeilles finalistes ? La choisir confirme la silhouette debout, à la place de l'abeille ronde | Piste : l'athlète, en style « jouet de créateur » | Même section |
+| 3 | Garde-t-on le squelette maison ? Et comment dort l'abeille ? | Oui, et imposer Meshy T3 à l'abeille choisie. [Page privée de l'essai](https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB) | [Squelette](explorations/e6-squelette.md), section 10 |
+| 4 | Lancer les 20 accessoires de départ (400 à 460 crédits) ? Avec quelle liste et quels noms ? | Oui, après la question 1 ; noms sans marque ; vêtements souples peints sur le corps | [Catalogue](explorations/e6-accessoires.md), section 7 |
+| 5 | Générer dès maintenant les 38 modèles du combat (environ 760 crédits) ? Et contre qui se bat-on ? | Oui, après la question 1 ; l'ordinateur d'abord, puis l'abeille d'un ami | Conception E6, section 8 ; orientations, section 6.7 |
+
+### Elles bloquent le partage du travail et E7
+
+| # | Question | Recommandation | Détail |
+|---|---|---|---|
+| 6 | Licence des modèles générés : CC BY 4.0 ou CC0 ? Et refuse-t-on l'entraînement de Meshy sur ses contenus ? | Aucune n'est écrite. La règle actuelle du dépôt est la CC BY 4.0 | Conception E6, section 5 |
+| 7 | Où ranger les modèles 3D ? | Aucune n'est écrite ; hors de git en attendant | Conception E6, section 5 |
+| 8 | L'agent peut-il lire par le web la page de référence « Weatherglass » ? Le serveur d'artefacts répond « not found », E7 n'a donc pas été menée | Oui : sans cela, E7 reste bloquée | Plus bas, « La référence visuelle » |
+| 9 | La licence d'un skill three.js (vitrine) contient le nom de son auteur, que la MIT oblige à garder et que le dépôt interdit. L'accepte-t-on ? | Oui, comme exception | Conception E6, section 5 |
+
+À régler aussi avant le premier push, sans question : `AGENTS.md` demande une commande de CI
+unique, lancée par `.githooks/pre-push`, « dès le premier code ». Les essais sont du code et
+cette commande n'existe pas encore.
+
+### Elles bloquent les règles et la première tranche
+
+| # | Question | Recommandation | Détail |
+|---|---|---|---|
+| 10 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Répondre après le banc E1 | [E1](explorations/e1-rendu.md) |
+| 11 | Quelle règle de vent, et quelle vitesse minimale ? **Les deux documents se contredisent** : E5 ne compte que la moitié du vent, entre 10 et 40 km/h ; E4 garde l'addition simple, avec un plancher de 5 km/h | Celle d'E5, plus proche de ce que font les abeilles ; son coefficient ne vient d'aucune mesure | [E5](explorations/e5-vitesse-abeille.md), section 9 ; [E4](explorations/e4-meteo.md), section 8 |
+| 12 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | E5, section 12 |
+| 13 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | E4, section 6 |
+| 14 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
+| 15 | La forme du tronçon : 2 km de large, arbres des bois plantés par le moteur, arbres isolés tirés du LiDAR plutôt que de la carte CoSIA ? | Oui aux trois ; là où le LiDAR manque, il faudra une autre source | [E3](explorations/e3-poids-troncon.md), section 9 |
+| 16 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
+
+Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
+règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
+
+### Elles attendent les extensions
+
+| # | Question | Recommandation | Détail |
+|---|---|---|---|
+| 17 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
+| 18 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
+| 19 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
+| 20 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
+
+## Ce que les résultats remettent en cause
+
+Aucune décision n'a été changée. Le document d'orientations porte une note à côté des cinq
+premiers points :
+
+1. **Le vent** : ajouter ou retirer 15 km/h exagère son effet, l'abeille compense (E5).
+2. **La durée de « plusieurs jours »** : en juin, Lyon → Valensole tient dans une journée et
+   Paris → Valensole ne compte qu'une nuit (E5).
+3. **L'abeille ronde** : OshOEz a rejeté ce rendu, les finalistes sont debout (E6).
+4. **Cacher le tracé du raccordement ne suffit pas** : le point de jonction et la distance
+   parcourue désignent une seule commune dans 89 % des cas (E8).
+5. **« Tout vient de l'IGN »** : la lavande demande le registre parcellaire (ASP et IGN), les
+   codes postaux viennent de La Poste. La licence reste la même, la Licence Ouverte (E2, E8).
+6. **Le Rayleigh scattering, « à adopter »** : un brouillard à extinction par canal donne
+   l'effet demandé en quelques instructions (E1).
+
+Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique » du
+[document E1](explorations/e1-rendu.md), section 8 du
+[squelette](explorations/e6-squelette.md) (techniques des poses), et section 2 de la
+[conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) (battement des ailes).
+
+## Ce qui n'est pas vérifié
+
+- **Rien n'a tourné sur un vrai téléphone** : ni le rendu, ni l'abeille, ni la
+  géolocalisation. Tout a été vu dans un Chromium sans écran, en rendu logiciel.
+- **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
+  hors écran.
+- **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
+  Valensole.
+- **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
+- **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui
+  le citent.
+
+Chaque document d'exploration a sa propre liste, plus complète.
 
 ## Méthode suivie jusqu'ici
 
-- Le travail passe toujours par des sous-agents ou par des tickets Escouade (consigne du
-  mainteneur du 2026-12-26).
+- Le travail passe toujours par des sous-agents ou par des tickets Escouade (consigne
+  d'OshOEz du 2026-12-26).
 - Conception par questions successives, une à la fois, chacune avec ses options et une
   recommandation. Les réponses sont inscrites dans le document d'orientations.
-- Le document a été relu par un agent tiers jouant le constructeur, puis validé par le
-  mainteneur sur une page de revue où il coche ses réponses.
-- Étape suivante prévue par cette méthode : écrire un plan d'exécution pour les
-  explorations, avant toute ligne de code.
+- Le document a été relu par un agent tiers jouant le constructeur, puis validé par OshOEz
+  sur une page de revue où il coche ses réponses.
+- Les explorations ont été menées par des sous-agents dans la nuit du 2026-12-26, chacune avec
+  son document de résultat.
+- Étape suivante prévue par cette méthode : la conception des règles du jeu, puis un plan
+  d'exécution pour la première tranche, avant tout code du jeu.
 
 ## Ce que la conception a appris
 
@@ -95,13 +181,21 @@ chiffre global du nombre de ruches déplacées n'a été trouvé.
 
 ### Les abeilles
 
-- Elles volent entre 10 et 40 °C environ, au mieux entre 20 et 30 °C.
-- La pluie et un vent au-delà de 24 km/h (15 mph) les arrêtent.
-- Elles butinent à environ 3 km de la ruche, parfois deux à trois fois plus loin.
-- La vitesse de croisière de 25 km/h est un chiffre courant qui n'a pas été confirmé par
-  une source : c'est l'objet de l'exploration E5.
+Le détail et les 28 références sont dans le [document E5](explorations/e5-vitesse-abeille.md).
 
-Sources :
+- **25 km/h est confirmé** : c'est la vitesse mesurée d'une butineuse chargée, par vent neutre
+  (28 km/h à vide).
+- Elles volent entre 10 et 40 °C environ, au mieux entre 20 et 25 °C.
+- Le vent les gêne dès 9 à 13 km/h et arrête le butinage au-delà de 24 à 34 km/h. La pluie
+  l'arrête aussi, sauf peut-être une pluie légère.
+- Contre le vent, elles accélèrent ; avec lui, elles ralentissent. Elles compensent donc au
+  moins une partie du vent.
+- Elles butinent à environ 3 km de la ruche, parfois à plus de 9 km. C'est une habitude, pas
+  une limite.
+- **La vraie fiction du jeu est l'endurance** : environ 59 km par jour pour une vraie
+  butineuse, 390 à 405 km par jour en juin dans le jeu.
+
+Sources lues avant E5 :
 
 - https://link.springer.com/10.1007/s00484-024-02824-0
 - https://extension.umaine.edu/ipm/?p=15134
@@ -114,6 +208,9 @@ partir des coordonnées : Lyon 232 km, Bordeaux 535 km, Strasbourg 543 km, Paris
 Lille 787 km, Brest 953 km. Lyon est presque exactement sur la droite Paris–Valensole
 (Paris–Lyon 392 km + Lyon–Valensole 232 km). Un tracé qui suit les vallées sera plus long.
 
+À 25 km/h, de jour et sans vent, Paris → Valensole prend 1 jour et 9 heures en juin, 2 jours
+et 8 heures en décembre, nuits comprises (E5).
+
 Un vrai hyperloop à 1 000 km/h ferait Paris–Valensole en 40 minutes : c'est pourquoi le
 tube du jeu sert à abriter et à guider l'abeille, pas à aller vite.
 
@@ -123,8 +220,19 @@ tube du jeu sert à abriter et à guider l'abeille, pas à aller vite.
   autres référentiels (BD TOPO, BD ORTHO) sous Licence Ouverte. Les mises à jour du RGE ALTI
   sont arrêtées depuis 2024, en attendant le référentiel issu du LiDAR HD. Certaines zones
   du LiDAR HD sont restreintes.
-- Non vérifié : les conditions exactes d'accès à la BD ORTHO, et la source à retenir pour
-  l'occupation du sol. C'est l'objet de l'exploration E2.
+- Tout ce qu'il faut est sous Licence Ouverte 2.0, BD ORTHO comprise, et s'appelle en ligne
+  sans compte ni clé, kilomètre par kilomètre.
+- Aucune source ne suffit pour l'occupation du sol. Proposition : BD TOPO pour l'eau, le bâti,
+  les routes et les bois, registre parcellaire (RPG) pour la lavande et les cultures. CoSIA,
+  la carte par IA de l'IGN, prend la lavande pour de la vigne.
+- Le LiDAR HD a deux trous entre Paris et Lyon (km 73 à 89 et 205 à 261) ; le RGE ALTI n'en a
+  aucun aux points testés.
+- Le plateau de Valensole est presque sec : 527 cours d'eau sur 539 y sont intermittents.
+- Un kilomètre de Valensole pèse 50 Ko compressé, pour une bande de 2 km, et se fabrique en
+  10 à 14 secondes.
+
+Le détail est dans les documents [E2](explorations/e2-donnees-ign.md) et
+[E3](explorations/e3-poids-troncon.md).
 
 Sources :
 
@@ -137,8 +245,15 @@ stylisé et qu'elles imposent une clé d'API.
 
 ### La météo
 
-Open-Meteo est la piste retenue (gratuit et sans clé, de mémoire). Ses conditions d'usage,
-ses limites et son historique n'ont pas été vérifiés : c'est l'objet de l'exploration E4.
+Open-Meteo est recommandé (choix de l'agent), avec les modèles de Météo-France : gratuit et
+sans clé, **pour un usage non commercial**, avec un lien obligatoire à côté de la météo
+affichée. Le serveur l'appelle, jamais le navigateur du joueur. Un seul appel rapporte 10 jours
+passés et 48 heures à venir, et la ligne tient dans les limites ; ce sont les raccordements qui les
+approcheraient, vers 10 000 abeilles. MET Norway sert de secours. La nuit se calcule sans
+service en ligne. L'accord explicite d'Open-Meteo pour un jeu n'a pas été
+demandé.
+
+Le détail est dans le [document E4](explorations/e4-meteo.md).
 
 ### Meshy
 
@@ -146,27 +261,35 @@ ses limites et son historique n'ont pas été vérifiés : c'est l'objet de l'ex
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Les crédits ne limitent plus les essais : 3 600 lus le 2026-12-26, dont 106 dépensés
-  depuis.
-- Les ailes de l'abeille seront animées par le code : Meshy ne squelette que les humanoïdes
-  et les animaux à quatre pattes.
-- « Smart Topology » respecte le nombre de faces demandé, mais un GLB brut pèse plus de
-  4 Mo, dont au moins 97 % de texture : il faut le réduire avant de le charger sur
-  téléphone.
+- Solde relu à 3 204 crédits dans la nuit du 2026-12-26 ; environ 3 175 attendus après le
+  dernier essai (calculé, non relu). Relis-le avant chaque lot : un écart de 50 crédits n'est
+  pas expliqué.
+- OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
+  plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
+  pilotes et un frelon adversaire.
+- Les ailes de l'abeille seront dessinées et animées par le code (choix de l'agent) : Meshy les
+  rend opaques et n'a aucune animation de vol.
+- Meshy squelette la silhouette debout, mais ce squelette lui appartient. Le squelette maison,
+  comparé sur l'athlète, se déforme mieux dans l'ensemble et se republie.
+- « Smart Topology » (T3) livre le corps en coquilles séparées, ce dont le squelette maison a
+  besoin.
+- Un GLB brut des essais pèse de 2,6 à 5,1 Mo, surtout de la texture : il faut l'alléger avant
+  de le charger sur téléphone. C'est l'objet de l'atelier en cours.
 - Les conditions de Meshy permettent de republier sous CC BY 4.0 un modèle généré sous
   formule payante. La valeur de cette licence sur un modèle peu retravaillé est incertaine.
-- Non vérifié : l'accord des modèles de Meshy avec le style à facettes, leur fluidité sur
-  téléphone, l'accroche des accessoires.
+- Non vérifié : l'accord d'une abeille lisse avec un décor à facettes, la fluidité sur
+  téléphone, l'accroche des accessoires générés par Meshy.
 
-Le détail, les tarifs, le journal et les sources sont dans la conception de l'exploration
-E6.
+Les tarifs, le journal des essais et les sources sont dans la
+[conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
 
 ### La référence visuelle « Weatherglass »
 
 Adresse : https://claude.ai/artifact/3bhygX763cPdpcHQYmfrPk
 
-Seul son code a été lu, pas son rendu à l'écran. C'est une page three.js de 1,5 Mo. On y
-trouve : ombrage à facettes (`flatShading`), couleurs portées par les sommets
+Seul son code a été lu, pendant la conception ; son rendu à l'écran n'a jamais été vu.
+L'exploration E7, qui doit la regarder tourner, n'est pas menée (question 8). C'est une page
+three.js de 1,5 Mo. On y trouve : ombrage à facettes (`flatShading`), couleurs portées par les sommets
 (`vertexColors`), objets répétés par `InstancedMesh`, matériaux à shaders pilotés par le
 temps et le vent (`uTime`, `uWind`), brouillard exponentiel (`FogExp2`), et une météo
 simulée complète : vent, nuages et leurs ombres, pluie, neige qui s'accumule, rivière qui

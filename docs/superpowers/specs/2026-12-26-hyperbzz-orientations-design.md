@@ -84,9 +84,9 @@ Hors périmètre pour l'instant :
 | Pays | France d'abord | États-Unis (plus tard) |
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
-| Durée du voyage | Plusieurs jours | Une séance de 40 min ; une saison entière |
+| Durée du voyage | Plusieurs jours (à revoir : voir [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Une séance de 40 min ; une saison entière |
 | Première ligne | Paris → Lyon → Valensole, construite depuis l'arrivée | Lyon → Valensole seul |
-| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier) | Vitesse d'un vrai hyperloop |
+| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
 | Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
@@ -104,6 +104,9 @@ Ordres de grandeur, distances en ligne droite jusqu'à Valensole : Lyon 232 km, 
 535 km, Paris 624 km, Lille 787 km, Brest 953 km. À 25 km/h de jour seulement, Paris prend
 environ 3 jours en décembre (8 h 30 de jour) et moins de 2 jours en juin. Un vent de face
 de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 40 km/h.
+
+> Effet du vent, à revoir : voir [E5](../../explorations/e5-vitesse-abeille.md)
+> (résultat du 2026-12-26, non validé).
 
 ## 5. Approches pour fabriquer le monde
 
@@ -228,6 +231,9 @@ carte publique, seules les lignes sont visibles et ouvertes à la balade ; un ra
 n'est visible que par son abeille et ses amis, sinon son tracé montrerait la commune de
 départ.
 
+> Règle insuffisante, à revoir : voir [E8](../../explorations/e8-commune-du-joueur.md)
+> (résultat du 2026-12-26, non validé).
+
 ### 6.7 Le mode combat
 
 Décidé par OshOEz le 2026-12-26 : chaque abeille peut mettre une armure de combat et se
@@ -261,7 +267,8 @@ Ce qu'on en fait dans Hyperbzz (choix de Claude) :
 - le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
   effets), pas leurs matériaux réalistes ;
 - l'armure est faite de pièces rigides séparées, accrochées à l'abeille ronde et animées
-  par le code, comme ses ailes ;
+  par le code, comme ses ailes (« ronde », à revoir : voir
+  [E6](2026-12-26-e6-meshy-design.md), résultat du 2026-12-26, non validé) ;
 - les adversaires sont des insectes, à commencer par le frelon, prédateur réel des
   abeilles.
 
@@ -296,7 +303,9 @@ Choix de Claude :
 - les documents du repo (présentation, règles de contribution) sont en français ;
 - un seul repo public pour les cinq pièces et les règles de contribution ;
 - toutes les données géographiques viennent de l'IGN (Licence Ouverte) plutôt que
-  d'OpenStreetMap, pour garder une seule obligation de licence, simple ;
+  d'OpenStreetMap, pour garder une seule obligation de licence, simple
+  (à revoir : voir [E2](../../explorations/e2-donnees-ign.md) et
+  [E8](../../explorations/e8-commune-du-joueur.md), résultats du 2026-12-26, non validés) ;
 - three.js sans surcouche, interface minimale par-dessus.
 
 ### 7.1 Vocabulaire de rendu
@@ -348,19 +357,20 @@ et vapor cone (propres aux avions à réaction).
 ## 8. Explorations et vérifications à faire en amont
 
 À la demande d'OshOEz, ces points sont levés avant de s'engager dans la construction.
-Chacun donne un résultat écrit dans le repo.
+Chacun donne un résultat écrit dans le repo. Les recommandations de ces résultats ne sont pas
+des décisions tant qu'OshOEz ne les a pas validées.
 
-| # | Question | Comment |
-|---|---|---|
-| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 |
-| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol |
-| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (estimation actuelle : 100 Ko par km) |
-| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France |
-| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin |
-| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
-| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus |
-| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main |
-| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt |
+| # | Question | Comment | État au 2026-12-26 |
+|---|---|---|---|
+| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 | Essai construit, **question ouverte** : mesure sur téléphone à faire. [Résultat](../../explorations/e1-rendu.md) |
+| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol | Terminée, à valider. [Résultat](../../explorations/e2-donnees-ign.md) |
+| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (mesuré : 50 Ko compressés pour ce kilomètre, bande de 2 km ; l'estimation de 100 Ko par km tient) | Terminée, à valider. [Résultat](../../explorations/e3-poids-troncon.md) |
+| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
+| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | En cours, choix d'OshOEz attendus. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Non menée, bloquée : la page de référence est inaccessible à l'agent sans l'accord d'OshOEz |
+| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
+| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
 
 ## 9. Ce qui reste à décider
 
