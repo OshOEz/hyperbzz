@@ -104,8 +104,7 @@ def make_ground(name, last, redo, control):
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
     # the whole line, not only the part asked: the game reads there what exists
     there, far_there = existing(tile.tiles_along(line), near), existing(far.tiles_along(line), away)
-    docs, wrong = read_tiles(there, near, tile.check)
-    wrong += read_tiles(far_there, away, far.check)[1]
+    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
     if wrong:
         sys.exit("\n".join(wrong))
     index = {"tiles": versions(there, near), "far": versions(far_there, away)}
@@ -113,8 +112,9 @@ def make_ground(name, last, redo, control):
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
-    close = set(tile.tiles_along(line, REACH))
-    found = spots(line, {key: tile.decode(doc) for key, doc in zip(there, docs) if key in close})
+    # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
+    close = existing(tile.tiles_along(line, REACH), near)
+    found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
     (folder / "emplacements.json").write_text(rows(found) + "\n")
     kinds, stops = [p["kind"] for p in found], [0, *(p["s"] for p in found), line[-1]["s"]]
     gap, start = max((b - a, a) for a, b in zip(stops, stops[1:]))
