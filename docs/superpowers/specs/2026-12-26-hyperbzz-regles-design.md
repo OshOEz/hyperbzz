@@ -108,6 +108,9 @@ Ses réponses sur la page de revue :
 | L'ouverture du jeu | Les 200 accessoires sont annoncés | 9.4 |
 | Le pack aux couleurs de Nobori Partners | Un sceau à usage unique | 9.5 |
 | Le premier chantier | La ligne d'abord, depuis Lyon | 18 |
+| Les armures | Par les rêves, selon les vraies nuits ; remplacé par son message : du butin | 9.3 |
+| Les accessoires | Des souvenirs ; remplacé par son message : du butin | 9 |
+| Le pot | Au prorata du vrai temps, un pot par abeille ; remplacé par son message : simple pour le moment | 10.4 |
 
 Quand son message et ses coches se contredisaient, le message a été suivi : les armures et les
 accessoires sont du butin, et non plus des gains de rêve ou des souvenirs ; le pot reste simple.
