@@ -27,8 +27,9 @@ def resample(points, step):
     """One point every `step` metres along the trace, plus its very end."""
     flat = [lambert93(lon, lat) for lon, lat, _ in points]
     ends = [0, *accumulate(math.dist(a, b) for a, b in zip(flat, flat[1:]))]
+    total = round(ends[-1], 1)  # rounded first: a hair over a multiple of the step would give the end twice
     out, i = [], 0
-    for s in [*range(0, math.ceil(ends[-1]), step), round(ends[-1], 1)]:
+    for s in [*range(0, math.ceil(total), step), total]:
         while i < len(points) - 2 and s > ends[i + 1]:
             i += 1
         t = min(1, (s - ends[i]) / (ends[i + 1] - ends[i]))
@@ -224,8 +225,8 @@ def rivers(line, index):
            for path in paths(f["geometry"]) for s in crossings(index, path)]
     last = {}
     for s, width, name in sorted(met, key=lambda m: m[0]):
-        # choice of the agent: arms and bends of one river count once per kilometre, at the widest
-        if name in last and s - last[name]["s"] < KM:
+        # choice of the agent: arms and bends of one river count once per kilometre, at the widest; unnamed ones are told apart
+        if name and name in last and s - last[name]["s"] < KM:
             if width > last[name]["width"]:
                 last[name] |= {"s": s, "at": s, "width": width}
             continue

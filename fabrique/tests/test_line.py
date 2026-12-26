@@ -41,6 +41,27 @@ class Resample(unittest.TestCase):
         self.assertAlmostEqual(self.points[1]["heading"], math.degrees(math.atan(math.cos(math.radians(45.005)))), delta=0.3)
         self.assertAlmostEqual(self.points[-1]["heading"], 90, delta=0.3)
 
+    def test_a_length_just_over_a_step_never_doubles_the_last_point(self):
+        flat = lambda x: patch.object(maker, "lambert93", lambda lon, lat: (lon * x, lat * x))
+        with flat(1e5):  # a flat Earth: 0.003 degrees are 300 m
+            for length in (299.97, 300, 300.03):
+                points = resample([(0, 0, "A"), (length / 1e5, 0, "B")], 100)
+                self.assertEqual([p["s"] for p in points], [0, 100, 200, 300], length)
+
+
+class Raster(unittest.TestCase):
+    def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
+        z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
+        with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):
+            for x, y in ((3000, 7000), (3012.5, 7001), (3999, 7998.5)):
+                self.assertAlmostEqual(maker.ground_at(x, y), (y - 7000) + (x - 3000) / 5)
+
+    def test_canopy_is_the_metre_under_the_point_and_20_m_where_the_lidar_is_empty(self):
+        v = [0.0] * 1000 * 1000
+        v[0], v[999 * 1000 + 2] = 7.0, -9999.0  # north-west corner; third metre of the south edge
+        with patch.object(maker, "canopy_tile", lambda x0, y0: v if (x0, y0) == (3000, 7000) else None):
+            self.assertEqual([maker.canopy_at(*p) for p in ((3000.5, 7999.5), (3002.5, 7000.5), (3002.5, 7000), (3003.5, 7000.5))], [7, 20, 20, 0])
+
 
 class Profile(unittest.TestCase):
     def test_profile_stays_clear_and_gentle_once_thinned(self):
@@ -91,6 +112,11 @@ class Places(unittest.TestCase):
         found = self.places(rivers=[river(400, "Entre 15 et 50 m"), river(900, "Plus de 50 m"), river(2500, "Entre 15 et 50 m")])
         self.assertEqual([(p["s"], p["width"], p["name"]) for p in found if p["kind"] == "water"],
                          [(900, 50, "le Fleuve"), (2500, 15, "le Fleuve")])
+
+    def test_two_unnamed_streams_stay_two_places(self):
+        stream = lambda x: ({"cpx_toponyme_de_cours_d_eau": None, "classe_de_largeur": "Entre 15 et 50 m", "position_par_rapport_au_sol": "0"},
+                            {"type": "LineString", "coordinates": [[x, -50, 0], [x, 50, 0]]})
+        self.assertEqual([p["s"] for p in self.places(rivers=[stream(400), stream(900)]) if p["kind"] == "water"], [400, 900])
 
     def test_ponds_count_by_the_length_flown(self):
         pond = lambda a, b, nature="Retenue": ({"nature": nature, "cpx_toponyme_de_plan_d_eau": None, "position_par_rapport_au_sol": "0"}, square(a, -9, b, 9))
