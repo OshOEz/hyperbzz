@@ -47,6 +47,7 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 
 ## Travailler avec le mainteneur
 
+- Le travail passe toujours par des sous-agents ou par des tickets Escouade.
 - Commence par la réponse ou la prochaine action. Sois bref.
 - Une seule question à la fois. Quand les choix se nomment, présente-les avec ce que chacun
   coûte et dis lequel tu recommandes.
