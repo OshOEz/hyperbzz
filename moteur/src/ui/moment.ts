@@ -1,4 +1,5 @@
 // The moment button: the one thing to do now (rules, section 5.4).
+import type { Rest } from '../bee/bee.ts';
 import type { State } from '../../../commun/api.ts';
 import { pointAt, type Line } from '../../../commun/line.ts';
 import { DAY, HOUR, sunTimes } from '../../../commun/sun.ts';
@@ -23,8 +24,15 @@ export function nextSunrise(line: Line, { now, sunrise, flight }: State): number
   return sunTimes(lon, lat, now + DAY).sunrise;
 }
 
-/** On the table of the terrace: one for each hour since sunrise, five at most. */
-export const emptyCups = (sunrise: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - sunrise) / HOUR)));
+/** On the table of the terrace: one for each hour of waiting, five at most. */
+export const emptyCups = (since: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - since) / HOUR)));
+
+/** How she rests, undefined in flight, and the empty cups on her table. */
+export function restOf(state: State): { rest: Rest | undefined; cups: number } {
+  const { now, waitsSince, flight: { phase } } = state;
+  if (phase !== 'resting') return { rest: phase === 'arrived' ? 'arrived' : undefined, cups: 0 };
+  return momentAction(state) === 'wake' ? { rest: 'coffee', cups: emptyCups(waitsSince, now) } : { rest: 'sleep', cups: 0 };
+}
 
 const DOUBLE = 700; // milliseconds (choix de l'agent)
 /** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. The end of a double touch does not do the next thing. */

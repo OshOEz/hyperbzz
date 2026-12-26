@@ -41,12 +41,13 @@ export function createWorld({ store, source, now, pace = 1, line }: { store: Sto
     return { ...bee, flight: step.flight };
   }
   function describe(hive: number, t: number): State {
-    const { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
+    const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
+    const waitsSince = flight.stage ? sunrise : Math.max(sunrise, bornAt); // before her first take-off, the row still has the instant of her birth
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: store.tookOffAt(id) ?? flight.wokenAt, // the first step has yet to write the event
-      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, lostKm: lostKm(line, flight, t),
+      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince, lostKm: lostKm(line, flight, waitsSince, t),
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };

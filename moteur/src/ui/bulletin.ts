@@ -5,6 +5,7 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Line } from '../../../commun/line.ts';
 import { DAY, HOUR } from '../../../commun/sun.ts';
 import { clock, duration, type Language } from './format.ts';
+import { emptyCups } from './moment.ts';
 
 type Side = 'push' | 'brake' | 'none';
 const sideOf = (along: number): Side => (along >= 0.5 ? 'push' : along <= -0.5 ? 'brake' : 'none');
@@ -17,6 +18,13 @@ export function windRuns(wind48: State['wind48']): { side: Side; from: number; t
     if (last?.side === side) last.to = t + HOUR; else runs.push({ side, from: t, to: t + HOUR });
   }
   return runs;
+}
+
+/** What the wait has cost, since sunrise or since a birth in daylight. Nothing in the first hour after a birth: no cup is empty yet (choix de l'agent). */
+export function waitWords(texts: Texts, lang: Language, line: Line, { now, sunrise, sunset, waitsSince, flight }: State): string {
+  const born = waitsSince > sunrise;
+  if (born && !emptyCups(waitsSince, now)) return t(texts, 'bulletin.first', { time: clock(sunset, lang).replaceAll(' ', '\u00a0') });
+  return t(texts, born ? 'bulletin.waits' : 'bulletin.late', { time: duration(now - waitsSince), km: lostKm(line, flight, waitsSince, now) });
 }
 
 const COLUMN = 7, AXIS = 46, TALLEST = 28; // in the drawing, which is as wide as 48 hours
@@ -46,9 +54,9 @@ export function createBulletin(texts: Texts, lang: Language, line: Line, openNum
   return {
     panel,
     show(state) {
-      const { now, pseudo, sister, flight, sunrise, sunset, wind48, forecast: { landsAt, landsS } } = state, hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
+      const { now, pseudo, sister, flight, wind48, forecast: { landsAt, landsS } } = state, hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
       write(hive, say(sister > 1 ? 'sister' : 'hive', { pseudo, sister }));
-      write(late, flight.stage ? say('late', { time: duration(now - sunrise), km: lostKm(line, flight, now) }) : say('first', { time: hour(sunset) }));
+      write(late, waitWords(texts, lang, line, state));
       write(left, landsS < line.length ? say('left', { time: duration(landsAt - now), km: Math.round((landsS - flight.s) / 1000) }) : say('reach', { time: hour(landsAt) }));
       if (drawn === wind48) return;
       drawn = wind48;

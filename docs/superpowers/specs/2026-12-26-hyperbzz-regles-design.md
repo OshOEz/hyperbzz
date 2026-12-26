@@ -197,6 +197,7 @@ La fiction, en trois phrases (Agent) :
 | Au coucher du soleil, l'abeille se pose seule | OshOEz ; cadrage §4 |
 | Le matin, elle ne repart pas sans le joueur. Il doit se reconnecter : c'est **le Réveil** | OshOEz |
 | S'il se reconnecte plus tard, elle repart à ce moment-là. Le temps écoulé depuis le lever du soleil est perdu | OshOEz |
+| Le premier matin compte comme les autres : l'attente commence au lever du soleil, ou à sa naissance si elle est née plus tard. Pour une sœur, sa naissance est l'instant où elle est envoyée | Agent |
 | Tant qu'elle attend le Réveil, on la voit prendre un café sur la terrasse d'un petit chalet (section 5.8) | OshOEz |
 | Le Réveil est possible du lever au coucher du soleil. Aucun départ ne se programme la veille | Agent (lecture de sa règle) |
 | Une fois réveillée, elle vole jusqu'au coucher du soleil, ou jusqu'à ce que l'énergie manque (section 8.3). On ne la rappelle pas | Agent ; énergie : OshOEz |

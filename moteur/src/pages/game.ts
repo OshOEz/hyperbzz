@@ -14,7 +14,7 @@ import { createButtons } from '../ui/buttons.ts';
 import { createCredits, createSheet } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
-import { createMoment, emptyCups, momentAction, nextSunrise, type MomentAction } from '../ui/moment.ts';
+import { createMoment, momentAction, nextSunrise, restOf, type MomentAction } from '../ui/moment.ts';
 
 const LINE = 'lignes/lyon-valensole';
 /** What the page shows for each thing to do: style.css reads it on the body. */
@@ -84,17 +84,15 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
           moment.show('', false);
           return { s: 0, t: localNow, weather: CALM, rest: sleepsUntil() ? 'sleep' : 'coffee' };
         }
-        const { flight, weather, speed, forecast, sunrise } = state, reading = { serverNow: state.now, receivedAt: localNow, flight, speed, landsAt: forecast.landsAt };
+        const { flight, weather, speed, forecast } = state, reading = { serverNow: state.now, receivedAt: localNow, flight, speed, landsAt: forecast.landsAt };
         deck.show(reading, { weather, stagesLeft: forecast.stagesLeft }, localNow);
         if (action === 'wake') bulletin.show(state);
         if (action === 'sister') arrival.show(state);
         moment.show(!action || (action === 'vision' && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {}), busy);
-        const waits = momentAction(state);
         return {
           s: liveS(reading, localNow, line), t: state.now, weather, speed,
           air: state.pace === 1 ? undefined : localNow, // in a trial the clouds would race
-          rest: flight.phase === 'flying' ? undefined : flight.phase === 'arrived' ? 'arrived' : waits === 'wake' ? 'coffee' : 'sleep',
-          cups: flight.stage && waits === 'wake' ? emptyCups(sunrise, state.now) : 0, // before her first take-off she has not waited since the morning
+          ...restOf(state),
         };
       },
     },

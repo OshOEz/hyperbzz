@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import test, { after, mock } from 'node:test';
 import type { State } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
-import { HOUR } from '../commun/sun.ts';
+import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { createHttp } from './http.ts';
 import { openStore } from './store.ts';
@@ -14,8 +14,8 @@ const PEPPER = 'a pepper for the tests, long enough', MORNING = Date.parse('2026
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'short', version: 3, length: 50_000, points: [end(0, 4.832, 45.7578), end(50_000, 5.1, 45.35)] }; // two hours of flight
 
-async function setup() {
-  const clock = { t: MORNING }, now = () => clock.t, store = openStore(':memory:');
+async function setup(t = MORNING) {
+  const clock = { t }, now = () => clock.t, store = openStore(':memory:');
   const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
   const server = createHttp({ store, world: createWorld({ store, source, now, random: Math.random, line }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -85,4 +85,31 @@ test('a birth over the hive of this phone asks first', async () => {
   assert.equal(other.status, 201);
   assert.notEqual(other.body.secret, secret);
   assert.equal((await call('GET', 'state', { cookie })).body.pseudo, 'Miellette'); // the first number still opens the first hive
+});
+test('she waits since sunrise, or since her birth when it came later; the next stage has nothing left of it', async () => {
+  const riseOn = (day: string) => sunTimes(4.832, 45.7578, Date.parse(`${day}T12:00Z`)).sunrise, near = (a: number, b: number) => assert.ok(Math.abs(a - b) <= 1, `${a}, expected ${b}`);
+  const night = await setup(Date.parse('2026-06-20T21:00Z')), read = async ({ call, cookie }: typeof night) => (await call('GET', 'state', { cookie })).body;
+  assert.equal((await read(night)).lostKm, 0);
+  night.clock.t = Date.parse('2026-06-21T09:00Z'); // 11 in the morning
+  const morning = await read(night);
+  assert.equal(morning.waitsSince, riseOn('2026-06-21'));
+  near(morning.lostKm, (night.clock.t - morning.waitsSince) / HOUR * 25);
+
+  const day = await setup(); day.clock.t += 2 * HOUR;
+  assert.deepEqual([(await read(day)).waitsSince, (await read(day)).lostKm], [MORNING, 50]);
+  day.clock.t = Date.parse('2026-06-22T07:00Z'); // nobody woke her: a new day, a new wait
+  assert.equal((await read(day)).waitsSince, riseOn('2026-06-22'));
+
+  day.clock.t = Date.parse('2026-06-22T18:30Z'); await day.wake(); // an hour before sunset: she lands on her way
+  day.clock.t = Date.parse('2026-06-23T07:00Z');
+  const second = await read(day);
+  assert.deepEqual([second.flight.phase, second.flight.stage], ['resting', 1]);
+  assert.equal(second.waitsSince, second.sunrise);
+
+  await day.wake(); day.clock.t = Date.parse('2026-06-23T20:00Z'); // she has arrived; her sister is sent in the evening
+  assert.equal((await day.sister()).status, 200);
+  day.clock.t = Date.parse('2026-06-24T09:00Z');
+  const sister = await read(day);
+  assert.deepEqual([sister.sister, sister.waitsSince], [2, riseOn('2026-06-24')]);
+  near(sister.lostKm, (day.clock.t - sister.waitsSince) / HOUR * 25);
 });

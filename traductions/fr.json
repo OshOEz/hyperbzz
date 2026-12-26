@@ -169,6 +169,7 @@
   "bulletin.hive": "Ruchée de {pseudo}",
   "bulletin.sister": "Sœur n° {sister}, ruchée de {pseudo}",
   "bulletin.late": "Le soleil est levé depuis {time}. {km} km de vol perdus.",
+  "bulletin.waits": "Elle attend depuis {time}. {km} km de vol perdus.",
   "bulletin.first": "Son premier départ. Le soleil se couche à {time}.",
   "bulletin.wind": "Le vent sur sa route, heure par heure",
   "bulletin.noWind": "Pas de prévision de vent pour l’instant.",
