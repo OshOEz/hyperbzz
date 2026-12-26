@@ -2,7 +2,7 @@ import type { Line } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import en from '../../traductions/en.json' with { type: 'json' };
 import fr from '../../traductions/fr.json' with { type: 'json' };
-import { BEE_SPEED, JULY, LAST_KILOMETRES, type Director } from './bench.ts';
+import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, type Director } from './bench.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type Moment } from './scene/scene.ts';
 import { bindTouch } from './touch.ts';
@@ -70,7 +70,8 @@ async function play(line: Line, director: Director): Promise<void> {
 say('scene.loading');
 try {
   const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
-  await play(line, wander(line));
+  const page = query.get('page') ?? (import.meta.env.MODE === 'page' ? 'mesure' : ''); // a private page may not get a query string
+  await play(line, page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');
