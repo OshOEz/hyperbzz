@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par le mainteneur le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | À faire : aucun plan n'est encore écrit |
+| 3. Explorations E1 à E8 | E6 en cours, en premier : conception en brouillon, rien n'est encore généré. Aucun plan pour les autres |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions, puis mode bêta semi-réaliste | À faire |
@@ -19,16 +19,29 @@ le cadre de contribution.
 
 ## Prochaine action
 
-Poser au mainteneur la question restée sans réponse : **quand son abonnement Meshy
-s'arrête-t-il ?** La réponse fixe l'ordre de la suite :
+Le mainteneur a répondu le 2026-12-26 : son abonnement Meshy s'arrête **dans moins d'un
+mois**. L'exploration E6 passe donc en premier : choisir l'abeille et ses accessoires, tout
+générer et tout télécharger avant la fin.
 
-- si c'est dans les prochaines semaines, commencer par choisir l'abeille et ses
-  accessoires, pour tout générer et télécharger à temps (exploration E6 en premier) ;
-- sinon, écrire le plan des explorations E1 à E8, puis définir les règles du jeu.
+Sa conception est en brouillon dans
+`docs/superpowers/specs/2026-12-26-e6-meshy-design.md`, sur la branche `feat/e6-meshy`.
+Décidé le 2026-12-26 : le mainteneur génère lui-même dans l'application web de Meshy
+(l'agent lui écrit chaque consigne et ses réglages), sa formule est Pro, et l'abeille est
+ronde et dodue. Rien n'a encore été généré.
+
+Dans l'ordre :
+
+1. écrire pour le mainteneur le premier essai (section 3 de la conception) : la consigne de
+   l'abeille et les trois réglages à lancer ;
+2. lui redemander la date exacte de fin de l'abonnement et ses crédits restants ;
+3. reprendre les autres questions de la section 5 de la conception, une à la fois.
+
+Ensuite : écrire le plan des explorations E1 à E5, E7 et E8, puis définir les règles du jeu.
 
 ## Questions ouvertes
 
-1. La date de fin de l'abonnement Meshy (ci-dessus).
+1. La date exacte de fin de l'abonnement Meshy et les crédits restants (la formule est
+   Pro).
 2. Le téléphone le plus ancien qui doit faire tourner le jeu : il fixe le niveau de détail
    et dit si le rendu WebGPU est la base ou un bonus.
 3. Tout ce que le document d'orientations renvoie à l'étape des règles (section 9) :
@@ -38,6 +51,8 @@ s'arrête-t-il ?** La réponse fixe l'ordre de la suite :
 
 ## Méthode suivie jusqu'ici
 
+- Le travail passe toujours par des sous-agents ou par des tickets Escouade (consigne du
+  mainteneur du 2026-12-26).
 - Conception par questions successives, une à la fois, chacune avec ses options et une
   recommandation. Les réponses sont inscrites dans le document d'orientations.
 - Le document a été relu par un agent tiers jouant le constructeur, puis validé par le
@@ -118,8 +133,12 @@ ses limites et son historique n'ont pas été vérifiés : c'est l'objet de l'ex
   l'abonnement.
 - Les modèles générés par l'API sont effacés des serveurs au bout de 3 jours : il faut en
   garder une copie locale.
-- Non vérifié : l'animation des ailes, le poids des modèles sur téléphone, leur accord avec
-  le style à facettes. C'est l'objet de l'exploration E6.
+- Meshy ne squelette que les humanoïdes et les animaux à quatre pattes : les ailes de
+  l'abeille seront animées par le code, pas par Meshy.
+- Le détail de ce que dit la documentation (réglages, crédits, licence) est dans la
+  conception de l'exploration E6.
+- Non vérifié : le poids des modèles sur téléphone, leur accord avec le style à facettes,
+  le droit de republier sous CC BY 4.0 un modèle généré sous formule payante.
 
 Sources :
 
