@@ -1,0 +1,35 @@
+// Starts the server: `node --env-file=.env serveur/main.ts`. Its settings are described in .env.exemple.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Line } from '../commun/line.ts';
+import { MINUTE } from '../commun/sun.ts';
+import { createHttp } from './http.ts';
+import { openStore } from './store.ts';
+import { openMeteo, recorded } from './weather.ts';
+import { createWorld } from './world.ts';
+
+function refuse(reason: string): never {
+  console.error(reason);
+  process.exit(1);
+}
+
+const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_PORT: port, HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, NODE_ENV } = process.env;
+if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
+if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');
+if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
+if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
+
+const start = Date.now(), now = () => Math.floor(start + (Date.now() - start) * Number(speed || 1));
+const line: Line = JSON.parse(readFileSync(join(import.meta.dirname, '../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8'));
+const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
+const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, random: Math.random, line });
+
+// This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
+const server = createHttp({ store, world, pepper, now }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
+
+/** Real minutes, whatever the speed. The next one starts when this one is over. */
+async function tick(): Promise<void> {
+  try { await world.tick(); } catch (error) { console.error(`tick: ${(error as Error).stack}`); }
+  setTimeout(tick, MINUTE);
+}
+void tick();
