@@ -115,11 +115,14 @@ test('behind the front, each player is counted at the address the front gives', 
   assert.deepEqual([await guess('2001:db8:1:2::ff'), await guess('2001:db8:1:3::1')], [429, 401]);
 });
 test('a front that gives no readable address: everybody shares one count, nobody chooses his own', async () => {
-  const { call } = await setup(':memory:', { front: '127.0.0.1' });
+  const log = mock.method(console, 'error', () => {}), { call } = await setup(':memory:', { front: '127.0.0.1' });
   const guess = async (headers: Record<string, string>) => (await call('POST /api/session', wrong(1), headers)).status;
   const unreadable = [undefined, '', ' ', 'unknown', '203.0.113.7,', '203.0.113.7, x', '203.0.113.7:4711', '[2001:db8::1]', '999.1.1.1', '203.0.113.7 203.0.113.8'];
   for (const value of unreadable) assert.equal(await guess(value === undefined ? {} : { 'X-Forwarded-For': value }), 401, value);
   assert.deepEqual([await guess({ 'X-Forwarded-For': 'other' }), await guess({}), await guess({ 'X-Forwarded-For': '203.0.113.7' })], [429, 429, 401]);
+  assert.equal(log.mock.callCount(), 1); // the maintainer is told once, without any address
+  assert.match(String(log.mock.calls[0].arguments), /^[^\d]*X-Forwarded-For[^\d]*$/);
+  log.mock.restore();
 });
 test('the header is ignored without a trusted front, or from anybody else', async () => {
   for (const front of [undefined, '127.0.0.9']) {
@@ -129,12 +132,18 @@ test('the header is ignored without a trusted front, or from anybody else', asyn
   }
 });
 test('only small JSON gets in', async () => {
-  const { call } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
+  const { call, port } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
   assert.equal(await status('{"pseudo":"Miellette"}', 'text/plain'), 415);
   assert.equal(await status('{"pseudo":"Miellette"}', 'application/json; charset=utf-8'), 201);
   for (const body of ['', '{"pseudo":', 'null', '[]', '"Miellette"', '{"pseudo":7}']) assert.equal(await status(body), 400, body);
   const padded = (size: number) => '{"pseudo":"Miellette"}'.padEnd(size);
-  assert.deepEqual([await status(padded(4096)), await status(padded(4097)), await status(padded(3_000_000))], [201, 413, 413]);
+  assert.deepEqual([await status(padded(4096)), await status(padded(4097))], [201, 413]);
+  // Three megabytes are announced, and refused before they come: this client sends no more until it has read the answer.
+  const large = open({ port, method: 'POST', path: '/api/hive', headers: { ...JSON_TYPE, 'Content-Length': 3_000_000 } }).on('error', () => {});
+  large.write(padded(5000));
+  const [response] = await once(large, 'response');
+  assert.deepEqual([response.statusCode, response.headers.connection], [413, 'close']);
+  large.destroy();
 });
 test('a pseudo: 1 to 24 characters, none that hides or reorders', async () => {
   const { call } = await setup(), pseudo = async (pseudo: string) => (await call('POST /api/hive', { pseudo })).status;
@@ -192,6 +201,16 @@ test('the server refuses to start without a pepper, or with the settings of a tr
   assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
+  for (const OPEN_METEO_URL of ['https://user:a-key@meteo.example/v1/forecast', 'https://a-key@meteo.example/v1', 'a-key']) {
+    const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
+    assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
+  }
+  const database = join(folder, 'other-line.sqlite'), store = openStore(database), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
+  store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
+  store.addHive('resting', 'Miellette', 99, flight);
+  store.close();
+  const other = start({ HYPERBZZ_PEPPER, HYPERBZZ_DB: database });
+  assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.0/8']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_SPEED of ['fast', '0', '-1']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SCENARIO, HYPERBZZ_SPEED }), /HYPERBZZ_SPEED/);
 });

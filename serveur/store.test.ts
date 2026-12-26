@@ -31,6 +31,13 @@ test('a stored sample is never rewritten', () => {
   assert.throws(() => store.addSample(bee, { ...sample, s: 9 }), /UNIQUE/);
   assert.deepEqual(store.samples(bee), [sample]);
 });
+test('the lines still being flown, without those of the bees that have arrived', () => {
+  const store = openStore(':memory:');
+  assert.deepEqual(store.linesFlown(), []);
+  store.addHive('a', 'Miellette', 2, newborn); store.addHive('b', 'Miellette', 2, flying); store.addHive('c', 'Miellette', 1, flying);
+  store.addHive('d', 'Miellette', 7, { ...flying, phase: 'arrived' });
+  assert.deepEqual(store.linesFlown(), [1, 2]);
+});
 test('a step is written whole, or not at all', () => {
   const store = openStore(':memory:'), hive = store.addHive('hash', 'Miellette', 1, newborn), { id } = store.bee(hive), wake = { kind: 'wake', t: T, s: 0 } as const;
   assert.deepEqual(store.flying(), []);

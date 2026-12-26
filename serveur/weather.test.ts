@@ -8,12 +8,12 @@ import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import { CALM, parseOpenMeteo, type WeatherSeries } from '../commun/weather.ts';
 import answer from './scenarios/vent-de-face.json' with { type: 'json' };
 import { openStore } from './store.ts';
-import { openMeteo, recorded, weatherCache } from './weather.ts';
+import { openMeteo, recorded, takeSpent, weatherCache } from './weather.ts';
 
 // A stand-in for Open-Meteo.
-let status = 200, body: unknown = answer;
+let status = 200, body: unknown = answer, cost: Record<string, string> = {};
 const asked: string[] = [];
-const service = createServer((request, response) => { asked.push(request.url!); response.writeHead(status).end(JSON.stringify(body)); }).listen(0, '127.0.0.1');
+const service = createServer((request, response) => { asked.push(request.url!); response.writeHead(status, cost).end(JSON.stringify(body)); }).listen(0, '127.0.0.1');
 await once(service, 'listening');
 after(() => { service.close(); service.closeAllConnections(); });
 process.env.OPEN_METEO_URL = `http://127.0.0.1:${(service.address() as AddressInfo).port}/v1/forecast`;
@@ -27,6 +27,14 @@ test("the call is E4's, for the cell and nothing else", async () => {
     latitude: '45.7', longitude: '4.9', models: 'meteofrance_seamless', past_hours: '240', forecast_hours: '48', timezone: 'UTC',
     hourly: 'temperature_2m,precipitation,snowfall,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code',
   });
+});
+test('what the service counts is added up, a refused call too', async () => {
+  takeSpent();
+  await openMeteo('45.7,4.9'); // no header: one call
+  cost = { 'X-RateLimit-Cost': '2.5' }; await openMeteo('45.7,4.9');
+  status = 429; await assert.rejects(openMeteo('45.7,4.9'));
+  status = 200; cost = {};
+  assert.deepEqual([takeSpent(), takeSpent()], [{ calls: 3, cost: 6 }, { calls: 0, cost: 0 }]);
 });
 test('a key goes with the call, never into an error', async () => {
   process.env.OPEN_METEO_KEY = 'a-key';
@@ -107,7 +115,7 @@ test('service down: it is left alone for five minutes, and the last forecast sta
   await cache.load(cells); await cache.load(cells);
   assert.equal(calls.length, 5); // the first five failed: the seven others were not tried
   assert.ok(cells.every(cell => cache.at(cell, t)));
-  assert.equal(log.mock.callCount(), 5);
+  assert.equal(log.mock.callCount(), 1); // the same fault, five cells
   t += 5 * MINUTE; down.clear();
   await cache.load(cells);
   assert.equal(calls.length, 17);

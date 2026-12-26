@@ -4,6 +4,7 @@ import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from
 import { pointAt, type Line } from '../commun/line.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
+import { createLog } from './log.ts';
 import type { Bee, Store } from './store.ts';
 import { weatherCache, type WeatherSource } from './weather.ts';
 
@@ -21,18 +22,28 @@ export interface World {
 
 const STEP = 10; // metres between two looks at the cell
 const WIND_HOURS = 48;
+const PATIENCE = 6000, STOPPED = HOUR; // milliseconds, choix de l'agent: one group of calls that gives no answer, and a little more; a bee this late: the server was stopped
 const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, energy: 100 });
 
 /** `random` serves the draws of the next lots. `pace`: how many times faster than real `now` runs. */
 export function createWorld({ store, source, now, pace = 1, line }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line }): World {
-  const weather = weatherCache({ store, source, now });
+  const weather = weatherCache({ store, source, now }), log = createLog();
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
   // Every cell of the line, with the last metre where she is in it.
   const lastMetre = new Map<string, number>();
   for (let s = 0; s <= line.length + STEP; s += STEP) { const { lon, lat } = pointAt(line, s); lastMetre.set(cellOf(lon, lat), s + STEP); }
   // Up to the end of the line: with the wind in her back she can reach it in a day, and `forecast` looks further than the stage.
-  const load = (hive: number) => { const { s } = store.bee(hive).flight; return weather.load([...lastMetre].filter(([, last]) => last >= s).map(([cell]) => cell)); };
+  const ahead = (s: number) => [...lastMetre].filter(([, last]) => last >= s).map(([cell]) => cell);
+  /** For a player: whoever has a forecast has it at once, and the next one comes behind. */
+  async function ready(hive: number): Promise<void> {
+    const { flight } = store.bee(hive), cells = ahead(flight.s), t = now(), loading = weather.load(cells), known = cells.every(cell => weather.at(cell, t));
+    if (flight.phase === 'flying') { if (!known || t - flight.t > STOPPED) await loading; return; } // her journey is about to be written for good
+    if (known) return;
+    let timer: ReturnType<typeof setTimeout>;
+    await Promise.race([loading, new Promise<void>(done => { timer = setTimeout(done, PATIENCE); })]);
+    clearTimeout(timer!);
+  }
 
   // Below, nothing waits: two requests on the same hive never mix.
   function catchUp(hive: number, t: number): Bee {
@@ -58,26 +69,26 @@ export function createWorld({ store, source, now, pace = 1, line }: { store: Sto
     async tick() {
       for (const hive of store.flying()) {
         try {
-          await load(hive);
+          await weather.load(ahead(store.bee(hive).flight.s));
           catchUp(hive, now());
-        } catch (error) { console.error(`tick, hive ${hive}: ${(error as Error).stack}`); } // the others fly on
+        } catch (error) { log(`tick: ${(error as Error).message}`, `tick, hive ${hive}: ${(error as Error).stack}`); } // the others fly on
       }
     },
     async state(hive) {
-      await load(hive);
+      await ready(hive);
       return describe(hive, now());
     },
     async wake(hive) {
-      await load(hive);
+      await ready(hive);
       const t = now(), bee = catchUp(hive, t), woken = wake(line, bee.flight, t);
       if ('flight' in woken) store.save(bee.id, { flight: woken.flight, samples: [], events: [] });
       return describe(hive, t);
     },
     async sister(hive) {
-      await load(hive);
+      await ready(hive);
       const t = now(), { sister, flight } = catchUp(hive, t), sent = flight.phase === 'arrived';
       if (sent) store.addBee(hive, sister + 1, line.version, newborn(t));
-      await load(hive); // the new one is back at the start: the cells of the whole line
+      await ready(hive); // the new one is back at the start: the cells of the whole line
       return { sent, state: describe(hive, now()) };
     },
   };

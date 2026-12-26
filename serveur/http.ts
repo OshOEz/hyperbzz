@@ -2,6 +2,7 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
+import { createLog, type Log } from './log.ts';
 import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
 import type { Site } from './static.ts';
 import type { Store } from './store.ts';
@@ -49,18 +50,20 @@ export function networkOf(address: string): string {
  * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
  * address: a count shared by all rather than one that a player chooses (choix de l'agent).
  */
-function addressOf(request: IncomingMessage, front: string): string {
+function addressOf(request: IncomingMessage, front: string, log: Log): string {
   const direct = (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
   if (!front || direct !== front) return direct;
   const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
-  return isIP(last) ? last : direct;
+  if (isIP(last)) return last;
+  log('front: no address', 'front: its X-Forwarded-For gives no address, so all its players share the same limits');
+  return direct;
 }
 
 /** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
-function limiter(now: () => number, front: string): (request: IncomingMessage) => void {
+function limiter(now: () => number, front: string, log: Log): (request: IncomingMessage) => void {
   const seen = new Map<string, number[]>(); // the least recent network first
   return request => {
-    const since = now() - HOUR, network = networkOf(addressOf(request, front));
+    const since = now() - HOUR, network = networkOf(addressOf(request, front, log));
     for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
     const recent = (seen.get(network) ?? []).filter(t => t > since);
     if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
@@ -74,7 +77,7 @@ type Parts = { store: Store; world: World; pepper: string; now: () => number; fr
  * `site`: the files of the game. Without it, only the routes of the API answer.
  */
 export function createHttp({ store, world, pepper, now, front = '', site }: Parts): Server {
-  const countHive = limiter(now, front), countGuess = limiter(now, front), countSister = limiter(now, front);
+  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log);
 
   /** The player behind the cookie, null without one. */
   function known(request: IncomingMessage): { secret: string; hive: number } | null {
@@ -127,7 +130,7 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
       if (!handle) throw new Refused(404, 'not-found');
       answer = await handle(request);
     } catch (error) {
-      if (!(error instanceof Refused) && error !== request.errored) console.error(`${route}: ${(error as Error).stack}`); // only a known route or a file that exists gets here: nothing of the player's is in it
+      if (!(error instanceof Refused) && error !== request.errored) log(handle ? `${route}: ${(error as Error).message}` : `a file: ${(error as NodeJS.ErrnoException).code}`, `${route}: ${(error as Error).stack}`); // only a known route or a file that exists gets here: nothing of the player's is in it
       if (request.socket.destroyed) return; // the player left before the end
       answer = error instanceof Refused ? { status: error.status, body: { error: error.message } } : { status: 500, body: { error: 'server' } };
     }

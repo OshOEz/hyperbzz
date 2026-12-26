@@ -102,6 +102,53 @@ test('one fetch per cell every three hours', async () => {
   await readsDuring(179 * MINUTE); assert.equal(source.calls(START), 1);
   await readsDuring(2 * MINUTE); assert.equal(source.calls(START), 2); // a resting bee, watched, still in that cell
 });
+/** A source that answers only when `release` is called, unless `fast`. */
+function slow() {
+  const source = { fast: true, wind: 0, waiting: [] as (() => void)[], release: () => { source.fast = true; source.waiting.splice(0).forEach(go => go()); } };
+  const ask = async (cell: string): Promise<WeatherSeries> => {
+    if (!source.fast) await new Promise<void>(go => { source.waiting.push(go); });
+    return { cell, start: MIDNIGHT - 10 * 24 * HOUR, hours: Array(400).fill({ ...CALM, windSpeed: source.wind, windFrom: 337 }) };
+  };
+  return Object.assign(source, { ask });
+}
+const pending = (promise: Promise<unknown>) => Promise.race([promise.then(() => false), new Promise(done => { setImmediate(() => setImmediate(done, true)); })]);
+
+test('a slow weather service holds back nobody who has a forecast', async () => {
+  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), world = createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line });
+  const [resting, flying] = [world.create('a', 'Miellette'), world.create('b', 'Butineuse')];
+  await world.wake(flying);
+  for (let i = 0; i < 179; i++) { clock.t += MINUTE; await world.tick(); }
+  clock.t += MINUTE; weather.fast = false; weather.wind = 20; // three hours: every cell is due
+  const ticking = world.tick();
+  for (const hive of [resting, flying]) assert.equal((await world.state(hive)).weather.windSpeed, 0); // the last forecast, at once
+  assert.ok(weather.waiting.length > 0); // and the next one is on its way
+  weather.release(); await ticking;
+  assert.equal(Math.round((await world.state(resting)).weather.windSpeed), 20);
+});
+test('the first weather of all: a player waits six seconds at most, and the rest comes behind', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const weather = slow(), world = createWorld({ store: openStore(':memory:'), source: weather.ask, now: () => MORNING, random: Math.random, line }), hive = world.create('hash', 'Miellette');
+  weather.fast = false; weather.wind = 20;
+  const first = world.state(hive);
+  assert.equal(await pending(first), true);
+  mock.timers.tick(5999); assert.equal(await pending(first), true);
+  mock.timers.tick(1);
+  const { flight, weather: sky, wind48 } = await first;
+  assert.deepEqual([flight.phase, sky, wind48], ['resting', CALM, []]);
+  weather.release(); mock.timers.reset();
+  await new Promise(done => setTimeout(done, 20));
+  assert.equal(Math.round((await world.state(hive)).weather.windSpeed), 20);
+});
+test('a journey is never written from a weather that is on its way', async () => {
+  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), open = () => createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line });
+  const world = open(), hive = world.create('hash', 'Miellette');
+  await world.wake(hive);
+  clock.t += 5 * HOUR; weather.fast = false; weather.wind = 20; // the server stopped for five hours: the forecast it kept still covers them
+  const state = open().state(hive);
+  assert.equal(await pending(state), true);
+  weather.release();
+  assert.ok((await state).flight.s > 5 * 44_000); // with the wind that blew, not the one it kept
+});
 test('a bee that fails does not hold back those after her', async () => {
   const log = mock.method(console, 'error', () => {}), { world, hive, store, clock } = setup(), second = world.create('other', 'Butineuse');
   await world.wake(hive); await world.wake(second);
@@ -110,7 +157,8 @@ test('a bee that fails does not hold back those after her', async () => {
   await world.tick();
   assert.equal(store.bee(hive).flight.s, 0);
   assert.ok(store.bee(second).flight.s > 5000);
-  assert.equal(log.mock.callCount(), 1);
+  await world.tick(); await world.tick();
+  assert.equal(log.mock.callCount(), 1); // not one more each minute
   const written = String(log.mock.calls[0].arguments);
   assert.match(written, /^tick.*UNIQUE/);
   for (const hidden of ['Miellette', 'hash']) assert.ok(!written.includes(hidden));

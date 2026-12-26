@@ -6,9 +6,10 @@ import type { Line } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
 import { createBackup } from './backup.ts';
 import { createHttp } from './http.ts';
+import { createLog } from './log.ts';
 import { openSite } from './static.ts';
 import { openStore } from './store.ts';
-import { openMeteo, recorded } from './weather.ts';
+import { openMeteo, recorded, takeSpent } from './weather.ts';
 import { createWorld } from './world.ts';
 
 function refuse(reason: string): never {
@@ -16,10 +17,13 @@ function refuse(reason: string): never {
   process.exit(1);
 }
 
-const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, NODE_ENV } = process.env;
+const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, OPEN_METEO_URL: service, NODE_ENV } = process.env;
 if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
 if (front && !isIP(front)) refuse('HYPERBZZ_FRONT: one IP address, the one the front end calls from');
+// `fetch` would write the whole address in its error, password included.
+if (service && !(URL.canParse(service) && new URL(service).username + new URL(service).password === '')) refuse('OPEN_METEO_URL: a whole address, without user:password@. A key goes into OPEN_METEO_KEY');
 if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');
+if (NODE_ENV === 'production' && !front) console.error('HYPERBZZ_FRONT is empty: behind a front end, all the players share the same limits');
 if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
 
@@ -28,16 +32,23 @@ const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(star
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
 const line: Line = JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole/ligne.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
-const database = db || 'hyperbzz.sqlite', store = openStore(database), backup = createBackup(store, join(dirname(database), 'sauvegardes'));
+const database = db || 'hyperbzz.sqlite', store = openStore(database);
+// Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
+const others = store.linesFlown().filter(version => version !== line.version);
+if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
+const backup = createBackup(store, join(dirname(database), 'sauvegardes'));
 const world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
 const server = createHttp({ store, world, pepper, now, front, site }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
 
+const log = createLog();
 /** Real minutes, whatever the speed. The next one starts when this one is over. */
 async function tick(): Promise<void> {
-  try { await world.tick(); } catch (error) { console.error(`tick: ${(error as Error).stack}`); }
-  try { backup(Date.now()); } catch (error) { console.error(`backup: ${(error as Error).stack}`); }
+  try { await world.tick(); } catch (error) { log(`tick: ${(error as Error).message}`, `tick: ${(error as Error).stack}`); }
+  try {
+    if (backup(Date.now())) { const { calls, cost } = takeSpent(); console.log(`backup made; Open-Meteo since the last one: ${calls} calls, cost ${cost}`); }
+  } catch (error) { log(`backup: ${(error as Error).message}`, `backup: ${(error as Error).stack}`); }
   setTimeout(tick, MINUTE);
 }
 void tick();

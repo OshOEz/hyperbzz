@@ -51,6 +51,7 @@ export function openStore(file: string) {
     bee: db.prepare(`SELECT bee.id, pseudo, sister, line_version AS lineVersion, phase, s, t, stage, woken_at AS wokenAt, landing, energy
       FROM bee JOIN hive ON hive.id = bee.hive WHERE hive = ? ORDER BY sister DESC LIMIT 1`),
     flying: db.prepare("SELECT hive FROM bee WHERE phase = 'flying'"),
+    linesFlown: db.prepare("SELECT DISTINCT line_version FROM bee WHERE phase <> 'arrived' ORDER BY line_version"),
     fly: db.prepare('UPDATE bee SET phase = ?, s = ?, t = ?, stage = ?, woken_at = ?, landing = ?, energy = ? WHERE id = ?'),
     addSample: db.prepare('INSERT INTO sample (bee, t, s, speed, weather) VALUES (?, ?, ?, ?, ?)'),
     samples: db.prepare('SELECT t, s, speed, weather FROM sample WHERE bee = ? ORDER BY t'),
@@ -82,6 +83,8 @@ export function openStore(file: string) {
     },
     /** The hives whose bee is in the air. */
     flying: (): number[] => sql.flying.all().map(row => row.hive as number),
+    /** The versions of the line that the bees still on their way were measured on. */
+    linesFlown: (): number[] => sql.linesFlown.all().map(row => row.line_version as number),
     /** What `advance` gives, written whole or not at all. */
     save: (bee: number, { flight, samples, events }: { flight: Flight; samples: Sample[]; events: FlightEvent[] }): void => transaction(() => {
       for (const sample of samples) addSample(bee, sample);
