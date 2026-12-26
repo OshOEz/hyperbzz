@@ -308,7 +308,6 @@ Lors de l'étape des règles :
 
 Sans réponse à ce jour, à redemander à OshOEz :
 
-- la date de fin de l'abonnement Meshy, qui fixe quand choisir l'abeille et ses accessoires ;
 - le téléphone le plus ancien qui doit faire tourner le jeu, qui fixe le niveau de détail.
 
 Par le constructeur de chaque pièce : le format précis d'un tronçon, le rythme auquel le

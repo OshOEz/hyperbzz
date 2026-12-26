@@ -9,45 +9,53 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par le mainteneur le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E6 en cours, en premier : conception en brouillon, rien n'est encore généré. Aucun plan pour les autres |
+| 3. Explorations E1 à E8 | E6 en cours, en premier : conception en brouillon, premier essai fait (4 images, 5 modèles), images rejetées par le mainteneur, essais d'abeille arrêtés. Aucun plan pour les autres |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions, puis mode bêta semi-réaliste | À faire |
 
 Aucun code n'existe. Le dépôt contient les orientations, la présentation, les licences et
-le cadre de contribution.
+le cadre de contribution. 13 skills three.js sont installés dans `.claude/skills/`, non
+commités (question 3 plus bas).
 
 ## Prochaine action
 
-Le mainteneur a répondu le 2026-12-26 : son abonnement Meshy s'arrête **dans moins d'un
-mois**. L'exploration E6 passe donc en premier : choisir l'abeille et ses accessoires, tout
-générer et tout télécharger avant la fin.
+Reprendre avec le mainteneur la direction visuelle de l'abeille. Il a vu les 4 premières
+images le 2026-12-26, les a rejetées (il les trouve laides) et a demandé d'arrêter les
+essais d'abeille : **aucune génération avant sa réponse**. L'abeille « ronde et dodue »
+reste sa décision du matin, mais ce rendu ne lui plaît pas.
 
-Sa conception est en brouillon dans
-`docs/superpowers/specs/2026-12-26-e6-meshy-design.md`, sur la branche `feat/e6-meshy`.
-Décidé le 2026-12-26 : le mainteneur génère lui-même dans l'application web de Meshy
-(l'agent lui écrit chaque consigne et ses réglages), sa formule est Pro, et l'abeille est
-ronde et dodue. Rien n'a encore été généré.
+L'exploration E6 passe toujours en premier : l'abeille et ses accessoires doivent être
+générés et téléchargés tant que l'abonnement Meshy est actif. Sa conception est en brouillon
+dans `docs/superpowers/specs/2026-12-26-e6-meshy-design.md`, sur la branche
+`feat/e6-meshy` ; le journal du premier essai est en section 7.
 
 Dans l'ordre :
 
-1. écrire pour le mainteneur le premier essai (section 3 de la conception) : la consigne de
-   l'abeille et les trois réglages à lancer ;
-2. lui redemander la date exacte de fin de l'abonnement et ses crédits restants ;
-3. reprendre les autres questions de la section 5 de la conception, une à la fois.
+1. la direction visuelle de l'abeille ;
+2. les autres questions de la section 5 de la conception, une à la fois.
+
+Ne redemande pas la date de fin de l'abonnement : il est actif, et le mainteneur a demandé
+le 2026-12-26 de ne plus poser cette question.
 
 Ensuite : écrire le plan des explorations E1 à E5, E7 et E8, puis définir les règles du jeu.
 
 ## Questions ouvertes
 
-1. La date exacte de fin de l'abonnement Meshy et les crédits restants (la formule est
-   Pro).
-2. Le téléphone le plus ancien qui doit faire tourner le jeu : il fixe le niveau de détail
+1. La direction visuelle de l'abeille.
+2. Les autres questions d'E6, détaillées en section 5 de sa conception : licence des modèles
+   (CC BY 4.0 ou CC0), refus de l'entraînement de Meshy, accessoires de départ, rangement
+   des modèles.
+3. Les skills three.js, demandés par le mainteneur : le fichier de licence de l'un d'eux
+   (vitrine) contient le nom de son auteur, que la licence MIT oblige à garder alors que le
+   dépôt interdit tout nom de personne. À trancher avant de les commiter ; recommandation
+   de l'agent : l'admettre comme exception.
+4. Le téléphone le plus ancien qui doit faire tourner le jeu : il fixe le niveau de détail
    et dit si le rendu WebGPU est la base ou un bonus.
-3. Tout ce que le document d'orientations renvoie à l'étape des règles (section 9) :
+5. Tout ce que le document d'orientations renvoie à l'étape des règles (section 9) :
    actions du joueur, stats, accessoires et déblocages, arrivée et saison de la lavande,
    vitesse minimale par vent de face, définition de la nuit.
-4. L'hébergement du serveur officiel.
+6. L'hébergement du serveur officiel.
 
 ## Méthode suivie jusqu'ici
 
@@ -129,21 +137,24 @@ ses limites et son historique n'ont pas été vérifiés : c'est l'objet de l'ex
 
 ### Meshy
 
-- Les modèles créés sous abonnement payant restent téléchargeables après la fin de
-  l'abonnement.
-- Les modèles générés par l'API sont effacés des serveurs au bout de 3 jours : il faut en
-  garder une copie locale.
-- Meshy ne squelette que les humanoïdes et les animaux à quatre pattes : les ailes de
-  l'abeille seront animées par le code, pas par Meshy.
-- Le détail de ce que dit la documentation (réglages, crédits, licence) est dans la
-  conception de l'exploration E6.
-- Non vérifié : le poids des modèles sur téléphone, leur accord avec le style à facettes,
-  le droit de republier sous CC BY 4.0 un modèle généré sous formule payante.
+- L'agent génère par le serveur MCP distant de Meshy (`https://mcp.meshy.ai/mcp`), que le
+  mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
+  l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
+  Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
+- Les crédits ne limitent plus les essais : 3 600 lus le 2026-12-26, dont 106 dépensés
+  depuis.
+- Les ailes de l'abeille seront animées par le code : Meshy ne squelette que les humanoïdes
+  et les animaux à quatre pattes.
+- « Smart Topology » respecte le nombre de faces demandé, mais un GLB brut pèse plus de
+  4 Mo, dont au moins 97 % de texture : il faut le réduire avant de le charger sur
+  téléphone.
+- Les conditions de Meshy permettent de republier sous CC BY 4.0 un modèle généré sous
+  formule payante. La valeur de cette licence sur un modèle peu retravaillé est incertaine.
+- Non vérifié : l'accord des modèles de Meshy avec le style à facettes, leur fluidité sur
+  téléphone, l'accroche des accessoires.
 
-Sources :
-
-- https://docs.meshy.ai/api/asset-retention
-- https://help.meshy.ai/en/articles/9991951-how-to-cancel-my-subscription
+Le détail, les tarifs, le journal et les sources sont dans la conception de l'exploration
+E6.
 
 ### La référence visuelle « Weatherglass »
 
