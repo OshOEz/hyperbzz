@@ -11,7 +11,7 @@ retouchée : alvéoles des évents éclaircies, tache de l'abdomen effacée.
 
 | Dossier | Contenu |
 |---|---|
-| `e6-atelier/site/modeles/` | 78 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 5 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes, pack aux couleurs de Nobori Partners (casquette et pull) |
+| `e6-atelier/site/modeles/` | 84 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 6 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes, pack aux couleurs de Nobori Partners (casquette et pull) |
 | `e6-squelette/site/modeles/` | Trois abeilles, le robot Méca (`meca-robot-t3`, dessin original) et l'Exo en corps entier (`exo-robot-t3`, dessin original), avec le squelette maison |
 | `assemblage/site/modeles/` | Copie de deux abeilles de `e6-squelette` |
 | `beta-semi-realiste/site/modeles/` | Copie d'une abeille de `e6-squelette`, `abeille-r3a-athlete-t3` |

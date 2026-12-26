@@ -300,6 +300,67 @@ const SHAPES = {
   'forme:cone': ['Chapeau cône (forme de remplacement)', () => new THREE.Mesh(new THREE.ConeGeometry(0.45, 1, 8), plain(0x7a4fd0))],
   'forme:boite': ['Boîte (forme de remplacement)', () => new THREE.Mesh(new THREE.BoxGeometry(1, 0.7, 0.7), plain(0xe8574a))],
 };
+/** `fuseau` is [low y, factor there, high y, factor there], for the width and the depth. */
+const taper = ([low, a, high, b], y) => THREE.MathUtils.lerp(a, b, THREE.MathUtils.smoothstep(y, low, high));
+/** Moves every vertex with `place(point, index)`, in the frame of `frame`; the file's own geometry stays in `userData.full`. */
+function warp(mesh, frame, place) {
+  const full = mesh.userData.full ??= mesh.geometry, from = full.attributes.position, to = new Float32Array(3 * from.count), p = new THREE.Vector3();
+  const there = frame.matrixWorld.clone().invert().multiply(mesh.matrixWorld), back = there.clone().invert();
+  for (let i = 0; i < from.count; i++) place(p.fromBufferAttribute(from, i).applyMatrix4(there), i).applyMatrix4(back).toArray(to, 3 * i);
+  mesh.geometry = full.clone().setAttribute('position', new THREE.BufferAttribute(to, 3));
+}
+/** Vertex indices grouped by connected shell; vertices doubled along a texture seam count as one. */
+function shellsOf({ index, attributes: { position } }) {
+  const seen = new Map(), groups = new Map(), parent = Array.from({ length: position.count }, (_, i) => {
+    const place = [position.getX(i), position.getY(i), position.getZ(i)].join();
+    return seen.get(place) ?? (seen.set(place, i), i);
+  });
+  const root = (i) => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const corner = (i) => root(index?.getX(i) ?? i);
+  for (let i = 0; i < (index ?? position).count; i += 3) for (const j of [1, 2]) parent[corner(i + j)] = corner(i);
+  parent.forEach((_, i) => { if (!groups.has(root(i))) groups.set(root(i), []); groups.get(root(i)).push(i); });
+  return [...groups.values()];
+}
+/** Slims the bee under an armour. Each shell belongs to the nearest part of the model's `corps`; the parts in `names` are scaled around their pivot. */
+function slim(names) {
+  const parts = Object.entries(settings.corps ?? {}), turn = bee.rotation.y, front = new THREE.Vector3(0, 0, 1), pivot = new THREE.Vector3(), v = new THREE.Vector3();
+  bee.rotation.y = 0;
+  bee.updateMatrixWorld(true);
+  support.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const { full } = mesh.userData;
+    if (full && mesh.geometry !== full) { mesh.geometry.dispose(); mesh.geometry = full; }
+    if (!parts.some(([name]) => names.includes(name))) return;
+    const owner = [], toBee = bee.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+    for (const shell of shellsOf(mesh.geometry)) {
+      const box = new THREE.Box3();
+      for (const i of shell) box.expandByPoint(v.fromBufferAttribute(mesh.geometry.attributes.position, i).applyMatrix4(toBee));
+      const centre = box.getCenter(new THREE.Vector3()), side = centre.x < -0.05 ? -1 : 1; // the right limbs mirror the settings of the left ones
+      centre.x = Math.abs(centre.x);
+      const [name, part] = parts.reduce((near, one) => (centre.distanceTo(v.fromArray(one[1].repere)) < centre.distanceTo(pivot.fromArray(near[1].repere)) ? one : near));
+      if (names.includes(name)) for (const i of shell) owner[i] = { side, part };
+    }
+    warp(mesh, bee, (p, i) => {
+      if (!owner[i]) return p;
+      const { side, part: { axe = 0, echelle: [x, y, z], decalage = [0, 0, 0], fuseau } } = owner[i];
+      pivot.fromArray(owner[i].part.pivot);
+      p.x *= side;
+      p.sub(pivot).applyAxisAngle(front, -axe * RAD);
+      const f = fuseau ? taper(fuseau, p.y) : 1;
+      p.set(p.x * x * f, p.y * y, p.z * z * f).applyAxisAngle(front, axe * RAD).add(pivot).add(v.fromArray(decalage));
+      p.x *= side;
+      return p;
+    });
+    // Rays still meet the bee's own shape: the wing hinges must not move with the armour.
+    mesh.raycast = function (...hit) {
+      const worn = this.geometry;
+      this.geometry = this.userData.full;
+      THREE.Mesh.prototype.raycast.apply(this, hit);
+      this.geometry = worn;
+    };
+  });
+  bee.rotation.y = turn;
+}
 let dressing = 0;
 async function dress() {
   const ticket = ++dressing, ready = [];
@@ -309,14 +370,19 @@ async function dress() {
     const entry = models.find((m) => m.id === choice);
     const object = SHAPES[choice]?.[1]() ?? (entry && await loadEntry(entry, state.rendu));
     if (object) {
-      const mount = new THREE.Group();
+      const mount = new THREE.Group(), { origine, fuseau } = accessorySettings(choice);
       mount.name = choice;
-      mount.add(fit(new THREE.Group(), object, accessorySettings(choice).origine === 'bas'));
+      mount.add(fit(new THREE.Group(), object, origine === 'bas'));
+      if (fuseau) {
+        mount.updateMatrixWorld(true);
+        object.traverse((mesh) => { if (mesh.isMesh) warp(mesh, mount, (p) => { const f = taper(fuseau, p.y); return p.set(p.x * f, p.y, p.z * f); }); });
+      }
       group.add(mount);
     }
     ready.push(group);
   }
   if (ticket !== dressing) return;
+  slim(Object.values(settings.accessoires).flatMap((id) => (id && accessorySettings(id).corps) || []));
   anchorGroup.clear();
   anchorGroup.add(...ready);
   placeAnchors();
