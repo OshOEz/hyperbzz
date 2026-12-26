@@ -11,9 +11,9 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en treize lots, **pas encore validé**. Rien n'est construit |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Rien n'est construit |
 | 6. Extensions | À faire |
-| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est en cours, élargie au cercle qui se resserre et aux commandes de vol. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
+| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -147,10 +147,10 @@ OshOEz le fera plus tard.
 1. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
    l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
    l'application Claude ;
-2. essayer le combat E9, dès que sa page existe ;
+2. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 3. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-4. répondre aux questions du plan, P1 à P5 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
+4. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
 
 La fusion de la PR #4 attend aussi son accord.
 
@@ -159,7 +159,7 @@ et la ligne) du [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) ne 
 
 Ensuite, ou en parallèle :
 
-1. finir E9 ;
+1. exécuter le plan lot par lot sur la branche `feat/ligne-lyon` ;
 2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
 3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
    [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
@@ -203,7 +203,6 @@ qu'aucune réponse ne vient.
 | P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
 | P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
-| P5 | Le vol libre est-il dans ce chantier ou dans le suivant ? OshOEz l'a demandé dès le premier lot ; le plan ne l'a pas | Le suivant, dès qu'E9 a répondu | — |
 | S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
 | S2 | Les amis voient-ils par défaut quand on joue ? | Oui, avec un réglage pour se cacher | La course au souffle |
 
@@ -272,7 +271,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
 - **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
-  les commandes de vol attendent E9.
+  les commandes de vol sont au lot 14 du plan, d'après E9.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
 - **Le plan du premier chantier** : ni lu par OshOEz, ni commencé. Les coûts d'hébergement sont un ordre de

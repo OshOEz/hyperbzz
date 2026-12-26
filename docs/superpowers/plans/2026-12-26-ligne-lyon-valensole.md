@@ -2,13 +2,21 @@
 
 > **Pour les agents qui exécutent :** SOUS-SKILL OBLIGATOIRE : superpowers:subagent-driven-development
 > (recommandé) ou superpowers:executing-plans, lot par lot. Les étapes sont des cases à cocher (`- [ ]`).
+>
+> **Qui commite :** chaque lot est fait par un seul agent à la fois, qui commite lui-même sur
+> `feat/ligne-lyon`. L'agent principal pousse après relecture. Aucune PR vers `main`.
+>
+> **Où écrire :** `/tmp` est presque plein et n'exécute pas de programmes natifs. `node_modules/` et les
+> caches restent dans le dépôt, ignorés par git, ou dans `fabrique/bruts/`. Avant toute commande qui
+> écrit des fichiers temporaires (tests, Chromium, `outils/check.mjs`) :
+> `mkdir -p fabrique/bruts/tmp && export TMPDIR="$PWD/fabrique/bruts/tmp"`.
 
 Date : 2026-12-26. Statut : **proposé par l'agent, pas encore lu par OshOEz**. Rien n'est construit.
 Tout ce qui n'est pas attribué à OshOEz ou à un document est un **choix de l'agent**.
 
 **But :** une abeille part de Lyon et vole en temps réel jusqu'à Valensole sous la vraie météo ; le joueur
-la réveille le matin, la regarde trente secondes ou cinq minutes, relit sa journée le soir et ramasse un
-objet au bord du chemin.
+la réveille le matin, la regarde trente secondes ou cinq minutes, relit sa journée le soir, ramasse un
+objet au bord du chemin, et la pilote lui-même au-dessus du plateau une fois arrivée.
 
 **Architecture :** une fabrique hors ligne écrit la ligne et ses carreaux dans le dépôt. Un serveur
 minimal garde la ruchée et calcule le voyage. Le téléphone charge les carreaux au fil du vol et les met en
@@ -19,11 +27,12 @@ minimal garde la ruchée et calcule le voyage. Le téléphone charge les carreau
 
 **Documents d'origine :** les [règles du jeu](../specs/2026-12-26-hyperbzz-regles-design.md) (« les règles »),
 le [document d'orientations](../specs/2026-12-26-hyperbzz-orientations-design.md) (« le cadrage ») et les
-[résultats E1 à E8](../../explorations/) (« E1 »…). En cas de désaccord, ils l'emportent sur ce plan.
+[résultats E1 à E10](../../explorations/) (« E1 »…). En cas de désaccord, ils l'emportent sur ce plan.
 
 ## 1. Le périmètre
 
-Choix de l'agent principal, à confirmer : **les essais 1 à 3 de la section 18 des règles**.
+Choix de l'agent principal, à confirmer : **les essais 1 à 3 de la section 18 des règles**. S'y ajoute la
+moitié « vol libre » de l'essai 4, qu'OshOEz a demandée « dès le premier lot ».
 
 | Dedans | Lots |
 |---|---|
@@ -35,21 +44,22 @@ Choix de l'agent principal, à confirmer : **les essais 1 à 3 de la section 18 
 | La météo et la saison dans le décor | 11 |
 | Feuille d'étape et Cinq moments, avec leur rejeu | 12 |
 | Un objet au bord du chemin, la Malle des 20 accessoires de départ | 13 |
+| Le vol libre au plateau de Valensole | 14 |
 | Le français et l'anglais | tous |
 
 **Dehors, avec le point d'accroche laissé en place :**
 
 | Hors périmètre | Pourquoi | Ce que ce chantier prépare |
 |---|---|---|
-| Combat, embuscades | E9 en cours | Le tirage sort déjà « embuscade » et la range ; `energy` et `landing: 'energy'` existent ; le bouton du moment accepte une entrée de plus |
-| Vol libre à Valensole | E9 en cours. **OshOEz l'a demandé « dès le premier lot »** : il manque donc à ce chantier, et ouvre le suivant | La caméra et l'abeille prennent une position, pas un kilomètre ; les carreaux du plateau sont fabriqués |
-| Course au souffle, tout temps réel, boosts | E10 en cours | Rien : le stade est un lieu à part |
+| Combat, embuscades | L'essai E9 est fait, pas encore joué sur un téléphone ; les règles en font un lot à part | Le tirage sort déjà « embuscade » et la range ; `energy` et `landing: 'energy'` existent ; le bouton du moment accepte une entrée de plus |
+| Course au souffle, tout temps réel, boosts | L'essai E10 est fait, pas encore essayé sur un téléphone | Rien : le stade est un lieu à part |
 | Amis, Rucher complet, pot, étiquette, classement, Sillage | Étape 5 du cadrage | Chaque sœur garde son rang et ses étapes dans la base |
 | Accessoires au-delà des 20 de départ | Meshy débranché | La Malle lit un catalogue. Exception demandée : question 3 |
 | Le chalet du café et sa nuit | Meshy débranché | Un remplaçant par le code, lot 9 : terrasse, table et tasse en primitives |
 | Départ depuis la commune du joueur, carte | Étape 5 du cadrage | Tout le monde part de Lyon |
 | Mode bêta semi-réaliste | Toujours en dernier (cadrage §10) | Les carreaux ne disent rien du dessin |
-| Déplacer les objets, oiseaux, pause en diorama, carte postale, pronostic, série de matins, rappels, Entraînement, Livrée | Aucun des trois essais n'en dépend | Le rejeu d'un instant servira à la carte postale |
+| Balade dans un tronçon, suivi d'une autre abeille | Étape 5 du cadrage | La caméra du lot 4 suit une position, pas un kilomètre |
+| Déplacer les objets, oiseaux, pause en diorama, carte postale, pronostic, série de matins, rappels, Entraînement, Livrée | Aucun des essais n'en dépend | Le rejeu d'un instant servira à la carte postale |
 
 ## 2. Les préalables que OshOEz n'a pas validés
 
@@ -68,6 +78,7 @@ Le plan avance avec l'hypothèse. La dernière colonne dit ce qui serait à refa
 | **E6 : abeille** | `abeille-r3a-athlete-t3` et le squelette maison ; 7 poses | Un fichier de modèle et ses ancres |
 | **E7 : toucher** | Seul le geste rapide sur un arbre est repris (damped spring) | Un lot de plus |
 | **E8 : commune** | Sans objet : départ de Lyon | Rien ici |
+| **E9 : pilotage** | La manette virtuelle ; « Glisser » et « Toucher » restent à comparer. Aucun téléphone ne les a essayés | Un réglage à changer : `FREE.scheme` (lot 14) |
 
 ## 3. Le tracé : ce qui a été mesuré
 
@@ -83,8 +94,9 @@ villes, pas encore dessinés.
 | **Rhône puis Durance, par Orange, Cavaillon, Manosque** | **305 km** | **599 m** | **71 sur 82** | **977** | **12 h 11** |
 
 **Retenu : Rhône puis Durance.** Le vent mesuré par E4 à Lyon et à Montélimar s'y applique jusqu'à
-Orange, les lieux notés par les Cinq moments y sont plus nombreux, et le relief y est plus doux. Il coûte 73 km de plus : en
-juin l'abeille arrive encore le jour même, en décembre le deuxième jour. C'est la question 1.
+Orange, les lieux notés par les Cinq moments y sont plus nombreux, et le relief y est plus doux. Il coûte
+73 km de plus : en juin l'abeille arrive encore le jour même, en décembre le deuxième jour. C'est la
+question 1.
 
 ## 4. Contraintes globales
 
@@ -95,10 +107,11 @@ Elles s'appliquent à chaque lot.
 - La météo règle le ciel et la vitesse, jamais l'arrêt.
 - La lavande est toujours violette.
 - Un tronçon dit ce qu'il y a et où, jamais comment le dessiner.
-- Aucun texte affiché au joueur en dur : `traductions/fr.json` et `traductions/en.json`.
+- Aucun texte affiché en dur, pages d'essai comprises : `traductions/fr.json` et `traductions/en.json`.
 - Documents en français, code et commentaires en anglais. Dossiers racine en français, comme `outils/`.
 - Dépôt public : aucun nom de personne ; aucun nom de jeu, de personnage ou de franchise.
-- Toute donnée ajoutée est citée dans `LICENSE-CONTENU.md` et `referentiel/SOURCES.md`, dans le même commit.
+- Toute donnée ajoutée est citée dans `LICENSE-CONTENU.md` et dans le `SOURCES.md` de son dossier, dans le
+  même commit.
 - Le lien « Météo : Open-Meteo.com » accompagne tout affichage de météo ; la page de crédits porte la
   mention complète d'E4, section 10.
 - Aucune dépendance à l'exécution hors three.js. Pour construire et vérifier : Vite, TypeScript, les types,
@@ -106,9 +119,14 @@ Elles s'appliquent à chaque lot.
 - Aucun fichier au-dessus de 2 Mo (`outils/check.mjs`) ; `bruts/` et `node_modules/` hors du dépôt.
 - Les techniques de rendu portent leur nom du lexique (cadrage §7.1). Un terme neuf s'y ajoute dans le
   commit qui l'adopte : discrete LOD, skirts, floating origin, Web Worker.
-- Branches `feat/<sujet>` → `dev`. `node outils/check.mjs` vert avant chaque push, jamais `--no-verify`.
+- Tout le chantier vit sur `feat/ligne-lyon`, puis va vers `dev`. `node outils/check.mjs` vert avant chaque
+  commit, jamais `--no-verify`. Titres de commit en français, comme l'historique.
 - Aucun workflow GitHub Actions n'est ajouté ni modifié (question 4).
 - `explorations/` ne change pas : on copie, on ne déplace pas.
+- **Quatre fichiers changent dans presque tous les lots** et ne sont pas répétés dans leurs listes :
+  `moteur/src/main.ts` (une page d'essai s'ouvre par `?page=<nom>`), `traductions/*.json`,
+  `outils/capture.mjs` à partir du lot 4 (chaque lot y ajoute les options que sa preuve cite), et
+  `docs/passation.md`.
 
 ## 5. Points de vigilance
 
@@ -135,11 +153,14 @@ fabrique/        Python, bibliothèque standard seule
   tests/
 referentiel/     les données publiées, CC BY 4.0
   SOURCES.md
-  lignes/lyon-valensole/  trace.json  ligne.json  lieux.json  emplacements.json
+  lignes/lyon-valensole/  trace.json  ligne.json  lieux.json  carreaux.json
+                          emplacements.json  plateau.json
+  accessoires.json
   carreaux/<x>_<y>.json   x et y : kilomètres Lambert-93 du coin sud-ouest
   lointain/<x>_<y>.json
 commun/          TypeScript pur : ni réseau, ni 3D, ni horloge
-  sun.ts  weather.ts  line.ts  flight.ts  moments.ts  draws.ts  snow.ts  api.ts  i18n.ts
+  i18n.ts  line.ts  tile.ts  weather.ts  sun.ts  flight.ts  api.ts  snow.ts
+  moments.ts  draws.ts  plateau.ts
 serveur/         TypeScript lancé tel quel par Node 22
   main.ts  http.ts  store.ts  weather.ts  world.ts  secret.ts  scenarios/
 moteur/          le site : Vite, TypeScript, three.js
@@ -168,11 +189,13 @@ traductions/     fr.json  en.json
 | Cinq moments | Serveur, à la pose | Relevés de l'étape, lieux, 240 h de météo passées | `chooseMoments` | 12 |
 | Tirages d'objets | **Serveur** | Présence active, aléa injecté | `draw` | 13 |
 | Objet touché à temps | **Serveur** | Heure de passage à l'emplacement | `canTouch` | 13 |
-| Neige au sol | Téléphone | 240 h de météo passées | `snowDepth` | 11 |
+| Neige au sol | Serveur, à la lecture de la météo : elle voyage avec elle, et le rejeu la retrouve | 240 h de météo passées | `snowDepths` | 11 |
+| Première Sortie | **Serveur** | Météo et soleil à Valensole | `canGoOut` | 14 |
+| Vol libre | **Téléphone seul** : rien n'en dépend sur le serveur | Doigt, relief, toits, arbres | `pilot` | 14 |
 
 **Le pas du serveur** : une minute, calée sur la minute UTC. Il avance toutes les abeilles réveillées à
 chaque minute, et rattrape à la demande quand un joueur ouvre le jeu. Il garde un relevé toutes les cinq
-minutes. Un relevé écrit ne change plus, même si la météo passée est corrigée.
+minutes, plus un au Réveil et un à la pose. Un relevé écrit ne change plus, même si la météo passée est corrigée.
 
 ## 8. Les risques, et l'ordre qui les lève
 
@@ -185,9 +208,11 @@ minutes. Un relevé écrit ne change plus, même si la météo passée est corri
 | 5 | **Pas de serveur en ligne** : WebGPU exige HTTPS, et un vrai voyage exige un serveur allumé | Question 2 ; lot 10 dès que le matin marche |
 | 6 | **Les Cinq moments ne plaisent pas** | Lot 12, sur de vraies étapes gardées depuis le lot 10 |
 | 7 | **L'objet ne se voit pas à 25 km/h** | Lot 13, essai 3 |
-| 8 | **Un tracé refait pendant un voyage** déplace l'abeille | Le numéro de version de la ligne est gardé avec l'abeille ; on ne republie une ligne qu'entre deux voyages |
+| 8 | **Le pilotage au pouce ne convient pas** : aucun téléphone n'a joué E9 | Lot 14 : trois schémas, un réglage |
+| 9 | **Un tracé refait pendant un voyage** déplace l'abeille | Le numéro de version de la ligne est gardé avec l'abeille ; on ne republie une ligne qu'entre deux voyages |
 
-Ordre et tailles relatives. Les lots 5 et 7 ne dépendent pas de la fabrication du lot 6.
+Ordre et tailles relatives. **Si une réponse d'OshOEz manque**, le travail ne s'arrête pas : les lots 5, 7,
+8, 9, 11, 12 et 14 s'écrivent sur les carreaux du lot 3. Seuls les lots 6, 10 et 13 attendent.
 
 | Lot | Titre | Taille | Dépend de |
 |---|---|---|---|
@@ -202,8 +227,9 @@ Ordre et tailles relatives. Les lots 5 et 7 ne dépendent pas de la fabrication 
 | 9 | Le matin et l'arrivée | moyen | 7, 8 |
 | 10 | La mise en ligne → **essai 1** | moyen | 6, 9, question 2 |
 | 11 | La météo et la saison dans le décor | moyen | 4, 8 |
-| 12 | La Feuille d'étape et les Cinq moments → **essai 2** | **grand** | 10, 11 |
-| 13 | Un objet au bord du chemin → **essai 3** | **grand** | 12, question 3 |
+| 12 | La Feuille d'étape et les Cinq moments → **essai 2** | **grand** | 9, 11 ; l'essai attend 10 |
+| 13 | Un objet au bord du chemin → **essai 3** | **grand** | 6, 12, question 3 |
+| 14 | Le vol libre au plateau → **essai 4, première moitié** | **grand** | 4, 9 |
 
 À la fin de chaque lot : `docs/passation.md` est mise à jour, et `node outils/check.mjs` est vert.
 
@@ -213,7 +239,7 @@ Ordre et tailles relatives. Les lots 5 et 7 ne dépendent pas de la fabrication 
 
 **Fichiers**
 - Créer : `package.json`, `package-lock.json`, `tsconfig.json`, `moteur/vite.config.ts`, `moteur/index.html`, `moteur/src/main.ts`, `moteur/src/renderer.ts`, `commun/i18n.ts`, `traductions/fr.json`, `traductions/en.json`, `fabrique/__init__.py`, `fabrique/tests/__init__.py`
-- Modifier : `outils/check.mjs`, `CONTRIBUTING.md`, `.gitignore` (`moteur/dist/`)
+- Modifier : `outils/check.mjs`, `CONTRIBUTING.md`, `.gitignore` (`moteur/dist/`, `fabrique/bruts/`)
 - Tests : `commun/i18n.test.ts`
 
 **On réutilise** : le choix du moteur et le plafond de pixels d'`explorations/assemblage/site/js/main.js`.
@@ -238,11 +264,11 @@ test('t fills placeholders and refuses an unknown key', () => {
 ```
 
 - [ ] **2. Le voir échouer** : `node --test 'commun/**/*.test.ts'` → `Cannot find module`.
-- [ ] **3. Installer** three 0.188.0 en dépendance ; vite, typescript, `@types/three` 0.188.0 et `@types/node` en développement. Options de `tsconfig.json` : `strict`, `noEmit`, `erasableSyntaxOnly`, `allowImportingTsExtensions`, `resolveJsonModule`. `engines.node` : `>=22.18`.
+- [ ] **3. Installer** three 0.188.0 en dépendance ; vite, typescript, `@types/three` 0.188.0 et `@types/node` en développement. `package.json` : `"type": "module"`, `"private": true`, `engines.node` `>=22.18`. `tsconfig.json` : `strict`, `noEmit`, `erasableSyntaxOnly`, `allowImportingTsExtensions`, `resolveJsonModule`, `module` `esnext`, `moduleResolution` `bundler`, `include` limité à `commun`, `serveur` et `moteur`. Les JSON s'importent `with { type: 'json' }` : Node l'exige. Si TypeScript 7 refuse les types de three, prendre 5.9.3, déjà essayé avec eux.
 - [ ] **4. Écrire** `t`, les deux fichiers de traduction (`engine.webgpu`, `engine.webgl2`, `engine.none`) et la page : elle dit quel moteur tourne, dans la langue du navigateur.
-- [ ] **5. Étendre `outils/check.mjs`** : lancer `node --test` sur `commun`, `serveur` et `moteur`, `python3 -m unittest discover -s fabrique/tests -t .` et `tsc --noEmit`. Si `node_modules/` manque : cause « dependencies not installed », correctif « npm ci ». Mettre à jour son en-tête et l'étape 3 de « Ouvrir une PR » dans `CONTRIBUTING.md`, qui disent « sans installation ».
+- [ ] **5. Étendre `outils/check.mjs`** : lancer `node --test` sur `commun`, `serveur` et `moteur`, `python3 -m unittest discover -s fabrique/tests -t .` et `tsc --noEmit`. **Une suite Python vide sort en erreur 5** (vérifié sous Python 3.13) : ne lancer `unittest` que si un `test_*.py` existe. Si `node_modules/` manque : cause « dependencies not installed », correctif « npm ci ». Mettre à jour son en-tête et l'étape 3 de « Ouvrir une PR » dans `CONTRIBUTING.md`, qui disent « sans installation ».
 - [ ] **6. Vérifier** : `node outils/check.mjs` → `all good` ; ajouter une clé à `fr.json` seulement → échec qui nomme la clé ; la retirer.
-- [ ] **7. Commit** : `feat: scaffold the game (TypeScript, Vite, translations, checks)`
+- [ ] **7. Commit** : `Pose le socle du jeu : TypeScript, Vite, traductions, vérifications`
 
 **À montrer à OshOEz** : une page privée qui affiche « Moteur : WebGPU » sur son iPhone. Elle prouve que le site construit s'ouvre chez lui.
 
@@ -252,21 +278,22 @@ test('t fills placeholders and refuses an unknown key', () => {
 
 **Fichiers**
 - Créer : `fabrique/ign.py`, `fabrique/geometry.py`, `fabrique/line.py`, `fabrique/make.py`, `referentiel/SOURCES.md`, `referentiel/lignes/lyon-valensole/{trace,ligne,lieux}.json`, `commun/line.ts`
-- Modifier : `LICENSE-CONTENU.md` (« Données tierces »), `.gitignore` (`fabrique/bruts/`)
+- Modifier : `LICENSE-CONTENU.md` (« Données tierces »)
 - Tests : `fabrique/tests/test_geometry.py`, `fabrique/tests/test_line.py`, `commun/line.test.ts`
 
 **On réutilise** : `get`, `grid`, `features`, `lambert93`, `clip_line`, `simplify` d'`explorations/e3-troncon/generator.py`, et la forme d'`explorations/e3-troncon/SOURCES.md`.
 
 **Interfaces — produit**
-- `trace.json` : `{ id, version, points: [[lon, lat, name]] }`. C'est le **seul** fichier à changer pour un autre tracé.
+- `trace.json` : `{ id, version, points: [[lon, lat, name | null]] }`. C'est le **seul** fichier à changer pour un autre tracé.
 - `ligne.json` : un point tous les 100 m, `s` en mètres comptés en plan, `z` l'altitude de vol, `heading` en degrés.
-- `line.py` : `resample(points, step) -> list`, `flight_profile(ground, step, clear=…, slope=0.15) -> list`, `places(line) -> list`
+- `line.py` : `resample(points, step) -> list`, `surface(line) -> list`, `flight_profile(surface, step, clear=5.5, slope=0.15, keep=10) -> list`, `places(line) -> list`
 - `make.py ligne lyon-valensole`
 
 ```ts
 export type LinePoint = { s: number; x: number; y: number; z: number; lon: number; lat: number; heading: number };
 export type Line = { id: string; version: number; length: number; points: LinePoint[] };
-export type Place = { s: number; kind: 'commune' | 'water' | 'relief' | 'building'; name: string | null;
+// s: where she enters it; at: where she passes closest
+export type Place = { s: number; at: number; kind: 'commune' | 'water' | 'relief' | 'building'; name: string | null;
   department?: string; population?: number; width?: 15 | 50; drop?: number; height?: number; nature?: string };
 export function pointAt(line: Line, s: number): LinePoint;            // clamps to both ends
 export function communeAt(places: Place[], s: number): Place;         // the last one entered
@@ -275,29 +302,30 @@ export function communeAt(places: Place[], s: number): Place;         // the las
 - [ ] **1. Écrire les tests Python** : la conversion d'E3 retrouve ses points de contrôle ; `resample` garde les deux bouts et l'écart de 100 m ; le profil respecte ses deux bornes :
 
 ```python
-def test_profile_stays_clear_and_gentle(self):
-    ground = [100 + (85 if i > 1500 else 0) for i in range(3000)]      # an 85 m cliff
-    z = flight_profile(ground, step=10, clear=40, slope=0.15)
-    self.assertGreaterEqual(min(a - b for a, b in zip(z, ground)), 40 - 1e-6)
+def test_profile_stays_clear_and_gentle_once_thinned(self):
+    top = [100 + (85 if i > 1507 else 0) for i in range(3001)]         # an 85 m cliff, between two kept points
+    z = interpolate(flight_profile(top, step=10, clear=5.5, slope=0.15, keep=10)[::10])
+    self.assertGreaterEqual(min(a - b for a, b in zip(z, top)), 5.5 - 1e-6)
     self.assertLessEqual(max(abs(b - a) / 10 for a, b in zip(z, z[1:])), 0.15 + 1e-6)
 ```
 
 - [ ] **2. Les voir échouer** : `python3 -m unittest discover -s fabrique/tests -t .`
-- [ ] **3. Écrire `flight_profile`.** Essayé pour ce plan : il tient les deux bornes.
+- [ ] **3. Écrire `surface` puis `flight_profile`.** `surface` : tous les 10 m, le point le plus haut sur 20 m de large, soit RGE ALTI plus la couche MNH LiDAR HD d'E3, qui porte arbres et toits ; là où elle est vide, 20 m au-dessus du sol. `flight_profile`, essayé pour ce plan, tient ses deux bornes même quand `ligne.json` ne garde qu'un point sur dix :
 
 ```python
-# dilate, bound the slope both ways, then average over the same window: clearance and slope both survive
-g = [max(ground[max(0, i - w):i + w + 1]) for i in range(n)]
+# dilate past the kept points, bound the slope both ways, then average: clearance and slope both survive thinning
+d = w + keep
+g = [max(surface[max(0, i - d):i + d + 1]) for i in range(n)]
 for i in range(1, n): g[i] = max(g[i], g[i - 1] - slope * step)
 for i in range(n - 2, -1, -1): g[i] = max(g[i], g[i + 1] - slope * step)
-z = [clear + mean(g[max(0, i - w):i + w + 1]) for i in range(n)]
+z = [clear + mean(g[max(0, i - w):i + w + 1]) for i in range(n)]            # w = 6
 ```
 
-  `clear` part de la hauteur de vol de l'assemblage au-dessus des obstacles, réglée au lot 4.
-- [ ] **4. Écrire `places`** : communes et population (ADMIN EXPRESS), eau dont `classe_de_largeur` vaut « Entre 15 et 50 m » ou « Plus de 50 m », dénivelé par kilomètre (RGE ALTI), bâtiments de plus de 30 m ou de nature remarquable à moins de 500 m. **Des faits, jamais une note** : les notes sont au lot 12.
+  `clear` vaut 5,5 m, la garde de l'assemblage. `lambert93` ne va que dans un sens : rééchantillonner le tracé en longitude et latitude, puis projeter.
+- [ ] **4. Écrire `places`** : communes et population (ADMIN EXPRESS), avec `at` au plus près de leur chef-lieu, ou de leur centre à défaut ; cours d'eau dont `classe_de_largeur` vaut « Entre 15 et 50 m » ou « Plus de 50 m » ; plans d'eau, par la longueur survolée ; dénivelé par kilomètre (RGE ALTI) ; à moins de 500 m, bâtiments de plus de 30 m, ou dont `nature` n'est pas ordinaire. Ordinaires : « Indifférenciée », « Industriel, agricole ou commercial », « Serre », « Silo » ; pour elles, `nature` reste vide. **Des faits, jamais une note** : les notes sont au lot 12.
 - [ ] **5. Dessiner `trace.json`** : Lyon, Vienne, Tain, Valence, Montélimar, Orange, Cavaillon, Pertuis, Manosque, Valensole, puis assez de points pour suivre les vallées sans angle de plus de 30° entre deux segments. Lancer `python3 fabrique/make.py ligne lyon-valensole`.
-- [ ] **6. Test de la vraie ligne**, en TypeScript : longueur entre 290 et 320 km ; `s` croissant ; aucun cap `NaN` ; premier point à Lyon, dernier à Valensole ; `communeAt` donne Lyon à `s = 0`.
-- [ ] **7. Commit** : `feat: draw the Lyon–Valensole line from IGN data`
+- [ ] **6. Test de la vraie ligne**, en TypeScript, **sans nombre propre à ce tracé** : sa longueur vaut celle de `trace.json` à 1 % près ; `s` croissant ; aucun cap `NaN` ; ses deux bouts sont ceux de `trace.json` ; `communeAt` donne Lyon à `s = 0`.
+- [ ] **7. Commit** : `Dessine la ligne de Lyon à Valensole avec les données de l'IGN`
 
 **Preuve** : `node outils/check.mjs`, puis `python3 fabrique/make.py ligne lyon-valensole --controle`, qui écrit `fabrique/bruts/controle.svg` avec le tracé, le profil et les lieux.
 
@@ -308,8 +336,8 @@ z = [clear + mean(g[max(0, i - w):i + w + 1]) for i in range(n)]
 ### Lot 3 : les carreaux des 6 derniers kilomètres
 
 **Fichiers**
-- Créer : `fabrique/tile.py`, `fabrique/far.py`, `referentiel/carreaux/*.json` (une vingtaine), `referentiel/lointain/*.json`, `commun/tile.ts`
-- Modifier : `fabrique/make.py`, `referentiel/SOURCES.md`
+- Créer : `fabrique/tile.py`, `fabrique/far.py`, `referentiel/carreaux/*.json` (une vingtaine), `referentiel/lointain/*.json`, `referentiel/lignes/lyon-valensole/carreaux.json`, `commun/tile.ts`
+- Modifier : `fabrique/make.py`, `referentiel/SOURCES.md`, `LICENSE-CONTENU.md` (RPG)
 - Tests : `fabrique/tests/test_tile.py`, `commun/tile.test.ts`
 
 **On réutilise** : `build`, `objects`, `plant`, `coarser`, `relief_error`, `quantized`, `clip_ring`, `spans`, `dumps`, `decode`, `check`, `picture` d'`explorations/e3-troncon/generator.py` ; `decode` et `Grid` d'`explorations/assemblage/site/js/tile.js`.
@@ -322,8 +350,9 @@ z = [clear + mean(g[max(0, i - w):i + w + 1]) for i in range(n)]
 
 **Interfaces — produit**
 - `tile.py` : `build(x: int, y: int) -> dict`, `check(tile) -> list[str]`, `tiles_along(line, margin=1000) -> list[tuple[int, int]]`
-- `make.py carreaux lyon-valensole --de 299 --a 305 [--refaire]` : un carreau présent n'est **jamais** refait sans `--refaire`, pour garder les retouches à la main
-- `commun/tile.ts` : `decodeTile(raw: RawTile): Tile`, `class Grid { height(x, y): number }`, `tileKey(x: number, y: number): string` (`"940_6308"`)
+- `make.py carreaux lyon-valensole [--derniers 6] [--refaire]`, en kilomètres : un carreau présent n'est **jamais** refait sans `--refaire`, pour garder les retouches à la main
+- `carreaux.json` : `{ tiles: { "940_6308": "<empreinte du fichier>" }, far: { … } }`. Il dit au moteur ce qui existe ; l'empreinte sert de version dans l'adresse, retouches à la main comprises. `make.py` le réécrit à chaque passage.
+- `commun/tile.ts` : `decodeTile(raw: RawTile): Tile`, `decodeFar(raw: RawFar): Grid`, `class Grid { height(x, y): number }` en mètres Lambert-93, `tileKey(x: number, y: number): string` (`"940_6308"`)
 - `lointain/` : carreaux de 16 km au pas de 250 m
 
 - [ ] **1. Écrire les tests** :
@@ -341,11 +370,11 @@ def test_existing_tile_is_kept(self):
 
   Les données d'essai sont des formes écrites dans le test : aucun appel réseau.
 - [ ] **2. Les voir échouer, puis écrire** `tile.py` et `far.py`.
-- [ ] **3. Fabriquer** les carreaux des kilomètres 299 à 305. Attendu : 10 à 14 s par carreau (E3), `check` vide pour chacun.
-- [ ] **4. Test sur les vrais fichiers**, en TypeScript : chaque carreau se décode, et deux voisins au même pas ont les mêmes hauteurs sur leur bord.
-- [ ] **5. Commit** : `feat: build the last six kilometres of tiles`
+- [ ] **3. Fabriquer** les carreaux des six derniers kilomètres. Attendu : 10 à 14 s par carreau (E3), `check` vide pour chacun.
+- [ ] **4. Test sur les vrais fichiers**, en TypeScript : `carreaux.json` et le dossier disent la même chose ; chaque carreau se décode ; deux voisins au même pas ont les mêmes hauteurs sur leur bord.
+- [ ] **5. Commit** : `Fabrique les carreaux des six derniers kilomètres`
 
-**Preuve** : `node outils/check.mjs`, puis `python3 fabrique/make.py carreaux lyon-valensole --de 299 --a 305` une seconde fois → `0 built, N kept`.
+**Preuve** : `node outils/check.mjs`, puis `python3 fabrique/make.py carreaux lyon-valensole --derniers 6` une seconde fois → `0 built, N kept`.
 
 **À montrer à OshOEz** : l'image de contrôle des carreaux assemblés, à côté de la photo aérienne de l'IGN.
 
@@ -357,8 +386,8 @@ Le lot qui lève le risque n° 1. **Ne pas lancer le lot 6 avant sa mesure sur l
 
 **Fichiers**
 - Créer, dans `moteur/src/` : `budget.ts`, `stream.ts`, `worker.ts`, `build/{ground,crops,trees,buildings,index}.ts`, `scene/{materials,sky,far,scene}.ts`, `camera.ts`, `bee/{bee,rig,gear,poses}.ts`, `touch.ts`, `bench.ts`
-- Créer : `moteur/public/modeles/abeille-r3a-athlete-t3.{glb,json}` (copies), `outils/capture.mjs`
-- Modifier : `package.json` (`playwright-core`), `moteur/src/main.ts`, `LICENSE-CONTENU.md`, le lexique 7.1 du cadrage
+- Créer : `moteur/public/modeles/abeille-r3a-athlete-t3.{glb,json}` (copies), `outils/capture.mjs`, `commun/weather.ts` (le type `Weather` seul)
+- Modifier : `package.json` (`playwright-core`), `moteur/vite.config.ts`, `moteur/src/renderer.ts` (le plafond de pixels vient de `BUDGET`), `LICENSE-CONTENU.md`, le lexique 7.1 du cadrage
 - Tests : `moteur/src/stream.test.ts`, `moteur/src/build/build.test.ts`
 
 **On réutilise** : `explorations/assemblage/site/js/` (`tile.js`, `world.js`, `shapes.js`, `buildings.js`, `main.js` pour la caméra), `explorations/e6-squelette/site/js/` (`rig.js`, `gear.js`, `poses.js` et ses 7 poses), `explorations/e1-rendu/site/js/bench.js`, `explorations/assemblage/outils/capture.mjs`.
@@ -368,20 +397,25 @@ Le lot qui lève le risque n° 1. **Ne pas lancer le lot 6 avant sa mesure sur l
 ```ts
 // budget.ts — agent's choice, from what E1 held at 60 fps on the maintainer's iPhone
 export const BUDGET = { triangles: 450_000, drawCalls: 150, fullTiles: 3, pixels: 1_500_000 };
-// stream.ts — pure
+// stream.ts — pure; a place, not a kilometre: lot 14 flies off the line
 export type Wanted = { key: string; level: 0 | 1 };
-export function wantedTiles(line: Line, s: number, available: Set<string>): Wanted[];
+export function wantedTiles(x: number, y: number, available: Set<string>): Wanted[];   // within 2.5 km, nearest first
+// camera.ts — Lambert-93 metres, altitude, heading in degrees, pitch and bank in radians
+export type Pose = { x: number; y: number; z: number; heading: number; pitch: number; bank: number };
+export function follow(camera: PerspectiveCamera, pose: Pose, dt: number): void;
 // build/index.ts — pure, runs in the Web Worker
 export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile;
-// scene/scene.ts — one Moment draws one picture; live and replay use the same call
+// scene/scene.ts — one Moment draws one picture; live and replay use the same call. Until lot 7 both views draw 'vision'
 export type Moment = { s: number; t: number; weather: Weather };        // Weather: commun/weather.ts
 export type View = 'tunnel' | 'vision';
 export function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene>;
 export interface GameScene { show(m: Moment, view: View, dt: number): void; dispose(): void }
 ```
 
-`Weather` naît ici, dans `commun/weather.ts` : `{ temperature, precipitation, snowfall, cloudCover, windSpeed, windFrom, gusts, code }`, tous des nombres, aux unités d'E4 section 3.4. Le lot 5 y ajoute les fonctions.
+`Weather` naît ici, dans `commun/weather.ts` : `{ temperature, precipitation, snowfall, snowDepth, cloudCover, windSpeed, windFrom, gusts, code }`, tous des nombres, aux unités d'E4 section 3.4. `snowDepth`, en cm, reste à 0 jusqu'au lot 11. Le lot 5 y ajoute les fonctions.
+
+**D'où viennent les données** : `moteur/vite.config.ts` sert `referentiel/` sous `/referentiel/`, en développement et en aperçu, et ne le copie pas dans `dist/`. Pour une page privée, `npm run build -- --mode page` y copie les fichiers que `carreaux.json` cite. L'adresse d'un carreau porte son empreinte : `/referentiel/carreaux/940_6308.json?v=<empreinte>`.
 
 **Les techniques** : Web Worker et tampons transférés ; discrete LOD à deux niveaux (niveau 1 : relief, bois et murs, sans rangs ni fenêtres) ; skirts au bord des carreaux ; InstancedMesh pour les rangs et les arbres ; floating origin, reposée au-delà de 20 km ; relief lointain dont les triangles sont retirés de l'index là où un carreau est chargé ; perspective aérienne. GTAO éteint. La graine des arbres vient du nom du carreau ; la phase des rangs, des coordonnées Lambert-93.
 
@@ -390,23 +424,26 @@ export interface GameScene { show(m: Moment, view: View, dt: number): void; disp
 ```ts
 test('never more than three full tiles, the nearest ones first', () => {
   for (let s = 0; s < line.length; s += 250) {
-    const wanted = wantedTiles(line, s, all);
+    const { x, y } = pointAt(line, s), wanted = wantedTiles(x, y, all);
     assert.ok(wanted.filter(w => w.level === 0).length <= BUDGET.fullTiles);
-    assert.equal(wanted.find(w => w.key === keyAt(line, s))?.level, 0);
+    assert.equal(wanted.find(w => w.key === tileKey(Math.floor(x / 1000), Math.floor(y / 1000)))?.level, 0);
   }
 });
-test('a missing tile is skipped, not requested', () => assert.deepEqual(wantedTiles(line, 0, new Set()), []));
+test('a missing tile is skipped, not requested', () => assert.deepEqual(wantedTiles(939_500, 6_309_500, new Set()), []));
 test('same tile, same scene', () => assert.deepEqual(buildTile(tile, 0), buildTile(tile, 0)));
 test('rows line up across an edge', () => assert.ok(rowGapAcross(buildTile(west, 0), buildTile(east, 0)) < 0.05));
-test('the worst six-kilometre window stays in budget', () => assert.ok(trianglesInWindow() <= BUDGET.triangles));
+test('the heaviest view of the six kilometres stays in budget', () => {
+  const views = everyHundredMetres().map(trianglesWanted);              // instances count for what they draw
+  assert.ok(Math.min(...views) > 0 && Math.max(...views) <= BUDGET.triangles, String(Math.max(...views)));
+});
 ```
 
 - [ ] **2. Les voir échouer, puis écrire** `stream.ts` et `build/`.
-- [ ] **3. Écrire la scène** : reprendre les tables et matériaux de `world.js`. Le soleil prend l'azimut et la hauteur donnés par le `Moment` ; d'ici au lot 5, la page montre le 1er juillet à midi.
+- [ ] **3. Écrire la scène** : reprendre les tables et matériaux de `world.js`. `sky.ts` expose `setSun(elevation, azimuth)` ; d'ici au lot 5, la scène garde le 1er juillet à 12:00Z à Valensole, soit 68,8° et 192,8°. Nuages, vent et eau dépendent de `m.t`, jamais du temps écoulé depuis l'ouverture : le rejeu du lot 12 en dépend.
 - [ ] **4. Le geste sur un arbre** : il plie et revient (damped spring), repris de l'assemblage.
-- [ ] **5. Perte du GPU** : sur `device.lost`, recréer le moteur et la scène, puis `show` à la position courante. Test dans `outils/capture.mjs --perte-gpu` : il détruit le périphérique, attend, et vérifie que l'image n'est pas uniforme et que la console est sans erreur.
+- [ ] **5. Perte du GPU** : sur `device.lost`, recréer le moteur et la scène, puis redessiner la dernière image demandée. Test dans `outils/capture.mjs --perte-gpu` : il détruit le périphérique, attend, et vérifie que l'image n'est pas uniforme et que la console est sans erreur.
 - [ ] **6. La page de mesure** : six kilomètres à 25 km/h, puis à ×20 pour forcer les chargements. Elle affiche la médiane et le 95e centile par image, la plus longue image, les triangles, les appels de dessin.
-- [ ] **7. Commit**, séparé en trois : construction, scène, mesure.
+- [ ] **7. Trois commits** : `Construit les carreaux dans un Web Worker`, `Dessine la ligne au fil du vol`, `Ajoute la page de mesure`.
 
 **Preuve** : `npm test && npm run build && node outils/capture.mjs --page mesure` → captures à trois endroits, aucune erreur de console.
 
@@ -418,7 +455,7 @@ test('the worst six-kilometre window stays in budget', () => assert.ok(triangles
 
 **Fichiers**
 - Créer : `commun/sun.ts`, `commun/flight.ts`, `serveur/scenarios/vent-de-face.json` et sa fiche `serveur/scenarios/SOURCES.md`, `moteur/src/pages/demo.ts`
-- Modifier : `commun/weather.ts`, `LICENSE-CONTENU.md`
+- Modifier : `commun/weather.ts`, `moteur/src/scene/scene.ts` (le vrai soleil), `LICENSE-CONTENU.md`
 - Tests : `commun/sun.test.ts`, `commun/weather.test.ts`, `commun/flight.test.ts`
 
 **On réutilise** : l'adresse d'appel et les scénarios d'E4 (sections 4.1 et 9). « Vent de face » s'enregistre jusque vers le 2027-03-20. Les autres scénarios dépendent d'une adresse qu'E4 n'a pas réussi à joindre : une tentative, puis on s'en passe.
@@ -427,9 +464,11 @@ test('the worst six-kilometre window stays in budget', () => assert.ok(triangles
 
 ```ts
 export function sunAt(lon: number, lat: number, t: number): { elevation: number; azimuth: number };
-export function sunTimes(lon: number, lat: number, t: number): { sunrise: number; sunset: number }; // solar day of t
+// solar day of t; both are the outermost instants with the sun at or above -0.833°, so a wake-up at `sunrise` is a day flight
+export function sunTimes(lon: number, lat: number, t: number): { sunrise: number; sunset: number };
 export type WeatherSeries = { cell: string; start: number; hours: Weather[] };
-export function cellOf(lon: number, lat: number): string;                 // "43.8,6.0"
+export function parseOpenMeteo(json: unknown, cell: string): WeatherSeries; // the server and the demo page both read through it
+export function cellOf(lon: number, lat: number): string;                 // "43.8,6.0": latitude first
 export function weatherAt(series: WeatherSeries, t: number): Weather;     // vector-interpolated wind, code of the hour
 export function groundSpeed(w: Weather, heading: number): number;         // km/h
 export type Flight = { phase: 'resting' | 'flying' | 'arrived'; s: number; t: number; stage: number;
@@ -437,12 +476,13 @@ export type Flight = { phase: 'resting' | 'flying' | 'arrived'; s: number; t: nu
 export type Sample = { t: number; s: number; speed: number; weather: Weather };
 export type FlightEvent = { kind: 'wake' | 'landed' | 'arrived'; t: number; s: number };
 export type WeatherLookup = (cell: string, t: number) => Weather;
-export function wake(line: Line, f: Flight, t: number): { flight: Flight; lostKm: number } | { refused: 'night' | 'flying' | 'arrived' };
+export function lostKm(line: Line, f: Flight, t: number): number;         // since today's sunrise; 0 at night, in flight, or before the first take-off
+export function wake(line: Line, f: Flight, t: number): { flight: Flight } | { refused: 'night' | 'flying' | 'arrived' };
 export function advance(line: Line, f: Flight, until: number, weather: WeatherLookup): { flight: Flight; samples: Sample[]; events: FlightEvent[] };
 export function forecast(line: Line, f: Flight, weather: WeatherLookup, horizon: number): { landsAt: number; landsS: number; stagesLeft: number };
 ```
 
-`horizon` est l'heure au-delà de laquelle la prévision vole à 25 km/h. `stagesLeft` suppose un Réveil au lever du soleil.
+`advance` rend un relevé à chaque multiple de cinq minutes UTC, plus un au Réveil et un à la pose ou à l'arrivée. `horizon` est l'heure au-delà de laquelle la prévision vole à 25 km/h. Une abeille posée est prévue comme réveillée à l'instant ; à l'arrivée, `landsS` vaut la longueur de la ligne et `stagesLeft` vaut 0. `stagesLeft` suppose un Réveil au lever du soleil. Le Réveil remet `energy` à 100.
 
 - [ ] **1. Tests du soleil**, à deux minutes près : Lyon (4,832 ; 45,7578), 2026-06-21 : 03:51Z et 19:35Z ; 2026-12-21 : 07:19Z et 15:59Z. Valensole (5,98 ; 43,84), 2026-06-21 : 03:54Z et 19:22Z ; 2026-12-21 : 07:07Z et 16:02Z. Ces valeurs viennent des équations NOAA et recoupent E4, section 6.
 - [ ] **2. Tests du vent** :
@@ -473,18 +513,23 @@ test('one long catch-up equals minute-by-minute steps', () => {
   assert.deepEqual(advance(line, woken, T0 + 10 * HOUR, storm).flight, f);
 });
 test('a late wake-up loses the hours since sunrise', () => {
-  assert.equal(lost(wake(line, rested, SUNRISE + 78 * MINUTE)), 32);     // the rules' own example
-  assert.equal(lost(wake(line, rested, SUNRISE + 120 * MINUTE)), 50);
-  assert.equal(lost(wake(line, newborn, NOON)), 0);                      // the first take-off loses nothing
+  assert.equal(lostKm(line, rested, SUNRISE + 78 * MINUTE), 32);         // the rules' own example
+  assert.equal(lostKm(line, rested, SUNRISE + 120 * MINUTE), 50);
+  assert.equal(lostKm(line, newborn, NOON), 0);                          // the first take-off loses nothing
+});
+test('samples fall on five-minute marks, plus take-off and landing', () => {
+  const { samples } = advance(line, wokenAt0752, T0 + 20 * HOUR, calm);
+  assert.ok(samples.length > 50 && samples.slice(1, -1).every(x => x.t % (5 * MINUTE) === 0));
+  assert.equal(samples[0].t, wokenAt0752.t); assert.equal(samples.at(-1)!.s, landed.s);
 });
 test('no wake-up, no departure', () => assert.equal(advance(line, rested, T0 + 3 * DAY, calm).flight.s, rested.s));
 test('sunset three kilometres short: she sleeps there', () => assert.equal(shortOfValensole.phase, 'resting'));
 test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIGHT), { refused: 'night' }));
 ```
 
-- [ ] **4. Les voir échouer, puis écrire.** Dans `advance` : pas jusqu'à la minute UTC suivante ; à chaque pas, le soleil se lit à la position de l'abeille **avant** d'avancer ; `lostKm = floor(heures × 25)`.
+- [ ] **4. Les voir échouer, puis écrire.** Dans `advance` : pas jusqu'à la minute UTC suivante ; à chaque pas, le soleil se lit à la position de l'abeille **avant** d'avancer ; `lostKm` est `floor(heures × 25)`.
 - [ ] **5. La page de démonstration** : le voyage à ×600 sous « vent de face », puis sans vent. La scène suit le vrai soleil.
-- [ ] **6. Commit** : `feat: compute the flight from sun and wind`
+- [ ] **6. Commit** : `Calcule le voyage à partir du soleil et du vent`
 
 **Preuve** : `node --test 'commun/**/*.test.ts'`.
 
@@ -498,7 +543,7 @@ test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIG
 
 **Fichiers**
 - Créer : le reste de `referentiel/carreaux/` et `referentiel/lointain/`, `referentiel/lignes/lyon-valensole/emplacements.json`
-- Modifier : `fabrique/line.py`, `fabrique/make.py`, `referentiel/SOURCES.md`
+- Modifier : `fabrique/line.py`, `fabrique/make.py`, `commun/line.ts` (le type `Spot`), `referentiel/lignes/lyon-valensole/carreaux.json`, `referentiel/SOURCES.md`
 - Tests : `fabrique/tests/test_spots.py`, `commun/referentiel.test.ts`
 
 **Interfaces — produit**
@@ -510,7 +555,7 @@ test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIG
 - [ ] **3. Fabriquer**, en tâche de fond : environ 977 carreaux, trois heures de machine à une requête par seconde, 5 Go de `bruts/` hors dépôt (estimations). La commande reprend là où elle s'est arrêtée.
 - [ ] **4. Relire** les carreaux que `check` signale, et les vingt plus lourds. Écrire le plus grand écart entre deux emplacements : le lot 13 en a besoin.
 - [ ] **5. Voler toute la ligne** dans `outils/capture.mjs --page mesure --tous-les 5km` : budget tenu partout, aucune erreur.
-- [ ] **6. Commit**, les carreaux seuls : `data: tiles of the Lyon–Valensole line`
+- [ ] **6. Deux commits** : `Trouve les emplacements d'objets le long de la ligne`, puis les données seules, `Fabrique les carreaux de Lyon à Valensole`.
 
 **Preuve** : `node outils/check.mjs` ; `make.py carreaux lyon-valensole` → `0 built`.
 
@@ -521,8 +566,8 @@ test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIG
 ### Lot 7 : la vue tunnel et le tableau de vol
 
 **Fichiers**
-- Créer, dans `moteur/src/` : `scene/tunnel.ts`, `live.ts`, `ui/{deck,buttons,format}.ts`, `style.css`
-- Modifier : `moteur/src/scene/scene.ts`, `traductions/*.json`
+- Créer, dans `moteur/src/` : `scene/tunnel.ts`, `live.ts`, `ui/{deck,buttons,format,credits}.ts`, `style.css`
+- Modifier : `moteur/src/scene/scene.ts`
 - Tests : `moteur/src/live.test.ts`, `moteur/src/ui/format.test.ts`
 
 **Interfaces**
@@ -553,9 +598,9 @@ test('the sum on screen is the speed flown', () => assert.deepEqual(speedSum(5),
 
 - [ ] **2. Les voir échouer, puis écrire** `live.ts` et `format.ts`.
 - [ ] **3. Le tube** : anneaux en InstancedMesh qui défilent à la vraie vitesse, paroi translucide, aucune donnée du lieu. En mode vision, il est caché ; la caméra de suivi est celle du lot 4.
-- [ ] **4. Le tableau de vol** : le lieu, la vitesse décomposée avec la flèche du vent, le ciel, le reste, le soleil, et le lien Open-Meteo. **Cinq valeurs sur les six des règles** : l'énergie ne bouge pas tant que le combat n'existe pas, elle est donc cachée.
-- [ ] **5. Les boutons** : Vision, Carnet, Malle, et le bouton du moment. Carnet et Malle n'apparaissent qu'avec leurs lots ; Carte reste absente. Zones de toucher de 44 px, contraste vérifié, `prefers-reduced-motion` respecté.
-- [ ] **6. Commit** : `feat: tunnel view and flight deck`
+- [ ] **4. Le tableau de vol** : le lieu, la vitesse décomposée avec la flèche du vent, le ciel, le reste, le soleil, l'énergie, et le lien Open-Meteo : les six valeurs des règles. La jauge lit `flight.energy`, qui reste à 100 tant que le combat n'existe pas. **La page de crédits** : la mention complète d'E4 (section 10), les sources IGN, les modèles et leurs licences.
+- [ ] **5. Les boutons** : Vision et Crédits. Le bouton du moment arrive au lot 9, Carnet au 12, Malle au 13, Plateau au 14, chacun ajouté dans `ui/buttons.ts` ; Carte reste absente. Zones de toucher de 44 px, contraste vérifié, `prefers-reduced-motion` respecté.
+- [ ] **6. Commit** : `Ajoute la vue tunnel et le tableau de vol`
 
 **Preuve** : `npm test && node outils/capture.mjs --page demo --vue tunnel --vue vision`.
 
@@ -579,19 +624,19 @@ export function secretHash(secret: string, pepper: string): string;   // HMAC-SH
 // weather.ts — one door for real and recorded weather
 export type WeatherSource = (cell: string) => Promise<WeatherSeries>;   // 240 h back, 48 h ahead
 export const openMeteo: WeatherSource;
-export function recorded(file: string, now: () => number): WeatherSource;
+export function recorded(file: string, now: () => number): WeatherSource;   // first hour = now; the recording repeats both ways to fill 240 h back, 48 h ahead
 // world.ts
 export function createWorld(o: { store: Store; source: WeatherSource; now: () => number; random: () => number; line: Line }): World;
 export interface World { tick(): Promise<void>; state(hiveId: number): Promise<State>; wake(hiveId: number): Promise<State> }
 // commun/api.ts
 export type State = { now: number; pseudo: string; sister: number; flight: Flight; speed: number; weather: Weather;
   sunrise: number; sunset: number; lostKm: number; forecast: { landsAt: number; landsS: number; stagesLeft: number };
-  wind48: { t: number; along: number }[]; outfit: string[] };
+  wind48: { t: number; along: number }[] };              // later lots add their own fields
 ```
 
 | Route | Rôle |
 |---|---|
-| `POST /api/hive` `{ pseudo }` | Crée la ruchée et sa première abeille ; rend le numéro **une fois** ; pose le cookie |
+| `POST /api/hive` `{ pseudo }` | Crée la ruchée et sa première abeille ; rend le numéro ; pose le cookie ; dix créations par heure et par adresse |
 | `POST /api/session` `{ secret }` | Rouvre une ruchée ; dix essais par heure et par adresse |
 | `GET /api/secret` | Redonne le numéro au joueur déjà connecté |
 | `GET /api/state` | Rattrape l'abeille, rend `State` |
@@ -617,21 +662,27 @@ test('weather down: last forecast, then calm, never a stop', async () => {
   source.fail(); clock.advance(3 * HOUR);  assert.ok((await world.state(hive)).speed > 25);   // cached tailwind
   clock.advance(60 * HOUR);                assert.equal((await wokenAgain()).speed, 25);
 });
-test('one fetch per cell every three hours', () => assert.equal(source.calls('45.8,4.8'), 1));
+test('one fetch per cell every three hours', async () => {
+  await readsDuring(179 * MINUTE); assert.equal(source.calls('45.8,4.8'), 1);
+  await readsDuring(2 * MINUTE);   assert.equal(source.calls('45.8,4.8'), 2);      // a resting bee, watched, still in that cell
+});
 test('a stored sample is never rewritten', () => assert.throws(() => store.addSample(bee, sameMinute)));
-test('the secret is not in the database file', () => assert.ok(!readFileSync(db).includes(secret)));
+test('the secret is not in the database file', () => {
+  store.close();                                                                    // empties the WAL into the file
+  assert.ok(readFileSync(db).includes(pseudo)); assert.ok(!readFileSync(db).includes(secret));
+});
 test('the eleventh guess is refused', async () => assert.equal((await guess(11)).status, 429));
 ```
 
-- [ ] **2. Les voir échouer, puis écrire** dans cet ordre : `store`, `secret`, `weather`, `world`, `http`.
+- [ ] **2. Les voir échouer, puis écrire** dans cet ordre : `store`, `secret`, `weather`, `world`, `http`. `advance` lit la météo sans attendre : `world` charge d'abord les mailles que l'étape peut atteindre, puis la lance. `weather` lit les réponses par `parseOpenMeteo` (lot 5).
 - [ ] **3. Entrées** : corps de 4 Ko au plus, JSON obligatoire, pseudo de 1 à 24 caractères sans caractère de contrôle, affiché par `textContent` seulement. Journaux sans numéro, ni pseudo, ni adresse.
 - [ ] **4. Réglages** : `HYPERBZZ_PEPPER`, `HYPERBZZ_DB`, `HYPERBZZ_PORT`, `OPEN_METEO_URL`, `OPEN_METEO_KEY` ; pour les essais, `HYPERBZZ_SPEED` et `HYPERBZZ_SCENARIO`, refusés quand `NODE_ENV=production`.
 - [ ] **5. Un vrai appel**, une fois, à la main : `node serveur/weather.ts 44.9,4.9` → 288 heures, aucune valeur vide.
-- [ ] **6. Commit** : `feat: game server (hive, secret number, weather, flight)`
+- [ ] **6. Commit** : `Ajoute le serveur : ruchée, numéro secret, météo, voyage`
 
-**Preuve** : `node --test 'serveur/**/*.test.ts'`, puis `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face node serveur/main.ts` et `curl` sur `/api/state` : `flight.s` avance.
+**Preuve** : `node --test 'serveur/**/*.test.ts'`, puis `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face node serveur/main.ts` puis `curl -c jar -b jar` : créer une ruchée, `POST /api/wake`, lire deux fois `/api/state` ; `flight.s` avance.
 
-**À montrer à OshOEz** : rien de neuf à l'écran ; le tableau de vol du lot 7 lit maintenant un vrai serveur. Une capture suffit.
+**À montrer à OshOEz** : rien : le serveur n'a pas d'écran. Le lot 9 y branche le tableau de vol.
 
 ---
 
@@ -639,21 +690,21 @@ test('the eleventh guess is refused', async () => assert.equal((await guess(11))
 
 **Fichiers**
 - Créer, dans `moteur/src/` : `net.ts`, `ui/{birth,bulletin,moment,arrival}.ts`, `scene/terrace.ts`
-- Modifier : `moteur/src/bee/poses.ts`, `moteur/src/main.ts`, `serveur/http.ts`, `serveur/world.ts`, `traductions/*.json`
+- Modifier : `moteur/src/bee/poses.ts`, `moteur/src/scene/scene.ts`, `moteur/src/ui/buttons.ts`, `serveur/{store,world,http}.ts`
 - Tests : `moteur/src/ui/moment.test.ts`, `serveur/sister.test.ts`
 
 **Interfaces**
 - Consomme : `State`, `GameScene`
-- Produit : `momentAction(state: State, extra?: { glimmer?: boolean }): 'wake' | 'sheet' | 'glimmer' | 'vision' | 'sister' | 'sleep'` ; `POST /api/sister` (refusé tant qu'une sœur vole ou se repose en route)
+- Produit : `momentAction(state: State, extra?: { sheet?: boolean; glimmer?: boolean }): 'wake' | 'sheet' | 'glimmer' | 'vision' | 'sister' | 'sleep'` (`sheet` est fourni par le lot 12, `glimmer` par le 13) ; `emptyCups(sunrise: number, now: number): number` ; `POST /api/sister` → `State` (409 tant qu'une sœur vole ou se repose en route)
 
-- [ ] **1. Écrire les tests** : le bouton du moment suit le tableau 5.4 des règles, sans les lignes « embuscade » et « ami » ; la nuit, sans feuille d'étape, il dit l'heure du lever ; une sœur part de Lyon, garde la ruchée et prend le rang suivant ; deux sœurs en route : 409.
+- [ ] **1. Écrire les tests** : le bouton du moment suit le tableau 5.4 des règles, sans les lignes « embuscade » et « ami » ; la nuit, sans feuille d'étape, il dit l'heure du lever ; `emptyCups` rend 0 à 59 min, 1 à 60 min, 5 à 9 h ; une sœur part de Lyon, garde la ruchée et prend le rang suivant ; deux sœurs en route : 409.
 - [ ] **2. La naissance** : pseudo, numéro secret avec « Copier » et la phrase « Perdue, ta ruchée est perdue », puis le premier Envol. De nuit, elle naît endormie et le jeu dit l'heure du lever.
 - [ ] **3. Le Bulletin de vol**, à chaque ouverture tant qu'elle attend : le temps déjà perdu ; la bande « pousse / freine » sur 48 h, avec un signe en plus de la couleur ; ce qui reste si on la réveille maintenant ; le bouton Réveil.
 - [ ] **4. La terrasse, remplaçante du chalet** (sans modèle, par le code) : plancher en InstancedMesh de planches, avant-toit, table, tasse, vapeur en particle system ; une tasse vide par heure d'attente, cinq au plus. Elle est posée au bord du tube et se voit dans les deux vues. Quand le vrai chalet existera, il remplace `scene/terrace.ts` seul.
 - [ ] **5. Deux poses** : `cafe`, tirée de `sommeil` (déjà assise), tête droite, un bras qui porte la tasse ; la nuit, `sommeil` telle quelle, sous l'avant-toit. Les règles la veulent suspendue par les griffes : cette pose attend le vrai chalet.
-- [ ] **6. L'arrivée**, au plus simple : « Elle est arrivée à 13 h 08 », ses kilomètres, ses jours, et « Faire partir une sœur ». Ni Sortie, ni pot, ni étiquette.
+- [ ] **6. L'arrivée**, au plus simple : « Elle est arrivée à 13 h 08 », ses kilomètres, ses jours, et « Faire partir une sœur ». La Sortie s'ajoute au lot 14. Ni pot, ni étiquette.
 - [ ] **7. Essai complet** dans `outils/capture.mjs --parcours matin`, serveur accéléré : naissance → vol → coucher → matin → Réveil → arrivée → sœur.
-- [ ] **8. Commit** : `feat: wake-up, flight bulletin, morning terrace, arrival`
+- [ ] **8. Commit** : `Ajoute le Réveil, le Bulletin de vol, la terrasse et l'arrivée`
 
 **Preuve** : `node outils/capture.mjs --parcours matin` → sept captures, aucune erreur.
 
@@ -670,12 +721,12 @@ test('the eleventh guess is refused', async () => assert.equal((await guess(11))
 - Modifier : `serveur/http.ts` (fichiers statiques, compression, en-têtes), `serveur/main.ts` (sauvegarde), `CONTRIBUTING.md`
 - Tests : `serveur/static.test.ts`, `serveur/backup.test.ts`
 
-- [ ] **1. Écrire les tests** : un chemin `../` rend 404 ; un carreau part en brotli avec un cache d'un an quand son adresse porte la version de la ligne ; `index.html` part sans cache ; CSP sans `unsafe-inline` ; une sauvegarde se rouvre et contient la ruchée.
+- [ ] **1. Écrire les tests** : un chemin `../` rend 404 ; un carreau part en brotli avec un cache d'un an quand son adresse porte son empreinte, et sans cache sinon ; derrière le frontal, la limite d'essais du lot 8 suit l'adresse du client, et un en-tête d'adresse venu d'ailleurs que du frontal est ignoré ; `index.html` part sans cache ; CSP sans `unsafe-inline` ; une sauvegarde se rouvre et contient la ruchée.
 - [ ] **2. Écrire** : le serveur sert `moteur/dist/` et `referentiel/` ; `VACUUM INTO` une fois par jour, sept copies gardées.
 - [ ] **3. `docs/exploitation.md`** : installer, mettre à jour, restaurer, changer de poivre (impossible sans perdre les ruchées), lire les journaux. Un frontal gère HTTPS.
 - [ ] **4. Installer avec OshOEz**, puis restaurer une sauvegarde sur une copie, pour de vrai.
 - [ ] **5. Surveiller** un voyage entier de l'agent avant de donner l'adresse : aucun redémarrage, appels Open-Meteo comptés par `X-RateLimit-Cost`.
-- [ ] **6. Commit** : `feat: serve and deploy the game`
+- [ ] **6. Commit** : `Sert et installe le jeu`
 
 **Preuve** : `node outils/capture.mjs --url <adresse>` → WebGPU, aucune erreur ; `docs/exploitation.md` suivi de bout en bout.
 
@@ -687,11 +738,11 @@ test('the eleventh guess is refused', async () => assert.equal((await guess(11))
 
 **Fichiers**
 - Créer : `commun/snow.ts`, `moteur/src/scene/{precipitation,season}.ts`, `moteur/src/pages/ciels.ts`
-- Modifier : `moteur/src/scene/{materials,sky,scene}.ts`, `commun/api.ts` (`past: Weather[]`, 240 h de la maille)
+- Modifier : `moteur/src/scene/{materials,sky,scene}.ts`, `commun/weather.ts` (`parseOpenMeteo` remplit `snowDepth`)
 - Tests : `commun/snow.test.ts`, `moteur/src/scene/season.test.ts`
 
 **Interfaces — produit**
-- `snowDepth(past: Weather[]): number` en cm
+- `snowDepths(hours: Weather[]): number[]`, en cm, une valeur par heure. Elle remplit `Weather.snowDepth` : la neige est donc gardée avec chaque relevé, et le rejeu du lot 12 la retrouve
 - `seasonOf(t: number, elevation: number): { leaves: number; green: number; lavender: 1 }`, chaque nombre de 0 à 1
 
 - [ ] **1. Écrire les tests** :
@@ -699,21 +750,21 @@ test('the eleventh guess is refused', async () => assert.equal((await guess(11))
 ```ts
 test('snow piles up, then melts', () => {
   const day = (w: Partial<Weather>) => Array(24).fill({ ...calm, ...w });
-  const fresh = snowDepth(day({ snowfall: 1, temperature: -2 }));
-  assert.equal(fresh, 24);
-  assert.ok(snowDepth([...day({ snowfall: 1, temperature: -2 }), ...day({ temperature: 6 })]) < fresh);
-  assert.equal(snowDepth(day({ temperature: 20 })), 0);
+  const end = (hours: Weather[]) => snowDepths(hours).at(-1)!;
+  assert.equal(end(day({ snowfall: 1, temperature: -2 })), 24);
+  assert.ok(Math.abs(end([...day({ snowfall: 1, temperature: -2 }), ...day({ temperature: 6 })]) - 9.6) < 1e-9);
+  assert.equal(end(day({ temperature: 20 })), 0);
 });
 test('lavender is violet every day of the year', () => {
   for (let d = 0; d < 365; d++) assert.equal(seasonOf(JAN_1 + d * DAY, 500).lavender, 1);
 });
 ```
 
-- [ ] **2. Les voir échouer, puis écrire.** Fonte de départ, à régler : 0,1 cm par degré au-dessus de zéro et par heure, plus 0,1 cm par millimètre de pluie.
+- [ ] **2. Les voir échouer, puis écrire.** Fonte de départ, à régler : 0,1 cm par degré au-dessus de zéro et par heure, plus 0,1 cm par millimètre de pluie ; `precipitation` compte comme pluie quand `snowfall` est nul.
 - [ ] **3. Le décor** : pluie et neige en particle system ; densité des nuages selon `cloudCover` ; brouillard selon le code ; éclair selon le code d'orage, sans clignotement rapide ; neige au sol en couleur sur les faces tournées vers le haut ; feuillages par table de saison ; vent réel dans la vertex animation ; fenêtres allumées la nuit (emissive).
 - [ ] **4. La page des ciels** : un même lieu sous dix temps, choisis par boutons.
 - [ ] **5. Remesurer** le pire cas, pluie sur trois carreaux pleins : seuils du lot 4.
-- [ ] **6. Commit** : `feat: real weather and season in the scenery`
+- [ ] **6. Commit** : `Met la vraie météo et la saison dans le décor`
 
 **Preuve** : `npm test && node outils/capture.mjs --page ciels`.
 
@@ -725,7 +776,7 @@ test('lavender is violet every day of the year', () => {
 
 **Fichiers**
 - Créer : `commun/moments.ts`, `moteur/src/ui/{logbook,sheet,replay}.ts`
-- Modifier : `serveur/{store,world,http}.ts` (table `stage`), `traductions/*.json`
+- Modifier : `serveur/{store,world,http}.ts` (table `stage`), `serveur/main.ts` (charge `lieux.json`), `moteur/src/ui/buttons.ts` (Carnet)
 - Tests : `commun/moments.test.ts`, `serveur/stage.test.ts`
 
 **Interfaces — produit**
@@ -740,7 +791,9 @@ export function skyClass(code: number): 'clear' | 'cloud' | 'fog' | 'rain' | 'sn
 export function chooseMoments(stage: StageInput): ChosenMoment[];         // in flight order, five at most
 ```
 
-Routes : `GET /api/log`, `GET /api/stages/:n` → `{ title, km, hours, wokenAt, average, max, wind, finds, moments }`.
+`finds` reste vide jusqu'au lot 13. L'arrivée tient lieu de coucher : elle remplit la case `landing`. Un lieu se note à son `at`, avec un relevé interpolé à ce point.
+
+Routes, pour la sœur en cours : `GET /api/log`, `GET /api/stages/:n` → `{ title, km, hours, wokenAt, average, max, wind, finds, moments }`.
 
 **La règle, complétée** (les cases, les notes et les distances sont dans les règles, section 6.5) :
 1. Le réveil et le coucher sont placés d'abord et ne cèdent jamais.
@@ -755,28 +808,32 @@ Pour comparer les cases, chacune a une note de 0 à 10 : objet, 10 ; lieu, sa no
 
 ```ts
 test('notes follow the rules', () => {
-  assert.equal(placeNote(commune(120_000)), 10); assert.equal(placeNote(commune(12_000)), 6);
+  assert.equal(placeNote(commune(100_001)), 10); assert.equal(placeNote(commune(100_000)), 6);
   assert.equal(placeNote(commune(1_500)), 3);    assert.equal(placeNote(commune(400)), 0);
   assert.equal(placeNote(water(50)), 10);        assert.equal(placeNote(water(15)), 6);
   assert.equal(placeNote(relief(210)), 10);      assert.equal(placeNote(building({ height: 31 })), 5);
+  assert.equal(placeNote(building({ height: 12, nature: 'Château' })), 8);
 });
 test('a flat day falls back to the highest point, then the middle', () =>
   assert.deepEqual(slots(flatDay), ['wake', 'highest', 'middle', 'landing']));
 test('never two within 10 km or 20 minutes', () => {
-  for (const day of randomDays(500)) for (const [a, b] of pairs(chooseMoments(day)))
-    assert.ok(Math.abs(a.s - b.s) >= 10_000 && Math.abs(a.t - b.t) >= 20 * MINUTE);
+  for (const day of randomDays(500)) { const chosen = chooseMoments(day); assert.ok(chosen.length >= 1 && chosen.length <= 5);
+    for (const [a, b] of pairs(chosen)) assert.ok(Math.abs(a.s - b.s) >= 10_000 && Math.abs(a.t - b.t) >= 20 * MINUTE); }
 });
 test('a tie of rare skies: storm, snow, fog, rain', () => assert.equal(skyOf(tied), 'storm'));
-test('a find takes the peak slot, then the sky slot', () => assert.ok(slots(twoFinds).filter(s => s === 'find').length === 2));
+test('a find takes the peak slot, then the sky slot', () => {
+  assert.deepEqual(slots(oneFind).sort(),  ['find', 'landing', 'place', 'sky', 'wake']);
+  assert.deepEqual(slots(twoFinds).sort(), ['find', 'find', 'landing', 'place', 'wake']);
+});
 test('a rest day has no sheet', async () => assert.equal((await get('/api/stages/2')).status, 404));
 ```
 
   Dans `flatDay`, le point le plus haut et le milieu sont assez éloignés pour être gardés tous les deux.
-- [ ] **2. Les voir échouer, puis écrire** `chooseMoments`. Le serveur la calcule à la pose et enregistre le résultat : une feuille ne change plus.
+- [ ] **2. Les voir échouer, puis écrire** `chooseMoments`. `placeNote` donne 8 à toute `nature` que le lot 2 a gardée : la liste des natures ordinaires n'est écrite que là-bas, et `nature` reste vide pour elles. Le serveur la calcule à la pose et enregistre le résultat : une feuille ne change plus.
 - [ ] **3. Le carnet** : douze lignes par jour au plus, écrites par le serveur en données, mises en phrases par les traductions. En trop, les villes les moins peuplées tombent les premières.
 - [ ] **4. Le rejeu** : toucher un moment appelle `scene.show` avec son relevé, puis avance trente secondes depuis cet instant. Revenir ramène au direct. Le même appel sert au carnet.
-- [ ] **5. Vérifier le rejeu** : capturer un instant en direct, le rejouer, comparer les deux images. Les nuages et le vent dépendent de `t`, jamais du temps écoulé depuis l'ouverture.
-- [ ] **6. Commit** : `feat: stage sheet, five moments and replay`
+- [ ] **5. Vérifier le rejeu** : capturer un instant en direct, le rejouer, comparer les deux images : elles se superposent, à l'amortissement de la caméra près.
+- [ ] **6. Commit** : `Ajoute la Feuille d'étape, les Cinq moments et leur rejeu`
 
 **Preuve** : `npm test && node outils/capture.mjs --parcours soir`.
 
@@ -790,51 +847,151 @@ test('a rest day has no sheet', async () => assert.equal((await get('/api/stages
 
 **Fichiers**
 - Créer : `commun/draws.ts`, `referentiel/accessoires.json`, `moteur/public/modeles/acc-*.texture.glb` (25 copies), `moteur/src/scene/find.ts`, `moteur/src/ui/trunk.ts`, `moteur/src/presence.ts`
-- Modifier : `serveur/{store,world,http}.ts` (tables `find`, `encounter`), `moteur/src/bee/gear.ts`, `LICENSE-CONTENU.md`, `traductions/*.json`
+- Modifier : `serveur/{store,world,http}.ts` (tables `find`, `encounter`), `moteur/src/bee/gear.ts`, `moteur/src/touch.ts`, `moteur/src/scene/scene.ts`, `moteur/src/ui/buttons.ts` (Malle), `commun/api.ts` (`outfit: string[]`), `LICENSE-CONTENU.md`
 - Tests : `commun/draws.test.ts`, `serveur/find.test.ts`, `moteur/src/presence.test.ts`
 
-**On réutilise** : `explorations/e6-atelier/site/modeles/ancres.json` et `resolveAnchors` d'`explorations/e6-atelier/site/atelier.js` ; les 20 du lot 1 et les 5 pilotes du lot 0 : canotier, masque concombre, sac à dos, ordinateur, botte.
+**On réutilise** : `explorations/e6-atelier/site/modeles/ancres.json` et `resolveAnchors` d'`explorations/e6-atelier/site/atelier.js` (à recopier : elle n'est pas exportée) ; les 20 du lot 1 et les 5 pilotes du lot 0 : canotier, masque concombre, sac à dos, ordinateur, botte.
 
 **Interfaces — produit**
 
 ```ts
-export type DrawState = { lastAt: number | null; activeMinutes: number; empty: number; today: number; day: string };
+export type DrawState = { lastDraw: number | null; lastSeen: number | null; active: number; empty: number; today: number; day: string };
 export type Drawn = 'ambush' | 'object' | 'nothing';
-export function draw(d: DrawState, now: number, random: () => number): { state: DrawState; drawn: Drawn; delay: number } | null; // null: not due
-export function pickSpot(spots: Spot[], s: number, speed: number, delay: number): { spot: Spot; passesAt: number };
+export function draw(d: DrawState, now: number, gestureAgo: number, random: () => number): { state: DrawState; drawn: Drawn | null; delay: number }; // null: not due
+export function pickSpot(spots: Spot[], s: number, speed: number, now: number, delay: number, landsAt: number): { spot: Spot; passesAt: number } | null; // null: she lands first
 export function canTouch(passesAt: number, now: number): boolean;         // from 30 s before to 20 s after
 ```
 
-`POST /api/presence` `{ gestureAgo }` toutes les minutes, page visible → `{ glimmer: { id, spot, item, passesAt } | null }`. `POST /api/finds/:id` → l'objet et son tampon. `PUT /api/outfit` `{ items }`.
+**Quand un tirage est dû** : `draw` est appelée à chaque signal de présence. Sans signal depuis deux minutes, le signal vaut une ouverture : tirage si le dernier a 30 minutes ou plus. Sinon, si le geste a moins de cinq minutes, le temps écoulé depuis le signal précédent s'ajoute à `active` (en ms), et trente minutes font un tirage. Compter le temps, et non les signaux, empêche une rafale d'ouvertures de gagner un tirage. L'état est gardé par abeille ; `today` et `day` passent à la sœur suivante, pour que trois par jour vaille pour la ruchée.
+
+`POST /api/presence` `{ gestureAgo }` toutes les minutes, page visible → `{ glimmer: { id, spot, item, passesAt } | null }`. `POST /api/finds/:id` → l'objet et son tampon. `PUT /api/outfit` `{ items }`, refusé pour un objet que la ruchée n'a pas.
+
+`accessoires.json` : les 200 du catalogue E6, `{ id, family, anchor, model: string | null, given: boolean }`. 25 ont un modèle.
 
 - [ ] **1. Écrire les tests** :
 
 ```ts
-test('the very first draw is an object', () => assert.equal(draw(fresh, T0, () => 0.99)?.drawn, 'object'));
-test('one draw per 30 active minutes, however often the page opens', () => assert.equal(opens(50, within(29 * MINUTE)), 1));
-test('three empty draws, then an object', () => assert.equal(draw({ ...seen, empty: 3 }, T1, () => 0.99)?.drawn, 'object'));
-test('a hidden ambush counts as empty', () => assert.equal(draw({ ...seen, empty: 1 }, T1, () => 0.1)?.state.empty, 2));
-test('three objects a day at most', () => assert.notEqual(draw({ ...seen, today: 3 }, T1, () => 0.5)?.drawn, 'object'));
-test('no gesture for five minutes: time stops counting', () => assert.equal(activeMinutes([...idle(60)]), 5));
+test('the very first draw is an object', () => assert.equal(draw(fresh, T0, 0, () => 0.99).drawn, 'object'));
+test('fifty openings in 29 minutes make one draw', () => assert.equal(drawsOf(openings(50, 29 * MINUTE)), 1));
+test('a page left open draws after 30 active minutes, not 30 idle ones', () => {
+  assert.equal(drawsOf(pings(31, { gestureAgo: 0 })), 2); assert.equal(drawsOf(pings(31, { gestureAgo: 6 * MINUTE })), 1);
+});
+test('three empty draws, then an object', () => assert.equal(draw({ ...due, empty: 3 }, T1, 0, () => 0.99).drawn, 'object'));
+test('a hidden ambush counts as empty', () => {
+  const d = draw({ ...due, empty: 1 }, T1, 0, () => 0.1); assert.equal(d.drawn, 'ambush'); assert.equal(d.state.empty, 2);
+});
+test('three objects a day at most', () => assert.equal(draw({ ...due, today: 3 }, T1, 0, () => 0.5).drawn, 'nothing'));
+test('no spot before she lands: nothing appears', () => assert.equal(pickSpot(spots, S, 25, T0, 60_000, T0 + 30_000), null));
 test('a late request still wins, once', async () => {
   clock.set(passesAt + 15_000);
   assert.equal((await touch(id)).status, 200); assert.equal((await touch(id)).status, 409);
   assert.equal(trunk().filter(i => i === item).length, 1);
 });
 test('no draw while she rests', async () => assert.equal((await presence(resting)).glimmer, null));
-test('never the same object twice', () => assert.equal(new Set(allFinds()).size, allFinds().length));
+test('never the same object twice, then nothing left', async () => {
+  const found = await findsOver(30 * DAY); assert.equal(found.length, 5); assert.equal(new Set(found).size, 5);
+});
+test('she cannot wear what the hive does not own', async () => assert.equal((await wear(['acc-canotier'])).status, 403));
 ```
 
 - [ ] **2. Les voir échouer, puis écrire.** Une embuscade tirée compte comme « rien » tant que le combat n'existe pas : elle est enregistrée, jamais montrée. Sans objet restant, le tirage « objet » devient « rien ».
 - [ ] **3. L'objet dans le décor** : posé sur l'emplacement, lueur en emissive et anneau en particle system ; le bloom reste éteint, il n'est qu'« à tester » au lexique. Zone de toucher : au moins 44 px, quelle que soit la distance.
-- [ ] **4. Au toucher** : l'objet vole vers l'abeille, le tampon s'affiche (« Trouvé à … »), la Malle s'ouvre d'un geste. Aucun texte sur l'énergie : elle est toujours à 100.
-- [ ] **5. La Malle** : les 20 de départ, les objets trouvés, et une ligne « 200 accessoires à venir ». Les 180 silhouettes attendent leurs dessins. Un objet par ancre.
+- [ ] **4. Au toucher** : l'objet vole vers l'abeille, le tampon s'affiche (« Trouvé à … »), la Malle s'ouvre d'un geste. Les 10 points d'énergie des règles s'ajoutent sans dépasser 100 ; aucun texte ne les annonce tant que la jauge est toujours pleine.
+- [ ] **5. La Malle** : les 20 de départ, les objets trouvés, et une silhouette pour chacun des autres. OshOEz veut les 200 annoncés : les 175 sans modèle ont une silhouette par famille, sans nom, dessinée par le code. Un objet par ancre.
 - [ ] **6. Essayer les 25 accessoires en vol**, dans les trois poses, sous WebGPU : aucun ne l'a jamais été. Noter ceux qui traversent l'abeille.
-- [ ] **7. Commit** : `feat: roadside finds and the trunk`
+- [ ] **7. Commit** : `Ajoute les objets au bord du chemin et la Malle`
 
 **Preuve** : `npm test && node outils/capture.mjs --parcours objet`.
 
 **À montrer à OshOEz : l'essai 3.** Il ouvre le jeu : le premier tirage donne toujours un objet. Le voit-il ? L'a-t-il touché au premier passage ?
+
+---
+
+### Lot 14 : le vol libre au plateau → essai 4, première moitié
+
+OshOEz l'a décidé « dès le premier lot » (règles, 10.1 et 10.2). Le combat de l'essai 4 reste dehors.
+
+**Fichiers**
+- Créer : `commun/plateau.ts`, `moteur/src/free/{settings,pilot,controls,free}.ts`, `moteur/src/ui/free.ts`, `moteur/src/pages/plateau.ts`, `referentiel/lignes/lyon-valensole/plateau.json`, les carreaux du plateau
+- Modifier : `fabrique/make.py`, `referentiel/lignes/lyon-valensole/carreaux.json`, `moteur/src/build/index.ts`, `moteur/src/worker.ts`, `moteur/src/scene/scene.ts`, `moteur/src/ui/{moment,arrival,buttons}.ts`, `commun/api.ts`, `serveur/{store,world,http}.ts`
+- Tests : `commun/plateau.test.ts`, `moteur/src/free/pilot.test.ts`, `moteur/src/free/controls.test.ts`, `serveur/out.test.ts`
+
+**On réutilise**, d'`explorations/e9-combat/` ([résultat](../../explorations/e9-combat.md)) : `site/js/pilot.js` en entier, avec ses valeurs (demi-tour à 30 m du bord, plafond de 70 m, garde de 1,3 m, regard à 14 m devant) ; de `site/js/main.js`, la courbe `soft`, `goalAt`, le suivi du doigt et `floorAt` ; la partie « Flight » de son `outils/check.mjs`, qui devient `pilot.test.ts` ; les gestes tactiles de son `outils/essai.mjs`. La grille des sommets au pas de 4 m est `tops`, dans `explorations/assemblage/site/js/world.js`.
+
+**Interfaces**
+- Consomme : `Pose`, `follow`, `wantedTiles`, `GameScene`, `State`, `sunAt`, `momentAction`
+- Produit :
+
+```ts
+// commun/plateau.ts
+export type Plateau = { x: number; y: number; w: number; d: number;     // Lambert-93 centre, size in metres
+  start: { x: number; y: number; z: number; heading: number } };
+export function canGoOut(w: Weather, elevation: number): boolean;        // day, 10 °C or more, no rain, under 24 km/h
+// free/settings.ts — the one place that chooses how she is flown
+export type Scheme = 'stick' | 'drag' | 'tap';
+export const FREE = { scheme: 'stick' as Scheme, speed: 9, reach: 56, dead: 0.12, drag: 0.0075 }; // m/s, px, share, rad/px
+// free/pilot.ts — pure. x east, z south, centred on the plateau; y is the altitude; yaw 0 looks south
+export type Order = { turn: number; climb: number } | { yaw: number; pitch: number } | { goal: { x: number; y: number; z: number } | null };
+export function createPilot(x: number, y: number, z: number, yaw: number): PilotState;
+export function pilot(s: PilotState, order: Order, dt: number, ground: { floor(x: number, z: number): number; w: number; d: number; speed: number }): PilotState;
+export function poseOf(s: PilotState, plateau: Plateau): Pose;
+// free/controls.ts — pointer events in, one Order out
+export function createControls(scheme: () => Scheme, goalAt: (px: number, py: number) => { x: number; y: number; z: number }): Controls;
+export interface Controls { down(e: Finger): void; move(e: Finger): void; up(e: Finger): void; order(s: PilotState): Order }
+export type Finger = { id: number; x: number; y: number };
+// build/index.ts — ground, roofs and crowns, every 4 m
+export function buildTop(tile: Tile): Grid;                              // BuiltTile gains `top`
+// scene/scene.ts — GameScene gains
+showFree(pose: Pose, t: number, weather: Weather, dt: number): void;     // show() and showFree() share one body
+heightAt(x: number, y: number): number;                                  // from the loaded tops
+```
+
+`State` gagne `plateau: { sister: number; outAt: number | null; weather: Weather; elevation: number } | null` : la dernière sœur arrivée. `momentAction` gagne `'out'`. Route : `POST /api/out` → `State` ; 409 avant l'arrivée ou par un temps qui n'est pas volable.
+
+**Changer de pilotage tient à un seul réglage** : `FREE.scheme` donne le schéma de départ. Trois boutons, dans la vue, le remplacent pour ce téléphone, le temps que l'essai tranche. Rien d'autre dans le code ne nomme un schéma.
+
+- [ ] **1. Écrire les tests** :
+
+```ts
+test('the first way out waits for flyable weather', () => {
+  const fine = { ...calm, temperature: 10, windSpeed: 23.9, precipitation: 0 };
+  assert.equal(canGoOut(fine, 20), true);                               assert.equal(canGoOut(fine, -1), false);
+  assert.equal(canGoOut({ ...fine, temperature: 9.9 }, 20), false);     assert.equal(canGoOut({ ...fine, windSpeed: 24 }, 20), false);
+  assert.equal(canGoOut({ ...fine, precipitation: 0.1 }, 20), false);
+});
+for (const scheme of ['stick', 'drag', 'tap'] as const)
+  test(`${scheme}: four minutes of random fingers never leave the plateau`, () => {
+    const { heights, distances, turnedBack } = flyRandomly(scheme, 240);  // real relief, from E9's own check
+    assert.ok(Math.min(...heights) >= 0.39 && Math.max(...heights) <= 70.01 && Math.min(...distances) >= 0);
+    if (scheme !== 'tap') assert.ok(turnedBack);
+  });
+test('stick to the right turns right', () => assert.ok(headingAfter({ turn: 1, climb: 0 }, 0.5) > START_HEADING));
+test('letting go flies straight on', () => assert.deepEqual(controls('stick').order(s), { turn: 0, climb: 0 }));
+test('a tapped place is reached and kept', () => assert.ok(distanceTo(goal, after(60)) < 1));
+test('yaw becomes a heading', () => { assert.equal(headingOf(0), 180); assert.equal(headingOf(Math.PI / 2), 90); });
+test('one setting changes the order', () => assert.deepEqual(SCHEMES.map(k => Object.keys(drag(controls(k))).sort()), [['climb', 'turn'], ['pitch', 'yaw'], ['goal']]));
+test('a second finger does not steer', () => {                           // it is kept free for the full combat
+  const c = controls('stick'); c.down(FIRST); const before = c.order(s); c.down(SECOND); c.move(SECOND_FAR);
+  assert.deepEqual(c.order(s), before);
+});
+test('the way out is recorded once, and refused in the rain', async () => {
+  assert.equal((await out(raining)).status, 409); assert.equal((await out(flying)).status, 409);
+  const first = await out(fine), again = await out(fine);
+  assert.ok(first.body.plateau.outAt); assert.equal(again.body.plateau.outAt, first.body.plateau.outAt);
+});
+```
+
+- [ ] **2. Les voir échouer, puis écrire** `canGoOut`, `pilot`, `controls` et la route. `pilot` est une traduction d'E9, pas une réécriture.
+- [ ] **3. Fabriquer le plateau** : `python3 fabrique/make.py plateau lyon-valensole` fabrique les 5 × 5 carreaux autour du dernier point de la ligne, garde ceux qui existent, et écrit `plateau.json`. Le départ est le bout de la ligne, tourné vers la parcelle de lavande la plus proche. Le vol libre ne sort jamais de ces carreaux et ne lance jamais la fabrique.
+- [ ] **4. La Sortie** : à l'arrivée, le bouton du moment propose « Sortir du tube ». Par un temps non volable, il dit pourquoi, avec les vraies valeurs : « Dehors, 5 °C. Elle attend une éclaircie. » Une fois sortie, le bouton Plateau rouvre le vol libre **à toute heure, sous le vrai ciel**, même pendant qu'une sœur voyage.
+- [ ] **5. Le vol** : le tube disparaît, la caméra de suivi reste. Poses croisière, virage et surplace selon l'allure et le roulis. La manette se dessine sous le pouce, où qu'il se pose. « Rentrer » ramène au tableau de vol. Au clavier : flèches et échappement. Rien de ce vol n'est envoyé au serveur.
+- [ ] **6. La page d'essai** `?page=plateau` : le vol libre tout de suite, sans arrivée ni attente du beau temps, avec les trois schémas. En hiver, c'est la seule façon de l'essayer un jour donné. Elle affiche, par schéma, le temps volé et le nombre de touchers.
+- [ ] **7. Remesurer** : seuils du lot 4, dans un vol de trois minutes au-dessus du village.
+- [ ] **8. Deux commits** : `Fabrique les carreaux du plateau`, puis `Ajoute la Sortie et le vol libre au plateau`.
+
+**Preuve** : `npm test && node outils/capture.mjs --parcours plateau` : de vrais événements tactiles, un vol par schéma, un demi-tour au bord, aucune erreur de console.
+
+**À montrer à OshOEz : l'essai 4, première moitié.** La page du plateau, trois schémas, trois minutes chacun. À lui demander : lequel garde-t-il ? A-t-il pu raser un rang de lavande et revenir sur un toit ? Le combat complet reprendra ces commandes.
 
 ---
 
@@ -846,10 +1003,12 @@ test('never the same object twice', () => assert.equal(new Set(allFinds()).size,
 |---|---|
 | **Le téléphone** | Rien de ce plan n'a tourné sur un téléphone. Plusieurs carreaux, le Web Worker et la mémoire de Safari sont l'inconnue principale. Les seuils du lot 4 sont des choix |
 | Le repli WebGL2, Android | Aucune mesure |
+| Le pilotage au pouce | Trois schémas passent leurs tests dans E9 ; aucun doigt ne les a essayés sur un téléphone. Un plateau de 25 carreaux n'a jamais été survolé |
 | Vite et TypeScript | Vite 8.4.6 et TypeScript 7.1.2, lus sur npm, n'ont pas été lancés : le dossier d'essai interdit les programmes natifs. Vérifié à la place : esbuild et TypeScript 5.9.3 |
 | Le tracé | Des lignes brisées entre villes. Le vent le long de la Durance n'a pas été étudié. La longueur bougera de quelques kilomètres une fois dessiné. La distance à Valence et à Montélimar est mesurée depuis la droite |
 | La fabrication | Trois heures, 5 Go de bruts et 50 à 80 Mo de JSON sont extrapolés de peu de tronçons. Les villes denses, Lyon surtout, seront plus lourdes |
 | Les rangs | `axis` vient du contour de la parcelle. Qu'il suive les vrais rangs n'est pas mesuré ; la photo aérienne le dirait |
+| La garde de vol | Que la couche MNH LiDAR HD couvre toute la ligne : E3 l'a lue entre Paris et Valensole en ligne droite, pas dans la vallée du Rhône |
 | Les emplacements | Leur nombre et leur écart. Un vide de plusieurs kilomètres retarderait un objet |
 | Les Cinq moments | Que la règle plaise. Mes notes de comparaison entre cases n'ont pas été essayées |
 | Le rejeu | Qu'il ressemble à l'instant vécu |
@@ -892,10 +1051,3 @@ Le plan avance avec l'option recommandée tant qu'aucune réponse ne vient.
 |---|---|---|
 | **A. Seulement avant chaque push** (recommandé, l'état actuel) | Rien à changer | Une PR venue d'ailleurs se vérifie à la main |
 | B. Un workflow GitHub Actions en plus | Chaque PR est vérifiée seule | Un fichier à accepter et à tenir ; un ou deux minutes par PR |
-
-**5. Le vol libre attend-il le chantier suivant ?** OshOEz l'a demandé « dès le premier lot » ; ce plan ne l'a pas.
-
-| Option | Ce que voit le joueur | Coût |
-|---|---|---|
-| **A. Le chantier suivant, dès qu'E9 a répondu** (recommandé) | Ici, l'arrivée est un écran simple | Son souhait arrive après les trois essais |
-| B. Un lot 14 dans ce plan | On sort du tube et on pilote dès le premier voyage | Un grand lot, à écrire après le résultat d'E9 ; l'essai 1 n'est pas retardé |
