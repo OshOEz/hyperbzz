@@ -1,12 +1,15 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille]
 //   npm run build && node outils/capture.mjs --parcours matin
+//   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister; then the first morning of a bee born at night.
+// The journey is served by the game's own server, under its content security policy.
+// --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -14,21 +17,22 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' } } });
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
+if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 const game = options.parcours && await startGame();
-if (game) process.env.HYPERBZZ_PORT = String(game.port); // before the site: it relays /api there
-const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
+const server = !options.url && !game && await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
+const site = options.url ?? (game ? `http://127.0.0.1:${game.port}/` : server.resolvedUrls.local[0]);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const problems = [];
 
 async function open(screen, from) {
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
-  page.on('console', async (m) => { if (m.type() === 'error' && !(options.parcours && /\b401\b/.test(m.text()) && !(await page.context().cookies()).length)) problems.push(m.text()); });
+  page.on('console', async (m) => { if (m.type() === 'error' && !((options.parcours || options.url) && /\b401\b/.test(m.text()) && !(await page.context().cookies()).length)) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.stack ?? e.message));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) problems.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => {
@@ -59,18 +63,20 @@ async function open(screen, from) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : options.parcours ? '' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
-  if (options.parcours) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // Lyon has no tiles yet
+  const whole = options.parcours || from === 'jeu'; // the game itself, not one of its trial pages
+  await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`, site).href);
+  if (from === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
+  else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // Lyon has no tiles yet
   else await ready(page);
   return page;
 }
 /** The real server, on a day of June with the wind of another one, its clock ten minutes a second fast. */
 async function startGame() {
-  const [{ createHttp }, { openStore }, { recorded }, { createWorld }] = await Promise.all(['http', 'store', 'weather', 'world'].map((name) => import(`../serveur/${name}.ts`)));
+  const [{ createHttp }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
   const began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = 600, now = () => Math.floor(noon + (Date.now() - began) * pace);
   const line = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), store = openStore(':memory:');
   const world = createWorld({ store, source: recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: Math.random, line });
-  const http = createHttp({ store, world, pepper: 'x'.repeat(32), now }).listen(0, '127.0.0.1');
+  const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
   return { port: http.address().port, now };
@@ -218,7 +224,7 @@ if (options['perte-gpu']) {
     await page.context().close();
   }
 } else {
-  for (const screen of Object.keys(SCREENS)) for (const from of PLACES) {
+  for (const screen of Object.keys(SCREENS)) for (const from of [...(options.url && !options.page ? ['jeu'] : []), ...PLACES]) {
     const page = await open(screen, from), name = `${options.page ?? 'vol'}-${screen}-${from}`;
     if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
@@ -239,6 +245,6 @@ if (options['perte-gpu']) {
   }
 }
 await browser.close();
-await server.close();
+if (server) await server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
 console.log('console: no error');

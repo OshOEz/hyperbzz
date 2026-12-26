@@ -7,25 +7,6 @@
 <meta name="theme-color" content="#2b1d4a">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./src/style.css">
-<style>
-  body { margin: 0; background: #2b1d4a; color: #fff; font: 1.25rem system-ui, sans-serif; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  [hidden] { display: none !important; }
-  #engine { position: fixed; z-index: 1; inset: 0; margin: auto; height: fit-content; padding: 1rem; text-align: center; }
-  #bench {
-    position: fixed; inset: auto 0 0; box-sizing: border-box; max-width: 30rem; max-height: 60%; overflow: auto; background: #2b1d4ad9; font-size: 0.8125rem; line-height: 1.35;
-    padding: 0.6rem calc(0.8rem + env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) calc(0.8rem + env(safe-area-inset-left));
-  }
-  #bench h1 { margin: 0; font-size: 1rem; }
-  #bench p { margin: 0.25rem 0; }
-  #bench table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  #bench :is(th, td) { padding: 0.1rem 0 0.1rem 0.5rem; text-align: right; font-weight: normal; }
-  #bench tr :first-child { padding-left: 0; text-align: left; }
-  #bench div:has(button) { display: flex; gap: 0.5rem; }
-  #bench button { flex: 1; min-height: 2.75rem; border: 0; border-radius: 0.5rem; background: #ffd76a; color: #2b1d4a; font: inherit; font-weight: 600; }
-  #bench button:disabled { opacity: 0.5; }
-  #bench textarea { box-sizing: border-box; width: 100%; height: 6rem; font: 1rem ui-monospace, monospace; }
-</style>
 </head>
 <body>
 <canvas id="stage"></canvas>

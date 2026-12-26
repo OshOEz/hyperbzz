@@ -1,8 +1,9 @@
-// The door of the server: reads requests, checks everything that comes from outside, answers in JSON.
+// The door of the server: reads requests, checks everything that comes from outside, answers in JSON or gives a file of the game.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
 import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
+import type { Site } from './static.ts';
 import type { Store } from './store.ts';
 import type { World } from './world.ts';
 
@@ -67,8 +68,12 @@ function limiter(now: () => number, front: string): (request: IncomingMessage) =
   };
 }
 
-/** `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default. */
-export function createHttp({ store, world, pepper, now, front = '' }: { store: Store; world: World; pepper: string; now: () => number; front?: string }): Server {
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site };
+/**
+ * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
+ * `site`: the files of the game. Without it, only the routes of the API answer.
+ */
+export function createHttp({ store, world, pepper, now, front = '', site }: Parts): Server {
   const countHive = limiter(now, front), countGuess = limiter(now, front), countSister = limiter(now, front);
 
   /** The player behind the cookie, null without one. */
@@ -115,11 +120,14 @@ export function createHttp({ store, world, pepper, now, front = '' }: { store: S
   return createServer(async (request, response) => {
     const route = `${request.method} ${request.url?.split('?')[0]}`, handle = routes.get(route);
     let answer: Answer;
+    response.setHeader('X-Content-Type-Options', 'nosniff');
     try {
+      const file = handle ? null : await site?.(request);
+      if (file) { response.writeHead(file.status, file.headers).end(file.body); return; }
       if (!handle) throw new Refused(404, 'not-found');
       answer = await handle(request);
     } catch (error) {
-      if (!(error instanceof Refused) && error !== request.errored) console.error(`${route}: ${(error as Error).stack}`); // only a known route gets here: nothing of the player's is in it
+      if (!(error instanceof Refused) && error !== request.errored) console.error(`${route}: ${(error as Error).stack}`); // only a known route or a file that exists gets here: nothing of the player's is in it
       if (request.socket.destroyed) return; // the player left before the end
       answer = error instanceof Refused ? { status: error.status, body: { error: error.message } } : { status: 500, body: { error: 'server' } };
     }

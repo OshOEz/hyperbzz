@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Line } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
 import { createHttp } from './http.ts';
+import { openSite } from './static.ts';
 import { openStore } from './store.ts';
 import { openMeteo, recorded } from './weather.ts';
 import { createWorld } from './world.ts';
@@ -22,12 +23,13 @@ if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYP
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
 
 const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
-const line: Line = JSON.parse(readFileSync(join(import.meta.dirname, '../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8'));
+const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
+const line: Line = JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole/ligne.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
 const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
-const server = createHttp({ store, world, pepper, now, front }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
+const server = createHttp({ store, world, pepper, now, front, site }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
 
 /** Real minutes, whatever the speed. The next one starts when this one is over. */
 async function tick(): Promise<void> {
