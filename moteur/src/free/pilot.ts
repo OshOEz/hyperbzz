@@ -9,7 +9,11 @@ export type Spot = { x: number; y: number; z: number };
 export type PilotState = Spot & { yaw: number; pitch: number; turn: number; pace: number; back: boolean };
 /** Three kinds of order drive the same bee: a rate, -1 to 1, to her right and up; a wanted direction, in radians; a place to go to. */
 export type Order = { turn: number; climb: number } | { yaw: number; pitch: number } | { goal: Spot | null };
-/** `floor` is the altitude of the ground, a roof or a crown; `w` and `d` the plateau from west to east and from north to south; `speed` in m/s. */
+/**
+ * `floor` is the altitude of the ground, a roof or a crown. It is asked up to 9 m past the edge by the pilot, 260 m along a finger's ray.
+ * A number that is not finite means « not known yet »: she keeps her altitude over it, and it is never a place to go to.
+ * `w` and `d` the plateau from west to east and from north to south; `speed` in m/s.
+ */
 export type Below = { floor(x: number, z: number): number; w: number; d: number; speed: number };
 
 /** Metres: U-turn before the edge of the plateau, above the ground, over whatever is below. */
@@ -40,9 +44,9 @@ export function pilot(before: PilotState, order: Order, dt: number, { floor, w, 
     climb = 0.9 * order.climb;
   }
 
-  // At the edge she turns round by herself. A place to go to is never that near it.
+  // At the edge she turns round by herself. A place to go to is never that near it, and ends a U-turn begun under another scheme.
   const home = wrap(Math.atan2(-s.x, -s.z) - s.yaw), outside = Math.abs(s.x) > w / 2 - MARGIN || Math.abs(s.z) > d / 2 - MARGIN;
-  if (!('goal' in order)) s.back = s.back ? Math.abs(home) > 0.3 : outside && Math.abs(home) > 1;
+  s.back = !('goal' in order) && (s.back ? Math.abs(home) > 0.3 : outside && Math.abs(home) > 1);
   if (s.back) turn = clamp(home * 3, -2.4, 2.4);
 
   s.turn += (turn - s.turn) * ease(8, dt);
@@ -52,13 +56,17 @@ export function pilot(before: PilotState, order: Order, dt: number, { floor, w, 
   const flat = Math.cos(s.pitch) * s.pace * dt, sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
   s.x = clamp(s.x + sin * flat, 5 - w / 2, w / 2 - 5);
   s.z = clamp(s.z + cos * flat, 5 - d / 2, d / 2 - 5);
+  const ground = floor(s.x, s.z);
+  if (!Number.isFinite(ground)) return s;
   s.y += Math.sin(s.pitch) * s.pace * dt;
 
   // She climbs over what stands ahead: looking 14 m in front leaves time to rise. No wall ever stops her.
-  let low = -Infinity;
-  for (const k of [0, 4, 9, 14]) if (k === 0 || s.pace > 1) low = Math.max(low, floor(s.x + sin * k, s.z + cos * k) + CLEAR);
+  let low = ground + CLEAR;
+  if (s.pace > 1) for (const k of [4, 9, 14]) {
+    const ahead = floor(s.x + sin * k, s.z + cos * k);
+    if (Number.isFinite(ahead)) low = Math.max(low, ahead + CLEAR);
+  }
   if (s.y < low) s.y += (low - s.y) * ease(Math.max(3, s.pace / 3), dt);
-  const ground = floor(s.x, s.z);
   s.y = clamp(s.y, ground + 0.4, ground + CEILING);
   return s;
 }

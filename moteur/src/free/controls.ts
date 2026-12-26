@@ -5,17 +5,17 @@ import { FREE, type Scheme } from './settings.ts';
 
 /** Pixels of the page. */
 export type Finger = { id: number; x: number; y: number };
-/** Only the first finger down steers, until it lifts. */
-export interface Controls { down(e: Finger): void; move(e: Finger): void; up(e: Finger): void; order(s: PilotState): Order }
+/** Only the first finger down steers, until it lifts. `cancel`, for a `pointercancel`, lets go without giving a place. Call `order` once per image: it uses up what the finger did since the last one. */
+export interface Controls { down(e: Finger): void; move(e: Finger): void; up(e: Finger): void; cancel(e: Finger): void; order(s: PilotState): Order }
 
 /** Pixels from where the thumb landed, into a rate: nothing in the dead zone, then softer near the middle than at the end. */
 const soft = (v: number) => Math.sign(v) * Math.max(0, (clamp(Math.abs(v) / FREE.reach, 0, 1) - FREE.dead) / (1 - FREE.dead)) ** 1.4;
 
 /**
- * `goalAt` finds the place under a pixel, see `goalAlong`.
+ * `goalAt` finds the place under a pixel, see `goalAlong`; null leaves her the one she had.
  * stick: rates, from where the thumb landed. drag: turns the direction wanted, which stays. tap: a touch that does not slide gives a place.
  */
-export function createControls(scheme: () => Scheme, goalAt: (px: number, py: number) => Spot): Controls {
+export function createControls(scheme: () => Scheme, goalAt: (px: number, py: number) => Spot | null): Controls {
   const rest = () => ({
     finger: null as (Finger & { fromX: number; fromY: number; moved: number }) | null,
     yaw: null as number | null, swing: 0, pitch: 0, // the direction wanted; `swing` is what the finger adds to it before the next order
@@ -41,26 +41,36 @@ export function createControls(scheme: () => Scheme, goalAt: (px: number, py: nu
     up({ id, x, y }) {
       const c = current();
       if (c.finger?.id !== id) return;
-      if (flown === 'tap' && c.finger.moved < 10) c.goal = goalAt(x, y);
+      if (flown === 'tap' && c.finger.moved < 10) c.goal = goalAt(x, y) ?? c.goal;
       c.finger = null;
+    },
+    cancel({ id }) {
+      const c = current();
+      if (c.finger?.id === id) c.finger = null;
     },
     order(s) {
       const c = current(), f = c.finger;
       if (flown === 'stick') return f ? { turn: soft(f.x - f.fromX), climb: soft(f.fromY - f.y) } : { turn: 0, climb: 0 };
       if (flown === 'tap') return { goal: c.goal };
-      c.yaw = (c.yaw === null || s.back ? s.yaw : c.yaw) + c.swing; // after a U-turn she keeps the way back, not the one to the edge
+      // After a U-turn she keeps the way back, not the one to the edge. Read one image later than in E9: at most 0.04 rad apart.
+      c.yaw = (c.yaw === null || s.back ? s.yaw : c.yaw) + c.swing;
       c.swing = 0;
       return { yaw: c.yaw, pitch: c.pitch };
     },
   };
 }
 
-/** The place under a finger: along its ray, down to what `floor` gives; in the sky, 70 m that way. `way` is a unit vector. For `createControls`, once the view has turned a pixel into a ray. */
-export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot {
+/**
+ * The place under a finger: along its ray, down to what `floor` gives; in the sky, 70 m that way. `way` is a unit vector.
+ * Null where the ground is not known yet; on the way there, unknown ground does not stop the ray. For `createControls`, once the view has turned a pixel into a ray.
+ */
+export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot | null {
   const at = (t: number): Spot => ({ x: from.x + way.x * t, y: from.y + way.y * t, z: from.z + way.z * t });
+  const under = (p: Spot) => { const y = floor(p.x, p.z); return Number.isFinite(y) && p.y < y; };
   let t = 4, p = at(t);
-  while (t < 260 && p.y >= floor(p.x, p.z)) p = at(++t);
+  while (t < 260 && !under(p)) p = at(++t);
   if (t >= 260) p = at(70);
   const x = clamp(p.x, MARGIN - w / 2, w / 2 - MARGIN), z = clamp(p.z, MARGIN - d / 2, d / 2 - MARGIN);
-  return { x, y: Math.max(p.y, floor(x, z) + 2.2), z };
+  const ground = floor(x, z);
+  return Number.isFinite(ground) ? { x, y: Math.max(p.y, ground + 2.2), z } : null;
 }

@@ -13,6 +13,10 @@ const FIRST = { id: 1, x: 200, y: 600 }, SECOND = { id: 2, x: 60, y: 500 };
 const drag = (c: Controls, dx = 45, dy = -40) => { c.down(FIRST); c.move({ id: 1, x: FIRST.x + dx, y: FIRST.y + dy }); return c.order(s); };
 const stick = (dx: number, dy: number) => drag(controls('stick'), dx, dy) as { turn: number; climb: number };
 
+test('she is flown with the values measured in E9', () => {
+  assert.deepEqual(FREE, { scheme: 'stick', speed: 9, reach: 56, dead: 0.12, drag: 0.0075 });
+});
+
 test('one setting changes the order', () => {
   assert.deepEqual(SCHEMES.map(k => Object.keys(drag(controls(k))).sort()), [['climb', 'turn'], ['pitch', 'yaw'], ['goal']]);
 });
@@ -89,6 +93,43 @@ test('tap: a short touch gives the place, a slide does not', () => {
   assert.deepEqual(c.order(s), { goal: goalAt(204, 600) });
 });
 
+test('a cancelled touch lets go without any order', () => {
+  const gone = { id: 1, x: FIRST.x + 2, y: FIRST.y };
+  const stopped = (scheme: Scheme) => { const c = controls(scheme); c.down(FIRST); c.move(gone); return c; };
+  const stick = stopped('stick'), turned = controls('drag'), tap = stopped('tap');
+  stick.move({ ...FIRST, x: 300 });
+  stick.cancel(gone);
+  assert.deepEqual(stick.order(s), { turn: 0, climb: 0 });
+  const wanted = drag(turned);
+  turned.cancel(gone);
+  turned.move({ ...FIRST, x: 0 });
+  assert.deepEqual(turned.order(s), wanted, 'the direction already taken stays');
+  tap.cancel(SECOND);
+  tap.cancel(gone);
+  assert.deepEqual(tap.order(s), { goal: null }, 'not a tap');
+  tap.down(SECOND); tap.up(SECOND);
+  assert.deepEqual(tap.order(s), { goal: goalAt(SECOND.x, SECOND.y) }, 'the next finger is free to steer');
+});
+
+test('a touch where the ground is not known yet keeps the place she was going to', () => {
+  let floor = NaN;
+  const down = { x: 0, y: -1, z: 0 }, c = createControls(() => 'tap', () => goalAlong({ x: 0, y: 600, z: 0 }, down, { floor: () => floor, w: 400, d: 400, speed: 9 }));
+  const touch = () => { c.down(FIRST); c.up(FIRST); return c.order(s); };
+  assert.deepEqual(touch(), { goal: null });
+  floor = 590;
+  const known = touch();
+  assert.deepEqual(known, { goal: { x: 0, y: 592.2, z: 0 } });
+  for (floor of [NaN, -Infinity, Infinity, undefined as unknown as number]) assert.deepEqual(touch(), known, String(floor));
+});
+
+test('a finger still points through ground not known yet, at what is behind it', () => {
+  for (const bad of [NaN, -Infinity, undefined as unknown as number]) {
+    const ground: Below = { floor: x => (x < 50 ? bad : 590), w: 400, d: 400, speed: 9 };
+    const p = goalAlong({ x: 0, y: 600, z: 0 }, { x: 0.99, y: -Math.sqrt(1 - 0.99 ** 2), z: 0 }, ground);
+    assert.ok(p && p.x > 68 && p.x < 72 && Math.abs(p.y - 592.2) < 1e-9, `${bad}: ${JSON.stringify(p)}`);
+  }
+});
+
 test('another scheme starts from nothing, whatever the finger was doing', () => {
   let scheme: Scheme = 'drag';
   const c = createControls(() => scheme, goalAt);
@@ -101,11 +142,12 @@ test('another scheme starts from nothing, whatever the finger was doing', () => 
 
 test('a touched place is on the ground under the finger, high up in the sky, and never near the edge', () => {
   const ground: Below = { floor: x => (x > 100 ? 610 : 590), w: 400, d: 400, speed: 9 }, k = Math.SQRT1_2;
-  const below = goalAlong({ x: 0, y: 600, z: 0 }, { x: k, y: -k, z: 0 }, ground);
+  const place = (from: Spot, way: Spot) => { const p = goalAlong(from, way, ground); assert.ok(p); return p; };
+  const below = place({ x: 0, y: 600, z: 0 }, { x: k, y: -k, z: 0 });
   assert.ok(Math.abs(below.x - 10) < 1 && below.z === 0 && Math.abs(below.y - 592.2) < 1e-9, JSON.stringify(below));
-  const roof = goalAlong({ x: 0, y: 605, z: 0 }, { x: 1, y: 0, z: 0 }, ground);
+  const roof = place({ x: 0, y: 605, z: 0 }, { x: 1, y: 0, z: 0 });
   assert.ok(roof.x > 100 && roof.x <= 101 && Math.abs(roof.y - 612.2) < 1e-9, JSON.stringify(roof));
-  const sky = goalAlong({ x: -50, y: 600, z: 0 }, { x: 0, y: k, z: k }, ground);
+  const sky = place({ x: -50, y: 600, z: 0 }, { x: 0, y: k, z: k });
   assert.ok(Math.abs(sky.y - (600 + 70 * k)) < 1e-9 && Math.abs(sky.z - 70 * k) < 1e-9, JSON.stringify(sky));
-  assert.equal(goalAlong({ x: 0, y: 600, z: 150 }, { x: 0, y: -0.05, z: Math.sqrt(1 - 0.05 ** 2) }, ground).z, 200 - MARGIN);
+  assert.equal(place({ x: 0, y: 600, z: 150 }, { x: 0, y: -0.05, z: Math.sqrt(1 - 0.05 ** 2) }).z, 200 - MARGIN);
 });

@@ -68,6 +68,49 @@ for (const scheme of ['stick', 'drag', 'tap'] as const) {
   });
 }
 
+/** An order drawn every 2.5 s, often towards the ground, so that every value of the pilot shows. */
+const NEXT: Record<Scheme, (random: () => number) => Order> = {
+  stick: random => ({ turn: random() * 2 - 1, climb: random() * 2 - 1.4 }),
+  drag: random => ({ yaw: random() * 6 - 3, pitch: random() * 2 - 1.4 }),
+  tap: random => { const x = random() * 40 - 20, z = random() * 40 - 20; return { goal: { x, y: world.floor(x, z) + random() * 6, z } }; },
+};
+// Written down from E9's own pilot.js, flown over the same relief with the same orders: [image, x, y, z, yaw, pitch, turn, pace].
+const E9: Record<Scheme, number[][]> = {
+  stick: [
+    [100, 901.054784, 589.976606, -4.022974, -2.11171, -1.148221, 1.660201, 8.942316],
+    [400, 905.091316, 589.570909, -12.447153, 1.553373, -0.529944, -0.072916, 9],
+    [1000, 963.789464, 599.284026, -30.59294, 1.971076, -0.32702, -0.897903, 9],
+    [1700, 971.81372, 605.607373, 16.794455, -1.830005, -0.982568, 1.408936, 9],
+    [2399, 968.250374, 592.117653, 42.940722, 1.39531, -0.141073, -0.182617, 9],
+  ],
+  drag: [
+    [100, -2.071427, 592.405773, -1.134855, -2.932058, -1.275801, 0.16356, 8.942316],
+    [400, 9.0303, 592.643927, -19.929361, 0.134186, -0.588827, 0.093465, 9],
+    [1000, 9.817197, 589.122492, 30.690696, 1.593083, -0.363355, -0.204719, 9],
+    [1700, -55.845673, 602.623523, 36.756635, -1.86132, -1.091742, 0.096061, 9],
+    [2399, -89.183282, 596.24019, 52.131141, 0.323174, -0.156748, -0.003085, 9],
+  ],
+  tap: [
+    [100, -5.255188, 596.874279, -3.292638, -2.366129, -0.033811, -0.007826, 8.502665],
+    [400, 0.230617, 595.379433, -8.777139, -2.429451, -0.021075, 0.330418, 4.494958],
+    [1000, -6.033562, 593.704058, 0.887053, -0.104524, -0.120424, -0.017547, 8.709647],
+    [1700, 5.125385, 596.692096, 4.519231, 1.383255, 0.116428, 0.928008, 7.219658],
+    [2399, -7.881226, 596.074533, 4.323505, 2.420825, 0.207913, -0.020277, 8.890505],
+  ],
+};
+for (const scheme of ['stick', 'drag', 'tap'] as const) {
+  test(`${scheme}: forty seconds go where E9 went`, () => {
+    const random = mulberry32(SEED), next = NEXT[scheme], [x, yaw] = scheme === 'stick' ? [900, Math.PI / 2] : [0, 0]; // the stick meets the edge
+    let s = createPilot(x, world.floor(x, 0) + 5, 0, yaw), order = next(random);
+    for (let i = 0; i < 2400; i++) {
+      if (i && i % 150 === 0) order = next(random);
+      s = pilot(s, order, STEP, world);
+      const wanted = E9[scheme].find(([image]) => image === i), got = [i, s.x, s.y, s.z, s.yaw, s.pitch, s.turn, s.pace];
+      if (wanted) assert.ok(wanted.every((v, k) => Math.abs(v - got[k]) < 2e-6), `E9 ${wanted}\nnow ${got}`);
+    }
+  });
+}
+
 const START_YAW = 0.5, START_HEADING = headingOf(START_YAW);
 const after = (order: Order, seconds: number) => fly(createPilot(0, 600, 0, START_YAW), order, seconds, flat);
 
@@ -147,6 +190,7 @@ test('she leans into her turn, nose up when she climbs', () => {
   const plateau = { x: 940_000, y: 6_308_500, w, d, start: { x: 940_000, y: 6_308_500, z: 600, heading: 0 } };
   const left = poseOf(after({ turn: -1, climb: 1 }, 1), plateau), right = poseOf(after({ turn: 1, climb: -1 }, 1), plateau);
   assert.ok(left.bank > 0.5 && left.bank <= 0.8 && left.pitch > 0.5, JSON.stringify(left)); // positive to her left
+  assert.ok(Math.abs(poseOf({ ...createPilot(0, 600, 0, 0), turn: 1 }, plateau).bank - 0.4) < 1e-9);
   assert.ok(right.bank < -0.5 && right.bank >= -0.8 && right.pitch < -0.5, JSON.stringify(right));
 });
 
@@ -154,4 +198,48 @@ test('a step changes neither the state nor the order it was given', () => {
   const s = Object.freeze({ ...createPilot(w / 2 - 20, 600, 0, Math.PI / 2), pace: 9 }), order = Object.freeze({ yaw: Math.PI / 2, pitch: 0 });
   const next = pilot(s, order, STEP, flat);
   assert.ok(next.back && next.x > s.x);
+});
+
+const SCHEMES: Scheme[] = ['stick', 'drag', 'tap'], EAST = createPilot(w / 2 - 60, 600, 0, Math.PI / 2), FINGER: Finger = { id: 1, x: 200, y: 600 };
+for (const from of SCHEMES) for (const to of SCHEMES) if (from !== to) {
+  test(`from ${from} to ${to} at the edge: the new scheme is obeyed`, () => {
+    let scheme = from, place = { x: w / 2 - MARGIN, y: 600, z: 0 }, s = EAST;
+    const controls = createControls(() => scheme, () => place), run = (images: number) => { for (let i = 0; i < images; i++) s = pilot(s, controls.order(s), STEP, flat); };
+    const tap = () => { controls.down(FINGER); controls.up(FINGER); };
+    if (from === 'tap') { tap(); run(600); } else { for (let i = 0; i < 600 && !s.back; i++) run(1); run(20); } // stopped 30 m from the edge, or in the middle of the U-turn
+    assert.equal(s.back, from !== 'tap');
+    scheme = to;
+    place = { x: w / 2 - 80, y: 605, z: 60 };
+    if (to === 'tap') tap();
+    run(1200);
+    assert.equal(s.back, false);
+    if (to === 'tap') assert.ok(Math.hypot(s.x - place.x, s.y - place.y, s.z - place.z) < 1, JSON.stringify(s));
+    else assert.ok(w / 2 - s.x > MARGIN && s.pace > 8.9, JSON.stringify(s));
+  });
+}
+
+const BAD = [NaN, -Infinity, Infinity, undefined as unknown as number];
+const finite = (s: PilotState) => [s.x, s.y, s.z, s.yaw, s.pitch, s.turn, s.pace].every(Number.isFinite) && Math.abs(s.x) < w / 2 && Math.abs(s.z) < d / 2;
+
+test('ground not known yet: she keeps her altitude, and minds it again once it is there', () => {
+  for (const bad of BAD) for (const images of [1, 600]) for (const order of [{ turn: 0.3, climb: -1 }, { yaw: 1, pitch: 0.5 }, { goal: { x: 90, y: 595, z: 90 } }] as Order[]) {
+    let s = fly(createPilot(0, 600, 0, 0), order, 1, flat);
+    const { y } = s, hole: Below = { ...flat, floor: () => bad };
+    for (let i = 0; i < images; i++) {
+      s = pilot(s, order, STEP, hole);
+      assert.ok(finite(s) && s.y === y, `floor ${bad}, image ${i}: ${JSON.stringify(s)}`);
+    }
+    s = fly(s, order, 20, flat);
+    assert.ok(finite(s) && s.y >= 590.39 && s.y <= 660.01 && s.y !== y, `after ${images} times ${bad}: ${JSON.stringify(s)}`);
+  }
+});
+
+test('ground not known ahead: what is known still counts', () => {
+  for (const bad of BAD) {
+    // A wall at 50 m whose first metres are not there yet: only the furthest looks ahead see it.
+    const wall: Below = { ...flat, floor: (_x, z) => (z > 54 ? 600 : z > 50 ? bad : 590) };
+    let s = createPilot(0, 592, 0, 0);
+    for (let i = 0; i < 600 && s.z < 49; i++) s = pilot(s, { turn: 0, climb: 0 }, STEP, wall);
+    assert.ok(finite(s) && s.y > 597, `floor ${bad}: ${JSON.stringify(s)}`);
+  }
 });
