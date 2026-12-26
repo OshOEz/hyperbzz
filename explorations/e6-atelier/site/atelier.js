@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = (id) => document.getElementById(id);
@@ -116,6 +117,26 @@ async function loadEntry(entry, rendu) {
     material.normalMap = rendu === 'lisse' ? material.userData.normalMap : null; // a normal map hides the facets
     material.needsUpdate = true;
   });
+  return decorate(root, accessorySettings(entry.id));
+}
+
+/** Optional fields of an accessory: `matiere` tints and dulls its material, `decalque` projects a picture onto its front. */
+async function decorate(root, { matiere, decalque }) {
+  if (matiere) root.traverse(({ material }) => { if (material) { material.color.setScalar(matiere.couleur); material.roughness = matiere.rugosite; } });
+  if (!decalque) return root;
+  const { image, position: [x, y], taille: [width, height], couleur } = decalque;
+  if (!cache.has(image)) cache.set(image, new THREE.TextureLoader().loadAsync(image));
+  const map = await cache.get(image);
+  map.colorSpace = THREE.SRGBColorSpace;
+  root.updateMatrixWorld(true);
+  const [hit] = new THREE.Raycaster(new THREE.Vector3(x, y, 9), new THREE.Vector3(0, 0, -1)).intersectObject(root);
+  if (!hit) throw new Error('décalque hors du modèle');
+  const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+  const facing = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().lookAt(normal, new THREE.Vector3(), root.up)); // upright, flat on the surface
+  root.add(new THREE.Mesh(
+    new DecalGeometry(hit.object, hit.point, facing, new THREE.Vector3(width, height, 0.15)),
+    new THREE.MeshStandardMaterial({ map, color: new THREE.Color().setScalar(couleur), roughness: 0.8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+  ));
   return root;
 }
 

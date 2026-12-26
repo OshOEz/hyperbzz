@@ -107,6 +107,8 @@ Les bruts restent la référence : ne pas les supprimer.
   corps à une hauteur donnée, `extremite` prend le bout d'un membre.
 - `accessoires` : la pose de chaque accessoire par rapport à son ancre. `ancres` nomme celles où il
   se porte (lu par `captures.mjs`) ; `etirement` l'étire sur ses trois axes, en plus de `echelle`.
+  Facultatifs : `matiere` (facteur de `couleur`, `rugosite`) règle le matériau, `decalque` projette une
+  image de `site/marques/` sur l'avant du modèle (`position` et `taille` dans les unités du GLB).
 - `modeles` : ce qui change pour une abeille donnée.
 
 Une abeille et un accessoire se règlent donc séparément. Tout est exprimé dans une boîte de

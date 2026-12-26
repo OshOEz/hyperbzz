@@ -1788,6 +1788,38 @@
    }
   },
   {
+   "id": "acc-casquette-nobori",
+   "nom": "Casquette nobori",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4550988,
+    "triangles": 1016,
+    "sommets": 755,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271883134
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casquette-nobori.texture.glb",
+     "poids": 29384,
+     "triangles": 1016,
+     "sommets": 755,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 21872
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 176
+   }
+  },
+  {
    "id": "acc-chaussure-course",
    "nom": "Chaussure course",
    "groupe": "Accessoires",
@@ -2153,6 +2185,38 @@
    "preparation": {
     "secondes": 0,
     "memoireMaxMo": 130
+   }
+  },
+  {
+   "id": "acc-pull-nobori",
+   "nom": "Pull nobori",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4163992,
+    "triangles": 1566,
+    "sommets": 1175,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271883748
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-pull-nobori.texture.glb",
+     "poids": 40792,
+     "triangles": 1566,
+     "sommets": 1175,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 28480
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 134
    }
   },
   {
