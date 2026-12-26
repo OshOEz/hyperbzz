@@ -1,5 +1,6 @@
 // Starts the server: `node --env-file=.env serveur/main.ts`. Its settings are described in .env.exemple.
 import { readFileSync } from 'node:fs';
+import { isIP } from 'node:net';
 import { join } from 'node:path';
 import type { Line } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
@@ -13,8 +14,9 @@ function refuse(reason: string): never {
   process.exit(1);
 }
 
-const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_PORT: port, HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, NODE_ENV } = process.env;
+const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, NODE_ENV } = process.env;
 if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
+if (front && !isIP(front)) refuse('HYPERBZZ_FRONT: one IP address, the one the front end calls from');
 if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');
 if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
@@ -25,7 +27,7 @@ const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenar
 const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
-const server = createHttp({ store, world, pepper, now }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
+const server = createHttp({ store, world, pepper, now, front }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
 
 /** Real minutes, whatever the speed. The next one starts when this one is over. */
 async function tick(): Promise<void> {

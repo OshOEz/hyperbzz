@@ -22,10 +22,10 @@ const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Typ
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 
-async function setup(file = ':memory:') {
+async function setup(file = ':memory:', options: { front?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
   const store = openStore(file), world = createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line });
-  const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
+  const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   const { port } = server.address() as AddressInfo;
@@ -103,6 +103,31 @@ test('an address is counted with its neighbours in IPv6, alone in IPv4', () => {
   assert.equal(networkOf('2001::3:4:5:6:7:8'), '2001:0:3:4');
   assert.equal(networkOf('::1'), '0:0:0:0');
 });
+test('behind the front, each player is counted at the address the front gives', async () => {
+  const { call } = await setup(':memory:', { front: '127.0.0.1' });
+  const guess = async (from?: string) => (await call('POST /api/session', wrong(1), from === undefined ? {} : { 'X-Forwarded-For': from })).status;
+  const ten = async (from: (nth: number) => string | undefined) => { for (let i = 0; i < 10; i++) assert.equal(await guess(from(i)), 401); };
+  await ten(() => '203.0.113.7');
+  assert.deepEqual([await guess('203.0.113.7'), await guess('203.0.113.8')], [429, 401]);
+  await ten(i => `198.51.100.${i}, 192.0.2.1`); // what the client wrote himself comes first, and changes nothing
+  assert.deepEqual([await guess('192.0.2.1'), await guess('198.51.100.1')], [429, 401]);
+  await ten(i => `2001:db8:1:2::${i}`); // a whole IPv6 line, as without a front
+  assert.deepEqual([await guess('2001:db8:1:2::ff'), await guess('2001:db8:1:3::1')], [429, 401]);
+});
+test('a front that gives no readable address: everybody shares one count, nobody chooses his own', async () => {
+  const { call } = await setup(':memory:', { front: '127.0.0.1' });
+  const guess = async (headers: Record<string, string>) => (await call('POST /api/session', wrong(1), headers)).status;
+  const unreadable = [undefined, '', ' ', 'unknown', '203.0.113.7,', '203.0.113.7, x', '203.0.113.7:4711', '[2001:db8::1]', '999.1.1.1', '203.0.113.7 203.0.113.8'];
+  for (const value of unreadable) assert.equal(await guess(value === undefined ? {} : { 'X-Forwarded-For': value }), 401, value);
+  assert.deepEqual([await guess({ 'X-Forwarded-For': 'other' }), await guess({}), await guess({ 'X-Forwarded-For': '203.0.113.7' })], [429, 429, 401]);
+});
+test('the header is ignored without a trusted front, or from anybody else', async () => {
+  for (const front of [undefined, '127.0.0.9']) {
+    const { call } = await setup(':memory:', { front });
+    for (let i = 0; i < 10; i++) assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': `203.0.113.${i}` })).status, 401);
+    assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': '203.0.113.99' })).status, 429, front);
+  }
+});
 test('only small JSON gets in', async () => {
   const { call } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
   assert.equal(await status('{"pseudo":"Miellette"}', 'text/plain'), 415);
@@ -167,5 +192,6 @@ test('the server refuses to start without a pepper, or with the settings of a tr
   assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
+  for (const HYPERBZZ_FRONT of ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.0/8']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_SPEED of ['fast', '0', '-1']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SCENARIO, HYPERBZZ_SPEED }), /HYPERBZZ_SPEED/);
 });

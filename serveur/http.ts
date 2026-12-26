@@ -1,5 +1,6 @@
 // The door of the server: reads requests, checks everything that comes from outside, answers in JSON.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
 import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
 import type { Store } from './store.ts';
@@ -42,11 +43,23 @@ export function networkOf(address: string): string {
   return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).join(':');
 }
 
+/**
+ * Where a request comes from: the socket, unless it is the trusted front's. Then the last value of X-Forwarded-For, the one the
+ * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
+ * address: a count shared by all rather than one that a player chooses (choix de l'agent).
+ */
+function addressOf(request: IncomingMessage, front: string): string {
+  const direct = (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
+  if (!front || direct !== front) return direct;
+  const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
+  return isIP(last) ? last : direct;
+}
+
 /** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
-function limiter(now: () => number): (request: IncomingMessage) => void {
+function limiter(now: () => number, front: string): (request: IncomingMessage) => void {
   const seen = new Map<string, number[]>(); // the least recent network first
   return request => {
-    const since = now() - HOUR, network = networkOf(request.socket.remoteAddress ?? '');
+    const since = now() - HOUR, network = networkOf(addressOf(request, front));
     for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
     const recent = (seen.get(network) ?? []).filter(t => t > since);
     if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
@@ -54,8 +67,9 @@ function limiter(now: () => number): (request: IncomingMessage) => void {
   };
 }
 
-export function createHttp({ store, world, pepper, now }: { store: Store; world: World; pepper: string; now: () => number }): Server {
-  const countHive = limiter(now), countGuess = limiter(now), countSister = limiter(now);
+/** `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default. */
+export function createHttp({ store, world, pepper, now, front = '' }: { store: Store; world: World; pepper: string; now: () => number; front?: string }): Server {
+  const countHive = limiter(now, front), countGuess = limiter(now, front), countSister = limiter(now, front);
 
   /** The player behind the cookie, null without one. */
   function known(request: IncomingMessage): { secret: string; hive: number } | null {
