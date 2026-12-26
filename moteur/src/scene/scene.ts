@@ -25,8 +25,8 @@ import { createSky } from './sky.ts';
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number };
 export type View = 'tunnel' | 'vision';
-/** What a picture shows for the first time since the scene opened: tiles, by level, and kinds of things drawn. */
-export type News = { tiles: Wanted[]; kinds: Kind[] };
+/** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */
+export type News = { tiles: Wanted[]; preparing: Wanted[]; kinds: Kind[] };
 type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
 const KINDS: Record<keyof Materials, Kind> = {
   ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
@@ -67,7 +67,6 @@ function openWorkshop(deliver: (answer: Answer) => void) {
   } catch { giveUp(); }
   return {
     order(order: Order) { waiting.set(order.key, order); if (worker) worker.postMessage(order); else here(order); },
-    get busy() { return waiting.size; },
     get here() { return !worker; },
     close() { worker?.terminate(); },
   };
@@ -149,7 +148,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   let wanted: Wanted[] = [], size = '';
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
-  let news: News = { tiles: [], kinds: [] };
+  let news: News = { tiles: [], preparing: [], kinds: [] };
   /** Notes the first time each kind of thing is really drawn: in the picture or in its shadow map, not only in the scene. */
   const watch = (root: Object3D) => root.traverse(object => {
     const { material } = object as Mesh;
@@ -166,7 +165,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     for (const object of culled) object.frustumCulled = true;
     return compiled;
   };
-  const available = new Set(Object.keys(index.tiles)), workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
+  const available = new Set(Object.keys(index.tiles));
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
     order: w => workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) }),
     raise: built => raise(built, materials, shapes),
@@ -209,13 +208,17 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   renderer.render(scene, camera);
   warm.group.visible = false; // kept: freeing it would free the shaders
   for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
+  // Opened last: nobody would close the worker of a scene whose warm-up failed.
+  const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
 
   return {
     show(moment, _view, dt) {
-      news = { tiles: [], kinds: [] };
+      news = { tiles: [], preparing: [], kinds: [] };
       const pose = set(moment, dt);
       wanted = wantedTiles(pose.x, pose.y, available);
-      if (stream.update(wanted, performance.now()) || !(dressedAt.distanceTo(here) < 500)) {
+      const changed = stream.update(wanted, performance.now());
+      news.preparing = stream.preparing;
+      if (changed || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);
         for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
       }

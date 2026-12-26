@@ -36,6 +36,8 @@
   "bench.frame": "{ms} à {at} s, {speed}, km {km}",
   "bench.frameBack": "retour d’une mise en veille",
   "bench.frameTile": "carreau {key}, niveau {level}",
+  "bench.framePreparing": "carreau {key}, niveau {level}, en préparation",
+  "bench.frameNoTile": "aucun carreau",
   "bench.frameKinds": "premier dessin : {kinds}",
   "bench.moreFrames": "et {count} de plus",
   "kind.ground": "sol",

@@ -36,6 +36,8 @@
   "bench.frame": "{ms} at {at} s, {speed}, km {km}",
   "bench.frameBack": "back from sleep",
   "bench.frameTile": "tile {key}, level {level}",
+  "bench.framePreparing": "tile {key}, level {level}, in preparation",
+  "bench.frameNoTile": "no tile",
   "bench.frameKinds": "first drawn: {kinds}",
   "bench.moreFrames": "and {count} more",
   "kind.ground": "ground",

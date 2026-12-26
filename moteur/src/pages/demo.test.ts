@@ -39,3 +39,7 @@ test('the clock goes through the parts without a jump, however slow the pictures
     before = now;
   }
 });
+
+test('a day that ends before the landscape is refused, not flown for ever', () => {
+  assert.throws(() => demoDay({ ...line, length: line.length + 200_000 }, false), /landscape/);
+});

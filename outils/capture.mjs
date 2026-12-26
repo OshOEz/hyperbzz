@@ -151,7 +151,7 @@ if (options['perte-gpu']) {
     const page = await open('telephone', 5950), list = page.locator('#bench p');
     await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => problems.push('the measure never ended'));
     const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
-    if (rows.length !== 30 || !rows.some((text) => /carreau/.test(text))) problems.push(`the list of long frames has ${rows.length} rows`);
+    if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) problems.push(`the list of long frames is not complete: ${rows.join(' / ')}`);
     await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
     await checkShaders(page, 'mesure-fin');
     console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));

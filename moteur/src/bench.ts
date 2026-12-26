@@ -38,18 +38,20 @@ export class FrameTimes {
 
 /** `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background. */
 type Frame = { at: number; speed: number; km: number; ms: number; back: boolean };
-/** The longest frames of a measure, longest first, each with what appeared then. */
+/** The longest frames of a measure, longest first, each with what appeared then, and what was being prepared. */
 export class LongFrames {
   private static readonly ROWS = 30;
-  private before: News = { tiles: [], kinds: [] };
+  private before: News = { tiles: [], preparing: [], kinds: [] };
   private count = 0;
   longest: (Frame & News)[] = [];
-  /** `news`: what this picture shows for the first time. `frame`: the time since the last picture, when it is measured. */
+  /** `news`: what is new in this picture. `frame`: the time since the last picture, when it is measured. */
   push(news: News, frame?: Frame): void {
     if (frame && frame.ms > LONG) {
       this.count++;
-      const { tiles, kinds } = this.before; // the time since the last picture holds the work of the last picture
-      this.longest.push({ ...frame, tiles: [...tiles, ...news.tiles], kinds: [...kinds, ...news.kinds] });
+      const { before } = this, tiles = [...before.tiles, ...news.tiles]; // the time since the last picture holds the work of the last picture
+      // What this picture orders was not at work yet, and a tile that it shows is not named twice.
+      const preparing = before.preparing.filter(({ key, level }) => !tiles.some(tile => tile.key === key && tile.level === level));
+      this.longest.push({ ...frame, tiles, preparing, kinds: [...before.kinds, ...news.kinds] });
       this.longest = this.longest.sort((a, b) => b.ms - a.ms).slice(0, LongFrames.ROWS);
     }
     this.before = news;
@@ -101,10 +103,12 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   };
   const frames = (): string[] => [
     t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
-    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, kinds }) => [
+    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, preparing, kinds }) => [
       t(texts, 'bench.frame', { ms: ms(long), at: number(at, 1), speed: t(texts, speed === 1 ? 'bench.slow' : 'bench.fast'), km: number(km, 2) }),
       back && t(texts, 'bench.frameBack'),
       ...tiles.map(({ key, level }) => t(texts, 'bench.frameTile', { key, level })),
+      ...preparing.map(({ key, level }) => t(texts, 'bench.framePreparing', { key, level })),
+      !tiles.length && !preparing.length && t(texts, 'bench.frameNoTile'),
       kinds.length && t(texts, 'bench.frameKinds', { kinds: [...new Set(kinds)].map(kind => t(texts, `kind.${kind}`)).join(', ') }),
     ].filter(Boolean).join(' · ')),
     ...(log.more ? [t(texts, 'bench.moreFrames', { count: number(log.more) })] : []),

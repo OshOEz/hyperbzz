@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { pointAt, type Line } from '../../commun/line.ts';
 import { tileKey, type TileIndex } from '../../commun/tile.ts';
+import { LongFrames } from './bench.ts';
 import { BUDGET } from './budget.ts';
 import { TileStream, wantedTiles, type Wanted } from './stream.ts';
 
@@ -126,4 +127,35 @@ test('failures in a row count, not those before a success', async () => {
   assert.deepEqual(shown(), ['a/1']);
   stream.update([NEAR], 13_000); stream.answer({ ...NEAR, error: 'offline' }); stream.update([NEAR], 13_000); stream.update([NEAR], 19_000);
   assert.deepEqual([ordered.length, stream.pending], [5, 1]);
+});
+
+test('a long frame while a tile compiles over several pictures names that tile, in preparation and not shown', async () => {
+  const { stream, compiling, log: steps } = fakeStream(), frames = new LongFrames(), shown: Wanted[] = [];
+  let done = 0;
+  const picture = async (ms: number) => {
+    stream.update([NEAR], 0);
+    if (steps.length > done) { done = steps.length; shown.push(NEAR); }
+    frames.push({ tiles: shown.splice(0), preparing: stream.preparing, kinds: [] }, { at: 0, speed: 1, km: 0, ms, back: false });
+    await settled();
+  };
+  await picture(16); // ordered
+  stream.answer(NEAR);
+  await picture(60); // the worker was at it
+  for (const ms of [16, 120, 16]) await picture(ms); // compiled slice by slice
+  compiling[0].done(); await settled();
+  await picture(90); // the last slice, and the picture that shows it
+  await picture(80); // the work of that picture
+  await picture(70); // nothing any more
+  assert.deepEqual(frames.longest.map(({ ms, tiles, preparing }) => [ms, tiles, preparing]), [
+    [120, [], [NEAR]], [90, [NEAR], []], [80, [NEAR], []], [70, [], []], [60, [], [NEAR]],
+  ]);
+});
+test('every tile on its way is in preparation, from the order until it is shown or dropped', async () => {
+  const { stream, ordered, compiling } = fakeStream(), wanted: Wanted[] = ['a', 'b', 'c', 'd'].map(key => ({ key, level: 1 }));
+  stream.update(wanted, 0); stream.answer(ordered[0]); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(0, 3));
+  compiling[0].done(); await settled(); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(1));
+  stream.answer({ ...wanted[1], error: 'offline' }); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(2));
 });

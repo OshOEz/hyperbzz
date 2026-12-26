@@ -30,7 +30,11 @@ export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: 
   // Minute by minute until she is over the landscape, then back to the place where it begins.
   const gate = line.length - LAST_KILOMETRES;
   let before = flight, after = flight;
-  while (after.s < gate) { before = after; after = advance(line, before, before.t + MINUTE, weather).flight; }
+  while (after.s < gate) {
+    if (after.phase !== 'flying') throw new Error(`the day ends at ${after.s} m, before the landscape`);
+    before = after;
+    after = advance(line, before, before.t + MINUTE, weather).flight;
+  }
   const entry = Math.ceil(before.t + (gate - before.s) / (after.s - before.s) * (after.t - before.t));
   const { t: rest, s } = advance(line, flight, sunrise + DAY, weather).events.at(-1)!, place = pointAt(line, s);
   return {
@@ -132,9 +136,9 @@ export function createDemo(texts: Texts, line: Line): Director {
   return {
     next(seconds) {
       elapsed += Math.min(seconds, 1) * 1000; // a page that slept goes on where it was
-      let clock = clockAt(day.parts, elapsed);
-      if (!clock) { start(!windy); clock = clockAt(day.parts, 0)!; } // the other day, by itself
-      const { now, speed: factor } = clock, [{ from: began }, { from: entry }] = day.parts;
+      let instant = clockAt(day.parts, elapsed);
+      if (!instant) { start(!windy); instant = clockAt(day.parts, 0)!; } // the other day, by itself
+      const { now, speed: factor } = instant, [{ from: began }, { from: entry }] = day.parts;
       pace.textContent = t(texts, 'demo.pace', { factor: whole(factor) });
       day.flight = advance(line, day.flight, now, day.weather).flight;
       // `advance` flies whole minutes, two seconds of the landscape: the rest of the minute at the speed of its start.

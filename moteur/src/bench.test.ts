@@ -10,22 +10,22 @@ test('median, 95th percentile, longest and slow frames of a flight', () => {
   assert.deepEqual([times.quantile(0.5), times.quantile(0.95), times.longest, times.slow, times.count], [16.7, 33.3, 2400, 2, 100]);
 });
 
-const nothing = { tiles: [], kinds: [] }, frame = (ms: number, back = false) => ({ at: 1, speed: 1, km: 312.4, ms, back });
+const nothing = { tiles: [], preparing: [], kinds: [] }, frame = (ms: number, back = false) => ({ at: 1, speed: 1, km: 312.4, ms, back });
 test('a long frame names what came with it, or with the picture before', () => {
   const log = new LongFrames(), tile = { key: '939_6309', level: 0 as const };
   log.push(nothing, frame(16));
-  log.push({ tiles: [tile], kinds: ['trees'] }, frame(120));
+  log.push({ tiles: [tile], preparing: [], kinds: ['trees'] }, frame(120));
   log.push(nothing, frame(50));
-  assert.deepEqual([log.longest, log.more], [[{ ...frame(120), tiles: [tile], kinds: ['trees'] }], 0]);
-  log.push({ tiles: [tile], kinds: [] }, frame(16)); // the next interval holds the work of this picture
-  log.push({ tiles: [], kinds: ['water'] }, frame(80));
+  assert.deepEqual([log.longest, log.more], [[{ ...frame(120), tiles: [tile], preparing: [], kinds: ['trees'] }], 0]);
+  log.push({ tiles: [tile], preparing: [], kinds: [] }, frame(16)); // the next interval holds the work of this picture
+  log.push({ tiles: [], preparing: [], kinds: ['water'] }, frame(80));
   log.push(nothing, frame(70));
   log.push(nothing, frame(60, true));
   assert.deepEqual(log.longest.map(f => [f.ms, f.tiles.length, f.kinds, f.back]), [[120, 1, ['trees'], false], [80, 1, ['water'], false], [70, 0, ['water'], false], [60, 0, [], true]]);
 });
 test('a picture that is not measured gives no row, but its news count for the next one', () => {
   const log = new LongFrames();
-  log.push({ tiles: [], kinds: ['bee'] });
+  log.push({ tiles: [], preparing: [], kinds: ['bee'] });
   assert.equal(log.longest.length, 0);
   log.push(nothing, frame(90));
   assert.deepEqual(log.longest[0].kinds, ['bee']);

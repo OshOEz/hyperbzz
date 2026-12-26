@@ -45,15 +45,18 @@ compilés au premier dessin, et le système.
 
 **Ce qui a changé depuis**, avant le lot 6 :
 
-- la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux qui viennent d'apparaître,
-  ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et « Copier les mesures » l'emporte ;
+- la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
+  qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
+  « Copier les mesures » l'emporte ;
 - shader warm-up : tout est compilé derrière « Le décor se charge… », et un carreau n'apparaît qu'une fois ses meshes prêts.
   L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
 - un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
 
 **L'effet sur un téléphone n'est pas encore mesuré.** En WebGL 2, dans un Chromium sans écran, aucun shader ne se compilait déjà
 en vol avant ce changement. Le gain attendu vient donc surtout de l'envoi des tampons, étalé sur plusieurs images. Si la
-prochaine mesure garde ses images longues, le journal dira si un carreau ou un premier dessin les accompagne.
+prochaine mesure garde ses images longues, chaque ligne du journal dira si un carreau était en préparation (téléchargé, construit,
+compilé ou envoyé à la carte graphique), venait d'apparaître, ou s'il n'y en avait aucun. Une image longue sans carreau ni
+premier dessin oriente vers le système ; un carreau nommé est une piste, pas une preuve.
 
 ### Le voyage et la démonstration
 

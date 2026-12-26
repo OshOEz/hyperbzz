@@ -38,7 +38,7 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   readonly held = new Map<string, Tile>();
   private readonly steps: Steps<Built, Tile>;
   private wanted: Wanted[] = [];
-  private readonly asked = new Set<string>(); // from the order until the tile is shown or dropped
+  private readonly asked = new Map<string, Wanted>(); // from the order until the tile is shown or dropped
   private readonly answers: (Built | (Wanted & { error: string }))[] = [];
   private readonly failed = new Map<string, { times: number; until: number }>();
   private coming: { tile: Tile; compiled: boolean } | null = null;
@@ -72,11 +72,13 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
     for (const w of wanted) {
       if (this.asked.size >= ON_THEIR_WAY) break;
       if (this.asked.has(w.key) || this.has(w) || now < (this.failed.get(w.key)?.until ?? 0)) continue;
-      this.asked.add(w.key);
+      this.asked.set(w.key, w);
       this.steps.order(w);
     }
     return changed;
   }
+  /** Tiles being fetched, built or compiled, the oldest order first. */
+  get preparing(): Wanted[] { return [...this.asked.values()]; }
   /** Tiles still to come, without those given up. */
   get pending(): number { return this.wanted.filter(w => !this.has(w) && this.failed.get(w.key)?.until !== Infinity).length; }
   dispose(): void {
