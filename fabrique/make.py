@@ -101,25 +101,29 @@ def make_ground(name, last, redo, control):
     for out in near, away:
         out.mkdir(exist_ok=True)
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
-    tiles, wrong = read_tiles(keys, near, tile.check)
-    wrong += read_tiles(far_keys, away, far.check)[1]
+    # the whole line, not only the part asked: the game reads there what exists
+    there, far_there = existing(tile.tiles_along(line), near), existing(far.tiles_along(line), away)
+    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
     if wrong:
         sys.exit("\n".join(wrong))
-    # the whole line, not only the part asked: the game reads there what exists
-    index = {"tiles": versions(tile.tiles_along(line), near), "far": versions(far.tiles_along(line), away)}
+    index = {"tiles": versions(there, near), "far": versions(far_there, away)}
     (folder / "carreaux.json").write_text(
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
     if control:
-        (RAW / "carreaux.svg").write_text(tile.picture(tiles))
+        (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
         print(RAW / "carreaux.svg")
 
 
+def existing(keys, folder):
+    return [(x, y) for x, y in keys if (folder / f"{x}_{y}.json").exists()]
+
+
 def versions(keys, folder):
-    """The print of each file that exists. It goes in its address: a corrected tile is never read from an old cache."""
+    """The print of each file. It goes in its address: a corrected tile is never read from an old cache."""
     paths = [folder / f"{x}_{y}.json" for x, y in keys]
-    return {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:10] for p in paths if p.exists()}
+    return {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:10] for p in paths}
 
 
 def picture(trace, line, top, found):

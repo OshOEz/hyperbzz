@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 from fabrique import far, tile
 from fabrique.geometry import long_axis, spans
-from fabrique.make import make_tiles, read_tiles, versions
+from fabrique import make
+from fabrique.make import make_ground, make_tiles, read_tiles, versions
 
 KM = 1000
 # rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
@@ -199,10 +200,10 @@ class Make(unittest.TestCase):
                 path.write_text(fresh.replace("LAV/001", "LAV/002"))
                 self.assertEqual(make_tiles([(940, 6308), (941, 6308)], out=out), 1)
                 self.assertIn("LAV/002", path.read_text())
-                before = versions([(940, 6308), (999, 6308)], out)
+                before = versions([(940, 6308)], out)
                 self.assertEqual(make_tiles([(940, 6308)], out=out, redo=True), 1)
             self.assertEqual(path.read_text(), fresh)
-            self.assertEqual(list(before), ["940_6308"])  # 999 does not exist
+            self.assertEqual(list(before), ["940_6308"])
             self.assertNotEqual(versions([(940, 6308)], out), before)
             self.assertEqual(len(json.loads(fresh)["crops"]), 1)
 
@@ -229,6 +230,47 @@ class Make(unittest.TestCase):
             (out / "944_6304.json").write_text("{}")
             wrong = read_tiles([(928, 6304), (944, 6304)], out, far.check)[1]
         self.assertEqual([w.split(": ")[0] for w in wrong], [f"{out.name}/928_6304.json", f"{out.name}/944_6304.json"])
+
+
+class Ground(unittest.TestCase):
+    """The whole command, on a line of 10 km whose last kilometre alone is asked. Every tile is there, but one."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.data = Path(folder.name) / "referentiel"
+        self.line = self.data / "lignes/test"
+        self.line.mkdir(parents=True)
+        points = [{"s": s, "x": 940500 + s, "y": 6308500, "z": 560} for s in range(0, 10001, 100)]
+        (self.line / "ligne.json").write_text(json.dumps({"points": points}))
+        for name, module in (("carreaux", tile), ("lointain", far)):
+            (self.data / name).mkdir()
+            tiles, away = world()
+            with tiles, away:
+                text = tile.dumps(module.build(928, 6304))
+            for x, y in module.tiles_along(points[-11:]):
+                (self.data / name / f"{x}_{y}.json").write_text(text)
+        (self.data / "carreaux/950_6308.json").unlink()
+
+    def make(self, last=1):
+        tiles, away = world()
+        with tiles, away, patch.object(make, "ROOT", self.data.parent), patch("builtins.print") as said:
+            make_ground("test", last, False, False)
+        return [call.args[0] for call in said.call_args_list][-2:]
+
+    def test_the_missing_tile_is_built_once_and_the_index_lists_what_exists(self):
+        self.assertTrue(self.make()[0].startswith("tiles: 1 built, "))
+        index = json.loads((self.line / "carreaux.json").read_text())
+        self.assertEqual({kind: set(found) for kind, found in index.items()},
+                         {kind: {p.stem for p in (self.data / name).iterdir()} for kind, name in (("tiles", "carreaux"), ("far", "lointain"))})
+        self.assertTrue(self.make()[0].startswith("tiles: 0 built, "))
+
+    def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
+        (self.data / "carreaux/941_6308.json").write_text('{"format":')
+        with self.assertRaises(SystemExit) as stop:
+            self.make()
+        self.assertIn("carreaux/941_6308.json: not JSON", str(stop.exception))
+        self.assertFalse((self.line / "carreaux.json").exists())
 
 
 if __name__ == "__main__":
