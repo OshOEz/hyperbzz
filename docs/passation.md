@@ -24,12 +24,12 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai | Page |
 |---|---|
-| [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq |
+| [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k |
 | [Tronçon E3](../explorations/e3-troncon/README.md) | Aucune |
-| [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB |
-| [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW |
-| [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/7wz3MWPuwsL2TAHBr77BVP |
-| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MA5SH4FCeL5AZ3e2XYse2e (créée le 2026-12-26, jamais ouverte sur téléphone) |
+| [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW |
+| [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y |
+| [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/W7NZqb61AwFDJqMC5ez842 |
+| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj (créée le 2026-12-26, jamais ouverte sur téléphone) |
 
 ### Où est le travail
 
@@ -55,8 +55,8 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 ## Décisions du 2026-12-26 (matin)
 
 OshOEz a répondu aux 11 questions de la
-[page de décisions](https://claude.ai/artifact/QFzsDLrVGoM2M7pCNdobqe) ; les images de la nuit restent dans la
-[galerie](https://claude.ai/artifact/RQBQZJBaQQ6B9fLokbqv2S). Ses réponses sont dans le
+[page de décisions](https://claude.ai/artifact/MdFiVaHJW5cnvrY4WDkGqX) ; les images de la nuit restent dans la
+[galerie](https://claude.ai/artifact/G3aJYTjJuGPuRsaVP8vUXH). Ses réponses sont dans le
 [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), sections
 4 (abeille, style, vent, modèles à générer), 7 (licence, noms) et 8 (E7), et dans la
 [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), section 4, pour tout ce qui
@@ -89,12 +89,12 @@ d'une œuvre existante.
 ## Prochaine action
 
 **OshOEz ouvre l'essai semi-réaliste sur son téléphone** : sur la
-[page de l'essai](https://claude.ai/artifact/MA5SH4FCeL5AZ3e2XYse2e), « Mesures », puis « Comparer »,
+[page de l'essai](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj), « Mesures », puis « Comparer »,
 sans toucher l'écran pendant 1 minute environ, puis « Copier les mesures ».
 
 La mesure par technique du banc E1 est faite sur son iPhone : 60 i/s à 6 Mpx, sauf avec le GTAO. Si
 possible, la refaire sur un téléphone Android ou plus ancien, avec la
-[page E1](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le détail est dans le
+[page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k). Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
 Pour l'agent :
@@ -128,7 +128,7 @@ de l'agent. Le détail est dans le document cité, pas ici.
 | 6 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
 | 7 | Au bord du tronçon : un relief nu au-delà, ou un brouillard plus proche qui le cache ? | Ni l'un ni l'autre : charger les tronçons voisins, ce que le jeu fera de toute façon | [Assemblage](explorations/assemblage-valensole.md), section 10 |
 | 8 | Les rangs de lavande : l'axe deviné par le moteur suffit-il, ou veut-on le vrai, mesuré sur la photo aérienne ? | Le vrai : il se calcule une fois, à la fabrique | Assemblage, section 10 |
-| 9 | Comment dort l'abeille : assise tête baissée, ou avec de vraies paupières ? | Aucune n'est écrite. [Page privée de l'essai](https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB) | [Squelette](explorations/e6-squelette.md), section 10 |
+| 9 | Comment dort l'abeille : assise tête baissée, ou avec de vraies paupières ? | Aucune n'est écrite. [Page privée de l'essai](https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW) | [Squelette](explorations/e6-squelette.md), section 10 |
 | 10 | Les accessoires : des noms sans marque (« Ordi-ruche », « Bourdons »), et les vêtements souples peints sur le corps ? | Oui aux deux | [Catalogue](explorations/e6-accessoires.md), section 7 |
 | 11 | La référence « Weatherglass » est semi-réaliste : garde-t-on les facettes ? | Oui ; on lui prend le mouvement, l'eau et le toucher | [E7](explorations/e7-reference.md), section 8 |
 | 12 | Que fait le doigt sur un arbre : le plier sur place, le déplacer, ou les deux ? | Les deux : un geste rapide le plie, un appui maintenu le soulève | E7, section 8 |

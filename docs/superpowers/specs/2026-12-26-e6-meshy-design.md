@@ -582,7 +582,7 @@ Use this picture only as the style reference: the same designer art toy look, sa
 
 La chaîne d'allègement et la page qui montre les modèles sont dans
 [`explorations/e6-atelier/`](../../../explorations/e6-atelier/README.md) ; la page est aussi en
-ligne, visible d'OshOEz seul : https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW.
+ligne, visible d'OshOEz seul : https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y.
 
 19 modèles allégés à ce stade ; les 57 du lot 1 et du combat ont suivi. Tous gardent leurs triangles, sauf les deux qui dépassaient 10 000 : la
 peluche d'OshOEz et l'athlète en Meshy 7.5, ramenés à 8 000.
