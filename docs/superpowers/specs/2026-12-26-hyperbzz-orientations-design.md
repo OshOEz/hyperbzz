@@ -202,7 +202,9 @@ Trois façons de regarder :
 
 - **vue tunnel** : l'abeille dans le tube, effet de vitesse, stats et boutons d'action ;
 - **mode vision** : le système d'observation de l'hyperloop montre l'extérieur comme si
-  l'abeille volait dehors, en première personne ou en caméra cinématique ;
+  l'abeille volait dehors, en première personne ou en caméra cinématique. Une commande y montre
+  le tube, translucide, sans cacher le paysage (OshOEz, 2026-12-26) ; il est caché par défaut
+  (choix de l'agent) ;
 - **balade et suivi** : on visite librement un tronçon existant, ou on suit l'abeille de
   quelqu'un d'autre.
 
@@ -521,6 +523,7 @@ des décisions tant qu'OshOEz ne les a pas validées.
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
 | E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt. Élargi le 2026-12-26 au cercle qui se resserre et aux commandes de vol libre | **En cours**, pas de résultat. Lancée par l'agent plus tôt que prévu (choix de l'agent) : le combat est sur le chemin, et le vol libre dans le premier lot |
 | E10 | La course au souffle tient-elle entre deux téléphones ? | Petit essai jetable, sur deux téléphones dont un iPhone : permission du micro dans Safari, Chrome sur Android et un navigateur intégré ; distinguer un souffle d'un bruit et mesurer le délai ; régler deux téléphones ; les relier en temps réel par le serveur, avec la présence en ligne, et mesurer le retard ; commande au toucher pour qui ne souffle pas. [Détail](2026-12-26-hyperbzz-regles-design.md), section 11.3 | Faite, lancée par l'agent sans attendre le oui d'OshOEz (choix de l'agent) ; recommandations à valider. Un souffle se reconnaît s'il touche le micro. Micro utilisable dans Safari ou Chrome, pas dans l'application Claude, d'après la documentation. **Jamais essayée sur un téléphone** ; le temps réel est étudié sur papier, rien n'est construit. [Résultat](../../explorations/e10-souffle.md) |
+| E11 | Quel habillage pour les écrans d'information ? | Une maquette de deux écrans, le tableau de vol et la feuille d'étape, en carte de voyage et en affichage tête haute | Faite. OshOEz a choisi la carte de voyage pour les deux ([règles](2026-12-26-hyperbzz-regles-design.md), section 6.7). [Résultat](../../explorations/e11-habillage.md) |
 
 ## 9. Ce qui reste à décider
 
@@ -561,7 +564,7 @@ son propre plan.
    par OshOEz le 2026-12-26 ; aucune question n'y attend de réponse, hors celles qu'il a reportées.
 4. Construire **la ligne depuis Lyon** (OshOEz, 2026-12-26) : une abeille, la météo réelle, les deux
    vues. Le [plan](../plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en treize lots, et **pas
-   encore validé**. Il prend comme hypothèse un tracé par le Rhône puis la Durance, 305 km, à la place
+   encore validé**. Il prend comme hypothèse un tracé par le Rhône puis la Durance, 318 km, à la place
    de la ligne droite de 232 km (choix de l'agent). Il couvre les trois premiers essais des
    règles (section 18) ; le combat, le vol libre et la course au souffle viennent après. OshOEz a demandé le vol libre dès le premier
    lot : c'est une des questions du plan. Avant cette décision, l'étape était « une première tranche

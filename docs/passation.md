@@ -57,6 +57,8 @@ en vol avant ce changement. Le gain attendu vient donc surtout de l'envoi des ta
 prochaine mesure garde ses images longues, chaque ligne du journal dira si un carreau était en préparation (téléchargé, construit,
 compilé ou envoyé à la carte graphique), venait d'apparaître, ou s'il n'y en avait aucun. Une image longue sans carreau ni
 premier dessin oriente vers le système ; un carreau nommé est une piste, pas une preuve.
+« Aucun carreau » n'exclut pas non plus tout travail de carreau : une image qui ne fait que retirer un carreau libère ses
+tampons et refait l'index du relief lointain, et sa ligne dit quand même « aucun carreau ». Ce coût n'est pas mesuré.
 
 ### Le voyage et la démonstration
 
@@ -79,7 +81,7 @@ Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'hist
 
 ### Les essais
 
-Le dossier `explorations/` contient sept essais jetables ; un huitième, `e9-combat/`, est en cours.
+Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
 Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai ou document | Page |
@@ -92,6 +94,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 | [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj |
 | [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : ses décisions | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
 | [Course au souffle E10](../explorations/e10-souffle/README.md) ([résultat](explorations/e10-souffle.md)) | https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c |
+| [Habillage E11](../explorations/e11-habillage/index.html) : la maquette de référence des écrans ([résultat](explorations/e11-habillage.md)) | https://claude.ai/artifact/BJ7rpM88LZHYA2mJf1hT6f |
 | Plan et avancement | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
 
 ### Où est le travail
@@ -198,6 +201,29 @@ il décide.
 **Ce que l'annonce des 200 accessoires engage** : 175 restent à fabriquer, 63 par Meshy (lot 2, 1 260 à
 1 449 crédits estimés) et 112 par le code. Les 63 attendent que Meshy soit rebranché ;
 OshOEz le fera plus tard.
+
+## Décisions du 2026-12-26 (habillage et tube)
+
+Deux décisions d'OshOEz :
+
+1. **La carte de voyage habille tous les écrans d'information.** Il l'a choisie pour le tableau de vol et pour
+   la feuille d'étape, devant une maquette qui la comparait à un affichage tête haute ; le carnet, l'étiquette et
+   les crédits suivent. Il accepte que le bandeau de papier cache le haut du ciel pendant le vol. Écrit dans les
+   [règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 6.7, et dans
+   [E11](explorations/e11-habillage.md).
+2. **En mode vision, une commande montre le tube**, translucide. Il est caché par défaut (choix de l'agent). Écrit
+   dans les règles, section 5.5, et dans le
+   [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 6.3.
+
+**Ce que le lot 7 doit maintenant faire** ([plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), lot 7) :
+
+- dessiner le tableau de vol, les crédits et les boutons d'après la maquette, style A ;
+- ajouter les deux polices dans `moteur/public/polices/`, avec leur licence, `SOURCES.md` et `LICENSE-CONTENU.md`
+  dans le même commit ;
+- ajouter la commande « Tube » au mode vision, garder son réglage sur l'appareil, et capturer les deux états.
+
+Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, environ 1 028 carreaux, 4 h 20 de machine et
+60 Mo de JSON (estimations).
 
 ## Prochaine action
 

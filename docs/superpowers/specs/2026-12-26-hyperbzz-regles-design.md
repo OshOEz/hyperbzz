@@ -120,6 +120,8 @@ Ses dernières réponses, le même jour :
 | « Pour les cercles je veux que les cercles se resserrent vers le cercle optimal de la zone et si on clique au bon moment on hit (avec de la tolérance) sinon on manque et l'ennemi nous tape. Il y a des combos. » | Le cercle qui se resserre | 8.2 |
 | « Ça diminue la jauge d'énergie qui est nécessaire pour avancer. Ça fait que si on fait trop de combats où on se fait hit on a plus d'énergie pour avancer et on va se coucher en pleine journée. » | La jauge d'énergie | 8.3 |
 | « Pour le réveil où elle attend de repartir, on doit avoir une animation où on la voit prendre un café sur une terrasse d'un petit chalet. » | Le café du matin | 5.8 |
+| Devant la maquette de deux habillages, pour le tableau de vol puis pour la feuille d'étape : « A et A » | La carte de voyage | 6.7 |
+| En mode vision, on doit pouvoir voir un peu le tube, transparent, par une commande | La commande « Tube » | 5.5 |
 
 Ses réponses sur la page de revue :
 
@@ -283,6 +285,7 @@ Coût : léger.
 | Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |
 | Pause | Mode vision | La vue se fige en diorama, l'abeille continue, la vue la rattrape | Cadrage §6.3 |
 | Toucher un objet au bord du chemin | Mode vision | Il entre dans la Malle | OshOEz |
+| Toucher la commande « Tube » | Mode vision | Le tube se montre ou se cache : une paroi translucide et ses anneaux, qui ne cachent jamais le paysage | OshOEz ; caché par défaut, réglage gardé sur l'appareil : Agent |
 | Balayer sur son abeille | Vue tunnel | Une Figure : tonneau, vrille, looping. Facultatif | Agent |
 
 ### 5.6 La Carte postale vivante (Agent, facultatif)
@@ -434,6 +437,47 @@ Coût : moyen. Ce qui n'est pas vérifié est en section 20.
 - **Ce que l'étiquette révèle** : elle porte la distance et la durée. Avec le point de jonction,
   ces deux valeurs désignent une seule commune de départ dans 89 % des cas (E8, section 6.2).
 - Pendant le vol, un inconnu ne reçoit ni carnet, ni feuille d'étape (Agent).
+
+### 6.7 L'habillage : la carte de voyage (OshOEz)
+
+Décidé par OshOEz le 2026-12-26, sur son téléphone, devant une maquette de deux écrans réels : le
+Tableau de vol et la Feuille d'étape. Il a choisi la carte de voyage pour les deux, contre un affichage tête
+haute. Par extension, elle habille tous les écrans d'information : le Carnet de bord, l'étiquette et les
+crédits aussi.
+
+La référence est la [maquette E11](../../../explorations/e11-habillage/index.html), style A
+([résultat](../../explorations/e11-habillage.md)).
+
+**Le vocabulaire** est celui des cartes topographiques et routières, et des papiers de voyage (OshOEz, par
+la maquette) :
+
+| Élément | Ce qu'il porte |
+|---|---|
+| Courbes de niveau | Le fond du papier |
+| Tracé à double trait, points d'étape, bornes kilométriques | La ligne : le chemin fait, et ce qui reste |
+| Cadre gradué, coordonnées dans la marge | Le bord de l'écran ou de la carte |
+| Légende, barre d'échelle | Les valeurs et les distances |
+| Rose des vents | La flèche du vent |
+| Cachet de la poste | Une étape finie |
+| Talon de billet | Les totaux |
+
+**Les encres**, à plat sur le papier, sans lueur (OshOEz, par la maquette) :
+
+| Encre | Couleur |
+|---|---|
+| Papier lavande | `#e6e1f1` |
+| Encre, violet de nuit | `#2b1d4a` |
+| Miel | `#ffd76a` |
+| Lavande | `#8f80b8` |
+| Courbes de niveau | `#c3b8dc` |
+| Eau | `#7566a6` |
+
+**Les deux polices** (OshOEz, par la maquette) : Sofia Sans Condensed pour les libellés et les chiffres ;
+Gentium Book Plus italique pour les lieux et les eaux, comme le font les cartographes. Les deux sont sous
+SIL Open Font License 1.1. Le jeu les sert lui-même : le lot 7 du plan ajoute les fichiers au dépôt, avec leur
+licence, et rien n'est demandé à un tiers pendant la partie (Agent).
+
+**Le coût, vu et accepté par OshOEz** : pendant le vol, le bandeau de papier cache le haut du ciel.
 
 ## 7. Le temps
 
@@ -1117,6 +1161,8 @@ Les quatre tableaux de la section 1 en font la liste. Les plus récentes :
 | Le vol libre piloté à Valensole arrive dès le premier lot | 10.2 |
 | La course au souffle : un stade, un départ arrêté, de l'inertie ; les tenues de plombier | 11.1, 11.5 |
 | Trois boosts ; le gagnant en reçoit un, tiré au hasard | 11.4 |
+| Tous les écrans d'information sont habillés en carte de voyage | 6.7 |
+| En mode vision, une commande montre le tube, translucide | 5.5 |
 
 Quatre décisions changent le cadrage, qui est à mettre à jour :
 

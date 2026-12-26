@@ -67,7 +67,7 @@ Le plan avance avec l'hypothèse. La dernière colonne dit ce qui serait à refa
 
 | Préalable | Hypothèse prise | Si elle est fausse |
 |---|---|---|
-| **Le tracé réel** | Les vallées du Rhône puis de la Durance, environ 305 km (section 3) | Avant le lot 6 : un fichier à changer. Après : refabriquer, environ trois heures de machine. Aucun code à changer |
+| **Le tracé réel** | Les vallées du Rhône puis de la Durance, 317,8 km (section 3) | Avant le lot 6 : un fichier à changer. Après : refabriquer, environ 4 h 20 de machine (estimation). Aucun code à changer |
 | **L'hébergement** | Un petit serveur loué, avec sa propre adresse IP et HTTPS | Lot 10 à récrire. Une plateforme sans disque durable demande une autre base : `serveur/store.ts` |
 | **Le téléphone le plus ancien** (reporté) | L'iPhone d'OshOEz, en WebGPU ; le repli WebGL2 doit s'afficher, sans cadence promise | Les nombres de `moteur/src/budget.ts` baissent ; au pire, un niveau de détail de plus (lot 4) |
 | **E1 : rendu** | WebGPU et TSL ; GTAO éteint, seul effet qui faisait tomber la cadence | Réglages du lot 4 |
@@ -84,18 +84,18 @@ Le plan avance avec l'hypothèse. La dernière colonne dit ce qui serait à refa
 
 La ligne droite de 232 km ne suit pas la vallée du Rhône : elle traverse le Vercors et le Diois, et passe à
 environ 35 km de Valence et 64 km de Montélimar, deux villes que les règles citent en exemple. Mesures
-faites pour ce plan, avec le relief et les communes de l'IGN ; les tracés sont des lignes brisées entre
-villes, pas encore dessinés.
+faites pour ce plan, avec le relief et les communes de l'IGN. Le tracé retenu porte les mesures de la ligne
+dessinée au lot 2 ; les deux autres sont restés des lignes brisées entre villes.
 
 | Tracé | Longueur | Point le plus haut | Communes de plus de 1 000 hab. | Carreaux | Durée sans vent |
 |---|---|---|---|---|---|
 | Droite Lyon → Valensole | 232 km | 1 711 m, 56 km au-dessus de 1 000 m | 26 sur 67 | 722 | 9 h 17 |
 | Rhône puis Baronnies, par Nyons | 267 km | 1 255 m | non compté | 860 | 10 h 41 |
-| **Rhône puis Durance, par Orange, Cavaillon, Manosque** | **305 km** | **599 m** | **71 sur 82** | **977** | **12 h 11** |
+| **Rhône puis Durance, par Orange, Cavaillon, Manosque** | **317,8 km** | **592 m** | **83 sur 97** | **1 028** | **12 h 43** |
 
 **Retenu : Rhône puis Durance.** Le vent mesuré par E4 à Lyon et à Montélimar s'y applique jusqu'à
 Orange, les lieux notés par les Cinq moments y sont plus nombreux, et le relief y est plus doux. Il coûte
-73 km de plus : en juin l'abeille arrive encore le jour même, en décembre le deuxième jour. C'est la
+86 km de plus : en juin l'abeille arrive encore le jour même, en décembre le deuxième jour. C'est la
 question 1.
 
 ## 4. Contraintes globales
@@ -106,6 +106,7 @@ Elles s'appliquent à chaque lot.
 - Jour et nuit : centre du soleil à −0,833°, à la position de l'abeille. Elle n'arrive jamais de nuit.
 - La météo règle le ciel et la vitesse, jamais l'arrêt.
 - La lavande est toujours violette.
+- Tout écran d'information est habillé en carte de voyage (OshOEz ; règles, section 6.7).
 - Un tronçon dit ce qu'il y a et où, jamais comment le dessiner.
 - Aucun texte affiché en dur, pages d'essai comprises : `traductions/fr.json` et `traductions/en.json`.
 - Documents en français, code et commentaires en anglais. Dossiers racine en français, comme `outils/`.
@@ -175,7 +176,7 @@ traductions/     fr.json  en.json
 | Node lance le TypeScript sans étape de build | Vérifié sur Node 22.23.5 ; `erasableSyntaxOnly` l'impose | Pas de `enum`, imports avec `.ts` |
 | `node:sqlite` plutôt qu'un paquet natif | Rien à compiler. Vérifié : il marche, avec un `ExperimentalWarning` | Isolé dans `serveur/store.ts` pour pouvoir en changer |
 | Pas de SunCalc, contre l'avis d'E4 | Vingt lignes d'équations NOAA donnent le tableau d'E4 à la minute | Vingt lignes à nous |
-| Les carreaux dans le dépôt (cadrage §6.2) | Ouverts aux contributions | 50 à 80 Mo de JSON pour 305 km, estimé |
+| Les carreaux dans le dépôt (cadrage §6.2) | Ouverts aux contributions | Environ 60 Mo de JSON pour 317,8 km (estimation) |
 
 ## 7. Les règles qui se calculent
 
@@ -201,7 +202,7 @@ minutes, plus un au Réveil et un à la pose. Un relevé écrit ne change plus, 
 
 | # | Risque | Levé par |
 |---|---|---|
-| 1 | **Plusieurs carreaux sur l'iPhone.** Un tronçon de 2 km² pèse 233 865 triangles et 39,4 Mo de tampons, construits en 1,3 à 1,55 s sur la machine de travail. Rien n'a été essayé au-delà d'un tronçon | Lots 3 et 4, sur 6 km, avant de fabriquer 305 km |
+| 1 | **Plusieurs carreaux sur l'iPhone.** Un tronçon de 2 km² pèse 233 865 triangles et 39,4 Mo de tampons, construits en 1,3 à 1,55 s sur la machine de travail. Rien n'a été essayé au-delà d'un tronçon | Lots 3 et 4, sur 6 km, avant de fabriquer 317,8 km |
 | 2 | **Le raccord entre deux carreaux** : rangs qui changent d'angle, fentes de relief | Lots 3 et 4 |
 | 3 | **Le tracé change après la fabrication** | Question 1, avant le lot 6 |
 | 4 | **La règle du voyage est fausse** et tout l'affichage avec elle | Lot 5, avant le serveur |
@@ -552,7 +553,7 @@ test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIG
 
 - [ ] **1. Écrire les tests** : un toit à 40 m de la ligne est retenu, un autre à 80 m ne l'est pas, un toit caché derrière un plus haut non plus ; sur la vraie ligne, chaque carreau à moins de 1 km existe et se décode, et `Σ taille < 100 Mo`.
 - [ ] **2. Écrire `spots`** : toits, arbres isolés et berges entre 15 et 60 m de la ligne, un par 200 m au plus.
-- [ ] **3. Fabriquer**, en tâche de fond : environ 977 carreaux, trois heures de machine à une requête par seconde, 5 Go de `bruts/` hors dépôt (estimations). La commande reprend là où elle s'est arrêtée.
+- [ ] **3. Fabriquer**, en tâche de fond : environ 1 028 carreaux, 4 h 20 de machine, 60 Mo de JSON et 5 Go de `bruts/` hors dépôt (estimations). Mesuré au lot 3 : environ 15 s par carreau, dont 11 requêtes à une seconde d'écart et 1 s de calcul ; 3 à 4,5 carreaux par kilomètre. La commande reprend là où elle s'est arrêtée.
 - [ ] **4. Relire** les carreaux que `check` signale, et les vingt plus lourds. Écrire le plus grand écart entre deux emplacements : le lot 13 en a besoin.
 - [ ] **5. Voler toute la ligne** dans `outils/capture.mjs --page mesure --tous-les 5km` : budget tenu partout, aucune erreur.
 - [ ] **6. Deux commits** : `Trouve les emplacements d'objets le long de la ligne`, puis les données seules, `Fabrique les carreaux de Lyon à Valensole`.
@@ -567,11 +568,13 @@ test('night refuses a wake-up', () => assert.deepEqual(wake(line, rested, MIDNIG
 
 **Fichiers**
 - Créer, dans `moteur/src/` : `scene/tunnel.ts`, `live.ts`, `ui/{deck,buttons,format,credits}.ts`, `style.css`
-- Modifier : `moteur/src/scene/scene.ts`
+- Créer, dans `moteur/public/polices/` : Sofia Sans Condensed, Gentium Book Plus italique, le texte de leur licence (SIL Open Font License 1.1) et `SOURCES.md`
+- Modifier : `moteur/src/scene/scene.ts`, `LICENSE-CONTENU.md` (les deux polices, dans le même commit qu'elles)
 - Tests : `moteur/src/live.test.ts`, `moteur/src/ui/format.test.ts`
 
 **Interfaces**
 - Consomme : `Flight`, `groundSpeed`, `communeAt`, `createScene`
+- Référence visuelle : [`explorations/e11-habillage/`](../../../explorations/e11-habillage/index.html), style A ([résultat](../../explorations/e11-habillage.md)) ; vocabulaire, encres et polices dans les règles, section 6.7
 - Produit :
 
 ```ts
@@ -597,14 +600,14 @@ test('the sum on screen is the speed flown', () => assert.deepEqual(speedSum(5),
 ```
 
 - [ ] **2. Les voir échouer, puis écrire** `live.ts` et `format.ts`.
-- [ ] **3. Le tube** : anneaux en InstancedMesh qui défilent à la vraie vitesse, paroi translucide, aucune donnée du lieu. En mode vision, il est caché ; la caméra de suivi est celle du lot 4.
-- [ ] **4. Le tableau de vol** : le lieu, la vitesse décomposée avec la flèche du vent, le ciel, le reste, le soleil, l'énergie, et le lien Open-Meteo : les six valeurs des règles. La jauge lit `flight.energy`, qui reste à 100 tant que le combat n'existe pas. **La page de crédits** : la mention complète d'E4 (section 10), les sources IGN, les modèles et leurs licences.
-- [ ] **5. Les boutons** : Vision et Crédits. Le bouton du moment arrive au lot 9, Carnet au 12, Malle au 13, Plateau au 14, chacun ajouté dans `ui/buttons.ts` ; Carte reste absente. Zones de toucher de 44 px, contraste vérifié, `prefers-reduced-motion` respecté.
+- [ ] **3. Le tube** : anneaux en InstancedMesh qui défilent à la vraie vitesse, paroi translucide, aucune donnée du lieu. En mode vision, il est caché par défaut (choix de l'agent) ; la commande « Tube » le montre (OshOEz) : une paroi translucide et ses anneaux, qui ne cachent jamais le paysage. Le réglage est gardé sur l'appareil (choix de l'agent). La caméra de suivi est celle du lot 4.
+- [ ] **4. Le tableau de vol**, dessiné en carte de voyage d'après la maquette (OshOEz), avec les deux polices servies par le jeu, jamais demandées à un tiers (choix de l'agent) : le lieu, la vitesse décomposée avec la flèche du vent, le ciel, le reste, le soleil, l'énergie, et le lien Open-Meteo : les six valeurs des règles. La jauge lit `flight.energy`, qui reste à 100 tant que le combat n'existe pas. **La page de crédits** : la mention complète d'E4 (section 10), les sources IGN, les modèles et leurs licences.
+- [ ] **5. Les boutons**, dans le même habillage : Vision et Crédits, et la commande « Tube » en mode vision seulement. Le bouton du moment arrive au lot 9, Carnet au 12, Malle au 13, Plateau au 14, chacun ajouté dans `ui/buttons.ts` ; Carte reste absente. Zones de toucher de 44 px, contraste vérifié, `prefers-reduced-motion` respecté.
 - [ ] **6. Commit** : `Ajoute la vue tunnel et le tableau de vol`
 
-**Preuve** : `npm test && node outils/capture.mjs --page demo --vue tunnel --vue vision`.
+**Preuve** : `npm test && node outils/capture.mjs --page demo --vue tunnel --vue vision --vue vision-tube` : le mode vision est capturé deux fois, tube caché puis tube montré.
 
-**À montrer à OshOEz** : les deux vues, avec le voyage de démonstration. La bascule doit tenir en une seconde.
+**À montrer à OshOEz** : les deux vues, et le tube montré en mode vision, avec le voyage de démonstration. La bascule doit tenir en une seconde.
 
 ---
 
@@ -1005,8 +1008,8 @@ test('the way out is recorded once, and refused in the rain', async () => {
 | Le repli WebGL2, Android | Aucune mesure |
 | Le pilotage au pouce | Trois schémas passent leurs tests dans E9 ; aucun doigt ne les a essayés sur un téléphone. Un plateau de 25 carreaux n'a jamais été survolé |
 | Vite et TypeScript | Vite 8.4.6 et TypeScript 7.1.2, lus sur npm, n'ont pas été lancés : le dossier d'essai interdit les programmes natifs. Vérifié à la place : esbuild et TypeScript 5.9.3 |
-| Le tracé | Des lignes brisées entre villes. Le vent le long de la Durance n'a pas été étudié. La longueur bougera de quelques kilomètres une fois dessiné. La distance à Valence et à Montélimar est mesurée depuis la droite |
-| La fabrication | Trois heures, 5 Go de bruts et 50 à 80 Mo de JSON sont extrapolés de peu de tronçons. Les villes denses, Lyon surtout, seront plus lourdes |
+| Le tracé | Il est dessiné depuis le lot 2 : 317,8 km. Le vent le long de la Durance n'a pas été étudié. La distance à Valence et à Montélimar est mesurée depuis la droite |
+| La fabrication | 4 h 20 de machine et 60 Mo de JSON sont des estimations, tirées des carreaux du lot 3 ; 5 Go de bruts, une extrapolation de peu de tronçons. Les villes denses, Lyon surtout, seront plus lourdes |
 | Les rangs | `axis` vient du contour de la parcelle. Qu'il suive les vrais rangs n'est pas mesuré ; la photo aérienne le dirait |
 | La garde de vol | Que la couche MNH LiDAR HD couvre toute la ligne : E3 l'a lue entre Paris et Valensole en ligne droite, pas dans la vallée du Rhône |
 | Les emplacements | Leur nombre et leur écart. Un vide de plusieurs kilomètres retarderait un objet |
@@ -1025,7 +1028,7 @@ Le plan avance avec l'option recommandée tant qu'aucune réponse ne vient.
 
 | Option | Ce que voit le joueur | Coût |
 |---|---|---|
-| **A. Rhône puis Durance, 305 km** (recommandé) | Vienne, Valence, Montélimar, Orange, Manosque ; le mistral dans l'axe jusqu'à Orange | 977 carreaux ; 73 km de plus que la droite |
+| **A. Rhône puis Durance, 317,8 km** (recommandé) | Vienne, Valence, Montélimar, Orange, Manosque ; le mistral dans l'axe jusqu'à Orange | Environ 1 028 carreaux ; 86 km de plus que la droite |
 | B. Ligne droite, 232 km | Le Vercors et le Diois, à 1 711 m ; peu de villes | 722 carreaux ; les exemples de villes des règles à changer ; relief plus lourd |
 | C. Rhône puis Baronnies, 267 km | Les villes du Rhône, puis la montagne | 860 carreaux ; relief lourd sur la fin |
 
