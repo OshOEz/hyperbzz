@@ -478,7 +478,7 @@ E6 se rangent ainsi :
 |---|---|
 | Les 20 accessoires de départ, validés par OshOEz | Donnés à la création de l'abeille |
 | Les 5 accessoires pilotes du lot 0, pas encore vus par OshOEz selon le catalogue E6 | Les premiers souvenirs, s'il les valide |
-| Les cinq panoplies, le lance-dards, les adversaires ; Méca et Exo (état : conception E6) | Le Rêve, quand il sera construit |
+| Les cinq panoplies, le lance-dards, les adversaires ; Méca et Exo en corps entier, à 1,5 fois l'abeille, validés par OshOEz | Le Rêve, quand il sera construit |
 | Le pack aux couleurs de Nobori Partners | La Livrée (section 8.3) |
 
 Des 171 objets à rapporter, 166 ne sont pas fabriqués : 63 attendent Meshy (lot 2, non lancé), 103
@@ -701,7 +701,7 @@ On gagne des pièces d'armure, un score à soi, une ligne dans le carnet. Rien d
 | Scarabée | Une nuit de pluie ou d'orage | La pluie |
 | Lavande de Nuit | Une nuit où une de ses abeilles dort au Rucher de Valensole | Le lieu |
 | Bricolo | Le rêve qui compte, **perdu** | — |
-| Exo | La nuit de la pleine lune, la veille et le lendemain | La lune |
+| Exo | Entier, comme le Méca : la nuit de la pleine lune, la veille ou le lendemain | La lune |
 | Méca | Entier, à la première Reine vaincue | — |
 
 - Les nuits vraies font le calendrier : aucune date n'est décidée par le jeu.

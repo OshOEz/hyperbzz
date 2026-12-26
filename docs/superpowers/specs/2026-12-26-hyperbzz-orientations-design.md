@@ -98,7 +98,7 @@ Hors périmètre pour l'instant :
 | Abeille (2026-12-26) | La finaliste A, « l'athlète » : debout, deux bras, deux jambes, avec le squelette maison ([conception E6](2026-12-26-e6-meshy-design.md)) | L'abeille ronde ; les finalistes B, C et D ; le squelette de Meshy |
 | Style de l'abeille (2026-12-26) | Lisse, comme un jouet posé dans le décor à facettes | Ombrage à facettes sur l'abeille |
 | Modèles à générer (2026-12-26) | Les 20 accessoires de départ du [catalogue](../../explorations/e6-accessoires.md), et les 38 modèles du combat tout de suite | Un ensemble pilote d'abord pour le combat, que l'agent recommandait |
-| Armures (2026-12-26) | Les cinq armures sont gardées. Deux s'y ajoutent : « Méca », un robot entier de 1,5 fois la taille de l'abeille, et « Exo », une armure volante à propulseurs. Leur design est original, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante ([conception E6](2026-12-26-e6-meshy-design.md)) | — |
+| Armures (2026-12-26) | Les cinq armures sont gardées. Deux s'y ajoutent : « Méca », un robot entier de 1,5 fois la taille de l'abeille, et « Exo », une armure volante à propulseurs. OshOEz a jugé l'Exo en six pièces trop rond, puis choisi le concept F1 : un corps entier, validé à 1,5 fois l'abeille, comme le Méca ; les six pièces restent au dépôt. Les six armures en pièces sont resserrées au cran « Athlétique » et l'abeille maigrit dessous : validé par OshOEz, réglé pour `abeille-r3a-athlete-t3` seulement (choix de l'agent). Leur design est original, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante ([conception E6](2026-12-26-e6-meshy-design.md)) | — |
 | Pack d'accessoires (2026-12-26) | Un pack aux couleurs de Nobori Partners, décidé par OshOEz : casquette et pull noirs. Son sigle est une marque, hors CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise (section 9) | Le garder hors du dépôt |
 
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
@@ -344,6 +344,15 @@ Première liste, à trier par l'exploration E1 (ce qui tient sur téléphone) :
 | Texture splatting | Herbe, roche et neige peintes selon la pente et l'altitude | À adapter au style à facettes |
 | Wingtip vortices | Traînée derrière l'abeille dans la vue tunnel | À adapter |
 
+Techniques nommées par la [proposition de règles](2026-12-26-hyperbzz-regles-design.md), qu'OshOEz n'a
+pas encore validée :
+
+| Technique | Usage proposé | Statut |
+|---|---|---|
+| Catmull-Rom spline camera path | La caméra suit l'abeille sur une courbe, à la sortie du tube à Valensole | Proposée, non adoptée |
+| Deterministic replay | Rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Proposée, non adoptée ; pas essayée |
+| Damped spring | Un arbre plié d'un geste rapide revient en place | Proposée, non adoptée |
+
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
 
@@ -400,12 +409,15 @@ des décisions tant qu'OshOEz ne les a pas validées.
 | E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (mesuré : 50 Ko compressés pour ce kilomètre, bande de 2 km ; l'estimation de 100 Ko par km tient) | Terminée, à valider. [Résultat](../../explorations/e3-poids-troncon.md) |
 | E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
 | E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
-| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; armure Méca en 3D, à 1,5 fois l'abeille ; 3D de l'armure Exo lancée ; essai en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca et Exo en corps entier faits, articulés et validés à 1,5 fois l'abeille ; six armures en pièces resserrées et validées ; essai des accessoires en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
 | E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'[essai bêta](../../explorations/beta-semi-realiste.md). L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
 | E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
 
 ## 9. Ce qui reste à décider
+
+Une [proposition de règles](2026-12-26-hyperbzz-regles-design.md) répond aux points de la première
+liste. **Elle n'est pas validée : rien de ce qu'elle contient n'est décidé.**
 
 Lors de l'étape des règles :
 
@@ -434,14 +446,16 @@ son propre plan.
 
 1. Créer le repo public, avec ce document et le cadre de contribution.
 2. Mener les explorations E1 à E8.
-3. Définir les règles du jeu.
+3. Définir les règles du jeu : [proposition écrite](2026-12-26-hyperbzz-regles-design.md), à valider
+   par OshOEz.
 4. Construire une première tranche jouable de bout en bout sur les derniers kilomètres
    avant Valensole : une abeille, un tronçon fabriqué, la météo réelle, les deux vues.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
    puis Paris.
 6. Ajouter le mode combat, après l'exploration E9 (place dans l'ordre : choix de Claude).
 7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
-   avance par OshOEz pour voir et chiffrer, est construit (2026-12-26), à mesurer sur téléphone. Il
+   avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
+   iPhone ; une troisième passe, demandée par lui, est en cours. Il
    affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
    l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
    L'ordre des étapes et le style du jeu ne changent pas.

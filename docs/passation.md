@@ -9,45 +9,52 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; deux armures de plus sont en cours, « Méca » et « Exo » |
-| 4. Règles du jeu | À faire |
-| 5. Première tranche jouable près de Valensole | À faire |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés |
+| 4. Règles du jeu | [Proposition écrite](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), « Elle vole sans toi », corrigée après une relecture. **Rien n'est décidé** : OshOEz valide tout, sur une page de revue à cocher |
+| 5. Première tranche jouable près de Valensole | À faire, après la validation des règles et un plan d'exécution |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; les armures Méca et Exo s'y ajoutent |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, est construit et vérifié sur ordinateur ; il reste à le mesurer sur téléphone |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
+| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est en cours |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient six essais jetables,
-terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
+Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient six essais jetables.
+Les pages sont privées, visibles d'OshOEz seul.
 
-| Essai | Page |
+| Essai ou document | Page |
 |---|---|
 | [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k |
 | [Tronçon E3](../explorations/e3-troncon/README.md) | Aucune |
 | [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW |
 | [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y |
 | [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/W7NZqb61AwFDJqMC5ez842 |
-| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj (créée le 2026-12-26, jamais ouverte sur téléphone) |
+| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj |
+| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : la proposition, à cocher | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
+| Plan et avancement, page datée : elle dit encore l'Exo « en cours » et les règles « à faire » | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
 
 ### Où est le travail
 
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
-  séparés par sujet, avec une nouvelle PR vers `dev`. Rien ne va sur `main`.
+  séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est ouverte,
+  non fusionnée : elle attend OshOEz. Rien ne va sur `main`.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
-  texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
+  texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Aucun n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
 - Le banc E1 est corrigé et publié : sa mesure par technique va au bout sur l'iPhone d'OshOEz.
-- Le premier essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même
-  tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par un
-  bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision
-  d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de
-  l'agent. Le coût est dans les pixels, pas dans les triangles : seul le téléphone dira s'il passe.
-- Deux travaux de sous-agents sont en cours : le robot Méca, et la 3D de l'armure Exo.
-- L'armure Méca, en 3D, et les images de l'armure Exo sont encore hors du dépôt, dans
-  `explorations/e6-atelier/bruts/meca/` et `bruts/exo/` : elles n'existent que sur cette machine.
+- L'essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même tronçon de
+  Valensole, sans donnée ajoutée, en facettes ou en semi-réaliste, par un bouton. Le lancer avant son
+  tour est la décision d'OshOEz ; ses techniques sont un choix de l'agent. Les passes 1 et 2 sont
+  commitées. La passe 3, avec toutes les techniques du lexique 7.1, est en cours et pas commitée.
+- Le robot Méca et l'Exo en corps entier (F1, 8 366 triangles) sont dans
+  `explorations/e6-squelette/`, avec le squelette maison. Les six pièces de l'Exo restent dans
+  l'atelier E6, avec les cinq autres armures.
+- **Un rendu métallique attend le oui d'OshOEz** avant d'entrer dans les fichiers suivis. Il vaut pour
+  les six armures en pièces, le Méca et l'Exo F1. Le code le fait seul, sans texture de plus : palette
+  lookup en TSL sur la couleur peinte, et clearcoat. Il est prêt hors du dépôt, dans
+  `explorations/e6-atelier/bruts/exo/3d/metal-tout/`, qui n'existe que sur cette machine ; son
+  `LISEZ-MOI.md` dit comment le reporter. Non vérifié sur téléphone ni dans le décor du jeu.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -80,33 +87,37 @@ sections 4 et 7 :
 4. Une sixième armure, « full méca », sur le concept A1, à 1,5 fois l'abeille. L'agent en a fait
    un robot entier qui remplace l'abeille (choix de l'agent). Les six pièces grises du premier essai
    sont abandonnées.
-5. Une septième armure, « Exo », volante, à propulseurs, sur le concept E1. Les images de ses six
-   pièces sont validées et leur 3D est lancée.
+5. Une septième armure, « Exo », volante, à propulseurs. OshOEz l'a jugée trop ronde en six pièces,
+   puis a choisi le concept F1 : un corps entier, validé à 1,5 fois l'abeille, comme le Méca. Les six
+   pièces restent au dépôt.
+6. Les six armures en pièces sont resserrées au cran « Athlétique », et l'abeille maigrit dessous
+   (« Très bien les armures »). Elles sont réglées pour `abeille-r3a-athlete-t3` seulement (choix de
+   l'agent) : les autres abeilles les percent.
+7. Pour l'essai bêta : « Juste le semi réaliste c'est génial ». La photo aérienne est écartée, et
+   l'essai est à améliorer avec toutes les techniques du lexique 7.1. L'agent lit cette décision comme
+   limitée à l'essai (choix de l'agent) : le style du jeu reste à facettes tant qu'OshOEz ne dit pas le
+   contraire (question 11).
 
-Règle pour les deux : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
+Règle pour le Méca et l'Exo : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
 d'une œuvre existante.
 
 ## Prochaine action
 
-**OshOEz ouvre l'essai semi-réaliste sur son téléphone** : sur la
-[page de l'essai](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj), « Mesures », puis « Comparer »,
-sans toucher l'écran pendant 1 minute environ, puis « Copier les mesures ».
+**OshOEz coche la [page des règles du jeu](https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8).** Rien
+ne se construit avant. Deux questions restent à lui seul, sans recommandation : par quoi commencer à
+construire (n° 23) et le téléphone le plus ancien visé (n° 1).
 
-La mesure par technique du banc E1 est faite sur son iPhone : 60 i/s à 6 Mpx, sauf avec le GTAO. Si
-possible, la refaire sur un téléphone Android ou plus ancien, avec la
-[page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k). Le détail est dans le
-[document E1](explorations/e1-rendu.md).
+**Ensuite, l'agent écrit le plan d'exécution** de la première tranche, à partir des règles validées.
 
-Pour l'agent :
+OshOEz a aussi deux réponses à donner, sans urgence : son oui ou non au rendu métallique, et la fusion
+de la PR #4.
 
-1. finir les deux armures en cours, puis les montrer à OshOEz : corriger les défauts connus du robot
-   Méca et le faire entrer au dépôt, avec la copie modifiée de `squeletter.mjs` ; finir la 3D de
-   l'armure Exo. Le détail est en section 7 de la
-   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) ;
-2. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
-   puis « Comparer ») ; l'exploration E7 a montré que la référence est elle-même semi-réaliste ;
-3. essayer les accessoires et une armure sur l'abeille en mouvement ;
-4. définir les règles du jeu avec OshOEz, une question à la fois.
+Pour l'agent, en attendant :
+
+1. finir la passe 3 de l'essai semi-réaliste, puis la faire mesurer sur l'iPhone d'OshOEz ;
+2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
+3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
+   [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
 2026-12-26 de ne plus poser cette question.
@@ -115,6 +126,10 @@ Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a dema
 
 Rangées par ce qu'elles bloquent, le plus urgent d'abord. Les recommandations sont des choix
 de l'agent. Le détail est dans le document cité, pas ici.
+
+La [proposition de règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) prend position sur
+les questions 2, 3, 4, 9, 12, 13, 14, 16, 20 et 21 (sa section 19). Elles restent ouvertes tant
+qu'OshOEz ne l'a pas validée.
 
 ### Elles bloquent les règles et la première tranche
 
@@ -136,9 +151,11 @@ de l'agent. Le détail est dans le document cité, pas ici.
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
+| 23 | Par quoi commence-t-on à construire : le temps accéléré sur le tronçon existant, un voyage fantôme en vrai temps, ou la ligne depuis Lyon ? | Aucune : c'est à OshOEz | [Règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 18 |
 
-Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
-règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
+Les autres points que la section 9 des orientations renvoie à l'étape des règles (actions du joueur,
+stats, déblocages, arrivée et saison de la lavande) ont une réponse dans la proposition de règles, non
+validée elle aussi.
 
 ### Elles attendent les extensions
 
@@ -172,9 +189,22 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
-- **Sur un vrai téléphone, seul l'essai E1 a été mesuré**, sur un iPhone récent en WebGPU, avec une
-  seule mesure par technique, où l'écran cache le coût de tout sauf du GTAO. Ni Android, ni un appareil plus ancien, ni l'abeille, ni l'assemblage, ni
-  l'essai semi-réaliste, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu logiciel.
+- **Sur un vrai téléphone, seuls l'essai E1 et l'essai semi-réaliste ont été mesurés**, sur l'iPhone
+  récent d'OshOEz, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
+  l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
+  logiciel. Pour E1, l'écran cache le coût de tout sauf du GTAO.
+- **La marge de l'essai semi-réaliste.** Deux relevés, un passage chacun :
+
+  | Passe, habillage | À 1,50 Mpx | À 6,00 Mpx |
+  |---|---|---|
+  | Passe 1, toutes les lignes | 60 i/s, p95 17,0 ms | 60 i/s, p95 17,0 ms |
+  | Passe 2, semi-réaliste | 60 i/s, GPU 9,4 ms | 59 i/s, p95 28,0 ms, GPU 19,2 ms |
+  | Passe 2, facettes | GPU 7,1 ms | GPU 8,4 ms |
+
+  À 6,00 Mpx, la passe 2 coûte donc plus cher que la passe 1 ; la cause n'est pas établie. La passe 1
+  ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
+  n'est pas mesurée.
+- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
@@ -195,8 +225,9 @@ Chaque document d'exploration a sa propre liste, plus complète.
   sur une page de revue où il coche ses réponses.
 - Les explorations ont été menées par des sous-agents dans la nuit du 2026-12-26, chacune avec
   son document de résultat.
-- Étape suivante prévue par cette méthode : la conception des règles du jeu, puis un plan
-  d'exécution pour la première tranche, avant tout code du jeu.
+- La proposition de règles a suivi le même chemin : écrite par un agent, relue par un agent tiers jouant
+  le constructeur, corrigée, puis mise sur une page à cocher. Étape suivante : sa validation par OshOEz,
+  puis un plan d'exécution pour la première tranche, avant tout code du jeu.
 
 ## Ce que la conception a appris
 
@@ -299,9 +330,10 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
 - L'agent génère par le serveur MCP distant de Meshy (`https://mcp.meshy.ai/mcp`), que le
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
-  Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Dernier solde lu, le 2026-12-26 : 1 722 crédits, avant la 3D de l'armure Exo (environ 90). Il était de 3 175
-  en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
+  Code, hors du dépôt. **Il est déconnecté depuis le changement de compte** : aucune génération n'est
+  possible tant qu'il n'est pas rebranché (OAuth).
+- Dernier solde lu, le 2026-12-26 : 1 594 crédits, après l'Exo en corps entier (20 crédits). Il était de
+  3 175 en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
