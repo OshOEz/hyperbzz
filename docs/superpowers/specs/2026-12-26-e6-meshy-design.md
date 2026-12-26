@@ -1,8 +1,9 @@
 # Exploration E6 — l'abeille et ses accessoires avec Meshy
 
-Date : 2026-12-26. Statut : brouillon, à valider par OshOEz. Premier essai fait le
-2026-12-26 (4 images, 5 modèles) ; les images ne plaisent pas à OshOEz et les essais
-d'abeille sont arrêtés à sa demande (section 3).
+Date : 2026-12-26. Statut : brouillon, à valider par OshOEz. Le premier essai (4 images,
+5 modèles) a été rejeté par OshOEz. Une nouvelle direction est prête à lui être montrée :
+quatre abeilles finalistes, six accessoires pilotes et un frelon, tous en 3D (section 7).
+Les questions qui l'attendent sont en section 8.
 
 Cette exploration répond à la question E6 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md) : Meshy donne-t-il des
@@ -33,6 +34,10 @@ des essais three.js et par le premier essai (section 7).
   d'insectes.
 - Conséquence (choix de l'agent) : les ailes de l'abeille ne seront pas animées par Meshy.
   Elles battront par le code du moteur 3D, comme le décor réagit au vent.
+- Vérifié depuis sur la nouvelle silhouette debout, sans ailes : Meshy la reconnaît comme
+  bipède et lui pose un squelette (section 7).
+- La bibliothèque d'animations n'a aucun vol : la recherche « fly » ne rend que quatre
+  actions de combat. Les poses de vol s'écrivent donc par le code (choix de l'agent).
 - D'où viennent les ailes, par ordre de préférence (choix de l'agent) :
   1. dessinées par le code : quelques facettes translucides, avec leur pivot à la
      charnière ;
@@ -121,7 +126,9 @@ Ceci n'est pas un avis juridique.
   distribuer et le vendre, et la mention de Meshy n'est pas obligatoire. Republier le
   maillage et les textures dans le dépôt public sous CC BY 4.0 est donc permis par le texte.
 - À ne jamais mettre sous CC BY : un squelette posé par le rigging de Meshy ou un clip de sa
-  bibliothèque d'animations, qui restent la propriété de Meshy. Le projet n'en utilise pas.
+  bibliothèque d'animations, qui restent la propriété de Meshy. Ils ne vont pas non plus
+  dans le dépôt public. Un squelette de Meshy a été généré pour le comparer à un squelette
+  maison (section 7) : ni lui ni un fichier qui en dérive ne se commite.
 - D'après l'aide, les modèles créés sous formule payante gardent leurs droits, restent
   privés et téléchargeables sans limite après la fin de l'abonnement. Les conditions n'en
   disent rien et autorisent Meshy à supprimer les contenus d'un compte inactif (§ 2.5). On
@@ -155,7 +162,9 @@ pas sur téléphone ni sur les modèles de Meshy.
   vides dans le GLB ne conviennent pas : l'optimisation de glTF-Transform les supprime.
 - Budget proposé (choix de l'agent, aucune source de 2026 trouvée) : abeille de 3 000 à
   6 000 triangles, fichier de 150 Ko au plus, aucune texture ou une texture de 512 px ;
-  accessoire de 1 000 triangles au plus.
+  accessoire de 1 000 triangles au plus. Les essais suivants dépassent ce budget : environ
+  8 000 triangles pour trois des quatre abeilles finalistes, environ 1 500 pour trois
+  accessoires sur six. À revoir après la mesure sur téléphone.
 - Mesure d'un GLB : `npx @gltf-transform/cli@4.5.1 inspect fichier.glb` (non exécuté). Sur
   la machine : node 22, python 3.13, Chromium headless ; ni Blender ni glTF-Transform.
 
@@ -197,45 +206,68 @@ Battement d'ailes :
 
 ## 3. Les essais
 
-OshOEz a vu les 4 premières images d'abeille le 2026-12-26. Il les a rejetées (il les trouve
-laides) et a demandé d'arrêter les essais d'abeille. Aucune génération ne reprend avant
-d'avoir revu la direction visuelle avec lui.
+OshOEz a rejeté les abeilles low poly rondes du premier essai le 2026-12-26 (il les trouve
+laides). Il a ensuite fait lui-même une abeille « peluche de dessin animé » dans
+l'application Meshy, qu'il ne trouve « pas assez parfaite », et a demandé un rendu « stylé,
+plus sportif, plus mignon, pour tout type de joueurs ». Les essais ont repris sur cette
+demande.
 
 Ordre des essais (choix de l'agent) :
 
 | # | Essai | Ce qu'on mesure | État |
 |---|---|---|---|
-| 1 | Une même abeille avec plusieurs réglages | Nombre de triangles, poids du GLB, accord avec l'ombrage à facettes (`flatShading`) | Arrêté. Triangles et poids mesurés (section 7) ; `flatShading` et couleurs par face non essayés sur ces GLB. Meshy 7.5 low poly et modèle sans texture non générés |
-| 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | À faire |
-| 3 | Un accessoire (un chapeau) posé sur l'abeille | Comment il s'accroche et suit le corps | À faire |
+| 1 | Une même abeille avec plusieurs réglages | Nombre de triangles, poids du GLB, accord avec l'ombrage à facettes (`flatShading`) | Repris avec une nouvelle silhouette : 4 finalistes en 3D, triangles et poids mesurés (section 7). `flatShading` et couleurs par face : aucun résultat consigné ici |
+| 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; animation à faire |
+| 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche à faire |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire, une fois l'abeille choisie |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | À faire |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | À faire ; la liste est dans le [catalogue](../../explorations/e6-accessoires.md) |
+| 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Squelette de Meshy obtenu ; comparaison à venir dans `docs/explorations/e6-squelette.md` |
+| 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
 ## 4. Décisions
 
 | Sujet | Décision | Options écartées |
 |---|---|---|
 | Qui génère | L'agent, par le serveur MCP de Meshy. OshOEz a demandé d'installer ce serveur et l'a connecté le 2026-12-26 ; que l'agent génère est l'interprétation de l'agent, à corriger par OshOEz si besoin | OshOEz dans l'application web, avec les consignes écrites par l'agent (sa première décision du 2026-12-26, remplacée) ; l'agent par l'API avec une clé ; un partage entre les deux |
-| Silhouette de l'abeille | Ronde et dodue : gros corps rayé, petites ailes, grands yeux, pattes courtes (décidé par OshOEz le 2026-12-26 au matin). Le rendu des premières images ne lui plaît pas ; il n'a pas dit si la silhouette elle-même est en cause | Vraie abeille simplifiée à six pattes et antennes fines ; mascotte debout, la seule que Meshy saurait animer lui-même |
-| Essais d'abeille | Arrêtés, direction visuelle à reprendre (demandé par OshOEz le 2026-12-26) | |
+| Direction visuelle | Demandé par OshOEz le 2026-12-26 : « stylé, plus sportif, plus mignon, pour tout type de joueurs ». Piste proposée : le « jouet de créateur » (designer art toy), surfaces lisses en vinyle satiné, sans `flatShading` (choix de l'agent, à confirmer) | Abeilles low poly rondes du premier essai (rejetées par OshOEz) ; peluche à fourrure (« pas assez parfaite ») ; chibi, coureur, collerette en touffes (choix de l'agent) |
+| Silhouette de l'abeille | Debout : deux bras à gants noirs, deux jambes à bottes noires, antennes à boules, petit dard (choix de l'agent, à confirmer : elle remplace une décision d'OshOEz) | Ronde et dodue, grands yeux, petites ailes, pattes courtes (décidé par OshOEz le 2026-12-26 au matin, avant qu'il rejette ce rendu) ; vraie abeille simplifiée à six pattes et antennes fines |
+| Fourrure et ailes | Aucune des deux dans le modèle : Meshy rend la fourrure en plastique lisse et les ailes opaques. Les ailes sont dessinées par le code (choix de l'agent) | Fourrure et ailes générées par Meshy |
+| Modèles de Meshy, par usage | Choix de l'agent. Image d'un personnage : `nano-banana-pro` (9 crédits) ; image d'un accessoire : `nano-banana-3` (4). Géométrie d'un personnage : `meshy-smart-topology-latest`, 4 000 quads (10) ; d'un accessoire : `meshy-t2.5`, 1 000 ou 1 500 faces (5). Texture : `meshy-n1` partout (10) | `latest` (Meshy 7.5) avec `meshy-7` : 30 crédits et 30 000 triangles pour la même abeille ; T3 pour les accessoires : 5 crédits de plus, sans écart visible sur la vignette |
 | Date de fin de l'abonnement | Question retirée : l'abonnement est actif et OshOEz a demandé de ne plus la poser (2026-12-26) | |
 
 Conséquence : la règle des 3 jours de l'API ne s'applique pas, les modèles restent dans le
 compte Meshy. On télécharge quand même tout avant la fin de l'abonnement.
 
 Budget : le serveur a lu 3 600 crédits le 2026-12-26 avant les essais, en formule Pro, avec
-des téléchargements illimités. Le premier essai en a dépensé 106 (26 pour 4 images, 80 pour
-5 modèles) ; il en resterait donc 3 494 (calcul, solde non relu). Les crédits ne limitent
-plus les essais. D'après la documentation, la formule Pro en donne 1 000 par mois et les
-crédits du mois non dépensés sont perdus à la fin de l'abonnement ; l'écart avec le solde lu
-n'est pas expliqué.
+des téléchargements illimités. D'après la documentation, la formule Pro en donne 1 000 par
+mois et les crédits du mois non dépensés sont perdus à la fin de l'abonnement ; l'écart avec
+le solde lu n'est pas expliqué.
+
+| Dépense de l'agent, 2026-12-26 | Crédits |
+|---|---|
+| Premier essai : 4 images, 5 modèles | 106 |
+| Round 2 : 6 images | 54 |
+| Round 3 : 4 images | 36 |
+| Round 3 : 5 modèles 3D | 110 |
+| Squelette : vérification et pose | 6 |
+| Accessoires pilotes : 6 images | 24 |
+| Accessoires pilotes : 7 modèles 3D | 110 |
+| Frelon : 1 image, 1 modèle 3D | 29 |
+| **Total sans le premier essai** | **369** |
+
+- Solde lu juste avant le frelon : 3 204. Solde attendu après : environ 3 175 (calculé, non
+  relu). Plafond que l'agent s'était fixé pour la nuit : 600.
+- Le solde lu dépasse de 50 crédits ce que donnent ces dépenses depuis 3 600, sans même
+  compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
+  expliqué : relire le solde avant chaque lot.
+- Les lots 1 et 2 du catalogue coûteraient 2 400 crédits, ou 2 760 avec 15 % de reprises.
+  Ils tiennent dans le solde.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
 Une question à la fois, dans cet ordre :
 
-1. La direction visuelle de l'abeille : ce qui ne lui plaît pas dans les premières images,
-   et ce vers quoi aller.
+1. Les cinq questions de la section 8, qui bloquent la suite des générations.
 2. La licence des modèles générés :
    - CC BY 4.0 avec une note de provenance (« généré avec Meshy, puis modifié ») : suit la
      règle du dépôt, mais sa valeur est incertaine sur un modèle peu retravaillé ;
@@ -243,7 +275,8 @@ Une question à la fois, dans cet ordre :
      une exception à la règle du dépôt.
 3. Le refus de l'entraînement de Meshy sur ses contenus : l'envoyer ou non, par e-mail au
    support.
-4. La liste des accessoires de départ.
+4. La liste des accessoires de départ : une proposition de 20 objets est écrite, avec ses
+   propres questions, dans le [catalogue](../../explorations/e6-accessoires.md).
 5. L'endroit où ranger les modèles dans le dépôt.
 6. Le sort des skills three.js. OshOEz les a demandés pour le développement : 13 sont
    installés dans `.claude/skills/` (12 de CloudAI-X/threejs-skills, 1 de felixpy/vitrine,
@@ -254,12 +287,13 @@ Une question à la fois, dans cet ordre :
 
 ## 6. Prochain pas
 
-Reprendre la direction visuelle de l'abeille avec OshOEz (question 1 de la section 5).
-Aucune génération avant sa réponse.
+Montrer à OshOEz les quatre finalistes, les six accessoires et le frelon, puis lui poser la
+question 1 de la section 8. Aucun lot d'accessoires avant sa réponse sur le style : un
+changement de style obligerait à les refaire.
 
-## 7. Journal du premier essai (2026-12-26)
+## 7. Journal des essais (2026-12-26)
 
-### Images
+### Premier essai : images
 
 Outil `text_to_image`, format 1:1, toutes réussies, toutes rejetées par OshOEz.
 
@@ -294,7 +328,7 @@ Consigne D :
 A cute round chubby bee character with no wings, one big egg-shaped body with wide yellow and dark brown stripes, smooth bare back and sides, large simple dark oval eyes, two short thick antennae, a tiny rounded stinger, six short stubby legs under the body. Faceted flat-shaded low-poly game character, large visible flat polygon facets, simple chunky shapes, clean hard edges, minimal geometry, flat matte solid colors, even soft lighting, no cast shadow. Symmetrical, full body, three-quarter view, centered, plain white background.
 ```
 
-### Modèles 3D
+### Premier essai : modèles 3D
 
 Outil `image_to_3d`, texture `meshy-n1`, tous réussis. L'agent les a lancés avant le choix
 d'OshOEz, pour répondre aux questions techniques (choix de l'agent). Mesures faites sur les
@@ -319,8 +353,220 @@ Ce que ces mesures disent :
 - Un GLB brut de plus de 4 Mo est inutilisable tel quel sur téléphone : il faut soit réduire
   la texture, soit passer aux couleurs par face.
 
-Non fait : aucun rendu des modèles sous plusieurs angles, aucun essai de `flatShading` ni de
-couleurs par face sur ces GLB, aucun essai sur téléphone, aucun essai d'accessoire.
+Non fait à la fin de ce premier essai : aucun rendu des modèles sous plusieurs angles, aucun
+essai de `flatShading` ni de couleurs par face sur ces GLB, aucun essai sur téléphone, aucun
+essai d'accessoire.
 
-Les fichiers ne sont pas dans le dépôt et rien n'a été rangé : ils restent dans le compte
-Meshy, sous les identifiants de tâche ci-dessus.
+### L'abeille « peluche » d'OshOEz
+
+OshOEz l'a faite lui-même dans l'application web, avec Meshy 7.5 et une texture PBR 4K.
+Modèle texturé : tâche `1f777ef8-c584-4ad6-a8fc-f0958ac50306`. Coût non relevé.
+
+- Mesure du GLB : 155 Mo, 3 944 210 triangles, 3 textures. Inutilisable tel quel dans un
+  navigateur.
+- Son avis : « pas assez parfaite ».
+- Constat de l'agent : Meshy ne restitue ni la fourrure (la 3D donne une surface de plastique
+  lisse) ni la transparence des ailes (elles sortent opaques). Les consignes suivantes
+  excluent donc les deux.
+
+### Round 2 : chercher une direction
+
+Six images `nano-banana-pro`, 9 crédits pièce, 54 au total. Les avis sont ceux de l'agent.
+
+| Repère | Idée | Tâche | Avis |
+|---|---|---|---|
+| v1 | Athlète | `01a2afdf-2f16-7775-aca7-afcc432c7713` | Trop bébé |
+| v2 | Coureur | `01a2afdf-3495-75d5-b3fe-9f1f7cb4ce69` | Trop humain : casquette, short et baskets, que la consigne ne demandait pas |
+| v3 | Chibi | `01a2afdf-3a17-77c5-b6d7-5fe7059e0492` | Mignon, mais bébé |
+| v4 | Jouet de créateur (designer art toy), vinyle satiné | `01a2afdf-40e0-776e-900c-00593516e4cb` | Piste retenue (choix de l'agent) |
+| v5 | Facettes | `01a2afdf-46a1-70ab-a80c-d1e8d3264014` | Moyen |
+| v6 | Reprise de la peluche d'OshOEz | `01a2afdf-4bd2-726e-b821-d005f2cf0155` | Raté |
+
+La collerette en touffes, demandée dans v1, v2, v3 et v6, est abandonnée (choix de l'agent).
+
+Consigne v1 :
+
+```text
+Full-body character design of a sporty honeybee hero for a video game, 3D animated movie style, high quality render. Athletic compact build: rounded strong chest, short sturdy arms with simple mitten hands, strong short legs with rounded feet, head slightly larger than the torso. Big bright expressive eyes with highlights, confident friendly smile, two short antennae with ball tips, small rounded stinger. Bold clean warm-yellow and charcoal-black stripes, sculpted fluffy collar made of chunky smooth tufts. Smooth clean sculpted surfaces with a soft matte finish, no fur strands, no wings. Neutral A-pose, arms away from the body, legs apart. Front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne v2 :
+
+```text
+Full-body character design of a sporty honeybee runner for a video game, 3D animated movie style, high quality render. Lean agile build: slim tapered body, longer athletic legs with rounded feet, light arms with simple mitten hands, head a little larger than the chest. Sharp bright expressive eyes with highlights, cool relaxed smile, two short antennae with ball tips, small rounded stinger. Bold clean warm-yellow and charcoal-black stripes, small sculpted collar of chunky smooth tufts. Smooth clean sculpted surfaces with a soft matte finish, no fur strands, no wings. Neutral A-pose, arms away from the body, legs apart. Front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne v3 :
+
+```text
+Full-body character design of a cute energetic honeybee for a video game, 3D animated movie style, high quality render. Chibi proportions, two heads tall: big round head, small sturdy sporty body, huge sparkling eyes with highlights, small open happy smile, tiny mitten hands, stubby strong legs with rounded feet, two short antennae with ball tips, small rounded stinger. Adorable but cool and confident, not babyish, appealing to kids and adults alike. Bold clean warm-yellow and charcoal-black stripes, sculpted collar of chunky smooth tufts. Smooth clean sculpted surfaces with a soft matte finish, no fur strands, no wings. Neutral A-pose, arms away from the body, legs apart. Front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne v4 :
+
+```text
+Full-body character design of a stylish sporty honeybee as a collectible designer art toy, for a video game, high quality 3D render. Simplified graphic shapes: compact athletic body, short sturdy arms with mitten hands, strong short legs with rounded feet, large rounded head. Big glossy black oval eyes with a white highlight, tiny confident smile, two short antennae with ball tips, small rounded stinger. Bold graphic warm-yellow and charcoal-black stripes, streetwear attitude, cool and friendly. Satin matte vinyl surfaces with glossy eyes, perfectly smooth, no fur, no wings. Neutral A-pose, arms away from the body, legs apart. Front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne v5 :
+
+```text
+Full-body character design of a sporty honeybee hero for a video game, premium stylized low-poly art with crisp flat facets and clean planes, vivid colors, high quality render. Athletic compact build: strong rounded chest, short sturdy arms with simple mitten hands, strong short legs with rounded feet, head slightly larger than the torso. Big expressive eyes with highlights, confident friendly smile, two short antennae with ball tips, small stinger. Bold warm-yellow and charcoal-black stripes, angular collar of chunky facets. Cute, cool and stylish, not childish. No fur, no wings. Neutral A-pose, arms away from the body, legs apart. Front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne v6, à partir de l'image de la peluche :
+
+```text
+Redesign this bee character to be more athletic and sporty, cuter and more stylish, appealing to all kinds of players. Stronger compact body, slightly longer sturdy arms and legs with simple mitten hands and rounded feet, confident friendly smile and bright eager eyes, no frowning eyebrows. Replace the fur with smooth clean sculpted surfaces and a soft matte finish, keep a sculpted fluffy collar made of chunky smooth tufts. Remove the wings completely. Neutral A-pose with arms away from the body and legs apart, full body, front three-quarter view, centered, same plain light studio background, soft even lighting, no cast shadow.
+```
+
+### Round 3 : quatre finalistes
+
+Quatre variantes tirées de l'image v4 par `image_to_image` (`nano-banana-pro`, 9 crédits
+pièce, 36 au total). La silhouette est décrite en section 4.
+
+| Repère | Variante | Tâche |
+|---|---|---|
+| A | Athlète, en pose A | `01a2afe0-6983-7096-846a-ff416f674dc5` |
+| B | Grands yeux ambrés | `01a2afe0-73de-70eb-a6a0-63d2149652c8` |
+| C | Aéro : tête en forme de casque profilé. Sortie en pose T, alors que la consigne demande une pose A | `01a2afe0-7bf5-7565-be03-50276819b71d` |
+| D | Facettes | `01a2afe0-8413-71ac-a65c-8f34afaf64d6` |
+
+Consigne A :
+
+```text
+Keep this exact designer art toy style, colors and face, and make the character more athletic and sporty: slightly smaller head, defined rounded shoulders, a tapered waist, a little longer and stronger legs, sturdy arms. Keep the black glove hands and black boots, the glossy black oval eyes, the tiny confident smile, the two antennae with ball tips and the small stinger. No clothes, no accessories, no wings, no fur. Change the pose to a neutral A-pose: arms lowered at 45 degrees away from the body, hands open as simple mittens, legs apart. Full body, front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne B :
+
+```text
+Keep this exact designer art toy style, body and colors, and make the face cuter and more expressive: larger shiny eyes with a warm amber iris, a dark pupil and two sparkle highlights, a small open happy smile, soft rounded cheeks. Friendly, confident and cool, appealing to kids and adults alike, not babyish. Keep the black glove hands and black boots, the two antennae with ball tips and the small stinger. No clothes, no accessories, no wings, no fur. Change the pose to a neutral A-pose: arms lowered at 45 degrees away from the body, hands open as simple mittens, legs apart. Full body, front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne C :
+
+```text
+Keep this designer art toy style and colors, and redesign the character as a fast aerodynamic flyer: a sleek streamlined head shaped like a rounded racing helmet, a compact teardrop body with bold stripes, a slim waist, light strong legs and arms, a pointed little stinger. Glossy black oval eyes, a determined happy grin, two short swept-back antennae with ball tips. Sporty, stylish and cute. Keep the black glove hands and black boots. No clothes, no accessories, no wings, no fur. Neutral A-pose: arms lowered at 45 degrees away from the body, hands open as simple mittens, legs apart. Full body, front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Consigne D :
+
+```text
+Keep this exact character design, proportions, colors and face, and render it as premium stylized low-poly art: the whole surface made of large crisp flat facets and clean planes, like a folded paper sculpture, with the same glossy black oval eyes and tiny confident smile. Keep the black glove hands and black boots, the two antennae with ball tips and the small stinger. No clothes, no accessories, no wings, no fur. Change the pose to a neutral A-pose: arms lowered at 45 degrees away from the body, hands as simple mittens, legs apart. Full body, front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+Passage en 3D par `image_to_3d`, 110 crédits. « T3 » désigne `meshy-smart-topology-latest`
+(T3 Preview). Mesures faites sur les GLB bruts :
+
+| Image | Géométrie + texture | Crédits | Tâche | Triangles | Poids du GLB | Part de la texture |
+|---|---|---|---|---|---|---|
+| A | T3, 4 000 quads + `meshy-n1` | 20 | `01a2afe1-7e4f-7166-beba-5f0dcf7fcf5a` | 7 944 | 4,7 Mo | 94 % (PNG) |
+| A | `latest` (Meshy 7.5) + `meshy-7` | 30 | `01a2afe1-83d2-7396-b5c6-d11f2dd7037f` | 30 000 | 2,9 Mo | 67 % (JPEG) |
+| B | T3, 4 000 quads + `meshy-n1` | 20 | `01a2afe1-866e-77cc-9e7c-be9f916d12c2` | 8 420 | 5,1 Mo | 94 % (PNG) |
+| C | T3, 4 000 quads + `meshy-n1` | 20 | `01a2afe1-8dd2-7012-8d15-a4f371076d13` | 8 122 | 5,1 Mo | 94 % (PNG) |
+| D | T3, 1 500 quads + `meshy-n1` | 20 | `01a2afe1-93bb-774e-8d62-10e1dfe71505` | 2 894 | 4,6 Mo | 97 % (PNG) |
+
+- Les modèles 3D sont fidèles aux images (jugement de l'agent sur les vignettes).
+- L'allègement se joue sur la texture. La géométrie seule pèse tout de même près de 0,3 Mo
+  avant compression à 8 000 triangles, au-dessus des 150 Ko visés en section 2.
+
+### Squelette
+
+- `check_rigging` sur l'abeille A en T3 (1 crédit, tâche
+  `01a2afe3-ac4d-7018-b125-126539770eb5`) : squelette possible, bipède, animable.
+- `rig_model` (5 crédits, tâche `01a2afe3-d0a7-7637-aa99-942bcd8f9ef7`) : réussi, 28 os.
+- `list_animations`, recherche « fly » : aucun vol, quatre actions de combat seulement.
+- Ce squelette reste la propriété de Meshy (section 2, « Licence »).
+
+### Accessoires pilotes
+
+C'est le lot 0 du [catalogue](../../explorations/e6-accessoires.md), avec la variante « jouet
+lisse » de sa fiche de style. Les consignes envoyées sont celles du catalogue : la description
+de l'objet (section 5), puis le bloc commun (section 2). Six images `nano-banana-3`, 4 crédits
+pièce, 24 au total :
+
+| Objet | Identifiant du catalogue | Tâche de l'image |
+|---|---|---|
+| Canotier | `straw-boater` | `01a2afe5-7190-77d2-b110-f74cb0769ae4` |
+| Botte de pluie | `rain-boots` | `01a2afe5-78d0-77d4-9608-a29bd6931b34` |
+| Ordinateur portable | `hivetop` | `01a2afe5-7f76-77f0-b92e-3d7b7d455d90` |
+| Masque concombre | `cucumber-mask` | `01a2afe5-8624-7193-958f-16a61930d5b2` |
+| Sac à dos | `hiking-backpack` | `01a2afe5-8be8-7292-9142-cfb06b6988b6` |
+| Casque d'armure | `armor-hive-guard-helmet` | `01a2afe5-9275-7569-8640-49c0500e0f04` |
+
+Passage en 3D, 110 crédits, texture `meshy-n1` partout :
+
+| Objet | Géométrie, faces demandées | Crédits | Tâche | Triangles | Poids du GLB |
+|---|---|---|---|---|---|
+| Canotier | `meshy-t2.5`, 1 000 | 15 | `01a2afe8-786f-7086-9935-75a6f1ab427a` | 1 000 | 3,5 Mo |
+| Botte de pluie | `meshy-t2.5`, 1 000 | 15 | `01a2afe8-7dd0-7107-a678-4df588bc417d` | 1 048 | 4,0 Mo |
+| Masque concombre | `meshy-t2.5`, 1 000 | 15 | `01a2afe8-82d9-712e-8e09-5542bb63672f` | 1 044 | 4,1 Mo |
+| Ordinateur portable | `meshy-t2.5`, 1 500 | 15 | `01a2afe8-8869-72ff-b493-092d3b45d5c3` | 1 434 | 3,9 Mo |
+| Sac à dos | `meshy-t2.5`, 1 500 | 15 | `01a2afe8-a899-7291-a9b9-dd51ba452edd` | 1 568 | 4,8 Mo |
+| Casque d'armure | `meshy-t2.5`, 1 500 | 15 | `01a2afe8-ae10-7747-a815-9b5d491b7532` | 1 574 | 2,6 Mo |
+| Sac à dos, comparaison | T3, 750 quads | 20 | `01a2afe8-b503-76d8-ae00-acd0b43c8ab5` | 2 049 | 4,5 Mo |
+
+- **La chaîne est validée** (jugement de l'agent) : fiche de style et description → image →
+  3D, sur 6 objets sur 6 sans reprise. Le catalogue prévoyait 15 % de reprises. Les six
+  objets sont cohérents entre eux. OshOEz ne les a pas encore vus.
+- `meshy-t2.5` respecte le nombre de faces demandé à 5 % près. Le T3 à 750 quads le dépasse :
+  2 049 triangles au lieu d'environ 1 500.
+- Les deux sacs à dos sont équivalents sur leur vignette : `meshy-t2.5`, à 15 crédits, suffit
+  pour les accessoires (choix de l'agent).
+- Défauts vus : le masque a un nez et une bouche modelés, à accepter ou à reprendre ; les
+  touches du clavier sont dans la texture ; le doré du casque sort en beige mat. `meshy-n1`
+  ne donne qu'une couleur de base : le métal se règle par le code (`metalness`, `roughness`
+  et environment map). Le GLB n'ayant qu'un matériau, il faudra y séparer le doré du brun.
+- Non essayé : l'accroche à une ancre, la botte en miroir, l'épaisseur sous les ailes.
+
+### Adversaire pilote : le frelon asiatique
+
+Pour le mode combat (section 6.7 du document d'orientations). Lancé en avance sur le lot 2 du
+catalogue (choix de l'agent). L'image part de l'abeille A, pour garder la même famille
+visuelle.
+
+| Étape | Réglage | Crédits | Tâche | Résultat |
+|---|---|---|---|---|
+| Image | `image_to_image`, `nano-banana-pro` | 9 | `01a2afea-6d13-7711-9e53-5b191e4a2fb0` | Corps brun, bande orangée, face orange, pattes jaunes, mandibules |
+| 3D | T3, 4 000 quads + `meshy-n1`, pose A | 20 | `01a2afea-eeef-76d8-a46c-9c1713efd719` | 8 238 triangles, 5,1 Mo |
+
+Consigne :
+
+```text
+Use this picture only as the style reference: the same designer art toy look, same smooth satin vinyl material, same proportions family and same studio setup. Make a new character, the rival of this bee: an Asian hornet. Taller and leaner than the bee, a narrow wasp waist, a longer pointed abdomen, dark chocolate brown body with one wide orange-yellow band near the tip of the abdomen, an orange face, yellow lower legs, big angular dark red-brown eyes with a stern frowning brow shape, two strong curved mandibles, two long bent antennae without ball tips, a clearly visible stinger. Menacing but still a cute stylized toy for all ages, not scary, no blood, no teeth. No clothes, no accessories, no wings, no fur. Neutral A-pose: arms lowered at 45 degrees away from the body, hands open as simple mittens, legs apart. Full body, front three-quarter view, centered, plain light grey studio background, soft even lighting, no cast shadow.
+```
+
+- Il se lit comme un rival de l'abeille (jugement de l'agent).
+- À surveiller à l'allègement : les doigts fins et les membres minces.
+- Il est debout, comme l'abeille ; le catalogue décrivait un frelon éclaireur aux pattes
+  repliées et soudées au corps. L'un des deux est à corriger une fois la silhouette confirmée.
+
+### Où sont les fichiers
+
+Les GLB et les images bruts sont téléchargés dans `explorations/e6-atelier/bruts/` et
+`explorations/e6-squelette/bruts/`, exclus du dépôt et jamais commités. Préfixes :
+`abeille-r3*` (finalistes), `acc-*` (accessoires), `adv-*` (adversaires). Ils restent aussi
+dans le compte Meshy, sous les identifiants de tâche ci-dessus.
+
+Aucun de ces modèles n'a été essayé sur téléphone.
+
+## 8. Questions ouvertes pour OshOEz
+
+Une à la fois, dans cet ordre :
+
+1. **Jouet lisse ou facettes ?** L'abeille, les accessoires et l'armure doivent partager le
+   même style. Le lisse est la piste de l'agent, et les six accessoires sont déjà faits ainsi ;
+   les facettes suivent le style décidé pour le décor, mais obligent à refaire ces accessoires
+   (environ 114 crédits). Recommandation : juger les deux posés dans un décor à facettes.
+2. **Laquelle des quatre finalistes ?** A athlète, B yeux ambrés, C aéro ou D facettes. Les
+   yeux peuvent aussi devenir une option de personnalisation. Choisir l'une d'elles confirme
+   la silhouette debout, à la place de l'abeille ronde.
+3. **Squelette maison ou squelette de Meshy ?** Celui de Meshy est prêt, mais ne peut aller ni
+   sous CC BY ni dans le dépôt public ; le squelette maison est republiable, mais reste à
+   éprouver. À trancher après la comparaison (`docs/explorations/e6-squelette.md`, à venir).
+4. **Lancer le lot 1, les 20 objets de départ ?** 400 crédits, 460 avec 15 % de reprises.
+   Recommandation : oui, dès que la question 1 est tranchée.
+5. **Générer les pièces du mode combat tant que l'abonnement est actif ?** Environ 760 crédits
+   pour les 38 modèles du catalogue, alors que les règles du combat ne sont pas validées.
+   Recommandation : oui, après la question 1.
