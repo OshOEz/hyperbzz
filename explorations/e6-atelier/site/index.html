@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier des abeilles</title>
+<meta name="claude:search" content="Visionneuse 3D pour comparer sur téléphone les abeilles candidates d'un jeu et leurs accessoires. On choisit un modèle, on le tourne au doigt, on change son rendu, on règle ses ailes et on lui accroche des accessoires. La page affiche le poids, les triangles et la fluidité. Autres noms : atelier 3D, banc d'essai de modèles GLB.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main>
+  <section id="scene" aria-label="Modèle en 3D">
+    <p id="mesures"><b id="moteur">Démarrage…</b><span id="cadence"></span></p>
+    <img id="concept" alt="Image de départ du modèle" hidden>
+    <p id="message" role="status">Chargement du moteur 3D…</p>
+    <div id="vues" role="group" aria-label="Angle de vue">
+      <button type="button" data-vue="face">Face</button>
+      <button type="button" data-vue="trois-quarts">3/4</button>
+      <button type="button" data-vue="profil">Profil</button>
+      <button type="button" data-vue="dos">Dos</button>
+      <button type="button" id="tourner" aria-pressed="false">Tourner</button>
+    </div>
+  </section>
+
+  <section id="panneau">
+    <h1>Atelier des abeilles</h1>
+    <div class="choix">
+      <button type="button" id="precedent" aria-label="Modèle précédent">‹</button>
+      <select id="modele" aria-label="Modèle"></select>
+      <button type="button" id="suivant" aria-label="Modèle suivant">›</button>
+    </div>
+    <div class="segments" id="rendu" role="group" aria-label="Rendu">
+      <button type="button" data-rendu="lisse">Tel quel</button>
+      <button type="button" data-rendu="facettes">Facettes</button>
+      <button type="button" data-rendu="faces">Couleur par face</button>
+    </div>
+    <div class="onglets" id="onglets" role="group" aria-label="Réglages">
+      <button type="button" data-onglet="infos">Mesures</button>
+      <button type="button" data-onglet="ailes">Ailes</button>
+      <button type="button" data-onglet="ancres">Accessoires</button>
+      <button type="button" data-onglet="affichage">Affichage</button>
+    </div>
+
+    <div data-page="infos">
+      <table>
+        <thead><tr><th></th><th>Brut</th><th>Téléphone</th></tr></thead>
+        <tbody id="tableau"></tbody>
+      </table>
+      <p id="fichier" class="note"></p>
+    </div>
+
+    <div data-page="ailes" hidden>
+      <label class="case"><input type="checkbox" id="ailes-visible"> Ailes dessinées par le code</label>
+      <label class="case"><input type="checkbox" id="ailes-battre"> Battement</label>
+      <label class="case"><input type="checkbox" id="ailes-eventail"> Éventail (volume balayé, sans battement)</label>
+      <div id="curseurs-ailes"></div>
+    </div>
+
+    <div data-page="ancres" hidden>
+      <label class="ligne">Ancre <select id="ancre"></select></label>
+      <label class="ligne">Accessoire <select id="accessoire"></select></label>
+      <h2>Ancre, pour cette abeille</h2>
+      <div id="curseurs-ancre"></div>
+      <h2 id="titre-objet">Accessoire, pour toutes les abeilles</h2>
+      <div id="curseurs-objet"></div>
+    </div>
+
+    <div data-page="affichage" hidden>
+      <label class="case"><input type="checkbox" id="fond-sombre"> Fond sombre</label>
+      <label class="case"><input type="checkbox" id="taille-jeu"> Taille de jeu (72 pixels de haut)</label>
+      <label class="case"><input type="checkbox" id="forcer-webgl"> Forcer WebGL</label>
+      <div class="segments" id="nombre" role="group" aria-label="Nombre d'abeilles">
+        <button type="button" data-nombre="1">1 abeille</button>
+        <button type="button" data-nombre="10">10</button>
+        <button type="button" data-nombre="50">50</button>
+      </div>
+      <div id="curseurs-modele"></div>
+      <p id="capacites" class="note"></p>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="copier">Copier les réglages</button>
+      <button type="button" id="origine">Valeurs d'origine</button>
+    </div>
+    <p id="copie-etat" class="note" role="status"></p>
+    <textarea id="copie" rows="6" readonly hidden aria-label="Réglages à copier"></textarea>
+  </section>
+</main>
+<script type="module" src="atelier.js"></script>
+</body>
+</html>

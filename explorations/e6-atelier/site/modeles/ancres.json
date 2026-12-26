@@ -1,0 +1,39 @@
+{
+ "defaut": {
+  "lacet": 0,
+  "ailes": { "visible": true, "battre": true, "eventail": false, "ecart": 0.05, "y": 0.02, "z": null, "taille": 0.5, "ouverture": 18, "diedre": 18, "inclinaison": 0, "amplitude": 28, "frequence": 10 },
+  "ancres": {
+   "tete": { "nom": "Sommet de la tête", "milieu": 0.2, "rayon": { "de": [0, 1, 0], "vers": [0, -1, 0] }, "position": [0, 0.4, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "visage": { "nom": "Visage", "rayon": { "de": [0, 0.2, 1], "vers": [0, 0, -1] }, "position": [0, 0.2, 0.2], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "cou": { "nom": "Cou", "milieu": 0.03, "position": [0, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "dos": { "nom": "Dos", "rayon": { "de": [0, -0.05, -1], "vers": [0, 0, 1] }, "position": [0, -0.05, -0.2], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "main-gauche": { "nom": "Main gauche", "extremite": { "axe": 0, "sens": 1 }, "position": [0.35, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "main-droite": { "nom": "Main droite", "extremite": { "axe": 0, "sens": -1 }, "position": [-0.35, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "pied-gauche": { "nom": "Pied gauche", "extremite": { "axe": 1, "sens": -1, "cote": 1 }, "position": [0.1, -0.5, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "pied-droit": { "nom": "Pied droit", "miroir": true, "extremite": { "axe": 1, "sens": -1, "cote": -1 }, "position": [-0.1, -0.5, 0], "rotation": [0, 0, 0], "echelle": 0.35 }
+  }
+ },
+ "accessoires": {
+  "defaut": { "origine": "bas", "position": [0, 0, 0], "rotation": [0, 0, 0], "echelle": 1 },
+  "acc-canotier": { "position": [0, -0.12, -0.05], "rotation": [-8, 0, 0], "echelle": 1.05 },
+  "acc-casque-armure": { "origine": "centre", "position": [0, -0.37, 0], "echelle": 1.45 },
+  "acc-masque-concombre": { "origine": "centre", "position": [0, 0.03, -0.05], "echelle": 1 },
+  "acc-sac-a-dos": { "origine": "centre", "position": [0, 0, -0.2], "rotation": [0, 180, 0], "echelle": 0.85 },
+  "acc-sac-a-dos-t3quad": { "origine": "centre", "position": [0, 0, -0.2], "rotation": [0, 180, 0], "echelle": 0.85 },
+  "acc-ordinateur": { "position": [-0.1, 0.1, 0.3], "rotation": [0, 180, 0], "echelle": 0.8 },
+  "acc-botte": { "position": [0, -0.03, -0.07], "rotation": [0, 90, 0], "echelle": 1.12 }
+ },
+ "modeles": {
+  "abeille-r3a-athlete-m75": { "ancres": { "pied-gauche": { "rotation": [0, 0, 7] }, "pied-droit": { "rotation": [0, 0, -7] } } },
+  "abeille-r3a-athlete-t3": { "ancres": { "pied-gauche": { "rotation": [0, 0, 7] }, "pied-droit": { "rotation": [0, 0, -7] } } },
+  "abeille-r3b-yeux-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.43 }, "pied-droit": { "echelle": 0.43 } } },
+  "abeille-r3c-aero-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.43 }, "pied-droit": { "echelle": 0.43 } } },
+  "abeille-r3d-facettes-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.38 }, "pied-droit": { "echelle": 0.38 } } },
+  "peluche-oshoez-meshy75-4k": { "ailes": { "visible": false } },
+  "a-t25-1000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "a-t25-3000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "a-t3-quad-1500": { "lacet": 90, "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "d-facettes-t25-3000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "c-ailes-t25-3000": { "ailes": { "visible": false } }
+ }
+}

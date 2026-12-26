@@ -1,0 +1,775 @@
+{
+ "modeles": [
+  {
+   "id": "abeille-r3a-athlete-m75",
+   "nom": "R3a athlete m75",
+   "groupe": "Finalistes",
+   "concept": "abeille-r3a-athlete-m75.concept.webp",
+   "type": "abeille",
+   "detaille": true,
+   "brut": {
+    "poids": 2879524,
+    "triangles": 30000,
+    "sommets": 18742,
+    "textures": [
+     "2048 px jpeg"
+    ],
+    "date": 1798247226642
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "abeille-r3a-athlete-m75.texture.glb",
+     "poids": 334788,
+     "triangles": 8000,
+     "sommets": 5607,
+     "textures": [
+      "1024 px webp",
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 263000
+    },
+    "faces": {
+     "fichier": "abeille-r3a-athlete-m75.faces.glb",
+     "poids": 290052,
+     "triangles": 8000,
+     "sommets": 24000,
+     "textures": [],
+     "poidsMeshopt": 137420
+    }
+   },
+   "preparation": {
+    "secondes": 11,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "abeille-r3a-athlete-t3",
+   "nom": "R3a athlete t3",
+   "groupe": "Finalistes",
+   "concept": "abeille-r3a-athlete-t3.concept.webp",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4738888,
+    "triangles": 7944,
+    "sommets": 5395,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247226191
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "abeille-r3a-athlete-t3.texture.glb",
+     "poids": 212232,
+     "triangles": 7944,
+     "sommets": 5395,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 141584
+    },
+    "faces": {
+     "fichier": "abeille-r3a-athlete-t3.faces.glb",
+     "poids": 288064,
+     "triangles": 7944,
+     "sommets": 23832,
+     "textures": [],
+     "poidsMeshopt": 148368
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "abeille-r3b-yeux-t3",
+   "nom": "R3b yeux t3",
+   "groupe": "Finalistes",
+   "concept": "abeille-r3b-yeux-t3.concept.webp",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 5094820,
+    "triangles": 8420,
+    "sommets": 5703,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247227185
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "abeille-r3b-yeux-t3.texture.glb",
+     "poids": 226776,
+     "triangles": 8420,
+     "sommets": 5703,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 152236
+    },
+    "faces": {
+     "fichier": "abeille-r3b-yeux-t3.faces.glb",
+     "poids": 305200,
+     "triangles": 8420,
+     "sommets": 25260,
+     "textures": [],
+     "poidsMeshopt": 161080
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "abeille-r3c-aero-t3",
+   "nom": "R3c aero t3",
+   "groupe": "Finalistes",
+   "concept": "abeille-r3c-aero-t3.concept.webp",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 5146264,
+    "triangles": 8122,
+    "sommets": 5578,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247227621
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "abeille-r3c-aero-t3.texture.glb",
+     "poids": 216576,
+     "triangles": 8122,
+     "sommets": 5578,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 143948
+    },
+    "faces": {
+     "fichier": "abeille-r3c-aero-t3.faces.glb",
+     "poids": 294472,
+     "triangles": 8122,
+     "sommets": 24366,
+     "textures": [],
+     "poidsMeshopt": 151604
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "abeille-r3d-facettes-t3",
+   "nom": "R3d facettes t3",
+   "groupe": "Finalistes",
+   "concept": "abeille-r3d-facettes-t3.concept.webp",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4630040,
+    "triangles": 2894,
+    "sommets": 2465,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247228109
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "abeille-r3d-facettes-t3.texture.glb",
+     "poids": 91916,
+     "triangles": 2894,
+     "sommets": 2465,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 65508
+    },
+    "faces": {
+     "fichier": "abeille-r3d-facettes-t3.faces.glb",
+     "poids": 106260,
+     "triangles": 2894,
+     "sommets": 8682,
+     "textures": [],
+     "poidsMeshopt": 57760
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "peluche-oshoez-meshy75-4k",
+   "nom": "Peluche oshoez meshy75 4k",
+   "groupe": "Modèle détaillé",
+   "concept": "peluche-oshoez-meshy75-4k.concept.webp",
+   "type": "abeille",
+   "detaille": true,
+   "brut": {
+    "poids": 155161916,
+    "triangles": 3944210,
+    "sommets": 2353377,
+    "textures": [
+     "4096 px jpeg",
+     "2048 px png",
+     "4096 px png"
+    ],
+    "date": 1798246922176
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "peluche-oshoez-meshy75-4k.texture.glb",
+     "poids": 614308,
+     "triangles": 7998,
+     "sommets": 6500,
+     "textures": [
+      "1024 px webp",
+      "512 px webp",
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 537932
+    },
+    "faces": {
+     "fichier": "peluche-oshoez-meshy75-4k.faces.glb",
+     "poids": 289976,
+     "triangles": 7998,
+     "sommets": 23994,
+     "textures": [],
+     "poidsMeshopt": 144032
+    }
+   },
+   "preparation": {
+    "secondes": 43,
+    "memoireMaxMo": 1734
+   }
+  },
+  {
+   "id": "adv-frelon-t3",
+   "nom": "Frelon t3",
+   "groupe": "Adversaires",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 5089200,
+    "triangles": 8238,
+    "sommets": 5600,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247776540
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "adv-frelon-t3.texture.glb",
+     "poids": 212680,
+     "triangles": 8238,
+     "sommets": 5600,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 138700
+    },
+    "faces": {
+     "fichier": "adv-frelon-t3.faces.glb",
+     "poids": 298648,
+     "triangles": 8238,
+     "sommets": 24714,
+     "textures": [],
+     "poidsMeshopt": 151700
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-botte",
+   "nom": "Botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4007292,
+    "triangles": 1048,
+    "sommets": 975,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247662535
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-botte.texture.glb",
+     "poids": 44804,
+     "triangles": 1048,
+     "sommets": 975,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 36200
+    },
+    "faces": {
+     "fichier": "acc-botte.faces.glb",
+     "poids": 39856,
+     "triangles": 1048,
+     "sommets": 3144,
+     "textures": [],
+     "poidsMeshopt": 25316
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-canotier",
+   "nom": "Canotier",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3517808,
+    "triangles": 1000,
+    "sommets": 876,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247661584
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-canotier.texture.glb",
+     "poids": 43220,
+     "triangles": 1000,
+     "sommets": 876,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 34812
+    },
+    "faces": {
+     "fichier": "acc-canotier.faces.glb",
+     "poids": 38152,
+     "triangles": 1000,
+     "sommets": 3000,
+     "textures": [],
+     "poidsMeshopt": 24100
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-casque-armure",
+   "nom": "Casque armure",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 2626412,
+    "triangles": 1574,
+    "sommets": 1187,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247666449
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casque-armure.texture.glb",
+     "poids": 49092,
+     "triangles": 1574,
+     "sommets": 1187,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 36828
+    },
+    "faces": {
+     "fichier": "acc-casque-armure.faces.glb",
+     "poids": 58796,
+     "triangles": 1574,
+     "sommets": 4722,
+     "textures": [],
+     "poidsMeshopt": 37128
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 137
+   }
+  },
+  {
+   "id": "acc-masque-concombre",
+   "nom": "Masque concombre",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4145816,
+    "triangles": 1044,
+    "sommets": 785,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247663476
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-masque-concombre.texture.glb",
+     "poids": 35180,
+     "triangles": 1044,
+     "sommets": 785,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 27192
+    },
+    "faces": {
+     "fichier": "acc-masque-concombre.faces.glb",
+     "poids": 39736,
+     "triangles": 1044,
+     "sommets": 3132,
+     "textures": [],
+     "poidsMeshopt": 25812
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-ordinateur",
+   "nom": "Ordinateur",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3856836,
+    "triangles": 1434,
+    "sommets": 1678,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247664434
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-ordinateur.texture.glb",
+     "poids": 60328,
+     "triangles": 1434,
+     "sommets": 1678,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 45284
+    },
+    "faces": {
+     "fichier": "acc-ordinateur.faces.glb",
+     "poids": 53776,
+     "triangles": 1434,
+     "sommets": 4302,
+     "textures": [],
+     "poidsMeshopt": 31992
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-sac-a-dos",
+   "nom": "Sac a dos",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4762816,
+    "triangles": 1568,
+    "sommets": 1622,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247665357
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-sac-a-dos.texture.glb",
+     "poids": 70324,
+     "triangles": 1568,
+     "sommets": 1622,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 55976
+    },
+    "faces": {
+     "fichier": "acc-sac-a-dos.faces.glb",
+     "poids": 58576,
+     "triangles": 1568,
+     "sommets": 4704,
+     "textures": [],
+     "poidsMeshopt": 36872
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-sac-a-dos-t3quad",
+   "nom": "Sac a dos t3quad",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4454772,
+    "triangles": 2049,
+    "sommets": 1753,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798247660588
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-sac-a-dos-t3quad.texture.glb",
+     "poids": 73860,
+     "triangles": 2049,
+     "sommets": 1753,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 55852
+    },
+    "faces": {
+     "fichier": "acc-sac-a-dos-t3quad.faces.glb",
+     "poids": 75836,
+     "triangles": 2049,
+     "sommets": 6147,
+     "textures": [],
+     "poidsMeshopt": 45672
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "a-t25-1000",
+   "nom": "A t25 1000",
+   "groupe": "Premier essai, rejeté",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4561376,
+    "triangles": 990,
+    "sommets": 921,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798246702241
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "a-t25-1000.texture.glb",
+     "poids": 45936,
+     "triangles": 990,
+     "sommets": 921,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 37440
+    },
+    "faces": {
+     "fichier": "a-t25-1000.faces.glb",
+     "poids": 37748,
+     "triangles": 990,
+     "sommets": 2970,
+     "textures": [],
+     "poidsMeshopt": 22360
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "a-t25-3000",
+   "nom": "A t25 3000",
+   "groupe": "Premier essai, rejeté",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4233540,
+    "triangles": 3110,
+    "sommets": 2218,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798246702243
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "a-t25-3000.texture.glb",
+     "poids": 86544,
+     "triangles": 3110,
+     "sommets": 2218,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 59976
+    },
+    "faces": {
+     "fichier": "a-t25-3000.faces.glb",
+     "poids": 114064,
+     "triangles": 3110,
+     "sommets": 9330,
+     "textures": [],
+     "poidsMeshopt": 62668
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "a-t3-quad-1500",
+   "nom": "A t3 quad 1500",
+   "groupe": "Premier essai, rejeté",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4017904,
+    "triangles": 3128,
+    "sommets": 2275,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798246702246
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "a-t3-quad-1500.texture.glb",
+     "poids": 86644,
+     "triangles": 3128,
+     "sommets": 2275,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 59692
+    },
+    "faces": {
+     "fichier": "a-t3-quad-1500.faces.glb",
+     "poids": 114684,
+     "triangles": 3128,
+     "sommets": 9384,
+     "textures": [],
+     "poidsMeshopt": 60000
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "c-ailes-t25-3000",
+   "nom": "C ailes t25 3000",
+   "groupe": "Premier essai, rejeté",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4347864,
+    "triangles": 3066,
+    "sommets": 2237,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798246702248
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "c-ailes-t25-3000.texture.glb",
+     "poids": 82768,
+     "triangles": 3066,
+     "sommets": 2237,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 56076
+    },
+    "faces": {
+     "fichier": "c-ailes-t25-3000.faces.glb",
+     "poids": 112528,
+     "triangles": 3066,
+     "sommets": 9198,
+     "textures": [],
+     "poidsMeshopt": 63376
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "d-facettes-t25-3000",
+   "nom": "D facettes t25 3000",
+   "groupe": "Premier essai, rejeté",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4735976,
+    "triangles": 2887,
+    "sommets": 2593,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798246702250
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "d-facettes-t25-3000.texture.glb",
+     "poids": 92596,
+     "triangles": 2887,
+     "sommets": 2588,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 65360
+    },
+    "faces": {
+     "fichier": "d-facettes-t25-3000.faces.glb",
+     "poids": 106060,
+     "triangles": 2887,
+     "sommets": 8661,
+     "textures": [],
+     "poidsMeshopt": 60132
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 387
+   }
+  }
+ ]
+}
