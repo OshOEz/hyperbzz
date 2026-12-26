@@ -126,11 +126,13 @@ if (options['perte-gpu']) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 0) problems.push(`${screen}: the page is ${wide} px too wide`);
     };
-    await picture('vent-carte', '14:00');
+    // The map of this first day is gone by the time the tiles are there: the other day shows it.
+    await picture('vent-vol', '21:14', 'elle vole');
     await picture('vent-pose', '21:23', 'soleil est couché');
     await picture('vent-crepuscule', '22:00', 'soleil est couché');
     await page.evaluate(() => document.querySelector('#demo button').click()); // Playwright's own click waits for a frame
     await picture('calme-carte', '09:00');
+    await picture('calme-vol', '14:52', 'elle vole');
     await picture('calme-arrivee', '15:00', 'arrivée');
     await picture('calme-soir', '20:30', 'arrivée');
     await page.context().close();

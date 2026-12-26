@@ -21,7 +21,7 @@ import { createSky } from './sky.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
- * clouds and her wings follow, `t` when absent. A day played 600 times too fast gives another one, or everything would shake (choix de l'agent).
+ * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number };
 export type View = 'tunnel' | 'vision';

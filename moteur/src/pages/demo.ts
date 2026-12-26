@@ -1,27 +1,56 @@
-// The demonstration: a day of flight in a minute and a half, against a recorded wind, then without wind, again and again.
+// The demonstration: a day of flight in less than a minute, against a recorded wind, then without wind, again and again.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { advance, wake, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
 import { pointAt, type Line } from '../../../commun/line.ts';
-import { HOUR, sunTimes } from '../../../commun/sun.ts';
+import { DAY, HOUR, MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
 import windyDays from '../../../serveur/scenarios/vent-de-face.json' with { type: 'json' };
 import { keepAwake } from '../awake.ts';
 import { LAST_KILOMETRES, type Director } from '../bench.ts';
 
-const SPEED = 600; // times real time
-// Choix de l'agent: the longest day, and a morning at kilometre 89, so that the headwind stops her three kilometres short of
-// Valensole, where there is a landscape to see. The wind is the one of 18 December, at the same hours: it grows until noon.
-const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 89_000;
+// Times real time (choix de l'agent, for the durations that demo.test.ts checks).
+const MAP_SPEED = 4800; // outside the last kilometres, where there is only the line seen from above
+const LANDSCAPE_SPEED = 30; // while she flies over the landscape
+const REST_SPEED = 2400; // once she has landed or arrived, until dusk
+// Choix de l'agent: the longest day, and a morning at kilometre 89.2, so that the headwind stops her a good
+// kilometre short of Valensole, where there is a landscape to see. The wind is the one of 18 December, at the same hours: it grows until noon.
+const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 89_200;
 const DUSK = 1.5 * HOUR; // after sunset, before the other day starts (choix de l'agent)
 
-/** The bee as she takes off at sunrise, and the weather of her day. */
-export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: WeatherLookup } {
+/** A stretch of the day, in milliseconds since 1970, and how many times faster than real it is shown. */
+type Part = { from: number; to: number; speed: number };
+
+/** The bee as she takes off at sunrise, the weather of her day, and its three parts: the map, the landscape, the rest until dusk. */
+export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: WeatherLookup; parts: Part[] } {
   const { lon, lat } = pointAt(line, START), { sunrise } = sunTimes(lon, lat, NOON), series = parseOpenMeteo(windyDays, 'vent-de-face');
   const asleep: Flight = { phase: 'resting', s: START, t: sunrise, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
+  const { flight } = wake(line, asleep, sunrise) as { flight: Flight };
+  const weather: WeatherLookup = windy ? (_, at) => weatherAt(series, at - NOON + RECORDED) : () => CALM;
+
+  // Minute by minute until she is over the landscape, then back to the place where it begins.
+  const gate = line.length - LAST_KILOMETRES;
+  let before = flight, after = flight;
+  while (after.s < gate) { before = after; after = advance(line, before, before.t + MINUTE, weather).flight; }
+  const entry = Math.ceil(before.t + (gate - before.s) / (after.s - before.s) * (after.t - before.t));
+  const { t: rest, s } = advance(line, flight, sunrise + DAY, weather).events.at(-1)!, place = pointAt(line, s);
   return {
-    flight: (wake(line, asleep, sunrise) as { flight: Flight }).flight,
-    weather: windy ? (_, at) => weatherAt(series, at - NOON + RECORDED) : () => CALM,
+    flight, weather,
+    parts: [
+      { from: sunrise, to: entry, speed: MAP_SPEED },
+      { from: entry, to: rest, speed: LANDSCAPE_SPEED },
+      { from: rest, to: sunTimes(place.lon, place.lat, NOON).sunset + DUSK, speed: REST_SPEED },
+    ],
   };
+}
+
+/** The instant of the day after `elapsed` milliseconds of demonstration, and its speed. Null when the day is over. */
+export function clockAt(parts: Part[], elapsed: number): { now: number; speed: number } | null {
+  for (const { from, to, speed } of parts) {
+    const lasts = (to - from) / speed;
+    if (elapsed < lasts) return { now: from + elapsed * speed, speed };
+    elapsed -= lasts;
+  }
+  return null;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, parent: Element, attributes: Record<string, string | number>) => {
@@ -62,6 +91,7 @@ export function createDemo(texts: Texts, line: Line): Director {
   add('h1').textContent = t(texts, 'demo.title');
   const state = add('p');
   const hour = add('strong');
+  const pace = add('span');
   const facts = add('ul');
   const [km, speed, wind] = [0, 1, 2].map(() => add('li', facts));
   const note = add('p');
@@ -74,12 +104,12 @@ export function createDemo(texts: Texts, line: Line): Director {
   source.rel = 'noopener';
   source.textContent = t(texts, 'weather.source');
 
-  let windy: boolean, day: ReturnType<typeof demoDay>, began: number, elapsed: number;
+  let windy: boolean, day: ReturnType<typeof demoDay>, elapsed: number;
   const start = (withWind: boolean) => {
-    windy = withWind; day = demoDay(line, windy); began = day.flight.t; elapsed = 0;
+    windy = withWind; day = demoDay(line, windy); elapsed = 0;
     said.textContent = t(texts, windy ? 'demo.windyDay' : 'demo.calmDay'); source.hidden = !windy;
     other.textContent = t(texts, windy ? 'demo.seeCalm' : 'demo.seeWindy');
-    show(START, began);
+    show(START, day.flight.t);
   };
   other.onclick = () => start(!windy);
 
@@ -102,15 +132,19 @@ export function createDemo(texts: Texts, line: Line): Director {
   return {
     next(seconds) {
       elapsed += Math.min(seconds, 1) * 1000; // a page that slept goes on where it was
-      let now = began + elapsed * SPEED;
-      const { lon, lat } = pointAt(line, day.flight.s);
-      if (now > sunTimes(lon, lat, NOON).sunset + DUSK) { start(!windy); now = began; } // the other day, by itself
+      let clock = clockAt(day.parts, elapsed);
+      if (!clock) { start(!windy); clock = clockAt(day.parts, 0)!; } // the other day, by itself
+      const { now, speed: factor } = clock, [{ from: began }, { from: entry }] = day.parts;
+      pace.textContent = t(texts, 'demo.pace', { factor: whole(factor) });
       day.flight = advance(line, day.flight, now, day.weather).flight;
-      // `advance` flies whole minutes, a tenth of a second here: the rest of the minute at the speed of its start.
+      // `advance` flies whole minutes, two seconds of the landscape: the rest of the minute at the speed of its start.
       const { s: from, t: since, phase } = day.flight, p = pointAt(line, from);
       const s = phase === 'flying' ? Math.min(line.length, from + groundSpeed(day.weather(cellOf(p.lon, p.lat), since), p.heading) / 3600 * (now - since)) : from;
       // Behind the map the scene waits at the first kilometre it can draw, so that its tiles are there when she comes.
-      return { s: Math.max(s, line.length - LAST_KILOMETRES), t: now, weather: show(s, now), air: began + elapsed };
+      // The air of the picture follows the time of the picture, and the wind it had when she came: hours pass in a second, and the
+      // clouds would swing with each turn of the wind (choix de l'agent). The panel gives the real one.
+      const { windSpeed, windFrom } = day.weather(cellOf(p.lon, p.lat), entry);
+      return { s: Math.max(s, line.length - LAST_KILOMETRES), t: now, weather: { ...show(s, now), windSpeed, windFrom }, air: began + elapsed };
     },
   };
 }
