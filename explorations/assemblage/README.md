@@ -14,8 +14,8 @@ python3 -m http.server 8851 --directory site
 Puis ouvrir `http://localhost:8851/` (`?moteur=webgl` force le repli WebGL2). La page charge
 three.js 0.188.0 depuis `cdn.jsdelivr.net`, et rien d'autre de l'extérieur.
 
-Les deux fichiers `site/modeles/*.glb` sont ignorés par git (`explorations/.gitignore`). Dans un
-clone neuf, les recopier depuis `explorations/e6-squelette/site/modeles/`.
+Les deux fichiers `site/modeles/*.glb` sont des copies de ceux de
+`explorations/e6-squelette/site/modeles/`. Leur licence est dans [`../MODELES.md`](../MODELES.md).
 
 ## Structure
 
