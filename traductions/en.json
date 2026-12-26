@@ -22,6 +22,7 @@
   "bench.open": "Page open for {minutes} min {seconds} s",
   "bench.awake": "The screen may lock and stop the flight. Touch the picture; if this line stays, turn auto-lock off for the measurement.",
   "bench.slept": "Sleeps: {count}, time not counted",
+  "bench.reopenedOnce": "Engine reopened: 1 time",
   "bench.reopened": "Engine reopened: {count} times",
   "bench.alone": "No Web Worker: tiles are built between two frames",
   "bench.limits": "Thresholds: median of 55 fps, no frame over 50 ms, ten minutes without a reload.",

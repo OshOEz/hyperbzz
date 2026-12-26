@@ -6,7 +6,6 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<{ rende
   const forceWebGL = new URLSearchParams(location.search).get('moteur') === 'webgl';
   const renderer = new WebGPURenderer({ canvas, antialias: true, powerPreference: 'high-performance', forceWebGL });
   await renderer.init();
-  fitToWindow(renderer);
   return { renderer, backend: 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2' };
 }
 

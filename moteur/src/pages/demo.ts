@@ -32,8 +32,13 @@ const svg = <K extends keyof SVGElementTagNameMap>(tag: K, parent: Element, attr
 
 /** The whole line seen from above, in kilometres, north at the top. */
 function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void {
-  const at = (s: number) => { const { x, y } = pointAt(line, s); return [x / 1000, -y / 1000]; }, path = `M${line.points.filter((_, i) => i % 10 === 0).concat(line.points.at(-1)!).map(p => at(p.s)).join('L')}`;
-  const xs = line.points.map(p => p.x / 1000), ys = line.points.map(p => -p.y / 1000), left = Math.min(...xs), top = Math.min(...ys), margin = 14;
+  const at = (s: number) => { const { x, y } = pointAt(line, s); return [x / 1000, -y / 1000]; };
+  const path = `M${line.points.filter((_, i) => i % 10 === 0).concat(line.points.at(-1)!).map(p => at(p.s)).join('L')}`;
+  const xs = line.points.map(p => p.x / 1000);
+  const ys = line.points.map(p => -p.y / 1000);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const margin = 14;
   const map = svg('svg', parent, { viewBox: [left - margin, top - margin, Math.max(...xs) - left + 2 * margin, Math.max(...ys) - top + 2 * margin].join(' '), 'aria-hidden': 'true' });
   svg('path', map, { d: path, class: 'line' });
   const flown = svg('path', map, { d: path, class: 'flown', pathLength: line.length }), [ax, ay] = at(0), [bx, by] = at(line.length);
@@ -45,15 +50,29 @@ function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void
 }
 
 export function createDemo(texts: Texts, line: Line): Director {
-  const language = document.documentElement.lang, whole = (v: number) => Math.round(v).toLocaleString(language), clock = new Intl.DateTimeFormat(language, { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
-  const page = document.body.appendChild(document.createElement('section')), panel = document.createElement('div'), add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
+  const language = document.documentElement.lang;
+  const whole = (v: number) => Math.round(v).toLocaleString(language);
+  const clock = new Intl.DateTimeFormat(language, { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+  const page = document.body.appendChild(document.createElement('section'));
+  const panel = document.createElement('div');
+  const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
   page.id = 'demo';
   const moveOnMap = drawMap(texts, line, page);
   page.append(panel);
   add('h1').textContent = t(texts, 'demo.title');
-  const state = add('p'), hour = add('strong'), facts = add('ul'), [km, speed, wind] = [0, 1, 2].map(() => add('li', facts)), note = add('p'), said = add('span', note), source = add('a', note), other = add('button');
+  const state = add('p');
+  const hour = add('strong');
+  const facts = add('ul');
+  const [km, speed, wind] = [0, 1, 2].map(() => add('li', facts));
+  const note = add('p');
+  const said = add('span', note);
+  const source = add('a', note);
+  const other = add('button');
   state.setAttribute('role', 'status');
-  source.href = 'https://open-meteo.com/'; source.target = '_blank'; source.rel = 'noopener'; source.textContent = t(texts, 'weather.source');
+  source.href = 'https://open-meteo.com/';
+  source.target = '_blank';
+  source.rel = 'noopener';
+  source.textContent = t(texts, 'weather.source');
 
   let windy: boolean, day: ReturnType<typeof demoDay>, began: number, elapsed: number;
   const start = (withWind: boolean) => {

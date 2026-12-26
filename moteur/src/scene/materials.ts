@@ -1,6 +1,7 @@
 // Every material of the scenery, as TSL node materials: WebGPU and WebGL2 draw the same picture.
 import {
-  BackSide, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial, RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node,
+  BackSide, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
+  RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node,
 } from 'three/webgpu';
 import {
   Fn, attribute, cameraPosition, color, distance, dot, exp, float, fract, fwidth, max, mix, modelPosition, normalize, output, positionGeometry, positionLocal, positionWorld, pow,
@@ -15,9 +16,11 @@ type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>;
 const TURN = 2 * Math.PI, WAVE = TURN / 30_000; // waves fit the lattice of the floating origin (camera.ts)
 export const U = {
   eye: uniform(new Vector3()), clock: uniform(0),
-  sunDir: uniform(new Vector3(0, 1, 0)), sunColour: uniform(new Color()), sunGlow: uniform(new Color()), zenith: uniform(new Color()), horizon: uniform(new Color()), haze: uniform(new Color()), light: uniform(1),
+  sunDir: uniform(new Vector3(0, 1, 0)), sunColour: uniform(new Color()), sunGlow: uniform(new Color()),
+  zenith: uniform(new Color()), horizon: uniform(new Color()), haze: uniform(new Color()), light: uniform(1),
   // Filled by setAir from the instant and the weather, never from the time since the page opened.
-  windDir: uniform(new Vector2(0.7, 0.7)), windForce: uniform(0.5), waves: uniform(new Vector4()), beat: uniform(new Vector3()), drift: uniform(new Vector2()), bob: uniform(0), flow: uniform(0),
+  windDir: uniform(new Vector2(0.7, 0.7)), windForce: uniform(0.5), waves: uniform(new Vector4()), beat: uniform(new Vector3()),
+  drift: uniform(new Vector2()), bob: uniform(0), flow: uniform(0),
   shade: uniform(new Vector3()), cover: uniform(0.4),
 };
 
@@ -52,7 +55,8 @@ function noiseTexture(size = 128): DataTexture {
     }
   }
   const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) data.set([at(x, y) * 255, 128 + (at(x + 1, y) - at(x - 1, y)) * 900, 128 + (at(x, y + 1) - at(x, y - 1)) * 900, 255], (y * size + x) * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+    data.set([at(x, y) * 255, 128 + (at(x + 1, y) - at(x - 1, y)) * 900, 128 + (at(x, y + 1) - at(x, y - 1)) * 900, 255], (y * size + x) * 4);
   const map = new DataTexture(data, size, size);
   Object.assign(map, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   return map;
@@ -80,7 +84,10 @@ export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'polle
 export function createMaterials(): Materials {
   const noise = noiseTexture(), paint = vertexColor().rgb, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
   // Scrolling noise, cut into patches, multiplied into the albedo.
-  const cloudShadow = (c: Vec3): Vec3 => { const edge = mix(float(0.8), float(0.42), U.cover); return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z))); };
+  const cloudShadow = (c: Vec3): Vec3 => {
+    const edge = mix(float(0.8), float(0.42), U.cover);
+    return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z)));
+  };
 
   const ground = lambert();
   ground.colorNode = cloudShadow(paint);
@@ -94,28 +101,39 @@ export function createMaterials(): Materials {
   sheet.colorNode = cloudShadow(mix(mix(paint, color('#c98d5a'), uv().y), paint, mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
-  const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(), high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)), blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
+  const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
+    high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
+    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
   building.colorNode = cloudShadow(mix(mix(paint, color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur)), color('#3d4258'), step(wide, 0.13).mul(high).mul(blur)));
 
   // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts.
-  const row = lambert(), planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, h = positionGeometry.y.mul(planted.w), sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar), breeze = gust(worldXZ);
+  const row = lambert(), planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>,
+    h = positionGeometry.y.mul(planted.w), sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar),
+    breeze = gust(worldXZ);
   row.positionNode = positionLocal.sub(vec3(0, h.mul(sink).mul(1.15), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(0.75).add(0.1)).mul(U.windForce)));
   row.colorNode = cloudShadow(paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.windForce).mul(0.55).add(0.88)));
 
   // Trees: data = (size, phase, moment of the last touch). A touched tree bends and comes back (damped spring).
   const tree = lambert(), th = positionGeometry.y, age = U.clock.sub(planted.z), shake = exp(age.mul(-1.9)).mul(sin(age.mul(13))).mul(step(0, age)).mul(step(age, 5)).mul(0.34);
-  const push = gust(worldXZ).mul(0.24).add(0.05).mul(U.windForce).add(sin(U.beat.z.add(planted.y).add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))), lean = th.mul(th).mul(planted.x);
+  const push = gust(worldXZ).mul(0.24).add(0.05).mul(U.windForce).add(sin(U.beat.z.add(planted.y).add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))),
+    lean = th.mul(th).mul(planted.x);
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
   tree.colorNode = cloudShadow(paint.mul(varying(shake).abs().mul(2).add(1)));
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');
-  const layer = (phase: Node<'float'>, jump: number) => { const q = positionWorld.xz.sub(flow.xy.mul(fract(phase).sub(0.5)).mul(2.6)).add(jump); return texture(noise, q.div(12)).xyz.mul(0.55).add(texture(noise, q.div(5)).xyz.mul(0.45)); };
+  const layer = (phase: Node<'float'>, jump: number) => {
+    const q = positionWorld.xz.sub(flow.xy.mul(fract(phase).sub(0.5)).mul(2.6)).add(jump);
+    return texture(noise, q.div(12)).xyz.mul(0.55).add(texture(noise, q.div(5)).xyz.mul(0.45));
+  };
   const n = mix(layer(U.flow, 0), layer(U.flow.add(0.5), 37.3), fract(U.flow).sub(0.5).abs().mul(2)), slope = n.yz.sub(0.5).mul(1.5), normal = normalize(vec3(slope.x.negate(), 1, slope.y.negate()));
   const view = normalize(cameraPosition.sub(positionWorld)), fresnel = pow(float(1).sub(max(dot(view, normal), 0)), 4).mul(0.75).add(0.06), mirrored = view.negate().reflect(normal);
-  const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)), tint = mix(color('#5fe0cc'), color('#1382b4'), smoothstep(0.05, 0.8, flow.z)).mul(n.x.mul(0.7).add(0.65));
-  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), foam).mul(U.light)).add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel)).add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
+  const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
+    tint = mix(color('#5fe0cc'), color('#1382b4'), smoothstep(0.05, 0.8, flow.z)).mul(n.x.mul(0.7).add(0.65));
+  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), foam).mul(U.light))
+    .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
+    .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 
   const cloud = lambert();
   cloud.colorNode = paint;

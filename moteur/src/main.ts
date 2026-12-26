@@ -32,14 +32,20 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
   say('scene.loading');
   old.replaceWith(canvas);
   let engine: Awaited<ReturnType<typeof createRenderer>>;
-  try { engine = await createRenderer(canvas); } catch (error) { console.error(error); say('engine.none'); return false; }
+  try { engine = await createRenderer(canvas); } catch (error) {
+    console.error(error);
+    say(last.moment ? 'scene.failed' : 'engine.none'); // a browser that has drawn once can: the card is not back
+    return false;
+  }
   const { renderer, backend } = engine;
+  const resize = () => fitToWindow(renderer);
   let lost = false;
   const loss = new Promise<void>(done => { renderer.onDeviceLost = () => { lost = true; done(); }; });
+  addEventListener('resize', resize);
   try {
+    resize();
     director.engine?.(backend);
-    const scene = await createScene(renderer, line), resize = () => fitToWindow(renderer), unbind = bindTouch(canvas, scene.touch);
-    addEventListener('resize', resize);
+    const scene = await createScene(renderer, line), unbind = bindTouch(canvas, scene.touch);
     let before = 0;
     if (last.moment) scene.show(last.moment, 'vision', 0);
     status.hidden = true;
@@ -56,11 +62,11 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
     });
     await loss;
-    removeEventListener('resize', resize);
     unbind(); scene.dispose();
   } catch (error) {
     if (!lost) { console.error(error); say('scene.failed'); return false; }
   } finally {
+    removeEventListener('resize', resize);
     renderer.dispose().catch(console.error); // or its loop would run for ever, and hold the lost engine
   }
   return true;

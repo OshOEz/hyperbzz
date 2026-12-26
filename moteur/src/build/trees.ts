@@ -44,11 +44,15 @@ function stick(a: Vector3, b: Vector3, ra: number, rb: number, sides: number): B
   return g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.clone().normalize())).translate(a.x + d.x / 2, a.y + d.y / 2, a.z + d.z / 2);
 }
 const bark = () => new Color('#7a5a42');
-const shaded = ([low, high]: [string, string], from: number, to: number) => (y: number, luck: number) => new Color(low).lerp(new Color(high), clamp((y - from) / (to - from) + (luck - 0.5) * 0.25, 0, 1));
+const shaded = ([low, high]: [string, string], from: number, to: number) => (y: number, luck: number) =>
+  new Color(low).lerp(new Color(high), clamp((y - from) / (to - from) + (luck - 0.5) * 0.25, 0, 1));
 const merge = (parts: BufferGeometry[]) => mergeGeometries(parts);
 
 /** Fractal tree: recursive branching, one blob of leaves per last twig. */
-function fractalTree(o: { colours: [string, string]; depth: number; kids: number; spread: number; length: number; leaf: number; squash: Triple; crown?: { r: number; y: number }; seed: number }): BufferGeometry {
+function fractalTree(o: {
+  colours: [string, string]; depth: number; kids: number; spread: number; length: number; leaf: number; squash: Triple;
+  crown?: { r: number; y: number }; seed: number;
+}): BufferGeometry {
   const rnd = mulberry32(o.seed), wood: BufferGeometry[] = [], leaves: BufferGeometry[] = [];
   const grow = (base: Vector3, way: Vector3, length: number, r: number, depth: number) => {
     const tip = base.clone().addScaledVector(way, length);
@@ -76,10 +80,22 @@ const farTree = (tree: Tree, y: number, r: number, squash: Triple, seed: number)
 export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> {
   const shrub = () => paint(blob(0.55, 0, 0.2, 2, [0, 0.35, 0], [1.25, 0.9, 1.25]), shaded(COLOURS.shrub, 0.1, 1), 0.12, 4);
   return {
-    broadleaf: [fractalTree({ depth: 1, kids: 3, spread: 1.1, length: 0.42, leaf: 0.27, squash: [1.1, 0.85, 1.1], colours: COLOURS.broadleaf, crown: { r: 0.4, y: 0.78 }, seed: 3 }), farTree('broadleaf', 0.62, 0.42, [1.1, 0.9, 1.1], 3)],
-    broadleafWide: [fractalTree({ depth: 1, kids: 4, spread: 1.4, length: 0.36, leaf: 0.26, squash: [1.15, 0.8, 1.1], colours: COLOURS.broadleafWide, crown: { r: 0.36, y: 0.7 }, seed: 8 }), farTree('broadleafWide', 0.6, 0.43, [1.15, 0.9, 1.1], 8)],
-    fruit: [fractalTree({ depth: 2, kids: 2, spread: 0.85, length: 0.36, leaf: 0.24, squash: [1, 0.85, 1], colours: COLOURS.fruit, seed: 21 }), farTree('fruit', 0.65, 0.38, [1.1, 0.9, 1.1], 21)],
-    conifer: [fractalTree({ depth: 1, kids: 4, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }), farTree('conifer', 0.74, 0.36, [1.15, 0.7, 1.15], 13)],
+    broadleaf: [
+      fractalTree({ depth: 1, kids: 3, spread: 1.1, length: 0.42, leaf: 0.27, squash: [1.1, 0.85, 1.1], colours: COLOURS.broadleaf, crown: { r: 0.4, y: 0.78 }, seed: 3 }),
+      farTree('broadleaf', 0.62, 0.42, [1.1, 0.9, 1.1], 3),
+    ],
+    broadleafWide: [
+      fractalTree({ depth: 1, kids: 4, spread: 1.4, length: 0.36, leaf: 0.26, squash: [1.15, 0.8, 1.1], colours: COLOURS.broadleafWide, crown: { r: 0.36, y: 0.7 }, seed: 8 }),
+      farTree('broadleafWide', 0.6, 0.43, [1.15, 0.9, 1.1], 8),
+    ],
+    fruit: [
+      fractalTree({ depth: 2, kids: 2, spread: 0.85, length: 0.36, leaf: 0.24, squash: [1, 0.85, 1], colours: COLOURS.fruit, seed: 21 }),
+      farTree('fruit', 0.65, 0.38, [1.1, 0.9, 1.1], 21),
+    ],
+    conifer: [
+      fractalTree({ depth: 1, kids: 4, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }),
+      farTree('conifer', 0.74, 0.36, [1.15, 0.7, 1.15], 13),
+    ],
     shrub: [shrub(), shrub()],
   };
 }
@@ -120,7 +136,8 @@ const isClosed = (rings: number[][][], count: number) => area(rings[0]) / count 
 export function treeInstances(ground: Ground, list: Stand[], rnd: () => number): InstanceData[] {
   const heaps = new Map<string, { shape: Tree; cell: Cell; list: Stand[] }>();
   for (const tree of list) {
-    const cell = cellAt(tree.x, tree.z, INSTANCE_CELL), shape = tree.shape === 'broadleaf' && hash(cell.x, cell.z) < 0.5 ? 'broadleafWide' : tree.shape; // one broad-leaved shape per cell: one draw call less
+    const cell = cellAt(tree.x, tree.z, INSTANCE_CELL),
+      shape = tree.shape === 'broadleaf' && hash(cell.x, cell.z) < 0.5 ? 'broadleafWide' : tree.shape; // one broad-leaved shape per cell: one draw call less
     const key = `${shape}|${cell.x}|${cell.z}`, heap = heaps.get(key);
     if (heap) heap.list.push(tree); else heaps.set(key, { shape, cell, list: [tree] });
   }
@@ -145,7 +162,11 @@ const crownColour = (shape: Tree, luck: number) => new Color(COLOURS[shape][0]).
 export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], sheet: Sheet, colour = new Color()): void {
   const n = SIDE / SQUARE, height = new Float32Array(n * n), what: Tree[][] = [];
   for (const { kind, rings, height: tall, trees } of woods) if (trees && isClosed(rings, trees)) {
-    for (let j = 0; j < n; j++) for (const [a, b] of spans(rings, [1, 0], (j + 0.5) * SQUARE - SIDE)) for (let i = Math.max(0, Math.round(a / SQUARE)); i < Math.min(n, Math.round(b / SQUARE)); i++) { height[j * n + i] = tall; what[j * n + i] = woodOf(kind).mix; }
+    for (let j = 0; j < n; j++) for (const [a, b] of spans(rings, [1, 0], (j + 0.5) * SQUARE - SIDE))
+      for (let i = Math.max(0, Math.round(a / SQUARE)); i < Math.min(n, Math.round(b / SQUARE)); i++) {
+        height[j * n + i] = tall;
+        what[j * n + i] = woodOf(kind).mix;
+      }
   }
   const at = (i: number, j: number) => height[clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)], { x: kx, y: ky } = ground.grid;
   const node = (i: number, j: number) => { // hashed from Lambert-93 metres: two tiles agree on their shared edge
@@ -153,25 +174,38 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
     const shift = (k: number, edge: boolean) => (edge ? 0 : (hash(X + k, Y) - 0.5) * 11), x = i * SQUARE + shift(1, i === 0 || i === n), z = j * SQUARE - SIDE + shift(2, j === 0 || j === n);
     return [x, ground.height(x, z) + tall * (rim ? 0.62 : 0.8 + 0.3 * hash(X, Y + 3)), z];
   };
-  const face = (a: number[], b: number[], c: number[]) => { const heap = sheet.at((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3); for (const v of [a, b, c]) put(heap, v[0], v[1], v[2], colour); };
+  const face = (a: number[], b: number[], c: number[]) => {
+    const heap = sheet.at((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3);
+    for (const v of [a, b, c]) put(heap, v[0], v[1], v[2], colour);
+  };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const mix = what[j * n + i];
     if (!mix) continue;
-    const nw = node(i, j), ne = node(i + 1, j), sw = node(i, j + 1), se = node(i + 1, j + 1), luck = (k: number) => hash(kx + i * 7 + k, ky + j * 13), c = crownColour(mix[Math.floor(luck(1) * mix.length)], luck(2)), foot = (p: number[]) => [p[0], ground.height(p[0], p[2]) - 1, p[2]];
+    const nw = node(i, j), ne = node(i + 1, j), sw = node(i, j + 1), se = node(i + 1, j + 1),
+      luck = (k: number) => hash(kx + i * 7 + k, ky + j * 13),
+      c = crownColour(mix[Math.floor(luck(1) * mix.length)], luck(2)),
+      foot = (p: number[]) => [p[0], ground.height(p[0], p[2]) - 1, p[2]];
     colour.copy(c); face(nw, se, ne);
     colour.copy(c).multiplyScalar(lerp(0.86, 1.1, luck(3))); face(nw, sw, se);
     colour.copy(c).multiplyScalar(0.7);
-    for (const [p, q, beyond] of [[ne, nw, at(i, j - 1)], [nw, sw, at(i - 1, j)], [sw, se, at(i, j + 1)], [se, ne, at(i + 1, j)]] as const) if (!beyond) { face(p, foot(p), q); face(q, foot(p), foot(q)); }
+    for (const [p, q, beyond] of [[ne, nw, at(i, j - 1)], [nw, sw, at(i - 1, j)], [sw, se, at(i, j + 1)], [se, ne, at(i + 1, j)]] as const)
+      if (!beyond) { face(p, foot(p), q); face(q, foot(p), foot(q)); }
   }
   for (const { shape, x, z, height: tall } of open) if (shape !== 'shrub') {
-    const y = ground.height(x, z), r = tall * slim(tall) * 0.46, ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * 0.55, z + b]), top = [x, y + tall, z], low = [x, y + tall * 0.12, z], c = crownColour(shape, hash(Math.round(x * 4), Math.round(z * 4)));
+    const y = ground.height(x, z), r = tall * slim(tall) * 0.46,
+      ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * 0.55, z + b]),
+      top = [x, y + tall, z], low = [x, y + tall * 0.12, z],
+      c = crownColour(shape, hash(Math.round(x * 4), Math.round(z * 4)));
     ring.forEach((p, i) => { const q = ring[(i + 1) % 4]; colour.copy(c); face(p, q, top); colour.copy(c).multiplyScalar(0.7); face(q, p, low); });
   }
   for (const { line, height: tall } of hedges) {
     const h = clamp(tall * 0.35, 1.6, 3.4);
     for (let i = 1; i < line.length; i++) {
       const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]], l = Math.hypot(x1 - x0, z1 - z0) || 1, [a, b] = [(-(z1 - z0) / l) * 1.3, ((x1 - x0) / l) * 1.3];
-      const point = (x: number, z: number, up: number) => [x, ground.height(x, z) + up, z], ridge = [point(x0, z0, h), point(x1, z1, h)], right = [point(x0 + a, z0 + b, 0), point(x1 + a, z1 + b, 0)], left = [point(x0 - a, z0 - b, 0), point(x1 - a, z1 - b, 0)];
+      const point = (x: number, z: number, up: number) => [x, ground.height(x, z) + up, z],
+        ridge = [point(x0, z0, h), point(x1, z1, h)],
+        right = [point(x0 + a, z0 + b, 0), point(x1 + a, z1 + b, 0)],
+        left = [point(x0 - a, z0 - b, 0), point(x1 - a, z1 - b, 0)];
       colour.copy(crownColour('shrub', hash(i, Math.round(x0))));
       face(ridge[0], right[0], right[1]); face(ridge[0], right[1], ridge[1]); face(ridge[1], left[1], left[0]); face(ridge[1], left[0], ridge[0]);
     }

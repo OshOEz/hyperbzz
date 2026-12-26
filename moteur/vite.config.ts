@@ -33,7 +33,7 @@ const landscape = (page: boolean): Plugin => ({
 
 export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
-  base: './', // the built site must open from any folder
-  build: { chunkSizeWarningLimit: 1000 }, // kB: three.js alone is over the default 500
+  base: './', // the built site must open from any folder (choix de l'agent)
+  build: { chunkSizeWarningLimit: 1000 }, // kB: three.js alone is over the default 500 (choix de l'agent)
   plugins: [landscape(mode === 'page')],
 }));

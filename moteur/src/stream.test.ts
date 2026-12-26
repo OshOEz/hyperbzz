@@ -104,3 +104,26 @@ test('a stream that closes while a tile is compiling frees it once', async () =>
   stream.dispose(); compiling[0].fail(); await settled();
   assert.deepEqual(log, ['free a/0']);
 });
+
+test('after three failures a tile is given up, said once, and nothing waits for it any more', () => {
+  const { stream, ordered } = fakeStream(), said: unknown[] = [], { warn } = console;
+  console.warn = message => said.push(message);
+  try {
+    for (let i = 0; i < 6; i++) {
+      stream.update([NEAR], i * 6000);
+      if (ordered.length > i) stream.answer({ ...NEAR, error: 'tile a: 404' });
+      stream.update([NEAR], i * 6000);
+    }
+    stream.update([FAR], 60_000); // another level of the same tile is not worth another try
+  } finally { console.warn = warn; }
+  assert.deepEqual([ordered.length, stream.pending, said.length], [3, 0, 1]);
+  assert.match(String(said[0]), /tile a: 404/);
+});
+test('failures in a row count, not those before a success', async () => {
+  const { stream, ordered, compiling, shown } = fakeStream();
+  for (const at of [0, 6000]) { stream.update([FAR], at); stream.answer({ ...FAR, error: 'offline' }); stream.update([FAR], at); }
+  stream.update([FAR], 12_000); stream.answer(FAR); stream.update([FAR], 12_000); compiling[0].done(); await settled(); stream.update([FAR], 12_000);
+  assert.deepEqual(shown(), ['a/1']);
+  stream.update([NEAR], 13_000); stream.answer({ ...NEAR, error: 'offline' }); stream.update([NEAR], 13_000); stream.update([NEAR], 19_000);
+  assert.deepEqual([ordered.length, stream.pending], [5, 1]);
+});

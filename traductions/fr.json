@@ -22,6 +22,7 @@
   "bench.open": "Page ouverte depuis {minutes} min {seconds} s",
   "bench.awake": "L’écran peut se verrouiller et arrêter le vol. Touche l’image ; si cette ligne reste, désactive le verrouillage automatique pendant la mesure.",
   "bench.slept": "Mises en veille : {count}, temps non compté",
+  "bench.reopenedOnce": "Moteur rouvert : 1 fois",
   "bench.reopened": "Moteur rouvert : {count} fois",
   "bench.alone": "Sans Web Worker : les carreaux se construisent entre deux images",
   "bench.limits": "Seuils : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes sans rechargement.",

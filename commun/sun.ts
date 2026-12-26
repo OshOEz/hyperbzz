@@ -3,14 +3,22 @@ export const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR; // millisecon
 /** Centre of the sun when its edge touches the horizon, refraction included: she flies from here up. */
 export const HORIZON = -0.833;
 
-const rad = Math.PI / 180, sin = (d: number) => Math.sin(d * rad), cos = (d: number) => Math.cos(d * rad), tan = (d: number) => Math.tan(d * rad);
+const rad = Math.PI / 180;
+const sin = (d: number) => Math.sin(d * rad);
+const cos = (d: number) => Math.cos(d * rad);
+const tan = (d: number) => Math.tan(d * rad);
 
 /** Declination in degrees, and the hour angle at a longitude: 0 at solar noon, negative before. */
 function solar(lon: number, t: number): { declination: number; hourAngle: number } {
   const T = (t / DAY - 10957.5) / 36525; // Julian centuries since 2000-01-01 12:00
-  const L = 280.46646 + T * (36000.76983 + T * 0.0003032), M = 357.52911 + T * (35999.05029 - T * 0.0001537), e = 0.016708634 - T * (0.000042037 + T * 0.0000001267);
-  const center = sin(M) * (1.914602 - T * (0.004817 + T * 0.000014)) + sin(2 * M) * (0.019993 - T * 0.000101) + sin(3 * M) * 0.000289, node = 125.04 - 1934.136 * T;
-  const longitude = L + center - 0.00569 - 0.00478 * sin(node), tilt = 23.439291 - T * (0.0130042 + T * (0.00000016 - T * 0.000000504)) + 0.00256 * cos(node), y = tan(tilt / 2) ** 2;
+  const L = 280.46646 + T * (36000.76983 + T * 0.0003032);
+  const M = 357.52911 + T * (35999.05029 - T * 0.0001537);
+  const e = 0.016708634 - T * (0.000042037 + T * 0.0000001267);
+  const center = sin(M) * (1.914602 - T * (0.004817 + T * 0.000014)) + sin(2 * M) * (0.019993 - T * 0.000101) + sin(3 * M) * 0.000289;
+  const node = 125.04 - 1934.136 * T;
+  const longitude = L + center - 0.00569 - 0.00478 * sin(node);
+  const tilt = 23.439291 - T * (0.0130042 + T * (0.00000016 - T * 0.000000504)) + 0.00256 * cos(node);
+  const y = tan(tilt / 2) ** 2;
   const equationOfTime = (y * sin(2 * L) - 2 * e * sin(M) + 4 * e * y * sin(M) * cos(2 * L) - 0.5 * y * y * sin(4 * L) - 1.25 * e * e * sin(2 * M)) / rad; // degrees
   const turned = (t % DAY) / DAY * 360 + lon + equationOfTime; // 0 at solar midnight
   return { declination: Math.asin(sin(tilt) * sin(longitude)) / rad, hourAngle: ((turned % 360) + 360) % 360 - 180 };

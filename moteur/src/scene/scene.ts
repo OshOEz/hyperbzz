@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
+  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping,
+  PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import { sunAt } from '../../../commun/sun.ts';
@@ -78,11 +79,19 @@ type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // re
 type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, [Planted, Planted]][] };
 
 function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
-  const group = new Group(), still = <T extends Mesh>(mesh: T, casts: boolean): T => { Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true }); group.add(mesh); return mesh; };
+  const group = new Group();
+  const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
+    Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true });
+    group.add(mesh);
+    return mesh;
+  };
   return {
     wanted: { key, level }, group,
     meshes: meshes.map(data => {
-      const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(data.position, 3)).setAttribute('color', new BufferAttribute(data.color, 4, true)), [x, y, z, r] = data.sphere;
+      const geometry = new BufferGeometry()
+        .setAttribute('position', new BufferAttribute(data.position, 3))
+        .setAttribute('color', new BufferAttribute(data.color, 4, true));
+      const [x, y, z, r] = data.sphere;
       if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
       if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
       geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
@@ -91,7 +100,9 @@ function raise({ key, level, meshes, instances }: BuiltTile, materials: Material
     plants: instances.map(data => {
       const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
       const pair = shapes[data.shape].map(shape => {
-        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), { instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r) });
+        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
+          instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
+        });
         return still(mesh, !row);
       });
       return [data, pair as [Planted, Planted]];
@@ -105,14 +116,22 @@ function free({ group, meshes, plants }: Shown): void {
 }
 /** One speck of every kind, so that every shader is compiled before the first picture and not when the first river comes. */
 function specks(): BuiltTile {
-  const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }), position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0), color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
+  const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }),
+    position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0),
+    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
   return {
     key: '', level: 0,
     meshes: [
-      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color() }, { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) }, { layer: 'water', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), flow: new Float32Array(12) },
+      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), flow: new Float32Array(12) },
     ],
-    instances: (['row', 'broadleaf'] as const).map(shape => ({ shape, cell: cell(), sphere: sphere(), matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1), data: new Float32Array(4) })),
+    instances: (['row', 'broadleaf'] as const).map(shape => ({
+      shape, cell: cell(), sphere: sphere(),
+      matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1),
+      data: new Float32Array(4),
+    })),
   };
 }
 
@@ -209,7 +228,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     },
     touch(x, y) {
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
-      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))), hit = ray.intersectObjects<Planted>(trees, false)[0];
+      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
+        hit = ray.intersectObjects<Planted>(trees, false)[0];
       if (!hit) return false;
       const { instanceData } = hit.object; // shared by both levels of detail
       instanceData.setZ(hit.instanceId!, U.clock.value);

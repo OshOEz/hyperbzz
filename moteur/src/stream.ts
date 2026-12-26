@@ -18,6 +18,7 @@ export function wantedTiles(x: number, y: number, available: Set<string>): Wante
 }
 
 const RETRY = 5000; // milliseconds before a tile that failed is asked for again
+const TRIES = 3; // failures in a row before a tile is given up until the page opens the scene again: the far relief stays there
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
 /** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
@@ -39,7 +40,7 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   private wanted: Wanted[] = [];
   private readonly asked = new Set<string>(); // from the order until the tile is shown or dropped
   private readonly answers: (Built | (Wanted & { error: string }))[] = [];
-  private readonly late = new Map<string, number>();
+  private readonly failed = new Map<string, { times: number; until: number }>();
   private coming: { tile: Tile; compiled: boolean } | null = null;
   constructor(steps: Steps<Built, Tile>) { this.steps = steps; }
 
@@ -58,6 +59,7 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
         if (old) this.steps.free(old);
         this.held.set(key, tile);
         this.steps.show(tile);
+        this.failed.delete(key);
         changed = true;
       } else this.steps.free(tile);
     }
@@ -65,18 +67,18 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
       const answer = this.answers.shift()!;
       if (!('error' in answer) && this.isWanted(answer)) { this.compile(this.steps.raise(answer)); break; }
       this.asked.delete(answer.key);
-      if ('error' in answer) { console.warn(answer.error); this.late.set(answer.key, now + RETRY); }
+      if ('error' in answer) this.fail(answer.key, answer.error, now);
     }
     for (const w of wanted) {
       if (this.asked.size >= ON_THEIR_WAY) break;
-      if (this.asked.has(w.key) || this.has(w) || now < (this.late.get(w.key) ?? 0)) continue;
+      if (this.asked.has(w.key) || this.has(w) || now < (this.failed.get(w.key)?.until ?? 0)) continue;
       this.asked.add(w.key);
       this.steps.order(w);
     }
     return changed;
   }
-  /** Tiles still to come. */
-  get pending(): number { return this.wanted.filter(w => !this.has(w)).length; }
+  /** Tiles still to come, without those given up. */
+  get pending(): number { return this.wanted.filter(w => !this.has(w) && this.failed.get(w.key)?.until !== Infinity).length; }
   dispose(): void {
     this.held.forEach(tile => this.steps.free(tile));
     if (this.coming) this.steps.free(this.coming.tile);
@@ -85,6 +87,11 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
 
   private has({ key, level }: Wanted): boolean { return this.held.get(key)?.wanted.level === level; }
   private isWanted({ key, level }: Wanted): boolean { return this.wanted.some(w => w.key === key && w.level === level); }
+  private fail(key: string, error: string, now: number): void {
+    const times = (this.failed.get(key)?.times ?? 0) + 1;
+    this.failed.set(key, { times, until: times < TRIES ? now + RETRY : Infinity });
+    if (times === TRIES) console.warn(`${key} given up after ${TRIES} failures: ${error}`);
+  }
   private compile(tile: Tile): void {
     const coming: { tile: Tile; compiled: boolean } = { tile, compiled: false };
     this.coming = coming;

@@ -86,6 +86,12 @@ if (options['perte-gpu']) {
   const seen = await colours(page);
   if (seen < 8) problems.push(`after two losses, the picture has ${seen} colour(s)`);
   await page.screenshot({ path: `${folder}perte-gpu.png`, timeout: 120_000 });
+  // A third loss, and no card any more: the page must say so. The browser's own errors are expected here.
+  const known = problems.length;
+  await page.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; globalThis.card.getExtension('WEBGL_lose_context').loseContext(); });
+  const told = await page.locator('#engine', { hasText: 'pas pu s’ouvrir' }).waitFor({ timeout: 30_000 }).then(() => true, () => false);
+  problems.length = known;
+  if (!told) problems.push('no engine after a loss, and the page does not say so');
   console.log(`perte-gpu: ${seen} colours and ${loops} animation loop(s) after two losses`);
 } else if (options.veille) {
   options.page = 'mesure';

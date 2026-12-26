@@ -59,7 +59,7 @@ export class LongFrames {
 }
 
 type Run = { speed: number; times: FrameTimes; triangles: number; drawCalls: number };
-const SETTLE = 2; // seconds after the tiles are there, before counting (choix de l'agent): the shaders of the first picture are not the flight
+const SETTLE = 2; // seconds after the tiles are there, before counting (choix de l'agent): the first pictures are not the flight
 const BACK = 2000; // milliseconds after a return from the background during which a long frame is marked as such (choix de l'agent)
 
 /** `from`: metres to skip at the start, for the captures. */
@@ -97,7 +97,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   const progress = () => (now === runs.length ? t(texts, 'bench.done') : t(texts, settled < SETTLE ? 'bench.loading' : now ? 'bench.flyingFast' : 'bench.flying', { km: number(flown / 1000, 1), total: LAST_KILOMETRES / 1000 }));
   const facts = () => {
     const seconds = Math.round((Date.now() - opened) / 1000);
-    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && t(texts, 'bench.reopened', { count: openings - 1 }), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
+    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && (openings === 2 ? t(texts, 'bench.reopenedOnce') : t(texts, 'bench.reopened', { count: openings - 1 })), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
   };
   const frames = (): string[] => [
     t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
