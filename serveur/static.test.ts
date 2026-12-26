@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request as open, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -88,6 +88,8 @@ test('the content security policy: this site only, nothing written in the page',
   }
   const page = readFileSync(join(import.meta.dirname, '../moteur/index.html'), 'utf8');
   assert.doesNotMatch(page, /<style| style=| on\w+=|<script(?![^>]* src=)/);
+  const sources = join(import.meta.dirname, '../moteur/src'); // nor by the code: an attribute written there is refused too, `node.style.width` is not
+  for (const name of readdirSync(sources, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.ts'))) assert.doesNotMatch(readFileSync(join(sources, name), 'utf8'), /'style'|<style| style=/, name);
 });
 test('a file is read and compressed once, and a failure is not kept', async () => {
   write('data/late.json', tile);
