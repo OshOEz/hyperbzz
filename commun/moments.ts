@@ -5,8 +5,8 @@ import { HOUR, MINUTE } from './sun.ts';
 import { cellOf, weatherAt, type Weather } from './weather.ts';
 
 export type Slot = 'wake' | 'peak' | 'sky' | 'place' | 'landing' | 'find' | 'highest' | 'middle';
-/** `place`: the name of the place shown, or else the commune she flies over. `note`: from 0 to 10, it only ranks the slots. */
-export type ChosenMoment = Sample & { slot: Slot; place: string | null; note: number };
+/** `place`: the name of the place shown, or else the commune she flies over. `kind`: what that place is, null outside the place slot. `note`: from 0 to 10, it only ranks the slots. */
+export type ChosenMoment = Sample & { slot: Slot; place: string | null; kind: Place['kind'] | null; note: number };
 /** One stage, `samples` and `finds` in flight order. `past`: the hours known before the landing in a weather cell, 240 at most. */
 export type StageInput = { line: Line; samples: Sample[]; places: Place[]; finds: Sample[]; past: (cell: string) => Weather[] };
 
@@ -15,7 +15,7 @@ const FLAT_SPEED = 30, FLAT_PLACE = 3;          // a peak must be over the first
 
 export function placeNote({ kind, population = 0, width, drop = 0, height = 0, nature }: Place): number {
   switch (kind) {
-    case 'commune': return population > 100_000 ? 10 : population > 10_000 ? 6 : population > 1_000 ? 3 : 0;
+    case 'commune': return population > 20_000 ? 10 : population > 5_000 ? 6 : population > 1_000 ? 3 : 0;
     case 'water': return width === 50 ? 10 : width === 15 ? 6 : 0;
     case 'relief': return drop > 200 ? 10 : drop > 100 ? 6 : 0;
     case 'building': return nature ? 8 : height > 30 ? 5 : 0; // the line keeps a `nature` only when it is remarkable
@@ -40,16 +40,26 @@ function sampleAt(samples: Sample[], s: number): Sample {
   return { t: Math.round(a.t + (b.t - a.t) * k), s, speed: a.speed + (b.speed - a.speed) * k, weather: weatherAt({ cell: '', start: 0, hours: [a.weather, b.weather] }, k * HOUR) };
 }
 
+const size = ({ population, width, drop, height }: Place): number => population ?? width ?? drop ?? height ?? 0; // each kind has its own, only compared within it
+const KINDS = ['relief', 'building', 'commune', 'water'] as const; // when as many of each (choix de l'agent)
+/** The first of its best note, or for places the first of the kind that has the fewest at that note. */
+function bestOf(slot: ChosenMoment[]): ChosenMoment {
+  const top = slot.filter(m => m.note === slot[0].note), count = (kind: string) => top.filter(m => m.kind === kind).length;
+  const [rarest] = KINDS.filter(count).sort((a, b) => count(a) - count(b));
+  return top.find(m => m.kind === rarest) ?? slot[0];
+}
+
 /**
  * In flight order. The landing never gives way, then the wake-up, then two finds at most, which take the peak and sky slots.
  * The other slots are placed from the best noted to the least, each with its best moment far enough from those already placed.
- * Ties: between slots peak, sky, place, highest, middle; within a slot the first in flight.
+ * Ties: between slots peak, sky, place, highest, middle; within a slot the first in flight. Places of equal note: the rarest kind
+ * among those far enough, then the biggest, then the first in flight, then the order of `places`.
  */
 export function chooseMoments({ line, samples, places, finds, past }: StageInput): ChosenMoment[] {
   if (!samples.length) return [];
   const first = samples[0], last = samples.at(-1)!, communes = places.filter(p => p.kind === 'commune');
-  const moment = (sample: Sample, slot: Slot, note: number, name?: string | null): ChosenMoment =>
-    ({ ...sample, slot, place: name ?? (communes.some(p => p.s <= sample.s) ? communeAt(communes, sample.s).name : null), note });
+  const moment = (sample: Sample, slot: Slot, note: number, shown?: Place): ChosenMoment =>
+    ({ ...sample, slot, place: shown?.name ?? (communes.some(p => p.s <= sample.s) ? communeAt(communes, sample.s).name : null), kind: shown?.kind ?? null, note });
 
   const chosen = [moment(last, 'landing', 10)];
   const isFree = (m: Sample) => chosen.every(c => Math.abs(c.s - m.s) >= APART && Math.abs(c.t - m.t) >= APART_TIME);
@@ -64,19 +74,21 @@ export function chooseMoments({ line, samples, places, finds, past }: StageInput
     const { lon, lat } = pointAt(line, x.s), sky = skyClass(x.weather.code), note = skyNote(sky, past(cellOf(lon, lat)));
     return note === null ? [] : [{ x, note, rank: RAREST_FIRST.indexOf(sky) }];
   }).sort((a, b) => b.note - a.note || a.rank - b.rank).map(({ x, note }) => moment(x, 'sky', note));
-  const seen = places.filter(p => p.at >= first.s && p.at <= last.s && placeNote(p) >= FLAT_PLACE).sort((a, b) => placeNote(b) - placeNote(a) || a.at - b.at)
-    .map(p => moment(sampleAt(samples, p.at), 'place', placeNote(p), p.name));
+  const seen = places.filter(p => p.at >= first.s && p.at <= last.s && placeNote(p) >= FLAT_PLACE).sort((a, b) => placeNote(b) - placeNote(a) || size(b) - size(a) || a.at - b.at)
+    .map(p => moment(sampleAt(samples, p.at), 'place', placeNote(p), p));
 
+  // `highest` is the highest sample, one every 2 km or so at 25 km/h, by her flight height: treetops and roofs count, not the bare ground.
   const height = (x: Sample) => pointAt(line, x.s).z, middle = (first.s + last.s) / 2;
   const highest = samples.toSorted((a, b) => height(b) - height(a)).map(x => moment(x, 'highest', 0));
   const middles = samples.toSorted((a, b) => Math.abs(a.s - middle) - Math.abs(b.s - middle)).map(x => moment(x, 'middle', 0));
 
   const slots = [...[peaks, skies].slice(found), seen], flat = slots.filter(slot => !slot.length).length;
+  // Flat is judged on the whole day: a slot whose moments are all too near those placed stays empty, without a fallback.
   let left = [...slots, ...[highest, middles].slice(0, flat)];
   while ((left = left.map(slot => slot.filter(isFree)).filter(slot => slot.length)).length) {
-    const best = left.reduce((a, b) => (b[0].note > a[0].note ? b : a));
-    chosen.push(best[0]);
-    left = left.filter(slot => slot !== best);
+    const best = left.map(bestOf).reduce((a, b) => (b.note > a.note ? b : a));
+    chosen.push(best);
+    left = left.filter(slot => !slot.includes(best));
   }
   return chosen.sort((a, b) => a.t - b.t);
 }

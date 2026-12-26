@@ -38,9 +38,9 @@ const fullPlan: Plan = { speed: between(120, 120, 45, 25), sky: between(240, 290
 const fullDay = day(fullPlan), findAt = (...minutes: number[]) => fullDay.samples.filter(x => minutes.includes((x.t - T0) / MINUTE));
 
 test('notes follow the rules', () => {
-  assert.equal(placeNote(commune(100_001)), 10); assert.equal(placeNote(commune(100_000)), 6);
-  assert.equal(placeNote(commune(10_000)), 3);
-  assert.equal(placeNote(commune(1_500)), 3);    assert.equal(placeNote(commune(1_000)), 0); assert.equal(placeNote(commune(400)), 0);
+  assert.equal(placeNote(commune(20_001)), 10);  assert.equal(placeNote(commune(20_000)), 6);
+  assert.equal(placeNote(commune(5_001)), 6);    assert.equal(placeNote(commune(5_000)), 3);
+  assert.equal(placeNote(commune(1_001)), 3);    assert.equal(placeNote(commune(1_000)), 0); assert.equal(placeNote(commune(400)), 0);
   assert.equal(placeNote(water(50)), 10);        assert.equal(placeNote(water(15)), 6);
   assert.equal(placeNote(relief(210)), 10);      assert.equal(placeNote(relief(200)), 6);    assert.equal(placeNote(relief(100)), 0);
   assert.equal(placeNote(building({ height: 31 })), 5); assert.equal(placeNote(building({ height: 30 })), 0);
@@ -106,7 +106,31 @@ test('over 60 km/h the note stays at 10, and the fastest still wins', () => {
 });
 test('at equal notes the first in flight wins', () => {
   assert.equal(minuteOf(day({ speed: m => (m === 120 || m === 240 ? 45 : 25) }), 'peak'), 120);
-  assert.equal(chosenIn(day({ places: [commune(20_000, 90_000), water(15, 60_000)] }), 'place').s, 60_000);
+  assert.equal(chosenIn(day({ places: [relief(150, 90_000), relief(150, 60_000)] }), 'place').s, 60_000);
+});
+
+const shown = (...places: Place[]) => { const { kind, s } = chosenIn(day({ places }), 'place'); return [kind, s]; };
+const waters = Array.from({ length: 20 }, (_, i) => water(50, 20_000 + i * 8_000)), towns = [commune(30_000, 50_000), commune(60_000, 90_000), commune(40_000, 130_000)];
+test('among places of equal note the rarest kind wins, then the biggest, then the first', () => {
+  assert.deepEqual(shown(...waters, ...towns, relief(250, 150_000)), ['relief', 150_000]);
+  assert.deepEqual(shown(...waters, ...towns), ['commune', 90_000]);
+  assert.deepEqual(shown(...waters), ['water', 20_000]);
+  assert.deepEqual(shown(relief(210, 40_000), relief(300, 80_000)), ['relief', 80_000]);
+  assert.deepEqual(shown(building({ nature: 'Chapelle' }, 40_000), building({ nature: 'Tour, donjon', height: 20 }, 80_000)), ['building', 80_000]);
+  assert.deepEqual(shown(...waters, commune(6_000, 90_000)), ['water', 20_000]); // a lower note never wins by being rare
+});
+test('as many of each kind: relief, then commune, then water', () => {
+  assert.deepEqual(shown(water(50, 40_000), commune(30_000, 80_000), relief(250, 120_000)), ['relief', 120_000]);
+  assert.deepEqual(shown(water(50, 40_000), commune(30_000, 80_000)), ['commune', 80_000]);
+});
+test('a kind is not counted through places too near a moment already placed', () => {
+  // The storm is placed first, at kilometre 100: two of the three towns are too near it, so one town is left against two waters.
+  const stage = day({ sky: between(240, 240, STORM, CLEAR), places: [commune(90_000, 95_000), commune(80_000, 105_000), commune(30_000, 150_000), water(50, 40_000), water(50, 60_000)] });
+  assert.deepEqual([minuteOf(stage, 'sky'), chosenIn(stage, 'place').s], [240, 150_000]);
+});
+test('only the place slot says a kind', () => {
+  assert.deepEqual(chooseMoments(fullDay).map(m => m.kind), [null, null, null, 'commune', null]);
+  assert.ok(chooseMoments({ ...flatDay, finds: findAt(60) }).every(m => m.kind === null));
 });
 
 const skyOf = (stage: StageInput) => skyClass(chosenIn(stage, 'sky').weather.code);
@@ -197,7 +221,17 @@ test('a real December stage, from kilometre 60 at 11:00 in Paris to sunset', () 
   assert.deepEqual(chosen, chosen.toSorted((a, b) => a.t - b.t));
   const names = new Set(PLACES.map(p => p.name)), place = chosen.find(m => m.slot === 'place')!;
   for (const m of chosen) assert.ok(m.place && names.has(m.place), `${m.slot}: ${m.place}`);
-  assert.ok(PLACES.some(p => p.at === place.s && placeNote(p) === place.note));
+  assert.ok(PLACES.some(p => p.at === place.s && placeNote(p) === place.note && p.kind === place.kind));
+});
+test('calm stages from every 5 km of the real line: water is not the only kind of place', t => {
+  const start = Date.parse('2026-12-21T09:00Z'), kinds: Record<string, number> = {};
+  for (let s = 0; s < LINE.length; s += 5_000) {
+    const { samples } = advance(LINE, { phase: 'flying', s, t: start, stage: 1, wokenAt: start, landing: null, energy: 100 }, start + DAY, () => CALM);
+    const place = chooseMoments({ line: LINE, samples, places: PLACES, finds: [], past: () => hours([CLEAR, 240]) }).find(m => m.slot === 'place');
+    if (place) kinds[String(place.kind)] = (kinds[String(place.kind)] ?? 0) + 1;
+  }
+  t.diagnostic(JSON.stringify(kinds));
+  assert.ok(Object.keys(kinds).some(kind => kind !== 'water' && kind !== 'undefined'), JSON.stringify(kinds));
 });
 
 function mulberry32(seed: number): () => number {
