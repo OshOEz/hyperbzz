@@ -3,7 +3,8 @@
 
     python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
     python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
-    python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, and carreaux.json
+    python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, then
+                                                               carreaux.json and emplacements.json from all of them
         --derniers 6    only the tiles of the last 6 km
         --refaire       build again the tiles already there: corrections made by hand are lost
         --controle      also draw bruts/carreaux.svg, over the aerial photo
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from fabrique import far, tile
 from fabrique.ign import RAW
-from fabrique.line import KM, STEP, flight_heights, places, resample, surface
+from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
 
@@ -103,7 +104,8 @@ def make_ground(name, last, redo, control):
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
     # the whole line, not only the part asked: the game reads there what exists
     there, far_there = existing(tile.tiles_along(line), near), existing(far.tiles_along(line), away)
-    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
+    docs, wrong = read_tiles(there, near, tile.check)
+    wrong += read_tiles(far_there, away, far.check)[1]
     if wrong:
         sys.exit("\n".join(wrong))
     index = {"tiles": versions(there, near), "far": versions(far_there, away)}
@@ -111,6 +113,12 @@ def make_ground(name, last, redo, control):
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
+    close = set(tile.tiles_along(line, REACH))
+    found = spots(line, {key: tile.decode(doc) for key, doc in zip(there, docs) if key in close})
+    (folder / "emplacements.json").write_text(rows(found) + "\n")
+    kinds, stops = [p["kind"] for p in found], [0, *(p["s"] for p in found), line[-1]["s"]]
+    gap, start = max((b - a, a) for a, b in zip(stops, stops[1:]))
+    print(f"spots: {len(found)}, " + ", ".join(f"{kinds.count(k)} {k}" for k in sorted(set(kinds))) + f", largest gap {gap:.0f} m from {start:.0f} m")
     if control:
         (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
         print(RAW / "carreaux.svg")

@@ -256,14 +256,14 @@ class Ground(unittest.TestCase):
         tiles, away = world()
         with tiles, away, patch.object(make, "ROOT", self.data.parent), patch("builtins.print") as said:
             make_ground("test", last, False, False)
-        return [call.args[0] for call in said.call_args_list][-2:]
+        return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith("tiles: "))
 
     def test_the_missing_tile_is_built_once_and_the_index_lists_what_exists(self):
-        self.assertTrue(self.make()[0].startswith("tiles: 1 built, "))
+        self.assertTrue(self.make().startswith("tiles: 1 built, "))
         index = json.loads((self.line / "carreaux.json").read_text())
         self.assertEqual({kind: set(found) for kind, found in index.items()},
                          {kind: {p.stem for p in (self.data / name).iterdir()} for kind, name in (("tiles", "carreaux"), ("far", "lointain"))})
-        self.assertTrue(self.make()[0].startswith("tiles: 0 built, "))
+        self.assertTrue(self.make().startswith("tiles: 0 built, "))
 
     def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
         (self.data / "carreaux/941_6308.json").write_text('{"format":')
