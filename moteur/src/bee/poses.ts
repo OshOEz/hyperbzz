@@ -83,7 +83,7 @@ function coffee(t: number, wish: Wish): BodyPose {
   return {
     ...POSES.sleep.at(t, wish), torso: [0.04 + 0.02 * Math.sin(1.4 * t), 0, 0], head: [mix(0, 0.16, lift), 0.28 * look - 0.12 * lift, 0.04 * look],
     antennaL: [0.06 * Math.sin(1.4 * t), 0, 0], antennaR: [0.06 * Math.sin(1.4 * t - 0.6), 0, 0],
-    armR: [between([-0.5, -0.6, 0.5], [-0.25, 0.1, 1]), between([0.15, 0.15, 1], [0.35, 0.75, 0.75])],
+    armR: [between([-0.5, -0.6, 0.5], [-0.25, -0.1, 1]), between([0.15, 0.15, 1], [0.35, 0.6, 0.85])],
   };
 }
 

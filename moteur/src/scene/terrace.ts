@@ -22,7 +22,7 @@ function* boards(): Generator<Box> {
   for (let i = 0; i < planks; i++) yield [(LEFT + RIGHT) / 2, FLOOR - 0.03, AHEAD + (i + 0.5) * step, RIGHT - LEFT, 0.06, step - 0.025, WOOD[(i * 7) % 3]];
   for (const x of [LEFT + 0.1, RIGHT - 0.1]) {
     yield [x, FLOOR - 0.13, (AHEAD + BACK) / 2, 0.12, 0.14, BACK - AHEAD, DARK];
-    for (const z of [AHEAD + 0.15, BACK - 0.15]) yield [x, FLOOR - 20, z, 0.16, 40, 0.16, DARK]; // the stilts: shortcut: 40 m, over a deeper valley they hang; the model will have its own
+    for (const z of [AHEAD + 0.15, BACK - 0.15]) yield [x, FLOOR - 20.1, z, 0.16, 40, 0.16, DARK]; // the stilts: shortcut: 40 m, over a deeper valley they hang; the model will have its own
   }
   // The wall of the chalet, on the side away from the view, with its door and its window.
   for (let i = 0; i < 8; i++) yield [LEFT, FLOOR + 0.19 + i * 0.38, (AHEAD + BACK) / 2, 0.1, 0.38, BACK - AHEAD, WALL[i % 2]];
@@ -73,7 +73,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   for (const mesh of [boxes, window, empties]) { mesh.castShadow = mesh !== window; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh); }
 
   /** The cup she holds. The bee carries it, and shows it when she drinks. */
-  const cup = new Mesh(cupShape(true), china);
+  const cup = new Mesh(cupShape(true).rotateY(Math.PI), china); // the handle on the side of her hand, clear of her face
   cup.castShadow = true; cup.frustumCulled = false;
 
   // Steam: a particle system without any work for the processor. Each wisp rises from the cup, spreads and fades, then starts again.
