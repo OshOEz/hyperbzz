@@ -284,7 +284,8 @@ le solde lu n'est pas expliqué.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
-Aucune de ces questions ne bloque les images en cours. Une à la fois :
+Aucune de ces questions ne bloque la 3D du lot 1, en cours. Le oui à la 3D du combat et le style de
+l'armure Bricolo sont en sections 6 et 7. Une à la fois :
 
 1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.

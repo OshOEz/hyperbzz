@@ -613,8 +613,8 @@ pollen, rubans de vent.
 ### Lot 2 : l'ordre, et ce qu'on sacrifie
 
 1. Les 38 modèles du combat, tout de suite (décision d'OshOEz du 2026-12-26) : les cinq armures,
-   ensemble par ensemble, le lance-dards et les adversaires. Le casque Garde de la Ruche, fait au
-   lot 0, en fait partie.
+   ensemble par ensemble, le lance-dards et les adversaires. Le casque Garde de la Ruche en
+   fait partie : celui du lot 0 est remplacé par une nouvelle image (C1 bis), à passer en 3D.
 2. Les 63 accessoires, pas encore lancés : sport, pieds, casques, voyage et France, puis les
    autres catégories.
 

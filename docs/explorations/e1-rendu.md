@@ -1,7 +1,8 @@
 # E1 : le rendu WebGPU de three.js tient-il sur téléphone ?
 
-Date : 2026-12-26. Statut : essai construit et vérifié sur ordinateur, **mesure sur téléphone à
-faire**. La question reste donc ouverte.
+Date : 2026-12-26. Statut : **oui sur un iPhone récent, en WebGPU** : l'essai complet y tient
+60 images par seconde. La question reste ouverte pour l'appareil le plus ancien visé, et la mesure
+par technique reste à faire.
 
 L'essai est jetable. Il est dans `explorations/e1-rendu/` ; la page à publier est
 `explorations/e1-rendu/site/`. Les choix de contenu et de réglage sont des choix de l'agent.
@@ -18,6 +19,41 @@ budget. Le banc augmente donc le nombre de pixels jusqu'à faire baisser la cade
 chaque technique coupée et remise sous cette charge. Les coûts obtenus servent à classer les
 techniques entre elles ; la ligne « Départ » donne la fluidité réelle. Un écart de moins de 1 ms est
 à prendre comme du bruit.
+
+## Première mesure sur téléphone (2026-12-26)
+
+Relevé copié par la page et envoyé par OshOEz, après 5 minutes de vol selon lui.
+
+| Donnée | Valeur |
+|---|---|
+| Moteur | WebGPU, le vrai : la page le lit dans `renderer.backend.isWebGPUBackend` |
+| Appareil | iPhone, iOS 18.7 annoncé, vue web de l'application Claude (pas Safari) |
+| Écran | 390 × 743 points, densité 3 |
+| Cadence | 60 i/s ; 17,0 ms de médiane ; 17,0 ms au p95 |
+| Charge | 382 493 triangles ; 137 appels de dessin ; 1,50 Mpx, le plafond de la page |
+| Techniques actives | Les neuf actives par défaut : champs, arbres, vent, rivière, flow map, brouillard, ombres, nuages, particules. Bloom et GTAO sont coupés |
+| Mesure par technique | **Pas lancée** |
+
+Deux déductions de l'agent sur l'appareil :
+
+- le modèle exact n'est pas connu ; 390 points de large correspondent aux iPhone 12, 13 ou 14 ;
+- la version d'iOS est sans doute 26 ou plus : WebGPU n'est livré que depuis Safari 26, et depuis
+  cette version l'identifiant du navigateur
+  [n'annonce plus la vraie version du système](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/).
+
+Ce que cette mesure dit (analyse de l'agent) :
+
+1. Le diorama tient la cadence de l'écran sur cet iPhone, en WebGPU. Le relevé porte sur les
+   10 dernières secondes : la cadence moyenne arrondie à 60 et un p95 égal à la médiane laissent
+   place à quelques images en retard au plus, sur environ 600.
+2. Elle ne dit pas la marge qui reste : la synchronisation verticale plafonne la cadence à 60 Hz.
+   Seule la mesure par technique la donnera. Elle monte la résolution « en charge » et lit les temps
+   CPU, et GPU si l'appareil les fournit.
+3. Elle ne dit rien d'un téléphone Android, d'un appareil plus ancien, ni du repli WebGL2 sur
+   téléphone.
+4. L'[assemblage](assemblage-valensole.md) est dans le même ordre de grandeur : 340 000 triangles de
+   médiane au format téléphone, 211 000 à 623 000 selon le point de vue. C'est bon signe, mais il
+   n'a pas été mesuré lui-même.
 
 ## Ce que l'essai contient
 
@@ -62,11 +98,13 @@ Charge selon le point de vue : 200 000 à 530 000 triangles et 70 à 240 appels 
 
 ## Ce qui n'est pas vérifié
 
-- La fluidité, la chauffe et le coût de chaque technique : aucune mesure n'a de sens sur cette
-  machine. C'est la question E1 elle-même.
-- L'accès à WebGPU depuis la page une fois publiée, et le comportement sous Safari et Firefox.
-- La présentation WebGPU à l'écran : elle fait tomber ce Chromium, même avec un simple cube. L'image
-  a été relue depuis une texture.
+- Le coût de chaque technique, la marge restante et la chauffe : aucune mesure n'a de sens sur cette
+  machine, et le premier relevé sur téléphone ne les donne pas.
+- La fluidité ailleurs que sur cet iPhone : Android, appareil plus ancien, repli WebGL2.
+- Le comportement sous Safari et Firefox. L'accès à WebGPU depuis la page publiée est vérifié
+  dans l'application Claude sur iPhone seulement.
+- La présentation WebGPU à l'écran sur ordinateur : elle fait tomber ce Chromium, même avec un
+  simple cube. L'image a été relue depuis une texture.
 - Le pincement à deux doigts et le plein écran, écrits mais jamais essayés sur un vrai écran tactile.
 
 ## Le relief

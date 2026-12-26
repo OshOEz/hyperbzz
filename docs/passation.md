@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, banc lancé par OshOEz sur son téléphone, mesures attendues. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, images du combat faites, leur 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, images du combat faites, leur 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
@@ -54,11 +54,12 @@ Il a notamment choisi autre chose que la recommandation de l'agent pour le vent 
 
 ## Prochaine action
 
-**OshOEz envoie les mesures du banc E1**, qu'il a lancé sur son téléphone le 2026-12-26 : mesures
-attendues. Le banc est sur la
-[page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le mode d'emploi est au
-début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que ces
-mesures manquent.
+**OshOEz lance la mesure par technique du banc E1 sur son téléphone** : sur la
+[page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq), « Mesures », puis
+« Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les mesures ». Son
+premier relevé donne 60 i/s en WebGPU, plafonnés par l'écran : il ne dit pas la marge qui reste.
+Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
+[document E1](explorations/e1-rendu.md).
 
 Ensuite, il regarde les huit planches du combat et dit lesquels passent en 3D (570 crédits
 estimés pour tous, avant reprises). Il tranche aussi le style de l'armure Bricolo, plus réaliste
@@ -131,9 +132,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
-- **Aucun résultat sur un vrai téléphone n'est connu** : ni pour le rendu (banc E1 lancé, mesures
-  attendues), ni pour l'abeille, ni pour la géolocalisation. Le reste a été vu dans un
-  Chromium sans écran, en rendu logiciel.
+- **Sur un vrai téléphone, seul l'essai E1 a été mesuré**, sur un iPhone récent en WebGPU, sans la
+  mesure par technique. Ni Android, ni un appareil plus ancien, ni l'abeille, ni l'assemblage, ni
+  la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu logiciel.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
