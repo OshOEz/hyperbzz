@@ -128,20 +128,27 @@ if (options['perte-gpu']) {
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
   };
+  /** Slides to a place, and looks at it. */
+  const visit = async (page, km, name) => {
+    await page.evaluate((to) => { const slider = document.querySelector('#bench input'); slider.value = to; slider.dispatchEvent(new Event('change')); }, km);
+    await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
+    await ready(page);
+    await seen(page, name);
+  };
   for (const screen of Object.keys(SCREENS)) {
-    let page; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
+    let page, crash; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
     for (let km = 0; km < length / 1000 - 1; km += every) {
       const name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
       try {
-        if (page) {
-          await page.evaluate((to) => { const slider = document.querySelector('#bench input'); slider.value = to; slider.dispatchEvent(new Event('change')); }, km);
-          await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
-          await ready(page);
-        } else page = await open(screen, { km });
-        await seen(page, name);
+        if (page) await Promise.race([crash, visit(page, km, name)]); else {
+          page = await open(screen, { km });
+          crash = new Promise((_, fail) => page.once('crash', () => fail(new Error('the page crashed')))); // or its next call would wait for ever
+          crash.catch(() => {});
+          await Promise.race([crash, seen(page, name)]);
+        }
       } catch (error) { // a page that dies is a failure, but not the end of the visit
         problems.push(`${name}: ${error.message}`);
-        await page?.context().close().catch(() => {});
+        page?.context().close().catch(() => {}); // not waited for: a dead page may never answer
         page = undefined;
       }
     }

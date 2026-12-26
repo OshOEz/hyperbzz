@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon` ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -22,9 +22,11 @@ du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-
 Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
 `outils/check.mjs`. Depuis le lot 4, sa page dessine l'abeille en vol sur les 6 derniers kilomètres, avec
 les carreaux chargés au fil du vol. Pour l'ouvrir : `npm ci`, puis `npm run dev`. `?page=mesure` ouvre la
-page de mesure ; `?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
+page de mesure, et `?page=mesure&km=120` l'ouvre au kilomètre 120 ; son curseur va ensuite partout, de Lyon à Valensole.
+`?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
 Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
-sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2 seulement.
+sans adresse particulière ; elle porte maintenant 1 207 fichiers de paysage, plus que les 511 d'une page hébergée. Vérifié
+sous Chromium sans écran, en WebGL 2 seulement.
 
 ### La mesure du moteur
 
@@ -60,6 +62,31 @@ premier dessin oriente vers le système ; un carreau nommé est une piste, pas u
 « Aucun carreau » n'exclut pas non plus tout travail de carreau : une image qui ne fait que retirer un carreau libère ses
 tampons et refait l'index du relief lointain, et sa ligne dit quand même « aucun carreau ». Ce coût n'est pas mesuré.
 
+### La ligne entière
+
+Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là, avec 179 carrés de relief lointain : 88 Mo de JSON,
+fabriqués le 2026-12-26 en 3 h 54, avec une seule erreur du service (HTTP 502). `python3 fabrique/make.py carreaux
+lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et trois corrections faites à la
+main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
+
+- **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
+  écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
+  en a besoin.
+- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, au départ d'une vue posée : au format téléphone,
+  135 vues sur 3 179 passent 450 000 triangles, au pire 745 639 au kilomètre 185,3 (Orange) et 711 102 au kilomètre 93 (Valence) ;
+  les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
+  au kilomètre 93,4 et 202 appels.
+- **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
+  kilomètre 105, au format téléphone : 21 lieux dessinés sur 22, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
+  kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
+  établie. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés : à relancer sur une machine libre.
+- **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
+  59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
+  ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
+  suffit donc pas** : il faut aussi alléger les trois carreaux complets, dont les routes, les arbres proches et leur ombre. Rien n'est changé :
+  ni le budget, ni les données. Leviers proposés, dans `moteur/src/build/` : au niveau 1, toits plats et petits bâtiments laissés de
+  côté ; au niveau 0, moins de triangles par arbre proche ; et un seuil `fullTiles` à 2 en ville.
+
 ### Le voyage et la démonstration
 
 Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
@@ -70,8 +97,8 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 - « Vent de face » : le vent enregistré à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
   d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
 - « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
-- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls ont un
-  décor, la page montre la ligne vue du dessus.
+- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls avaient un
+  décor au lot 5, la page montre la ligne vue du dessus.
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
   ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
   29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
@@ -223,7 +250,7 @@ Deux décisions d'OshOEz :
 - ajouter la commande « Tube » au mode vision, garder son réglage sur l'appareil, et capturer les deux états.
 
 Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, environ 1 028 carreaux, 4 h 20 de machine et
-60 Mo de JSON (estimations).
+60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
 
@@ -233,20 +260,20 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
    « Copier les mesures » et les coller ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
-   sans rechargement. **À faire avant le lot 6** ;
+   sans rechargement ;
 2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
    l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
    l'application Claude ;
 3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-5. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
+5. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
 La fusion de la PR #4 attend aussi son accord.
 
-**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 5 (le socle, la ligne,
-les carreaux des 6 derniers kilomètres, le moteur au fil du vol, le voyage calculé) sont faits ; la suite est dans le
-[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), et le lot 6 attend la nouvelle mesure sur l'iPhone et la question P1. Si la mesure passe sous les
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 6 (le socle, la ligne,
+les carreaux, le moteur au fil du vol, le voyage calculé, toute la ligne) sont faits ; la suite est dans le
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Avant le lot 7, alléger les villes au niveau 1 (« La ligne entière »). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
@@ -291,7 +318,7 @@ qu'aucune réponse ne vient.
 
 | # | Question | Recommandation | À trancher avant |
 |---|---|---|---|
-| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6 |
+| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6, fait avec cette hypothèse |
 | P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
 | P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
@@ -370,7 +397,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   quantité de mémoire. La vue la
   plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
   relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 5 faits. Les coûts d'hébergement sont un ordre de
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 6 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
