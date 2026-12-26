@@ -21,8 +21,10 @@ meilleur. Pas besoin de savoir comment la construire.
 
 1. Pour tout changement qui dépasse une correction, ouvre d'abord une issue et attends un
    retour : tu évites de travailler sur quelque chose qui ne sera pas retenu.
-2. Une PR fait une seule chose et explique laquelle.
-3. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
+2. Pars de la branche `dev` et ouvre ta PR vers `dev`. La branche `main` est la version en
+   production : seul le mainteneur y fusionne `dev`.
+3. Une PR fait une seule chose et explique laquelle.
+4. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
    ou refuser une PR qui s'écarte des orientations.
 
 ## Ce à quoi tu pourras contribuer
