@@ -1,4 +1,4 @@
-import { WebGPURenderer } from 'three/webgpu';
+import { Vector2, WebGPURenderer } from 'three/webgpu';
 import { BUDGET } from './budget.ts';
 
 export async function createRenderer(canvas: HTMLCanvasElement): Promise<{ renderer: WebGPURenderer; backend: 'webgpu' | 'webgl2' }> {
@@ -11,6 +11,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<{ rende
 
 export function fitToWindow(renderer: WebGPURenderer): void {
   if (!innerWidth || !innerHeight) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt(BUDGET.pixels / (innerWidth * innerHeight))));
-  renderer.setSize(innerWidth, innerHeight, false);
+  const ratio = Math.min(devicePixelRatio, Math.sqrt(BUDGET.pixels / (innerWidth * innerHeight))), { x, y } = renderer.getSize(new Vector2());
+  if (x === innerWidth && y === innerHeight && renderer.getPixelRatio() === ratio) return; // a phone that turns says so several times, and each setting empties the canvas
+  renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio);
 }
