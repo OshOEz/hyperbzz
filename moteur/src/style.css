@@ -18,7 +18,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-[data-view=vision] :is(.band, .sheet) { display: none; }
+[data-view=vision] :is(.band, .sheet), [data-view=tunnel] nav a { display: none; }
 
 /* A value: a touch says where it comes from. */
 .value { min-width: 2.75rem; min-height: 2.75rem; margin: 0; padding: 0; border: 0; background: none; text-align: left; font-variant-numeric: tabular-nums; }
@@ -53,7 +53,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .icon .honey { fill: var(--honey); }
 .gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
 .gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
-.sheet a { justify-self: start; display: flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+:is(.sheet, nav) a { justify-self: start; display: flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 
 /* The edge of the map: a graduated frame, with the coordinates in its margin. */
 .margin { position: fixed; z-index: -1; top: 0; bottom: 0; display: grid; place-items: center; box-sizing: border-box; width: 0.95rem; margin: 0; border: 0 solid var(--ink); background: linear-gradient(var(--paper) 0 0) 0 / calc(100% - 4px) no-repeat, repeating-linear-gradient(var(--ink) 0 2rem, var(--paper) 2rem 4rem); }
@@ -65,6 +65,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 /* The buttons, in both views. */
 nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; }
 nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+nav a { position: absolute; right: 0; bottom: calc(100% + 0.5rem); padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); white-space: nowrap; } /* on paper, whatever the landscape behind */
 nav #vision { background: var(--honey); }
 nav #tube { display: flex; align-items: center; gap: 0.5rem; }
 nav #tube i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }

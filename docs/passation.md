@@ -81,7 +81,8 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
 carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
-translucide et ses anneaux, « Crédits » ouvre les sources et les licences.
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
+deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|

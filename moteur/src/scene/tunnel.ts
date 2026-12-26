@@ -1,7 +1,7 @@
 // The tube she flies in: a translucent wall and its rings. It follows the turns of the line and needs nothing of the landscape.
 import { BackSide, CylinderGeometry, DoubleSide, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, RingGeometry, type Node } from 'three/webgpu';
 import { color, float, fract, fwidth, max, mix, positionGeometry, positionLocal, positionView, smoothstep, uniform, uv, vec3 } from 'three/tsl';
-import { origin, yawOf, type Pose } from '../camera.ts';
+import { BANK, origin, REACH, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { View } from './scene.ts';
 
@@ -47,6 +47,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
   return {
     group,
     get phase(): number { return phase.value; },
+    get bend(): number { return bend.value; },
     /**
      * `speed`: km/h over the ground. `dt`: seconds since the last picture. The rings follow the time of the picture and not the clock of the
      * journey: a day played thirty times too fast would turn them into a flicker (choix de l'agent). In real time both are the same.
@@ -55,7 +56,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
       group.visible = view !== 'vision';
       closed.value = view === 'tunnel' ? 1 : 0;
       if (!calm) phase.value = scrolled(phase.value, speed, dt);
-      bend.value = -pose.bank / 2.6 / 40; // see poseAt: her bank is 2.6 times her turn over 40 m
+      bend.value = -pose.bank / BANK / (2 * REACH); // back from her bank to the turn of the line
       group.position.set(pose.x - origin.x, pose.z, origin.y - pose.y);
       group.quaternion.setFromEuler(turn.set(pose.pitch, yawOf(pose), 0));
     },

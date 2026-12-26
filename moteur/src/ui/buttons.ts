@@ -17,6 +17,8 @@ export function createButtons(texts: Texts, openCredits: () => void): { readonly
   };
   let outside = false, tube = remembered();
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
+  // The sky, the clouds and the wind of the landscape are weather too: the licence wants the link beside them. In the tunnel view the deck has its own.
+  nav.append(Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') }));
   add('credits', openCredits);
   const wall = add('tube', () => { tube = !tube; remember(tube); }), look = add('vision', () => { outside = !outside; });
   wall.setAttribute('role', 'switch');
