@@ -15,6 +15,7 @@ retouchée : alvéoles des évents éclaircies, tache de l'abdomen effacée.
 | `e6-squelette/site/modeles/` | Trois abeilles, le robot Méca (`meca-robot-t3`, dessin original) et l'Exo en corps entier (`exo-robot-t3`, dessin original), avec le squelette maison |
 | `assemblage/site/modeles/` | Copie de deux abeilles de `e6-squelette` |
 | `beta-semi-realiste/site/modeles/` | Copie d'une abeille de `e6-squelette`, `abeille-r3a-athlete-t3` |
+| `e9-combat/site/modeles/` | Copies de `abeille-r3a-athlete-t3` (de `e6-squelette`) et de trois adversaires de `e6-atelier` : `adv-frelon-t3`, `adv-frelon-artilleur`, `adv-reine` |
 
 Les abeilles rejetées et la peluche de l'atelier n'y sont que pour comparaison.
 
