@@ -3,7 +3,8 @@
 Date : 2026-12-26. Statut : essai construit et vérifié sans téléphone ; **à jouer par OshOEz sur un
 téléphone**. Sans cela, aucune des questions de geste n'est tranchée.
 
-Passe 2, le même jour : le duel mis en scène (section 12). Les règles du rythme n'ont pas changé.
+Passe 2, le même jour : le duel mis en scène (section 12). Passe 3 : deux modes de plus, pour voir le
+combat (section 13). Les règles du rythme n'ont pas changé.
 
 Les règles jugées sont celles du
 [document de règles](../superpowers/specs/2026-12-26-hyperbzz-regles-design.md), sections 8 et 10.2.
@@ -27,10 +28,15 @@ https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1.
 
 ## 2. Essayer en cinq minutes
 
-1. Ouvrir la page, « Lancer l'embuscade », jouer deux combats sans rien régler.
-2. « Réglages », « Compenser mon retard », rejouer. Puis « Vol libre » : les cinq anneaux avec
-   Manette, Glisser et Toucher.
-3. « Réglages », « Copier les mesures », et coller le texte dans la conversation.
+1. Ouvrir la page. Au-dessus de « Lancer l'embuscade », trois boutons choisissent le mode : « Rythme »
+   (la passe 2, inchangée), « Enchaîne puis regarde », « Gestes ».
+2. Jouer une embuscade dans chaque mode, dans cet ordre. Dans les deux nouveaux, le pouce va n'importe
+   où : toucher, trois touchers vite, glisser de côté, vers le haut, vers le bas.
+3. « Réglages », « Copier les mesures », et coller le texte dans la conversation : chaque ligne d'une
+   embuscade porte le nom de son mode.
+4. S'il reste du temps : « Compenser mon retard », puis « Vol libre » avec Manette, Glisser et Toucher.
+
+La page privée citée plus haut montre encore la passe 2, tant qu'elle n'est pas republiée.
 
 | Capture, 390 × 844 | Ce qu'elle montre |
 |---|---|
@@ -40,6 +46,11 @@ https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1.
 | [duel-palier](../../explorations/e9-combat/captures/duel-palier.jpg) | Duel : combo de 3, la caméra monte et penche |
 | [duel-mort](../../explorations/e9-combat/captures/duel-mort.jpg) | Duel : un frelon éclate, la caméra passe au suivant |
 | [duel-manque](../../explorations/e9-combat/captures/duel-manque.jpg) | Duel : un coup reçu, elle est projetée en vrille |
+| [passe3-enchaine-saisie](../../explorations/e9-combat/captures/passe3-enchaine-saisie.jpg) | « Enchaîne puis regarde », la saisie : quatre gestes dans le tiers bas, les corps au ralenti |
+| [passe3-enchaine-impact](../../explorations/e9-combat/captures/passe3-enchaine-impact.jpg) | La lecture : un uppercut critique, quatre images sur 210 ms, rien par-dessus |
+| [passe3-enchaine-final](../../explorations/e9-combat/captures/passe3-enchaine-final.jpg) | Quatre Parfait : le cinquième coup, puis la saisie suivante |
+| [passe3-gestes-postures](../../explorations/e9-combat/captures/passe3-gestes-postures.jpg) | « Gestes » : garde haute, au-dessus, ouvert, il attaque |
+| [passe3-gestes-impact](../../explorations/e9-combat/captures/passe3-gestes-impact.jpg) | « Gestes » : un uppercut qui passe, le cercle autour du frelon |
 | [combat](../../explorations/e9-combat/captures/combat.jpg) | Mise en scène fixe (passe 1). Deux cercles : le plein pour la lame, le pointillé pour le dard |
 | [reine](../../explorations/e9-combat/captures/reine.jpg) | Mise en scène fixe : la Reine, ses zones réparties sur elle |
 | [couchee](../../explorations/e9-combat/captures/couchee.jpg) | L'énergie à zéro : elle se pose et se couche |
@@ -187,6 +198,20 @@ réel : sur une machine chargée, le robot manque des cercles et il faut le rela
 - En vol « Toucher », le repère du lieu se dessine par-dessus l'abeille quand elle y arrive.
 - Elle prend de la hauteur au-dessus d'un arbre au lieu de le contourner.
 
+Passe 3 :
+
+- « Enchaîne puis regarde » : une embuscade sans faute dure **63 s au lieu de 32**, et non 30.
+- « Enchaîne puis regarde » : le cinquième coup déborde de sa demi-seconde. Le frelon éclate pendant que
+  la saisie suivante apparaît ; le premier cercle met encore plus d'une seconde à se fermer.
+- « Enchaîne puis regarde » : quand le quatrième coup abat un frelon, elle rejoint le suivant au ralenti,
+  pendant la saisie. Le cadrage bouge alors derrière la piste des gestes.
+- « Gestes » : en quatrième vague, une posture nouvelle ne se voit que 475 ms avant son battement.
+- « Gestes » : après un frelon abattu, elle file vers le suivant et le cercle peut se fermer en route. La
+  posture se lit mal à cet instant.
+- « Gestes » : le cercle suit le frelon qui monte ou redescend, donc il se déplace en se fermant.
+- « Gestes » : une esquive du côté du frelon la fait passer devant lui environ 0,3 s.
+- Un coup reçu peut la couper au bord de l'image pendant quelques images.
+
 ## 10. Non vérifié
 
 - **Tout ce qui se sent** : le geste, la fatigue du pouce, la lisibilité des cercles en plein soleil,
@@ -195,6 +220,11 @@ réel : sur une machine chargée, le robot manque des cercles et il faut le rela
   donner la nausée. Aucun humain ne l'a essayé.
 - **Le duel en mouvement** : il a été regardé sur des images arrêtées, jamais en temps réel. Le son
   d'impact n'a pas été écouté.
+- **Les deux modes de la passe 3, sur un vrai téléphone et avec un vrai pouce** : la part de gestes mal
+  lus, l'arrivée d'un glissé contre les gestes du téléphone, la fatigue, la lisibilité des postures en
+  mouvement, le plaisir de regarder. Tout a été joué par un doigt simulé, qui connaît la réponse.
+- **La passe 3 en temps réel** : regardée sur des images arrêtées. Le son de la parade n'a pas été écouté.
+  Le coût du rendu des deux modes n'a pas été mesuré à part.
 - **Le téléphone** : cadence d'images, retard réel du toucher, son (le bouton silencieux d'un iPhone
   peut le couper), Safari, Firefox.
 - **La page chez l'hébergeur** : créée, pas ouverte depuis un téléphone. Le bouton « Copier » y est
@@ -214,6 +244,19 @@ réel : sur une machine chargée, le robot manque des cercles et il faut le rela
    les règles ?** La mise en scène : l'image et le signe concordent, mais la règle est à réécrire. La
    zone : rien à réécrire, mais elle peut frapper au contact sous un signe de dard. Je recommande la
    mise en scène.
+
+Passe 3 :
+
+7. **Quel mode garder ?** « Rythme » : le plus court et déjà réglé, mais l'œil reste sur les cercles.
+   « Enchaîne puis regarde » : on voit tout le combat, mais on joue la moitié du temps et l'embuscade
+   double. « Gestes » : on joue et on regarde à la fois, mais il y a cinq gestes et trois postures à
+   apprendre. Je recommande d'essayer « Gestes » en premier : c'est le seul qui répond à la remarque sans
+   couper le jeu. Le téléphone peut renverser cet avis.
+8. **Si « Enchaîne puis regarde » plaît, combien de temps ?** Le garder à une minute, ou passer de quatre
+   vagues à deux pour revenir à 30 secondes ? Je recommande deux vagues.
+9. **Si « Gestes » plaît, laisser plus de temps pour lire la posture ?** Avec « Pause entre deux cercles »
+   à 200 ms, il reste 675 ms en quatrième vague au lieu de 475, et l'embuscade s'allonge d'environ sept secondes. Je
+   recommande de l'essayer si la quatrième vague paraît injuste.
 
 ## 12. Passe 2 : le duel mis en scène
 
@@ -305,3 +348,135 @@ combat est joué par un doigt simulé, une image toutes les 16,7 ms, sans dépen
 - Avec « Moins de mouvement », roulis et secousse restent à 0 et le champ de vision à 60°.
 - Le centre de l'abeille ne sort jamais de l'image, et il y a autant de frelons à l'écran que dans les règles.
 - `rhythm.js` n'est pas modifié. Les tableaux de la section 4 ressortent identiques.
+
+## 13. Passe 3 : voir le combat
+
+Remarque d'OshOEz après la passe 2 : « comme c'est en même temps on voit rien du combat ». Ses trois idées :
+enchaîner d'abord et regarder ensuite, ajouter des balayages, donner aux gestes la forme des coups. La
+passe 3 ajoute donc **deux modes** à côté du premier. Rien n'est retiré, et `rhythm.js` n'est pas modifié.
+
+| Mode | Où va l'œil | Ce qu'il coûte |
+|---|---|---|
+| Rythme | Sur les cercles, en bas | On ne voit pas l'échange |
+| Enchaîne puis regarde | Sur la piste, puis sur le combat | Le combat devient un tour par tour : on agit sur une piste, puis on regarde. Un échange dure 6,5 s en première vague, 6 s en moyenne ; une embuscade sans faute en demande dix, donc une minute et non trente secondes |
+| Gestes | Sur le frelon, tout le temps | Cinq gestes et trois postures à apprendre ; un petit écran peut faire mal lire un pouce ; les glissés concurrencent les gestes du téléphone |
+
+### 13.1 Les gestes
+
+Un **gesture recogniser** (`site/js/gestures.js`), sans dessin, nourri des positions du doigt.
+
+| Geste | Lu quand | Coup |
+|---|---|---|
+| Toucher | Moins de 12 px et moins de 250 ms | Direct |
+| Trois touchers | Le troisième arrive en 600 ms au plus | Rafale, trois petits coups |
+| Glissé de côté | 48 px en 300 ms au plus, l'axe dominant l'emporte | Balayage, un coup de pied tournant |
+| Glissé vers le haut | Idem | Uppercut, le frelon s'envole |
+| Glissé vers le bas | Idem | Piqué, il est plaqué vers le sol |
+
+Un toucher qui commence à moins de 24 px des bords gauche et droit, ou de 40 px du bas, est laissé au
+téléphone. Choix de l'agent :
+
+- **L'instant jugé est celui où le doigt se pose**, comme en « Rythme » : les écarts restent comparables.
+  Pour une rafale, c'est le premier des trois touchers.
+- Un glissé est lu dès 48 px, sans attendre que le doigt se lève.
+- Le balayage part du côté où va le pouce, et pousse le frelon de ce côté.
+- Clavier : espace pour toucher, flèches pour glisser.
+
+La trace du pouce reste 150 ms : un trait pour un glissé, un point pour un toucher.
+
+### 13.2 « Enchaîne puis regarde »
+
+**La saisie** : quatre battements, corps à 15 % de leur vitesse (**slow motion**), image assombrie de
+34 %. Quatre signes dans le tiers bas, chacun avec son cercle qui se resserre. Les instants, la tolérance
+et le jugement sont ceux de `rhythm.js`. Un mauvais geste est un Raté noté « mauvais geste », même s'il
+est à l'heure.
+
+**La lecture** (**input buffering** : les quatre gestes sont gardés, puis joués) : quatre coups, un par
+battement, puis une demi-seconde. Ni piste, ni message, ni bouton : l'énergie, le combo et le score seulement.
+
+| Jugement | Ce qu'on voit |
+|---|---|
+| Parfait | Coup critique : hit stop de 100 ms, recul d'environ 1,7 fois celui d'un Bien, éclair blanc |
+| Bien | Coup normal : hit stop de 50 ms, sans éclair |
+| Raté | Le frelon pare, étincelles blanches, puis il rend le coup. 3 points d'énergie, comme avant |
+| Quatre Parfait | Un cinquième coup : elle se replie, puis traverse en vrille, dard en avant. Hit stop de 180 ms, plongée et roulis de caméra, FOV kick |
+
+Choix de l'agent :
+
+- **Les règles s'appliquent quand le coup porte**, pas quand le geste est fait : l'énergie baisse et le
+  frelon tombe au moment où on le voit.
+- Le cinquième coup est un spectacle : ni dégât ni point de plus, sinon les modes ne se comparent plus.
+  Un frelon abattu par le quatrième coup attend le cinquième pour éclater.
+- **Le tirage** ne donne jamais trois fois de suite le même signe. Chaque frelon double les chances de deux
+  gestes : balayage et piqué pour celui de mêlée, uppercut et direct pour l'artilleur, rafale et piqué
+  pour la Reine.
+- Le balayage a un seul signe, une flèche double : les deux côtés comptent.
+- Une rafale est reconnue au troisième toucher. Sur un signe « rafale », un seul toucher attend donc 600 ms
+  avant d'être un Raté.
+- L'objectif et les éclats gardent la vitesse réelle pendant le ralenti ; seuls les corps ralentissent.
+
+### 13.3 « Gestes »
+
+Le cercle se ferme **autour du frelon**, à sa place et à sa taille dans la scène. Sa posture dit ce qui passe.
+
+| Posture | Ce qu'on voit | Ce qui passe |
+|---|---|---|
+| Garde haute | Buste loin en arrière, dard levé | Balayage, piqué |
+| Au-dessus | 1,55 m plus haut, tête en bas | Uppercut |
+| Ouvert | Affaissé, il tangue | Tout ; une rafale y vaut trois coups |
+| Il attaque | Il recule, tremble et rougeoie ; cercle rouge | Un glissé : c'est une esquive, dans le sens du pouce |
+
+- Un coup bloqué au bon moment compte « Bien » : le combo monte, sans aucun dégât. Le relevé le note
+  « bloqué », troisième raison à côté de « mauvais instant » et « mauvais geste ».
+- Une esquive à l'heure ne coûte rien. Le frelon est ouvert au battement suivant.
+- Le réglage « Aides » retire le signe au-dessus du frelon.
+
+Choix de l'agent :
+
+- Un coup qui passe la garde ou la hauteur fait chanceler le frelon : il est ouvert au battement suivant.
+  Le rythme devient « lire, percer, frapper fort ».
+- Sur une garde, l'uppercut est bloqué aussi ; au-dessus, tout sauf l'uppercut.
+- Il attaque tous les quatre à six battements, et reste ouvert ensuite, esquivé ou non.
+- Toucher pendant son attaque est un Raté « mauvais geste » : le coup part, le sien aussi.
+- Le coup porte 90 ms après la lecture du geste. Une rafale donne son premier coup au premier toucher, les
+  deux autres au troisième.
+- Un geste commencé à l'heure est attendu jusqu'au bout, sans décaler les cercles suivants.
+
+### 13.4 Pour qui ne peut pas viser un instant
+
+Les commandes de la section 7 marchent dans les deux modes :
+
+- **Tempo large** : 0,3 s de tolérance, cercles plus lents. La lecture garde le battement normal. Une
+  embuscade sans faute dure 105 s en « Enchaîne puis regarde », 80 s en « Gestes ».
+- **Sans chrono** : seul l'ordre des gestes compte dans « Enchaîne puis regarde » ; dans « Gestes », le
+  geste fait avant l'instant part seul au bon moment. Jamais « Parfait », donc jamais de cinquième coup.
+- « Toucher n'importe où » est toujours vrai ici.
+
+« Gestes » reste le plus exigeant : il faut aussi lire une posture. Un joueur qui ne peut pas glisser n'y
+arrive pas ; « Rythme » reste fait pour lui.
+
+**« Moins de mouvement »** : un seul cadrage, sans secousse, sans roulis, sans recul d'objectif, sans trace
+du pouce. Le ralenti s'enclenche d'un coup. Le frelon suivant vient à la place du précédent. Il reste un
+éclair par coup, soit 2,1 par seconde au plus avec les réglages de départ ; le cinquième coup en ajoute un,
+ce qui atteint trois sur une seconde sans les dépasser.
+
+### 13.5 Le relevé
+
+Par mode : échanges, battements, compte de chaque geste lu, Parfait, Bien, Raté, et les raisons. Une ligne
+de total par mode, sur la page et dans le texte copié.
+
+### 13.6 Ce qui est vérifié
+
+- **Sans navigateur** (`node outils/check.mjs`, 38 tests) : chaque ligne du tableau des gestes, la
+  diagonale, le glissé lent, deux touchers puis une pause ; quatre jugements donnent les quatre bonnes
+  issues ; le tableau des postures ; une rafale vaut trois coups sur un frelon ouvert ; le même score que
+  « Rythme » pour les mêmes jugements ; des embuscades entières tirées au hasard.
+- **Dans un Chromium sans écran, 390 × 844, repli WebGL2** : douze embuscades entières, par événements de
+  pointeur datés sur l'horloge de l'essai, sans faute, avec des fautes, « Moins de mouvement », la Reine
+  et les deux commandes assistées. Aucune erreur. Caméra immobile et mêmes scores avec « Moins de
+  mouvement ». Puis le choix du mode et quelques gestes par de vrais événements tactiles.
+- **« Rythme » n'a pas bougé** : comparé à la passe 2 sur les mêmes tirages, mêmes instants, mêmes écarts,
+  même score. En « Duel », caméra, abeille et frelons sont identiques image par image.
+
+Une embuscade sans faute par le doigt simulé : 32 s en « Rythme » (30 battements), 63 s en « Enchaîne puis
+regarde » (40 battements, dix échanges), 37 s en « Gestes » (39 battements).
