@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
-import type { Line } from '../../../commun/line.ts';
+import { pointAt, type Line } from '../../../commun/line.ts';
 import { decodeFar, decodeTile, tileKey, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
 import { follow, frame, origin, poseAt, rebase } from '../camera.ts';
 import { farIndex, strideAt } from '../scene/far.ts';
 import { SHADOW } from '../scene/sky.ts';
-import { wantedTiles } from '../stream.ts';
+import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE } from './ground.ts';
 import { ROW_STEP, rowShapes } from './crops.ts';
 import { buildTile, detailOf, meshShown, type BuiltTile, type Shape } from './index.ts';
@@ -85,8 +85,8 @@ const available = new Set(Object.keys(index.tiles)), far = Object.keys(index.far
 const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
 const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 1000; // drawn in every view: her body and wings; dome, clouds, pollen
 
-/** What one picture draws from `s`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. */
-function wanted(s: number, width: number, height: number): { triangles: number; calls: number } {
+/** What one picture draws from `s`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. `held`: the tiles on show, when not those wanted. */
+function wanted(s: number, width: number, height: number, held?: Wanted[]): { triangles: number; calls: number } {
   const pose = poseAt(line, s), camera = new PerspectiveCamera(60, 1, 1, 90_000), frustum = new Frustum(), ball = new Sphere();
   rebase(pose.x, pose.y); frame(camera, width, height); follow(camera, pose, 0); camera.updateMatrixWorld();
   frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -98,7 +98,7 @@ function wanted(s: number, width: number, height: number): { triangles: number; 
     // the shadow map looks down from 69°: a square seen almost from above
     if (casts && Math.max(Math.abs(ball.center.x - focus.x), Math.abs(ball.center.z - focus.z)) < SHADOW.reach * 1.1 + r) { sum.triangles += count; sum.calls++; }
   };
-  const tilesThere = wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
+  const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
   for (const { key, level } of tilesThere) {
     const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
     for (const m of tile.meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
@@ -120,4 +120,22 @@ test('the heaviest view of the six kilometres stays in budget', () => {
 test('and so do its draw calls', () => {
   const views = everyHundredMetres().map(s => Math.max(...[PHONE, DESKTOP].map(([w, h]) => wanted(s, w, h).calls)));
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
+});
+test('the phone stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
+  const PREPARED = 2000; // milliseconds from an order to its tile
+  const ordered: { at: number; tile: Wanted }[] = [], stream = new TileStream<Wanted, { wanted: Wanted }>({ order: tile => ordered.push({ at: clock, tile }), raise: tile => ({ wanted: tile }), compile: async () => {}, show() {}, free() {} });
+  let clock = 0, most = 0, full = 0;
+  for (let s = START - 200; s < line.length; s += 3.5) {
+    const { x, y } = pointAt(line, Math.max(s, START)), before = [...stream.held.values()];
+    clock += 500; // 3.5 m at 25 km/h
+    while (ordered.length && ordered[0].at + PREPARED <= clock) stream.answer(ordered.shift()!.tile);
+    stream.update(wantedTiles(x, y, available), clock);
+    await new Promise(done => setImmediate(done));
+    if (s < START) continue;
+    const held = [...stream.held.values()].map(tile => tile.wanted);
+    full = Math.max(full, held.filter(tile => tile.level === 0).length);
+    if (Math.round((s - START) / 3.5) % 6 === 0 || before.length !== held.length || before.some((tile, i) => tile.wanted !== held[i])) most = Math.max(most, wanted(s, 390, 651, held).triangles); // the page of a phone held upright
+  }
+  assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
+  assert.ok(most > 300_000 && most <= BUDGET.triangles, String(most));
 });
