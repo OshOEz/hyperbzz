@@ -31,8 +31,9 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 ## Règles du dépôt
 
 - Le dépôt est public. N'y écris aucun nom de personne ni détail personnel : le mainteneur
-  est désigné par son identifiant GitHub, OshOEz. Seule exception, décidée par OshOEz le
-  2026-12-26 : les auteurs d'études cités dans les bibliographies des documents de recherche.
+  est désigné par son identifiant GitHub, OshOEz. Deux exceptions, décidées par OshOEz le
+  2026-12-26 : les auteurs d'études cités dans les bibliographies des documents de recherche ;
+  le nom et le sigle de Nobori Partners, pour le pack d'accessoires à ses couleurs.
 - Les documents sont en français, avec tous leurs accents. Le code et ses commentaires sont
   en anglais.
 - Aucun texte affiché au joueur n'est écrit en dur : tout passe par les fichiers de
