@@ -19,6 +19,12 @@ CC BY 4.0. Mention à garder : « Générés avec Meshy, puis modifiés ». Son 
 aucun squelette ni aucune animation de Meshy n'est dans ce dépôt. Détail dans
 [`moteur/public/modeles/SOURCES.md`](moteur/public/modeles/SOURCES.md).
 
+## Polices
+
+Sofia Sans Condensed (© 2019 The Sofia Sans Project Authors) et Gentium Book Plus (© 2003-2023 SIL International, noms réservés
+« Gentium » et « SIL ») ne sont pas sous CC BY 4.0 : elles gardent leur licence, la SIL Open Font License 1.1. Les textes de
+licence et l'origine de chaque fichier sont dans [`moteur/public/polices/`](moteur/public/polices/SOURCES.md).
+
 ## Marques
 
 Les marques ne sont pas sous licence CC BY 4.0. Le sigle de Nobori Partners
