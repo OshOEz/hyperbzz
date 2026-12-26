@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lot 1 (le socle) fait sur `feat/ligne-lyon` |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle) et 2 (le tracé et la ligne, 318 km) faits sur `feat/ligne-lyon` |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -203,7 +203,7 @@ qu'aucune réponse ne vient.
 
 | # | Question | Recommandation | À trancher avant |
 |---|---|---|---|
-| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance, 305 km | Le lot 6 |
+| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6 |
 | P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
 | P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
@@ -278,14 +278,17 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   les commandes de vol sont au lot 14 du plan, d'après E9.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
-- **Le plan du premier chantier** : ni lu par OshOEz, ni commencé. Les coûts d'hébergement sont un ordre de
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 et 2 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : les calculs des explorations supposent une ligne droite Paris → Lyon →
-  Valensole. Le plan prend un tracé par le Rhône puis la Durance, 305 km au lieu de 232 : une hypothèse,
-  mesurée sur des lignes brisées entre villes, pas encore dessinée.
+  Valensole, 232 km depuis Lyon. Le lot 2 l'a dessiné par le Rhône puis la Durance : 318 km, sol au plus
+  haut à 592 m. C'est une hypothèse, à confirmer par OshOEz (question P1). Pour en changer : modifier
+  `referentiel/lignes/lyon-valensole/trace.json`, puis `python3 fabrique/make.py ligne lyon-valensole`.
+- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR. Les lignes
+  électriques et les grues n'ont pas été regardées.
 - **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
 - **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui
   le citent.

@@ -1,0 +1,31 @@
+// A line is one point every 100 m, plus its very end. Lambert-93 metres, heading in degrees from true north.
+export type LinePoint = { s: number; x: number; y: number; z: number; lon: number; lat: number; heading: number };
+export type Line = { id: string; version: number; length: number; points: LinePoint[] };
+// s: where she enters it; at: where she passes closest
+export type Place = {
+  s: number; at: number; kind: 'commune' | 'water' | 'relief' | 'building'; name: string | null;
+  department?: string; population?: number; width?: 15 | 50; drop?: number; height?: number; nature?: string;
+};
+
+export function pointAt({ points }: Line, s: number): LinePoint {
+  let low = 0, high = points.length - 1;
+  if (s <= points[low].s) return points[low];
+  if (s >= points[high].s) return points[high];
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (points[mid].s <= s) low = mid; else high = mid;
+  }
+  const a = points[low], b = points[high], t = (s - a.s) / (b.s - a.s);
+  const mix = (from: number, to: number) => from + (to - from) * t;
+  const turn = ((b.heading - a.heading + 540) % 360) - 180; // the short way, across north too
+  return {
+    s, x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), lon: mix(a.lon, b.lon), lat: mix(a.lat, b.lat),
+    heading: (a.heading + turn * t + 360) % 360,
+  };
+}
+
+export function communeAt(places: Place[], s: number): Place {
+  const entered = places.filter(p => p.kind === 'commune' && p.s <= s);
+  if (!entered.length) throw new Error(`no commune entered at ${s} m`);
+  return entered.reduce((last, p) => (p.s >= last.s ? p : last));
+}

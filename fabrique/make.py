@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Builds the published data from IGN services.
+
+    python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
+    python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
+
+Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second.
+"""
+import argparse, json, math, sys
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from fabrique.ign import RAW
+from fabrique.line import KM, STEP, flight_heights, places, resample, surface
+
+CLEAR, SLOPE = 5.5, 0.15
+
+
+def dumps(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def rows(values):
+    """One object per line: a changed place is a one-line diff in git."""
+    return "[\n" + ",\n".join(map(dumps, values)) + "\n]"
+
+
+def make_line(name, control):
+    folder = ROOT / "referentiel/lignes" / name
+    trace = json.loads((folder / "trace.json").read_text())
+    line = resample(trace["points"], 100)
+    top = surface(line)
+    for point, z in zip(line, flight_heights(line, top)):
+        point["z"] = round(z, 2)
+    check(line, top)
+    found = places(line)
+    length = line[-1]["s"]
+    (folder / "ligne.json").write_text(
+        f'{{"id":{dumps(trace["id"])},"version":{dumps(trace["version"])},"length":{length},"points":{rows(line)}}}\n')
+    (folder / "lieux.json").write_text(rows(found) + "\n")
+    kinds = [p["kind"] for p in found]
+    print(f"{name}: {length / KM:.1f} km, flight {min(p['z'] for p in line):.0f} to {max(p['z'] for p in line):.0f} m, "
+          + ", ".join(f"{kinds.count(k)} {k}" for k in dict.fromkeys(kinds)))
+    if control:
+        RAW.mkdir(exist_ok=True)
+        (RAW / "controle.svg").write_text(picture(trace, line, top, found))
+        print(RAW / "controle.svg")
+
+
+def check(line, top):
+    """The line as the game reads it: a straight flight between two rounded points."""
+    for i, (a, b) in enumerate(zip(line, line[1:])):
+        gap = b["s"] - a["s"]
+        assert abs(b["z"] - a["z"]) / gap <= SLOPE + 0.01 / gap, f"too steep at {a['s']} m"
+        for k in range(100 // STEP):
+            z = a["z"] + (b["z"] - a["z"]) * min(1, k * STEP / gap)
+            assert z - top[i * 100 // STEP + k] >= CLEAR - 0.01, f"too low at {a['s'] + k * STEP} m"
+
+
+def picture(trace, line, top, found):
+    """The route from above, its profile and its places, along the same kilometres."""
+    blue, orange, aqua, ink, soft, rule = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e7e7e7"
+    left, wide, length = 560, 1000, line[-1]["s"]
+    x0, y1 = min(p["x"] for p in line), max(p["y"] for p in line)
+    scale = 840 / (y1 - min(p["y"] for p in line))
+    mx, my = lambda p: 40 + (p["x"] - x0) * scale, lambda p: 70 + (y1 - p["y"]) * scale
+    px, high = lambda s: left + s / length * wide, (max(top) // 100 + 1) * 100
+    pz = lambda z: 430 - z / high * 360
+    path = lambda dots: "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in dots)
+    text = lambda x, y, words, more="": f'<text x="{x:.1f}" y="{y:.1f}" fill="{soft}" {more}>{escape(words)}</text>'
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 950" width="1600" height="950" font-family="sans-serif" font-size="13">'
+           f'<rect width="100%" height="100%" fill="#fff"/><text x="40" y="34" font-size="20" fill="{ink}">'
+           f'{escape(trace["id"])} : {length / KM:.1f} km, vol entre {min(p["z"] for p in line):.0f} et {max(p["z"] for p in line):.0f} m</text>']
+    svg.append(f'<path d="{path((mx(p), my(p)) for p in line)}" fill="none" stroke="{blue}" stroke-width="2"/>')
+    towns = [min(line, key=lambda p: abs(p["lon"] - lon) + abs(p["lat"] - lat)) | {"name": n} for lon, lat, n in trace["points"] if n]
+    for p in towns:
+        svg.append(f'<circle cx="{mx(p):.1f}" cy="{my(p):.1f}" r="4" fill="{blue}" stroke="#fff" stroke-width="2"/>' + text(mx(p) + 9, my(p) + 4, p["name"]))
+    for z in range(0, int(high) + 1, 100):
+        svg.append(f'<path d="M{left},{pz(z):.1f}h{wide}" stroke="{rule}"/>' + text(left - 8, pz(z) + 4, f"{z} m", 'text-anchor="end"'))
+    svg.append(f'<path d="{path([(left, pz(0)), *((px(min(i * STEP, length)), pz(z)) for i, z in enumerate(top)), (left + wide, pz(0))])}Z" fill="#bdbdbd"/>')
+    svg.append(f'<path d="{path((px(p["s"]), pz(p["z"])) for p in line)}" fill="none" stroke="{blue}" stroke-width="1.5"/>')
+    svg.append(text(left, 56, "Bleu : altitude de vol. Gris : sol, arbres et toits, le plus haut sur 20 m de large."))
+    for i, p in enumerate(towns):
+        svg.append(f'<path d="M{px(p["s"]):.1f},70V430" stroke="{soft}" stroke-dasharray="2 4"/>'
+                   + text(px(p["s"]), 450 + 15 * (i % 2), p["name"], 'text-anchor="middle"'))
+    lanes = (("commune", "Communes : habitants, échelle logarithmique", blue, lambda p: math.log10(1 + p["population"]) / 6),
+             ("water", "Eau : plus de 50 m en grand, de 15 à 50 m en petit", aqua, lambda p: p["width"] / 50),
+             ("relief", "Dénivelé du sol dans le kilomètre, 200 m et plus en plein", orange, lambda p: min(1, p["drop"] / 200)),
+             ("building", "Bâtiments à moins de 500 m : nature remarquable en grand, plus de 30 m en petit", soft, lambda p: 1 if "nature" in p else 0.4))
+    for i, (kind, title, color, share) in enumerate(lanes):
+        base = 580 + 105 * i
+        mine = [p for p in found if p["kind"] == kind]
+        svg.append(text(left, base - 66, f"{title} ({len(mine)})") + f'<path d="M{left},{base}h{wide}" stroke="{rule}"/>')
+        svg += [f'<path d="M{px(p["at"]):.1f},{base}v{-55 * share(p):.1f}" stroke="{color}" stroke-width="1.5"/>' for p in mine]
+    svg += [text(px(s), 915, f"{s // KM} km", 'text-anchor="middle"') for s in range(0, int(length) + 1, 50 * KM)]
+    svg.append(text(left, 940, "Données transformées : IGN (RGE ALTI®, MNH LiDAR HD, BD TOPO®, ADMIN EXPRESS), Licence Ouverte 2.0. Sans caution de l'IGN."))
+    return "\n".join(svg) + "\n</svg>\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", choices=["ligne"])
+    parser.add_argument("name", help="folder under referentiel/lignes/")
+    parser.add_argument("--controle", action="store_true", help="also draw bruts/controle.svg")
+    asked = parser.parse_args()
+    make_line(asked.name, asked.controle)

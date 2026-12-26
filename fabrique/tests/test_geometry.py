@@ -1,0 +1,34 @@
+import math
+import unittest
+
+from fabrique.geometry import clip_line, inside, lambert93, meet, simplify
+
+
+class Geometry(unittest.TestCase):
+    def test_lambert93_finds_its_control_points(self):
+        self.assertLess(math.dist(lambert93(3, 46.5), (700000, 6600000)), 0.01)  # origin of EPSG:2154
+        self.assertLess(math.dist(lambert93(5.98, 43.84), (939628, 6309077)), 5)  # E2, section 9
+
+    def test_clip_line_cuts_at_the_edges_and_splits(self):
+        self.assertEqual(clip_line([(-5, 5), (5, 5), (15, 5)], 10, 10), [[(0, 5), (5, 5), (10, 5)]])
+        self.assertEqual(clip_line([(2, -1), (2, 1), (4, 1), (4, -1)], 10, 10), [[(2, 0), (2, 1), (4, 1), (4, 0)]])
+        self.assertEqual(len(clip_line([(2, 5), (2, 15), (4, 15), (4, 5)], 10, 10)), 2)
+        self.assertEqual(clip_line([(-5, 5), (-1, 5)], 10, 10), [])
+
+    def test_simplify_keeps_corners_only(self):
+        self.assertEqual(simplify([(0, 0), (5, 0.1), (10, 0), (10, 10)], 0.5), [(0, 0), (10, 0), (10, 10)])
+
+    def test_meet_gives_the_share_of_the_first_segment(self):
+        self.assertAlmostEqual(meet((0, 0), (10, 0), (4, -1), (4, 1)), 0.4)
+        self.assertIsNone(meet((0, 0), (10, 0), (12, -1), (12, 1)))
+        self.assertIsNone(meet((0, 0), (10, 0), (0, 1), (10, 1)))
+
+    def test_inside_honours_holes(self):
+        rings = [[(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)], [(4, 4), (6, 4), (6, 6), (4, 6), (4, 4)]]
+        self.assertTrue(inside((2, 2), rings))
+        self.assertFalse(inside((5, 5), rings))
+        self.assertFalse(inside((12, 5), rings))
+
+
+if __name__ == "__main__":
+    unittest.main()

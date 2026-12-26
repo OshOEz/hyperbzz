@@ -20,5 +20,16 @@ titulaire : voir [MODELES.md](explorations/MODELES.md).
 
 ## Données tierces
 
-Les tronçons sont fabriqués à partir de données publiques. Leurs sources et leurs
-obligations de citation seront listées ici dès que la première donnée sera intégrée.
+Les tronçons, la ligne et ses lieux sont fabriqués à partir de données publiques de l'IGN, sous
+[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab). Si tu les
+reprends, garde ces mentions. Données transformées par Hyperbzz ; l'IGN ne cautionne pas ce projet.
+
+| Donnée | Producteur | Sert à |
+|---|---|---|
+| RGE ALTI® | IGN | Tracé, altitude de vol, dénivelés |
+| MNH LiDAR HD | IGN | Altitude de vol au-dessus des arbres et des toits |
+| BD TOPO® | IGN | Cours d'eau, plans d'eau, bâtiments |
+| ADMIN EXPRESS COG | IGN | Communes et population |
+
+Les dates d'édition sont dans [`referentiel/SOURCES.md`](referentiel/SOURCES.md). Le tronçon d'essai de
+l'exploration E3 a [ses propres sources](explorations/e3-troncon/SOURCES.md).

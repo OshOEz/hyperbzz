@@ -1,0 +1,52 @@
+"""IGN public services (Géoplateforme). Raw answers are cached in fabrique/bruts/, which is not in git."""
+import hashlib, json, time, urllib.parse, urllib.request
+from array import array
+from pathlib import Path
+
+RAW = Path(__file__).parent / "bruts"
+AGENT = {"User-Agent": "ign-client/1.0"}  # Python's default agent is refused by some of these services
+
+last_call = 0.0
+
+
+def get(url, name):
+    """Cached GET, at most one request per second. The cache follows the address: another line never reads old answers."""
+    global last_call
+    path = RAW / f"{name}-{hashlib.sha1(url.encode()).hexdigest()[:10]}"
+    if not path.exists():
+        time.sleep(max(0, last_call + 1.1 - time.time()))
+        last_call = time.time()
+        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
+            data, kind = r.read(), r.headers.get_content_type()
+        if kind.endswith("xml"):  # some errors come with status 200
+            raise RuntimeError(f"{name}: {data[:500]!r}")
+        path.parent.mkdir(exist_ok=True)
+        partial = path.with_name(path.name + ".partial")
+        partial.write_bytes(data)
+        partial.rename(path)
+    return path.read_bytes()
+
+
+def grid(layer, x0, y0, w, h, step, half, name):
+    """Float raster, first row = north. half > 0 puts pixel centres on the edges of the rectangle."""
+    cols, rows = round((w + 2 * half) / step), round((h + 2 * half) / step)
+    values = array("f", get(
+        "https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&STYLES=&CRS=EPSG:2154"
+        f"&BBOX={x0 - half},{y0 - half},{x0 + w + half},{y0 + h + half}&LAYERS={layer}"
+        f"&FORMAT=image/x-bil;bits=32&WIDTH={cols}&HEIGHT={rows}", name))
+    assert len(values) == cols * rows, f"{name}: {len(values)} values instead of {cols * rows}"
+    return values
+
+
+def features(layer, where, name):
+    """Every object of a layer that a CQL filter keeps, in Lambert-93. The service sends 5,000 at most per answer."""
+    found = {}
+    while True:
+        page = json.loads(get(
+            "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json"
+            f"&SRSNAME=EPSG:2154&TYPENAMES={layer}&COUNT=5000&STARTINDEX={len(found)}"
+            f"&CQL_FILTER={urllib.parse.quote(where)}", f"{name}-{len(found)}.json"))
+        found |= {f["id"]: f for f in page["features"]}
+        if len(found) >= page["totalFeatures"] or not page["features"]:
+            assert len(found) == page["totalFeatures"], f"{name}: objects lost while paging"
+            return list(found.values())
