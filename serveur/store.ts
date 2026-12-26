@@ -96,6 +96,8 @@ export function openStore(file: string) {
     saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },
     weather: (): { fetchedAt: number; series: WeatherSeries }[] => sql.weather.all().map(row => (
       { fetchedAt: row.fetched_at as number, series: { cell: row.cell as string, start: row.start as number, hours: JSON.parse(row.hours as string) } })),
+    /** A whole copy of the database, while it is in use. The server answers nobody meanwhile. */
+    copyTo: (file: string): void => { db.prepare('VACUUM INTO ?').run(file); },
     close: (): void => db.close(),
   };
 }

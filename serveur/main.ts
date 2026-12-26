@@ -1,9 +1,10 @@
 // Starts the server: `node --env-file=.env serveur/main.ts`. Its settings are described in .env.exemple.
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { Line } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
+import { createBackup } from './backup.ts';
 import { createHttp } from './http.ts';
 import { openSite } from './static.ts';
 import { openStore } from './store.ts';
@@ -22,11 +23,13 @@ if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and
 if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
 
+process.umask(0o077); // the database and its copies: for the user of the service alone
 const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
 const line: Line = JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole/ligne.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
-const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, pace, random: Math.random, line });
+const database = db || 'hyperbzz.sqlite', store = openStore(database), backup = createBackup(store, join(dirname(database), 'sauvegardes'));
+const world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
 const server = createHttp({ store, world, pepper, now, front, site }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
@@ -34,6 +37,7 @@ const server = createHttp({ store, world, pepper, now, front, site }).listen(Num
 /** Real minutes, whatever the speed. The next one starts when this one is over. */
 async function tick(): Promise<void> {
   try { await world.tick(); } catch (error) { console.error(`tick: ${(error as Error).stack}`); }
+  try { backup(Date.now()); } catch (error) { console.error(`backup: ${(error as Error).stack}`); }
   setTimeout(tick, MINUTE);
 }
 void tick();
