@@ -1,0 +1,6 @@
+# Raw downloads and Meshy sources. Meshy's own skeleton may not be republished.
+bruts/
+node_modules/
+rig-meshy*
+# Generated models stay out of git until OshOEz settles their licence and where they live.
+*.glb
