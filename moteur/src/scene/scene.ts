@@ -177,7 +177,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const backstage = new Group();
   let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0;
   scene.add(backstage);
-  const cast = (root: Object3D) => new Promise<void>(done => { casting = { meshes: (root.children as Mesh[]).filter(mesh => mesh.castShadow), done }; });
+  const cast = (root: Object3D) => new Promise<void>(done => {
+    const meshes = (root.children as Mesh[]).filter(mesh => mesh.castShadow);
+    if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
+  });
   const draw = (now: number) => {
     const batch = (casting?.meshes.splice(0, Math.ceil(CASTERS * (now - drawnAt))) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
     for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
