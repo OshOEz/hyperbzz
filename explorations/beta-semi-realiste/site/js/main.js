@@ -3,6 +3,7 @@ import { createWorld } from './world.js';
 import { createRealistic } from './realistic.js';
 import { createBee } from './bee.js';
 import { FrameStats, compare } from './bench.js';
+import { HOURS, T, TECHNIQUES, aimBeams, buildChain, createSkyLight, createTrails } from './techniques.js';
 
 const $ = (id) => document.getElementById(id), query = new URLSearchParams(location.search);
 const PIXEL_BUDGET = matchMedia('(pointer: coarse)').matches ? 1.5e6 : 2.6e6, SPEED = 12; // m/s; a real bee flies at about 7
@@ -12,8 +13,9 @@ const LOOKS = [['facettes', 'Facettes'], ['realiste', 'Semi-réaliste']];
 const VIEWS = { // fixed cameras: [x, height above the ground, z] of the eye and of the point it looks at
   croisiere: {}, rasante: { eye: [262, 1.7, 262], aim: [200, 0.4, 257] }, dessus: { eye: [215, 140, -160], aim: [215, 0, -170] }, touffes: { eye: [262, 6, 262], aim: [217, 0, 240] },
 };
-const state = { paused: false, view: null, look: 'facettes', travelled: START, shown: START, yaw: 0.5, pitch: FOLLOW.pitch, zoom: FOLLOW.zoom, wantedZoom: FOLLOW.zoom, anchor: null };
-let renderer, gpuTimer, world, realistic, bee, camera, pixelScale = 1, building = false;
+const flags = Object.fromEntries(Object.entries(TECHNIQUES).map(([k, t]) => [k, t.on]));
+const state = { hour: 'jour', roll: 0, paused: false, view: null, look: 'facettes', travelled: START, shown: START, yaw: 0.5, pitch: FOLLOW.pitch, zoom: FOLLOW.zoom, wantedZoom: FOLLOW.zoom, anchor: null };
+let renderer, gpuTimer, world, realistic, skyLight, trails, chain = null, bee, camera, pixelScale = 1, building = false;
 
 const fail = (message) => { $('loading').classList.remove('done'); $('loading').firstElementChild.textContent = message; };
 const json = async (name) => { const r = await fetch(`./data/${name}.json`); if (!r.ok) throw new Error(`${name} : ${r.status}`); return r.json(); };
@@ -29,7 +31,7 @@ function follow(dt) {
   const { flight } = world;
   flight.at(state.shown, p0); flight.at(state.shown + 6, p1); flight.at(state.shown + 18, p2);
   forward.subVectors(p1, p0).normalize(); ahead.subVectors(p2, p1).normalize();
-  const turn = Math.atan2(forward.z * ahead.x - forward.x * ahead.z, forward.x * ahead.x + forward.z * ahead.z), roll = state.paused ? 0 : THREE.MathUtils.clamp(turn * 2.6, -0.8, 0.8); // positive to the left
+  const turn = Math.atan2(forward.z * ahead.x - forward.x * ahead.z, forward.x * ahead.x + forward.z * ahead.z), roll = state.roll = state.paused ? 0 : THREE.MathUtils.clamp(turn * 2.6, -0.8, 0.8); // positive to the left
   heading.setFromRotationMatrix(m4.lookAt(forward, ZERO, UP)); // the body follows the path; the lean belongs to the pose
   if (!state.anchor) { bee.group.quaternion.copy(heading); state.anchor = p0.clone(); state.view3 = heading.clone(); }
   bee.group.quaternion.slerp(heading, 1 - Math.exp(-dt * 5)); bee.group.position.copy(p0); bee.update(dt, roll, state.paused);
@@ -54,12 +56,13 @@ function frame(now) {
   timer.update();
   if (building) { last = 0; return; } // the picture waits: its half-built scene must be neither drawn nor counted
   const dt = Math.min(timer.getDelta(), 0.1), start = performance.now(), look = lookSince;
-  follow(dt); world.update(dt, camera, state.anchor); gpuTimer.begin(); renderer.render(world.scene, camera);
+  follow(dt); world.update(dt, camera, state.anchor); aimBeams(camera, world.U); trails.update(camera, state.roll); T.grain.value = state.look === 'realiste' && flags.tramage ? (T.grain.value + 0.61803) % 1 : 0;
+  gpuTimer.begin(); if (chain) chain.render(); else renderer.render(world.scene, camera);
   gpuTimer.end().then((t) => { if (t?.delta > 0 && look === lookSince && now - look > 1500) stats.gpu(t.delta); }, () => {}); // elapsed time between passes, waits included: not the work done
   const { drawCalls, triangles } = renderer.info.render; info = { drawCalls, triangles, mpx: renderer.domElement.width * renderer.domElement.height / 1e6 }; // read right after render(): the counters restart at the next frame
   if (last && now - lookSince > 1500) stats.push(now - last, performance.now() - start); last = now; // the first images after a change pay for it, not for the look
   if (now - shownAt > 1000 && stats.dt.length > 1) {
-    shownAt = now; const s = { ...stats.summary(), ...info }; seen.set(state.look, s); $('chip-fps').textContent = `${s.fps.toFixed(0)} i/s`;
+    shownAt = now; const s = { ...stats.summary(), ...info }; if (!measuring) seen.set(state.look, s); $('chip-fps').textContent = `${s.fps.toFixed(0)} i/s`;
     if (!$('panel').hidden) for (const [id] of LOOKS) if (seen.has(id)) { const q = seen.get(id); [q.fps.toFixed(0), q.median.toFixed(q.median < 100 ? 1 : 0), q.p95.toFixed(q.p95 < 100 ? 1 : 0), q.triangles.toLocaleString('fr'), q.drawCalls].forEach((t, i) => { $(`row-${id}`).cells[i + 1].textContent = t; }); }
   }
 }
@@ -97,37 +100,56 @@ function pick(x, y) { // a fingertip covers more than one pixel: try the centre,
 /* ---------- controls ---------- */
 const status = (text) => { $('status').textContent = text; };
 let switching = Promise.resolve(); // one change at a time: a second tap waits for the first
-function setLook(id) { return (switching = switching.catch(() => {}).then(() => changeLook(id))); }
+const queue = (job) => (switching = switching.catch(() => {}).then(job)), setLook = (id) => queue(() => changeLook(id));
+/** A technique that lives in the materials rebuilds the dressing; the others only touch the chain, a uniform or one mesh. */
+const setTechnique = (name, on) => queue(async () => {
+  flags[name] = on; $(`flag-${name}`).checked = on;
+  if (TECHNIQUES[name].build && realistic) { const old = realistic; realistic = null; world.look = null; old.dispose(); if (state.look === 'realiste') await changeLook('realiste'); }
+  settle();
+});
+const setHour = (id) => queue(async () => { state.hour = id; $('hour').value = id; world.setHour(HOURS[id][1]); settle(); });
+const active = (name) => state.look === 'realiste' && flags[name] && (TECHNIQUES[name].when?.includes(state.hour) ?? true);
+function settle() { // the chain holds only what the look, the hour and the switches ask for
+  const wants = ['post', 'bloom', 'rayons', 'gtao'].map(active).join(); if (wants !== settle.last) { chain?.dispose(); chain = buildChain(renderer, world.scene, camera, active); settle.last = wants; }
+  trails.mesh.visible = active('sillage'); world.sun.shadow.radius = active('pcss') && !TECHNIQUES.pcss.build ? 3.5 : 1;
+  stats.reset(); lookSince = performance.now(); last = 0;
+}
 async function changeLook(id) {
   if (id !== 'facettes' && !realistic) { // built on first use, so that the facets alone cost what they cost before
     building = true; $('busy').hidden = false; await new Promise((r) => setTimeout(r, 60)); const t0 = performance.now();
     try {
-      const built = createRealistic(world); built.group.visible = true; world.plain.visible = false; await renderer.compileAsync(world.scene, camera); realistic = built; state.buildMs = performance.now() - t0;
-    } catch (e) { world.plain.visible = true; throw e; } finally { $('busy').hidden = true; building = false; }
+      const built = createRealistic(world, (name) => flags[name], skyLight); realistic = built; world.look = built; await renderer.compileAsync(world.scene, camera); state.buildMs = performance.now() - t0;
+    } catch (e) { realistic = null; world.look = null; throw e; } finally { $('busy').hidden = true; building = false; }
   }
-  world.look = id === 'facettes' ? null : realistic; state.look = id; $(`look-${id}`).checked = true;
-  stats.reset(); lookSince = performance.now(); last = 0;
+  world.look = id === 'facettes' ? null : realistic; state.look = id; $(`look-${id}`).checked = true; settle();
 }
-const rewind = () => { state.travelled = state.shown = START; state.anchor = null; };
+const rewind = (at = START) => { state.travelled = state.shown = at; state.anchor = null; };
 function setView(id) { state.view = id || null; if (state.view) { if (state.paused) setPaused(false); rewind(); Object.assign(state, FOLLOW, { wantedZoom: FOLLOW.zoom, yaw: 0.5 }); } $('view').value = id; stats.reset(); lookSince = performance.now(); }
 function setPaused(on) {
   if (on && state.view) setView('');
   state.paused = on; $('pause').setAttribute('aria-pressed', on); $('pause').textContent = on ? 'Reprendre' : 'Pause';
   const view = on ? DIORAMA : FOLLOW; state.wantedZoom = view.zoom; state.pitch = view.pitch; if (!on) state.yaw = 0.5;
 }
-let measured = null;
+let measured = null, measuring = false; const notes = []; // what the WebGL2 fallback cannot do
 const report = () => ['Hyperbzz, essai bêta semi-réaliste', `Moteur : ${$('chip-engine').textContent}`, `Appareil : ${navigator.userAgent}`, `Écran : ${innerWidth} × ${innerHeight}, densité ${devicePixelRatio}, image de ${(renderer.domElement.width * renderer.domElement.height / 1e6).toFixed(2)} Mpx`, 'GPU : temps écoulé entre passes, pas un travail.',
+  `Heure : ${HOURS[state.hour][0]}. Techniques actives : ${Object.keys(flags).filter(active).join(', ') || 'aucune'}`, ...(notes.length ? [`Repli : ${notes.join(' ; ')}`] : []),
   ...LOOKS.filter(([id]) => seen.has(id)).map(([id, name]) => `Vu, ${name} : ${line(seen.get(id))}`),
-  ...(measured ? measured.flatMap(({ name, normal, load }) => [`Mesuré, ${name} : ${line(normal)}`, `Mesuré avec 4 fois plus de pixels, ${name} : ${line(load)}`]) : ['Comparaison : pas encore lancée.'])].join('\n');
+  ...(measured ? [...measured.base.map(({ name, s }) => `Mesuré, ${name} : ${line(s)}`), `Au crépuscule, à ${measured.rows[0]?.on.mpx.toFixed(2) ?? '?'} Mpx. technique | i/s sans | i/s avec | ms sans | ms avec | CPU sans | CPU avec | GPU sans | GPU avec | appels sans | appels avec`,
+    ...measured.rows.map(({ id, off, on }) => [id, ...['fps', 'median', 'cpu', 'gpu'].flatMap((k) => [off, on].map((q) => (q[k] === null ? 'n/d' : q[k].toFixed(1)))), off.drawCalls, on.drawCalls].join(' | '))] : ['Comparaison : pas encore lancée.'])].join('\n');
 $('pause').onclick = () => setPaused(!state.paused);
+$('hour').onchange = (e) => setHour(e.target.value);
+for (const [name, { label, when }] of Object.entries(TECHNIQUES)) {
+  const l = document.createElement('label'), box = Object.assign(document.createElement('input'), { type: 'checkbox', id: `flag-${name}`, checked: flags[name], onchange: () => setTechnique(name, box.checked).catch((e) => { console.error(e); status(`Technique impossible : ${e.message}`); }) }); l.append(box, when ? `${label} (${when.map((h) => HOURS[h][0].toLowerCase()).join(' et ')})` : label); $('flags').append(l);
+}
 $('view').onchange = (e) => setView(e.target.value);
 for (const [id] of LOOKS) $(`look-${id}`).onchange = () => setLook(id).catch((e) => { console.error(e); $('look-facettes').checked = true; status(`Habillage impossible : ${e.message}`); });
 $('toggle-panel').onclick = () => { const open = $('panel').hidden; $('panel').hidden = !open; document.body.classList.toggle('panel-open', open); $('toggle-panel').setAttribute('aria-expanded', open); $('toggle-panel').textContent = open ? 'Fermer' : 'Mesures'; resize(); };
 $('compare').onclick = async () => {
-  const before = state.look; $('compare').disabled = true; setView(''); if (state.paused) setPaused(false);
-  try { measured = await compare({ looks: LOOKS, show: setLook, rewind, scale: (k) => { pixelScale = k; resize(); }, stats, counters: () => info, status }); status('Fini. Appuie sur « Copier les mesures ».'); }
+  const before = { look: state.look, hour: state.hour, flags: { ...flags } }, awake = navigator.wakeLock?.request('screen').catch(() => null); measured = { base: [], rows: [] }; $('compare').disabled = true; setView(''); if (state.paused) setPaused(false);
+  measuring = true; // what the bench draws is not what the player has seen
+  try { await compare({ out: measured, techniques: TECHNIQUES, flags: before.flags, hours: HOURS, setHour, setTechnique, show: setLook, rewind, scale: (k) => { pixelScale = k; resize(); }, stats, counters: () => info, status }); status('Fini. Appuie sur « Copier les mesures ».'); }
   catch (e) { console.error(e); status(`Mesure arrêtée : ${e.message}.`); }
-  await setLook(before); $('compare').disabled = false;
+  for (const k in before.flags) if (flags[k] !== before.flags[k]) await setTechnique(k, before.flags[k]); await setHour(before.hour); await setLook(before.look); awake?.then((w) => w?.release()); measuring = false; $('compare').disabled = false;
 };
 $('copy').onclick = async () => { const text = report(); try { await navigator.clipboard.writeText(text); status('Mesures copiées.'); } catch { $('text').hidden = false; $('text').value = text; $('text').select(); status('Copie refusée : le texte est sélectionné ci-dessous.'); } };
 
@@ -142,11 +164,13 @@ try {
   $('chip-engine').textContent = renderer.backend.isWebGPUBackend === true ? 'WebGPU' : 'WebGL2';
   $('stage').append(renderer.domElement); bindTouch(renderer.domElement);
   world = createWorld({ tile, plateau, horizon }); bee = createBee(); world.scene.add(bee.group);
-  camera = new THREE.PerspectiveCamera(56, 1, 1, 90000);
+  camera = new THREE.PerspectiveCamera(56, 1, 1, 90000); camera.layers.enable(1); // layer 1 is what the river does not reflect
   resize(); addEventListener('resize', resize);
   await bee.dress({ model: 'athlete', flat: false, hat: false, boots: false }); follow(0); world.update(0, camera, state.anchor);
   await renderer.compileAsync(world.scene, camera);
+  skyLight = createSkyLight(renderer, world); trails = createTrails(bee.group); world.scene.add(trails.mesh);
+  if (!renderer.backend.isWebGPUBackend) { flags.pcss = false; TECHNIQUES.pcss.build = false; TECHNIQUES.pcss.label = 'Soft shadows : PCF élargi (PCSS impossible en WebGL2)'; $('flag-pcss').nextSibling.data = TECHNIQUES.pcss.label; notes.push('soft shadows par PCF élargi, le PCSS lit la carte d’ombre d’une façon que WebGL2 interdit'); }
   renderer.setAnimationLoop(frame);
   $('loading').classList.add('done');
-  globalThis.essai = { THREE, state, world, bee, renderer, camera, setLook, setView, report, get realistic() { return realistic; }, get info() { return info; } }; // for outils/capture.mjs and the console
+  globalThis.essai = { THREE, state, world, bee, renderer, camera, views: VIEWS, setLook, setView, setHour, setTechnique, flags, settle, get chain() { return chain; }, get switching() { return switching; }, report, get realistic() { return realistic; }, get info() { return info; } }; // for outils/capture.mjs and the console
 } catch (e) { console.error(e); fail(`Le décor n’a pas pu démarrer : ${e.message}`); }

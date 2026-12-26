@@ -419,6 +419,27 @@ technique est une supposition de Claude. Toutes sont « à tester », par l'expl
 Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
 textures, interior mapping.
 
+La troisième passe de l'[essai semi-réaliste](../../explorations/beta-semi-realiste.md) a essayé tout le
+lexique ci-dessus, hors mode combat. Les statuts du premier tableau ne changent pas : ce qui suit vaut
+pour le mode bêta seulement. Ce sont des choix de l'agent, tirés de mesures sur ordinateur ; le téléphone
+n'a pas encore mesuré cette passe.
+
+| Technique | Statut proposé pour le mode bêta |
+|---|---|
+| Flow map, Fresnel, particle system, quaternion rotation, texture splatting, procedural textures, alpha masking | Adoptées par défaut |
+| Image-based lighting | Adoptée par défaut ; ciel filtré (PMREM) refait au changement d'heure seulement |
+| Fractal trees | Adoptée par défaut ; chêne, pin, cyprès, olivier |
+| Interior mapping, emissive | Adoptées par défaut ; fenêtres allumées la nuit |
+| Ambient occlusion cuite aux sommets (baked vertex ambient occlusion) | Adoptée par défaut |
+| Temporal dithering | Adoptée par défaut ; cache les points du dithered LOD cross-fade |
+| Bloom, crepuscular rays, soft shadows (PCSS), planar reflection | À trancher sur téléphone ; éteintes par défaut |
+| Wingtip vortices | À trancher par OshOEz, à l'œil ; coût négligeable |
+| Rayleigh scattering | Perspective aérienne adoptée ; vrai modèle de diffusion écarté pour l'instant |
+| GTAO | Écartée : 60 à 34 i/s sur téléphone (E1) |
+| Displacement mapping | Écartée : invisible à la hauteur de la caméra |
+| Geometry clipmaps | Écartée pour un tronçon d'un kilomètre ; à revoir pour une longue ligne |
+| Wave function collapse | Écartée pour les villages, dont l'IGN donne les vrais bâtiments ; possible pour les façades ou un lieu imaginaire |
+
 Le premier [essai semi-réaliste](../../explorations/beta-semi-realiste.md) (2026-12-26) emploie aussi
 les techniques ci-dessous. L'essai est jetable et aucune décision ne change : le choix des techniques
 et les statuts proposés sont des choix de l'agent, à confirmer quand viendra le mode bêta.
@@ -430,7 +451,7 @@ et les statuts proposés sont des choix de l'agent, à confirmer quand viendra l
 | Analytic row shadow | Ombre des rangs de lavande, sans carte d'ombre | À adopter ; utile aussi aux facettes |
 | Triplanar mapping | Roche des pentes, sans étirement ; lu sur les pentes raides seulement, par dynamic branching | À adopter, limité aux pentes |
 | Alpha to coverage | Bords doux des feuilles et des fleurs découpées | À adopter |
-| Dithered LOD cross-fade | Passage tramé entre deux niveaux de détail : touffes et rangs, arbres simples et détaillés | À adopter ; points visibles à densité 1 |
+| Dithered LOD cross-fade | Passage tramé entre deux niveaux de détail : touffes et rangs, arbres simples et détaillés | À adopter, avec le temporal dithering |
 | Coarse card LOD, vertex inflation along normals | Rangs lointains qui gardent les fleurs et l'épaisseur des touffes | À adopter |
 | Macro variation | Teinte propre à chaque parcelle et bruit à grande échelle, sans donnée de plus | À adopter ; utile aussi aux facettes |
 | Normal transfer | Feuillage éclairé comme un volume | À adopter |

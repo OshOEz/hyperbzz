@@ -1,4 +1,4 @@
-// Headless check: node outils/capture.mjs <url> <folder> <width> <height> '{ "webgpu": false, "shots": [{ "name", "look", "view", "at", "panel", "ui", "wait", "eval" }] }'
+// Headless check: node outils/capture.mjs <url> <folder> <width> <height> '{ "webgpu": false, "shots": [{ "name", "look", "view", "at", "panel", "ui", "wait", "eval", "hour", "flags": { "ibl": false }, "cam": [x, height, z of the eye, then of the aim] }] }'
 // Needs CHROMIUM = path of a Chromium, and the playwright-core of ../e1-rendu (npm install there). Adapted from ../../assemblage.
 // Prints every console message, every error and the live counters. Writes one JPEG per shot.
 import { createRequire } from 'node:module';
@@ -46,7 +46,10 @@ await page.waitForFunction(() => globalThis.essai || document.querySelector('#lo
 for (const shot of await page.evaluate(() => !!globalThis.essai) ? o.shots : []) {
   await page.evaluate(async (s) => {
     const E = globalThis.essai, el = (id) => document.getElementById(id);
+    if (s.hour) await (E.setHour ? E.setHour(s.hour) : E.world.setHour?.(s.hour));
+    for (const [k, on] of Object.entries(s.flags ?? {})) if (E.flags[k] !== on) await E.setTechnique(k, on);
     if (s.look) await E.setLook(s.look);
+    if (s.cam) { E.views.libre = { eye: s.cam.slice(0, 3), aim: s.cam.slice(3) }; s.view = 'libre'; }
     if (s.view != null) E.setView(s.view);
     if (s.at != null) { E.state.travelled = E.state.shown = s.at; E.state.anchor = null; }
     if (s.panel != null && s.panel === el('panel').hidden) el('toggle-panel').click();

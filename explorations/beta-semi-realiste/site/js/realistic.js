@@ -3,12 +3,14 @@
 // docs/explorations/beta-semi-realiste.md.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, attribute, cameraPosition, color, dFdx, dFdy, distance, dot, floor, fract, fwidth, interleavedGradientNoise, ivec2, max, mix, normalize, normalLocal, normalWorldGeometry, positionGeometry,
-  positionLocal, positionWorld, pow, screenCoordinate, select, sin, smoothstep as sstep, step, texture, textureLoad, transformNormalToView, uv, varying, vec2, vec3, vertexColor,
+  Fn, If, abs, attribute, cameraPosition, color, dFdx, dFdy, distance, dot, floor, fract, fwidth, interleavedGradientNoise, ivec2, max, min, mix, normalize, normalLocal, normalWorld, normalWorldGeometry, pmremTexture, positionGeometry,
+  positionLocal, positionWorld, pow, reflector, screenCoordinate, select, sin, smoothstep as sstep, step, texture, textureLoad, transformNormalToView, uv, varying, vec2, vec3, vertexColor,
 } from 'three/tsl';
-import { clamp, lerp, mulberry32 } from './tile.js';
+import { clamp, lerp, mulberry32, smoothstep } from './tile.js';
 import { ROW_CELL, ROW_FADE, ROW_NEAR, ROW_STEP, SEGMENT } from './world.js';
 import { BANK, REACH, landCover, pack } from './cover.js';
+import { PROVENCE, Shape, TREES, V3, fractalTree, hex, tree } from './trees.js';
+import { T, softShadow } from './techniques.js';
 import { flowerTexture, grassCard, grassTexture, herbCard, lavenderCard, leafAtlas, stonyTexture, wheatCard } from './textures.js';
 
 const FIELDS = { // floor = colour seen from afar; rows = 1 when bare earth shows between them; tall, wide = the plant, in metres
@@ -20,57 +22,14 @@ const TUFTS = { // the near ring: per 3.6 m of row, `n` tufts of `cards` alpha-m
   céréales: { card: wheatCard, n: 12, across: 1.05, cards: 3, size: [0.8, 0.98], open: [0, 0.35] },
   aromatiques: { card: herbCard, n: 4, across: 0.15, cards: 7, size: [0.8, 0.62], open: [0.2, 1.0] },
 };
-const RING = 46, RING_FADE = 12, FRINGE = 140, SWELL = 0.27; // metres: tufts end, width of the cross-fade, end of the coarse tufts, thickness the tufts give to a row
-const GRASS_RING = 30, GRASS_STEP = 0.7, TREE_CELL = 125, TREE_FADE = [42, 52];
+const SKY_LIGHT = 1.35; // the drawn sky is darker than a measured one: this brings the shade back to the level it had under the hemisphere light
+const RING = 46, RING_FADE = 12, FRINGE = 90, SWELL = 0.27; // metres: tufts end, width of the cross-fade, end of the coarse tufts, thickness the tufts give to a row
+const GRASS_RING = 30, GRASS_STEP = 0.7, TREE_CELL = 125, FAR_CELL = 250, TREE_FADE = [42, 52];
 const parcel = (i) => ((i + 1) * 0.61803398875) % 1; // one fixed number per field, the same as in the ground shader
-const TREES = { // the tile gives a position and a height, never a species: colours and crowns are the engine's choice
-  feuillu: [{ seed: 3, lobes: 7, crown: [0.4, 0.62, 0.3], leaf: 0.3, low: '#303c22', high: '#7d8b50' }, { seed: 8, lobes: 6, crown: [0.44, 0.58, 0.27], leaf: 0.3, low: '#36452a', high: '#8a9a5c' }],
-  fruitier: [{ seed: 21, lobes: 5, crown: [0.42, 0.62, 0.28], leaf: 0.32, low: '#4a5540', high: '#a3ad84' }],
-  conifère: [{ seed: 13, lobes: 6, crown: [0.34, 0.72, 0.2], leaf: 0.3, needles: true, low: '#24361f', high: '#66803f' }],
-  haie: [{ seed: 2, lobes: 4, crown: [0.62, 0.42, 0.42], leaf: 0.55, shrub: true, low: '#33401f', high: '#7d8c48' }],
-};
-
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), hex = (h) => new THREE.Color(h);
-
-/* ---------- geometry helpers ---------- */
-class Shape { // position, normal, uv, colour and `leaf` (1 = alpha-masked card, 0 = solid wood, 0.5 = opaque foliage)
-  constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.l = []; }
-  add(p, n, [u, v] = [0, 0], c = { r: 1, g: 1, b: 1 }, leaf = 0) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.t.push(u, v); this.c.push(c.r, c.g, c.b); this.l.push(leaf); }
-  /** A square card centred on `at`, facing `face`; `shade(corner)` gives its normal, borrowed from the volume it belongs to. */
-  card(at, face, size, roll, shade, col, [u0, u1]) {
-    const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), face).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), roll)), corner = (x, y) => V3(x * size, y * size, 0).applyQuaternion(q).add(at);
-    for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const p = corner(x, y); this.add(p, shade(p), [lerp(u0, u1, x + 0.5), y + 0.5], col, 1); }
-  }
-  tube(a, b, ra, rb, sides, col) {
-    const axis = b.clone().sub(a).normalize(), s = V3(0, 0, 1).cross(axis); if (s.lengthSq() < 1e-4) s.set(1, 0, 0); s.normalize(); const t = axis.clone().cross(s), at = (k, end) => { const w = (k / sides) * 6.28319, n = s.clone().multiplyScalar(Math.cos(w)).addScaledVector(t, Math.sin(w)); return [n.clone().multiplyScalar(end ? rb : ra).add(end ? b : a), n, [(k / sides) * 2, end ? 1 : 0], col]; };
-    for (let k = 0; k < sides; k++) for (const [i, e] of [[k, 0], [k + 1, 0], [k + 1, 1], [k, 0], [k + 1, 1], [k, 1]]) this.add(...at(i, e));
-  }
-  ball(at, [rx, ry, rz], shade, col, [u, v]) { const g = new THREE.IcosahedronGeometry(1, 0).attributes.position; for (let i = 0; i < g.count; i++) { const p = V3(g.getX(i) * rx, g.getY(i) * ry, g.getZ(i) * rz).add(at); this.add(p, shade(p), [u + g.getX(i) * 0.12, v + g.getY(i) * 0.24], col(p), 0.5); } }
-  done(scale = 1) { const g = new THREE.BufferGeometry(); for (const [name, list, size] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.t, 2], ['color', this.c, 3], ['aLeaf', this.l, 1]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size)); return g.scale(scale, scale, scale); }
-}
-
-/** Leaf cards spread over the lobes of a crown, around a dark core. Normals come from the crown, not from the cards. */
-function tree({ seed, lobes, crown: [rx, cy, ry], leaf, needles, shrub, low, high }, near) {
-  const rnd = mulberry32(seed), s = new Shape(), centre = V3(0, cy, 0), lowC = hex(low), highC = hex(high), bark = hex(needles ? '#8a6248' : '#75675a'), atlas = needles ? [0.5, 1] : [0, 0.5];
-  const balls = Array.from({ length: lobes }, (_, i) => { const a = (i / lobes) * 6.283 * 1.618 + rnd(), up = lerp(-0.45, 0.62, i / Math.max(1, lobes - 1)), out = Math.sqrt(1 - up * up) * 0.52; return { at: V3(Math.cos(a) * rx * out, cy + up * ry, Math.sin(a) * rx * out), r: lerp(0.5, 0.68, rnd()) }; });
-  const shade = (p) => p.clone().sub(centre).multiply(V3(1 / rx, 1 / ry, 1 / rx)).add(V3(0, 0.25, 0)).normalize();
-  if (!shrub) { s.tube(V3(0, -0.05, 0), V3(0.01, cy - ry * 0.35, 0.01), 0.032, 0.02, near ? 7 : 3, bark); if (near) for (const b of balls) s.tube(V3(0, cy - ry * 1.1, 0), b.at, 0.014, 0.005, 4, bark); }
-  const tone = (p, k) => lowC.clone().lerp(highC, clamp((p.y - cy) / (2 * ry) + 0.5 + (rnd() - 0.5) * 0.4, 0, 1)).multiplyScalar(k);
-  // The core closes the gaps between the cards: same leaves, same colour, a little darker since it is inside.
-  const inner = (p) => lowC.clone().lerp(highC, clamp((p.y - cy) / (2 * ry) + 0.5, 0, 1)).multiplyScalar(0.8), middle = [(atlas[0] + atlas[1]) / 2, 0.5];
-  if (near) for (const b of balls) s.ball(b.at, [rx * b.r * 0.6, ry * b.r * 0.6, rx * b.r * 0.6], shade, inner, middle); else s.ball(centre, [rx * 0.8, ry * 0.86, rx * 0.8], shade, inner, middle);
-  const n = near ? (shrub ? 40 : 140) : shrub ? 7 : 11;
-  for (let k = 0; k < n; k++) {
-    const b = balls[k % balls.length], up = near ? 1 - 2 * ((k + 0.5) / n) : lerp(0.9, -0.7, k / (n - 1)), a = k * 2.39996 + rnd() * 0.5, q = Math.sqrt(1 - up * up), dir = V3(Math.cos(a) * q, up, Math.sin(a) * q);
-    const at = near ? b.at.clone().add(dir.clone().multiply(V3(rx * b.r, ry * b.r, rx * b.r))) : centre.clone().add(dir.clone().multiply(V3(rx * 0.72, ry * 0.8, rx * 0.72)));
-    const face = dir.clone().multiplyScalar(near ? 0.7 : 1).add(V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5)).normalize();
-    s.card(at, face, leaf * (near ? lerp(0.75, 1.1, rnd()) : 1.75), rnd() * 6.283, shade, tone(at, lerp(0.8, 1.15, rnd())), atlas);
-  }
-  return s.done();
-}
+const rooted = (tall) => (p) => lerp(0.45, 1, smoothstep(0, 0.8, p.y / tall)); // baked ambient occlusion of a plant standing among its neighbours
 /** A stretch of row as a smooth ridge, pinched between tufts; `bumps` = 0 for the far version. */
 function ridge({ tall, wide }, bumps, seed) {
-  const s = new Shape(), rnd = mulberry32(seed), spans = Math.max(1, bumps * 2), K = [[-0.36, 0], [-0.5, 0.5], [-0.27, 0.92], [0.27, 0.92], [0.5, 0.5], [0.36, 0]], N = [[-1, 0.1], [-0.9, 0.5], [-0.4, 1], [0.4, 1], [0.9, 0.5], [1, 0.1]], keep = bumps ? [0, 1, 2, 3, 4, 5] : [0, 2, 3, 5], arc = K.map(() => 0);
+  const s = new Shape(rooted(tall)), rnd = mulberry32(seed), spans = Math.max(1, bumps * 2), K = [[-0.36, 0], [-0.5, 0.5], [-0.27, 0.92], [0.27, 0.92], [0.5, 0.5], [0.36, 0]], N = [[-1, 0.1], [-0.9, 0.5], [-0.4, 1], [0.4, 1], [0.9, 0.5], [1, 0.1]], keep = bumps ? [0, 1, 2, 3, 4, 5] : [0, 2, 3, 5], arc = K.map(() => 0);
   for (let q = 1; q < 6; q++) arc[q] = arc[q - 1] + Math.hypot((K[q][0] - K[q - 1][0]) * wide, (K[q][1] - K[q - 1][1]) * tall);
   const ring = (i) => { const mid = i % 2, k = bumps ? (mid ? 1 : 0.68) : 0.9, x = (i / spans - 0.5) * SEGMENT * 1.02; return keep.map((q) => [V3(x, K[q][1] * tall * k * (mid ? lerp(0.92, 1.08, rnd()) : 1), K[q][0] * wide * lerp(1, k, 0.7 * K[q][1])), V3(bumps && !mid ? 0.001 : 0, N[q][1], N[q][0]).normalize(), [x, arc[q]]]); };
   const rings = Array.from({ length: spans + 1 }, (_, i) => ring(i));
@@ -79,7 +38,7 @@ function ridge({ tall, wide }, bumps, seed) {
 }
 /** A tuft: cards leaning outwards from one root, lit as a dome. */
 function tuft({ cards, size: [w, h], open: [o0, o1] }, seed) {
-  const s = new Shape(), rnd = mulberry32(seed);
+  const s = new Shape(rooted(h)), rnd = mulberry32(seed);
   for (let k = 0; k < cards; k++) {
     const a = (k / cards) * 6.283 * 1.618 + rnd() * 0.6, lean = lerp(o0, o1, ((k * 7) % cards) / Math.max(1, cards - 1)), out = V3(Math.cos(a), 0, Math.sin(a)), side = V3(-out.z, 0, out.x), up = out.clone().multiplyScalar(Math.sin(lean)).add(V3(0, Math.cos(lean), 0)), root = out.clone().multiplyScalar(0.06 * w), tone = lerp(0.8, 1.15, rnd());
     for (const [x, y] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 0], [0.5, 1], [-0.5, 1]]) { const p = root.clone().addScaledVector(side, x * w).addScaledVector(up, y * h); s.add(p, p.clone().multiply(V3(1.2, 0.5, 1.2)).add(V3(0, 0.55, 0)).normalize(), [x + 0.5, y], { r: tone, g: tone, b: tone }, 1); }
@@ -87,29 +46,35 @@ function tuft({ cards, size: [w, h], open: [o0, o1] }, seed) {
   return s.done();
 }
 
-/** Coarse tufts for one stretch of row, seen from beyond the ring: three long cards leaning around it and two across, with the same flowers. */
+/** Coarse tufts for one stretch of row, seen from beyond the ring: two long cards leaning on each side of it and two across, with the same flowers. */
 function fringe({ size: [w, h], open: [, o1] }, wide) {
-  const s = new Shape(), quad = (at, side, lean, half, repeat, high = h) => { const out = V3(0, 0, 1), up = out.clone().multiplyScalar(Math.sin(lean)).add(V3(0, Math.cos(lean), 0)); for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { const p = side.clone().multiplyScalar(x * half).addScaledVector(up, y * high).add(at); s.add(p, V3(0, 0.55, p.z / wide * 1.4).addScaledVector(side, side.x ? 0 : x * 0.5).normalize(), [(x * 0.5 + 0.5) * repeat, y], undefined, 1); } };
-  for (const k of [-1, 0, 1]) quad(V3(0, 0, k * 0.12 * wide), V3(1, 0, 0), k * o1 * 0.62, SEGMENT / 2, Math.round(SEGMENT / w));
-  for (const [k, tall] of [[-0.37, 0.86], [-0.06, 0.97], [0.21, 0.8]]) quad(V3(k * SEGMENT, 0, 0), V3(0, 0, 1), 0, w * 0.75, 1, h * tall); // uneven, or the rows look like combs
+  const s = new Shape(rooted(h)), quad = (at, side, lean, half, repeat, high = h) => { const out = V3(0, 0, 1), up = out.clone().multiplyScalar(Math.sin(lean)).add(V3(0, Math.cos(lean), 0)); for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { const p = side.clone().multiplyScalar(x * half).addScaledVector(up, y * high).add(at); s.add(p, V3(0, 0.55, p.z / wide * 1.4).addScaledVector(side, side.x ? 0 : x * 0.5).normalize(), [(x * 0.5 + 0.5) * repeat, y], undefined, 1); } };
+  for (const k of [-0.62, 0.62]) quad(V3(0, 0, k * 0.12 * wide), V3(1, 0, 0), k * o1 * 0.62, SEGMENT / 2, Math.round(SEGMENT / w));
+  for (const [k, tall] of [[-0.31, 0.86], [0.13, 0.97]]) quad(V3(k * SEGMENT, 0, 0), V3(0, 0, 1), 0, w * 0.75, 1, h * tall); // uneven, or the rows look like combs
   return s.done();
 }
 
-export function createRealistic(world) {
+let made; // textures and control maps, computed once: a technique that is switched only rebuilds geometry and materials
+/** `on(name)` says which techniques of ./techniques.js to build in; `skyLight` holds the PMREM of the sky. */
+export function createRealistic(world, on, skyLight) {
   const { ground, tile, U, nodes, M, scene } = world, { noise, gust, cloudShadow, skyColour } = nodes, group = new THREE.Group(); scene.add(group); group.visible = false;
   const bytes = (data, format, w, h, filter) => Object.assign(new THREE.DataTexture(data, w, h, format), { magFilter: filter, minFilter: filter === THREE.NearestFilter ? filter : THREE.LinearMipmapLinearFilter, generateMipmaps: filter !== THREE.NearestFilter, needsUpdate: true });
 
   /* ---------- control maps ---------- */
-  const cover = landCover(tile, world.fieldList), { w, d } = cover;
-  const mapA = bytes(pack([cover.paved, cover.path, cover.wood, cover.river]), THREE.RGBAFormat, w, d, THREE.LinearFilter), mapB = bytes(pack([cover.field, cover.dry]), THREE.RGFormat, w, d, THREE.LinearFilter), mapId = bytes(cover.id, THREE.RedFormat, w, d, THREE.NearestFilter);
+  made ??= { cover: landCover(tile, world.fieldList), grassT: grassTexture(), soilT: stonyTexture(512, 1500, [1.2, 9], 5), rockT: stonyTexture(512, 700, [4, 26], 9), flowerT: flowerTexture(), leaves: leafAtlas(), cards: { herbe: grassCard(), ...Object.fromEntries(Object.entries(TUFTS).map(([name, { card }]) => [name, Object.assign(card(), { wrapS: THREE.RepeatWrapping })])) } };
+  const { cover, grassT, soilT, rockT, flowerT, leaves, cards } = made, { w, d } = cover;
+  made.maps ??= [bytes(pack([cover.paved, cover.path, cover.wood, cover.river]), THREE.RGBAFormat, w, d, THREE.LinearFilter), bytes(pack([cover.field, cover.dry]), THREE.RGFormat, w, d, THREE.LinearFilter), bytes(cover.id, THREE.RedFormat, w, d, THREE.NearestFilter)]; const [mapA, mapB, mapId] = made.maps;
   const columns = world.fieldList.length + 1, table = new Float32Array(columns * 2 * 4);
   world.fieldList.forEach(({ name, axis, first }, i) => { const f = FIELDS[name], c = hex(f.floor); table.set([axis[0], axis[1], first, f.tall ?? 0], (i + 1) * 4); table.set([c.r, c.g, c.b, f.rows], (columns + i + 1) * 4); });
   const mapField = Object.assign(new THREE.DataTexture(table, columns, 2, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true });
 
-  const grassT = grassTexture(), soilT = stonyTexture(512, 1500, [1.2, 9], 5), rockT = stonyTexture(512, 700, [4, 26], 9), flowerT = flowerTexture(), leaves = leafAtlas();
-  const lambert = (o) => new THREE.MeshLambertNodeMaterial(o), toEye = distance(U.eye, positionWorld), worldNormal = (n) => transformNormalToView(normalize(n));
+  // Image-based lighting: Lambert materials of the WebGPU renderer ignore scene.environment, so the filtered sky enters as irradiance.
+  const irradiance = (normal) => pmremTexture(skyLight.texture, normal, 1).mul(T.sky.mul(Math.PI)), shade = on('pcss') ? softShadow(world.sun, 0.045) : null, open = attribute('aOpen', 'float');
+  const lambert = (o, baked = null) => { const m = new THREE.MeshLambertNodeMaterial(o); if (on('ibl')) m.lightMapNode = irradiance(normalWorld); if (on('ao') && baked) m.aoNode = baked; if (shade) m.receivedShadowNode = shade; return m; };
+  const toEye = distance(U.eye, positionWorld), worldNormal = (n) => transformNormalToView(normalize(n));
   // Dithered cross-fade: two levels of detail share one screen-space threshold, so that each pixel shows exactly one of them.
-  const grain = interleavedGradientNoise(screenCoordinate.xy), hides = (f) => grain.greaterThanEqual(f), shows = (f) => grain.lessThan(f);
+  // Temporal dithering: T.grain moves at every image, the eye averages the images and the dots disappear.
+  const grain = fract(interleavedGradientNoise(screenCoordinate.xy).add(T.grain)), hides = (f) => grain.greaterThanEqual(f), shows = (f) => grain.lessThan(f);
   const parcelTint = (g) => mix(vec3(0.84, 0.8, 1.24), vec3(1.14, 0.8, 1.12), g); // macro variation: from blue-violet to pink-violet, field by field
   const slopes = (t) => t.rg.sub(0.502).mul(2);
 
@@ -121,7 +86,7 @@ export function createRealistic(world) {
     const turned = vec2(P.x.mul(0.8).sub(P.y.mul(0.6)), P.x.mul(0.6).add(P.y.mul(0.8))); // a second, rotated scale hides the repeats
     const g1 = texture(grassT, P.div(2.1)), g2 = texture(grassT, turned.div(6.7)), e1 = texture(soilT, P.div(3.1)), e2 = texture(soilT, turned.div(11.3));
     const blade = mix(g1.b.mul(g1.a.mul(0.7).add(0.65)), g2.b.mul(g2.a.mul(0.7).add(0.65)), 0.45), stone = mix(e1.b.mul(0.5).add(e1.a.mul(0.75)), e2.b.mul(0.5).add(e2.a.mul(0.75)), 0.4);
-    let c, s; const lay = (mask, colour, slope) => { c = mix(c, colour, mask); s = mix(s, slope, mask); };
+    let c, s, hollow = 1; const lay = (mask, colour, slope) => { c = mix(c, colour, mask); s = mix(s, slope, mask); };
     const gs = slopes(g1).add(slopes(g2).mul(0.6)), es = slopes(e1).add(slopes(e2).mul(0.7));
 
     // Dry July grass, greener in the hollows of the noise and by the river; bare earth shows where the clumps thin out.
@@ -157,6 +122,7 @@ export function createRealistic(world) {
     const own = fract(id.mul(0.61803398875)), soil = earth.mul(mix(vec3(1.12, 1.06, 1.0), vec3(1.02, 0.9, 0.8), own)); // pale or reddish, field by field
     const crop = mix(mix(soil.mul(0.4), f1.rgb.mul(mix(vec3(1), parcelTint(own), step(f1.r, f1.b))).mul(wide.mul(0.5).add(0.75)).mul(blade.mul(0.9).add(0.55)), bed), soil, bare).mul(mix(1, 0.5, shaded.mul(bare)));
     lay(field, crop, mix(gs.mul(0.6), es, bare));
+    hollow = mix(sstep(0.36, 0.02, fv.sub(0.5).abs()).mul(0.6).add(0.4), 0.7, sstep(0.25, 0.8, blur)).oneMinus().mul(rows).mul(field).oneMinus(); // the foot of a row hides the sky from the earth beside it
 
     // Tracks and roads, sharpened from their signed distance.
     const dry = metres(B.g, REACH), path = metres(A.g, REACH).add(ragged.mul(0.3)), paved = metres(A.r, REACH), gravel = mix(color('#c3ae8a'), color('#b09a78'), clump).mul(stone.mul(0.75).add(0.42));
@@ -166,7 +132,7 @@ export function createRealistic(world) {
     lay(sstep(-0.1, 0.1, paved).mul(within), color('#8f8a83').mul(e1.a.mul(0.25).add(0.8)).mul(patch.mul(0.35).add(0.85)), es.mul(0.18));
     lay(sstep(-1.8, -0.2, river.add(ragged.mul(0.6))).mul(within), color('#6d6248').mul(stone.mul(0.9).add(0.2)), es);
 
-    groundMaterial.colorNode = cloudShadow(c);
+    groundMaterial.colorNode = cloudShadow(c); if (on('ao')) groundMaterial.aoNode = hollow;
     groundMaterial.normalNode = worldNormal(N.add(vec3(s.x.negate(), 0, s.y.negate()).mul(0.55)));
   }
 
@@ -178,15 +144,21 @@ export function createRealistic(world) {
       const p = geometry.attributes.position, seen = new Map(), pos = [], nor = [], index = [];
       for (let i = 0; i < p.count; i++) { const id = key(p.getX(i), p.getZ(i)); let at = seen.get(id); if (at === undefined) { at = seen.size; seen.set(id, at); pos.push(p.getX(i), p.getY(i), p.getZ(i)); n.copy(normals.get(id)).normalize(); nor.push(n.x, n.y, n.z); } index.push(at); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(index);
-      group.add(Object.assign(new THREE.Mesh(g, groundMaterial), { castShadow, receiveShadow: castShadow, matrixAutoUpdate: false }));
+      group.add(Object.assign(new THREE.Mesh(g, groundMaterial), { renderOrder: 6, castShadow, receiveShadow: castShadow, matrixAutoUpdate: false }));
     }
   }
 
+  let mirror = null; const banks = []; // points of the river: the mirror is flat, so it is held at the height of the nearest one
   /* ---------- water: the flow map of world.js, a bed seen through it, Fresnel ---------- */
   {
     const { ripple, normal, fresnel, mirrored, foam } = nodes.water, bed = attribute('aBed', 'vec2'), m = new THREE.MeshBasicNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     const pebbles = texture(rockT, P.add(normal.xz.mul(0.35)).div(3.4)), deep = sstep(0, 0.9, bed.x), through = mix(color('#8d7d5a').mul(pebbles.a.mul(0.8).add(0.35)), color('#2f4a3c'), deep.mul(0.8));
-    m.colorNode = cloudShadow(mix(through, color('#cfd8d2'), foam.mul(0.18)).mul(U.light).mul(ripple.x.mul(0.3).add(0.75))).add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel)).add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 220).mul(0.5)));
+    let above = skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z));
+    if (on('reflet')) { // the scene seen from under the water, at half resolution; the ripples bend it
+      mirror = reflector({ resolutionScale: 0.5, bounces: false }); mirror.target.rotation.x = -Math.PI / 2; mirror.uvNode = mirror.uvNode.add(normal.xz.mul(0.06)); group.add(mirror.target); above = mirror.rgb;
+      for (const { geometry } of world.waterMeshes) { const p = geometry.attributes.position; for (let i = 0; i < p.count; i += 9) banks.push(V3(p.getX(i), p.getY(i), p.getZ(i))); }
+    }
+    m.colorNode = cloudShadow(mix(through, color('#cfd8d2'), foam.mul(0.18)).mul(U.light).mul(ripple.x.mul(0.3).add(0.75))).add(above.mul(fresnel)).add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 220).mul(0.5)));
     for (const { geometry } of world.waterMeshes) group.add(Object.assign(new THREE.Mesh(geometry, m), { matrixAutoUpdate: false }));
   }
 
@@ -197,16 +169,43 @@ export function createRealistic(world) {
     const tiles = vertexColor().rgb.mul(vec3(0.72, 0.84, 0.95)).mul(mix(1, tone.mul(0.55).add(0.72).mul(dome.mul(0.22).add(0.85)).mul(sstep(1.0, 0.8, lap).mul(0.4).add(0.6)), far)).mul(texture(noise, P.div(31)).r.mul(0.7).add(0.6));
     const chalk = texture(soilT, vec2(u, positionWorld.y).div(1.7)), stain = texture(noise, vec2(u.div(9), positionWorld.y.div(23))).r, render = vertexColor().rgb.mul(chalk.b.mul(0.16).add(0.78)).mul(stain.mul(0.22).add(0.87));
     const pane = step(wide, 0.13).mul(high).mul(blur), frame = step(wide, 0.155).mul(high).mul(blur), shutter = step(wide, 0.28).mul(high).mul(blur), slats = sin(uv().y.mul(190)).mul(0.1).add(0.95), sash = max(step(wide, 0.008), step(nodes.windows.hole.y.sub(0.53).abs(), 0.008));
-    const wall = mix(mix(mix(render, color('#7f8f96').mul(slats), shutter), color('#d9d2c2'), frame), mix(color('#1d232b').add(skyColour(vec3(along.x, 0.35, along.y)).mul(0.14)), color('#c9c2b2'), sash), pane);
-    m.colorNode = cloudShadow(mix(wall, mix(vertexColor().rgb.mul(0.8).mul(chalk.a.mul(0.3).add(0.75)), tiles, tiled), roof));
+    // Which windows are lit, and in which colour: one number per opening and per wall.
+    const cell = floor(uv()), hash = (k) => fract(sin(dot(vec3(cell, floor(dot(P, along).mul(0.7))), vec3(12.99, 78.23, 37.7).mul(k))).mul(4375.85)), chance = hash(1), lamp = step(0.52, chance).mul(max(T.night, T.dusk.mul(0.6))), warm = mix(color('#ff9a45'), color('#ffd9a0'), hash(1.7));
+    let glass = color('#1d232b'), glow = warm.mul(lamp).mul(1.1);
+    if (on('interieurs')) { // interior mapping: the ray enters a box behind the glass and meets its first wall; no texture, no geometry
+      const { hole } = nodes.windows, ray = normalize(positionWorld.sub(cameraPosition)), go = vec3(dot(ray.xz, across).div(3.4), ray.y.div(2.9), dot(ray.xz, along).negate().div(3.4)), DEPTH = 1.15, safe = (q) => select(q.abs().lessThan(1e-4), 1e-4, q);
+      const tx = step(0, go.x).sub(hole.x).div(safe(go.x)), ty = step(0, go.y).sub(hole.y).div(safe(go.y)), tz = go.z.max(1e-3).reciprocal().mul(DEPTH), t = min(tx, min(ty, tz)), hit = vec3(hole, 0).add(go.mul(t)), back = step(tz, min(tx, ty)), flat = step(ty, min(tx, tz)).mul(back.oneMinus());
+      const paint = mix(vec3(0.62, 0.52, 0.42), mix(vec3(0.5, 0.58, 0.56), vec3(0.72, 0.6, 0.46), hash(2.3)), hash(3.1)), frameOnWall = step(hit.x.sub(0.3).sub(hash(4.7).mul(0.4)).abs(), 0.09).mul(step(hit.y.sub(0.62).abs(), 0.1)), chest = step(hit.y, 0.34).mul(step(hit.x.sub(hash(5.3)).abs(), 0.24));
+      const room = mix(mix(paint.mul(0.8), mix(vec3(0.36, 0.23, 0.14), vec3(0.8, 0.77, 0.7), step(0.5, hit.y)), flat), mix(mix(paint, vec3(0.2, 0.26, 0.3), frameOnWall), vec3(0.28, 0.17, 0.1), chest), back), curtain = step(hash(6.1).mul(0.1).add(0.03), wide).mul(step(0.45, hash(7.7)));
+      const reach = distance(hit, vec3(0.5, 0.86, 0.5)), day = hit.z.mul(-1.7).exp().mul(0.55).mul(U.light); // daylight fades with the depth of the room
+      glass = mix(room.mul(day), vec3(0.62, 0.58, 0.5).mul(U.light).mul(0.5), curtain); glow = mix(room, vec3(0.75, 0.66, 0.5), curtain).mul(warm).mul(lamp).mul(reach.mul(reach).mul(3).add(0.45).reciprocal()).mul(3);
+    }
+    const mirrorSky = skyColour(vec3(along.x, 0.35, along.y)).mul(on('interieurs') ? pow(dot(normalize(positionWorld.sub(cameraPosition)).xz, along).abs().oneMinus(), 3).mul(0.5).add(0.05) : 0.14), open_ = sash.oneMinus().mul(pane);
+    const wall = mix(mix(mix(render, color('#7f8f96').mul(slats), shutter), color('#d9d2c2'), frame), color('#c9c2b2'), pane.mul(sash));
+    m.emissiveNode = glass.mul(on('interieurs') ? 1 : 0.4).add(mirrorSky).add(glow).mul(open_).mul(roof.oneMinus());
+    m.colorNode = cloudShadow(mix(wall.mul(open_.oneMinus()), mix(vertexColor().rgb.mul(0.8).mul(chalk.a.mul(0.3).add(0.75)), tiles, tiled), roof));
     m.normalNode = worldNormal(N.add(vec3(across.x, 0, across.y).mul(sin(t.x.mul(6.2832).add(1.5708)).mul(-0.55).mul(tiled).mul(far))).add(vec3(across.x, 0, across.y).mul(slopes(chalk).x.mul(0.25)).mul(roof.oneMinus())));
     for (const { geometry } of world.solidMeshes) { const g = new THREE.BufferGeometry(); for (const n of ['position', 'color', 'uv']) g.setAttribute(n, geometry.attributes[n]); g.computeVertexNormals(); group.add(Object.assign(new THREE.Mesh(g, m), { castShadow: true, receiveShadow: true, matrixAutoUpdate: false })); }
   }
 
+  /* ---------- displacement mapping: a fine plate under the camera, lifted by the height of the soil texture ---------- */
+  let plate = null; if (on('deplacement')) {
+    const N = 120, STEP = 0.2, half = (N * STEP) / 2, g = new THREE.PlaneGeometry(N * STEP, N * STEP, N, N).rotateX(-Math.PI / 2), m = groundMaterial.clone(), P2 = positionLocal.xz, at = new THREE.Vector3(Infinity, 0, 0), pos = g.attributes.position, flat = pos.clone();
+    const edge = sstep(half, half * 0.6, distance(U.eye.xz, P2)), clods = texture(soilT, P2.div(3.1)).level(1).b.mul(0.09).add(texture(soilT, vec2(P2.x.mul(0.8).sub(P2.y.mul(0.6)), P2.x.mul(0.6).add(P2.y.mul(0.8))).div(11.3)).level(2).b.mul(0.07));
+    Object.assign(m, { colorNode: groundMaterial.colorNode, normalNode: groundMaterial.normalNode, aoNode: groundMaterial.aoNode, lightMapNode: groundMaterial.lightMapNode, positionNode: positionLocal.add(vec3(0, clods.mul(edge).add(0.004), 0)) });
+    const mesh = new THREE.Mesh(g, m); Object.assign(mesh, { frustumCulled: false, receiveShadow: true, matrixAutoUpdate: false, renderOrder: 5 }); group.add(mesh);
+    plate = { follow(x, z) {
+      const cx = Math.round(x), cz = Math.round(z); if (cx === at.x && cz === at.z) return; at.set(cx, 0, cz); mesh.visible = Math.abs(x) < w / 2 - half && Math.abs(z) < d / 2 - half; if (!mesh.visible) return;
+      const n = g.attributes.normal; for (let i = 0; i < pos.count; i++) { const X = flat.getX(i) + cx, Z = flat.getZ(i) + cz, h = ground.height(X, Z), a = ground.height(X + 5, Z) - ground.height(X - 5, Z), b = ground.height(X, Z + 5) - ground.height(X, Z - 5), l = Math.hypot(a, 10, b); pos.setXYZ(i, X, world.drawn(h, X, Z), Z); n.setXYZ(i, -a / l, 10 / l, -b / l); }
+      pos.needsUpdate = n.needsUpdate = true;
+    } };
+  }
+
   /* ---------- light through leaves and flowers ---------- */
-  const sunBehind = pow(max(dot(normalize(positionWorld.sub(cameraPosition)), U.sunDir), 0), 3), lit = (material, albedo, normal, glow) => { material.colorNode = cloudShadow(albedo); material.normalNode = transformNormalToView(normal).toVarying().normalize(); material.emissiveNode = albedo.mul(U.sunColour).mul(sunBehind).mul(glow); };
+  const sunBehind = pow(max(dot(normalize(positionWorld.sub(cameraPosition)), U.sunDir), 0), 3), lit = (material, albedo, normal, glow) => { material.colorNode = cloudShadow(albedo); if (on('ibl')) material.lightMapNode = irradiance(normalize(normal)).toVarying(); // once per vertex is enough for leaves
+    material.normalNode = transformNormalToView(normal).toVarying().normalize(); material.emissiveNode = albedo.mul(U.sunColour).mul(sunBehind.mul(glow).mul(T.night.oneMinus())); };
   // Alpha-masked card. The threshold falls with distance because mipmaps thin the mask out; edges go to alpha-to-coverage.
-  const masked = (alpha) => { const m = lambert({ side: THREE.DoubleSide, alphaToCoverage: true }); m.opacityNode = alpha; m.alphaTest = 0.4; m.alphaTestNode = mix(0.42, 0.16, sstep(12, 150, toEye)); m.maskShadowNode = alpha.greaterThan(0.35); return m; };
+  const masked = (alpha) => { const m = lambert({ side: THREE.DoubleSide, alphaToCoverage: true }, open.toVarying()); m.opacityNode = alpha; m.alphaTest = 0.4; m.alphaTestNode = mix(0.42, 0.16, sstep(12, 150, toEye)); m.maskShadowNode = alpha.greaterThan(0.35); return m; };
   const instanced = (base, extra) => { const g = new THREE.BufferGeometry(); for (const n of Object.keys(base.attributes)) g.setAttribute(n, base.attributes[n]); for (const [n, a] of Object.entries(extra)) g.setAttribute(n, a); return g; };
   const NOWHERE = vec3(0, -900, 0); // an instance that shows no pixel is folded into one point, so that it costs no fragment
 
@@ -220,15 +219,19 @@ export function createRealistic(world) {
     lavande: ['#59603f', '#5b4a90', '#b9a6e2'], céréales: ['#9a7a42', '#a27c40', '#e6c988'], aromatiques: ['#6d7050', '#69754c', '#b0b892'],
   };
   const levels = Object.fromEntries(Object.entries(skins).map(([name, [foot, dark, bright]], i) => {
-    const m = lambert(), { tall, wide } = FIELDS[name], tinted = (c, field) => (name === 'lavande' ? c.mul(parcelTint(field)) : c); m.positionNode = M.rows.positionNode.add(normalize(normalLocal).mul(swell)); // the ridge takes the thickness of the tufts as they leave
+    const m = lambert({}, open.toVarying()), { tall, wide } = FIELDS[name], tinted = (c, field) => (name === 'lavande' ? c.mul(parcelTint(field)) : c); m.positionNode = M.rows.positionNode.add(normalize(normalLocal).mul(swell)); // the ridge takes the thickness of the tufts as they leave
     const flowers = mix(color(dark), color(bright), bloom.a).mul(bloom.b.mul(0.8).add(0.5)).mul(warmth(0.25));
     m.colorNode = cloudShadow(tinted(mix(color(foot).mul(0.8), flowers, sstep(0.1, 0.3, h.div(tall).add(bloom.b.sub(0.5).mul(0.3)))).mul(sstep(-0.1, 1, h.div(tall)).mul(0.6).add(0.4)).mul(under), place.w)); // under = darker where the tufts cover it
     m.normalNode = worldNormal(varying(normalLocal).add(vec3(slopes(bloom).x, 0, slopes(bloom).y).mul(0.9)));
-    const image = TUFTS[name].card(), map = texture(image), far = masked(map.a), d = distance(U.eye, place.xyz), seen = d.toVarying(), y = positionGeometry.y; image.wrapS = THREE.RepeatWrapping;
+    const image = cards[name], map = texture(image), d = distance(U.eye, place.xyz), seen = d.toVarying(), y = positionGeometry.y;
+    // Every stretch of row shows another part of the card, and its top rises and falls: the 3.6 m pattern no longer repeats.
+    const own = fract(sin(dot(place.xz, vec2(12.99, 78.23))).mul(4375.85)), uneven = sin(positionLocal.x.mul(1.9).add(positionLocal.z.mul(2.3))).mul(0.5).add(sin(positionLocal.x.mul(0.83).sub(positionLocal.z.mul(1.31))).mul(0.5)).mul(0.2), strip = texture(image, uv().add(vec2(own.mul(7).toVarying(), 0))), far = masked(strip.a);
     far.maskNode = shows(ringOut(seen)).and(hides(sstep(FRINGE * 0.72, FRINGE, seen)));
-    far.positionNode = select(d.lessThan(RING - RING_FADE).or(d.greaterThan(FRINGE)), NOWHERE, positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz).mul(0.3).add(0.04).mul(U.windForce).mul(y.mul(y)))));
-    lit(far, tinted(map.rgb.mul(warmth(0.25)).mul(uv().y.mul(0.5).add(0.5)), place.w), normalLocal, 0.35);
-    return [name, { map, m, far, tinted, shapes: [ridge(FIELDS[name], 4, 5 + i), ridge(FIELDS[name], 0, 5 + i)], fringe: fringe(TUFTS[name], wide) }];
+    far.positionNode = select(d.lessThan(RING - RING_FADE).or(d.greaterThan(FRINGE)), NOWHERE, positionLocal.add(vec3(0, y.mul(uneven), 0)).add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz).mul(0.3).add(0.04).mul(U.windForce).mul(y.mul(y)))));
+    const dusk = (material, albedo) => { if (name === 'lavande') material.emissiveNode = (material.emissiveNode ?? vec3(0)).add(albedo.mul(vec3(0.5, 0.36, 0.95)).mul(T.dusk.mul(0.14))); }; // the flowers keep the last light
+    lit(far, tinted(strip.rgb.mul(warmth(0.25)).mul(uv().y.mul(0.5).add(0.5)), place.w), normalLocal, 0.35);
+    dusk(m, m.colorNode); dusk(far, far.colorNode);
+    return [name, { map, m, far, tinted, dusk, shapes: [ridge(FIELDS[name], 4, 5 + i), ridge(FIELDS[name], 0, 5 + i)], fringe: fringe(TUFTS[name], wide) }];
   }));
   const rowSets = world.rowSets.map(({ cx, cz, set: [facet], name, list, axis }) => {
     const field = parcel(world.fieldList.findIndex((f) => f.axis === axis)), at = new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(([x, z]) => [x, world.drawn(ground.height(x, z), x, z), z, field])), 4), { shapes, m, far, fringe: coarse } = levels[name];
@@ -237,16 +240,16 @@ export function createRealistic(world) {
   });
 
   const rings = {}; function ring(name, def, reach, capacity, glow, seed) {
-    const level = levels[name], map = level?.map ?? texture(def.card()), m = masked(map.a), g = tuft(def, seed), seeds = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2); g.setAttribute('aSeed', seeds); seeds.setUsage(THREE.DynamicDrawUsage);
+    const level = levels[name], map = level?.map ?? texture(cards[name]), m = masked(map.a), g = tuft(def, seed), seeds = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2); g.setAttribute('aSeed', seeds); seeds.setUsage(THREE.DynamicDrawUsage);
     const own = attribute('aSeed', 'vec2'), y = positionGeometry.y, push = gust(positionLocal.xz).mul(0.3).add(0.04).add(sin(U.windTime.mul(6).add(own.x.mul(40)).add(positionGeometry.x.mul(5))).mul(0.035)).mul(U.windForce).mul(y.mul(y));
     m.positionNode = positionLocal.add(vec3(U.windDir.x.mul(push), 0, U.windDir.y.mul(push))); m.maskNode = hides(sstep(reach - RING_FADE, reach, toEye));
     const plant = map.rgb.mul(vertexColor().rgb).mul(warmth(own.x.mul(0.5))); // colour changes from tuft to tuft, and slowly across the field
-    lit(m, level ? level.tinted(plant.mul(uv().y.mul(0.5).add(0.5)), own.y) : plant.mul(mix(vec3(0.62, 0.72, 0.5), vec3(0.8, 0.74, 0.62), sstep(0.35, 0.6, texture(noise, positionWorld.xz.div(63)).r))), normalLocal, glow);
-    const mesh = new THREE.InstancedMesh(g, m, capacity); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); Object.assign(mesh, { count: 0, frustumCulled: false, receiveShadow: true, matrixAutoUpdate: false }); group.add(mesh);
+    lit(m, level ? level.tinted(plant.mul(uv().y.mul(0.5).add(0.5)), own.y) : plant.mul(mix(vec3(0.62, 0.72, 0.5), vec3(0.8, 0.74, 0.62), sstep(0.35, 0.6, texture(noise, positionWorld.xz.div(63)).r))), normalLocal, glow); level?.dusk(m, m.colorNode);
+    const mesh = new THREE.InstancedMesh(g, m, capacity); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); Object.assign(mesh, { renderOrder: -6, count: 0, frustumCulled: false, receiveShadow: true, matrixAutoUpdate: false }); group.add(mesh);
     rings[name] = { mesh, seeds, capacity };
   }
   for (const [i, [name, def]] of Object.entries(TUFTS).entries()) ring(name, def, RING, name === 'céréales' ? 11000 : 4000, 0.35, 31 + i);
-  ring('herbe', { card: grassCard, cards: 3, size: [0.7, 0.42], open: [0.1, 0.7] }, GRASS_RING, 6500, 0.4, 41);
+  ring('herbe', { cards: 3, size: [0.7, 0.42], open: [0.1, 0.7] }, GRASS_RING, 6500, 0.4, 41);
 
   const stand = (r, x, z, turn, size, field = 0.5) => { // one more tuft in the ring
     const k = r.mesh.count; if (k >= r.capacity) return; const c = Math.cos(turn) * size, s = Math.sin(turn) * size;
@@ -279,36 +282,51 @@ export function createRealistic(world) {
       const m = masked(alpha); m.maskNode = near ? hides(seen) : shows(seen); m.maskShadowNode = alpha.greaterThan(0.35).and(near ? seen.lessThan(0.5) : seen.greaterThanEqual(0.5));
       m.positionNode = select(near ? fade.greaterThanEqual(1) : fade.lessThanEqual(0), NOWHERE, moved); lit(m, albedo, normalLocal, wood.oneMinus().mul(0.45)); return m;
     });
-    const shapes = Object.fromEntries(Object.entries(TREES).map(([family, kinds]) => [family, kinds.map((k) => [tree(k, true), tree(k, false)])])), cells = new Map(), rnd = mulberry32(6);
-    for (const { family, list, set: [facet] } of world.treeSets) list.forEach(([x, z], i) => { const key = `${family}|${Math.floor(rnd() * TREES[family].length)}|${Math.floor(x / TREE_CELL)}|${Math.floor(z / TREE_CELL)}`; if (!cells.has(key)) cells.set(key, []); cells.get(key).push([facet, i]); });
-    for (const [key, list] of cells) {
+    const shapes = Object.fromEntries(Object.entries(TREES).map(([family, kinds]) => { const own = on('fractal') && PROVENCE[family]; return [family, own ? own.kinds.map((k) => [fractalTree(k, true), fractalTree(k, false)]) : kinds.map((k) => [tree(k, true), tree(k, false)])]; }));
+    const kindOf = (family, q) => { const own = on('fractal') && PROVENCE[family]; return own ? own.picks[Math.floor(q * own.picks.length)] : Math.floor(q * TREES[family].length); }, rnd = mulberry32(6);
+    // Close trees are heavy: small cells. Distant ones are light and all on screen: larger cells, fewer draw calls.
+    const cells = [TREE_CELL, FAR_CELL].map((size) => ({ size, map: new Map() }));
+    for (const { family, list, set: [facet] } of world.treeSets) list.forEach(([x, z], i) => {
+      const kind = kindOf(family, rnd()), one = { facet, i, at: [] }; for (const [level, { size, map }] of cells.entries()) { const key = [family, kind, Math.floor(x / size), Math.floor(z / size)].join('|'); if (!map.has(key)) map.set(key, []); one.at[level] = [key, map.get(key).push(one) - 1]; }
+    });
+    for (const [level, { size, map }] of cells.entries()) for (const [key, list] of map) {
       const [family, kind, ci, cj] = key.split('|'), matrices = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(list.length, 1100) * 16), 16), data = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3), roots = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
-      list.forEach(([facet, i], k) => { matrices.array.set(facet.instanceMatrix.array.subarray(i * 16, i * 16 + 16), k * 16); data.array.set(facet.geometry.attributes.aTree.array.subarray(i * 3, i * 3 + 3), k * 3); roots.array.set(matrices.array.subarray(k * 16 + 12, k * 16 + 15), k * 3); });
-      const set = shapes[family][kind].map((base, level) => {
-        const mesh = new THREE.InstancedMesh(instanced(base, { aTree: data, aRoot: roots }), looks[level], 0); mesh.instanceMatrix = matrices; mesh.count = list.length; mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 3; Object.assign(mesh, { castShadow: true, receiveShadow: true, matrixAutoUpdate: false }); group.add(mesh); return mesh;
-      });
-      treeSets.push({ cx: (+ci + 0.5) * TREE_CELL, cz: (+cj + 0.5) * TREE_CELL, set });
+      list.forEach(({ facet, i }, k) => { matrices.array.set(facet.instanceMatrix.array.subarray(i * 16, i * 16 + 16), k * 16); data.array.set(facet.geometry.attributes.aTree.array.subarray(i * 3, i * 3 + 3), k * 3); roots.array.set(matrices.array.subarray(k * 16 + 12, k * 16 + 15), k * 3); });
+      const mesh = new THREE.InstancedMesh(instanced(shapes[family][kind][level], { aTree: data, aRoot: roots }), looks[level], 0); mesh.instanceMatrix = matrices; mesh.count = list.length; mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 3; Object.assign(mesh, { castShadow: true, receiveShadow: true, matrixAutoUpdate: false }); group.add(mesh);
+      treeSets.push({ key, list, level, half: size / 2, cx: (+ci + 0.5) * size, cz: (+cj + 0.5) * size, set: [mesh] });
     }
+    const found = [0, 1].map((level) => new Map(treeSets.filter((t) => t.level === level).map((t) => [t.key, t.set[0]])));
+    for (const { list, level, set: [mesh] } of treeSets) mesh.userData.twins = list.map(({ at }) => { const [key, k] = at[1 - level]; return [found[1 - level].get(key), k]; });
   }
 
   /* ---------- sky: the gradient of world.js, clouds as projected noise instead of solid puffs ---------- */
   {
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }), dir = normalize(positionWorld.sub(cameraPosition)), up = max(dir.y, 0), q = dir.xz.div(up.add(0.13)).mul(0.13).sub(U.windDir.mul(U.windTime.mul(0.0016)));
     const field = texture(noise, q).r.mul(0.55).add(texture(noise, q.mul(3.1)).r.mul(0.28)).add(texture(noise, q.mul(9.7)).r.mul(0.17)), lumps = texture(noise, q.add(U.sunDir.xz.mul(0.012)).mul(3.1)).r, density = sstep(0.5, 0.68, field).mul(sstep(0.02, 0.16, dir.y)).mul(0.85);
-    const cloud = mix(U.haze.mul(0.85), mix(vec3(1), U.sunColour, 0.25), sstep(0.7, 0.3, lumps).mul(0.6).add(0.4));
+    const cloud = mix(U.haze.mul(0.85), mix(vec3(1), U.sunColour, T.dusk.mul(0.5).add(0.25)).mul(mix(1, 0.16, T.night)), sstep(0.7, 0.3, lumps).mul(0.6).add(0.4));
     m.colorNode = mix(skyColour(dir).mul(0.96).add(U.sunGlow.mul(sstep(0.99945, 0.99965, dot(dir, U.sunDir))).mul(3)), cloud, density);
     const dome = new THREE.Mesh(world.sky.geometry, m); dome.frustumCulled = false; dome.renderOrder = -10; dome.position.copy(world.sky.position); group.add(dome); group.userData.dome = dome;
   }
 
+  const kept = new Set([...world.waterMeshes, world.sky].map((o) => o.geometry)); // geometry shared with the facets
+  for (const { set, tufts } of rowSets) for (const o of [...set, tufts]) o.layers.set(1); for (const { mesh } of Object.values(rings)) mesh.layers.set(1); // layer 1 = left out of the reflection in the river
   let px = Infinity, pz = Infinity, wasHigh = false;
   return {
-    group, rowSets, treeSets, cell: TREE_CELL,
-    light() { const { sun, fill } = world; sun.intensity = 5.8; fill.intensity = 2.5; fill.color.copy(U.zenith.value).lerp(new THREE.Color('#ffffff'), 0.55); fill.groundColor.set('#8a7657'); U.air.value = 1.3; },
+    group, rowSets, treeSets,
+    light() { // called after the hour is set: the sun is a little stronger than for the facets, the shade comes from the sky itself
+      const { sun, fill } = world; sun.intensity *= 1.208; U.air.value = 1.3;
+      T.night.value = 1 - smoothstep(-4, 1, world.elevation); T.dusk.value = smoothstep(14, 5, world.elevation) * smoothstep(-6, -1, world.elevation);
+      fill.color.copy(U.zenith.value).lerp(new THREE.Color('#ffffff'), 0.55); fill.groundColor.set('#8a7657'); fill.intensity *= 0.8;
+      if (on('ibl')) { skyLight.refresh(sun); fill.intensity = 0; scene.environment = skyLight.texture; scene.environmentIntensity = T.sky.value = SKY_LIGHT * (1 + 7 * T.night.value); } else scene.environment = null; // more at night: the eye adapts
+    },
+    dispose() { group.traverse((o) => { if (!o.isMesh) return; o.material.dispose(); if (!kept.has(o.geometry)) o.geometry.dispose(); }); scene.remove(group); mirror?.dispose(); },
     update(camera) {
       group.userData.dome.position.copy(camera.position);
+      if (mirror) { let best = Infinity; for (const p of banks) { const q = p.distanceToSquared(camera.position); if (q < best) { best = q; mirror.target.position.copy(p); } } const seen = mirror.reflector.getVirtualCamera(camera); seen.layers.set(0); }
+      plate?.follow(camera.position.x, camera.position.z);
       const { x, y, z } = camera.position, up = Math.max(0, y - ground.height(clamp(x, -w / 2, w / 2), clamp(z, -d / 2, d / 2)) - 12), gap = (cx, cz, half) => Math.hypot(Math.max(0, Math.abs(x - cx) - half), Math.max(0, Math.abs(z - cz) - half), up);
-      for (const { cx, cz, tufts } of rowSets) tufts.visible = gap(cx, cz, ROW_CELL / 2) < FRINGE;
-      for (const { cx, cz, set: [close, distant] } of treeSets) { close.visible = gap(cx, cz, TREE_CELL / 2) < TREE_FADE[1]; distant.visible = true; } // both are drawn while they cross-fade
+      for (const { cx, cz, set, tufts } of rowSets) { const far = gap(cx, cz, ROW_CELL / 2); tufts.visible = far < FRINGE; for (const o of [...set, tufts]) o.renderOrder = far / 100 - 5; } // front to back: three.js sorts by origin, and every instanced mesh sits at the same one
+      for (const { cx, cz, half, level, set: [mesh] } of treeSets) { const d = gap(cx, cz, half); mesh.visible = level === 1 || d < TREE_FADE[1]; mesh.renderOrder = d / 100 - 5; } // both levels are drawn while they cross-fade
       const high = camera.position.y - ground.height(camera.position.x, camera.position.z) > RING;
       if (Math.hypot(camera.position.x - px, camera.position.z - pz) > 2 || high !== wasHigh) { wasHigh = high; px = camera.position.x; pz = camera.position.z; plantRings(px, pz, high); }
     },

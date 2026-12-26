@@ -32,10 +32,14 @@
       <tr id="row-realiste"><th scope="row">Semi-réaliste</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
     </tbody>
   </table></div>
-  <p>Chaque ligne se remplit quand tu regardes l'habillage. « Comparer » refait le même vol pour chacun, puis avec 4 fois plus de pixels : ne touche pas l'écran pendant 30 secondes.</p>
+  <p>Chaque ligne se remplit quand tu regardes l'habillage. « Comparer » mesure l'état par défaut, puis chaque technique éteinte et allumée avec 4 fois plus de pixels : ne touche pas l'écran pendant 3 minutes.</p>
   <div class="row"><button id="compare">Comparer</button><button id="copy">Copier les mesures</button></div>
   <p id="status" role="status"></p>
   <textarea id="text" hidden readonly rows="8" aria-label="Mesures à copier"></textarea>
+  <details open>
+    <summary>Techniques du semi-réaliste</summary>
+    <div id="flags"></div>
+  </details>
   <details>
     <summary>Sources des données</summary>
     <p>Tronçon Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :</p>
@@ -56,6 +60,7 @@
   </fieldset>
   <nav aria-label="Commandes">
     <button id="pause" aria-pressed="false">Pause</button>
+    <select id="hour" aria-label="Heure"><option value="midi">Midi</option><option value="jour" selected>18 h</option><option value="crepuscule">Crépuscule</option><option value="nuit">Nuit</option></select>
     <select id="view" aria-label="Point de vue"><option value="">En vol</option><option value="croisiere">Croisière, fixe</option><option value="rasante">Rasante, fixe</option><option value="dessus">De dessus, fixe</option><option value="touffes">Limite des touffes, fixe</option></select>
     <button id="toggle-panel" aria-expanded="false" aria-controls="panel">Mesures</button>
   </nav>

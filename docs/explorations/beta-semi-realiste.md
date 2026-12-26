@@ -1,9 +1,9 @@
 # Bêta semi-réaliste : le même kilomètre, un autre habillage
 
-Date : 2026-12-26. Statut : passe 1 vue et mesurée par OshOEz sur son iPhone (section 4) ; **passe 2
-construite et vérifiée sur ordinateur, à regarder sur téléphone** (section 14) ; passe 3 décidée, non
-commencée (section 15). Tout ce qui n'est pas une donnée, une mesure ou une citation est un « choix de
-l'agent ». Les sections 1 à 13 décrivent la passe 1, sauf mention contraire.
+Date : 2026-12-26. Statut : passe 1 vue et mesurée par OshOEz sur son iPhone (section 4) ; passe 2
+mesurée sur le même téléphone (section 14) ; **passe 3, tout le lexique, construite et vérifiée sur
+ordinateur, à mesurer sur téléphone** (section 15). Tout ce qui n'est pas une donnée, une mesure ou une citation est un « choix de
+l'agent ». Les sections 1 à 13 décrivent la passe 1, sauf mention contraire ; la section 2 suit la page actuelle.
 
 Décisions d'OshOEz, le 2026-12-26 :
 
@@ -38,16 +38,18 @@ qu'est-ce que cela coûte ?
 La planche de la passe 1, avec les facettes et la photo aérienne, reste dans
 [comparaison.jpg](../../explorations/beta-semi-realiste/captures/comparaison.jpg).
 
-## 2. Regarder en trois minutes
+## 2. Regarder et mesurer
 
 1. Ouvrir la page et passer de « Facettes » à « Semi-réaliste ». Le premier passage fige l'image une à
    quelques secondes, le temps de fabriquer l'habillage.
 2. Choisir « Rasante, fixe » dans la liste, et comparer d'un geste.
-3. Ouvrir « Mesures », appuyer sur « Comparer », ne plus toucher l'écran pendant 30 secondes, puis
-   « Copier les mesures ».
+3. Changer l'heure : midi, 18 h, crépuscule, nuit. Le bourg de nuit est ce qui change le plus.
+4. Ouvrir « Mesures » : chaque technique a son interrupteur.
+5. Appuyer sur « Comparer », ne plus toucher l'écran pendant 3 minutes, puis « Copier les mesures ».
 
-« Comparer » refait le même vol pour chaque habillage, puis avec quatre fois plus de pixels : l'écran
-plafonne la cadence à 60 images par seconde, ce qui cacherait la différence.
+« Comparer » mesure l'état par défaut à 18 h et au crépuscule, puis avec quatre fois plus de pixels :
+l'écran plafonne la cadence à 60 images par seconde, ce qui cacherait la différence. Chaque technique
+est ensuite éteinte puis allumée sous cette charge, au crépuscule, là où elle se voit.
 
 | Captures | Ce qu'elles montrent |
 |---|---|
@@ -241,8 +243,9 @@ Dans un Chromium sans écran, à rendu logiciel, le 2026-12-26 :
 
 ## 10. Non vérifié
 
-- **Le téléphone** : la passe 1 y tient 60 i/s (section 4). Restent la marge, la chauffe, la mémoire, le
-  temps de fabrication de l'habillage au premier passage, et toute la passe 2.
+- **Le téléphone** : la passe 1 y tient 60 i/s (section 4). La passe 2 aussi, à la taille
+  normale (section 14). Restent la chauffe, la mémoire, le temps de fabrication de l'habillage au premier
+  passage, et toute la passe 3.
 - **WebGPU affiché directement** : il fait tomber ce Chromium, comme dans E1.
 - **Firefox et Android**. Les masques alpha sont dessinés puis relus par un
   canvas, ce que certains réglages de confidentialité brouillent.
@@ -276,8 +279,8 @@ techniques de la section 3 qui manquaient au lexique :
 | View-dependent translucency | Feuilles et fleurs à contre-jour | À tester |
 | Projected noise clouds | Nuages lointains peu coûteux | À tester |
 
-Texture splatting y figure déjà, « à adapter au style à facettes ». Displacement mapping et interior
-mapping restent « à tester » : l'essai ne les a pas construits.
+Texture splatting y figure déjà, « à adapter au style à facettes ». La passe 3 a construit displacement
+mapping et interior mapping : verdicts en section 15.
 
 ## 13. Sources
 
@@ -348,16 +351,200 @@ Dans un Chromium sans écran, à rendu logiciel :
 - toucher un arbre : 27 essais sur 27 ; « Comparer » va au bout avec deux habillages ;
 - `outils/check.mjs` de l'essai : tronçon identique à celui de E3.
 
-Non vérifié : la passe 2 sur téléphone ; le scintillement du fondu en mouvement (vu en images fixes
-seulement) ; Firefox et Android ; la mémoire graphique, dont la photo a disparu.
+Non vérifié : le scintillement du fondu en mouvement (vu en images fixes seulement) ; Firefox et
+Android ; la mémoire graphique, dont la photo a disparu.
 
-## 15. Passe 3, décidée par OshOEz, non commencée
+### Sur téléphone, passe 2
 
-Elle passera en revue tout le lexique de la section 7.1 des orientations, hors tableau du mode combat.
-Chaque technique aura son interrupteur dans « Mesures », son coût mesuré et un verdict, sur le modèle
-du banc E1. Rien n'en est construit. Le temps GPU et le temps CPU, dont elle a besoin pour voir la marge
-sous le plafond de 60 i/s, sont déjà dans le relevé copié.
+Relevé copié par OshOEz depuis la page (Safari, WebGPU, 2026-12-26) :
 
-Constat tiré du code (choix de l'agent) : les techniques en image entière (bloom, crepuscular rays,
-GTAO) demandent une chaîne de post-traitement que la page n'a pas ; elle est donc à construire en
-premier et à mesurer seule, vide, avant d'y brancher quoi que ce soit.
+```text
+Hyperbzz, essai bêta semi-réaliste
+Moteur : WebGPU
+Appareil : Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+Écran : 390 × 651, densité 3, image de 1.50 Mpx
+GPU : temps écoulé entre passes, pas un travail.
+Vu, Facettes : 60 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; CPU 2.0 ms ; GPU 5.7 ms ; 269790 triangles ; 59 appels ; 1.50 Mpx
+Vu, Semi-réaliste : 60 i/s ; 17.0 ms médiane ; 27.8 ms p95 ; CPU 6.0 ms ; GPU 19.1 ms ; 368896 triangles ; 94 appels ; 6.00 Mpx
+Mesuré, Facettes : 60 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; CPU 1.0 ms ; GPU 7.1 ms ; 261141 triangles ; 69 appels ; 1.50 Mpx
+Mesuré avec 4 fois plus de pixels, Facettes : 60 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; CPU 2.0 ms ; GPU 8.4 ms ; 261141 triangles ; 69 appels ; 6.00 Mpx
+Mesuré, Semi-réaliste : 60 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; CPU 2.0 ms ; GPU 9.4 ms ; 368682 triangles ; 96 appels ; 1.50 Mpx
+Mesuré avec 4 fois plus de pixels, Semi-réaliste : 59 i/s ; 17.0 ms médiane ; 28.0 ms p95 ; CPU 6.0 ms ; GPU 19.2 ms ; 454894 triangles ; 94 appels ; 6.00 Mpx
+```
+
+Ce qu'il dit :
+
+1. **À la taille normale (1,50 Mpx), la passe 2 tient 60 i/s** sans image en retard.
+2. **À 6,00 Mpx, elle est à la limite** : p95 de 28 ms, là où la passe 1 tenait 17 ms.
+3. Entre les deux tailles, le temps GPU monte d'environ 2,2 ms par Mpx, contre 0,3 à facettes.
+4. **« Vu » à 6,00 Mpx était une erreur de la page.** La ligne « Vu » continuait à se remplir pendant
+   « Comparer » et gardait donc la dernière charge. L'image, elle, revenait bien à 1,50 Mpx, comme le
+   dit la ligne « Écran ». Corrigé en passe 3 : « Vu » ne compte plus rien pendant une mesure.
+
+Limites : un seul téléphone, un seul passage ; le temps GPU est un temps écoulé entre passes, attentes
+comprises, pas un travail ; ni chauffe ni batterie.
+
+## 15. Passe 3 : tout le lexique
+
+![Passe 2 et passe 3](../../explorations/beta-semi-realiste/captures/comparaison-passe3.jpg)
+
+![Chaque technique éteinte et allumée](../../explorations/beta-semi-realiste/captures/techniques-passe3.jpg)
+
+### En bref
+
+1. **Cinq techniques entrent dans l'état par défaut** : image-based lighting, ambient occlusion cuite,
+   fractal trees, interior mapping, tramage temporel. Aucune n'ajoute de passe plein écran.
+2. **Cinq attendent le téléphone**, éteintes : bloom, crepuscular rays, PCSS, planar reflection,
+   wingtip vortices.
+3. **Écartées** : displacement mapping et GTAO (interrupteurs gardés), geometry clipmaps, wave function
+   collapse, vrai modèle de diffusion.
+4. **La nuit gagne beaucoup ; le plein jour et le crépuscule changent peu par défaut.** Au crépuscule,
+   le vrai gain vient des crepuscular rays, encore éteints.
+5. La **chaîne de post-traitement vide** ne coûte rien de mesurable ici. Sur téléphone, à vérifier en
+   premier : tout ce qui est en image entière en dépend.
+
+### Les mots du lexique
+
+Coût = écart du temps d'une image quand on allume la technique, en WebGPU **à rendu logiciel**,
+390 × 651, vue rasante au crépuscule (rivière pour la réflexion, bourg pour l'interior mapping). La
+même image refaite varie de 3 % environ : en dessous, l'écart n'est pas lisible. **Ces pourcentages
+classent les techniques ; ils ne disent pas ce que l'iPhone paiera.** Tous les verdicts sont des choix
+de l'agent.
+
+| Mot du lexique | État dans l'essai | Coût mesuré | Verdict |
+|---|---|---|---|
+| Flow map | Rivière, depuis la passe 1 | Non isolé | Adoptée par défaut |
+| Fresnel | Rivière, depuis la passe 1 | Non isolé | Adoptée par défaut |
+| Particle system | Pollen, repris de l'assemblage | Non isolé | Adoptée par défaut |
+| Quaternion rotation | Vol et caméra, repris de l'assemblage | Nul sur la puce graphique | Adoptée par défaut |
+| Texture splatting | Sol, depuis la passe 1 | 15 lectures par pixel à plat, hors ombres | Adoptée par défaut |
+| Procedural textures | Toutes les textures, depuis la passe 1 | Fabriquées une fois | Adoptée par défaut |
+| Alpha masking | Fleurs, herbes, feuilles | Les cartes de plantes prennent environ 30 % du temps d'une image rasante | Adoptée par défaut |
+| Rayleigh scattering | Tenu par la perspective aérienne et un ciel en dégradé | Quelques instructions | Perspective aérienne : adoptée. Vrai modèle de diffusion : **écarté**, raison plus bas |
+| Image-based lighting | Ciel filtré en PMREM, refait au changement d'heure seulement ; éclaire décor et abeille | + 4 % | **Adoptée par défaut** |
+| Fractal trees | Chêne (deux dessins), pin, cyprès, olivier | + 6 % ; 45 appels de plus en rasante | **Adoptée par défaut** |
+| Interior mapping | Une pièce derrière chaque fenêtre, sans géométrie | Non lisible (+ 0,4 %) | **Adoptée par défaut** |
+| Ambient occlusion | Cuite aux sommets des rangs, des touffes et des arbres | Non lisible (+ 0,3 %) | **Adoptée par défaut** |
+| Ambient occlusion d'écran (GTAO) | Demi-résolution | **+ 43 %** ; 330 appels au lieu de 196 | **Écartée** : E1 l'a vue tomber de 60 à 34 i/s sur l'iPhone, et l'occlusion cuite suffit à l'œil |
+| Emissive | Fenêtres la nuit, lavande au crépuscule | Compris dans les matériaux | **Adoptée par défaut** |
+| Bloom | Halo sur l'émissif seulement | + 6 % ; 12 appels | **À trancher sur téléphone** |
+| Crepuscular rays | Marche radiale en espace écran, 28 pas, demi-résolution, crépuscule | + 2 % (non lisible) | **À trancher sur téléphone** ; l'effet le plus fort de la planche |
+| Soft shadows (PCSS) | 5 lectures pour chercher l'obstacle, 9 pour flouter | **+ 42 %** | **À trancher sur téléphone** |
+| Planar reflection | Le décor redessiné à demi-résolution, sans les plantes basses | **+ 41 %** quand l'eau est visible ; appels et triangles doublés | **À trancher sur téléphone** |
+| Wingtip vortices | Ribbon trail, un ruban par aile | Non lisible ; 2 appels | **À trancher par OshOEz** : question de goût, pas de coût |
+| Displacement mapping | Plaque de 120 m au pas de 0,2 m, qui suit la caméra | + 5 % ; 28 800 triangles | **Écartée** : des galets de quelques centimètres, invisibles dès que la caméra dépasse un mètre |
+| Geometry clipmaps | Non construite | – | **Écartée à cette échelle**, raison plus bas |
+| Wave function collapse | Non construite | – | **Écartée**, raison plus bas |
+| Hydraulic erosion, shock diamonds, vapor cone | Déjà écartées dans les orientations | – | Écartées |
+
+Hors lexique, ajouté pour corriger la passe 2 : le **tramage temporel**. Le motif du fondu change à
+chaque image, et l'œil en fait la moyenne. Coût non lisible ; adopté par défaut. Palette lookup et
+clearcoat concernent les armures, absentes de cette page.
+
+Pourquoi ces trois-là n'ont pas été construites :
+
+- **Geometry clipmaps.** Elles servent à un relief trop grand pour tenir en mémoire. Ici, trois grilles
+  fixes suffisent : 10 m dans le tronçon (40 000 triangles), puis 125 m et 1 km. Elles prendront un sens
+  sur une longue ligne parcourue sans coupure.
+- **Wave function collapse.** Le tronçon donne les vrais bâtiments de l'IGN ; assembler un village
+  inventerait de la géographie. Usages possibles sans mentir : la disposition des fenêtres et des volets
+  d'une façade, ou un lieu imaginaire comme l'intérieur de l'hyperloop.
+- **Vrai modèle de diffusion.** Le ciel suit déjà l'heure par un dégradé, et l'image-based lighting en
+  tire la lumière. Un modèle physique changerait surtout les teintes, qui sont ici une direction
+  artistique.
+
+### Ce que les ombres douces sont vraiment
+
+three.js 0.188 fournit trois filtres : Basic, PCF et VSM. **Aucun PCSS.** Celui de l'essai est écrit
+pour l'occasion et lit la carte d'ombre sans son comparateur, ce que WebGL2 interdit. En repli WebGL2,
+l'interrupteur élargit donc le filtre PCF ordinaire ; le nom de l'interrupteur et le relevé le disent.
+
+### Passe 2 et passe 3, état par défaut
+
+| Mesure | Passe 2 | Passe 3 |
+|---|---|---|
+| Lectures de texture par pixel au sol, à plat, hors ombres | 14 | **15** (+ 7 %) |
+| Les mêmes, ombres comprises | 19 | 20 (+ 5 %) |
+| Passes plein écran | 0 | 0 |
+| Triangles, médiane de la boucle, 390 × 844 | 377 000 | **512 000** (234 000 à 906 000) |
+| Appels, même boucle | 119 | 117 (71 à 220) |
+| Triangles, médiane, 1280 × 800 | 447 000 | 579 000 (282 000 à 1 045 000) |
+| Appels, même boucle | 163 | 150 (81 à 280) |
+| Poids de `site/`, brut | 941 Ko | 974 Ko |
+| Code de l'habillage, brotli | 16 Ko | 26 Ko |
+
+Temps d'une image à 18 h, rendu logiciel, WebGPU, 390 × 651 :
+
+| Vue | Passe 2 | Passe 3 | Écart |
+|---|---|---|---|
+| Rasante | 978 ms | 1 073 ms | + 10 % |
+| Rivière | 557 ms | 620 ms | + 11 % |
+| Bourg | 371 ms | 413 ms | + 11 % |
+| De dessus | 334 ms | 385 ms | + 15 % |
+
+**Les cartes de fleurs.** Elles ne sont pas seules en cause dans le coût par pixel, mais elles pèsent :
+en rasante, les masquer retire environ un tiers du temps d'une image. La passe 3 les arrête à 90 m au
+lieu de 140, en dessine quatre par morceau de rang au lieu de six, et les trie de l'avant vers l'arrière.
+
+| Cartes de plantes | Passe 2 | Passe 3 |
+|---|---|---|
+| Couches dessinées par pixel, moyenne de l'image, rasante | 0,51 | 0,46 |
+| Les mêmes, à 14 m au-dessus de la lavande | 0,50 | 0,41 |
+| Temps ajouté par les cartes, rasante | 368 ms | 327 ms |
+| Temps ajouté par les cartes, de dessus | 32 ms | 5 ms |
+
+Le gain en rasante est donc modeste. Si le téléphone peine encore, le levier suivant est le rayon de
+l'anneau de touffes, à 46 m.
+
+### Corrigé au passage
+
+1. Les points du fondu sur les arbres : tramage temporel.
+2. La répétition des rangs tous les 3,6 m : chaque morceau montre une autre part de la carte, et sa
+   hauteur ondule. L'axe des rangs n'a pas bougé.
+3. La ligne « Vu », polluée par « Comparer » (section 14).
+4. Les arbres lointains sont regroupés par cellules de 250 m : 180 à 230 appels aux vues les plus
+   chargées, contre 300 à 400 avant ce regroupement.
+
+### Ce qui reste raté
+
+1. **De jour et au crépuscule, l'état par défaut se remarque peu.** La lavande au crépuscule est même un
+   peu plus sombre qu'en passe 2.
+2. **Le premier passage est plus long** : l'occlusion des arbres se calcule au chargement. Allumer ou
+   éteindre certaines techniques refabrique aussi l'habillage. Durée sur téléphone inconnue.
+3. **Les cyprès de près** ont un bord en grappes, et le pin a parfois un tronc trop long.
+4. **La planar reflection suppose l'eau plate**, à la hauteur du point de rivière le plus proche : le
+   reflet se décale au loin, car la vraie rivière descend.
+5. **Les rayons gardent une trame fine** sur une image fixe ; en mouvement, elle change à chaque image.
+
+Le plateau reste vide loin du tronçon, et les aromatiques gardent un boudin visible, comme en passe 2.
+
+### Choix de l'agent
+
+1. **L'espèce des arbres**, que le tronçon ne dit pas : un feuillu isolé est un chêne sept fois sur dix,
+   un pin deux fois, un cyprès une fois, par un tirage fixe ; un arbre de verger est un olivier ; un
+   conifère est un pin ; les haies ne changent pas.
+2. Les quatre heures : 13 h 40, 18 h 12 (celle de l'assemblage), 20 h 54, 23 h 12.
+3. Les fenêtres allumées, tirées au sort : environ une sur deux.
+4. Le ciel de l'image-based lighting, moins saturé que le ciel dessiné ; la nuit, une lumière du ciel
+   huit fois plus forte, comme si l'œil s'habituait.
+5. Tous les verdicts du tableau.
+
+### Vérifié, et non vérifié
+
+Dans un Chromium sans écran, à rendu logiciel, le 2026-12-26 :
+
+- WebGPU, chaque technique allumée au moins une fois : console vide ; l'état par défaut, le bloom et
+  l'interior mapping aussi avec three.js chargé depuis le CDN ;
+- repli WebGL2, chaque technique allumée : aucune erreur de la page ; les messages `glReadPixels`
+  viennent de l'outil de capture, ils disparaissent sans lui ;
+- « Facettes » : 0 pixel d'écart avec l'assemblage, sur trois vues, avant et après un passage par le
+  semi-réaliste (repli WebGL2) ; tronçon identique octet pour octet à celui de E3 ;
+- toucher un arbre : 1 140 essais sur 1 140, les deux niveaux de détail secoués ensemble ;
+- « Comparer » va au bout en WebGPU, rétablit la taille, l'heure et les interrupteurs, et ne touche
+  plus à « Vu ». En repli WebGL2, il s'est arrêté ici faute d'une image par seconde.
+
+Une erreur grave a été trouvée ainsi : les arbres demandaient neuf tampons de sommets, et WebGPU en
+garantit huit. Ils disparaissaient en WebGPU, pas en WebGL2. Corrigé.
+
+Non vérifié : **la passe 3 sur téléphone**, donc tous les coûts réels ; le tramage temporel en
+mouvement ; la mémoire graphique ; Firefox et Android.

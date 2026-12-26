@@ -358,13 +358,14 @@ export function createWorld(data) {
   pollen.geometry = pollen.geometry.clone(); pollen.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(Float32Array.from({ length: pollen.count * 4 }, rnd), 4)); scene.add(pollen);
 
   const right = new THREE.Vector3(), upL = new THREE.Vector3(), focus = new THREE.Vector3();
+  let hour = 18.2, elevation = 0; const relight = () => { elevation = setHour(hour, sun, fill); U.air.value = 1; scene.environment = null; look?.light(); };
   let look = null; // the other dressing, once built and chosen; null = facets
   function update(dt, camera, target) {
     U.now.value += dt; U.windTime.value += dt * (0.35 + U.windForce.value * 1.3);
     U.eye.value.copy(camera.position); sky.position.copy(camera.position);
     const away = (cx, cz, half) => Math.hypot(Math.max(0, Math.abs(camera.position.x - cx) - half), Math.max(0, Math.abs(camera.position.z - cz) - half), Math.max(0, camera.position.y - target.y));
     for (const { cx, cz, set: [close, distant] } of look?.rowSets ?? rowSets) { const d = away(cx, cz, ROW_CELL / 2); close.visible = d < ROW_NEAR; distant.visible = d >= ROW_NEAR && d < ROW_FADE; }
-    for (const { cx, cz, set: [close, distant] } of look?.treeSets ?? treeSets) { close.visible = away(cx, cz, (look?.cell ?? CELL) / 2) < TREE_NEAR; distant.visible = !close.visible; }
+    for (const { cx, cz, set: [close, distant] } of look ? [] : treeSets) { close.visible = away(cx, cz, CELL / 2) < TREE_NEAR; distant.visible = !close.visible; }
     look?.update(camera);
     cloudSeeds.forEach((c, i) => {
       const wrap = (v) => ((v + 45e5) % 9000) - 4500, x = wrap(c.x + U.windDir.value.x * U.windTime.value * 9), z = wrap(c.z + U.windDir.value.y * U.windTime.value * 9), s = c.s * smoothstep(4500, 3600, Math.max(Math.abs(x), Math.abs(z)));
@@ -379,15 +380,16 @@ export function createWorld(data) {
     focus.addScaledVector(right, Math.round(a / texel) * texel - a).addScaledVector(upL, Math.round(b / texel) * texel - b);
     sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(L, 350);
   }
-  function touch(raycaster) { // both levels share the instance data, so the shaken tree is right whichever is on screen
+  function touch(raycaster) { // both levels are shaken, so the tree is right whichever is on screen
     const hit = raycaster.intersectObjects((look?.treeSets ?? treeSets).flatMap(({ set }) => set.filter((m) => m.visible)), false)[0]; if (!hit) return false;
-    const info = hit.object.geometry.attributes.aTree; info.setZ(hit.instanceId, U.now.value); info.needsUpdate = true; return true;
+    const shake = (mesh, i) => { const info = mesh.geometry.attributes.aTree; info.setZ(i, U.now.value); info.needsUpdate = true; }, twin = hit.object.userData.twins?.[hit.instanceId]; shake(hit.object, hit.instanceId); if (twin) shake(...twin); return true;
   }
-  setHour(18.2, sun, fill);
+  relight();
   if (ignored.size) console.warn(`cultures sans habillage : ${[...ignored]}`);
   return {
     scene, ground, tile, update, touch, sun, fill, sky, plain, U, nodes, M, nearMeshes, farMeshes, waterMeshes, solidMeshes, rowSets, treeSets, fieldList, drawn, busyAt: (x, z) => busy[busyAt(x, z)],
-    set look(next) { if (look) look.group.visible = false; look = next; plain.visible = !next; if (next) next.group.visible = true; (next ?? { light: () => { setHour(18.2, sun, fill); U.air.value = 1; } }).light(); },
+    set look(next) { if (look) look.group.visible = false; look = next; plain.visible = !next; if (next) next.group.visible = true; relight(); },
+    setHour(h) { hour = h; relight(); }, get hour() { return hour; }, get elevation() { return elevation; },
     flight: createFlight(ground, tops), stats: { ...stats, arbres: [...chunks].reduce((a, [k, l]) => a + (k.startsWith('haie') ? 0 : l.length), 0), arbustes: [...chunks].reduce((a, [k, l]) => a + (k.startsWith('haie') ? l.length : 0), 0) },
   };
 }
@@ -429,5 +431,5 @@ function setHour(hour, sun, fill) {
   if (U.sunDir.value.y < 0.06) U.sunDir.value.setY(elevation < -4 ? 0.5 : 0.06).normalize();
   sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], t);
   fill.color.copy(U.zenith.value).lerp(new THREE.Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, 0.3); fill.intensity = lerp(a[6], b[6], t) * 1.25;
-  U.light.value = clamp(0.22 + sun.intensity / 4, 0.25, 1.05);
+  U.light.value = clamp(0.22 + sun.intensity / 4, 0.25, 1.05); return elevation;
 }

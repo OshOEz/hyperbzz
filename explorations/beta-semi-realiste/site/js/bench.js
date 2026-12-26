@@ -14,20 +14,25 @@ export class FrameStats {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const WARM = 1800, HOLD = 5000, LOAD = 2; // LOAD multiplies the width and the height: four times the pixels
+const WARM = 1500, HOLD = 3000, LOAD = 2; // LOAD multiplies the width and the height: four times the pixels, because the screen caps the rate
 
-/** Same flight, same seconds, for every look: first as it is, then with four times the pixels, because the screen caps the rate. */
-export async function compare({ looks, show, rewind, scale, stats, counters, status }) {
-  const rows = [], sample = async () => {
-    rewind(); await wait(WARM); stats.reset(); await wait(HOLD);
+/** The default state at two hours, as it is then with four times the pixels; then every technique off and on, under that load, at dusk where most of them act. */
+export async function compare({ out, techniques, flags, hours, setHour, setTechnique, show, rewind, scale, stats, counters, status }) {
+  const names = Object.keys(techniques), total = names.length + 2, sample = async (at) => {
+    rewind(at); await wait(WARM); stats.reset(); await wait(HOLD);
     if (document.hidden) throw new Error('la page est passée en arrière-plan');
     const s = stats.summary(); if (s.n < 3) throw new Error('moins d’une image par seconde, mesure impossible'); return { ...s, ...counters() };
   };
   try {
-    for (const [i, [id, name]] of looks.entries()) {
-      status(`${i + 1} sur ${looks.length} : ${name}`); await show(id);
-      scale(1); const normal = await sample(); scale(LOAD); rows.push({ name, normal, load: await sample() });
+    await show('realiste');
+    for (const [i, hour] of ['jour', 'crepuscule'].entries()) {
+      status(`${i + 1} sur ${total} : état par défaut, ${hours[hour][0]}`); await setHour(hour);
+      for (const [k, note] of [[1, ''], [LOAD, ', 4 fois plus de pixels']]) { scale(k); out.base.push({ name: `par défaut, ${hours[hour][0]}${note}`, s: await sample() }); }
+    }
+    for (const [i, id] of names.entries()) {
+      status(`${i + 3} sur ${total} : ${techniques[id].label}`);
+      const { at } = techniques[id]; await setTechnique(id, false); const off = await sample(at); await setTechnique(id, true); const on = await sample(at);
+      await setTechnique(id, flags[id]); out.rows.push({ id, off, on });
     }
   } finally { scale(1); }
-  return rows;
 }
