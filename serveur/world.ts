@@ -51,7 +51,12 @@ export function createWorld({ store, source, now, line }: { store: Store; source
   return {
     create: (secretHash, pseudo) => store.addHive(secretHash, pseudo, line.version, { phase: 'resting', s: 0, t: now(), stage: 0, wokenAt: null, landing: null, energy: 100 }),
     async tick() {
-      for (const hive of store.flying()) { await load(hive); catchUp(hive, now()); }
+      for (const hive of store.flying()) {
+        try {
+          await load(hive);
+          catchUp(hive, now());
+        } catch (error) { console.error(`tick, hive ${hive}: ${(error as Error).stack}`); } // the others fly on
+      }
     },
     async state(hive) {
       await load(hive);

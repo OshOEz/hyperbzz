@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; lot 8 (le serveur) fait sur `feat/serveur`, pas encore réuni ni hébergé ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -63,7 +63,7 @@ tampons et refait l'index du relief lointain, et sa ligne dit quand même « auc
 ### Le voyage et la démonstration
 
 Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
-le même code pour le futur serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
+le même code pour le serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
 journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
 part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
 
@@ -78,6 +78,32 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 - Posée, elle garde sa pose de vol : celle du repos vient avec le lot 7.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
+
+### Le serveur
+
+Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
+au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller. Un arrêt ne fait rien perdre : au
+redémarrage, elle est là où elle aurait été. Aucun écran ne s'en sert encore.
+
+- **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
+  que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
+- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
+  `HYPERBZZ_PORT`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
+  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
+- **Un seul processus par fichier** de base.
+
+Ce que les lots suivants doivent savoir :
+
+- **Lot 9** : créer une ruchée dans un navigateur qui en a déjà une remplace son cookie. La page doit prévenir avant, sinon un
+  joueur qui n'a pas noté son numéro perd sa ruchée.
+- **Lot 10** : derrière le frontal, tous les joueurs ont la même adresse, donc partagent les limites de dix essais et dix
+  créations par heure. Le serveur doit y lire l'adresse du client, et n'en croire que le frontal.
+- **Le tracé** : `line_version` est gardée avec chaque abeille, mais pas encore comparée. Un tracé republié pendant un voyage la
+  déplacerait sans rien dire.
+- **Une météo lente** fait attendre tout joueur dont une maille est à rafraîchir, jusqu'à 5 secondes par groupe de cinq
+  mailles, même quand une prévision encore valable est en base. À reprendre.
+
+Pas vérifié : le cookie dans un vrai navigateur, beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vrai appel.
 
 ### Les essais
 

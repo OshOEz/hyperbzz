@@ -47,7 +47,8 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
       store.saveWeather(series, t);
       return true;
     } catch (error) {
-      console.error(`weather ${cell}: ${(error as Error).message}`);
+      const { message, cause } = error as Error & { cause?: { code?: string } };
+      console.error(`weather ${cell}: ${message}${cause?.code ? ` (${cause.code})` : ''}`); // `fetch` says only "fetch failed"
       notBefore.set(cell, now() + RETRY);
       return false;
     }

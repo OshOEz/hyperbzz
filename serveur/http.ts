@@ -27,9 +27,11 @@ async function readJson(request: IncomingMessage): Promise<Record<string, unknow
   try { return Object(JSON.parse(Buffer.concat(chunks).toString())); } catch { throw new Refused(400, 'bad-json'); }
 }
 
+const VISIBLE = /[^\s\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]/u; // the joiners inside an emoji are fine, alone they show nothing
+
 function readPseudo(value: unknown): string {
   const pseudo = typeof value === 'string' ? value.trim() : '';
-  if (!pseudo || [...pseudo].length > 24 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\p{Bidi_Control}]/u.test(pseudo)) throw new Refused(400, 'bad-pseudo');
+  if (!VISIBLE.test(pseudo) || [...pseudo].length > 24 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\p{Bidi_Control}]/u.test(pseudo)) throw new Refused(400, 'bad-pseudo');
   return pseudo;
 }
 
@@ -92,8 +94,8 @@ export function createHttp({ store, world, pepper, now }: { store: Store; world:
       if (!handle) throw new Refused(404, 'not-found');
       answer = await handle(request);
     } catch (error) {
+      if (!(error instanceof Refused) && error !== request.errored) console.error(`${route}: ${(error as Error).stack}`); // only a known route gets here: nothing of the player's is in it
       if (request.socket.destroyed) return; // the player left before the end
-      if (!(error instanceof Refused)) console.error(`${route}: ${(error as Error).stack}`); // only a known route gets here: nothing of the player's is in it
       answer = error instanceof Refused ? { status: error.status, body: { error: error.message } } : { status: 500, body: { error: 'server' } };
     }
     const { status, body, cookie } = answer;

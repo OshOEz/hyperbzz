@@ -112,6 +112,16 @@ test('service down: it is left alone for five minutes, and the last forecast sta
   await cache.load(cells);
   assert.equal(calls.length, 17);
 });
+test('the log says why the network failed, never the address called', async () => {
+  const gone = createServer().listen(0, '127.0.0.1'), before = process.env.OPEN_METEO_URL;
+  await once(gone, 'listening');
+  process.env.OPEN_METEO_URL = `http://127.0.0.1:${(gone.address() as AddressInfo).port}/v1/forecast`; process.env.OPEN_METEO_KEY = 'a-key';
+  gone.close(); await once(gone, 'close');
+  log.mock.resetCalls();
+  await weatherCache({ store: openStore(':memory:'), source: openMeteo, now: () => T0 }).load(['45.8,4.8']);
+  process.env.OPEN_METEO_URL = before; delete process.env.OPEN_METEO_KEY;
+  assert.deepEqual(log.mock.calls.map(call => call.arguments), [['weather 45.8,4.8: fetch failed (ECONNREFUSED)']]);
+});
 test('one bad cell does not hold the others back', async () => {
   const now = () => T0, { source, calls, down } = counting(now), cache = weatherCache({ store: openStore(':memory:'), source, now });
   const cells = Array.from({ length: 12 }, (_, i) => `45.0,${i}`);

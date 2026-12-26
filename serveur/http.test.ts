@@ -35,7 +35,7 @@ async function setup(file = ':memory:') {
     const text = await response.text(), set = response.headers.get('set-cookie');
     return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null, set, cookie: { Cookie: set?.split(';')[0] ?? '' } };
   };
-  return { clock, store, world, port, call };
+  return { clock, store, world, server, port, call };
 }
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
@@ -113,8 +113,8 @@ test('only small JSON gets in', async () => {
 });
 test('a pseudo: 1 to 24 characters, none that hides or reorders', async () => {
   const { call } = await setup(), pseudo = async (pseudo: string) => (await call('POST /api/hive', { pseudo })).status;
-  for (const bad of ['', '   ', 'a'.repeat(25), 'a\nb', 'a\0b', 'a\u007fb', 'a\u202eb', 'a\u2028b', 'a\ud800']) assert.equal(await pseudo(bad), 400, JSON.stringify(bad));
-  for (const good of ['é', '🐝'.repeat(24), '<b>Zoé</b>']) assert.equal(await pseudo(good), 201, good);
+  for (const bad of ['', '   ', 'a'.repeat(25), 'a\nb', 'a\0b', 'a\u007fb', 'a\u202eb', 'a\u2028b', 'a\ud800', '\u200b', '\u2060\u200b', '\u3164', '\u2800', '\u200d\ufe0f']) assert.equal(await pseudo(bad), 400, JSON.stringify(bad));
+  for (const good of ['é', 'Zoé-Anaïs', 'e\u0301', '👩\u200d🚀', '❤\ufe0f', '🐝'.repeat(24), '<b>Zoé</b>']) assert.equal(await pseudo(good), 201, good);
 });
 test('what does not exist is a 404', async () => {
   const { call } = await setup();
@@ -134,6 +134,24 @@ test('the secret is not in the database file, nor in a log, nor in an error', as
   const written = JSON.stringify(log.mock.calls[0].arguments);
   assert.match(written, /GET \/api\/state.*broken/);
   for (const hidden of [secret, pseudo, '127.0.0.1']) assert.ok(!written.includes(hidden));
+  log.mock.restore();
+});
+test('a failure is logged even when the player has left, his leaving is not', async () => {
+  const log = mock.method(console, 'error', () => {}), { call, server, world, port } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  let left = () => {};
+  const gone = new Promise<void>(resolve => { left = resolve; });
+  world.state = async () => { asked.destroy(); await gone; throw new Error('disk full'); };
+  server.once('request', request => request.socket.once('close', left));
+  const asked = open({ port, path: '/api/state', headers: cookie }).on('error', () => {}).end();
+  await gone; await new Promise(setImmediate);
+  assert.equal(log.mock.callCount(), 1);
+  assert.match(String(log.mock.calls[0].arguments), /GET \/api\/state.*disk full/);
+
+  const closed = new Promise<void>(resolve => server.once('request', request => { request.once('data', () => half.destroy()); request.once('close', resolve); }));
+  const half = open({ port, method: 'POST', path: '/api/hive', headers: { ...JSON_TYPE, 'Content-Length': 100 } }).on('error', () => {});
+  half.write('{"pseudo":');
+  await closed; await new Promise(setImmediate);
+  assert.equal(log.mock.callCount(), 1);
   log.mock.restore();
 });
 

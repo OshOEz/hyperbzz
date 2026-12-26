@@ -102,6 +102,20 @@ test('one fetch per cell every three hours', async () => {
   await readsDuring(179 * MINUTE); assert.equal(source.calls(START), 1);
   await readsDuring(2 * MINUTE); assert.equal(source.calls(START), 2); // a resting bee, watched, still in that cell
 });
+test('a bee that fails does not hold back those after her', async () => {
+  const log = mock.method(console, 'error', () => {}), { world, hive, store, clock } = setup(), second = world.create('other', 'Butineuse');
+  await world.wake(hive); await world.wake(second);
+  store.addSample(store.bee(hive).id, { t: MORNING, s: 0, speed: 25, weather: CALM }); // in the way of her take-off
+  clock.advance(HOUR);
+  await world.tick();
+  assert.equal(store.bee(hive).flight.s, 0);
+  assert.ok(store.bee(second).flight.s > 5000);
+  assert.equal(log.mock.callCount(), 1);
+  const written = String(log.mock.calls[0].arguments);
+  assert.match(written, /^tick.*UNIQUE/);
+  for (const hidden of ['Miellette', 'hash']) assert.ok(!written.includes(hidden));
+  log.mock.restore();
+});
 test('nobody asks for the weather behind her, nor for a bee that rests unwatched', async () => {
   const { world, hive, clock, source } = setup({ weather: tailwind });
   await world.tick();
