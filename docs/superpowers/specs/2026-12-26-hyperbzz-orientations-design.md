@@ -109,11 +109,12 @@ complètent, sont dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md
 | Sujet | Décision | Options écartées |
 |---|---|---|
 | Direction | « Elle vole sans toi » : une fois lancée, l'abeille vole en temps réel, et le joueur ne la pilote pas en route | « Le Routeur » ; « La Grande Ruche » |
-| Soir et matin | Elle se pose seule au coucher du soleil ; le matin, elle ne repart que si le joueur se reconnecte. S'il revient plus tard, elle repart à ce moment-là : le temps est perdu | Elle repart seule, et se reconnecter donne un bonus |
-| Rencontres | Les combats se rencontrent sur le chemin, à toute heure, seulement quand le joueur regarde, et pas à chaque fois. Il n'y a ni lieu fixe, ni combat manqué ; la règle d'apparition est en cours d'écriture | Des combats en rêve, la nuit, que l'agent proposait |
-| Combat, premier lot | Déplacement automatique, zones d'attaque et combos : trois gestes, un pouce | Le combat complet d'emblée ; il vient dans un lot suivant |
+| Soir et matin | Elle se pose seule au coucher du soleil ; le matin, elle ne repart que si le joueur se reconnecte. S'il revient plus tard, elle repart à ce moment-là : le temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet | Elle repart seule, et se reconnecter donne un bonus |
+| Rencontres | Les combats se rencontrent sur le chemin, à toute heure, seulement quand le joueur regarde, et pas à chaque fois. Il n'y a ni lieu fixe, ni combat manqué. La règle d'apparition est un choix de l'agent : un tirage du serveur, tant qu'elle vole ; posée, il reste l'Entraînement (règles, sections 8.3 et 8.4) | Des combats en rêve, la nuit, que l'agent proposait |
+| Combat, premier lot | Déplacement automatique et combat au rythme : sur chaque zone d'attaque, un cercle se resserre vers le cercle optimal. Toucher au bon moment, avec une tolérance, porte le coup ; sinon, l'adversaire frappe. Les coups réussis font des combos | Le combat complet d'emblée ; il vient dans un lot suivant. Trois gestes au pouce, cochés d'abord, remplacés le même jour par le cercle |
+| Énergie | Une jauge d'énergie est nécessaire pour avancer. Chaque coup reçu la fait baisser ; à zéro, l'abeille se couche en pleine journée. Les valeurs sont un choix de l'agent (règles, section 8.3) | Un combat sans conséquence sur le voyage (section 6.7) |
 | Butin | Les armures et les accessoires se trouvent en combat et au bord du chemin. Un objet manqué est perdu, mais l'occasion revient | Des gains de rêve et des souvenirs |
-| Arrivée à Valensole | L'abeille sort du tube, quand le temps permet de voler, et le joueur la pilote en vol libre, avec les commandes du combat | — |
+| Arrivée à Valensole | L'abeille sort du tube, quand le temps permet de voler, et le joueur la pilote en vol libre, avec les commandes du combat, dès le premier lot | Un vol libre qui attend le combat complet |
 | Lavande | Toujours violette | — |
 | Pot de miel | Simple pour le moment : une règle provisoire, à reprendre | Un pot rempli au prorata du vrai temps |
 | Après l'arrivée | L'abeille reste au Rucher, une sœur peut partir ; aucune règle ne limite les petits voyages | — |
@@ -123,7 +124,7 @@ complètent, sont dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md
 | Étiquette du pot | Entière, visible de tous (section 6.6) | — |
 | Classement | Un classement entre tous les joueurs | — |
 | Rappels et séries | Des rappels, cochés sur la page de revue ; dans son message, les notifications restent à décider (« on verra ») et les séries quotidiennes sont possibles (« pourquoi pas ») | — |
-| Accélérer | Pas de bouton ; des boosts se gagnent dans les mini-jeux | Un bouton pour accélérer |
+| Accélérer | Pas de bouton pour l'instant ; des boosts se gagnent dans les mini-jeux. Il y en a trois, et celui qu'on gagne est tiré au hasard : un départ seul à l'aube, du vent dans le dos, du vol après le coucher | Un bouton pour accélérer ; un seul boost ; laisser le gagnant choisir |
 | Mini-jeux | Entre amis en ligne au même moment, dont une course où l'on souffle dans le micro du téléphone pour pousser son abeille dans un tube. Elle se court dans un stade : départ à 0 km/h, le souffle donne de la vitesse, et l'abeille a de l'inertie | — |
 | Tenues en duo | Casquettes et salopettes de plombier, une rouge et une verte, au dessin original, sans emblème ni nom de personnage | — |
 | Accessoires à l'ouverture | Les 200 sont annoncés. Il en reste 175 à fabriquer : 63 par Meshy, 112 par le code | — |
@@ -301,16 +302,20 @@ sont inconnus : on s'en inspire, on ne copie ni code, ni modèles, ni noms.
 
 Décidé par OshOEz le 2026-12-26, avec les règles du jeu : les adversaires se rencontrent sur le
 chemin, à toute heure, seulement quand le joueur regarde et pas à chaque fois. Le premier lot
-se joue en déplacement automatique, avec des zones d'attaque et des combos ; le combat complet, où le joueur déplace l'abeille, vient dans un lot suivant. Les armures
-sont du butin et se portent aussi en route. Détail : [règles du jeu](2026-12-26-hyperbzz-regles-design.md),
+se joue en déplacement automatique et au rythme : un cercle se resserre sur la zone d'attaque, on
+touche au bon moment, et les coups réussis font des combos. Le combat complet, où le joueur déplace
+l'abeille, vient dans un lot suivant. Les armures sont du butin et se portent aussi en route.
+Détail : [règles du jeu](2026-12-26-hyperbzz-regles-design.md),
 section 8.
 
 Ce qu'on en fait dans Hyperbzz (choix de Claude) :
 
 - le combat est facultatif. Il était « un mode à part » jusqu'au 2026-12-26 ; il se rencontre
   maintenant pendant le voyage ;
-- un combat ne change ni la position, ni la vitesse, ni la vie de l'abeille : perdre ne
-  coûte rien au voyage ;
+- **remplacé par OshOEz le 2026-12-26** : chaque coup reçu fait baisser une jauge d'énergie,
+  nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Un combat mal mené peut
+  donc coûter le reste de la journée de vol. Avant cette date : « un combat ne change ni la position,
+  ni la vitesse, ni la vie de l'abeille : perdre ne coûte rien au voyage » (choix de Claude) ;
 - il se joue au-dessus d'un tronçon existant, sous sa météo, et ne déclenche jamais de
   fabrication ;
 - le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
@@ -481,8 +486,8 @@ des décisions tant qu'OshOEz ne les a pas validées.
 | E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca et Exo en corps entier faits, articulés et validés à 1,5 fois l'abeille ; six armures en pièces resserrées et validées ; rendu métallique des armures validé par OshOEz ; essai des accessoires en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
 | E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'[essai bêta](../../explorations/beta-semi-realiste.md). L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
-| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode (choix de Claude). Depuis le 2026-12-26, le premier lot du combat fait partie des essais prévus sur la ligne depuis Lyon. Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
-| E10 | La course au souffle tient-elle entre deux téléphones ? | Petit essai jetable, sur deux téléphones dont un iPhone : permission du micro dans Safari, Chrome sur Android et un navigateur intégré ; distinguer un souffle d'un bruit et mesurer le délai ; régler deux téléphones ; les relier en temps réel par le serveur, avec la présence en ligne, et mesurer le retard ; commande au toucher pour qui ne souffle pas. [Détail](2026-12-26-hyperbzz-regles-design.md), section 11.3 | **Proposée par l'agent, à valider par OshOEz** |
+| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt. Élargi le 2026-12-26 au cercle qui se resserre et aux commandes de vol libre | **En cours**, pas de résultat. Lancée par l'agent plus tôt que prévu (choix de l'agent) : le combat est sur le chemin, et le vol libre dans le premier lot |
+| E10 | La course au souffle tient-elle entre deux téléphones ? | Petit essai jetable, sur deux téléphones dont un iPhone : permission du micro dans Safari, Chrome sur Android et un navigateur intégré ; distinguer un souffle d'un bruit et mesurer le délai ; régler deux téléphones ; les relier en temps réel par le serveur, avec la présence en ligne, et mesurer le retard ; commande au toucher pour qui ne souffle pas. [Détail](2026-12-26-hyperbzz-regles-design.md), section 11.3 | Faite, lancée par l'agent sans attendre le oui d'OshOEz (choix de l'agent) ; recommandations à valider. Un souffle se reconnaît s'il touche le micro. Micro utilisable dans Safari ou Chrome, pas dans l'application Claude, d'après la documentation. **Jamais essayée sur un téléphone** ; le temps réel est étudié sur papier, rien n'est construit. [Résultat](../../explorations/e10-souffle.md) |
 
 ## 9. Ce qui reste à décider
 
@@ -493,21 +498,24 @@ principales sont décidées par OshOEz (2026-12-26) ; le reste y est marqué com
 La preuve d'appartenance du pack aux couleurs de Nobori Partners est décidée aussi : un sceau à usage
 unique, un code que le joueur saisit une fois. Rien n'est construit.
 
-Deux questions restent pour OshOEz, détaillées dans les règles :
+Aucune question des règles n'attend plus OshOEz. Le téléphone le plus ancien qui doit faire tourner le
+jeu, qui fixe le niveau de détail, reste une question ouverte : il l'a reportée le 2026-12-26.
 
-1. la forme d'un boost ;
-2. le vol libre de Valensole, avant ou après le combat complet.
+Sept questions sont venues ensuite, avec leurs options et leur coût dans le document cité :
 
-Le téléphone le plus ancien qui doit faire tourner le jeu, qui fixe le niveau de détail, reste une
-question ouverte : OshOEz l'a reportée le 2026-12-26.
+- [plan du premier chantier](../plans/2026-12-26-ligne-lyon-valensole.md), section 10 : le tracé de la
+  ligne, l'hébergement du serveur, les objets à trouver au bord du chemin, les tests sur GitHub Actions, le vol libre dans ce
+  chantier ou dans le suivant ;
+- [E10](../../explorations/e10-souffle.md), section 13 : un souffle continu maximal, et la présence en
+  ligne visible des amis.
 
 Restent aussi ouverts, sans refus de principe : les notifications, le paiement, la publicité ou un
 abonnement (l'accès gratuit à la météo suppose un usage non commercial,
 [E4](../../explorations/e4-meteo.md)), et un compte classique à côté du numéro secret.
 
 Par le constructeur de chaque pièce : le format précis d'un tronçon, le rythme auquel le
-serveur fait avancer les abeilles, la longueur du numéro secret, l'hébergement du serveur
-officiel.
+serveur fait avancer les abeilles, la longueur du numéro secret. L'hébergement du serveur
+officiel est devenu une question du plan, ci-dessus.
 
 ## 10. Ordre de travail proposé
 
@@ -515,20 +523,22 @@ Le projet est trop gros pour un seul plan. Chaque étape aura sa propre concepti
 son propre plan.
 
 1. Créer le repo public, avec ce document et le cadre de contribution.
-2. Mener les explorations E1 à E8.
+2. Mener les explorations E1 à E8. E9 et E10 s'y sont ajoutées.
 3. Définir les règles du jeu : [direction et règles principales décidées](2026-12-26-hyperbzz-regles-design.md)
-   par OshOEz le 2026-12-26 ; deux questions restent (section 9).
-4. Construire **la ligne depuis Lyon** (OshOEz, 2026-12-26) : 232 km en ligne droite jusqu'à Valensole,
-   une abeille, la météo réelle, les deux vues. Le plan de construction reste à écrire. Avant cette
-   date, cette étape était « une première tranche jouable sur les derniers kilomètres avant
-   Valensole ».
+   par OshOEz le 2026-12-26 ; aucune question n'y attend de réponse, hors celles qu'il a reportées.
+4. Construire **la ligne depuis Lyon** (OshOEz, 2026-12-26) : une abeille, la météo réelle, les deux
+   vues. Le [plan](../plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en treize lots, et **pas
+   encore validé**. Il prend comme hypothèse un tracé par le Rhône puis la Durance, 305 km, à la place
+   de la ligne droite de 232 km (choix de l'agent). Il couvre les trois premiers essais des
+   règles (section 18) ; le combat, le vol libre et la course au souffle viennent après. OshOEz a demandé le vol libre dès le premier
+   lot : c'est une des questions du plan. Avant cette décision, l'étape était « une première tranche
+   jouable sur les derniers kilomètres avant Valensole ».
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Paris.
-6. Ajouter le combat complet. Son premier lot, après l'exploration E9, et la course au souffle, après
-   l'exploration E10, sont proposés parmi les essais de l'étape 4 (place dans l'ordre : choix de
-   l'agent).
+6. Ajouter le premier lot du combat et le vol libre, après l'exploration E9, puis la course au souffle,
+   après E10, et enfin le combat complet (place dans l'ordre : choix de l'agent).
 7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
    avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
-   iPhone ; une troisième passe, demandée par lui, est en cours. Il
+   iPhone ; une troisième passe, demandée par lui, est faite et reste à mesurer sur téléphone. Il
    affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
    l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
    L'ordre des étapes et le style du jeu ne changent pas.

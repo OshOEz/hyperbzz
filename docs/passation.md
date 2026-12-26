@@ -9,17 +9,18 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8, et E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : proposée, à valider par OshOEz |
-| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». **Deux questions restent** ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le plan de construction reste à écrire |
+| 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
+| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en treize lots, **pas encore validé**. Rien n'est construit |
 | 6. Extensions | À faire |
-| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot en déplacement automatique, le combat complet ensuite. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
+| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est en cours, élargie au cercle qui se resserre et aux commandes de vol. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient six essais jetables.
+Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient sept essais jetables ;
+un huitième, `e9-combat/`, est en cours.
 Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai ou document | Page |
@@ -30,7 +31,8 @@ Les pages sont privées, visibles d'OshOEz seul.
 | [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y |
 | [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/W7NZqb61AwFDJqMC5ez842 |
 | [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj |
-| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : ses décisions, et les questions qui restent | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
+| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : ses décisions | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
+| [Course au souffle E10](../explorations/e10-souffle/README.md) ([résultat](explorations/e10-souffle.md)) | https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c |
 | Plan et avancement | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
 
 ### Où est le travail
@@ -110,19 +112,26 @@ dans les [règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md
 
 1. **Le voyage.** L'abeille vole sans le joueur. Au coucher du soleil, elle se pose seule. Le
    matin, elle ne repart que s'il se reconnecte ; s'il revient plus tard, elle repart à ce moment-là et le
-   temps est perdu. À Valensole, elle sort du tube et il la pilote en vol libre. La lavande est toujours
-   violette, le pot reste simple pour le moment.
+   temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet. À Valensole,
+   elle sort du tube et il la pilote en vol libre, dès le premier lot. La lavande est toujours violette,
+   le pot reste simple pour le moment.
 2. **Les rencontres.** Les combats sont sur le chemin. Ils n'apparaissent que quand le joueur regarde, et
-   pas à chaque fois : il n'y a ni lieu fixe, ni combat manqué. Armures et accessoires sont du butin. Pas de
-   bouton pour accélérer : des boosts se gagnent dans des mini-jeux entre amis en ligne, dont une course
-   où l'on souffle dans le micro. Elle se court dans un stade : départ à 0 km/h, le souffle donne de la
-   vitesse, et l'abeille a de l'inertie. Le duo de tenues est décidé : casquettes et salopettes de
+   pas à chaque fois : il n'y a ni lieu fixe, ni combat manqué. Ils se jouent au rythme : un cercle se
+   resserre vers le cercle optimal, on touche au bon moment, avec une tolérance, sinon l'adversaire
+   frappe ; les coups réussis font des combos. Chaque coup reçu fait baisser une jauge d'énergie,
+   nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Armures et accessoires sont
+   du butin.
+3. **Les mini-jeux.** Pas de bouton pour accélérer pour l'instant : des boosts se gagnent dans des
+   mini-jeux entre amis en ligne. Il y en a trois, et celui qu'on gagne est tiré au hasard. Le premier
+   mini-jeu est une course où l'on souffle dans le micro. Elle se court dans un
+   stade : départ à 0 km/h, le souffle donne de la vitesse, et l'abeille a de l'inertie. Le duo de tenues est décidé : casquettes et salopettes de
    plombier, une rouge et une verte, sans emblème ni nom de personnage.
-3. **Les joueurs.** Pseudo libre, classement entre tous, étiquette visible de tous, 200 accessoires
+4. **Les joueurs.** Pseudo libre, classement entre tous, étiquette visible de tous, 200 accessoires
    annoncés à l'ouverture. Séries quotidiennes possibles, notifications à décider.
-4. **Trois changements au cadrage.** Un numéro secret garde une ruchée et non une seule abeille ; le temps
-   réel est ouvert pour les mini-jeux ; le premier chantier est la ligne depuis Lyon.
-5. **Le rendu métallique** des armures : oui.
+5. **Quatre changements au cadrage.** Un numéro secret garde une ruchée et non une seule abeille ; le
+   temps réel est ouvert pour les mini-jeux ; le premier chantier est la ligne depuis Lyon ; un combat
+   mal mené peut coûter le reste de la journée de vol.
+6. **Le rendu métallique** des armures : oui.
 
 **Principe fixé par OshOEz : le jeu ne refuse rien par principe.** Présente chaque option avec son coût ;
 il décide.
@@ -133,17 +142,24 @@ OshOEz le fera plus tard.
 
 ## Prochaine action
 
-**OshOEz répond aux deux questions qui restent, sur la
-[page des règles du jeu](https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8).** Ce sont R1 et R2,
-ci-dessous.
+**Pour OshOEz, sur son téléphone, quand il veut :**
 
-**Ensuite, l'agent écrit le plan de construction** de la ligne depuis Lyon.
+1. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
+   l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
+   l'application Claude ;
+2. essayer le combat E9, dès que sa page existe ;
+3. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
+   (« Mesures », « Comparer ») ;
+4. répondre aux questions du plan, P1 à P5 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
 
-Sans urgence, OshOEz a aussi à dire oui ou non à l'exploration E10 et à la fusion de la PR #4.
+La fusion de la PR #4 attend aussi son accord.
 
-Pour l'agent, en attendant :
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 (le socle) et 2 (le tracé
+et la ligne) du [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) ne dépendent d'aucune réponse.
 
-1. faire mesurer la passe 3 de l'essai semi-réaliste sur l'iPhone d'OshOEz (« Mesures », « Comparer ») ;
+Ensuite, ou en parallèle :
+
+1. finir E9 ;
 2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
 3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
    [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
@@ -167,18 +183,29 @@ Les numéros ne changent pas : d'autres documents les citent. Tranchées par les
 - **21** : un sceau à usage unique débloque le pack (OshOEz) ;
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
 
-Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont
-des choix de l'agent, OshOEz ne les a pas tranchées.
+La question **19**, l'hébergement du serveur, est devenue P2.
 
-### Les deux questions des règles
+Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
+ne les a pas tranchées.
 
-Les options et leur coût sont dans les
-[règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 19.
+Les règles n'ont plus de question en attente : les trois boosts existent, tirés au hasard, et le vol
+libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reportées.
 
-| # | Question | Options |
-|---|---|---|
-| R1 | Quelle forme a un boost ? | Un départ seul à l'aube ; du vent dans le dos ; du vol après le coucher ; les trois |
-| R2 | Le vol libre de Valensole vient-il avant ou après le combat complet ? | Les commandes de vol d'abord ; ou avec le combat complet |
+### Les questions du plan et d'E10
+
+Les options et leur coût sont dans le
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), section 10, et dans [E10](explorations/e10-souffle.md), section 13. Le plan avance avec l'option recommandée tant
+qu'aucune réponse ne vient.
+
+| # | Question | Recommandation | À trancher avant |
+|---|---|---|---|
+| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance, 305 km | Le lot 6 |
+| P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
+| P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
+| P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
+| P5 | Le vol libre est-il dans ce chantier ou dans le suivant ? OshOEz l'a demandé dès le premier lot ; le plan ne l'a pas | Le suivant, dès qu'E9 a répondu | — |
+| S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
+| S2 | Les amis voient-ils par défaut quand on joue ? | Oui, avec un réglage pour se cacher | La course au souffle |
 
 ### Elles touchent le premier chantier
 
@@ -190,7 +217,7 @@ Les options et leur coût sont dans les
 | 6 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
 | 7 | Au bord du tronçon : un relief nu au-delà, ou un brouillard plus proche qui le cache ? | Ni l'un ni l'autre : charger les tronçons voisins, ce que le jeu fera de toute façon | [Assemblage](explorations/assemblage-valensole.md), section 10 |
 | 8 | Les rangs de lavande : l'axe deviné par le moteur suffit-il, ou veut-on le vrai, mesuré sur la photo aérienne ? | Le vrai : il se calcule une fois, à la fabrique | Assemblage, section 10 |
-| 9 | Comment dort l'abeille : assise tête baissée, ou avec de vraies paupières ? | Aucune n'est écrite. [Page privée de l'essai](https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW) | [Squelette](explorations/e6-squelette.md), section 10 |
+| 9 | Comment dort l'abeille : assise tête baissée (la seule pose écrite), suspendue par les griffes comme une vraie abeille, ou avec de vraies paupières ? | Assise, dans les règles, puisque la pose existe. [Page privée de l'essai](https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW) | [Squelette](explorations/e6-squelette.md), section 10 |
 | 10 | Les accessoires : des noms sans marque (« Ordi-ruche », « Bourdons »), et les vêtements souples peints sur le corps ? | Oui aux deux | [Catalogue](explorations/e6-accessoires.md), section 7 |
 | 11 | La référence « Weatherglass » est semi-réaliste : garde-t-on les facettes ? | Oui ; on lui prend le mouvement, l'eau et le toucher | [E7](explorations/e7-reference.md), section 8 |
 | 12 | Que fait le doigt sur un arbre : le plier sur place, le déplacer, ou les deux ? | Les deux : un geste rapide le plie, un appui maintenu le soulève | E7, section 8 |
@@ -206,7 +233,6 @@ Les options et leur coût sont dans les
 | 16 | Que voit un inconnu du départ d'une abeille, pendant le vol ? Après l'arrivée, l'étiquette est visible de tous (OshOEz), et sa distance et sa durée trahissent la commune dans 89 % des cas | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
 | 17 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
 | 18 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
-| 19 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
 | 24 | Un compte classique s'ajoute-t-il au numéro secret ? | Aucune : le numéro secret reste la décision en cours | Orientations, sections 4 et 9 |
 
 ## Ce que les résultats remettent en cause
@@ -245,13 +271,18 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   À 6,00 Mpx, la passe 2 coûte donc plus cher que la passe 1 ; la cause n'est pas établie. La passe 1
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
-- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt attend
-  E9 ; le micro et le temps réel entre deux téléphones attendent E10.
+- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
+  les commandes de vol attendent E9.
+- **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
+  dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
+- **Le plan du premier chantier** : ni lu par OshOEz, ni commencé. Les coûts d'hébergement sont un ordre de
+  grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
-- **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
-  Valensole.
+- **Le tracé de la ligne** : les calculs des explorations supposent une ligne droite Paris → Lyon →
+  Valensole. Le plan prend un tracé par le Rhône puis la Durance, 305 km au lieu de 232 : une hypothèse,
+  mesurée sur des lignes brisées entre villes, pas encore dessinée.
 - **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
 - **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui
   le citent.
@@ -270,8 +301,7 @@ Chaque document d'exploration a sa propre liste, plus complète.
   son document de résultat.
 - Les règles du jeu ont suivi le même chemin : écrites par un agent, relues par un agent tiers jouant
   le constructeur, corrigées, mises sur une page à cocher, puis réécrites d'après les réponses d'OshOEz.
-  Étape suivante : ses deux dernières réponses, puis un plan de construction pour la ligne depuis Lyon,
-  avant tout code du jeu.
+  Le plan de construction de la ligne depuis Lyon a suivi, avant tout code du jeu.
 
 ## Ce que la conception a appris
 

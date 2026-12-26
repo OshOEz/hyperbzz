@@ -326,10 +326,11 @@ terrasse d'un petit chalet. Le reste est un choix de l'agent.
 
 1. le chalet et sa terrasse, en un seul modèle ;
 2. la table, la chaise, la tasse ; les tasses vides en InstancedMesh ;
-3. la pose assise de l'abeille, à ajouter aux poses du squelette ;
+3. la pose assise au café, à ajouter aux poses du squelette ; la pose `sommeil`, déjà assise, sert de
+   départ ;
 4. l'animation en boucle : porter la tasse, souffler dessus, la reposer ; la vapeur en particle
    system ;
-5. deux transitions : poser la tasse et décoller ; se poser et s'accrocher pour dormir.
+5. deux transitions : poser la tasse et décoller ; se poser et s'installer pour dormir.
 
 Coût : moyen.
 
@@ -458,14 +459,16 @@ Tout se calcule à la position de l'abeille, sans service en ligne (E4, section 
 |---|---|---|---|
 | Lever | Centre à 0,833° sous l'horizon, le matin | Le Réveil devient possible. Elle sort à la terrasse du chalet, un café à la main | OshOEz ; angle : E4 |
 | Coucher | Même angle, le soir | Elle se pose seule, au chalet d'étape. La feuille d'étape paraît | OshOEz ; cadrage §4 ; chalet : Agent |
-| Crépuscule civil | Du coucher à 6° sous l'horizon | Elle s'accroche sous l'avant-toit du chalet et s'affaisse | E4 ; E5, section 7 ; chalet : Agent |
+| Crépuscule civil | Du coucher à 6° sous l'horizon | Elle s'installe sous l'avant-toit du chalet et s'affaisse | E4 ; E5, section 7 ; chalet : Agent |
 | Nuit | Au-delà | Elle dort. Le décor est immobile (cadrage §6.3) | Cadrage §4 |
 
 - **Ce qui reste de la nuit** (Agent) : la feuille d'étape et ses cinq moments,
   l'entraînement, la course au souffle avec un ami en ligne, la Malle. Pas d'embuscade : elle ne
   vole pas (section 8.3). Dans le décor : les fenêtres allumées, les lucioles (E7).
-- **Comment elle dort** (Agent) : suspendue par les griffes, tête basse, antennes tombantes,
-  l'abdomen qui pompe par salves (E5, section 7). Sans paupières (de mémoire, non vérifié).
+- **Comment elle dort** (Agent) : assise, jambes devant, tête baissée, antennes tombantes. C'est la
+  pose `sommeil` du squelette maison, la seule écrite ; ses yeux sont peints et ne se ferment pas.
+  Suspendue par les griffes, l'abdomen qui pompe par salves, comme une vraie abeille (E5,
+  section 7) : cette pose reste à écrire. Le choix est la question 9 de la passation.
 - **On n'arrive jamais de nuit** : si le soleil se couche à 3 km de Valensole, elle dort là.
 
 ### 7.3 La météo et le vent
@@ -754,6 +757,10 @@ du combat (Agent).
   Exo existent aussi.
 - **Ce que l'annonce engage** : 175 accessoires à fabriquer, 63 par Meshy (lot 2, non lancé) et 112
   par le code (lot 3). Tant qu'un objet n'existe pas, sa silhouette ne peut pas tomber.
+- **Tant que seuls ces 20 objets servent, il n'y a rien à trouver au bord du chemin** : ils sont donnés
+  au départ, et le tirage ne donne que des objets que la ruchée n'a pas (section 9.2). Pas tranché :
+  c'est la question 3 du [plan du premier chantier](../plans/2026-12-26-ligne-lyon-valensole.md),
+  section 10.
 
 ### 9.5 La Livrée : le pack aux couleurs de Nobori Partners
 
@@ -995,7 +1002,7 @@ du cadrage.
 | Français | Anglais | Ce que c'est |
 |---|---|---|
 | Le Coup d'œil, la Visite | Glance, Visit | Les deux façons de passer : 30 secondes, 5 minutes |
-| Le Tableau de vol | Flight deck | Les cinq valeurs de la vue tunnel |
+| Le Tableau de vol | Flight deck | Les six valeurs de la vue tunnel |
 | Le Bouton du moment | Moment button | Le bouton qui propose une seule chose à faire |
 | Le Carnet de bord | Logbook | Le journal écrit par le serveur, qui se rejoue |
 | La Feuille d'étape | Stage sheet | Le bilan du soir |
@@ -1163,7 +1170,7 @@ n'a été consulté pour l'écrire.
 | Le rejeu d'un instant | Qu'une vingtaine de nombres suffisent à retrouver un moment. Les oiseaux et les objets déplacés n'y seront pas |
 | Le combat | Le cercle qui se resserre n'a jamais été joué. Le retard du toucher et du son dans un navigateur de téléphone, la tolérance, les paliers de combo, un combat joué pendant que l'abeille avance : tout attend E9 |
 | L'énergie | Aucune valeur essayée : 3 points par coup, 50 par combat, 10 par objet. Que le coucher en plein jour arrive assez souvent pour compter, et assez peu pour ne pas lasser |
-| Le chalet | Que le squelette de l'abeille accepte une pose assise. Ce que font Méca et Exo, corps entiers, à la terrasse |
+| Le chalet | Le squelette a déjà une pose assise, `sommeil`, vue sur les planches d'E6. Restent à essayer : s'asseoir sur une chaise, porter une tasse et boire. Ce que font Méca et Exo, corps entiers, à la terrasse |
 | Le vol libre | Des commandes de vol au pouce, jamais essayées. Méca et Exo, à 1,5 fois l'abeille, dans le tube et au Rucher |
 | Le butin | Qu'un objet se voie et se touche à 25 km/h. Le rangement des 200 objets par familles est fait sur les titres du catalogue. Les 5 pilotes du lot 0 n'ont pas été revus |
 | La course au souffle | Le micro dans un navigateur de téléphone, la reconnaissance d'un souffle, le réglage entre deux appareils, le retard entre deux téléphones : tout attend E10 |
