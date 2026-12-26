@@ -9,18 +9,18 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, images du combat faites, leur 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, 3D des modèles du combat en cours aussi, après son oui. E7 débloquée, en attente d'une permission d'outil |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. Les images de ses 38 modèles sont faites, leur 3D attend le oui d'OshOEz |
-| 8. Mode bêta semi-réaliste | À faire |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est en cours, après le oui d'OshOEz |
+| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier essai jetable est en cours, demandé en avance par OshOEz le 2026-12-26 |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
 Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient cinq essais
-jetables, tous terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
+jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai | Page |
 |---|---|
@@ -35,6 +35,11 @@ jetables, tous terminés sur ordinateur. Les pages sont privées, visibles d'Osh
 - Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. Elle est poussée, avec la
   commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
   ouverte. Rien ne va sur `main`.
+- Trois travaux de sous-agents sont en cours : la 3D du lot 1, la 3D du combat, et le premier essai
+  semi-réaliste dans `explorations/beta-semi-realiste/`. Cet essai montre le même tronçon de
+  Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par un bouton. Le
+  style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision d'OshOEz ;
+  son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de l'agent.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -62,19 +67,16 @@ l'écran : ils ne disent pas la marge qui reste.
 Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
-Ensuite, il regarde les huit planches du combat et dit lesquels passent en 3D (570 crédits
-estimés pour tous, avant reprises). Il tranche aussi le style de l'armure Bricolo, plus réaliste
-que les quatre autres.
-
 Pour l'agent :
 
 1. finir la 3D du lot 1, acceptée par OshOEz (en cours, plafond de 345 crédits, la doudoune
    n° 12 en premier et seule) ;
-2. après le oui d'OshOEz, et pas avant, lancer la 3D du combat. Les constats à lire d'abord sont
-   en section 7 de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md),
-   « Combat : images » ;
-3. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
-4. définir les règles du jeu avec OshOEz, une question à la fois.
+2. finir la 3D des 37 modèles du combat, acceptés par OshOEz (en cours, 570 crédits attendus,
+   plafond de 650). Détail en section 7 de la
+   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) ;
+3. finir le premier essai semi-réaliste (en cours) ;
+4. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
+5. définir les règles du jeu avec OshOEz, une question à la fois.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
 2026-12-26 de ne plus poser cette question.

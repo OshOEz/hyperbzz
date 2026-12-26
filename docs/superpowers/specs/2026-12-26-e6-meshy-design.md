@@ -224,7 +224,7 @@ Ordre des essais (choix de l'agent) :
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D est en cours ; images des modèles du combat faites, leur 3D attend le oui d'OshOEz |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D est en cours ; images des modèles du combat faites, leur 3D est en cours aussi |
 | 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
@@ -240,7 +240,7 @@ Ordre des essais (choix de l'agent) :
 | Modèles de Meshy, par usage | Choix de l'agent. Image d'un personnage : `nano-banana-pro` (9 crédits) ; image d'un accessoire : `nano-banana-3` (4). Géométrie d'un personnage : `meshy-smart-topology-latest`, 4 000 quads (10) ; d'un accessoire : `meshy-t2.5`, 1 000 ou 1 500 faces (5). Texture : `meshy-n1` partout (10) | `latest` (Meshy 7.5) avec `meshy-7` : 30 crédits et 30 000 triangles pour la même abeille ; T3 pour les accessoires : 5 crédits de plus, sans écart visible sur la vignette |
 | Squelette | Le squelette maison (OshOEz, 2026-12-26 au matin) | Celui de Meshy, qui reste hors du dépôt |
 | Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin). Il a ensuite dit oui à la 3D des 20 objets (2026-12-26) | |
-| Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin) | Un ensemble pilote d'abord, que l'agent recommandait |
+| Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin). Après avoir revu les huit planches, il a dit oui à la 3D des 37 qui restent à faire, avec l'armure Bricolo et le masque C36 tels qu'ils sont (2026-12-26) | Un ensemble pilote d'abord, que l'agent recommandait |
 | Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
 | Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
 | Entraînement de Meshy sur les contenus | On laisse : aucun refus n'est envoyé (OshOEz, 2026-12-26 au matin) | Le refuser, que l'agent recommandait |
@@ -272,6 +272,7 @@ le solde lu n'est pas expliqué.
 | Lot 1, au matin : 20 images et 6 reprises | 104 |
 | Combat, au matin : 36 images et 11 reprises | 213 |
 | Lot 1, modèles 3D | En cours, plafond de 345 |
+| Combat, modèles 3D | En cours, 570 attendus, plafond de 650 |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
@@ -284,8 +285,7 @@ le solde lu n'est pas expliqué.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
-Aucune de ces questions ne bloque la 3D du lot 1, en cours. Le oui à la 3D du combat et le style de
-l'armure Bricolo sont en sections 6 et 7. Une à la fois :
+Aucune de ces questions ne bloque la 3D du lot 1 ni celle du combat, en cours. Une à la fois :
 
 1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
@@ -298,8 +298,8 @@ l'armure Bricolo sont en sections 6 et 7. Une à la fois :
 
 1. L'agent finit la 3D du lot 1, acceptée par OshOEz : en cours, la doudoune n° 12 d'abord et
    seule.
-2. OshOEz regarde les huit planches du combat et dit lesquels passent en 3D.
-3. L'agent lance la 3D des modèles du combat acceptés, et d'eux seuls.
+2. L'agent finit la 3D des 37 modèles du combat, acceptée par OshOEz : en cours.
+3. L'agent montre les modèles 3D à OshOEz.
 
 ## 7. Journal des essais (2026-12-26)
 
@@ -667,8 +667,7 @@ Les images, les planches et le journal complet, consignes écartées comprises, 
 ### Combat : images
 
 Les 38 modèles du mode combat (section 4), numérotés de C1 à C38, sur huit planches montrées à
-OshOEz. **Aucune 3D du combat n'est lancée** : elle attend son oui. Les verdicts sont ceux de
-l'agent.
+OshOEz, qui a dit oui à leur 3D (voir « Combat : 3D lancée »). Les verdicts sont ceux de l'agent.
 
 | N° | Contenu |
 |---|---|
@@ -704,13 +703,13 @@ Les dix essais écartés :
 | C35 | Reine des frelons, corps | `01a2b145-d873-72d8-aa07-857808bc07e5` | Abdomen en chenille sur le côté, lignes de maillot de bain |
 | C36 | Reine des frelons, masque | `01a2b145-e78f-75f8-a3ce-e4d8f28ef1df` | Visage humain de super-héros, sangle |
 
-Constats, à prendre en compte avant la 3D. Rien n'y est décidé :
+Constats faits avant la 3D :
 
 - **C25, le casque passoire, est refait et retenu**, avec deux réserves : un troisième grand trou
   se devine à l'arrière droit, et les petits trous de passoire ne seront sans doute que de la
   texture en 3D.
 - **L'armure Bricolo est plus réaliste que les autres** : métal brossé et bois veiné, au lieu du
-  vinyle satiné des quatre autres jeux (jugement de l'agent). À OshOEz de trancher.
+  vinyle satiné des quatre autres jeux (jugement de l'agent). OshOEz la garde ainsi.
 - **Les cinq plastrons sont dessinés fermés dans le dos**, alors que la consigne les demandait
   ouverts. Il faudra les ouvrir pour les ailes.
 - **Meshy efface le fond et mange parfois les aplats clairs ou sombres.** C'est corrigé en local
@@ -730,6 +729,15 @@ Les 38 consignes retenues sont dans
 [`consignes-combat.json`](../../../explorations/e6-atelier/consignes-combat.json) (choix de
 l'agent). Les images, les planches et le journal complet sont dans
 `explorations/e6-atelier/bruts/combat/`, hors du dépôt.
+
+### Combat : 3D lancée
+
+OshOEz a dit oui le 2026-12-26 aux 37 modèles : en cours, 570 crédits attendus, plafond de 650.
+Les réglages sont des choix de l'agent :
+
+- 34 objets à 15 crédits, `meshy-t2.5` et `meshy-n1` ; 1 500 faces pour les plastrons, les réacteurs
+  et le masque C36 ;
+- 3 personnages à 20 crédits (C33, C34, C35), `meshy-smart-topology-latest` et `meshy-n1`.
 
 ### Où sont les fichiers
 
