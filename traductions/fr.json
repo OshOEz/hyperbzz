@@ -1,0 +1,5 @@
+{
+  "engine.webgpu": "Moteur : WebGPU",
+  "engine.webgl2": "Moteur : WebGL2",
+  "engine.none": "Aucun moteur 3D : ce navigateur ne peut lancer ni WebGPU ni WebGL2."
+}

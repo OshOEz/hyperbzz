@@ -23,9 +23,10 @@ meilleur. Pas besoin de savoir comment la construire.
    retour : tu évites de travailler sur quelque chose qui ne sera pas retenu.
 2. Pars de la branche `dev` et ouvre ta PR vers `dev`. La branche `main` est la version en
    production : seul le mainteneur y fusionne `dev`.
-3. Dans ton clone, active une fois la vérification avant push :
-   `git config core.hooksPath .githooks`. Elle demande node 22 et python3, et se lance aussi à
-   la main : `node outils/check.mjs`.
+3. Dans ton clone, installe une fois les dépendances (`npm ci`) et active la vérification avant
+   push : `git config core.hooksPath .githooks`. Elle demande node 22.18 ou plus récent et python3,
+   lance aussi les tests et le contrôle des types, et se lance à la main :
+   `node outils/check.mjs`.
 4. Une PR fait une seule chose et explique laquelle.
 5. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
    ou refuser une PR qui s'écarte des orientations.

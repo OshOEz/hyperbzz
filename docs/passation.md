@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Rien n'est construit |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lot 1 (le socle) fait sur `feat/ligne-lyon` |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -19,8 +19,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient sept essais jetables ;
-un huitième, `e9-combat/`, est en cours.
+Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
+`outils/check.mjs`. Sa page dit seulement quel moteur 3D tourne : WebGL2 vérifié sous Chromium sans écran,
+WebGPU pas encore vérifié sur un téléphone. Pour l'ouvrir : `npm ci`, puis `npm run dev`.
+
+Le dossier `explorations/` contient sept essais jetables ; un huitième, `e9-combat/`, est en cours.
 Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai ou document | Page |
@@ -154,8 +157,9 @@ OshOEz le fera plus tard.
 
 La fusion de la PR #4 attend aussi son accord.
 
-**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 (le socle) et 2 (le tracé
-et la ligne) du [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) ne dépendent d'aucune réponse.
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Le lot 1 (le socle) est fait ; le lot 2
+(le tracé et la ligne) du [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) ne dépend d'aucune
+réponse.
 
 Ensuite, ou en parallèle :
 
