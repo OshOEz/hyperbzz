@@ -41,8 +41,8 @@ export function journeyWords(texts: Texts, lang: Language, line: Line, reading: 
   };
 }
 
-/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. */
-export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; show(reading: Reading, outlook: Outlook, localNow: number): void } {
+/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. */
+export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
   const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
@@ -68,7 +68,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   let icons = '', turned = NaN;
 
   return {
-    band,
+    band, sheet: why,
     show(reading, { weather, stagesLeft }, localNow) {
       const { flight } = reading, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
       const { name, department } = communeAt(communes, s), above = over(name!, lang), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);

@@ -11,7 +11,7 @@ import { createArrival } from '../ui/arrival.ts';
 import { createBirth, writeNumber, wrong } from '../ui/birth.ts';
 import { createBulletin } from '../ui/bulletin.ts';
 import { createButtons } from '../ui/buttons.ts';
-import { createCredits, createSheet } from '../ui/credits.ts';
+import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { createMoment, momentAction, nextSunrise, restOf, type MomentAction } from '../ui/moment.ts';
@@ -32,22 +32,22 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   /** The next sunrise in Lyon, null by day: a bee that is born now would sleep until then. */
   const sleepsUntil = (): number | null => { const now = Date.now(), { sunrise, sunset } = sunTimes(lon, lat, now); return now < sunrise ? sunrise : now > sunset ? sunTimes(lon, lat, now + DAY).sunrise : null; };
 
-  const deck = createDeck(texts, lang, line, places), buttons = createButtons(texts, createCredits(texts)), sheet = createSheet(texts);
-  const read = (write: (body: HTMLElement) => void) => { sheet.body.replaceChildren(); write(sheet.body); sheet.open(); };
+  const deck = createDeck(texts, lang, line, places), buttons = createButtons(texts, createCredits(texts)), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, net, () => { const { state } = net; return state && momentAction(state) === 'sleep' ? hour(nextSunrise(line, state)) : null; });
   const bulletin = createBulletin(texts, lang, line, async () => {
     const secret = await net.secret();
-    if (secret) read(body => writeNumber(texts, body, secret)); else trouble = 'offline';
+    if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
   const arrival = createArrival(texts, lang, line);
 
-  let action: MomentAction | null = null, busy = false, born = false, trouble: string | null = null, renewed = 0;
-  const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; trouble = await what(); busy = false; action = null; }; // what the button said is done: it waits for the next picture
+  let action: MomentAction | null = null, busy = false, born = false, trouble: { code: string; at: number } | null = null, renewed = 0;
+  const fail = (code: string | null) => { trouble = code ? { code, at: Date.now() } : null; };
+  const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   const moment = createMoment(() => {
     if (action === 'wake') send(net.wake);
     else if (action === 'sister') send(net.sister);
     else if (action === 'vision') buttons.toggle();
-    else if (action === 'sleep') read(body => { body.appendChild(document.createElement('p')).textContent = say('moment.asleep', { time: hour(nextSunrise(line, now()!)) }); });
+    else if (action === 'sleep') sheet.read(body => { body.appendChild(document.createElement('p')).textContent = say('moment.asleep', { time: hour(nextSunrise(line, now()!)) }); });
   });
   const news = Object.assign(document.createElement('p'), { id: 'news', hidden: true });
   news.setAttribute('role', 'status');
@@ -65,8 +65,8 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   }
 
   function tell(): void {
-    if (!net.offline && trouble === 'offline') trouble = null; // the last read went through
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble && net.hive !== 'none' ? wrong(texts, trouble) : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
+    if (trouble && net.receivedAt > trouble.at) trouble = null; // the server has answered since
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble && net.hive !== 'none' ? wrong(texts, trouble.code) : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
     if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
   }
 
@@ -80,6 +80,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         if (net.outdated !== null && !born) renew(net.outdated);
         tell();
         action = state && !born ? momentAction(state) : null;
+        follow(action);
         document.body.dataset.game = born ? 'birth' : action ? SCREENS[action] ?? 'deck' : 'none';
         if (!state) { // nobody yet: she who will be born, where she will be
           moment.show('', false);

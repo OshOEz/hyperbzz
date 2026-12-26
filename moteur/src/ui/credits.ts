@@ -1,15 +1,30 @@
 // Sheets of paper over the game: the credits, and what a value of the flight deck means.
 import { t, type Texts } from '../../../commun/i18n.ts';
 
+type Sheet = { body: HTMLElement; open(): void; close(): void; read(write: (body: HTMLElement) => void): void };
 /** A sheet that covers the page until it is closed: by its button, by Escape, or by a tap beside it. */
-export function createSheet(texts: Texts): { body: HTMLElement; open(): void } {
+export function createSheet(texts: Texts): Sheet {
   const sheet = document.body.appendChild(document.createElement('dialog')), body = sheet.appendChild(document.createElement('div')), close = sheet.appendChild(document.createElement('button'));
   sheet.className = 'paper';
   Object.assign(body, { tabIndex: -1, autofocus: true }); // or the first link would take the focus
   close.textContent = t(texts, 'buttons.close');
   close.onclick = () => sheet.close();
   sheet.onclick = event => { if (event.target === sheet) sheet.close(); }; // the backdrop, or the empty space beside the button
-  return { body, open: () => sheet.showModal() };
+  return {
+    body,
+    open: () => sheet.showModal(),
+    close: () => sheet.close(),
+    /** Opens on what `write` puts there, and forgets it once closed: it can be the secret number. */
+    read(write) {
+      body.replaceChildren(); write(body); sheet.showModal();
+      sheet.onclose = () => { if (!sheet.open) body.replaceChildren(); }; // the event comes later: it may be open again
+    },
+  };
+}
+/** To call with the thing to do now: when it changes, these sheets close. They speak of the moment before. */
+export function followMoment(...sheets: Pick<Sheet, 'close'>[]): (action: string | null) => void {
+  let last: string | null = null;
+  return action => { if (action !== last) for (const sheet of sheets) sheet.close(); last = action; };
 }
 
 /** Writes a text whose links look like [label](address). */
