@@ -28,6 +28,8 @@ const visible = () => new Promise<void>(done => { if (document.hidden) document.
 async function open(line: Line, director: Director, last: { moment?: Moment }): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
+  canvas.hidden = true; // until everything is compiled
+  say('scene.loading');
   old.replaceWith(canvas);
   let engine: Awaited<ReturnType<typeof createRenderer>>;
   try { engine = await createRenderer(canvas); } catch (error) { console.error(error); say('engine.none'); return false; }
@@ -41,6 +43,7 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
     let before = 0;
     if (last.moment) scene.show(last.moment, 'vision', 0);
     status.hidden = true;
+    canvas.hidden = false;
     renderer.setAnimationLoop((time: number) => {
       if (lost) return;
       const seconds = before ? (time - before) / 1000 : 0;

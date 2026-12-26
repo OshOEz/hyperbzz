@@ -30,6 +30,10 @@ async function open(screen, from) {
     // Keeps the graphics card within reach, to take it away.
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const context = get.call(this, kind, ...rest); if (kind === 'webgl2') globalThis.card = context; return context; };
+    // A shader compiled while the picture is on show would stop a phone: `late` counts them.
+    const link = WebGL2RenderingContext.prototype.linkProgram;
+    globalThis.late = 0;
+    WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden) globalThis.late++; return link.call(this, program); };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
     // Each loop has exactly one request waiting: `waiting.size` is the number of loops alive. `asleep` holds them all, as a locked phone does.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
@@ -54,6 +58,7 @@ async function open(screen, from) {
   await ready(page);
   return page;
 }
+const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) problems.push(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => problems.push(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
 /** How many different colours a coarse reading of the picture finds: an empty canvas has one. */
 const colours = async (page) => {
@@ -77,6 +82,7 @@ if (options['perte-gpu']) {
   }
   const loops = await page.evaluate(() => globalThis.waiting.size);
   if (loops !== 1) problems.push(`after two losses, ${loops} animation loops are alive`);
+  await checkShaders(page, 'perte-gpu');
   const seen = await colours(page);
   if (seen < 8) problems.push(`after two losses, the picture has ${seen} colour(s)`);
   await page.screenshot({ path: `${folder}perte-gpu.png`, timeout: 120_000 });
@@ -128,6 +134,7 @@ if (options['perte-gpu']) {
     const page = await open(screen, from), name = `${options.page ?? 'vol'}-${screen}-${from}`;
     if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
+    await checkShaders(page, name);
     console.log(name, (await page.locator('#bench').innerText().catch(() => '')).replace(/\s*\n\s*/g, ' | '));
     await page.context().close();
   }
@@ -138,6 +145,7 @@ if (options['perte-gpu']) {
     const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
     if (rows.length !== 30 || !rows.some((text) => /carreau/.test(text))) problems.push(`the list of long frames has ${rows.length} rows`);
     await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
+    await checkShaders(page, 'mesure-fin');
     console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
     await page.context().close();
   }
