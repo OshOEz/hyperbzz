@@ -37,14 +37,16 @@ export function follow(camera: PerspectiveCamera, pose: Pose, dt: number): void 
   camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyQuaternion(view)));
 }
 
+const rad = Math.PI / 180;
+// Degrees across, choix de l'agent: what a 16:10 desktop shows. A phone on its side would see more, and go over the budget. 180 takes the bound away.
+const WIDEST = 68.4;
 /** A narrow screen held upright needs a wider angle. */
 export function frame(camera: PerspectiveCamera, width: number, height: number): void {
   camera.aspect = width / height;
-  camera.fov = width < height ? 60 : 46;
+  camera.fov = Math.min(width < height ? 60 : 46, 2 * Math.atan(Math.tan(WIDEST * rad / 2) * height / width) / rad);
   camera.updateProjectionMatrix();
 }
 
-const rad = Math.PI / 180;
 /** Her pose at `s` metres on a line: nose along the slope, bank into the turn. */
 export function poseAt(line: Line, s: number): Pose {
   const { x, y, z, heading } = pointAt(line, s), behind = pointAt(line, s - 20), ahead = pointAt(line, s + 20);

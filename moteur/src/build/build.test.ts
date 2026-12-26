@@ -110,21 +110,23 @@ function wanted(s: number, width: number, height: number, held?: Wanted[]): { tr
   }
   return sum;
 }
-const PHONE = [390, 844] as const, DESKTOP = [1280, 800] as const;
-const trianglesWanted = (s: number) => Math.max(...[PHONE, DESKTOP].map(([w, h]) => wanted(s, w, h).triangles));
+// Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
+const VIEWS = [[390, 844], [390, 651], [844, 390], [844, 340], [1280, 800]];
+const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...VIEWS.map(([w, h]) => wanted(s, w, h)[count])));
 
 test('the heaviest view of the six kilometres stays in budget', () => {
-  const views = everyHundredMetres().map(trianglesWanted); // instances count for what they draw
+  const views = heaviest('triangles'); // instances count for what they draw
   assert.ok(Math.min(...views) > 0 && Math.max(...views) <= BUDGET.triangles, String(Math.max(...views)));
 });
 test('and so do its draw calls', () => {
-  const views = everyHundredMetres().map(s => Math.max(...[PHONE, DESKTOP].map(([w, h]) => wanted(s, w, h).calls)));
+  const views = heaviest('calls');
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
 });
-test('the phone stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
+test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
   const PREPARED = 2000; // milliseconds from an order to its tile
   const ordered: { at: number; tile: Wanted }[] = [], stream = new TileStream<Wanted, { wanted: Wanted }>({ order: tile => ordered.push({ at: clock, tile }), raise: tile => ({ wanted: tile }), compile: async () => {}, show() {}, free() {} });
-  let clock = 0, most = 0, full = 0;
+  const most = VIEWS.map(([w, h]) => ({ view: `${w} × ${h}`, triangles: 0, calls: 0 }));
+  let clock = 0, full = 0;
   for (let s = START - 200; s < line.length; s += 3.5) {
     const { x, y } = pointAt(line, Math.max(s, START)), before = [...stream.held.values()];
     clock += 500; // 3.5 m at 25 km/h
@@ -134,8 +136,11 @@ test('the phone stays in budget at 25 km/h with the tiles really on show, while 
     if (s < START) continue;
     const held = [...stream.held.values()].map(tile => tile.wanted);
     full = Math.max(full, held.filter(tile => tile.level === 0).length);
-    if (Math.round((s - START) / 3.5) % 6 === 0 || before.length !== held.length || before.some((tile, i) => tile.wanted !== held[i])) most = Math.max(most, wanted(s, 390, 651, held).triangles); // the page of a phone held upright
+    if (Math.round((s - START) / 3.5) % 6 === 0 || before.length !== held.length || before.some((tile, i) => tile.wanted !== held[i])) VIEWS.forEach(([w, h], i) => {
+      const { triangles, calls } = wanted(s, w, h, held);
+      most[i].triangles = Math.max(most[i].triangles, triangles); most[i].calls = Math.max(most[i].calls, calls);
+    });
   }
   assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
-  assert.ok(most > 300_000 && most <= BUDGET.triangles, String(most));
+  assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 300_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
 });

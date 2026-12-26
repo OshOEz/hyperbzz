@@ -68,7 +68,9 @@ compilés au premier dessin, et le système.
 
 - **Les six images les plus longues, de 121 à 187 ms, vont avec un téléphone tourné trois fois sur le côté, puis redressé.** Le journal
   annonce des bâtiments au km 312,10 : un téléphone droit n'en voit aucun avant le km 312,66. Les 489 893 triangles ne s'approchent
-  que couché, vers le km 316,42 ; droit, le maximum est de 403 514. C'est une déduction, pas une observation. À chaque changement de taille, la
+  que couché, vers le km 316,42 ; droit, le maximum est de 403 514. Une seule hauteur de page explique les deux maximums : à
+  844 × 270 à 280, le calcul donne à quelques triangles près les 489 893, et 126 à 127 appels de dessin vers le km 312,55, contre 121 au plus
+  droit. C'est une déduction, pas une observation. À chaque changement de taille, la
   page recrée 90 Mo de textures, et le navigateur fait tourner la sienne : la part de chacun n'est pas connue.
 - **Aucun render pipeline ni shader n'est créé en vol.** Seule la shadow map échappait à la préparation d'un carreau : chaque arbre
   ou bâtiment y recevait ses objets la première fois que l'abeille en approchait, jusqu'à onze dans une image. C'est peu de chose.
@@ -88,14 +90,24 @@ compilés au premier dessin, et le système.
 **L'effet sur un téléphone n'est pas encore mesuré.** Un temps de rendu long désigne notre code ; une image longue avec des temps
 courts désigne la carte graphique, le navigateur ou le système.
 
-**Le budget de triangles** tient sur un téléphone droit (403 514 pour 450 000), même pendant un changement de niveau. **Il ne tient pas sur
-un téléphone couché**, et n'y a jamais tenu, car le test ne regardait pas cette vue : 495 000 à 529 000 triangles vers le km 313,16, et jusqu'à 165
-appels de dessin pour 150 (calculés). Un écran couché voit jusqu'à 99° de large. Trois issues, OshOEz choisit :
+**Le budget** (450 000 triangles, 150 appels de dessin) tient maintenant sur tous les écrans essayés, même pendant un changement de
+niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
+(choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont découpés en cellules de 62,5 m au lieu
+de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
+
+| Écran | Avant | Maintenant |
+|---|---|---|
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120, même cadrage |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
+
+Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur ce choix :
 
 | Issue | Ce que ça coûte |
 |---|---|
-| Laisser ainsi (état actuel, choix de l'agent) | Le budget est dépassé de 10 à 18 % couché ; la médiane de la mesure n'en a pas souffert |
-| Borner la vue à 68° de large, comme sur un ordinateur, et couper les rangs en cellules de 62,5 m | 445 840 triangles et 144 appels : tout tient. Couchée, l'image est plus serrée et l'abeille environ 1,5 fois plus grande |
+| Borner la vue à 68° de large (état actuel, choix de l'agent) | Couché, l'image est plus serrée et l'abeille 1,4 à 1,5 fois plus grande ; sur un écran d'ordinateur 16:9, 1,1 fois |
+| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Le budget est de nouveau dépassé couché, et son test échoue |
 | Baisser `fullTiles` ou les distances de détail | Moins de détail au loin, sur tous les écrans |
 
 ### Le voyage et la démonstration
