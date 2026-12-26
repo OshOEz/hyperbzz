@@ -1,6 +1,7 @@
 # Hyperbzz — document d'orientations
 
-Date : 2026-12-26. Statut : validé par OshOEz le 2026-12-26.
+Date : 2026-12-26. Statut : validé par OshOEz le 2026-12-26. Le mode combat (section 6.7) a
+été ajouté ensuite, à sa demande ; les propositions qui l'accompagnent restent à valider.
 
 Hyperbzz est le nom du jeu ; une « O-BEE-SSÉE » est le voyage d'une abeille.
 
@@ -62,7 +63,7 @@ Objectifs :
 Hors périmètre pour l'instant :
 
 - la version États-Unis (hyperloop sous pression « façon sarbacane » vers la Californie) ;
-- le multijoueur en temps réel ;
+- le multijoueur en temps réel (le mode combat de la section 6.7 ne le rouvre pas) ;
 - le partage entre joueurs des objets déplacés au doigt ;
 - un système d'auberges ou de haltes élaboré ;
 - le photoréalisme ;
@@ -92,6 +93,7 @@ Hors périmètre pour l'instant :
 | Autres abeilles | Présence légère : positions, compteur, arrivées | Solo ; temps réel |
 | Fabrication du monde | Par le serveur, en avance sur les abeilles, puis gardé | Voir section 5 |
 | Identité | Numéro secret à la Mullvad, sans e-mail ni mot de passe | Compte classique |
+| Mode combat | Chaque abeille peut mettre une armure de combat et se battre, dans l'esprit de deux vidéos apportées par OshOEz (section 6.7) | — |
 
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
 voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
@@ -226,6 +228,54 @@ carte publique, seules les lignes sont visibles et ouvertes à la balade ; un ra
 n'est visible que par son abeille et ses amis, sinon son tracé montrerait la commune de
 départ.
 
+### 6.7 Le mode combat
+
+Décidé par OshOEz le 2026-12-26 : chaque abeille peut mettre une armure de combat et se
+battre, comme dans deux vidéos qu'il a apportées et qui, d'après lui, sont faites en
+three.js.
+
+Ce que montrent les vidéos :
+
+- la première (30 s) : un robot volant affronte des vagues d'ennemis dans un couloir
+  industriel ; quatre vagues sont visibles. Deux types d'ennemis portent un nom d'insecte :
+  « Mantis » (mante) et « Avispa » (guêpe) ;
+- la seconde (44 s) : le même robot affronte un boss volant en trois phases. Chaque attaque
+  du boss est annoncée par son nom, puis son point faible s'ouvre (« Core exposed ») : c'est
+  le moment de frapper ;
+- les coups : un enchaînement à la lame en trois temps, un coup de grâce, des salves de
+  18 missiles à tête chercheuse suivies d'une recharge, et une ruée (« dash ») ;
+- la caméra suit le robot de dos, puis passe de profil au corps à corps ;
+- l'écran affiche l'armure restante, les missiles, le score et le multiplicateur.
+
+Leurs limites : les deux affichent « Autoplay », le jeu s'y joue seul. Elles ne montrent
+donc ni commandes ni prise en main. L'appareil, la fluidité réelle, l'auteur et la licence
+sont inconnus : on s'en inspire, on ne copie ni code, ni modèles, ni noms.
+
+Ce qu'on en fait dans Hyperbzz (choix de Claude) :
+
+- le voyage reste contemplatif : le combat est un mode à part, facultatif ;
+- un combat ne change ni la position, ni la vitesse, ni la vie de l'abeille : perdre ne
+  coûte rien au voyage ;
+- il se joue au-dessus d'un tronçon existant, sous sa météo, et ne déclenche jamais de
+  fabrication ;
+- le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
+  effets), pas leurs matériaux réalistes ;
+- l'armure est faite de pièces rigides séparées, accrochées à l'abeille ronde et animées
+  par le code, comme ses ailes ;
+- les adversaires sont des insectes, à commencer par le frelon, prédateur réel des
+  abeilles.
+
+Contre qui se bat-on ? À décider par OshOEz :
+
+| Option | Ce que voit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| **A. L'ordinateur** | Des vagues de frelons, puis un boss, comme dans les vidéos | Tout reste dans le navigateur |
+| B. L'abeille d'un ami, pilotée par l'ordinateur | Un duel sans que l'ami soit connecté | L'option A, plus l'armure de chaque abeille gardée par le serveur |
+| C. Un autre joueur en direct | Un duel en temps réel | Un serveur de combat, et une décision à rouvrir (section 3) |
+
+Recommandation de Claude : A d'abord, puis B, qui fait s'affronter les abeilles entre elles
+sans temps réel.
+
 ## 7. Choix techniques
 
 Validés par OshOEz :
@@ -274,6 +324,21 @@ Première liste, à trier par l'exploration E1 (ce qui tient sur téléphone) :
 | Texture splatting | Herbe, roche et neige peintes selon la pente et l'altitude | À adapter au style à facettes |
 | Wingtip vortices | Traînée derrière l'abeille dans la vue tunnel | À adapter |
 
+Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
+technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
+
+| Effet vu dans les vidéos | Technique supposée | Usage dans le jeu |
+|---|---|---|
+| Arc de feu derrière la lame | Ribbon trail | Coups au corps à corps |
+| Fumée courbe derrière les missiles | Particle system, homing steering | Salves de projectiles |
+| Boules de feu | Flipbook billboards | Ennemi abattu |
+| Flammes bleues des réacteurs | Additive blending, emissive + bloom | Ruée et propulsion de l'armure |
+| Rayon du boss, entouré d'anneaux | Emissive cylinder + bloom | Attaque annoncée d'un boss |
+| Bords flous et traits filants | Radial blur, speed lines | Ruée |
+| Onde circulaire à la mort du boss | Expanding shockwave ring | Fin de combat |
+| Ennemi coupé en deux, boss en morceaux | Mesh slicing ou modèle prédécoupé, rigid body debris | Armures qui se disloquent |
+| Bords de l'écran rougis | Vignette | Dégât reçu |
+
 Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
 textures, interior mapping.
 
@@ -292,9 +357,10 @@ Chacun donne un résultat écrit dans le repo.
 | E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (estimation actuelle : 100 Ko par km) |
 | E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France |
 | E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin |
-| E6 | Meshy donne-t-il des abeilles utilisables ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
 | E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus |
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main |
+| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt |
 
 ## 9. Ce qui reste à décider
 
@@ -304,7 +370,9 @@ Lors de l'étape des règles :
 - les accessoires, et ceux qui se débloquent en route ;
 - ce qui se passe à l'arrivée, et la saison : la lavande ne fleurit que fin juin ;
 - la vitesse minimale par fort vent de face ;
-- la définition exacte de la nuit.
+- la définition exacte de la nuit ;
+- le mode combat : contre qui on se bat (section 6.7), commandes au doigt ou combat
+  automatique, comment s'obtient l'armure, ce qu'on gagne.
 
 Sans réponse à ce jour, à redemander à OshOEz :
 
@@ -326,4 +394,5 @@ son propre plan.
    avant Valensole : une abeille, un tronçon fabriqué, la météo réelle, les deux vues.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
    puis Paris.
-6. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons.
+6. Ajouter le mode combat, après l'exploration E9 (place dans l'ordre : choix de Claude).
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons.
