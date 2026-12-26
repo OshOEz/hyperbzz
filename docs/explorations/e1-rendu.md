@@ -20,38 +20,51 @@ chaque technique coupée et remise sous cette charge. Les coûts obtenus servent
 techniques entre elles ; la ligne « Départ » donne la fluidité réelle. Un écart de moins de 1 ms est
 à prendre comme du bruit.
 
-## Première mesure sur téléphone (2026-12-26)
+## Premières mesures sur téléphone (2026-12-26)
 
-Relevé copié par la page et envoyé par OshOEz, après 5 minutes de vol selon lui.
+Deux relevés copiés par la page et envoyés par OshOEz, faits sur son iPhone. Le premier vient
+après 5 minutes de vol, selon lui.
 
-| Donnée | Valeur |
-|---|---|
-| Moteur | WebGPU, le vrai : la page le lit dans `renderer.backend.isWebGPUBackend` |
-| Appareil | iPhone, iOS 18.7 annoncé, vue web de l'application Claude (pas Safari) |
-| Écran | 390 × 743 points, densité 3 |
-| Cadence | 60 i/s ; 17,0 ms de médiane ; 17,0 ms au p95 |
-| Charge | 382 493 triangles ; 137 appels de dessin ; 1,50 Mpx, le plafond de la page |
-| Techniques actives | Les neuf actives par défaut : champs, arbres, vent, rivière, flow map, brouillard, ombres, nuages, particules. Bloom et GTAO sont coupés |
-| Mesure par technique | **Pas lancée** |
+| Donnée | Navigateur intégré de l'application Claude | Safari |
+|---|---|---|
+| Moteur | WebGPU, le vrai : la page le lit dans `renderer.backend.isWebGPUBackend` | WebGPU |
+| Version annoncée | iOS 18.7 | Safari 27.2, iOS 18.7 |
+| Écran, densité 3 | 390 × 743 points | 390 × 651 points : la barre de Safari prend de la hauteur |
+| Cadence | 60 i/s | 60 i/s |
+| Temps par image, médiane | 17,0 ms | 17,0 ms |
+| Temps par image, p95 | 17,0 ms | 19,0 ms |
+| Triangles | 382 493 | 224 111 |
+| Appels de dessin | 137 | 102 |
+| Pixels | 1,50 Mpx, le plafond de la page | 1,50 Mpx |
+| Mesure par technique | **Pas lancée** | **Pas lancée** |
 
-Deux déductions de l'agent sur l'appareil :
+Techniques actives, les mêmes dans les deux cas : champs, arbres, vent, rivière, flow map,
+brouillard, ombres, nuages, particules. Bloom et GTAO sont coupés par défaut.
 
-- le modèle exact n'est pas connu ; 390 points de large correspondent aux iPhone 12, 13 ou 14 ;
-- la version d'iOS est sans doute 26 ou plus : WebGPU n'est livré que depuis Safari 26, et depuis
-  cette version l'identifiant du navigateur
-  [n'annonce plus la vraie version du système](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/).
+Sur l'appareil :
 
-Ce que cette mesure dit (analyse de l'agent) :
+- le modèle exact n'est pas connu ; 390 points de large correspondent aux iPhone 12, 13 ou 14
+  (déduction de l'agent) ;
+- « iOS 18.7 » n'est pas la vraie version : depuis Safari 26, l'identifiant du navigateur
+  [n'annonce plus celle du système](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/).
+  Le relevé de Safari le confirme : il annonce Safari 27.2 à côté d'iOS 18.7.
 
-1. Le diorama tient la cadence de l'écran sur cet iPhone, en WebGPU. Le relevé porte sur les
-   10 dernières secondes : la cadence moyenne arrondie à 60 et un p95 égal à la médiane laissent
-   place à quelques images en retard au plus, sur environ 600.
-2. Elle ne dit pas la marge qui reste : la synchronisation verticale plafonne la cadence à 60 Hz.
+Ce que ces mesures disent (analyse de l'agent) :
+
+1. Le diorama tient la cadence de l'écran sur cet iPhone, en WebGPU, dans les deux navigateurs.
+   Chaque relevé porte sur les 10 dernières secondes, soit environ 600 images : une moyenne
+   arrondie à 60 laisse place à quelques images sautées au plus.
+2. Le p95 de 19,0 ms dans Safari montre une cadence un peu moins régulière : environ une image sur
+   vingt arrive 2 ms ou plus après la médiane. Une image sautée compterait environ 33 ms.
+3. Les triangles diffèrent sans doute parce que les relevés sont pris à deux endroits du vol. Les
+   deux nombres sont dans la plage déjà connue, 200 000 à 530 000. Les temps des deux navigateurs
+   ne se comparent donc pas directement.
+4. Elles ne disent pas la marge qui reste : la synchronisation verticale plafonne la cadence à 60 Hz.
    Seule la mesure par technique la donnera. Elle monte la résolution « en charge » et lit les temps
    CPU, et GPU si l'appareil les fournit.
-3. Elle ne dit rien d'un téléphone Android, d'un appareil plus ancien, ni du repli WebGL2 sur
+5. Elles ne disent rien d'un téléphone Android, d'un appareil plus ancien, ni du repli WebGL2 sur
    téléphone.
-4. L'[assemblage](assemblage-valensole.md) est dans le même ordre de grandeur : 340 000 triangles de
+6. L'[assemblage](assemblage-valensole.md) est dans le même ordre de grandeur : 340 000 triangles de
    médiane au format téléphone, 211 000 à 623 000 selon le point de vue. C'est bon signe, mais il
    n'a pas été mesuré lui-même.
 
@@ -99,10 +112,10 @@ Charge selon le point de vue : 200 000 à 530 000 triangles et 70 à 240 appels 
 ## Ce qui n'est pas vérifié
 
 - Le coût de chaque technique, la marge restante et la chauffe : aucune mesure n'a de sens sur cette
-  machine, et le premier relevé sur téléphone ne les donne pas.
+  machine, et les deux relevés sur téléphone ne les donnent pas.
 - La fluidité ailleurs que sur cet iPhone : Android, appareil plus ancien, repli WebGL2.
-- Le comportement sous Safari et Firefox. L'accès à WebGPU depuis la page publiée est vérifié
-  dans l'application Claude sur iPhone seulement.
+- Le comportement sous Firefox. L'accès à WebGPU depuis la page publiée est vérifié sur iPhone
+  seulement, dans Safari et dans l'application Claude.
 - La présentation WebGPU à l'écran sur ordinateur : elle fait tomber ce Chromium, même avec un
   simple cube. L'image a été relue depuis une texture.
 - Le pincement à deux doigts et le plein écran, écrits mais jamais essayés sur un vrai écran tactile.

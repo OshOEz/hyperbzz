@@ -56,8 +56,9 @@ Il a notamment choisi autre chose que la recommandation de l'agent pour le vent 
 
 **OshOEz lance la mesure par technique du banc E1 sur son téléphone** : sur la
 [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq), « Mesures », puis
-« Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les mesures ». Son
-premier relevé donne 60 i/s en WebGPU, plafonnés par l'écran : il ne dit pas la marge qui reste.
+« Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les mesures ». Ses
+deux relevés, dans l'application Claude et dans Safari, donnent 60 i/s en WebGPU, plafonnés par
+l'écran : ils ne disent pas la marge qui reste.
 Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
