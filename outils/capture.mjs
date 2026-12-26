@@ -131,6 +131,16 @@ if (options['perte-gpu']) {
     console.log(name, (await page.locator('#bench').innerText().catch(() => '')).replace(/\s*\n\s*/g, ' | '));
     await page.context().close();
   }
+  if (options.page === 'mesure') {
+    // Fifty metres, then the six kilometres at ×20, to the end: every frame is long here, so the list must be full and stay still.
+    const page = await open('telephone', 5950), list = page.locator('#bench p');
+    await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => problems.push('the measure never ended'));
+    const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
+    if (rows.length !== 30 || !rows.some((text) => /carreau/.test(text))) problems.push(`the list of long frames has ${rows.length} rows`);
+    await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
+    console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+    await page.context().close();
+  }
 }
 await browser.close();
 await server.close();

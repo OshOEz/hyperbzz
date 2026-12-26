@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type WebGPURenderer,
+  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import { sunAt } from '../../../commun/sun.ts';
@@ -24,11 +24,19 @@ import { createSky } from './sky.ts';
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number };
 export type View = 'tunnel' | 'vision';
+/** What a picture shows for the first time since the scene opened: tiles, by level, and kinds of things drawn. */
+export type News = { tiles: Wanted[]; kinds: Kind[] };
+type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
+const KINDS: Record<keyof Materials, Kind> = {
+  ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
+};
 export interface GameScene {
   /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. Until lot 7 both views draw 'vision'. */
   show(m: Moment, view: View, dt: number): void;
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
+  /** Of the last picture. */
+  readonly news: News;
   /** Tiles still to come. */
   readonly pending: number;
   /** True when no Web Worker could start: tiles are then built between two pictures. */
@@ -125,6 +133,17 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
   let wanted: Wanted[] = [], size = '', warm: Shown | null = null;
 
+  const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
+  let news: News = { tiles: [], kinds: [] };
+  /** Notes the first time each kind of thing is really drawn: in the picture or in its shadow map, not only in the scene. */
+  const watch = (root: Object3D) => root.traverse(object => {
+    const { material } = object as Mesh;
+    if (!material) return;
+    const kind = kindOf.get(material as Material) ?? 'bee';
+    object.onBeforeRender = () => { if (!drawn.has(kind)) { drawn.add(kind); news.kinds.push(kind); } };
+  });
+  for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
+
   const settle = (group: Group | Mesh, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
@@ -142,6 +161,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       const tile = raise(answer.built, materials, shapes), old = held.get(answer.key);
       if (old) free(old);
       place(tile); scene.add(tile.group); held.set(answer.key, tile);
+      watch(tile.group); news.tiles.push(tile.wanted);
       changed = true;
       break;
     }
@@ -157,6 +177,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
 
   return {
     show({ s, t, weather, air = t }, _view, dt) {
+      news = { tiles: [], kinds: [] };
       const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
       if (rebase(pose.x, pose.y) || !size) settleAll();
       if (size !== `${innerWidth}×${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth}×${innerHeight}`; frame(camera, innerWidth, innerHeight); }
@@ -195,6 +216,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       instanceData.needsUpdate = true;
       return true;
     },
+    get news() { return news; },
     get pending() { return wanted.length ? wanted.filter(w => held.get(w.key)?.wanted.level !== w.level).length : available.size; },
     get onMainThread() { return workshop.here; },
     dispose() {

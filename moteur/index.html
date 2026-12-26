@@ -36,7 +36,7 @@
   #bench table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   #bench :is(th, td) { padding: 0.1rem 0 0.1rem 0.5rem; text-align: right; font-weight: normal; }
   #bench tr :first-child { padding-left: 0; text-align: left; }
-  #bench div { display: flex; gap: 0.5rem; }
+  #bench div:has(button) { display: flex; gap: 0.5rem; }
   #bench button { flex: 1; min-height: 2.75rem; border: 0; border-radius: 0.5rem; background: #ffd76a; color: #2b1d4a; font: inherit; font-weight: 600; }
   #bench button:disabled { opacity: 0.5; }
   #bench textarea { box-sizing: border-box; width: 100%; height: 6rem; font: 1rem ui-monospace, monospace; }

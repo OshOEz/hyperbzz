@@ -3,7 +3,7 @@ import { t, type Texts } from '../../commun/i18n.ts';
 import type { Line } from '../../commun/line.ts';
 import type { Weather } from '../../commun/weather.ts';
 import { keepAwake } from './awake.ts';
-import type { GameScene, Moment } from './scene/scene.ts';
+import type { GameScene, Moment, News } from './scene/scene.ts';
 
 /** What a page flies, and what it wants to know of each picture. */
 export type Director = {
@@ -17,6 +17,8 @@ export const julyNoon = (): number => Date.UTC(2026, 6, 1, 12) + performance.now
 export const LAST_KILOMETRES = 6000; // metres: the part of the line that has tiles
 export const BEE_SPEED = 25 / 3.6; // m/s
 
+const LONG = 50; // milliseconds: the threshold of the measure
+
 /** Frame times of a whole flight, as a histogram: 14 minutes of pictures are too many to sort every second. */
 export class FrameTimes {
   private readonly bins = new Uint32Array(10_000); // 0.1 ms each
@@ -25,7 +27,7 @@ export class FrameTimes {
     this.bins[Math.min(this.bins.length - 1, Math.round(ms * 10))]++;
     this.count++;
     this.longest = Math.max(this.longest, ms);
-    if (ms > 50) this.slow++;
+    if (ms > LONG) this.slow++;
   }
   quantile(q: number): number {
     let left = q * this.count;
@@ -34,19 +36,43 @@ export class FrameTimes {
   }
 }
 
+/** `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background. */
+type Frame = { at: number; speed: number; km: number; ms: number; back: boolean };
+/** The longest frames of a measure, longest first, each with what appeared then. */
+export class LongFrames {
+  private static readonly ROWS = 30;
+  private before: News = { tiles: [], kinds: [] };
+  private count = 0;
+  longest: (Frame & News)[] = [];
+  /** `news`: what this picture shows for the first time. `frame`: the time since the last picture, when it is measured. */
+  push(news: News, frame?: Frame): void {
+    if (frame && frame.ms > LONG) {
+      this.count++;
+      const { tiles, kinds } = this.before; // the time since the last picture holds the work of the last picture
+      this.longest.push({ ...frame, tiles: [...tiles, ...news.tiles], kinds: [...kinds, ...news.kinds] });
+      this.longest = this.longest.sort((a, b) => b.ms - a.ms).slice(0, LongFrames.ROWS);
+    }
+    this.before = news;
+  }
+  /** How many are not in the list. */
+  get more(): number { return this.count - this.longest.length; }
+}
+
 type Run = { speed: number; times: FrameTimes; triangles: number; drawCalls: number };
 const SETTLE = 2; // seconds after the tiles are there, before counting (choix de l'agent): the shaders of the first picture are not the flight
+const BACK = 2000; // milliseconds after a return from the background during which a long frame is marked as such (choix de l'agent)
 
 /** `from`: metres to skip at the start, for the captures. */
 export function createBench(texts: Texts, line: Line, from: number): Director {
   const language = document.documentElement.lang, number = (v: number, digits = 0) => v.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const runs: Run[] = [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: 0, drawCalls: 0 }));
-  let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0;
+  let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0, began = 0, returned = -Infinity;
+  const log = new LongFrames();
 
   const panel = document.body.appendChild(document.createElement('section')), add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
   panel.id = 'bench';
   add('h1').textContent = t(texts, 'bench.title');
-  const state = add('p'), awake = add('p'), table = add('table'), more = add('p'), limits = add('p'), buttons = add('div'), skip = add('button', buttons), copy = add('button', buttons), said = add('p'), text = add('textarea');
+  const state = add('p'), awake = add('p'), table = add('table'), more = add('p'), limits = add('p'), buttons = add('div'), skip = add('button', buttons), copy = add('button', buttons), said = add('p'), text = add('textarea'), logged = add('div'); // the list comes last: it is long, and the button that copies it must stay in sight
   state.setAttribute('role', 'status'); awake.id = 'awake'; awake.hidden = true; awake.setAttribute('role', 'status'); awake.textContent = t(texts, 'bench.awake'); said.setAttribute('role', 'status');
   limits.textContent = t(texts, 'bench.limits');
   skip.textContent = t(texts, 'bench.skip'); copy.textContent = t(texts, 'bench.copy');
@@ -55,7 +81,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   const letSleep = keepAwake(held => { awake.hidden = held; }); // a locked phone stops the flight
   document.addEventListener('visibilitychange', () => {
     slept = true;
-    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else opened += Date.now() - hiddenAt;
+    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else { opened += Date.now() - hiddenAt; returned = performance.now(); }
   });
 
   const ms = (v: number) => t(texts, 'bench.ms', { value: number(v, 1) });
@@ -73,6 +99,16 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
     const seconds = Math.round((Date.now() - opened) / 1000);
     return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && t(texts, 'bench.reopened', { count: openings - 1 }), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
   };
+  const frames = (): string[] => [
+    t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
+    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, kinds }) => [
+      t(texts, 'bench.frame', { ms: ms(long), at: number(at, 1), speed: t(texts, speed === 1 ? 'bench.slow' : 'bench.fast'), km: number(km, 2) }),
+      back && t(texts, 'bench.frameBack'),
+      ...tiles.map(({ key, level }) => t(texts, 'bench.frameTile', { key, level })),
+      kinds.length && t(texts, 'bench.frameKinds', { kinds: [...new Set(kinds)].map(kind => t(texts, `kind.${kind}`)).join(', ') }),
+    ].filter(Boolean).join(' · ')),
+    ...(log.more ? [t(texts, 'bench.moreFrames', { count: number(log.more) })] : []),
+  ];
   const write = () => {
     state.textContent = progress();
     more.textContent = facts().join(' · ');
@@ -80,9 +116,15 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
     skip.disabled = now !== 0;
   };
   const start = (run: number) => { now = run; flown = 0; settled = 0; write(); };
+  const finish = () => {
+    now = runs.length; flown = LAST_KILOMETRES;
+    letSleep(); awake.hidden = true;
+    write();
+    for (const line of frames()) add('p', logged).textContent = line;
+  };
   skip.onclick = () => start(1);
   copy.onclick = async () => {
-    text.value = [t(texts, 'bench.title'), ...facts(), progress(), ...rows().map(cells => cells.join(' | ')), limits.textContent, `${innerWidth} × ${innerHeight} × ${devicePixelRatio}`, navigator.userAgent].join('\n');
+    text.value = [t(texts, 'bench.title'), ...facts(), progress(), ...rows().map(cells => cells.join(' | ')), ...frames(), limits.textContent, `${innerWidth} × ${innerHeight} × ${devicePixelRatio}`, navigator.userAgent].join('\n');
     try { await navigator.clipboard.writeText(text.value); said.textContent = t(texts, 'bench.copied'); text.hidden = true; }
     catch { said.textContent = t(texts, 'bench.refused'); text.hidden = false; text.focus(); text.select(); }
   };
@@ -93,21 +135,25 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
     next(seconds) {
       if (now < runs.length && settled >= SETTLE && !slept) {
         flown += BEE_SPEED * runs[now].speed * seconds;
-        if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else { now = runs.length; flown = LAST_KILOMETRES; letSleep(); awake.hidden = true; write(); } }
+        if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else finish(); }
       }
       return { s: line.length - LAST_KILOMETRES + flown, t: julyNoon(), weather: JULY };
     },
     drawn(scene, seconds, info) {
       alone = scene.onMainThread;
-      const counts = seconds > 0 && !slept; // a page that slept drew nothing
+      const counts = seconds > 0 && !slept, measured = settled >= SETTLE && now < runs.length; // a page that slept drew nothing
+      const time = performance.now(), back = slept || time - returned < BACK;
       slept = false;
+      if (measured) began ||= time;
+      const km = (line.length - LAST_KILOMETRES + flown) / 1000;
+      log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back } : undefined);
       if (settled < SETTLE) { if (!scene.pending && counts) settled += seconds; }
-      else if (now < runs.length && counts) {
+      else if (measured && counts) {
         const run = runs[now];
         run.times.push(seconds * 1000);
         run.triangles = Math.max(run.triangles, info.triangles); run.drawCalls = Math.max(run.drawCalls, info.drawCalls);
       }
-      if (performance.now() - written > 1000) { written = performance.now(); write(); }
+      if (now < runs.length && time - written > 1000) { written = time; write(); } // once finished the page stays still, or it could not be selected
     },
   };
 }
