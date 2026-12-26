@@ -23,14 +23,17 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), fo
 mkdirSync(folder, { recursive: true });
 const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
-const problems = [];
+const problems = new Set();
+let expected = false; // true while the browser's own errors are the point of the test
+/** Said at once: a long visit that is stopped must not lose what it found. */
+const report = (text) => { if (expected || problems.has(text)) return; problems.add(text); console.error(text); };
 
 /** `at`: `depart`, in metres from the start of the last six kilometres, or `km` on the whole line. */
 async function open(screen, at) {
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
-  page.on('console', (m) => { if (m.type() === 'error' || /given up/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); }); // a tile given up is only a warning on a phone
-  page.on('pageerror', (e) => problems.push(e.stack ?? e.message));
-  page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) problems.push(`${r.url()}: ${r.failure()?.errorText}`); });
+  page.on('console', (m) => { if (m.type() === 'error' || /given up/.test(m.text())) report(`${page.url()}: ${m.text()}`); }); // a tile given up is only a warning on a phone
+  page.on('pageerror', (e) => report(e.stack ?? e.message));
+  page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) report(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => {
     // Keeps the graphics card within reach, to take it away.
     const get = HTMLCanvasElement.prototype.getContext;
@@ -63,8 +66,8 @@ async function open(screen, at) {
   await ready(page);
   return page;
 }
-const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) problems.push(`${name}: ${late} shader(s) compiled after the first picture`); };
-const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => problems.push(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
+const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
+const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
 /** How many different colours a coarse reading of the picture finds: an empty canvas has one. */
 const colours = async (page) => {
   const png = (await page.screenshot({ timeout: 120_000 })).toString('base64');
@@ -82,27 +85,27 @@ if (options['perte-gpu']) {
   const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
     await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });
-    await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => problems.push(`no new engine after the ${time} loss`));
+    await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => report(`no new engine after the ${time} loss`));
     await ready(page);
   }
   const loops = await page.evaluate(() => globalThis.waiting.size);
-  if (loops !== 1) problems.push(`after two losses, ${loops} animation loops are alive`);
+  if (loops !== 1) report(`after two losses, ${loops} animation loops are alive`);
   await checkShaders(page, 'perte-gpu');
   const seen = await colours(page);
-  if (seen < 8) problems.push(`after two losses, the picture has ${seen} colour(s)`);
+  if (seen < 8) report(`after two losses, the picture has ${seen} colour(s)`);
   await page.screenshot({ path: `${folder}perte-gpu.png`, timeout: 120_000 });
   // A third loss, and no card any more: the page must say so. The browser's own errors are expected here.
-  const known = problems.length;
+  expected = true;
   await page.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; globalThis.card.getExtension('WEBGL_lose_context').loseContext(); });
   const told = await page.locator('#engine', { hasText: 'pas pu s’ouvrir' }).waitFor({ timeout: 30_000 }).then(() => true, () => false);
-  problems.length = known;
-  if (!told) problems.push('no engine after a loss, and the page does not say so');
+  expected = false;
+  if (!told) report('no engine after a loss, and the page does not say so');
   console.log(`perte-gpu: ${seen} colours and ${loops} animation loop(s) after two losses`);
 } else if (options.veille) {
   options.page = 'mesure';
   const page = await open('telephone'), warning = page.locator('#awake'), state = page.locator('#bench [role=status]').first();
   const km = async () => Number(/([\d,]+) km/.exec(await state.innerText())?.[1].replace(',', '.'));
-  if (!await warning.isVisible()) problems.push('the wake lock is refused, and the page does not say so');
+  if (!await warning.isVisible()) report('the wake lock is refused, and the page does not say so');
   await page.locator('#bench button').first().click();
   await page.waitForFunction(() => /×20 :/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 60_000 });
   const before = await km();
@@ -111,27 +114,27 @@ if (options['perte-gpu']) {
   await page.evaluate(() => { globalThis.asleep = false; globalThis.granted = true; document.dispatchEvent(new Event('visibilitychange')); });
   await page.waitForTimeout(3000);
   const flown = await km() - before;
-  if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
-  if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
+  if (!(flown < 1.5)) report(`she flew ${flown} km around a sleep of 20 s`);
+  if (await warning.isVisible()) report('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (every) {
   const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
   const seen = async (page, name) => {
-    await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => problems.push(`${name}: nothing was measured`));
+    await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => report(`${name}: nothing was measured`));
     const [triangles, drawCalls] = await page.evaluate(() => [6, 7].map(row => Number(document.querySelector(`#bench tr:nth-child(${row}) td`).textContent.replace(/\D/g, ''))));
     for (const [what, value] of Object.entries({ triangles, drawCalls })) {
       heaviest[what] = Math.max(heaviest[what], value);
-      if (value > BUDGET[what]) problems.push(`${name}: ${value} ${what}, over the budget of ${BUDGET[what]}`);
+      if (value > BUDGET[what]) report(`${name}: ${value} ${what}, over the budget of ${BUDGET[what]}`);
     }
-    if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
+    if (await colours(page) < 8) report(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
   };
   /** Slides to a place, and looks at it. */
   const visit = async (page, km, name) => {
     await page.evaluate((to) => { const slider = document.querySelector('#bench input'); slider.value = to; slider.dispatchEvent(new Event('change')); }, km);
-    await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
+    await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => report(`${name}: the slider moves nothing`));
     await ready(page);
     await seen(page, name);
   };
@@ -147,7 +150,7 @@ if (options['perte-gpu']) {
           await Promise.race([crash, seen(page, name)]);
         }
       } catch (error) { // a page that dies is a failure, but not the end of the visit
-        problems.push(`${name}: ${error.message}`);
+        report(`${name}: ${error.message}`);
         page?.context().close().catch(() => {}); // not waited for: a dead page may never answer
         page = undefined;
       }
@@ -166,12 +169,12 @@ if (options['perte-gpu']) {
         const at = document.querySelector('#demo strong').textContent, view = document.querySelector('#demo').className;
         return globalThis.asleep = at >= hour && (!end || (view === 'near' && document.querySelector('#demo [role=status]').textContent.includes(end)));
       }, [hour, end], { polling: 20, timeout: 400_000 }).catch(() => null);
-      if (!there) problems.push(`${screen}, ${name}: never came: ${await text()}`);
-      if (end && await colours(page) < 8) problems.push(`${screen}, ${name}: the picture is empty`);
+      if (!there) report(`${screen}, ${name}: never came: ${await text()}`);
+      if (end && await colours(page) < 8) report(`${screen}, ${name}: the picture is empty`);
       await page.screenshot({ path: `${folder}demo-${screen}-${name}.png`, timeout: 120_000 });
       console.log(`demo-${screen}-${name}`, (await text()).replace(/\s*\n\s*/g, ' | '));
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (wide > 0) problems.push(`${screen}: the page is ${wide} px too wide`);
+      if (wide > 0) report(`${screen}: the page is ${wide} px too wide`);
     };
     // The map of this first day is gone by the time the tiles are there: the other day shows it.
     await picture('vent-vol', '21:14', 'elle vole');
@@ -187,7 +190,7 @@ if (options['perte-gpu']) {
 } else {
   for (const screen of Object.keys(SCREENS)) for (const from of PLACES) {
     const page = await open(screen, { depart: from }), name = `${options.page ?? 'vol'}-${screen}-${from}`;
-    if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
+    if (await colours(page) < 8) report(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     await checkShaders(page, name);
     console.log(name, (await page.locator('#bench').innerText().catch(() => '')).replace(/\s*\n\s*/g, ' | '));
@@ -196,9 +199,9 @@ if (options['perte-gpu']) {
   if (options.page === 'mesure') {
     // Fifty metres, then the six kilometres at ×20, to the end: every frame is long here, so the list must be full and stay still.
     const page = await open('telephone', { depart: 5950 }), list = page.locator('#bench p');
-    await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => problems.push('the measure never ended'));
+    await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => report('the measure never ended'));
     const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
-    if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) problems.push(`the list of long frames is not complete: ${rows.join(' / ')}`);
+    if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) report(`the list of long frames is not complete: ${rows.join(' / ')}`);
     await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
     await checkShaders(page, 'mesure-fin');
     console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
@@ -207,5 +210,5 @@ if (options['perte-gpu']) {
 }
 await browser.close();
 await server.close();
-if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
+if (problems.size) { console.error(`${problems.size} problem(s), told above`); process.exit(1); }
 console.log('console: no error');
