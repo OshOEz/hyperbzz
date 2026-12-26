@@ -18,13 +18,16 @@ import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createSky } from './sky.ts';
+import { createTunnel } from './tunnel.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
+ * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number };
-export type View = 'tunnel' | 'vision';
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number };
+/** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
+export type View = 'tunnel' | 'vision' | 'vision-tube';
 /** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */
 export type News = { tiles: Wanted[]; preparing: Wanted[]; kinds: Kind[] };
 type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
@@ -32,7 +35,7 @@ const KINDS: Record<keyof Materials, Kind> = {
   ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
 };
 export interface GameScene {
-  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. Until lot 7 both views draw 'vision'. */
+  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
   show(m: Moment, view: View, dt: number): void;
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
@@ -140,12 +143,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
   scene.fogNode = aerialPerspective();
-  scene.add(sky.group, bee.group, ...far.map(f => f.mesh));
+  const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
+  scene.add(sky.group, bee.group, tunnel.group, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '';
+  let wanted: Wanted[] = [], size = '', outside = true;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news: News = { tiles: [], preparing: [], kinds: [] };
@@ -212,9 +216,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
 
   return {
-    show(moment, _view, dt) {
+    show(moment, view, dt) {
       news = { tiles: [], preparing: [], kinds: [] };
       const pose = set(moment, dt);
+      // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
+      tunnel.show(view, pose, moment.speed ?? 0, dt);
+      outside = view !== 'tunnel';
+      for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
       news.preparing = stream.preparing;
@@ -223,6 +231,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
       }
       for (const { group, meshes, plants } of held.values()) {
+        group.visible = outside;
         eye.copy(camera.position).sub(group.position);
         for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
@@ -230,6 +239,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       renderer.render(scene, camera);
     },
     touch(x, y) {
+      if (!outside) return false;
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
       const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
         hit = ray.intersectObjects<Planted>(trees, false)[0];
@@ -249,7 +259,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); bee.dispose();
+      sky.dispose(); bee.dispose(); tunnel.dispose();
     },
   };
 }
