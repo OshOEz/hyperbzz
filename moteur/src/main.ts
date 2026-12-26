@@ -52,11 +52,12 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
     });
     await loss;
-    renderer.setAnimationLoop(null);
     removeEventListener('resize', resize);
     unbind(); scene.dispose();
   } catch (error) {
     if (!lost) { console.error(error); say('scene.failed'); return false; }
+  } finally {
+    renderer.dispose().catch(console.error); // or its loop would run for ever, and hold the lost engine
   }
   return true;
 }

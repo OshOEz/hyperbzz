@@ -1,7 +1,8 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure] [--perte-gpu]
+//   npm run build && node outils/capture.mjs [--page mesure] [--perte-gpu | --veille]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
-// --perte-gpu takes the graphics card away once the picture is there, and checks that the page draws again.
+// --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
+// --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
 import { mkdirSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' } } });
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
@@ -29,8 +30,24 @@ async function open(screen, from) {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const context = get.call(this, kind, ...rest); if (kind === 'webgl2') globalThis.card = context; return context; };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
-    const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4);
-    globalThis.requestAnimationFrame = (draw) => next((time) => { draw(time); const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); });
+    // Each loop has exactly one request waiting: `waiting.size` is the number of loops alive. `asleep` holds them all, as a locked phone does.
+    const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
+    let last = 0;
+    globalThis.requestAnimationFrame = (draw) => {
+      const id = ++last, serve = (time) => {
+        if (globalThis.asleep) return next(serve);
+        if (!waiting.delete(id)) return;
+        draw(time);
+        const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      };
+      waiting.add(id); next(serve);
+      return id;
+    };
+    globalThis.cancelAnimationFrame = (id) => { waiting.delete(id); };
+    Object.defineProperty(document, 'hidden', { get: () => !!globalThis.asleep });
+    // Refused at first, as in an isolated frame, then granted.
+    const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
   await page.goto(`${server.resolvedUrls.local[0]}?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`);
   await ready(page);
@@ -52,13 +69,33 @@ const colours = async (page) => {
 
 if (options['perte-gpu']) {
   const page = await open('telephone', PLACES[1]);
-  await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });
-  await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => problems.push('no new engine after the loss'));
-  await ready(page);
+  for (const time of ['first', 'second']) {
+    await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });
+    await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => problems.push(`no new engine after the ${time} loss`));
+    await ready(page);
+  }
+  const loops = await page.evaluate(() => globalThis.waiting.size);
+  if (loops !== 1) problems.push(`after two losses, ${loops} animation loops are alive`);
   const seen = await colours(page);
-  if (seen < 8) problems.push(`after the loss, the picture has ${seen} colour(s)`);
+  if (seen < 8) problems.push(`after two losses, the picture has ${seen} colour(s)`);
   await page.screenshot({ path: `${folder}perte-gpu.png`, timeout: 120_000 });
-  console.log(`perte-gpu: ${seen} colours after the loss`);
+  console.log(`perte-gpu: ${seen} colours and ${loops} animation loop(s) after two losses`);
+} else if (options.veille) {
+  options.page = 'mesure';
+  const page = await open('telephone', 0), warning = page.locator('#awake'), state = page.locator('#bench [role=status]').first();
+  const km = async () => Number(/([\d,]+) km/.exec(await state.innerText())?.[1].replace(',', '.'));
+  if (!await warning.isVisible()) problems.push('the wake lock is refused, and the page does not say so');
+  await page.locator('#bench button').first().click();
+  await page.waitForFunction(() => /×20 :/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 60_000 });
+  const before = await km();
+  await page.evaluate(() => { globalThis.asleep = true; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(20_000); // 2.8 km at ×20
+  await page.evaluate(() => { globalThis.asleep = false; globalThis.granted = true; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(3000);
+  const flown = await km() - before;
+  if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
+  if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
+  console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else {
   for (const screen of Object.keys(SCREENS)) for (const from of PLACES) {
     const page = await open(screen, from), name = `${options.page ?? 'vol'}-${screen}-${from}`;

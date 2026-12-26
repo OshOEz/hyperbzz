@@ -2,7 +2,7 @@
 import { Group, SkinnedMesh, TextureLoader, type Material, type Mesh } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addWings, beatWings } from './gear.ts';
-import { POSES } from './poses.ts';
+import { POSES, inFlight } from './poses.ts';
 import { Rig, type RigInfo } from './rig.ts';
 
 const MODEL = 'modeles/abeille-r3a-athlete-t3', SCALE = 1.5; // the model is 1 m tall: far bigger than a real bee
@@ -29,7 +29,7 @@ export async function loadBee(): Promise<Bee> {
     group,
     /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. */
     update(seconds, dt, roll, wind) {
-      const lean = Math.abs(roll), next = lean > 0.2 || (pose === 'turn' && lean > 0.1) ? 'turn' : 'cruise';
+      const next = inFlight(pose, roll, dt);
       if (next !== pose || !dt) { pose = next; rig.fade(dt ? POSES[pose].fade : 0); }
       rig.apply(POSES[pose].at(seconds, { speed: 0.45, wind, roll, info }), dt);
       beatWings(wings, seconds, rig.now);

@@ -13,6 +13,11 @@ const turn = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle
 const mirror = (limb: Triple[]) => limb.map(([x, y, z]): Triple => [-x, y, z]);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** Banked enough to turn? Coming out of a turn takes less bank than going in; a cut (`dt` 0) forgets what she was doing. */
+export function inFlight(before: string, roll: number, dt: number): 'turn' | 'cruise' {
+  return Math.abs(roll) > (dt && before === 'turn' ? 0.1 : 0.2) ? 'turn' : 'cruise';
+}
+
 type Flying = BodyPose & Record<'armL' | 'armR' | 'legL' | 'legR', Triple[]>;
 type Standing = BodyPose & { torso: Triple; head: Triple };
 

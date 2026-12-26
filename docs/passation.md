@@ -151,7 +151,8 @@ OshOEz le fera plus tard.
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
 1. ouvrir la page de mesure du moteur (lot 4, à publier par l'agent) et la laisser ouverte 15 minutes : le vol dure
-   14 minutes à 25 km/h, puis 45 secondes à ×20. Toucher ensuite « Copier les mesures » et les coller
+   14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
+   Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite « Copier les mesures » et les coller
    ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
    sans rechargement. **À faire avant le lot 6** ;
 2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
