@@ -44,7 +44,7 @@
   "acc-jetpack": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.12, -0.28], "rotation": [0, 180, 0], "echelle": 1.1 },
   "acc-pot-miel": { "ancres": ["main-droite"], "position": [0.12, 0, 0.33], "echelle": 0.65 },
   "acc-manette": { "ancres": ["main-droite"], "origine": "centre", "position": [0.1, 0.1, 0.3], "rotation": [-35, 0, 0], "echelle": 0.75 },
-  "acc-baguette": { "ancres": ["main-droite"], "origine": "centre", "position": [0.12, 0.25, 0.15], "rotation": [25, 90, 90], "echelle": 1.45 },
+  "acc-baguette": { "ancres": ["main-droite"], "origine": "centre", "position": [0.12, 0.212, 0.099], "rotation": [30, 90, 90], "echelle": 1.55, "etirement": [1, 1, 0.55] },
   "acc-basket-montante": { "ancres": ["pied-gauche", "pied-droit"], "position": [0, -0.03, 0], "rotation": [0, 90, 0], "echelle": 0.92, "etirement": [1, 1, 1.25] },
   "acc-chaussure-course": { "ancres": ["pied-gauche", "pied-droit"], "position": [0, -0.05, 0], "rotation": [0, 90, 0], "echelle": 0.95, "etirement": [1, 1.1, 1.5] },
   "acc-skateboard": { "ancres": ["sous-pieds"], "position": [0, -0.58, 0], "echelle": 1.95 },
