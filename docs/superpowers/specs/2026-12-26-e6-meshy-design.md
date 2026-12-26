@@ -1,10 +1,9 @@
 # Exploration E6 — l'abeille et ses accessoires avec Meshy
 
-Date : 2026-12-26. Statut : brouillon, à valider par OshOEz. Le premier essai (4 images,
-5 modèles) a été rejeté par OshOEz. Une nouvelle direction est prête à lui être montrée :
-quatre abeilles finalistes, six accessoires pilotes et un frelon, tous en 3D et allégés
-(section 7).
-Les questions qui l'attendent sont en section 8.
+Date : 2026-12-26. Statut : en cours. Le premier essai (4 images, 5 modèles) a été rejeté par
+OshOEz. Le 2026-12-26 au matin, il a choisi l'abeille, son style et son squelette, et lancé les
+accessoires de départ et les modèles du combat (section 4). Ce qui reste à décider est en
+section 5.
 
 Cette exploration répond à la question E6 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md) : Meshy donne-t-il des
@@ -141,9 +140,10 @@ Ceci n'est pas un avis juridique.
   permis. On garde les téléchargements d'origine.
 - L'entraînement de Meshy sur les contenus est actif par défaut hors formule Entreprise
   (§ 2.9). Le refus se fait par e-mail au support de Meshy, pas par un réglage du compte.
+  OshOEz laisse l'entraînement actif (section 4).
 - Une licence CC BY ne vaut que s'il existe un droit d'auteur, ce qui est incertain pour un
   modèle généré par IA et peu retravaillé. Creative Commons conseille la CC0 dans ce cas.
-  Le choix est à faire par OshOEz (section 5).
+  OshOEz a choisi la CC BY 4.0 (section 4).
 
 ### Du GLB à three.js
 
@@ -223,9 +223,9 @@ Ordre des essais (choix de l'agent) :
 | 1 | Une même abeille avec plusieurs réglages | Nombre de triangles, poids du GLB, accord avec l'ombrage à facettes (`flatShading`) | Repris avec une nouvelle silhouette : 4 finalistes en 3D, triangles et poids mesurés, `flatShading` et couleurs par face essayés (section 7) |
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
-| 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire, une fois l'abeille choisie |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | À faire ; la liste est dans le [catalogue](../../explorations/e6-accessoires.md) |
-| 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : le squelette maison est recommandé (choix de l'agent). [Résultat](../../explorations/e6-squelette.md) |
+| 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) et des modèles du combat |
+| 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
 ## 4. Décisions
@@ -233,14 +233,25 @@ Ordre des essais (choix de l'agent) :
 | Sujet | Décision | Options écartées |
 |---|---|---|
 | Qui génère | L'agent, par le serveur MCP de Meshy. OshOEz a demandé d'installer ce serveur et l'a connecté le 2026-12-26 ; que l'agent génère est l'interprétation de l'agent, à corriger par OshOEz si besoin | OshOEz dans l'application web, avec les consignes écrites par l'agent (sa première décision du 2026-12-26, remplacée) ; l'agent par l'API avec une clé ; un partage entre les deux |
-| Direction visuelle | Demandé par OshOEz le 2026-12-26 : « stylé, plus sportif, plus mignon, pour tout type de joueurs ». Piste proposée : le « jouet de créateur » (designer art toy), surfaces lisses en vinyle satiné, sans `flatShading` (choix de l'agent, à confirmer) | Abeilles low poly rondes du premier essai (rejetées par OshOEz) ; peluche à fourrure (« pas assez parfaite ») ; chibi, coureur, collerette en touffes (choix de l'agent) |
-| Silhouette de l'abeille | Debout : deux bras à gants noirs, deux jambes à bottes noires, antennes à boules, petit dard (choix de l'agent, à confirmer : elle remplace une décision d'OshOEz) | Ronde et dodue, grands yeux, petites ailes, pattes courtes (décidé par OshOEz le 2026-12-26 au matin, avant qu'il rejette ce rendu) ; vraie abeille simplifiée à six pattes et antennes fines |
+| Direction visuelle | Demandé par OshOEz le 2026-12-26 : « stylé, plus sportif, plus mignon, pour tout type de joueurs ». Piste proposée par l'agent : le « jouet de créateur » (designer art toy), surfaces lisses en vinyle satiné, sans `flatShading` ; confirmée par OshOEz le 2026-12-26 au matin : un jouet lisse, posé dans le décor à facettes | Abeilles low poly rondes du premier essai (rejetées par OshOEz) ; peluche à fourrure (« pas assez parfaite ») ; chibi, coureur, collerette en touffes (choix de l'agent) ; facettes |
+| Abeille | La finaliste A, « l'athlète » (OshOEz, 2026-12-26 au matin) | B yeux ambrés, dont les yeux peuvent devenir une option de personnalisation ; C aéro ; D facettes |
+| Silhouette de l'abeille | Debout : deux bras à gants noirs, deux jambes à bottes noires, antennes à boules, petit dard. Confirmée par OshOEz, qui a choisi l'athlète | Ronde et dodue, grands yeux, petites ailes, pattes courtes (décidé par OshOEz le 2026-12-26 au matin, avant qu'il rejette ce rendu) ; vraie abeille simplifiée à six pattes et antennes fines |
 | Fourrure et ailes | Aucune des deux dans le modèle : Meshy rend la fourrure en plastique lisse et les ailes opaques. Les ailes sont dessinées par le code (choix de l'agent) | Fourrure et ailes générées par Meshy |
 | Modèles de Meshy, par usage | Choix de l'agent. Image d'un personnage : `nano-banana-pro` (9 crédits) ; image d'un accessoire : `nano-banana-3` (4). Géométrie d'un personnage : `meshy-smart-topology-latest`, 4 000 quads (10) ; d'un accessoire : `meshy-t2.5`, 1 000 ou 1 500 faces (5). Texture : `meshy-n1` partout (10) | `latest` (Meshy 7.5) avec `meshy-7` : 30 crédits et 30 000 triangles pour la même abeille ; T3 pour les accessoires : 5 crédits de plus, sans écart visible sur la vignette |
+| Squelette | Le squelette maison (OshOEz, 2026-12-26 au matin) | Celui de Meshy, qui reste hors du dépôt |
+| Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin) | |
+| Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin) | Un ensemble pilote d'abord, que l'agent recommandait |
+| Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
+| Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
+| Entraînement de Meshy sur les contenus | On laisse : aucun refus n'est envoyé (OshOEz, 2026-12-26 au matin) | Le refuser, que l'agent recommandait |
+| Skills three.js | Ils restent hors du dépôt (OshOEz, 2026-12-26 au matin). 13 sont installés dans `.claude/skills/` : 12 de CloudAI-X/threejs-skills, 1 de felixpy/vitrine, sous licence MIT | Les commiter, avec une exception pour le nom de l'auteur dans la licence de vitrine |
 | Date de fin de l'abonnement | Question retirée : l'abonnement est actif et OshOEz a demandé de ne plus la poser (2026-12-26) | |
 
 Conséquence : la règle des 3 jours de l'API ne s'applique pas, les modèles restent dans le
 compte Meshy. On télécharge quand même tout avant la fin de l'abonnement.
+
+Règle de travail pour toutes les générations qui suivent : l'agent génère d'abord les **images**
+de chaque objet et les montre à OshOEz en planches. Il ne lance la 3D qu'après son oui.
 
 Budget : le serveur a lu 3 600 crédits le 2026-12-26 avant les essais, en formule Pro, avec
 des téléchargements illimités. D'après la documentation, la formule Pro en donne 1 000 par
@@ -269,32 +280,20 @@ le solde lu n'est pas expliqué.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
-Une question à la fois, dans cet ordre :
+Aucune de ces questions ne bloque les images en cours. Une à la fois :
 
-1. Les cinq questions de la section 8, qui bloquent la suite des générations.
-2. La licence des modèles générés :
-   - CC BY 4.0 avec une note de provenance (« généré avec Meshy, puis modifié ») : suit la
-     règle du dépôt, mais sa valeur est incertaine sur un modèle peu retravaillé ;
-   - CC0 pour les modèles presque bruts : suit le conseil de Creative Commons, mais demande
-     une exception à la règle du dépôt.
-3. Le refus de l'entraînement de Meshy sur ses contenus : l'envoyer ou non, par e-mail au
-   support.
-4. La liste des accessoires de départ : une proposition de 20 objets est écrite, avec ses
-   propres questions, dans le [catalogue](../../explorations/e6-accessoires.md).
-5. L'endroit où ranger les modèles dans le dépôt.
-6. Le sort des skills three.js. OshOEz les a demandés pour le développement : 13 sont
-   installés dans `.claude/skills/` (12 de CloudAI-X/threejs-skills, 1 de felixpy/vitrine,
-   licences MIT, détail dans `.claude/skills/SOURCES.md`), non commités. Le fichier de
-   licence de vitrine contient le nom complet de son auteur, alors que le dépôt interdit
-   tout nom de personne ; la licence MIT oblige à garder cette ligne. À trancher avant le
-   commit. Recommandation de l'agent : l'admettre comme exception.
+1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
+   [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
+2. Les noms sans marque et les vêtements peints sur le corps :
+   [catalogue](../../explorations/e6-accessoires.md), section 7.
+3. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
+   section 6.7.
 
 ## 6. Prochain pas
 
-OshOEz regarde les quatre finalistes, les six accessoires et le frelon dans la galerie de la
-nuit, puis répond sur la page de décisions (adresses dans la
-[passation](../../passation.md)). Aucun lot d'accessoires avant sa réponse sur le style : un
-changement de style obligerait à les refaire.
+1. L'agent génère les images du lot 1 (20 accessoires) et des 38 modèles du combat : en cours.
+2. Il les montre à OshOEz en planches.
+3. Il lance la 3D des objets acceptés, et d'eux seuls.
 
 ## 7. Journal des essais (2026-12-26)
 
@@ -596,30 +595,6 @@ Les GLB et les images bruts sont téléchargés dans `explorations/e6-atelier/br
 `explorations/e6-squelette/bruts/`, exclus du dépôt et jamais commités. Préfixes :
 `abeille-r3*` (finalistes), `acc-*` (accessoires), `adv-*` (adversaires). Ils restent aussi
 dans le compte Meshy, sous les identifiants de tâche ci-dessus. Les GLB allégés sont dans
-`explorations/e6-atelier/site/modeles/`, eux aussi hors de git.
+`explorations/e6-atelier/site/modeles/` ; ceux-là entrent dans le dépôt (section 4).
 
 Aucun de ces modèles n'a été essayé sur téléphone.
-
-## 8. Questions ouvertes pour OshOEz
-
-Une à la fois, dans cet ordre :
-
-1. **Jouet lisse ou facettes ?** L'abeille, les accessoires et l'armure doivent partager le
-   même style. Le lisse est la piste de l'agent, et les six accessoires sont déjà faits ainsi ;
-   les facettes suivent le style décidé pour le décor, mais obligent à refaire ces accessoires
-   (environ 114 crédits). Les deux ont été posés dans un décor à facettes, au-dessus du vrai
-   Valensole ([essai d'assemblage](../../explorations/assemblage-valensole.md)).
-   Recommandation : garder l'athlète lisse.
-2. **Laquelle des quatre finalistes ?** A athlète, B yeux ambrés, C aéro ou D facettes. Les
-   yeux peuvent aussi devenir une option de personnalisation. Choisir l'une d'elles confirme
-   la silhouette debout, à la place de l'abeille ronde. Recommandation : A, la seule propre de
-   dos (section 7).
-3. **Squelette maison ou squelette de Meshy ?** Celui de Meshy est prêt, mais ne peut aller ni
-   sous CC BY ni dans le dépôt public ; le squelette maison est republiable et se déforme mieux
-   dans l'ensemble ([comparaison](../../explorations/e6-squelette.md)). Recommandation : le
-   maison, en imposant Meshy T3 à l'abeille choisie.
-4. **Lancer le lot 1, les 20 objets de départ ?** 400 crédits, 460 avec 15 % de reprises.
-   Recommandation : oui, dès que la question 1 est tranchée.
-5. **Générer les pièces du mode combat tant que l'abonnement est actif ?** Environ 760 crédits
-   pour les 38 modèles du catalogue, alors que les règles du combat ne sont pas validées.
-   Recommandation : oui, après la question 1.

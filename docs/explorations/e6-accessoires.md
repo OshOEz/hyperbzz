@@ -1,8 +1,9 @@
 # Exploration E6 — les accessoires, l'armure et les adversaires
 
-Date : 2026-12-26. Statut : proposition, à valider par OshOEz. Le lot 0 (six pilotes) est
-généré, 6 sur 6 sans reprise, et un frelon pilote existe ; le reste ne l'est pas. Le détail est
-en section 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
+Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
+reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
+2026-12-26 au matin : leurs images sont en cours, la 3D attend son oui. Le reste n'est pas lancé.
+Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
 ## 1. La réponse courte
@@ -10,7 +11,7 @@ Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corri
 Comment on génère les accessoires, un objet à la fois :
 
 1. **Consigne** : la description de l'objet, suivie de la fiche de style commune (section 2).
-2. **Image** : l'objet seul sur fond gris clair. On la regarde avant de dépenser la suite.
+2. **Image** : l'objet seul sur fond gris clair. OshOEz la voit en planche ; la 3D attend son oui.
 3. **3D** : Meshy transforme l'image en modèle d'environ 1 000 triangles.
 4. **Allègement** : texture réduite à 512 px ou couleurs par face ; le fichier brut est gardé.
 5. **Ancre** : l'objet est accroché à un point de l'abeille (tête, dos, pied…).
@@ -20,8 +21,8 @@ Meshy fait les volumes pleins. Le code fait le fin, le plat, le transparent et l
 Le catalogue compte 200 accessoires : 88 par Meshy, 112 par le code. Le mode
 combat ajoute 38 modèles Meshy. Le tout est estimé à 2 898 crédits, lot 0 compris.
 
-**À trancher par OshOEz** : le look (jouet lisse ou facettes), qui bloque les lots 1 et 2 ;
-puis les quatre autres questions de la section 7.
+**Décidé par OshOEz le 2026-12-26** : le look est le jouet lisse ; le lot 1 et le combat
+sont lancés. Deux questions restent, en section 7.
 
 **Marques** : « Mac » et « AirPods » sont des marques, et le dépôt est public. L'ordinateur
 devient l'« Ordi-ruche » (`hivetop`), les écouteurs deviennent les « Bourdons »
@@ -38,13 +39,13 @@ gagne des objets à nous, republiables.
 {STYLE} One single isolated object, a game accessory prop with exaggerated stubby proportions: short, wide and thick, no thin parts. The object is alone, nobody wearing or holding it, no character, no mannequin, no stand. Solid opaque volumes, every detail chunky and fused to the main body. Plain unmarked surfaces, no text, no logo. {SYMMETRY} Whole object visible and centered, three-quarter front view from slightly above, even soft studio lighting, no cast shadow, plain neutral light gray background.
 ```
 
-`{STYLE}`, variante « jouet lisse de film d'animation » :
+`{STYLE}`, variante « jouet lisse de film d'animation », retenue par OshOEz :
 
 ```text
 Smooth stylized toy look from a modern animated feature film: rounded beveled edges, thick inflated volumes, satin plastic and matte rubber materials, clean saturated solid colors, a few large shapes, calm surfaces.
 ```
 
-`{STYLE}`, variante « low poly à facettes » :
+`{STYLE}`, variante « low poly à facettes », écartée :
 
 ```text
 Faceted low-poly game asset: large flat polygon facets, crisp hard edges, thick simplified volumes, one flat matte solid color per facet, minimal geometry.
@@ -597,6 +598,8 @@ Un objet raté deux fois passe au code. **Résultat : réussi**, six sur six au 
 
 ### Lot 1 : les vingt objets de départ
 
+Liste acceptée par OshOEz le 2026-12-26.
+
 Casquette à visière, bob, bonnet à pompon, couronne de miel, casque de scooter rétro, casque de vélo, lunettes d'aviateur, casque audio, écharpe en grosse maille, jetpack à deux réacteurs, pot de miel, manette de jeu, baskets montantes, chaussures de course, doudoune sans manches, skateboard, planche de surf, béret, baguette de pain, bonnet de nuit.
 
 À faire en premier par le code, pour compléter le départ : lunettes de soleil, lunettes de
@@ -605,22 +608,18 @@ pollen, rubans de vent.
 
 ### Lot 2 : l'ordre, et ce qu'on sacrifie
 
-1. L'armure Garde de la Ruche, le lance-dards et le frelon éclaireur.
-2. Les accessoires : sport, pieds, casques, voyage et France, puis les autres catégories.
-3. Le reste des adversaires.
-4. Les quatre autres armures, ensemble par ensemble, jamais une pièce isolée.
+1. Les 38 modèles du combat, tout de suite (décision d'OshOEz du 2026-12-26) : les cinq armures,
+   ensemble par ensemble, le lance-dards et les adversaires. Le casque Garde de la Ruche, fait au
+   lot 0, en fait partie.
+2. Les 63 accessoires, pas encore lancés : sport, pieds, casques, voyage et France, puis les
+   autres catégories.
 
-Si les crédits manquent, on retire dans cet ordre : l'armure Scarabée, l'armure Plein Vent,
-puis les objets de la catégorie Métiers et rôles.
+Si les crédits manquent, on retire d'abord les objets de la catégorie Métiers et rôles.
 
 ## 6. Les risques, et ce qui n'est pas vérifié
 
-- **Le look n'est pas arrêté.** Un objet réglé sur une abeille devra être réglé de nouveau
-  sur une autre. Le modèle survit, pas le réglage. Si le style change (lisse ou facettes),
-  les objets déjà générés sont à refaire : on s'arrête donc au lot 0 avant la décision.
-- **Le lisse jure peut-être avec le monde.** Le décor validé est à facettes. Une abeille lisse
-  s'en détacherait : effet voulu ou défaut, à juger à l'écran. L'agent, après
-  l'[essai d'assemblage](assemblage-valensole.md), y voit une qualité.
+- **Un objet réglé sur une abeille** devra être réglé de nouveau sur une autre. Le modèle
+  survit, pas le réglage.
 - **La cohérence entre objets générés séparément.** Le bloc commun et la palette aident, sans
   garantie. Repli à essayer : partir d'une image déjà approuvée, par l'outil image vers image.
 - **Les antennes et les chapeaux.** L'ancre de tête est posée un peu en arrière, les antennes
@@ -638,14 +637,7 @@ puis les objets de la catégorie Métiers et rôles.
 
 ## 7. Les questions pour OshOEz
 
-1. **Quel look : jouet lisse ou facettes ?** L'abeille, les accessoires et l'armure doivent
-   partager le même. Recommandation : le lisse, après
-   l'[essai d'assemblage](assemblage-valensole.md) dans un décor à facettes. Rien au-delà du
-   lot 0 avant la réponse.
-2. **D'accord pour les versions sans marque**, avec les noms « Ordi-ruche » et « Bourdons » ?
+1. **D'accord pour les versions sans marque**, avec les noms « Ordi-ruche » et « Bourdons » ?
    Recommandation : oui.
-3. **Que manque-t-il aux vingt objets de départ, et lequel est de trop ?**
-4. **Génère-t-on tout de suite les 38 modèles du combat** (environ 760 crédits), alors que
-   ses règles ne sont pas validées ? Recommandation : oui, l'abonnement s'arrête avant.
-5. **Les vêtements souples peints sur le corps** (marinière, smoking, maillots) plutôt que
+2. **Les vêtements souples peints sur le corps** (marinière, smoking, maillots) plutôt que
    modelés, d'accord ? Recommandation : oui, Meshy rate les tissus minces.

@@ -135,7 +135,8 @@ Dans un Chromium sans écran, à rendu logiciel, en 390 × 844 et 1280 × 800 :
 - **WebGPU affiché directement** : il fait tomber ce Chromium, comme dans E1 et E6.
 - **La page chez l'hébergeur**, Safari et Firefox.
 - **Le vrai lieu** : la scène a été comparée à l'image de contrôle, pas à des photos prises au sol.
-- La licence des modèles d'abeille reste à trancher ; les `.glb` sont ignorés par git.
+- La licence des modèles d'abeille est tranchée depuis (OshOEz, 2026-12-26) : CC BY 4.0, et
+  les `.glb` allégés sont dans le dépôt (voir `explorations/MODELES.md`).
 
 ## 10. Questions pour OshOEz
 

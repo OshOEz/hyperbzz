@@ -89,11 +89,15 @@ Hors périmètre pour l'instant :
 | Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
 | Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
+| Vent (2026-12-26) | Le vent entier : vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h ([E4](../../explorations/e4-meteo.md), section 8) | La moitié du vent, entre 10 et 40 km/h ([E5](../../explorations/e5-vitesse-abeille.md), section 9), que l'agent recommandait |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
 | Autres abeilles | Présence légère : positions, compteur, arrivées | Solo ; temps réel |
 | Fabrication du monde | Par le serveur, en avance sur les abeilles, puis gardé | Voir section 5 |
 | Identité | Numéro secret à la Mullvad, sans e-mail ni mot de passe | Compte classique |
 | Mode combat | Chaque abeille peut mettre une armure de combat et se battre, dans l'esprit de deux vidéos apportées par OshOEz (section 6.7) | — |
+| Abeille (2026-12-26) | La finaliste A, « l'athlète » : debout, deux bras, deux jambes, avec le squelette maison ([conception E6](2026-12-26-e6-meshy-design.md)) | L'abeille ronde ; les finalistes B, C et D ; le squelette de Meshy |
+| Style de l'abeille (2026-12-26) | Lisse, comme un jouet posé dans le décor à facettes | Ombrage à facettes sur l'abeille |
+| Modèles à générer (2026-12-26) | Les 20 accessoires de départ du [catalogue](../../explorations/e6-accessoires.md), et les 38 modèles du combat tout de suite | Un ensemble pilote d'abord pour le combat, que l'agent recommandait |
 
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
 voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
@@ -104,9 +108,6 @@ Ordres de grandeur, distances en ligne droite jusqu'à Valensole : Lyon 232 km, 
 535 km, Paris 624 km, Lille 787 km, Brest 953 km. À 25 km/h de jour seulement, Paris prend
 environ 3 jours en décembre (8 h 30 de jour) et moins de 2 jours en juin. Un vent de face
 de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 40 km/h.
-
-> Effet du vent, à revoir : voir [E5](../../explorations/e5-vitesse-abeille.md)
-> (résultat du 2026-12-26, non validé).
 
 ## 5. Approches pour fabriquer le monde
 
@@ -266,9 +267,8 @@ Ce qu'on en fait dans Hyperbzz (choix de Claude) :
   fabrication ;
 - le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
   effets), pas leurs matériaux réalistes ;
-- l'armure est faite de pièces rigides séparées, accrochées à l'abeille ronde et animées
-  par le code, comme ses ailes (« ronde », à revoir : voir
-  [E6](2026-12-26-e6-meshy-design.md), résultat du 2026-12-26, non validé) ;
+- l'armure est faite de pièces rigides séparées, accrochées à l'abeille et animées
+  par le code, comme ses ailes ;
 - les adversaires sont des insectes, à commencer par le frelon, prédateur réel des
   abeilles.
 
@@ -297,6 +297,15 @@ Décidés par OshOEz sur la page de validation :
 - licence permissive : MIT pour le code, CC BY 4.0 pour les tronçons et les modèles 3D ;
 - tous les textes du jeu passent par un système de traduction (i18n), en français et en
   anglais dès le développement initial ; d'autres langues pourront s'ajouter ensuite.
+
+Décidés par OshOEz le 2026-12-26 au matin :
+
+- les modèles 3D faits avec Meshy sont sous CC BY 4.0, avec la mention « généré avec Meshy,
+  puis modifié ». Les modèles allégés entrent dans le dépôt ; les fichiers bruts et le
+  squelette de Meshy restent dehors ;
+- le dépôt n'écrit aucun nom de personne, à une exception près : les auteurs d'études, cités
+  dans les bibliographies des recherches. Les skills three.js restent hors du dépôt, parce que
+  la licence de l'un d'eux contient un nom.
 
 Choix de Claude :
 
@@ -367,8 +376,8 @@ des décisions tant qu'OshOEz ne les a pas validées.
 | E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (mesuré : 50 Ko compressés pour ce kilomètre, bande de 2 km ; l'estimation de 100 Ko par km tient) | Terminée, à valider. [Résultat](../../explorations/e3-poids-troncon.md) |
 | E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
 | E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
-| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Essais faits, choix d'OshOEz attendus ; mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
-| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Non menée, bloquée : la page de référence est inaccessible à l'agent sans l'accord d'OshOEz |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). Images des 20 accessoires et du combat en cours, 3D après son accord ; mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Débloquée, en cours : OshOEz autorise l'agent à lire la page de référence sur le web |
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
 | E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
 
@@ -379,7 +388,6 @@ Lors de l'étape des règles :
 - ce que le joueur fait pendant le voyage : boutons d'action, stats affichées ;
 - les accessoires, et ceux qui se débloquent en route ;
 - ce qui se passe à l'arrivée, et la saison : la lavande ne fleurit que fin juin ;
-- la vitesse minimale par fort vent de face ;
 - la définition exacte de la nuit ;
 - le mode combat : contre qui on se bat (section 6.7), commandes au doigt ou combat
   automatique, comment s'obtient l'armure, ce qu'on gagne.
