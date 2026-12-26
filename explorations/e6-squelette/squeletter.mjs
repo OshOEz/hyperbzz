@@ -15,9 +15,10 @@ export const PARENT = {
   upperArmL: 'torso', foreArmL: 'upperArmL', upperArmR: 'torso', foreArmR: 'upperArmR',
   thighL: 'pelvis', shinL: 'thighL', footL: 'shinL', thighR: 'pelvis', shinR: 'thighR', footR: 'shinR',
   antennaL: 'head', antennaR: 'head',
+  shoulderL: 'torso', shoulderR: 'torso', // armour plates: only a model whose JSON places them has these two
 };
 const BONES = Object.keys(PARENT);
-/** Which bones may move a shell of each kind. A shell never receives weight from another limb. */
+/** Which bones may move a shell of each kind. A shell never receives weight from another limb. With --rigide, a shell may also name one bone. */
 const CHAINS = {
   torso: ['pelvis', 'torso'], head: ['head'], abdomen: ['abdomen'],
   armL: ['upperArmL', 'foreArmL'], armR: ['upperArmR', 'foreArmR'],
@@ -191,7 +192,7 @@ async function shrink(doc) {
   for (const material of doc.getRoot().listMaterials()) material.setDoubleSided(false); // the shells are closed
 }
 
-async function rig(file, { fused, redo }) {
+async function rig(file, { fused, redo, rigid }) {
   const id = basename(file, '.glb'), doc = await io.read(file), root = doc.getRoot();
   await shrink(doc);
   if (root.listSkins().length) { // Meshy's own rig belongs to Meshy: its lighter copy stays in bruts/, never in site/
@@ -223,12 +224,14 @@ async function rig(file, { fused, redo }) {
     if (setup.shells[s] === name) for (const v of shell) { points[v] = points[v].map((x, k) => x + move[k]); array.set(points[v], 3 * v); }
   });
   position.setArray(array);
+  const unknown = fused ? [] : (setup.shells ?? []).filter((name) => !CHAINS[name] && !(rigid && joints[name]));
+  if (unknown.length) throw new Error(`${id} : coquilles inconnues : ${[...new Set(unknown)].join(', ')}${rigid ? '' : ' (--rigide accepte un nom d’os)'}`);
   let perVertex;
   if (fused) perVertex = fusedWeights(points, weld, near, setup);
   else {
     if (setup.shells?.length !== shells.length) throw new Error(`${id} : ${shells.length} coquilles dans le modèle, ${setup.shells?.length} dans le JSON (relancer avec --proposer)`);
     perVertex = [];
-    shells.forEach((shell, s) => { for (const v of shell) perVertex[v] = chainWeights(points[v], CHAINS[setup.shells[s]].filter((b) => joints[b]), setup); });
+    shells.forEach((shell, s) => { for (const v of shell) perVertex[v] = chainWeights(points[v], (CHAINS[setup.shells[s]] ?? [setup.shells[s]]).filter((b) => joints[b]), setup); });
   }
 
   const bones = BONES.filter((b) => joints[b]), J = new Uint8Array(points.length * 4), W = new Float32Array(points.length * 4);
@@ -249,7 +252,7 @@ async function rig(file, { fused, redo }) {
   await doc.transform(prune({ keepExtras: true }));
   // A fused result is only a comparison: it stays out of the published folder.
   await io.write(fused ? join(HERE, 'bruts', `fusionne-${id}.glb`) : join(OUT, `${id}.glb`), doc);
-  if (!fused) await writeFile(join(OUT, `${id}.json`), JSON.stringify({ joints: setup.joints, ends: setup.ends, anchors: setup.anchors, shells: setup.shells }));
+  if (!fused) await writeFile(join(OUT, `${id}.json`), JSON.stringify({ joints: setup.joints, ends: setup.ends, anchors: setup.anchors, shells: setup.shells, scale: setup.scale, limits: setup.limits, follow: setup.follow, glow: setup.glow }));
   const split = perVertex.filter((w) => strongest(w).length > 1).length;
   console.log(`${id} : ${bones.length} os, ${points.length} sommets dont ${split} partagés entre plusieurs os, ${shells.length} coquilles`);
 }
@@ -267,8 +270,8 @@ function selfTest() {
 
 const args = process.argv.slice(2), files = args.filter((a) => !a.startsWith('--'));
 if (args.includes('--test')) selfTest();
-else if (!files.length) console.log('usage : node squeletter.mjs [--proposer] [--fusionne] modele.glb …');
+else if (!files.length) console.log('usage : node squeletter.mjs [--proposer] [--fusionne] [--rigide] modele.glb …');
 else {
   await mkdir(OUT, { recursive: true });
-  for (const file of files) await rig(file, { fused: args.includes('--fusionne'), redo: args.includes('--proposer') });
+  for (const file of files) await rig(file, { fused: args.includes('--fusionne'), redo: args.includes('--proposer'), rigid: args.includes('--rigide') });
 }

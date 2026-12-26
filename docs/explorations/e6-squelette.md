@@ -70,6 +70,7 @@ virage, Meshy plie mieux les genoux et les chevilles ; à l'œil, l'écart ne se
 | [comparaison-poids](../../explorations/e6-squelette/planches/comparaison-poids.webp) | Les mêmes, une couleur par os dominant |
 | [comparaison-accessoires](../../explorations/e6-squelette/planches/comparaison-accessoires.webp) | Les mêmes, avec chapeau, colis et bottes |
 | [yeux](../../explorations/e6-squelette/planches/yeux.webp), [facettes](../../explorations/e6-squelette/planches/facettes.webp) | Les deux autres abeilles, squelette maison |
+| [meca](../../explorations/e6-squelette/planches/meca.webp) | Le robot Méca, squelette maison, 7 poses |
 | [sans-coquilles](../../explorations/e6-squelette/planches/sans-coquilles.webp) | Le squelette maison si le corps était d'un seul tenant |
 
 ## 4. Où ça casse
