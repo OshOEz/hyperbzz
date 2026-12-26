@@ -20,16 +20,18 @@ titulaire : voir [MODELES.md](explorations/MODELES.md).
 
 ## Données tierces
 
-Les tronçons, la ligne et ses lieux sont fabriqués à partir de données publiques de l'IGN, sous
-[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab). Si tu les
-reprends, garde ces mentions. Données transformées par Hyperbzz ; l'IGN ne cautionne pas ce projet.
+Les tronçons, la ligne et ses lieux sont fabriqués à partir de données publiques de l'IGN et de
+l'ASP, sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab).
+Si tu les reprends, garde ces mentions. Données transformées par Hyperbzz ; ni l'IGN ni l'ASP ne
+cautionnent ce projet.
 
 | Donnée | Producteur | Sert à |
 |---|---|---|
-| RGE ALTI® | IGN | Tracé, altitude de vol, dénivelés |
-| MNH LiDAR HD | IGN | Altitude de vol au-dessus des arbres et des toits |
-| BD TOPO® | IGN | Cours d'eau, plans d'eau, bâtiments |
+| RGE ALTI® | IGN | Tracé, altitude de vol, dénivelés, relief des carreaux et du lointain |
+| MNH LiDAR HD | IGN | Altitude de vol au-dessus des arbres et des toits, arbres des carreaux |
+| BD TOPO® | IGN | Cours d'eau, plans d'eau, bâtiments, bois, haies, routes |
 | ADMIN EXPRESS COG | IGN | Communes et population |
+| RPG 2025 | ASP et IGN | Parcelles cultivées, dont la lavande |
 
 Les dates d'édition sont dans [`referentiel/SOURCES.md`](referentiel/SOURCES.md). Le tronçon d'essai de
 l'exploration E3 a [ses propres sources](explorations/e3-troncon/SOURCES.md).

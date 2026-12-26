@@ -1,0 +1,187 @@
+import json
+import math
+import tempfile
+import unittest
+from array import array
+from pathlib import Path
+from unittest.mock import patch
+
+from fabrique import far, tile
+from fabrique.geometry import long_axis, spans
+from fabrique.make import make_tiles, versions
+
+KM = 1000
+# rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
+SLANTED = [(941000, 6308300), (941600, 6308500), (941540, 6308680), (940940, 6308480), (941000, 6308300)]
+FEED = b"<title>RGEALTI_2-0_1M_ASC_LAMB93-IGN69_D004_2024-02-02</title><title>RGEALTI_2-0_5M_ASC_LAMB93-IGN69_D004_2025-01-01</title>"
+hills = lambda x, y: 500 + 20 * math.sin(x / 170) + 15 * math.cos(y / 130)
+box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+polygon = lambda *rings: {"type": "MultiPolygon", "coordinates": [[list(map(list, r)) for r in rings]]}
+
+
+def field(ring, code="LAV", precision="001"):
+    return {"code_cultu": code, "precision": precision}, polygon(ring)
+
+
+def roof(ring, height=6.0):
+    return {"nature": "Indifférenciée", "usage_1": "Résidentiel", "hauteur": height}, polygon(ring)
+
+
+def road(line, level="0", width=5.0):
+    return ({"nature": "Route à 1 chaussée", "largeur_de_chaussee": width, "position_par_rapport_au_sol": level},
+            {"type": "LineString", "coordinates": line})
+
+
+def stream(line, way):
+    return ({"nature": "Ecoulement naturel", "persistance": "Permanent", "classe_de_largeur": "Entre 0 et 5 m", "sens_de_l_ecoulement": way},
+            {"type": "LineString", "coordinates": line})
+
+
+def world(ground=hills, tops=(), **layers):
+    """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model."""
+    def features(layer, where, name, only=""):
+        kind = name.split("-")[0]
+        found = {"departments": [({"code_insee": "04"}, None)], "lidar": [({"date_edition": "2025-04-02Z"}, None)]} | layers
+        return [{"id": f"{kind}.{i}", "properties": p, "geometry": g} for i, (p, g) in enumerate(found.get(kind, []))]
+
+    def grid(layer, x0, y0, w, h, step, half, name):
+        cols, rows = (w + 2 * half) // step, (h + 2 * half) // step
+        if "MNH" not in layer:
+            return array("f", [ground(x0 + c * step, y0 + h - r * step) for r in range(rows) for c in range(cols)])
+        out = array("f", [0]) * (cols * rows)
+        for x, y, v in tops:
+            c, r = int(x - x0 + half), int(y0 + h + half - y)
+            if 0 <= c < cols and 0 <= r < rows:
+                out[r * cols + c] = v
+        return out
+    ground_tile = lambda x0, y0: [ground(x0 + 5 * c, y0 + KM - 5 * r) for r in range(201) for c in range(201)]
+    return patch.multiple(tile, features=features, grid=grid, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
+
+
+def build(x=940, y=6308, **given):
+    tiles, away = world(**given)
+    with tiles, away:
+        return tile.build(x, y)
+
+
+def read(doc, layer):
+    return tile.decode(doc)[layer]
+
+
+class Build(unittest.TestCase):
+    def test_a_field_cut_by_an_edge_keeps_one_row_axis(self):
+        west, east = (read(build(x, crops=[field(SLANTED)]), "crops") for x in (940, 941))
+        self.assertEqual((len(west), len(east)), (1, 1))
+        self.assertEqual(west[0][0], {"code": "LAV/001", "axis": 18.4})
+        self.assertEqual(west[0][0]["axis"], east[0][0]["axis"])
+        self.assertEqual(max(x for x, _ in west[0][1][0]), 1000)
+        self.assertEqual(min(x for x, _ in east[0][1][0]), 0)
+
+    def test_neighbours_share_their_edge_heights(self):
+        here, east, north = (read(build(x, y), "relief") for x, y in ((940, 6308), (941, 6308), (940, 6309)))
+        self.assertEqual([row[-1] for row in here], [row[0] for row in east])
+        self.assertEqual(here[0], north[-1])
+        self.assertAlmostEqual(here[0][0], hills(940000, 6309000), delta=0.051)
+        self.assertAlmostEqual(here[-1][3], hills(940030, 6308000), delta=0.051)
+
+    def test_a_cliff_calls_for_the_5_m_step(self):
+        cliff = lambda x, y: 500 + (85 if x >= 940505 else 0)
+        self.assertEqual([len(read(build(ground=g), "relief")) for g in (hills, cliff)], [101, 201])
+
+    def test_a_house_across_an_edge_is_one_house_and_no_tree(self):
+        house = [roof(box(940990, 6308500, 941012, 6308510))]  # middle in 941
+        west, east = (build(x, buildings=house, tops=[(940995.5, 6308505.5, 6), (940900.5, 6308505.5, 9)]) for x in (940, 941))
+        self.assertEqual((len(west["buildings"]), len(east["buildings"])), (0, 1))
+        self.assertEqual(read(west, "trees"), [(900.5, 505.5, 9)])
+
+    def test_a_tree_on_an_edge_stands_in_one_tile(self):
+        crown = [(940998.5, 6308505.5, 9), (941001.5, 6308505.5, 7)]  # its top, and its side in the next tile
+        self.assertEqual([read(build(x, tops=crown), "trees") for x in (940, 941)], [[(998.5, 505.5, 9)], []])
+
+    def test_trees_of_a_wood_are_counted_not_listed(self):
+        wood = [({"nature": "Bois"}, polygon(box(940100, 6308100, 940200, 6308200)))]
+        doc = build(woods=wood, tops=[(940120.5, 6308120.5, 8), (940160.5, 6308160.5, 12), (940500.5, 6308500.5, 5)])
+        self.assertEqual(read(doc, "woods")[0][0], {"kind": "Bois", "height": 10, "trees": 2})
+        self.assertEqual(read(doc, "trees"), [(500.5, 500.5, 5)])
+
+    def test_water_runs_downstream_and_tunnels_are_left_out(self):
+        doc = build(water_lines=[stream([(940100, 6308100), (940300, 6308100)], "Sens inverse")],
+                    roads=[road([(939900, 6308500), (941100, 6308500)], "1"), road([(940000, 6308700), (940900, 6308700)], "-1")])
+        self.assertEqual(read(doc, "water_lines")[0][1], [[(300, 100), (100, 100)]])
+        self.assertEqual(read(doc, "roads"), [({"kind": "Route à 1 chaussée", "width": 5, "level": "1"}, [[(0, 500), (1000, 500)]])])
+
+    def test_sources_carry_their_dates_by_department(self):
+        self.assertEqual(build()["sources"], ["BD TOPO, IGN, 2026-09-15", "RGE ALTI, IGN, département 04, 2024-02-02",
+                                              "MNH LiDAR HD, IGN, 2025-04-02", "RPG 2025, ASP et IGN, 2026-09-29"])
+
+    def test_check_accepts_a_built_tile_and_names_what_a_hand_edit_broke(self):
+        doc = build(crops=[field(SLANTED)], tops=[(940500.5, 6308500.5, 5)])
+        self.assertEqual(tile.check(doc), [])
+        doc["crops"][0][2][0][0] += 5000
+        doc["crops"][0][1] = 200
+        doc["trees"][2] = 0
+        self.assertEqual(tile.check(doc), ["crops 0: out of the tile", "crops 0: impossible value", "trees: out of the tile, or impossible height"])
+        doc["trees"].pop()
+        self.assertIn("unreadable", tile.check(doc)[0])
+
+
+class Axis(unittest.TestCase):
+    def test_along_the_longest_side_from_east_to_north(self):
+        for ring, axis in ((box(0, 0, 90, 20), 0), (box(0, 0, 20, 90), 90), ([(0, 0), (-50, 50), (-60, 40), (-10, -10), (0, 0)], 135)):
+            self.assertEqual(long_axis(ring), axis)
+
+    def test_a_side_drawn_in_tiny_steps_still_counts(self):
+        ring = [(k / 2, 0) for k in range(201)] + [(k / 2, 20) for k in range(200, -1, -1)] + [(0, 0)]
+        self.assertEqual(long_axis(ring), 0)
+
+
+class Spans(unittest.TestCase):
+    def test_rows_of_a_ring_that_sticks_out_of_the_raster(self):
+        self.assertEqual(list(spans([[(-3, 8), (4, 8), (4, 12), (-3, 12)]], 10, 10)), [(0, 0, 4), (1, 0, 4)])
+        self.assertEqual(list(spans([[(-9, 8), (-3, 8), (-3, 12), (-9, 12)]], 10, 10)), [])
+
+
+class Along(unittest.TestCase):
+    def test_every_square_within_the_margin_and_no_other(self):
+        self.assertEqual(tile.tiles_along([{"x": 940500, "y": 6308900}]),
+                         [(939, 6308), (939, 6309), (940, 6307), (940, 6308), (940, 6309), (941, 6308), (941, 6309)])
+
+    def test_far_squares_sit_on_the_16_km_grid(self):
+        found = far.tiles_along([{"x": 940500, "y": 6308900}])
+        self.assertTrue(all(x % 16 == y % 16 == 0 for x, y in found))
+        self.assertIn((928, 6304), found)
+
+
+class Far(unittest.TestCase):
+    def test_neighbours_share_their_edge_and_the_sea_is_flat(self):
+        coast = lambda x, y: hills(x, y) if x < 950000 else -99999
+        tiles, away = world(ground=coast)
+        with tiles, away:
+            west, east = (tile.heights(far.build(x, 6304)["relief"]) for x in (928, 944))
+        self.assertEqual((len(west), len(west[0])), (65, 65))
+        self.assertEqual([row[-1] for row in west], [row[0] for row in east])
+        self.assertEqual({row[-1] for row in east}, {0})
+
+
+class Make(unittest.TestCase):
+    def test_existing_tile_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            path = out / "940_6308.json"
+            tiles, away = world(crops=[field(SLANTED)])
+            with tiles, away, patch("builtins.print"):
+                self.assertEqual(make_tiles([(940, 6308)], out=out), 1)
+                fresh = path.read_text()
+                path.write_text(fresh.replace("LAV/001", "LAV/002"))
+                self.assertEqual(make_tiles([(940, 6308), (941, 6308)], out=out), 1)
+                self.assertIn("LAV/002", path.read_text())
+                before = versions([(940, 6308), (999, 6308)], out)
+                self.assertEqual(make_tiles([(940, 6308)], out=out, redo=True), 1)
+            self.assertEqual(path.read_text(), fresh)
+            self.assertEqual(list(before), ["940_6308"])  # 999 does not exist
+            self.assertNotEqual(versions([(940, 6308)], out), before)
+            self.assertEqual(len(json.loads(fresh)["crops"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

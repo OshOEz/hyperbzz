@@ -10,6 +10,23 @@ def lambert93(lon, lat):
     return xs + r * math.sin(g), ys - r * math.cos(g)
 
 
+def clip_ring(ring, w, h):
+    """Sutherland-Hodgman against the rectangle (0, 0, w, h). The ring is open: its first point is not repeated."""
+    for axis, limit, sign in ((0, 0, 1), (0, w, -1), (1, 0, 1), (1, h, -1)):
+        out = []
+        for a, b in zip(ring[-1:] + ring[:-1], ring):
+            da, db = (a[axis] - limit) * sign, (b[axis] - limit) * sign
+            if (da < 0) != (db < 0):
+                t = da / (da - db)
+                out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+            if db >= 0:
+                out.append(b)
+        ring = out
+        if not ring:
+            break
+    return ring
+
+
 def clip_line(line, w, h):
     """Pieces of the polyline inside the rectangle (0, 0, w, h)."""
     pieces, open_end = [], None
@@ -71,3 +88,37 @@ def inside(point, rings):
             if (a[1] > y) != (b[1] > y) and x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
                 odd = not odd
     return odd
+
+
+def area(ring):
+    """Signed area of an open ring."""
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) / 2
+
+
+def spans(rings, w, h):
+    """Rows and pixel ranges covered by open rings, on a 1 m raster whose row 0 is the north edge."""
+    ys = [p[1] for p in rings[0]]
+    for row in range(max(0, int(h - max(ys))), min(h, int(h - min(ys)) + 1)):
+        y = h - row - 0.5
+        xs = sorted(
+            a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            for ring in rings for a, b in zip(ring, ring[1:] + ring[:1]) if (a[1] > y) != (b[1] > y))
+        for left, right in zip(xs[::2], xs[1::2]):
+            left, right = max(0, round(left)), min(w, round(right))
+            if left < right:  # rings may stick out of the raster
+                yield row, left, right
+
+
+def long_axis(ring):
+    """Direction of the narrowest strip that holds a closed ring, in degrees from east towards north, from 0 to 180."""
+    best, width = 0.0, math.inf
+    ring = simplify(ring, 0.25)  # some sources draw a straight side with thousands of tiny steps
+    for a, b in zip(ring, ring[1:]):
+        length = math.dist(a, b)
+        if length < 1:
+            continue
+        ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        side = [(y - a[1]) * ux - (x - a[0]) * uy for x, y in ring]
+        if max(side) - min(side) < width - 0.01:
+            width, best = max(side) - min(side), math.degrees(math.atan2(uy, ux)) % 180
+    return round(best, 1) % 180

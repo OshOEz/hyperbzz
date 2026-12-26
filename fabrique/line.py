@@ -57,7 +57,7 @@ def samples(line):
 # --- heights --------------------------------------------------------------------------------
 
 
-# choice of the agent: whole squares of the national 1 km grid, so that the tiles can share the same downloads
+# choice of the agent: whole squares of the national 1 km grid, so that the tiles share the relief downloads
 @lru_cache(maxsize=8)
 def ground_tile(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")

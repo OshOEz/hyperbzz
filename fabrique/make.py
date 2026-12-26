@@ -3,15 +3,21 @@
 
     python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
     python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
+    python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, and carreaux.json
+        --derniers 6    only the tiles of the last 6 km
+        --refaire       build again the tiles already there: corrections made by hand are lost
+        --controle      also draw bruts/carreaux.svg, over the aerial photo
 
-Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second.
+Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second,
+and about 15 seconds per tile.
 """
-import argparse, json, math, sys
+import argparse, hashlib, json, math, sys
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from fabrique import far, tile
 from fabrique.ign import RAW
 from fabrique.line import KM, STEP, flight_heights, places, resample, surface
 
@@ -59,6 +65,47 @@ def check(line, top):
             assert z - top[i * 100 // STEP + k] >= CLEAR - 0.01, f"too low at {a['s'] + k * STEP} m"
 
 
+def make_tiles(keys, out, build=tile.build, redo=False):
+    """Writes the missing tiles and says how many. A tile already there may hold corrections made by hand: it is kept."""
+    built = 0
+    for x, y in keys:
+        path = out / f"{x}_{y}.json"
+        if redo or not path.exists():
+            path.write_text(tile.dumps(build(x, y)))
+            built += 1
+            print(path.relative_to(out.parent), f"{path.stat().st_size / 1000:.0f} KB", flush=True)
+    return built
+
+
+def make_ground(name, last, redo, control):
+    folder, near, away = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux", ROOT / "referentiel/lointain"
+    line = json.loads((folder / "ligne.json").read_text())["points"]
+    part = line if last is None else [p for p in line if p["s"] >= line[-1]["s"] - last * KM]
+    keys, far_keys = tile.tiles_along(part), far.tiles_along(part)
+    for out in near, away:
+        out.mkdir(exist_ok=True)
+    built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
+    tiles = [json.loads((near / f"{x}_{y}.json").read_text()) for x, y in keys]
+    wrong = [f"{x}_{y}: {problem}" for (x, y), doc in zip(keys, tiles) for problem in tile.check(doc)]
+    if wrong:
+        sys.exit("\n".join(wrong))
+    # the whole line, not only the part asked: the game reads there what exists
+    index = {"tiles": versions(tile.tiles_along(line), near), "far": versions(far.tiles_along(line), away)}
+    (folder / "carreaux.json").write_text(
+        "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
+    for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
+        print(f"{kind}: {n} built, {len(asked) - n} kept")
+    if control:
+        (RAW / "carreaux.svg").write_text(tile.picture(tiles))
+        print(RAW / "carreaux.svg")
+
+
+def versions(keys, folder):
+    """The print of each file that exists. It goes in its address: a corrected tile is never read from an old cache."""
+    paths = [folder / f"{x}_{y}.json" for x, y in keys]
+    return {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:10] for p in paths if p.exists()}
+
+
 def picture(trace, line, top, found):
     """The route from above, its profile and its places, along the same kilometres."""
     blue, orange, aqua, ink, soft, rule = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e7e7e7"
@@ -101,8 +148,13 @@ def picture(trace, line, top, found):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ligne"])
+    parser.add_argument("what", choices=["ligne", "carreaux"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
-    parser.add_argument("--controle", action="store_true", help="also draw bruts/controle.svg")
+    parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
+    parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
+    parser.add_argument("--refaire", action="store_true", help="carreaux: build again the tiles already there")
     asked = parser.parse_args()
-    make_line(asked.name, asked.controle)
+    if asked.what == "ligne":
+        make_line(asked.name, asked.controle)
+    else:
+        make_ground(asked.name, asked.derniers, asked.refaire, asked.controle)

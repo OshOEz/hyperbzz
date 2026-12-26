@@ -9,7 +9,7 @@ AGENT = {"User-Agent": "ign-client/1.0"}  # Python's default agent is refused by
 last_call = 0.0
 
 
-def get(url, name):
+def get(url, name, xml=False):
     """Cached GET, at most one request per second. The cache follows the address: another line never reads old answers."""
     global last_call
     path = RAW / f"{name}-{hashlib.sha1(url.encode()).hexdigest()[:10]}"
@@ -18,7 +18,7 @@ def get(url, name):
         last_call = time.time()
         with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
             data, kind = r.read(), r.headers.get_content_type()
-        if kind.endswith("xml"):  # some errors come with status 200
+        if kind.endswith("xml") and not xml:  # some errors come with status 200
             raise RuntimeError(f"{name}: {data[:500]!r}")
         path.parent.mkdir(exist_ok=True)
         partial = path.with_name(path.name + ".partial")
@@ -38,9 +38,11 @@ def grid(layer, x0, y0, w, h, step, half, name):
     return values
 
 
-def features(layer, where, name):
-    """Every object of a layer that a CQL filter keeps, in Lambert-93. The service sends 5,000 at most per answer."""
+def features(layer, where, name, only=""):
+    """Every object of a layer that a CQL filter keeps, in Lambert-93, or its `only` attribute without its shape.
+    The service sends 5,000 at most per answer."""
     found = {}
+    layer += f"&PROPERTYNAME={only}" if only else ""
     while True:
         page = json.loads(get(
             "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json"
