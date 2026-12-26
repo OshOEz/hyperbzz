@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import test, { beforeEach, mock, afterEach } from 'node:test';
+import type { State } from '../../commun/api.ts';
+import { HOUR, MINUTE } from '../../commun/sun.ts';
+import { CALM } from '../../commun/weather.ts';
+import { createNet, nextRead, type Answer } from './net.ts';
+
+const NOW = Date.parse('2026-06-21T12:00Z'), PHONE = NOW - 7 * HOUR;
+const resting: State = {
+  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, lostKm: 0, wind48: [],
+  flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, landing: null, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000, stagesLeft: 1 },
+};
+const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
+
+/** A server whose answers wait until `answer` gives them, and a page that can be hidden. */
+function setup() {
+  const asked: { route: string; body?: object; answer(a: Answer | null): Promise<void> }[] = [], page = { hidden: false };
+  const settle = () => new Promise<void>(done => setImmediate(done));
+  const net = createNet((method, path, body) => new Promise((give, fail) => {
+    asked.push({ route: `${method} ${path}`, body, async answer(a) { if (a) give(a); else fail(new TypeError('no network')); await settle(); } });
+  }), () => page.hidden);
+  const tick = async (ms: number) => { mock.timers.tick(ms); await settle(); };
+  return { net, asked, page, tick, last: () => asked.at(-1)! };
+}
+const ok = (body: unknown): Answer => ({ status: 200, body });
+beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'], now: PHONE }));
+afterEach(() => mock.timers.reset());
+
+test('one read at a time, then one every minute, dated by the clock of the phone', async () => {
+  const { net, asked, tick, last } = setup();
+  assert.equal(net.refresh(), net.refresh());
+  assert.deepEqual([asked.length, asked[0].route, net.hive], [1, 'GET state', 'unknown']);
+  await tick(300); await last().answer(ok(resting));
+  assert.deepEqual([net.state, net.receivedAt, net.hive, net.offline], [resting, PHONE + 300, 'open', false]);
+  await tick(MINUTE - 1); assert.equal(asked.length, 1);
+  await tick(1); assert.equal(asked.length, 2);
+});
+test('the next read comes with the sunset, the landing or the sunrise, and sooner when the server runs faster', () => {
+  assert.equal(nextRead(resting), MINUTE);
+  assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), 10_001);
+  assert.equal(nextRead({ ...resting, now: resting.sunrise - 10_000 }), 10_001);
+  assert.equal(nextRead({ ...flying, now: flying.forecast.landsAt - 30_000 }), 30_001);
+  assert.equal(nextRead({ ...flying, pace: 10 }), MINUTE / 10);
+  assert.equal(nextRead({ ...flying, pace: 600 }), 2000); // never more often
+});
+test('a phone that slept for hours reads once on its return', async () => {
+  const { net, asked, page, tick, last } = setup();
+  net.refresh(); await last().answer(ok(flying));
+  page.hidden = true;
+  await tick(5 * HOUR); assert.equal(asked.length, 1);
+  page.hidden = false;
+  net.look(); net.look();
+  assert.equal(asked.length, 2);
+  await last().answer(ok(flying));
+  net.look(); // a second event of the same return
+  assert.equal(asked.length, 2);
+});
+test('without a network the last state stays, and it tries again less and less often', async () => {
+  const { net, asked, tick, last } = setup();
+  net.refresh(); await last().answer(ok(flying));
+  await tick(MINUTE); await last().answer(null);
+  assert.deepEqual([net.offline, net.state], [true, flying]);
+  for (const wait of [2, 4, 8, 16, 32, 60, 60]) {
+    const before = asked.length;
+    await tick(wait * 1000 - 1); assert.equal(asked.length, before, `${wait} s`);
+    await tick(1); assert.equal(asked.length, before + 1, `${wait} s`);
+    await last().answer(wait === 4 ? { status: 502, body: null } : null); // a front end without its server is no better
+  }
+  net.look(); await last().answer(ok(resting)); // the browser says the network is back
+  assert.deepEqual([net.offline, net.state], [false, resting]);
+});
+test('without a cookie there is no hive: nothing is created, nothing is asked again', async () => {
+  const { net, asked, tick, last } = setup();
+  net.refresh(); await last().answer(ok(flying));
+  await tick(MINUTE); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  assert.deepEqual([net.hive, net.state, net.offline], ['none', null, false]);
+  await tick(HOUR); net.look();
+  assert.deepEqual(asked.map(({ route }) => route), ['GET state', 'GET state']);
+});
+test('the number opens the hive again; a wrong one says so', async () => {
+  const { net, last, asked } = setup();
+  net.refresh(); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  const wrong = net.open('1234'); await last().answer({ status: 401, body: { error: 'unknown-secret' } });
+  assert.deepEqual([await wrong, net.hive], ['unknown-secret', 'none']);
+  const right = net.open('1234 5678'); assert.deepEqual([last().route, last().body], ['POST session', { secret: '1234 5678' }]);
+  await last().answer({ status: 204, body: null }); await last().answer(ok(flying));
+  assert.deepEqual([await right, net.hive, net.state, asked.length], [null, 'open', flying, 5 - 1]);
+});
+test('two touches on the wake-up are one request, and "already awake" is not an error', async () => {
+  const { net, asked, last } = setup();
+  net.refresh(); await last().answer(ok(resting));
+  const touches = [net.wake(), net.wake()];
+  assert.equal(asked.length, 2);
+  await last().answer(ok(flying));
+  assert.deepEqual([await Promise.all(touches), net.state], [[null, null], flying]);
+  const late = net.wake(); await last().answer({ status: 409, body: { ...resting, now: NOW + 9 * HOUR } }); // from another tab, at night
+  assert.deepEqual([await late, net.state!.now], [null, NOW + 9 * HOUR]);
+});
+test('a read that left before the wake-up does not put her back on her chair', async () => {
+  const { net, asked, last } = setup();
+  net.refresh(); await last().answer(ok(resting));
+  net.refresh(); const slow = last();
+  net.wake(); await last().answer(ok(flying));
+  await slow.answer(ok(resting));
+  assert.equal(net.state, flying);
+  assert.equal(asked.length, 3);
+});
+test('a wake-up without a network says so, and is not sent again by itself', async () => {
+  const { net, asked, tick, last } = setup();
+  net.refresh(); await last().answer(ok(resting));
+  const lost = net.wake(); await last().answer(null);
+  assert.deepEqual([await lost, net.offline, net.state], ['offline', true, resting]);
+  await tick(2000); assert.deepEqual(asked.map(({ route }) => route), ['GET state', 'POST wake', 'GET state']);
+});
+test('a birth gives the number, a hive already there stops it', async () => {
+  const { net, last } = setup();
+  net.refresh(); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  const stopped = net.create('Miellette'); assert.deepEqual(last().body, { pseudo: 'Miellette', replace: false });
+  await last().answer({ status: 409, body: { error: 'has-hive' } });
+  assert.deepEqual([await stopped, net.hive], [{ error: 'has-hive' }, 'none']);
+  const born = net.create('Miellette', true); assert.deepEqual(last().body, { pseudo: 'Miellette', replace: true });
+  await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(ok(resting));
+  assert.deepEqual([await born, net.hive, net.state], [{ secret: '0123456789012345' }, 'open', resting]);
+});
+test('a hive that is born stays open when the next read fails, and a birth that fails is followed by a read', async () => {
+  const { net, asked, tick, last } = setup();
+  net.refresh(); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  const lost = net.create('Miellette'); await last().answer(null);
+  assert.deepEqual([await lost, net.offline], [{ error: 'offline' }, true]);
+  await tick(2000); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  assert.deepEqual([asked.length, net.offline, net.hive], [3, false, 'none']);
+  const born = net.create('Miellette'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
+  assert.deepEqual([await born, net.hive, net.state, net.offline], [{ secret: '0123456789012345' }, 'open', null, true]);
+});
+test('a state measured on another line is never shown', async () => {
+  const { net, tick, last } = setup(), moved = { ...flying, lineVersion: 2 };
+  net.refresh(); await last().answer(ok(flying));
+  net.ride(1);
+  assert.deepEqual([net.state, net.outdated], [flying, null]);
+  await tick(MINUTE); await last().answer(ok(moved));
+  assert.deepEqual([net.state, net.outdated], [flying, 2]);
+  net.ride(2); // the page has the new line now, and what it held was measured on the old one
+  assert.deepEqual([net.state, net.outdated], [null, 1]);
+  net.look(); await tick(MINUTE); await last().answer(ok(moved));
+  assert.deepEqual([net.state, net.outdated], [moved, null]);
+});
