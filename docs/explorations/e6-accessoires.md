@@ -2,8 +2,9 @@
 
 Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
-2026-12-26 au matin, puis dit oui à leur 3D : les images et les 57 modèles 3D sont faits. Il a
-reçu les planches 3D et n'a encore rien dit. Le reste n'est pas lancé.
+2026-12-26 au matin, puis dit oui à leur 3D : les images et les 57 modèles 3D sont faits. Il les
+a validés l'après-midi. Une sixième armure, « Méca », est en cours, en images seulement. Un pack aux
+couleurs de Nobori Partners, décidé par OshOEz, s'y ajoute hors catalogue. Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
@@ -423,6 +424,11 @@ Toutes par le code, lot 3. Meshy ne fait pas d'effets : la difficulté est sans 
 | `beetle` | Scarabée | Beetle | Gros dômes lisses vert émeraude, silhouette de char d'assaut miniature. La plus massive |
 | `tinkerer` | Bricolo | Tinkerer | Ustensiles de cuisine recyclés, assemblés avec un sérieux total. La plus drôle |
 
+**Un sixième ensemble est en cours**, demandé par OshOEz le 2026-12-26 : `mecha`, « Méca » / “Mecha”
+(noms choisis par l'agent), un robot anguleux au design original, qui ne reprend ni le dessin, ni les
+couleurs, ni le nom d'une œuvre existante. Ses six pièces, C39 à C44, sont en images ; leur 3D attend
+son oui. Il n'est pas encore compté dans les totaux de ce document.
+
 L'armure remplace les accessoires portés aux mêmes ancres, le temps du combat.
 
 ### Les pièces, communes aux cinq ensembles
@@ -554,7 +560,7 @@ avant chaque lot.
 
 Mesuré sur les images du lot 1 : 6 objets repris sur 20, soit 30 %. Les images ont coûté 104
 crédits, au lieu de 92 avec 15 % de reprises. En 3D, une seule reprise pour les 57 modèles du
-lot 1 et du combat. Solde après ces deux lots : 1 930 crédits.
+lot 1 et du combat. Solde après ces deux lots : 1 930 crédits ; il a baissé depuis, à relire.
 
 ### Lot 0 : les six objets
 
@@ -606,6 +612,14 @@ Un objet raté deux fois passe au code. **Résultat : réussi**, six sur six au 
 Liste acceptée par OshOEz le 2026-12-26.
 
 Casquette à visière, bob, bonnet à pompon, couronne de miel, casque de scooter rétro, casque de vélo, lunettes d'aviateur, casque audio, écharpe en grosse maille, jetpack à deux réacteurs, pot de miel, manette de jeu, baskets montantes, chaussures de course, doudoune sans manches, skateboard, planche de surf, béret, baguette de pain, bonnet de nuit.
+
+### Hors catalogue : le pack aux couleurs de Nobori Partners
+
+Décidé par OshOEz le 2026-12-26 : une casquette et un pull noirs, au sigle posé par le code. Ils sont
+dans le dépôt et ne sont pas comptés dans les 200 accessoires. Plus tard, ce pack sera réservé aux
+abeilles des membres de cette entreprise et se débloquera par une preuve d'appartenance, à concevoir.
+
+### Lot 1 : à compléter par le code
 
 À faire en premier par le code, pour compléter le départ : lunettes de soleil, lunettes de
 sport, Bourdons, marinière, maillot d'équipe, gobelet à emporter, téléphone, poussière de

@@ -9,11 +9,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite ; son avis sur les planches est attendu. E7 débloquée, en attente d'une permission d'outil |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; une sixième armure, « Méca », est en images |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite, après le oui d'OshOEz ; son avis sur les planches est attendu |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; la sixième armure est en images |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier essai jetable est en cours, demandé en avance par OshOEz le 2026-12-26 |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -36,12 +36,14 @@ jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. L
   commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
   ouverte. Rien ne va sur `main`.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
-  texture seule. Rien n'a été essayé en mouvement, ni en WebGPU, ni sur téléphone.
-- Un travail de sous-agent est en cours : le premier essai semi-réaliste, dans
-  `explorations/beta-semi-realiste/`. Cet essai montre le même tronçon de Valensole, sans donnée
-  ajoutée au tronçon, en facettes ou en semi-réaliste, par un bouton. Le style du jeu reste celui
-  décidé : à facettes. Le lancer avant son tour est la décision d'OshOEz ; son contenu (techniques,
-  variante avec l'orthophotographie de l'IGN) est un choix de l'agent.
+  texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
+  été essayé en mouvement, ni en WebGPU, ni sur téléphone.
+- Trois travaux de sous-agents sont en cours : la correction du banc E1, les images de l'armure
+  Méca, et le premier essai semi-réaliste, dans `explorations/beta-semi-realiste/`. Cet essai montre
+  le même tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par
+  un bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la
+  décision d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un
+  choix de l'agent.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -59,26 +61,43 @@ touche à Meshy.
 Il a notamment choisi autre chose que la recommandation de l'agent pour le vent (entier), le combat
 (38 modèles, sans ensemble pilote) et l'entraînement de Meshy (laissé actif).
 
+## Décisions du 2026-12-26 (après-midi)
+
+Toutes d'OshOEz ; le détail est dans la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md),
+sections 4 et 7 :
+
+1. Les 3D du lot 1 et du combat sont validées, les cinq armures sont gardées. Les sept modèles
+   « moyens » ne sont pas repris.
+2. La baguette devait être mieux réglée : c'est fait, elle est tenue dans le poing.
+3. Le pack aux couleurs de Nobori Partners entre dans le dépôt public. Son sigle est une marque, hors
+   CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise, par une
+   preuve d'appartenance à concevoir : rien n'est construit.
+4. Une sixième armure, entièrement « méca », sur le concept A. Le design est original : il ne reprend
+   ni le dessin, ni les couleurs, ni le nom d'une œuvre existante.
+
 ## Prochaine action
 
-**OshOEz lance la mesure par technique du banc E1 sur son téléphone** : sur la
-[page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq), « Mesures », puis
-« Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les mesures ». Ses
-deux relevés, dans l'application Claude et dans Safari, donnent 60 i/s en WebGPU, plafonnés par
-l'écran : ils ne disent pas la marge qui reste.
+**OshOEz relance la mesure par technique du banc E1 sur son téléphone, une fois la correction du
+banc publiée** : sur la [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq),
+« Mesures », puis « Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les
+mesures ». Ses trois relevés, dans l'application Claude et dans Safari, donnent 60 i/s en WebGPU,
+plafonnés par l'écran : ils ne disent pas la marge qui reste. Tous finissent par « Mesure par
+technique : pas encore lancée », malgré la consigne d'appuyer sur « Mesurer » : la cause est
+inconnue, c'est à lever. La correction en cours fera dire la raison au texte copié et gardera les
+résultats partiels.
 Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
-**Ensuite, il donne son avis sur les planches 3D** du lot 1 et du combat, qu'il a reçues, et dit s'il
-faut reprendre les sept modèles « moyens » du combat (environ 110 crédits). Le détail est en section 7
-de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
+**Ensuite, il donne son avis sur les images de l'armure Méca** : la 3D de ses six pièces attend son
+oui. Le détail est en section 7 de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
 
 Pour l'agent :
 
-1. finir le premier essai semi-réaliste (en cours) ;
-2. mieux poser la baguette, le pot de miel et la manette dans la main, sans crédit ;
-3. essayer les accessoires et une armure sur l'abeille en mouvement ;
-4. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
+1. finir et publier la correction du banc E1 (en cours) ;
+2. montrer à OshOEz les images de l'armure Méca ;
+3. finir le premier essai semi-réaliste (en cours), en tenant compte de l'exploration E7 : la
+   référence est elle-même semi-réaliste ;
+4. essayer les accessoires et une armure sur l'abeille en mouvement ;
 5. définir les règles du jeu avec OshOEz, une question à la fois.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
@@ -103,6 +122,11 @@ de l'agent. Le détail est dans le document cité, pas ici.
 | 8 | Les rangs de lavande : l'axe deviné par le moteur suffit-il, ou veut-on le vrai, mesuré sur la photo aérienne ? | Le vrai : il se calcule une fois, à la fabrique | Assemblage, section 10 |
 | 9 | Comment dort l'abeille : assise tête baissée, ou avec de vraies paupières ? | Aucune n'est écrite. [Page privée de l'essai](https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB) | [Squelette](explorations/e6-squelette.md), section 10 |
 | 10 | Les accessoires : des noms sans marque (« Ordi-ruche », « Bourdons »), et les vêtements souples peints sur le corps ? | Oui aux deux | [Catalogue](explorations/e6-accessoires.md), section 7 |
+| 11 | La référence « Weatherglass » est semi-réaliste : garde-t-on les facettes ? | Oui ; on lui prend le mouvement, l'eau et le toucher | [E7](explorations/e7-reference.md), section 8 |
+| 12 | Que fait le doigt sur un arbre : le plier sur place, le déplacer, ou les deux ? | Les deux : un geste rapide le plie, un appui maintenu le soulève | E7, section 8 |
+| 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
+| 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
+| 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
 
 Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
 règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
@@ -111,11 +135,12 @@ règles : actions du joueur, stats, déblocages, arrivée et saison de la lavand
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 11 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
-| 12 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
-| 13 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
-| 14 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
-| 15 | Contre qui se bat-on, dans le mode combat ? | L'ordinateur d'abord, puis l'abeille d'un ami | Orientations, section 6.7 |
+| 16 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
+| 17 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
+| 18 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
+| 19 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
+| 20 | Contre qui se bat-on, dans le mode combat ? | L'ordinateur d'abord, puis l'abeille d'un ami | Orientations, section 6.7 |
+| 21 | Comment prouver qu'un joueur est membre de Nobori Partners, pour débloquer le pack, sans compte ni donnée personnelle ? | Aucune : à concevoir | Orientations, section 9 |
 
 ## Ce que les résultats remettent en cause
 
@@ -266,8 +291,9 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde lu après la 3D du lot 1 et du combat, le 2026-12-26 : 1 930 crédits. Il était de 3 175 en
-  fin de nuit, et les dépenses du matin tombent juste. Relis-le avant chaque lot : un écart de 50
+- Solde du 2026-12-26 : 1 930 crédits après la 3D du lot 1 et du combat, 1 894 après les concepts de
+  l'armure Méca, 1 836 d'après le journal de la passe suivante : à relire. Il était de 3 175 en fin
+  de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
@@ -297,16 +323,18 @@ Les tarifs, le journal des essais et les sources sont dans la
 
 Adresse : https://claude.ai/artifact/3bhygX763cPdpcHQYmfrPk
 
-Seul son code a été lu, pendant la conception ; son rendu à l'écran n'a jamais été vu.
-L'exploration E7, qui doit la regarder tourner, est en attente : OshOEz autorise l'agent à lire
-la page sur le web, mais il manque une permission d'outil que lui seul peut accorder. On s'en
-inspire sans copier son code. C'est une page three.js de 1,5 Mo.
-On y trouve : ombrage à facettes (`flatShading`), couleurs portées par les sommets
-(`vertexColors`), objets répétés par `InstancedMesh`, matériaux à shaders pilotés par le
-temps et le vent (`uTime`, `uWind`), brouillard exponentiel (`FogExp2`), et une météo
-simulée complète : vent, nuages et leurs ombres, pluie, neige qui s'accumule, rivière qui
-gèle, arc-en-ciel. Le mainteneur y a relevé ce qu'il veut retrouver : déplacer les objets
-au doigt, les oiseaux, les rivières.
+L'exploration E7 l'a regardée tourner, dans un navigateur sans écran :
+[résultat](explorations/e7-reference.md), recommandations à valider. On s'en inspire sans copier son
+code. C'est une page three.js de 1,5 Mo.
+
+**Elle n'est pas à facettes : c'est un diorama semi-réaliste**, à ombrage lisse, dont la roche et
+l'herbe sont détaillées dans les shaders. Ce document disait le contraire, d'après une première
+lecture de son code ; elle n'utilise pas non plus de brouillard three.js. Ce constat touche l'essai
+bêta semi-réaliste en cours.
+
+On y trouve des objets répétés par `InstancedMesh`, une carte de vent partagée par tout le décor, et
+une météo simulée complète : nuages, pluie, neige qui s'accumule, rivière qui gèle. Le mainteneur y
+a relevé ce qu'il veut retrouver : déplacer les objets au doigt, les oiseaux, les rivières.
 
 ### Les deux vidéos sur le vocabulaire de rendu
 

@@ -2,8 +2,9 @@
 
 Date : 2026-12-26. Statut : en cours. Le premier essai (4 images, 5 modèles) a été rejeté par
 OshOEz. Le 2026-12-26 au matin, il a choisi l'abeille, son style et son squelette, et lancé les
-accessoires de départ et les modèles du combat (section 4). Leurs 57 modèles 3D sont faits ; il a
-reçu les planches et n'a encore rien dit. Ce qui reste à décider est en section 5.
+accessoires de départ et les modèles du combat (section 4). Leurs 57 modèles 3D sont faits
+et il les a validés l'après-midi. Une sixième armure est en cours. Ce qui reste à décider est en
+section 5.
 
 Cette exploration répond à la question E6 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md) : Meshy donne-t-il des
@@ -224,7 +225,7 @@ Ordre des essais (choix de l'agent) :
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | Images et 3D faites pour le lot 1 du [catalogue](../../explorations/e6-accessoires.md) et pour le combat (section 7) ; l'avis d'OshOEz sur les planches 3D est attendu. Les 63 autres accessoires ne sont pas lancés |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | Images et 3D faites pour le lot 1 du [catalogue](../../explorations/e6-accessoires.md) et pour le combat (section 7), validées par OshOEz. Les 63 autres accessoires ne sont pas lancés |
 | 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
@@ -241,6 +242,9 @@ Ordre des essais (choix de l'agent) :
 | Squelette | Le squelette maison (OshOEz, 2026-12-26 au matin) | Celui de Meshy, qui reste hors du dépôt |
 | Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin). Il a ensuite dit oui à la 3D des 20 objets (2026-12-26) | |
 | Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin). Après avoir revu les huit planches, il a dit oui à la 3D des 37 qui restent à faire, avec l'armure Bricolo et le masque C36 tels qu'ils sont (2026-12-26) | Un ensemble pilote d'abord, que l'agent recommandait |
+| 3D du lot 1 et du combat | Validées ; les cinq armures sont gardées (OshOEz, 2026-12-26 après-midi). Les sept modèles « moyens » du combat ne sont donc pas repris | |
+| Sixième armure | Une armure entièrement « méca », en plus des cinq. OshOEz a choisi le concept A, « Méca anguleux », parmi deux images (2026-12-26 après-midi). Règle : un design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante. Le nom « Méca » et l'identifiant `mecha` sont des choix de l'agent | Le concept B, une combinaison lisse à lignes lumineuses |
+| Pack d'accessoires | Un pack aux couleurs de Nobori Partners, décidé par OshOEz (2026-12-26 après-midi) : casquette et pull noirs, sigle seul, dans le dépôt public. Plus tard, il sera réservé aux abeilles des membres de cette entreprise et se débloquera par une preuve d'appartenance, à concevoir : rien n'est construit. Le sigle est une marque, hors CC BY 4.0 ([détail](../../../explorations/MODELES.md)) | Garder le pack hors du dépôt |
 | Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
 | Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
 | Entraînement de Meshy sur les contenus | On laisse : aucun refus n'est envoyé (OshOEz, 2026-12-26 au matin) | Le refuser, que l'agent recommandait |
@@ -273,13 +277,17 @@ le solde lu n'est pas expliqué.
 | Combat, au matin : 36 images et 11 reprises | 213 |
 | Lot 1 : 20 modèles 3D | 300 |
 | Combat : 37 modèles 3D et 1 reprise | 590 |
-| Deux objets d'essai gardés hors dépôt | 38 |
+| Pack aux couleurs de Nobori Partners : 2 images et 2 modèles 3D | 38 |
 | **Total du matin** | **1 245** |
+| Armure Méca, l'après-midi : 4 images de concept | 36 |
+| Armure Méca : concept retouché et six pièces, 2 images à 9 et 10 à 4 | 58 |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
 - **Solde lu après les deux lots de 3D : 1 930 crédits.** Il tombe juste : 3 175 moins les 1 245
-  du matin, dont 38 crédits dépensés pour deux objets d'essai gardés hors dépôt.
+  du matin, pack compris.
+- Solde après les concepts de l'armure Méca : 1 894 crédits. Le journal de la passe suivante donne
+  1 836 : à relire avant toute dépense.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
@@ -290,20 +298,20 @@ le solde lu n'est pas expliqué.
 
 Une à la fois :
 
-1. Son avis sur les planches 3D du lot 1 et du combat, et s'il faut reprendre les sept modèles
-   « moyens » du combat, pour environ 110 crédits (section 7).
+1. Son avis sur les images de l'armure Méca, et son oui ou non à leur 3D (section 7).
 2. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
 3. Les noms sans marque et les vêtements peints sur le corps :
    [catalogue](../../explorations/e6-accessoires.md), section 7.
 4. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
    section 6.7.
+5. Comment prouver qu'un joueur appartient à l'entreprise du pack, sans compte ni donnée
+   personnelle. Aucune réponse n'est proposée.
 
 ## 6. Prochain pas
 
-1. OshOEz donne son avis sur les planches 3D du lot 1 et du combat, qu'il a reçues.
-2. L'agent reprend ce qu'OshOEz demande, et règle la pose des trois objets tenus (baguette, pot de
-   miel, manette), sans crédit.
+1. L'agent montre à OshOEz les images de l'armure Méca : le concept retouché et les six pièces.
+2. Après son oui, et pas avant, l'agent lance leur 3D.
 3. L'agent essaie les accessoires sur l'abeille en mouvement, puis sur téléphone.
 
 ## 7. Journal des essais (2026-12-26)
@@ -739,7 +747,7 @@ l'agent). Les images, les planches et le journal complet sont dans
 OshOEz a dit oui à la 3D des 20 objets le 2026-12-26. 20 modèles, aucune reprise, 300 crédits
 (15 pièce), pour un plafond de 345. Géométrie `meshy-t2.5` à 1 000 faces, 1 500 pour l'écharpe et
 le skateboard ; texture `meshy-n1`. Les réglages, les poses et les verdicts sont des choix de
-l'agent : 18 bons, 2 moyens. OshOEz a reçu les planches et n'a encore rien dit.
+l'agent : 18 bons, 2 moyens. OshOEz les a validés le 2026-12-26 après-midi.
 
 | N° | Modèle | Tâche 3D | Triangles | Poids allégé | Verdict | Remarque |
 |---|---|---|---|---|---|---|
@@ -767,16 +775,18 @@ l'agent : 18 bons, 2 moyens. OshOEz a reçu les planches et n'a encore rien dit.
 - **La doudoune n° 12, l'objet le plus risqué, est creuse et sans trou.** Il a fallu l'étirer de
   30 % en profondeur.
 - L'écharpe n° 11 et les baskets n° 17 sont les deux « moyens ».
-- Trois objets tenus restent à mieux poser, sans crédit (second avis de l'agent) : la baguette
-  n° 16 est plaquée debout contre le bras et se lit mal ; le pot de miel n° 14 et la manette n° 15
-  sont posés contre la main, pas tenus.
+- La baguette n° 16 était plaquée debout contre le bras. OshOEz a demandé de mieux la régler : elle
+  est maintenant tenue dans le poing, amincie de 45 % (`etirement`) et penchée de 30° vers l'avant.
+  La remarque du tableau décrit l'ancienne pose.
+- Le pot de miel n° 14 et la manette n° 15 restent posés contre la main, pas tenus. OshOEz n'a pas
+  demandé de les reprendre.
 - Le skateboard n° 19 et le surf n° 20 sont posés en travers sous les pieds (choix de l'agent).
 
 ### Combat : 3D
 
 OshOEz a dit oui le 2026-12-26 aux 37 modèles. Une seule reprise, le frelon artilleur C34 : 590
 crédits, pour un plafond de 650. Les réglages, les poses et les verdicts sont des choix de
-l'agent : 30 bons, 7 moyens. OshOEz a reçu les planches et n'a encore rien dit.
+l'agent : 30 bons, 7 moyens. OshOEz les a validés le 2026-12-26 après-midi et garde les cinq armures.
 
 - 34 objets à 15 crédits, `meshy-t2.5` et `meshy-n1` ; 1 000 faces, 1 500 pour les plastrons, les
   réacteurs et le masque C36.
@@ -834,8 +844,46 @@ Constats communs :
 - Les adversaires sont montrés à la hauteur de l'abeille : leur taille en jeu reste à décider.
 - L'ancre du lance-dards et la place du dard-canon de la reine sont des choix de l'agent.
 
-Reprendre les sept « moyens » coûterait environ 110 crédits, à partir des mêmes images : six
-objets à 15 et la reine à 20. Rien n'est lancé, c'est à OshOEz de dire.
+Les sept « moyens » ne sont pas repris : OshOEz a validé l'ensemble tel quel.
+
+### Pack aux couleurs de Nobori Partners
+
+Décidé par OshOEz le 2026-12-26 : une casquette et un pull noirs, avec le sigle seul. 2 images à 4
+crédits et 2 modèles à 15, soit 38 crédits, sans reprise.
+
+| N° | Modèle | Tâche de l'image | Tâche 3D | Triangles | Poids allégé |
+|---|---|---|---|---|---|
+| N1 | Casquette noire | `01a2b152-346c-72d1-9adc-f6471d3ef8e3` | `01a2b15a-75b3-708a-9131-55f9c11d1b1c` | 1 016 | 29 Ko |
+| N2 | Pull noir | `01a2b152-399e-77e5-924e-154ef2d41f2b` | `01a2b15a-7b10-704c-a88d-a10d0adb164f` | 1 566 | 41 Ko |
+
+- **Ni le nom ni le logo ne sont partis chez Meshy.** Les objets sont générés noirs et sans logo.
+- Le sigle est posé par le code, projeté sur le modèle (`DecalGeometry`). Deux champs facultatifs
+  de `ancres.json` le règlent : `decalque` pour l'image, `matiere` pour le noir et sa rugosité.
+- Le sigle est une marque : il n'est pas sous CC BY 4.0, contrairement aux deux modèles.
+- Les consignes sont dans
+  [`consignes-pack.json`](../../../explorations/e6-atelier/consignes-pack.json).
+
+### Sixième armure, « Méca » : images
+
+Demandée par OshOEz en plus des cinq. Première passe : 4 images `nano-banana-pro` à 9 crédits, pour
+deux concepts. Il a choisi le A, « Méca anguleux ». Seconde passe, 58 crédits pour un plafond de 60 :
+le concept A retouché (2 images), puis les six pièces (10 images `nano-banana-3`). **Aucune 3D n'est
+lancée : elle attend son oui.** Les verdicts sont ceux de l'agent.
+
+| N° | Pièce | Identifiant | Tâche de l'image retenue | Reprise | Verdict |
+|---|---|---|---|---|---|
+| C39 | Casque | `armor-mecha-helmet` | `01a2b185-6551-7612-83a8-34df53c53c76` | Oui | Très bon. Deux trous d'antennes, visière hexagonale propre au jeu |
+| C40 | Plastron | `armor-mecha-chest` | `01a2b184-6584-745e-990c-94231e9addb0` | Non | Bon. Col, emmanchures et bas ouverts ; dos fermé, à ouvrir pour les ailes. Petites alvéoles : elles passeront en texture |
+| C41 | Épaulière | `armor-mecha-shoulder` | `01a2b184-6ad0-7158-b5cc-4851e9bc8290` | Non | Bon. Plaque ambre un peu translucide, à rendre opaque. Moins cubique que sur le concept |
+| C42 | Gantelet | `armor-mecha-gauntlet` | `01a2b186-2c83-75d8-8b0d-99e49d922b52` | Oui | Correct. Moufle sans doigts séparés, main gauche ; encore des segments et un pouce écarté, main ouverte |
+| C43 | Botte | `armor-mecha-boot` | `01a2b185-6d3a-728b-957a-5c9adac4f97d` | Oui | Très bon. Courte, sans genou |
+| C44 | Réacteurs | `armor-mecha-thruster` | `01a2b185-7472-7309-84f0-4b4d01c6a28d` | Oui | Très bon. Compact, tuyères courtes, pas de grande platine |
+
+- Le concept retouché assemble deux images, tâches `01a2b182-978c-7524-82ae-05c2cb92b83e` et
+  `01a2b183-2b86-719f-aaad-8b33a6c6de80` ; le gris bleuté y est ramené au gris neutre en local.
+- Le premier casque C39 a été écarté parce qu'il ressemblait trop à des casques connus de
+  science-fiction : c'est la règle du design original.
+- Le dos du plastron est fermé, comme celui des cinq autres.
 
 ### Ce que les deux lots de 3D ne disent pas
 

@@ -22,23 +22,29 @@ techniques entre elles ; la ligne « Départ » donne la fluidité réelle. Un �
 
 ## Premières mesures sur téléphone (2026-12-26)
 
-Deux relevés copiés par la page et envoyés par OshOEz, faits sur son iPhone. Le premier vient
+Trois relevés copiés par la page et envoyés par OshOEz, faits sur son iPhone. Le premier vient
 après 5 minutes de vol, selon lui.
 
-| Donnée | Navigateur intégré de l'application Claude | Safari |
-|---|---|---|
-| Moteur | WebGPU, le vrai : la page le lit dans `renderer.backend.isWebGPUBackend` | WebGPU |
-| Version annoncée | iOS 18.7 | Safari 27.2, iOS 18.7 |
-| Écran, densité 3 | 390 × 743 points | 390 × 651 points : la barre de Safari prend de la hauteur |
-| Cadence | 60 i/s | 60 i/s |
-| Temps par image, médiane | 17,0 ms | 17,0 ms |
-| Temps par image, p95 | 17,0 ms | 19,0 ms |
-| Triangles | 382 493 | 224 111 |
-| Appels de dessin | 137 | 102 |
-| Pixels | 1,50 Mpx, le plafond de la page | 1,50 Mpx |
-| Mesure par technique | **Pas lancée** | **Pas lancée** |
+| Donnée | 1. Navigateur intégré de l'application Claude | 2. Safari | 3. Safari |
+|---|---|---|---|
+| Moteur | WebGPU, le vrai : la page le lit dans `renderer.backend.isWebGPUBackend` | WebGPU | WebGPU |
+| Version annoncée | iOS 18.7 | Safari 27.2, iOS 18.7 | Safari 27.2, iOS 18.7 |
+| Écran, densité 3 | 390 × 743 points | 390 × 651 points : la barre de Safari prend de la hauteur | 390 × 651 points |
+| Cadence | 60 i/s | 60 i/s | 60 i/s |
+| Temps par image, médiane | 17,0 ms | 17,0 ms | 17,0 ms |
+| Temps par image, p95 | 17,0 ms | 19,0 ms | 17,0 ms |
+| Triangles | 382 493 | 224 111 | 439 483 |
+| Appels de dessin | 137 | 102 | 73 |
+| Pixels | 1,50 Mpx, le plafond de la page | 1,50 Mpx | 1,50 Mpx |
+| Mesure par technique | « Pas encore lancée » | « Pas encore lancée » | « Pas encore lancée » |
 
-Techniques actives, les mêmes dans les deux cas : champs, arbres, vent, rivière, flow map,
+**À lever : la mesure par technique n'arrive jamais dans le texte copié**, malgré la consigne
+d'appuyer sur « Mesurer ». La cause est inconnue. Deux hypothèses de l'agent, non vérifiées : l'écran
+est passé à une autre application pendant la mesure, ou la page s'est rechargée pendant la mise en
+charge. Une correction du banc est en cours, pour que le texte copié dise la raison et garde les
+résultats partiels.
+
+Techniques actives, les mêmes dans les trois cas : champs, arbres, vent, rivière, flow map,
 brouillard, ombres, nuages, particules. Bloom et GTAO sont coupés par défaut.
 
 Sur l'appareil :
@@ -54,11 +60,12 @@ Ce que ces mesures disent (analyse de l'agent) :
 1. Le diorama tient la cadence de l'écran sur cet iPhone, en WebGPU, dans les deux navigateurs.
    Chaque relevé porte sur les 10 dernières secondes, soit environ 600 images : une moyenne
    arrondie à 60 laisse place à quelques images sautées au plus.
-2. Le p95 de 19,0 ms dans Safari montre une cadence un peu moins régulière : environ une image sur
-   vingt arrive 2 ms ou plus après la médiane. Une image sautée compterait environ 33 ms.
-3. Les triangles diffèrent sans doute parce que les relevés sont pris à deux endroits du vol. Les
-   deux nombres sont dans la plage déjà connue, 200 000 à 530 000. Les temps des deux navigateurs
-   ne se comparent donc pas directement.
+2. Le p95 de 19,0 ms du deuxième relevé montre une cadence un peu moins régulière : environ une image
+   sur vingt arrive 2 ms ou plus après la médiane. Une image sautée compterait environ 33 ms. Le
+   troisième relevé, dans le même Safari, ne le montre plus, avec près de deux fois plus de triangles.
+3. Les triangles diffèrent sans doute parce que les relevés sont pris à des endroits différents du
+   vol. Les trois nombres sont dans la plage déjà connue, 200 000 à 530 000. Les temps des deux
+   navigateurs ne se comparent donc pas directement.
 4. Elles ne disent pas la marge qui reste : la synchronisation verticale plafonne la cadence à 60 Hz.
    Seule la mesure par technique la donnera. Elle monte la résolution « en charge » et lit les temps
    CPU, et GPU si l'appareil les fournit.
@@ -112,7 +119,7 @@ Charge selon le point de vue : 200 000 à 530 000 triangles et 70 à 240 appels 
 ## Ce qui n'est pas vérifié
 
 - Le coût de chaque technique, la marge restante et la chauffe : aucune mesure n'a de sens sur cette
-  machine, et les deux relevés sur téléphone ne les donnent pas.
+  machine, et les trois relevés sur téléphone ne les donnent pas.
 - La fluidité ailleurs que sur cet iPhone : Android, appareil plus ancien, repli WebGL2.
 - Le comportement sous Firefox. L'accès à WebGPU depuis la page publiée est vérifié sur iPhone
   seulement, dans Safari et dans l'application Claude.
