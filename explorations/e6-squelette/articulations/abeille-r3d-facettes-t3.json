@@ -1,0 +1,68 @@
+{
+  "joints": {
+    "pelvis": [0,0.2502,0.1249],
+    "torso": [0,0.324,0.1304],
+    "head": [0,0.5024,0.156],
+    "upperArmL": [0.1608,0.4511,0.1804],
+    "foreArmL": [0.2532,0.4498,0.18],
+    "thighL": [0.0995,0.1986,0.1475],
+    "shinL": [0.1036,0.1278,0.1469],
+    "footL": [0.1044,0.067,0.1648],
+    "antennaL": [0.079,0.8573,0.2065],
+    "upperArmR": [-0.1608,0.4511,0.1804],
+    "foreArmR": [-0.2532,0.4498,0.18],
+    "thighR": [-0.0995,0.1986,0.1475],
+    "shinR": [-0.1036,0.1278,0.1469],
+    "footR": [-0.1044,0.067,0.1648],
+    "antennaR": [-0.079,0.8573,0.2065],
+    "abdomen": [0,0.2779,-0.0264]
+  },
+  "ends": {
+    "head": [0,0.8901,0.176],
+    "foreArmL": [0.4002,0.4156,0.1914],
+    "footL": [0.1069,0.067,0.3103],
+    "antennaL": [0.133,0.9757,0.2856],
+    "foreArmR": [-0.4002,0.4156,0.1914],
+    "footR": [-0.1069,0.067,0.3103],
+    "antennaR": [-0.133,0.9757,0.2856],
+    "abdomen": [0,0.2022,-0.3158]
+  },
+  "blend": {
+    "torso": 0.0812,
+    "foreArmL": 0.0458,
+    "shinL": 0.0409,
+    "footL": 0.0322,
+    "foreArmR": 0.0458,
+    "shinR": 0.0409,
+    "footR": 0.0322
+  },
+  "radius": {
+    "head": 0.2371,
+    "pelvis": 0.1897,
+    "torso": 0.1897,
+    "foreArmL": 0.0508,
+    "upperArmL": 0.0508,
+    "footL": 0.0526,
+    "shinL": 0.0526,
+    "thighL": 0.0526,
+    "antennaL": 0.02,
+    "foreArmR": 0.0508,
+    "upperArmR": 0.0508,
+    "footR": 0.0526,
+    "shinR": 0.0526,
+    "thighR": 0.0526,
+    "antennaR": 0.02,
+    "abdomen": 0.0969
+  },
+  "anchors": {
+    "head": {"bone":"head","position":[0,0.8901,0.176],"size":[0.4741,0.4233,0.4385]},
+    "handR": {"bone":"foreArmR","position":[-0.404,0.4131,0.1925]},
+    "footL": {"bone":"footL","position":[0.1069,0,0.1899],"size":[0.1753,0.1278,0.2407],"ankle":-0.0251},
+    "footR": {"bone":"footR","position":[-0.1069,0,0.1899],"size":[0.1753,0.1278,0.2407],"ankle":-0.0251},
+    "back": {"bone":"torso","position":[0,0.4347,-0.0422]}
+  },
+  "shift": {
+    "abdomen": [0,0,0.06]
+  },
+  "shells": ["armL","armR","torso","head","legR","legL","abdomen","head","antennaR","antennaL","head","head","antennaR","antennaL"]
+}

@@ -12,6 +12,12 @@ de créditer « Hyperbzz et ses contributeurs » et d'indiquer les modifications
 
 Le code est sous licence MIT : voir [LICENSE](LICENSE).
 
+## Marques
+
+Les marques ne sont pas sous licence CC BY 4.0. Le sigle de Nobori Partners
+(`explorations/e6-atelier/site/marques/`) ne peut pas être réutilisé sans l'accord de son
+titulaire : voir [MODELES.md](explorations/MODELES.md).
+
 ## Données tierces
 
 Les tronçons sont fabriqués à partir de données publiques. Leurs sources et leurs

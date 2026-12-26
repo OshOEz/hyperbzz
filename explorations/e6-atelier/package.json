@@ -1,0 +1,21 @@
+{
+  "name": "e6-atelier",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "modeles": "node alleger.mjs",
+    "planches": "node captures.mjs",
+    "controle": "node captures.mjs test",
+    "test": "node alleger.mjs --test"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "playwright-core": "1.64.1",
+    "sharp": "0.35.6",
+    "three": "0.188.0",
+    "watlas": "1.0.1"
+  }
+}

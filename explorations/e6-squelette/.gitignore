@@ -1,0 +1,3 @@
+# Meshy sources, including its own skeleton, which may not be republished
+bruts/
+node_modules/

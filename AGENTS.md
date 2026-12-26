@@ -22,8 +22,8 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 - Ne pousse jamais sur `main`. N'ouvre aucune PR vers `main` sans demande explicite du
   mainteneur.
 - `dev` → `main` se fusionne en merge commit, jamais en squash ni en rebase.
-- Commande de CI : il n'y en a pas encore, faute de code. Dès le premier code, le dépôt aura
-  une commande unique, lancée par `.githooks/pre-push`. Elle doit être verte avant chaque
+- Commande de CI : `node outils/check.mjs`, lancée par `.githooks/pre-push`. Active le hook une
+  fois par clone : `git config core.hooksPath .githooks`. Elle doit être verte avant chaque
   push ; n'utilise jamais `--no-verify`.
 - Regroupe tes commits : un commit par changement cohérent.
 - N'ajoute ni ne modifie aucun workflow GitHub Actions sans l'accord du mainteneur.
@@ -31,7 +31,9 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 ## Règles du dépôt
 
 - Le dépôt est public. N'y écris aucun nom de personne ni détail personnel : le mainteneur
-  est désigné par son identifiant GitHub, OshOEz.
+  est désigné par son identifiant GitHub, OshOEz. Deux exceptions, décidées par OshOEz le
+  2026-12-26 : les auteurs d'études cités dans les bibliographies des documents de recherche ;
+  le nom et le sigle de Nobori Partners, pour le pack d'accessoires à ses couleurs.
 - Les documents sont en français, avec tous leurs accents. Le code et ses commentaires sont
   en anglais.
 - Aucun texte affiché au joueur n'est écrit en dur : tout passe par les fichiers de
@@ -47,6 +49,7 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 
 ## Travailler avec le mainteneur
 
+- Le travail passe toujours par des sous-agents ou par des tickets Escouade.
 - Commence par la réponse ou la prochaine action. Sois bref.
 - Une seule question à la fois. Quand les choix se nomment, présente-les avec ce que chacun
   coûte et dis lequel tu recommandes.

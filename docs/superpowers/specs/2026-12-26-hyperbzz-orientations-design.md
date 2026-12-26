@@ -84,16 +84,22 @@ Hors périmètre pour l'instant :
 | Pays | France d'abord | États-Unis (plus tard) |
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
-| Durée du voyage | Plusieurs jours | Une séance de 40 min ; une saison entière |
+| Durée du voyage | Plusieurs jours (à revoir : voir [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Une séance de 40 min ; une saison entière |
 | Première ligne | Paris → Lyon → Valensole, construite depuis l'arrivée | Lyon → Valensole seul |
-| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier) | Vitesse d'un vrai hyperloop |
+| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
 | Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
+| Vent (2026-12-26) | Le vent entier : vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h ([E4](../../explorations/e4-meteo.md), section 8) | La moitié du vent, entre 10 et 40 km/h ([E5](../../explorations/e5-vitesse-abeille.md), section 9), que l'agent recommandait |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
 | Autres abeilles | Présence légère : positions, compteur, arrivées | Solo ; temps réel |
 | Fabrication du monde | Par le serveur, en avance sur les abeilles, puis gardé | Voir section 5 |
 | Identité | Numéro secret à la Mullvad, sans e-mail ni mot de passe | Compte classique |
 | Mode combat | Chaque abeille peut mettre une armure de combat et se battre, dans l'esprit de deux vidéos apportées par OshOEz (section 6.7) | — |
+| Abeille (2026-12-26) | La finaliste A, « l'athlète » : debout, deux bras, deux jambes, avec le squelette maison ([conception E6](2026-12-26-e6-meshy-design.md)) | L'abeille ronde ; les finalistes B, C et D ; le squelette de Meshy |
+| Style de l'abeille (2026-12-26) | Lisse, comme un jouet posé dans le décor à facettes | Ombrage à facettes sur l'abeille |
+| Modèles à générer (2026-12-26) | Les 20 accessoires de départ du [catalogue](../../explorations/e6-accessoires.md), et les 38 modèles du combat tout de suite | Un ensemble pilote d'abord pour le combat, que l'agent recommandait |
+| Armures (2026-12-26) | Les cinq armures sont gardées. Une sixième, entièrement « méca », s'y ajoute : design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante ([conception E6](2026-12-26-e6-meshy-design.md)) | — |
+| Pack d'accessoires (2026-12-26) | Un pack aux couleurs de Nobori Partners, décidé par OshOEz : casquette et pull noirs. Son sigle est une marque, hors CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise (section 9) | Le garder hors du dépôt |
 
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
 voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
@@ -228,6 +234,9 @@ carte publique, seules les lignes sont visibles et ouvertes à la balade ; un ra
 n'est visible que par son abeille et ses amis, sinon son tracé montrerait la commune de
 départ.
 
+> Règle insuffisante, à revoir : voir [E8](../../explorations/e8-commune-du-joueur.md)
+> (résultat du 2026-12-26, non validé).
+
 ### 6.7 Le mode combat
 
 Décidé par OshOEz le 2026-12-26 : chaque abeille peut mettre une armure de combat et se
@@ -260,7 +269,7 @@ Ce qu'on en fait dans Hyperbzz (choix de Claude) :
   fabrication ;
 - le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
   effets), pas leurs matériaux réalistes ;
-- l'armure est faite de pièces rigides séparées, accrochées à l'abeille ronde et animées
+- l'armure est faite de pièces rigides séparées, accrochées à l'abeille et animées
   par le code, comme ses ailes ;
 - les adversaires sont des insectes, à commencer par le frelon, prédateur réel des
   abeilles.
@@ -291,12 +300,23 @@ Décidés par OshOEz sur la page de validation :
 - tous les textes du jeu passent par un système de traduction (i18n), en français et en
   anglais dès le développement initial ; d'autres langues pourront s'ajouter ensuite.
 
+Décidés par OshOEz le 2026-12-26 au matin :
+
+- les modèles 3D faits avec Meshy sont sous CC BY 4.0, avec la mention « généré avec Meshy,
+  puis modifié ». Les modèles allégés entrent dans le dépôt ; les fichiers bruts et le
+  squelette de Meshy restent dehors ;
+- le dépôt n'écrit aucun nom de personne, à une exception près : les auteurs d'études, cités
+  dans les bibliographies des recherches. Les skills three.js restent hors du dépôt, parce que
+  la licence de l'un d'eux contient un nom.
+
 Choix de Claude :
 
 - les documents du repo (présentation, règles de contribution) sont en français ;
 - un seul repo public pour les cinq pièces et les règles de contribution ;
 - toutes les données géographiques viennent de l'IGN (Licence Ouverte) plutôt que
-  d'OpenStreetMap, pour garder une seule obligation de licence, simple ;
+  d'OpenStreetMap, pour garder une seule obligation de licence, simple
+  (à revoir : voir [E2](../../explorations/e2-donnees-ign.md) et
+  [E8](../../explorations/e8-commune-du-joueur.md), résultats du 2026-12-26, non validés) ;
 - three.js sans surcouche, interface minimale par-dessus.
 
 ### 7.1 Vocabulaire de rendu
@@ -348,19 +368,20 @@ et vapor cone (propres aux avions à réaction).
 ## 8. Explorations et vérifications à faire en amont
 
 À la demande d'OshOEz, ces points sont levés avant de s'engager dans la construction.
-Chacun donne un résultat écrit dans le repo.
+Chacun donne un résultat écrit dans le repo. Les recommandations de ces résultats ne sont pas
+des décisions tant qu'OshOEz ne les a pas validées.
 
-| # | Question | Comment |
-|---|---|---|
-| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 |
-| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol |
-| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (estimation actuelle : 100 Ko par km) |
-| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France |
-| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin |
-| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
-| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus |
-| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main |
-| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt |
+| # | Question | Comment | État au 2026-12-26 |
+|---|---|---|---|
+| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 | Oui sur un iPhone récent, en WebGPU : 60 i/s, plafonnés par l'écran. **Question ouverte** pour l'appareil le plus ancien visé, Android et le repli WebGL2 ; mesure par technique à faire. [Résultat](../../explorations/e1-rendu.md) |
+| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol | Terminée, à valider. [Résultat](../../explorations/e2-donnees-ign.md) |
+| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (mesuré : 50 Ko compressés pour ce kilomètre, bande de 2 km ; l'estimation de 100 Ko par km tient) | Terminée, à valider. [Résultat](../../explorations/e3-poids-troncon.md) |
+| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
+| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; sixième armure en images ; essai en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'essai bêta en cours. L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
+| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
+| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
 
 ## 9. Ce qui reste à décider
 
@@ -368,15 +389,16 @@ Lors de l'étape des règles :
 
 - ce que le joueur fait pendant le voyage : boutons d'action, stats affichées ;
 - les accessoires, et ceux qui se débloquent en route ;
+- la preuve d'appartenance qui débloquera le pack aux couleurs de Nobori Partners. Le principe est
+  décidé par OshOEz (2026-12-26), pour plus tard ; le moyen reste à concevoir, sans compte ni donnée
+  personnelle, et rien n'est construit ;
 - ce qui se passe à l'arrivée, et la saison : la lavande ne fleurit que fin juin ;
-- la vitesse minimale par fort vent de face ;
 - la définition exacte de la nuit ;
 - le mode combat : contre qui on se bat (section 6.7), commandes au doigt ou combat
   automatique, comment s'obtient l'armure, ce qu'on gagne.
 
 Sans réponse à ce jour, à redemander à OshOEz :
 
-- la date de fin de l'abonnement Meshy, qui fixe quand choisir l'abeille et ses accessoires ;
 - le téléphone le plus ancien qui doit faire tourner le jeu, qui fixe le niveau de détail.
 
 Par le constructeur de chaque pièce : le format précis d'un tronçon, le rythme auquel le
@@ -396,4 +418,7 @@ son propre plan.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
    puis Paris.
 6. Ajouter le mode combat, après l'exploration E9 (place dans l'ordre : choix de Claude).
-7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons.
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable est lancé
+   en avance, à la demande d'OshOEz (2026-12-26), pour voir et chiffrer : en cours. Il affiche le
+   même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de l'agent.
+   L'ordre des étapes et le style du jeu ne changent pas.

@@ -1,0 +1,26 @@
+[
+ {
+  "numero": "N1",
+  "nom": "Casquette noire",
+  "fichier": "acc-casquette-nobori",
+  "consigne": "A baseball cap with a tall plump rounded dome made of a few large panels, one short, wide and very thick rounded visor, one fat round button on top, plain solid matte black dome with a matching plain solid matte black visor and button, blank front panel, solid filled underside. Smooth stylized toy look from a modern animated feature film: rounded beveled edges, thick inflated volumes, satin plastic and matte rubber materials, clean saturated solid colors, a few large shapes, calm surfaces. One single isolated object, a game accessory prop with exaggerated stubby proportions: short, wide and thick, no thin parts. The object is alone, nobody wearing or holding it, no character, no mannequin, no stand. Solid opaque volumes, every detail chunky and fused to the main body. Plain unmarked surfaces, no text, no logo. Left-right symmetrical. Whole object visible and centered, three-quarter front view from slightly above, even soft studio lighting, no cast shadow, plain neutral light gray background.",
+  "modele": "nano-banana-3",
+  "tache": "01a2b152-346c-72d1-9adc-f6471d3ef8e3",
+  "modele_3d": "meshy-t2.5",
+  "faces": 1000,
+  "texture": "meshy-n1",
+  "tache_3d": "01a2b15a-75b3-708a-9131-55f9c11d1b1c"
+ },
+ {
+  "numero": "N2",
+  "nom": "Pull noir",
+  "fichier": "acc-pull-nobori",
+  "consigne": "An empty crew neck sweater, short barrel-shaped torso garment keeping its round inflated shape by itself, two very short and wide sleeves ending just past the shoulders with wide round open arm holes and thick rims, one low thick ribbed collar around a wide round neck hole, one thick ribbed band at the waist, one large smooth blank flat area across the whole chest, plain solid matte black smooth vinyl everywhere, matching black collar, rims and waistband, no zipper, no buttons, no pockets, no hood. Smooth stylized toy look from a modern animated feature film: rounded beveled edges, thick inflated volumes, satin plastic and matte rubber materials, clean saturated solid colors, a few large shapes, calm surfaces. One single isolated object, a game accessory prop with exaggerated stubby proportions: short, wide and thick, no thin parts. The object is alone, nobody wearing or holding it, no character, no mannequin, no stand. Solid opaque volumes, every detail chunky and fused to the main body. Plain unmarked surfaces, no text, no logo. Left-right symmetrical. Whole object visible and centered, three-quarter front view from slightly above, even soft studio lighting, no cast shadow, plain neutral light gray background.",
+  "modele": "nano-banana-3",
+  "tache": "01a2b152-399e-77e5-924e-154ef2d41f2b",
+  "modele_3d": "meshy-t2.5",
+  "faces": 1500,
+  "texture": "meshy-n1",
+  "tache_3d": "01a2b15a-7b10-704c-a88d-a10d0adb164f"
+ }
+]
