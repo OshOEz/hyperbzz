@@ -8,6 +8,7 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
     "types": ["node"]
   },
   "include": ["commun", "serveur", "moteur"]

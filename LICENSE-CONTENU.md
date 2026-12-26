@@ -42,3 +42,7 @@ cautionnent ce projet.
 
 Les dates d'édition sont dans [`referentiel/SOURCES.md`](referentiel/SOURCES.md). Le tronçon d'essai de
 l'exploration E3 a [ses propres sources](explorations/e3-troncon/SOURCES.md).
+
+La météo enregistrée dans `serveur/scenarios/` vient d'[Open-Meteo.com](https://open-meteo.com/), à partir des
+modèles de Météo-France, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lieu, date et
+adresse d'appel dans [`serveur/scenarios/SOURCES.md`](serveur/scenarios/SOURCES.md).
