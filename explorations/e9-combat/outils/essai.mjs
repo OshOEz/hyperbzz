@@ -25,10 +25,10 @@ async function open(width = 390, height = 844) {
     click: (id) => page.tap(`#${id}`),
   };
 }
-/** Touches the oldest circle `delay` ms after its best moment, `times` times. */
+/** Touches the oldest circle `delay` ms after its best moment, `times` times. A circle it reached too late is let go. In real time, so a busy machine makes it miss: run `coups` again on a quiet one. */
 async function strike(p, delay, times) {
   for (let i = 0; i < times; i++) {
-    const at = await p.page.waitForFunction(({ delay, seen }) => { const f = essai.state.fight; if (!f || f.outcome) return 'fini'; const z = essai.aimed && !seen.includes(essai.aimed.at) ? essai.aimed : f.zones.filter((q) => !seen.includes(q.at)).sort((a, b) => a.at - b.at)[0]; essai.aimed = z; const left = z && z.at + delay - (essai.state.clock + performance.now() - essai.state.last); return z && left < 25 && left > -40 ? [...essai.slot(z.place), z.at] : null; }, { delay, seen: strike.seen ?? [] }, { polling: 4, timeout: 90000 }).then((h) => h.jsonValue());
+    const at = await p.page.waitForFunction(({ delay, seen }) => { const f = essai.state.fight; if (!f || f.outcome) return 'fini'; const left = (q) => q.at + delay - (essai.state.clock + performance.now() - essai.state.last), open = (q) => q && !seen.includes(q.at) && left(q) > -40, z = open(essai.aimed) ? essai.aimed : f.zones.filter(open).sort((a, b) => a.at - b.at)[0]; essai.aimed = z; return z && left(z) < 25 ? [...essai.slot(z.place), z.at] : null; }, { delay, seen: strike.seen ?? [] }, { polling: 4, timeout: 90000 }).then((h) => h.jsonValue());
     if (at === 'fini') return; (strike.seen ??= []).push(at[2]); await p.tap(at[0], at[1]);
   }
 }
@@ -68,7 +68,7 @@ const SCENARIOS = {
     console.log(await until('f.combo === 3', 330)); await save('duel-palier', [await snap()]);
     console.log(await until('s.phase.name === "lock" && s.d > 6.8 && !s.carry && f.zones.length === 2 && !s.up')); await save('duel-poursuite', [await snap()]);
     console.log(await until('s.target?.die')); strip = [await snap()]; await until('E.duel.sparks.count > 45', 60); strip.push(await snap()); await until('true', 260); strip.push(await snap()); await save('duel-mort', strip);
-    await p.page.waitForTimeout(100); await begin({}, 1); await until('s.phase.name === "thrown"', 180); await save('duel-manque', [await snap()]); clean();
+    await p.page.waitForTimeout(100); await begin({}, 1); await until('s.phase.name === "thrown"', 80); await save('duel-manque', [await snap()]); clean();
   },
   /** A strip of pictures `every` ms, to look at the choreography: FILM="from count every" in ms. */
   async film(p) {

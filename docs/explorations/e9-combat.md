@@ -36,7 +36,7 @@ https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1.
 |---|---|
 | [duel-poursuite](../../explorations/e9-combat/captures/duel-poursuite.jpg) | Duel : la caméra derrière elle, verrouillée sur le frelon |
 | [duel-pivot](../../explorations/e9-combat/captures/duel-pivot.jpg) | Duel : la ruée et le pivot vers le profil, quatre images sur 540 ms |
-| [duel-impact](../../explorations/e9-combat/captures/duel-impact.jpg) | Duel : un coup, à 33, 117 et 200 ms du toucher |
+| [duel-impact](../../explorations/e9-combat/captures/duel-impact.jpg) | Duel : un coup, environ 50, 130 et 220 ms après le toucher |
 | [duel-palier](../../explorations/e9-combat/captures/duel-palier.jpg) | Duel : combo de 3, la caméra monte et penche |
 | [duel-mort](../../explorations/e9-combat/captures/duel-mort.jpg) | Duel : un frelon éclate, la caméra passe au suivant |
 | [duel-manque](../../explorations/e9-combat/captures/duel-manque.jpg) | Duel : un coup reçu, elle est projetée en vrille |
@@ -171,15 +171,17 @@ Je recommande de garder les trois. Un combat en Tempo large dure environ 70 s, l
   « assemblage ». La page pèse 1,6 Mo, plus three.js.
 
 Pour les coups minutés, l'image 3D était coupée : ce Chromium met 0,4 s par image. Les écarts de
-quelques millisecondes obtenus là sont ceux du robot, pas d'un joueur.
+quelques millisecondes obtenus là sont ceux du robot, pas d'un joueur. Ce scénario se joue en temps
+réel : sur une machine chargée, le robot manque des cercles et il faut le relancer.
 
 ## 9. Défauts restants
 
 - En « Fixe », un frelon proche peut passer devant un frelon lointain quand il arrive, et l'abeille
   frappe d'un petit élan sans tourner autour des frelons. Le duel répond à ces deux points.
 - En « Duel », pendant la ruée, elle passe devant le frelon et le cache environ 0,2 s.
-- En « Duel », le ventre du frelon et une partie des éclats sortent à droite de l'écran au moment du
-  recul : un écran de 390 pixels de large ne montre pas plus de cinq mètres au contact.
+- En « Duel », une partie des éclats sort de l'écran au moment du recul, et le ventre du frelon touche le
+  bord sur un palier : un écran de 390 pixels de large ne montre pas plus de cinq mètres au contact.
+- En « Duel », le bord de l'écran coupe l'abeille un court instant quand elle se dégage.
 - En « Duel », le ventre de la Reine déborde du cadre, et les éclats sont petits devant elle.
 - En « Duel », au palier de combo, la vue plonge sur les arbres : les corps, sombres, s'en détachent mal.
 - En vol « Toucher », le repère du lieu se dessine par-dessus l'abeille quand elle y arrive.
@@ -238,7 +240,7 @@ retient, puis elle rattrape son retard. Aucun effet ne peut donc décaler un bat
 | **Strafe** | 11 à 29 °/s, sens inversé toutes les 1,5 à 2 s, ondulation de 0,4 m, roulis de 17 à 40° | – |
 | **Dash** | De 7 à 2,6 m du frelon (4,7 à 1,7 longueurs), 400 ms | Départ plus près que 10 longueurs : à 15 m, le frelon ne se lit plus en portrait |
 | **FOV kick** | Taille apparente −30 % en 300 ms, retour en 450 ms, lignes de vitesse sur le canvas 2D | – |
-| **Side-on melee camera** | Pivot de 75° en 300 ms, à 10 m, fini 130 ms avant le battement. Si le cercle arrive tard, le pivot finit au plus tard sur le battement | Pointe mesurée à environ 410 °/s |
+| **Side-on melee camera** | Pivot de 75° en 300 ms, à 10 m, visée entre les deux, plus près du frelon (39 % de l'écart) pour garder son recul dans l'image ; fini 130 ms avant le battement. Si le cercle arrive tard, le pivot finit au plus tard sur le battement | Pointe mesurée à environ 410 °/s |
 | Orbite au contact | 25 °/s | – |
 | Dégagement | 450 ms ; la caméra revient en 300 ms, de l'autre côté | 350 ms dans la consigne : le bord de l'image la coupait en deux |
 | Palier de combo (3, 5, 10, puis tous les 5) | Plongée de 39°, roulis de 15°, environ 1,1 s en tout | À distance : plongée de 17° et roulis de 6° seulement, sinon le roulis la sort de l'image |
@@ -275,8 +277,8 @@ et screen shake dans les deux cas.
 
 **« Moins de mouvement »**, coché d'office si le téléphone demande moins d'animations : ni screen shake,
 ni FOV kick, ni lignes de vitesse, ni roulis de caméra ; pivots de 600 ms. L'éclair blanc reste, limité
-au corps touché : 2,4 par seconde au plus avec les réglages de départ, sous le seuil de trois éclairs par seconde des règles
-d'accessibilité du web.
+au corps touché : 2,4 par seconde au plus avec les réglages de départ, sous le seuil de trois éclairs
+par seconde des règles d'accessibilité du web.
 
 ### 12.2 Ce qui est écarté
 
@@ -301,5 +303,5 @@ combat est joué par un doigt simulé, une image toutes les 16,7 ms, sans dépen
   duel, duel sans hit stop, duel avec « Moins de mouvement ». Le hit stop retient pourtant les corps
   jusqu'à 181 ms.
 - Avec « Moins de mouvement », roulis et secousse restent à 0 et le champ de vision à 60°.
-- L'abeille ne sort jamais de l'image, et il y a autant de frelons à l'écran que dans les règles.
+- Le centre de l'abeille ne sort jamais de l'image, et il y a autant de frelons à l'écran que dans les règles.
 - `rhythm.js` n'est pas modifié. Les tableaux de la section 4 ressortent identiques.

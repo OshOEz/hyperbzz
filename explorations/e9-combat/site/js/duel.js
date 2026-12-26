@@ -165,7 +165,7 @@ export function createDuel({ scene, bee, hornets, hud, camera, renderer, floorAt
   /* ---------- the camera: two framings, one continuous move ---------- */
   function framing() {
     const k = size(), { m } = s; flat(s.theta, axis); const from = s.target?.pos ?? base; // lock-on chase: aims at the hornet, behind the bee; side-on melee: aims between the two
-    aim.copy(from).addScaledVector(axis, m * s.d * 0.47).setY(from.y + lerp(0.1, s.rise * 0.5, m)); s.psi = wrap(s.theta + s.rel * Math.min(1, (D.far * k) / s.d)); // less offset from a hornet still far away, or the bee leaves the picture
+    aim.copy(from).addScaledVector(axis, m * s.d * 0.39).setY(from.y + lerp(0.1, s.rise * 0.5, m)); s.psi = wrap(s.theta + s.rel * Math.min(1, (D.far * k) / s.d)); // less offset from a hornet still far away, or the bee leaves the picture
     s.r = lerp(s.d + D.behind * (k > 1 ? 1.15 : 1), D.profile * k, m); s.eps = lerp(D.lockPitch, D.sidePitch, m); s.shift = lerp(D.lockShift, D.sideShift, m);
   }
   function view(dt, k, origin) {
