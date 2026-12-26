@@ -132,6 +132,25 @@ test('a hive that is born stays open when the next read fails, and a birth that 
   const born = net.create('Miellette'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
   assert.deepEqual([await born, net.hive, net.state, net.offline], [{ secret: '0123456789012345' }, 'open', null, true]);
 });
+test('a birth gives the number before the state is read', async () => {
+  const { net, last, asked } = setup();
+  net.refresh(); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  let born: unknown; net.create('Miellette').then(answer => { born = answer; });
+  await last().answer({ status: 201, body: { secret: '0123456789012345' } });
+  assert.deepEqual([born, net.hive, net.state, asked.at(-1)!.route], [{ secret: '0123456789012345' }, 'open', null, 'GET state']);
+});
+test('an answer that left before the birth or the opening closes nothing, and shows no other bee', async () => {
+  for (const [send, done] of [['create', { status: 201, body: { secret: '0123456789012345' } }], ['open', { status: 204, body: null }]] as const) for (const late of [{ status: 401, body: { error: 'no-hive' } }, ok(flying)]) {
+    const { net, asked, last } = setup();
+    net.refresh(); const slow = last(); // without a cookie, or with the one before
+    net[send]('1234'); await last().answer(done);
+    assert.deepEqual(asked.map(({ route }) => route), ['GET state', send === 'create' ? 'POST hive' : 'POST session', 'GET state']); // its own read
+    await slow.answer(late);
+    assert.deepEqual([net.hive, net.state], ['open', null], `${send}, ${late.status}`);
+    await last().answer(ok(resting));
+    assert.deepEqual([net.hive, net.state], ['open', resting]);
+  }
+});
 test('a state measured on another line is never shown', async () => {
   const { net, tick, last } = setup(), moved = { ...flying, lineVersion: 2 };
   net.refresh(); await last().answer(ok(flying));

@@ -34,6 +34,11 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
       return answer;
     } catch { failures++; plan(); return null; }
   }
+  /** A hive has just opened: what was asked before is about another one, or none, and its answer will not count. */
+  function opened(): Promise<string | null> {
+    hive = 'open'; state = null; held = ++sent;
+    return askState('GET', 'state').finally(plan); // not `refresh`: a read that left before may still be waiting
+  }
   const codeOf = (answer: Answer | null): string => (answer ? (answer.body as { error?: string } | null)?.error ?? 'server' : 'offline');
 
   /** The state that answers request number `order`. One that left before the last one kept is late: it says less. */
@@ -47,7 +52,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   async function askState(method: 'GET' | 'POST', path: string): Promise<string | null> {
     const order = ++sent, answer = await call(method, path);
     if (answer?.status === 200 || answer?.status === 409) { keep(answer.body as State, order); return null; }
-    if (answer?.status === 401) { state = null; hive = 'none'; }
+    if (answer?.status === 401 && order >= held) { state = null; hive = 'none'; }
     return codeOf(answer);
   }
   function plan(): void {
@@ -85,20 +90,17 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     look(): void { if (!hidden() && (failures || (hive !== 'none' && Date.now() - receivedAt > SOON))) refresh(); },
     async open(secret: string): Promise<string | null> {
       const answer = await call('POST', 'session', { secret });
-      if (answer?.status !== 204) return codeOf(answer);
-      hive = 'open';
-      return refresh();
+      return answer?.status === 204 ? opened() : codeOf(answer);
     },
-    /** `replace`: the player knows that this phone will forget the hive it has. */
+    /** `replace`: the player knows that this phone will forget the hive it has. The number comes at once: the first state can take long. */
     async create(pseudo: string, replace = false): Promise<{ secret: string } | { error: string }> {
       const answer = await call('POST', 'hive', { pseudo, replace });
       if (answer?.status !== 201) return { error: codeOf(answer) };
-      hive = 'open'; state = null;
-      await refresh();
+      opened();
       return answer.body as { secret: string };
     },
     /** Opens the hive this browser turned out to hold. */
-    async reopen(): Promise<string | null> { hive = 'open'; return refresh(); },
+    reopen: opened,
     /** The number of the hive this browser holds. */
     async secret(): Promise<string | null> { return ((await call('GET', 'secret'))?.body as { secret?: string } | undefined)?.secret ?? null; },
   };

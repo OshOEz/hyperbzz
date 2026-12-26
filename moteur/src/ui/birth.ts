@@ -4,8 +4,7 @@ import type { Net } from '../net.ts';
 
 const HIVE = 'hyperbzz.hive'; // on this device: has it ever held a hive? Its number is then asked for first (choix de l'agent)
 const knew = (): boolean => { try { return localStorage.getItem(HIVE) === '1'; } catch { return false; } };
-/** To call whenever a hive is open. */
-export const remember = (): void => { try { localStorage.setItem(HIVE, '1'); } catch { /* a private window: a birth is offered first */ } };
+const remember = (): void => { try { localStorage.setItem(HIVE, '1'); } catch { /* a private window: a birth is offered first */ } };
 
 /** The words for a code of the server. */
 export const wrong = (texts: Texts, code: string): string => t(texts, Object.hasOwn(texts, `error.${code}`) ? `error.${code}` : 'error.server');
@@ -24,39 +23,39 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 }
 
 type Step = 'new' | 'number' | 'kept' | 'secret';
-/** `sunrise`: the hour she can be woken at, null by day. */
+/** `sunrise`: the hour she can be woken at, null by day, and as long as no state has come. */
 export function createBirth(texts: Texts, net: Net, sunrise: () => string | null): { panel: HTMLElement; update(): boolean } {
   const panel = document.createElement('section'), add = adder(panel), say = (key: string) => t(texts, `birth.${key}`);
   panel.className = 'sheet panel birth'; panel.hidden = true;
-  let step: Step | null = null, pseudo = '';
+  let step: Step | null = null, pseudo = '', busy = false, known = knew(), asleep: HTMLElement | null = null;
 
   /** Starts a step: a clean sheet, and its title, which a screen reader reads. */
   const begin = (next: Step) => {
     const moved = step !== null;
-    step = next; panel.replaceChildren(); panel.hidden = false;
+    step = next; asleep = null; panel.replaceChildren(); panel.hidden = false;
     const title = add('h2', say(`${next}.title`));
     title.tabIndex = -1;
     if (moved) title.focus();
   };
-  const close = () => { step = null; panel.hidden = true; };
-  const link = (text: string, act: () => void) => { const button = add('button', text); button.className = 'plain'; button.onclick = act; };
+  const close = () => { step = null; asleep = null; panel.hidden = true; panel.replaceChildren(); }; // the number does not stay in the page
+  /** Sends once: until the answer, other touches do nothing. `send` gives the code of what went wrong, null when all is well. */
+  async function start(button: HTMLElement, error: HTMLElement, send: () => Promise<string | null>): Promise<void> {
+    if (busy) return;
+    busy = true; button.ariaBusy = 'true'; error.textContent = '';
+    const code = await send();
+    busy = false; button.ariaBusy = 'false';
+    if (code) error.textContent = wrong(texts, code);
+  }
+  const link = (text: string, act: (button: HTMLElement) => void) => { const button = add('button', text); button.className = 'plain'; button.onclick = () => act(button); };
 
-  /** One field, one button, and the way to the other question. `send` gives the code of what went wrong, null when all is well. */
+  /** One field, one button, and the way to the other question. */
   function ask(name: 'new' | 'number', field: Partial<HTMLInputElement>, send: (value: string) => Promise<string | null>): void {
     begin(name);
     add('p', say(`${name}.note`));
     const form = add('form'), put = adder(form), label = put('label', say(`${name}.label`)), input = label.appendChild(document.createElement('input')), go = put('button', say(`${name}.send`)), error = put('p');
     Object.assign(input, { required: true, autocomplete: 'off', spellcheck: false, ...field });
     go.className = 'go'; error.setAttribute('role', 'alert');
-    let busy = false;
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (busy) return; // two touches make one hive
-      busy = true; go.ariaBusy = 'true'; error.textContent = '';
-      const code = await send(input.value);
-      busy = false; go.ariaBusy = 'false';
-      if (code) error.textContent = wrong(texts, code);
-    };
+    form.onsubmit = event => { event.preventDefault(); start(go, error, () => send(input.value)); };
     link(say(`${name}.other`), name === 'new' ? askNumber : askPseudo);
   }
   const askPseudo = () => ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; return bear(false); }); // the server counts the characters
@@ -78,23 +77,26 @@ export function createBirth(texts: Texts, net: Net, sunrise: () => string | null
     add('p', say('kept.text'));
     const open = add('button', say('kept.open')), error = add('p');
     open.className = 'go'; error.setAttribute('role', 'alert');
-    open.onclick = async () => { const code = await net.reopen(); if (code) error.textContent = wrong(texts, code); };
-    link(say('kept.replace'), async () => { const code = await bear(true); if (code) error.textContent = wrong(texts, code); });
+    open.onclick = () => start(open, error, net.reopen);
+    link(say('kept.replace'), button => start(button, error, () => bear(true)));
   }
   function giveNumber(secret: string): void {
     begin('secret');
     writeNumber(texts, panel, secret);
-    const time = sunrise(), done = add('button', say('secret.done'));
-    if (time) done.before(Object.assign(document.createElement('p'), { textContent: t(texts, 'moment.asleep', { time }) }));
+    asleep = add('p'); asleep.setAttribute('role', 'status'); // the first state fills it in
+    const done = add('button', say('secret.done'));
     done.className = 'go'; done.onclick = close;
   }
 
   return {
     panel,
-    /** Opens when this browser has no hive, closes once one is open and its number has been read. True while it is there. */
+    /** Opens when this browser has no hive, closes once there is a bee to show and the number has been read. True while it is there. */
     update() {
-      if (net.hive === 'none' && step === null) { if (knew()) askNumber(); else askPseudo(); }
-      if (net.hive === 'open') { remember(); if (step !== null && step !== 'secret') close(); }
+      if (net.hive === 'none' && step === null) { if (known) askNumber(); else askPseudo(); }
+      if (net.hive === 'open' && !known) { known = true; remember(); }
+      if ((net.state || net.outdated !== null) && step !== null && step !== 'secret') close();
+      const time = asleep && sunrise();
+      if (time && !asleep!.textContent) asleep!.textContent = t(texts, 'moment.asleep', { time });
       return step !== null;
     },
   };

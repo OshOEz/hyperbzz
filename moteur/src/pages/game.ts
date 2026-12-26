@@ -34,14 +34,14 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   const deck = createDeck(texts, lang, line, places), buttons = createButtons(texts, createCredits(texts)), sheet = createSheet(texts);
   const read = (write: (body: HTMLElement) => void) => { sheet.body.replaceChildren(); write(sheet.body); sheet.open(); };
-  const birth = createBirth(texts, net, () => { const { state } = net, at = state ? (momentAction(state) === 'sleep' ? nextSunrise(line, state) : null) : sleepsUntil(); return at === null ? null : hour(at); });
+  const birth = createBirth(texts, net, () => { const { state } = net; return state && momentAction(state) === 'sleep' ? hour(nextSunrise(line, state)) : null; });
   const bulletin = createBulletin(texts, lang, line, async () => {
     const secret = await net.secret();
     if (secret) read(body => writeNumber(texts, body, secret)); else trouble = 'offline';
   });
   const arrival = createArrival(texts, lang, line);
 
-  let action: MomentAction | null = null, busy = false, trouble: string | null = null, renewed = 0;
+  let action: MomentAction | null = null, busy = false, born = false, trouble: string | null = null, renewed = 0;
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; trouble = await what(); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   const moment = createMoment(() => {
     if (action === 'wake') send(net.wake);
@@ -57,16 +57,16 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   /** The last answer of the server, as it stands now. */
   const now = () => net.state && stateAt(net.state, net.receivedAt, Date.now(), line);
 
-  /** The server speaks of another line: the page opens again as soon as that one can be read, and shows nothing of it before. */
+  /** The server speaks of another line: the page opens again as soon as that one can be read, and shows nothing of it before. Never over a birth: the number would go. */
   async function renew(version: number): Promise<void> {
     if (Date.now() - renewed < MINUTE) return;
     renewed = Date.now();
-    try { if ((await readData<Line>(`${LINE}/ligne.json`, String(version))).version === version) location.reload(); } catch { /* it is being published: again in a minute */ }
+    try { if ((await readData<Line>(`${LINE}/ligne.json`, String(version))).version === version && !born) location.reload(); } catch { /* it is being published: again in a minute */ }
   }
 
   function tell(): void {
     if (!net.offline && trouble === 'offline') trouble = null; // the last read went through
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble && net.hive !== 'none' ? wrong(texts, trouble) : '';
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble && net.hive !== 'none' ? wrong(texts, trouble) : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
     if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
   }
 
@@ -75,8 +75,9 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     director: {
       view: () => buttons.view,
       next() {
-        const state = now(), localNow = Date.now(), born = birth.update();
-        if (net.outdated !== null) renew(net.outdated);
+        const state = now(), localNow = Date.now();
+        born = birth.update();
+        if (net.outdated !== null && !born) renew(net.outdated);
         tell();
         action = state && !born ? momentAction(state) : null;
         document.body.dataset.game = born ? 'birth' : action ? SCREENS[action] ?? 'deck' : 'none';

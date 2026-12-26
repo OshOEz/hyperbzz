@@ -130,6 +130,7 @@
   "credits.fontsText": "Sofia Sans Condensed, © 2019 The Sofia Sans Project Authors, sous [SIL Open Font License 1.1](polices/OFL-SofiaSans.txt). Gentium Book Plus, © 2003-2023 SIL International, sous [SIL Open Font License 1.1](polices/OFL-Gentium.txt).",
   "credits.code": "Code",
   "credits.codeText": "[Hyperbzz](https://github.com/OshOEz/hyperbzz), sous licence MIT. Moteur 3D : [three.js](https://threejs.org/), sous licence MIT.",
+  "news.loading": "Le jeu lit la météo de sa route…",
   "news.offline": "Pas de réseau. Le jeu réessaie tout seul.",
   "news.offlineSince": "Pas de réseau. Dernières nouvelles à {time}.",
   "news.line": "La ligne a changé. Le jeu se met à jour.",
