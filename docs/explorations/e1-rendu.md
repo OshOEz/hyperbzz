@@ -1,8 +1,9 @@
 # E1 : le rendu WebGPU de three.js tient-il sur téléphone ?
 
-Date : 2026-12-26. Statut : **oui sur un iPhone récent, en WebGPU** : l'essai complet y tient
-60 images par seconde. La question reste ouverte pour l'appareil le plus ancien visé, et la mesure
-par technique reste à faire.
+Date : 2026-12-26. Statut : **oui sur un iPhone récent, en WebGPU** : les neuf techniques actives par
+défaut y tiennent 60 images par seconde, même à 6,00 Mpx, quatre fois les pixels de la page. **Une seule
+technique fait tomber la cadence : le GTAO** (60 → 34 i/s à 6,00 Mpx), coupé par défaut. La question
+reste ouverte pour l'appareil le plus ancien visé, Android et le repli WebGL2.
 
 L'essai est jetable. Il est dans `explorations/e1-rendu/` ; la page à publier est
 `explorations/e1-rendu/site/`. Les choix de contenu et de réglage sont des choix de l'agent.
@@ -15,8 +16,8 @@ L'essai est jetable. Il est dans `explorations/e1-rendu/` ; la page à publier e
 4. Si la pastille disait « WebGPU », recommencer après « Forcer le repli WebGL2 ».
 
 Un écran plafonne à 60 ou 120 images par seconde, ce qui cache le coût de tout ce qui tient dans ce
-budget. Le banc augmente donc le nombre de pixels jusqu'à faire baisser la cadence, puis compare
-chaque technique coupée et remise sous cette charge. Les coûts obtenus servent à classer les
+budget. Le banc augmente donc le nombre de pixels jusqu'à faire baisser la cadence, dans la limite de
+6 Mpx, puis compare chaque technique coupée et remise sous cette charge. Les coûts obtenus servent à classer les
 techniques entre elles ; la ligne « Départ » donne la fluidité réelle. Un écart de moins de 1 ms est
 à prendre comme du bruit.
 
@@ -38,11 +39,12 @@ après 5 minutes de vol, selon lui.
 | Pixels | 1,50 Mpx, le plafond de la page | 1,50 Mpx | 1,50 Mpx |
 | Mesure par technique | « Pas encore lancée » | « Pas encore lancée » | « Pas encore lancée » |
 
-**À lever : la mesure par technique n'arrive jamais dans le texte copié**, malgré la consigne
-d'appuyer sur « Mesurer ». La cause est inconnue. Deux hypothèses de l'agent, non vérifiées : l'écran
-est passé à une autre application pendant la mesure, ou la page s'est rechargée pendant la mise en
-charge. Une correction du banc est en cours, pour que le texte copié dise la raison et garde les
-résultats partiels.
+Dans ces trois relevés, la mesure par technique n'arrive jamais dans le texte copié, malgré la consigne
+d'appuyer sur « Mesurer ». La cause est restée inconnue. Deux hypothèses de l'agent, non vérifiées :
+l'écran est passé à une autre application pendant la mesure, ou la page s'est rechargée pendant la mise
+en charge. Le banc a été corrigé depuis : il garde l'écran allumé, plafonne la charge à 6 Mpx, reprend
+un échantillon interrompu, garde les résultats partiels et dit la raison d'un arrêt. Le quatrième relevé,
+plus bas, va au bout.
 
 Techniques actives, les mêmes dans les trois cas : champs, arbres, vent, rivière, flow map,
 brouillard, ombres, nuages, particules. Bloom et GTAO sont coupés par défaut.
@@ -67,13 +69,82 @@ Ce que ces mesures disent (analyse de l'agent) :
    vol. Les trois nombres sont dans la plage déjà connue, 200 000 à 530 000. Les temps des deux
    navigateurs ne se comparent donc pas directement.
 4. Elles ne disent pas la marge qui reste : la synchronisation verticale plafonne la cadence à 60 Hz.
-   Seule la mesure par technique la donnera. Elle monte la résolution « en charge » et lit les temps
-   CPU, et GPU si l'appareil les fournit.
+   La mesure par technique, dans le quatrième relevé, en donne une première idée.
 5. Elles ne disent rien d'un téléphone Android, d'un appareil plus ancien, ni du repli WebGL2 sur
    téléphone.
 6. L'[assemblage](assemblage-valensole.md) est dans le même ordre de grandeur : 340 000 triangles de
    médiane au format téléphone, 211 000 à 623 000 selon le point de vue. C'est bon signe, mais il
    n'a pas été mesuré lui-même.
+
+## Quatrième relevé, la première mesure par technique terminée (2026-12-26)
+
+Même iPhone d'OshOEz, dans Safari, avec le banc corrigé. Texte copié par la page, tel quel :
+
+```text
+Hyperbzz, essai E1
+Moteur : WebGPU
+Appareil : Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+Écran : 390 × 651, densité 3
+En ce moment : 55 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; 460141 triangles ; 100 appels ; 1.50 Mpx
+Techniques actives : champs, arbres, vent, riviere, flowmap, brouillard, ombres, nuages, particules
+Mesure par technique : terminée.
+Départ (1.50 Mpx) : 49 i/s ; 17.0 ms médiane ; 27.5 ms p95 ; CPU 1.0 ms ; GPU 7.4 ms
+En charge (6.00 Mpx) : 60 i/s ; 17.0 ms médiane ; 17.0 ms p95 ; CPU 4.0 ms ; GPU 12.0 ms
+La cadence n’est pas descendue sous celle de l’écran (de 49 à 60 i/s) ; l’écran plafonne la cadence : les coûts ci-dessous sont minorés.
+technique | sans (i/s) | avec (i/s) | coût (ms) | CPU sans | CPU avec | GPU sans | GPU avec
+champs | 60.2 | 60.0 | 0.05 | 3.0 | 4.0 | 11.5 | 12.0
+arbres | 60.6 | 59.3 | 0.37 | 3.0 | 4.0 | 11.5 | 11.8
+vent | 60.1 | 60.0 | 0.03 | 2.0 | 4.0 | 9.7 | 12.5
+riviere | 60.0 | 60.0 | -0.00 | 4.0 | 4.0 | 12.3 | 12.2
+flowmap | 60.0 | 60.0 | 0.00 | 4.0 | 4.0 | 12.6 | 12.6
+brouillard | 60.0 | 60.0 | -0.00 | 4.0 | 4.0 | 12.6 | 12.4
+ombres | 60.0 | 60.0 | 0.00 | 3.0 | 4.0 | 11.3 | 12.7
+nuages | 60.0 | 59.9 | 0.03 | 4.0 | 4.0 | 12.5 | 12.5
+particules | 59.6 | 60.0 | -0.11 | 2.0 | 4.0 | 10.7 | 12.6
+bloom | 60.3 | 60.0 | 0.07 | 3.0 | 2.0 | 11.6 | 10.5
+gtao | 60.2 | 34.4 | 12.49 | 1.0 | 3.0 | 7.5 | 54.3
+```
+
+Ce que cette mesure dit (analyse de l'agent, relue contre `bench.js` et `main.js`) :
+
+1. **La mesure va au bout**, 13 étapes sur 13 : départ, mise en charge, onze techniques.
+2. **Les neuf techniques de base tiennent 60 i/s à 6,00 Mpx**, avec un p95 égal à la médiane. C'est quatre
+   fois les pixels de la page, plafonnée à 1,50 Mpx, et 2,6 fois ceux de l'écran (390 × 651 à densité 3,
+   soit 2,29 Mpx). Le temps GPU lu reste entre 11,6 et 12,7 ms sous cette charge, sauf une lecture à
+   7,5 ms : il reste de la marge sous les 16,7 ms d'une image.
+3. **Seul le GTAO (ground truth ambient occlusion) fait tomber la cadence** : 60 → 34 i/s, au moins 12,5 ms
+   de plus par image à 6,00 Mpx. « Au moins », parce que sans lui l'écran plafonne déjà la cadence. Ce coût
+   comprend une seconde passe de la géométrie opaque, pour la profondeur et les normales. Son coût à
+   1,50 Mpx n'est pas mesuré.
+4. **Le bloom ne fait pas tomber la cadence**, même à 6,00 Mpx. Son coût exact est caché par le plafond de
+   l'écran.
+
+**Conséquence proposée (choix de l'agent, à décider par OshOEz)** : le GTAO reste éteint par défaut sur
+téléphone, comme il l'est déjà dans l'essai. Le calculer en demi-résolution n'est pas une piste nouvelle :
+c'est déjà le cas (`resolutionScale = 0.5`). Pour le garder, il faudrait l'alléger autrement et le mesurer
+à nouveau : moins d'échantillons, quart de résolution, ou occlusion appliquée après le rendu, sans la
+seconde passe de géométrie.
+
+Les limites :
+
+- **La colonne « coût » des dix autres techniques est écrasée par le plafond de l'écran** : tout ce qui
+  tient dans 16,7 ms y vaut à peu près zéro.
+- **Les colonnes GPU ne classent pas les techniques.** Les écarts les plus grands sont ceux du vent
+  (+2,8 ms), des particules (+1,9 ms) et des ombres (+1,4 ms), mais une même scène, les neuf techniques à
+  6,00 Mpx, a été lue douze fois : onze lectures entre 11,6 et 12,7 ms, et une à 7,5 ms (« gtao, sans »).
+  Le bruit peut donc dépasser 4 ms. Le temps CPU bouge en même temps : il passe de 4 à 2 ms quand on coupe
+  les particules, ce qui n'enlève pourtant qu'un seul objet à dessiner. Hypothèse de l'agent, non
+  vérifiée : le téléphone change la fréquence de ses puces selon la charge. L'écart entre « Départ »
+  (7,4 ms) et « En charge » (12,0 ms) peut en venir en partie.
+- **Le temps GPU du GTAO, 54,3 ms, dépasse la durée d'une image**, 29 ms à 34 i/s. Explication probable,
+  tirée du code de `GPUTimer` (three.js 0.188.0) et non vérifiée : il mesure le temps écoulé entre le début
+  de la première passe et la fin de la dernière, pas le travail fait. Si deux images sont en cours à la
+  fois sur la puce, l'intervalle couvre une partie de l'image voisine.
+- **La ligne « Départ », 49 i/s et p95 de 27,5 ms, n'est pas expliquée.** C'est le premier échantillon,
+  juste après l'appui sur « Mesurer », mais le banc attend 1,3 s avant de compter : la mise en route n'est
+  donc pas censée y entrer. Les trois premiers relevés donnent 60 i/s à la même résolution.
+- Un seul téléphone, un seul passage, d'un modèle inconnu : l'identifiant du navigateur est figé. La
+  chauffe sur une longue durée n'est pas mesurée.
 
 ## Ce que l'essai contient
 
@@ -118,8 +189,8 @@ Charge selon le point de vue : 200 000 à 530 000 triangles et 70 à 240 appels 
 
 ## Ce qui n'est pas vérifié
 
-- Le coût de chaque technique, la marge restante et la chauffe : aucune mesure n'a de sens sur cette
-  machine, et les trois relevés sur téléphone ne les donnent pas.
+- Le coût des dix techniques autres que le GTAO, que le plafond de l'écran cache, celui du GTAO à la
+  résolution de la page, et la chauffe.
 - La fluidité ailleurs que sur cet iPhone : Android, appareil plus ancien, repli WebGL2.
 - Le comportement sous Firefox. L'accès à WebGPU depuis la page publiée est vérifié sur iPhone
   seulement, dans Safari et dans l'application Claude.

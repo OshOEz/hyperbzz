@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; une sixième armure, « Méca », est en images |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; une sixième armure, « Méca », est en images |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
@@ -39,8 +39,7 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
   texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
-- Deux travaux de sous-agents sont en cours : la correction du banc E1 et les images de l'armure
-  Méca.
+- Le banc E1 est corrigé et publié : sa mesure par technique va au bout sur l'iPhone d'OshOEz.
 - Le premier essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même
   tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par un
   bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision
@@ -79,15 +78,13 @@ sections 4 et 7 :
 
 ## Prochaine action
 
-**OshOEz relance la mesure par technique du banc E1 sur son téléphone, une fois la correction du
-banc publiée** : sur la [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq),
-« Mesures », puis « Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les
-mesures ». Ses trois relevés, dans l'application Claude et dans Safari, donnent 60 i/s en WebGPU,
-plafonnés par l'écran : ils ne disent pas la marge qui reste. Tous finissent par « Mesure par
-technique : pas encore lancée », malgré la consigne d'appuyer sur « Mesurer » : la cause est
-inconnue, c'est à lever. La correction en cours fera dire la raison au texte copié et gardera les
-résultats partiels.
-Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
+**OshOEz ouvre l'essai semi-réaliste sur son téléphone** : sur la
+[page de l'essai](https://claude.ai/artifact/MA5SH4FCeL5AZ3e2XYse2e), « Mesures », puis « Comparer »,
+sans toucher l'écran pendant 1 minute environ, puis « Copier les mesures ».
+
+La mesure par technique du banc E1 est faite sur son iPhone : 60 i/s à 6 Mpx, sauf avec le GTAO. Si
+possible, la refaire sur un téléphone Android ou plus ancien, avec la
+[page E1](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
 **Ensuite, il donne son avis sur les images de l'armure Méca** : la 3D de ses six pièces attend son
@@ -95,12 +92,11 @@ oui. Le détail est en section 7 de la [conception E6](superpowers/specs/2026-12
 
 Pour l'agent :
 
-1. finir et publier la correction du banc E1 (en cours) ;
-2. montrer à OshOEz les images de l'armure Méca ;
-3. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
+1. montrer à OshOEz les images de l'armure Méca ;
+2. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
    puis « Comparer ») ; l'exploration E7 a montré que la référence est elle-même semi-réaliste ;
-4. essayer les accessoires et une armure sur l'abeille en mouvement ;
-5. définir les règles du jeu avec OshOEz, une question à la fois.
+3. essayer les accessoires et une armure sur l'abeille en mouvement ;
+4. définir les règles du jeu avec OshOEz, une question à la fois.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
 2026-12-26 de ne plus poser cette question.
@@ -114,7 +110,7 @@ de l'agent. Le détail est dans le document cité, pas ici.
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Répondre après le banc E1 | [E1](explorations/e1-rendu.md) |
+| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Le banc E1 passe sur un iPhone récent ; mesurer un appareil plus ancien avant de répondre | [E1](explorations/e1-rendu.md) |
 | 2 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | [E5](explorations/e5-vitesse-abeille.md), section 12 |
 | 3 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | [E4](explorations/e4-meteo.md), section 6 |
 | 4 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
@@ -129,6 +125,7 @@ de l'agent. Le détail est dans le document cité, pas ici.
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
+| 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 
 Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
 règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
@@ -165,9 +162,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
-- **Sur un vrai téléphone, seul l'essai E1 a été mesuré**, sur un iPhone récent en WebGPU, sans la
-  mesure par technique. Ni Android, ni un appareil plus ancien, ni l'abeille, ni l'assemblage, ni
-  la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu logiciel.
+- **Sur un vrai téléphone, seul l'essai E1 a été mesuré**, sur un iPhone récent en WebGPU, avec une
+  seule mesure par technique, où l'écran cache le coût de tout sauf du GTAO. Ni Android, ni un appareil plus ancien, ni l'abeille, ni l'assemblage, ni
+  l'essai semi-réaliste, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu logiciel.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
