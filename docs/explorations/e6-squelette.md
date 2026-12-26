@@ -71,6 +71,7 @@ virage, Meshy plie mieux les genoux et les chevilles ; à l'œil, l'écart ne se
 | [comparaison-accessoires](../../explorations/e6-squelette/planches/comparaison-accessoires.webp) | Les mêmes, avec chapeau, colis et bottes |
 | [yeux](../../explorations/e6-squelette/planches/yeux.webp), [facettes](../../explorations/e6-squelette/planches/facettes.webp) | Les deux autres abeilles, squelette maison |
 | [meca](../../explorations/e6-squelette/planches/meca.webp) | Le robot Méca, squelette maison, 7 poses |
+| [exo](../../explorations/e6-squelette/planches/exo.webp) | L'Exo en corps entier, squelette maison, 7 poses |
 | [sans-coquilles](../../explorations/e6-squelette/planches/sans-coquilles.webp) | Le squelette maison si le corps était d'un seul tenant |
 
 ## 4. Où ça casse
@@ -79,7 +80,9 @@ virage, Meshy plie mieux les genoux et les chevilles ; à l'œil, l'écart ne se
    282 sommets de torse sur 431 et 241 sommets du bras gauche sur 955 partent avec un autre membre.
    À l'œil, cela reste proche : épaule prise dans le torse, bas de la tête tiré par le cou, pieds
    tordus en sommeil. Mais l'essai ignore seulement les coquilles de l'athlète, qui restent
-   détachées : sur un vrai corps soudé, les aisselles s'étireraient en plus. Ce cas n'est pas essayé.
+   détachées : sur un vrai corps soudé, les aisselles s'étireraient en plus. Depuis, l'Exo (`exo-robot-t3`) a donné ce cas : une peau
+   soudée du cou aux pieds. Elle tient avec des coupes placées à la main (`cuts`) sur les joints
+   noirs de l'armure ; de 0,9 à 2,2 % des arêtes changent de plus de 35 % selon la pose.
 2. **Le sommeil.** C'est la pose la plus déformée des sept. Les yeux sont peints : ils ne se
    ferment pas. La pose retenue est donc assise, comme une peluche, tête baissée. Couchée sur le
    côté a été essayé : les ailes traversent le sol et elle a l'air renversée.

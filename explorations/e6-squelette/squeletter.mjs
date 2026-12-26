@@ -145,18 +145,41 @@ export function proposeJoints(points, indices, shells, names) {
 const next = (bone) => Object.keys(PARENT).find((b) => PARENT[b] === bone && !['head', 'abdomen'].includes(b));
 
 /** Along one limb: the bone after each joint takes over across the plane that cuts the joint in half. */
-export function chainWeights(point, chain, { joints, ends, blend }) {
+export function chainWeights(point, chain, { joints, ends, blend, normals }) {
   const weights = [1];
   for (let i = 1; i < chain.length; i++) {
     const joint = joints[chain[i]], before = unit(sub(joint, joints[chain[i - 1]]));
     const after = unit(sub(ends[chain[i]] ?? joints[chain[i + 1] ?? next(chain[i])] ?? joints.head, joint));
     // The ankle turns by 90 degrees: a tilted plane would cut the heel, so it stays level with the ground.
-    const normal = chain[i].startsWith('foot') ? [0, -1, 0] : unit(before.map((v, k) => v + after[k]));
+    const normal = normals?.[chain[i]] ? unit(normals[chain[i]]) : chain[i].startsWith('foot') ? [0, -1, 0] : unit(before.map((v, k) => v + after[k]));
     const taken = smoothstep(dot(sub(point, joint), normal) / (2 * blend[chain[i]]) + 0.5);
     weights[i] = weights[i - 1] * taken;
     weights[i - 1] *= 1 - taken;
   }
   return Object.fromEntries(chain.map((bone, i) => [bone, weights[i]]));
+}
+
+/**
+ * Cuts limbs out of a skin in one piece. Each cut spreads over the surface from its `seed`, never past its `plane` (point, normal)
+ * nor into its `sphere` (centre, radius), nor over an earlier cut; `limb` is a kind of shell, a bone or a list of bones; within `blend` of that limit the weight is shared with the body.
+ */
+export function cutLimbs(points, weld, near, cuts, perVertex, setup) {
+  const first = [], owned = new Set();
+  weld.forEach((w, i) => { first[w] ??= points[i]; });
+  for (const { limb, seed, plane, sphere, blend } of cuts) {
+    const chain = (Array.isArray(limb) ? limb : CHAINS[limb] ?? [limb]).filter((b) => setup.joints[b]), normal = plane && unit(plane.slice(3));
+    if (!chain.length) throw new Error(`découpe inconnue : ${limb}`);
+    const depth = (p) => (plane ? dot(sub(p, plane.slice(0, 3)), normal) : dist(p, sphere.slice(0, 3)) - sphere[3]);
+    const start = first.reduce((best, p, w) => (dist(p, seed) < dist(first[best], seed) ? w : best), 0), reached = new Set([start]);
+    for (const w of reached) for (const n of near[w]) if (!owned.has(n) && depth(first[n]) > -blend) reached.add(n);
+    weld.forEach((w, v) => {
+      if (!reached.has(w)) return;
+      const taken = smoothstep(depth(points[v]) / (2 * blend) + 0.5), mixed = Object.fromEntries(Object.entries(perVertex[v]).map(([b, x]) => [b, x * (1 - taken)]));
+      for (const [b, x] of Object.entries(chainWeights(points[v], chain, setup))) mixed[b] = (mixed[b] ?? 0) + x * taken;
+      perVertex[v] = mixed;
+      if (taken > 0.5) owned.add(w);
+    });
+  }
 }
 
 const toSegment = (p, a, b) => { const ab = sub(b, a), t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / (dot(ab, ab) || 1))); return dist(p, lerp(a, b, t)); };
@@ -219,6 +242,7 @@ async function rig(file, { fused, redo, rigid }) {
     console.log(`${id} : articulations proposées dans ${config}`);
   }
   const setup = JSON.parse(await readFile(config, 'utf8')), { joints } = setup;
+  if (setup.doubleSided) for (const material of root.listMaterials()) material.setDoubleSided(true); // a shell left open by the generator
   // Optional hand correction: moves whole shells, such as a stinger generated away from the body.
   for (const [name, move] of Object.entries(setup.shift ?? {})) shells.forEach((shell, s) => {
     if (setup.shells[s] === name) for (const v of shell) { points[v] = points[v].map((x, k) => x + move[k]); array.set(points[v], 3 * v); }
@@ -232,6 +256,7 @@ async function rig(file, { fused, redo, rigid }) {
     if (setup.shells?.length !== shells.length) throw new Error(`${id} : ${shells.length} coquilles dans le modèle, ${setup.shells?.length} dans le JSON (relancer avec --proposer)`);
     perVertex = [];
     shells.forEach((shell, s) => { for (const v of shell) perVertex[v] = chainWeights(points[v], (CHAINS[setup.shells[s]] ?? [setup.shells[s]]).filter((b) => joints[b]), setup); });
+    if (setup.cuts) cutLimbs(points, weld, near, setup.cuts, perVertex, setup);
   }
 
   const bones = BONES.filter((b) => joints[b]), J = new Uint8Array(points.length * 4), W = new Float32Array(points.length * 4);
@@ -265,6 +290,10 @@ function selfTest() {
   // Two triangles that only touch through a duplicated (UV seam) edge are one shell; a third one far away is another.
   const pts = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [5, 0, 0], [6, 0, 0], [5, 1, 0]];
   assert.deepEqual(findShells(pts, [0, 1, 2, 3, 4, 5, 6, 7, 8]).shells.map((s) => s.length), [6, 3]);
+  // A strip along x whose far half belongs to the arm; a vertex on the right side of the plane but out of reach stays with the body.
+  const strip = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [3, 5, 0]], got = strip.map(() => ({ torso: 1 }));
+  cutLimbs(strip, [0, 1, 2, 3, 4], [[1], [0, 2], [1, 3], [2], []].map((n) => new Set(n)), [{ limb: 'foreArmL', seed: [3, 0, 0], plane: [1, 0, 0, 1, 0, 0], blend: 0.5 }], got, setup);
+  assert.deepEqual(got.map((w) => w.foreArmL ?? 0), [0, 0.5, 1, 1, 0]);
   console.log('auto-test : ok');
 }
 

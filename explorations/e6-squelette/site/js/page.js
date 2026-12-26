@@ -43,17 +43,20 @@ loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(); 
 let bee = null, pose = 'surplace', since = 0, clock = 0, frozen = false, frames = 0, loading = 0;
 const wish = { speed: 0.55, wind: 0.5 };
 
-/** Lights one zone of the rest pose, given as a convex outline in (|x|, y): emissive node, no texture and no extra mesh. */
-function glowing(material, { shape, back, rim, core, intensity }) {
-  const lit = new THREE.MeshStandardNodeMaterial({ map: material.map, roughness: material.roughness, metalness: material.metalness });
+/** Lights zones of the rest pose, each given as a convex outline in (|x|, y): emissive node, no texture and no extra mesh. */
+function glowing(material, zones) {
+  const lit = new THREE.MeshStandardNodeMaterial({ map: material.map, roughness: material.roughness, metalness: material.metalness, side: material.side });
   const p = vec2(abs(positionGeometry.x), positionGeometry.y); // the attribute itself: skinning moves positionLocal, not this
-  const inside = shape.map(([x, y], i) => {
-    const [nx, ny] = shape[(i + 1) % shape.length], long = Math.hypot(nx - x, ny - y);
-    return p.sub(vec2(x, y)).dot(vec2((y - ny) / long, (nx - x) / long)); // distance to the edge, positive inside
+  const lights = zones.map(({ shape, back, rim, core, intensity, fade = 0.013 }) => {
+    const inside = shape.map(([x, y], i) => {
+      const [nx, ny] = shape[(i + 1) % shape.length], long = Math.hypot(nx - x, ny - y);
+      return p.sub(vec2(x, y)).dot(vec2((y - ny) / long, (nx - x) / long)); // distance to the edge, positive inside
+    });
+    const depth = inside.reduce((a, b) => min(a, b)), mask = smoothstep(0, 0.003, depth).mul(step(back, positionGeometry.z));
+    return { mask, light: mix(color(rim), color(core), smoothstep(0.003, fade, depth)).mul(intensity).mul(mask) };
   });
-  const depth = inside.reduce((a, b) => min(a, b)), mask = smoothstep(0, 0.003, depth).mul(step(back, positionGeometry.z));
-  lit.colorNode = texture(material.map).mul(mask.oneMinus()); // no sunlight on the lit zone: it would wash its colour out
-  lit.emissiveNode = mix(color(rim), color(core), smoothstep(0.003, 0.013, depth)).mul(intensity).mul(mask);
+  lit.colorNode = lights.reduce((c, { mask }) => c.mul(mask.oneMinus()), texture(material.map)); // no sunlight on a lit zone: it would wash its colour out
+  lit.emissiveNode = lights.map(({ light }) => light).reduce((a, b) => a.add(b));
   return lit;
 }
 
@@ -66,7 +69,7 @@ async function build(id, skeleton) {
   skin.frustumCulled = false; // its bounds are those of the rest pose
   if (id.includes('facettes')) skin.material.flatShading = true;
 
-  if (info.glow) skin.material = glowing(skin.material, info.glow);
+  if (info.glow) skin.material = glowing(skin.material, [info.glow].flat());
 
   const roleOf = new Map(Object.entries(rig.roles).flatMap(([role, bones]) => bones.map(({ bone }) => [bone, role])));
   const boneRole = skin.skeleton.bones.map((bone) => { let b = bone; while (b && !roleOf.has(b)) b = b.parent; return roleOf.get(b); });
