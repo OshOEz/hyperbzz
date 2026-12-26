@@ -6,7 +6,7 @@
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
-// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister.
+// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister; then the first morning of a bee born at night.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -20,7 +20,8 @@ const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScal
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
-if (options.parcours) process.env.HYPERBZZ_PORT = String(await startGame()); // before the site: it relays /api there
+const game = options.parcours && await startGame();
+if (game) process.env.HYPERBZZ_PORT = String(game.port); // before the site: it relays /api there
 const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const problems = [];
@@ -63,7 +64,7 @@ async function open(screen, from) {
   else await ready(page);
   return page;
 }
-/** The real server, on a day of June with the wind of another one, its clock ten minutes a second fast. Gives its port. */
+/** The real server, on a day of June with the wind of another one, its clock ten minutes a second fast. */
 async function startGame() {
   const [{ createHttp }, { openStore }, { recorded }, { createWorld }] = await Promise.all(['http', 'store', 'weather', 'world'].map((name) => import(`../serveur/${name}.ts`)));
   const began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = 600, now = () => Math.floor(noon + (Date.now() - began) * pace);
@@ -72,7 +73,7 @@ async function startGame() {
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
-  return http.address().port;
+  return { port: http.address().port, now };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) problems.push(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => problems.push(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -126,7 +127,8 @@ if (options['perte-gpu']) {
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (options.parcours === 'matin') {
-  const page = await open('telephone'), click = (selector) => page.evaluate((selector) => document.querySelector(selector).click(), selector); // Playwright's own click waits for a frame
+  let page = await open('telephone');
+  const click = (selector) => page.evaluate((selector) => document.querySelector(selector).click(), selector); // Playwright's own click waits for a frame
   let nth = 0;
   /** Waits until the page shows the screen `game` and says `text`, holds the frames there, takes the picture and lets go. */
   const picture = async (name, game, text, settle = 0) => {
@@ -142,9 +144,12 @@ if (options['perte-gpu']) {
     }, file));
     await page.evaluate(() => { globalThis.asleep = false; document.dispatchEvent(new Event('visibilitychange')); });
   };
-  await page.waitForSelector('.birth input');
-  await page.evaluate(() => { document.querySelector('.birth input').value = 'Miellette'; document.querySelector('.birth form').requestSubmit(); });
-  await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue');
+  const birth = async (pseudo) => {
+    await page.waitForSelector('.birth input');
+    await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth form').requestSubmit(); }, pseudo);
+  };
+  await birth('Miellette');
+  await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue', 5000); // the number comes before the state, and the backdrop then follows the hour of this machine
   await click('.birth .go:last-of-type');
   await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
   await click('#moment button'); await click('#moment button'); // two touches, one take-off
@@ -157,6 +162,13 @@ if (options['perte-gpu']) {
   await click('#moment button'); await click('#moment button');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   await checkShaders(page, 'matin');
+  await page.context().close();
+  while (new Date(game.now()).getUTCHours() < 21) await new Promise((done) => setTimeout(done, 500)); // 23 in France, in June
+  page = await open('telephone');
+  await birth('Butineuse');
+  await page.waitForFunction(() => /ta seule clé/.test(document.body.innerText) && /Elle dort. Le soleil se lève à/.test(document.body.innerText), null, { polling: 100, timeout: 60_000 }).catch(() => problems.push('born at night: the hour of the sunrise never came'));
+  await click('.birth .go:last-of-type');
+  await picture('premier-matin', 'waiting', 'levé depuis 5 h');
 } else if (options.page === 'demo' && options.vue) {
   const page = await open('telephone');
   await page.waitForFunction(() => globalThis.asleep = document.querySelector('#demo time').dateTime >= '21:14', null, { polling: 20, timeout: 400_000 }).catch(() => problems.push('she never came over the landscape'));

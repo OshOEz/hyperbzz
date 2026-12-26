@@ -130,8 +130,9 @@ Ce que les lots suivants doivent savoir :
   montre alors le numéro à noter avant de la remplacer.
 - **Lot 10** : derrière le frontal, tous les joueurs ont la même adresse, donc partagent les limites de dix essais, dix
   créations et dix sœurs par heure. Le serveur doit y lire l'adresse du client, et n'en croire que le frontal.
-- **Le tracé** : la page charge la version du tracé que le serveur annonce, et se rouvre si elle change. Le serveur, lui, ne
-  compare pas encore la `line_version` gardée avec chaque abeille : un tracé republié pendant un voyage la déplacerait.
+- **Le tracé** : le serveur annonce la version qu'il utilise, et la page se rouvre si elle change. Ce n'est pas la version sur
+  laquelle l'abeille est née : `line_version`, gardée avec elle, n'est comparée à rien. Un tracé republié pendant un voyage la
+  déplacerait donc. Ce qu'elle devient alors est à décider au lot 10.
 - **Une météo lente** fait attendre tout joueur dont une maille est à rafraîchir, jusqu'à 5 secondes par groupe de cinq
   mailles, même quand une prévision encore valable est en base. À reprendre.
 
@@ -143,8 +144,8 @@ Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au 
 faire maintenant : L'Envol, Le Réveil, Voir le paysage, l'heure du lever ou Faire partir une sœur.
 
 - **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
-- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue deux jours en trois minutes, avec un
-  vrai serveur dix minutes par seconde trop rapide, et prend sept images dans `fabrique/bruts/captures/`.
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
+  vrai serveur dix minutes par seconde trop rapide, et prend huit images dans `fabrique/bruts/captures/`.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|
@@ -159,6 +160,8 @@ alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 45
 Choix de l'agent, à corriger au besoin :
 
 - un appareil qui a déjà eu une ruchée demande d'abord son numéro secret ; ce numéro se relit en touchant « Ruchée de … » ;
+- le premier matin compte comme les autres (règles, section 5.1) : `waitsSince`, donné par le serveur, dit depuis quand elle attend,
+  et les tasses, la durée et les kilomètres perdus en viennent. Née en plein jour, elle ne perd rien d'affiché la première heure ;
 - les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
 - à l'arrivée, elle vole sur place, sans terrasse : la fête vient avec le lot 14 ;
 - le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
