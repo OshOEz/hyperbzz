@@ -552,6 +552,9 @@ comprises, en laisseraient environ 415 pour l'abeille elle-même. Le taux de rep
 une supposition : le lot 0 n'en a demandé aucune, mais six objets sont peu. Le solde est à relire
 avant chaque lot.
 
+Mesuré sur les images du lot 1 : 6 objets repris sur 20, soit 30 %. Les images ont coûté 104
+crédits, au lieu de 92 avec 15 % de reprises ; le taux de reprise en 3D n'est pas encore connu.
+
 ### Lot 0 : les six objets
 
 Chaque description est à faire suivre du bloc commun (`{SYMMETRY}` = `Simple clean

@@ -224,7 +224,7 @@ Ordre des essais (choix de l'agent) :
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) et des modèles du combat |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D attend le oui d'OshOEz ; images des modèles du combat en cours |
 | 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
@@ -268,7 +268,9 @@ le solde lu n'est pas expliqué.
 | Accessoires pilotes : 6 images | 24 |
 | Accessoires pilotes : 7 modèles 3D | 110 |
 | Frelon : 1 image, 1 modèle 3D | 29 |
-| **Total sans le premier essai** | **369** |
+| **Total de la nuit, sans le premier essai** | **369** |
+| Lot 1, au matin : 20 images et 6 reprises | 104 |
+| Images du combat, au matin | En cours |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
@@ -291,7 +293,8 @@ Aucune de ces questions ne bloque les images en cours. Une à la fois :
 
 ## 6. Prochain pas
 
-1. L'agent génère les images du lot 1 (20 accessoires) et des 38 modèles du combat : en cours.
+1. L'agent génère les images du lot 1 (20 accessoires) : faites. Celles des 38 modèles du combat
+   sont en cours.
 2. Il les montre à OshOEz en planches.
 3. Il lance la 3D des objets acceptés, et d'eux seuls.
 
@@ -653,7 +656,9 @@ Pour la 3D, qui attend le oui d'OshOEz (environ 300 à 330 crédits) — choix d
 Solde lu à la fin de ce lot : 2 926 crédits. L'agent des images du combat dépensait encore à ce
 moment-là : chiffre à relire avant de lancer la 3D.
 
-Les images, les planches et `journal.json`, qui garde chaque consigne complète, sont dans
+Les 20 consignes retenues sont dans
+[`consignes-lot1.json`](../../../explorations/e6-atelier/consignes-lot1.json) (choix de l'agent).
+Les images, les planches et le journal complet, consignes écartées comprises, sont dans
 `explorations/e6-atelier/bruts/lot1/`, hors du dépôt.
 
 ### Où sont les fichiers
