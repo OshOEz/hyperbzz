@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { finish } from './metal.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('scene'), RAD = Math.PI / 180, STORE = 'hyperbzz-e6-atelier', GAME_PIXELS = 72;
@@ -117,7 +118,21 @@ async function loadEntry(entry, rendu) {
     material.normalMap = rendu === 'lisse' ? material.userData.normalMap : null; // a normal map hides the facets
     material.needsUpdate = true;
   });
+  dressMetal(root, entry.id);
   return decorate(root, accessorySettings(entry.id));
+}
+
+/** Gives a piece the `finitions` of its armour, found by id prefix, the longest last; one material per file, shared by both sides. */
+function dressMetal(root, id) {
+  const finitions = merge(...Object.keys(shipped.finitions).filter((prefix) => id.startsWith(prefix)).sort((a, b) => a.length - b.length).map((prefix) => shipped.finitions[prefix]));
+  if (!Object.keys(finitions).length) return;
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const { userData, flatShading } = mesh.material;
+    mesh.material = userData.fini ??= finish(mesh.material, finitions);
+    mesh.material.flatShading = flatShading;
+    mesh.material.needsUpdate = true;
+  });
 }
 
 /** Optional fields of an accessory: `matiere` tints and dulls its material, `decalque` projects a picture onto its front. */

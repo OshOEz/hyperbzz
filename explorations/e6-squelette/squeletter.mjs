@@ -277,7 +277,7 @@ async function rig(file, { fused, redo, rigid }) {
   await doc.transform(prune({ keepExtras: true }));
   // A fused result is only a comparison: it stays out of the published folder.
   await io.write(fused ? join(HERE, 'bruts', `fusionne-${id}.glb`) : join(OUT, `${id}.glb`), doc);
-  if (!fused) await writeFile(join(OUT, `${id}.json`), JSON.stringify({ joints: setup.joints, ends: setup.ends, anchors: setup.anchors, shells: setup.shells, scale: setup.scale, limits: setup.limits, follow: setup.follow, glow: setup.glow }));
+  if (!fused) await writeFile(join(OUT, `${id}.json`), JSON.stringify({ joints: setup.joints, ends: setup.ends, anchors: setup.anchors, shells: setup.shells, scale: setup.scale, limits: setup.limits, follow: setup.follow, glow: setup.glow, finitions: setup.finitions }));
   const split = perVertex.filter((w) => strongest(w).length > 1).length;
   console.log(`${id} : ${bones.length} os, ${points.length} sommets dont ${split} partagés entre plusieurs os, ${shells.length} coquilles`);
 }

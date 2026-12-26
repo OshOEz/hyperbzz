@@ -100,7 +100,7 @@ Les bruts restent la référence : ne pas les supprimer.
 
 ## Ancres et accessoires
 
-`site/modeles/ancres.json` contient trois parties :
+`site/modeles/ancres.json` contient quatre parties :
 
 - `defaut` : ailes et ancres de toute abeille. `position` sert de repli ; une règle place
   l'ancre sur la surface du modèle affiché. `rayon` lance un rayon, `milieu` prend le milieu du
@@ -113,6 +113,9 @@ Les bruts restent la référence : ne pas les supprimer.
   de l'abeille qui maigrissent tant que la pièce est portée.
 - `modeles` : ce qui change pour une abeille donnée. Facultatif : `corps`, le réglage de chaque partie
   qui peut maigrir.
+- `finitions` : le métal, rangé par début d'identifiant ; le plus long complète le plus court, `null` retire
+  une finition. Chaque finition nomme les `couleurs` peintes qui la désignent, puis `metal`, `rugosite`, et au
+  besoin `teinte` et `force`, `vernis` (clearcoat), `lumiere` (émissif). Aucune image de plus.
 
 `fuseau` vaut `[hauteur basse, facteur, hauteur haute, facteur]` : au-dessous et au-dessus, le facteur
 est constant ; entre les deux, il change en douceur. Pour un accessoire, la hauteur se lit avant

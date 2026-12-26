@@ -113,5 +113,61 @@
   "c-ailes-t25-3000": { "ailes": { "visible": false } },
   "adv-frelon-artilleur": { "ailes": { "visible": true, "ecart": 0.08, "y": 0, "z": 0.05, "taille": 0.45 } },
   "adv-reine": { "ailes": { "visible": true, "ecart": 0.12, "y": 0.02, "z": 0.12, "taille": 0.55 }, "accessoires": { "reine-masque": "acc-reine-masque", "reine-plaque-gauche": "acc-reine-plaque", "reine-plaque-droite": "acc-reine-plaque", "reine-canon": "acc-reine-dard-canon" }, "ancres": { "reine-masque": { "nom": "Masque de la reine", "position": [0, 0.25, 0.36], "rotation": [0, 0, 0], "echelle": 0.35 }, "reine-plaque-gauche": { "nom": "Plaque gauche", "position": [0.11, -0.13, 0.33], "rotation": [55, 25, 0], "echelle": 0.35 }, "reine-plaque-droite": { "nom": "Plaque droite", "miroir": true, "position": [-0.11, -0.13, 0.33], "rotation": [55, -25, 0], "echelle": 0.35 }, "reine-canon": { "nom": "Dard-canon de la reine", "position": [0, 0.52, -0.1], "rotation": [0, 0, 0], "echelle": 0.35 } } }
+ },
+ "finitions": {
+  "acc-armure-exo": {
+   "nuit": { "couleurs": ["#162a48", "#0e1a30", "#1b2b60"], "teinte": "#16306b", "force": 0.5, "metal": 0.8, "rugosite": 0.32 },
+   "acier": { "teinte": "#8fb0d0", "force": 0.5, "metal": 1, "rugosite": 0.32, "couleurs": ["#30567c", "#44627c", "#5c7da0"] },
+   "or": { "teinte": "#ffc65a", "force": 0.65, "metal": 1, "rugosite": 0.22, "couleurs": ["#d2883c", "#c2661c", "#93501a"] },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#1c1c1b", "#050505"] },
+   "ambre": { "metal": 0, "rugosite": 0.15, "lumiere": 1.05, "couleurs": ["#e76624", "#fcb644", "#f8ce94"] }
+  },
+  "acc-armure-exo-casque": {
+   "nuit": { "rugosite": 0.4, "vernis": 1 },
+   "or": null,
+   "ambre": { "teinte": "#f2a81a", "force": 0.85, "lumiere": 0.2, "vernis": 1, "couleurs": ["#f58a08", "#be6020", "#e3915a", "#e39d6a"] }
+  },
+  "acc-armure-exo-gantelet": {
+   "or": { "couleurs": ["#f0b471", "#eb9f6f", "#ca8e57"] },
+   "ambre": { "couleurs": ["#f5dc9c", "#e06020"] }
+  },
+  "acc-armure-ruche": {
+   "or": { "teinte": "#ffb52e", "force": 0.4, "metal": 1, "rugosite": 0.22, "couleurs": ["#e5981e", "#d78c12", "#f0a040"] },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#493730", "#2f1f14", "#14100a", "#8a500f"] }
+  },
+  "acc-armure-scarabee": {
+   "vert": { "couleurs": ["#1e7b4e", "#125a36"], "teinte": "#0f9a55", "force": 0.6, "metal": 0.8, "rugosite": 0.26 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#343535", "#1a1b1b"] }
+  },
+  "acc-armure-scarabee-casque": {
+   "vert": { "rugosite": 0.34, "vernis": 1 }
+  },
+  "acc-armure-plein-vent": {
+   "blanc": { "couleurs": ["#e3d8c3", "#f1e6cf", "#c8bfae", "#d6d6c9"], "teinte": "#f4f1ea", "force": 0.45, "metal": 0, "rugosite": 0.24 },
+   "bleu": { "couleurs": ["#0e74c2", "#2476b5", "#3f7bab", "#15437b", "#0d81b6", "#0a5981"], "teinte": "#067ad6", "force": 0.5, "metal": 0.45, "rugosite": 0.24 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#111921", "#191612"] }
+  },
+  "acc-armure-plein-vent-casque": {
+   "blanc": { "rugosite": 0.35, "vernis": 1 },
+   "bleu": { "rugosite": 0.35, "vernis": 1 }
+  },
+  "acc-armure-plein-vent-reacteurs": {
+   "acier": { "teinte": "#c3c9cf", "force": 0.5, "metal": 1, "rugosite": 0.32, "couleurs": ["#393938", "#504f4d", "#6a6560"] },
+   "noir": { "couleurs": ["#0c0b0a"] }
+  },
+  "acc-armure-lavande-nuit": {
+   "petale": { "couleurs": ["#34284a", "#4d3068", "#42245a", "#472559", "#431352", "#551865", "#2c1b42"], "teinte": "#5a2a8c", "force": 0.4, "metal": 0.65, "rugosite": 0.4 },
+   "nervure": { "couleurs": ["#936eb1", "#9276ad", "#9568c2", "#84649c", "#8d679e", "#78598e"], "teinte": "#d3b8f2", "force": 0.6, "metal": 1, "rugosite": 0.24 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#0a0113", "#1f2023", "#0b0a0c"] }
+  },
+  "acc-armure-lavande-nuit-gantelet": {
+   "petale": { "couleurs": ["#3b2b65", "#322359", "#231b46"], "force": 0, "metal": 0, "rugosite": 0.85 }
+  },
+  "acc-armure-bricolo": {
+   "fer-blanc": { "couleurs": ["#b8b8b5", "#a4a9ac", "#9b9c9b", "#828488", "#cbced2", "#6b6c6c"], "teinte": "#d6d9dc", "force": 0.55, "metal": 1, "rugosite": 0.38 },
+   "cuir": { "couleurs": ["#d85249", "#bc5148", "#e4574e", "#c5473f", "#ac4639", "#91382a", "#c53e32"], "metal": 0, "rugosite": 0.5 },
+   "bois": { "couleurs": ["#976543", "#7c512e", "#5d371d", "#6d3f21", "#47260c"], "metal": 0, "rugosite": 0.62 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#363533", "#2c3035", "#3d4045", "#070704", "#1e1e1c"] }
+  }
  }
 }

@@ -56,5 +56,10 @@
     "rim": "#ff7300",
     "core": "#ffc65c",
     "intensity": 1.05
+  },
+  "finitions": {
+    "peinture": { "couleurs": ["#f0aa1f", "#dc921c", "#975f1a"], "teinte": "#f59a0a", "force": 0.45, "metal": 0.5, "rugosite": 0.28 },
+    "acier": { "couleurs": ["#77726d", "#8a8580"], "teinte": "#b9bcc2", "force": 0.6, "metal": 1, "rugosite": 0.32 },
+    "noir": { "metal": 0, "rugosite": 0.55, "couleurs": ["#272421", "#0c0b0a", "#3d3935"] }
   }
 }

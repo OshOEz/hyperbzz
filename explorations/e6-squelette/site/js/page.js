@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { abs, color, min, mix, positionGeometry, smoothstep, step, texture, vec2 } from 'three/tsl';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MAPS, Rig } from './rig.js';
 import { POSES } from './poses.js';
 import { addProps, addWings, beatWings } from './gear.js';
+import { finish } from './metal.js';
 
 const $ = (id) => document.getElementById(id), stage = $('stage');
 const say = (text) => { $('status').textContent = text; };
@@ -27,6 +28,8 @@ scene.background = new THREE.Color(0xb8a2ea);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6);
 sun.position.set(1.5, 3, 2.5);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6fc9, 2.2), sun);
+// Metal needs a room to reflect. Only the robots get it: on the whole scene it would brighten the bees.
+const room = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const ground = new THREE.Mesh(new THREE.CircleGeometry(0.62, 64), new THREE.MeshBasicMaterial({ color: 0x9d84d6 }));
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.24, 40), new THREE.MeshBasicMaterial({ color: 0x5b3f9b, transparent: true, depthWrite: false }));
 ground.rotation.x = shadow.rotation.x = -Math.PI / 2;
@@ -43,23 +46,6 @@ loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(); 
 let bee = null, pose = 'surplace', since = 0, clock = 0, frozen = false, frames = 0, loading = 0;
 const wish = { speed: 0.55, wind: 0.5 };
 
-/** Lights zones of the rest pose, each given as a convex outline in (|x|, y): emissive node, no texture and no extra mesh. */
-function glowing(material, zones) {
-  const lit = new THREE.MeshStandardNodeMaterial({ map: material.map, roughness: material.roughness, metalness: material.metalness, side: material.side });
-  const p = vec2(abs(positionGeometry.x), positionGeometry.y); // the attribute itself: skinning moves positionLocal, not this
-  const lights = zones.map(({ shape, back, rim, core, intensity, fade = 0.013 }) => {
-    const inside = shape.map(([x, y], i) => {
-      const [nx, ny] = shape[(i + 1) % shape.length], long = Math.hypot(nx - x, ny - y);
-      return p.sub(vec2(x, y)).dot(vec2((y - ny) / long, (nx - x) / long)); // distance to the edge, positive inside
-    });
-    const depth = inside.reduce((a, b) => min(a, b)), mask = smoothstep(0, 0.003, depth).mul(step(back, positionGeometry.z));
-    return { mask, light: mix(color(rim), color(core), smoothstep(0.003, fade, depth)).mul(intensity).mul(mask) };
-  });
-  lit.colorNode = lights.reduce((c, { mask }) => c.mul(mask.oneMinus()), texture(material.map)); // no sunlight on a lit zone: it would wash its colour out
-  lit.emissiveNode = lights.map(({ light }) => light).reduce((a, b) => a.add(b));
-  return lit;
-}
-
 async function build(id, skeleton) {
   // Meshy's skeleton may not be republished: it is read from outside site/, so only a local server of the parent folder has it.
   const file = skeleton === 'meshy' ? '../bruts/allege-rig-meshy-r3a-athlete.glb' : `modeles/${id}.glb`;
@@ -69,7 +55,7 @@ async function build(id, skeleton) {
   skin.frustumCulled = false; // its bounds are those of the rest pose
   if (id.includes('facettes')) skin.material.flatShading = true;
 
-  if (info.glow) skin.material = glowing(skin.material, [info.glow].flat());
+  if (info.finitions) skin.material = Object.assign(finish(skin.material, info.finitions, [info.glow].flat()), { envMap: room, envMapIntensity: 0.35 });
 
   const roleOf = new Map(Object.entries(rig.roles).flatMap(([role, bones]) => bones.map(({ bone }) => [bone, role])));
   const boneRole = skin.skeleton.bones.map((bone) => { let b = bone; while (b && !roleOf.has(b)) b = b.parent; return roleOf.get(b); });

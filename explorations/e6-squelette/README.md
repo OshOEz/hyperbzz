@@ -62,6 +62,8 @@ Dans le JSON, l'unité est celle du modèle, haut de 1 environ, pieds à y = 0, 
 | `limits` | facultatif : butée d'une articulation vers l'avant, en radians |
 | `follow` | facultatif : plaque qui prend une part (`share`) de la rotation d'un autre os (`bone`), jusqu'à `most` radians |
 | `glow` | facultatif : zone lumineuse, contour convexe en (abs(x), y), profondeur minimale `back`, couleurs `rim` et `core`, `intensity`, largeur du dégradé `fade` ; une liste pour plusieurs zones |
+| `finitions` | facultatif : le métal, même forme que dans l'atelier |
+| `glow[].verre` | facultatif, de 0 à 1 : la zone devient du verre, avec un dégradé rond et un reflet |
 
 ## Voir la page
 
