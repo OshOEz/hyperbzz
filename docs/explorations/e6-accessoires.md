@@ -3,8 +3,9 @@
 Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
 2026-12-26 au matin, puis dit oui à leur 3D : les images et les 57 modèles 3D sont faits. Il les
-a validés l'après-midi. Une sixième armure, « Méca », est en cours, en images seulement. Un pack aux
-couleurs de Nobori Partners, décidé par OshOEz, s'y ajoute hors catalogue. Le reste n'est pas lancé.
+a validés l'après-midi, sans reprise, et garde les cinq armures. Deux armures s'y ajoutent : « Méca »,
+un robot entier en 3D, à la taille encore à choisir, et « Exo », en images. Un pack aux couleurs de
+Nobori Partners, décidé par OshOEz, s'y ajoute hors catalogue. Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
@@ -424,10 +425,14 @@ Toutes par le code, lot 3. Meshy ne fait pas d'effets : la difficulté est sans 
 | `beetle` | Scarabée | Beetle | Gros dômes lisses vert émeraude, silhouette de char d'assaut miniature. La plus massive |
 | `tinkerer` | Bricolo | Tinkerer | Ustensiles de cuisine recyclés, assemblés avec un sérieux total. La plus drôle |
 
-**Un sixième ensemble est en cours**, demandé par OshOEz le 2026-12-26 : `mecha`, « Méca » / “Mecha”
-(noms choisis par l'agent), un robot anguleux au design original, qui ne reprend ni le dessin, ni les
-couleurs, ni le nom d'une œuvre existante. Ses six pièces, C39 à C44, sont en images ; leur 3D attend
-son oui. Il n'est pas encore compté dans les totaux de ce document.
+**Deux ensembles s'y ajoutent**, au design original : ils ne doivent reprendre ni le dessin, ni les
+couleurs, ni le nom d'une œuvre existante. Leurs noms sont des choix de l'agent. Ils ne sont pas encore
+comptés dans les totaux de ce document.
+
+| Identifiant | Nom français | Nom anglais | Idée visuelle | État au 2026-12-26 |
+|---|---|---|---|---|
+| `mecha` | Méca | Mecha | Un robot de combat anguleux, jaune et noir | Concept A1 choisi par OshOEz. Un robot entier qui remplace l'abeille, pas six pièces (choix de l'agent). En 3D et articulé, hors du dépôt ; taille à choisir par OshOEz : 1,3, 1,5 ou 1,8 fois l'abeille, 1,5 recommandé. Les six pièces grises C39 à C44 sont abandonnées |
+| `exo` | Exo | Exo | Une armure volante à propulseurs, bleu nuit et or miel | Concept E1 choisi par OshOEz. Six pièces en images, C45 à C50 ; leur 3D attend son oui, environ 90 crédits |
 
 L'armure remplace les accessoires portés aux mêmes ancres, le temps du combat.
 
@@ -560,7 +565,7 @@ avant chaque lot.
 
 Mesuré sur les images du lot 1 : 6 objets repris sur 20, soit 30 %. Les images ont coûté 104
 crédits, au lieu de 92 avec 15 % de reprises. En 3D, une seule reprise pour les 57 modèles du
-lot 1 et du combat. Solde après ces deux lots : 1 930 crédits ; il a baissé depuis, à relire.
+lot 1 et du combat. Solde après ces deux lots : 1 930 crédits ; 1 722 après les armures Méca et Exo.
 
 ### Lot 0 : les six objets
 
@@ -612,6 +617,8 @@ Un objet raté deux fois passe au code. **Résultat : réussi**, six sur six au 
 Liste acceptée par OshOEz le 2026-12-26.
 
 Casquette à visière, bob, bonnet à pompon, couronne de miel, casque de scooter rétro, casque de vélo, lunettes d'aviateur, casque audio, écharpe en grosse maille, jetpack à deux réacteurs, pot de miel, manette de jeu, baskets montantes, chaussures de course, doudoune sans manches, skateboard, planche de surf, béret, baguette de pain, bonnet de nuit.
+
+La baguette est brandie dans le poing, à sa grosseur d'origine : pose 3, choisie par OshOEz le 2026-12-26.
 
 ### Hors catalogue : le pack aux couleurs de Nobori Partners
 

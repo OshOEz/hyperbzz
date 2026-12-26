@@ -9,11 +9,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; une sixième armure, « Méca », est en images |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; deux armures de plus, « Méca » en 3D et « Exo » en images, attendent ses réponses |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; la sixième armure est en images |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; les armures Méca et Exo s'y ajoutent |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, est construit et vérifié sur ordinateur ; il reste à le mesurer sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -33,9 +33,9 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. Elle est poussée, avec la
-  commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
-  ouverte. Rien ne va sur `main`.
+- La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
+  2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
+  séparés par sujet, avec une nouvelle PR vers `dev`. Rien ne va sur `main`.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
   texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
@@ -45,6 +45,8 @@ terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
   bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision
   d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de
   l'agent. Le coût est dans les pixels, pas dans les triangles : seul le téléphone dira s'il passe.
+- L'armure Méca, en 3D, et les images de l'armure Exo sont encore hors du dépôt, dans
+  `explorations/e6-atelier/bruts/meca/` et `bruts/exo/` : elles n'existent que sur cette machine.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -69,12 +71,18 @@ sections 4 et 7 :
 
 1. Les 3D du lot 1 et du combat sont validées, les cinq armures sont gardées. Les sept modèles
    « moyens » ne sont pas repris.
-2. La baguette devait être mieux réglée : c'est fait, elle est tenue dans le poing.
+2. La baguette est brandie dans le poing, à sa grosseur d'origine : c'est la pose 3, qu'il a choisie
+   après avoir refusé un réglage qui l'amincissait.
 3. Le pack aux couleurs de Nobori Partners entre dans le dépôt public. Son sigle est une marque, hors
    CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise, par une
    preuve d'appartenance à concevoir : rien n'est construit.
-4. Une sixième armure, entièrement « méca », sur le concept A. Le design est original : il ne reprend
-   ni le dessin, ni les couleurs, ni le nom d'une œuvre existante.
+4. Une sixième armure, « full méca », sur le concept A1, agrandie pour rester élancée. L'agent en a fait
+   un robot entier qui remplace l'abeille (choix de l'agent). Les six pièces grises du premier essai
+   sont abandonnées.
+5. Une septième armure, « Exo », volante, à propulseurs, sur le concept E1.
+
+Règle pour les deux : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
+d'une œuvre existante.
 
 ## Prochaine action
 
@@ -87,12 +95,16 @@ possible, la refaire sur un téléphone Android ou plus ancien, avec la
 [page E1](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
-**Ensuite, il donne son avis sur les images de l'armure Méca** : la 3D de ses six pièces attend son
-oui. Le détail est en section 7 de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
+**Ensuite, deux réponses sur les armures**, une à la fois. Le détail est en section 7 de la
+[conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) :
+
+1. la taille du robot Méca, 1,3, 1,5 ou 1,8 fois l'abeille (l'agent recommande 1,5) ;
+2. son oui ou non à la 3D des six pièces de l'armure Exo, environ 90 crédits.
 
 Pour l'agent :
 
-1. montrer à OshOEz les images de l'armure Méca ;
+1. une fois la taille choisie, corriger les défauts connus du robot Méca et le faire entrer au dépôt,
+   avec la copie modifiée de `squeletter.mjs` ;
 2. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
    puis « Comparer ») ; l'exploration E7 a montré que la référence est elle-même semi-réaliste ;
 3. essayer les accessoires et une armure sur l'abeille en mouvement ;
@@ -290,9 +302,8 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde du 2026-12-26 : 1 930 crédits après la 3D du lot 1 et du combat, 1 894 après les concepts de
-  l'armure Méca, 1 836 d'après le journal de la passe suivante : à relire. Il était de 3 175 en fin
-  de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
+- Dernier solde lu, le 2026-12-26 : 1 722 crédits, après les images de l'armure Exo. Il était de 3 175
+  en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
