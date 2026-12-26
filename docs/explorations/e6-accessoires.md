@@ -4,8 +4,9 @@ Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 su
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
 2026-12-26 au matin, puis dit oui à leur 3D : les images et les 57 modèles 3D sont faits. Il les
 a validés l'après-midi, sans reprise, et garde les cinq armures. Deux armures s'y ajoutent : « Méca »,
-un robot entier en 3D, à 1,5 fois la taille de l'abeille, et « Exo », dont la 3D est lancée. Un pack aux couleurs de
-Nobori Partners, décidé par OshOEz, s'y ajoute hors catalogue. Le reste n'est pas lancé.
+un robot entier, et « Exo », une armure volante en corps entier, validés à 1,5 fois la taille de
+l'abeille. Un pack aux couleurs de Nobori Partners, décidé par OshOEz, s'y ajoute hors catalogue.
+Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
@@ -26,6 +27,12 @@ combat ajoute 38 modèles Meshy. Le tout est estimé à 2 898 crédits, lot 0 
 
 **Décidé par OshOEz le 2026-12-26** : le look est le jouet lisse ; le lot 1 et le combat
 sont lancés. Deux questions restent, en section 7.
+
+**Décidé par OshOEz le 2026-12-26, avec les [règles du jeu](../superpowers/specs/2026-12-26-hyperbzz-regles-design.md)** :
+les accessoires et les armures sont du butin, trouvé en combat et au bord du chemin, et les 200
+accessoires sont annoncés à l'ouverture. Il en reste **175 à fabriquer** : 63 par Meshy (lot 2) et 112
+par le code (lot 3). Meshy est déconnecté depuis le changement de compte : les 63 attendent qu'il soit
+rebranché.
 
 **Marques** : « Mac » et « AirPods » sont des marques, et le dépôt est public. L'ordinateur
 devient l'« Ordi-ruche » (`hivetop`), les écouteurs deviennent les « Bourdons »
@@ -403,6 +410,10 @@ Toutes par le code, lot 3. Meshy ne fait pas d'effets : la difficulté est sans 
 
 ### Idées de déblocage (propositions, rien n'est décidé)
 
+Ces idées datent d'avant les règles du jeu. OshOEz a décidé depuis que les accessoires sont du butin ;
+où tombe chaque famille est proposé par l'agent dans les
+[règles](../superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 9.2.
+
 | Famille | Idée |
 |---|---|
 | Lot 1 | Disponible dès la création de l'abeille |
@@ -431,10 +442,15 @@ comptés dans les totaux de ce document.
 
 | Identifiant | Nom français | Nom anglais | Idée visuelle | État au 2026-12-26 |
 |---|---|---|---|---|
-| `mecha` | Méca | Mecha | Un robot de combat anguleux, jaune et noir | Concept A1 choisi par OshOEz. Un robot entier qui remplace l'abeille, pas six pièces (choix de l'agent). En 3D et articulé, hors du dépôt ; taille choisie par OshOEz : 1,5 fois l'abeille. Les six pièces grises C39 à C44 sont abandonnées |
-| `exo` | Exo | Exo | Une armure volante à propulseurs, bleu nuit et or miel | Concept E1 choisi par OshOEz. Images des six pièces, C45 à C50, validées par lui ; leur 3D est lancée, environ 90 crédits |
+| `mecha` | Méca | Mecha | Un robot de combat anguleux, jaune et noir | Concept A1 choisi par OshOEz. Un robot entier qui remplace l'abeille, pas six pièces (choix de l'agent). En 3D et articulé, dans le dépôt ; taille choisie par OshOEz : 1,5 fois l'abeille. Les six pièces grises C39 à C44 sont abandonnées |
+| `exo` | Exo | Exo | Une armure volante à propulseurs, bleu nuit et or miel | Concept F1 choisi par OshOEz : un corps entier, comme le Méca, articulé et validé à 1,5 fois l'abeille. Les six pièces C45 à C50, faites en 3D sur le concept E1, sont trop rondes à son goût ; elles restent au dépôt |
 
-L'armure remplace les accessoires portés aux mêmes ancres, le temps du combat.
+L'armure remplace les accessoires portés aux mêmes ancres. Elle se porte en combat, et aussi en route et
+au Rucher, puisqu'elle est du butin (règles du jeu, section 9.3).
+
+Les six armures en pièces, le Méca et l'Exo ont un rendu métallique, validé par OshOEz le 2026-12-26 et
+fait par le code, sans texture de plus. Détail : section 7 de la
+[conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 
 ### Les pièces, communes aux cinq ensembles
 
@@ -565,7 +581,8 @@ avant chaque lot.
 
 Mesuré sur les images du lot 1 : 6 objets repris sur 20, soit 30 %. Les images ont coûté 104
 crédits, au lieu de 92 avec 15 % de reprises. En 3D, une seule reprise pour les 57 modèles du
-lot 1 et du combat. Solde après ces deux lots : 1 930 crédits ; 1 722 après les armures Méca et Exo.
+lot 1 et du combat. Solde après ces deux lots : 1 930 crédits ; 1 594 après les
+armures Méca et Exo, dernier solde lu.
 
 ### Lot 0 : les six objets
 
@@ -624,7 +641,8 @@ La baguette est brandie dans le poing, à sa grosseur d'origine : pose 3, choisi
 
 Décidé par OshOEz le 2026-12-26 : une casquette et un pull noirs, au sigle posé par le code. Ils sont
 dans le dépôt et ne sont pas comptés dans les 200 accessoires. Plus tard, ce pack sera réservé aux
-abeilles des membres de cette entreprise et se débloquera par une preuve d'appartenance, à concevoir.
+abeilles des membres de cette entreprise et se débloquera par un sceau à usage unique (OshOEz) ; rien n'est
+construit.
 
 ### Lot 1 : à compléter par le code
 

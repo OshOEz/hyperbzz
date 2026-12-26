@@ -9,11 +9,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés |
-| 4. Règles du jeu | [Proposition écrite](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), « Elle vole sans toi », corrigée après une relecture. **Rien n'est décidé** : OshOEz valide tout, sur une page de revue à cocher |
-| 5. Première tranche jouable près de Valensole | À faire, après la validation des règles et un plan d'exécution |
+| 3. Explorations E1 à E8, et E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : proposée, à valider par OshOEz |
+| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». **Deux questions restent** ; les choix de l'agent y sont marqués |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le plan de construction reste à écrire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
+| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot en déplacement automatique, le combat complet ensuite. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est en cours |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -30,8 +30,8 @@ Les pages sont privées, visibles d'OshOEz seul.
 | [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y |
 | [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/W7NZqb61AwFDJqMC5ez842 |
 | [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj |
-| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : la proposition, à cocher | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
-| Plan et avancement, page datée : elle dit encore l'Exo « en cours » et les règles « à faire » | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
+| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : ses décisions, et les questions qui restent | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
+| Plan et avancement | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
 
 ### Où est le travail
 
@@ -50,11 +50,11 @@ Les pages sont privées, visibles d'OshOEz seul.
 - Le robot Méca et l'Exo en corps entier (F1, 8 366 triangles) sont dans
   `explorations/e6-squelette/`, avec le squelette maison. Les six pièces de l'Exo restent dans
   l'atelier E6, avec les cinq autres armures.
-- **Un rendu métallique attend le oui d'OshOEz** avant d'entrer dans les fichiers suivis. Il vaut pour
-  les six armures en pièces, le Méca et l'Exo F1. Le code le fait seul, sans texture de plus : palette
-  lookup en TSL sur la couleur peinte, et clearcoat. Il est prêt hors du dépôt, dans
-  `explorations/e6-atelier/bruts/exo/3d/metal-tout/`, qui n'existe que sur cette machine ; son
-  `LISEZ-MOI.md` dit comment le reporter. Non vérifié sur téléphone ni dans le décor du jeu.
+- **Le rendu métallique est dans le dépôt** (`2f097f9`), validé par OshOEz, pour les six armures en
+  pièces, le Méca et l'Exo F1. Le code le fait seul, sans texture de plus : palette lookup en TSL sur la
+  couleur peinte, et clearcoat, dans `metal.js` (une copie identique par page : atelier et squelette).
+  Les deux pages privées sont à jour. Défaut restant, sur l'Exo F1 : l'arrière du casque reste acier,
+  avec une limite irrégulière sur la tempe.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -83,7 +83,7 @@ sections 4 et 7 :
    après avoir refusé un réglage qui l'amincissait.
 3. Le pack aux couleurs de Nobori Partners entre dans le dépôt public. Son sigle est une marque, hors
    CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise, par une
-   preuve d'appartenance à concevoir : rien n'est construit.
+   preuve d'appartenance : un sceau à usage unique, décidé depuis. Rien n'est construit.
 4. Une sixième armure, « full méca », sur le concept A1, à 1,5 fois l'abeille. L'agent en a fait
    un robot entier qui remplace l'abeille (choix de l'agent). Les six pièces grises du premier essai
    sont abandonnées.
@@ -101,16 +101,44 @@ sections 4 et 7 :
 Règle pour le Méca et l'Exo : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
 d'une œuvre existante.
 
+## Décisions du 2026-12-26 (règles du jeu et métal)
+
+Toutes d'OshOEz. La liste complète est dans la section 4 du
+[document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), le détail
+dans les [règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md).
+
+1. **Le voyage.** L'abeille vole sans le joueur. Au coucher du soleil, elle se pose seule. Le
+   matin, elle ne repart que s'il se reconnecte ; s'il revient plus tard, elle repart à ce moment-là et le
+   temps est perdu. À Valensole, elle sort du tube et il la pilote en vol libre. La lavande est toujours
+   violette, le pot reste simple pour le moment.
+2. **Les rencontres.** Les combats sont sur le chemin. Ils n'apparaissent que quand le joueur regarde, et
+   pas à chaque fois : il n'y a ni lieu fixe, ni combat manqué. Armures et accessoires sont du butin. Pas de
+   bouton pour accélérer : des boosts se gagnent dans des mini-jeux entre amis en ligne, dont une course
+   où l'on souffle dans le micro. Elle se court dans un stade : départ à 0 km/h, le souffle donne de la
+   vitesse, et l'abeille a de l'inertie. Le duo de tenues est décidé : casquettes et salopettes de
+   plombier, une rouge et une verte, sans emblème ni nom de personnage.
+3. **Les joueurs.** Pseudo libre, classement entre tous, étiquette visible de tous, 200 accessoires
+   annoncés à l'ouverture. Séries quotidiennes possibles, notifications à décider.
+4. **Trois changements au cadrage.** Un numéro secret garde une ruchée et non une seule abeille ; le temps
+   réel est ouvert pour les mini-jeux ; le premier chantier est la ligne depuis Lyon.
+5. **Le rendu métallique** des armures : oui.
+
+**Principe fixé par OshOEz : le jeu ne refuse rien par principe.** Présente chaque option avec son coût ;
+il décide.
+
+**Ce que l'annonce des 200 accessoires engage** : 175 restent à fabriquer, 63 par Meshy (lot 2, 1 260 à
+1 449 crédits estimés) et 112 par le code. Les 63 attendent que Meshy soit rebranché ;
+OshOEz le fera plus tard.
+
 ## Prochaine action
 
-**OshOEz coche la [page des règles du jeu](https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8).** Rien
-ne se construit avant. Deux questions restent à lui seul, sans recommandation : par quoi commencer à
-construire (n° 23) et le téléphone le plus ancien visé (n° 1).
+**OshOEz répond aux deux questions qui restent, sur la
+[page des règles du jeu](https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8).** Ce sont R1 et R2,
+ci-dessous.
 
-**Ensuite, l'agent écrit le plan d'exécution** de la première tranche, à partir des règles validées.
+**Ensuite, l'agent écrit le plan de construction** de la ligne depuis Lyon.
 
-OshOEz a aussi deux réponses à donner, sans urgence : son oui ou non au rendu métallique, et la fusion
-de la PR #4.
+Sans urgence, OshOEz a aussi à dire oui ou non à l'exploration E10 et à la fusion de la PR #4.
 
 Pour l'agent, en attendant :
 
@@ -127,18 +155,36 @@ Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a dema
 Rangées par ce qu'elles bloquent, le plus urgent d'abord. Les recommandations sont des choix
 de l'agent. Le détail est dans le document cité, pas ici.
 
-La [proposition de règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) prend position sur
-les questions 2, 3, 4, 9, 12, 13, 14, 16, 20 et 21 (sa section 19). Elles restent ouvertes tant
-qu'OshOEz ne l'a pas validée.
+Les numéros ne changent pas : d'autres documents les citent. Tranchées par les règles du jeu, le
+2026-12-26, et retirées des tableaux :
 
-### Elles bloquent les règles et la première tranche
+- **2** : pas de haltes (OshOEz). Dire au joueur que l'endurance est inventée, dans une fiche « vrai ou
+  faux », est un choix de l'agent ;
+- **3** : l'abeille se pose au coucher du soleil (OshOEz) ;
+- **20** : les adversaires sont sur le chemin (OshOEz) : des frelons, puis leur Reine (choix de
+  l'agent) ;
+- **21** : un sceau à usage unique débloque le pack (OshOEz) ;
+- **23** : on commence par la ligne depuis Lyon (OshOEz).
+
+Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont
+des choix de l'agent, OshOEz ne les a pas tranchées.
+
+### Les deux questions des règles
+
+Les options et leur coût sont dans les
+[règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 19.
+
+| # | Question | Options |
+|---|---|---|
+| R1 | Quelle forme a un boost ? | Un départ seul à l'aube ; du vent dans le dos ; du vol après le coucher ; les trois |
+| R2 | Le vol libre de Valensole vient-il avant ou après le combat complet ? | Les commandes de vol d'abord ; ou avec le combat complet |
+
+### Elles touchent le premier chantier
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Le banc E1 passe sur un iPhone récent ; mesurer un appareil plus ancien avant de répondre | [E1](explorations/e1-rendu.md) |
-| 2 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | [E5](explorations/e5-vitesse-abeille.md), section 12 |
-| 3 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | [E4](explorations/e4-meteo.md), section 6 |
-| 4 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
+| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus. **Reportée par OshOEz le 2026-12-26** : ne la repose pas tout de suite | Le banc E1 passe sur un iPhone récent ; mesurer un appareil plus ancien avant de répondre | [E1](explorations/e1-rendu.md) |
+| 4 | Le jeu aura-t-il de la publicité, un abonnement ou des achats ? Rien n'est écarté. L'accès gratuit à la météo suppose un usage non commercial ; les dons restent permis | Sans, tant que l'accès gratuit à la météo suffit | [E4](explorations/e4-meteo.md), sections 3 et 13 |
 | 5 | La forme du tronçon : 2 km de large, arbres des bois plantés par le moteur, arbres isolés tirés du LiDAR plutôt que de la carte CoSIA ? | Oui aux trois ; là où le LiDAR manque, il faudra une autre source | [E3](explorations/e3-poids-troncon.md), section 9 |
 | 6 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
 | 7 | Au bord du tronçon : un relief nu au-delà, ou un brouillard plus proche qui le cache ? | Ni l'un ni l'autre : charger les tronçons voisins, ce que le jeu fera de toute façon | [Assemblage](explorations/assemblage-valensole.md), section 10 |
@@ -151,30 +197,24 @@ qu'OshOEz ne l'a pas validée.
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
-| 23 | Par quoi commence-t-on à construire : le temps accéléré sur le tronçon existant, un voyage fantôme en vrai temps, ou la ligne depuis Lyon ? | Aucune : c'est à OshOEz | [Règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 18 |
-
-Les autres points que la section 9 des orientations renvoie à l'étape des règles (actions du joueur,
-stats, déblocages, arrivée et saison de la lavande) ont une réponse dans la proposition de règles, non
-validée elle aussi.
 
 ### Elles attendent les extensions
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 16 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
+| 16 | Que voit un inconnu du départ d'une abeille, pendant le vol ? Après l'arrivée, l'étiquette est visible de tous (OshOEz), et sa distance et sa durée trahissent la commune dans 89 % des cas | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
 | 17 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
 | 18 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
 | 19 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
-| 20 | Contre qui se bat-on, dans le mode combat ? | L'ordinateur d'abord, puis l'abeille d'un ami | Orientations, section 6.7 |
-| 21 | Comment prouver qu'un joueur est membre de Nobori Partners, pour débloquer le pack, sans compte ni donnée personnelle ? | Aucune : à concevoir | Orientations, section 9 |
+| 24 | Un compte classique s'ajoute-t-il au numéro secret ? | Aucune : le numéro secret reste la décision en cours | Orientations, sections 4 et 9 |
 
 ## Ce que les résultats remettent en cause
 
-Le vent et l'abeille ronde sont tranchés depuis le 2026-12-26 au matin. Le reste ne l'est pas ;
+Le vent, l'abeille ronde et le point 1 sont tranchés depuis le 2026-12-26. Le reste ne l'est pas ;
 le document d'orientations porte une note à côté des trois premiers points :
 
 1. **La durée de « plusieurs jours »** : en juin, Lyon → Valensole tient dans une journée et
-   Paris → Valensole ne compte qu'une nuit (E5).
+   Paris → Valensole ne compte qu'une nuit (E5). Tranché le 2026-12-26 : on n'ajoute rien (OshOEz).
 2. **Cacher le tracé du raccordement ne suffit pas** : le point de jonction et la distance
    parcourue désignent une seule commune dans 89 % des cas (E8).
 3. **« Tout vient de l'IGN »** : la lavande demande le registre parcellaire (ASP et IGN), les
@@ -204,7 +244,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   À 6,00 Mpx, la passe 2 coûte donc plus cher que la passe 1 ; la cause n'est pas établie. La passe 1
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
-- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier.
+- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt attend
+  E9 ; le micro et le temps réel entre deux téléphones attendent E10.
+- **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
@@ -225,9 +267,10 @@ Chaque document d'exploration a sa propre liste, plus complète.
   sur une page de revue où il coche ses réponses.
 - Les explorations ont été menées par des sous-agents dans la nuit du 2026-12-26, chacune avec
   son document de résultat.
-- La proposition de règles a suivi le même chemin : écrite par un agent, relue par un agent tiers jouant
-  le constructeur, corrigée, puis mise sur une page à cocher. Étape suivante : sa validation par OshOEz,
-  puis un plan d'exécution pour la première tranche, avant tout code du jeu.
+- Les règles du jeu ont suivi le même chemin : écrites par un agent, relues par un agent tiers jouant
+  le constructeur, corrigées, mises sur une page à cocher, puis réécrites d'après les réponses d'OshOEz.
+  Étape suivante : ses deux dernières réponses, puis un plan de construction pour la ligne depuis Lyon,
+  avant tout code du jeu.
 
 ## Ce que la conception a appris
 
@@ -331,7 +374,7 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt. **Il est déconnecté depuis le changement de compte** : aucune génération n'est
-  possible tant qu'il n'est pas rebranché (OAuth).
+  possible tant qu'il n'est pas rebranché (OAuth), donc pas les 63 accessoires du lot 2.
 - Dernier solde lu, le 2026-12-26 : 1 594 crédits, après l'Exo en corps entier (20 crédits). Il était de
   3 175 en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
