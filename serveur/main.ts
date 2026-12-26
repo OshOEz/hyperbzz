@@ -19,10 +19,10 @@ if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and
 if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
 
-const start = Date.now(), now = () => Math.floor(start + (Date.now() - start) * Number(speed || 1));
+const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
 const line: Line = JSON.parse(readFileSync(join(import.meta.dirname, '../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
-const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, random: Math.random, line });
+const store = openStore(db || 'hyperbzz.sqlite'), world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
 const server = createHttp({ store, world, pepper, now }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));

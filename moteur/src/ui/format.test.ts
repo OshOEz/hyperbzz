@@ -5,7 +5,7 @@ import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { clock, coordinates, duration, over, skyOf, speedSum, windSide } from './format.ts';
+import { clock, coordinates, days, duration, over, skyOf, speedSum, windSide } from './format.ts';
 
 test('hours are French hours anywhere', () => assert.equal(clock(Date.parse('2026-06-21T19:08Z'), 'fr'), '21 h 08'));
 test('hours in winter, in the morning, at midnight and in English', () => {
@@ -22,6 +22,11 @@ test('a duration in hours and minutes, never negative', () => {
   assert.equal(duration(2 * HOUR + 5 * MINUTE), '2 h 05');
   assert.equal(duration(12 * MINUTE), '12 min');
   assert.equal(duration(-HOUR), '0 min');
+});
+test('days are those of the French calendar, the first and the last included', () => {
+  assert.equal(days(Date.parse('2026-06-21T06:00Z'), Date.parse('2026-06-21T19:00Z')), 1);
+  assert.equal(days(Date.parse('2026-06-21T21:59Z'), Date.parse('2026-06-21T22:01Z')), 2); // midnight in Paris
+  assert.equal(days(Date.parse('2026-10-24T08:00Z'), Date.parse('2026-10-26T07:00Z')), 3); // the clocks change in between
 });
 test('the side the wind comes from, for a bee that flies south', () => {
   const wind = (windFrom: number, windSpeed = 20) => windSide({ ...CALM, windSpeed, windFrom }, 180);

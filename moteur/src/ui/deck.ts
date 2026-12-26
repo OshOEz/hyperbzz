@@ -28,9 +28,22 @@ const value = (name: string, inside: string) => `<button type="button" class="va
 /** `weather`: where she is. `stagesLeft`: as `forecast` gives it, so for a resting bee the stages after the one she would start now. */
 export type Outlook = { weather: Weather; stagesLeft: number };
 
+/** What the deck writes of her journey: her speed, taken apart, what is left in kilometres and in stages, and the sun. */
+export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, stagesLeft: number, localNow: number): Record<'sum' | 'total' | 'left' | 'stages' | 'sun', string> {
+  const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0'), stages = stagesLeft + (flight.phase === 'resting' ? 1 : 0);
+  return {
+    sum: flying ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
+    total: say('deck.speed', { speed: flying ? total : 0 }),
+    left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
+    stages: there ? say('deck.there') : stages === 0 ? say('deck.today') : stages === 1 ? say('deck.stage') : say('deck.stages', { count: stages }),
+    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(stagesLeft ? 'deck.lands' : 'deck.arrives', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
+  };
+}
+
 /** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. */
 export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; show(reading: Reading, outlook: Outlook, localNow: number): void } {
-  const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0');
+  const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
@@ -57,14 +70,13 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   return {
     band,
     show(reading, { weather, stagesLeft }, localNow) {
-      const { flight, speed, landsAt } = reading, now = serverTime(reading, localNow), s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
-      const { name, department } = communeAt(communes, s), above = over(name!, lang), flying = flight.phase === 'flying', there = flight.phase === 'arrived';
+      const { flight } = reading, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
+      const { name, department } = communeAt(communes, s), above = over(name!, lang), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);
       setOver(say(above.key)); setCommune(above.name); setDepartment(say('deck.department', { name: say(`department.${department}`) }));
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
 
-      const { base, wind, total } = speedSum(speed), side = windSide(weather, heading);
-      setSum(flying ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '');
-      setTotal(say('deck.speed', { speed: flying ? total : 0 }));
+      const side = windSide(weather, heading);
+      setSum(words.sum); setTotal(words.total);
       setWind(side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: whole(weather.windSpeed) }));
       // The top of the rose is ahead of her, not north (E11, section 4): the card turns, and its letters stay upright.
       const degrees = Math.round(heading);
@@ -74,14 +86,12 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       }
       turnWind(`rotate(${Math.round(weather.windFrom + 180 - heading)})`); hideWind(side === 'none' ? 'hidden' : 'visible');
 
-      const left = whole((line.length - s) / 1000), stages = stagesLeft + (flight.phase === 'resting' ? 1 : 0);
-      setMarker(left); setLeft(say('deck.left', { km: left }));
-      setStages(there ? say('deck.there') : stages === 0 ? say('deck.today') : stages === 1 ? say('deck.stage') : say('deck.stages', { count: stages }));
+      setMarker(words.left); setLeft(say('deck.left', { km: words.left })); setStages(words.stages);
 
       const sky = skyOf(weather.code);
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
-      setSun(there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(stagesLeft ? 'deck.lands' : 'deck.arrives', { time: unbroken(duration(landsAt - now)) }) : say('deck.rests'));
+      setSun(words.sun);
       setEnergy(say('deck.energy', { energy: whole(flight.energy) })); spend(`width:${100 - flight.energy}%`);
     },
   };

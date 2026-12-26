@@ -55,19 +55,24 @@ function limiter(now: () => number): (request: IncomingMessage) => void {
 }
 
 export function createHttp({ store, world, pepper, now }: { store: Store; world: World; pepper: string; now: () => number }): Server {
-  const countHive = limiter(now), countGuess = limiter(now);
+  const countHive = limiter(now), countGuess = limiter(now), countSister = limiter(now);
 
-  /** The player behind the cookie. */
-  function player(request: IncomingMessage): { secret: string; hive: number } {
+  /** The player behind the cookie, null without one. */
+  function known(request: IncomingMessage): { secret: string; hive: number } | null {
     const cookie = request.headers.cookie?.split(/; */).find(pair => pair.startsWith('hive='))?.slice('hive='.length);
     const secret = readCookie(cookie ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
-    if (secret === null || hive === undefined) throw new Refused(401, 'no-hive');
-    return { secret, hive };
+    return secret === null || hive === undefined ? null : { secret, hive };
+  }
+  function player(request: IncomingMessage): { secret: string; hive: number } {
+    const found = known(request);
+    if (!found) throw new Refused(401, 'no-hive');
+    return found;
   }
 
   const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
     ['POST /api/hive', async request => {
-      const pseudo = readPseudo((await readJson(request)).pseudo), secret = newSecret();
+      const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
+      if (replace !== true && known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
       countHive(request);
       world.create(secretHash(secret, pepper), pseudo);
       return { status: 201, body: { secret }, cookie: secret };
@@ -84,6 +89,12 @@ export function createHttp({ store, world, pepper, now }: { store: Store; world:
     ['POST /api/wake', async request => {
       const state = await world.wake(player(request).hive);
       return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
+    }],
+    ['POST /api/sister', async request => {
+      const { hive } = player(request);
+      countSister(request);
+      const { sent, state } = await world.sister(hive);
+      return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
   ]);
 

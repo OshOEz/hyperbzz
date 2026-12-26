@@ -1,6 +1,6 @@
 // The journeys: brings a bee up to the present from the weather of her cells, and wakes her.
 import type { State } from '../commun/api.ts';
-import { advance, forecast, lostKm, wake, type WeatherLookup } from '../commun/flight.ts';
+import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
 import { pointAt, type Line } from '../commun/line.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
@@ -15,13 +15,16 @@ export interface World {
   state(hiveId: number): Promise<State>;
   /** She takes off, unless she already flies, has arrived, or it is night: then nothing changes, and the state says why. */
   wake(hiveId: number): Promise<State>;
+  /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
+  sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
 }
 
 const STEP = 10; // metres between two looks at the cell
 const WIND_HOURS = 48;
+const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, energy: 100 });
 
-/** `random` serves the draws of the next lots. */
-export function createWorld({ store, source, now, line }: { store: Store; source: WeatherSource; now: () => number; random: () => number; line: Line }): World {
+/** `random` serves the draws of the next lots. `pace`: how many times faster than real `now` runs. */
+export function createWorld({ store, source, now, pace = 1, line }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line }): World {
   const weather = weatherCache({ store, source, now });
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
@@ -38,18 +41,19 @@ export function createWorld({ store, source, now, line }: { store: Store; source
     return { ...bee, flight: step.flight };
   }
   function describe(hive: number, t: number): State {
-    const { pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
+    const { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
-      now: t, pseudo, sister, flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, lostKm: lostKm(line, flight, t),
+      now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: store.tookOffAt(id) ?? flight.wokenAt, // the first step has yet to write the event
+      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, lostKm: lostKm(line, flight, t),
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
   }
 
   return {
-    create: (secretHash, pseudo) => store.addHive(secretHash, pseudo, line.version, { phase: 'resting', s: 0, t: now(), stage: 0, wokenAt: null, landing: null, energy: 100 }),
+    create: (secretHash, pseudo) => store.addHive(secretHash, pseudo, line.version, newborn(now())),
     async tick() {
       for (const hive of store.flying()) {
         try {
@@ -67,6 +71,13 @@ export function createWorld({ store, source, now, line }: { store: Store; source
       const t = now(), bee = catchUp(hive, t), woken = wake(line, bee.flight, t);
       if ('flight' in woken) store.save(bee.id, { flight: woken.flight, samples: [], events: [] });
       return describe(hive, t);
+    },
+    async sister(hive) {
+      await load(hive);
+      const t = now(), { sister, flight } = catchUp(hive, t), sent = flight.phase === 'arrived';
+      if (sent) store.addBee(hive, sister + 1, line.version, newborn(t));
+      await load(hive); // the new one is back at the start: the cells of the whole line
+      return { sent, state: describe(hive, now()) };
     },
   };
 }

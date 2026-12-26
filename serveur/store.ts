@@ -55,20 +55,24 @@ export function openStore(file: string) {
     addSample: db.prepare('INSERT INTO sample (bee, t, s, speed, weather) VALUES (?, ?, ?, ?, ?)'),
     samples: db.prepare('SELECT t, s, speed, weather FROM sample WHERE bee = ? ORDER BY t'),
     addEvent: db.prepare('INSERT INTO event (bee, t, kind, s) VALUES (?, ?, ?, ?)'),
+    tookOffAt: db.prepare("SELECT min(t) AS t FROM event WHERE bee = ? AND kind = 'wake'"),
     events: db.prepare('SELECT kind, event.t, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = ? ORDER BY event.t'),
     saveWeather: db.prepare('INSERT OR REPLACE INTO weather (cell, fetched_at, start, hours) VALUES (?, ?, ?, ?)'),
     weather: db.prepare('SELECT cell, fetched_at, start, hours FROM weather'),
   };
   const columns = (f: Flight) => [f.phase, f.s, f.t, f.stage, f.wokenAt, f.landing, f.energy];
+  const addBee = (hive: number, sister: number, lineVersion: number, flight: Flight): void => { sql.addBee.run(hive, sister, lineVersion, ...columns(flight)); };
   const addSample = (bee: number, { t, s, speed, weather }: Sample): void => { sql.addSample.run(bee, t, s, speed, JSON.stringify(weather)); };
 
   return {
     /** A hive and its first bee. Gives the number of the hive. */
     addHive: (secretHash: string, pseudo: string, lineVersion: number, flight: Flight): number => transaction(() => {
       const hive = Number(sql.addHive.run(secretHash, pseudo).lastInsertRowid);
-      sql.addBee.run(hive, 1, lineVersion, ...columns(flight));
+      addBee(hive, 1, lineVersion, flight);
       return hive;
     }),
+    /** The next bee of a hive: `bee` gives her from now on. */
+    addBee,
     hiveOf: (secretHash: string): number | undefined => (sql.hiveOf.get(secretHash) as { id: number } | undefined)?.id,
     bee(hive: number): Bee {
       const row = sql.bee.get(hive) as (Flight & Omit<Bee, 'flight'>) | undefined;
@@ -87,6 +91,7 @@ export function openStore(file: string) {
     addSample,
     samples: (bee: number): Sample[] => sql.samples.all(bee).map(row => ({ ...row, weather: JSON.parse(row.weather as string) }) as Sample),
     events: (hive: number): FlightEvent[] => sql.events.all(hive).map(row => ({ ...row }) as FlightEvent),
+    tookOffAt: (bee: number): number | null => (sql.tookOffAt.get(bee) as { t: number | null }).t,
     /** Replaces what was known of the cell. */
     saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },
     weather: (): { fetchedAt: number; series: WeatherSeries }[] => sql.weather.all().map(row => (

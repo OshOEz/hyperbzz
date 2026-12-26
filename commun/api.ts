@@ -7,6 +7,9 @@ export type State = {
   now: number;
   pseudo: string;                                       // typed by a player: shown through `textContent` only
   sister: number;                                       // her rank in the hive, from 1
+  lineVersion: number;                                  // the line that `flight.s` is measured on: on any other one, she would be elsewhere
+  pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
+  tookOffAt: number | null;                             // her first take-off, null before it
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
   speed: number;                                        // km/h over the ground, 0 when she does not fly
   weather: Weather;                                     // where she is: the one that gives `speed`
