@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km) et 3 (les carreaux des 6 derniers kilomètres) faits sur `feat/ligne-lyon` |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres) et 4 (le moteur au fil du vol) faits sur `feat/ligne-lyon` ; la mesure du lot 4 sur l'iPhone reste à faire |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -20,8 +20,11 @@ L'état de chaque exploration et le lien vers son résultat sont dans le tableau
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
 Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
-`outils/check.mjs`. Sa page dit seulement quel moteur 3D tourne : WebGL2 vérifié sous Chromium sans écran,
-WebGPU pas encore vérifié sur un téléphone. Pour l'ouvrir : `npm ci`, puis `npm run dev`.
+`outils/check.mjs`. Depuis le lot 4, sa page dessine l'abeille en vol sur les 6 derniers kilomètres, avec
+les carreaux chargés au fil du vol. Pour l'ouvrir : `npm ci`, puis `npm run dev`. `?page=mesure` ouvre la
+page de mesure ; `?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
+Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
+sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2 seulement.
 
 Le dossier `explorations/` contient sept essais jetables ; un huitième, `e9-combat/`, est en cours.
 Les pages sont privées, visibles d'OshOEz seul.
@@ -147,19 +150,24 @@ OshOEz le fera plus tard.
 
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
-1. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
+1. ouvrir la page de mesure du moteur (lot 4, à publier par l'agent) et la laisser ouverte 15 minutes : le vol dure
+   14 minutes à 25 km/h, puis 45 secondes à ×20. Toucher ensuite « Copier les mesures » et les coller
+   ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
+   sans rechargement. **À faire avant le lot 6** ;
+2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
    l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
    l'application Claude ;
-2. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
-3. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
+3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
+4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-4. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
+5. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
 
 La fusion de la PR #4 attend aussi son accord.
 
-**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 3 (le socle, la ligne,
-les carreaux des 6 derniers kilomètres) sont faits ; le lot 4 (le moteur au fil du vol) du
-[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) ne dépend d'aucune réponse.
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 4 (le socle, la ligne,
+les carreaux des 6 derniers kilomètres, le moteur au fil du vol) sont faits ; le lot 5 du
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est le suivant. Si la mesure passe sous les
+seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
 
@@ -278,7 +286,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   les commandes de vol sont au lot 14 du plan, d'après E9.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 et 2 faits. Les coûts d'hébergement sont un ordre de
+- **Le moteur au fil du vol** (lot 4) : ni WebGPU, ni un téléphone, ni la mémoire sur dix minutes. La vue la
+  plus lourde, sur ordinateur, est tout près du budget : 446 004 triangles pour 450 000.
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 4 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
