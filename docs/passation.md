@@ -12,7 +12,9 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 3. Explorations E1 à E8 | À faire : aucun plan n'est encore écrit |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
-| 6. Extensions, puis mode bêta semi-réaliste | À faire |
+| 6. Extensions | À faire |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider |
+| 8. Mode bêta semi-réaliste | À faire |
 
 Aucun code n'existe. Le dépôt contient les orientations, la présentation, les licences et
 le cadre de contribution.
@@ -35,6 +37,9 @@ s'arrête-t-il ?** La réponse fixe l'ordre de la suite :
    actions du joueur, stats, accessoires et déblocages, arrivée et saison de la lavande,
    vitesse minimale par vent de face, définition de la nuit.
 4. L'hébergement du serveur officiel.
+5. Le mode combat : contre qui se bat-on ? Trois options et une recommandation en
+   section 6.7 du document d'orientations. Son armure est à générer avec Meshy avant la fin
+   de l'abonnement.
 
 ## Méthode suivie jusqu'ici
 
@@ -143,6 +148,15 @@ au doigt, les oiseaux, les rivières.
 Le mainteneur a apporté deux vidéos dont la leçon est devenue une règle du dépôt : nommer
 la technique précise plutôt qu'un adjectif. Seuls les textes affichés à l'écran ont été
 lus, pas la voix. Leurs 23 mots sont classés en section 7.1 du document d'orientations.
+
+### Les deux vidéos de combat
+
+Le mainteneur a apporté deux vidéos (30 s et 44 s) d'un robot volant qui combat des vagues
+d'ennemis, puis un boss. Elles ont inspiré le mode combat, décrit en section 6.7 du
+document d'orientations ; les techniques supposées sont en section 7.1. Elles ont été
+étudiées image par image, par échantillons. La première n'a pas de son ; celui de la seconde
+n'a pas été écouté. Que ce soit du three.js vient du mainteneur : rien ne le prouve à
+l'image. Leur auteur et leur licence sont inconnus.
 
 ### Le nom
 
