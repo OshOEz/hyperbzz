@@ -423,6 +423,7 @@ sont venues après cette mesure :
 | Procedural window mask | Fenêtres et volets dans le shader, sans triangle |
 | Floating origin | Le zéro du monde suit l'abeille par sauts de 30 km, donc à 22 km d'elle au plus |
 | Aerial perspective | Extinction par canal de couleur, à la place du Rayleigh scattering |
+| Shadow map | Le décor vu du soleil, dessiné à part à chaque image : il dit quels endroits sont à l'ombre |
 | Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
 | Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
 

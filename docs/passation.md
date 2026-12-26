@@ -84,11 +84,16 @@ compilés au premier dessin, et le système.
 - un téléphone qui tourne ne vide plus le canevas qu'une fois, et un changement de taille annoncé deux fois ne coûte rien ;
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
+- les maximums de triangles et d'appels de dessin disent à quel kilomètre et à quelle taille de page ils ont été atteints ;
 - `node outils/capture.mjs --webgpu` échoue si un pipeline ou un shader est créé pendant que l'image est à l'écran, ou quoi que
   ce soit quand aucun carreau n'est en route.
 
-**L'effet sur un téléphone n'est pas encore mesuré.** Un temps de rendu long désigne notre code ; une image longue avec des temps
-courts désigne la carte graphique, le navigateur ou le système.
+**L'effet sur un téléphone n'est pas encore mesuré.** Dans le journal, un temps de mise à jour ou de rendu long désigne notre code. L'inverse
+n'est pas vrai : ces deux temps ne mesurent que le dessin d'une image. La préparation d'un carreau, la réception de ses données et
+le changement de taille se passent entre deux images, et c'est aussi notre code. Une image longue avec des temps courts :
+
+- à côté d'un carreau en préparation ou d'une nouvelle taille, peut donc venir de nous ;
+- sans l'un ni l'autre, désigne plutôt la carte graphique, le navigateur ou le système.
 
 **Le budget** (450 000 triangles, 150 appels de dessin) tient maintenant sur tous les écrans essayés, même pendant un changement de
 niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
