@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hyperbzz : Valensole en semi-réaliste, essai bêta</title>
-<meta name="claude:search" content="Essai 3D jetable du jeu Hyperbzz. Le même kilomètre de Valensole, tiré des données de l'IGN, montré à facettes puis en semi-réaliste, avec ou sans photo aérienne, et ce que chaque habillage coûte.">
+<meta name="claude:search" content="Essai 3D jetable du jeu Hyperbzz. Le même kilomètre de Valensole, tiré des données de l'IGN, montré à facettes puis en semi-réaliste, et ce que chaque habillage coûte.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b1d4a">
 <link rel="stylesheet" href="./style.css">
@@ -30,10 +30,9 @@
     <tbody>
       <tr id="row-facettes"><th scope="row">Facettes</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
       <tr id="row-realiste"><th scope="row">Semi-réaliste</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr id="row-photo"><th scope="row">+ orthophoto</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
     </tbody>
   </table></div>
-  <p>Chaque ligne se remplit quand tu regardes l'habillage. « Comparer » refait le même vol pour chacun, puis avec 4 fois plus de pixels : ne touche pas l'écran pendant une minute.</p>
+  <p>Chaque ligne se remplit quand tu regardes l'habillage. « Comparer » refait le même vol pour chacun, puis avec 4 fois plus de pixels : ne touche pas l'écran pendant 30 secondes.</p>
   <div class="row"><button id="compare">Comparer</button><button id="copy">Copier les mesures</button></div>
   <p id="status" role="status"></p>
   <textarea id="text" hidden readonly rows="8" aria-label="Mesures à copier"></textarea>
@@ -45,7 +44,6 @@
       <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI" target="_blank" rel="noopener">RGE ALTI®</a>, IGN, édition du 2024-02-02 ; horizon extrait le 2026-12-26</li>
       <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD" target="_blank" rel="noopener">MNH LiDAR HD</a>, IGN, édition du 2025-04-02</li>
       <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG" target="_blank" rel="noopener">RPG 2025</a>, ASP et IGN, publié le 2026-09-29</li>
-      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO" target="_blank" rel="noopener">BD ORTHO®</a>, IGN, millésime 2024 (d'après la fiche du département), extraite le 2026-12-26 : troisième habillage seulement</li>
     </ul>
     <p>Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.</p>
   </details>
@@ -55,14 +53,13 @@
   <fieldset aria-label="Habillage">
     <label><input type="radio" name="look" id="look-facettes" value="facettes" checked><span>Facettes</span></label>
     <label><input type="radio" name="look" id="look-realiste" value="realiste"><span>Semi-réaliste</span></label>
-    <label><input type="radio" name="look" id="look-photo" value="photo"><span>+ orthophoto</span></label>
   </fieldset>
   <nav aria-label="Commandes">
     <button id="pause" aria-pressed="false">Pause</button>
-    <select id="view" aria-label="Point de vue"><option value="">En vol</option><option value="croisiere">Croisière, fixe</option><option value="rasante">Rasante, fixe</option><option value="dessus">De dessus, fixe</option></select>
+    <select id="view" aria-label="Point de vue"><option value="">En vol</option><option value="croisiere">Croisière, fixe</option><option value="rasante">Rasante, fixe</option><option value="dessus">De dessus, fixe</option><option value="touffes">Limite des touffes, fixe</option></select>
     <button id="toggle-panel" aria-expanded="false" aria-controls="panel">Mesures</button>
   </nav>
-  <p id="credit">Données transformées : IGN (BD TOPO®, RGE ALTI®, LiDAR HD, BD ORTHO®) et RPG (ASP, IGN), Licence Ouverte 2.0</p>
+  <p id="credit">Données transformées : IGN (BD TOPO®, RGE ALTI®, LiDAR HD) et RPG (ASP, IGN), Licence Ouverte 2.0</p>
 </div>
 
 <p id="busy" role="status" hidden>Je fabrique l'habillage…</p>

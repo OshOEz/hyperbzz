@@ -37,7 +37,7 @@ const STREAM_WIDTH = 4; // the tile only says "Entre 0 et 5 m"
 export const uniforms = {
   eye: uniform(new THREE.Vector3()), windDir: uniform(new THREE.Vector2(0.7, 0.7)), windForce: uniform(0.55), windTime: uniform(0), now: uniform(0),
   sunDir: uniform(new THREE.Vector3(0, 1, 0)), sunColour: uniform(new THREE.Color()), sunGlow: uniform(new THREE.Color()), zenith: uniform(new THREE.Color()), horizon: uniform(new THREE.Color()), haze: uniform(new THREE.Color()),
-  light: uniform(1),
+  light: uniform(1), air: uniform(1), // air = density of the haze; 1 for the facets
 };
 const U = uniforms;
 
@@ -73,7 +73,7 @@ const skyColour = Fn(([dir]) => {
 const aerialPerspective = Fn(() => {
   const ray = positionWorld.sub(cameraPosition), d = ray.length(), dir = ray.div(d);
   const mean = max(positionWorld.y.add(cameraPosition.y).mul(0.5), 0);
-  const depth = d.div(7500).mul(exp(mean.div(-900)));
+  const depth = d.div(7500).mul(U.air).mul(exp(mean.div(-900)));
   const keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).negate());
   const toSun = max(dot(dir, U.sunDir), 0);
   const airlight = mix(U.haze, U.horizon, sstep(0.6, 3, depth)).add(U.sunGlow.mul(pow(toSun, 6)).mul(0.3));
@@ -387,7 +387,7 @@ export function createWorld(data) {
   if (ignored.size) console.warn(`cultures sans habillage : ${[...ignored]}`);
   return {
     scene, ground, tile, update, touch, sun, fill, sky, plain, U, nodes, M, nearMeshes, farMeshes, waterMeshes, solidMeshes, rowSets, treeSets, fieldList, drawn, busyAt: (x, z) => busy[busyAt(x, z)],
-    set look(next) { if (look) look.group.visible = false; look = next; plain.visible = !next; if (next) next.group.visible = true; (next ?? { light: () => setHour(18.2, sun, fill) }).light(); },
+    set look(next) { if (look) look.group.visible = false; look = next; plain.visible = !next; if (next) next.group.visible = true; (next ?? { light: () => { setHour(18.2, sun, fill); U.air.value = 1; } }).light(); },
     flight: createFlight(ground, tops), stats: { ...stats, arbres: [...chunks].reduce((a, [k, l]) => a + (k.startsWith('haie') ? 0 : l.length), 0), arbustes: [...chunks].reduce((a, [k, l]) => a + (k.startsWith('haie') ? l.length : 0), 0) },
   };
 }

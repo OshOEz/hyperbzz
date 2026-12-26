@@ -47,6 +47,19 @@ export function stonyTexture(size, count, [small, big], seed) {
   return material(size, h, tone, 230);
 }
 
+/** Flower heads side by side, seen from outside the plant: the relief of a row whose tufts are too far to be drawn. */
+export function flowerTexture(size = 512) {
+  const rnd = mulberry32(19), h = fbm(size, [[9, 0.12], [31, 0.1]], 8), tone = new Float32Array(size * size).fill(0.12);
+  for (let k = 0; k < 2100; k++) {
+    const x = rnd() * size, y = rnd() * size, long = lerp(9, 17, rnd()), thin = lerp(3.4, 5.4, rnd()), a = 1.57 + (rnd() - 0.5) * 1.5, t = lerp(0.2, 1, rnd()), lift = lerp(0.3, 0.75, rnd()), c = Math.cos(a), s = Math.sin(a), r = Math.ceil(long);
+    for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) {
+      const p = (u * c + v * s) / long, q = (v * c - u * s) / thin, e = 1 - p * p - q * q; if (e <= 0) continue;
+      const i = ((Math.floor(y + v) + size) % size) * size + (Math.floor(x + u) + size) % size, up = 0.15 + lift * Math.sqrt(e) * (0.8 + 0.2 * Math.cos(p * long * 1.1)); if (up > h[i]) { h[i] = up; tone[i] = t * (0.75 + 0.25 * e); }
+    }
+  }
+  return material(size, h, tone, 200);
+}
+
 /* ---------- alpha masks: cards drawn with a canvas ---------- */
 // The colour under transparent texels is replaced by the mean colour, otherwise the mipmaps draw a dark fringe.
 function card(w, h, draw) {

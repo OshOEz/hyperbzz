@@ -371,8 +371,11 @@ et les statuts proposés sont des choix de l'agent, à confirmer quand viendra l
 | Control map, signed distance field | Natures du sol et bords nets tirés du tronçon, sans maillage de plus | À adopter ; utile aussi aux facettes |
 | Camera-following instanced ring | Végétation dense près de l'œil seulement | À adopter ; utile aussi aux facettes |
 | Analytic row shadow | Ombre des rangs de lavande, sans carte d'ombre | À adopter ; utile aussi aux facettes |
-| Triplanar mapping | Roche des pentes, sans étirement | À adopter, limité aux pentes |
+| Triplanar mapping | Roche des pentes, sans étirement ; lu sur les pentes raides seulement, par dynamic branching | À adopter, limité aux pentes |
 | Alpha to coverage | Bords doux des feuilles et des fleurs découpées | À adopter |
+| Dithered LOD cross-fade | Passage tramé entre deux niveaux de détail : touffes et rangs, arbres simples et détaillés | À adopter ; points visibles à densité 1 |
+| Coarse card LOD, vertex inflation along normals | Rangs lointains qui gardent les fleurs et l'épaisseur des touffes | À adopter |
+| Macro variation | Teinte propre à chaque parcelle et bruit à grande échelle, sans donnée de plus | À adopter ; utile aussi aux facettes |
 | Normal transfer | Feuillage éclairé comme un volume | À adopter |
 | Smooth vertex normals | Relief lisse au lieu des facettes | À adopter |
 | Normal mapping | Petit relief du sol, des rangs, des tuiles et de l'enduit | À adopter |

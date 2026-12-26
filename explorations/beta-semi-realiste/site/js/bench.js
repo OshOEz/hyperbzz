@@ -4,11 +4,12 @@ export const quantile = (a, q) => { if (!a.length) return 0; const s = sorted(a)
 
 export class FrameStats {
   constructor(windowMs = 10000) { this.windowMs = windowMs; this.reset(); }
-  reset() { this.dt = []; this.total = 0; }
-  push(dt) { this.dt.push(dt); this.total += dt; while (this.total > this.windowMs && this.dt.length > 1) this.total -= this.dt.shift(); }
+  reset() { this.dt = []; this.cpu = []; this.gpuMs = []; this.total = 0; }
+  push(dt, cpu) { this.dt.push(dt); this.cpu.push(cpu); this.total += dt; while (this.total > this.windowMs && this.dt.length > 1) { this.total -= this.dt.shift(); this.cpu.shift(); } }
+  gpu(ms) { this.gpuMs.push(ms); if (this.gpuMs.length > 600) this.gpuMs.shift(); }
   summary() {
     const mean = this.dt.length ? this.total / this.dt.length : 0; // the rate is images over elapsed time: a median would hide stalls
-    return { n: this.dt.length, median: quantile(this.dt, 0.5), p95: quantile(this.dt, 0.95), fps: mean ? 1000 / mean : 0 };
+    return { n: this.dt.length, median: quantile(this.dt, 0.5), p95: quantile(this.dt, 0.95), fps: mean ? 1000 / mean : 0, cpu: quantile(this.cpu, 0.5), gpu: this.gpuMs.length ? quantile(this.gpuMs, 0.5) : null };
   }
 }
 

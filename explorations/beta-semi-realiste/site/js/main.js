@@ -8,12 +8,12 @@ const $ = (id) => document.getElementById(id), query = new URLSearchParams(locat
 const PIXEL_BUDGET = matchMedia('(pointer: coarse)').matches ? 1.5e6 : 2.6e6, SPEED = 12; // m/s; a real bee flies at about 7
 const FOLLOW = { zoom: 5.2, pitch: 0.27 }, DIORAMA = { zoom: 22, pitch: 0.5 };
 const START = 790; // metres along the loop: lavender first, then the river, then the village
-const LOOKS = [['facettes', 'Facettes'], ['realiste', 'Semi-réaliste'], ['photo', 'Semi-réaliste + orthophoto']];
+const LOOKS = [['facettes', 'Facettes'], ['realiste', 'Semi-réaliste']];
 const VIEWS = { // fixed cameras: [x, height above the ground, z] of the eye and of the point it looks at
-  croisiere: {}, rasante: { eye: [262, 1.7, 262], aim: [200, 0.4, 257] }, dessus: { eye: [215, 140, -160], aim: [215, 0, -170] },
+  croisiere: {}, rasante: { eye: [262, 1.7, 262], aim: [200, 0.4, 257] }, dessus: { eye: [215, 140, -160], aim: [215, 0, -170] }, touffes: { eye: [262, 6, 262], aim: [217, 0, 240] },
 };
 const state = { paused: false, view: null, look: 'facettes', travelled: START, shown: START, yaw: 0.5, pitch: FOLLOW.pitch, zoom: FOLLOW.zoom, wantedZoom: FOLLOW.zoom, anchor: null };
-let renderer, world, realistic, bee, camera, pixelScale = 1, building = false;
+let renderer, gpuTimer, world, realistic, bee, camera, pixelScale = 1, building = false;
 
 const fail = (message) => { $('loading').classList.remove('done'); $('loading').firstElementChild.textContent = message; };
 const json = async (name) => { const r = await fetch(`./data/${name}.json`); if (!r.ok) throw new Error(`${name} : ${r.status}`); return r.json(); };
@@ -49,14 +49,15 @@ function follow(dt) {
 /* ---------- frame ---------- */
 const timer = new THREE.Timer(); timer.connect(document);
 const stats = new FrameStats(), seen = new Map(); let info = {}, last = 0, shownAt = 0, lookSince = 0;
-const line = (s) => `${s.fps.toFixed(0)} i/s ; ${s.median.toFixed(1)} ms médiane ; ${s.p95.toFixed(1)} ms p95 ; ${s.triangles} triangles ; ${s.drawCalls} appels`;
+const line = (s) => `${s.fps.toFixed(0)} i/s ; ${s.median.toFixed(1)} ms médiane ; ${s.p95.toFixed(1)} ms p95 ; CPU ${s.cpu.toFixed(1)} ms ; GPU ${s.gpu === null ? 'non mesuré' : `${s.gpu.toFixed(1)} ms`} ; ${s.triangles} triangles ; ${s.drawCalls} appels ; ${s.mpx.toFixed(2)} Mpx`;
 function frame(now) {
   timer.update();
   if (building) { last = 0; return; } // the picture waits: its half-built scene must be neither drawn nor counted
-  const dt = Math.min(timer.getDelta(), 0.1);
-  follow(dt); world.update(dt, camera, state.anchor); renderer.render(world.scene, camera);
-  const { drawCalls, triangles } = renderer.info.render; info = { drawCalls, triangles }; // read right after render(): the counters restart at the next frame
-  if (last && now - lookSince > 1500) stats.push(now - last); last = now; // the first images after a change pay for it, not for the look
+  const dt = Math.min(timer.getDelta(), 0.1), start = performance.now(), look = lookSince;
+  follow(dt); world.update(dt, camera, state.anchor); gpuTimer.begin(); renderer.render(world.scene, camera);
+  gpuTimer.end().then((t) => { if (t?.delta > 0 && look === lookSince && now - look > 1500) stats.gpu(t.delta); }, () => {}); // elapsed time between passes, waits included: not the work done
+  const { drawCalls, triangles } = renderer.info.render; info = { drawCalls, triangles, mpx: renderer.domElement.width * renderer.domElement.height / 1e6 }; // read right after render(): the counters restart at the next frame
+  if (last && now - lookSince > 1500) stats.push(now - last, performance.now() - start); last = now; // the first images after a change pay for it, not for the look
   if (now - shownAt > 1000 && stats.dt.length > 1) {
     shownAt = now; const s = { ...stats.summary(), ...info }; seen.set(state.look, s); $('chip-fps').textContent = `${s.fps.toFixed(0)} i/s`;
     if (!$('panel').hidden) for (const [id] of LOOKS) if (seen.has(id)) { const q = seen.get(id); [q.fps.toFixed(0), q.median.toFixed(q.median < 100 ? 1 : 0), q.p95.toFixed(q.p95 < 100 ? 1 : 0), q.triangles.toLocaleString('fr'), q.drawCalls].forEach((t, i) => { $(`row-${id}`).cells[i + 1].textContent = t; }); }
@@ -101,12 +102,9 @@ async function changeLook(id) {
   if (id !== 'facettes' && !realistic) { // built on first use, so that the facets alone cost what they cost before
     building = true; $('busy').hidden = false; await new Promise((r) => setTimeout(r, 60)); const t0 = performance.now();
     try {
-      const photo = await new THREE.TextureLoader().loadAsync('./data/orthophoto-valensole.jpg').catch((e) => { console.error(e); $('look-photo').disabled = true; return null; });
-      if (photo) { photo.colorSpace = THREE.SRGBColorSpace; photo.flipY = false; photo.anisotropy = 4; } // row 0 = north, like the maps made from the tile
-      const built = createRealistic(world, photo); built.group.visible = true; world.plain.visible = false; await renderer.compileAsync(world.scene, camera); realistic = built; state.buildMs = performance.now() - t0;
+      const built = createRealistic(world); built.group.visible = true; world.plain.visible = false; await renderer.compileAsync(world.scene, camera); realistic = built; state.buildMs = performance.now() - t0;
     } catch (e) { world.plain.visible = true; throw e; } finally { $('busy').hidden = true; building = false; }
   }
-  if (id !== 'facettes') realistic.usePhoto.value = id === 'photo' && realistic.hasPhoto ? 1 : 0;
   world.look = id === 'facettes' ? null : realistic; state.look = id; $(`look-${id}`).checked = true;
   stats.reset(); lookSince = performance.now(); last = 0;
 }
@@ -118,7 +116,7 @@ function setPaused(on) {
   const view = on ? DIORAMA : FOLLOW; state.wantedZoom = view.zoom; state.pitch = view.pitch; if (!on) state.yaw = 0.5;
 }
 let measured = null;
-const report = () => ['Hyperbzz, essai bêta semi-réaliste', `Moteur : ${$('chip-engine').textContent}`, `Appareil : ${navigator.userAgent}`, `Écran : ${innerWidth} × ${innerHeight}, densité ${devicePixelRatio}, image de ${(renderer.domElement.width * renderer.domElement.height / 1e6).toFixed(2)} Mpx`,
+const report = () => ['Hyperbzz, essai bêta semi-réaliste', `Moteur : ${$('chip-engine').textContent}`, `Appareil : ${navigator.userAgent}`, `Écran : ${innerWidth} × ${innerHeight}, densité ${devicePixelRatio}, image de ${(renderer.domElement.width * renderer.domElement.height / 1e6).toFixed(2)} Mpx`, 'GPU : temps écoulé entre passes, pas un travail.',
   ...LOOKS.filter(([id]) => seen.has(id)).map(([id, name]) => `Vu, ${name} : ${line(seen.get(id))}`),
   ...(measured ? measured.flatMap(({ name, normal, load }) => [`Mesuré, ${name} : ${line(normal)}`, `Mesuré avec 4 fois plus de pixels, ${name} : ${line(load)}`]) : ['Comparaison : pas encore lancée.'])].join('\n');
 $('pause').onclick = () => setPaused(!state.paused);
@@ -127,7 +125,7 @@ for (const [id] of LOOKS) $(`look-${id}`).onchange = () => setLook(id).catch((e)
 $('toggle-panel').onclick = () => { const open = $('panel').hidden; $('panel').hidden = !open; document.body.classList.toggle('panel-open', open); $('toggle-panel').setAttribute('aria-expanded', open); $('toggle-panel').textContent = open ? 'Fermer' : 'Mesures'; resize(); };
 $('compare').onclick = async () => {
   const before = state.look; $('compare').disabled = true; setView(''); if (state.paused) setPaused(false);
-  try { measured = await compare({ looks: LOOKS.filter(([id]) => !$(`look-${id}`).disabled), show: setLook, rewind, scale: (k) => { pixelScale = k; resize(); }, stats, counters: () => info, status }); status('Fini. Appuie sur « Copier les mesures ».'); }
+  try { measured = await compare({ looks: LOOKS, show: setLook, rewind, scale: (k) => { pixelScale = k; resize(); }, stats, counters: () => info, status }); status('Fini. Appuie sur « Copier les mesures ».'); }
   catch (e) { console.error(e); status(`Mesure arrêtée : ${e.message}.`); }
   await setLook(before); $('compare').disabled = false;
 };
@@ -137,6 +135,7 @@ try {
   const [tile, plateau, horizon] = await Promise.all(['troncon-valensole', 'plateau', 'horizon'].map(json));
   renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: query.get('moteur') === 'webgl' });
   await renderer.init();
+  gpuTimer = new THREE.GPUTimer(renderer);
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02; renderer.shadowMap.enabled = true;
   const logLoss = renderer.onDeviceLost;
   renderer.onDeviceLost = (i) => { logLoss.call(renderer, i); fail(`Le moteur a perdu la carte graphique (${i?.message ?? 'raison inconnue'}). Recharge la page.`); };
