@@ -52,7 +52,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   async function askState(method: 'GET' | 'POST', path: string): Promise<string | null> {
     const order = ++sent, answer = await call(method, path);
     if (answer?.status === 200 || answer?.status === 409) { keep(answer.body as State, order); return null; }
-    if (answer?.status === 401 && order >= held) { state = null; hive = 'none'; }
+    if (answer?.status === 401 && order >= held) { state = null; outdated = null; hive = 'none'; }
     return codeOf(answer);
   }
   function plan(): void {

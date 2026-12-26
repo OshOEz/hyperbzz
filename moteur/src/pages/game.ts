@@ -65,8 +65,8 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   }
 
   function tell(): void {
-    if (trouble && net.receivedAt > trouble.at) trouble = null; // the server has answered since
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble && net.hive !== 'none' ? wrong(texts, trouble.code) : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
+    if (trouble && (net.hive === 'none' || net.receivedAt > trouble.at)) trouble = null; // it was about a hive that is gone, or the server has answered since
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code) : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
     if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
   }
 

@@ -163,3 +163,11 @@ test('a state measured on another line is never shown', async () => {
   net.look(); await tick(MINUTE); await last().answer(ok(moved));
   assert.deepEqual([net.state, net.outdated], [moved, null]);
 });
+test('a cookie lost while the line changes: no hive, and nothing about the line keeps the birth closed', async () => {
+  const { net, tick, last } = setup();
+  net.refresh(); await last().answer(ok(flying)); net.ride(1);
+  await tick(MINUTE); await last().answer(ok({ ...flying, lineVersion: 2 }));
+  assert.equal(net.outdated, 2);
+  await tick(MINUTE); await last().answer({ status: 401, body: { error: 'no-hive' } });
+  assert.deepEqual([net.hive, net.state, net.outdated], ['none', null, null]);
+});
