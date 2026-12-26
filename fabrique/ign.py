@@ -1,5 +1,5 @@
 """IGN public services (Géoplateforme). Raw answers are cached in fabrique/bruts/, which is not in git."""
-import hashlib, json, time, urllib.parse, urllib.request
+import hashlib, json, re, time, urllib.parse, urllib.request
 from array import array
 from pathlib import Path
 
@@ -18,8 +18,9 @@ def get(url, name, xml=False):
         last_call = time.time()
         with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
             data, kind = r.read(), r.headers.get_content_type()
-        if kind.endswith("xml") and not xml:  # some errors come with status 200
-            raise RuntimeError(f"{name}: {data[:500]!r}")
+        # some errors come with status 200
+        if (kind.endswith("xml") and not xml) or re.search(rb"<(\w+:)?(Service)?ExceptionReport\b", data[:1000]):
+            raise RuntimeError(f"{name}, {url}: {data[:500]!r}")
         path.parent.mkdir(exist_ok=True)
         partial = path.with_name(path.name + ".partial")
         partial.write_bytes(data)

@@ -47,6 +47,9 @@ class Resample(unittest.TestCase):
             for length in (299.97, 300, 300.03):
                 points = resample([(0, 0, "A"), (length / 1e5, 0, "B")], 100)
                 self.assertEqual([p["s"] for p in points], [0, 100, 200, 300], length)
+            for length, last in ((300.06, [300.1]), (300.94, [300.9]), (301, [300, 301])):
+                points = resample([(0, 0, "A"), (length / 1e5, 0, "B")], 100)
+                self.assertEqual([p["s"] for p in points], [0, 100, 200, *last], length)
 
 
 class Raster(unittest.TestCase):

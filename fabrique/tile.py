@@ -33,6 +33,7 @@ ATTRS = {
     "water_areas": ("kind", "persistence"), "crops": ("code", "axis"), "woods": ("kind", "height", "trees"),
     "hedges": ("height", "trees"), "roads": ("kind", "width", "level"),
 }
+BROKEN = (KeyError, IndexError, TypeError, ValueError)  # what reading a badly edited tile can raise
 LENGTHS, PLAIN = {"height", "width"}, {"trees", "axis"}  # the other attributes are texts
 
 
@@ -178,7 +179,8 @@ def coarser(rows, k):
 
 
 def relief_error(rows, k):
-    """Worst gap, in metres, between a grid and the same grid read from one point out of `k`."""
+    """Worst gap, in metres, between a grid and the same grid read from one point out of `k`.
+    Read as the game does (Grid in commun/tile.ts): two triangles per cell, split from north-west to south-east."""
     coarse, worst = coarser(rows, k), 0.0
     for r, row in enumerate(rows):
         i = min(r // k, len(coarse) - 2)
@@ -186,8 +188,8 @@ def relief_error(rows, k):
         for c, truth in enumerate(row):
             j = min(c // k, len(coarse[0]) - 2)
             u = c / k - j
-            z = ((coarse[i][j] * (1 - u) + coarse[i][j + 1] * u) * (1 - v)
-                 + (coarse[i + 1][j] * (1 - u) + coarse[i + 1][j + 1] * u) * v)
+            nw, ne, sw, se = *coarse[i][j:j + 2], *coarse[i + 1][j:j + 2]
+            z = nw + (ne - nw) * u + (se - ne) * v if u > v else nw + (sw - nw) * v + (se - sw) * u
             worst = max(worst, abs(z - truth))
     return worst
 
@@ -296,21 +298,28 @@ def faithful(raw, doc):
 def check(tile):
     """What is wrong in a finished tile, hand edits included. Empty when all is well."""
     try:
-        back = decode(tile)
-    except (KeyError, IndexError, TypeError, ValueError) as error:
+        return frame(tile, FORMAT, KM, (5, 10)) + contents(tile)
+    except BROKEN as error:
         return [f"unreadable: {error!r}"]
-    found = []
-    if tile.get("format") != FORMAT:
-        found.append(f"format: {tile.get('format')}")
-    if tile.get("size") != [KM, KM] or any(v % KM for v in tile["origin"]):
-        found.append("not a square of the national 1 km grid")
-    if not tile.get("sources"):
-        found.append("no source")
-    step, z = tile["relief"]["step"], back["relief"]
-    if step not in (5, 10) or {len(z), *map(len, z)} != {KM // step + 1}:
+
+
+def frame(doc, form, side, steps):
+    """What is wrong in the header and the relief of a tile, near or far."""
+    found, step, z = [], doc["relief"]["step"], heights(doc["relief"])
+    if doc["format"] != form:
+        found.append(f"format: {doc['format']}")
+    if doc["size"] != [side, side] or len(doc["origin"]) != 2 or any(v % side for v in doc["origin"]):
+        found.append(f"not a square of the {side // KM} km grid")
+    if step not in steps or {len(z), *map(len, z)} != {side // step + 1}:
         found.append(f"relief: {len(z)} rows for a step of {step} m")
     if not all(-50 < v < 4900 for row in z for v in row):
         found.append("relief: impossible height")
+    return found
+
+
+def contents(tile):
+    back = decode(tile)
+    found = [] if tile["sources"] else ["no source"]
     for layer in ATTRS:
         margin = KM // 2 if layer == "buildings" else 0  # buildings are never cut
         for i, (named, rings) in enumerate(back[layer]):

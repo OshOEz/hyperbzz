@@ -27,9 +27,10 @@ def resample(points, step):
     """One point every `step` metres along the trace, plus its very end."""
     flat = [lambert93(lon, lat) for lon, lat, _ in points]
     ends = [0, *accumulate(math.dist(a, b) for a, b in zip(flat, flat[1:]))]
-    total = round(ends[-1], 1)  # rounded first: a hair over a multiple of the step would give the end twice
+    total = round(ends[-1], 1)
     out, i = [], 0
-    for s in [*range(0, math.ceil(total), step), total]:
+    # under 1 m, the last two points could round to the same place: the end takes over
+    for s in [*(s for s in range(0, math.ceil(total), step) if total - s >= 1), total]:
         while i < len(points) - 2 and s > ends[i + 1]:
             i += 1
         t = min(1, (s - ends[i]) / (ends[i + 1] - ends[i]))

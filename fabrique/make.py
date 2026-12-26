@@ -71,10 +71,26 @@ def make_tiles(keys, out, build=tile.build, redo=False):
     for x, y in keys:
         path = out / f"{x}_{y}.json"
         if redo or not path.exists():
-            path.write_text(tile.dumps(build(x, y)))
+            partial = path.with_name(path.name + ".partial")  # an interrupted write must not pass for a finished tile
+            partial.write_text(tile.dumps(build(x, y)))
+            partial.rename(path)
             built += 1
             print(path.relative_to(out.parent), f"{path.stat().st_size / 1000:.0f} KB", flush=True)
     return built
+
+
+def read_tiles(keys, folder, check):
+    """The tiles, and what is wrong in them, file by file."""
+    docs, wrong = [], []
+    for x, y in keys:
+        path = folder / f"{x}_{y}.json"
+        try:
+            docs.append(json.loads(path.read_text()))
+            problems = check(docs[-1])
+        except ValueError as error:
+            problems = [f"not JSON: {error}"]
+        wrong += [f"{folder.name}/{path.name}: {problem}" for problem in problems]
+    return docs, wrong
 
 
 def make_ground(name, last, redo, control):
@@ -85,8 +101,8 @@ def make_ground(name, last, redo, control):
     for out in near, away:
         out.mkdir(exist_ok=True)
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
-    tiles = [json.loads((near / f"{x}_{y}.json").read_text()) for x, y in keys]
-    wrong = [f"{x}_{y}: {problem}" for (x, y), doc in zip(keys, tiles) for problem in tile.check(doc)]
+    tiles, wrong = read_tiles(keys, near, tile.check)
+    wrong += read_tiles(far_keys, away, far.check)[1]
     if wrong:
         sys.exit("\n".join(wrong))
     # the whole line, not only the part asked: the game reads there what exists

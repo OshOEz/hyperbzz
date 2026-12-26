@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from fabrique import far, tile
 from fabrique.geometry import long_axis, spans
-from fabrique.make import make_tiles, versions
+from fabrique.make import make_tiles, read_tiles, versions
 
 KM = 1000
 # rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
@@ -88,6 +88,12 @@ class Build(unittest.TestCase):
         cliff = lambda x, y: 500 + (85 if x >= 940505 else 0)
         self.assertEqual([len(read(build(ground=g), "relief")) for g in (hills, cliff)], [101, 201])
 
+    def test_the_relief_is_judged_on_the_two_triangles_the_game_reads(self):
+        # one cell of 10 m: flat, but for its north-east corner. Its middle is on the split, from north-west to south-east
+        self.assertEqual(tile.relief_error([[0, 4, 8], [0, 0, 4], [0, 0, 0]], 2), 0)
+        self.assertEqual(tile.relief_error([[0, 4, 8], [0, 2, 4], [0, 0, 0]], 2), 2)
+        self.assertEqual(tile.relief_error([[0, 0, 0], [4, 0, 0], [8, 4, 0]], 2), 0)
+
     def test_a_house_across_an_edge_is_one_house_and_no_tree(self):
         house = [roof(box(940990, 6308500, 941012, 6308510))]  # middle in 941
         west, east = (build(x, buildings=house, tops=[(940995.5, 6308505.5, 6), (940900.5, 6308505.5, 9)]) for x in (940, 941))
@@ -123,6 +129,13 @@ class Build(unittest.TestCase):
         self.assertEqual(tile.check(doc), ["crops 0: out of the tile", "crops 0: impossible value", "trees: out of the tile, or impossible height"])
         doc["trees"].pop()
         self.assertIn("unreadable", tile.check(doc)[0])
+
+    def test_check_never_raises(self):
+        for broken in (lambda d: d.pop("origin"), lambda d: d["crops"][0].__setitem__(1, "18"), lambda d: d.__setitem__("relief", None)):
+            doc = build(crops=[field(SLANTED)])
+            broken(doc)
+            self.assertIn("unreadable", tile.check(doc)[0])
+        self.assertIn("unreadable", tile.check([])[0])
 
 
 class Axis(unittest.TestCase):
@@ -162,6 +175,17 @@ class Far(unittest.TestCase):
         self.assertEqual([row[-1] for row in west], [row[0] for row in east])
         self.assertEqual({row[-1] for row in east}, {0})
 
+    def test_check_names_what_is_wrong(self):
+        tiles, away = world()
+        with tiles, away:
+            doc = far.build(928, 6304)
+        self.assertEqual(far.check(doc), [])
+        self.assertEqual(far.check({**doc, "format": "hyperbzz-tile/1"}), ["format: hyperbzz-tile/1"])
+        self.assertEqual(far.check({**doc, "origin": [929000, 6304000]}), ["not a square of the 16 km grid"])
+        short = {**doc["relief"], "z": doc["relief"]["z"][:-65]}
+        self.assertEqual(far.check({**doc, "relief": short}), ["relief: 64 rows for a step of 250 m"])
+        self.assertIn("unreadable", far.check({"format": "hyperbzz-far/1"})[0])
+
 
 class Make(unittest.TestCase):
     def test_existing_tile_is_kept(self):
@@ -181,6 +205,30 @@ class Make(unittest.TestCase):
             self.assertEqual(list(before), ["940_6308"])  # 999 does not exist
             self.assertNotEqual(versions([(940, 6308)], out), before)
             self.assertEqual(len(json.loads(fresh)["crops"]), 1)
+
+    def test_an_interrupted_write_is_not_a_finished_tile(self):
+        whole = Path.write_text
+
+        def cut(path, text):
+            whole(path, text[:100])
+            raise KeyboardInterrupt
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            tiles, away = world()
+            with tiles, away, patch("builtins.print"):
+                with patch.object(Path, "write_text", cut), self.assertRaises(KeyboardInterrupt):
+                    make_tiles([(940, 6308)], out=out)
+                self.assertEqual(make_tiles([(940, 6308)], out=out), 1)
+            self.assertEqual([p.name for p in out.iterdir()], ["940_6308.json"])
+            self.assertEqual(read_tiles([(940, 6308)], out, tile.check)[1], [])
+
+    def test_a_tile_that_cannot_be_read_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "928_6304.json").write_text('{"format":')
+            (out / "944_6304.json").write_text("{}")
+            wrong = read_tiles([(928, 6304), (944, 6304)], out, far.check)[1]
+        self.assertEqual([w.split(": ")[0] for w in wrong], [f"{out.name}/928_6304.json", f"{out.name}/944_6304.json"])
 
 
 if __name__ == "__main__":
