@@ -76,11 +76,11 @@ export function createDuel({ scene, bee, hornets, hud, camera, renderer, floorAt
     s.act = { kind, at, t0: s.T, from: { ...move, yaw: wrap(move.yaw), spin: wrap(move.spin) }, last: lastOf(kind), mirrored: sided && dir > 0, way: vertical ? V().set(0, vertical, 0) : flat(s.theta + Math.PI / 2).multiplyScalar(dir) };
     if (!still() && s.target && s.phase.name === 'lock') { s.met = true; rush(at); }
   }
-  function impact(kind, { critical = false, small = false, last = false, way = s.act?.way }) {
+  function impact(kind, { critical = false, small = false, last = false, flash = critical || last || s.free === 'gestes', way = s.act?.way }) {
     const h = s.target; if (!h) return; const k = size(), R = REACTION[kind], dir = flat(s.theta).negate().multiplyScalar(R.away).add(tmp.set(0, R.up ?? 0, 0)); if (R.side && way) dir.addScaledVector(way, R.side); dir.normalize();
     const stop = last ? D.deathStop : small ? D.smallStop : critical ? D.bigStop : D.stop, amp = (small ? 0.35 : last ? 1.4 : critical ? 1.35 : 0.8) * R.amp * k; s.stop = Math.max(s.stop, stop); s.lit = h;
     h.kb = { t0: s.T, dir, amp, tip: (R.tip ?? 0.16) * (small ? 0.3 : 1), roll: (R.roll ?? 0) * (way ? Math.sign(way.dot(flat(s.psi + Math.PI / 2, tmp))) : 1), rise: R.rise ?? 60 };
-    if (critical || last || s.free === 'gestes') h.flash = s.lens + stop + D.flash; // in « Enchaîne puis regarde », only a critical makes the flash
+    if (flash) h.flash = s.lens + stop + D.flash; // in « Enchaîne puis regarde », only a critical makes the flash; one flash per blow, whatever its hits, to stay under three per second
     tmp.copy(h.pos).setY(h.pos.y + s.perch).addScaledVector(flat(s.theta, tmp2), 0.4 * k); s.contact = { melee: false, at: tmp.clone() }; s.glow = 1; s.light = critical || last ? 1 : 0.6; lamp.position.copy(tmp);
     sparks.burst(tmp2.copy(h.pos).setY(h.pos.y + s.perch).addScaledVector(dir, 0.35 * k).addScaledVector(flat(s.psi, look), 0.7 * k), dir, last ? 40 : small ? 7 : critical ? 22 : 13, 0.35, last ? 17 : 13);
     shake(last ? 0.014 : small ? 0.004 : critical ? 0.011 : 0.006, last ? 280 : critical ? 200 : 110); sound(critical || last);
@@ -94,7 +94,7 @@ export function createDuel({ scene, bee, hornets, hud, camera, renderer, floorAt
     const h = s.target; if (!h) return; if (e.reason === 'bloqué') { parry(); return; }
     s.killing = true; const critical = e.result === 'parfait', hits = HITS[e.gesture], way = s.act?.way;
     if (!hits) { impact(e.gesture ?? 'direct', { critical }); return; }
-    hits.forEach((ms, i) => { const hit = () => impact('rafale', { critical: critical && i === 2, small: i < 2, way }); if (ms) later(ms, hit); else hit(); }); // three short hit stops, not one long one
+    hits.forEach((ms, i) => { const hit = () => impact('rafale', { critical: critical && i === 2, small: i < 2, flash: critical && i === 2, way }); if (ms) later(ms, hit); else hit(); }); // three short hit stops, not one long one
   }
   const free = {
     coup(e) {
@@ -103,7 +103,7 @@ export function createDuel({ scene, bee, hornets, hud, camera, renderer, floorAt
       begin(e.gesture, s.T + D.quick, e.dir); s.last = s.T + D.quick; later(D.quick, () => land(e));
     },
     /** Second and third taps of a rafale in « Gestes »: the jab of the first has already landed. */
-    rafale(e) { const way = s.act?.way; begin('rafale', s.T - 60); s.killing = true; later(50, () => impact('rafale', { small: true, way })); later(160, () => impact('rafale', { critical: e.result === 'parfait', small: e.result !== 'parfait', way })); s.last = s.T + 160; },
+    rafale(e) { const way = s.act?.way; begin('rafale', s.T - 60); s.killing = true; later(50, () => impact('rafale', { small: true, flash: false, way })); later(160, () => impact('rafale', { critical: e.result === 'parfait', small: e.result !== 'parfait', flash: false, way })); s.last = s.T + 160; },
     manque(e) {
       const answer = () => { if (s.target) s.target.blow = { t0: s.T }; s.blow = { at: s.clock + D.blow, loss: e.loss }; };
       if (s.free === 'enchaine') { parry(false); answer(); } else if (e.gesture) { begin(e.gesture, s.T + D.quick, e.dir); later(D.quick, () => { parry(false); answer(); }); } else answer();

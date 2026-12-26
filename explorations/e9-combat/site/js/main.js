@@ -260,7 +260,7 @@ function gesture(g) {
   state.read[g.kind]++; if (g.kind === 'rafale') state.read.direct -= 2; if (!options.calm && g.from) hud.read(g); f.gesture(g);
 }
 function follows(e, type) {
-  if (type === 'down') { if (thumb !== null) return; thumb = e.pointerId; try { e.target.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ } } if (e.pointerId !== thumb) return; if (type !== 'move' && type !== 'down') thumb = null;
+  if (type === 'down') { if (thumb !== null && thumb !== e.pointerId) return; thumb = e.pointerId; try { e.target.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ } } if (e.pointerId !== thumb) return; if (type !== 'move' && type !== 'down') thumb = null;
   const t = state.clock + clamp(e.timeStamp - state.last, -250, 250), g = recogniser.feed({ t: type === 'cancel' ? Infinity : t, x: e.clientX, y: e.clientY, type: type === 'cancel' ? 'up' : type }); // the moment of the touch, not of its handling
   if (!options.calm && type !== 'cancel') hud.thumb([e.clientX, e.clientY], type === 'down'); if (g) gesture(g);
 }
@@ -311,7 +311,7 @@ function buildFields() {
   }));
 }
 function layout() {
-  const c = document.body.classList; c.toggle('fight', !!state.fight); c.toggle('duel', duel.on); c.toggle('libre', !!byHand()); c.toggle('vol', state.mode === 'vol'); c.toggle('carded', !$('card').hidden);
+  const c = document.body.classList; c.toggle('fight', !!state.fight); c.toggle('duel', duel.on); c.toggle('libre', !!byHand()); c.toggle('gestes', state.style === 'gestes'); c.toggle('vol', state.mode === 'vol'); c.toggle('carded', !$('card').hidden);
   $('leave').hidden = !state.fight; $('schemes').hidden = state.mode !== 'vol'; $('styles').hidden = state.mode !== 'embuscade' || !!state.fight || state.energy <= 0; for (const b of $('styles').children) b.setAttribute('aria-pressed', b.dataset.style === options.style); for (const m of ['embuscade', 'vol']) $(`mode-${m}`).setAttribute('aria-pressed', state.mode === m);
   course.hoops.forEach((h, i) => { h.visible = state.mode === 'vol' && i >= course.next; });
   $('go').textContent = state.energy > 0 ? 'Lancer l’embuscade' : 'Réveil du lendemain';

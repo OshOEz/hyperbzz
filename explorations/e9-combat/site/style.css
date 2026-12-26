@@ -10,7 +10,7 @@ header { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); left: 1
 #chip { margin: 0; padding: 4px 10px; border-radius: 99px; background: #2b1d4ad9; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; } #chip b { color: var(--honey); }
 #combo { position: fixed; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 50px); left: 12px; margin: 0; font-size: 26px; line-height: 1.1; font-weight: 800; text-shadow: 0 2px 8px var(--night), 0 0 3px var(--night); pointer-events: none; } #combo small { display: block; font-size: 15px; }
 #note { position: fixed; left: 24px; right: 24px; bottom: calc(168px + var(--low)); margin: 0; text-align: center; font-size: 17px; font-weight: 700; text-shadow: 0 1px 8px var(--night), 0 0 3px var(--night); pointer-events: none; }
-.vol #note { bottom: auto; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 124px); } #styles:not([hidden]) ~ #note { bottom: calc(230px + var(--low)); } .fight #note { bottom: auto; top: 46%; } .duel #note { top: 42%; } .libre #note { top: auto; bottom: 31%; }
+.vol #note { bottom: auto; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 124px); } #styles:not([hidden]) ~ #note { bottom: calc(230px + var(--low)); } .fight #note { bottom: auto; top: 46%; } .duel #note { top: 42%; } .libre #note { top: auto; bottom: 31%; } .libre.gestes #note { bottom: 12%; }
 button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #2b1d4ae6; color: var(--cream); font: inherit; font-weight: 700; cursor: pointer; }
 button.main, button[aria-pressed="true"] { background: var(--honey); color: var(--night); } button:disabled { opacity: .5; }
 :focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }

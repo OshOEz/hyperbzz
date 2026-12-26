@@ -82,6 +82,6 @@ if (process.env.CHROMIUM && process.env.PLAYWRIGHT) {
   const site = fileURLToPath(new URL('../site/', import.meta.url)), types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' }, folder = mkdtempSync(join(tmpdir(), 'e9-'));
   const server = createServer((q, a) => { const path = new URL(q.url, 'http://x').pathname; try { const body = readFileSync(join(site, path === '/' ? 'index.html' : path)); a.writeHead(200, { 'content-type': types[extname(path) || '.html'] ?? 'application/octet-stream' }).end(body); } catch { a.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r)); console.log('\nPage, repli WebGL2 :');
-  const code = await new Promise((r) => spawn(process.execPath, [fileURLToPath(new URL('essai.mjs', import.meta.url)), `http://127.0.0.1:${server.address().port}/`, folder, 'mise', 'passe3'], { stdio: 'inherit' }).on('exit', r));
+  const code = await new Promise((r) => spawn(process.execPath, [fileURLToPath(new URL('essai.mjs', import.meta.url)), `http://127.0.0.1:${server.address().port}/`, folder, 'mise', 'doigt', 'passe3'], { stdio: 'inherit' }).on('exit', r));
   server.close(); rmSync(folder, { recursive: true }); assert.equal(code, 0, 'the page scenario failed'); console.log('ok page');
 } else console.log('\nPage non jouée : CHROMIUM ou PLAYWRIGHT absent.');
