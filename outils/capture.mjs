@@ -116,6 +116,7 @@ if (options['perte-gpu']) {
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (every) {
   const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
+  SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
   const seen = async (page, name) => {
     await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => problems.push(`${name}: nothing was measured`));
     const [triangles, drawCalls] = await page.evaluate(() => [6, 7].map(row => Number(document.querySelector(`#bench tr:nth-child(${row}) td`).textContent.replace(/\D/g, ''))));
@@ -127,17 +128,25 @@ if (options['perte-gpu']) {
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
   };
-  for (const screen of Object.keys(SCREENS)) for (let km = 0; km < length / 1000 - 1; km += every) {
-    const page = await open(screen, { km }), name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
-    await seen(page, name);
-    await checkShaders(page, name);
-    if (!km) { // the slider goes anywhere on the line without opening the page again
-      await page.evaluate((middle) => { const slider = document.querySelector('#bench input'); slider.value = middle; slider.dispatchEvent(new Event('change')); }, length / 2000);
-      await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
-      await ready(page);
-      await seen(page, `${name}-curseur`);
+  for (const screen of Object.keys(SCREENS)) {
+    let page; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
+    for (let km = 0; km < length / 1000 - 1; km += every) {
+      const name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
+      try {
+        if (page) {
+          await page.evaluate((to) => { const slider = document.querySelector('#bench input'); slider.value = to; slider.dispatchEvent(new Event('change')); }, km);
+          await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
+          await ready(page);
+        } else page = await open(screen, { km });
+        await seen(page, name);
+      } catch (error) { // a page that dies is a failure, but not the end of the visit
+        problems.push(`${name}: ${error.message}`);
+        await page?.context().close().catch(() => {});
+        page = undefined;
+      }
     }
-    await page.context().close();
+    if (page) await checkShaders(page, `ligne-${screen}`);
+    await page?.context().close();
   }
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
 } else if (options.page === 'demo') {
