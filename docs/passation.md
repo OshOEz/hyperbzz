@@ -14,7 +14,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le plan de construction reste à écrire |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot en déplacement automatique, le combat complet ensuite. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est en cours |
+| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
@@ -46,7 +46,8 @@ Les pages sont privées, visibles d'OshOEz seul.
 - L'essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même tronçon de
   Valensole, sans donnée ajoutée, en facettes ou en semi-réaliste, par un bouton. Le lancer avant son
   tour est la décision d'OshOEz ; ses techniques sont un choix de l'agent. Les passes 1 et 2 sont
-  commitées. La passe 3, avec toutes les techniques du lexique 7.1, est en cours et pas commitée.
+  commitées. La passe 3, avec un interrupteur par technique du lexique 7.1, est commitée (`5cbe22f`) et sa page privée
+  est à jour ; aucun téléphone ne l'a encore mesurée.
 - Le robot Méca et l'Exo en corps entier (F1, 8 366 triangles) sont dans
   `explorations/e6-squelette/`, avec le squelette maison. Les six pièces de l'Exo restent dans
   l'atelier E6, avec les cinq autres armures.
@@ -142,7 +143,7 @@ Sans urgence, OshOEz a aussi à dire oui ou non à l'exploration E10 et à la fu
 
 Pour l'agent, en attendant :
 
-1. finir la passe 3 de l'essai semi-réaliste, puis la faire mesurer sur l'iPhone d'OshOEz ;
+1. faire mesurer la passe 3 de l'essai semi-réaliste sur l'iPhone d'OshOEz (« Mesures », « Comparer ») ;
 2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
 3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
    [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
