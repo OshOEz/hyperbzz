@@ -79,7 +79,8 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
   kilomètre 105, au format téléphone : 21 lieux dessinés sur 22, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
   kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
-  établie. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés : à relancer sur une machine libre.
+  établie, mais la mémoire de la page était passée de 0,7 à 1,3 Go en une vingtaine de lieux : fuite ou mémoire pas encore rendue, à
+  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés : à relancer sur une machine libre.
 - **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
   59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
   ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
