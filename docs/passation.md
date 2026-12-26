@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz**, le serveur pas encore hébergé ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé** ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -128,15 +128,35 @@ Ce que les lots suivants doivent savoir :
 
 - **Une ruchée déjà ouverte** : la créer une seconde fois répond 409, `has-hive`, sauf si la demande dit `replace: true`. La page
   montre alors le numéro à noter avant de la remplacer.
-- **Lot 10** : derrière le frontal, tous les joueurs ont la même adresse, donc partagent les limites de dix essais, dix
-  créations et dix sœurs par heure. Le serveur doit y lire l'adresse du client, et n'en croire que le frontal.
-- **Le tracé** : le serveur annonce la version qu'il utilise, et la page se rouvre si elle change. Ce n'est pas la version sur
-  laquelle l'abeille est née : `line_version`, gardée avec elle, n'est comparée à rien. Un tracé republié pendant un voyage la
-  déplacerait donc. Ce qu'elle devient alors est à décider au lot 10.
-- **Une météo lente** fait attendre tout joueur dont une maille est à rafraîchir, jusqu'à 5 secondes par groupe de cinq
-  mailles, même quand une prévision encore valable est en base. À reprendre.
+- **Le tracé** : le serveur annonce la version qu'il utilise, et la page se rouvre si elle change. `line_version`, gardée avec
+  l'abeille, est celle sur laquelle elle vole : le serveur refuse de démarrer si une abeille en chemin vole sur une autre (choix de
+  l'agent). Changer de tracé demande donc d'écrire d'abord le déplacement des abeilles ([exploitation](exploitation.md)).
+- **Une météo lente** ne fait plus attendre qui a déjà une prévision : la suivante arrive derrière. Sans prévision du tout, un
+  joueur dont l'abeille est posée attend 6 secondes au plus. Une abeille en vol dont une maille est inconnue, ou qui a plus d'une
+  heure de retard, attend la vraie météo : son trajet s'écrit pour de bon.
+- **Une erreur qui dure** s'écrit une fois en entier, puis son compte, une fois par heure (`serveur/log.ts`).
 
 Pas vérifié : beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vrai appel.
+
+### La mise en ligne
+
+Le code du lot 10 est prêt, **rien n'est installé**. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
+restaurer, lire les journaux, désinstaller. OshOEz a décidé le 2026-12-26 que le jeu va sur une machine qu'il a déjà, à côté d'un
+autre projet : le jeu y est un invité, derrière le frontal en place.
+
+- **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
+  page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs. Sans lui, l'en-tête est ignoré.
+- **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
+- **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
+  celle d'avant. Ses tests, qui n'utilisent que des dossiers locaux : `node --test outils/deployer.test.mjs`.
+- **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
+
+**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
+entier. Il faut savoir : quel frontal tourne et qui le modifie, le sous-domaine, le compte à utiliser sur la machine, Node ou
+conteneur, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit compte par adresse IP.
+
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit-Cost` additionné sur une vraie journée.
 
 ### Le matin et l'arrivée
 
@@ -333,7 +353,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-5. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
+5. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
 
 La fusion de la PR #4 attend aussi son accord.
 
@@ -368,7 +388,8 @@ Les numéros ne changent pas : d'autres documents les citent. Tranchées par les
 - **21** : un sceau à usage unique débloque le pack (OshOEz) ;
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
 
-La question **19**, l'hébergement du serveur, est devenue P2.
+La question **19**, l'hébergement du serveur, devenue P2, est tranchée : une machine qu'OshOEz a déjà, à côté d'un autre projet
+(OshOEz, 2026-12-26). Rien n'y est encore installé.
 
 Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
 ne les a pas tranchées.
@@ -385,7 +406,6 @@ qu'aucune réponse ne vient.
 | # | Question | Recommandation | À trancher avant |
 |---|---|---|---|
 | P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6 |
-| P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
 | P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
 | S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
