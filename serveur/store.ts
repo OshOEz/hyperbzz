@@ -1,6 +1,7 @@
 // Everything the server keeps, in one SQLite file. The only module that knows about SQL.
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
+import { copiesOf, saveCopy } from './backup.ts';
 
 // node:sqlite warns that it is experimental when it loads: that warning alone is silenced, whatever the command line.
 const { emitWarning } = process;
@@ -9,7 +10,7 @@ export const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
 process.emitWarning = emitWarning;
 
 /** One entry per version of the file, `PRAGMA user_version`. A published entry never changes: add the next one. */
-const VERSIONS = [`
+export const VERSIONS = [`
   CREATE TABLE hive (id INTEGER PRIMARY KEY, secret_hash TEXT NOT NULL UNIQUE, pseudo TEXT NOT NULL) STRICT;
   CREATE TABLE bee (
     id INTEGER PRIMARY KEY, hive INTEGER NOT NULL REFERENCES hive, sister INTEGER NOT NULL, line_version INTEGER NOT NULL,
@@ -25,11 +26,17 @@ const VERSIONS = [`
 export type Bee = { id: number; pseudo: string; sister: number; lineVersion: number; flight: Flight };
 export type Store = ReturnType<typeof openStore>;
 
-export function openStore(file: string) {
+/** `versions`: only a test gives others. */
+export function openStore(file: string, versions = VERSIONS) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL');
   const { version } = db.prepare('SELECT user_version AS version FROM pragma_user_version').get() as { version: number };
-  if (version > VERSIONS.length) throw new Error(`${file} is at version ${version}, this server knows ${VERSIONS.length}`);
+  if (version > versions.length) throw new Error(`${file} is at version ${version}, this server knows ${versions.length}: docs/exploitation.md, « Revenir en arrière après une migration »`);
+  const copyTo = (to: string): void => { db.prepare('VACUUM INTO ?').run(to); };
+  if (version && version < versions.length) { // the server before this one could not open the file any more; without its copy, nothing changes
+    const copy = saveCopy(copiesOf(file), `hyperbzz-avant-migration-${version}-vers-${versions.length}.sqlite`, copyTo);
+    console.log(`the database goes from version ${version} to version ${versions.length}. As it was: ${copy}`);
+  }
 
   function transaction<T>(write: () => T): T {
     db.exec('BEGIN IMMEDIATE');
@@ -42,7 +49,7 @@ export function openStore(file: string) {
       throw error;
     }
   }
-  VERSIONS.slice(version).forEach((sql, i) => transaction(() => db.exec(`${sql}; PRAGMA user_version = ${version + i + 1}`)));
+  versions.slice(version).forEach((sql, i) => transaction(() => db.exec(`${sql}; PRAGMA user_version = ${version + i + 1}`)));
 
   const sql = {
     addHive: db.prepare('INSERT INTO hive (secret_hash, pseudo) VALUES (?, ?)'),
@@ -100,7 +107,7 @@ export function openStore(file: string) {
     weather: (): { fetchedAt: number; series: WeatherSeries }[] => sql.weather.all().map(row => (
       { fetchedAt: row.fetched_at as number, series: { cell: row.cell as string, start: row.start as number, hours: JSON.parse(row.hours as string) } })),
     /** A whole copy of the database, while it is in use. The server answers nobody meanwhile. */
-    copyTo: (file: string): void => { db.prepare('VACUUM INTO ?').run(file); },
+    copyTo,
     close: (): void => db.close(),
   };
 }

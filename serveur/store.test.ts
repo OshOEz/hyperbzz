@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test, { after } from 'node:test';
+import test, { after, mock } from 'node:test';
 import type { Flight, Sample } from '../commun/flight.ts';
 import { CALM } from '../commun/weather.ts';
-import { DatabaseSync, openStore } from './store.ts';
+import { DatabaseSync, VERSIONS, openStore } from './store.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-store-'));
 after(() => rmSync(folder, { recursive: true }));
@@ -59,6 +59,31 @@ test('everything is there when the file is opened again, the last weather of eac
   const raw = new DatabaseSync(file);
   assert.deepEqual([{ ...raw.prepare('PRAGMA journal_mode').get() }, { ...raw.prepare('PRAGMA user_version').get() }], [{ journal_mode: 'wal' }, { user_version: 1 }]);
   raw.close();
+});
+test('before a new version changes the file, a copy that the old one can open', () => {
+  const place = join(folder, 'migration'), file = join(place, 'game.sqlite'), next = [...VERSIONS, 'ALTER TABLE hive ADD COLUMN colour TEXT'], from = VERSIONS.length;
+  mkdirSync(place);
+  const log = mock.method(console, 'log', () => {}), old = openStore(file), hive = old.addHive('hash', 'Miellette', 1, flying);
+  assert.ok(!existsSync(join(place, 'sauvegardes'))); // a new file has nothing to lose
+  old.close();
+  openStore(file, next).close(); openStore(file, next).close(); // the second start changes nothing
+  const name = `hyperbzz-avant-migration-${from}-vers-${from + 1}.sqlite`, copy = join(place, 'sauvegardes', name);
+  assert.deepEqual(readdirSync(join(place, 'sauvegardes')), [name]);
+  assert.deepEqual([statSync(join(place, 'sauvegardes')).mode & 0o777, statSync(copy).mode & 0o777], [0o700, 0o600]);
+  assert.equal(log.mock.callCount(), 1);
+  assert.ok(String(log.mock.calls[0].arguments).includes(copy));
+  log.mock.restore();
+  assert.throws(() => openStore(file), /exploitation\.md/); // the old version cannot take the new file back
+  const back = openStore(copy);
+  assert.deepEqual([back.hiveOf('hash'), back.bee(hive).flight], [hive, flying]);
+  back.close();
+});
+test('without room for that copy, the file is not changed', () => {
+  const place = join(folder, 'no-room'), file = join(place, 'game.sqlite');
+  mkdirSync(join(place, 'sauvegardes', `en-cours.sqlite`, 'in the way'), { recursive: true });
+  openStore(file).close();
+  assert.throws(() => openStore(file, [...VERSIONS, 'ALTER TABLE hive ADD COLUMN colour TEXT']));
+  openStore(file).close(); // still the old one's
 });
 test('a file written by a later version is refused', () => {
   const file = join(folder, 'later.sqlite'), raw = new DatabaseSync(file);

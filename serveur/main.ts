@@ -1,10 +1,10 @@
 // Starts the server: `node --env-file=.env serveur/main.ts`. Its settings are described in .env.exemple.
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import type { Line } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
-import { createBackup } from './backup.ts';
+import { copiesOf, createBackup } from './backup.ts';
 import { createHttp } from './http.ts';
 import { createLog } from './log.ts';
 import { openSite } from './static.ts';
@@ -23,7 +23,8 @@ if (front && !isIP(front)) refuse('HYPERBZZ_FRONT: one IP address, the one the f
 // `fetch` would write the whole address in its error, password included.
 if (service && !(URL.canParse(service) && new URL(service).username + new URL(service).password === '')) refuse('OPEN_METEO_URL: a whole address, without user:password@. A key goes into OPEN_METEO_KEY');
 if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');
-if (NODE_ENV === 'production' && !front) console.error('HYPERBZZ_FRONT is empty: behind a front end, all the players share the same limits');
+if (front) console.log(`HYPERBZZ_FRONT: the players' addresses are those that ${front} gives in X-Forwarded-For`);
+else if (NODE_ENV === 'production') console.error('HYPERBZZ_FRONT is empty: behind a front end, all the players share the same limits');
 if (speed && !(Number(speed) > 0 && Number.isFinite(Number(speed)))) refuse('HYPERBZZ_SPEED: a number above 0');
 if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast clock would call the weather service as many times too often');
 
@@ -36,7 +37,7 @@ const database = db || 'hyperbzz.sqlite', store = openStore(database);
 // Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
 const others = store.linesFlown().filter(version => version !== line.version);
 if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
-const backup = createBackup(store, join(dirname(database), 'sauvegardes'));
+const backup = createBackup(store, copiesOf(database));
 const world = createWorld({ store, source, now, pace, random: Math.random, line });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
@@ -48,7 +49,7 @@ async function tick(): Promise<void> {
   try { await world.tick(); } catch (error) { log(`tick: ${(error as Error).message}`, `tick: ${(error as Error).stack}`); }
   try {
     if (backup(Date.now())) { const { calls, cost } = takeSpent(); console.log(`backup made; Open-Meteo since the last one: ${calls} calls, cost ${cost}`); }
-  } catch (error) { log(`backup: ${(error as Error).message}`, `backup: ${(error as Error).stack}`); }
+  } catch (error) { log(`backup: ${(error as Error).message}`, `backup: ${(error as Error).message}; the next try is in an hour`); }
   setTimeout(tick, MINUTE);
 }
 void tick();

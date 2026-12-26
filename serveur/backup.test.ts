@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -65,4 +66,20 @@ test('a copy cut short is made again, and never taken for a whole one', () => {
   store.close();
   assert.throws(() => backup(NOON + 2 * DAY));
   assert.ok(!existsSync(join(folder, 'hyperbzz-2026-06-23.sqlite')));
+});
+test('a disk that is full: nothing stays on it, and the next try is an hour later', () => {
+  const file = join(root, 'large.sqlite'), folder = join(root, 'full'), raw = openStore(file);
+  for (let i = 0; i < 20; i++) raw.addHive(`hash ${i} ${'x'.repeat(50_000)}`, 'Miellette', 1, { phase: 'resting', s: 0, t: NOON, stage: 0, wokenAt: null, landing: null, energy: 100 });
+  raw.close();
+  // Another process, that may write 256 kB in a file: SQLite is told what a full disk would tell it.
+  const script = `
+    const [{ openStore }, { createBackup }, { readdirSync }] = await Promise.all(['${join(import.meta.dirname, 'store.ts')}', '${join(import.meta.dirname, 'backup.ts')}', 'node:fs'].map(name => import(name)));
+    const backup = createBackup(openStore('${file}'), '${folder}'), said = [];
+    for (const minutes of [0, 1, 59, 60, 61]) { try { said.push(backup(${NOON} + minutes * 60_000)); } catch (error) { said.push(error.message); } said.push(readdirSync('${folder}').length); }
+    console.log(JSON.stringify(said));`;
+  const { stdout, stderr } = spawnSync('bash', ['-c', 'ulimit -f 256; exec "$0" --input-type=module -e "$1"', process.execPath, script], { encoding: 'utf8' });
+  assert.ok(stdout, stderr);
+  const [first, afterIt, minute, , later, , again, , rest] = JSON.parse(stdout);
+  assert.match(first, /I\/O error|full/);
+  assert.deepEqual([afterIt, minute, later, again, rest], [0, false, false, first, false]);
 });
