@@ -1,30 +1,33 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille]
+//   npm run build && node outils/capture.mjs --parcours matin
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
+// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, vue: { type: 'string', multiple: true } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' } } });
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
+if (options.parcours) process.env.HYPERBZZ_PORT = String(await startGame()); // before the site: it relays /api there
 const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const problems = [];
 
 async function open(screen, from) {
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('console', async (m) => { if (m.type() === 'error' && !(options.parcours && /\b401\b/.test(m.text()) && !(await page.context().cookies()).length)) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.stack ?? e.message));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) problems.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => {
@@ -55,9 +58,21 @@ async function open(screen, from) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
-  await ready(page);
+  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : options.parcours ? '' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
+  if (options.parcours) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // Lyon has no tiles yet
+  else await ready(page);
   return page;
+}
+/** The real server, on a day of June with the wind of another one, its clock ten minutes a second fast. Gives its port. */
+async function startGame() {
+  const [{ createHttp }, { openStore }, { recorded }, { createWorld }] = await Promise.all(['http', 'store', 'weather', 'world'].map((name) => import(`../serveur/${name}.ts`)));
+  const began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = 600, now = () => Math.floor(noon + (Date.now() - began) * pace);
+  const line = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), store = openStore(':memory:');
+  const world = createWorld({ store, source: recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: Math.random, line });
+  const http = createHttp({ store, world, pepper: 'x'.repeat(32), now }).listen(0, '127.0.0.1');
+  await new Promise((done) => http.once('listening', done));
+  http.unref();
+  return http.address().port;
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) problems.push(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => problems.push(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -110,6 +125,38 @@ if (options['perte-gpu']) {
   if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+} else if (options.parcours === 'matin') {
+  const page = await open('telephone'), click = (selector) => page.evaluate((selector) => document.querySelector(selector).click(), selector); // Playwright's own click waits for a frame
+  let nth = 0;
+  /** Waits until the page shows the screen `game` and says `text`, holds the frames there, takes the picture and lets go. */
+  const picture = async (name, game, text, settle = 0) => {
+    const file = `matin-${++nth}-${name}`, there = await page.waitForFunction(([game, text]) => globalThis.asleep = document.body.dataset.game === game && new RegExp(text).test(document.body.innerText), [game, text], { polling: 20, timeout: 400_000 }).catch(() => null);
+    if (settle) { await page.evaluate(() => { globalThis.asleep = false; }); await page.waitForTimeout(settle); await page.evaluate(() => { globalThis.asleep = true; }); }
+    console.log(file, (await page.locator('body').innerText()).replace(/\s*\n\s*/g, ' | '));
+    if (!there) problems.push(`${file}: never came`);
+    if (await colours(page) < 8) problems.push(`${file}: the picture is empty`);
+    await page.screenshot({ path: `${folder}${file}.png`, timeout: 120_000 });
+    problems.push(...await page.evaluate((file) => {
+      const wide = document.documentElement.scrollWidth - innerWidth, seen = [...document.querySelectorAll('button, a, input')].map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width);
+      return [...(wide > 0 ? [`${file}: the page is ${wide} px too wide`] : []), ...seen.filter(([, box]) => Math.min(box.width, box.height) < 44).map(([node, box]) => `${file}: « ${node.textContent} » is ${Math.round(box.width)} × ${Math.round(box.height)} px`)];
+    }, file));
+    await page.evaluate(() => { globalThis.asleep = false; document.dispatchEvent(new Event('visibilitychange')); });
+  };
+  await page.waitForSelector('.birth input');
+  await page.evaluate(() => { document.querySelector('.birth input').value = 'Miellette'; document.querySelector('.birth form').requestSubmit(); });
+  await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue');
+  await click('.birth .go:last-of-type');
+  await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+  await click('#moment button'); await click('#moment button'); // two touches, one take-off
+  await picture('vol', 'deck', '(30|29|28)\\d km\\.');
+  await picture('coucher', 'deck', 'Le soleil se lève à', 8000); // she settles down to sleep
+  await picture('matin', 'waiting', 'levé depuis [2-9] h');
+  await click('#moment button');
+  await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
+  await picture('arrivee', 'arrived', 'Elle est arrivée à');
+  await click('#moment button'); await click('#moment button');
+  await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
+  await checkShaders(page, 'matin');
 } else if (options.page === 'demo' && options.vue) {
   const page = await open('telephone');
   await page.waitForFunction(() => globalThis.asleep = document.querySelector('#demo time').dateTime >= '21:14', null, { polling: 20, timeout: 400_000 }).catch(() => problems.push('she never came over the landscape'));

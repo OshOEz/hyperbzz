@@ -25,3 +25,20 @@ export function nextSunrise(line: Line, { now, sunrise, flight }: State): number
 
 /** On the table of the terrace: one for each hour since sunrise, five at most. */
 export const emptyCups = (sunrise: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - sunrise) / HOUR)));
+
+const DOUBLE = 700; // milliseconds (choix de l'agent)
+/** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. The end of a double touch does not do the next thing. */
+export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean): void } {
+  const bar = document.createElement('div'), button = bar.appendChild(document.createElement('button'));
+  let since = 0;
+  bar.id = 'moment';
+  button.onclick = () => { if (performance.now() - since > DOUBLE) act(); };
+  return {
+    bar,
+    show(label, busy) {
+      if (bar.hidden !== !label) bar.hidden = !label;
+      if (button.textContent !== label) { button.textContent = label; since = performance.now(); }
+      if (button.ariaBusy !== String(busy)) button.ariaBusy = String(busy); // not disabled: a second touch does no harm, and the focus stays
+    },
+  };
+}

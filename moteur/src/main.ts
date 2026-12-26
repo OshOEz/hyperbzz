@@ -4,6 +4,7 @@ import en from '../../traductions/en.json' with { type: 'json' };
 import fr from '../../traductions/fr.json' with { type: 'json' };
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
 import { createDemo } from './pages/demo.ts';
+import { openGame } from './pages/game.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type Moment, type View } from './scene/scene.ts';
 import { bindTouch } from './touch.ts';
@@ -84,10 +85,11 @@ async function play(line: Line, director: Player): Promise<void> {
 
 say('scene.loading');
 try {
-  const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
-  const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : '');
-  await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
+  const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
+  const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
+  if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

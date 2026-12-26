@@ -97,6 +97,8 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
       await refresh();
       return answer.body as { secret: string };
     },
+    /** Opens the hive this browser turned out to hold. */
+    async reopen(): Promise<string | null> { hive = 'open'; return refresh(); },
     /** The number of the hive this browser holds. */
     async secret(): Promise<string | null> { return ((await call('GET', 'secret'))?.body as { secret?: string } | undefined)?.secret ?? null; },
   };

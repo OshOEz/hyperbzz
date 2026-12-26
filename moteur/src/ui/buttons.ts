@@ -8,7 +8,7 @@ const remembered = (): boolean => { try { return localStorage.getItem(TUBE) === 
 const remember = (shown: boolean): void => { try { localStorage.setItem(TUBE, shown ? '1' : '0'); } catch { /* it lasts as long as the page */ } };
 
 /** The game opens on the tunnel view. style.css reads `data-view` on the body to show what goes with each view. */
-export function createButtons(texts: Texts, openCredits: () => void): { readonly view: View } {
+export function createButtons(texts: Texts, openCredits: () => void): { readonly view: View; toggle(): void } {
   const nav = document.body.appendChild(document.createElement('nav'));
   const add = (id: string, act: () => void) => {
     const button = nav.appendChild(document.createElement('button'));
@@ -20,7 +20,7 @@ export function createButtons(texts: Texts, openCredits: () => void): { readonly
   // The sky, the clouds and the wind of the landscape are weather too: the licence wants the link beside them. In the tunnel view the deck has its own.
   nav.append(Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') }));
   add('credits', openCredits);
-  const wall = add('tube', () => { tube = !tube; remember(tube); }), look = add('vision', () => { outside = !outside; });
+  const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
   wall.setAttribute('role', 'switch');
   wall.append(document.createElement('i'));
   const draw = () => {
@@ -30,5 +30,5 @@ export function createButtons(texts: Texts, openCredits: () => void): { readonly
     wall.setAttribute('aria-checked', String(tube));
   };
   draw();
-  return { get view() { return outside ? (tube ? 'vision-tube' : 'vision') : 'tunnel'; } };
+  return { toggle, get view() { return outside ? (tube ? 'vision-tube' : 'vision') : 'tunnel'; } };
 }
