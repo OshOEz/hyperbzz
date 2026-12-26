@@ -25,8 +25,13 @@ import { createSky } from './sky.ts';
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number };
 export type View = 'tunnel' | 'vision';
-/** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */
-export type News = { tiles: Wanted[]; preparing: Wanted[]; kinds: Kind[] };
+/**
+ * What changes with a picture. `tiles`: shown from now on, in the place of level `from` if there is one. `gone`: shown no more. `preparing`: on their way
+ * to a later picture. `kinds`: drawn for the first time since the scene opened. `size`: the new size of the picture, when it changes.
+ * `update` and `render`: milliseconds spent placing things, then in the render call.
+ */
+export type News = { tiles: (Wanted & { from?: Wanted['level'] })[]; gone: Wanted[]; preparing: Wanted[]; kinds: Kind[]; size?: string; update: number; render: number };
+const noNews = (): News => ({ tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 });
 type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
 const KINDS: Record<keyof Materials, Kind> = {
   ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
@@ -135,6 +140,7 @@ function specks(): BuiltTile {
 }
 
 /* ---------- the scene ---------- */
+
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
@@ -148,7 +154,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   let wanted: Wanted[] = [], size = '';
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
-  let news: News = { tiles: [], preparing: [], kinds: [] };
+  let news = noNews();
   /** Notes the first time each kind of thing is really drawn: in the picture or in its shadow map, not only in the scene. */
   const watch = (root: Object3D) => root.traverse(object => {
     const { material } = object as Mesh;
@@ -170,7 +176,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     order: w => workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) }),
     raise: built => raise(built, materials, shapes),
     compile: tile => compile(tile.group),
-    show(tile) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push(tile.wanted); },
+    show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
     free,
   }), { held } = stream;
 
@@ -182,7 +188,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   function set({ s, t, weather, air = t }: Moment, dt: number): Pose {
     const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
-    if (size !== `${innerWidth}×${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth}×${innerHeight}`; frame(camera, innerWidth, innerHeight); }
+    if (size !== `${innerWidth} × ${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
     setAir(air, weather, convergence);
     sky.setSun(sun.elevation, sun.azimuth, convergence);
     U.clock.value += dt;
@@ -213,11 +219,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
 
   return {
     show(moment, _view, dt) {
-      news = { tiles: [], preparing: [], kinds: [] };
+      const began = performance.now();
+      news = noNews();
       const pose = set(moment, dt);
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
-      news.preparing = stream.preparing;
+      Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);
         for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
@@ -227,7 +234,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
       }
+      const placed = performance.now();
       renderer.render(scene, camera);
+      Object.assign(news, { update: placed - began, render: performance.now() - placed });
     },
     touch(x, y) {
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);

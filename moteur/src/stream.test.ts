@@ -42,7 +42,7 @@ function fakeStream() {
     order: wanted => ordered.push(wanted),
     raise: ({ key, level }) => ({ wanted: { key, level } }),
     compile: tile => new Promise((done, fail) => compiling.push({ name: name(tile.wanted), done: () => done(undefined), fail: () => fail(new Error('no shader')) })),
-    show: tile => log.push(`show ${name(tile.wanted)}`),
+    show: (tile, old) => log.push(`show ${name(tile.wanted)}${old ? ` instead of ${name(old.wanted)}` : ''}`),
     free: tile => log.push(`free ${name(tile.wanted)}`),
   });
   const shown = () => [...stream.held.values()].map(tile => name(tile.wanted));
@@ -70,7 +70,17 @@ test('the old level stays until the new one is compiled', async () => {
   stream.update([NEAR], 0); stream.answer(NEAR); stream.update([NEAR], 0); await settled(); stream.update([NEAR], 0);
   assert.deepEqual(shown(), ['a/1']);
   compiling[1].done(); await settled(); stream.update([NEAR], 0);
-  assert.deepEqual([shown(), log], [['a/0'], ['show a/1', 'free a/1', 'show a/0']]);
+  assert.deepEqual([shown(), log], [['a/0'], ['show a/1', 'free a/1', 'show a/0 instead of a/1']]);
+});
+test('a tile that leaves the picture is gone for one update, and one that changes level is not', async () => {
+  const { stream, compiling } = fakeStream();
+  stream.update([FAR], 0); stream.answer(FAR); stream.update([FAR], 0); compiling[0].done(); await settled(); stream.update([FAR], 0);
+  stream.update([NEAR], 0); stream.answer(NEAR); stream.update([NEAR], 0); compiling[1].done(); await settled(); stream.update([NEAR], 0);
+  assert.deepEqual(stream.gone, []);
+  stream.update([], 0);
+  assert.deepEqual(stream.gone, [NEAR]);
+  stream.update([], 0);
+  assert.deepEqual(stream.gone, []);
 });
 test('a tile that nobody wants any more when its compilation ends is disposed, never shown', async () => {
   const { stream, compiling, log, shown } = fakeStream();
@@ -135,7 +145,7 @@ test('a long frame while a tile compiles over several pictures names that tile, 
   const picture = async (ms: number) => {
     stream.update([NEAR], 0);
     if (steps.length > done) { done = steps.length; shown.push(NEAR); }
-    frames.push({ tiles: shown.splice(0), preparing: stream.preparing, kinds: [] }, { at: 0, speed: 1, km: 0, ms, back: false });
+    frames.push({ tiles: shown.splice(0), gone: stream.gone, preparing: stream.preparing, kinds: [], update: 0, render: 0 }, { at: 0, speed: 1, km: 0, ms, back: false, pipelines: 0, bytes: 0 });
     await settled();
   };
   await picture(16); // ordered

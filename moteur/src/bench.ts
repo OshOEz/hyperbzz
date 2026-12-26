@@ -36,12 +36,15 @@ export class FrameTimes {
   }
 }
 
-/** `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background. */
-type Frame = { at: number; speed: number; km: number; ms: number; back: boolean };
+/**
+ * `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background.
+ * `pipelines` and `bytes` of buffers: what the page asked of the graphics card since the last picture.
+ */
+type Frame = { at: number; speed: number; km: number; ms: number; back: boolean; pipelines: number; bytes: number };
 /** The longest frames of a measure, longest first, each with what appeared then, and what was being prepared. */
 export class LongFrames {
   private static readonly ROWS = 30;
-  private before: News = { tiles: [], preparing: [], kinds: [] };
+  private before: News = { tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 };
   private count = 0;
   longest: (Frame & News)[] = [];
   /** `news`: what is new in this picture. `frame`: the time since the last picture, when it is measured. */
@@ -51,13 +54,31 @@ export class LongFrames {
       const { before } = this, tiles = [...before.tiles, ...news.tiles]; // the time since the last picture holds the work of the last picture
       // What this picture orders was not at work yet, and a tile that it shows is not named twice.
       const preparing = before.preparing.filter(({ key, level }) => !tiles.some(tile => tile.key === key && tile.level === level));
-      this.longest.push({ ...frame, tiles, preparing, kinds: [...before.kinds, ...news.kinds] });
+      this.longest.push({
+        ...frame, tiles, preparing, gone: [...before.gone, ...news.gone], kinds: [...before.kinds, ...news.kinds], size: news.size ?? before.size,
+        update: before.update, render: before.render, // those of this picture fall into the next interval
+      });
       this.longest = this.longest.sort((a, b) => b.ms - a.ms).slice(0, LongFrames.ROWS);
     }
     this.before = news;
   }
   /** How many are not in the list. */
   get more(): number { return this.count - this.longest.length; }
+}
+
+/** Counts what the page asks of the graphics card, whichever way it draws. On this page only: the game does without. */
+function countAsked(): { pipelines: number; bytes: number } {
+  const asked = { pipelines: 0, bytes: 0 };
+  const count = (type: { prototype: object } | undefined, name: string, note: (...given: any[]) => void) => {
+    const card = type?.prototype as Record<string, (...given: unknown[]) => unknown> | undefined, ask = card?.[name];
+    if (ask) card[name] = function (...given) { note(...given); return ask.apply(this, given); };
+  };
+  const pipeline = () => { asked.pipelines++; }, { GPUDevice, WebGL2RenderingContext } = globalThis as Record<string, any>;
+  for (const name of ['createRenderPipeline', 'createRenderPipelineAsync', 'createComputePipeline', 'createComputePipelineAsync']) count(GPUDevice, name, pipeline);
+  count(GPUDevice, 'createBuffer', ({ size }) => { asked.bytes += size; });
+  count(WebGL2RenderingContext, 'linkProgram', pipeline);
+  count(WebGL2RenderingContext, 'bufferData', (_target, data) => { asked.bytes += data?.byteLength ?? data; });
+  return asked;
 }
 
 type Run = { speed: number; times: FrameTimes; triangles: number; drawCalls: number };
@@ -69,7 +90,8 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   const language = document.documentElement.lang, number = (v: number, digits = 0) => v.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const runs: Run[] = [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: 0, drawCalls: 0 }));
   let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0, began = 0, returned = -Infinity;
-  const log = new LongFrames();
+  const log = new LongFrames(), asked = countAsked();
+  let made = { ...asked };
 
   const panel = document.body.appendChild(document.createElement('section')), add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
   panel.id = 'bench';
@@ -103,12 +125,15 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   };
   const frames = (): string[] => [
     t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
-    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, preparing, kinds }) => [
+    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, gone, preparing, kinds, size, update, render, pipelines, bytes }) => [
       t(texts, 'bench.frame', { ms: ms(long), at: number(at, 1), speed: t(texts, speed === 1 ? 'bench.slow' : 'bench.fast'), km: number(km, 2) }),
+      t(texts, 'bench.frameWork', { update: ms(update), render: ms(render), pipelines: number(pipelines), megabytes: number(bytes / 1e6, 1) }),
       back && t(texts, 'bench.frameBack'),
-      ...tiles.map(({ key, level }) => t(texts, 'bench.frameTile', { key, level })),
+      size && t(texts, 'bench.frameSize', { size }),
+      ...tiles.map(({ key, level, from }) => (from === undefined ? t(texts, 'bench.frameTile', { key, level }) : t(texts, 'bench.frameSwap', { key, from, level }))),
+      ...gone.map(({ key }) => t(texts, 'bench.frameGone', { key })),
       ...preparing.map(({ key, level }) => t(texts, 'bench.framePreparing', { key, level })),
-      !tiles.length && !preparing.length && t(texts, 'bench.frameNoTile'),
+      !tiles.length && !gone.length && !preparing.length && t(texts, 'bench.frameNoTile'),
       kinds.length && t(texts, 'bench.frameKinds', { kinds: [...new Set(kinds)].map(kind => t(texts, `kind.${kind}`)).join(', ') }),
     ].filter(Boolean).join(' · ')),
     ...(log.more ? [t(texts, 'bench.moreFrames', { count: number(log.more) })] : []),
@@ -137,6 +162,8 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   return {
     engine(backend) { engine = backend; openings++; settled = 0; write(); }, // after a loss too, the first pictures are not the flight
     next(seconds) {
+      made = { ...asked };
+      asked.pipelines = asked.bytes = 0;
       if (now < runs.length && settled >= SETTLE && !slept) {
         flown += BEE_SPEED * runs[now].speed * seconds;
         if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else finish(); }
@@ -150,7 +177,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
       slept = false;
       if (measured) began ||= time;
       const km = (line.length - LAST_KILOMETRES + flown) / 1000;
-      log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back } : undefined);
+      log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back, ...made } : undefined);
       if (settled < SETTLE) { if (!scene.pending && counts) settled += seconds; }
       else if (measured && counts) {
         const run = runs[now];

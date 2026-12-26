@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FrameTimes, LongFrames } from './bench.ts';
+import type { News } from './scene/scene.ts';
 
 test('median, 95th percentile, longest and slow frames of a flight', () => {
   const times = new FrameTimes();
@@ -10,22 +11,22 @@ test('median, 95th percentile, longest and slow frames of a flight', () => {
   assert.deepEqual([times.quantile(0.5), times.quantile(0.95), times.longest, times.slow, times.count], [16.7, 33.3, 2400, 2, 100]);
 });
 
-const nothing = { tiles: [], preparing: [], kinds: [] }, frame = (ms: number, back = false) => ({ at: 1, speed: 1, km: 312.4, ms, back });
+const nothing: News = { tiles: [], gone: [], preparing: [], kinds: [], update: 1, render: 2 }, frame = (ms: number, back = false) => ({ at: 1, speed: 1, km: 312.4, ms, back, pipelines: 0, bytes: 0 });
 test('a long frame names what came with it, or with the picture before', () => {
   const log = new LongFrames(), tile = { key: '939_6309', level: 0 as const };
   log.push(nothing, frame(16));
-  log.push({ tiles: [tile], preparing: [], kinds: ['trees'] }, frame(120));
+  log.push({ ...nothing, tiles: [tile], kinds: ['trees'] }, frame(120));
   log.push(nothing, frame(50));
-  assert.deepEqual([log.longest, log.more], [[{ ...frame(120), tiles: [tile], preparing: [], kinds: ['trees'] }], 0]);
-  log.push({ tiles: [tile], preparing: [], kinds: [] }, frame(16)); // the next interval holds the work of this picture
-  log.push({ tiles: [], preparing: [], kinds: ['water'] }, frame(80));
+  assert.deepEqual([log.longest, log.more], [[{ ...nothing, ...frame(120), size: undefined, tiles: [tile], kinds: ['trees'] }], 0]);
+  log.push({ ...nothing, tiles: [tile] }, frame(16)); // the next interval holds the work of this picture
+  log.push({ ...nothing, kinds: ['water'] }, frame(80));
   log.push(nothing, frame(70));
   log.push(nothing, frame(60, true));
   assert.deepEqual(log.longest.map(f => [f.ms, f.tiles.length, f.kinds, f.back]), [[120, 1, ['trees'], false], [80, 1, ['water'], false], [70, 0, ['water'], false], [60, 0, [], true]]);
 });
 test('a picture that is not measured gives no row, but its news count for the next one', () => {
   const log = new LongFrames();
-  log.push({ tiles: [], preparing: [], kinds: ['bee'] });
+  log.push({ ...nothing, kinds: ['bee'] });
   assert.equal(log.longest.length, 0);
   log.push(nothing, frame(90));
   assert.deepEqual(log.longest[0].kinds, ['bee']);
@@ -34,4 +35,11 @@ test('forty long frames give the thirty longest, and ten more', () => {
   const log = new LongFrames();
   for (let i = 0; i < 40; i++) log.push(nothing, frame(51 + (i * 7) % 40));
   assert.deepEqual([log.longest.map(f => f.ms), log.more], [Array.from({ length: 30 }, (_, i) => 90 - i), 10]);
+});
+test('a long frame gives the work of the picture it waited for, the tiles that left and the new size of the picture', () => {
+  const log = new LongFrames(), gone = [{ key: '936_6309', level: 1 as const }];
+  log.push({ ...nothing, gone, size: '844 × 340', update: 12, render: 30 }, frame(16));
+  log.push({ ...nothing, update: 3, render: 4 }, { ...frame(90), pipelines: 2, bytes: 5e6 });
+  log.push(nothing, frame(60));
+  assert.deepEqual(log.longest.map(f => [f.ms, f.update, f.render, f.pipelines, f.bytes, f.gone, f.size]), [[90, 12, 30, 2, 5e6, gone, '844 × 340'], [60, 3, 4, 0, 0, [], undefined]]);
 });
