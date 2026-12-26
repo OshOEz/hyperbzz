@@ -2,8 +2,8 @@
 
 Date : 2026-12-26. Statut : en cours. Le premier essai (4 images, 5 modèles) a été rejeté par
 OshOEz. Le 2026-12-26 au matin, il a choisi l'abeille, son style et son squelette, et lancé les
-accessoires de départ et les modèles du combat (section 4). Ce qui reste à décider est en
-section 5.
+accessoires de départ et les modèles du combat (section 4). Leurs 57 modèles 3D sont faits ; il a
+reçu les planches et n'a encore rien dit. Ce qui reste à décider est en section 5.
 
 Cette exploration répond à la question E6 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md) : Meshy donne-t-il des
@@ -224,7 +224,7 @@ Ordre des essais (choix de l'agent) :
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D est en cours ; images des modèles du combat faites, leur 3D est en cours aussi |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | Images et 3D faites pour le lot 1 du [catalogue](../../explorations/e6-accessoires.md) et pour le combat (section 7) ; l'avis d'OshOEz sur les planches 3D est attendu. Les 63 autres accessoires ne sont pas lancés |
 | 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
@@ -271,35 +271,40 @@ le solde lu n'est pas expliqué.
 | **Total de la nuit, sans le premier essai** | **369** |
 | Lot 1, au matin : 20 images et 6 reprises | 104 |
 | Combat, au matin : 36 images et 11 reprises | 213 |
-| Lot 1, modèles 3D | En cours, plafond de 345 |
-| Combat, modèles 3D | En cours, 570 attendus, plafond de 650 |
+| Lot 1 : 20 modèles 3D | 300 |
+| Combat : 37 modèles 3D et 1 reprise | 590 |
+| Deux objets d'essai gardés hors dépôt | 38 |
+| **Total du matin** | **1 245** |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
-- Solde relu après les images du combat : 2 843 crédits, pendant que la 3D du lot 1 dépensait.
+- **Solde lu après les deux lots de 3D : 1 930 crédits.** Il tombe juste : 3 175 moins les 1 245
+  du matin, dont 38 crédits dépensés pour deux objets d'essai gardés hors dépôt.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
-- Les lots 1 et 2 du catalogue coûteraient 2 400 crédits, ou 2 760 avec 15 % de reprises.
-  Ils tiennent dans le solde.
+- Il reste du catalogue les 63 accessoires du lot 2, pas lancés : 1 260 crédits, ou 1 449 avec
+  15 % de reprises. Ils tiennent dans le solde.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
-Aucune de ces questions ne bloque la 3D du lot 1 ni celle du combat, en cours. Une à la fois :
+Une à la fois :
 
-1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
+1. Son avis sur les planches 3D du lot 1 et du combat, et s'il faut reprendre les sept modèles
+   « moyens » du combat, pour environ 110 crédits (section 7).
+2. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
-2. Les noms sans marque et les vêtements peints sur le corps :
+3. Les noms sans marque et les vêtements peints sur le corps :
    [catalogue](../../explorations/e6-accessoires.md), section 7.
-3. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
+4. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
    section 6.7.
 
 ## 6. Prochain pas
 
-1. L'agent finit la 3D du lot 1, acceptée par OshOEz : en cours, la doudoune n° 12 d'abord et
-   seule.
-2. L'agent finit la 3D des 37 modèles du combat, acceptée par OshOEz : en cours.
-3. L'agent montre les modèles 3D à OshOEz.
+1. OshOEz donne son avis sur les planches 3D du lot 1 et du combat, qu'il a reçues.
+2. L'agent reprend ce qu'OshOEz demande, et règle la pose des trois objets tenus (baguette, pot de
+   miel, manette), sans crédit.
+3. L'agent essaie les accessoires sur l'abeille en mouvement, puis sur téléphone.
 
 ## 7. Journal des essais (2026-12-26)
 
@@ -562,7 +567,7 @@ La chaîne d'allègement et la page qui montre les modèles sont dans
 [`explorations/e6-atelier/`](../../../explorations/e6-atelier/README.md) ; la page est aussi en
 ligne, visible d'OshOEz seul : https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW.
 
-19 modèles allégés. Tous gardent leurs triangles, sauf les deux qui dépassaient 10 000 : la
+19 modèles allégés à ce stade ; les 57 du lot 1 et du combat ont suivi. Tous gardent leurs triangles, sauf les deux qui dépassaient 10 000 : la
 peluche d'OshOEz et l'athlète en Meshy 7.5, ramenés à 8 000.
 
 | Modèle | Brut | Allégé, avec texture |
@@ -646,8 +651,7 @@ Ce que ce lot apprend :
 - Six reprises pour 20 objets, soit 30 %, contre 15 % supposés dans le catalogue.
   Une image reprise ne coûte que 4 crédits.
 
-OshOEz a dit oui à la 3D des 20 objets le 2026-12-26. Elle est en cours, avec un plafond de 345
-crédits. Conseils pour la mener (choix de l'agent) :
+La 3D a suivi : voir « Lot 1 : 3D ». Conseils écrits avant de la lancer (choix de l'agent) :
 
 1. essayer la doudoune n° 12 en premier et seule : c'est l'objet le plus risqué, un vêtement
    creux à ajuster autour du torse et des ailes ;
@@ -667,7 +671,7 @@ Les images, les planches et le journal complet, consignes écartées comprises, 
 ### Combat : images
 
 Les 38 modèles du mode combat (section 4), numérotés de C1 à C38, sur huit planches montrées à
-OshOEz, qui a dit oui à leur 3D (voir « Combat : 3D lancée »). Les verdicts sont ceux de l'agent.
+OshOEz, qui a dit oui à leur 3D (voir « Combat : 3D »). Les verdicts sont ceux de l'agent.
 
 | N° | Contenu |
 |---|---|
@@ -730,14 +734,114 @@ Les 38 consignes retenues sont dans
 l'agent). Les images, les planches et le journal complet sont dans
 `explorations/e6-atelier/bruts/combat/`, hors du dépôt.
 
-### Combat : 3D lancée
+### Lot 1 : 3D
 
-OshOEz a dit oui le 2026-12-26 aux 37 modèles : en cours, 570 crédits attendus, plafond de 650.
-Les réglages sont des choix de l'agent :
+OshOEz a dit oui à la 3D des 20 objets le 2026-12-26. 20 modèles, aucune reprise, 300 crédits
+(15 pièce), pour un plafond de 345. Géométrie `meshy-t2.5` à 1 000 faces, 1 500 pour l'écharpe et
+le skateboard ; texture `meshy-n1`. Les réglages, les poses et les verdicts sont des choix de
+l'agent : 18 bons, 2 moyens. OshOEz a reçu les planches et n'a encore rien dit.
 
-- 34 objets à 15 crédits, `meshy-t2.5` et `meshy-n1` ; 1 500 faces pour les plastrons, les réacteurs
-  et le masque C36 ;
-- 3 personnages à 20 crédits (C33, C34, C35), `meshy-smart-topology-latest` et `meshy-n1`.
+| N° | Modèle | Tâche 3D | Triangles | Poids allégé | Verdict | Remarque |
+|---|---|---|---|---|---|---|
+| 1 | Casquette à visière | `01a2b151-f905-75b9-9ebf-4e8adfdd686a` | 1 046 | 40 Ko | Bon | Rien à signaler sur la forme ; antennes avalées |
+| 2 | Bob | `01a2b151-ff1f-73fd-b23b-19753611320b` | 1 041 | 40 Ko | Bon | Rien à signaler sur la forme ; antennes avalées |
+| 3 | Bonnet à pompon | `01a2b152-0425-76dc-908d-9ed005e6b4ca` | 1 020 | 32 Ko | Bon | Les boules d'antennes dépassent du dôme |
+| 4 | Couronne de miel | `01a2b152-0a34-709c-a1d8-ba6a24ae7dca` | 1 029 | 47 Ko | Bon | Les boules d'antennes se confondent avec les pointes, même jaune |
+| 5 | Casque de scooter rétro | `01a2b152-0f7c-72ad-b2ea-a4d9b667f661` | 1 018 | 39 Ko | Bon | Creux, le visage reste dégagé ; tiges d'antennes avalées, ailes en contact avec l'arrière |
+| 6 | Casque de vélo | `01a2b153-afea-71bf-a53d-8042746880b9` | 1 048 | 48 Ko | Bon | Tiges d'antennes avalées |
+| 7 | Béret | `01a2b153-b570-76f1-818a-a11078fc93a1` | 1 048 | 36 Ko | Bon | Une antenne disparaît, l'autre dépasse à moitié |
+| 8 | Bonnet de nuit | `01a2b153-ba89-7714-adc1-f60e354a4190` | 1 038 | 42 Ko | Bon | Les boules d'antennes dépassent et se confondent avec le pompon |
+| 9 | Casque audio | `01a2b153-bff8-740d-aaf8-34840c160499` | 1 046 | 43 Ko | Bon | Largeur juste ; l'arceau passe au-dessus de la tête et touche les antennes |
+| 10 | Lunettes d'aviateur | `01a2b153-c4f8-76fa-9106-63ffc98db0a5` | 1 048 | 45 Ko | Bon | Pont et attaches intacts ; la sangle s'arrête sur les côtés, rien derrière la tête |
+| 11 | Écharpe en grosse maille | `01a2b156-660f-76b5-aa12-1dcaadfd9ad4` | 1 574 | 46 Ko | Moyen | Le pan part vers l'avant au lieu de tomber : visible de profil, atténué par la pose |
+| 12 | Doudoune sans manches | `01a2b14f-6a54-748b-b757-cf9da21cbde3` | 1 060 | 41 Ko | Bon | Creuse, sans trou ; étirée de 30 % en profondeur ; l'abdomen et les ailes traversent le dos |
+| 13 | Jetpack à deux réacteurs | `01a2b156-6c1d-75c3-934d-65b068897060` | 1 044 | 43 Ko | Bon | Les ailes traversent la plaque ; plaque presque noire de dos |
+| 14 | Pot de miel | `01a2b156-7119-707d-810f-25f42510cc7e` | 1 030 | 41 Ko | Bon | Coulure opaque ; posé contre la main, pas tenu |
+| 15 | Manette de jeu | `01a2b156-75d6-774d-bb95-c317515dcb67` | 993 | 38 Ko | Bon | Posée devant la main, pas tenue |
+| 16 | Baguette de pain | `01a2b156-7bc3-741b-9843-a158beca9be1` | 1 040 | 36 Ko | Bon | Les doigts traversent le pain, ce qui se lit comme une prise |
+| 17 | Baskets montantes | `01a2b159-b851-7123-8ff1-3fcbd82d1902` | 978 | 41 Ko | Moyen | La jambe traverse la languette ; élargie de 25 % |
+| 18 | Chaussures de course | `01a2b159-bd99-7046-a101-aba07168c80a` | 1 049 | 46 Ko | Bon | Couvre le pied une fois élargie de 50 % |
+| 19 | Skateboard | `01a2b159-c39b-758b-8970-91edc4365663` | 1 530 | 52 Ko | Bon | Roues et essieux nets |
+| 20 | Planche de surf | `01a2b159-c87e-7026-b000-90430953dd23` | 1 046 | 36 Ko | Bon | Deux ailerons latéraux au lieu d'un seul |
+
+- **La doudoune n° 12, l'objet le plus risqué, est creuse et sans trou.** Il a fallu l'étirer de
+  30 % en profondeur.
+- L'écharpe n° 11 et les baskets n° 17 sont les deux « moyens ».
+- Trois objets tenus restent à mieux poser, sans crédit (second avis de l'agent) : la baguette
+  n° 16 est plaquée debout contre le bras et se lit mal ; le pot de miel n° 14 et la manette n° 15
+  sont posés contre la main, pas tenus.
+- Le skateboard n° 19 et le surf n° 20 sont posés en travers sous les pieds (choix de l'agent).
+
+### Combat : 3D
+
+OshOEz a dit oui le 2026-12-26 aux 37 modèles. Une seule reprise, le frelon artilleur C34 : 590
+crédits, pour un plafond de 650. Les réglages, les poses et les verdicts sont des choix de
+l'agent : 30 bons, 7 moyens. OshOEz a reçu les planches et n'a encore rien dit.
+
+- 34 objets à 15 crédits, `meshy-t2.5` et `meshy-n1` ; 1 000 faces, 1 500 pour les plastrons, les
+  réacteurs et le masque C36.
+- 3 personnages à 20 crédits l'essai (C33, C34, C35), `meshy-smart-topology-latest` à 4 000 quads
+  et `meshy-n1`.
+
+| N° | Modèle | Tâche 3D | Triangles | Poids allégé | Verdict | Remarque |
+|---|---|---|---|---|---|---|
+| C1 bis | Casque, Garde de la Ruche | `01a2b159-8c57-72f4-b213-2789a9efa06a` | 1 060 | 45 Ko | Moyen | Deux trous par côté au lieu d'un ; les antennes traversent la coque à côté des trous |
+| C2 | Plastron, Garde de la Ruche | `01a2b157-8764-7138-9565-996078914e75` | 1 586 | 67 Ko | Bon | Creux, col et emmanchures ouverts ; dos fermé, les ailes le traversent |
+| C3 | Épaulière, Garde de la Ruche | `01a2b159-9120-72fa-b0b1-6813cecb8342` | 1 048 | 39 Ko | Bon | — |
+| C4 | Gantelet, Garde de la Ruche | `01a2b159-9685-7723-9e80-8f48664f14ca` | 1 048 | 53 Ko | Bon | — |
+| C5 | Botte, Garde de la Ruche | `01a2b159-9c37-7486-a1c0-934478390c84` | 1 048 | 49 Ko | Bon | — |
+| C6 | Réacteurs, Garde de la Ruche | `01a2b159-a118-73dd-939c-07d494185a68` | 1 574 | 62 Ko | Bon | — |
+| C7 | Casque, Plein Vent | `01a2b15a-8b4f-7600-9f9a-f9afb02d1196` | 1 048 | 52 Ko | Bon | — |
+| C8 | Plastron, Plein Vent | `01a2b15a-90bd-7562-af57-baf0cd285d20` | 1 590 | 70 Ko | Moyen | La prise d'air est un trou qui laisse voir l'abeille ; ailettes des côtés bosselées |
+| C9 | Épaulière, Plein Vent | `01a2b15a-95fd-7657-a014-8420760f68ae` | 1 048 | 37 Ko | Bon | Face intérieure fermée |
+| C10 | Gantelet, Plein Vent | `01a2b15a-9b62-7013-a04a-aaff194ef003` | 1 048 | 50 Ko | Moyen | Traînées bleues au dos du poignet ; dessiné en main droite, retourné par miroir |
+| C11 | Botte, Plein Vent | `01a2b15a-9fcb-7586-8cac-afd6c0828cdb` | 1 048 | 49 Ko | Bon | La jambe dépasse un peu à l'intérieur |
+| C12 | Réacteurs, Plein Vent | `01a2b15b-8001-7670-9a0c-ecd442e4278d` | 1 510 | 69 Ko | Bon | — |
+| C13 | Casque, Lavande de Nuit | `01a2b15b-84f1-72fa-b983-9e14289eb784` | 1 060 | 48 Ko | Moyen | Trois trous mal alignés, le crâne se voit au travers |
+| C14 | Plastron, Lavande de Nuit | `01a2b15b-8a15-7261-86f8-2aed3397210a` | 1 586 | 50 Ko | Bon | — |
+| C15 | Épaulière, Lavande de Nuit | `01a2b15b-8ee9-77a3-81a7-34ea81cb1a75` | 1 044 | 37 Ko | Moyen | Violet magenta, différent du bleu violet des gantelets |
+| C16 | Gantelet, Lavande de Nuit | `01a2b15b-93b1-7060-b420-a1616bfe5fde` | 1 048 | 51 Ko | Bon | Dessiné en main droite, retourné par miroir ; le poing dépasse un peu |
+| C17 | Botte, Lavande de Nuit | `01a2b15c-5bdf-77fc-a6e8-e43186059124` | 1 048 | 56 Ko | Bon | La jambe dépasse un peu devant |
+| C18 | Réacteurs, Lavande de Nuit | `01a2b15c-60b2-7028-8066-47a25dc549f8` | 1 556 | 69 Ko | Bon | — |
+| C19 | Casque, Scarabée | `01a2b15c-65a4-7390-b2db-e88ce3c945f0` | 1 056 | 37 Ko | Bon | — |
+| C20 | Plastron, Scarabée | `01a2b15c-6aa0-74cb-a515-8cf02c4f2d09` | 1 586 | 52 Ko | Bon | — |
+| C21 | Épaulière, Scarabée | `01a2b15c-6f78-774d-922b-c8361393faeb` | 1 048 | 33 Ko | Bon | — |
+| C22 | Gantelet, Scarabée | `01a2b15e-8777-72b8-8237-434d2dd879ed` | 1 048 | 42 Ko | Bon | — |
+| C23 | Botte, Scarabée | `01a2b15e-8cc8-74d2-a81d-2daaaf158cfc` | 1 048 | 39 Ko | Bon | — |
+| C24 | Réacteurs, Scarabée | `01a2b15e-9297-736a-8cd4-fa878ce04307` | 1 574 | 59 Ko | Bon | — |
+| C25 | Casque, Bricolo | `01a2b15e-979e-72b6-96a4-69bbda7f1c3d` | 1 009 | 52 Ko | Moyen | Quatre grands trous au lieu de deux ; petits trous peints ; acier rendu en blanc mat |
+| C26 | Plastron, Bricolo | `01a2b15e-9cd4-7159-8be2-21e9bc5f2dcb` | 1 586 | 61 Ko | Bon | — |
+| C27 | Épaulière, Bricolo | `01a2b15f-98d3-7472-bf7b-6840d17475ff` | 1 036 | 45 Ko | Bon | — |
+| C28 | Gantelet, Bricolo | `01a2b15f-9d6c-72ea-ab92-141e67bb8466` | 1 022 | 41 Ko | Bon | Le poing dépasse un peu dans la paume |
+| C29 | Botte, Bricolo | `01a2b15f-a37d-75e9-9a2a-4d67bb0dd09c` | 1 016 | 57 Ko | Bon | La jambe perce le haut de la botte, devant |
+| C30 | Réacteurs, Bricolo | `01a2b15f-a8a2-7295-a269-d2750312c5c5` | 1 530 | 72 Ko | Bon | — |
+| C31 | Lance-dards | `01a2b15f-ad9a-772b-ba66-24e8fc68fa94` | 1 024 | 43 Ko | Bon | Tête large ; ancre à part pour laisser la place à l'épaulière |
+| C33 | Frelon cuirassé | `01a2b161-001b-773f-bc13-966b66f8a22c` | 9 196 | 224 Ko | Bon | — |
+| C34 | Frelon artilleur, essai écarté | `01a2b161-0687-724f-8cfd-db4330e15072` | — | — | Raté | Abdomen posé sur un seul point, tige cassée dans le dos, rayures brouillées derrière |
+| C34 | Frelon artilleur | `01a2b169-cebf-7659-8582-219b1e563b5e` | 8 736 | 218 Ko | Bon | Deuxième essai ; l'abdomen tient par un petit contact |
+| C35 | Reine des frelons, corps | `01a2b161-0bc7-77e1-b219-fd8d08864186` | 8 994 | 227 Ko | Moyen | Rayures de l'abdomen interrompues au dos, texture mouchetée ; l'abdomen touche à peine le corps |
+| C36 | Reine des frelons, masque | `01a2b161-114d-7083-9740-483a71cd9e70` | 1 582 | 53 Ko | Bon | — |
+| C37 | Reine des frelons, plaque | `01a2b161-1765-75fa-b8b7-612c763121e7` | 1 048 | 42 Ko | Bon | — |
+| C38 | Reine des frelons, dard-canon | `01a2b162-b395-7233-b997-688a974cb097` | 1 048 | 46 Ko | Bon | Place sur le haut de l'abdomen : choix de l'agent |
+
+Constats communs :
+
+- Les ailes traversent le dos fermé des cinq plastrons, l'arrière des casques et la zone des
+  réacteurs.
+- Les tiges d'antennes traversent la coque des casques à côté des trous.
+- Des pieds et des poings dépassent de quelques bottes et gantelets.
+- Le métal brossé de l'armure Bricolo est devenu gris-blanc mat.
+- Les adversaires sont montrés à la hauteur de l'abeille : leur taille en jeu reste à décider.
+- L'ancre du lance-dards et la place du dard-canon de la reine sont des choix de l'agent.
+
+Reprendre les sept « moyens » coûterait environ 110 crédits, à partir des mêmes images : six
+objets à 15 et la reine à 20. Rien n'est lancé, c'est à OshOEz de dire.
+
+### Ce que les deux lots de 3D ne disent pas
+
+- Les modèles ont été vus au repos, sur des captures faites avec le repli WebGL2 : rien n'a été
+  essayé avec l'abeille en mouvement, ni en WebGPU, ni sur téléphone.
+- Une seule reprise pour 57 modèles, contre 15 % supposés ; mais neuf « moyens » restent tels quels.
 
 ### Où sont les fichiers
 
@@ -745,6 +849,9 @@ Les GLB et les images bruts sont téléchargés dans `explorations/e6-atelier/br
 `explorations/e6-squelette/bruts/`, exclus du dépôt et jamais commités. Préfixes :
 `abeille-r3*` (finalistes), `acc-*` (accessoires), `adv-*` (adversaires). Ils restent aussi
 dans le compte Meshy, sous les identifiants de tâche ci-dessus. Les GLB allégés sont dans
-`explorations/e6-atelier/site/modeles/` ; ceux-là entrent dans le dépôt (section 4).
+`explorations/e6-atelier/site/modeles/` ; ceux-là entrent dans le dépôt (section 4). Les 57 modèles
+du lot 1 et du combat y sont avec leur texture seule, sans la variante à une couleur par face (choix
+de l'agent) : le style retenu est le jouet lisse. Les planches et les deux journaux de la 3D sont dans
+`bruts/lot1/3d/` et `bruts/combat/3d/`, hors du dépôt.
 
 Aucun de ces modèles n'a été essayé sur téléphone.

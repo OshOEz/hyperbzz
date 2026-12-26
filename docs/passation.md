@@ -9,11 +9,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, 3D des modèles du combat en cours aussi, après son oui. E7 débloquée, en attente d'une permission d'outil |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite ; son avis sur les planches est attendu. E7 débloquée, en attente d'une permission d'outil |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est en cours, après le oui d'OshOEz |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite, après le oui d'OshOEz ; son avis sur les planches est attendu |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier essai jetable est en cours, demandé en avance par OshOEz le 2026-12-26 |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -35,11 +35,13 @@ jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. L
 - Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. Elle est poussée, avec la
   commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
   ouverte. Rien ne va sur `main`.
-- Trois travaux de sous-agents sont en cours : la 3D du lot 1, la 3D du combat, et le premier essai
-  semi-réaliste dans `explorations/beta-semi-realiste/`. Cet essai montre le même tronçon de
-  Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par un bouton. Le
-  style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision d'OshOEz ;
-  son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de l'agent.
+- La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
+  texture seule. Rien n'a été essayé en mouvement, ni en WebGPU, ni sur téléphone.
+- Un travail de sous-agent est en cours : le premier essai semi-réaliste, dans
+  `explorations/beta-semi-realiste/`. Cet essai montre le même tronçon de Valensole, sans donnée
+  ajoutée au tronçon, en facettes ou en semi-réaliste, par un bouton. Le style du jeu reste celui
+  décidé : à facettes. Le lancer avant son tour est la décision d'OshOEz ; son contenu (techniques,
+  variante avec l'orthophotographie de l'IGN) est un choix de l'agent.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -67,14 +69,15 @@ l'écran : ils ne disent pas la marge qui reste.
 Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
 [document E1](explorations/e1-rendu.md).
 
+**Ensuite, il donne son avis sur les planches 3D** du lot 1 et du combat, qu'il a reçues, et dit s'il
+faut reprendre les sept modèles « moyens » du combat (environ 110 crédits). Le détail est en section 7
+de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
+
 Pour l'agent :
 
-1. finir la 3D du lot 1, acceptée par OshOEz (en cours, plafond de 345 crédits, la doudoune
-   n° 12 en premier et seule) ;
-2. finir la 3D des 37 modèles du combat, acceptés par OshOEz (en cours, 570 crédits attendus,
-   plafond de 650). Détail en section 7 de la
-   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md) ;
-3. finir le premier essai semi-réaliste (en cours) ;
+1. finir le premier essai semi-réaliste (en cours) ;
+2. mieux poser la baguette, le pot de miel et la manette dans la main, sans crédit ;
+3. essayer les accessoires et une armure sur l'abeille en mouvement ;
 4. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
 5. définir les règles du jeu avec OshOEz, une question à la fois.
 
@@ -263,9 +266,9 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde lu après les images du combat, le 2026-12-26 : 2 843 crédits, pendant que la 3D du lot 1
-  dépensait : chiffre à relire. Il était de 3 175 en fin de nuit ; les images du lot 1 et du
-  combat ont coûté 317. Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
+- Solde lu après la 3D du lot 1 et du combat, le 2026-12-26 : 1 930 crédits. Il était de 3 175 en
+  fin de nuit, et les dépenses du matin tombent juste. Relis-le avant chaque lot : un écart de 50
+  crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
   pilotes et un frelon adversaire. Il a choisi l'athlète, en jouet lisse.
@@ -276,7 +279,7 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
 - « Smart Topology » (T3) livre le corps en coquilles séparées, ce dont le squelette maison a
   besoin.
 - Un GLB brut des essais pèse de 2,6 à 5,1 Mo, surtout de la texture. L'atelier le ramène à
-  212 Ko pour l'athlète et à 35 à 74 Ko pour un accessoire, sans perdre de triangles. À environ
+  212 Ko pour l'athlète et à 32 à 74 Ko pour un accessoire, sans perdre de triangles. À environ
   8 000 triangles, trois des quatre finalistes dépassent quand même le budget proposé (6 000
   triangles, 150 Ko).
 - Les accessoires pilotes sont réglés sur les finalistes, au repos. À prévoir pour le jeu :

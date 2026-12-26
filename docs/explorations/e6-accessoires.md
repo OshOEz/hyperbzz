@@ -2,8 +2,8 @@
 
 Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
-2026-12-26 au matin : les images des deux sont faites. Il a dit oui à la 3D du lot 1, en
-cours ; celle du combat attend son oui. Le reste n'est pas lancé.
+2026-12-26 au matin, puis dit oui à leur 3D : les images et les 57 modèles 3D sont faits. Il a
+reçu les planches 3D et n'a encore rien dit. Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
@@ -553,7 +553,8 @@ une supposition : le lot 0 n'en a demandé aucune, mais six objets sont peu. Le 
 avant chaque lot.
 
 Mesuré sur les images du lot 1 : 6 objets repris sur 20, soit 30 %. Les images ont coûté 104
-crédits, au lieu de 92 avec 15 % de reprises ; le taux de reprise en 3D n'est pas encore connu.
+crédits, au lieu de 92 avec 15 % de reprises. En 3D, une seule reprise pour les 57 modèles du
+lot 1 et du combat. Solde après ces deux lots : 1 930 crédits.
 
 ### Lot 0 : les six objets
 
@@ -614,7 +615,7 @@ pollen, rubans de vent.
 
 1. Les 38 modèles du combat, tout de suite (décision d'OshOEz du 2026-12-26) : les cinq armures,
    ensemble par ensemble, le lance-dards et les adversaires. Le casque Garde de la Ruche en
-   fait partie : celui du lot 0 est remplacé par une nouvelle image (C1 bis), à passer en 3D.
+   fait partie : celui du lot 0 est remplacé par une nouvelle image (C1 bis), passée en 3D.
 2. Les 63 accessoires, pas encore lancés : sport, pieds, casques, voyage et France, puis les
    autres catégories.
 
