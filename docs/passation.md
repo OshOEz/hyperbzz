@@ -9,11 +9,11 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 : choix d'OshOEz faits, images des 20 accessoires de départ faites, images du combat en cours, 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, banc lancé par OshOEz sur son téléphone, mesures attendues. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ en cours, images du combat faites, leur 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. Ses 38 modèles 3D sont lancés, images d'abord |
+| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. Les images de ses 38 modèles sont faites, leur 3D attend le oui d'OshOEz |
 | 8. Mode bêta semi-réaliste | À faire |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
@@ -54,21 +54,23 @@ Il a notamment choisi autre chose que la recommandation de l'agent pour le vent 
 
 ## Prochaine action
 
-**OshOEz lance le banc de mesure E1 sur son téléphone**, 3 minutes, sur la
+**OshOEz envoie les mesures du banc E1**, qu'il a lancé sur son téléphone le 2026-12-26 : mesures
+attendues. Le banc est sur la
 [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le mode d'emploi est au
-début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que cette
-mesure manque.
+début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que ces
+mesures manquent.
 
-Ensuite, il regarde les trois planches des 20 accessoires de départ, déjà montrées, et dit
-lesquels passent en 3D (environ 300 à 330 crédits pour les 20). Les planches du combat suivront.
+Ensuite, il regarde les huit planches du combat et dit lesquels passent en 3D (570 crédits
+estimés pour tous, avant reprises). Il tranche aussi le style de l'armure Bricolo, plus réaliste
+que les quatre autres.
 
 Pour l'agent :
 
-1. finir les images du combat (en cours, plafond de 330 crédits, rangées hors du dépôt dans
-   `explorations/e6-atelier/bruts/combat/`) et les montrer en planches ;
-2. après le oui d'OshOEz, et pas avant, lancer la 3D du lot 1, la doudoune n° 12 en premier et
-   seule (choix de l'agent ; conseils en section 7 de la
-   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), « Lot 1 : images ») ;
+1. finir la 3D du lot 1, acceptée par OshOEz (en cours, plafond de 345 crédits, la doudoune
+   n° 12 en premier et seule) ;
+2. après le oui d'OshOEz, et pas avant, lancer la 3D du combat. Les constats à lire d'abord sont
+   en section 7 de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md),
+   « Combat : images » ;
 3. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
 4. définir les règles du jeu avec OshOEz, une question à la fois.
 
@@ -129,8 +131,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
-- **Rien n'a tourné sur un vrai téléphone** : ni le rendu, ni l'abeille, ni la
-  géolocalisation. Tout a été vu dans un Chromium sans écran, en rendu logiciel.
+- **Aucun résultat sur un vrai téléphone n'est connu** : ni pour le rendu (banc E1 lancé, mesures
+  attendues), ni pour l'abeille, ni pour la géolocalisation. Le reste a été vu dans un
+  Chromium sans écran, en rendu logiciel.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
 - **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
@@ -256,9 +259,9 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde lu à la fin des images du lot 1, le 2026-12-26 : 2 926 crédits, pendant que l'agent des
-  images du combat dépensait encore : chiffre à relire. Il était de 3 175 en fin de nuit, après
-  369 dépensés. Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
+- Solde lu après les images du combat, le 2026-12-26 : 2 843 crédits, pendant que la 3D du lot 1
+  dépensait : chiffre à relire. Il était de 3 175 en fin de nuit ; les images du lot 1 et du
+  combat ont coûté 317. Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
   pilotes et un frelon adversaire. Il a choisi l'athlète, en jouet lisse.

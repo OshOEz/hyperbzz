@@ -224,7 +224,7 @@ Ordre des essais (choix de l'agent) :
 | 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
 | 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire ; l'abeille est choisie, la finaliste A |
-| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D attend le oui d'OshOEz ; images des modèles du combat en cours |
+| 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | En cours : images du lot 1 du [catalogue](../../explorations/e6-accessoires.md) faites (section 7), leur 3D est en cours ; images des modèles du combat faites, leur 3D attend le oui d'OshOEz |
 | 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : OshOEz garde le squelette maison. [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
@@ -239,7 +239,7 @@ Ordre des essais (choix de l'agent) :
 | Fourrure et ailes | Aucune des deux dans le modèle : Meshy rend la fourrure en plastique lisse et les ailes opaques. Les ailes sont dessinées par le code (choix de l'agent) | Fourrure et ailes générées par Meshy |
 | Modèles de Meshy, par usage | Choix de l'agent. Image d'un personnage : `nano-banana-pro` (9 crédits) ; image d'un accessoire : `nano-banana-3` (4). Géométrie d'un personnage : `meshy-smart-topology-latest`, 4 000 quads (10) ; d'un accessoire : `meshy-t2.5`, 1 000 ou 1 500 faces (5). Texture : `meshy-n1` partout (10) | `latest` (Meshy 7.5) avec `meshy-7` : 30 crédits et 30 000 triangles pour la même abeille ; T3 pour les accessoires : 5 crédits de plus, sans écart visible sur la vignette |
 | Squelette | Le squelette maison (OshOEz, 2026-12-26 au matin) | Celui de Meshy, qui reste hors du dépôt |
-| Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin) | |
+| Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin). Il a ensuite dit oui à la 3D des 20 objets (2026-12-26) | |
 | Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin) | Un ensemble pilote d'abord, que l'agent recommandait |
 | Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
 | Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
@@ -270,12 +270,14 @@ le solde lu n'est pas expliqué.
 | Frelon : 1 image, 1 modèle 3D | 29 |
 | **Total de la nuit, sans le premier essai** | **369** |
 | Lot 1, au matin : 20 images et 6 reprises | 104 |
-| Images du combat, au matin | En cours |
+| Combat, au matin : 36 images et 11 reprises | 213 |
+| Lot 1, modèles 3D | En cours, plafond de 345 |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
-- Le solde lu dépasse de 50 crédits ce que donnent ces dépenses depuis 3 600, sans même
-  compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
+- Solde relu après les images du combat : 2 843 crédits, pendant que la 3D du lot 1 dépensait.
+- Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
+  3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
 - Les lots 1 et 2 du catalogue coûteraient 2 400 crédits, ou 2 760 avec 15 % de reprises.
   Ils tiennent dans le solde.
@@ -293,10 +295,10 @@ Aucune de ces questions ne bloque les images en cours. Une à la fois :
 
 ## 6. Prochain pas
 
-1. L'agent génère les images du lot 1 (20 accessoires) : faites. Celles des 38 modèles du combat
-   sont en cours.
-2. Il les montre à OshOEz en planches.
-3. Il lance la 3D des objets acceptés, et d'eux seuls.
+1. L'agent finit la 3D du lot 1, acceptée par OshOEz : en cours, la doudoune n° 12 d'abord et
+   seule.
+2. OshOEz regarde les huit planches du combat et dit lesquels passent en 3D.
+3. L'agent lance la 3D des modèles du combat acceptés, et d'eux seuls.
 
 ## 7. Journal des essais (2026-12-26)
 
@@ -551,7 +553,7 @@ Use this picture only as the style reference: the same designer art toy look, sa
 - Il se lit comme un rival de l'abeille (jugement de l'agent).
 - À surveiller à l'allègement : les doigts fins et les membres minces.
 - Il est debout, comme l'abeille ; le catalogue décrivait un frelon éclaireur aux pattes
-  repliées et soudées au corps. L'un des deux est à corriger une fois la silhouette confirmée.
+  repliées et soudées au corps. Le catalogue est accordé depuis sur ce modèle debout.
 
 ### Allègement et atelier
 
@@ -595,9 +597,8 @@ comparative) :
 ### Lot 1 : images
 
 Les 20 objets de départ choisis par OshOEz (section 4). 26 images `nano-banana-3`, 4 crédits
-pièce, 104 au total : 20 retenues et 6 écartées, puis reprises. **Aucun modèle 3D n'est lancé.**
-Les 20 retenues sont rangées en trois planches numérotées, montrées à OshOEz. Les verdicts sont
-ceux de l'agent.
+pièce, 104 au total : 20 retenues et 6 écartées, puis reprises. Les 20 retenues sont
+rangées en trois planches numérotées, montrées à OshOEz. Les verdicts sont ceux de l'agent.
 
 | N° | Objet | Identifiant du catalogue | Planche | Tâche de l'image retenue | Reprise |
 |---|---|---|---|---|---|
@@ -644,7 +645,8 @@ Ce que ce lot apprend :
 - Six reprises pour 20 objets, soit 30 %, contre 15 % supposés dans le catalogue.
   Une image reprise ne coûte que 4 crédits.
 
-Pour la 3D, qui attend le oui d'OshOEz (environ 300 à 330 crédits) — choix de l'agent :
+OshOEz a dit oui à la 3D des 20 objets le 2026-12-26. Elle est en cours, avec un plafond de 345
+crédits. Conseils pour la mener (choix de l'agent) :
 
 1. essayer la doudoune n° 12 en premier et seule : c'est l'objet le plus risqué, un vêtement
    creux à ajuster autour du torse et des ailes ;
@@ -654,12 +656,79 @@ Pour la 3D, qui attend le oui d'OshOEz (environ 300 à 330 crédits) — choix d
    des lunettes n° 10, et la coulure un peu translucide du pot de miel n° 14.
 
 Solde lu à la fin de ce lot : 2 926 crédits. L'agent des images du combat dépensait encore à ce
-moment-là : chiffre à relire avant de lancer la 3D.
+moment-là ; le solde relu après lui est dans « Combat : images ».
 
 Les 20 consignes retenues sont dans
 [`consignes-lot1.json`](../../../explorations/e6-atelier/consignes-lot1.json) (choix de l'agent).
 Les images, les planches et le journal complet, consignes écartées comprises, sont dans
 `explorations/e6-atelier/bruts/lot1/`, hors du dépôt.
+
+### Combat : images
+
+Les 38 modèles du mode combat (section 4), numérotés de C1 à C38, sur huit planches montrées à
+OshOEz. **Aucune 3D du combat n'est lancée** : elle attend son oui. Les verdicts sont ceux de
+l'agent.
+
+| N° | Contenu |
+|---|---|
+| C1 à C6 | Armure Garde de la Ruche : casque, plastron, épaulière, gantelet, botte, réacteurs |
+| C7 à C12 | Armure Plein Vent, mêmes pièces dans le même ordre |
+| C13 à C18 | Armure Lavande de Nuit |
+| C19 à C24 | Armure Scarabée |
+| C25 à C30 | Armure Bricolo |
+| C31 | Lance-dards |
+| C32 à C34 | Frelons éclaireur, cuirassé, artilleur |
+| C35 à C38 | Reine des frelons : corps, masque, plaque, dard-canon |
+
+- Deux modèles existaient déjà, en image et en 3D : les pilotes C1 (casque) et C32 (frelon).
+- 47 images générées, 213 crédits : 36 premiers essais et 11 reprises. Les objets sont en
+  `nano-banana-3` (4 crédits) ; les personnages en `nano-banana-pro` (9 crédits), à partir de
+  l'image de l'abeille A.
+- Une des reprises est le « C1 bis » : le casque Garde de la Ruche refait en jaune franc, avec
+  deux trous d'antennes. Il remplace le C1 pilote ; ce n'est pas un 39e modèle.
+- Solde lu à la fin : 2 843 crédits, pendant que la 3D du lot 1 dépensait déjà.
+
+Les dix essais écartés :
+
+| N° | Modèle | Tâche écartée | Défaut |
+|---|---|---|---|
+| C2 | Plastron, Garde de la Ruche | `01a2b143-476e-777c-8e63-fb19724ba5b7` | Alvéoles effacées par le détourage |
+| C8 | Plastron, Plein Vent | `01a2b146-5008-7119-bbc2-391f763794c4` | Panneaux effacés par le détourage |
+| C9 | Épaulière, Plein Vent | `01a2b146-56eb-737b-a602-77d30402345c` | Panneaux effacés par le détourage |
+| C10 | Gantelet, Plein Vent | `01a2b146-5cfc-72aa-9bc2-4515154494d9` | Aileron en fil, doigts séparés |
+| C16 | Gantelet, Lavande de Nuit | `01a2b146-f054-739d-92bf-b7e65ec342be` | Violet rouge, doigts segmentés |
+| C25 | Casque, Bricolo | `01a2b149-6d9d-730f-b505-3609e1edb3cc` | Arrière effacé, coque réduite à une arche |
+| C28 | Gantelet, Bricolo | `01a2b149-8090-73d3-9392-d11dd308abf3` | Trop réaliste, trop de petits détails |
+| C35 | Reine des frelons, corps | `01a2b144-bfe4-76a8-92a6-b39cc2093307` | Culturiste, tête minuscule, ne se lit pas comme une reine |
+| C35 | Reine des frelons, corps | `01a2b145-d873-72d8-aa07-857808bc07e5` | Abdomen en chenille sur le côté, lignes de maillot de bain |
+| C36 | Reine des frelons, masque | `01a2b145-e78f-75f8-a3ce-e4d8f28ef1df` | Visage humain de super-héros, sangle |
+
+Constats, à prendre en compte avant la 3D. Rien n'y est décidé :
+
+- **C25, le casque passoire, est refait et retenu**, avec deux réserves : un troisième grand trou
+  se devine à l'arrière droit, et les petits trous de passoire ne seront sans doute que de la
+  texture en 3D.
+- **L'armure Bricolo est plus réaliste que les autres** : métal brossé et bois veiné, au lieu du
+  vinyle satiné des quatre autres jeux (jugement de l'agent). À OshOEz de trancher.
+- **Les cinq plastrons sont dessinés fermés dans le dos**, alors que la consigne les demandait
+  ouverts. Il faudra les ouvrir pour les ailes.
+- **Meshy efface le fond et mange parfois les aplats clairs ou sombres.** C'est corrigé en local
+  dans `images/propres/`, avec des zones repeintes à plat sur C8, C11, C12, C20 et C35. Ce sont
+  ces images propres qu'il faut envoyer en 3D.
+- À surveiller : les trous d'antennes mal alignés du casque C13, la poignée fine des réacteurs
+  C30, l'équilibre du frelon artilleur C34, dont l'abdomen est énorme et déporté.
+
+Coût de la 3D, en estimation (choix de l'agent) : 570 crédits avant reprises.
+
+| Modèles | Crédits pièce | Total |
+|---|---|---|
+| 34 objets : 30 pièces d'armure (C1 bis à la place de C1), C31, C36, C37, C38 | 15 | 510 |
+| 3 personnages : C33, C34, C35 | 20 | 60 |
+
+Les 38 consignes retenues sont dans
+[`consignes-combat.json`](../../../explorations/e6-atelier/consignes-combat.json) (choix de
+l'agent). Les images, les planches et le journal complet sont dans
+`explorations/e6-atelier/bruts/combat/`, hors du dépôt.
 
 ### Où sont les fichiers
 

@@ -2,8 +2,8 @@
 
 Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
-2026-12-26 au matin : les 20 images du lot 1 sont faites, celles du combat sont en cours, la 3D
-attend son oui. Le reste n'est pas lancé.
+2026-12-26 au matin : les images des deux sont faites. Il a dit oui à la 3D du lot 1, en
+cours ; celle du combat attend son oui. Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
@@ -464,7 +464,7 @@ consignes demandent un insecte sans ailes, avec des pattes et des antennes très
 
 | Identifiant | Nom français | Nom anglais | Voie | Difficulté | Rôle et forme |
 |---|---|---|---|---|---|
-| `hornet-scout` | Frelon éclaireur | Hornet Scout | Meshy | moyenne | Ennemi de base, rapide, en groupe. Corps effilé, pattes épaisses repliées et soudées au corps |
+| `hornet-scout` | Frelon éclaireur | Hornet Scout | Meshy | moyenne | Ennemi de base, rapide, en groupe. Debout comme l'abeille, élancé, taille de guêpe, abdomen pointu. Accordé le 2026-12-26 sur le modèle retenu (C32) ; il était décrit pattes repliées et soudées au corps |
 | `hornet-shield` | Frelon cuirassé | Hornet Shieldbearer | Meshy | moyenne | Lent, plaque frontale épaisse : il faut le contourner |
 | `hornet-gunner` | Frelon artilleur | Hornet Gunner | Meshy | moyenne | Gros abdomen, tire des gouttes de venin de loin |
 | `hornet-night` | Frelon de nuit | Night Hornet | code | — | Couleurs changées par le code sur le frelon éclaireur, yeux lumineux |
