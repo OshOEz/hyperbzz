@@ -3,8 +3,9 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import { advance, wake, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
 import { pointAt, type Line } from '../../../commun/line.ts';
 import { HOUR, sunTimes } from '../../../commun/sun.ts';
-import { CALM, cellOf, groundSpeed, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
-import headwind from '../../../serveur/scenarios/vent-de-face.json' with { type: 'json' };
+import { CALM, cellOf, groundSpeed, headwind, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
+import windyDays from '../../../serveur/scenarios/vent-de-face.json' with { type: 'json' };
+import { keepAwake } from '../awake.ts';
 import { LAST_KILOMETRES, type Director } from '../bench.ts';
 
 const SPEED = 600; // times real time
@@ -15,7 +16,7 @@ const DUSK = 1.5 * HOUR; // after sunset, before the other day starts (choix de 
 
 /** The bee as she takes off at sunrise, and the weather of her day. */
 export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: WeatherLookup } {
-  const { lon, lat } = pointAt(line, START), { sunrise } = sunTimes(lon, lat, NOON), series = parseOpenMeteo(headwind, 'vent-de-face');
+  const { lon, lat } = pointAt(line, START), { sunrise } = sunTimes(lon, lat, NOON), series = parseOpenMeteo(windyDays, 'vent-de-face');
   const asleep: Flight = { phase: 'resting', s: START, t: sunrise, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
   return {
     flight: (wake(line, asleep, sunrise) as { flight: Flight }).flight,
@@ -59,14 +60,13 @@ export function createDemo(texts: Texts, line: Line): Director {
     windy = withWind; day = demoDay(line, windy); began = day.flight.t; elapsed = 0;
     said.textContent = t(texts, windy ? 'demo.windyDay' : 'demo.calmDay'); source.hidden = !windy;
     other.textContent = t(texts, windy ? 'demo.seeCalm' : 'demo.seeWindy');
-    navigator.wakeLock?.request('screen').catch(() => {}); // a phone locks before the end of the day; an isolated frame may refuse
     show(START, began);
   };
   other.onclick = () => start(!windy);
 
   const show = (s: number, now: number) => {
     const { flight, weather } = day, { lon, lat, heading } = pointAt(line, s), w = weather(cellOf(lon, lat), now), flying = flight.phase === 'flying';
-    const against = w.windSpeed * Math.cos((w.windFrom - heading) * Math.PI / 180), left = whole((line.length - s) / 1000);
+    const against = headwind(w, heading), left = whole((line.length - s) / 1000);
     const news = t(texts, flying ? 'demo.flying' : flight.phase === 'arrived' ? 'demo.arrived' : 'demo.landed', flight.phase === 'resting' ? { km: left } : {});
     if (state.textContent !== news) state.textContent = news; // a screen reader says it once
     hour.textContent = clock.format(now);
@@ -78,6 +78,7 @@ export function createDemo(texts: Texts, line: Line): Director {
     return w;
   };
   start(true);
+  keepAwake(); // a phone locks before the end of the day
 
   return {
     next(seconds) {

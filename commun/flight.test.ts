@@ -127,3 +127,9 @@ test('the weather is read in the cell she flies over', () => {
   advance(line, wokenAt0752, T0 + HOUR, cell => { cells.add(cell); return CALM; });
   assert.ok(cells.has(cellOf(5.08, 45.34)) && cells.size > 1);
 });
+test('every instant that comes out is a whole millisecond', () => {
+  for (const weather of [calm, storm]) for (const start of [T0, T0 + 23_456, SUNRISE]) {
+    const f0 = woken(rested, start), { flight, samples, events } = advance(line, f0, start + DAY, weather), { landsAt } = forecast(line, f0, weather, Infinity);
+    for (const t of [flight.t, landsAt, ...samples.map(x => x.t), ...events.map(e => e.t)]) assert.ok(Number.isInteger(t), String(t));
+  }
+});

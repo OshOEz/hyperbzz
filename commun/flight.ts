@@ -50,7 +50,7 @@ export function advance(line: Line, f: Flight, until: number, weather: WeatherLo
       samples.push({ t, s, speed, weather: w }); events.push({ kind: 'landed', t, s });
       break;
     }
-    const minute = (Math.floor(t / MINUTE) + 1) * MINUTE, there = t + (line.length - s) / pace, next = Math.min(minute, there);
+    const minute = (Math.floor(t / MINUTE) + 1) * MINUTE, there = Math.ceil(t + (line.length - s) / pace), next = Math.min(minute, there);
     if (next > until) break;
     if (t === flight.wokenAt) events.push({ kind: 'wake', t, s });
     if (t === flight.wokenAt || t % SAMPLE === 0) samples.push({ t, s, speed, weather: w });

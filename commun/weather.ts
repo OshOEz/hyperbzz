@@ -59,5 +59,7 @@ export function weatherAt({ cell, start, hours }: WeatherSeries, t: number): Wea
 }
 
 export const CRUISE = 25; // km/h, without wind
-/** km/h over the ground: her cruise speed plus the wind in her back, never under 5. `heading` in degrees from true north. */
-export const groundSpeed = ({ windSpeed, windFrom }: Weather, heading: number): number => Math.max(5, CRUISE - windSpeed * Math.cos((windFrom - heading) * Math.PI / 180));
+/** The part of the wind that blows against her, in km/h, negative when it pushes. `heading` in degrees from true north. */
+export const headwind = ({ windSpeed, windFrom }: Weather, heading: number): number => windSpeed * Math.cos((windFrom - heading) * Math.PI / 180);
+/** km/h over the ground: her cruise speed less the headwind, never under 5. */
+export const groundSpeed = (weather: Weather, heading: number): number => Math.max(5, CRUISE - headwind(weather, heading));

@@ -2,6 +2,7 @@
 import { t, type Texts } from '../../commun/i18n.ts';
 import type { Line } from '../../commun/line.ts';
 import type { Weather } from '../../commun/weather.ts';
+import { keepAwake } from './awake.ts';
 import type { GameScene, Moment } from './scene/scene.ts';
 
 /** What a page flies, and what it wants to know of each picture. */
@@ -51,19 +52,11 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   skip.textContent = t(texts, 'bench.skip'); copy.textContent = t(texts, 'bench.copy');
   text.readOnly = true; text.hidden = true; text.setAttribute('aria-label', t(texts, 'bench.text'));
 
-  // A locked phone stops the flight. An isolated frame may refuse the wake lock, and some browsers grant it only after a touch.
-  let lock: WakeLockSentinel | undefined;
-  const stayAwake = async () => {
-    if (document.hidden || now === runs.length || (lock && !lock.released)) return;
-    try { lock = await navigator.wakeLock.request('screen'); awake.hidden = true; } catch { awake.hidden = false; }
-  };
+  const letSleep = keepAwake(held => { awake.hidden = held; }); // a locked phone stops the flight
   document.addEventListener('visibilitychange', () => {
     slept = true;
     if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else opened += Date.now() - hiddenAt;
-    stayAwake();
   });
-  document.addEventListener('click', stayAwake);
-  stayAwake();
 
   const ms = (v: number) => t(texts, 'bench.ms', { value: number(v, 1) });
   const rows = (): string[][] => [
@@ -100,7 +93,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
     next(seconds) {
       if (now < runs.length && settled >= SETTLE && !slept) {
         flown += BEE_SPEED * runs[now].speed * seconds;
-        if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else { now = runs.length; flown = LAST_KILOMETRES; lock?.release(); awake.hidden = true; write(); } }
+        if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else { now = runs.length; flown = LAST_KILOMETRES; letSleep(); awake.hidden = true; write(); } }
       }
       return { s: line.length - LAST_KILOMETRES + flown, t: julyNoon(), weather: JULY };
     },
