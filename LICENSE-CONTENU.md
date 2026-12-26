@@ -12,6 +12,13 @@ de créditer « Hyperbzz et ses contributeurs » et d'indiquer les modifications
 
 Le code est sous licence MIT : voir [LICENSE](LICENSE).
 
+## Modèles 3D
+
+L'abeille du jeu (`moteur/public/modeles/abeille-r3a-athlete-t3.glb`) et son fichier d'articulations sont sous
+CC BY 4.0. Mention à garder : « Générés avec Meshy, puis modifiés ». Son squelette de 16 os est celui du projet ;
+aucun squelette ni aucune animation de Meshy n'est dans ce dépôt. Détail dans
+[`moteur/public/modeles/SOURCES.md`](moteur/public/modeles/SOURCES.md).
+
 ## Marques
 
 Les marques ne sont pas sous licence CC BY 4.0. Le sigle de Nobori Partners

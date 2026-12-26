@@ -1,0 +1,206 @@
+/// <reference types="vite/client" />
+// Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
+import {
+  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type WebGPURenderer,
+} from 'three/webgpu';
+import { gridConvergence, type Line } from '../../../commun/line.ts';
+import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
+import type { Weather } from '../../../commun/weather.ts';
+import { loadBee } from '../bee/bee.ts';
+import { rowShapes } from '../build/crops.ts';
+import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { treeShapes } from '../build/trees.ts';
+import { follow, frame, origin, poseAt, rebase, yawOf } from '../camera.ts';
+import { wantedTiles, type Wanted } from '../stream.ts';
+import { openTile, type Answer, type Order } from '../worker.ts';
+import { farTile, strideAt } from './far.ts';
+import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { createSky } from './sky.ts';
+
+/** `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. */
+export type Moment = { s: number; t: number; weather: Weather };
+export type View = 'tunnel' | 'vision';
+export interface GameScene {
+  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. Until lot 7 both views draw 'vision'. */
+  show(m: Moment, view: View, dt: number): void;
+  /** Shakes the tree under a point of the page, in pixels. */
+  touch(x: number, y: number): boolean;
+  /** Tiles still to come. */
+  readonly pending: number;
+  /** True when no Web Worker could start: tiles are then built between two pictures. */
+  readonly onMainThread: boolean;
+  dispose(): void;
+}
+
+/** Address of a published file, next to the page. A private page is a new address at each publication: it does without the version (choix de l'agent). */
+const dataUrl = (path: string, version?: string): string => new URL(`referentiel/${path}${version && import.meta.env.MODE !== 'page' ? `?v=${version}` : ''}`, document.baseURI).href;
+export async function readData<T>(path: string, version?: string): Promise<T> {
+  const answer = await fetch(dataUrl(path, version));
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return answer.json();
+}
+
+/* ---------- the Web Worker, or the same work on this thread when there is none ---------- */
+function openWorkshop(deliver: (answer: Answer) => void) {
+  const waiting = new Map<string, Order>(), done = (answer: Answer) => { waiting.delete(answer.key); deliver(answer); };
+  const here = (order: Order) => openTile(order).then(built => done({ ...order, built }), error => done({ ...order, error: String(error) }));
+  let worker: Worker | null = null;
+  // An answer never comes as an 'error' event (see worker.ts): this one means that the worker itself could not load.
+  const giveUp = () => { worker?.terminate(); worker = null; for (const order of waiting.values()) here(order); };
+  try {
+    worker = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<Answer>) => done(data);
+    worker.onerror = event => { event.preventDefault(); giveUp(); };
+  } catch { giveUp(); }
+  return {
+    order(order: Order) { waiting.set(order.key, order); if (worker) worker.postMessage(order); else here(order); },
+    get busy() { return waiting.size; },
+    get here() { return !worker; },
+    close() { worker?.terminate(); },
+  };
+}
+
+/* ---------- a tile on the graphics card ---------- */
+type Shapes = Record<Shape, [BufferGeometry, BufferGeometry]>;
+type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
+type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, [Planted, Planted]][] };
+
+function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
+  const group = new Group(), still = <T extends Mesh>(mesh: T, casts: boolean): T => { Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true }); group.add(mesh); return mesh; };
+  return {
+    wanted: { key, level }, group,
+    meshes: meshes.map(data => {
+      const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(data.position, 3)).setAttribute('color', new BufferAttribute(data.color, 4, true)), [x, y, z, r] = data.sphere;
+      if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
+      if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
+      geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
+      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building')];
+    }),
+    plants: instances.map(data => {
+      const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
+      const pair = shapes[data.shape].map(shape => {
+        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), { instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r) });
+        return still(mesh, !row);
+      });
+      return [data, pair as [Planted, Planted]];
+    }),
+  };
+}
+function free({ group, meshes, plants }: Shown): void {
+  group.removeFromParent();
+  for (const [, mesh] of meshes) mesh.geometry.dispose();
+  for (const [, pair] of plants) { for (const mesh of pair) mesh.dispose(); pair[0].instanceData.dispose(); } // the shapes are shared
+}
+/** One speck of every kind, so that every shader is compiled with the first picture and not when the first river comes. */
+function specks(): BuiltTile {
+  const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }), position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0), color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
+  return {
+    key: '', level: 0,
+    meshes: [
+      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color() }, { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) }, { layer: 'water', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), flow: new Float32Array(12) },
+    ],
+    instances: (['row', 'broadleaf'] as const).map(shape => ({ shape, cell: cell(), sphere: sphere(), matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1), data: new Float32Array(4) })),
+  };
+}
+
+/* ---------- the scene ---------- */
+const RETRY = 5000; // milliseconds before a tile that failed is asked for again
+
+export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
+  const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
+  const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
+  scene.fogNode = aerialPerspective();
+  scene.add(sky.group, bee.group, ...far.map(f => f.mesh));
+  Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
+  renderer.shadowMap.enabled = true;
+
+  const available = new Set(Object.keys(index.tiles)), held = new Map<string, Shown>(), arrived: Answer[] = [], late = new Map<string, number>();
+  const workshop = openWorkshop(answer => arrived.push(answer)), asked = new Set<string>();
+  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
+  let wanted: Wanted[] = [], size = '', warm: Shown | null = null;
+
+  const settle = (group: Group | Mesh, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
+  const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
+  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
+  const isWanted = ({ key, level }: Wanted) => wanted.some(w => w.key === key && w.level === level);
+
+  function stream(x: number, y: number): boolean {
+    let changed = false;
+    wanted = wantedTiles(x, y, available);
+    for (const [key, tile] of held) if (!wanted.some(w => w.key === key)) { free(tile); held.delete(key); changed = true; }
+    // One tile a picture: more would be felt. A tile keeps its old level until the new one is there.
+    for (let answer; (answer = arrived.shift());) {
+      asked.delete(answer.key);
+      if ('error' in answer) { console.warn(answer.error); late.set(answer.key, performance.now() + RETRY); continue; }
+      if (!isWanted(answer)) continue;
+      const tile = raise(answer.built, materials, shapes), old = held.get(answer.key);
+      if (old) free(old);
+      place(tile); scene.add(tile.group); held.set(answer.key, tile);
+      changed = true;
+      break;
+    }
+    // Two orders at a time: the worker is never idle, and an order is never far behind the bee.
+    for (const w of wanted) {
+      if (workshop.busy >= 2) break;
+      if (asked.has(w.key) || held.get(w.key)?.wanted.level === w.level || performance.now() < (late.get(w.key) ?? 0)) continue;
+      asked.add(w.key);
+      workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) });
+    }
+    return changed;
+  }
+
+  return {
+    show({ s, t, weather }, _view, dt) {
+      const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y);
+      if (rebase(pose.x, pose.y) || !size) settleAll();
+      if (size !== `${innerWidth}×${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth}×${innerHeight}`; frame(camera, innerWidth, innerHeight); }
+      setAir(t, weather, convergence);
+      sky.setSun(68.8, 192.8, convergence); // 1 July, 12:00Z, at Valensole, until lot 5
+      U.clock.value += dt;
+
+      here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+      bee.group.position.copy(here);
+      bee.group.rotation.set(0, yawOf(pose) + Math.PI, 0); // her head points to +z
+      bee.update(t / 1000, dt, pose.bank, Math.min(1, U.windForce.value));
+      follow(camera, pose, dt);
+      camera.updateMatrixWorld();
+      U.eye.value.copy(camera.position);
+      sky.update(t, camera, here);
+
+      if (stream(pose.x, pose.y) || !(dressedAt.distanceTo(here) < 500)) {
+        dressedAt.copy(here);
+        for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
+      }
+      for (const { group, meshes, plants } of held.values()) {
+        eye.copy(camera.position).sub(group.position);
+        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
+        for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
+      }
+      if (!warm) { warm = raise(specks(), materials, shapes); warm.group.position.copy(here); scene.add(warm.group); }
+      else warm.group.visible = false; // kept: freeing it would free the shaders
+      renderer.render(scene, camera);
+    },
+    touch(x, y) {
+      ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
+      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))), hit = ray.intersectObjects<Planted>(trees, false)[0];
+      if (!hit) return false;
+      const { instanceData } = hit.object; // shared by both levels of detail
+      instanceData.setZ(hit.instanceId!, U.clock.value);
+      instanceData.needsUpdate = true;
+      return true;
+    },
+    get pending() { return wanted.length ? wanted.filter(w => held.get(w.key)?.wanted.level !== w.level).length : available.size; },
+    get onMainThread() { return workshop.here; },
+    dispose() {
+      workshop.close();
+      held.forEach(free);
+      if (warm) free(warm);
+      for (const f of far) f.mesh.geometry.dispose();
+      for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
+      for (const material of Object.values(materials)) material.dispose();
+      sky.dispose(); bee.dispose();
+    },
+  };
+}

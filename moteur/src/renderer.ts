@@ -1,6 +1,5 @@
 import { WebGPURenderer } from 'three/webgpu';
-
-const PIXEL_BUDGET = matchMedia('(pointer: coarse)').matches ? 1.5e6 : 2.6e6;
+import { BUDGET } from './budget.ts';
 
 export async function createRenderer(canvas: HTMLCanvasElement): Promise<{ renderer: WebGPURenderer; backend: 'webgpu' | 'webgl2' }> {
   // `?moteur=webgl` forces the fallback, to test it on a device that has WebGPU.
@@ -13,6 +12,6 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<{ rende
 
 export function fitToWindow(renderer: WebGPURenderer): void {
   if (!innerWidth || !innerHeight) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt(PIXEL_BUDGET / (innerWidth * innerHeight))));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt(BUDGET.pixels / (innerWidth * innerHeight))));
   renderer.setSize(innerWidth, innerHeight, false);
 }

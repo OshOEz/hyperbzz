@@ -404,7 +404,22 @@ l'agent :
 | Technique | Usage proposé | Statut |
 |---|---|---|
 | Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Proposée, non adoptée ; pas essayée |
-| Damped spring | Un arbre plié d'un geste rapide revient en place | Proposée, non adoptée |
+| Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
+
+Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
+l'agent). Aucune n'est encore mesurée sur téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Web Worker | Les carreaux deviennent des triangles hors du fil qui dessine ; les tampons sont transférés, pas copiés |
+| Discrete LOD | Deux niveaux par carreau, trois carreaux complets au plus ; deux formes par arbre et par rang |
+| Canopy shell | Au loin, un bois fermé est une seule surface à facettes posée sur ses cimes |
+| Skirts | Murs vers le bas au bord des carreaux et du relief lointain : ils cachent les fentes entre deux pas de relief |
+| InstancedMesh | Rangs et arbres : une forme, une matrice par exemplaire |
+| Draping by clipping | Champs, chemins et eau découpés sur les facettes du relief |
+| Procedural window mask | Fenêtres et volets dans le shader, sans triangle |
+| Floating origin | Le zéro du monde suit l'abeille par sauts de 30 km, donc à 22 km d'elle au plus |
+| Aerial perspective | Extinction par canal de couleur, à la place du Rayleigh scattering |
 
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.

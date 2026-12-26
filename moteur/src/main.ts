@@ -1,19 +1,77 @@
+import type { Line } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import en from '../../traductions/en.json' with { type: 'json' };
 import fr from '../../traductions/fr.json' with { type: 'json' };
+import { BEE_SPEED, JULY, LAST_KILOMETRES, type Director } from './bench.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
+import { createScene, readData, type Moment } from './scene/scene.ts';
+import { bindTouch } from './touch.ts';
 
 // Any other browser language gets English (choix de l'agent).
 const language = navigator.language.startsWith('fr') ? 'fr' : 'en';
 const texts = { fr, en }[language];
 document.documentElement.lang = language;
 
-const engine = document.querySelector<HTMLElement>('#engine')!;
+const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
+const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
+
+/** The last six kilometres at 25 km/h, again and again. */
+function wander(line: Line): Director {
+  let flown = Number(query.get('depart') ?? 0);
+  return { next(seconds) { flown = (flown + BEE_SPEED * seconds) % LAST_KILOMETRES; return { s: line.length - LAST_KILOMETRES + flown, t: Date.now(), weather: JULY }; } };
+}
+
+const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
+
+/** Opens an engine and a scene, and keeps them drawing until the graphics card is lost. False when nothing can be drawn at all. */
+async function open(line: Line, director: Director, last: { moment?: Moment }): Promise<boolean> {
+  const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
+  delete canvas.dataset.tiles;
+  old.replaceWith(canvas);
+  let engine: Awaited<ReturnType<typeof createRenderer>>;
+  try { engine = await createRenderer(canvas); } catch (error) { console.error(error); say('engine.none'); return false; }
+  const { renderer, backend } = engine;
+  let lost = false;
+  const loss = new Promise<void>(done => { renderer.onDeviceLost = () => { lost = true; done(); }; });
+  try {
+    director.engine?.(backend);
+    const scene = await createScene(renderer, line), resize = () => fitToWindow(renderer), unbind = bindTouch(canvas, scene.touch);
+    addEventListener('resize', resize);
+    let before = 0;
+    if (last.moment) scene.show(last.moment, 'vision', 0);
+    status.hidden = true;
+    renderer.setAnimationLoop((time: number) => {
+      if (lost) return;
+      const seconds = before ? (time - before) / 1000 : 0;
+      before = time;
+      last.moment = director.next(seconds);
+      scene.show(last.moment, 'vision', seconds > 1 ? 0 : seconds);
+      const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
+      director.drawn?.(scene, seconds, { triangles, drawCalls });
+      const tiles = scene.pending ? 'loading' : 'ready';
+      if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
+    });
+    await loss;
+    renderer.setAnimationLoop(null);
+    removeEventListener('resize', resize);
+    unbind(); scene.dispose();
+  } catch (error) {
+    if (!lost) { console.error(error); say('scene.failed'); return false; }
+  }
+  return true;
+}
+
+/** A phone takes the graphics card back when the page sleeps: then everything opens again, where she is now. */
+async function play(line: Line, director: Director): Promise<void> {
+  const last: { moment?: Moment } = {};
+  while (await open(line, director, last)) { await visible(); await new Promise(done => setTimeout(done, 500)); }
+}
+
+say('scene.loading');
 try {
-  const { renderer, backend } = await createRenderer(document.querySelector<HTMLCanvasElement>('#stage')!);
-  addEventListener('resize', () => fitToWindow(renderer));
-  engine.textContent = t(texts, `engine.${backend}`);
+  const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
+  await play(line, wander(line));
 } catch (error) {
   console.error(error);
-  engine.textContent = t(texts, 'engine.none');
+  say('scene.failed');
 }

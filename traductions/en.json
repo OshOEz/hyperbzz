@@ -1,5 +1,7 @@
 {
   "engine.webgpu": "Engine: WebGPU",
-  "engine.webgl2": "Engine: WebGL2",
-  "engine.none": "No 3D engine: this browser can run neither WebGPU nor WebGL2."
+  "engine.webgl2": "Engine: WebGL 2",
+  "engine.none": "No 3D engine: this browser can run neither WebGPU nor WebGL 2.",
+  "scene.loading": "Loading the landscape…",
+  "scene.failed": "The landscape could not open. Check the connection, then reload the page."
 }

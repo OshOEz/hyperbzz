@@ -29,3 +29,6 @@ export function communeAt(places: Place[], s: number): Place {
   if (!entered.length) throw new Error(`no commune entered at ${s} m`);
   return entered.reduce((last, p) => (p.s >= last.s ? p : last));
 }
+
+/** Degrees from Lambert-93 north to true north at a Lambert-93 point: heading on the grid = true heading - this. */
+export const gridConvergence = (x: number, y: number): number => (Math.atan2(x - 700_000, 12_655_612.05 - y) * 180) / Math.PI;
