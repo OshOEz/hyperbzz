@@ -2,7 +2,8 @@
 
 Date : 2026-12-26. Statut : en cours. Le lot 0 (six pilotes) est généré, 6 sur 6 sans
 reprise, et un frelon pilote existe. OshOEz a lancé le lot 1 et les 38 modèles du combat le
-2026-12-26 au matin : leurs images sont en cours, la 3D attend son oui. Le reste n'est pas lancé.
+2026-12-26 au matin : les 20 images du lot 1 sont faites, celles du combat sont en cours, la 3D
+attend son oui. Le reste n'est pas lancé.
 Le détail est en sections 4 et 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 

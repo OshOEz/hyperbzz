@@ -589,6 +589,73 @@ comparative) :
 | C, aéro | Bras en T, double dard |
 | D, facettes | Abdomen noir détaché du corps, bras en T |
 
+### Lot 1 : images
+
+Les 20 objets de départ choisis par OshOEz (section 4). 26 images `nano-banana-3`, 4 crédits
+pièce, 104 au total : 20 retenues et 6 écartées, puis reprises. **Aucun modèle 3D n'est lancé.**
+Les 20 retenues sont rangées en trois planches numérotées, montrées à OshOEz. Les verdicts sont
+ceux de l'agent.
+
+| N° | Objet | Identifiant du catalogue | Planche | Tâche de l'image retenue | Reprise |
+|---|---|---|---|---|---|
+| 1 | Casquette à visière | `ball-cap` | 1 | `01a2b142-810a-73c7-93ac-9b2d9fe0f66f` | Non |
+| 2 | Bob | `bucket-hat` | 1 | `01a2b142-8922-77b4-9e09-ed0db13c405c` | Non |
+| 3 | Bonnet à pompon | `pompom-beanie` | 1 | `01a2b143-bf61-74a7-b8a0-64ab06b1f52d` | Oui |
+| 4 | Couronne de miel | `honey-crown` | 1 | `01a2b147-4397-7423-a84d-0923b1e24472` | Oui |
+| 5 | Casque de scooter rétro | `retro-scooter-helmet` | 1 | `01a2b142-9f92-771c-b0ff-4594022208c7` | Non |
+| 6 | Casque de vélo | `bike-helmet` | 1 | `01a2b143-c769-7671-9e57-7bbaf1e01971` | Non |
+| 7 | Béret | `beret` | 1 | `01a2b144-abbc-7748-ab28-a594b88a4dc9` | Non |
+| 8 | Bonnet de nuit | `nightcap` | 1 | `01a2b145-0d95-7583-9f9d-e93543885a29` | Non |
+| 9 | Casque audio | `headphones` | 1 | `01a2b146-7e52-7121-8780-ec1e62e029ec` | Oui |
+| 10 | Lunettes d'aviateur | `flight-goggles` | 2 | `01a2b143-ce7d-74ce-8cf5-1b8b41e7cc1e` | Non |
+| 11 | Écharpe en grosse maille | `knit-scarf` | 2 | `01a2b143-e24c-7788-a7a5-935ef32109d0` | Non |
+| 12 | Doudoune sans manches | `puffer-vest` | 2 | `01a2b144-95b4-7177-b0ac-655d623c8c09` | Non |
+| 13 | Jetpack à deux réacteurs | `twin-jetpack` | 2 | `01a2b146-78a4-72e2-bc66-e7a9e682714b` | Oui |
+| 14 | Pot de miel | `honey-pot` | 2 | `01a2b143-f0fd-7511-9b2c-fcea0ba2c896` | Non |
+| 15 | Manette de jeu | `gamepad` | 2 | `01a2b146-6f9f-719d-b6af-4437048b2054` | Oui |
+| 16 | Baguette de pain | `baguette` | 2 | `01a2b146-875f-7537-9b91-1b57e5ddafce` | Oui |
+| 17 | Baskets montantes | `high-tops` | 3 | `01a2b144-89e0-710c-9238-cb12f238cf11` | Non |
+| 18 | Chaussures de course | `running-shoes` | 3 | `01a2b144-9025-72b3-a9d4-b242f0993382` | Non |
+| 19 | Skateboard | `skateboard` | 3 | `01a2b144-9f3c-7586-9d48-8c3e1b9d59fd` | Non |
+| 20 | Planche de surf | `surfboard` | 3 | `01a2b144-a66c-7611-9e52-955a3203b4b9` | Non |
+
+Les six reprises, toutes bonnes au deuxième essai :
+
+| N° | Tâche écartée | Défaut du premier essai | Ce que la consigne a changé |
+|---|---|---|---|
+| 3 | `01a2b142-90e3-7359-b211-9fb84c9c194c` | Dôme crème rendu à demi transparent par le détourage | Dôme rouge corail, revers et pompon jaune miel |
+| 4 | `01a2b142-9a10-7422-a813-8e9d39e7c6ad` | Doré métallique, malgré « not metallic » | « flat solid color, no metal, no gold, no shine », gouttes opaques |
+| 9 | `01a2b143-d58f-759a-b6fd-ab61ba1ae0f5` | Arceau repris pour être plus large et plus épais, sans charnière | « no hinges, no sliders, no narrow parts », même épaisseur partout |
+| 13 | `01a2b143-ea7e-7544-89cc-296bd594ff17` | Ressemblait à des jumelles | Deux fusées avec nez, aileron et tuyère évasée, sans bouton central |
+| 15 | `01a2b143-fe44-74bc-bba8-8450951840c1` | Ressemblait trop à une manette connue | Corps hexagonal inventé, un seul stick, deux boutons |
+| 16 | `01a2b144-b194-754b-97b9-854b92545587` | Trop courte et trop réaliste | « about four times longer than wide », croûte lisse, sans texture de pain |
+
+Ce que ce lot apprend :
+
+- **Éviter le grand aplat crème.** Les images reviennent détourées, et le détourage a rendu le
+  dôme crème du bonnet à demi transparent, sans doute parce qu'il est proche du fond gris clair.
+  Ce n'est pas systématique : le casque de scooter, crème lui aussi, est sorti intact.
+- Un objet à la forme allongée ne prend pas le « stubby proportions: short, wide and thick » du
+  bloc commun : pour la baguette, il est remplacé par « exaggerated chunky proportions ».
+- Une chaussure est générée seule ; l'autre se fait en miroir par le code.
+- Six reprises pour 20 objets, soit 30 %, contre 15 % supposés dans le catalogue.
+  Une image reprise ne coûte que 4 crédits.
+
+Pour la 3D, qui attend le oui d'OshOEz (environ 300 à 330 crédits) — choix de l'agent :
+
+1. essayer la doudoune n° 12 en premier et seule : c'est l'objet le plus risqué, un vêtement
+   creux à ajuster autour du torse et des ailes ;
+2. demander 1 500 faces pour l'écharpe n° 11 (beaucoup de côtes) et le skateboard n° 19
+   (essieux et vides entre les roues) ;
+3. surveiller la largeur du casque audio n° 9 sur la tête, le pont et les attaches un peu fins
+   des lunettes n° 10, et la coulure un peu translucide du pot de miel n° 14.
+
+Solde lu à la fin de ce lot : 2 926 crédits. L'agent des images du combat dépensait encore à ce
+moment-là : chiffre à relire avant de lancer la 3D.
+
+Les images, les planches et `journal.json`, qui garde chaque consigne complète, sont dans
+`explorations/e6-atelier/bruts/lot1/`, hors du dépôt.
+
 ### Où sont les fichiers
 
 Les GLB et les images bruts sont téléchargés dans `explorations/e6-atelier/bruts/` et

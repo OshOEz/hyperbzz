@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 : choix d'OshOEz faits, images des accessoires et du combat en cours. E7 débloquée, en cours |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 : choix d'OshOEz faits, images des 20 accessoires de départ faites, images du combat en cours, 3D en attente de son oui. E7 débloquée, en attente d'une permission d'outil |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
@@ -32,9 +32,9 @@ jetables, tous terminés sur ordinateur. Les pages sont privées, visibles d'Osh
 
 ### Où est le travail
 
-- Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. OshOEz a demandé le
-  2026-12-26 d'y ajouter la commande de vérification, de la pousser et d'ouvrir la PR vers `dev` :
-  en cours. Rien ne va sur `main`.
+- Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. Elle est poussée, avec la
+  commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
+  ouverte. Rien ne va sur `main`.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -59,15 +59,18 @@ Il a notamment choisi autre chose que la recommandation de l'agent pour le vent 
 début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que cette
 mesure manque.
 
-Ensuite, il regarde les planches d'images des accessoires et du combat, quand l'agent les lui
-donne, et dit lesquelles passent en 3D.
+Ensuite, il regarde les trois planches des 20 accessoires de départ, déjà montrées, et dit
+lesquels passent en 3D (environ 300 à 330 crédits pour les 20). Les planches du combat suivront.
 
 Pour l'agent :
 
-1. finir les images du lot 1 et du combat, les montrer en planches, et ne lancer la 3D qu'après
-   le oui d'OshOEz ;
-2. finir l'exploration E7 ;
-3. définir les règles du jeu avec OshOEz, une question à la fois.
+1. finir les images du combat (en cours, plafond de 330 crédits, rangées hors du dépôt dans
+   `explorations/e6-atelier/bruts/combat/`) et les montrer en planches ;
+2. après le oui d'OshOEz, et pas avant, lancer la 3D du lot 1, la doudoune n° 12 en premier et
+   seule (choix de l'agent ; conseils en section 7 de la
+   [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), « Lot 1 : images ») ;
+3. mener l'exploration E7, dès qu'OshOEz a accordé la permission d'outil qu'elle attend ;
+4. définir les règles du jeu avec OshOEz, une question à la fois.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
 2026-12-26 de ne plus poser cette question.
@@ -253,8 +256,9 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde relu en fin de nuit, le 2026-12-26 : 3 175 crédits, après 369 dépensés dans la nuit.
-  Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
+- Solde lu à la fin des images du lot 1, le 2026-12-26 : 2 926 crédits, pendant que l'agent des
+  images du combat dépensait encore : chiffre à relire. Il était de 3 175 en fin de nuit, après
+  369 dépensés. Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
   pilotes et un frelon adversaire. Il a choisi l'athlète, en jouet lisse.
@@ -284,8 +288,9 @@ Les tarifs, le journal des essais et les sources sont dans la
 Adresse : https://claude.ai/artifact/3bhygX763cPdpcHQYmfrPk
 
 Seul son code a été lu, pendant la conception ; son rendu à l'écran n'a jamais été vu.
-L'exploration E7, qui doit la regarder tourner, est en cours : OshOEz autorise l'agent à lire la
-page sur le web, et on s'en inspire sans copier son code. C'est une page three.js de 1,5 Mo.
+L'exploration E7, qui doit la regarder tourner, est en attente : OshOEz autorise l'agent à lire
+la page sur le web, mais il manque une permission d'outil que lui seul peut accorder. On s'en
+inspire sans copier son code. C'est une page three.js de 1,5 Mo.
 On y trouve : ombrage à facettes (`flatShading`), couleurs portées par les sommets
 (`vertexColors`), objets répétés par `InstancedMesh`, matériaux à shaders pilotés par le
 temps et le vent (`uTime`, `uWind`), brouillard exponentiel (`FogExp2`), et une météo
