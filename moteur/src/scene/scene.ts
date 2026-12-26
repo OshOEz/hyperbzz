@@ -17,7 +17,7 @@ import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
-import { createSky } from './sky.ts';
+import { SHADOW, createSky } from './sky.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -140,6 +140,7 @@ function specks(): BuiltTile {
 }
 
 /* ---------- the scene ---------- */
+const CASTERS = 8; // casters whose shadow is prepared in one picture (choix de l'agent)
 
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
@@ -171,11 +172,24 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     for (const object of culled) object.frustumCulled = true;
     return compiled;
   };
+  // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
+  // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
+  const backstage = new Group();
+  let casting: { meshes: Mesh[]; done: () => void } | null = null;
+  scene.add(backstage);
+  const cast = (root: Object3D) => new Promise<void>(done => { casting = { meshes: (root.children as Mesh[]).filter(mesh => mesh.castShadow), done }; });
+  const draw = () => {
+    const batch = (casting?.meshes.splice(0, CASTERS) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
+    renderer.render(scene, camera);
+    for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
+    if (casting && !casting.meshes.length) { casting.done(); casting = null; }
+  };
   const available = new Set(Object.keys(index.tiles));
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
     order: w => workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) }),
     raise: built => raise(built, materials, shapes),
-    compile: tile => compile(tile.group),
+    compile: tile => compile(tile.group).then(() => cast(tile.group)),
     show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
     free,
   }), { held } = stream;
@@ -213,6 +227,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   await compile(scene);
   renderer.render(scene, camera);
   warm.group.visible = false; // kept: freeing it would free the shaders
+  // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
+  backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
   for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
   const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
@@ -235,7 +251,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
       }
       const placed = performance.now();
-      renderer.render(scene, camera);
+      draw();
       Object.assign(news, { update: placed - began, render: performance.now() - placed });
     },
     touch(x, y) {

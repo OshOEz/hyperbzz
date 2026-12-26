@@ -1,24 +1,26 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure | --page demo] [--perte-gpu | --veille]
+//   npm run build && node outils/capture.mjs [--page mesure | --page demo] [--perte-gpu | --veille | --webgpu]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
-// Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
-import { mkdirSync } from 'node:fs';
+// --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
+// pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
+// Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' } } });
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
 const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [...(options.webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--disable-dev-shm-usage'] });
 const problems = [];
 
 async function open(screen, from) {
@@ -54,15 +56,72 @@ async function open(screen, from) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
+  if (options.webgpu) await page.addInitScript(watchWebGPU);
   await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
   await ready(page);
   return page;
 }
+/** Runs in the page, before it. Every picture is half a second after the last one: a flight then has the same pictures on any machine. */
+function watchWebGPU() {
+  const STEP = 500, context = GPUCanvasContext.prototype, asked = globalThis.asked = { pictures: 0, shaders: [], idle: [], emptied: 0 };
+  let ours = false, frame = [];
+  // Presenting a canvas kills the software GPU process, although WebGPU works: the page draws into an ordinary texture instead.
+  context.configure = function (settings) { this.settings = settings; };
+  context.unconfigure = () => {};
+  context.getCurrentTexture = function () {
+    const { width, height } = this.canvas, { device, format } = this.settings;
+    if (this.device !== device || this.texture.width !== width || this.texture.height !== height) {
+      ours = true;
+      this.texture = device.createTexture({ size: [width, height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING });
+      ours = false;
+      this.device = globalThis.gpu = device;
+      globalThis.shown = this.texture;
+    }
+    return this.texture;
+  };
+  const stage = () => document.querySelector('#stage'), onShow = () => stage() && !stage().hidden;
+  for (const name of Object.getOwnPropertyNames(GPUDevice.prototype).filter((key) => /^create(?!CommandEncoder|RenderBundle)/.test(key))) {
+    const create = GPUDevice.prototype[name];
+    GPUDevice.prototype[name] = function (what) {
+      if (!ours && onShow()) (/Pipeline(Async)?$|Shader/.test(name) ? asked.shaders : frame).push(`${name} ${what?.label ?? ''}`.trim());
+      return create.call(this, what);
+    };
+  }
+  const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+  Object.defineProperty(HTMLCanvasElement.prototype, 'width', { ...width, set(value) { if (this.id === 'stage' && onShow()) asked.emptied++; width.set.call(this, value); } });
+  const next = globalThis.requestAnimationFrame;
+  const known = new WeakSet();
+  let time = 0, idle = false;
+  globalThis.requestAnimationFrame = (draw) => next(async () => {
+    await globalThis.gpu?.queue.onSubmittedWorkDone(); // the brake
+    if (known.has(draw)) { // the loop asks for the same function every time, a tile being compiled for a new one
+      // Everything since the last picture, when no tile was on its way before nor after: nothing had to be created.
+      const ready = stage()?.dataset.tiles === 'ready';
+      if (idle && ready && !asked.turning) asked.idle.push(...frame);
+      idle = ready; frame = []; time += STEP; asked.pictures++;
+    }
+    known.add(draw);
+    draw(time);
+  });
+  /** The picture as a data URL. */
+  globalThis.readPicture = async () => {
+    const { shown, gpu } = globalThis, { width, height } = shown, row = Math.ceil(width / 64) * 256, image = new ImageData(width, height), swapped = shown.format.startsWith('bgra');
+    ours = true;
+    const buffer = gpu.createBuffer({ size: row * height, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    ours = false;
+    const encoder = gpu.createCommandEncoder();
+    encoder.copyTextureToBuffer({ texture: shown }, { buffer, bytesPerRow: row }, [width, height]); gpu.queue.submit([encoder.finish()]); await buffer.mapAsync(GPUMapMode.READ);
+    const from = new Uint8Array(buffer.getMappedRange());
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const a = y * row + x * 4; image.data.set([from[a + (swapped ? 2 : 0)], from[a + 1], from[a + (swapped ? 0 : 2)], 255], (y * width + x) * 4); }
+    const canvas = Object.assign(document.createElement('canvas'), { width, height }); canvas.getContext('2d').putImageData(image, 0, 0);
+    return canvas.toDataURL();
+  };
+}
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) problems.push(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => problems.push(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
 /** How many different colours a coarse reading of the picture finds: an empty canvas has one. */
-const colours = async (page) => {
-  const png = (await page.screenshot({ timeout: 120_000 })).toString('base64');
+const colours = async (page, png) => {
+  png ??= (await page.screenshot({ timeout: 120_000 })).toString('base64');
   return page.evaluate(async (data) => {
     const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }), context = canvas.getContext('2d');
@@ -109,6 +168,30 @@ if (options['perte-gpu']) {
   if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+} else if (options.webgpu) {
+  options.page = 'mesure';
+  Object.assign(SCREENS.telephone, { viewport: { width: 390, height: 651 }, deviceScaleFactor: 1 }); // few pixels: nothing here depends on them
+  // The last kilometre, for its village and its woods, then the six kilometres at ×20.
+  const page = await open('telephone', 5000), state = page.locator('#bench [role=status]').first(), size = page.viewportSize();
+  if (!/WebGPU/.test(await page.locator('#bench').innerText())) problems.push('webgpu: the page draws with another engine');
+  const several = (list) => Object.entries(Object.groupBy(list, (what) => what)).map(([what, all]) => `${all.length} ${what}`).join(', ');
+  const turn = async (to) => { // Leaves the textures of the new size out of the count: a picture of another size needs them.
+    await page.evaluate(() => { asked.turning = true; asked.emptied = 0; });
+    await page.setViewportSize(to);
+    await page.waitForFunction((from) => asked.pictures > from + 4, await page.evaluate(() => asked.pictures), { polling: 200, timeout: 60_000 });
+    const emptied = await page.evaluate(() => { dispatchEvent(new Event('resize')); asked.turning = false; return asked.emptied; });
+    if (emptied !== 1) problems.push(`webgpu: a turn to ${to.width} × ${to.height} empties the canvas ${emptied} times`);
+  };
+  await turn({ width: 844, height: 340 });
+  await turn(size);
+  const picture = (await page.evaluate(() => readPicture())).split(',')[1];
+  writeFileSync(`${folder}webgpu.png`, Buffer.from(picture, 'base64'));
+  if (await colours(page, picture) < 8) problems.push('webgpu: the picture is empty');
+  await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 900_000 }).catch(() => problems.push('webgpu: the measure never ended'));
+  const { shaders, idle, pictures } = await page.evaluate(() => asked);
+  if (shaders.length) problems.push(`webgpu: compiled while the picture is on show: ${several(shaders)}`);
+  if (idle.length) problems.push(`webgpu: created while no tile was on its way: ${several(idle)}`);
+  console.log(`webgpu: ${pictures} pictures, ${shaders.length} shader(s) or pipeline(s) and ${idle.length} other object(s) out of place |`, await state.innerText(), '|', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('#demo div').innerText();
