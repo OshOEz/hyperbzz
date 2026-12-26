@@ -141,6 +141,7 @@ function specks(): BuiltTile {
 
 /* ---------- the scene ---------- */
 const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps, and a slower phone waits no longer
+const CAP = 64; // the most in one picture (choix de l'agent): after a stall a whole tile, up to 268 casters, would make the next picture long too. At 32, tiles come too late at ×20 when pictures are slow
 
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
@@ -182,7 +183,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
   });
   const draw = (now: number) => {
-    const batch = (casting?.meshes.splice(0, Math.ceil(CASTERS * (now - drawnAt))) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    const batch = (casting?.meshes.splice(0, Math.min(CAP, Math.ceil(CASTERS * (now - drawnAt)))) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
     for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
     drawnAt = now;
     renderer.render(scene, camera);

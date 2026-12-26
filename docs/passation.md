@@ -79,8 +79,8 @@ compilés au premier dessin, et le système.
 
 **Ce qui a changé depuis :**
 
-- les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image à 60 i/s (choix de l'agent) : un carreau détaillé
-  paraît environ une demi-seconde plus tard ;
+- les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image à 60 i/s et jamais plus de 64, même après un
+  arrêt (choix de l'agent) : un carreau détaillé paraît environ une demi-seconde plus tard ;
 - un téléphone qui tourne ne vide plus le canevas qu'une fois, et un changement de taille annoncé deux fois ne coûte rien ;
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
