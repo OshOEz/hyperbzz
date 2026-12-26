@@ -13,6 +13,7 @@ triangle, et squelette maison pour les abeilles articulées.
 | `e6-atelier/site/modeles/` | 78 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 5 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes, pack aux couleurs de Nobori Partners (casquette et pull) |
 | `e6-squelette/site/modeles/` | Trois abeilles avec le squelette maison |
 | `assemblage/site/modeles/` | Copie de deux abeilles de `e6-squelette` |
+| `beta-semi-realiste/site/modeles/` | Copie d'une abeille de `e6-squelette`, `abeille-r3a-athlete-t3` |
 
 Les abeilles rejetées et la peluche de l'atelier n'y sont que pour comparaison.
 

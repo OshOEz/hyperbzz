@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hyperbzz : Valensole en semi-réaliste, essai bêta</title>
+<meta name="claude:search" content="Essai 3D jetable du jeu Hyperbzz. Le même kilomètre de Valensole, tiré des données de l'IGN, montré à facettes puis en semi-réaliste, avec ou sans photo aérienne, et ce que chaque habillage coûte.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4a">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <h1>Hyperbzz <small>bêta</small></h1>
+  <p id="chip"><b id="chip-engine">…</b> <span id="chip-fps">–</span></p>
+</header>
+
+<section id="panel" hidden aria-label="Mesures">
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Habillage</th><th scope="col">i/s</th><th scope="col">Méd. ms</th><th scope="col">p95 ms</th><th scope="col">Triangles</th><th scope="col">Appels</th></tr></thead>
+    <tbody>
+      <tr id="row-facettes"><th scope="row">Facettes</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr id="row-realiste"><th scope="row">Semi-réaliste</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr id="row-photo"><th scope="row">+ orthophoto</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+    </tbody>
+  </table></div>
+  <p>Chaque ligne se remplit quand tu regardes l'habillage. « Comparer » refait le même vol pour chacun, puis avec 4 fois plus de pixels : ne touche pas l'écran pendant une minute.</p>
+  <div class="row"><button id="compare">Comparer</button><button id="copy">Copier les mesures</button></div>
+  <p id="status" role="status"></p>
+  <textarea id="text" hidden readonly rows="8" aria-label="Mesures à copier"></textarea>
+  <details>
+    <summary>Sources des données</summary>
+    <p>Tronçon Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :</p>
+    <ul>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO" target="_blank" rel="noopener">BD TOPO®</a>, IGN, édition du 2026-09-15</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI" target="_blank" rel="noopener">RGE ALTI®</a>, IGN, édition du 2024-02-02 ; horizon extrait le 2026-12-26</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD" target="_blank" rel="noopener">MNH LiDAR HD</a>, IGN, édition du 2025-04-02</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG" target="_blank" rel="noopener">RPG 2025</a>, ASP et IGN, publié le 2026-09-29</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO" target="_blank" rel="noopener">BD ORTHO®</a>, IGN, millésime 2024 (d'après la fiche du département), extraite le 2026-12-26 : troisième habillage seulement</li>
+    </ul>
+    <p>Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.</p>
+  </details>
+</section>
+
+<div id="bar">
+  <fieldset aria-label="Habillage">
+    <label><input type="radio" name="look" id="look-facettes" value="facettes" checked><span>Facettes</span></label>
+    <label><input type="radio" name="look" id="look-realiste" value="realiste"><span>Semi-réaliste</span></label>
+    <label><input type="radio" name="look" id="look-photo" value="photo"><span>+ orthophoto</span></label>
+  </fieldset>
+  <nav aria-label="Commandes">
+    <button id="pause" aria-pressed="false">Pause</button>
+    <select id="view" aria-label="Point de vue"><option value="">En vol</option><option value="croisiere">Croisière, fixe</option><option value="rasante">Rasante, fixe</option><option value="dessus">De dessus, fixe</option></select>
+    <button id="toggle-panel" aria-expanded="false" aria-controls="panel">Mesures</button>
+  </nav>
+  <p id="credit">Données transformées : IGN (BD TOPO®, RGE ALTI®, LiDAR HD, BD ORTHO®) et RPG (ASP, IGN), Licence Ouverte 2.0</p>
+</div>
+
+<p id="busy" role="status" hidden>Je fabrique l'habillage…</p>
+<div id="loading"><p>L'abeille décolle…</p></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

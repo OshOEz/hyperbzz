@@ -14,13 +14,13 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
 | 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; la sixième armure est en images |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier essai jetable est en cours, demandé en avance par OshOEz le 2026-12-26 |
+| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, est construit et vérifié sur ordinateur ; il reste à le mesurer sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient cinq essais
-jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. Les pages sont privées, visibles d'OshOEz seul.
+Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient six essais jetables,
+terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 
 | Essai | Page |
 |---|---|
@@ -29,6 +29,7 @@ jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. L
 | [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB |
 | [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW |
 | [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/7wz3MWPuwsL2TAHBr77BVP |
+| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MA5SH4FCeL5AZ3e2XYse2e (créée le 2026-12-26, jamais ouverte sur téléphone) |
 
 ### Où est le travail
 
@@ -38,12 +39,13 @@ jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. L
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
   texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
-- Trois travaux de sous-agents sont en cours : la correction du banc E1, les images de l'armure
-  Méca, et le premier essai semi-réaliste, dans `explorations/beta-semi-realiste/`. Cet essai montre
-  le même tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par
-  un bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la
-  décision d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un
-  choix de l'agent.
+- Deux travaux de sous-agents sont en cours : la correction du banc E1 et les images de l'armure
+  Méca.
+- Le premier essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même
+  tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par un
+  bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la décision
+  d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un choix de
+  l'agent. Le coût est dans les pixels, pas dans les triangles : seul le téléphone dira s'il passe.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -95,8 +97,8 @@ Pour l'agent :
 
 1. finir et publier la correction du banc E1 (en cours) ;
 2. montrer à OshOEz les images de l'armure Méca ;
-3. finir le premier essai semi-réaliste (en cours), en tenant compte de l'exploration E7 : la
-   référence est elle-même semi-réaliste ;
+3. recueillir l'avis d'OshOEz sur l'essai semi-réaliste et ses mesures sur téléphone (« Mesures »,
+   puis « Comparer ») ; l'exploration E7 a montré que la référence est elle-même semi-réaliste ;
 4. essayer les accessoires et une armure sur l'abeille en mouvement ;
 5. définir les règles du jeu avec OshOEz, une question à la fois.
 
@@ -329,8 +331,8 @@ code. C'est une page three.js de 1,5 Mo.
 
 **Elle n'est pas à facettes : c'est un diorama semi-réaliste**, à ombrage lisse, dont la roche et
 l'herbe sont détaillées dans les shaders. Ce document disait le contraire, d'après une première
-lecture de son code ; elle n'utilise pas non plus de brouillard three.js. Ce constat touche l'essai
-bêta semi-réaliste en cours.
+lecture de son code ; elle n'utilise pas non plus de brouillard three.js. Ce constat touche l'[essai
+bêta semi-réaliste](explorations/beta-semi-realiste.md).
 
 On y trouve des objets répétés par `InstancedMesh`, une carte de vent partagée par tout le décor, et
 une météo simulée complète : nuages, pluie, neige qui s'accumule, rivière qui gèle. Le mainteneur y

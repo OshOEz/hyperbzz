@@ -362,6 +362,25 @@ technique est une supposition de Claude. Toutes sont « à tester », par l'expl
 Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
 textures, interior mapping.
 
+Le premier [essai semi-réaliste](../../explorations/beta-semi-realiste.md) (2026-12-26) emploie aussi
+les techniques ci-dessous. L'essai est jetable et aucune décision ne change : le choix des techniques
+et les statuts proposés sont des choix de l'agent, à confirmer quand viendra le mode bêta.
+
+| Technique | Usage dans l'essai | Statut proposé |
+|---|---|---|
+| Control map, signed distance field | Natures du sol et bords nets tirés du tronçon, sans maillage de plus | À adopter ; utile aussi aux facettes |
+| Camera-following instanced ring | Végétation dense près de l'œil seulement | À adopter ; utile aussi aux facettes |
+| Analytic row shadow | Ombre des rangs de lavande, sans carte d'ombre | À adopter ; utile aussi aux facettes |
+| Triplanar mapping | Roche des pentes, sans étirement | À adopter, limité aux pentes |
+| Alpha to coverage | Bords doux des feuilles et des fleurs découpées | À adopter |
+| Normal transfer | Feuillage éclairé comme un volume | À adopter |
+| Smooth vertex normals | Relief lisse au lieu des facettes | À adopter |
+| Normal mapping | Petit relief du sol, des rangs, des tuiles et de l'enduit | À adopter |
+| Fresnel | Rivière plus réfléchissante en vue rasante, transparente vue de dessus | À adopter |
+| Procedural tiles and render | Tuiles canal, enduit, volets et croisées | À tester |
+| View-dependent translucency | Feuilles et fleurs plus claires à contre-jour | À tester |
+| Projected noise clouds | Nuages lointains peu coûteux | À tester |
+
 Écartées : hydraulic erosion (le relief IGN est déjà érodé par la nature), shock diamonds
 et vapor cone (propres aux avions à réaction).
 
@@ -379,7 +398,7 @@ des décisions tant qu'OshOEz ne les a pas validées.
 | E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
 | E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
 | E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; sixième armure en images ; essai en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
-| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'essai bêta en cours. L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'[essai bêta](../../explorations/beta-semi-realiste.md). L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
 | E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
 | E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode, pas avant la première tranche (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt | Non lancée, comme prévu |
 
@@ -418,7 +437,8 @@ son propre plan.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
    puis Paris.
 6. Ajouter le mode combat, après l'exploration E9 (place dans l'ordre : choix de Claude).
-7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable est lancé
-   en avance, à la demande d'OshOEz (2026-12-26), pour voir et chiffrer : en cours. Il affiche le
-   même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de l'agent.
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
+   avance par OshOEz pour voir et chiffrer, est construit (2026-12-26), à mesurer sur téléphone. Il
+   affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
+   l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
    L'ordre des étapes et le style du jeu ne changent pas.
