@@ -1,11 +1,11 @@
 // The tube she flies in: a translucent wall and its rings. It follows the turns of the line and needs nothing of the landscape.
-import { BackSide, Color, CylinderGeometry, DoubleSide, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, RingGeometry, type Node } from 'three/webgpu';
-import { color, float, fract, fwidth, max, mix, positionGeometry, positionLocal, positionView, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
+import { BackSide, CylinderGeometry, DoubleSide, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, RingGeometry, type Node } from 'three/webgpu';
+import { color, float, fract, fwidth, max, mix, positionGeometry, positionLocal, positionView, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import { origin, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { View } from './scene.ts';
 
-const RADIUS = 4.2, SIDES = 72; // metres: she flies 5.5 m above the highest thing under her, so the wall touches nothing
+const RADIUS = 4.2, SIDES = 72; // metres: she flies 5.5 m above the highest thing under her, and the wall goes down 3.75 m: it touches nothing
 const AXIS = [0.9, 0.45] as const; // metres right of her and above her: the camera is there, and must stay inside
 /** Metres. `behind`: how far the tube goes behind her, past the camera. */
 export const RINGS = { gap: 5, count: 16, behind: 7.5, width: 0.07 };
@@ -30,7 +30,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
   glass.positionNode = bent(ahead);
   glass.colorNode = mix(lit, color('#f1ebff'), line.mul(0.5));
   // Over the landscape the wall only shows at the edges of the picture, where it is close to the lens.
-  glass.opacityNode = mix(max(0, float(1.5).div(near).min(0.34)).add(line.mul(0.18)), float(0.72).add(line.mul(0.2)), closed).mul(fade);
+  glass.opacityNode = mix(float(1.5).div(near).min(0.34).add(line.mul(0.18)), float(0.72).add(line.mul(0.2)), closed).mul(fade);
 
   const hoop = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false, fog: false });
   hoop.positionNode = bent(ahead.sub(phase));

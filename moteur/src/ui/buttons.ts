@@ -1,0 +1,32 @@
+// The buttons of the game, and the view they choose. Later lots add theirs here.
+import { t, type Texts } from '../../../commun/i18n.ts';
+import type { View } from '../scene/scene.ts';
+
+const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the landscape? (choix de l'agent)
+// A private window, or an isolated frame, may refuse the storage: the tube is then hidden at each opening.
+const remembered = (): boolean => { try { return localStorage.getItem(TUBE) === '1'; } catch { return false; } };
+const remember = (shown: boolean): void => { try { localStorage.setItem(TUBE, shown ? '1' : '0'); } catch { /* it lasts as long as the page */ } };
+
+/** The game opens on the tunnel view. style.css reads `data-view` on the body to show what goes with each view. */
+export function createButtons(texts: Texts, openCredits: () => void): { readonly view: View } {
+  const nav = document.body.appendChild(document.createElement('nav'));
+  const add = (id: string, act: () => void) => {
+    const button = nav.appendChild(document.createElement('button'));
+    Object.assign(button, { id, textContent: t(texts, `buttons.${id}`) }).onclick = () => { act(); draw(); };
+    return button;
+  };
+  let outside = false, tube = remembered();
+  nav.setAttribute('aria-label', t(texts, 'buttons.label'));
+  add('credits', openCredits);
+  const wall = add('tube', () => { tube = !tube; remember(tube); }), look = add('vision', () => { outside = !outside; });
+  wall.setAttribute('role', 'switch');
+  wall.append(document.createElement('i'));
+  const draw = () => {
+    document.body.dataset.view = outside ? 'vision' : 'tunnel';
+    look.textContent = t(texts, outside ? 'buttons.deck' : 'buttons.vision');
+    wall.hidden = !outside;
+    wall.setAttribute('aria-checked', String(tube));
+  };
+  draw();
+  return { get view() { return outside ? (tube ? 'vision-tube' : 'vision') : 'tunnel'; } };
+}

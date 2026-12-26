@@ -1,0 +1,107 @@
+/* The travel map: flat inks on lavender paper (rules, section 6.7). Every screen of information wears it. */
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 500; font-display: swap; src: url("/polices/SofiaSansCondensed-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Sofia Sans Condensed"; font-weight: 700; font-display: swap; src: url("/polices/SofiaSansCondensed-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Gentium Book Plus"; font-weight: 700; font-style: italic; font-display: swap; src: url("/polices/GentiumBookPlus-BoldItalic.woff2") format("woff2"); }
+
+:root {
+  --paper: #e6e1f1; --ink: #2b1d4a; --ink-soft: #54467b; --honey: #ffd76a; --lavender: #8f80b8; --contour: #c3b8dc;
+  --labels: "Sofia Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; /* labels and figures */
+  --places: "Gentium Book Plus", Palatino, Georgia, serif; /* places, in italics as mapmakers do */
+  --line: 1.5px solid var(--ink);
+  --left: calc(1.4rem + env(safe-area-inset-left)); --right: calc(1.4rem + env(safe-area-inset-right)); --bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+/* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
+body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
+body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
+body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
+.band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
+.band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+[data-view=vision] :is(.band, .sheet) { display: none; }
+
+/* A value: a touch says where it comes from. */
+.value { min-width: 2.75rem; min-height: 2.75rem; margin: 0; padding: 0; border: 0; background: none; text-align: left; font-variant-numeric: tabular-nums; }
+.band { display: grid; grid-template-columns: 1fr 6.5rem; align-items: center; column-gap: 0.5rem; padding: calc(0.5rem + env(safe-area-inset-top)) calc(1.1rem + env(safe-area-inset-right)) 0.5rem var(--left); border-bottom: var(--line); }
+.band .place { font-size: 1.125rem; }
+.band .over { display: block; color: var(--ink-soft); }
+.band .commune { font: italic 700 1.875rem/1.1 var(--places); }
+.band .department { display: inline-block; font: italic 700 1.125rem/1.1 var(--places); }
+.band .speed { grid-row: 2; font-size: 1.375rem; white-space: nowrap; }
+.band .total { display: inline-block; padding: 0.1rem 0.4rem 0.05rem; border: var(--line); border-radius: 4px; background: var(--honey); }
+.band .cap { display: block; margin-top: 0.25rem; color: var(--ink-soft); font-size: 1rem; }
+.rose { grid-area: 1 / 2 / 3; width: 6.5rem; }
+.rose .sheet-of { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.rose .card .sheet-of { stroke-width: 1; }
+.rose .ticks { fill: none; stroke: var(--ink); stroke-width: 5; stroke-dasharray: 1 5.98; }
+.rose .lavender { fill: var(--lavender); }
+.rose .ink { fill: var(--ink); }
+.rose .wind { fill: var(--honey); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.rose text { fill: var(--ink); font: 700 13px var(--labels); text-anchor: middle; dominant-baseline: central; }
+
+.sheet { display: grid; grid-template-columns: minmax(46%, auto) 1fr; column-gap: 0.6rem; margin-top: auto; padding: 0.4rem var(--right) var(--bottom) var(--left); border-top: var(--line);
+  background: linear-gradient(90deg, transparent 33%, #2b1d4a12 33.3%, transparent 36%, transparent 66%, #2b1d4a12 66.3%, transparent 69%), var(--paper) url("./ui/contours.svg") center / cover; } /* folded in three */
+.sheet .value { display: flex; align-items: center; gap: 0.5rem; }
+.sheet :is(.rest, .energy) { grid-column: 1 / -1; }
+.sheet .rest { min-height: 3.25rem; gap: 0.75rem; }
+.sheet .marker { flex: none; width: 3.25rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; }
+.sheet .marker .cap-of { fill: var(--honey); }
+.sheet .marker text { fill: var(--ink); stroke: none; font: 500 16px var(--labels); text-anchor: middle; }
+.sheet .marker .big { font: 700 29px var(--labels); }
+.sheet .icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.icon .white { fill: #fff; }
+.icon .honey { fill: var(--honey); }
+.gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
+.gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
+.sheet a { justify-self: start; display: flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+
+/* The edge of the map: a graduated frame, with the coordinates in its margin. */
+.margin { position: fixed; z-index: -1; top: 0; bottom: 0; display: grid; place-items: center; box-sizing: border-box; width: 0.95rem; margin: 0; border: 0 solid var(--ink); background: linear-gradient(var(--paper) 0 0) 0 / calc(100% - 4px) no-repeat, repeating-linear-gradient(var(--ink) 0 2rem, var(--paper) 2rem 4rem); }
+.margin span { padding: 0.4rem 0; background: var(--paper); font-size: 0.75rem; line-height: 0.85rem; writing-mode: vertical-rl; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.margin.west { left: 0; border-right-width: 1.5px; }
+.margin.west span { rotate: 180deg; }
+.margin.east { right: 0; border-left-width: 1.5px; background-position: 100%, 0; }
+
+/* The buttons, in both views. */
+nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; }
+nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+nav #vision { background: var(--honey); }
+nav #tube { display: flex; align-items: center; gap: 0.5rem; }
+nav #tube i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
+nav #tube i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
+nav #tube[aria-checked=true] i { background: var(--honey); }
+nav #tube[aria-checked=true] i::after { left: auto; right: 0.15rem; }
+
+/* A sheet over the game: the credits, the meaning of a value. */
+dialog.paper { box-sizing: border-box; width: min(30rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: var(--line); border-radius: 3px; background-image: url("./ui/contours.svg"); background-size: cover; }
+dialog.paper[open] { display: flex; flex-direction: column; }
+dialog.paper::backdrop { background: #2b1d4a99; }
+dialog.paper > div { padding: 1.1rem 1.1rem 0; overflow: auto; overscroll-behavior: contain; outline: none; }
+dialog.paper h2 { margin: 0; font-size: 2rem; line-height: 1; }
+dialog.paper h3 { margin: 1.1rem 0 0; font-size: 1.25rem; }
+dialog.paper p { margin: 0.25rem 0 0; font-size: 1.125rem; line-height: 1.4; }
+dialog.paper button { flex: none; align-self: start; margin: 1.1rem; }
+
+/* The strip of the demonstration, under the band: an hour that runs too fast has no place on the deck. */
+#demo div { box-sizing: border-box; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 0.6rem; padding: 0.35rem var(--right) 0.35rem var(--left); border-bottom: var(--line); font-variant-numeric: tabular-nums; }
+#demo time { font-size: 1.5rem; font-weight: 700; }
+#demo button { justify-self: end; font-size: 1rem; }
+#demo p:not(.unseen) { grid-column: 1 / -1; margin: 0.15rem 0 0; color: var(--ink-soft); font-size: 1rem; }
+[data-view=vision] #demo div { padding-top: calc(0.35rem + env(safe-area-inset-top)); }
+#demo svg { position: fixed; z-index: -1; inset: 0; box-sizing: border-box; width: 100%; height: 100%; padding: 7rem 0 4rem; font: italic 700 9px var(--places); }
+:is([data-view=tunnel] #demo, #demo.near) svg { display: none; }
+#demo text { fill: var(--ink); }
+#demo path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+#demo path.line { stroke-dasharray: 3 2; }
+#demo path.flown { stroke-width: 2.6; }
+#demo circle { fill: var(--paper); stroke: var(--ink); }
+#demo circle.bee { fill: var(--honey); stroke-width: 1.4; }
+
+/* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
+@media (min-width: 44rem) {
+  .band, .sheet, #demo div { width: min(26rem, 40vw); border-right: var(--line); }
+}
+/* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
+@media (min-width: 44rem) and (max-height: 30rem) {
+  .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; border-left: var(--line); }
+}

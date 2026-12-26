@@ -1,11 +1,11 @@
-import type { Line } from '../../commun/line.ts';
+import type { Line, Place } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import en from '../../traductions/en.json' with { type: 'json' };
 import fr from '../../traductions/fr.json' with { type: 'json' };
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
 import { createDemo } from './pages/demo.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
-import { createScene, readData, type Moment } from './scene/scene.ts';
+import { createScene, readData, type Moment, type View } from './scene/scene.ts';
 import { bindTouch } from './touch.ts';
 
 // Any other browser language gets English (choix de l'agent).
@@ -16,6 +16,10 @@ document.documentElement.lang = language;
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
 
+/** What flies, and the view it chose: the landscape when it has no say. */
+type Player = Director & { view?(): View };
+const viewOf = (director: Player): View => director.view?.() ?? 'vision';
+
 /** The last six kilometres at 25 km/h, again and again. */
 function wander(line: Line): Director {
   let flown = Number(query.get('depart') ?? 0);
@@ -25,7 +29,7 @@ function wander(line: Line): Director {
 const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
 
 /** Opens an engine and a scene, and keeps them drawing until the graphics card is lost. False when nothing can be drawn at all. */
-async function open(line: Line, director: Director, last: { moment?: Moment }): Promise<boolean> {
+async function open(line: Line, director: Player, last: { moment?: Moment }): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
   canvas.hidden = true; // until everything is compiled
@@ -47,7 +51,7 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
     director.engine?.(backend);
     const scene = await createScene(renderer, line), unbind = bindTouch(canvas, scene.touch);
     let before = 0;
-    if (last.moment) scene.show(last.moment, 'vision', 0);
+    if (last.moment) scene.show(last.moment, viewOf(director), 0);
     status.hidden = true;
     canvas.hidden = false;
     renderer.setAnimationLoop((time: number) => {
@@ -55,7 +59,7 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
       const seconds = before ? (time - before) / 1000 : 0;
       before = time;
       last.moment = director.next(seconds);
-      scene.show(last.moment, 'vision', seconds > 1 ? 0 : seconds);
+      scene.show(last.moment, viewOf(director), seconds > 1 ? 0 : seconds);
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
       const tiles = scene.pending ? 'loading' : 'ready';
@@ -73,7 +77,7 @@ async function open(line: Line, director: Director, last: { moment?: Moment }): 
 }
 
 /** A phone takes the graphics card back when the page sleeps: then everything opens again, where she is now. */
-async function play(line: Line, director: Director): Promise<void> {
+async function play(line: Line, director: Player): Promise<void> {
   const last: { moment?: Moment } = {};
   while (await open(line, director, last)) { await visible(); await new Promise(done => setTimeout(done, 500)); }
 }
@@ -83,7 +87,7 @@ try {
   const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
   const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : '');
-  await play(line, page === 'demo' ? createDemo(texts, line) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
+  await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');
