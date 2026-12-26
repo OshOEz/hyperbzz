@@ -140,7 +140,7 @@ function specks(): BuiltTile {
 }
 
 /* ---------- the scene ---------- */
-const CASTERS = 8; // casters whose shadow is prepared in one picture (choix de l'agent)
+const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps, and a slower phone waits no longer
 
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
@@ -175,12 +175,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
   // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
   const backstage = new Group();
-  let casting: { meshes: Mesh[]; done: () => void } | null = null;
+  let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0;
   scene.add(backstage);
   const cast = (root: Object3D) => new Promise<void>(done => { casting = { meshes: (root.children as Mesh[]).filter(mesh => mesh.castShadow), done }; });
-  const draw = () => {
-    const batch = (casting?.meshes.splice(0, CASTERS) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+  const draw = (now: number) => {
+    const batch = (casting?.meshes.splice(0, Math.ceil(CASTERS * (now - drawnAt))) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
     for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
+    drawnAt = now;
     renderer.render(scene, camera);
     for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
     if (casting && !casting.meshes.length) { casting.done(); casting = null; }
@@ -251,7 +252,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
       }
       const placed = performance.now();
-      draw();
+      draw(began);
       Object.assign(news, { update: placed - began, render: performance.now() - placed });
     },
     touch(x, y) {
