@@ -8,7 +8,7 @@ export function createSheet(texts: Texts): { body: HTMLElement; open(): void } {
   Object.assign(body, { tabIndex: -1, autofocus: true }); // or the first link would take the focus
   close.textContent = t(texts, 'buttons.close');
   close.onclick = () => sheet.close();
-  sheet.onclick = event => { if (event.target === sheet) sheet.close(); }; // its padding belongs to `body` and `close`: only the backdrop is left
+  sheet.onclick = event => { if (event.target === sheet) sheet.close(); }; // the backdrop, or the empty space beside the button
   return { body, open: () => sheet.showModal() };
 }
 

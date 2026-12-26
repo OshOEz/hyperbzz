@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol) sur `feat/vue-tunnel`, **pas encore montré à OshOEz** ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -67,15 +67,46 @@ le même code pour le futur serveur et pour le téléphone, et la scène suit le
 journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
 part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
 
-- « Vent de face » : le vent enregistré à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
+- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
   d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
 - « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
 - Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls ont un
-  décor, la page montre la ligne vue du dessus.
+  décor, le mode vision montre la ligne vue du dessus.
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
   ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
   29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
-- Posée, elle garde sa pose de vol : celle du repos vient avec le lot 7.
+- Posée, elle garde sa pose de vol : celles du café et du sommeil viennent avec le lot 9.
+
+### Les deux vues et le tableau de vol
+
+Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences.
+
+| Fichier, dans `moteur/src/` | Ce qu'il fait |
+|---|---|
+| `live.ts` | Où elle est entre deux réponses du serveur. L'heure du téléphone ne compte pas, seulement le temps écoulé |
+| `ui/deck.ts` | Les six valeurs. `show(reading, outlook, localNow)` : le lot 9 n'a qu'à lui donner la réponse du serveur |
+| `ui/buttons.ts` | Les boutons et la vue choisie ; les lots suivants y ajoutent les leurs |
+| `ui/credits.ts` | La page de crédits, et la bulle qui dit d'où vient une valeur |
+| `scene/tunnel.ts` | Le tube : 2 appels de dessin et 4 032 triangles, seulement quand on le voit |
+| `style.css` | L'habillage : encres, polices, cadre gradué. Les prochains écrans d'information le reprennent |
+
+Choix de l'agent, à corriger au besoin :
+
+- les anneaux défilent à la vraie vitesse, dans le temps de l'image et non dans celui de la journée accélérée : à ×30, ils
+  clignoteraient. En temps réel, c'est la même chose ;
+- dans la vue tunnel, les carreaux continuent d'arriver, pour que le paysage soit prêt quand on le demande. Coût : le même
+  téléchargement que le mode vision, 50 Ko par kilomètre environ ;
+- toucher une valeur ouvre sa bulle (règles, section 6.1) ;
+- la caméra de suivi, celle du lot 4, regarde un peu de côté : sur un téléphone tenu droit, le bout du tube sort du cadre à
+  droite. Il se voit sur un écran large ;
+- Gentium Book Plus n'est là qu'en italique gras (367 Ko) : son nom est réservé, donc on ne peut pas l'alléger sans le renommer ;
+- si le système demande moins d'animations, les anneaux ne défilent pas.
+
+Pour le lot 9 : à l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
+tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
+(`department.<code>`), et un test le vérifie.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
@@ -215,12 +246,7 @@ Deux décisions d'OshOEz :
    dans les règles, section 5.5, et dans le
    [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 6.3.
 
-**Ce que le lot 7 doit maintenant faire** ([plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), lot 7) :
-
-- dessiner le tableau de vol, les crédits et les boutons d'après la maquette, style A ;
-- ajouter les deux polices dans `moteur/public/polices/`, avec leur licence, `SOURCES.md` et `LICENSE-CONTENU.md`
-  dans le même commit ;
-- ajouter la commande « Tube » au mode vision, garder son réglage sur l'appareil, et capturer les deux états.
+Le lot 7 les a appliquées : voir « Les deux vues et le tableau de vol », plus haut.
 
 Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, environ 1 028 carreaux, 4 h 20 de machine et
 60 Mo de JSON (estimations).
@@ -229,6 +255,8 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
+0. regarder la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
+   « Tube ». La bascule doit tenir en une seconde ;
 1. refaire la mesure du moteur (page à republier par l'agent) et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
@@ -245,7 +273,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 5 (le socle, la ligne,
-les carreaux des 6 derniers kilomètres, le moteur au fil du vol, le voyage calculé) sont faits ; la suite est dans le
+les carreaux des 6 derniers kilomètres, le moteur au fil du vol, le voyage calculé) et 7 (la vue tunnel et le tableau de vol) sont faits ; la suite est dans le
 [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), et le lot 6 attend la nouvelle mesure sur l'iPhone et la question P1. Si la mesure passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
@@ -370,7 +398,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   quantité de mémoire. La vue la
   plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
   relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 5 faits. Les coûts d'hébergement sont un ordre de
+- **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
+  lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 5 et 7 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
