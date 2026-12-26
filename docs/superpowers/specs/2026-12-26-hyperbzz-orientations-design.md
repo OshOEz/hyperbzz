@@ -434,6 +434,14 @@ Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un té
 | Vertex displacement | La paroi et les anneaux se courbent en parabole dans les virages de la ligne |
 | Alpha blending selon la profondeur de vue | Au-dessus du paysage, la paroi n'est visible que près de l'objectif, donc au bord de l'image |
 
+Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| InstancedMesh à couleur par exemplaire (instance colour) | Planches, mur, avant-toit, siège et table : une seule boîte ; les tasses vides : une seule tasse |
+| Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
+| Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
+
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
 

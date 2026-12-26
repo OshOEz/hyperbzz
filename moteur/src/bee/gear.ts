@@ -3,7 +3,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshSt
 import type { Rig, Role, Triple } from './rig.ts';
 
 /** Hangs `object`, placed in the axes of the model, on a bone. The rig must be in its rest pose. */
-function hang(rig: Rig, role: Role, object: Object3D, position: Triple): void {
+export function hang(rig: Rig, role: Role, object: Object3D, position: Triple): void {
   object.position.set(...position);
   rig.model.add(object);
   rig.model.updateWorldMatrix(true, true);
