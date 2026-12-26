@@ -29,7 +29,8 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 - **RGE ALTI**, pas de 1 m, par département : 69, le 2023-07-28 ; 07, 26, 38 et 84, le 2024-01-15 ;
   13, le 2022-12-16 ; 04, le 2024-02-02. Ces dates sont celles des archives ; le service en ligne,
   utilisé ici, n'affiche pas la sienne.
-- **MNH LiDAR HD**, par dalle de 1 km : du 2024-10-24 au 2026-03-27. Aucun trou sous la ligne.
+- **MNH LiDAR HD**, par dalle de 1 km : du 2024-10-24 au 2026-03-27. Un seul trou sous la
+  ligne, au kilomètre 286,9, sur une vingtaine de mètres : 20 m de hauteur y sont supposés, sans effet sur le vol.
 - **ADMIN EXPRESS COG** : communes au 2026-01-01, population du recensement de 2023 (Insee).
 
 Transformations :
@@ -88,12 +89,13 @@ zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_
 **Une correction faite à la main est gardée** : `make.py` ne refait jamais un carreau présent, sauf avec
 `--refaire`. Après une correction, relance-le : il contrôle les carreaux et met à jour `carreaux.json`.
 
-Corrections faites à la main, le 2026-12-26 : pour trois points partagés par deux carreaux, le service de l'IGN donne une
+Corrections faites à la main, le 2026-12-26 : pour quatre points partagés par deux carreaux, le service de l'IGN donne une
 altitude différente d'une requête à l'autre. Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se
 joignent.
 
 | Carreau corrigé | Point | Avant | Après |
 |---|---|---|---|
 | `861_6308` | bord nord, 960 m à l'est du coin | 61,1 m | 63,6 m |
+| `896_6293` | bord est, 990 m au sud du coin nord-est | 206,9 m | 206,5 m |
 | `905_6288` | bord est, 60 m au sud du coin nord-est | 206,0 m | 205,9 m |
 | `924_6308` | bord est, 580 m au sud du coin nord-est | 447,7 m | 448,1 m |
