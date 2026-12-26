@@ -149,7 +149,9 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 - **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs. Sans lui, l'en-tête est ignoré.
 - **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
-  celle d'avant. Ses tests, qui n'utilisent que des dossiers locaux : `node --test outils/deployer.test.mjs`.
+  celle d'avant. Ses tests n'utilisent que des dossiers locaux.
+- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
+  changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
 - **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
