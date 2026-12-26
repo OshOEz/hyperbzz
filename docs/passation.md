@@ -66,7 +66,7 @@ tampons et refait l'index du relief lointain, et sa ligne dit quand même « auc
 
 Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là, avec 179 carrés de relief lointain : 88 Mo de JSON,
 fabriqués le 2026-12-26 en 3 h 54, avec une seule erreur du service (HTTP 502). `python3 fabrique/make.py carreaux
-lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et trois corrections faites à la
+lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et quatre corrections faites à la
 main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
@@ -77,10 +77,14 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
   au kilomètre 93,4 et 202 appels.
 - **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
-  kilomètre 105, au format téléphone : 21 lieux dessinés sur 22, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
+  kilomètre 110, au format téléphone : 22 lieux dessinés sur 23, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
   kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
   établie, mais la mémoire de la page était passée de 0,7 à 1,3 Go en une vingtaine de lieux : fuite ou mémoire pas encore rendue, à
-  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés : à relancer sur une machine libre.
+  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés.
+  **Ce parcours est reporté à la tâche « alléger les villes »**, dont il est le critère de fin (choix de l'agent) : il échoue tant que
+  le budget est dépassé. Pour le finir, 1 à 4 h sur une machine libre : `npm run build`, puis
+  `flock fabrique/bruts/tmp/capture.lock node outils/capture.mjs --page mesure --tous-les 5km`. Comparer à la photo aérienne les
+  dix-sept carreaux les plus lourds qui ne l'ont pas été revient à la même tâche.
 - **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
   59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
   ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
@@ -274,7 +278,7 @@ La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 6 (le socle, la ligne,
 les carreaux, le moteur au fil du vol, le voyage calculé, toute la ligne) sont faits ; la suite est dans le
-[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Avant le lot 7, alléger les villes au niveau 1 (« La ligne entière »). Si la mesure sur l'iPhone passe sous les
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Avant le lot 7, alléger les villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
