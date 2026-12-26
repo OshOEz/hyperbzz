@@ -1,15 +1,18 @@
 """IGN public services (Géoplateforme). Raw answers are cached in fabrique/bruts/, which is not in git."""
-import hashlib, json, re, time, urllib.parse, urllib.request
+import hashlib, json, time, urllib.parse, urllib.request
 from array import array
 from pathlib import Path
 
 RAW = Path(__file__).parent / "bruts"
 AGENT = {"User-Agent": "ign-client/1.0"}  # Python's default agent is refused by some of these services
+# what an answer must be, by the extension of its name in the cache: its type, and a mark near its start
+EXPECTED = {".json": ("application/json", b'"FeatureCollection"'), ".xml": ("application/atom+xml", b"<feed"),
+            ".bil": ("image/x-bil", b""), ".jpg": ("image/jpeg", b"\xff\xd8")}
 
 last_call = 0.0
 
 
-def get(url, name, xml=False):
+def get(url, name):
     """Cached GET, at most one request per second. The cache follows the address: another line never reads old answers."""
     global last_call
     path = RAW / f"{name}-{hashlib.sha1(url.encode()).hexdigest()[:10]}"
@@ -18,8 +21,8 @@ def get(url, name, xml=False):
         last_call = time.time()
         with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
             data, kind = r.read(), r.headers.get_content_type()
-        # some errors come with status 200
-        if (kind.endswith("xml") and not xml) or re.search(rb"<(\w+:)?(Service)?ExceptionReport\b", data[:1000]):
+        expected, mark = EXPECTED[Path(name).suffix]
+        if kind != expected or mark not in data[:1000]:  # some errors come with status 200
             raise RuntimeError(f"{name}, {url}: {data[:500]!r}")
         path.parent.mkdir(exist_ok=True)
         partial = path.with_name(path.name + ".partial")
