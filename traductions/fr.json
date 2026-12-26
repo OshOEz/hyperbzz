@@ -26,6 +26,7 @@
   "bench.reopened": "Moteur rouvert : {count} fois",
   "bench.alone": "Sans Web Worker : les carreaux se construisent entre deux images",
   "bench.limits": "Seuils : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes sans rechargement.",
+  "bench.start": "Départ au kilomètre {km} sur {total}",
   "bench.skip": "Passer à ×20",
   "bench.copy": "Copier les mesures",
   "bench.copied": "Mesures copiées.",

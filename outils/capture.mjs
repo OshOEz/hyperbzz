@@ -1,17 +1,21 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure | --page demo] [--perte-gpu | --veille]
+//   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo] [--perte-gpu | --veille]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
+// --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { BUDGET } from '../moteur/src/budget.ts';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, 'tous-les': { type: 'string' } } });
+const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
+if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
@@ -21,9 +25,10 @@ const server = await preview({ configFile: path('../moteur/vite.config.ts'), pre
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const problems = [];
 
-async function open(screen, from) {
+/** `at`: `depart`, in metres from the start of the last six kilometres, or `km` on the whole line. */
+async function open(screen, at) {
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' || /given up/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); }); // a tile given up is only a warning on a phone
   page.on('pageerror', (e) => problems.push(e.stack ?? e.message));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) problems.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => {
@@ -54,7 +59,7 @@ async function open(screen, from) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
+  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ...at })}`}`);
   await ready(page);
   return page;
 }
@@ -74,7 +79,7 @@ const colours = async (page) => {
 };
 
 if (options['perte-gpu']) {
-  const page = await open('telephone', PLACES[1]);
+  const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
     await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });
     await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => problems.push(`no new engine after the ${time} loss`));
@@ -95,7 +100,7 @@ if (options['perte-gpu']) {
   console.log(`perte-gpu: ${seen} colours and ${loops} animation loop(s) after two losses`);
 } else if (options.veille) {
   options.page = 'mesure';
-  const page = await open('telephone', 0), warning = page.locator('#awake'), state = page.locator('#bench [role=status]').first();
+  const page = await open('telephone'), warning = page.locator('#awake'), state = page.locator('#bench [role=status]').first();
   const km = async () => Number(/([\d,]+) km/.exec(await state.innerText())?.[1].replace(',', '.'));
   if (!await warning.isVisible()) problems.push('the wake lock is refused, and the page does not say so');
   await page.locator('#bench button').first().click();
@@ -109,6 +114,32 @@ if (options['perte-gpu']) {
   if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+} else if (every) {
+  const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
+  const seen = async (page, name) => {
+    await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => problems.push(`${name}: nothing was measured`));
+    const [triangles, drawCalls] = await page.evaluate(() => [6, 7].map(row => Number(document.querySelector(`#bench tr:nth-child(${row}) td`).textContent.replace(/\D/g, ''))));
+    for (const [what, value] of Object.entries({ triangles, drawCalls })) {
+      heaviest[what] = Math.max(heaviest[what], value);
+      if (value > BUDGET[what]) problems.push(`${name}: ${value} ${what}, over the budget of ${BUDGET[what]}`);
+    }
+    if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
+    await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
+    console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
+  };
+  for (const screen of Object.keys(SCREENS)) for (let km = 0; km < length / 1000 - 1; km += every) {
+    const page = await open(screen, { km }), name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
+    await seen(page, name);
+    await checkShaders(page, name);
+    if (!km) { // the slider goes anywhere on the line without opening the page again
+      await page.evaluate((middle) => { const slider = document.querySelector('#bench input'); slider.value = middle; slider.dispatchEvent(new Event('change')); }, length / 2000);
+      await page.waitForFunction(() => document.querySelector('#stage').dataset.tiles === 'loading', null, { polling: 20, timeout: 30_000 }).catch(() => problems.push(`${name}: the slider moves nothing`));
+      await ready(page);
+      await seen(page, `${name}-curseur`);
+    }
+    await page.context().close();
+  }
+  console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('#demo div').innerText();
@@ -139,7 +170,7 @@ if (options['perte-gpu']) {
   }
 } else {
   for (const screen of Object.keys(SCREENS)) for (const from of PLACES) {
-    const page = await open(screen, from), name = `${options.page ?? 'vol'}-${screen}-${from}`;
+    const page = await open(screen, { depart: from }), name = `${options.page ?? 'vol'}-${screen}-${from}`;
     if (await colours(page) < 8) problems.push(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     await checkShaders(page, name);
@@ -148,7 +179,7 @@ if (options['perte-gpu']) {
   }
   if (options.page === 'mesure') {
     // Fifty metres, then the six kilometres at ×20, to the end: every frame is long here, so the list must be full and stay still.
-    const page = await open('telephone', 5950), list = page.locator('#bench p');
+    const page = await open('telephone', { depart: 5950 }), list = page.locator('#bench p');
     await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => problems.push('the measure never ended'));
     const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
     if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) problems.push(`the list of long frames is not complete: ${rows.join(' / ')}`);

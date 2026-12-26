@@ -83,7 +83,7 @@ try {
   const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
   const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : '');
-  await play(line, page === 'demo' ? createDemo(texts, line) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
+  await play(line, page === 'demo' ? createDemo(texts, line) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');
