@@ -9,7 +9,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 très avancée, choix d'OshOEz attendus. E7 bloquée |
+| 3. Explorations E1 à E8 | E2, E3, E4, E5 et E8 terminées, recommandations à valider. E1 construite, mesure sur téléphone à faire. E6 : essais faits, choix d'OshOEz attendus. E7 bloquée |
 | 4. Règles du jeu | À faire |
 | 5. Première tranche jouable près de Valensole | À faire |
 | 6. Extensions | À faire |
@@ -19,17 +19,16 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient des essais
-jetables : [rendu E1](../explorations/e1-rendu/README.md),
-[tronçon E3](../explorations/e3-troncon/README.md) et
-[squelette E6](../explorations/e6-squelette/README.md).
+Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient cinq essais
+jetables, tous terminés sur ordinateur. Les pages sont privées, visibles d'OshOEz seul.
 
-Deux travaux sont **en cours, résultat à venir** :
-
-- l'atelier 3D qui allège les modèles de Meshy (`explorations/e6-atelier/`) ;
-- un essai d'assemblage « vraie abeille + vrai tronçon de Valensole »
-  (dossier prévu : `explorations/assemblage/` ; document prévu :
-  `docs/explorations/assemblage-valensole.md`).
+| Essai | Page |
+|---|---|
+| [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq |
+| [Tronçon E3](../explorations/e3-troncon/README.md) | Aucune |
+| [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB |
+| [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW |
+| [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/7wz3MWPuwsL2TAHBr77BVP |
 
 ### Où est le travail
 
@@ -42,17 +41,21 @@ Deux travaux sont **en cours, résultat à venir** :
 
 ## Prochaine action
 
-**OshOEz ouvre la page de revue du matin (adresse donnée par l'agent en fin de nuit) et
-répond aux décisions.** Quelques minutes suffisent.
+**OshOEz ouvre la [galerie de la nuit](https://claude.ai/artifact/RQBQZJBaQQ6B9fLokbqv2S)**,
+tout en images. Puis :
 
-Juste après, 3 minutes : lancer le banc de mesure E1 sur son téléphone, sur la
-[page privée de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le mode d'emploi
-est au début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que
-cette mesure manque.
+1. il répond sur la
+   [page de décisions du matin](https://claude.ai/artifact/QFzsDLrVGoM2M7pCNdobqe), 11 questions
+   à cocher ;
+2. il lance le banc de mesure E1 sur son téléphone, 3 minutes, sur la
+   [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq). Le mode d'emploi est au
+   début du [document E1](explorations/e1-rendu.md). La question E1 reste ouverte tant que cette
+   mesure manque.
 
 Ensuite, pour l'agent :
 
-1. inscrire les réponses dans le document d'orientations et y lever les notes « à revoir » ;
+1. inscrire les réponses cochées par OshOEz sur la page de décisions dans le document
+   d'orientations, et y lever les notes « à revoir » ;
 2. reprendre les générations Meshy selon les réponses 1 à 5, tant que l'abonnement est actif ;
 3. définir les règles du jeu avec OshOEz, une question à la fois.
 
@@ -68,8 +71,8 @@ de l'agent. Le détail est dans le document cité, pas ici.
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 1 | L'abeille et ses objets : jouet lisse ou facettes ? | Juger les deux posés dans un décor à facettes ; la piste de l'agent est le lisse | [Conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), section 8 |
-| 2 | Laquelle des quatre abeilles finalistes ? La choisir confirme la silhouette debout, à la place de l'abeille ronde | Piste : l'athlète, en style « jouet de créateur » | Même section |
+| 1 | L'abeille et ses objets : jouet lisse ou facettes ? | Garder l'athlète lisse ; la regarder surtout de dos, au-dessus du bourg | [Assemblage](explorations/assemblage-valensole.md), section 6 ; [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), section 8 |
+| 2 | Laquelle des quatre abeilles finalistes ? La choisir confirme la silhouette debout, à la place de l'abeille ronde | L'athlète, en style « jouet de créateur » : la seule propre de dos | Conception E6, sections 7 et 8 |
 | 3 | Garde-t-on le squelette maison ? Et comment dort l'abeille ? | Oui, et imposer Meshy T3 à l'abeille choisie. [Page privée de l'essai](https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB) | [Squelette](explorations/e6-squelette.md), section 10 |
 | 4 | Lancer les 20 accessoires de départ (400 à 460 crédits) ? Avec quelle liste et quels noms ? | Oui, après la question 1 ; noms sans marque ; vêtements souples peints sur le corps | [Catalogue](explorations/e6-accessoires.md), section 7 |
 | 5 | Générer dès maintenant les 38 modèles du combat (environ 760 crédits) ? Et contre qui se bat-on ? | Oui, après la question 1 ; l'ordinateur d'abord, puis l'abeille d'un ami | Conception E6, section 8 ; orientations, section 6.7 |
@@ -82,6 +85,7 @@ de l'agent. Le détail est dans le document cité, pas ici.
 | 7 | Où ranger les modèles 3D ? | Aucune n'est écrite ; hors de git en attendant | Conception E6, section 5 |
 | 8 | L'agent peut-il lire par le web la page de référence « Weatherglass » ? Le serveur d'artefacts répond « not found », E7 n'a donc pas été menée | Oui : sans cela, E7 reste bloquée | Plus bas, « La référence visuelle » |
 | 9 | La licence d'un skill three.js (vitrine) contient le nom de son auteur, que la MIT oblige à garder et que le dépôt interdit. L'accepte-t-on ? | Oui, comme exception | Conception E6, section 5 |
+| 10 | Les bibliographies des recherches citent des noms d'auteurs, que la règle « aucun nom de personne » interdit. Les accepte-t-on ? | Oui, comme le nom dans la licence MIT du skill (question 9) | [E5](explorations/e5-vitesse-abeille.md), sources |
 
 À régler aussi avant le premier push, sans question : `AGENTS.md` demande une commande de CI
 unique, lancée par `.githooks/pre-push`, « dès le premier code ». Les essais sont du code et
@@ -91,13 +95,15 @@ cette commande n'existe pas encore.
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 10 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Répondre après le banc E1 | [E1](explorations/e1-rendu.md) |
-| 11 | Quelle règle de vent, et quelle vitesse minimale ? **Les deux documents se contredisent** : E5 ne compte que la moitié du vent, entre 10 et 40 km/h ; E4 garde l'addition simple, avec un plancher de 5 km/h | Celle d'E5, plus proche de ce que font les abeilles ; son coefficient ne vient d'aucune mesure | [E5](explorations/e5-vitesse-abeille.md), section 9 ; [E4](explorations/e4-meteo.md), section 8 |
-| 12 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | E5, section 12 |
-| 13 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | E4, section 6 |
-| 14 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
-| 15 | La forme du tronçon : 2 km de large, arbres des bois plantés par le moteur, arbres isolés tirés du LiDAR plutôt que de la carte CoSIA ? | Oui aux trois ; là où le LiDAR manque, il faudra une autre source | [E3](explorations/e3-poids-troncon.md), section 9 |
-| 16 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
+| 11 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Répondre après le banc E1 | [E1](explorations/e1-rendu.md) |
+| 12 | Quelle règle de vent, et quelle vitesse minimale ? **Les deux documents se contredisent** : E5 ne compte que la moitié du vent, entre 10 et 40 km/h ; E4 garde l'addition simple, avec un plancher de 5 km/h | Celle d'E5, plus proche de ce que font les abeilles ; son coefficient ne vient d'aucune mesure | [E5](explorations/e5-vitesse-abeille.md), section 9 ; [E4](explorations/e4-meteo.md), section 8 |
+| 13 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | E5, section 12 |
+| 14 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | E4, section 6 |
+| 15 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
+| 16 | La forme du tronçon : 2 km de large, arbres des bois plantés par le moteur, arbres isolés tirés du LiDAR plutôt que de la carte CoSIA ? | Oui aux trois ; là où le LiDAR manque, il faudra une autre source | [E3](explorations/e3-poids-troncon.md), section 9 |
+| 17 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
+| 18 | Au bord du tronçon : un relief nu au-delà, ou un brouillard plus proche qui le cache ? | Ni l'un ni l'autre : charger les tronçons voisins, ce que le jeu fera de toute façon | Assemblage, section 10 |
+| 19 | Les rangs de lavande : l'axe deviné par le moteur suffit-il, ou veut-on le vrai, mesuré sur la photo aérienne ? | Le vrai : il se calcule une fois, à la fabrique | Assemblage, section 10 |
 
 Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
 règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
@@ -106,10 +112,10 @@ règles : actions du joueur, stats, déblocages, arrivée et saison de la lavand
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 17 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
-| 18 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
-| 19 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
-| 20 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
+| 20 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
+| 21 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
+| 22 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
+| 23 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
 
 ## Ce que les résultats remettent en cause
 
@@ -261,9 +267,8 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
   Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde relu à 3 204 crédits dans la nuit du 2026-12-26 ; environ 3 175 attendus après le
-  dernier essai (calculé, non relu). Relis-le avant chaque lot : un écart de 50 crédits n'est
-  pas expliqué.
+- Solde relu en fin de nuit, le 2026-12-26 : 3 175 crédits, après 369 dépensés dans la nuit.
+  Relis-le avant chaque lot : un écart de 50 crédits n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
   pilotes et un frelon adversaire.
@@ -273,12 +278,17 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
   comparé sur l'athlète, se déforme mieux dans l'ensemble et se republie.
 - « Smart Topology » (T3) livre le corps en coquilles séparées, ce dont le squelette maison a
   besoin.
-- Un GLB brut des essais pèse de 2,6 à 5,1 Mo, surtout de la texture : il faut l'alléger avant
-  de le charger sur téléphone. C'est l'objet de l'atelier en cours.
+- Un GLB brut des essais pèse de 2,6 à 5,1 Mo, surtout de la texture. L'atelier le ramène à
+  212 Ko pour l'athlète et à 35 à 74 Ko pour un accessoire, sans perdre de triangles. À environ
+  8 000 triangles, trois des quatre finalistes dépassent quand même le budget proposé (6 000
+  triangles, 150 Ko).
+- Les accessoires pilotes sont réglés sur les finalistes, au repos. À prévoir pour le jeu :
+  masquer les pieds sous les bottes ; le casque avale les tiges des antennes ; les ailes
+  traversent un peu le casque et le sac.
 - Les conditions de Meshy permettent de republier sous CC BY 4.0 un modèle généré sous
   formule payante. La valeur de cette licence sur un modèle peu retravaillé est incertaine.
-- Non vérifié : l'accord d'une abeille lisse avec un décor à facettes, la fluidité sur
-  téléphone, l'accroche des accessoires générés par Meshy.
+- Non vérifié : la fluidité sur téléphone, et la tenue des accessoires générés par Meshy quand
+  l'abeille bouge.
 
 Les tarifs, le journal des essais et les sources sont dans la
 [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).

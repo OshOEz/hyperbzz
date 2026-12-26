@@ -2,7 +2,8 @@
 
 Date : 2026-12-26. Statut : brouillon, à valider par OshOEz. Le premier essai (4 images,
 5 modèles) a été rejeté par OshOEz. Une nouvelle direction est prête à lui être montrée :
-quatre abeilles finalistes, six accessoires pilotes et un frelon, tous en 3D (section 7).
+quatre abeilles finalistes, six accessoires pilotes et un frelon, tous en 3D et allégés
+(section 7).
 Les questions qui l'attendent sont en section 8.
 
 Cette exploration répond à la question E6 du
@@ -46,8 +47,8 @@ des essais three.js et par le premier essai (section 7).
      « Smart Topology » (voir « L'application web »).
 - Une vraie abeille bat des ailes à environ 230 Hz. À 60 images par seconde, ce rythme
   donnerait du temporal aliasing. On figure donc le battement autrement : battement ralenti,
-  éventail translucide (« swept fan ») ou images rémanentes (« ghosting »). Rien n'est
-  encore choisi ni essayé.
+  éventail translucide (« swept fan ») ou images rémanentes (« ghosting »). Les deux
+  premiers sont essayés dans l'atelier (section 7) ; rien n'est encore choisi.
 
 ### Le serveur MCP
 
@@ -156,17 +157,20 @@ pas sur téléphone ni sur les modèles de Meshy.
   lire dans la texture le pixel au centre des UV de chaque triangle, écrire cette couleur
   sur ses trois sommets, exporter. Une quinzaine de lignes suffit. Sur le modèle d'essai,
   la géométrie compressée meshopt avec couleurs par face pèse environ 18 Ko, sans texture.
-  Risque visuel : bords des rayures en dents de scie, reflets des yeux perdus.
+  Risque visuel : bords des rayures en dents de scie, reflets des yeux perdus. Mesuré depuis
+  sur les modèles de Meshy : section 7, « Allègement et atelier ».
 - Accessoires (choix de l'agent) : des ancres (position, rotation, échelle) décrites dans un
   petit fichier à côté du modèle, accrochées à un groupe qui englobe le modèle. Des nœuds
   vides dans le GLB ne conviennent pas : l'optimisation de glTF-Transform les supprime.
 - Budget proposé (choix de l'agent, aucune source de 2026 trouvée) : abeille de 3 000 à
   6 000 triangles, fichier de 150 Ko au plus, aucune texture ou une texture de 512 px ;
-  accessoire de 1 000 triangles au plus. Les essais suivants dépassent ce budget : environ
-  8 000 triangles pour trois des quatre abeilles finalistes, environ 1 500 pour trois
-  accessoires sur six. À revoir après la mesure sur téléphone.
-- Mesure d'un GLB : `npx @gltf-transform/cli@4.5.1 inspect fichier.glb` (non exécuté). Sur
-  la machine : node 22, python 3.13, Chromium headless ; ni Blender ni glTF-Transform.
+  accessoire de 1 000 triangles au plus. Même allégés, les essais suivants dépassent ce
+  budget : environ 8 000 triangles et 212 à 227 Ko, avec une texture de 1024 px, pour trois
+  des quatre abeilles finalistes (seule D y tient : 2 894 triangles, 92 Ko) ; environ
+  1 500 triangles pour trois accessoires sur six. À revoir après la mesure sur téléphone.
+- Mesure et allègement d'un GLB : `node alleger.mjs`, dans
+  [l'atelier](../../../explorations/e6-atelier/README.md) (glTF-Transform 4.5.1). Sur la
+  machine : node 22, python 3.13, Chromium headless ; pas de Blender.
 
 ### Sources
 
@@ -216,12 +220,12 @@ Ordre des essais (choix de l'agent) :
 
 | # | Essai | Ce qu'on mesure | État |
 |---|---|---|---|
-| 1 | Une même abeille avec plusieurs réglages | Nombre de triangles, poids du GLB, accord avec l'ombrage à facettes (`flatShading`) | Repris avec une nouvelle silhouette : 4 finalistes en 3D, triangles et poids mesurés (section 7). `flatShading` et couleurs par face : aucun résultat consigné ici |
-| 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; animation à faire |
-| 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche à faire |
+| 1 | Une même abeille avec plusieurs réglages | Nombre de triangles, poids du GLB, accord avec l'ombrage à facettes (`flatShading`) | Repris avec une nouvelle silhouette : 4 finalistes en 3D, triangles et poids mesurés, `flatShading` et couleurs par face essayés (section 7) |
+| 2 | Les ailes : dessinées par le code, ou générées à part | Laquelle se laisse animer proprement | Dessinées par le code (choix de l'agent) ; battement ralenti et éventail essayés dans l'atelier, à départager |
+| 3 | Les accessoires : six objets pilotes | La méthode de génération, puis comment l'objet s'accroche et suit le corps | Génération faite, 6 sur 6 ; accroche réglée au repos sur les finalistes (section 7). Le suivi du corps en mouvement n'est essayé qu'avec des objets faits par le code |
 | 4 | L'abeille retenue sur le téléphone d'OshOEz, dans une page jetable three.js | Fluidité, poids chargé | À faire, une fois l'abeille choisie |
 | 5 | La série complète : abeille choisie et accessoires de départ | Tout est téléchargé et rangé | À faire ; la liste est dans le [catalogue](../../explorations/e6-accessoires.md) |
-| 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Squelette de Meshy obtenu ; comparaison à venir dans `docs/explorations/e6-squelette.md` |
+| 6 | Le squelette : celui de Meshy contre un squelette maison | Déformation aux articulations, licence | Comparaison faite : le squelette maison est recommandé (choix de l'agent). [Résultat](../../explorations/e6-squelette.md) |
 | 7 | Un adversaire du mode combat | S'il garde la famille visuelle de l'abeille | Un frelon en 3D (section 7), à montrer à OshOEz |
 
 ## 4. Décisions
@@ -255,8 +259,8 @@ le solde lu n'est pas expliqué.
 | Frelon : 1 image, 1 modèle 3D | 29 |
 | **Total sans le premier essai** | **369** |
 
-- Solde lu juste avant le frelon : 3 204. Solde attendu après : environ 3 175 (calculé, non
-  relu). Plafond que l'agent s'était fixé pour la nuit : 600.
+- Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
+  fixé pour la nuit : 600.
 - Le solde lu dépasse de 50 crédits ce que donnent ces dépenses depuis 3 600, sans même
   compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
@@ -287,8 +291,9 @@ Une question à la fois, dans cet ordre :
 
 ## 6. Prochain pas
 
-Montrer à OshOEz les quatre finalistes, les six accessoires et le frelon, puis lui poser la
-question 1 de la section 8. Aucun lot d'accessoires avant sa réponse sur le style : un
+OshOEz regarde les quatre finalistes, les six accessoires et le frelon dans la galerie de la
+nuit, puis répond sur la page de décisions (adresses dans la
+[passation](../../passation.md)). Aucun lot d'accessoires avant sa réponse sur le style : un
 changement de style obligerait à les refaire.
 
 ## 7. Journal des essais (2026-12-26)
@@ -478,6 +483,9 @@ Passage en 3D par `image_to_3d`, 110 crédits. « T3 » désigne `meshy-smart-to
 - `rig_model` (5 crédits, tâche `01a2afe3-d0a7-7637-aa99-942bcd8f9ef7`) : réussi, 28 os.
 - `list_animations`, recherche « fly » : aucun vol, quatre actions de combat seulement.
 - Ce squelette reste la propriété de Meshy (section 2, « Licence »).
+- Comparé depuis au squelette maison sur l'abeille A : le maison se déforme mieux dans
+  l'ensemble et se republie. Mesures et limites dans le
+  [document du squelette](../../explorations/e6-squelette.md).
 
 ### Accessoires pilotes
 
@@ -518,7 +526,8 @@ Passage en 3D, 110 crédits, texture `meshy-n1` partout :
   touches du clavier sont dans la texture ; le doré du casque sort en beige mat. `meshy-n1`
   ne donne qu'une couleur de base : le métal se règle par le code (`metalness`, `roughness`
   et environment map). Le GLB n'ayant qu'un matériau, il faudra y séparer le doré du brun.
-- Non essayé : l'accroche à une ancre, la botte en miroir, l'épaisseur sous les ailes.
+- L'accroche à une ancre, la botte en miroir et le sac sous les ailes ont été essayés ensuite
+  dans l'atelier : voir « Allègement et atelier ».
 
 ### Adversaire pilote : le frelon asiatique
 
@@ -542,12 +551,52 @@ Use this picture only as the style reference: the same designer art toy look, sa
 - Il est debout, comme l'abeille ; le catalogue décrivait un frelon éclaireur aux pattes
   repliées et soudées au corps. L'un des deux est à corriger une fois la silhouette confirmée.
 
+### Allègement et atelier
+
+La chaîne d'allègement et la page qui montre les modèles sont dans
+[`explorations/e6-atelier/`](../../../explorations/e6-atelier/README.md) ; la page est aussi en
+ligne, visible d'OshOEz seul : https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW.
+
+19 modèles allégés. Tous gardent leurs triangles, sauf les deux qui dépassaient 10 000 : la
+peluche d'OshOEz et l'athlète en Meshy 7.5, ramenés à 8 000.
+
+| Modèle | Brut | Allégé, avec texture |
+|---|---|---|
+| Abeille A, athlète, T3 | 4 739 Ko | 212 Ko, texture de 1024 px |
+| Accessoires pilotes, les sept modèles | 2,6 à 4,8 Mo | 35 à 74 Ko, texture de 512 px |
+| Frelon | 5 089 Ko | 213 Ko, texture de 1024 px |
+| Peluche d'OshOEz | 155 Mo, 3 944 210 triangles | 614 Ko, 7 998 triangles |
+
+- **La couleur par face n'aide pas l'abeille.** À partir d'environ 3 000 triangles, elle ne fait
+  plus gagner de poids sur un modèle à une seule texture ; à 8 000, elle abîme les rayures et
+  les yeux.
+- **`flatShading` ne change presque rien sur l'athlète** : ses triangles sont trop petits pour
+  se voir ([essai d'assemblage](../../explorations/assemblage-valensole.md)).
+- meshopt et KTX2 ne sont pas livrés : leur décodeur demande WebAssembly, que l'hébergeur de la
+  page n'autorise peut-être pas.
+- Les marqueurs d'IA de Meshy (XMP) sont conservés dans chaque GLB livré.
+- Les sept accessoires sont réglés sur les cinq modèles 3D des finalistes, dans
+  [`ancres.json`](../../../explorations/e6-atelier/site/modeles/ancres.json).
+- À prévoir pour le jeu : masquer les pieds sous les bottes ; le casque avale les tiges des
+  antennes ; les ailes traversent un peu le casque et le sac.
+
+Les finalistes vues de dos, l'angle le plus fréquent en vol (jugement de l'agent sur la planche
+comparative) :
+
+| Repère | Ce qu'on voit |
+|---|---|
+| A, athlète | Propre. De face, le reflet de l'œil gauche est gris |
+| B, yeux ambrés | Rectangle brun derrière la tête, dard en queue de poisson |
+| C, aéro | Bras en T, double dard |
+| D, facettes | Abdomen noir détaché du corps, bras en T |
+
 ### Où sont les fichiers
 
 Les GLB et les images bruts sont téléchargés dans `explorations/e6-atelier/bruts/` et
 `explorations/e6-squelette/bruts/`, exclus du dépôt et jamais commités. Préfixes :
 `abeille-r3*` (finalistes), `acc-*` (accessoires), `adv-*` (adversaires). Ils restent aussi
-dans le compte Meshy, sous les identifiants de tâche ci-dessus.
+dans le compte Meshy, sous les identifiants de tâche ci-dessus. Les GLB allégés sont dans
+`explorations/e6-atelier/site/modeles/`, eux aussi hors de git.
 
 Aucun de ces modèles n'a été essayé sur téléphone.
 
@@ -558,13 +607,17 @@ Une à la fois, dans cet ordre :
 1. **Jouet lisse ou facettes ?** L'abeille, les accessoires et l'armure doivent partager le
    même style. Le lisse est la piste de l'agent, et les six accessoires sont déjà faits ainsi ;
    les facettes suivent le style décidé pour le décor, mais obligent à refaire ces accessoires
-   (environ 114 crédits). Recommandation : juger les deux posés dans un décor à facettes.
+   (environ 114 crédits). Les deux ont été posés dans un décor à facettes, au-dessus du vrai
+   Valensole ([essai d'assemblage](../../explorations/assemblage-valensole.md)).
+   Recommandation : garder l'athlète lisse.
 2. **Laquelle des quatre finalistes ?** A athlète, B yeux ambrés, C aéro ou D facettes. Les
    yeux peuvent aussi devenir une option de personnalisation. Choisir l'une d'elles confirme
-   la silhouette debout, à la place de l'abeille ronde.
+   la silhouette debout, à la place de l'abeille ronde. Recommandation : A, la seule propre de
+   dos (section 7).
 3. **Squelette maison ou squelette de Meshy ?** Celui de Meshy est prêt, mais ne peut aller ni
-   sous CC BY ni dans le dépôt public ; le squelette maison est republiable, mais reste à
-   éprouver. À trancher après la comparaison (`docs/explorations/e6-squelette.md`, à venir).
+   sous CC BY ni dans le dépôt public ; le squelette maison est republiable et se déforme mieux
+   dans l'ensemble ([comparaison](../../explorations/e6-squelette.md)). Recommandation : le
+   maison, en imposant Meshy T3 à l'abeille choisie.
 4. **Lancer le lot 1, les 20 objets de départ ?** 400 crédits, 460 avec 15 % de reprises.
    Recommandation : oui, dès que la question 1 est tranchée.
 5. **Générer les pièces du mode combat tant que l'abonnement est actif ?** Environ 760 crédits

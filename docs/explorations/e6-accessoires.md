@@ -1,6 +1,8 @@
 # Exploration E6 — les accessoires, l'armure et les adversaires
 
-Date : 2026-12-26. Statut : proposition, à valider par OshOEz. Rien n'est encore généré.
+Date : 2026-12-26. Statut : proposition, à valider par OshOEz. Le lot 0 (six pilotes) est
+généré, 6 sur 6 sans reprise, et un frelon pilote existe ; le reste ne l'est pas. Le détail est
+en section 7 de la [conception E6](../superpowers/specs/2026-12-26-e6-meshy-design.md).
 Sauf mention contraire, tout ce qui suit est un « choix de l'agent », à corriger librement.
 
 ## 1. La réponse courte
@@ -16,7 +18,7 @@ Comment on génère les accessoires, un objet à la fois :
 
 Meshy fait les volumes pleins. Le code fait le fin, le plat, le transparent et les effets.
 Le catalogue compte 200 accessoires : 88 par Meshy, 112 par le code. Le mode
-combat ajoute 38 modèles Meshy. Le tout coûte environ 2 898 crédits sur 3 400.
+combat ajoute 38 modèles Meshy. Le tout est estimé à 2 898 crédits, lot 0 compris.
 
 **À trancher par OshOEz** : le look (jouet lisse ou facettes), qui bloque les lots 1 et 2 ;
 puis les quatre autres questions de la section 7.
@@ -543,8 +545,10 @@ Techniques de la section 7.1 du document d'orientations, à essayer dans l'explo
 | 3 « code » | 124 objets dessinés par le code | 0 | 0 | 0 |
 | **Total** | | **126** | **2 520** | **2 898** |
 
-Il reste alors environ 502 crédits pour l'abeille elle-même. Le taux de reprise de 15 % est
-une supposition : le lot 0 donnera le vrai chiffre. Le solde est à relire avant chaque lot.
+Le lot 0 est déjà payé. Solde relu en fin de nuit : 3 175 crédits ; les lots 1 et 2, reprises
+comprises, en laisseraient environ 415 pour l'abeille elle-même. Le taux de reprise de 15 % est
+une supposition : le lot 0 n'en a demandé aucune, mais six objets sont peu. Le solde est à relire
+avant chaque lot.
 
 ### Lot 0 : les six objets
 
@@ -588,7 +592,8 @@ silhouette.` pour la botte, `Left-right symmetrical.` pour les cinq autres).
    ```
 
 Le lot 0 est réussi si au moins cinq objets sur six sont utilisables en deux essais au plus.
-Un objet raté deux fois passe au code.
+Un objet raté deux fois passe au code. **Résultat : réussi**, six sur six au premier essai
+(jugement de l'agent, OshOEz ne les a pas encore vus).
 
 ### Lot 1 : les vingt objets de départ
 
@@ -614,13 +619,15 @@ puis les objets de la catégorie Métiers et rôles.
   sur une autre. Le modèle survit, pas le réglage. Si le style change (lisse ou facettes),
   les objets déjà générés sont à refaire : on s'arrête donc au lot 0 avant la décision.
 - **Le lisse jure peut-être avec le monde.** Le décor validé est à facettes. Une abeille lisse
-  s'en détacherait : effet voulu ou défaut, à juger à l'écran.
+  s'en détacherait : effet voulu ou défaut, à juger à l'écran. L'agent, après
+  l'[essai d'assemblage](assemblage-valensole.md), y voit une qualité.
 - **La cohérence entre objets générés séparément.** Le bloc commun et la palette aident, sans
   garantie. Repli à essayer : partir d'une image déjà approuvée, par l'outil image vers image.
 - **Les antennes et les chapeaux.** L'ancre de tête est posée un peu en arrière, les antennes
-  passent devant. Non essayé ; certains casques demanderont de cacher les antennes.
+  passent devant. Essayé au repos : cela marche avec le canotier ; le casque d'armure avale les
+  tiges, il faudra donc y cacher les antennes.
 - **Les objets creux.** Meshy peut boucher l'ouverture d'un casque et cacher le visage. Le
-  casque du lot 0 sert à le savoir. Une botte ou un chapeau bouché ne se voit pas.
+  casque du lot 0 est sorti creux, visage visible. Une botte ou un chapeau bouché ne se voit pas.
 - **Les paires.** Le miroir retourne aussi la texture : tout détail d'un seul côté se
   retrouve inversé. Sans texte ni logo, cela ne devrait pas gêner.
 - **Les objets fins épaissis** peuvent sortir tordus ou soudés. Repli : le code.
@@ -632,8 +639,9 @@ puis les objets de la catégorie Métiers et rôles.
 ## 7. Les questions pour OshOEz
 
 1. **Quel look : jouet lisse ou facettes ?** L'abeille, les accessoires et l'armure doivent
-   partager le même. Recommandation : juger sur l'abeille et les six objets du lot 0, posés
-   dans un décor à facettes. Rien au-delà du lot 0 avant la réponse.
+   partager le même. Recommandation : le lisse, après
+   l'[essai d'assemblage](assemblage-valensole.md) dans un décor à facettes. Rien au-delà du
+   lot 0 avant la réponse.
 2. **D'accord pour les versions sans marque**, avec les noms « Ordi-ruche » et « Bourdons » ?
    Recommandation : oui.
 3. **Que manque-t-il aux vingt objets de départ, et lequel est de trop ?**
