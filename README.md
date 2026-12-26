@@ -21,6 +21,7 @@ terre promise ? Hyperbzz transpose l'idée en France : chaque voyage d'abeille e
 - Tu reviens la voir quand tu veux : ses stats, son journal de bord, et le paysage stylisé
   qu'elle survole, fabriqué à partir des vrais lieux et affiché sous la vraie météo.
 - Tu déplaces les nuages et les arbres du bout du doigt.
+- Prévu pour plus tard : un mode combat facultatif, où ton abeille enfile une armure.
 
 ## Comment c'est construit
 
