@@ -1,767 +1,745 @@
 # Hyperbzz — règles du jeu
 
-Date : 2026-12-26. Statut : **proposition de l'agent, à valider par OshOEz**. Rien de ce document
-n'est décidé tant qu'il ne l'a pas validé. Révisé le même jour après la relecture d'un agent tiers
-jouant le constructeur : décisions 13 à 20 de la section 19.
+Date : 2026-12-26. Statut : **direction et règles principales décidées par OshOEz le 2026-12-26** ;
+le reste est proposé par l'agent et marqué comme tel. Troisième version : elle remplace la
+proposition du matin et sa correction, après les réponses d'OshOEz sur la page de revue et dans son
+message.
 
 Ce document répond à l'étape 3 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md), appelé ici « le cadrage » :
-les règles du jeu. Il ne rouvre aucune décision du cadrage. Ce n'est ni un plan de construction, ni
-du code.
+les règles du jeu. Ce n'est ni un plan de construction, ni du code.
 
 ## La réponse courte
 
-1. **Le jeu : « Elle vole sans toi. »** Ton abeille vit son voyage en temps réel, que tu regardes
-   ou non. Tu ne pilotes pas : tu choisis son départ, tu la regardes, tu touches le décor, tu gardes
-   ce qu'elle rapporte.
-2. **Le jour, elle vole pour de vrai. La nuit, elle rêve.** Le voyage reste contemplatif. Le combat,
-   les armures, le robot Méca et l'armure Exo vivent dans son rêve, la nuit, là où elle dort.
-3. **Une seule vraie décision : l'Envol.** Tu lis le bulletin de vol, 48 heures de vrai vent, et tu
-   choisis quand elle part. Ensuite, rien de ce que tu fais ne change son heure d'arrivée.
-4. **Chaque soir, une feuille d'étape** : sa journée en chiffres, et cinq moments à revoir dans le
-   décor. Rien ne se rate : tout moment se rejoue.
-5. **On ne gagne rien, on rapporte.** Ni monnaie, ni boutique. Un accessoire est le souvenir d'un
-   fait vrai : une pluie traversée, une ville atteinte, une nuit en route.
-6. **À Valensole, elle sort du tube** et s'installe au Rucher, avec les abeilles de tous. Une sœur
-   peut alors partir. Un numéro secret garde une ruchée, pas une seule abeille.
-7. **La lavande ne ment pas** : elle fleurit du 21 juin au 21 juillet. C'est la Grande Miellée : les
-   pots se remplissent selon le vrai temps du plateau.
-8. **Les autres joueurs** : ni discussion, ni classement. On s'envoie des cartes postales vivantes :
-   un lien qui rouvre le vrai lieu, à l'instant vu.
-9. **Le jeu refuse** : paiement, publicité, notifications, séries quotidiennes, données personnelles.
-10. **À trancher d'abord** : la direction, la place du combat, l'après-Valensole, la lavande hors
-    saison (section 19).
+1. **La direction A est retenue : « Elle vole sans toi ».** Une fois lancée, ton abeille vole en
+   temps réel, que tu regardes ou non. Tu ne la pilotes pas en route.
+2. **Le matin, c'est toi qui la fais repartir.** Au coucher du soleil, elle se pose seule. Le
+   lendemain, il faut se reconnecter pour la réveiller.
+3. **Il se passe des choses sur le chemin.** Des nids de frelons à combattre, des objets à
+   ramasser au bord de la route. Armures et accessoires sont du butin.
+4. **Le combat, premier lot** : elle se déplace seule, tu frappes avec trois gestes du pouce, dans
+   des zones d'attaque, en enchaînant des combos. Le combat complet vient dans un lot suivant.
+5. **Chaque soir, une feuille d'étape** et cinq moments à revoir, choisis par une règle calculable
+   (section 6.5).
+6. **À Valensole, elle sort du tube et tu la pilotes toi-même**, en vol libre, avec les commandes
+   du combat. La lavande est toujours violette. Elle reste au Rucher ; une sœur peut partir.
+7. **Des mini-jeux entre amis**, à commencer par la course au souffle : on souffle dans le micro
+   pour pousser son abeille dans un tube. On y gagne un boost, un équipement ou une tenue.
+8. **Rien n'est écarté par principe.** Pseudo libre, classement entre tous, rappels, séries
+   quotidiennes : chaque option est donnée avec son coût, et OshOEz tranche.
+9. **Premier chantier : la ligne depuis Lyon** (section 18).
+10. **Cinq questions restent pour OshOEz** (section 19).
 
 ## La boucle de jeu
 
 ```text
-        LE JOUR — du lever au coucher du soleil, là où elle est
-  ┌───────────────────────────────────────────────────────────────────┐
-  │  l'Envol ──► elle vole sans toi : 25 km/h + le vrai vent          │
-  │                                                                   │
-  │  toi :  coup d'œil (30 s) ──► visite (5 min) ──► tu refermes      │
-  │         « où est-elle ? »     toucher le décor, carte postale,    │
-  │                               pronostic du soir                   │
-  └───────────────────────────────┬───────────────────────────────────┘
-                                  ▼  coucher du soleil
-              la Feuille d'étape : les chiffres, cinq moments à revoir
-                                  ▼
-        LA NUIT — elle dort ──► le Rêve : combat en armure, facultatif
-                                  ▼  lever du soleil
-                         … étape suivante …
-                                  ▼
-     VALENSOLE — la Sortie du tube ──► l'Étiquette ──► le Rucher
-                                  │
-              une sœur part ◄─────┤
-                                  ▼  du 21 juin au 21 juillet
-              la Grande Miellée : le Pot se remplit, le millésime se lit
+   LE MATIN — tu te reconnectes
+   ┌──────────────────────────────────────────────────────────────────┐
+   │  Bulletin du jour ──► le Réveil : elle décolle ──► ton pronostic  │
+   └───────────────────────────────┬──────────────────────────────────┘
+                                   ▼
+   LE JOUR — elle vole sans toi : 25 km/h + le vrai vent
+   ┌──────────────────────────────────────────────────────────────────┐
+   │  coup d'œil (30 s) ──► visite (5 min)                            │
+   │  sur le chemin :  un nid de frelons ──► combat ──► butin         │
+   │                   un objet au bord de la route ──► tu le touches │
+   │                   un ami en ligne ──► course au souffle ──► boost│
+   └───────────────────────────────┬──────────────────────────────────┘
+                                   ▼  coucher du soleil : elle se pose seule
+        la Feuille d'étape : les chiffres, cinq moments à revoir
+        les nids manqués du jour se rejouent jusqu'au prochain Réveil
+                                   ▼
+                        … le lendemain matin …
+                                   ▼
+   VALENSOLE — le Terminus ──► la Sortie ──► le vol libre, à ta main
+                                   │
+                un pot et son étiquette ──► le Rucher ──► une sœur part
 ```
 
 ## Comment lire ce document
 
+Chaque règle porte sa source.
+
 | Marque | Sens |
 |---|---|
-| **Cadrage §4** | Décidé dans le document d'orientations, section citée. Non rouvert ici |
-| **E3 à E8** | Résultat ou recommandation d'une exploration, pas encore validé par OshOEz |
-| **Agent** | Inventé ici : un « choix de l'agent », à corriger librement |
+| **OshOEz** | Décidé par OshOEz le 2026-12-26, dans son message ou sur la page de revue des règles |
+| **Cadrage §4** | Décidé dans le document d'orientations, section citée |
+| **E3 à E8** | Résultat ou recommandation d'une exploration, pas encore validé |
+| **Agent** | Choix de l'agent : proposé ici, à corriger librement |
 
-Sauf marque contraire, **toute règle des sections 3 à 13 est un choix de l'agent**. Les noms et les
-phrases cités sont des propositions : dans le jeu, tout texte passe par les fichiers de traduction,
-en français et en anglais.
+- Les noms et les phrases cités sont des propositions : dans le jeu, tout texte passe par les
+  fichiers de traduction, en français et en anglais.
+- Les villes citées en exemple sont indicatives : le tracé de la ligne n'est pas arrêté (passation).
+- Les coûts sont donnés en trois tailles : **léger** (une règle du serveur ou un écran), **moyen**
+  (une pièce nouvelle dans le moteur ou le serveur), **lourd** (un chantier à part).
 
-Les villes citées en exemple sont indicatives : le tracé de la ligne n'est pas arrêté (passation).
+## 1. Ce qu'OshOEz a décidé le 2026-12-26
 
-Les coûts sont donnés en trois tailles : **léger** (une règle du serveur ou un écran), **moyen**
-(une pièce nouvelle dans le moteur ou le serveur), **lourd** (un chantier à part).
+Ses mots, et la règle qui en découle.
 
-## 1. Ce qu'OshOEz veut vraiment
-
-Ses mots, tirés du cadrage et de la passation, et ce que j'en tire.
-
-| Ses mots | Où | Ce que j'en tire |
+| Ses mots | Règle | Section |
 |---|---|---|
-| « et si les abeilles y allaient seules » | Cadrage §1 | L'abeille est autonome. Le joueur n'est pas son pilote |
-| « Le joueur revient la voir quand il veut » | Cadrage §1 | Aucune obligation. Le jeu n'appelle jamais |
-| « voir son abeille foncer, avec ses stats, dans le vent » | Cadrage §2, point 4 | La vitesse, les chiffres et le vent sont le spectacle. Il a d'ailleurs choisi le vent entier, contre la recommandation (cadrage §4) |
-| « joue avec le décor du bout du doigt » | Cadrage §1 | Le monde est un jouet, pas un fond d'écran |
-| « des durées de voyage réalistes », « la vraie météo du moment » | Cadrage §1 et §3 | Le vrai est la matière du jeu. La fiction doit être rare et avouée |
-| « stylé, plus sportif, plus mignon, pour tout type de joueurs » | Passation, partie Meshy | L'abeille est une athlète. Sept armures, un robot : il veut de l'allure |
-| « une abeille qu'on n'a aucune raison de revenir voir » | Cadrage §3, échec à éviter, formulé par Claude d'après ses propos | Chaque retour doit apporter du neuf, même trente secondes |
+| « On part sur A. » | La direction « Elle vole sans toi » | 2 |
+| « Il se couche tout seul et il faut se reconnecter le matin pour le faire partir. » | Le Réveil | 5.1 |
+| « Les combats je suis pas trop d'accord de les faire en rêve. Je pensais rencontrer les méchants sur le chemin. » | Les nids de frelons | 8 |
+| « On va commencer en déplacement automatique avec des zones d'attaque (avec des combos) et on verra un lot suivant pour les full combats. » | Le combat, premier lot | 8.2 |
+| « On loot dans les combats et sur le chemin (on peut voir des trucs sur le côté de la route si on regarde), on clique dessus en passant à côté. » | Le butin | 9 |
+| « Pour l'arrivée à Valensole, je pense qu'on sort du tube et on peut voler librement. On va réutiliser les contrôles et gameplay des combats pour se déplacer manuellement. » | Le vol libre | 10.2 |
+| « Pseudo libre ok. Notifications on verra, séries quotidiennes pourquoi pas. Boutons pour accélérer pas chaud mais on peut gagner des boosts dans les mini jeux. » | Pseudo, rappels, séries, boosts | 5.3, 11.4, 12 |
+| « Pas mal mais comment on sait quels sont les bons moments à montrer ? » | La règle des Cinq moments | 6.5 |
+| Le pot : « on verra ce qu'on fera pour finir mais pour le moment faisons simple ». | Un pot par arrivée, provisoire | 10.4 |
 
-**Pourquoi.** Il veut une petite créature qui existe quand il ne la regarde pas, dans une France qui
-est la vraie, et qui a de l'allure. Il veut pouvoir la montrer à ses proches.
+Ses réponses sur la page de revue :
 
-**La tension à résoudre.** Un voyage contemplatif d'un côté ; de l'autre un combat, des armures, un
-robot. Les mélanger abîme les deux. Ce document les sépare par la règle la plus simple qui soit : le
-soleil.
-
-## 2. Trois directions
-
-| | A. « Elle vole sans toi » | B. « Le Routeur » | C. « La Grande Ruche » |
-|---|---|---|---|
-| Genre | Jeu de compagnie lent, avec un jeu d'arcade la nuit | Course au large, en temps réel, sur la vraie météo | Jeu coopératif à distance |
-| Qui es-tu ? | Celui à qui elle écrit | Son routeur météo | Un membre de la colonie |
-| Accroche | « Le jour, elle vole pour de vrai. La nuit, elle rêve. » | « Lis le ciel, choisis ta veine, prends le mistral. » | « Chaque abeille qui arrive agrandit la ruche de tous. » |
-| Boucle | Coup d'œil → carnet → toucher → rêve | Bulletin → consigne → résultat → classement | Voyage → apport → objectif commun → la ruche grandit |
-| Ce qu'elle sacrifie | Le pilotage, la compétition | Le calme, l'égalité entre joueurs | Le lien avec sa propre abeille |
-
-### A. « Elle vole sans toi » — recommandée
-
-L'abeille vit sa vie. Le joueur choisit le départ, puis accompagne : il regarde, touche, garde des
-souvenirs. La nuit, le rêve donne l'action et l'allure. Elle sacrifie le pilotage : un joueur qui
-veut « gagner » de jour n'a rien à gagner. Risque : « pas assez de jeu » pour certains.
-
-### B. « Le Routeur »
-
-Le joueur dirige le voyage comme on route un voilier : heure de départ, haltes, embranchements,
-selon les prévisions. Les temps de parcours se comparent.
-
-- **Ce qu'elle vaut** : le vent entier, décidé par OshOEz, devient un vrai jeu de stratégie.
-- **Ce qu'elle sacrifie** : le ton contemplatif. Celui qui regarde dix fois par jour gagne ;
-  l'absence est punie.
-- **Ce qu'elle exige** : plusieurs lignes et des embranchements (il n'y en a qu'une), et un
-  classement, donc sa surveillance.
-
-### C. « La Grande Ruche »
-
-Chaque arrivée nourrit une ruche commune à Valensole. La carte de France s'allume par l'effort de
-tous ; des objectifs communs débloquent des objets pour tout le monde.
-
-- **Ce qu'elle vaut** : le monde qui « grandit là où les abeilles volent » (cadrage §5) devient le
-  but du jeu.
-- **Ce qu'elle sacrifie** : son abeille à soi devient une ouvrière parmi d'autres.
-- **Ce qu'elle exige** : du monde. À l'échelle des proches, la ruche reste vide. Elle pousse aussi
-  aux voyages courts, répétés pour le chiffre.
-
-### Pourquoi A
-
-1. Elle suit les mots d'OshOEz : l'abeille y va seule, on revient quand on veut.
-2. Elle tient avec dix joueurs comme avec dix mille.
-3. Elle range le combat sans l'affaiblir : il a sa place, la nuit.
-4. Elle prend le meilleur des deux autres. À B, la seule décision qui ne punit personne : l'heure du
-   départ, et un jeu de pronostic. À C, le monument commun : le Rucher et la Grande Miellée, sans
-   objectif à atteindre.
-
-## 3. La direction retenue : « Elle vole sans toi »
-
-### 3.1 Les trois piliers
-
-| Pilier | Règle | Ce qu'il interdit |
+| Question de la page | Sa réponse | Section |
 |---|---|---|
-| **1. Pour de vrai** | Le lieu, le ciel, le vent, la vitesse, la nuit et la floraison sont vrais. Le jeu n'invente que le tube, et il le dit | Une lavande violette en décembre. Une récompense tirée au hasard |
-| **2. Elle vole sans toi** | Ta présence ne donne ni vitesse, ni avance. Ton absence ne coûte rien : tout moment se rejoue, toute nuit se garde | Bouton d'accélération, notification, série quotidienne |
-| **3. Le jour elle vole, la nuit elle rêve** | Deux tempos, jamais mélangés. Le jour : regarder, toucher. La nuit : frapper | Un combat en plein voyage. Une armure qui rend plus rapide |
+| Pilotes-tu ton abeille ? | Non, sauf l'heure du départ | 5.1 |
+| Après l'arrivée | Elle reste au Rucher, une sœur part ; un numéro garde une ruchée | 10.3 |
+| La lavande | Toujours violette | 7.4 |
+| Le combat | À toute heure ; trois gestes, un pouce | 8 |
+| Un voyage court en été | On n'ajoute rien : pas de haltes | 7.1 |
+| Entre joueurs | Pseudo libre, pas de discussion ; le Sillage seulement | 12 |
+| Rappels, classement | Des rappels et un classement entre tous | 12 |
+| Une occasion manquée | Elle est perdue, mais elle revient | 8.4, 9.2 |
+| Les petits voyages | Aucune règle | 10.3 |
+| La sortie du tube | Elle attend un temps volable | 10.1 |
+| Le lieu de départ | Là où tu es | 5.1 |
+| L'étiquette | Entière, visible de tous | 10.4 |
+| L'ouverture du jeu | Les 200 accessoires sont annoncés | 9.4 |
+| Le pack aux couleurs de Nobori Partners | Un sceau à usage unique | 9.5 |
+| Le premier chantier | La ligne d'abord, depuis Lyon | 18 |
 
-Le pilier 1 donne la règle de progression : **on ne gagne rien, on rapporte** (section 8).
+Quand son message et ses coches se contredisaient, le message a été suivi : les armures et les
+accessoires sont du butin, et non plus des gains de rêve ou des souvenirs ; le pot reste simple.
 
-### 3.2 L'anti-jeu : ce que Hyperbzz refuse d'être
+## 2. La direction
 
-| Le jeu refuse | Pourquoi | Ce qu'il fait à la place |
+**A, « Elle vole sans toi », retenue par OshOEz.** Un jeu de compagnie en temps réel : l'abeille
+vit son voyage, le joueur la lance chaque matin, la regarde, combat et ramasse sur le chemin.
+
+| Direction écartée | Ce qu'elle proposait |
+|---|---|
+| B. « Le Routeur » | Diriger le voyage chaque jour selon les prévisions, et comparer les temps |
+| C. « La Grande Ruche » | Nourrir une ruche commune par des objectifs collectifs |
+
+## 3. Les piliers et la fiction
+
+| Pilier | Règle | Source |
 |---|---|---|
-| Paiement, publicité, abonnement | Le ton. Et l'accès gratuit à la météo en dépend (E4, section 3.1) | Les dons restent permis |
-| Monnaie, boutique, coffre tiré au hasard | Une monnaie change un voyage en rendement | Des souvenirs de faits vrais, tous prévisibles |
-| Notification, série quotidienne, minuterie, énergie | Ce sont des laisses | Le jeu attend. Le soleil est sa seule horloge, et une nuit manquée se garde (section 11.4) |
-| Accélérer en restant devant l'écran | Ce serait payer le temps d'écran | L'heure d'arrivée ne dépend que de l'Envol et du vent |
-| Classement mondial | La vitesse vient du vent : on classerait la chance | Des records à soi, et ceux de ses amis |
-| Discussion écrite, pseudo libre | Modération, insultes, noms réels d'enfants | Des cartes postales et des pseudos composés (section 10) |
-| Compte, e-mail, position exacte | Cadrage §4 et §6.4 ; E8 | Numéro secret ; la commune seulement, jamais montrée aux inconnus |
-| Objet qui donne un avantage | Tout le monde doit pouvoir s'habiller comme il veut | Aucun accessoire ne change le voyage. Les armures n'existent que dans le rêve (section 8.2) |
+| **1. Pour de vrai** | Le lieu, le ciel, le vent, la vitesse et la nuit sont vrais. La lavande, elle, est toujours en fleur | Cadrage §1 à §4 ; lavande : OshOEz |
+| **2. Elle vole sans toi, mais c'est toi qui la réveilles** | Le jour lui appartient. Le matin t'appartient | OshOEz |
+| **3. Le chemin est habité** | Des frelons à combattre, des objets à trouver, des amis à défier | OshOEz |
 
-### 3.3 La fiction, en quatre phrases
+La fiction, en trois phrases (Agent) :
 
-1. **Le tube est une manche à air** (Agent). Il abrite de la pluie et du froid, mais il canalise le
-   vent : d'où le vent entier, sans compensation (cadrage §4).
-2. **La vitesse est vraie, l'endurance vient du tube** (E5, section 9). Le jeu le dit au joueur.
-3. **Dans le tube, la fiction. Dehors, le vrai** (Agent). À Valensole, l'abeille sort du tube : elle
-   ne vole alors que quand une vraie abeille volerait (section 9.4).
-4. **La nuit, elle rêve** (Agent). Ce qui est impossible le jour, un robot, des réacteurs, des
-   frelons géants, n'arrive que là.
+1. **Le tube est une manche à air.** Il abrite de la pluie et du froid, mais il canalise le vent :
+   d'où le vent entier (cadrage §4). La course au souffle d'OshOEz en est le jouet : un tube mis
+   sous pression comme une sarbacane.
+2. **La vitesse est vraie, l'endurance vient du tube** (E5, section 9).
+3. **Les frelons guettent la ligne.** Le frelon est le prédateur réel des abeilles (cadrage §6.7).
 
 ## 4. Les boucles
 
 | Échelle | Nom | Ce que fait le joueur | Ce que le jeu lui donne |
 |---|---|---|---|
-| 30 secondes | **Le Coup d'œil** | Il ouvre, regarde, referme. Aucun toucher n'est nécessaire | Où elle est, à quelle vitesse, sous quel ciel, et la dernière ligne du carnet |
-| 5 minutes | **La Visite** | Il lit « Pendant ton absence », ouvre le mode vision, touche le décor, compose une carte postale, fait son pronostic | Un moment à lui, un lien à envoyer |
-| Un jour | **L'Étape** | Le matin, il pronostique. Le soir, il lit la feuille d'étape. La nuit, il rêve s'il veut | Un rendez-vous réglé sur le soleil, jamais sur une minuterie |
-| Un voyage | **L'O-BEE-SSÉE** | Envol, étapes, arrivée à Valensole | Une étiquette, des souvenirs, une abeille de plus au Rucher |
-| Une année | **La Ruchée** | Des sœurs partent l'une après l'autre, de là où il se trouve | Un passeport de communes, un Rucher qui se peuple, un pot par abeille à la Grande Miellée |
+| 30 secondes | **Le Coup d'œil** | Il ouvre, regarde, referme | Où elle est, à quelle vitesse, sous quel ciel, la dernière ligne du carnet |
+| 5 minutes | **La Visite** | Il ouvre le mode vision, touche le décor, ramasse un objet, combat un nid | Du butin, un moment à lui |
+| Un jour | **L'Étape** | Le matin, il la réveille et pronostique. Le soir, il lit la feuille d'étape | Un rendez-vous réglé sur le soleil |
+| Un voyage | **L'O-BEE-SSÉE** | Des étapes, des nids, la Reine, Valensole | Un pot, une étiquette, une abeille de plus au Rucher |
+| Une année | **La Ruchée** | Des sœurs partent l'une après l'autre, de là où il se trouve | Une Malle qui se remplit, un Rucher qui se peuple |
 
-**L'année a deux saisons, et ce sont les vraies.** En juin, le jour dure 16 h 11 à Paris : c'est la
-saison du vol. En décembre, 8 h 14 : c'est la saison des rêves (durées : E5, section 8).
+## 5. Le matin et le voyage
 
-## 5. Ce que le joueur fait
+### 5.1 L'Envol et le Réveil
 
-### 5.1 L'Envol, la seule décision qui compte
-
-1. **La commune.** Chaque sœur part de la commune où se trouve le joueur le jour de l'Envol
-   (cadrage §2, point 3, et §6.4). Il la déclare lui-même : un champ, ou le bouton « Me localiser »,
-   qui en propose cinq (E8). Hors de métropole : un départ d'adoption (E8, non validé).
-2. **Le moment.** Deux choix : maintenant, ou à la prochaine aube. Ne pas partir est le troisième :
-   le bulletin de demain sera plus juste.
-3. **Le Bulletin de vol** montre pour chacun : le vent dans l'axe, heure par heure, en une bande
-   « pousse / freine » ; les ciels à traverser ; l'arrivée estimée, en fourchette.
-4. **Au-delà de 48 heures, le ciel n'est pas écrit** (E4). La part du voyage qui dépasse est
-   dessinée en gris et comptée sans vent. Le Bulletin le dit en clair : « ciel écrit pour 17 heures
-   de vol sur 27 ».
-5. **Une fois partie, on ne la rappelle pas.** Pas de pause, pas de demi-tour.
-
-Trois précisions :
+| Règle | Source |
+|---|---|
+| Chaque sœur part de la commune où se trouve le joueur. Il la déclare lui-même : un champ, ou le bouton « Me localiser », qui en propose cinq | OshOEz (« là où tu es ») ; cadrage §6.4 ; E8 |
+| Le joueur ne pilote pas en route. Sa seule décision est l'heure du départ | OshOEz |
+| Au coucher du soleil, l'abeille se pose seule | OshOEz ; cadrage §4 |
+| Le matin, le joueur doit se reconnecter pour la faire repartir : c'est **le Réveil** | OshOEz |
+| Le Réveil est possible du lever au coucher du soleil. Chaque heure passée après le lever est une heure de vol en moins ce jour-là | Agent |
+| Le Bulletin de vol montre le vent du jour et celui du lendemain, heure par heure, en une bande « pousse / freine » | Agent ; portée de 48 heures : E4 |
+| Le joueur peut donc choisir de ne pas partir : attendre l'après-midi, ou demain | Agent |
+| Une fois réveillée, elle vole jusqu'au coucher. On ne la rappelle pas | Agent |
 
 - **Le jeu ne vérifie pas la commune**, et ne le peut pas : la position ne quitte pas le téléphone
-  (E8). Il ne propose ni carte où choisir, ni départ « d'ailleurs ». La règle tient sur la parole du
-  joueur ; la section 9.3 rend la triche sans intérêt.
-- **Valider l'Envol fait deux choses** : le serveur inscrit le point et l'heure de départ, et il
-  demande à la fabrique les premiers kilomètres (cadrage §6.4). Rien d'autre ne lance la fabrique.
-- **Un Envol par jour et par ruchée, au plus** (section 9.3).
+  (E8). La règle tient sur la parole du joueur. Hors de métropole : un départ d'adoption (E8, non
+  validé).
+- **Inscrire la commune lance la fabrique** sur les premiers kilomètres (cadrage §6.4). Rien
+  d'autre ne la lance : ni un combat, ni une balade.
+- **« Maintenant ou à la prochaine aube »** devient : maintenant s'il fait jour ; sinon, reviens
+  demain matin. Aucun départ ne se programme la veille.
 
-Coût : moyen. Le serveur simule le voyage avec la prévision, par la fonction qui fait déjà avancer
-les abeilles. Les appels météo de cette simulation sont à chiffrer avec E4, section 7.
+**Variante, à confirmer par OshOEz** (question 1, section 19) : elle repart seule au lever du
+soleil, et se reconnecter le matin donne un bonus.
 
-### 5.2 Le Bouton du moment
+Coût : léger. Le serveur n'avance que les abeilles réveillées.
+
+### 5.2 Trois jours d'absence
+
+- L'abeille reste où elle s'est posée. Rien ne se perd : ni position, ni butin, ni Malle.
+- Le carnet note « jour de repos ». Les amis la voient à l'arrêt.
+- Le voyage dure plus longtemps. C'est le seul coût. Un Lyon → Valensole fait en une journée par
+  un joueur matinal peut en prendre quatre pour un joueur absent.
+- Les nids manqués de la dernière étape restent à rejouer tant qu'elle n'est pas repartie
+  (section 8.4).
+- La série de matins s'arrête (section 5.3).
+
+### 5.3 La série de matins et les rappels
+
+Deux mécaniques s'accrochent au Réveil. OshOEz a dit « pourquoi pas » pour la première et « on
+verra » pour la seconde : elles sont décrites, pas décidées.
+
+| Mécanique | Ce que vit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| **La Série de matins** | Un compteur des jours de suite où il a réveillé son abeille. Tous les trois matins, un objet ou un boost | Léger. À régler : ce que fait un jour de repos choisi, ou une abeille arrivée |
+| **Le rappel du lever** | « Le soleil se lève sur Montélimar. Elle t'attend. » | Moyen. Une permission à demander ; sur iPhone, les notifications d'un site demandent de l'installer sur l'écran d'accueil (non vérifié) |
+| D'autres rappels possibles | Un nid dans dix minutes, un ami en ligne, l'arrivée | Le même chantier, une fois ouvert |
+
+### 5.4 Le Bouton du moment (Agent)
 
 La vue tunnel (cadrage §6.3) montre l'abeille, la vitesse et les stats. Elle porte quatre boutons
-fixes : **Vision**, **Carnet**, **Carte**, **Malle**. Et un cinquième, plus gros, qui change avec le
-soleil : il propose toujours une seule chose à faire.
+fixes : **Vision**, **Carnet**, **Carte**, **Malle**. Un cinquième, plus gros, propose toujours une
+seule chose à faire.
 
-| Moment, là où elle est | Le bouton propose |
+| Situation | Le bouton propose |
 |---|---|
-| Du Réveil à midi, tant que le pronostic n'est pas fait | Le Pronostic du jour |
-| Le reste du jour | Le mode vision |
-| L'Entre-chien-et-loup, du coucher à la fin du crépuscule civil | La Feuille d'étape |
-| La nuit | Le Rêve |
-| Une arrivée pas encore vue | Revoir l'arrivée |
+| Il fait jour, elle n'est pas réveillée | Le Réveil |
+| Elle vole, un nid est en vue | Le combat |
+| Elle vole, un ami est en ligne | La course au souffle |
+| Elle vole, rien de tout cela | Le mode vision |
+| Elle s'est posée | La Feuille d'étape, puis les nids à rejouer |
 
-Tant que le Rêve n'est pas construit, le bouton de nuit rouvre la feuille d'étape. Coût : léger.
-C'est une règle d'affichage sur des heures que le jeu calcule déjà.
+Coût : léger.
 
-### 5.3 Les gestes
+### 5.5 Les gestes
 
-| Geste | Où | Effet | Origine |
+| Geste | Où | Effet | Source |
 |---|---|---|---|
 | Geste rapide sur un arbre | Mode vision | Il plie et revient (damped spring) | E7 |
 | Appui maintenu, puis glisser | Mode vision | L'objet se soulève, suit le relief, se repose | E7 ; cadrage §4 : reste dans le navigateur |
-| Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes, sans effet sur l'abeille | E7 |
+| Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |
 | Pause | Mode vision | La vue se fige en diorama, l'abeille continue, la vue la rattrape | Cadrage §6.3 |
-| Toucher une autre abeille | Carte, mode vision | Le Salut : ton abeille lui fait signe | Agent |
-| Balayer sur son abeille | Vue tunnel | Une Figure : tonneau, vrille, looping. Sans effet sur la vitesse | Agent |
+| Toucher un objet au bord du chemin | Mode vision | Il entre dans la Malle | OshOEz |
+| Balayer sur son abeille | Vue tunnel | Une Figure : tonneau, vrille, looping. Facultatif | Agent |
 
-Les Figures sont des poses écrites par le code sur le squelette maison. Coût : léger à moyen, selon
-leur nombre. Elles peuvent attendre.
+### 5.6 La Carte postale vivante (Agent, facultatif)
 
-### 5.4 La Carte postale vivante
+- En pause, le joueur cadre une vue et la « poste ». Il obtient un lien.
+- Celui qui l'ouvre voit le vrai lieu, en 3D, à l'instant posté, sous le ciel de cet instant.
+- C'est possible parce que la météo tient en quelques valeurs (cadrage §6.5) : un instant se résume
+  à une vingtaine de nombres.
+- Une carte ne porte pas les objets déplacés au doigt (cadrage §3 et §4).
 
-- **Ce que c'est.** En pause, le joueur cadre une vue et la « poste ». Il obtient un lien.
-- **Ce que voit celui qui l'ouvre.** Pas une image : le vrai lieu, en 3D, à l'instant posté, sous
-  le ciel de cet instant, avec l'abeille. Il peut y toucher le décor.
-- **Pourquoi c'est possible.** Le monde est enregistré une fois, sans météo, et la météo tient en
-  quelques valeurs (cadrage §6.5). Un instant se résume donc à une vingtaine de nombres : lieu,
-  caméra, heure, valeurs de météo, tenue.
-- **Les limites.** Une carte ne porte pas les objets déplacés au doigt (cadrage §3 et §4). Une carte
-  prise sur un raccordement ne s'ouvre que pour les amis (cadrage §6.6).
-- **La Danse.** Une carte envoyée aux amis arrive chez eux sous la forme d'une danse frétillante
-  (waggle dance) : l'axe donne la direction du lieu, la durée sa distance. La règle est celle des
-  vraies abeilles (de mémoire, non vérifié), l'échelle est raccourcie.
+Coût : moyen. Elle repose sur le rejeu d'un instant, que les Cinq moments demandent de toute façon.
 
-Coût : moyen. Un instant à sérialiser, une relecture déterministe (deterministic replay) dans le
-moteur, un contrôle d'amitié sur le serveur pour les raccordements.
+### 5.7 Le Pronostic (Agent, facultatif)
 
-### 5.5 Le Pronostic : « Où dormira-t-elle ce soir ? »
+1. Au Réveil, le joueur voit le profil de l'étape : le relief de l'IGN, les communes, le vent prévu.
+2. Il touche l'endroit où, selon lui, elle se posera ce soir. Un pronostic par étape, fait au
+   Réveil.
+3. Au coucher du soleil, la feuille d'étape donne l'écart : « à 12 km près ».
+4. Un bon pronostic rapporte un objet.
 
-1. Le matin, le joueur voit le profil de l'étape : le relief de l'IGN, les communes, le vent prévu.
-2. Il touche l'endroit où, selon lui, elle sera au coucher du soleil.
-3. Un pronostic par jour, ouvert du Réveil à midi, heure légale là où elle est. Ses amis peuvent
-   pronostiquer sur son abeille, dans la même fenêtre.
-4. Au coucher du soleil, la feuille d'étape donne l'écart : « à 4 km près ».
-5. Rien n'est misé, rien n'est perdu. Un bon pronostic rapporte un souvenir : « Fine mouche ».
-
-C'est la part de la direction B que je garde : lire le vent, sans piloter. Coût : léger.
-
-### 5.6 Quand il n'est pas là
-
-- Le serveur fait avancer l'abeille et écrit le carnet (cadrage §6.4).
-- Il choisit les cinq moments de l'étape et remet les souvenirs.
-- Au coucher du soleil, il publie la feuille d'étape.
-- Aucun rêve ne rapporte sans le joueur ; mais la nuit est gardée, il la rêvera plus tard
-  (section 11.4).
-- Au retour, le jeu ouvre sur « Pendant ton absence » : trois lignes au plus, chacune à revoir.
-
-**Une absence de six mois ne coûte rien.** L'abeille est arrivée, elle attend au Rucher, son carnet
-se rejoue. Une ruchée ne s'efface jamais d'elle-même ; le joueur, lui, peut la supprimer (E8,
-section 6.4).
+Coût : léger.
 
 ## 6. Ce que le joueur voit
 
 ### 6.1 Le Tableau de vol
 
-Cinq valeurs, lisibles sans toucher. Un lien « Météo : Open-Meteo.com » les accompagne : c'est une
-obligation (E4, section 10).
+Cinq valeurs, lisibles sans toucher. Un lien « Météo : Open-Meteo.com » les accompagne : la licence
+des données le demande (E4, section 10).
 
-| Valeur | Exemple | Origine |
+| Valeur | Exemple | Source |
 |---|---|---|
-| Le lieu | « Au-dessus de Montélimar (Drôme) » | Agent ; découpage des communes : E8 |
+| Le lieu | « Au-dessus de Montélimar (Drôme) » | Agent ; communes : E8 |
 | La vitesse, décomposée | « 25 + 14 = 39 km/h », avec la flèche du vent | Cadrage §4 |
 | Le ciel | « 21 °C, averses » | Cadrage §2, point 9 |
-| Le reste | « 212 km, arrivée demain entre 10 h et 13 h » | Agent |
-| Le soleil | « Elle se couche dans 3 h 12 » | Cadrage §4 |
+| Le reste | « 212 km. Prochain nid dans 18 km » | Agent |
+| Le soleil | « Elle se pose dans 3 h 12 » | Cadrage §4 |
 
-### 6.2 Les stats, par échelle
+Toucher une valeur ouvre une bulle : d'où elle vient, et ce qui tient au tube (E5 recommande de dire
+au joueur que l'endurance est inventée). Coût : léger.
+
+### 6.2 Les stats, par échelle (Agent)
 
 | Échelle | Stats |
 |---|---|
-| L'étape | Kilomètres, heures de vol, vitesse moyenne et maximale, vent moyen dans l'axe, dénivelé survolé |
-| Le voyage | Kilomètres, jours et nuits, heures de pluie, de neige, d'orage, record de vitesse, rencontres |
-| La ruchée | Sœurs arrivées, communes survolées sur 34 740 (E8), kilomètres cumulés, pots |
-
-Deux stats disent la vérité du jeu :
-
-- **« Dehors, elle ne volerait pas »** : la part du vol faite sous 10 °C, au-dessus de 40 °C, par
-  vent de plus de 24 km/h ou sous la pluie (seuils : E5, section 9).
-- **Les kilomètres d'une vie** : une vraie abeille en vole 838 au plus (E5, lu dans une source qui
-  cite l'étude). Le jeu compare : « ta ruchée en a volé 3 120 ».
+| L'étape | Kilomètres, heures de vol, heure du Réveil, vitesse moyenne et maximale, vent moyen dans l'axe, nids vaincus, objets trouvés |
+| Le voyage | Kilomètres, jours, heures de pluie, de neige, d'orage, record de vitesse, score de combat |
+| La ruchée | Sœurs arrivées, communes survolées sur 34 740 (E8), kilomètres cumulés, pots, série de matins |
 
 ### 6.3 Le Carnet de bord
 
-- Écrit par le serveur (cadrage §6.4), à la troisième personne, en phrases à trous tirées des
-  fichiers de traduction. Aucun texte n'est généré.
-- Douze lignes par jour au plus : envol, jonction, département, ville, buvette, changement de ciel,
-  record, rencontre, coucher, souvenir, arrivée.
-- **Chaque ligne se rejoue** : la toucher rouvre le lieu, à l'instant noté, sous son ciel.
-- Le carnet d'une abeille arrivée reste lisible : la ruchée garde tous ses voyages.
+- Écrit par le serveur (cadrage §6.4), en phrases à trous tirées des fichiers de traduction.
+- Douze lignes par jour au plus : réveil, jonction, département, ville, changement de ciel, record,
+  nid, objet, sillage d'un ami, coucher, arrivée.
+- Chaque ligne se rejoue : la toucher rouvre le lieu, à l'instant noté, sous son ciel (Agent).
 
 Coût : moyen. Le serveur note les valeurs de météo à chaque ligne ; le moteur rejoue.
 
 ### 6.4 La Feuille d'étape
 
-Publiée au coucher du soleil. Elle contient cinq choses :
+Publiée au coucher du soleil. OshOEz : « pas mal ». Elle contient :
 
 1. un titre : « Étape 2 — de la Bourgogne à la Drôme » ;
-2. les stats de l'étape (section 6.2) ;
-3. **les Cinq moments**, choisis par le serveur : le départ, la plus forte vitesse, le ciel le plus
-   rare, le lieu le plus notable, le coucher ;
-4. le résultat du pronostic, et ceux des amis ;
-5. les souvenirs rapportés ce jour-là.
+2. les stats de l'étape ;
+3. les Cinq moments (section 6.5) ;
+4. le résultat du pronostic ;
+5. le butin du jour, et les nids qui restent à rejouer.
 
-Les Cinq moments règlent un vrai problème : en décembre, l'abeille ne vole que de 8 h à 17 h. Un
-joueur du soir ne la verrait jamais voler. Avec eux, il voit sa journée en une minute. Chaque moment
-charge cinq tronçons, 145 à 410 Ko (E3, section 4).
+Un jour de repos ne donne pas de feuille.
 
-### 6.5 « Vrai ou pour de faux »
+### 6.5 Les Cinq moments : comment on les choisit
 
-Toute valeur affichée se touche : une bulle dit si elle est vraie, d'où elle vient, ou si c'est le
-tube. E5 recommande de dire la fiction au joueur ; je propose de la dire partout, pas dans une fiche
-à part. Coût : léger.
+La question d'OshOEz : « comment on sait quels sont les bons moments à montrer ? » Réponse proposée
+(Agent) : cinq cases, chacune avec sa règle, calculées par le serveur sur ce qu'il relève déjà à
+chaque pas d'avance de l'abeille.
+
+| Case | Le moment retenu | Données d'entrée |
+|---|---|---|
+| 1. Le réveil | L'instant où le joueur l'a fait décoller | Heure, lieu, ciel |
+| 2. La pointe | Le pas où la vitesse au sol est la plus haute | 25 km/h + vent dans l'axe (E4) |
+| 3. Le ciel rare | Le pas dont le temps a été le moins fréquent, sur cette maille, pendant les dix derniers jours. À égalité : orage, puis neige, brouillard, pluie | Code météo de l'heure, et les 240 heures passées que le même appel rapporte (E4) |
+| 4. Le lieu | Le pas le mieux noté par le tableau ci-dessous | Le tronçon : communes, eau, relief, bâti (IGN) |
+| 5. Le coucher | L'instant où elle se pose | Calcul du soleil (E4) |
+
+La note d'un lieu est la plus haute de ces quatre (seuils à régler) :
+
+| Ce qu'elle survole | Donnée de l'IGN | Note |
+|---|---|---|
+| Une commune | Population (ADMIN EXPRESS) | 10 au-delà de 100 000 habitants, 6 au-delà de 10 000, 3 au-delà de 1 000 |
+| Un cours d'eau permanent, un plan d'eau | Largeur (BD TOPO) | 10 au-delà de 50 m, 6 au-delà de 15 m |
+| Un relief | Dénivelé dans le kilomètre (RGE ALTI) | 10 au-delà de 200 m, 6 au-delà de 100 m |
+| Un bâtiment | Hauteur et nature (BD TOPO) | 8 pour une nature remarquable, 5 au-delà de 30 m |
+
+Trois règles de plus :
+
+1. **Ce que le joueur a fait passe devant.** Un combat joué en direct ou un objet trouvé ce
+   jour-là prend la place de la case 2, puis de la case 3.
+2. **Le départage d'une journée plate.** Une case est « plate » si la pointe ne dépasse pas
+   30 km/h, si le ciel du jour est le ciel habituel, ou si aucun lieu n'atteint la note 3. Elle
+   est alors remplacée, dans cet ordre : par le point le plus haut survolé, puis par le milieu de
+   l'étape.
+3. **Jamais deux moments à moins de 10 km ou de 20 minutes.** Le moins bien noté cède sa place au
+   suivant de sa case.
+
+Pourquoi cinq moments : en décembre, l'abeille ne vole que de 8 h à 17 h. Un joueur du soir ne la
+verrait jamais voler. Chaque moment charge cinq tronçons, 145 à 410 Ko (E3, section 4).
+
+Coût : moyen. Ce qui n'est pas vérifié est en section 20.
 
 ### 6.6 Qui voit quoi
 
-| Qui | Voit | Origine |
+| Qui | Voit | Source |
 |---|---|---|
 | Le joueur | Tout | — |
 | Ses amis | Tout, dès le départ, commune comprise | Cadrage §6.6 |
-| Un inconnu | Le pseudo, la tenue, la position sur la ligne, les saluts, la face publique de l'étiquette (section 9.2). Le département si OshOEz le valide | Cadrage §6.6 ; garde-fous E8, section 6.2 |
+| Un inconnu | Le pseudo, la tenue, la position sur la ligne, le classement, et l'étiquette entière une fois l'abeille arrivée | Cadrage §6.6 ; étiquette : OshOEz |
 
-- Le serveur garde le point et l'heure de départ (cadrage §6.4). Il ne les envoie qu'au joueur et à
-  ses amis.
-- Un inconnu ne reçoit ni carnet, ni feuille d'étape, ni Miellerie, ni durée, ni distance totale :
-  ces chiffres désignent la commune de départ (E8, section 6.2).
-- Le Passeport compte toutes les communes survolées, Bretelle comprise. Seuls le joueur et ses amis
-  le voient.
+- Le serveur garde le point et l'heure de départ (cadrage §6.4).
+- **Ce que l'étiquette révèle** : elle porte la distance et la durée. Avec le point de jonction,
+  ces deux valeurs désignent une seule commune de départ dans 89 % des cas (E8, section 6.2).
+- Pendant le vol, un inconnu ne reçoit ni carnet, ni feuille d'étape (Agent).
 
 ## 7. Le temps
 
 ### 7.1 La durée réelle d'un voyage
 
-Sans vent, sans halte, départ au lever du soleil :
+Sans vent, si elle est réveillée dès le lever du soleil :
 
-| Départ | Distance | En juin | En décembre | Origine |
+| Départ | Distance | En juin | En décembre | Source |
 |---|---|---|---|---|
 | Lyon | 232 km | 9 h 17, sans une seule nuit | 1 jour et 37 minutes | E5, section 8 |
 | Paris | 624 km | 1 jour et 9 heures | 2 jours et 8 heures | E5, section 8 |
-| Brest, par Paris | 1 130 km | environ 2 jours et demi | environ 5 jours | Distance : E8, section 7 ; durées : calcul de l'agent, approximatif |
+| Brest, par Paris | 1 130 km | environ 2 jours et demi | environ 5 jours | Distance : E8 ; durées : calcul de l'agent, approximatif |
 
-**Règle proposée : le jeu n'allonge pas le voyage.** Une O-BEE-SSÉE dure de quelques heures à une
-semaine, selon le départ, la saison et le vent. « Plusieurs jours » (cadrage §4) est vrai depuis
-Paris en hiver et depuis plus loin ; c'est faux depuis Lyon et le Sud-Est en été. Ce document ne le
-rattrape par aucun artifice : le désaccord est en section 16.
+- **Aucune halte n'est ajoutée** (OshOEz). Les buvettes de la version précédente sont retirées.
+- Ce sont des durées minimales. Chaque Réveil tardif et chaque jour de repos les allongent : avec
+  la règle du matin, le voyage dure le temps que le joueur lui donne.
 
-### 7.2 Les Buvettes
+### 7.2 La nuit
 
-- Une tous les 50 km de ligne, comptés depuis Valensole. Elle porte le nom de la commune voisine.
-- L'abeille s'y arrête 10 minutes et refait le plein. C'est ce qui rend l'endurance cohérente : un
-  plein vaut 40 à 100 km en théorie (E5, section 6).
-- Paris → Valensole compte 12 buvettes, soit 2 heures de plus.
-- Toutes les abeilles s'arrêtent aux mêmes endroits : c'est là qu'elles se croisent (section 10).
-- Aucune sur les raccordements, pour ne rien y marquer.
+Tout se calcule à la position de l'abeille, sans service en ligne (E4, section 6).
 
-Ce n'est pas un « système de haltes élaboré », que le cadrage §3 écarte : aucune décision, aucun
-écran. Une ligne dans le carnet. Coût : léger.
+| Moment | Soleil | Ce qui se passe | Source |
+|---|---|---|---|
+| Lever | Centre à 0,833° sous l'horizon, le matin | Le Réveil devient possible | OshOEz ; angle : E4 |
+| Coucher | Même angle, le soir | Elle se pose seule. La feuille d'étape paraît | OshOEz ; cadrage §4 |
+| Crépuscule civil | Du coucher à 6° sous l'horizon | Elle s'accroche à la paroi du tube et s'affaisse | E4 ; E5, section 7 |
+| Nuit | Au-delà | Elle dort. Le décor est immobile (cadrage §6.3) | Cadrage §4 |
 
-### 7.3 La nuit, définie exactement
-
-Tout se calcule à la position de l'abeille, en UTC, sans service en ligne (E4, section 6).
-
-| Moment | Soleil | Ce qui se passe |
-|---|---|---|
-| Lever | Centre à 0,833° sous l'horizon, le matin | Elle décolle |
-| Coucher | Même angle, le soir | Elle s'arrête d'avancer. La feuille d'étape paraît |
-| Entre-chien-et-loup | Du coucher à 6° sous l'horizon | Elle s'accroche à la paroi du tube et s'affaisse |
-| Nuit | Au-delà de 6° sous l'horizon | Elle dort. Le décor est immobile (cadrage §6.3). Le Rêve est ouvert |
-| Réveil | De 6° sous l'horizon au lever | Elle s'étire. Le pronostic s'ouvre, jusqu'à midi |
-
-- À Valensole, la nuit ainsi définie va de 21 h 58 à 5 h 17 le 21 juin, et de 17 h 34 à 7 h 33 le
-  21 décembre (E4, section 6).
+- **Ce qui reste de la nuit** (Agent) : la feuille d'étape et ses cinq moments, les nids du jour à
+  rejouer, l'entraînement, la course au souffle avec un ami en ligne, la Malle. Dans le décor : les
+  fenêtres allumées, les lucioles (E7).
+- **Comment elle dort** (Agent) : suspendue par les griffes, tête basse, antennes tombantes,
+  l'abdomen qui pompe par salves (E5, section 7). Sans paupières (de mémoire, non vérifié).
 - **On n'arrive jamais de nuit** : si le soleil se couche à 3 km de Valensole, elle dort là.
-- **Comment elle dort** : suspendue par les griffes, tête basse, antennes tombantes, l'abdomen qui
-  pompe par salves (E5, section 7). Pas de paupières : une vraie abeille n'en a pas (de mémoire, non
-  vérifié).
 
-### 7.4 La météo et le vent
+### 7.3 La météo et le vent
 
-Tout est décidé au cadrage §4. Ce document n'ajoute que la mise en scène.
+Décidé au cadrage §4.
 
 - La météo règle le ciel et la vitesse, jamais l'arrêt.
-- Vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h. Pas de plafond.
-- **Le mistral est un cadeau** : il souffle dans l'axe de la ligne (E4, section 8). À Montélimar,
-  19 % des heures ont plus de 15 km/h de vent dans le dos.
-- **Lyon est le passage dur** : 11,5 % des heures y ont plus de 15 km/h de face (E4, section 8).
-- Trois humeurs s'affichent (E5, section 9) : « dans son élément », « le vent la secoue », « dehors,
-  elle ne volerait pas ».
+- Vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h.
+- Le mistral souffle dans l'axe de la ligne (E4, section 8) : à Montélimar, 19 % des heures ont
+  plus de 15 km/h de vent dans le dos.
+- Près de Lyon, 11,5 % des heures ont plus de 15 km/h de face (E4, section 8).
+- Le vent du jour est donc une raison de partir tôt, tard, ou demain.
 
-### 7.5 La saison et la floraison
+### 7.4 La saison et la lavande
 
-- La saison change la durée du jour, donc tout le rythme (section 4).
-- La lavande a trois états, pilotés par un seul uniform de saison (E7) : en boule verte ; en bouton,
-  du 7 au 20 juin ; en fleur, du 21 juin au 21 juillet.
-- **Les dates sont un choix de l'agent**, calé sur « environ un mois à partir de fin juin »
-  (passation). La floraison commence au solstice : le jour le plus long.
-- Plus tard, la date pourrait suivre les températures réelles de l'année. Pas maintenant.
-- Hors floraison, Valensole n'est pas violet. C'est le prix du pilier 1 (section 9.5).
+- La saison change la durée du jour : 16 h 11 à Paris en juin, 8 h 14 en décembre (E5).
+- **La lavande de Valensole est toujours violette** (OshOEz). La Grande Miellée d'un mois, le
+  millésime et la grappe d'hiver de la version précédente sont retirés.
+- Le reste du paysage suit la vraie saison et la vraie météo : neige, feuillages (cadrage §6.5).
 
-## 8. La progression : on ne gagne rien, on rapporte
+## 8. Les combats sur le chemin
 
-### 8.1 La Malle et les Souvenirs
+### 8.1 La règle
 
-- **La Malle** contient les accessoires de la ruchée. Les sœurs la partagent.
-- **Au départ** : les 20 accessoires du lot 1, validés par OshOEz. Les 9 objets du code prévus pour
-  les compléter (catalogue E6, section 5) s'y ajouteront quand ils existeront.
-- **Le reste se rapporte.** Chaque accessoire est lié à un fait vrai. Quand le fait arrive, l'objet
-  entre dans la Malle, que le joueur soit là ou non.
-- **Chaque souvenir porte son tampon** : « Rapporté de Lyon, le 3 mai, sous la pluie ». La
-  garde-robe est un carnet de voyage. Les inconnus voient l'objet, pas le tampon.
-- **Rien n'est caché, rien n'est promis.** La Malle montre la silhouette et la piste des objets qui
-  existent, et seulement de ceux-là. Aucun tirage au sort, aucun doublon.
-
-**La règle : chaque famille du catalogue a sa famille de faits.** Les 200 accessoires du catalogue
-E6 se rangent ainsi :
-
-| Famille de faits | Le fait vrai | Familles du catalogue E6 | Objets |
-|---|---|---|---|
-| Les kilomètres | Tous les 100 km de vol, le joueur choisit un objet. Son tampon dit le lieu survolé | Têtes, casques, visage, oreilles et son, cou, dos, mains, pieds, tenues | 90 |
-| Les lieux | Atteindre Lyon, entrer en Provence | Voyage et France | 18 |
-| Les ciels | Traverser la pluie, la neige, un jour de mistral | Météo | 9 |
-| Les nuits | Trois nuits en route | Nuit et sommeil | 8 |
-| Les dates | Voyager en décembre, un 1er avril | Saisons et fêtes | 9 |
-| Les grands jours | Un record de vitesse, de distance en une étape | Sport, traînées et auras | 35 |
-| Les gestes du joueur | Des cartes postées, des pronostics, des saluts | Métiers et rôles | 13 |
-| Le Rucher | Le premier pot, la Grande Miellée, la Grappe | Nature et apiculture | 9 |
-| Les contretemps | Une étape à 5 km/h, un pronostic manqué de 100 km, une arrivée sous la pluie | Humour | 9 |
-
-- Le total fait 200, dont les 29 objets de départ.
-- Un choix « des kilomètres » attend le joueur absent : il ne se perd pas.
-- Les contretemps suivent la même idée que l'armure Bricolo : la malchance rapporte les objets les
-  plus drôles.
-- Le fait précis de chaque objet s'écrit quand l'objet est fabriqué, pas avant.
-
-**Ce que contient le lancement.** Seulement ce qui existe. Les 200 ne sont pas promis.
-
-| Ce qui existe en 3D au 2026-12-26 | Son rôle |
+| Règle | Source |
 |---|---|
-| Les 20 accessoires de départ, validés par OshOEz | Donnés à la création de l'abeille |
-| Les 5 accessoires pilotes du lot 0, pas encore vus par OshOEz selon le catalogue E6 | Les premiers souvenirs, s'il les valide |
-| Les cinq panoplies, le lance-dards, les adversaires ; Méca et Exo en corps entier, à 1,5 fois l'abeille, validés par OshOEz | Le Rêve, quand il sera construit |
-| Le pack aux couleurs de Nobori Partners | La Livrée (section 8.3) |
+| Les adversaires se rencontrent sur le chemin, pas en rêve | OshOEz |
+| On peut combattre à toute heure | OshOEz |
+| Le combat est facultatif. Il ne change ni la position, ni la vitesse de l'abeille : perdre ne coûte rien au voyage | Cadrage §6.7 |
+| Il se joue au-dessus d'un tronçon existant, sous sa météo, et ne lance jamais la fabrique | Cadrage §6.7 |
+| Les adversaires sont des frelons, puis leur Reine | Cadrage §6.7 ; catalogue E6 |
+| Les armures se portent en route, comme les accessoires | OshOEz (elles sont du butin) |
 
-Des 171 objets à rapporter, 166 ne sont pas fabriqués : 63 attendent Meshy (lot 2, non lancé), 103
-attendent le code (lot 3). **Au lancement, la Malle grandit donc peu.** Ce qui se rapporte dès le
-premier jour ne demande aucun modèle : les étiquettes, les pots, les communes du Passeport, les
-feuilles d'étape. Ensuite, chaque objet entre au jeu avec son fait, quand il existe.
+### 8.2 Le premier lot : elle bouge seule, tu frappes
 
-Coût : moyen pour la règle (le serveur reconnaît un fait), puis un fait à écrire par objet.
+Décidé par OshOEz : déplacement automatique, zones d'attaque, combos, trois gestes au pouce. Le
+détail ci-dessous est la lecture de l'agent, à éprouver par l'exploration E9.
 
-### 8.2 Les armures
+- **Le déplacement.** L'abeille suit seule une trajectoire autour des ennemis.
+- **Deux zones d'attaque.** Un cercle autour d'elle, pour la lame. Un cône devant elle, pour les
+  dards. Un ennemi qui entre dans une zone s'allume.
+- **Le combo.** Trois touchers dans le tempo donnent l'enchaînement à la lame en trois temps ; un
+  quatrième, quand le point faible s'ouvre, donne le coup de grâce (cadrage §6.7).
+- **La durée.** Environ trois minutes : quatre vagues.
 
-Elles se gagnent dans le Rêve, une pièce par nuit au plus (section 11.4). **Elles n'existent que
-dans le rêve** : jamais en vol, jamais au Rucher. Une seule chose les montre au-dehors : une carte
-postale postée depuis un rêve.
+| Geste | Coup | Quand |
+|---|---|---|
+| Toucher | La lame, puis le combo | Un ennemi est dans le cercle |
+| Appui maintenu, puis lâcher | La salve de dards à tête chercheuse | Des ennemis sont dans le cône |
+| Balayer | La ruée (dash) | Une attaque est annoncée |
 
-### 8.3 La Livrée : le pack aux couleurs de Nobori Partners
+Les frelons ne sont pas plus rapides que l'abeille (E5, section 3) : ils gagnent par l'embuscade et
+le nombre.
 
-Le principe est décidé par OshOEz (cadrage §4 et §9) : un pack réservé aux membres de cette
-entreprise, débloqué par une preuve d'appartenance, sans compte ni donnée personnelle. Le moyen
-proposé : **le Sceau de cire**.
+**Le lot suivant** (OshOEz) : le combat complet, où le joueur déplace lui-même l'abeille. Ses
+commandes sont celles du vol libre de Valensole (section 10.2).
+
+### 8.3 Où et quand : les nids de frelons (Agent)
+
+OshOEz a fixé le principe ; le placement est un choix de l'agent.
+
+1. **Un nid tous les 100 km de ligne**, comptés depuis Valensole. Il porte le nom de la commune
+   voisine : « le nid de Montélimar ».
+2. Les nids sont aux mêmes endroits pour toutes les abeilles. Lyon → Valensole en compte deux,
+   Paris → Valensole six.
+3. **La Reine des frelons** garde les cinq derniers kilomètres avant le Terminus, à chaque voyage.
+4. Aucun nid sur les raccordements.
+5. Le profil de l'étape et le tableau de vol annoncent le prochain : « nid dans 18 km ».
+
+### 8.4 Si le joueur n'est pas là (Agent)
+
+- **Il est là** : à l'approche du nid, le bouton du moment propose le combat. Il se joue au-dessus
+  du tronçon du nid, sous son ciel. Pendant ce temps, l'abeille continue son voyage.
+- **Il n'est pas là** : elle passe. Le carnet note « elle a filé entre les frelons de Montélimar ».
+- **Le nid manqué se rejoue jusqu'au prochain Réveil.** Le soir ou la nuit, le joueur peut donc
+  combattre tous les nids de l'étape. C'est ce qui tient la règle « à toute heure ».
+- **Après le Réveil suivant, il est perdu pour ce voyage.** Il revient au voyage d'une sœur :
+  « perdue, mais elle revient » (OshOEz).
+- **L'Entraînement** : un combat au-dessus de Valensole, toujours ouvert, même avant le premier
+  départ. Il ne rapporte que du score.
+
+Un nid vaincu se rejoue pour le score. Son butin ne tombe qu'une fois.
+
+### 8.5 Ce que rapporte un combat
+
+| Issue | Butin | Source |
+|---|---|---|
+| Nid vaincu | Une pièce d'armure, selon le temps qu'il faisait au nid (section 9.3). Quand la panoplie est complète : un accessoire | OshOEz (butin) ; détail : Agent |
+| Combat perdu | Une pièce de la panoplie Bricolo, la première fois à chaque nid. On peut retenter | Agent |
+| Première Reine vaincue | Le robot Méca, entier | Agent |
+| Reine vaincue une nuit de pleine lune, la veille ou le lendemain | L'armure Exo, entière | Agent |
+
+Méca et Exo sont des corps entiers, à 1,5 fois la taille de l'abeille, validés par OshOEz
+(conception E6). Le score et le multiplicateur vont au classement (section 12).
+
+Coût : lourd. L'exploration E9 vient avant (cadrage §8).
+
+## 9. Le butin
+
+### 9.1 D'où il vient
+
+Décidé par OshOEz : armures et accessoires se trouvent en combat et au bord du chemin. Les
+mini-jeux en donnent aussi. Aucune monnaie n'est prévue (Agent).
+
+| Source | Ce qu'on y trouve | Source de la règle |
+|---|---|---|
+| Le bord du chemin | Des accessoires | OshOEz |
+| Les combats | Des pièces d'armure, puis des accessoires | OshOEz |
+| Les mini-jeux | Un boost, un équipement ou une tenue | OshOEz |
+| Valensole, en vol libre | Les objets du plateau, dont la Couronne de lavande | Agent |
+
+### 9.2 Au bord du chemin
+
+« On peut voir des trucs sur le côté de la route si on regarde, on clique dessus en passant à
+côté » (OshOEz). Le détail est un choix de l'agent.
+
+1. **Quand** : un objet apparaît dans les deux minutes qui suivent l'ouverture du mode vision.
+2. **Où** : posé sur un vrai élément du tronçon, un toit, un arbre isolé, une berge. Il se signale
+   par sa lueur (emissive + bloom).
+3. **Comment** : le joueur le touche quand l'abeille passe à côté. Il entre dans la Malle.
+4. **Combien** : un par heure au plus, trois par étape au plus (à régler).
+5. **En l'absence du joueur** : aucun objet n'est posé. Il n'y a donc rien à manquer. Un objet vu
+   et pas touché est perdu ; un autre viendra à la prochaine visite.
+
+**L'objet trouvé porte son tampon** : « Trouvé à Montélimar, le 3 mai, sous la pluie ». C'est ce
+qui est gardé de la version précédente.
+
+**Quel objet** : tiré parmi ceux que la ruchée n'a pas encore, sans doublon. Certaines familles du
+catalogue E6 ne sortent qu'à leur place :
+
+| Où, quand | Familles du catalogue E6 | Objets |
+|---|---|---|
+| Partout | Têtes, casques, visage, oreilles et son, cou, dos, mains, pieds, tenues | 90 |
+| Dans leur région | Voyage et France | 18 |
+| Sous leur ciel, à leur date | Météo, saisons et fêtes | 18 |
+| Au réveil et au coucher | Nuit et sommeil | 8 |
+| En combat, en mini-jeu, sur un record | Sport, humour, métiers et rôles, traînées et auras | 57 |
+| À Valensole, en vol libre | Nature et apiculture | 9 |
+
+Le total fait 200. Coût : moyen. Le serveur choisit l'objet et le moment, pour qu'un navigateur
+modifié ne puisse pas se servir seul.
+
+### 9.3 Les armures
+
+Une pièce par nid vaincu. La panoplie dépend du temps qu'il faisait quand l'abeille est passée au
+nid (Agent).
+
+| Panoplie | Elle tombe |
+|---|---|
+| Garde de la Ruche | Le casque et le lance-dards sont donnés au premier combat. Le reste : un nid par temps calme |
+| Plein Vent | Un nid passé par 20 km/h de vent ou plus |
+| Scarabée | Un nid passé sous la pluie ou l'orage |
+| Lavande de Nuit | Les nids de Provence, et la Reine |
+| Bricolo | Un combat perdu |
+| Méca, Exo | La Reine (section 8.5) |
+
+- Les armures se portent en route et au Rucher (OshOEz). Elles prennent la place des accessoires
+  aux mêmes ancres (catalogue E6).
+- Une panoplie complète a un tempérament en combat : Plein Vent recharge la ruée plus vite,
+  Scarabée encaisse plus. À régler après E9.
+- Aucune armure ne change la vitesse du voyage (Agent).
+
+### 9.4 La Malle à l'ouverture du jeu
+
+- **Les 200 accessoires sont annoncés** dès l'ouverture, par leur silhouette (OshOEz).
+- **Au départ**, l'abeille reçoit les 20 accessoires du lot 1, validés par OshOEz.
+- **Ce qui existe en 3D au 2026-12-26** : ces 20 objets, et les 5 pilotes du lot 0, pas encore vus
+  par OshOEz selon le catalogue E6. Les cinq panoplies, le lance-dards, les adversaires, Méca et
+  Exo existent aussi.
+- **Ce que l'annonce engage** : 175 accessoires à fabriquer, 63 par Meshy (lot 2, non lancé) et 112
+  par le code (lot 3). Tant qu'un objet n'existe pas, sa silhouette ne peut pas tomber.
+
+### 9.5 La Livrée : le pack aux couleurs de Nobori Partners
+
+Décidé par OshOEz : un pack réservé aux membres de cette entreprise (cadrage §4 et §9), débloqué
+par **un sceau à usage unique**.
 
 1. Le serveur officiel fabrique des sceaux : des codes à usage unique, tirés au hasard.
 2. La liste est remise à l'entreprise, qui les distribue par ses propres moyens.
 3. Le joueur saisit son sceau : la Livrée entre dans la Malle de sa ruchée. Le sceau est brûlé.
-4. Le serveur ne garde que deux choses : « ce sceau a servi », « cette ruchée a la Livrée ». Il ne
-   garde pas le lien entre les deux.
-5. Le jeu ne sait donc jamais qui est qui. La liste des sceaux ne va jamais dans le dépôt.
+4. Le serveur ne garde que « ce sceau a servi » et « cette ruchée a la Livrée », sans lien entre
+   les deux (Agent).
+5. La liste des sceaux ne va jamais dans le dépôt.
 
-| Moyen | Ce que vit le joueur | Limite | Coût |
-|---|---|---|---|
-| **Sceau à usage unique** | Il reçoit un code, le saisit une fois | Un sceau donné à un tiers habille un tiers ; pas de retrait possible | Léger |
-| Mot de passe commun | Tous saisissent le même mot | Une fuite ouvre le pack à tous | Très léger |
-| Lien envoyé à une adresse de l'entreprise | Il donne son e-mail | Une donnée personnelle : contraire au principe | Moyen |
+Limite : un sceau donné à un tiers habille un tiers, sans retrait possible. Coût : léger.
 
-Si l'entreprise veut retirer la Livrée à ceux qui la quittent : des sceaux à l'année, à ressaisir à
-chaque Grande Miellée.
+## 10. Valensole
 
-## 9. L'arrivée à Valensole, et après
+### 10.1 Le Terminus et la Sortie
 
-### 9.1 Le Terminus et la Sortie
-
-- **Le voyage finit au Terminus** : le bout du tube, au bord du plateau. L'heure d'arrivée, celle
-  que le Bulletin estime et que l'Étiquette porte, est l'heure du Terminus.
-- **La Sortie attend le vrai temps.** Dehors, les vraies règles s'appliquent (section 9.4). S'il
-  fait jour, 10 °C ou plus, sans pluie, avec moins de 24 km/h de vent, elle sort aussitôt. Sinon
-  elle attend à l'abri, au bout du tube : « Dehors, 5 °C. Elle attend une éclaircie. »
-- **Cette attente n'est pas du voyage.** La météo n'arrête donc jamais le voyage (cadrage §4) ;
-  elle peut seulement retarder le spectacle.
-- **La Sortie est la seule fois où l'abeille vole dehors.** La caméra la suit sur une courbe
-  (Catmull-Rom spline camera path, à ajouter au lexique) au-dessus des rangs, jusqu'au Rucher.
-- La séquence est enregistrée comme un moment. Si le joueur est absent, le jeu la lui garde :
-  « Elle est arrivée ce matin à 9 h 14. Veux-tu voir ? »
-
-### 9.2 L'Étiquette et le pot
-
-Au Terminus, le voyage est scellé sur l'étiquette d'un pot. Elle a deux faces.
-
-| Face | Ce qu'elle porte | Qui la voit |
-|---|---|---|
-| Entière | Le départ, la date, les kilomètres, les jours et les nuits, le plus fort vent dans le dos, les ciels traversés | Le joueur et ses amis |
-| Publique | Le pseudo, la tenue, la date d'arrivée, le millésime | Tous |
-
-- Un lien d'étiquette ouvre la face entière à un ami, la face publique à tout autre. La durée et la
-  distance désignent la commune de départ (E8, section 6.2) : un inconnu ne les reçoit jamais.
-- **Le pot a la taille du voyage** : un Dé à coudre sous 100 km, un Pot de 100 à 500 km, une Jarre
-  au-delà (seuils à régler).
-- Le pot est vide à l'arrivée. Il se remplit à la Grande Miellée (section 9.5).
-- Les pots se rangent dans **la Miellerie**, que seuls le joueur et ses amis voient.
-
-### 9.3 Le Rucher, et les sœurs
-
-- **L'abeille arrivée reste à Valensole**, dans la tenue de son arrivée. Elle ne repart pas.
-- **Une sœur peut partir dès le lever du soleil qui suit l'arrivée**, de la commune où se trouve le
-  joueur (section 5.1). Une seule abeille de la ruchée vole à la fois : un Envol par jour, au plus.
-- **Le numéro secret garde la ruchée** : les sœurs, la Malle, les pots. Le cadrage §6.4 dit « un
-  numéro secret vaut une seule abeille » : c'était un choix de Claude, que je propose de changer
-  (section 16).
-- **Le Rucher est commun** : on y voit ses sœurs, celles de ses amis, et les dernières arrivées
-  (cadrage §4 : « présence légère : positions, compteur, arrivées »).
-- **Budget d'affichage** : cinq abeilles entières au plus à l'écran ; les autres sont des points
-  dorés (particle system), qui donnent un pseudo au toucher.
-
-**Les voyages courts ne rapportent pas plus.** 987 communes rejoignent la ligne à son dernier point
-(E8, section 7) : sans règle, une sœur par jour y donnerait chaque jour une étiquette, un pot et une
-nuit de la Reine. Je ne propose aucune distance minimale : un habitant du plateau doit pouvoir
-jouer. Trois règles suffisent :
-
-1. un Envol par jour et par ruchée, au plus ;
-2. un pot à la taille du voyage (section 9.2) : trente arrivées de 12 km font trente dés à coudre ;
-3. une pièce d'armure par nuit, quel que soit le nombre d'arrivées (section 11.4).
-
-Coût : moyen pour le serveur (une liste d'abeilles par numéro), moyen pour le moteur (le Rucher).
-
-### 9.4 Dehors, le vrai
-
-Au Rucher, il n'y a plus de tube. L'abeille suit les seuils des vraies abeilles (E5, section 5), lus
-dans la météo réelle du plateau.
-
-| Temps réel à Valensole | Ce qu'elle fait |
+| Règle | Source |
 |---|---|
-| Jour, plus de 12 °C, vent sous 24 km/h, pas de pluie | Elle butine |
-| Pluie, vent plus fort, ou entre 10 et 12 °C | Elle reste à la ruche |
-| Moins de 10 °C | Les abeilles se serrent en Grappe |
-| Nuit | Elle dort, et rêve |
+| Le voyage finit au Terminus, le bout du tube, au bord du plateau. C'est l'heure d'arrivée, celle que porte l'étiquette | Agent |
+| La Sortie attend un temps volable : jour, 10 °C ou plus, sans pluie, moins de 24 km/h de vent. Sinon elle attend à l'abri : « Dehors, 5 °C. Elle attend une éclaircie. » | OshOEz ; seuils : E5, section 5 |
+| Cette attente n'est pas du voyage : la météo n'arrête jamais le voyage | Cadrage §4 |
+| L'arrivée est enregistrée comme un moment. Le joueur absent la retrouve : « Elle est arrivée ce matin à 9 h 14. » | Agent |
 
-### 9.5 La Grande Miellée
+### 10.2 Le vol libre
 
-1. Du 21 juin au 21 juillet, la lavande est en fleur. Les abeilles du Rucher butinent quand le vrai
-   temps le permet (section 9.4).
-2. **Le niveau du pot = ses heures de butinage ÷ les heures de jour du mois**, environ 470 (calcul
-   de l'agent, approximatif). Aucune valeur n'est choisie par le jeu : le temps du plateau se lit
-   dans chaque pot.
-3. **Le Millésime** est le même pour tous : la part des heures de jour du mois où l'on pouvait
-   butiner. « Millésime 2027 : 81 %, année de mistral. » Une abeille présente tout le mois a un pot
-   à ce niveau. Il se calcule sur une seule maille de météo.
-4. **Une abeille arrivée en fleur a moins**, puisqu'elle n'a pas tout le mois. C'est le prix de la
-   Sortie au-dessus du violet, et de la Couronne de lavande de Valensole, que rien d'autre ne donne.
-5. **Un pot par abeille, pour toujours.** Il est scellé le 21 juillet de sa première Miellée, tel
-   qu'il est. Les étés suivants, elle butine encore, pour le Rucher : rien ne se remplit plus.
+Décidé par OshOEz : à Valensole, on sort du tube, on vole librement, et le joueur déplace
+lui-même l'abeille, avec les commandes et la manière de jouer du combat.
 
-Le joueur n'a rien à faire pendant la Miellée, et rien à rater : elle dure un mois, et le pot se
-remplit sans lui. Coût : léger pour la règle, moyen pour l'état « en fleur » des rangs (emissive +
-bloom, « à tester » au lexique du cadrage §7.1).
+- **Le terrain** : les tronçons fabriqués autour de Valensole, et eux seuls. Au bord, l'abeille
+  fait demi-tour. Le vol libre ne lance jamais la fabrique (Agent).
+- **Ce qu'on y fait** (Agent) : voler au ras des rangs, ramasser les objets du plateau, rejoindre
+  le Rucher, affronter la Reine quand elle revient.
+- **À toute heure, sous le vrai ciel** (Agent). Seule la première Sortie attend un temps volable.
+- **Les commandes** : le premier lot du combat n'a pas de déplacement manuel. Le vol libre demande
+  donc des commandes de vol que ce lot ne fournit pas. Deux ordres sont possibles ; c'est la
+  question 4 de la section 19.
 
-## 10. Les autres joueurs
+Coût : lourd. Des commandes de vol au pouce, à éprouver sur téléphone avec E9.
 
-Le cadrage §3 écarte le temps réel. Le cadrage §4 décide une « présence légère : positions,
-compteur, arrivées ». Tout ce qui suit est différé.
+### 10.3 Le Rucher et les sœurs
 
-| Système | Ce que vit le joueur | Avec qui | Origine | Coût |
-|---|---|---|---|---|
-| **L'Essaim** | Il échange un code ami. Il voit l'abeille de ses amis dès le départ et peut la suivre | Amis | Cadrage §6.4 et §6.6 | Déjà prévu |
-| **Le compteur, les arrivées** | « 37 abeilles en vol. » Les dernières arrivées se voient au Rucher | Tous | Cadrage §4 | Déjà prévu |
-| **Le Sillage** | « Elle vole dans le sillage de Zonzon, passée ici il y a quatre jours, sous la pluie. » | Amis | Ajout de l'agent, recommandé | Léger |
-| **Le Salut** | Il touche une abeille : la sienne lui fait signe. L'autre lit « Miellette l'a saluée » | Tous | Ajout de l'agent, facultatif | Léger |
-| **Le Dortoir** | « Elle a dormi près de trois abeilles. » Les vraies abeilles dorment en groupe (E5, section 7) | Tous | Ajout de l'agent, facultatif | Léger |
-| **La Carte épinglée** | Un ami a épinglé une carte postale sur la ligne : elle s'ouvre quand on y passe | Amis | Ajout de l'agent, facultatif | Moyen (section 5.4) |
-| **Le Pronostic entre amis** | Un ami devine où dormira ton abeille (section 5.5) | Amis | Ajout de l'agent, facultatif | Léger |
+| Règle | Source |
+|---|---|
+| L'abeille arrivée reste à Valensole, dans la tenue de son arrivée | OshOEz |
+| Une sœur peut partir, de la commune où se trouve le joueur | OshOEz |
+| Le numéro secret garde la ruchée : les sœurs, la Malle, les pots. Cela remplace « un numéro secret vaut une seule abeille » (cadrage §6.4, choix de Claude) | OshOEz |
+| Aucune règle ne limite les petits voyages : ni distance minimale, ni délai entre deux sœurs | OshOEz |
+| Une seule abeille de la ruchée voyage à la fois | Agent |
+| Le Rucher est commun : on y voit ses sœurs, celles de ses amis et les dernières arrivées | Cadrage §4 |
+| Budget d'affichage : cinq abeilles entières au plus à l'écran ; les autres sont des points lumineux (particle system) | Agent |
 
-**Les cinq dernières lignes vont au-delà de la présence légère décidée.** Ce sont des ajouts de
-l'agent, et le jeu tient sans aucun d'eux. Je n'en recommande qu'un dès le départ : le Sillage, parce
-qu'il marche avec dix joueurs. Avec peu de monde, les croisements au même instant seront rares ; le
-Sillage fait se croiser les abeilles à travers le temps.
+- **Ce que « aucune règle » permet** : 987 communes rejoignent la ligne à son dernier point (E8,
+  section 7). Un joueur peut y faire arriver une sœur par jour, donc gagner chaque jour un pot et
+  un combat contre la Reine.
+- **Un numéro perdu fait perdre toute la ruchée** (cadrage §4). Le jeu le redit à la création.
 
-Trois règles :
+### 10.4 Le pot et l'étiquette
 
-1. **Pas un mot entre joueurs.** On se montre des lieux, on se salue. Rien à modérer.
-2. **Le pseudo est composé, pas tapé** : trois roues, un petit nom, une particule, un vent ou un
-   lieu. « Miellette-du-Mistral », « Zonzon-des-Garrigues ». Ni insulte, ni vrai nom d'enfant.
-3. **Pas de classement.** Le jeu montre les records du joueur et ceux de ses amis, avec le vent du
-   jour à côté.
+- **Provisoire, à reprendre** (OshOEz : « pour le moment faisons simple ») : une abeille arrivée
+  donne un pot de miel de lavande, plein, à son nom.
+- **L'étiquette** porte le voyage : départ, date, kilomètres, jours, plus fort vent dans le dos,
+  ciels traversés, nids vaincus.
+- **Elle est entière et visible de tous** (OshOEz). Ce qu'elle révèle est en section 6.6.
+- Les pots se rangent dans la Miellerie de la ruchée.
 
-## 11. Le Rêve : la place du combat
+Coût : léger.
 
-### 11.1 La règle
+## 11. Les mini-jeux
 
-- **Le combat est le rêve de l'abeille.** Il n'existe que la nuit, là où elle dort : en route, ou
-  au Rucher après l'arrivée.
-- Il se joue « au-dessus d'un tronçon existant, sous sa météo », et « ne déclenche jamais de
-  fabrication » (cadrage §6.7). Règle : le tronçon où elle dort, s'il existe déjà ; sinon celui de
-  Valensole. Elle rêve alors de là où elle va. La lune est celle de la nuit réelle.
-- Perdre ne coûte rien (cadrage §6.7). Au matin, le carnet dit : « Elle a rêvé qu'elle battait
-  quatorze frelons. »
-- Le rêve explique tout ce que le jour ne peut pas porter : une abeille qui devient un robot une
-  fois et demie plus grand qu'elle, des réacteurs, une reine géante.
+### 11.1 La course au souffle
 
-### 11.2 Pourquoi la nuit
+L'idée est d'OshOEz. La voici telle qu'il l'a décrite.
 
-1. **Le ton.** Le voyage n'est jamais interrompu par un combat. Les deux jeux ne se touchent pas.
-2. **L'horaire.** La nuit de l'abeille est la soirée du joueur : le moment où l'on joue vraiment.
-3. **La nuit sert enfin à quelque chose.** En décembre, l'abeille est arrêtée 15 heures sur 24.
-4. **L'image.** Les flammes, les traînées et le rayon de la Reine sont des effets émissifs (emissive
-   + bloom, additive blending) : ils se lisent mieux sur un décor sombre.
+1. **Deux abeilles, un tube.** Les deux joueurs entrent dans une portion de tube toute droite, de
+   X mètres.
+2. **Un compte à rebours.** Puis chacun souffle dans le micro de son téléphone pour faire avancer
+   son abeille, comme une sarbacane que l'on met sous pression.
+3. **Un stade.** Des tribunes des deux côtés, façon jeu de course d'arcade. Une animation de fin.
+4. **L'invitation.** Quand le joueur et un de ses amis sont en ligne au même moment, un bouton
+   envoie la proposition. L'ami accepte. Transition vers le mini-jeu.
+5. **Le retour.** Chacun revient là où il était, avec un boost, un équipement ou une tenue.
 
-### 11.3 Comment on joue : trois gestes
+Précisions proposées (Agent) : X = 100 mètres, soit dix à quinze secondes de course. Pendant la
+course, les deux abeilles continuent leur voyage.
 
-L'abeille se déplace et enchaîne ses coups de lame seule. Le joueur ne pilote pas, là non plus : il
-frappe au bon moment.
+### 11.2 Ce qu'elle exige
 
-| Geste | Coup | Quand |
+| Besoin | Ce que cela demande | Ce qui est connu |
 |---|---|---|
-| Balayer | La Ruée (dash) | Pour esquiver une attaque annoncée |
-| Appui maintenu, puis lâcher | La Salve de dards à tête chercheuse | Quand les cibles sont verrouillées |
-| Toucher | Le Coup de grâce | Quand le point faible s'ouvre |
+| Le micro | L'accès au micro par le navigateur, sur une page sécurisée, avec la permission du joueur à chaque appareil | Non essayé. Un navigateur intégré à une autre application peut le bloquer, comme pour la position (E8) |
+| Reconnaître un souffle | Mesurer le niveau sonore dans les basses fréquences. Un cri ou un bruit de fond avance aussi | Non essayé |
+| Régler le souffle | Un essai de deux secondes avant le compte à rebours : chaque joueur est mesuré par rapport à son propre maximum | Les micros et leur réglage automatique diffèrent d'un téléphone à l'autre |
+| Une autre commande | Toucher l'écran en rythme, pour qui ne peut pas souffler ou refuse le micro | À équilibrer avec le souffle |
+| Le temps réel | Une liaison entre les deux téléphones, par le serveur. Chaque téléphone fait avancer son abeille ; le serveur arbitre l'arrivée | Le cadrage §3 mettait le temps réel hors périmètre : cette décision le rouvre pour les mini-jeux |
+| Savoir qui est en ligne | Le serveur suit les sessions ouvertes et le dit aux amis | Nouveau : les amis voient quand on joue |
 
-- Un rêve dure environ 3 minutes : quatre vagues de frelons. Une main, un pouce.
-- Sans toucher l'écran, le rêve se joue seul, comme dans les vidéos apportées par OshOEz. Il ne
-  rapporte alors rien.
-- Les frelons ne sont pas plus rapides que l'abeille (E5, section 3) : ils gagnent par l'embuscade
-  et le nombre.
-- L'exploration E9 dira si ces trois gestes tiennent sur téléphone. Le pilotage complet, au
-  doigt, reste possible : c'est la décision 6 de la section 19.
+### 11.3 Une exploration avant de construire : E10 (Agent)
 
-### 11.4 Contre qui, et ce qu'on gagne
+Petit essai jetable, sur deux téléphones, dont un iPhone :
 
-| Adversaire | Quand | Origine |
+1. demander le micro dans Safari, dans Chrome sur Android, et dans un navigateur intégré ;
+2. distinguer un souffle d'un bruit ambiant, et mesurer le délai ;
+3. régler deux téléphones différents pour qu'un même souffle donne la même avance ;
+4. relier deux téléphones par le serveur et mesurer le retard ;
+5. essayer la commande au toucher, à égalité de chances.
+
+### 11.4 Le boost
+
+OshOEz : pas de bouton pour accélérer, mais des boosts gagnés dans les mini-jeux. Dans ce jeu, la
+vitesse vient du vrai vent : un boost s'ajoute donc à une formule décidée. Trois formes possibles
+(Agent) ; le choix est la question 3 de la section 19.
+
+| Forme | Ce que vit le joueur | Ce qu'elle change | Coût |
+|---|---|---|---|
+| **Le Réveil d'avance** | Demain, elle décolle seule au lever du soleil | Rien à la vitesse. Elle épargne une reconnexion | Léger |
+| **Le Souffle** | Dix kilomètres-heure de vent dans le dos pendant trente minutes | Un terme de plus dans la formule du vent, qui entre par la porte des sources de données (cadrage §6.5). L'heure d'arrivée et le classement en dépendent | Léger ; un plafond par jour à régler |
+| **La Veilleuse** | Trente minutes de vol après le coucher du soleil | La règle de la nuit, pour un soir. Le crépuscule civil dure plus d'une demi-heure (E4) | Léger |
+
+Aucun boost ne s'achète (OshOEz).
+
+### 11.5 Les tenues en duo
+
+OshOEz imagine une tenue en duo pour les deux coureurs. Elle doit être un dessin original : elle
+ne peut reprendre ni les personnages, ni les couleurs, ni les attributs d'une œuvre existante
+(cadrage §4, règle des armures). Trois duos proposés (Agent), chacun en deux couleurs assorties :
+
+| Duo | L'une | L'autre |
 |---|---|---|
-| Les frelons, en vagues | Chaque nuit | Cadrage §6.7, option A |
-| **La Reine des frelons**, en trois phases | La nuit qui suit chaque arrivée, et les nuits de pleine lune | Agent |
-| L'abeille d'un ami, pilotée par l'ordinateur : « rêver d'une amie » | Plus tard | Cadrage §6.7, option B |
+| « Miel et Lavande » | Casaque de course jaune miel, dossard 1 | La même, violet lavande, dossard 2 |
+| « Jour et Nuit » | Combinaison crème, un soleil dans le dos | La même, bleu nuit, un croissant de lune |
+| « Mistral et Sirocco » | Coupe-vent bleu ciel, écharpe qui claque | Le même, rouge corail |
 
-On gagne des pièces d'armure, un score à soi, une ligne dans le carnet. Rien dans le voyage.
+Le gagnant choisit sa couleur. Coût : deux tenues peintes par le code sur le corps de l'abeille,
+comme les maillots du catalogue E6.
 
-**Une nuit, une pièce.**
+## 12. Les autres joueurs
 
-1. Chaque nuit réelle donne à la ruchée **un seul rêve qui compte**, quel que soit le nombre de ses
-   abeilles. Gagné, il donne une pièce de la couleur de la nuit. Perdu, une pièce de Bricolo.
-2. **La couleur de la nuit** vient des lieux où dorment ses abeilles : celle qui vole, celles du
-   Rucher. Si plusieurs couleurs sont possibles, le joueur choisit.
-3. **Une nuit manquée se garde.** Le carnet la note, avec ses couleurs. Le joueur la rêvera plus
-   tard, une autre nuit, sans limite de nombre. Jouer chaque soir ou une fois par mois rapporte donc
-   autant : l'absence ne coûte rien, ici non plus.
-4. Après le rêve qui compte, on peut rêver encore, pour le score.
-5. Tout réunir demande au moins 40 nuits (à régler).
+| Système | Ce que vit le joueur | Source | Ce qu'il coûte |
+|---|---|---|---|
+| **L'Essaim** | Il échange un code ami. Il voit l'abeille de ses amis dès le départ et peut la suivre | Cadrage §6.4 et §6.6 | Déjà prévu |
+| **Le compteur, les arrivées** | « 37 abeilles en vol. » Les dernières arrivées se voient au Rucher | Cadrage §4 | Déjà prévu |
+| **Le Sillage** | « Elle vole dans le sillage de Zonzon, passée ici il y a quatre jours, sous la pluie. » | OshOEz | Léger |
+| **La course au souffle** | Un défi entre deux amis en ligne | OshOEz | Lourd (section 11) |
+| **Le pseudo libre** | Il tape le nom qu'il veut. Pas de discussion entre joueurs | OshOEz | Un filtre de mots, en français et en anglais, à tenir à jour ; un bouton de signalement ; un pseudo peut être un vrai nom, donc une donnée personnelle |
+| **Le Tableau d'honneur** | Un classement entre tous les joueurs | OshOEz | Moyen. Le serveur calcule le voyage ; un score de combat vient du téléphone et peut être falsifié |
+| **Les rappels** | Section 5.3 | OshOEz : « on verra » | Moyen |
 
-| Panoplie | La couleur de la nuit | Ce qui est vrai |
-|---|---|---|
-| Garde de la Ruche | Le casque et le lance-dards sont donnés la première nuit. Le reste : une nuit en route, quelle qu'elle soit | — |
-| Plein Vent | Une nuit de vent, 20 km/h ou plus là où dort une de ses abeilles | Le vent |
-| Scarabée | Une nuit de pluie ou d'orage | La pluie |
-| Lavande de Nuit | Une nuit où une de ses abeilles dort au Rucher de Valensole | Le lieu |
-| Bricolo | Le rêve qui compte, **perdu** | — |
-| Exo | Entier, comme le Méca : la nuit de la pleine lune, la veille ou le lendemain | La lune |
-| Méca | Entier, à la première Reine vaincue | — |
+Ce que l'on classe (Agent) : la plus longue étape, la plus grande vitesse, le meilleur score de
+combat, les victoires à la course au souffle, la plus longue série de matins.
 
-- Les nuits vraies font le calendrier : aucune date n'est décidée par le jeu.
-- **Perdre rapporte l'armure la plus drôle.** C'est la façon la plus nette de dire que perdre ne
-  coûte rien.
-- Chaque panoplie complète a un tempérament, dans le rêve seulement : Plein Vent recharge la ruée
-  plus vite, Scarabée encaisse plus. À régler après E9.
-- Le score et le multiplicateur restent à soi et à ses amis.
-- Une carte postale peut se poster depuis un rêve : c'est la seule façon de montrer son armure.
+Le Salut, le Dortoir, la carte épinglée et le pronostic entre amis de la version précédente sont
+retirés (OshOEz : le Sillage seulement).
 
-Coût : lourd. C'est l'étape 6 du cadrage §10, après E9. **Le jeu tient sans le Rêve** : d'ici là, la
-nuit offre la feuille d'étape, l'abeille qui dort, les lucioles et les fenêtres allumées (E7).
-
-## 12. Le premier quart d'heure
+## 13. Le premier quart d'heure
 
 Un samedi de mai, 10 heures. Le joueur a reçu un lien.
 
 | Minute | Ce qui se passe |
 |---|---|
-| 0 | Le lien s'ouvre sur Valensole, maintenant, sous son vrai ciel. Des abeilles au Rucher. Un bouton : « Faire naître une abeille ». Aucune inscription |
-| 1 | L'athlète apparaît. La Malle s'ouvre : 20 accessoires. Trois touchers l'habillent ; un bouton « Au hasard » aussi |
-| 2 | Le pseudo : trois roues. « Miellette-du-Mistral » |
-| 3 | La commune : « Où es-tu ? » Il tape trois lettres, ou touche « Me localiser » et choisit parmi cinq. Une phrase : « Ta position reste dans ton téléphone. » |
+| 0 | Le lien s'ouvre sur Valensole, violet, sous son vrai ciel. Des abeilles au Rucher. Un bouton : « Faire naître une abeille ». Aucune inscription |
+| 1 | L'athlète apparaît. La Malle s'ouvre : 20 accessoires, et 180 silhouettes à trouver. Trois touchers l'habillent |
+| 2 | Le pseudo : il tape « Miellette » |
+| 3 | La commune : « Où es-tu ? » Il tape trois lettres, ou touche « Me localiser » et choisit parmi cinq |
 | 4 | Le numéro secret s'affiche : « C'est ta seule clé. Perdue, ta ruchée est perdue. » Il le copie |
-| 5 | Le Bulletin de vol : « Vent dans le dos jusqu'à 16 h. De face demain. » Il touche « Maintenant » |
-| 6 | L'Envol. Vue tunnel : elle file. Tableau de vol : « 25 + 6 = 31 km/h ». Il touche la vitesse : « Vrai : 25 km/h est la vitesse mesurée d'une abeille. » |
-| 7 | Le premier tronçon est prêt (10 à 14 secondes de fabrique, E3). Le bouton Vision s'allume. Il l'ouvre : c'est son village, en facettes, la mairie au milieu |
-| 8 | Il plie un arbre. Il en soulève un autre. Il presse un nuage : il pleut trois secondes |
-| 10 | Pause : la vue se fige. Il cadre le clocher et poste sa première carte. « Cette carte montre d'où part ton abeille : seuls tes amis pourront l'ouvrir. » |
-| 11 | Le Pronostic : « Où dormira-t-elle ce soir ? » Il touche un point du profil de l'étape |
-| 12 | La Carte : la France est voilée, sauf la ligne et son chemin. « 37 abeilles en vol. » Il saisit le code d'un ami |
-| 13 | Retour au tunnel. Il balaie sur l'abeille : un tonneau |
-| 14 | Le jeu le laisse partir : « Elle vole sans toi. Ce soir, au coucher du soleil, sa feuille d'étape t'attend. » |
-| 15 | Il ferme. Elle a déjà fait 5 km |
+| 5 | Le Bulletin de vol : « Vent dans le dos jusqu'à 16 h. De face demain. » Il touche « Réveil ». Il pronostique où elle se posera ce soir |
+| 6 | Vue tunnel : elle file. Tableau de vol : « 25 + 6 = 31 km/h » |
+| 7 | Le premier tronçon est prêt (10 à 14 secondes de fabrique, E3). Il ouvre le mode vision : c'est son village, en facettes, la mairie au milieu |
+| 8 | Il plie un arbre, presse un nuage : il pleut trois secondes |
+| 9 | Une lueur sur un toit, devant. Il la touche au passage : un bonnet d'aviateur. « Trouvé chez toi, le 15 mai. » |
+| 11 | L'Entraînement : trois minutes au-dessus de Valensole. Elle tourne seule autour de quatre frelons ; il touche, maintient, balaie. Le casque de la Garde de la Ruche lui est donné |
+| 14 | La Carte : la ligne, son chemin, « 37 abeilles en vol ». Il saisit le code d'un ami |
+| 15 | Il ferme : « Elle se pose ce soir à 21 h 08. Demain matin, reviens la réveiller. » |
 
-**S'il arrive de nuit**, l'abeille naît endormie. Les minutes 1 à 5 sont les mêmes ; il choisit « À
-la prochaine aube ». C'est cet Envol validé qui lance la fabrique sur sa commune. Le bouton du
-moment propose le Rêve : le casque de la Garde de la Ruche et le lance-dards lui sont donnés, et il
-se bat trois minutes au-dessus de son village. Si le tronçon n'est pas encore prêt, le rêve se joue
-au-dessus de Valensole. Au matin, elle est partie depuis deux heures : « Elle a décollé à 6 h 02.
-Elle est à 52 km. »
+**S'il arrive de nuit**, l'abeille naît endormie. Il l'habille, saisit sa commune, joue
+l'Entraînement. Le jeu lui dit : « Le soleil se lève à 6 h 02. Reviens la réveiller. »
 
-## 13. Une journée type
+## 14. Une journée type
 
 Un mardi de juin. L'abeille, partie de Lille la veille à 14 heures, est au deuxième jour.
 
 | Heure | Durée | Ce que fait le joueur |
 |---|---|---|
-| 7 h 40 | 1 min | Coup d'œil. Elle a décollé à 5 h 52 et rejoint la ligne à Paris. Bulletin : vent de nord-ouest l'après-midi, mistral le soir. Il pronostique Montélimar |
-| 12 h 30 | 4 min | Visite. « Pendant ton absence » : trois buvettes, une averse, le sillage d'un ami. Il revoit l'averse, salue une abeille, poste la carte d'une rivière |
-| 18 h 15 | 30 s | Coup d'œil. « 25 + 36 = 61 km/h ». Record de la ruchée |
-| 21 h 40 | 3 min | Feuille d'étape : 533 km, pronostic à 10 km près. Un souvenir : les traits de vitesse, « rapportés d'un jour de grand vent » |
-| 22 h 30 | 7 min | Le rêve de la nuit : il le perd, et rapporte une louche pour la panoplie Bricolo. Un second, pour le score |
+| 7 h 10 | 2 min | Il se reconnecte. Le soleil est levé depuis 5 h 52. Bulletin : vent de nord-ouest l'après-midi. Réveil. Il pronostique Valence. Série de matins : 2 |
+| 13 h 40 | 6 min | Visite. Mode vision : un haut-de-forme sur un clocher, il le touche. « Nid dans 2 km » : combat, trois minutes, gagné. Une épaulière Plein Vent |
+| 18 h 15 | 2 min | Coup d'œil : « 25 + 36 = 61 km/h ». Un ami est en ligne : course au souffle, quinze secondes, gagnée. Un boost |
+| 21 h 40 | 3 min | Elle s'est posée. Feuille d'étape : 500 km, pronostic à 12 km près. Cinq moments |
+| 22 h 00 | 6 min | Quatre nids manqués dans la journée attendent. Il en rejoue deux : il gagne l'un, perd l'autre, et reçoit une pièce de la panoplie Bricolo |
 
-Un quart d'heure dans la journée, en cinq fois. Aucune de ces visites n'était obligatoire.
+Vingt minutes dans la journée, en cinq fois. Seule la première était nécessaire au voyage.
 
-Un jour où l'abeille est arrivée et où aucune sœur n'est partie : un coup d'œil au Rucher, un rêve
-le soir. Ou rien, et rien n'est perdu.
-
-## 14. Le lexique du jeu
+## 15. Le lexique du jeu
 
 Les noms anglais sont des propositions pour la traduction. « O-BEE-SSÉE » et « Hyperbzz » viennent
 du cadrage.
@@ -772,12 +750,12 @@ du cadrage.
 |---|---|---|
 | La Ruchée | The Hive | Tout ce que garde un numéro secret : les sœurs, la Malle, les pots |
 | Les Sœurs | Sisters | Les abeilles successives d'une ruchée |
-| L'Envol | Take-off | Le choix de la commune et du moment |
-| Le Bulletin de vol | Flight bulletin | Le vent et le ciel des 48 heures à venir |
+| L'Envol | Take-off | Le premier départ d'une sœur |
+| Le Réveil | Wake-up | Le geste du matin qui la fait repartir |
+| Le Bulletin de vol | Flight bulletin | Le vent et le ciel du jour et du lendemain |
+| La Série de matins | Morning streak | Les jours de suite où elle a été réveillée |
+| L'Étape | Stage | Une journée de vol, du Réveil au coucher |
 | La Bretelle | The Feeder | Le raccordement, de la commune à la ligne |
-| La Manche à air | The Windsock | Le tube : il abrite, il canalise le vent |
-| Les Buvettes | Nectar bars | Les haltes de 10 minutes, tous les 50 km |
-| L'Étape | Stage | Une journée de vol, du lever au coucher |
 
 ### Le regard
 
@@ -785,195 +763,171 @@ du cadrage.
 |---|---|---|
 | Le Coup d'œil, la Visite | Glance, Visit | Les deux façons de passer : 30 secondes, 5 minutes |
 | Le Tableau de vol | Flight deck | Les cinq valeurs de la vue tunnel |
-| Le Bouton du moment | Moment button | Le bouton qui change avec le soleil |
+| Le Bouton du moment | Moment button | Le bouton qui propose une seule chose à faire |
 | Le Carnet de bord | Logbook | Le journal écrit par le serveur, qui se rejoue |
 | La Feuille d'étape | Stage sheet | Le bilan du soir |
 | Les Cinq moments | Five moments | Les instants de l'étape à revoir |
-| Vrai ou pour de faux | Real or pretend | La bulle qui dit d'où vient chaque valeur |
-| Les Figures | Tricks | Tonneau, vrille, looping |
+| Le Pronostic | The Guess | « Où se posera-t-elle ce soir ? » |
+| La Carte postale | Postcard | Un instant rouvert par un lien |
 
-### Ce qu'on garde, ce qu'on échange
-
-| Français | Anglais | Ce que c'est |
-|---|---|---|
-| La Malle | The Trunk | Les accessoires de la ruchée |
-| Les Souvenirs, le Tampon | Keepsakes, Stamp | Un accessoire rapporté, et sa provenance |
-| Le Passeport | Passport | Les communes survolées |
-| La Carte postale, la Danse | Postcard, Waggle | Un instant rouvert par un lien ; son arrivée chez un ami |
-| Le Pronostic, « Fine mouche » | The Guess, “Sharp eye” | « Où dormira-t-elle ce soir ? » ; son souvenir |
-| L'Essaim | The Swarm | Les amis |
-| Le Salut, le Dortoir, le Sillage | Wave, Dorm, Slipstream | Les trois rencontres différées |
-| La Livrée, le Sceau de cire | Livery, Wax seal | Un pack aux couleurs d'une maison ; son code à usage unique |
-
-### La nuit et l'arrivée
+### Le chemin
 
 | Français | Anglais | Ce que c'est |
 |---|---|---|
-| L'Entre-chien-et-loup, le Réveil | Dusk, Wake-up | Les deux crépuscules civils |
-| Le Rêve | The Dream | Le mode combat |
-| La Nuit de la Reine | Queen's Night | Le rêve du boss |
+| Les Nids de frelons | Hornet nests | Les combats placés sur la ligne |
+| La Reine des frelons | The Hornet Queen | Le boss, avant le Terminus |
+| L'Entraînement | Training | Le combat toujours ouvert, au-dessus de Valensole |
+| Le Butin | Loot | Ce qu'on trouve en combat et au bord du chemin |
+| Le Tampon | Stamp | Le lieu et la date d'un objet trouvé |
+| La Malle | The Trunk | Les accessoires et les armures de la ruchée |
 | La Panoplie | Panoply | Les pièces d'une armure |
-| Les Nuits gardées | Kept nights | Les nuits non rêvées, à rêver plus tard |
-| Le Terminus, la Sortie | The Terminus, the Way Out | Le bout du tube, où finit le voyage ; le vol libre qui suit |
-| L'Étiquette, la Miellerie | Label, Honey house | Le voyage scellé, à deux faces ; la collection des pots |
-| Le Dé à coudre, le Pot, la Jarre | Thimble, Jar, Crock | Les trois tailles de pot, selon la distance |
-| Le Rucher de Valensole, la Grappe | Valensole Apiary, the Cluster | Le lieu commun des arrivées ; son état par grand froid |
-| La Grande Miellée, le Millésime | The Great Honeyflow, Vintage | Le mois de la floraison ; sa note, commune à tous |
+| La Livrée, le Sceau | Livery, Seal | Un pack aux couleurs d'une maison ; son code à usage unique |
 
-## 15. Ce que chaque système coûte
+### Valensole et les autres
 
-| Système | Pièces touchées | Coût | Tient sans les autres ? |
-|---|---|---|---|
-| Tableau de vol, Bouton du moment | Moteur | Léger | Oui : c'est le noyau |
-| Carnet qui se rejoue, Feuille d'étape | Serveur, moteur | Moyen | Oui : c'est le noyau |
-| Envol et Bulletin de vol | Serveur, appels météo | Moyen | Oui |
-| Pronostic, Buvettes, Salut, Dortoir, Sillage | Serveur | Léger chacun | Oui |
-| Carte postale vivante | Serveur, moteur | Moyen | Demande le rejeu du carnet |
-| Souvenirs et Malle | Serveur, textes | Moyen | Oui |
-| Ruchée, Rucher, Étiquette | Serveur, moteur | Moyen | Oui |
-| Grande Miellée, Pot, Millésime | Serveur, familles d'objets | Léger à moyen | Demande le Rucher |
-| Sceau de cire | Serveur | Léger | Oui |
-| Le Rêve | Moteur, modèles, E9 | Lourd | Oui : il vient en dernier |
-
-## 16. Ce que je contesterais
-
-Rien de ceci n'est contourné dans le document : les règles ci-dessus tiennent avec le cadrage tel
-qu'il est.
-
-| Dans le cadrage | Ma raison | Ce que je propose |
+| Français | Anglais | Ce que c'est |
 |---|---|---|
-| « Plusieurs jours » (§4, déjà marqué « à revoir ») | Faux depuis Lyon en juin : 9 h 17. L'allonger par de longues haltes trahirait « des durées réalistes ». Le séjour au Rucher ne compte pas : il n'a pas de fin | Dire : « de quelques heures à une semaine » |
-| Le serveur garde « point et heure de départ » (§6.4) | E8 montre que ces valeurs suffisent à désigner une commune. Ce qu'on ne garde pas ne fuit pas | Je m'aligne : il les garde, et ne les envoie qu'au joueur et à ses amis (section 6.6). À rouvrir quand OshOEz validera E8 : les oublier un temps après l'arrivée |
-| « Depuis sa position actuelle », « la commune du joueur » (§2, §6.4) | Le jeu ne peut pas le vérifier sans lire la position, ce qu'E8 écarte | Je m'aligne : la règle tient sur la parole du joueur. Les trois règles de la section 9.3 rendent la triche sans intérêt |
-| Le vent entier, sans plafond (§4, décidé par OshOEz) | La vitesse devient une affaire de chance, et E5 montre que l'abeille compense. Près de Lyon, des heures à 5 km/h peuvent lasser | Je ne le conteste pas : j'en fais le cœur (Bulletin, Pronostic, manche à air). Mais il interdit tout classement au temps |
-| « Un numéro secret vaut une seule abeille » (§6.4, choix de Claude) | Après l'arrivée, il ne reste rien à faire avec ce numéro | Un numéro = une ruchée. Conséquence sur une décision d'OshOEz : un numéro perdu fait perdre de plus en plus. Le jeu doit le redire à chaque Envol |
-| Les objets déplacés ne se partagent pas (§3, §4) | Le geste le plus créatif du jeu ne se montre à personne | Plus tard : une carte postale pourrait porter dix objets déplacés, quelques nombres dans le lien, sans monde partagé |
-| « Des données extérieures qui accélèrent l'abeille » (§3, objectif pour plus tard) | Cela heurte le pilier 2 si la donnée récompense l'assiduité | La porte reste ouverte : un terme de plus dans la formule du vent, plafonné, facultatif. Qu'elles nourrissent les stats ne pose aucun problème |
-| Le combat dans un jeu contemplatif (§6.7, décidé par OshOEz) | Deux jeux dans un : le risque est réel | Je ne le conteste pas : je le range dans la nuit. S'il doit se jouer de jour, le ton du voyage est à redéfendre |
+| Le Terminus, la Sortie | The Terminus, the Way Out | Le bout du tube ; la première sortie à l'air libre |
+| Le Vol libre | Free flight | Le pilotage à la main, sur le plateau |
+| Le Rucher de Valensole | Valensole Apiary | Le lieu commun des arrivées |
+| Le Pot, l'Étiquette, la Miellerie | Jar, Label, Honey house | Le miel d'une arrivée ; son voyage ; la collection |
+| La Course au souffle | Blow race | Le mini-jeu du micro |
+| Le Réveil d'avance, le Souffle, la Veilleuse | Early bird, Tailwind, Night light | Les trois formes de boost proposées |
+| L'Essaim, le Sillage | The Swarm, Slipstream | Les amis ; leur trace sur la ligne |
+| Le Tableau d'honneur | Leaderboard | Le classement entre tous |
 
-## 17. Les risques de design
+## 16. Ce que chaque système coûte
 
-Ce qui peut ennuyer :
-
-1. **Le jour, il n'y a « rien à faire ».** C'est voulu, mais le coup d'œil doit être neuf à chaque
-   fois. Si l'écran d'ouverture déçoit, tout le jeu déçoit.
-2. **Le vent de face.** Une étape à 5 km/h pendant six heures est un vrai moment de voyage, ou un
-   ennui : seul un essai le dira.
-3. **L'hiver.** Quinze heures d'arrêt par jour. Les Cinq moments et le Rêve portent tout.
-4. **Les voyages trop courts.** 987 communes du Sud-Est rejoignent la ligne à son dernier point (E8,
-   section 7) : quelques heures de vol, jamais visibles des inconnus.
-5. **L'attente du Rêve.** Le combat vient en dernier dans le plan. D'ici là, la nuit est calme.
-
-Ce qui peut casser le ton contemplatif :
-
-1. **Le Rêve qui déborde sur le jour** : une armure portée en vol, un score affiché dans le tunnel.
-2. **Le Pronostic qui devient un pari**, ou un classement qui s'installe par la petite porte.
-3. **Les souvenirs qui deviennent une liste de corvées**, si les pistes sont trop précises.
-4. **La Grande Miellée vécue comme un événement à ne pas rater.** D'où : un mois entier, et un pot
-   qui se remplit sans le joueur.
-5. **Les Figures et les Saluts en rafale**, qui changeraient le tube en cour de récréation.
-
-## 18. À prototyper en premier
-
-Dans cet ordre. Les deux premiers répondent à la seule question qui compte : a-t-on envie de revenir ?
-
-| # | Essai | Ce qu'on veut savoir | Matière existante |
+| Système | Pièces touchées | Coût | Source |
 |---|---|---|---|
-| 1 | Le Coup d'œil : l'écran d'ouverture | Trente secondes, quatre fois par jour : est-ce que ça suffit, est-ce que ça donne envie ? | L'assemblage de Valensole, les scénarios météo d'E4 |
-| 2 | Une Feuille d'étape et ses Cinq moments | Un instant rejoué à partir de vingt nombres ressemble-t-il à l'instant vécu ? | Le tronçon d'E3 |
-| 3 | Le Bulletin et le Pronostic, sur papier | Devine-t-on à 20 km près ? Est-ce un jeu, ou un tirage au sort ? | Les relevés horaires de 2025 et 2026 (E4) |
-| 4 | Une carte postale vivante | Un lien ouvre-t-il le lieu en moins de 5 secondes sur téléphone ? | Le tronçon d'E3, le poids mesuré |
-| 5 | Le Rêve à trois gestes | Un pouce suffit-il ? La nuit tient-elle la cadence ? | C'est l'exploration E9, déjà prévue |
+| Réveil, Bulletin, Tableau de vol, Bouton du moment | Serveur, moteur | Léger | OshOEz ; Agent |
+| Carnet qui se rejoue, Feuille d'étape, Cinq moments | Serveur, moteur | Moyen | OshOEz ; Agent |
+| Objets au bord du chemin, Malle, tampon | Serveur, moteur | Moyen | OshOEz |
+| Les 175 accessoires à fabriquer | Meshy, code | Lourd | OshOEz (les 200 annoncés) |
+| Combat, premier lot, et nids | Moteur, serveur, E9 | Lourd | OshOEz |
+| Vol libre à Valensole | Moteur, E9 | Lourd | OshOEz |
+| Combat complet | Moteur | Lourd, lot suivant | OshOEz |
+| Course au souffle | Serveur temps réel, micro, E10 | Lourd | OshOEz |
+| Rucher, sœurs, pot, étiquette | Serveur, moteur | Moyen | OshOEz |
+| Pseudo libre, Tableau d'honneur | Serveur, modération | Moyen | OshOEz |
+| Rappels | Serveur, permission | Moyen | À décider |
+| Série de matins, Pronostic, Sillage, Sceau | Serveur | Léger chacun | OshOEz ; Agent |
 
-### Une question pour OshOEz : par quoi commence-t-on ?
+## 17. Les risques
 
-Le cadrage §10 commence par « les derniers kilomètres avant Valensole ». Sur ces kilomètres, il n'y
-a ni nuit, ni étape, ni feuille d'étape : les essais 1 et 2 n'y tiennent pas tels quels. Voici trois
-façons d'essayer « l'envie de revenir » sans toute la ligne. **Ce document ne tranche pas** : c'est
-un choix de plan, qui revient à OshOEz.
+| Risque | Ce qui l'atténue |
+|---|---|
+| **Le matin manqué.** Un joueur qui ne se reconnecte pas ne voyage pas ; un Réveil à midi perd la moitié du jour | Le rappel du lever, le Réveil d'avance, ou la variante de la question 1 |
+| **Le combat en temps réel.** Les nids passent quand le joueur travaille | Ils se rejouent jusqu'au Réveil suivant |
+| **Le vent de face.** Une étape à 5 km/h pendant des heures | Le Bulletin permet d'attendre ; les nids et les objets occupent |
+| **L'annonce des 200.** 175 silhouettes ne peuvent pas tomber tant qu'elles ne sont pas fabriquées | Fabriquer par familles, et n'ouvrir une famille que complète |
+| **Les voyages courts répétés.** Un pot et une Reine par jour depuis le plateau | Aucune règle n'est voulue ; à observer |
+| **Le souffle.** Micro refusé, bruit ambiant, téléphones inégaux | L'exploration E10, la commande au toucher |
+| **Deux commandes de vol.** Le premier lot du combat n'en a pas, Valensole en demande | La question 4 |
+| **Le classement.** Un score de combat se falsifie depuis le téléphone ; la vitesse tient au vent du jour | Classer d'abord ce que le serveur calcule |
 
-| Option | Ce qu'on essaie | Ce que ça coûte | Ce que ça ne dit pas |
-|---|---|---|---|
-| A. Le temps accéléré, sur le tronçon existant | Une journée entière en dix minutes, en boucle sur le kilomètre de Valensole : lever, vol, coucher, feuille d'étape | Le moins : presque tout existe | Si l'on revient vraiment quatre fois par jour. Le vrai temps manque |
-| B. Un voyage fantôme, en vrai temps | Le serveur fait voler une abeille sur toute la ligne, sous la vraie météo, sans paysage : vue tunnel, tableau de vol, carnet, feuille d'étape. Le mode vision ne s'ouvre qu'à Valensole | Un serveur de jeu minimal, et plusieurs jours d'essai | Ce que vaut le rejeu d'un moment ailleurs qu'à Valensole |
-| C. La ligne d'abord, depuis Lyon | Le vrai jeu, sur 232 km | Le plus : la fabrique à l'échelle | Rien, mais tard |
+## 18. Le premier chantier : la ligne depuis Lyon
 
-L'option B s'appuie sur une règle du cadrage §6.4 : sans tronçon prêt, le joueur a la vue tunnel.
+Décidé par OshOEz : la ligne d'abord, depuis Lyon. Cela remplace « les derniers kilomètres avant
+Valensole » du cadrage §10, qui est à mettre à jour.
 
-Le téléphone le plus ancien à viser reste, lui aussi, une question pour OshOEz (passation,
-question 1) : ce document n'y répond pas.
+| Fait | Source |
+|---|---|
+| 232 km en ligne droite ; le tracé réel n'est pas arrêté | Passation |
+| Environ 7 Mo de tronçons, 10 à 14 secondes de fabrique par tronçon | E3 |
+| Les deux trous du LiDAR HD sont entre Paris et Lyon, pas sur ce tronçon | Passation |
+| Une falaise, au km 502 d'E3, soit à environ 120 km de Valensole, demande un relief au pas de 5 m | E3, section 3 |
+| En juin, une abeille réveillée à l'aube arrive le jour même : 9 h 17 de vol | E5 |
+| La ligne compte deux nids et la Reine | Section 8.3 |
 
-## 19. Les décisions à faire valider
+Ce que la ligne permet d'essayer, dans cet ordre (Agent) :
 
-Les plus structurantes d'abord. La recommandation est celle de l'agent.
+| # | Essai | Ce qu'on veut savoir |
+|---|---|---|
+| 1 | Le Réveil et le Coup d'œil, sur un vrai voyage | Revient-on le matin ? Trente secondes dans la journée donnent-elles envie ? |
+| 2 | La Feuille d'étape et la règle des Cinq moments | Les moments choisis sont-ils les bons ? Un instant rejoué ressemble-t-il à l'instant vécu ? |
+| 3 | Un objet au bord du chemin | Le voit-on, le touche-t-on à 25 km/h ? |
+| 4 | Un nid, avec le premier lot du combat | Trois gestes suffisent-ils ? C'est l'exploration E9 |
+| 5 | La course au souffle | C'est l'exploration E10 |
 
-| # | Décision | Recommandation | Section |
-|---|---|---|---|
-| 1 | La direction : A, B ou C | A, « Elle vole sans toi » | 2 |
-| 2 | Le joueur pilote-t-il ? | Non : seul l'Envol change l'heure d'arrivée. Deux choix : maintenant, ou à la prochaine aube | 5.1 |
-| 3 | Après l'arrivée | Elle reste au Rucher, une sœur part ; un numéro = une ruchée | 9.3 |
-| 4 | La lavande hors saison | La vérité : en fleur du 21 juin au 21 juillet | 7.5, 9.5 |
-| 5 | La place du combat | Le Rêve, la nuit seulement | 11.1 |
-| 6 | Les commandes du combat | Trois gestes ; à confirmer par E9 | 11.3 |
-| 7 | Comment s'obtiennent les armures | Une nuit, une pièce, selon les nuits vraies ; Bricolo en perdant | 11.4 |
-| 8 | La progression | Des souvenirs de faits vrais, en neuf familles ; ni monnaie, ni hasard | 8.1 |
-| 9 | La durée et les haltes | Ne pas allonger ; des buvettes de 10 minutes | 7.1, 7.2 |
-| 10 | Entre joueurs | Cartes postales, pas de texte ; pseudo composé | 10 |
-| 11 | La preuve pour la Livrée | Le sceau à usage unique | 8.3 |
-| 12 | Le jeu appelle-t-il le joueur ? | Jamais : ni notification, ni classement | 3.2 |
+Pour voir une nuit et un Réveil dès les premiers essais, un départ l'après-midi suffit : elle se
+pose avant Valensole.
 
-Décisions ajoutées après la relecture du constructeur :
+## 19. Les décisions
 
-| # | Décision | Recommandation | Section |
-|---|---|---|---|
-| 13 | Une nuit manquée est-elle perdue ? | Non : elle se garde, et se rêve plus tard | 11.4 |
-| 14 | Les voyages courts | Aucune distance minimale ; un Envol par jour, un pot à la taille du voyage | 9.2, 9.3 |
-| 15 | L'arrivée par mauvais temps | Le voyage finit au Terminus ; la Sortie attend le vrai temps | 9.1 |
-| 16 | Le niveau du pot | Heures de butinage ÷ heures de jour du mois ; un pot par abeille, pour toujours | 9.5 |
-| 17 | Le lieu de départ | La commune où se trouve le joueur, sur sa parole | 5.1 |
-| 18 | L'étiquette | Deux faces : entière pour les amis, publique pour tous | 9.2 |
-| 19 | Les ajouts à la présence légère | Le Sillage dès le départ ; Salut, Dortoir, Carte épinglée, Pronostic entre amis facultatifs | 10 |
-| 20 | Le contenu du lancement | Les 20 accessoires de départ ; les 5 pilotes en premiers souvenirs s'ils sont validés ; rien d'autre n'est promis | 8.1 |
+### Ce qui est décidé par OshOEz le 2026-12-26
 
-Décisions plus petites :
+Les deux tableaux de la section 1 en font la liste. Trois de ces décisions changent le cadrage, qui
+est à mettre à jour :
 
-| # | Décision | Recommandation | Section |
-|---|---|---|---|
-| 21 | La fiction du tube | Une manche à air | 3.3 |
-| 22 | La définition de la nuit | Du coucher au lever ; crépuscule civil en transition | 7.3 |
-| 23 | Le sommeil | Tête basse, sans paupières | 7.3 |
-| 24 | Les armures hors du rêve | Jamais ; seule une carte postale postée depuis un rêve les montre | 8.2 |
-| 25 | La Reine | La nuit d'arrivée, et à la pleine lune | 11.4 |
-| 26 | La Couronne de lavande | Seulement pour une arrivée en fleur | 9.5 |
-| 27 | Une ruchée s'efface-t-elle un jour ? | Non, jamais d'elle-même ; à faire relire pour le RGPD | 5.6 |
-| 28 | Le Pronostic, les Figures | Oui au premier, ouvert du Réveil à midi ; les secondes peuvent attendre | 5.3, 5.5 |
+1. un numéro secret garde une ruchée, et non une seule abeille (§6.4) ;
+2. le temps réel entre deux joueurs est ouvert pour les mini-jeux (§3) ;
+3. le premier chantier est la ligne depuis Lyon (§10).
 
-Deux questions restent entières à OshOEz, sans recommandation de ce document : par quoi l'on
-commence à construire (section 18), et le téléphone le plus ancien à viser.
+### Les choix de l'agent les plus lourds, à confirmer
+
+| # | Choix | Section |
+|---|---|---|
+| 1 | Les nids : un tous les 100 km, aux mêmes endroits pour tous, la Reine avant le Terminus | 8.3 |
+| 2 | Un nid manqué se rejoue jusqu'au Réveil suivant, puis il est perdu pour ce voyage | 8.4 |
+| 3 | Un objet n'apparaît que sous le regard du joueur : trois par étape au plus | 9.2 |
+| 4 | La règle des Cinq moments : cinq cases, une note par lieu, un départage | 6.5 |
+| 5 | Le vol libre : à toute heure, sur les seuls tronçons fabriqués | 10.2 |
+
+### Les cinq questions qui restent pour OshOEz
+
+**1. Le matin : faut-il se reconnecter pour qu'elle reparte ?**
+
+| Option | Ce que vit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| A. Oui, comme tu l'as dit | Sans lui, elle ne bouge pas. Le voyage dure le temps qu'il lui donne | Léger. Un joueur absent trois jours retrouve son abeille au même endroit |
+| B. Elle repart seule ; se reconnecter le matin donne un bonus | Le voyage avance sans lui. Le matin reste un rendez-vous, par le bonus | Léger. Le bonus est à définir : un objet, un boost |
+
+**2. Quel est le téléphone le plus ancien qui doit faire tourner le jeu ?**
+
+| Option | Ce que cela fixe |
+|---|---|
+| A. Les téléphones de moins de trois ou quatre ans | WebGPU est la base ; le détail mesuré par E1 tient |
+| B. Plus anciens aussi | Le repli WebGL2 devient la base ; il reste à mesurer, avec un appareil Android |
+
+**3. Quelle forme a un boost ?**
+
+| Option | Ce que vit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| A. Le Réveil d'avance | Demain, elle part seule à l'aube | Léger. Ne touche pas à la vitesse |
+| B. Le Souffle | Du vent dans le dos pendant trente minutes | Léger. Change l'heure d'arrivée et le classement |
+| C. La Veilleuse | Trente minutes de vol après le coucher | Léger. Change la règle de la nuit, un soir |
+| D. Les trois | Le gagnant choisit | Trois règles à équilibrer |
+
+**4. Le vol libre de Valensole : avant ou après le combat complet ?**
+
+| Option | Ce que vit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| A. Les commandes de vol d'abord, pour Valensole | Il pilote au plateau dès le premier lot ; le combat complet les reprendra | Les commandes de vol sont à construire en plus du premier lot du combat |
+| B. Le vol libre arrive avec le combat complet | D'ici là, la Sortie se joue seule, jusqu'au Rucher | Rien de plus au premier lot ; Valensole se regarde, ne se pilote pas encore |
+
+**5. Un nid que tu as manqué : que devient-il ?**
+
+| Option | Ce que vit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| A. Il se rejoue jusqu'au lendemain matin | Le joueur du soir combat tous les nids du jour | Léger |
+| B. Il est perdu tout de suite | Le combat ne se joue qu'en direct ; il faut être là | Rien ; « à toute heure » ne tient plus que par l'entraînement |
+| C. Il reste à rejouer sans limite | Rien ne se perd | Léger ; les combats s'accumulent |
+
+Reste aussi, sans urgence : le choix d'un duo de tenues (section 11.5), et la question 4 de la
+passation, sur la publicité et l'abonnement, dont dépend l'accès gratuit à la météo (E4,
+section 3.1).
 
 ### Les points de la section 9 du cadrage
 
 | Point à décider « lors de l'étape des règles » | Réponse |
 |---|---|
 | Ce que le joueur fait : boutons d'action, stats | Sections 5 et 6 |
-| Les accessoires, ceux qui se débloquent en route | Section 8.1 |
-| La preuve d'appartenance pour le pack | Section 8.3 |
-| L'arrivée, et la saison de la lavande | Sections 7.5 et 9 |
-| La définition exacte de la nuit | Section 7.3 |
-| Le combat : contre qui, commandes, armure, gain | Section 11 |
-
-### Les questions ouvertes de la passation
-
-| # | Question | Position de ce document |
-|---|---|---|
-| 2 | Des haltes ? Dire que l'endurance est inventée ? | Des buvettes de 10 minutes ; oui, partout (sections 7.2 et 6.5) |
-| 3 | La nuit commence-t-elle au coucher du soleil ? | Oui (section 7.3) |
-| 4 | Sans publicité ni abonnement ? | Oui : c'est dans l'anti-jeu (section 3.2) |
-| 9 | Comment dort l'abeille ? | Tête basse, sans paupières (section 7.3) |
-| 12, 13, 14 | Le doigt sur un arbre, les nuages, les oiseaux | D'accord avec E7 : les deux gestes ; oui, comme un jouet ; par moments |
-| 16 | Que voit un inconnu du départ ? | Le département au plus, avec les garde-fous d'E8 (section 6.6) |
-| 20 | Contre qui se bat-on ? | L'ordinateur, puis l'abeille d'un ami (section 11.4) |
-| 21 | La preuve d'appartenance | Le Sceau de cire (section 8.3) |
+| Les accessoires, ceux qui se débloquent en route | Section 9 : du butin |
+| La preuve d'appartenance pour le pack | Section 9.5 : le sceau |
+| L'arrivée, et la saison de la lavande | Sections 7.4 et 10 |
+| La définition exacte de la nuit | Section 7.2 |
+| Le combat : contre qui, commandes, armure, gain | Section 8 |
 
 ## 20. Ce qui n'est pas vérifié
 
@@ -982,16 +936,14 @@ n'a été consulté pour l'écrire.
 
 | Sujet | Ce qui n'est pas vérifié |
 |---|---|
-| Les dates de floraison | « Du 21 juin au 21 juillet » est calé sur une phrase de la passation, pas sur une source. La date de la coupe non plus |
-| Les faits d'abeille cités « de mémoire » | La danse frétillante, l'absence de paupières |
-| Les durées | Les tableaux d'E5 sont sans vent, ou avec la moitié du vent : aucune durée n'est recalculée avec le vent entier. Celles depuis Brest sont approximatives |
-| La justesse du Bulletin | Le modèle lisse les pointes de vent : 50,9 km/h mesurés, 38,1 prévus (E4). Personne n'a mesuré l'écart sur une heure d'arrivée, ni la part d'un voyage que couvrent 48 heures de prévision |
-| Le rejeu d'un instant | Qu'une vingtaine de nombres suffisent à retrouver un moment n'est pas essayé. Les oiseaux et les objets déplacés n'y seront pas |
-| Le pot | Les 470 heures de jour du mois sont un calcul approché de l'agent. La part butinable d'un vrai mois de floraison n'est pas mesurée : les relevés de la station de Valensole (E4) le permettraient |
-| L'attente au Terminus | Combien de temps une abeille attendrait en hiver avant 10 °C, sans pluie : non calculé. Un tiers des heures est sous 10 °C à Valensole (E4) |
-| Les nuits | Le nombre de nuits de vent, de pluie et de pleine lune par mois, donc le temps réel pour réunir les armures. La phase de la lune vient d'une bibliothèque qu'E4 recommande sans l'avoir exécutée |
-| Le Rêve | Les trois gestes et la cadence de nuit sur téléphone : tout attend E9 |
-| Les souvenirs | Le rangement des 200 objets en neuf familles est fait sur les titres du catalogue, pas objet par objet. Les 5 pilotes du lot 0 n'ont pas été revus |
-| Les coûts | Les appels météo du Bulletin et du Rucher ; le poids des Cinq moments sur un forfait ; l'affichage du Rucher sur téléphone |
-| Le droit | Le lien d'une carte postale ou d'une étiquette, la conservation sans limite d'une ruchée, le sceau. Aucune lecture juridique |
-| Les rythmes | Les seuils des trois tailles de pot, 100 km par objet de garde-robe, 40 nuits pour les armures, 20 km/h pour une « nuit de vent » : des valeurs de départ |
+| Les Cinq moments | Que la règle choisisse des moments qui plaisent. Que dix jours d'historique suffisent à dire qu'un ciel est rare. Que la nature des bâtiments de la BD TOPO désigne bien les bâtiments remarquables. Tous les seuils de note |
+| Le rejeu d'un instant | Qu'une vingtaine de nombres suffisent à retrouver un moment. Les oiseaux et les objets déplacés n'y seront pas |
+| Le combat | La lecture de « zones d'attaque » et de « combos » est celle de l'agent. Les trois gestes, la cadence sur téléphone, un combat joué pendant que l'abeille avance : tout attend E9 |
+| Le vol libre | Des commandes de vol au pouce, jamais essayées. Méca et Exo, à 1,5 fois l'abeille, dans le tube et au Rucher |
+| Le butin | Qu'un objet se voie et se touche à 25 km/h. Le rangement des 200 objets par familles est fait sur les titres du catalogue. Les 5 pilotes du lot 0 n'ont pas été revus |
+| La course au souffle | Le micro dans un navigateur de téléphone, la reconnaissance d'un souffle, le réglage entre deux appareils, le retard entre deux téléphones : tout attend E10 |
+| Les rappels | Les notifications d'un site sur iPhone : conditions citées de mémoire |
+| Les durées | Les tableaux d'E5 sont sans vent ; aucune durée n'est recalculée avec le vent entier ni avec un Réveil tardif. Celles depuis Brest sont approximatives |
+| Les faits d'abeille cités de mémoire | L'absence de paupières |
+| Le droit | Le pseudo libre, l'étiquette publique, le classement, le micro, la conservation d'une ruchée. Aucune lecture juridique |
+| Les rythmes | Un nid tous les 100 km, trois objets par étape, 100 mètres de course, les trois boosts : des valeurs de départ |
