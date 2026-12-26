@@ -407,7 +407,8 @@ l'agent :
 | Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
-l'agent). Aucune n'est encore mesurée sur téléphone :
+l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières
+sont venues après cette mesure :
 
 | Technique | Usage dans le jeu |
 |---|---|
@@ -420,6 +421,8 @@ l'agent). Aucune n'est encore mesurée sur téléphone :
 | Procedural window mask | Fenêtres et volets dans le shader, sans triangle |
 | Floating origin | Le zéro du monde suit l'abeille par sauts de 30 km, donc à 22 km d'elle au plus |
 | Aerial perspective | Extinction par canal de couleur, à la place du Rayleigh scattering |
+| Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
+| Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
 
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
@@ -435,6 +438,21 @@ technique est une supposition de Claude. Toutes sont « à tester », par l'expl
 | Onde circulaire à la mort du boss | Expanding shockwave ring | Fin de combat |
 | Ennemi coupé en deux, boss en morceaux | Mesh slicing ou modèle prédécoupé, rigid body debris | Armures qui se disloquent |
 | Bords de l'écran rougis | Vignette | Dégât reçu |
+
+Techniques de la mise en scène du combat, seconde passe d'E9 (choix de l'agent). Aucune n'est validée par OshOEz :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Lock-on chase camera | La caméra suit l'abeille de derrière et garde l'adversaire en vue |
+| Side-on melee camera | Au contact, la caméra pivote pour montrer les deux corps de profil |
+| Hit stop | Les corps se figent quelques centièmes de seconde quand un coup touche |
+| Hit flash | L'adversaire touché devient une silhouette blanche, un instant |
+| Knockback | Le coup repousse celui qui le reçoit |
+| Squash and stretch | Le corps s'étire dans l'élan et s'écrase à la retombée |
+| Screen shake | L'image tremble brièvement à l'impact, sans bouger les cercles ni les textes |
+| FOV kick | L'angle de vue s'ouvre d'un coup pendant une ruée, puis revient |
+| Telegraph | L'adversaire tient une pose qui annonce son coup |
+| Directional particle burst | Des éclats partent en cône dans le sens du coup |
 
 Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
 textures, interior mapping.
