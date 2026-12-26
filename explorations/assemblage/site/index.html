@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hyperbzz : l'abeille au-dessus du vrai Valensole</title>
+<meta name="claude:search" content="Essai 3D jetable du jeu Hyperbzz. L'abeille articulée survole un vrai kilomètre de Valensole dessiné à partir des données de l'IGN : relief, lavande, maisons, bois et rivière. On y compare une abeille lisse et une abeille à facettes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4a">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <h1>Hyperbzz <small>assemblage</small></h1>
+  <p id="chip"><b id="chip-engine">…</b> <span id="chip-fps">–</span></p>
+</header>
+
+<p id="hint">Glisse pour tourner, pince pour zoomer, touche un arbre.</p>
+
+<section id="panel" hidden aria-label="Abeille">
+  <fieldset>
+    <legend>Abeille</legend>
+    <label><input type="radio" name="model" value="athlete" checked><span>Athlète</span></label>
+    <label><input type="radio" name="model" value="facettes"><span>Facettes</span></label>
+  </fieldset>
+  <label class="switch"><input type="checkbox" id="flat">Ombrage à facettes sur l'athlète</label>
+  <div class="row">
+    <label class="switch"><input type="checkbox" id="hat">Chapeau</label>
+    <label class="switch"><input type="checkbox" id="boots">Bottes</label>
+  </div>
+  <p id="status" role="status"></p>
+  <details>
+    <summary>Sources des données</summary>
+    <p>Tronçon Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :</p>
+    <ul>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO" target="_blank" rel="noopener">BD TOPO®</a>, IGN, édition du 2026-09-15</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI" target="_blank" rel="noopener">RGE ALTI®</a>, IGN, édition du 2024-02-02 ; horizon extrait le 2026-12-26</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD" target="_blank" rel="noopener">MNH LiDAR HD</a>, IGN, édition du 2025-04-02</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG" target="_blank" rel="noopener">RPG 2025</a>, ASP et IGN, publié le 2026-09-29</li>
+    </ul>
+    <p>Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.</p>
+  </details>
+</section>
+
+<nav aria-label="Commandes">
+  <button id="pause" aria-pressed="false">Pause</button>
+  <button id="toggle-panel" class="main" aria-expanded="false" aria-controls="panel">Abeille</button>
+  <button id="fullscreen">Plein écran</button>
+</nav>
+<p id="credit">Données transformées : IGN (BD TOPO®, RGE ALTI®, LiDAR HD) et RPG (ASP, IGN), Licence Ouverte 2.0</p>
+
+<div id="loading"><p>L'abeille décolle…</p></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
