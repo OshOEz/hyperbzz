@@ -24,11 +24,11 @@ Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et
 les carreaux chargés au fil du vol. Pour l'ouvrir : `npm ci`, puis `npm run dev`. `?page=mesure` ouvre la
 page de mesure ; `?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
 Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
-sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2 seulement.
+sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2, et en WebGPU logiciel par `node outils/capture.mjs --webgpu`.
 
 ### La mesure du moteur
 
-Relevée le 2026-12-26 sur un iPhone (Safari, iOS 18.7), en WebGPU, 390 × 651 × 3, version `8ff9577`, page ouverte
+**Première mesure**, relevée le 2026-12-26 sur un iPhone (Safari, iOS 18.7), en WebGPU, 390 × 651 × 3, version `8ff9577`, page ouverte
 15 min 25 s sans rechargement :
 
 | | 25 km/h | ×20 |
@@ -43,7 +43,7 @@ au-dessus de 50 ms, est manqué 17 fois sur 44 672 à 25 km/h, et une fois à ×
 souvent à ×20 : leur arrivée seule n'explique pas les images longues. Deux suspects, aucun prouvé : les render pipelines
 compilés au premier dessin, et le système.
 
-**Ce qui a changé depuis**, avant le lot 6 :
+**Ce qui a changé ensuite** :
 
 - la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
   qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
@@ -52,13 +52,51 @@ compilés au premier dessin, et le système.
   L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
 - un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
 
-**L'effet sur un téléphone n'est pas encore mesuré.** En WebGL 2, dans un Chromium sans écran, aucun shader ne se compilait déjà
-en vol avant ce changement. Le gain attendu vient donc surtout de l'envoi des tampons, étalé sur plusieurs images. Si la
-prochaine mesure garde ses images longues, chaque ligne du journal dira si un carreau était en préparation (téléchargé, construit,
-compilé ou envoyé à la carte graphique), venait d'apparaître, ou s'il n'y en avait aucun. Une image longue sans carreau ni
-premier dessin oriente vers le système ; un carreau nommé est une piste, pas une preuve.
-« Aucun carreau » n'exclut pas non plus tout travail de carreau : une image qui ne fait que retirer un carreau libère ses
-tampons et refait l'index du relief lointain, et sa ligne dit quand même « aucun carreau ». Ce coût n'est pas mesuré.
+**Deuxième mesure**, le même jour, sur un iPhone (Safari, iOS 18.7), en WebGPU, 390 × 651 × 3, version `e332d17`, page ouverte
+15 min 24 s sans rechargement :
+
+| | 25 km/h | ×20 |
+|---|---|---|
+| Image médiane | 17,0 ms (59 i/s) | 17,0 ms |
+| 95e centile | 18,0 ms (34,0 avant) | 17,0 ms |
+| Plus longue image | 187,0 ms | 58,0 ms |
+| Au-dessus de 50 ms | 20 sur 50 607 | 3 sur 2 587 |
+| Triangles, maximum | 489 893 | 403 510 |
+| Appels de dessin, maximum | 126 | 119 |
+
+**Lecture**, après un vol complet dans un Chromium en WebGPU logiciel, où chaque objet créé sur la carte graphique est noté :
+
+- **Les six images les plus longues, de 121 à 187 ms, vont avec un téléphone tourné trois fois sur le côté, puis redressé.** Le journal
+  annonce des bâtiments au km 312,10 : un téléphone droit n'en voit aucun avant le km 312,66. Les 489 893 triangles ne s'approchent
+  que couché, vers le km 316,42 ; droit, le maximum est de 403 514. C'est une déduction, pas une observation. À chaque changement de taille, la
+  page recrée 90 Mo de textures, et le navigateur fait tourner la sienne : la part de chacun n'est pas connue.
+- **Aucun render pipeline ni shader n'est créé en vol.** Seule la shadow map échappait à la préparation d'un carreau : chaque arbre
+  ou bâtiment y recevait ses objets la première fois que l'abeille en approchait, jusqu'à onze dans une image. C'est peu de chose.
+- **Quatorze images de 51 à 70 ms restent sans explication** : ni carreau, ni objet créé, ni retrait à ces endroits. Le navigateur,
+  le ramasse-miettes (garbage collection) ou le système sont possibles, rien ne le prouve.
+
+**Ce qui a changé depuis :**
+
+- les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image (choix de l'agent) : un carreau détaillé
+  paraît environ une demi-seconde plus tard ;
+- un téléphone qui tourne ne vide plus le canevas qu'une fois, et un changement de taille annoncé deux fois ne coûte rien ;
+- chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
+  créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
+- `node outils/capture.mjs --webgpu` échoue si un pipeline ou un shader est créé pendant que l'image est à l'écran, ou quoi que
+  ce soit quand aucun carreau n'est en route.
+
+**L'effet sur un téléphone n'est pas encore mesuré.** Un temps de rendu long désigne notre code ; une image longue avec des temps
+courts désigne la carte graphique, le navigateur ou le système.
+
+**Le budget de triangles** tient sur un téléphone droit (403 514 pour 450 000), même pendant un changement de niveau. **Il ne tient pas sur
+un téléphone couché**, et n'y a jamais tenu, car le test ne regardait pas cette vue : 495 000 à 529 000 triangles vers le km 313,16, et jusqu'à 165
+appels de dessin pour 150 (calculés). Un écran couché voit jusqu'à 99° de large. Trois issues, OshOEz choisit :
+
+| Issue | Ce que ça coûte |
+|---|---|
+| Laisser ainsi (état actuel, choix de l'agent) | Le budget est dépassé de 10 à 18 % couché ; la médiane de la mesure n'en a pas souffert |
+| Borner la vue à 68° de large, comme sur un ordinateur, et couper les rangs en cellules de 62,5 m | 445 840 triangles et 144 appels : tout tient. Couchée, l'image est plus serrée et l'abeille environ 1,5 fois plus grande |
+| Baisser `fullTiles` ou les distances de détail | Moins de détail au loin, sur tous les écrans |
 
 ### Le voyage et la démonstration
 
@@ -229,11 +267,11 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
-1. refaire la mesure du moteur (page à republier par l'agent) et la laisser ouverte 15 minutes : le vol dure
+1. refaire la mesure du moteur (page à republier par l'agent), téléphone droit du début à la fin, et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
    « Copier les mesures » et les coller ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
-   sans rechargement. **À faire avant le lot 6** ;
+   sans rechargement. **À faire avant le lot 6**. Tourner le téléphone une fois, pendant une autre mesure, dira ce que coûte ce geste ;
 2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
    l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
    l'application Claude ;
