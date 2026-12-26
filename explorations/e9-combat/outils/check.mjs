@@ -1,7 +1,13 @@
 // Self-check of the rhythm, the energy and the flight, without a browser: node outils/check.mjs
+// Then plays whole fights in the page, picture by picture, when CHROMIUM and PLAYWRIGHT are set (see essai.mjs), in the WebGL2 fallback.
 // Then prints what the rules of section 8 give for simulated players.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DEFAULTS, Fight, PLACES, WAVES, timing, touchStats } from '../site/js/rhythm.js';
 import { CEILING, createPilot, pilot, wrap } from '../site/js/pilot.js';
 import { decode, mulberry32 } from '../site/js/tile.js';
@@ -68,3 +74,12 @@ table('Les mêmes, retard compensé de 80 ms', { lag: 80 }, [[80, 70]]);
 table('Tolérance 200 ms', { tolerance: 200 }, players);
 table('Tempo large', { command: 'tempo-large' }, players);
 { const { t, f } = play({}, 100, () => null); console.log(`\nSans un seul toucher : ${(t / 1000).toFixed(0)} s, ${f.misses} cercles, ${f.lost} points perdus`); }
+
+// The page: a whole fight in "duel" and in "fixe", the same beats with and without hit stop, and a camera at rest with "Moins de mouvement".
+if (process.env.CHROMIUM && process.env.PLAYWRIGHT) {
+  const site = fileURLToPath(new URL('../site/', import.meta.url)), types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' }, folder = mkdtempSync(join(tmpdir(), 'e9-'));
+  const server = createServer((q, a) => { const path = new URL(q.url, 'http://x').pathname; try { const body = readFileSync(join(site, path === '/' ? 'index.html' : path)); a.writeHead(200, { 'content-type': types[extname(path) || '.html'] ?? 'application/octet-stream' }).end(body); } catch { a.writeHead(404).end(); } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r)); console.log('\nPage, repli WebGL2 :');
+  const code = await new Promise((r) => spawn(process.execPath, [fileURLToPath(new URL('essai.mjs', import.meta.url)), `http://127.0.0.1:${server.address().port}/`, folder, 'mise'], { stdio: 'inherit' }).on('exit', r));
+  server.close(); rmSync(folder, { recursive: true }); assert.equal(code, 0, 'the page scenario failed'); console.log('ok page');
+} else console.log('\nPage non jouée : CHROMIUM ou PLAYWRIGHT absent.');

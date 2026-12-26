@@ -9,7 +9,7 @@ export function createHud(canvas) {
     resize(width, height, ratio) { w = width; h = height; canvas.width = w * ratio; canvas.height = h * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0); },
     clear() { g.clearRect(0, 0, w, h); },
     /** left: ms before the optimal instant, negative after it. */
-    zone({ kind, armed }, [x, y], left, { shrink, tolerance }, at) {
+    zone({ kind: rule, stage: kind = rule, armed }, [x, y], left, { shrink, tolerance }, at) {
       const r = Math.max(8, ZONE + ((START - ZONE) * left) / shrink), ready = Math.abs(left) <= tolerance, colour = kind === 'dard' ? LILAC : CREAM;
       g.beginPath(); g.arc(x, y, ZONE, 0, 6.2832); g.fillStyle = armed ? '#ffc53d66' : '#2b1d4a59'; g.fill();
       ring(x, y, ZONE, colour, 4, kind === 'dard' ? [9, 7] : []);
@@ -18,6 +18,9 @@ export function createHud(canvas) {
       if (kind === 'dard') { g.moveTo(x, y - 13); g.lineTo(x + 8, y + 9); g.lineTo(x, y + 4); g.lineTo(x - 8, y + 9); g.fill(); } else { g.arc(x - 7, y + 7, 17, -1.35, 0.15); g.stroke(); }
       g.lineCap = 'butt';
     },
+    link([x, y], [a, b], kind) { const d = Math.hypot(a - x, b - y); if (d < ZONE + 30) return; const p = ZONE / d, q = 1 - 26 / d; g.beginPath(); g.moveTo(x + (a - x) * p, y + (b - y) * p); g.lineTo(x + (a - x) * q, y + (b - y) * q); g.globalAlpha = 0.55; g.lineWidth = 2; g.strokeStyle = kind === 'dard' ? LILAC : CREAM; g.stroke(); g.globalAlpha = 1; },
+    /** Speed lines towards the vanishing point, on the edges only. */
+    rush(amount, [x, y]) { g.globalAlpha = 0.75 * amount; g.strokeStyle = CREAM; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 40; i++) { const a = (i + Math.random()) * 0.157, c = Math.cos(a), s = Math.sin(a), edge = Math.min(Math.abs((c < 0 ? x : w - x) / c), Math.abs((s < 0 ? y : h - y) / s)), r = edge * (0.68 + 0.2 * Math.random()); g.moveTo(x + c * r, y + s * r); g.lineTo(x + c * edge, y + s * edge); } g.stroke(); g.globalAlpha = 1; },
     say(text, [x, y], good) { words.push({ text, x, y, good, age: 0 }); },
     tracer(from, to, slash) { lines.push({ from, to, slash, age: 0 }); },
     fade(dt) {

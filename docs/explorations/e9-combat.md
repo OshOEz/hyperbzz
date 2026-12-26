@@ -3,6 +3,8 @@
 Date : 2026-12-26. Statut : essai construit et vérifié sans téléphone ; **à jouer par OshOEz sur un
 téléphone**. Sans cela, aucune des questions de geste n'est tranchée.
 
+Passe 2, le même jour : le duel mis en scène (section 12). Les règles du rythme n'ont pas changé.
+
 Les règles jugées sont celles du
 [document de règles](../superpowers/specs/2026-12-26-hyperbzz-regles-design.md), sections 8 et 10.2.
 Tout ce qui n'est ni une règle ni une mesure est un « choix de l'agent ».
@@ -32,8 +34,14 @@ https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1.
 
 | Capture, 390 × 844 | Ce qu'elle montre |
 |---|---|
-| [combat](../../explorations/e9-combat/captures/combat.jpg) | Deux cercles : le plein pour la lame, le pointillé pour le dard |
-| [reine](../../explorations/e9-combat/captures/reine.jpg) | La Reine, ses zones réparties sur elle |
+| [duel-poursuite](../../explorations/e9-combat/captures/duel-poursuite.jpg) | Duel : la caméra derrière elle, verrouillée sur le frelon |
+| [duel-pivot](../../explorations/e9-combat/captures/duel-pivot.jpg) | Duel : la ruée et le pivot vers le profil, quatre images sur 540 ms |
+| [duel-impact](../../explorations/e9-combat/captures/duel-impact.jpg) | Duel : un coup, à 33, 117 et 200 ms du toucher |
+| [duel-palier](../../explorations/e9-combat/captures/duel-palier.jpg) | Duel : combo de 3, la caméra monte et penche |
+| [duel-mort](../../explorations/e9-combat/captures/duel-mort.jpg) | Duel : un frelon éclate, la caméra passe au suivant |
+| [duel-manque](../../explorations/e9-combat/captures/duel-manque.jpg) | Duel : un coup reçu, elle est projetée en vrille |
+| [combat](../../explorations/e9-combat/captures/combat.jpg) | Mise en scène fixe (passe 1). Deux cercles : le plein pour la lame, le pointillé pour le dard |
+| [reine](../../explorations/e9-combat/captures/reine.jpg) | Mise en scène fixe : la Reine, ses zones réparties sur elle |
 | [couchee](../../explorations/e9-combat/captures/couchee.jpg) | L'énergie à zéro : elle se pose et se couche |
 | [reglages](../../explorations/e9-combat/captures/reglages.jpg) | Le panneau de réglages |
 | [vol-manette](../../explorations/e9-combat/captures/vol-manette.jpg) | La manette, posée sous le pouce |
@@ -52,16 +60,18 @@ trois frelons. Un bouton lance le combat : le tirage des règles (section 8.4) n
 | Combo | 3 : coup double ; 5 : salve ; 10 : coup de grâce | Chaque palier se répète tous les 3, 5 et 10 coups |
 | Énergie | 3 par coup reçu, 50 au plus par combat | Elle se garde d'un combat à l'autre, jusqu'au bouton « Réveil du lendemain » |
 
-**Où toucher** (Agent). Les frelons sont placés en espace caméra : chacun reste sous sa zone, dans la
-moitié basse de l'écran. L'abeille est au-dessus, dégagée. Trois dispositions : pouce gauche, pouce
-droit, les deux. Un toucher compte à 64 pixels du centre ; ailleurs, il est ignoré.
+**Où toucher** (Agent). Les zones sont fixes à l'écran, dans sa moitié basse. Trois dispositions :
+pouce gauche, pouce droit, les deux. Un toucher compte à 64 pixels du centre ; ailleurs, il est ignoré.
+En « Duel », les combattants sont au-dessus des zones, libres dans la scène, et un trait fin relie
+chaque zone au frelon visé. En « Fixe », les frelons sont placés en espace caméra, chacun sous sa zone.
 
 **Un toucher ignoré** (Agent). Avant la moitié du resserrement, un toucher ne compte pas : sinon un
 double appui coûterait un coup.
 
 Techniques : cercles et traceurs sur un **canvas 2D** superposé ; **vignette** sur un coup reçu ;
 **off-axis projection** (`setViewOffset`) pour monter l'abeille ; sons par oscillateurs, dont le tic à
-l'instant optimal. Ni bloom, ni ribbon trail, ni particle system : l'essai juge le geste.
+l'instant optimal. Ni bloom, ni ribbon trail, ni passe de post-traitement. Les techniques du duel, dont
+un **particle system** en un seul `InstancedMesh`, sont en section 12.
 
 ## 4. Le rythme : ce que la simulation montre
 
@@ -153,7 +163,10 @@ Je recommande de garder les trois. Un combat en Tempo large dure environ 70 s, l
   (`outils/essai.mjs`) : un combo de six, un coup trop tôt, un coup trop tard, une victoire, le coucher
   à zéro puis le Réveil, « Sans chrono », « Tempo large », la Reine, les trois pilotages, le relevé.
   Aucune erreur. En 1280 × 800 : une embuscade.
-- **WebGPU**, dans une image hors écran : embuscade et vol libre, aucune erreur.
+- **Le duel, dans le même Chromium, image par image** (`outils/check.mjs` quand `CHROMIUM` et
+  `PLAYWRIGHT` sont donnés) : voir la section 12.4.
+- **WebGPU**, dans une image hors écran : embuscade et vol libre de la passe 1, aucune erreur. Le duel
+  n'a pas été joué sous WebGPU.
 - Rendu : 240 000 à 380 000 triangles et 69 à 93 appels de dessin sur les vues relevées, comme
   « assemblage ». La page pèse 1,6 Mo, plus three.js.
 
@@ -162,8 +175,13 @@ quelques millisecondes obtenus là sont ceux du robot, pas d'un joueur.
 
 ## 9. Défauts restants
 
-- Un frelon proche peut passer devant un frelon lointain quand il arrive.
-- L'abeille frappe d'un petit élan ; elle ne tourne pas autour des frelons, comme le disent les règles.
+- En « Fixe », un frelon proche peut passer devant un frelon lointain quand il arrive, et l'abeille
+  frappe d'un petit élan sans tourner autour des frelons. Le duel répond à ces deux points.
+- En « Duel », pendant la ruée, elle passe devant le frelon et le cache environ 0,2 s.
+- En « Duel », le ventre du frelon et une partie des éclats sortent à droite de l'écran au moment du
+  recul : un écran de 390 pixels de large ne montre pas plus de cinq mètres au contact.
+- En « Duel », le ventre de la Reine déborde du cadre, et les éclats sont petits devant elle.
+- En « Duel », au palier de combo, la vue plonge sur les arbres : les corps, sombres, s'en détachent mal.
 - En vol « Toucher », le repère du lieu se dessine par-dessus l'abeille quand elle y arrive.
 - Elle prend de la hauteur au-dessus d'un arbre au lieu de le contourner.
 
@@ -171,6 +189,10 @@ quelques millisecondes obtenus là sont ceux du robot, pas d'un joueur.
 
 - **Tout ce qui se sent** : le geste, la fatigue du pouce, la lisibilité des cercles en plein soleil,
   le plaisir du combo, le confort des trois pilotages.
+- **Ce que le duel fait au geste** : le mouvement de la caméra peut gêner l'œil sur les cercles, ou
+  donner la nausée. Aucun humain ne l'a essayé.
+- **Le duel en mouvement** : il a été regardé sur des images arrêtées, jamais en temps réel. Le son
+  d'impact n'a pas été écouté.
 - **Le téléphone** : cadence d'images, retard réel du toucher, son (le bouton silencieux d'un iPhone
   peut le couper), Safari, Firefox.
 - **La page chez l'hébergeur** : créée, pas ouverte depuis un téléphone. Le bouton « Copier » y est
@@ -182,3 +204,102 @@ quelques millisecondes obtenus là sont ceux du robot, pas d'un joueur.
 1. **Le relevé de deux combats et de trois parcours** : c'est lui qui tranche la tolérance.
 2. **La durée** : une minute par combat, ou trois ? Je recommande une minute.
 3. **À 50 points perdus** : le combat s'arrête, ou continue sans enjeu ? Je recommande l'arrêt.
+4. **Duel ou fixe ?** Duel montre l'échange, mais l'œil quitte les cercles ; fixe garde l'œil sur eux,
+   mais rien ne tourne. Je recommande le duel, si ta part à moins de 150 ms ne baisse pas entre les deux.
+5. **Battements par passe, 3 à 6 ?** Moins : plus de ruées et de pivots, plus de fatigue visuelle.
+   Plus : un combat plus posé, moins de tours autour du frelon. Je recommande 4.
+6. **Le signe du cercle dit la mise en scène (lame au contact, dard à distance) ou la zone, comme dans
+   les règles ?** La mise en scène : l'image et le signe concordent, mais la règle est à réécrire. La
+   zone : rien à réécrire, mais elle peut frapper au contact sous un signe de dard. Je recommande la
+   mise en scène.
+
+## 12. Passe 2 : le duel mis en scène
+
+Demande d'OshOEz : « ajoute du réalisme » avec « mouvement et caméra autour de l'ennemi, changement
+d'orientation etc. », et « faire réagir les opposants ». Deux vidéos ont servi de référence, pour leurs
+techniques seulement. **Toutes les valeurs de cette section sont des choix de l'agent**, réunies dans
+`DUEL`, en tête de `site/js/duel.js`, sauf les durées de réaction, écrites là où elles servent.
+
+Trois réglages sur la page : « Mise en scène » (Duel par défaut, Fixe pour comparer avec la passe 1),
+« Battements par passe » (4, de 3 à 6) et « Moins de mouvement ».
+
+Une longueur de corps vaut 1,5 m ; un frelon fait 1,9 m de haut et environ 1 m de large.
+
+### 12.1 Ce qui a changé
+
+**Deux horloges.** Celle du rythme ne s'arrête jamais. Les corps suivent la leur : un hit stop la
+retient, puis elle rattrape son retard. Aucun effet ne peut donc décaler un battement.
+
+**La caméra** : un seul mouvement continu, sans coupe.
+
+| Technique | Valeur retenue (choix de l'agent) | Écart avec la consigne, et pourquoi |
+|---|---|---|
+| **Lock-on chase camera** | 6,6 m derrière elle (4,4 longueurs), visée sur le frelon, plongée de 10° ; elle vers 20 % de la largeur | Un peu plus loin que 3,5–4 : en portrait, à 3,5 longueurs, elle sort de l'image ; à 4, le bord la coupe plus souvent |
+| **Strafe** | 11 à 29 °/s, sens inversé toutes les 1,5 à 2 s, ondulation de 0,4 m, roulis de 17 à 40° | – |
+| **Dash** | De 7 à 2,6 m du frelon (4,7 à 1,7 longueurs), 400 ms | Départ plus près que 10 longueurs : à 15 m, le frelon ne se lit plus en portrait |
+| **FOV kick** | Taille apparente −30 % en 300 ms, retour en 450 ms, lignes de vitesse sur le canvas 2D | – |
+| **Side-on melee camera** | Pivot de 75° en 300 ms, à 10 m, fini 130 ms avant le battement. Si le cercle arrive tard, le pivot finit au plus tard sur le battement | Pointe mesurée à environ 410 °/s |
+| Orbite au contact | 25 °/s | – |
+| Dégagement | 450 ms ; la caméra revient en 300 ms, de l'autre côté | 350 ms dans la consigne : le bord de l'image la coupait en deux |
+| Palier de combo (3, 5, 10, puis tous les 5) | Plongée de 39°, roulis de 15°, environ 1,1 s en tout | À distance : plongée de 17° et roulis de 6° seulement, sinon le roulis la sort de l'image |
+| Frelon suivant | 250 °/s au plus, 450 ms au moins | – |
+
+**Le battement.** Une passe de 4 battements au contact, puis 3 au dard, à distance : la consigne ne
+fixait pas ce second nombre. Le signe du cercle suit la mise en scène, pas la zone (question 6). Le
+frelon annonce son coup par une pose tenue (**telegraph**), buste en arrière de 13°. Elle recule de
+0,4 m en 250 ms (**anticipation**), puis se fend de 1,05 m, et non 1,25 : au-delà, elle entre dans le
+corps du frelon.
+
+**Le frelon reçoit un coup.**
+
+| Technique | Valeur retenue (choix de l'agent) |
+|---|---|
+| **Hit stop** | 50 ms ; 100 ms quand le combo est un multiple de 3 ou de 5 |
+| **Hit flash** | Silhouette blanche unie, pendant le hit stop et 80 ms de plus |
+| Son d'impact | Bruit filtré de 60 à 90 ms et oscillateur grave, à l'instant du toucher |
+| **Directional particle burst** | 14 éclats, 20 sur un palier ; cône de 40°, 600 ms, du jaune au rouge |
+| **Knockback** | 0,9 m, 1,4 m sur un palier ; aller en 60 ms, 450 ms en tout, inclinaison de 9° |
+| **Squash and stretch** | +9 % et −12 % en vol ; −17 % et +16 % pendant 35 ms à la retombée |
+| **Recoil** de l'abeille | 0,6 m en 90 ms, retour en 260 ms |
+| **Screen shake** | 0,7 % de la largeur pendant 130 ms ; 1,1 % et 200 ms sur un palier. Ni les cercles ni les textes ne bougent |
+| Lumière d'impact | Couleur émissive orangée des deux corps, **additive billboard** au contact, exposition +7 %, éteintes en 350 ms environ. Pas de lampe : elle coûterait un calcul sur tout le décor |
+
+**Il frappe.** Un toucher manqué au contact : coup en 200 ms, elle est projetée à 7 m en 650 ms, avec
+une vrille, et la passe est rompue. À distance : il fonce sur elle, elle recule de 1,2 m. Vignette rouge
+et screen shake dans les deux cas.
+
+**Il meurt.** Hit stop de 180 ms, gonflement à 1,3 fois, puis 35 morceaux de ses couleurs et
+18 étincelles, 600 à 900 ms.
+
+**Les autres frelons** tiennent à 12–15 m, derrière le duel, face à elle.
+
+**« Moins de mouvement »**, coché d'office si le téléphone demande moins d'animations : ni screen shake,
+ni FOV kick, ni lignes de vitesse, ni roulis de caméra ; pivots de 600 ms. L'éclair blanc reste, limité
+au corps touché : 2,4 par seconde au plus avec les réglages de départ, sous le seuil de trois éclairs par seconde des règles
+d'accessibilité du web.
+
+### 12.2 Ce qui est écarté
+
+- **Radial motion blur** : il demande une passe de post-traitement sur toute l'image, trop chère sur un
+  téléphone. Les lignes de vitesse tiennent ce rôle.
+- **Ribbon trail** de la lame : la consigne ne le demande pas ; l'arc de la passe 1 reste, au contact.
+
+### 12.3 Ce que cela coûte
+
+Un combat entier, une image sur cent relevée, en 390 × 844, repli WebGL2 : 95 appels de dessin et
+350 000 triangles au plus en « Duel », 97 et 345 000 en « Fixe ». Le calcul de la scène prend moins de
+0,2 ms par image sur la machine d'essai dans les deux cas. Le téléphone n'est pas mesuré.
+
+### 12.4 Ce qui est vérifié
+
+Par `outils/check.mjs`, **en repli WebGL2 seulement** : ce Chromium n'a pas d'adaptateur WebGPU. Le
+combat est joué par un doigt simulé, une image toutes les 16,7 ms, sans dépendre de la machine.
+
+- Un combat entier en « Duel » et en « Fixe », sans faute puis avec 15 % de cercles manqués, la Reine et
+  « Tempo large » : aucune erreur de console.
+- Les mêmes cercles, aux mêmes instants, avec les mêmes écarts et le même score dans quatre cas : fixe,
+  duel, duel sans hit stop, duel avec « Moins de mouvement ». Le hit stop retient pourtant les corps
+  jusqu'à 181 ms.
+- Avec « Moins de mouvement », roulis et secousse restent à 0 et le champ de vision à 60°.
+- L'abeille ne sort jamais de l'image, et il y a autant de frelons à l'écran que dans les règles.
+- `rhythm.js` n'est pas modifié. Les tableaux de la section 4 ressortent identiques.

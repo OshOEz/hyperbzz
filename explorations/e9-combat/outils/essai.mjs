@@ -21,20 +21,73 @@ async function open(width = 390, height = 844) {
     tap: async (x, y) => { await send('touchStart', [[x, y]]); await send('touchEnd', []); },
     drag: async (from, to, hold = 0) => { await send('touchStart', [from]); for (let i = 1; i <= 8; i++) await send('touchMove', [from.map((v, k) => v + ((to[k] - v) * i) / 8)]); await page.waitForTimeout(hold); },
     set: (values) => page.evaluate((v) => { for (const [k, x] of Object.entries(v)) (k in essai.rules ? essai.rules : k in essai.options ? essai.options : essai.state)[k] = x; }, values),
-light: (on = true) => page.evaluate((skip) => { const r = essai.renderer; r.draw ??= r.render; r.render = skip ? () => {} : r.draw; }, on), // no 3D picture during the timed runs: here it takes 0.4 s, on a phone 0.016 s
+    light: (on = true) => page.evaluate((skip) => { const r = essai.renderer; r.draw ??= r.render; r.render = skip ? () => {} : r.draw; }, on), // no 3D picture during the timed runs: here it takes 0.4 s, on a phone 0.016 s
     click: (id) => page.tap(`#${id}`),
   };
 }
 /** Touches the oldest circle `delay` ms after its best moment, `times` times. */
 async function strike(p, delay, times) {
   for (let i = 0; i < times; i++) {
-    const at = await p.page.waitForFunction(({ delay, seen }) => { const f = essai.state.fight; if (!f || f.outcome) return 'fini'; const z = essai.aimed && !seen.includes(essai.aimed.at) ? essai.aimed : f.zones.filter((q) => !seen.includes(q.at)).sort((a, b) => a.at - b.at)[0]; essai.aimed = z; const left = z && z.at + delay - (essai.state.clock + performance.now() - essai.state.last); return z && left < 25 ? [...essai.slot(z.place), z.at] : null; }, { delay, seen: strike.seen ?? [] }, { polling: 4, timeout: 90000 }).then((h) => h.jsonValue());
+    const at = await p.page.waitForFunction(({ delay, seen }) => { const f = essai.state.fight; if (!f || f.outcome) return 'fini'; const z = essai.aimed && !seen.includes(essai.aimed.at) ? essai.aimed : f.zones.filter((q) => !seen.includes(q.at)).sort((a, b) => a.at - b.at)[0]; essai.aimed = z; const left = z && z.at + delay - (essai.state.clock + performance.now() - essai.state.last); return z && left < 25 && left > -40 ? [...essai.slot(z.place), z.at] : null; }, { delay, seen: strike.seen ?? [] }, { polling: 4, timeout: 90000 }).then((h) => h.jsonValue());
     if (at === 'fini') return; (strike.seen ??= []).push(at[2]); await p.tap(at[0], at[1]);
   }
 }
 const fightOf = (p) => p.page.evaluate(() => { const f = essai.fights.at(-1).fight; return { outcome: f.outcome, hits: f.hits, misses: f.misses, best: f.best, energy: f.energy, combo: f.combo, log: f.log.map((q) => [q.result, q.err && Math.round(q.err), q.px, +(q.handler ?? 0).toFixed(1)]) }; });
 
+/** Runs inside the page: the loop is stopped and pictures are asked for one by one, 16.7 ms apart, so nothing depends on the speed of this machine. */
+const STEPPER = () => {
+  const E = essai, r = E.renderer; r.setAnimationLoop(null); r.draw ??= r.render; const mute = (on) => { r.render = on ? () => {} : r.draw; };
+  const random = (n) => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const plan = new Map(); let hand = random(5), miss = 0;
+  /** One picture, after the simulated finger has done what it had to do. */
+  E.step = (gap = 1000 / 60) => { const f = E.state.fight; for (const z of f && !f.outcome ? [...f.zones] : []) { if (!plan.has(z)) plan.set(z, hand() < miss ? null : (hand() - 0.5) * 160); const e = plan.get(z); if (e !== null && f.zones.includes(z) && E.state.clock >= z.at + e) f.tap(z.at + e, z.place); } E.advance(gap); };
+  E.begin = (values, misses = 0) => { miss = misses; hand = random(5); plan.clear(); E.state.rnd = random(11); E.state.energy = 100; for (const [k, v] of Object.entries(values)) (k in E.rules ? E.rules : E.options)[k] = v; mute(true); E.startFight(); return E.state.fight; };
+  E.show = () => { mute(false); E.advance(0.001); mute(true); };
+  E.whole = (values, misses) => { // a fight from end to end, and what the staging did meanwhile
+    const f = E.begin(values, misses), out = { phases: {}, roll: 0, jolt: 0, fov: 0, late: 0, casting: 0, turn: 0, bad: 0, lost: 0 }, at = new E.THREE.Vector3(); let last = null, before = 0;
+    for (let i = 0; i < 60 * 120 && !f.outcome; i++) {
+      E.step(); if (i % 400 === 0) E.show(); const s = E.duel.state; if (!s) continue; const name = s.phase.name; if (name !== last) { out.phases[name] = (out.phases[name] ?? 0) + 1; last = name; }
+      out.roll = Math.max(out.roll, Math.abs(s.roll)); out.jolt = Math.max(out.jolt, s.jolt); out.fov = Math.max(out.fov, s.fov); out.late = Math.max(out.late, s.lag); if (s.cast.size !== f.foes.length && !f.foes.some((q) => !s.cast.has(q.id))) out.casting++;
+      if (![...E.camera.position.toArray(), ...E.bee.group.position.toArray(), s.psi].every(Number.isFinite)) out.bad++; if (Math.abs(at.copy(E.bee.group.position).project(E.camera).x) > 1) out.lost++; if (i > 90) out.turn = Math.max(out.turn, Math.abs(Math.atan2(Math.sin(s.psi - before), Math.cos(s.psi - before))) * 60 * 57.3); before = s.psi;
+    }
+    return { ...out, outcome: f.outcome, hits: f.hits, misses: f.misses, best: f.best, score: f.score, energy: f.energy, seconds: Math.round(f.t / 100) / 10, beats: f.log.map((q) => [Math.round(q.at * 1000) / 1000, q.place, q.err === null ? null : Math.round(q.err * 1000) / 1000]) };
+  };
+};
+const clean = () => { const bad = log.filter((l) => /^(error|pageerror|requestfailed)/.test(l)); assert.equal(bad.length, 0, bad.join('\n')); };
+const brief = ({ beats, ...rest }) => JSON.stringify({ ...rest, late: Math.round(rest.late), turn: Math.round(rest.turn), roll: +rest.roll.toFixed(3), fov: +rest.fov.toFixed(1), jolt: +rest.jolt.toFixed(1), cercles: beats.length });
+
 const SCENARIOS = {
+  /** The five captures of the duel, each stopped on its picture. Several pictures make one strip. */
+  async duel(p) {
+    await p.page.evaluate(STEPPER); let n = 0; const begin = (v = {}, misses = 0) => p.page.evaluate(([v, m]) => { essai.begin(v, m); }, [v, misses]);
+    const until = (test, more = 0) => p.page.evaluate(([test, more]) => { const f = essai.state.fight, ok = new Function('s', 'f', 'E', `return ${test}`); for (let i = 0; i < 6000 && !ok(essai.duel.state, f, essai); i++) essai.step(); const to = essai.state.clock + more; while (essai.state.clock < to - 1) essai.step(); return [essai.duel.state.phase.name, Math.round(essai.state.clock), essai.info]; }, [test, more]);
+    const snap = async () => { await p.page.evaluate(() => essai.show()); return (await p.page.screenshot({ type: 'jpeg', quality: 80 })).toString('base64'); };
+    const save = async (name, shots) => { const q = await browser.newPage({ viewport: { width: 390 * shots.length, height: 844 } }); await q.setContent(`<body style="margin:0;display:flex">${shots.map((s) => `<img width=390 src="data:image/jpeg;base64,${s}">`).join('')}`); await q.waitForTimeout(200); await q.screenshot({ path: `${folder}/${name}.jpg`, type: 'jpeg', quality: 80 }); await q.close(); console.log(name, ++n); };
+    await begin(); await until('f.zones.length === 1'); await until('s.phase.name === "dash"'); let strip = [await snap()]; for (const ms of [250, 140, 150]) { await until('true', ms); strip.push(await snap()); } await save('duel-pivot', strip);
+    console.log(await until('f.hits === 1', 33)); strip = [await snap()]; for (const ms of [83, 83]) { await until('true', ms); strip.push(await snap()); } await save('duel-impact', strip);
+    console.log(await until('f.combo === 3', 330)); await save('duel-palier', [await snap()]);
+    console.log(await until('s.phase.name === "lock" && s.d > 6.8 && !s.carry && f.zones.length === 2 && !s.up')); await save('duel-poursuite', [await snap()]);
+    console.log(await until('s.target?.die')); strip = [await snap()]; await until('E.duel.sparks.count > 45', 60); strip.push(await snap()); await until('true', 260); strip.push(await snap()); await save('duel-mort', strip);
+    await p.page.waitForTimeout(100); await begin({}, 1); await until('s.phase.name === "thrown"', 180); await save('duel-manque', [await snap()]); clean();
+  },
+  /** A strip of pictures `every` ms, to look at the choreography: FILM="from count every" in ms. */
+  async film(p) {
+    const [from, count, every] = (process.env.FILM ?? '2600 12 100').split(' ').map(Number); await p.page.evaluate(STEPPER); await p.page.evaluate(([v, m]) => essai.begin(v, m), [JSON.parse(process.env.RULES ?? '{}'), +(process.env.MISSES ?? 0)]);
+    await p.page.evaluate((ms) => { while (essai.state.clock < ms) essai.step(); }, from);
+    for (let i = 0; i < count; i++) { await p.page.evaluate(() => essai.show()); await p.page.screenshot({ path: `${folder}/film-${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 70 }); await p.page.evaluate((ms) => { const to = essai.state.clock + ms; while (essai.state.clock < to - 1) essai.step(); }, every); }
+  },
+  /** Whole fights, picture by picture: same beats whatever the staging, no error, and a camera at rest with "Moins de mouvement". */
+  async mise(p) {
+    await p.page.evaluate(STEPPER); const run = async (name, values, misses) => { const o = await p.page.evaluate(([v, m]) => essai.whole(v, m), [values, misses]); console.log(name, brief(o)); await p.page.waitForTimeout(1100); assert.equal(o.bad, 0, 'a position is not a number'); assert.equal(o.casting, 0, 'as many hornets on screen as in the rules'); assert.equal(o.lost, 0, 'the bee has left the picture'); return o; };
+    for (const misses of [0, 0.15]) {
+      const fixe = await run('fixe', { staging: 'fixe', calm: false }, misses), duel = await run('duel', { staging: 'duel', calm: false }, misses), calm = await run('duel, moins de mouvement', { staging: 'duel', calm: true }, misses), { stop, bigStop, deathStop } = await p.page.evaluate(() => { const d = { ...essai.DUEL }; Object.assign(essai.DUEL, { stop: 0, bigStop: 0, deathStop: 0 }); return d; });
+      const bare = await run('duel, sans hit stop', { staging: 'duel', calm: false }, misses); await p.page.evaluate((v) => Object.assign(essai.DUEL, v), { stop, bigStop, deathStop });
+      for (const o of [duel, calm, bare]) { assert.deepEqual(o.beats, fixe.beats, 'a beat has moved'); for (const k of ['outcome', 'hits', 'misses', 'best', 'score', 'energy', 'seconds']) assert.equal(o[k], fixe[k], k); }
+      assert.ok(duel.late > 90 && bare.late === 0, 'the bodies must have been held, and only by the hit stop'); assert.ok(duel.phases.dash >= 3 && duel.phases.melee >= 3 && duel.phases.leave >= 1, 'passes must have been played');
+      assert.ok(duel.roll > 0.2 && duel.jolt > 2 && duel.fov > 75, 'roll, shake and FOV kick at work'); assert.deepEqual([calm.roll, calm.jolt, Math.round(calm.fov * 100)], [0, 0, 6000], 'nothing of them with less movement');
+    }
+    await run('Reine', { staging: 'duel', calm: false, foe: 'reine' }, 0.1); await run('Tempo large', { staging: 'duel', foe: 'frelons', command: 'tempo-large' }, 0.05); clean();
+  },
   async apercu(p) { await p.shot('accueil'); await p.click('toggle-panel'); await p.page.waitForTimeout(1500); await p.shot('reglages'); console.log('largeur', await p.page.evaluate(() => [document.documentElement.scrollWidth, document.querySelector('#panel').scrollWidth, essai.info])); await p.click('toggle-panel');
     await p.set({ first: 2500, last: 2500 }); await p.click('go'); await p.page.waitForFunction(() => essai.state.fight?.zones.length === 2, null, { timeout: 60000 }); await p.page.waitForTimeout(500); await p.shot('combat'); console.log('combat', await p.page.evaluate(() => essai.info)); },
   async coups(p) { await p.light(); await p.set({ tolerance: 250, first: 1600, last: 1600 }); await p.click('go'); await strike(p, 0, 6); let f = await fightOf(p); console.log('réussis', JSON.stringify(f)); await p.shot('combo'); assert.ok(f.best >= 5 && f.energy === 100, 'a combo of five');
@@ -74,7 +127,7 @@ const SCENARIOS = {
 };
 let bad = 0;
 for (const [name, run] of Object.entries(SCENARIOS)) {
-  if (only.length && !only.includes(name)) continue; strike.seen = [];
+  if (only.length ? !only.includes(name) : name === 'film') continue; strike.seen = [];
   const p = name === 'bureau' ? null : await open(); try { await run(p); console.log(`ok ${name}`); } catch (e) { bad++; console.log(`RATÉ ${name}: ${e.message}`); await p?.shot(`rate-${name}`).catch(() => {}); } await p?.page.close();
 }
 console.log([...new Set(log)].join('\n') || 'console: clean'); await browser.close(); process.exit(bad ? 1 : 0);
