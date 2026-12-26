@@ -17,6 +17,7 @@
   "bench.over": "Au-dessus de 50 ms",
   "bench.triangles": "Triangles, maximum",
   "bench.calls": "Appels de dessin, maximum",
+  "bench.peak": "{count} (km\u00a0{km}, {size})",
   "bench.ms": "{value} ms",
   "bench.rate": "{value} ms ({rate} i/s)",
   "bench.open": "Page ouverte depuis {minutes} min {seconds} s",

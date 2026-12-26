@@ -81,14 +81,16 @@ function countAsked(): { pipelines: number; bytes: number } {
   return asked;
 }
 
-type Run = { speed: number; times: FrameTimes; triangles: number; drawCalls: number };
+/** The highest count of a flight, with the place and the size of the picture that had it. */
+type Peak = { count: number; km: number; size: string };
+type Run = { speed: number; times: FrameTimes; triangles: Peak; drawCalls: Peak };
 const SETTLE = 2; // seconds after the tiles are there, before counting (choix de l'agent): the first pictures are not the flight
 const BACK = 2000; // milliseconds after a return from the background during which a long frame is marked as such (choix de l'agent)
 
 /** `from`: metres to skip at the start, for the captures. */
 export function createBench(texts: Texts, line: Line, from: number): Director {
   const language = document.documentElement.lang, number = (v: number, digits = 0) => v.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const runs: Run[] = [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: 0, drawCalls: 0 }));
+  const noPeak = (): Peak => ({ count: 0, km: 0, size: '' }), runs: Run[] = [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: noPeak(), drawCalls: noPeak() }));
   let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0, began = 0, returned = -Infinity;
   const log = new LongFrames(), asked = countAsked();
   let made = { ...asked };
@@ -109,14 +111,15 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
   });
 
   const ms = (v: number) => t(texts, 'bench.ms', { value: number(v, 1) });
+  const peak = ({ count, km, size }: Peak) => (count ? t(texts, 'bench.peak', { count: number(count), km: number(km, 2), size }) : '–');
   const rows = (): string[][] => [
     ['', ...runs.map(r => t(texts, r.speed === 1 ? 'bench.slow' : 'bench.fast'))],
     [t(texts, 'bench.median'), ...runs.map(({ times }) => (times.count ? t(texts, 'bench.rate', { value: number(times.quantile(0.5), 1), rate: number(1000 / times.quantile(0.5)) }) : '–'))],
     [t(texts, 'bench.p95'), ...runs.map(({ times }) => (times.count ? ms(times.quantile(0.95)) : '–'))],
     [t(texts, 'bench.longest'), ...runs.map(({ times }) => (times.count ? ms(times.longest) : '–'))],
     [t(texts, 'bench.over'), ...runs.map(({ times }) => (times.count ? `${number(times.slow)} / ${number(times.count)}` : '–'))],
-    [t(texts, 'bench.triangles'), ...runs.map(r => (r.triangles ? number(r.triangles) : '–'))],
-    [t(texts, 'bench.calls'), ...runs.map(r => (r.drawCalls ? number(r.drawCalls) : '–'))],
+    [t(texts, 'bench.triangles'), ...runs.map(r => peak(r.triangles))],
+    [t(texts, 'bench.calls'), ...runs.map(r => peak(r.drawCalls))],
   ];
   const progress = () => (now === runs.length ? t(texts, 'bench.done') : t(texts, settled < SETTLE ? 'bench.loading' : now ? 'bench.flyingFast' : 'bench.flying', { km: number(flown / 1000, 1), total: LAST_KILOMETRES / 1000 }));
   const facts = () => {
@@ -182,7 +185,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
       else if (measured && counts) {
         const run = runs[now];
         run.times.push(seconds * 1000);
-        run.triangles = Math.max(run.triangles, info.triangles); run.drawCalls = Math.max(run.drawCalls, info.drawCalls);
+        for (const count of ['triangles', 'drawCalls'] as const) if (info[count] > run[count].count) run[count] = { count: info[count], km, size: `${innerWidth}\u00a0×\u00a0${innerHeight}` };
       }
       if (now < runs.length && time - written > 1000) { written = time; write(); } // once finished the page stays still, or it could not be selected
     },

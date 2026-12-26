@@ -37,7 +37,7 @@ async function open(screen, from) {
     globalThis.late = 0;
     WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden) globalThis.late++; return link.call(this, program); };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
-    // Each loop has exactly one request waiting: `waiting.size` is the number of loops alive. `asleep` holds them all, as a locked phone does.
+    // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
     let last = 0;
     globalThis.requestAnimationFrame = (draw) => {
@@ -63,7 +63,7 @@ async function open(screen, from) {
 }
 /** Runs in the page, before it. Every picture is half a second after the last one: a flight then has the same pictures on any machine. */
 function watchWebGPU() {
-  const STEP = 500, context = GPUCanvasContext.prototype, asked = globalThis.asked = { pictures: 0, shaders: [], idle: [], emptied: 0 };
+  const STEP = 500, context = GPUCanvasContext.prototype, asked = globalThis.asked = { pictures: 0, checked: 0, shaders: [], idle: [], emptied: 0 };
   let ours = false, frame = [];
   // Presenting a canvas kills the software GPU process, although WebGPU works: the page draws into an ordinary texture instead.
   context.configure = function (settings) { this.settings = settings; };
@@ -97,7 +97,7 @@ function watchWebGPU() {
     if (known.has(draw)) { // the loop asks for the same function every time, a tile being compiled for a new one
       // Everything since the last picture, when no tile was on its way before nor after: nothing had to be created.
       const ready = stage()?.dataset.tiles === 'ready';
-      if (idle && ready && !asked.turning) asked.idle.push(...frame);
+      if (idle && ready && !asked.turning) { asked.checked++; asked.idle.push(...frame); }
       idle = ready; frame = []; time += STEP; asked.pictures++;
     }
     known.add(draw);
@@ -139,7 +139,9 @@ if (options['perte-gpu']) {
     await page.waitForFunction(() => globalThis.card !== globalThis.lost, null, { timeout: 30_000 }).catch(() => problems.push(`no new engine after the ${time} loss`));
     await ready(page);
   }
-  const loops = await page.evaluate(() => globalThis.waiting.size);
+  // three.js asks for frames of its own while it compiles, to pause or to poll a shader. They come and go, a loop always has its
+  // request waiting: the smallest of several counts is the number of loops.
+  const loops = await page.evaluate(async () => { let least = Infinity; for (let i = 0; i < 40; i++) { least = Math.min(least, waiting.size); await new Promise((done) => setTimeout(done, 100)); } return least; });
   if (loops !== 1) problems.push(`after two losses, ${loops} animation loops are alive`);
   await checkShaders(page, 'perte-gpu');
   const seen = await colours(page);
@@ -188,10 +190,11 @@ if (options['perte-gpu']) {
   writeFileSync(`${folder}webgpu.png`, Buffer.from(picture, 'base64'));
   if (await colours(page, picture) < 8) problems.push('webgpu: the picture is empty');
   await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 900_000 }).catch(() => problems.push('webgpu: the measure never ended'));
-  const { shaders, idle, pictures } = await page.evaluate(() => asked);
+  const { shaders, idle, pictures, checked } = await page.evaluate(() => asked);
   if (shaders.length) problems.push(`webgpu: compiled while the picture is on show: ${several(shaders)}`);
   if (idle.length) problems.push(`webgpu: created while no tile was on its way: ${several(idle)}`);
-  console.log(`webgpu: ${pictures} pictures, ${shaders.length} shader(s) or pipeline(s) and ${idle.length} other object(s) out of place |`, await state.innerText(), '|', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+  if (checked < 50) problems.push(`webgpu: no tile was on its way in ${checked} of ${pictures} pictures only: the other objects were hardly checked`);
+  console.log(`webgpu: ${shaders.length} shader(s) or pipeline(s) out of place in ${pictures} pictures, ${idle.length} other object(s) in the ${checked} with no tile on its way |`, await state.innerText(), '|', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('#demo div').innerText();
@@ -235,6 +238,8 @@ if (options['perte-gpu']) {
     await page.waitForFunction(() => /terminée/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 400_000 }).catch(() => problems.push('the measure never ended'));
     const rows = (await list.allInnerTexts()).filter((text) => /, km /.test(text));
     if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) problems.push(`the list of long frames is not complete: ${rows.join(' / ')}`);
+    const peaks = (await page.locator('#bench tr').allInnerTexts()).filter((text) => /maximum/.test(text));
+    if (peaks.length !== 2 || !peaks.every((text) => text.match(/\(km\s31\d,\d\d, 390\s×\s844\)/g)?.length === 2)) problems.push(`the maxima do not say where they were met: ${peaks.join(' / ')}`);
     await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
     await checkShaders(page, 'mesure-fin');
     console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
