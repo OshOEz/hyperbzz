@@ -102,9 +102,12 @@ const load = (url) => {
   return cache.get(url);
 };
 
+/** Most accessories only ship with their texture: they keep it in the "faces" look. */
+const variantFor = ({ variantes }, rendu) => (rendu === 'faces' && variantes.faces) || variantes.texture;
+
 /** Loads one entry of modeles.json in a given look; the look changes the file ("faces") or only the material. */
 async function loadEntry(entry, rendu) {
-  const variant = entry.variantes[rendu === 'faces' ? 'faces' : 'texture'];
+  const variant = variantFor(entry, rendu);
   const root = (await load(`modeles/${variant.fichier}`)).clone();
   root.traverse(({ material }) => {
     if (!material) return;
@@ -311,7 +314,7 @@ function placeAnchors() {
     if (!mount) continue;
     const own = accessorySettings(mount.name);
     pose(mount, own);
-    mount.scale.setScalar(own.echelle);
+    mount.scale.fromArray(own.etirement ?? [1, 1, 1]).multiplyScalar(own.echelle); // clothes may need a stretch to follow the body
   }
   marker.removeFromParent();
   if (state.onglet !== 'ancres') return;
@@ -408,7 +411,7 @@ const WING_SLIDERS = [
 ];
 
 function drawPanel() {
-  const { model } = state, variant = model.variantes[state.rendu === 'faces' ? 'faces' : 'texture'];
+  const { model } = state, variant = variantFor(model, state.rendu);
   $('modele').value = model.id;
   press($('rendu'), 'rendu', state.rendu);
   press($('onglets'), 'onglet', state.onglet);

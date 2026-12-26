@@ -200,6 +200,6 @@ else {
     await writeFile(list, JSON.stringify({ modeles: modeles.toSorted(order) }, null, 1));
   }
   await writeFile(list, JSON.stringify({ modeles: modeles.toSorted(order) }, null, 1));
-  const used = new Set(modeles.flatMap((m) => [m.concept, m.variantes.texture.fichier, m.variantes.faces.fichier]));
+  const used = new Set(modeles.flatMap((m) => [m.concept, m.variantes.texture.fichier, m.variantes.faces?.fichier]));
   for (const file of await readdir(OUT)) if (/\.(glb|webp)$/.test(file) && !used.has(file)) await rm(join(OUT, file));
 }

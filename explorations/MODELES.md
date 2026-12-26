@@ -10,7 +10,7 @@ triangle, et squelette maison pour les abeilles articulées.
 
 | Dossier | Contenu |
 |---|---|
-| `e6-atelier/site/modeles/` | Abeilles, accessoires, frelon et peluche, sans squelette |
+| `e6-atelier/site/modeles/` | 76 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 5 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes |
 | `e6-squelette/site/modeles/` | Trois abeilles avec le squelette maison |
 | `assemblage/site/modeles/` | Copie de deux abeilles de `e6-squelette` |
 

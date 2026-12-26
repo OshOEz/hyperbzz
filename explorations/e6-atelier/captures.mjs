@@ -1,7 +1,7 @@
-// Contact sheets of every model, and a functional check of the page. Usage: node captures.mjs [part of a model name | tenues | tenues-<part of a name> | test]
+// Contact sheets of every model, and a functional check of the page. Usage: node captures.mjs [part of a model name | tenues | tenues-<part of a name> | porte | porte-<part of a name> | test]
 // Chromium needs its libraries first on this machine: . /data/.local/share/chromium-libs/env.sh
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -70,7 +70,7 @@ async function sheets() {
   const models = await page.evaluate(() => window.atelier.models);
   for (const model of models.filter((m) => m.id.includes(wanted))) {
     const looks = model.brut.triangles < 5000 && model.type === 'abeille' ? ['facettes', 'lisse', 'faces'] : ['lisse', 'faces'], rows = [];
-    for (const look of looks) rows.push({ label: LOOKS[look], shots: await shoot(page, model.id, look) });
+    for (const look of looks) if (look !== 'faces' || model.variantes.faces) rows.push({ label: LOOKS[look], shots: await shoot(page, model.id, look) });
     await sheet(`${model.id}.png`, `${model.nom} (${model.groupe.toLowerCase()})`, rows);
   }
   if (!wanted || wanted.startsWith('tenues')) for (const model of models.filter((m) => m.groupe === 'Finalistes' && m.id.includes(wanted.replace(/^tenues-?/, '')))) {
@@ -82,6 +82,19 @@ async function sheets() {
     const rows = [];
     for (const model of models.filter((m) => m.groupe === 'Finalistes' || m.detaille)) rows.push({ label: model.nom, shots: await shoot(page, model.id, 'lisse') });
     await sheet('comparatif.png', 'Comparatif des candidates', rows);
+  }
+  assert.deepEqual(problems, []);
+}
+
+/** Every accessory that names its anchors in ancres.json, worn by the chosen bee: one strip of four views each. */
+async function worn() {
+  const { defaut, accessoires } = JSON.parse(await readFile(join(import.meta.dirname, 'site/modeles/ancres.json'), 'utf8')), part = wanted.replace(/^porte-?/, '');
+  const { page, problems } = await open({ width: CELL, height: CELL });
+  await page.addStyleTag({ content: '#scene{position:fixed;inset:0;z-index:9}#scene>:not(canvas),#panneau{display:none!important}' });
+  await settle(page, 5);
+  for (const [id, { ancres }] of Object.entries(accessoires).filter(([id, { ancres }]) => ancres && id.includes(part))) {
+    const outfit = Object.fromEntries(Object.keys(defaut.ancres).map((anchor) => [anchor, ancres.includes(anchor) ? id : '']));
+    await sheet(`porte-${id}.png`, id, [{ label: ancres.join(', '), shots: await shoot(page, 'abeille-r3a-athlete-t3', 'lisse', outfit) }]);
   }
   assert.deepEqual(problems, []);
 }
@@ -138,5 +151,5 @@ async function check() {
   console.log('contrôle de la page : ok');
 }
 
-try { await (wanted === 'test' ? check() : sheets()); } finally { await browser.close(); }
+try { await (wanted === 'test' ? check() : wanted.startsWith('porte') ? worn() : sheets()); } finally { await browser.close(); }
 process.exit();

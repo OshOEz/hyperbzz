@@ -252,6 +252,70 @@
    }
   },
   {
+   "id": "adv-frelon-artilleur",
+   "nom": "Frelon artilleur",
+   "groupe": "Adversaires",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 5244360,
+    "triangles": 8736,
+    "sommets": 5893,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272884382
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "adv-frelon-artilleur.texture.glb",
+     "poids": 218032,
+     "triangles": 8736,
+     "sommets": 5893,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 140632
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 166
+   }
+  },
+  {
+   "id": "adv-frelon-cuirasse",
+   "nom": "Frelon cuirasse",
+   "groupe": "Adversaires",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 4976496,
+    "triangles": 9196,
+    "sommets": 6273,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272418089
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "adv-frelon-cuirasse.texture.glb",
+     "poids": 223580,
+     "triangles": 9196,
+     "sommets": 6273,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 142308
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 221
+   }
+  },
+  {
    "id": "adv-frelon-t3",
    "nom": "Frelon t3",
    "groupe": "Adversaires",
@@ -289,6 +353,1190 @@
    "preparation": {
     "secondes": 1,
     "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "adv-reine",
+   "nom": "Reine",
+   "groupe": "Adversaires",
+   "type": "abeille",
+   "detaille": false,
+   "brut": {
+    "poids": 5347516,
+    "triangles": 8994,
+    "sommets": 6133,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272419198
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "adv-reine.texture.glb",
+     "poids": 226588,
+     "triangles": 8994,
+     "sommets": 6133,
+     "textures": [
+      "1024 px webp"
+     ],
+     "poidsMeshopt": 147468
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 271
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-botte",
+   "nom": "Armure bricolo botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4750428,
+    "triangles": 1016,
+    "sommets": 1052,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272263789
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-botte.texture.glb",
+     "poids": 57404,
+     "triangles": 1016,
+     "sommets": 1052,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 48620
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 191
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-casque",
+   "nom": "Armure bricolo casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4631464,
+    "triangles": 1009,
+    "sommets": 1008,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272171389
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-casque.texture.glb",
+     "poids": 52320,
+     "triangles": 1009,
+     "sommets": 1008,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 43740
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 256
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-epauliere",
+   "nom": "Armure bricolo epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4221568,
+    "triangles": 1036,
+    "sommets": 975,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272262791
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-epauliere.texture.glb",
+     "poids": 45252,
+     "triangles": 1036,
+     "sommets": 975,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 36592
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 168
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-gantelet",
+   "nom": "Armure bricolo gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4744348,
+    "triangles": 1022,
+    "sommets": 892,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272263295
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-gantelet.texture.glb",
+     "poids": 41300,
+     "triangles": 1022,
+     "sommets": 892,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33188
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 189
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-plastron",
+   "nom": "Armure bricolo plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4140068,
+    "triangles": 1586,
+    "sommets": 1419,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272171904
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-plastron.texture.glb",
+     "poids": 61280,
+     "triangles": 1586,
+     "sommets": 1419,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 47912
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 237
+   }
+  },
+  {
+   "id": "acc-armure-bricolo-reacteurs",
+   "nom": "Armure bricolo reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4925924,
+    "triangles": 1530,
+    "sommets": 1596,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272264310
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-bricolo-reacteurs.texture.glb",
+     "poids": 72384,
+     "triangles": 1530,
+     "sommets": 1596,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 58164
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 193
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-botte",
+   "nom": "Armure lavande nuit botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4269264,
+    "triangles": 1048,
+    "sommets": 1174,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272100468
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-botte.texture.glb",
+     "poids": 55696,
+     "triangles": 1048,
+     "sommets": 1174,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 46320
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 251
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-casque",
+   "nom": "Armure lavande nuit casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3623364,
+    "triangles": 1060,
+    "sommets": 989,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271958077
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-casque.texture.glb",
+     "poids": 48336,
+     "triangles": 1060,
+     "sommets": 989,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 39720
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 128
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-epauliere",
+   "nom": "Armure lavande nuit epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3750508,
+    "triangles": 1044,
+    "sommets": 794,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271959057
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-epauliere.texture.glb",
+     "poids": 36544,
+     "triangles": 1044,
+     "sommets": 794,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 28596
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 169
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-gantelet",
+   "nom": "Armure lavande nuit gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4415004,
+    "triangles": 1048,
+    "sommets": 1034,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271959536
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-gantelet.texture.glb",
+     "poids": 50868,
+     "triangles": 1048,
+     "sommets": 1034,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 42300
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 248
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-plastron",
+   "nom": "Armure lavande nuit plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4183132,
+    "triangles": 1586,
+    "sommets": 1219,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271958546
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-plastron.texture.glb",
+     "poids": 50344,
+     "triangles": 1586,
+     "sommets": 1219,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 37788
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 193
+   }
+  },
+  {
+   "id": "acc-armure-lavande-nuit-reacteurs",
+   "nom": "Armure lavande nuit reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4508652,
+    "triangles": 1556,
+    "sommets": 1596,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272100956
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-lavande-nuit-reacteurs.texture.glb",
+     "poids": 68732,
+     "triangles": 1556,
+     "sommets": 1596,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 54736
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 256
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-botte",
+   "nom": "Armure plein vent botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3297372,
+    "triangles": 1048,
+    "sommets": 912,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271902783
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-botte.texture.glb",
+     "poids": 48932,
+     "triangles": 1048,
+     "sommets": 912,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 40412
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 162
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-casque",
+   "nom": "Armure plein vent casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4376424,
+    "triangles": 1048,
+    "sommets": 940,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271900909
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-casque.texture.glb",
+     "poids": 52296,
+     "triangles": 1048,
+     "sommets": 940,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 43948
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 231
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-epauliere",
+   "nom": "Armure plein vent epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3206520,
+    "triangles": 1048,
+    "sommets": 816,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271901828
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-epauliere.texture.glb",
+     "poids": 36832,
+     "triangles": 1048,
+     "sommets": 816,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 28872
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 139
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-gantelet",
+   "nom": "Armure plein vent gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3971760,
+    "triangles": 1048,
+    "sommets": 896,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271902285
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-gantelet.texture.glb",
+     "poids": 49876,
+     "triangles": 1048,
+     "sommets": 896,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 41500
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 198
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-plastron",
+   "nom": "Armure plein vent plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3832496,
+    "triangles": 1590,
+    "sommets": 1396,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271901358
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-plastron.texture.glb",
+     "poids": 69572,
+     "triangles": 1590,
+     "sommets": 1396,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 56236
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 191
+   }
+  },
+  {
+   "id": "acc-armure-plein-vent-reacteurs",
+   "nom": "Armure plein vent reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4278408,
+    "triangles": 1510,
+    "sommets": 1422,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271957487
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-plein-vent-reacteurs.texture.glb",
+     "poids": 68980,
+     "triangles": 1510,
+     "sommets": 1422,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 55880
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 220
+   }
+  },
+  {
+   "id": "acc-armure-ruche-botte",
+   "nom": "Armure ruche botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4387552,
+    "triangles": 1048,
+    "sommets": 823,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271839850
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-botte.texture.glb",
+     "poids": 48660,
+     "triangles": 1048,
+     "sommets": 823,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 40584
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 238
+   }
+  },
+  {
+   "id": "acc-armure-ruche-casque",
+   "nom": "Armure ruche casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3921136,
+    "triangles": 1060,
+    "sommets": 891,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271838453
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-casque.texture.glb",
+     "poids": 44812,
+     "triangles": 1060,
+     "sommets": 891,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 36576
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 135
+   }
+  },
+  {
+   "id": "acc-armure-ruche-epauliere",
+   "nom": "Armure ruche epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3926780,
+    "triangles": 1048,
+    "sommets": 788,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271838901
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-epauliere.texture.glb",
+     "poids": 38892,
+     "triangles": 1048,
+     "sommets": 788,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 31184
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 169
+   }
+  },
+  {
+   "id": "acc-armure-ruche-gantelet",
+   "nom": "Armure ruche gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4187572,
+    "triangles": 1048,
+    "sommets": 844,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271839382
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-gantelet.texture.glb",
+     "poids": 53248,
+     "triangles": 1048,
+     "sommets": 844,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 45260
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 200
+   }
+  },
+  {
+   "id": "acc-armure-ruche-plastron",
+   "nom": "Armure ruche plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4256132,
+    "triangles": 1586,
+    "sommets": 1356,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271695379
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-plastron.texture.glb",
+     "poids": 66648,
+     "triangles": 1586,
+     "sommets": 1356,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 53840
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 136
+   }
+  },
+  {
+   "id": "acc-armure-ruche-reacteurs",
+   "nom": "Armure ruche reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4334844,
+    "triangles": 1574,
+    "sommets": 1225,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271840376
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-ruche-reacteurs.texture.glb",
+     "poids": 61924,
+     "triangles": 1574,
+     "sommets": 1225,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 49464
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 219
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-botte",
+   "nom": "Armure scarabee botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3391244,
+    "triangles": 1048,
+    "sommets": 961,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272170406
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-botte.texture.glb",
+     "poids": 39448,
+     "triangles": 1048,
+     "sommets": 961,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 30868
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 131
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-casque",
+   "nom": "Armure scarabee casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3998192,
+    "triangles": 1056,
+    "sommets": 879,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272101603
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-casque.texture.glb",
+     "poids": 36852,
+     "triangles": 1056,
+     "sommets": 879,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 28668
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 223
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-epauliere",
+   "nom": "Armure scarabee epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3459504,
+    "triangles": 1048,
+    "sommets": 770,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272102550
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-epauliere.texture.glb",
+     "poids": 33052,
+     "triangles": 1048,
+     "sommets": 770,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 25372
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 161
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-gantelet",
+   "nom": "Armure scarabee gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3806232,
+    "triangles": 1048,
+    "sommets": 830,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272169937
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-gantelet.texture.glb",
+     "poids": 42124,
+     "triangles": 1048,
+     "sommets": 830,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 34188
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 211
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-plastron",
+   "nom": "Armure scarabee plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3604648,
+    "triangles": 1586,
+    "sommets": 1304,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272102073
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-plastron.texture.glb",
+     "poids": 51708,
+     "triangles": 1586,
+     "sommets": 1304,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 38852
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 196
+   }
+  },
+  {
+   "id": "acc-armure-scarabee-reacteurs",
+   "nom": "Armure scarabee reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4271800,
+    "triangles": 1574,
+    "sommets": 1431,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272170911
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-scarabee-reacteurs.texture.glb",
+     "poids": 59176,
+     "triangles": 1574,
+     "sommets": 1431,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 45776
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 253
+   }
+  },
+  {
+   "id": "acc-baguette",
+   "nom": "Baguette",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4117596,
+    "triangles": 1040,
+    "sommets": 851,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271713843
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-baguette.texture.glb",
+     "poids": 36216,
+     "triangles": 1040,
+     "sommets": 851,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 27660
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 189
+   }
+  },
+  {
+   "id": "acc-basket-montante",
+   "nom": "Basket montante",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4350400,
+    "triangles": 978,
+    "sommets": 821,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271941741
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-basket-montante.texture.glb",
+     "poids": 41420,
+     "triangles": 978,
+     "sommets": 821,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33696
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 203
+   }
+  },
+  {
+   "id": "acc-beret",
+   "nom": "Beret",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4460964,
+    "triangles": 1048,
+    "sommets": 769,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271554719
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-beret.texture.glb",
+     "poids": 35772,
+     "triangles": 1048,
+     "sommets": 769,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 27972
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 237
+   }
+  },
+  {
+   "id": "acc-bob",
+   "nom": "Bob",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3665148,
+    "triangles": 1041,
+    "sommets": 851,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271377605
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-bob.texture.glb",
+     "poids": 39568,
+     "triangles": 1041,
+     "sommets": 851,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 31444
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 161
+   }
+  },
+  {
+   "id": "acc-bonnet-nuit",
+   "nom": "Bonnet nuit",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3649452,
+    "triangles": 1038,
+    "sommets": 791,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271555755
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-bonnet-nuit.texture.glb",
+     "poids": 41692,
+     "triangles": 1038,
+     "sommets": 791,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33896
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 131
+   }
+  },
+  {
+   "id": "acc-bonnet-pompon",
+   "nom": "Bonnet pompon",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3988668,
+    "triangles": 1020,
+    "sommets": 716,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271378667
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-bonnet-pompon.texture.glb",
+     "poids": 31864,
+     "triangles": 1020,
+     "sommets": 716,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 24664
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 211
    }
   },
   {
@@ -412,6 +1660,390 @@
    }
   },
   {
+   "id": "acc-casque-audio",
+   "nom": "Casque audio",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4256428,
+    "triangles": 1046,
+    "sommets": 950,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271556800
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casque-audio.texture.glb",
+     "poids": 43412,
+     "triangles": 1046,
+     "sommets": 950,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 34872
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 208
+   }
+  },
+  {
+   "id": "acc-casque-scooter",
+   "nom": "Casque scooter",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3859980,
+    "triangles": 1018,
+    "sommets": 852,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271380830
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casque-scooter.texture.glb",
+     "poids": 38660,
+     "triangles": 1018,
+     "sommets": 852,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 30824
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 175
+   }
+  },
+  {
+   "id": "acc-casque-velo",
+   "nom": "Casque velo",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3864980,
+    "triangles": 1048,
+    "sommets": 933,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271553552
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casque-velo.texture.glb",
+     "poids": 48320,
+     "triangles": 1048,
+     "sommets": 933,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 40068
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 190
+   }
+  },
+  {
+   "id": "acc-casquette",
+   "nom": "Casquette",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3442484,
+    "triangles": 1046,
+    "sommets": 850,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271376574
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-casquette.texture.glb",
+     "poids": 40072,
+     "triangles": 1046,
+     "sommets": 850,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 32044
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 130
+   }
+  },
+  {
+   "id": "acc-chaussure-course",
+   "nom": "Chaussure course",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3960504,
+    "triangles": 1049,
+    "sommets": 923,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271942801
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-chaussure-course.texture.glb",
+     "poids": 46416,
+     "triangles": 1049,
+     "sommets": 923,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 37940
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 155
+   }
+  },
+  {
+   "id": "acc-couronne-miel",
+   "nom": "Couronne miel",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3943376,
+    "triangles": 1029,
+    "sommets": 1089,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271379656
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-couronne-miel.texture.glb",
+     "poids": 47008,
+     "triangles": 1029,
+     "sommets": 1089,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 38240
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 195
+   }
+  },
+  {
+   "id": "acc-doudoune",
+   "nom": "Doudoune",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3671260,
+    "triangles": 1060,
+    "sommets": 869,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271150580
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-doudoune.texture.glb",
+     "poids": 40828,
+     "triangles": 1060,
+     "sommets": 869,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 32812
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 134
+   }
+  },
+  {
+   "id": "acc-echarpe",
+   "nom": "Echarpe",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4129308,
+    "triangles": 1574,
+    "sommets": 1186,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271709585
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-echarpe.texture.glb",
+     "poids": 45720,
+     "triangles": 1574,
+     "sommets": 1186,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33260
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 195
+   }
+  },
+  {
+   "id": "acc-jetpack",
+   "nom": "Jetpack",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4772480,
+    "triangles": 1044,
+    "sommets": 865,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271710580
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-jetpack.texture.glb",
+     "poids": 42864,
+     "triangles": 1044,
+     "sommets": 865,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 34764
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 223
+   }
+  },
+  {
+   "id": "acc-lance-dards",
+   "nom": "Lance dards",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4214188,
+    "triangles": 1024,
+    "sommets": 1002,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272265176
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-lance-dards.texture.glb",
+     "poids": 42568,
+     "triangles": 1024,
+     "sommets": 1002,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33740
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 134
+   }
+  },
+  {
+   "id": "acc-lunettes-aviateur",
+   "nom": "Lunettes aviateur",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3683732,
+    "triangles": 1048,
+    "sommets": 1087,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271558547
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-lunettes-aviateur.texture.glb",
+     "poids": 45096,
+     "triangles": 1048,
+     "sommets": 1086,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 35524
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 162
+   }
+  },
+  {
+   "id": "acc-manette",
+   "nom": "Manette",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3453164,
+    "triangles": 993,
+    "sommets": 870,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271712723
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-manette.texture.glb",
+     "poids": 38288,
+     "triangles": 993,
+     "sommets": 870,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 29736
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 159
+   }
+  },
+  {
    "id": "acc-masque-concombre",
    "nom": "Masque concombre",
    "groupe": "Accessoires",
@@ -492,6 +2124,134 @@
    }
   },
   {
+   "id": "acc-pot-miel",
+   "nom": "Pot miel",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3320624,
+    "triangles": 1030,
+    "sommets": 803,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271711668
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-pot-miel.texture.glb",
+     "poids": 41240,
+     "triangles": 1030,
+     "sommets": 803,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33312
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 130
+   }
+  },
+  {
+   "id": "acc-reine-dard-canon",
+   "nom": "Reine dard canon",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4204792,
+    "triangles": 1048,
+    "sommets": 999,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272420821
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-reine-dard-canon.texture.glb",
+     "poids": 46192,
+     "triangles": 1048,
+     "sommets": 999,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 37236
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 194
+   }
+  },
+  {
+   "id": "acc-reine-masque",
+   "nom": "Reine masque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 2969064,
+    "triangles": 1582,
+    "sommets": 1322,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272419691
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-reine-masque.texture.glb",
+     "poids": 52892,
+     "triangles": 1582,
+     "sommets": 1322,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 39880
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 130
+   }
+  },
+  {
+   "id": "acc-reine-plaque",
+   "nom": "Reine plaque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3377424,
+    "triangles": 1048,
+    "sommets": 857,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798272420306
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-reine-plaque.texture.glb",
+     "poids": 41752,
+     "triangles": 1048,
+     "sommets": 857,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 33496
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 159
+   }
+  },
+  {
    "id": "acc-sac-a-dos",
    "nom": "Sac a dos",
    "groupe": "Accessoires",
@@ -569,6 +2329,70 @@
    "preparation": {
     "secondes": 0,
     "memoireMaxMo": 387
+   }
+  },
+  {
+   "id": "acc-skateboard",
+   "nom": "Skateboard",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 1998668,
+    "triangles": 1530,
+    "sommets": 1352,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271943902
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-skateboard.texture.glb",
+     "poids": 51988,
+     "triangles": 1530,
+     "sommets": 1352,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 38108
+    }
+   },
+   "preparation": {
+    "secondes": 1,
+    "memoireMaxMo": 134
+   }
+  },
+  {
+   "id": "acc-surf",
+   "nom": "Surf",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4044988,
+    "triangles": 1046,
+    "sommets": 818,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798271944980
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-surf.texture.glb",
+     "poids": 35648,
+     "triangles": 1046,
+     "sommets": 818,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 26844
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 188
    }
   },
   {

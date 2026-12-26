@@ -22,6 +22,7 @@ node alleger.mjs --test    # auto-test de la couleur par face
 node captures.mjs test     # contrôle de la page en 390 × 844
 node captures.mjs          # toutes les planches, dans planches/
 node captures.mjs tenues   # seulement les abeilles avec leurs accessoires
+node captures.mjs porte    # chaque accessoire qui nomme ses ancres, porté par l'athlète (porte-<nom> : un seul)
 node captures.mjs r3a      # seulement les modèles dont le nom contient « r3a »
 ```
 
@@ -52,6 +53,12 @@ Chaque modèle donne deux fichiers :
   au-dessus) ;
 - `<nom>.faces.glb` : aucune texture, une couleur par triangle, lue dans la texture au centre
   de ses UV. Sans normales, three.js ombre ce fichier à facettes.
+
+Les 57 modèles du lot 1 et du combat n'ont que leur texture dans le dépôt : le style retenu est le
+jouet lisse, et l'autre fichier doublerait leur poids. Leur entrée de `modeles.json` n'a donc pas de
+variante `faces` ; en « Couleur par face », la page les montre avec leur texture, à facettes. La
+chaîne écrit toujours les deux fichiers : pour un nouvel accessoire ou un nouvel adversaire, retirer
+`faces` de son entrée avant de commiter. `explorations/.gitignore` écarte déjà le fichier.
 
 Les positions, normales et UV sont quantifiées (`KHR_mesh_quantization`), ce que three.js lit
 sans décodeur.
@@ -98,7 +105,8 @@ Les bruts restent la référence : ne pas les supprimer.
 - `defaut` : ailes et ancres de toute abeille. `position` sert de repli ; une règle place
   l'ancre sur la surface du modèle affiché. `rayon` lance un rayon, `milieu` prend le milieu du
   corps à une hauteur donnée, `extremite` prend le bout d'un membre.
-- `accessoires` : la pose de chaque accessoire par rapport à son ancre.
+- `accessoires` : la pose de chaque accessoire par rapport à son ancre. `ancres` nomme celles où il
+  se porte (lu par `captures.mjs`) ; `etirement` l'étire sur ses trois axes, en plus de `echelle`.
 - `modeles` : ce qui change pour une abeille donnée.
 
 Une abeille et un accessoire se règlent donc séparément. Tout est exprimé dans une boîte de
