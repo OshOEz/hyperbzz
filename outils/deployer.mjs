@@ -45,7 +45,7 @@ for (const name of readdirSync(stage)) {
 if (options.essai) { console.log(`${version} would go to ${options.vers}: nothing was sent`); process.exit(); }
 
 execFileSync('tar', ['-czf', parcel, '-C', stage, '.']);
-attempt(`nothing changed there: ${folder} must exist, and be open to you`, () => there(`set -eu; umask 022; cd ${folder}; mkdir -p versions/${version}; tar -xz --no-same-owner --no-same-permissions -C versions/${version}`, openSync(parcel)));
+attempt(`nothing changed there: ${folder} must exist, and be open to you`, () => there(`set -eu; umask 022; cd ${folder}; mkdir -p versions/${version}; tar -xz --no-same-owner --no-same-permissions -C versions/${version}; chmod -R a+rX versions/${version}`, openSync(parcel)));
 
 // `actuelle` changes in one move: a server that starts finds one version or the other, never half of one.
 attempt(`${version} is not in service`, () => there(`set -eu
@@ -59,7 +59,11 @@ repond() { ${options.verifie}
 }
 marche() { relance || return 1; for i in $(seq ${SECONDS}); do sleep 1; if repond 2>/dev/null; then return 0; fi; done; return 1; }
 if ! marche; then
-  if [ -n "$avant" ]; then place "$avant"; relance || true; echo "the new version does not answer: back to $avant" >&2; else echo "the server does not answer" >&2; fi
+  if [ -z "$avant" ]; then echo "the server does not answer" >&2; exit 1; fi
+  place "$avant"
+  if marche; then echo "the new version does not answer: back to $avant, which answers" >&2; exit 1; fi
+  echo "THE GAME IS DOWN. The new version does not answer, and $avant, back in place, does not either." >&2
+  echo "If the new version has changed the database, put back its copy, donnees/sauvegardes/hyperbzz-avant-migration-*.sqlite: docs/exploitation.md, « Revenir en arrière après une migration »" >&2
   exit 1
 fi` : 'echo "in place, and not started: restart the server"'}
 ls versions | grep -E '^[0-9]{8}-[0-9]{6}-[0-9a-f]+$' | sort | head -n -${KEPT} | while read -r v; do

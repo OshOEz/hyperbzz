@@ -1,6 +1,6 @@
 // Repository check, run by .githooks/pre-push: `node outils/check.mjs`.
 // Needs git, node 22, python3 and the dependencies installed by `npm ci`: no network.
-// Checks every tracked file, then runs the game's tests (commun, serveur, moteur, fabrique) and the type check.
+// Checks every tracked file, then runs the game's tests (commun, serveur, moteur, the deploy tool, fabrique) and the type check.
 // shortcut: reads the working tree, not the pushed commits; check a clean export if a push ever slips through.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
