@@ -48,7 +48,7 @@ export function openSite(folders: Record<string, string>): Site {
     const { print, packed } = await known.get(file)!, etag = `W/"${print}"`;
     // The fingerprint is compared: during an update, an old file asked for under its new address would stay wrong for a year.
     const forever = path.startsWith('/assets/') || new URLSearchParams(query).get('v') === print; // vite writes the fingerprint in the names of assets/
-    const headers: OutgoingHttpHeaders = { 'Content-Type': TYPES[extname(file)], 'Cache-Control': forever ? YEAR : ASK, ETag: etag, Vary: 'Accept-Encoding', 'Content-Security-Policy': POLICY };
+    const headers: OutgoingHttpHeaders = { 'Content-Type': TYPES[extname(file)], 'Cache-Control': forever ? YEAR : ASK, ETag: etag, Vary: 'Accept-Encoding', 'Content-Security-Policy': POLICY, 'Referrer-Policy': 'no-referrer' };
     if (request.headers['if-none-match']?.includes(etag)) return { status: 304, headers };
     const brotli = packed && String(request.headers['accept-encoding'] ?? '').split(',').some(one => /^br(;q=(?!0(\.0*)?$).*)?$/.test(one.replaceAll(' ', '')));
     const body = brotli ? packed : await readFile(file);

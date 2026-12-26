@@ -42,16 +42,17 @@ function readPseudo(value: unknown): string {
 export function networkOf(address: string): string {
   if (address.includes('.')) return address.slice(address.lastIndexOf(':') + 1);
   const [left, right = []] = address.split('::').map(part => part.split(':').filter(Boolean));
-  return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).join(':');
+  return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':'); // one spelling for each
 }
 
+const callerOf = (request: IncomingMessage): string => (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
 /**
  * Where a request comes from: the socket, unless it is the trusted front's. Then the last value of X-Forwarded-For, the one the
  * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
  * address: a count shared by all rather than one that a player chooses (choix de l'agent).
  */
 function addressOf(request: IncomingMessage, front: string, log: Log): string {
-  const direct = (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
+  const direct = callerOf(request);
   if (!front || direct !== front) return direct;
   const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
   if (isIP(last)) return last;
@@ -120,7 +121,8 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
     }],
   ]);
 
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
+    if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
     const route = `${request.method} ${request.url?.split('?')[0]}`, handle = routes.get(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -141,4 +143,7 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
     if (body !== undefined) response.setHeader('Content-Type', 'application/json');
     response.writeHead(status).end(body === undefined ? undefined : JSON.stringify(body));
   });
+  // Longer than the fronts keep an idle connection (nginx 60 s, Traefik 90 s, Caddy 120 s): closed first here, it would lose a request that was leaving.
+  server.keepAliveTimeout = 130_000; server.headersTimeout = 135_000;
+  return server;
 }

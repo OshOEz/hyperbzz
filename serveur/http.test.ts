@@ -102,6 +102,7 @@ test('an address is counted with its neighbours in IPv6, alone in IPv4', () => {
   assert.equal(networkOf('2001:db8::9'), '2001:db8:0:0');
   assert.equal(networkOf('2001::3:4:5:6:7:8'), '2001:0:3:4');
   assert.equal(networkOf('::1'), '0:0:0:0');
+  for (const spelling of ['2001:DB8:0:7::1', '2001:db8:0:7::1', '2001:0db8:0000:0007::1', '2001:db8:0:7:0:0:0:1', '2001:db8::7:0:0:0:1']) assert.equal(networkOf(spelling), '2001:db8:0:7', spelling);
 });
 test('behind the front, each player is counted at the address the front gives', async () => {
   const { call } = await setup(':memory:', { front: '127.0.0.1' });
@@ -125,11 +126,17 @@ test('a front that gives no readable address: everybody shares one count, nobody
   log.mock.restore();
 });
 test('the header is ignored without a trusted front, or from anybody else', async () => {
+  const log = mock.method(console, 'error', () => {});
   for (const front of [undefined, '127.0.0.9']) {
     const { call } = await setup(':memory:', { front });
+    await call('GET /api/state');
+    assert.equal(log.mock.callCount(), front ? 1 : 0); // from the first request on, once
     for (let i = 0; i < 10; i++) assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': `203.0.113.${i}` })).status, 401);
     assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': '203.0.113.99' })).status, 429, front);
   }
+  assert.equal(log.mock.callCount(), 1);
+  assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/); // without its address
+  log.mock.restore();
 });
 test('only small JSON gets in', async () => {
   const { call, port } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
@@ -149,6 +156,11 @@ test('a pseudo: 1 to 24 characters, none that hides or reorders', async () => {
   const { call } = await setup(), pseudo = async (pseudo: string) => (await call('POST /api/hive', { pseudo })).status;
   for (const bad of ['', '   ', 'a'.repeat(25), 'a\nb', 'a\0b', 'a\u007fb', 'a\u202eb', 'a\u2028b', 'a\ud800', '\u200b', '\u2060\u200b', '\u3164', '\u2800', '\u200d\ufe0f']) assert.equal(await pseudo(bad), 400, JSON.stringify(bad));
   for (const good of ['é', 'Zoé-Anaïs', 'e\u0301', '👩\u200d🚀', '❤\ufe0f', '🐝'.repeat(24), '<b>Zoé</b>']) assert.equal(await pseudo(good), 201, good);
+});
+test('a connection is kept longer than any front keeps it: it never closes under a request', async () => {
+  const { server } = await setup();
+  assert.ok(server.keepAliveTimeout > 120_000); // Caddy's, the longest
+  assert.ok(server.headersTimeout > server.keepAliveTimeout);
 });
 test('what does not exist is a 404', async () => {
   const { call } = await setup();

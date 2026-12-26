@@ -84,7 +84,7 @@ test('the content security policy: this site only, nothing written in the page',
     const { headers } = await get(path), policy = String(headers['content-security-policy']);
     assert.match(policy, /^default-src 'none'; /);
     assert.doesNotMatch(policy, /unsafe|\*|https?:/);
-    assert.equal(headers['x-content-type-options'], 'nosniff');
+    assert.deepEqual([headers['x-content-type-options'], headers['referrer-policy']], ['nosniff', 'no-referrer']);
   }
   const page = readFileSync(join(import.meta.dirname, '../moteur/index.html'), 'utf8');
   assert.doesNotMatch(page, /<style| style=| on\w+=|<script(?![^>]* src=)/);
