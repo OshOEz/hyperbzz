@@ -1,8 +1,9 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure] [--perte-gpu | --veille]
+//   npm run build && node outils/capture.mjs [--page mesure | --page demo] [--perte-gpu | --veille]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
+// --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
 import { mkdirSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -49,7 +50,7 @@ async function open(screen, from) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`);
+  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
   await ready(page);
   return page;
 }
@@ -96,6 +97,32 @@ if (options['perte-gpu']) {
   if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
+} else if (options.page === 'demo') {
+  for (const screen of Object.keys(SCREENS)) {
+    const page = await open(screen), text = () => page.locator('#demo div').innerText();
+    // Leaves the frames held after each picture: the day would go on in the meantime.
+    const picture = async (name, hour, end) => {
+      await page.evaluate(() => { globalThis.asleep = false; });
+      const there = await page.waitForFunction(([hour, end]) => {
+        const at = document.querySelector('#demo strong').textContent, view = document.querySelector('#demo').className;
+        return globalThis.asleep = at >= hour && (!end || (view === 'near' && document.querySelector('#demo [role=status]').textContent.includes(end)));
+      }, [hour, end], { polling: 20, timeout: 400_000 }).catch(() => null);
+      if (!there) problems.push(`${screen}, ${name}: never came: ${await text()}`);
+      if (end && await colours(page) < 8) problems.push(`${screen}, ${name}: the picture is empty`);
+      await page.screenshot({ path: `${folder}demo-${screen}-${name}.png`, timeout: 120_000 });
+      console.log(`demo-${screen}-${name}`, (await text()).replace(/\s*\n\s*/g, ' | '));
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (wide > 0) problems.push(`${screen}: the page is ${wide} px too wide`);
+    };
+    await picture('vent-carte', '14:00');
+    await picture('vent-pose', '21:23', 'soleil est couché');
+    await picture('vent-crepuscule', '22:00', 'soleil est couché');
+    await page.evaluate(() => document.querySelector('#demo button').click()); // Playwright's own click waits for a frame
+    await picture('calme-carte', '09:00');
+    await picture('calme-arrivee', '15:00', 'arrivée');
+    await picture('calme-soir', '20:30', 'arrivée');
+    await page.context().close();
+  }
 } else {
   for (const screen of Object.keys(SCREENS)) for (const from of PLACES) {
     const page = await open(screen, from), name = `${options.page ?? 'vol'}-${screen}-${from}`;

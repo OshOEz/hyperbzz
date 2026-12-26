@@ -11,7 +11,8 @@ export type Director = {
   drawn?(scene: GameScene, seconds: number, info: { triangles: number; drawCalls: number }): void;
   engine?(backend: 'webgpu' | 'webgl2'): void;
 };
-export const JULY: Weather = { temperature: 27, precipitation: 0, snowfall: 0, snowDepth: 0, cloudCover: 35, windSpeed: 15, windFrom: 315, gusts: 25, code: 1 }; // until lot 5 (choix de l'agent)
+export const JULY: Weather = { temperature: 27, precipitation: 0, snowfall: 0, snowDepth: 0, cloudCover: 35, windSpeed: 15, windFrom: 315, gusts: 25, code: 1 }; // the test pages keep one weather and one light, at any hour (choix de l'agent)
+export const julyNoon = (): number => Date.UTC(2026, 6, 1, 12) + performance.now();
 export const LAST_KILOMETRES = 6000; // metres: the part of the line that has tiles
 export const BEE_SPEED = 25 / 3.6; // m/s
 
@@ -101,7 +102,7 @@ export function createBench(texts: Texts, line: Line, from: number): Director {
         flown += BEE_SPEED * runs[now].speed * seconds;
         if (flown >= LAST_KILOMETRES) { if (now + 1 < runs.length) start(now + 1); else { now = runs.length; flown = LAST_KILOMETRES; lock?.release(); awake.hidden = true; write(); } }
       }
-      return { s: line.length - LAST_KILOMETRES + flown, t: Date.now(), weather: JULY };
+      return { s: line.length - LAST_KILOMETRES + flown, t: julyNoon(), weather: JULY };
     },
     drawn(scene, seconds, info) {
       alone = scene.onMainThread;

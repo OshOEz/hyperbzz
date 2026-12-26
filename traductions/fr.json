@@ -29,5 +29,21 @@
   "bench.copy": "Copier les mesures",
   "bench.copied": "Mesures copiées.",
   "bench.refused": "Copie refusée : le texte est sélectionné ci-dessous.",
-  "bench.text": "Mesures en texte"
+  "bench.text": "Mesures en texte",
+  "weather.source": "Météo : Open-Meteo.com",
+  "demo.title": "Une journée de vol, 600 fois plus vite",
+  "demo.from": "Lyon",
+  "demo.to": "Valensole",
+  "demo.flying": "Réveillée au lever du soleil, elle vole.",
+  "demo.landed": "Le soleil est couché : elle s’arrête à {km} km de Valensole.",
+  "demo.arrived": "Elle est arrivée à Valensole.",
+  "demo.km": "Kilomètre {km} sur {total}",
+  "demo.speed": "Vitesse au sol : {speed} km/h",
+  "demo.against": "Vent : {speed} km/h, dont {part} de face",
+  "demo.behind": "Vent : {speed} km/h, dont {part} dans le dos",
+  "demo.noWind": "Vent : aucun",
+  "demo.windyDay": "Un 21 juin, avec le vent du 18 décembre 2026 à Lyon.",
+  "demo.calmDay": "Un 21 juin sans vent.",
+  "demo.seeCalm": "Voir la journée sans vent",
+  "demo.seeWindy": "Voir la journée avec vent de face"
 }

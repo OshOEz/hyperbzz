@@ -8,8 +8,25 @@
 <style>
   body { margin: 0; background: #2b1d4a; color: #fff; font: 1.25rem system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  [hidden] { display: none; }
-  #engine { position: fixed; inset: 0; margin: auto; height: fit-content; padding: 1rem; text-align: center; }
+  [hidden] { display: none !important; }
+  #engine { position: fixed; z-index: 1; inset: 0; margin: auto; height: fit-content; padding: 1rem; text-align: center; }
+  #demo { position: fixed; inset: 0; display: flex; flex-direction: column; pointer-events: none; font-size: 0.9375rem; line-height: 1.35; }
+  #demo.far { background: #2b1d4a; }
+  #demo.near svg { visibility: hidden; }
+  #demo svg { flex: 1; min-height: 0; margin-top: env(safe-area-inset-top); fill: #fff; font-size: 8px; }
+  #demo path { fill: none; stroke: #8f80b8; stroke-width: 1.2; stroke-linejoin: round; }
+  #demo path.flown { stroke: #ffd76a; stroke-width: 2.4; }
+  #demo circle.bee { fill: #ffd76a; stroke: #2b1d4a; }
+  #demo div {
+    box-sizing: border-box; width: 100%; max-width: 30rem; background: #2b1d4ad9; pointer-events: auto;
+    padding: 0.8rem calc(1rem + env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  }
+  #demo h1 { margin: 0; font-size: 1rem; }
+  #demo p { margin: 0.25rem 0; }
+  #demo strong { font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  #demo ul { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  #demo a { display: block; padding: 0.6rem 0; color: #ffd76a; }
+  #demo button { width: 100%; margin-top: 0.4rem; min-height: 2.75rem; border: 0; border-radius: 0.5rem; background: #ffd76a; color: #2b1d4a; font: inherit; font-weight: 600; }
   #bench {
     position: fixed; inset: auto 0 0; box-sizing: border-box; max-width: 30rem; max-height: 60%; overflow: auto; background: #2b1d4ad9; font-size: 0.8125rem; line-height: 1.35;
     padding: 0.6rem calc(0.8rem + env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) calc(0.8rem + env(safe-area-inset-left));

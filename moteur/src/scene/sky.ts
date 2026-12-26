@@ -50,7 +50,8 @@ export function createSky(materials: Materials): Sky {
       U.sunGlow.value.copy(U.sunColour.value).multiplyScalar(clamp((elevation + 6) / 8, 0, 1));
       const e = (elevation * Math.PI) / 180, w = ((azimuth - convergence) * Math.PI) / 180, L = U.sunDir.value.set(Math.sin(w) * Math.cos(e), Math.sin(e), -Math.cos(w) * Math.cos(e));
       // Below the horizon the key light stands for the moon: it never shines from under the ground.
-      if (L.y < 0.06) L.setY(elevation < -4 ? 0.5 : 0.06).normalize();
+      // It climbs there once the glow around it is out, so that no shadow jumps.
+      if (L.y < 0.06) L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize();
       sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], k);
       fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, 0.3); fill.intensity = lerp(a[6], b[6], k) * 1.25;
       U.light.value = clamp(0.22 + sun.intensity / 4, 0.25, 1.05);

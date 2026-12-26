@@ -3,7 +3,8 @@
 import {
   BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type WebGPURenderer,
 } from 'three/webgpu';
-import { gridConvergence, type Line } from '../../../commun/line.ts';
+import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
+import { sunAt } from '../../../commun/sun.ts';
 import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { loadBee } from '../bee/bee.ts';
@@ -17,8 +18,11 @@ import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createSky } from './sky.ts';
 
-/** `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. */
-export type Moment = { s: number; t: number; weather: Weather };
+/**
+ * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
+ * clouds and her wings follow, `t` when absent. A day played 600 times too fast gives another one, or everything would shake (choix de l'agent).
+ */
+export type Moment = { s: number; t: number; weather: Weather; air?: number };
 export type View = 'tunnel' | 'vision';
 export interface GameScene {
   /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. Until lot 7 both views draw 'vision'. */
@@ -152,22 +156,22 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   }
 
   return {
-    show({ s, t, weather }, _view, dt) {
-      const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y);
+    show({ s, t, weather, air = t }, _view, dt) {
+      const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
       if (rebase(pose.x, pose.y) || !size) settleAll();
       if (size !== `${innerWidth}×${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth}×${innerHeight}`; frame(camera, innerWidth, innerHeight); }
-      setAir(t, weather, convergence);
-      sky.setSun(68.8, 192.8, convergence); // 1 July, 12:00Z, at Valensole, until lot 5
+      setAir(air, weather, convergence);
+      sky.setSun(sun.elevation, sun.azimuth, convergence);
       U.clock.value += dt;
 
       here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
       bee.group.position.copy(here);
       bee.group.rotation.set(0, yawOf(pose) + Math.PI, 0); // her head points to +z
-      bee.update(t / 1000, dt, pose.bank, Math.min(1, U.windForce.value));
+      bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value));
       follow(camera, pose, dt);
       camera.updateMatrixWorld();
       U.eye.value.copy(camera.position);
-      sky.update(t, camera, here);
+      sky.update(air, camera, here);
 
       if (stream(pose.x, pose.y) || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);

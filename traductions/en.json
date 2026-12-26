@@ -29,5 +29,21 @@
   "bench.copy": "Copy the figures",
   "bench.copied": "Figures copied.",
   "bench.refused": "Copy refused: the text is selected below.",
-  "bench.text": "Figures as text"
+  "bench.text": "Figures as text",
+  "weather.source": "Weather: Open-Meteo.com",
+  "demo.title": "A day of flight, 600 times faster",
+  "demo.from": "Lyon",
+  "demo.to": "Valensole",
+  "demo.flying": "Woken at sunrise, she flies.",
+  "demo.landed": "The sun has set: she stops {km} km from Valensole.",
+  "demo.arrived": "She has reached Valensole.",
+  "demo.km": "Kilometre {km} of {total}",
+  "demo.speed": "Ground speed: {speed} km/h",
+  "demo.against": "Wind: {speed} km/h, {part} of it against her",
+  "demo.behind": "Wind: {speed} km/h, {part} of it behind her",
+  "demo.noWind": "Wind: none",
+  "demo.windyDay": "A 21 June, with the wind of 18 December 2026 in Lyon.",
+  "demo.calmDay": "A 21 June without wind.",
+  "demo.seeCalm": "See the day without wind",
+  "demo.seeWindy": "See the day against the wind"
 }

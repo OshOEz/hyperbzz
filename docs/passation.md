@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres) et 4 (le moteur au fil du vol) faits sur `feat/ligne-lyon` ; la mesure du lot 4 sur l'iPhone reste à faire |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; la mesure du lot 4 sur l'iPhone reste à faire |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -25,6 +25,20 @@ les carreaux chargés au fil du vol. Pour l'ouvrir : `npm ci`, puis `npm run dev
 page de mesure ; `?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
 Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
 sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2 seulement.
+
+Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
+le même code pour le futur serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
+journée de vol à ×600, en une minute et demie : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
+part seule, un 21 juin au lever du soleil, du kilomètre 89 (choix de l'agent) :
+
+- « Vent de face » : le vent enregistré à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
+  d'après-midi, repart, et se pose au coucher à 3 km de Valensole.
+- « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
+- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls ont un
+  décor, la page montre la ligne vue du dessus. À ×600, ces 6 kilomètres passent en une seconde et demie.
+- Posée, elle garde sa pose de vol : celle du repos vient avec le lot 7.
+
+Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
 Le dossier `explorations/` contient sept essais jetables ; un huitième, `e9-combat/`, est en cours.
 Les pages sont privées, visibles d'OshOEz seul.
@@ -165,9 +179,9 @@ OshOEz le fera plus tard.
 
 La fusion de la PR #4 attend aussi son accord.
 
-**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 4 (le socle, la ligne,
-les carreaux des 6 derniers kilomètres, le moteur au fil du vol) sont faits ; le lot 5 du
-[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est le suivant. Si la mesure passe sous les
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 5 (le socle, la ligne,
+les carreaux des 6 derniers kilomètres, le moteur au fil du vol, le voyage calculé) sont faits ; la suite est dans le
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), et le lot 6 attend la mesure sur l'iPhone et la question P1. Si la mesure passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
@@ -288,8 +302,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
 - **Le moteur au fil du vol** (lot 4) : ni WebGPU, ni un téléphone, ni la mémoire sur dix minutes. La vue la
-  plus lourde, sur ordinateur, est tout près du budget : 446 004 triangles pour 450 000.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 4 faits. Les coûts d'hébergement sont un ordre de
+  plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
+  relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 5 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
