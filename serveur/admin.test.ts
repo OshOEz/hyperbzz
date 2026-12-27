@@ -146,6 +146,19 @@ test('a copy on demand is made, replaces only the one asked for before, and is i
   store.close();
   assert.equal((await call('POST /api/admin/backup', undefined, cookie)).status, 500); // and the page says that it failed
 });
+test('a copy a minute at most, whoever asks, and a failure counts: the server answers nobody meanwhile', async () => {
+  const { call, signIn, clock, store } = await setup(), cookies = [await signIn(), await signIn()], ask = (i = 0) => call('POST /api/admin/backup', undefined, cookies[i]), { copyTo } = store;
+  let copies = 0, slow = 0;
+  store.copyTo = to => { copies++; clock.t += slow; copyTo(to); };
+  const answers = await Promise.all(Array.from({ length: 10 }, (_, i) => ask(i % 2)));
+  assert.deepEqual(answers.map(({ status }) => status).sort(), [200, ...Array(9).fill(429)]);
+  assert.equal(answers.find(({ status }) => status === 429)!.text, '{"error":"too-soon"}');
+  clock.t += MINUTE - 1; assert.equal((await ask()).status, 429);
+  clock.t += 1; slow = 2 * MINUTE; assert.equal((await ask()).status, 200);
+  assert.equal((await ask()).status, 429); // counted from its end, however long it took
+  clock.t += MINUTE; store.copyTo = () => { copies++; throw new Error('disk full'); };
+  assert.deepEqual([(await ask()).status, (await ask()).status, copies], [500, 429, 3]);
+});
 test('the report: every hive once, in the state she is in', async () => {
   const { call, signIn, report, clock, store, world } = await setup(), cookie = await signIn(), day = (n: number) => MORNING - n * DAY;
   const flight = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 } as const;

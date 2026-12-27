@@ -101,7 +101,7 @@ export function createPanel(texts: Texts, lang: Language, places: Place[], ask: 
       const answer = await call('POST', 'admin/backup');
       if (answer?.status === 401) { askKey(); return; }
       const last = answer?.status === 200 ? (answer.body as AdminReport['server']['backup']).last : null;
-      saved.textContent = last ? say('backupDone', { at: when(last.at), size: size(last.size) }) : say('backupFailed');
+      saved.textContent = last ? say('backupDone', { at: when(last.at), size: size(last.size) }) : codeOf(answer) === 'too-soon' ? wrong(texts, 'too-soon') : say('backupFailed');
       if (last) await refresh();
     });
     leave.onclick = () => once(leave, async () => {

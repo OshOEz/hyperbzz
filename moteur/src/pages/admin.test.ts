@@ -78,6 +78,9 @@ test('a copy on demand says how it went; a closed session leaves nothing on the 
   await settle(); next.answer = { status: 500, body: { error: 'server' } };
   button(fr['admin.backup']).click(); await settle();
   assert.ok(node.textContent.includes(fr['admin.backupFailed']));
+  next.answer = { status: 429, body: { error: 'too-soon' } };
+  button(fr['admin.backup']).click(); await settle();
+  assert.ok(node.textContent.includes(fr['error.too-soon']) && !node.textContent.includes(fr['admin.backupFailed']));
   next.answer = { status: 200, body: { count: 3, last: { at: NOW, size: 50_000 } } };
   button(fr['admin.backup']).click(); await settle();
   assert.ok(node.textContent.includes('Sauvegarde faite'));

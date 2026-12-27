@@ -144,7 +144,12 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
       return { status: 204, cookie: cookie(opened, SESSION) };
     });
     routes.set('GET /api/admin/report', request => { signedIn(request); return { status: 200, body: admin.report() }; });
-    routes.set('POST /api/admin/backup', request => { signedIn(request); fromHere(request); return { status: 200, body: admin.backup() }; });
+    routes.set('POST /api/admin/backup', request => {
+      signedIn(request); fromHere(request);
+      const backup = admin.backup();
+      if (!backup) throw new Refused(429, 'too-soon');
+      return { status: 200, body: backup };
+    });
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 

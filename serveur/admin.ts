@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { AdminReport, BeeStatus } from '../commun/api.ts';
 import { wake } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
-import { DAY, HOUR } from '../commun/sun.ts';
+import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import { copiesIn, saveNow } from './backup.ts';
 import { lastLines, note } from './log.ts';
 import type { Store } from './store.ts';
@@ -12,6 +12,7 @@ import { waitsSince, type World } from './world.ts';
 const SHORTEST = 24; // characters of the key
 export const SESSION = 12 * HOUR;
 const RECENT = 20, TEN_KM = 10_000;
+const PAUSE = MINUTE; // between two copies on demand: the server answers nobody while it makes one
 
 /** How many bees in each ten kilometres of the line; its end belongs to the last ones. */
 export function perTenKm(places: number[], length: number): number[] {
@@ -30,7 +31,7 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
   const expected = digest(key), startedAt = now();
   const sessions = new Map<string, number>(); // token → its end. shortcut: in memory, a restart closes them all; move them to the store if that becomes a nuisance
 
-  let wrongKeys: number[] = []; // when each one came, in the last hour
+  let wrongKeys: number[] = [], notBefore = 0; // when each one came, in the last hour; when the next copy may be asked for
   const wrongLately = () => (wrongKeys = wrongKeys.filter(at => at > now() - HOUR)).length;
 
   // shortcut: reads every hive at each report, once a minute for each open panel; count in SQL past ten thousand hives or so.
@@ -67,8 +68,10 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
     },
     knows: (token: string): boolean => (sessions.get(token) ?? 0) > now(),
     signOut(token: string): void { sessions.delete(token); },
-    backup(): AdminReport['server']['backup'] {
-      saveNow(store, copies);
+    /** Null when the last one, made or failed, ended less than a minute ago. */
+    backup(): AdminReport['server']['backup'] | null {
+      if (now() < notBefore) return null;
+      try { saveNow(store, copies); } finally { notBefore = now() + PAUSE; }
       return copiesIn(copies);
     },
     report(): AdminReport {

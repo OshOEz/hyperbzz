@@ -190,6 +190,7 @@
   "arrival.days": "{km} km, in {days} days",
   "error.bad-key": "This is not the right key.",
   "error.bad-origin": "The server does not recognise the address of this page.",
+  "error.too-soon": "A backup has just been asked for. Try again in a minute.",
   "admin.wrongKeys": "Wrong keys in the last hour",
   "admin.title": "Game panel",
   "admin.key": "The key of the panel",
