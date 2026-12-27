@@ -1,6 +1,6 @@
 # Passation
 
-État au 2026-12-26. Ce document transmet ce que la conception a appris et qui ne figure
+État au 2026-12-27. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
 ## Où on en est
@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne` ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, **pas encore relu ni montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -195,7 +195,7 @@ Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit
 ### Le matin et l'arrivée
 
 Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au départ d'une sœur. Un seul bouton dit la chose à
-faire maintenant : L'Envol, Le Réveil, Voir le paysage, l'heure du lever ou Faire partir une sœur.
+faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape ou Faire partir une sœur.
 
 - **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
 - **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
@@ -229,6 +229,46 @@ de jour, est accepté par le serveur alors que le bouton dit d'attendre le lever
 **Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas
 connecté pendant un essai local : pas vérifié, et sans effet derrière le frontal en HTTPS. Pas vérifiés non plus : un vrai
 téléphone, WebGPU, un lecteur d'écran.
+
+### Le carnet et la Feuille d'étape
+
+Depuis le lot 12, le soir, le bouton du moment ouvre la **Feuille d'étape** : les villes, les kilomètres, les vitesses, le vent et cinq
+moments. « Carnet », dans la vue tunnel, ouvre le **Carnet de bord** : douze lignes par jour au plus. Toucher un moment ou une ligne
+redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ramène au présent.
+
+- **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole un jour, ouvre la feuille et le carnet, rejoue un
+  moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
+  arrêtée, en WebGL 2 et en rendu logiciel.
+- **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
+  ruchées le montrent.
+- **La base passe en version 2** : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/moments.ts` | La règle des cinq moments, sans réseau ni base |
+| `serveur/stage.ts` | Écrit la feuille d'une étape et les lignes du carnet |
+| `moteur/src/ui/sheet.ts`, `logbook.ts` | Leurs mots et leurs lignes |
+| `moteur/src/ui/replay.ts` | Le rejeu : l'attente des carreaux, trente secondes de vol, puis elle vole sur place |
+
+Choix de l'agent, à corriger au besoin :
+
+- la feuille porte des noms de communes (« Lyon – Pertuis »), pas de régions, et n'a ni carte ni prévision du lendemain ;
+- « Une pointe », et non « La pointe » : les moments sont écartés d'au moins 20 minutes et 10 km, donc la vraie vitesse maximale, trop
+  près de l'envol, peut céder sa place. La feuille donne le maximum à part ;
+- le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
+  de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
+- la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
+- faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
+
+Limites connues :
+
+- les objets trouvés (lot 13) et les combats ont leur place dans les moments, mais rien ne les remplit encore ;
+- une étape volée avant ce lot n'a que les heures de météo encore gardées (10 jours) : son « ciel rare » se juge sur moins d'heures ;
+- **tout premier jour rapide depuis Lyon montre le même relief**, à Crozes-Hermitage (km 76,6) : c'est le seul noté 10 dans ces
+  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2 ;
+- un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
+
+Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
 
 ### Les essais
 
@@ -394,7 +434,8 @@ La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits ; la suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
+lot 10 sont faits, le lot 12 aussi, sur `feat/carnet` : le faire relire, puis le réunir au reste. L'essai 2 vient
+ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
 villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
