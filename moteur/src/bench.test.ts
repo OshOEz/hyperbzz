@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Line } from '../../commun/line.ts';
-import { FrameTimes, LongFrames, stretchAt } from './bench.ts';
+import { Arrivals, FrameTimes, LongFrames, stretchAt } from './bench.ts';
 import type { News } from './scene/scene.ts';
 
 test('median, 95th percentile, longest and slow frames of a flight', () => {
@@ -10,6 +10,21 @@ test('median, 95th percentile, longest and slow frames of a flight', () => {
   for (let i = 0; i < 94; i++) times.push(16.7);
   for (const ms of [33.3, 33.3, 33.3, 50, 50.1, 2400]) times.push(ms);
   assert.deepEqual([times.quantile(0.5), times.quantile(0.95), times.longest, times.slow, times.count], [16.7, 33.3, 2400, 2, 100]);
+});
+test('the share of a flight during which tiles were missing is a share of its time, not of its pictures', () => {
+  const times = new FrameTimes();
+  assert.equal(times.missing, 0);
+  times.push(100, true); times.push(100); times.push(200);
+  assert.equal(times.missing, 0.25);
+});
+test('each opening of the engine says how long the tiles took to be all there, without the time asleep', () => {
+  const arrivals = new Arrivals();
+  arrivals.drawn(500, false); // not opened: nothing to say
+  arrivals.opened(1000);
+  arrivals.drawn(2000, true); arrivals.slept(60_000); arrivals.drawn(81_000, false); arrivals.drawn(82_000, false);
+  arrivals.slept(60_000); arrivals.drawn(200_000, true); arrivals.drawn(201_000, false); // a tile that comes in flight is not an opening
+  arrivals.opened(300_000); arrivals.opened(400_000); arrivals.drawn(418_500, false); // lost again before they came
+  assert.deepEqual(arrivals.seconds, [20, 18.5]);
 });
 
 const nothing: News = { tiles: [], gone: [], preparing: [], kinds: [], update: 1, render: 2 }, frame = (ms: number, back = false) => ({ at: 1, speed: 1, km: 312.4, ms, back, pipelines: 0, bytes: 0 });

@@ -89,6 +89,8 @@ compilés au premier dessin, et le système.
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
 - les maximums de triangles et d'appels de dessin disent à quel kilomètre et à quelle taille de page ils ont été atteints ;
+- la page de mesure dit combien de temps les carreaux ont mis à être tous là après chaque ouverture du moteur (« Décor complet après »), et quelle
+  part du vol s'est passée avec des carreaux manquants ;
 - `node outils/capture.mjs --webgpu` échoue si un pipeline ou un shader est créé pendant que l'image est à l'écran, ou quoi que
   ce soit quand aucun carreau n'est en route.
 
@@ -99,7 +101,7 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 - à côté d'un carreau en préparation ou d'une nouvelle taille, peut donc venir de nous ;
 - sans l'un ni l'autre, désigne plutôt la carte graphique, le navigateur ou le système.
 
-**Le budget** (450 000 triangles, 150 appels de dessin) tient maintenant sur tous les écrans essayés, même pendant un changement de
+**Le budget** (450 000 triangles, 150 appels de dessin) tient sur les six derniers kilomètres (pas dans les villes : « La ligne entière », plus bas), sur tous les écrans essayés, même pendant un changement de
 niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
 (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont découpés en cellules de 62,5 m au lieu
 de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
@@ -111,7 +113,7 @@ de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
 | Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
 | Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
 
-**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail, un carreau
+**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un carreau
 passe en moyenne de 291 à 419 objets ; le plus chargé, `938_6308`, de 422 à 664 ; la plus forte hausse est celle de `938_6309`, de 243 à 585. Ils
 sont créés d'un coup, dans une seule image : environ 3 ms de plus au pire, mesurées sous Node sur une machine chargée, pas sur un téléphone.
 
@@ -133,7 +135,7 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
   écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
   en a besoin.
-- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, au départ d'une vue posée : au format téléphone,
+- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, avant la vue bornée et les rangs de 62,5 m (pas recalculé depuis), au départ d'une vue posée : au format téléphone,
   135 vues sur 3 179 passent 450 000 triangles, au pire 745 639 au kilomètre 185,3 (Orange) et 711 102 au kilomètre 93 (Valence) ;
   les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
   au kilomètre 93,4 et 202 appels.
@@ -665,6 +667,12 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
   l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
   logiciel. Pour E1, l'écran cache le coût de tout sauf du GTAO.
+- **L'arrivée des carreaux sur un téléphone très lent, à mesurer sur un vrai téléphone.** À 2 ou 3 images par seconde, les douze carreaux voulus à
+  l'ouverture mettent environ 20 secondes à arriver, le plus proche d'abord : le relief nu peut se voir. Cela recommence au retour d'une mise
+  en veille, si le téléphone a repris la carte graphique. En vol, à 25 km/h, la marge est d'environ dix fois. **Accepté pour l'essai 1**
+  (choix de l'agent). La page de mesure donne les deux nombres qui trancheront : « Décor complet après », compté depuis l'ouverture du moteur
+  (sans le téléchargement de la page), une valeur par ouverture ; et « Temps avec des carreaux manquants », à 25 km/h. Le jeu lui-même
+  ne les note pas.
 - **La marge de l'essai semi-réaliste.** Deux relevés, un passage chacun :
 
   | Passe, habillage | À 1,50 Mpx | À 6,00 Mpx |

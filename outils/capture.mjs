@@ -485,6 +485,7 @@ if (options['perte-gpu']) {
     if (rows.length !== 30 || !rows.some((text) => /niveau \d( |$)/.test(text)) || !rows.some((text) => /en préparation/.test(text))) report(`the list of long frames is not complete: ${rows.join(' / ')}`);
     const peaks = (await page.locator('#bench tr').allInnerTexts()).filter((text) => /maximum/.test(text));
     if (peaks.length !== 2 || !peaks.every((text) => text.match(/\(km\s31\d,\d\d, 390\s×\s844\)/g)?.length === 2)) report(`the maxima do not say where they were met: ${peaks.join(' / ')}`);
+    if (!/Décor complet après : \d/.test(await page.locator('#bench').innerText())) report('the measure does not say how long the tiles took');
     await page.screenshot({ path: `${folder}mesure-fin.png`, timeout: 120_000 });
     await checkShaders(page, 'mesure-fin');
     console.log('mesure-fin', (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));

@@ -23,12 +23,18 @@ const LONG = 50; // milliseconds: the threshold of the measure
 export class FrameTimes {
   private readonly bins = new Uint32Array(10_000); // 0.1 ms each
   count = 0; longest = 0; slow = 0;
-  push(ms: number): void {
+  private total = 0; private waited = 0;
+  /** `waiting`: tiles were still missing in this picture. */
+  push(ms: number, waiting = false): void {
     this.bins[Math.min(this.bins.length - 1, Math.round(ms * 10))]++;
     this.count++;
     this.longest = Math.max(this.longest, ms);
     if (ms > LONG) this.slow++;
+    this.total += ms;
+    if (waiting) this.waited += ms;
   }
+  /** The share of the time during which tiles were missing. */
+  get missing(): number { return this.total && this.waited / this.total; }
   quantile(q: number): number {
     let left = q * this.count;
     for (let i = 0; i < this.bins.length; i++) { left -= this.bins[i]; if (left <= 0 && this.bins[i]) return i / 10; }
@@ -81,6 +87,15 @@ function countAsked(): { pipelines: number; bytes: number } {
   return asked;
 }
 
+/** How long the tiles took to be all there, each time the engine opened: at first, and when a phone had taken the graphics card back. In milliseconds. */
+export class Arrivals {
+  readonly seconds: number[] = [];
+  private since: number | null = null;
+  opened(now: number): void { this.since = now; }
+  slept(ms: number): void { if (this.since !== null) this.since += ms; }
+  drawn(now: number, waiting: boolean): void { if (this.since !== null && !waiting) { this.seconds.push((now - this.since) / 1000); this.since = null; } }
+}
+
 /** The highest count of a flight, with the place and the size of the picture that had it. */
 type Peak = { count: number; km: number; size: string };
 type Run = { speed: number; times: FrameTimes; triangles: Peak; drawCalls: Peak };
@@ -99,7 +114,7 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
   const noPeak = (): Peak => ({ count: 0, km: 0, size: '' }), fresh = (): Run[] => [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: noPeak(), drawCalls: noPeak() }));
   let runs = fresh(), log = new LongFrames(), stretch = stretchAt(line, km);
   let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0, began = 0, returned = -Infinity;
-  const asked = countAsked();
+  const asked = countAsked(), arrivals = new Arrivals();
   let made = { ...asked };
 
   const panel = document.body.appendChild(document.createElement('section')), add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
@@ -115,7 +130,7 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
   const letSleep = keepAwake(held => { awake.hidden = held; }); // a locked phone stops the flight
   document.addEventListener('visibilitychange', () => {
     slept = true;
-    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else { opened += Date.now() - hiddenAt; returned = performance.now(); }
+    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else { opened += Date.now() - hiddenAt; arrivals.slept(Date.now() - hiddenAt); returned = performance.now(); }
   });
 
   const ms = (v: number) => t(texts, 'bench.ms', { value: number(v, 1) });
@@ -128,11 +143,12 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
     [t(texts, 'bench.over'), ...runs.map(({ times }) => (times.count ? `${number(times.slow)} / ${number(times.count)}` : '–'))],
     [t(texts, 'bench.triangles'), ...runs.map(r => peak(r.triangles))],
     [t(texts, 'bench.calls'), ...runs.map(r => peak(r.drawCalls))],
+    [t(texts, 'bench.missing'), ...runs.map(({ times }) => (times.count ? t(texts, 'bench.share', { value: number(times.missing * 100, 1) }) : '–'))],
   ];
   const progress = () => (now === runs.length ? t(texts, 'bench.done') : t(texts, settled < SETTLE ? 'bench.loading' : now ? 'bench.flyingFast' : 'bench.flying', { km: number(flown / 1000, 1), total: (Math.round(stretch.length / 100) / 10).toLocaleString(language) }));
   const facts = () => {
     const seconds = Math.round((Date.now() - opened) / 1000);
-    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && (openings === 2 ? t(texts, 'bench.reopenedOnce') : t(texts, 'bench.reopened', { count: openings - 1 })), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
+    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), arrivals.seconds.length && t(texts, 'bench.arrivals', { seconds: arrivals.seconds.map(s => number(s, 1)).join(' / ') }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && (openings === 2 ? t(texts, 'bench.reopenedOnce') : t(texts, 'bench.reopened', { count: openings - 1 })), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
   };
   const frames = (): string[] => [
     t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
@@ -174,7 +190,7 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
   write();
 
   return {
-    engine(backend) { engine = backend; openings++; settled = 0; write(); }, // after a loss too, the first pictures are not the flight
+    engine(backend) { engine = backend; openings++; arrivals.opened(performance.now()); settled = 0; write(); }, // after a loss too, the first pictures are not the flight
     next(seconds) {
       made = { ...asked };
       asked.pipelines = asked.bytes = 0;
@@ -189,13 +205,14 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
       const counts = seconds > 0 && !slept, measured = settled >= SETTLE && now < runs.length; // a page that slept drew nothing
       const time = performance.now(), back = slept || time - returned < BACK;
       slept = false;
+      arrivals.drawn(time, scene.pending > 0);
       if (measured) began ||= time;
       const km = (stretch.start + flown) / 1000;
       log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back, ...made } : undefined);
       if (settled < SETTLE) { if (!scene.pending && counts) settled += seconds; }
       else if (measured && counts) {
         const run = runs[now];
-        run.times.push(seconds * 1000);
+        run.times.push(seconds * 1000, scene.pending > 0);
         for (const count of ['triangles', 'drawCalls'] as const) if (info[count] > run[count].count) run[count] = { count: info[count], km, size: `${innerWidth}\u00a0×\u00a0${innerHeight}` };
       }
       if (now < runs.length && time - written > 1000) { written = time; write(); } // once finished the page stays still, or it could not be selected
