@@ -544,6 +544,36 @@ mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
+### La carte du voyage
+
+OshOEz a demandé une « mini map sur l'écran de vision », et « quand on clique dessus on a la map en mode gps ». Une petite carte se tient en haut à
+gauche du paysage. Touchée, elle ouvre en plein écran la carte qui guide : l'abeille au tiers bas, son cap vers le haut, la prochaine ville et sa
+distance, ce qui reste jusqu'à Valensole, l'heure où elle se pose. Un bouton passe de « Suivre » à « Toute la ligne », avec les étapes.
+
+- **La voir** : `npm run build && node outils/capture.mjs --parcours carte`.
+- **Le poids** : aucune dépendance, aucun objet 3D, aucun service extérieur. Du SVG, regardé une fois par seconde quand le paysage est visible, et redessiné
+  seulement si elle a bougé d'un pixel. `relief.json` (33 Ko, 10 Ko compressé) n'est lu qu'au premier paysage.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `moteur/src/ui/chart.ts` | La géométrie, sans page : ce que chaque carte montre, la prochaine ville, la place des noms |
+| `moteur/src/ui/map.ts` | La petite carte, la grande, et ce qu'elles écrivent. Les mots viennent de `journeyWords`, comme au tableau de vol |
+| `fabrique/far.py`, `make.py relief` | Les courbes de niveau, tirées des carrés lointains déjà au dépôt. À relancer pour chaque nouvelle ligne |
+
+Choix de l'agent, à corriger au besoin :
+
+- la petite carte montre 36 km de côté, le nord en haut : la ligne entière n'y dirait rien. La grande montre 25 km devant elle ;
+- **« prochaine ville »** : une commune qui n'en a pas de plus grande à moins de 10 km le long de la ligne. Il y en a 19 de Lyon à Valensole, et la règle
+  marche aussi sur une ligne de hameaux ;
+- une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
+- les étapes sont les lieux où elle a dormi, d'après le carnet, et celui de ce soir, en jaune. Les suivantes ne sont pas connues de la page ;
+- la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
+  d'animations » n'a donc rien à changer ;
+- arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures à venir ;
+- ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
+
+Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
+
 ### Le vol libre au plateau
 
 Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.

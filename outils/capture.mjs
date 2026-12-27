@@ -5,6 +5,7 @@
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
 //   npm run build && node outils/capture.mjs --parcours plateau
+//   npm run build && node outils/capture.mjs --parcours carte
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -20,6 +21,7 @@
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours carte puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -32,7 +34,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'plateau'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'carte'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -416,6 +418,75 @@ if (options['perte-gpu']) {
     await click('#replay button');
     await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
+  } else if (options.parcours === 'carte') {
+    const { store, clock } = game, noon = clock.t;
+    /** Her third day, `s` metres from the start: she slept at kilometres 61 and 124. */
+    const fly = async (hive, s) => {
+      const { id, flight } = store.bee(hive);
+      store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 3, wokenAt: noon - 8 * HOUR, landing: null }, samples: [], events: [] });
+      await goTo(clock.t + 60_000);
+      await page.waitForTimeout(6000); await ready(page);
+    };
+    const past = (hive) => {
+      const { id, flight } = store.bee(hive), days = [[56, 0, 61_000], [32, 61_000, 124_000]].map(([ago, from, to]) => [noon - ago * HOUR, from, to]), sample = (t, s) => ({ t, s, speed: 25, weather: CALM });
+      store.save(id, { flight, samples: days.flatMap(([t, from, to]) => [sample(t, from), sample(t + 14 * HOUR, to)]), events: days.flatMap(([t, from, to]) => [{ t, kind: 'wake', s: from }, { t: t + 14 * HOUR, kind: 'landed', s: to }]) });
+    };
+    /** What covers the small map, or what it covers. */
+    const alone = async (name) => {
+      const met = await page.evaluate(() => {
+        const box = (node) => node.getBoundingClientRect(), map = box(document.querySelector('#minimap')), over = document.elementFromPoint(map.x + map.width / 2, map.y + map.height / 2)?.id;
+        const others = [...document.querySelectorAll('nav button, nav a, #moment, #news, #replay')].filter((node) => { const { left, right, top, bottom, width } = box(node); return width && left < map.right && right > map.left && top < map.bottom && bottom > map.top; });
+        return [...(map.width < 96 || over !== 'minimap' ? [`the small map is under ${over}, ${map.width} px wide`] : []), ...others.map((node) => `the small map meets « ${node.textContent} »`)];
+      });
+      for (const text of met) report(`${name}: ${text}`);
+    };
+    const escape = async () => { // the browser's own way out of a dialog
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog.map').open && document.activeElement.id === 'minimap', null, { polling: 50, timeout: 30_000 }).catch(() => report('Escape does not close the map, or the focus is not back on the small one'));
+    };
+    const size = (width, height) => page.setViewportSize({ width, height });
+    await takeOff(); past(1);
+    await click('#vision');
+    await fly(1, 131_000);
+    await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
+    await click('#minimap');
+    await picture('suivre', 'deck', 'Montélimar, dans \\d', 500);
+    await click('.map .turn');
+    await picture('ligne', 'deck', 'Suivre', 500);
+    await escape();
+    await size(844, 390);
+    await picture('paysage-couche', 'deck', 'Tableau de vol', 4000); await alone('paysage-couche');
+    await click('#minimap');
+    await picture('suivre-couche', 'deck', 'Montélimar, dans \\d', 1500);
+    await click('.map .turn');
+    await picture('ligne-couche', 'deck', 'Suivre', 500);
+    await escape();
+    await size(360, 640);
+    await fly(1, 296_500);
+    await picture('paysage-petit', 'deck', 'Tableau de vol'); await alone('paysage-petit');
+    await click('#minimap');
+    await picture('suivre-virage', 'deck', 'Manosque, dans \\d', 500);
+    await escape();
+    await click('#vision');
+    await click('#logbook');
+    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await click('dialog[open] .entry'); // her first take-off, in Lyon
+    await page.waitForTimeout(4000); await ready(page);
+    await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
+    await click('#minimap');
+    await picture('rejeu-suivre', 'deck', 'Vienne, dans 2\\d', 500);
+    await escape();
+    await checkShaders(page, 'carte');
+    await page.context().close();
+    page = await open('bureau');
+    await takeOff(); past(2);
+    await click('#vision');
+    await fly(2, 236_000);
+    await picture('paysage-bureau', 'deck', 'Tableau de vol'); await alone('paysage-bureau');
+    await click('#minimap');
+    await picture('suivre-bureau', 'deck', 'Mallemort, dans \\d', 500);
+    await click('.map .turn');
+    await picture('ligne-bureau', 'deck', 'Suivre', 500);
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;
     /** Has the page read the state of the server. */
