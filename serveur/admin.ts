@@ -21,6 +21,14 @@ export function perTenKm(places: number[], length: number): number[] {
   return counts;
 }
 
+/** Adds `more`, and gives the count of the last sixty minutes. `minutes`: how many in each one; the old ones go at each call, so a flood takes no room. */
+export function countInHour(minutes: Map<number, number>, t: number, more = 0): number {
+  const minute = Math.floor(t / MINUTE);
+  for (const old of minutes.keys()) if (old <= minute - 60) minutes.delete(old);
+  if (more) minutes.set(minute, (minutes.get(minute) ?? 0) + more);
+  return [...minutes.values()].reduce((sum, count) => sum + count, 0);
+}
+
 const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
 const digest = (key: string): Buffer => createHash('sha256').update(key).digest();
 
@@ -31,8 +39,8 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
   const expected = digest(key), startedAt = now();
   const sessions = new Map<string, number>(); // token → its end. shortcut: in memory, a restart closes them all; move them to the store if that becomes a nuisance
 
-  let wrongKeys: number[] = [], notBefore = 0; // when each one came, in the last hour; when the next copy may be asked for
-  const wrongLately = () => (wrongKeys = wrongKeys.filter(at => at > now() - HOUR)).length;
+  const wrongKeys = new Map<number, number>();
+  let notBefore = 0; // when the next copy may be asked for
 
   // shortcut: reads every hive at each report, once a minute for each open panel; count in SQL past ten thousand hives or so.
   function hives(t: number) {
@@ -57,7 +65,7 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
     signIn(typed: unknown): string | null {
       if (!timingSafeEqual(digest(typeof typed === 'string' ? typed : ''), expected)) {
         console.error('admin: a wrong key'); // not `note`: whoever has no key could push all the other lines out of the panel
-        wrongKeys.push(now());
+        countInHour(wrongKeys, now(), 1);
         return null;
       }
       for (const [token, end] of sessions) if (end <= now()) sessions.delete(token);
@@ -80,7 +88,7 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
         now: t, hives: told, line: { length: line.length, counts: perTenKm(places, line.length) },
         server: {
           build, lineVersion: line.version, startedAt, size: store.size(), backup: copiesIn(copies), weather: world.weather(),
-          wrongKeys: wrongLately(), log: [...lastLines()],
+          wrongKeys: countInHour(wrongKeys, t), log: [...lastLines()],
         },
       };
     },

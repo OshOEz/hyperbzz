@@ -9,7 +9,7 @@ import test, { after, afterEach, beforeEach, mock } from 'node:test';
 import type { AdminReport } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
-import { createAdmin, perTenKm } from './admin.ts';
+import { countInHour, createAdmin, perTenKm } from './admin.ts';
 import { createHttp } from './http.ts';
 import { lastLines, maskAddresses, note } from './log.ts';
 import { secretHash } from './secret.ts';
@@ -84,6 +84,13 @@ test('a wrong key: 401, a line on the output without it, and a count in the pane
   assert.deepEqual(log.slice(-2).map(({ text }) => text), ['a fault to be seen', 'admin: a session is open']);
   clock.t += HOUR;
   assert.equal((await read()).wrongKeys, 0);
+});
+test('wrong keys are counted without a list that grows, even when nobody opens the panel', () => {
+  const minutes = new Map<number, number>();
+  for (let i = 0; i < 5 * 60 * 20; i++) countInHour(minutes, MORNING + i * MINUTE / 20, 1); // twenty a minute, for five hours
+  assert.equal(minutes.size, 60);
+  assert.equal(countInHour(minutes, MORNING + 5 * HOUR - 1), 1200);
+  assert.equal(countInHour(minutes, MORNING + 6 * HOUR), 0);
 });
 test('the right key: a cookie that lasts twelve hours, and a line in the journal', async () => {
   const { call, clock } = await setup(), { status, set, text, headers } = await call('POST /api/admin/session', { key: KEY });
