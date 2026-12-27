@@ -9,6 +9,9 @@ export type Place = {
 /** Where an object may wait, 15 to 60 m from the line and in sight of it. s: where she passes closest; z: the eave of the roof, the top of the tree, the ground of the bank. */
 export type Spot = { id: string; s: number; x: number; y: number; z: number; kind: 'roof' | 'tree' | 'bank' };
 
+/** The line named in the address (?ligne=), or the first one. It ends up in a path: letters and hyphens only. */
+export const lineAsked = (asked: string | null): string => (asked && /^[a-z]+(-[a-z]+)*$/.test(asked) ? asked : 'lyon-valensole');
+
 export function pointAt({ points }: Line, s: number): LinePoint {
   let low = 0, high = points.length - 1;
   if (s <= points[low].s) return points[low];

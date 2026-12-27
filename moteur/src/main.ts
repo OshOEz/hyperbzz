@@ -1,4 +1,4 @@
-import type { Line } from '../../commun/line.ts';
+import { lineAsked, type Line } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import en from '../../traductions/en.json' with { type: 'json' };
 import fr from '../../traductions/fr.json' with { type: 'json' };
@@ -80,7 +80,7 @@ async function play(line: Line, director: Director): Promise<void> {
 
 say('scene.loading');
 try {
-  const line = await readData<Line>('lignes/lyon-valensole/ligne.json');
+  const line = await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`);
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
   const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : '');
   await play(line, page === 'demo' ? createDemo(texts, line) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')) : wander(line));

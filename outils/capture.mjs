@@ -1,9 +1,10 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo] [--perte-gpu | --veille]
+//   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km | --km 19.8,92] | --page demo] [--perte-gpu | --veille]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget.
+// --km flies it at these kilometres only, on a desktop. --ligne takes another line than lyon-valensole, for both of these.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
 // Software rendering, and no WebGPU without a screen: this sees the WebGL 2 fallback, and its frame times are not those of a phone.
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -13,9 +14,11 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, 'tous-les': { type: 'string' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string', default: 'lyon-valensole' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
+const asked = options.km?.split(',').map(Number);
+if (asked && !(asked.every(km => km >= 0) && options.page === 'mesure')) throw new Error('--km wants kilometres such as 19.8,92, and --page mesure');
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
@@ -59,7 +62,7 @@ async function open(screen, at) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ...at })}`}`);
+  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ligne: options.ligne, ...at })}`}`);
   await ready(page);
   return page;
 }
@@ -114,8 +117,8 @@ if (options['perte-gpu']) {
   if (!(flown < 1.5)) problems.push(`she flew ${flown} km around a sleep of 20 s`);
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
-} else if (every) {
-  const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
+} else if (every || asked) {
+  const { length } = JSON.parse(readFileSync(path(`../referentiel/lignes/${options.ligne}/ligne.json`), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
   const seen = async (page, name) => {
     await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => problems.push(`${name}: nothing was measured`));
@@ -128,10 +131,11 @@ if (options['perte-gpu']) {
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
   };
-  for (const screen of Object.keys(SCREENS)) {
+  const stops = asked ?? Array.from({ length: Math.ceil((length / 1000 - 1) / every) }, (_, i) => i * every), prefix = options.ligne === 'lyon-valensole' ? 'ligne' : `reseau-${options.ligne}`;
+  for (const screen of asked ? ['bureau'] : Object.keys(SCREENS)) {
     let page; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
-    for (let km = 0; km < length / 1000 - 1; km += every) {
-      const name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
+    for (const km of stops) {
+      const name = `${prefix}-${screen}-${String(km).padStart(3, '0')}`;
       try {
         if (page) {
           await page.evaluate((to) => { const slider = document.querySelector('#bench input'); slider.value = to; slider.dispatchEvent(new Event('change')); }, km);
