@@ -275,6 +275,8 @@ production.
   même ruchée attendent leur tour ; sans elle, deux touchers rapides donneraient deux fois le même objet. Lire l'heure **dedans**, et
   n'y attendre rien d'autre que la base : jamais la météo.
 - **Une écriture qui peut échouer sans arrêter le reste** passe par `held.attempt` : PostgreSQL refuse sinon tout ce qui suit.
+- **Essayé sur un vrai PostgreSQL 17.10**, le 2026-12-27, hors dépôt : le second serveur refusé, les courses de `find`, `world` et `sister`, la
+  session du verrou coupée, la reprise d'un fichier SQLite, une sauvegarde restaurée. PGlite n'a qu'une session : `npm test` seul ne le montre pas.
 - `npm test` garde une base déjà installée dans `node_modules/.cache` : la première fois est plus lente.
 
 Ce que les lots suivants doivent savoir :
@@ -302,7 +304,7 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 - **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, la plage de son réseau, ou plusieurs entre virgules. Sans
   lui, l'en-tête est ignoré.
 - **Les sauvegardes** sont le rôle de la plateforme qui tient la base ; le jeu n'en fait plus ([exploitation](exploitation.md), «
-  Sauvegarder »). Aucune n'a encore été restaurée pour de vrai.
+  Sauvegarder »). Aucune de celles de la plateforme n'a encore été restaurée.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
   celle d'avant. Ses tests n'utilisent que des dossiers locaux.
 - **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. La version d'avant ne sait plus ouvrir la
