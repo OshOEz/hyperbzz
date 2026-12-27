@@ -10,6 +10,7 @@
         --refaire       build again the tiles already there: corrections made by hand are lost
         --controle      also draw bruts/carreaux.svg, over the aerial photo
 
+The last two refuse a route whose drawing does not pass the first one.
 Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second,
 and about 15 seconds per tile.
 """
@@ -52,7 +53,16 @@ def check_trace(name):
         sys.exit("\n".join(wrong))
 
 
+def hold(name):
+    """Nothing is built from a drawing that breaks the rules of the network. Only the lines of route.OLDER are excused."""
+    if name in route.OLDER:
+        print(f"{name}: not held to the rules of the network: {route.OLDER[name]}")
+    else:
+        check_trace(name)
+
+
 def make_line(name, control):
+    hold(name)
     folder = ROOT / "referentiel/lignes" / name
     trace = json.loads((folder / "trace.json").read_text())
     line = resample(trace["points"], 100)
@@ -113,6 +123,7 @@ def read_tiles(keys, folder, check):
 
 
 def make_ground(name, last, redo, control):
+    hold(name)
     folder, near, away = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux", ROOT / "referentiel/lointain"
     line = json.loads((folder / "ligne.json").read_text())["points"]
     part = line if last is None else [p for p in line if p["s"] >= line[-1]["s"] - last * KM]

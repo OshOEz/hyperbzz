@@ -33,6 +33,8 @@ THREADS = {
     "avenue": {"troncon_de_route": {"nature": "Chemin|Sentier|Route empierrée", "nom_collaboratif_gauche": "(ALL|[Aa]llée) .*"}},
     "aqueduct": {"construction_lineaire": {"nature_detaillee": "Aqueduc"}},
 }
+# The lines that make.py builds although they do not keep these rules, each with its reason.
+OLDER = {"lyon-valensole": "drawn before the network and its rules; it breaks them, with 27.5 km straight ahead from km 142"}
 
 
 def drawn(name, points, nodes):

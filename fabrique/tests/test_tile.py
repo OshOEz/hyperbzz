@@ -236,6 +236,7 @@ class Ground(unittest.TestCase):
     """The whole command, on a line of 10 km whose last kilometre alone is asked. Every tile is there, but one."""
 
     def setUp(self):
+        self.enterContext(patch.object(make, "hold"))  # the rules of a route have their own tests
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.data = Path(folder.name) / "referentiel"

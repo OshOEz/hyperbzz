@@ -1,16 +1,22 @@
+import json
 import math
+import tempfile
 import unittest
 from functools import lru_cache
+from pathlib import Path
 from unittest.mock import patch
 
-from fabrique import route
+from fabrique import make, route
 from fabrique.geometry import lambert93
 from fabrique.line import KM, position, resample
 from fabrique.route import control, drawn, longest_straight, segments, thread_at
 
+LINES = Path(__file__).parents[2] / "referentiel/lignes"
 WEST, EAST = [2.0, 48.0], [2.4, 48.0]  # 29.8 km apart
 CROW = math.dist(lambert93(*WEST), lambert93(*EAST))
 NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "point": EAST}}
+# What the tool refuses in a published route, for the maintainer to decide. Nothing else may be wrong, and this may not grow.
+WAITING = {"chartres-paris": ["2050 m straight ahead from 90750 m, over 2000"]}  # the axis of the Grand Canal, up to the palace: straight itself
 LINE = {"type": "LineString"}
 
 
@@ -251,6 +257,60 @@ class Things(unittest.TestCase):
         things = [thing("arches", "construction_lineaire"), thing("eure", "cours_d_eau")]
         self.assertEqual(self.judged(things, lambda *_: True)[1], {"my arches": "no name, Aqueduc", "my eure": "l'Eure, cours_d_eau"})
         self.assertEqual(self.judged([thing("house", "batiment")], route.is_landmark)[2], ["my house: no name, Indifférenciée in batiment does not count as a landmark"])
+
+
+class Building(unittest.TestCase):
+    """make.py builds nothing of a route whose drawing does not pass."""
+
+    def build(self, name, told):
+        """How the two commands that build end, on a straight route. No building goes further than its first step."""
+        with tempfile.TemporaryDirectory() as folder:
+            lines = Path(folder) / "referentiel/lignes"
+            (lines / name).mkdir(parents=True)
+            files = {"noeuds.json": NODES, f"{name}/trace.json": {"points": wave(0)}, f"{name}/ligne.json": {"points": []}} | ({f"{name}/fils.json": told} if told else {})
+            for path, value in files.items():
+                (lines / path).write_text(json.dumps(value))
+            started = AssertionError("the building started")
+            ends = []
+            for build in (lambda: make.make_line(name, False), lambda: make.make_ground(name, None, False, False)):
+                with patch.object(make, "ROOT", Path(folder)), patch.object(make, "resample", side_effect=started), \
+                        patch.object(make.tile, "tiles_along", side_effect=started), patch("builtins.print") as said:
+                    with self.assertRaises((SystemExit, FileNotFoundError, AssertionError)) as stop:
+                        build()
+                ends.append((str(stop.exception), str(said.call_args_list)))
+            return ends
+
+    def test_a_route_that_fails_is_not_built(self):
+        for end, _ in self.build("west-east", {"threads": [], "landmarks": [], "towns": []}):
+            self.assertIn("straight ahead", end)
+
+    def test_a_route_without_a_declaration_is_not_built(self):
+        for end, _ in self.build("west-east", None):
+            self.assertIn("fils.json", end)
+
+    def test_an_older_line_is_built_and_the_reason_is_told(self):
+        for end, said in self.build("lyon-valensole", None):
+            self.assertEqual(end, "the building started")
+            self.assertIn(route.OLDER["lyon-valensole"], said)
+
+
+class Published(unittest.TestCase):
+    """The routes of the network as they are in git, without the IGN."""
+
+    def test_every_route_joins_its_nodes_and_keeps_the_rules_of_its_drawing(self):
+        nodes, folders = json.loads((LINES / "noeuds.json").read_text()), [path.parent for path in LINES.glob("*/fils.json")]
+        self.assertTrue(folders)
+        for folder in folders:
+            line, _, wrong = drawn(folder.name, json.loads((folder / "trace.json").read_text())["points"], nodes)
+            self.assertEqual(wrong, WAITING.get(folder.name, []), folder.name)
+            told, built = json.loads((folder / "fils.json").read_text()), json.loads((folder / "ligne.json").read_text())
+            self.assertEqual([[p[k] for k in ("s", "x", "y")] for p in built["points"]], [[p[k] for k in ("s", "x", "y")] for p in line], "ligne.json is not built from trace.json")
+            for things in told["threads"], told["landmarks"]:
+                self.assertEqual(len({t["key"] for t in things}), len(things), folder.name)
+
+    def test_a_line_older_than_the_network_is_excused_with_a_reason(self):
+        self.assertEqual({path.parent.name for path in LINES.glob("*/trace.json")} - {path.parent.name for path in LINES.glob("*/fils.json")}, set(route.OLDER))
+        self.assertTrue(all(route.OLDER.values()))
 
 
 if __name__ == "__main__":
