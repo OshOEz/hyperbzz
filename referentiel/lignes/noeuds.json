@@ -1,0 +1,6 @@
+{
+"chartres": {"name": "Chartres", "place": "le parvis de la cathédrale Notre-Dame, devant le portail royal", "point": [1.48682, 48.44714]},
+"paris": {"name": "Paris", "place": "le point zéro des routes de France, sur le parvis de Notre-Dame", "point": [2.34847, 48.85346]},
+"lyon": {"name": "Lyon", "place": "le premier point de la ligne lyon-valensole", "point": [4.832, 45.7578]},
+"valensole": {"name": "Valensole", "place": "le dernier point de la ligne lyon-valensole", "point": [5.98, 43.84]}
+}
