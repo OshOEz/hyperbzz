@@ -672,7 +672,8 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   en veille, si le téléphone a repris la carte graphique. En vol, à 25 km/h, la marge est d'environ dix fois. **Accepté pour l'essai 1**
   (choix de l'agent). La page de mesure donne les deux nombres qui trancheront : « Décor complet après », compté depuis l'ouverture du moteur
   (sans le téléchargement de la page), une valeur par ouverture ; et « Temps avec des carreaux manquants », à 25 km/h. Le jeu lui-même
-  ne les note pas.
+  ne les note pas. Relevé en rendu logiciel, sur une machine chargée, à 2 images par seconde : 30 à 40 secondes, et 71 une fois, préparation des
+  shaders comprise.
 - **La marge de l'essai semi-réaliste.** Deux relevés, un passage chacun :
 
   | Passe, habillage | À 1,50 Mpx | À 6,00 Mpx |
