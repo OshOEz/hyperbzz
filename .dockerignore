@@ -1,0 +1,15 @@
+# Nothing goes into the image but what is named here: no .env, no database, no .git.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!commun
+!serveur
+!referentiel
+!moteur
+!traductions
+moteur/dist
+**/*.test.ts
+**/*.sqlite*
+**/.env*
+**/node_modules

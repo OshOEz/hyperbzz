@@ -1,6 +1,6 @@
 // The door of the server: reads requests, checks everything that comes from outside, answers in JSON or gives a file of the game.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { isIP } from 'node:net';
+import { BlockList, isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
 import { SESSION, type Admin } from './admin.ts';
 import { createLog, type Log } from './log.ts';
@@ -46,15 +46,32 @@ export function networkOf(address: string): string {
   return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':'); // one spelling for each
 }
 
+const IPV4_IN_IPV6 = new BlockList();
+IPV4_IN_IPV6.addSubnet('::ffff:0:0', 96, 'ipv6');
+/**
+ * Whether an address is the front's. `front`: its IP address, or the range it calls from, `192.0.2.0/24`, when a platform gives it another
+ * one at each start. Null when it is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent). So is an IPv6 range
+ * that meets the IPv4 addresses, `::ffff:0:0/96`: `::ffff:192.0.2.0/24` holds them all.
+ */
+export function frontOf(front: string): ((address: string) => boolean) | null {
+  if (isIP(front)) return address => address === front;
+  const [, start = '', size] = /^([^/%]+)\/([1-9]\d{0,2})$/.exec(front) ?? [], version = isIP(start) as 0 | 4 | 6;
+  if (!version || Number(size) > (version === 4 ? 32 : 128)) return null;
+  const range = new BlockList();
+  range.addSubnet(start, Number(size), `ipv${version}`);
+  if (version === 6 && (range.check('::ffff:0:0', 'ipv6') || IPV4_IN_IPV6.check(start, 'ipv6'))) return null;
+  return address => isIP(address) === version && range.check(address, `ipv${version}`); // a BlockList alone would compare the two families
+}
+
 const callerOf = (request: IncomingMessage): string => (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
 /**
  * Where a request comes from: the socket, unless it is the trusted front's. Then the last value of X-Forwarded-For, the one the
  * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
  * address: a count shared by all rather than one that a player chooses (choix de l'agent).
  */
-function addressOf(request: IncomingMessage, front: string, log: Log): string {
+function addressOf(request: IncomingMessage, isFront: ReturnType<typeof frontOf>, log: Log): string {
   const direct = callerOf(request);
-  if (!front || direct !== front) return direct;
+  if (!isFront?.(direct)) return direct;
   const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
   if (isIP(last)) return last;
   log('front: no address', 'front: its X-Forwarded-For gives no address, so all its players share the same limits');
@@ -62,10 +79,10 @@ function addressOf(request: IncomingMessage, front: string, log: Log): string {
 }
 
 /** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
-function limiter(now: () => number, front: string, log: Log): (request: IncomingMessage) => void {
+function limiter(now: () => number, isFront: ReturnType<typeof frontOf>, log: Log): (request: IncomingMessage) => void {
   const seen = new Map<string, number[]>(); // the least recent network first
   return request => {
-    const since = now() - HOUR, network = networkOf(addressOf(request, front, log));
+    const since = now() - HOUR, network = networkOf(addressOf(request, isFront, log));
     for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
     const recent = (seen.get(network) ?? []).filter(t => t > since);
     if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
@@ -85,12 +102,12 @@ const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its file
 
 type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
 /**
- * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
+ * `front`: the address of the HTTPS server in front of this one, or its range (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
  * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
  */
 export function createHttp({ store, world, pepper, now, front = '', site, admin }: Parts): Server {
-  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log), countKey = limiter(now, front, log);
+  const log = createLog(), isFront = frontOf(front), countHive = limiter(now, isFront, log), countGuess = limiter(now, isFront, log), countSister = limiter(now, isFront, log), countKey = limiter(now, isFront, log);
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
@@ -169,7 +186,8 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
   }
 
   const server = createServer(async (request, response) => {
-    if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
+    const caller = callerOf(request), ownCheck = front.includes('/') && caller === '127.0.0.1' && request.headers['x-forwarded-for'] === undefined; // behind a range, the health check of the container (Dockerfile): no more trusted, but it would hide the real warning
+    if (isFront && !isFront(caller) && !ownCheck) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
     const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
