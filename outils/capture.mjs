@@ -201,7 +201,7 @@ async function startGame() {
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
   const [line, places, villages, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/villages', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
-  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: ['objet', 'reglages'].includes(options.parcours) ? () => 0.5 : Math.random, line, places, villages, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.5: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
+  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, line, places, villages, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
   const world = await open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
@@ -456,7 +456,7 @@ if (options.page === 'rangee') {
     await page.route('**/api/finds/*', async (route) => { if (asked++) return route.continue(); await route.fetch(); game.clock.t += 30_000; await route.abort('aborted'); });
     const again = page.waitForResponse(/api\/finds\/\d/, { timeout: 120_000 });
     await page.evaluate(() => document.querySelector('#find').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
-    await picture('tampon', 'deck', 'Sac à dos de randonnée[^]*Trouvé à');
+    await picture('tampon', 'deck', 'Masque aux concombres[^]*Trouvé à');
     console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
     if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
     await page.evaluate(() => document.querySelector('dialog[open] .go').click());
@@ -464,9 +464,9 @@ if (options.page === 'rangee') {
     await page.evaluate(() => document.querySelector('.missing').scrollIntoView());
     await picture('a-trouver', 'deck', 'À trouver : 179');
     await page.evaluate(() => document.querySelector('dialog[open] h2').scrollIntoView());
-    for (const name of ['Sac à dos', 'Béret', 'Écharpe', 'Bottes', 'Baskets']) await page.evaluate((name) => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes(name))?.click(), name); // the boots are not hers yet
+    for (const name of ['Masque aux concombres', 'Béret', 'Écharpe', 'Bottes', 'Baskets']) await page.evaluate((name) => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes(name))?.click(), name); // the boots are not hers yet
     await page.waitForLoadState('networkidle');
-    await picture('habillee', 'deck', 'Sac à dos', 4000);
+    await picture('habillee', 'deck', 'Masque aux concombres', 4000);
     const worn = await page.evaluate(() => [...document.querySelectorAll('.trunk .item[aria-pressed=true]')].map((button) => button.querySelector('b').textContent));
     console.log(`objet: she wears ${worn.join(', ')}`);
     if (worn.length !== 4) report(`she wears ${worn.length} items, not 4`);
@@ -484,7 +484,7 @@ if (options.page === 'rangee') {
     await picture('sac-tube', 'deck', 'À trouver : 179', 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await click('#logbook');
-    await picture('carnet', 'deck', 'Elle trouve : Sac à dos de randonnée');
+    await picture('carnet', 'deck', 'Elle trouve : Masque aux concombres');
     await checkShaders(page, 'objet');
   } else if (options.parcours === 'soir') {
     const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = await game.twin(), other = await twin.create('twin', 'Jumelle');

@@ -32,8 +32,8 @@ export const VERSIONS = [[
 
 /** The bee of a hive that travels, or the last one that did. `sister`: her rank in the hive, from 1. `outfit`: the one of the hive. */
 export type Bee = { id: number; pseudo: string; outfit: string[]; sister: number; lineVersion: number; flight: Flight; draws: DrawState };
-/** What a draw put on her way. An ambush has neither item nor spot, until the game has hornets. */
-export type Encounter = { id: number; t: number; kind: Drawn; item: string | null; spot: string | null };
+/** What a draw put on her way. An ambush has neither item nor spot: none is drawn since the villages, and the old ones stay here, unread. */
+export type Encounter = { id: number; t: number; kind: Drawn | 'ambush'; item: string | null; spot: string | null };
 export type Store = Awaited<ReturnType<typeof openStore>>;
 
 const MIGRATION = 4_892_618; // the number of a lock, any one but that of the world

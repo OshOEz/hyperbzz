@@ -205,7 +205,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
         const t = now(), bee = await catchUp(held, hive, t), { id, flight, draws } = bee;
         if (flight.phase !== 'flying') return null; // not a signal either: her take-off is an opening
         const { state, drawn, delay } = draw(draws, t, gestureAgo, random), found = new Set((await held.finds(hive)).map(find => find.item));
-        if (drawn !== 'object') await held.saveDraws(id, state, drawn === 'ambush' ? { t, kind: drawn, item: null, spot: null } : undefined); // shortcut: nothing shows an ambush; read them here once the game has hornets, three a day at most
+        if (drawn !== 'object') await held.saveDraws(id, state);
         else {
           const left = accessories.filter(x => x.model && !x.given && !found.has(x.id));
           const item = left[Math.floor(random() * left.length)]?.id, { landsAt } = forecast(line, flight, lookup, t + WIND_HOURS * HOUR);
