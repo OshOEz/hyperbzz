@@ -362,14 +362,14 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 - **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,3 : aucun arbre n'y est connu, et le vol y suppose 20 m
   d'arbres et de toits. Le modèle de surface de l'IGN (MNS) y existe ; s'en servir reste à décider.
 - **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
-- **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic du téléphone dépend du pas du calcul :
+- **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic dépend du pas du calcul, et 100 m est le plus fin essayé :
 
   | Tracé | Pas | Téléphone | Ordinateur |
   |---|---|---|---|
   | D'avant le 2026-12-27 | 1 km | 671 148 au km 112 | 950 632 au km 112 |
   | D'avant le 2026-12-27 | 500 m | 735 520 au km 113,5 | |
-  | Actuel | 1 km et 500 m | 716 430 au km 103 | 974 651 au km 113 |
-  | Actuel, à partir du km 100 | 100 m | 732 501 au km 113,8 | 974 651 au km 113 |
+  | Actuel | 500 m | 711 091 au km 103 | 887 599 au km 108,5 |
+  | Actuel, à partir du km 100 | 100 m | 727 822 au km 113,8 | 967 542 au km 112,1 |
 
   Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur téléphone.
 
