@@ -6,7 +6,7 @@ import test from 'node:test';
 import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
-import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
+import { decodeFar, decodeTile, tileKey, WEIGHT_LIMIT, type TileIndex } from './tile.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
@@ -35,7 +35,7 @@ test('every square less than 1 km from the line, or of the plateau, has a tile t
     bytes += Buffer.byteLength(raw);
     assert.equal(tileKey(grid.x / 1000, grid.y / 1000), key);
   }
-  assert.ok(bytes < 100e6, `${bytes} bytes`);
+  assert.ok(bytes < WEIGHT_LIMIT, `${bytes} bytes`);
 });
 
 test('the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender', () => {
