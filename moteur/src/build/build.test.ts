@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Frustum, MeshBasicMaterial, PerspectiveCamera, Sphere, Vector3, type Mesh } from 'three';
+import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Vector3 } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import { BUDGET } from '../budget.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
@@ -133,6 +133,16 @@ test('a single tree is three triangles at level 1, as high as the tree', () => {
 test('a near tree is 90 triangles at most, and a shrub casts a shadow only when it is near', () => {
   for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 90, shape);
   assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
+});
+
+test('the trunk of a near tree goes into its crown', () => {
+  const { broadleaf, broadleafWide, conifer } = treeShapes(); // the fruit tree has its branches
+  for (const [shape, [near]] of Object.entries({ broadleaf, broadleafWide, conifer })) {
+    const p = near.getAttribute('position'), trunk = Array.from({ length: 6 * 3 }, (_, i) => new Vector3().fromBufferAttribute(p, i)), top = Math.max(...trunk.map(v => v.y));
+    const axis = trunk.filter(v => v.y > top - 1e-3).reduce((sum, v, _, all) => sum.addScaledVector(v, 1 / all.length), new Vector3());
+    const [first] = new Raycaster(axis, new Vector3(0, 1, 0)).intersectObject(new Mesh(near, new MeshBasicMaterial({ side: DoubleSide })));
+    assert.ok(first && first.face!.normal.y > 0, shape); // the first leaves above its top are seen from inside
+  }
 });
 
 test('a cell with fewer than thirty trees of one shape gives them to a cell twice as wide', () => {

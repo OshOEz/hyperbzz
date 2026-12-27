@@ -56,7 +56,8 @@ function fractalTree(o: {
   const rnd = mulberry32(o.seed), wood: BufferGeometry[] = [], leaves: BufferGeometry[] = [];
   const grow = (base: Vector3, way: Vector3, length: number, r: number, depth: number) => {
     const tip = base.clone().addScaledVector(way, length);
-    if (!o.crown || depth === o.depth) wood.push(stick(base, tip, r, r * 0.6, 3)); // the crown hides the branches
+    if (!o.crown) wood.push(stick(base, tip, r, r * 0.6, 3));
+    else if (depth === o.depth) wood.push(stick(base, new Vector3(0, o.crown.y, 0), r, r * 0.6, 3)); // no branch: the trunk goes up into the crown, which hides its end
     if (depth === 0) { leaves.push(blob(o.leaf * lerp(0.85, 1.15, rnd()), 0, 0.16, o.seed + leaves.length, [tip.x, tip.y, tip.z], o.squash)); return; }
     const turn = rnd() * 6.28;
     for (let i = 0; i < o.kids; i++) {
