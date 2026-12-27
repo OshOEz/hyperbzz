@@ -80,8 +80,9 @@ compilés au premier dessin, et le système.
 **Ce qui a changé depuis :**
 
 - les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image à 60 i/s : un carreau détaillé
-  paraît environ une demi-seconde plus tard. L'image qui suit un arrêt en crée 64 au plus ; une machine lente à chaque image en crée
-  davantage, sinon les carreaux n'arrivent plus (choix de l'agent) ;
+  paraît environ une demi-seconde plus tard. Après un arrêt ou une mise en veille, un téléphone en crée 64 au plus par image ; deux arrêts de
+  suite font monter ce plafond (90 pour 187 puis 180 ms). Une machine lente à chaque image en crée davantage, sinon les carreaux n'arrivent
+  plus (choix de l'agent) ;
 - un téléphone qui tourne ne vide plus le canevas qu'une fois, et un changement de taille annoncé deux fois ne coûte rien ;
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;

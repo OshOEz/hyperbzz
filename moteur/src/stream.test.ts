@@ -35,15 +35,17 @@ test('a missing tile is skipped, not requested', () => {
   assert.ok(wantedTiles(940_900, 6_309_500, new Set(Object.keys(index.tiles))).every(w => w.key in index.tiles));
 });
 
-test('a stop does not make the next picture long, and a slow machine does not wait for its tiles', () => {
-  const MOST = 268; // casters in the heaviest tile of the line
-  /** Pictures that a tile waits for, the intervals between them coming round again and again. */
-  const pictures = (intervals: number[]) => { let left = MOST, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
+test('a picture after a stop or a sleep prepares few shadows', () => {
   assert.equal(castersAt(16.7, 16.7), 9);
   assert.deepEqual([castersAt(187, 17), castersAt(20_000, 17)], [64, 64]); // a turn of the phone, a sleep
-  assert.equal(castersAt(17, 187), 9); // then the usual pace
-  assert.equal(pictures([500]), 2);
-  assert.ok(pictures([500, 130]) <= 5); // however uneven
+  assert.deepEqual([castersAt(187, 20_000), castersAt(500, 20_000)], [64, 64]); // the second picture after a sleep
+  assert.equal(castersAt(180, 187), 90); // two stops in a row look like a slow machine
+});
+test('a machine slow at every picture gets its tiles in two of them; long and short intervals in turn wait for eight at most', () => {
+  /** Pictures that the heaviest tile of the line, 268 casters, waits for. The intervals come round again and again. */
+  const pictures = (...intervals: number[]) => { let left = 268, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
+  assert.deepEqual([330, 500, 1000, 1500].map(interval => pictures(interval)), [2, 2, 1, 1]);
+  for (const long of [130, 500, 2000]) assert.ok(Math.max(pictures(long, 17), pictures(17, long)) <= 8, String(long)); // there the cap holds, as if it never rose
 });
 
 /** A stream whose worker and compiler answer when the test says so. */
