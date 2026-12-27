@@ -31,7 +31,7 @@ import { createTunnel } from './tunnel.ts';
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
- * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `rest`: how she waits when she does not fly.
  * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */

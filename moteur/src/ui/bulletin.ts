@@ -19,21 +19,21 @@ export function windRuns(wind48: State['wind48']): { side: Side; from: number; t
   return runs;
 }
 
-/** What the inn says, one sentence each. `coffee` is '' when there is none, `reach` when the page does not know: she has landed without the server. */
+/** What the inn says, one sentence each. `coffee` is '' when there is none or when the gauge has no room for it, `reach` when the page does not know: she has landed without the server. */
 export function innWords(texts: Texts, { now, halt, stops, coffee, flight }: State): { where: string; gauge: string; coffee: string; reach: string } {
   const say = (key: string, values?: Record<string, string | number>) => t(texts, `bulletin.${key}`, values), wait = (ms: number) => duration(Math.ceil(ms / MINUTE) * MINUTE);
-  const energy = energyAt(flight, now), near = stops.filter(({ inReach, readyAt }) => inReach || (readyAt !== null && readyAt <= now)); // the answer may be older than the rest
+  const energy = energyAt(flight, now), gift = coffee ? Math.floor(Math.min(COFFEE, GAUGE - energy)) : 0, near = stops.filter(({ inReach, readyAt }) => inReach || (readyAt !== null && readyAt <= now)); // the answer may be older than the rest
   return {
-    where: halt ? say('inn', { name: halt.name, place: halt.place }) : say('camp'),
+    where: halt ? say('inn', { name: halt.name }) : say('camp'),
     gauge: energy < GAUGE ? say('gauge', { energy: Math.floor(energy), time: wait((GAUGE - energy) / REST_PER_HOUR * HOUR) }) : say('full', { energy }),
-    coffee: coffee ? say('coffee', { points: COFFEE }) : '',
+    coffee: gift ? say('coffee', { points: gift }) : '',
     reach: !stops.length ? '' : near.length > 1 ? say('reachMany', { count: near.length, name: near.at(-1)!.name }) : near.length ? say('reachOne', { name: near[0].name })
       : say('reachNone', { name: stops[0].name, time: wait(stops[0].readyAt! - now) }), // two villages are never further apart than a full gauge
   };
 }
 
 const COLUMN = 7, AXIS = 46, TALLEST = 28; // in the drawing, which is as wide as 48 hours
-/** Hour by hour: up it pushes, down it brakes, grey where it is night and she cannot fly. */
+/** Hour by hour: up it pushes, down it brakes, grey where it is night. */
 function drawWind(texts: Texts, { wind48, sunrise, sunset }: State): string {
   const strongest = (way: 1 | -1) => Math.max(0, ...wind48.map(({ along }) => along * way)), scale = TALLEST / Math.max(10, strongest(1), strongest(-1)), bottom = AXIS + TALLEST;
   const legend = (key: string, way: 1 | -1) => { const speed = Math.round(strongest(way)); return speed ? t(texts, key, { speed }) : t(texts, `${key}Never`); };

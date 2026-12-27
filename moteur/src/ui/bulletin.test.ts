@@ -22,9 +22,13 @@ const state = {
   flight: { phase: 'resting', s: 186_000, t: now - 2 * HOUR, stage: 2, energy: 44 },
 } as State;
 test('what the inn says: where she is, her gauge as it climbs, how far it goes', () => {
-  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : Arc-en-Cire, Orange.', gauge: 'Énergie 64. Pleine dans 3 h 36.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à Rive-Bourdonnante.' });
+  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : Arc-en-Cire.', gauge: 'Énergie 64. Pleine dans 3 h 36.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à Rive-Bourdonnante.' });
   assert.equal(innWords(fr, { ...state, halt: null }).where, 'Auberge de fortune, au bord de la ligne.');
-  assert.equal(innWords(fr, { ...state, coffee: true }).coffee, 'Le café du matin est offert : 10 points de plus au départ.');
+});
+test('the coffee promises what it really gives, and nothing to a full gauge', () => {
+  const coffee = (energy: number, coffee = true) => innWords(fr, { ...state, coffee, flight: { ...state.flight, t: now, energy } }).coffee;
+  assert.deepEqual([64, 90, 94.5, 95].map(energy => coffee(energy)), ['Café du matin offert : +10.', 'Café du matin offert : +10.', 'Café du matin offert : +5.', 'Café du matin offert : +5.']);
+  assert.deepEqual([coffee(99.5), coffee(100), coffee(64, false)], ['', '', '']); // less than a point is no gift
 });
 test('the gauge never promises a point she has not, nor an hour too soon', () => {
   const gauge = (later: number) => innWords(fr, { ...state, now: now + later }).gauge;

@@ -33,7 +33,7 @@
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
-// --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and the card by night, then at an inn of fortune with the coffee of the morning, then on a desktop.
+// --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and the card by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
@@ -553,26 +553,35 @@ if (options.page === 'rangee') {
     const { store, clock } = game, started = clock.t;
     const arrives = async (pseudo) => { await birth(pseudo); await page.waitForSelector('.number'); await click('.birth .go:last-of-type'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 }); };
     const seated = async () => { await page.waitForTimeout(6000); await ready(page); };
-    /** Two hours after she landed at `s` metres with 44 points. `left`: hours since she took off; the day before, the coffee is offered. */
-    const rests = async (hive, s, left) => {
+    /** `ago` hours after she landed at `s` metres with `energy` points. `left`: hours since she took off; the day before, the coffee is offered. */
+    const rests = async (hive, s, left, ago = 2, energy = 44) => {
       clock.t = started;
       const { id, flight } = await store.bee(hive);
-      await store.save(id, { flight: { ...flight, s, t: started - 2 * HOUR, stage: 2, wokenAt: started - left * HOUR, energy: 44 }, samples: [], events: [] });
+      await store.save(id, { flight: { ...flight, s, t: started - ago * HOUR, stage: 2, wokenAt: started - left * HOUR, energy }, samples: [], events: [] });
       await goTo(started); await seated();
     };
+    const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getClientRects().length > 1; }).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
     await arrives('Miellette');
     await rests(1, 186_000, 5);
-    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire, Orange\\.[^]*Énergie 64\\. Pleine dans 3 h 36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
+    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64\\. Pleine dans 3 h 36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
+    await lines('telephone-jour');
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
     await picture('telephone-nuit', 'deck', 'À l’auberge : Arc-en-Cire[^]*Énergie 100');
     await rests(1, 190_000, 26);
-    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Le café du matin est offert[^]*À portée : ');
+    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
+    await lines('fortune');
+    await rests(1, 203_600, 26);
+    await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
+    await lines('nom-long');
+    await rests(1, 186_000, 5, 0.5, 2);
+    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\. Entre-deux-Nectars dans 1 h 04 de repos\\.');
+    await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();
     page = await open('bureau');
     await arrives('Butineuse');
     await rests(2, 186_000, 5);
-    await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire, Orange\\.[^]*Énergie 64');
+    await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64');
     await checkShaders(page, 'auberge, bureau');
   } else if (options.parcours === 'vue') {
     const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
@@ -954,7 +963,7 @@ if (options.page === 'rangee') {
   await birth('Butineuse');
   await page.waitForFunction(() => /ta seule clé/.test(document.body.innerText) && /Elle dort. Le soleil se lève à/.test(document.body.innerText), null, { polling: 100, timeout: 60_000 }).catch(() => report('born at night: the hour of the sunrise never came'));
   await click('.birth .go:last-of-type');
-  await picture('premier-matin', 'waiting', 'Le café du matin est offert');
+  await picture('premier-matin', 'waiting', 'La jauge est pleine');
   }
 } else if (options.page === 'demo' && options.vue) {
   const page = await open('telephone');
