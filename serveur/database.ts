@@ -73,7 +73,7 @@ export async function openLocal(folder?: string): Promise<Database | null> {
     if (existsSync(mark) && runs(Number(readFileSync(mark, 'utf8')))) return null; // shortcut: a number used again by another program is taken for a server; delete the file then
     writeFileSync(mark, String(process.pid));
   }
-  const { PGlite } = await import('@electric-sql/pglite'), lite = await PGlite.create(folder);
+  const { PGlite } = await import('@electric-sql/pglite'), lite = await PGlite.create({ dataDir: folder, startParams: [...PGlite.defaultStartParams, '-c', 'shared_buffers=8MB'] }); // 128 MB by default, for one player
   return {
     ...over(lite),
     transaction: work => lite.transaction(tx => work(over(tx))),

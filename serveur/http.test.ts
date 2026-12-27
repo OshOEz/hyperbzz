@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { request as open } from 'node:http';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
-import { openLocal } from './database.ts';
+import { openServer } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
 import { freshDatabase, wire } from './database.fake.ts';
@@ -261,8 +261,8 @@ async function run(cwd: string, env: Record<string, string> = {}) {
   return { said, kill: async () => { server.kill('SIGKILL'); if (server.exitCode === null && server.signalCode === null) await once(server, 'exit'); } };
 }
 test('the server refuses to start without a pepper, without a database in production, or with the settings of a trial there', async () => {
-  const start = (env: Record<string, string>, cwd = folder) => {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [MAIN], { cwd, env: { HYPERBZZ_PORT: '0', ...env }, encoding: 'utf8', timeout: 30_000 });
+  const start = (env: Record<string, string>) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PORT: '0', ...env }, encoding: 'utf8', timeout: 30_000 });
     assert.equal(status, 1, stdout + stderr); assert.ok(!stdout.includes('listens on'));
     return stderr;
   };
@@ -283,11 +283,12 @@ test('the server refuses to start without a pepper, without a database in produc
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const cwd = place('other-line'), store = await openStore((await openLocal(join(cwd, 'base-locale')))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
+  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
   await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
   await store.addHive('resting', 'Miellette', 99, flight);
   await store.close();
-  const other = start({ HYPERBZZ_PEPPER }, cwd);
+  const other = await new Promise<string>(done => { execFile(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DATABASE_URL: base.url } }, (error, stdout, stderr) => { assert.equal(error?.code, 1); done(stderr); }); }); // not `start`: the database answers from this process
+  await base.close();
   assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_FRONT of HOLDS_IPV4.slice(0, 4)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT.*write the IPv4 range/);
