@@ -182,11 +182,11 @@ def stretches(line, index, rings):
     return out
 
 
-def position(line, s):
+def position(line, s, axes="xy"):
     i = min(int(s // (STEP * KEEP)), len(line) - 2)
     a, b = line[i], line[i + 1]
     t = (s - a["s"]) / (b["s"] - a["s"])
-    return a["x"] + t * (b["x"] - a["x"]), a["y"] + t * (b["y"] - a["y"])
+    return tuple(a[k] + t * (b[k] - a[k]) for k in axes)
 
 
 def closest(line, point, start, end):
@@ -274,3 +274,108 @@ def places(line):
     index = squares(line)
     found = [*communes(line, index), *rivers(line, index), *ponds(line, index), *reliefs(line), *buildings(line)]
     return sorted(({**p, "s": round(p["s"], 1), "at": round(p["at"], 1)} for p in found), key=lambda p: p["s"])
+
+
+# --- spots ----------------------------------------------------------------------------------
+
+ASIDE, REACH, APART = 15, 60, 200  # metres from the line, at least and at most, and between two spots
+SHORE = 2  # metres from the water to a bank, on its dry side
+BLOCK = 100  # metres: side of the squares that sort what can hide a spot
+
+
+def spots(line, tiles):
+    """Where an object may wait for her: a roof, a lone tree or a bank, in sight when she passes closest to it.
+    `tiles`: decoded, by corner in km. z is the eave of the roof, the top of the tree or the ground of the bank."""
+    hiding = {}
+    for key, tile in tiles.items():
+        for layer in "buildings", "woods":
+            for a, rings in tile[layer]:
+                rings = shifted(key, rings)
+                top = eave(key, tile, a, rings) if layer == "buildings" else None  # a wood follows the ground
+                for block in {(i, j) for xs, ys in [zip(*rings[0])] for i in range(int(min(xs) // BLOCK), int(max(xs) // BLOCK) + 1)
+                              for j in range(int(min(ys) // BLOCK), int(max(ys) // BLOCK) + 1)}:
+                    hiding.setdefault(block, []).append((rings, top, a["height"]))
+    kept = []
+    # choice of the agent: the first one in sight, 200 m after the last one. Nothing else leaves fewer gaps
+    for spot in sorted((spot for key in tiles for spot in candidates(line, key, tiles[key])), key=lambda p: (p["s"], p["id"])):
+        if (not kept or spot["s"] - kept[-1]["s"] >= APART) and in_sight(line, spot, tiles, hiding):
+            kept.append(spot)
+    return kept
+
+
+def shifted(key, rings):
+    """Closed rings, in Lambert-93."""
+    return [[(key[0] * KM + x, key[1] * KM + y) for x, y in ring + ring[:1]] for ring in rings]
+
+
+def height(key, tile, x, y):
+    """The relief of a tile, read as the game does (Grid in commun/tile.ts), also a little out of the tile."""
+    z, n = tile["relief"], len(tile["relief"]) - 1
+    u, v = (min(1, max(0, share)) * n for share in ((x - key[0] * KM) / KM, 1 - (y - key[1] * KM) / KM))
+    j, i = min(int(u), n - 1), min(int(v), n - 1)
+    u, v, nw, ne, sw, se = u - j, v - i, *z[i][j:j + 2], *z[i + 1][j:j + 2]
+    return nw + (ne - nw) * u + (se - ne) * v if u > v else nw + (sw - nw) * v + (se - sw) * u
+
+
+def eave(key, tile, attributes, rings):
+    return mean(height(key, tile, *p) for p in rings[0][1:]) + attributes["height"]
+
+
+def candidates(line, key, tile):
+    """Every roof, lone tree and bank of a tile at the right distance, hidden or not."""
+    corner, wide = [k * KM for k in key], REACH + STEP * KEEP
+    over = [i for i, p in enumerate(line) if all(low - wide <= p[axis] <= low + KM + wide for axis, low in zip("xy", corner))]
+    if not over:
+        return
+    part = line[max(0, over[0] - 1):over[-1] + 2]
+    for kind, x, y, z in stands(key, tile):
+        s = round(closest(part, (x, y), part[0]["s"], part[-1]["s"]), 1)
+        if ASIDE <= math.dist((x, y), position(line, s)) <= REACH:
+            yield {"id": f"{kind}-{x:.0f}-{y:.0f}", "s": s, "x": round(x, 1), "y": round(y, 1), "z": round(z, 1), "kind": kind}
+
+
+def stands(key, tile):
+    """(kind, x, y, z) of all that can hold an object in a tile."""
+    for a, rings in tile["buildings"]:
+        rings = shifted(key, rings)
+        if a["height"] and inside(middle(rings[0]), rings):
+            yield "roof", *middle(rings[0]), eave(key, tile, a, rings)
+    for x, y, tall in tile["trees"]:
+        x, y = key[0] * KM + x, key[1] * KM + y
+        yield "tree", x, y, height(key, tile, x, y) + tall
+    for x, y in banks([shifted(key, rings) for a, rings in tile["water_areas"] if a["persistence"] == "Permanent"], key):
+        yield "bank", x, y, height(key, tile, x, y)
+
+
+def banks(waters, key):
+    """Points on dry ground along the waters. Choice of the agent: a stream is a line in a tile, it has no bank."""
+    within = lambda p: all(low * KM < v < (low + 1) * KM for v, low in zip(p, key))  # at the edge of a tile, the water goes on
+    for ring in (ring for rings in waters for ring in rings):
+        for a, b in zip(ring, ring[1:]):
+            long = math.dist(a, b)
+            if not long:
+                continue  # a ring whose two ends were rounded to the same place
+            n = math.ceil(long / STEP)
+            dx, dy = (b[1] - a[1]) / long * SHORE, (a[0] - b[0]) / long * SHORE
+            for x, y in ((a[0] + (b[0] - a[0]) * (k + 0.5) / n, a[1] + (b[1] - a[1]) * (k + 0.5) / n) for k in range(n)):
+                sides = [(x + dx, y + dy), (x - dx, y - dy)]
+                dry = [p for p in sides if not any(inside(p, rings) for rings in waters)]
+                if len(dry) == 1 and all(map(within, sides)):  # both wet: the seam of two waters
+                    yield dry[0]
+
+
+def in_sight(line, spot, tiles, hiding):
+    """Nothing stands between her and the spot, metre by metre.
+    shortcut: a lone tree or a hedge hides nothing; add their crowns here if a player cannot find an object behind them."""
+    eye, end = position(line, spot["s"], "xyz"), (spot["x"], spot["y"], spot["z"])
+    n = math.ceil(math.dist(eye[:2], end[:2]))
+    for k in range(1, n):
+        x, y, z = (a + (b - a) * k / n for a, b in zip(eye, end))
+        key = int(x // KM), int(y // KM)
+        ground = height(key, tiles[key], x, y) if key in tiles else -math.inf
+        if ground > z:
+            return False
+        for rings, top, tall in hiding.get((int(x // BLOCK), int(y // BLOCK)), ()):
+            if (ground + tall if top is None else top) > z and inside((x, y), rings):
+                return False
+    return True

@@ -21,7 +21,9 @@ CLIFF = 5.0  # metres: a worse relief error at 10 m calls for the 5 m step
 XY_STEP = 0.5
 HEIGHT_STEP = 0.5  # for object heights and widths
 Z_STEP = 0.1
-BD_TOPO, RPG = "BD TOPO, IGN, 2026-09-15", "RPG 2025, ASP et IGN, 2026-09-29"  # one edition for the whole country
+# shortcut: written by hand, one edition for the whole country, because the objects come without theirs; change them, here and in
+# referentiel/SOURCES.md, before building tiles once IGN has published new ones (BD TOPO every quarter, RPG every year)
+BD_TOPO, RPG = "BD TOPO, IGN, 2026-09-15", "RPG 2025, ASP et IGN, 2026-09-29"
 WFS = {
     "buildings": "BDTOPO_V3:batiment", "water_lines": "BDTOPO_V3:troncon_hydrographique",
     "water_areas": "BDTOPO_V3:surface_hydrographique", "crops": "RPG.LATEST:parcelles_graphiques",
@@ -82,7 +84,7 @@ def rge_alti(x0, y0, side, name):
     out = []
     for f in features("ADMINEXPRESS-COG.LATEST:departement", within(x0, y0, side), f"departments-{name}", "code_insee"):
         code = f["properties"]["code_insee"]
-        feed = get(f"https://data.geopf.fr/telechargement/resource/RGEALTI?zone=D{code:0>3}", f"rgealti-{code}.xml", xml=True)
+        feed = get(f"https://data.geopf.fr/telechargement/resource/RGEALTI?zone=D{code:0>3}", f"rgealti-{code}.xml")
         out.append(f"RGE ALTI, IGN, département {code}, " + max(re.findall(r"_1M_\w+-\w+_D\w+_(\d{4}-\d\d-\d\d)<", feed.decode())))
     return sorted(out)
 

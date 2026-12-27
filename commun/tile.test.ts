@@ -60,7 +60,7 @@ test('carreaux.json and the folders say the same thing', () => {
   }
 });
 
-test('every tile is read, and neighbours of the same step share their edge heights', () => {
+test('every tile is read, and neighbours share their edge heights, at the points that both have', () => {
   for (const [folder, listed] of folders) {
     const side = folder === 'carreaux' ? 1 : 16; // km
     const grids = new Map(Object.keys(listed).map(key => {
@@ -72,16 +72,21 @@ test('every tile is read, and neighbours of the same step share their edge heigh
       return [key, ground];
     }));
     let shared = 0;
+    const apart: string[] = [];
     for (const [key, a] of grids) {
-      const [x, y] = key.split('_').map(Number), n = a.cols, last = n - 1;
+      const [x, y] = key.split('_').map(Number), n = a.cols;
       const east = grids.get(tileKey(x + side, y)), north = grids.get(tileKey(x, y + side));
-      for (let i = 0; i < n; i++) {
-        if (east?.step === a.step) assert.equal(a.z[i * n + last], east.z[i * n], `${key}, east edge, row ${i}`);
-        if (north?.step === a.step) assert.equal(a.z[i], north.z[last * n + i], `${key}, north edge, column ${i}`);
+      for (const b of [east, north]) if (b) {
+        const m = b.cols, cells = Math.min(n, m) - 1, p = (n - 1) / cells, q = (m - 1) / cells; // one point out of p here, out of q there
+        for (let i = 0; i <= cells; i++) {
+          const [mine, theirs] = b === east ? [a.z[i * p * n + n - 1], b.z[i * q * m]] : [a.z[i * p], b.z[(m - 1) * m + i * q]];
+          if (mine !== theirs) apart.push(`${folder}/${key}, ${b === east ? 'east' : 'north'} edge, ${i * p * a.step} m: ${mine} and ${theirs}`);
+        }
+        shared++;
       }
-      shared += Number(east?.step === a.step) + Number(north?.step === a.step);
     }
     assert.ok(shared > 0, folder);
+    assert.deepEqual(apart, []);
   }
 });
 

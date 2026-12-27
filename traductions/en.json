@@ -26,6 +26,7 @@
   "bench.reopened": "Engine reopened: {count} times",
   "bench.alone": "No Web Worker: tiles are built between two frames",
   "bench.limits": "Thresholds: median of 55 fps, no frame over 50 ms, ten minutes without a reload.",
+  "bench.start": "Start at kilometre {km} of {total}",
   "bench.skip": "Go to ×20",
   "bench.copy": "Copy the figures",
   "bench.copied": "Figures copied.",

@@ -83,7 +83,7 @@ try {
   const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
   const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
   if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

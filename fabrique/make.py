@@ -3,7 +3,8 @@
 
     python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
     python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
-    python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, and carreaux.json
+    python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, then
+                                                               carreaux.json and emplacements.json from all of them
         --derniers 6    only the tiles of the last 6 km
         --refaire       build again the tiles already there: corrections made by hand are lost
         --controle      also draw bruts/carreaux.svg, over the aerial photo
@@ -12,6 +13,7 @@ Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilom
 and about 15 seconds per tile.
 """
 import argparse, hashlib, json, math, sys
+from array import array
 from html import escape
 from pathlib import Path
 
@@ -19,9 +21,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from fabrique import far, tile
 from fabrique.ign import RAW
-from fabrique.line import KM, STEP, flight_heights, places, resample, surface
+from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
+HOLE = 0.01  # choice of the agent: share of a tile without LiDAR from which it is told
 
 
 def dumps(value):
@@ -101,25 +104,49 @@ def make_ground(name, last, redo, control):
     for out in near, away:
         out.mkdir(exist_ok=True)
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
-    tiles, wrong = read_tiles(keys, near, tile.check)
-    wrong += read_tiles(far_keys, away, far.check)[1]
+    # the whole line, not only the part asked: the game reads there what exists
+    there, far_there = existing(tile.tiles_along(line), near), existing(far.tiles_along(line), away)
+    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
     if wrong:
         sys.exit("\n".join(wrong))
-    # the whole line, not only the part asked: the game reads there what exists
-    index = {"tiles": versions(tile.tiles_along(line), near), "far": versions(far.tiles_along(line), away)}
+    index = {"tiles": versions(there, near), "far": versions(far_there, away)}
     (folder / "carreaux.json").write_text(
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
+    empty, unknown = holes(there)
+    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
+          + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
+    # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
+    close = existing(tile.tiles_along(line, REACH), near)
+    found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
+    (folder / "emplacements.json").write_text(rows(found) + "\n")
+    kinds, stops = [p["kind"] for p in found], [0, *(p["s"] for p in found), line[-1]["s"]]
+    gap, start = max((b - a, a) for a, b in zip(stops, stops[1:]))
+    print(f"spots: {len(found)}, " + ", ".join(f"{kinds.count(k)} {k}" for k in sorted(set(kinds))) + f", largest gap {gap:.0f} m from {start:.0f} m")
     if control:
-        (RAW / "carreaux.svg").write_text(tile.picture(tiles))
+        (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
         print(RAW / "carreaux.svg")
 
 
+def existing(keys, folder):
+    return [(x, y) for x, y in keys if (folder / f"{x}_{y}.json").exists()]
+
+
+def holes(keys):
+    """The tiles where the LiDAR is empty, with the share, most empty first; and how many tiles have no raw file in bruts/ to tell it.
+    A finished tile cannot say it: there, no data and no tree look the same."""
+    raw = {p.name.split(".")[0]: p for p in RAW.glob("canopy-*.bil-??????????")}
+    paths = {f"{x}_{y}": raw.get(f"canopy-{x}_{y}") for x, y in keys}
+    canopies = ((key, array("f", path.read_bytes())) for key, path in paths.items() if path)
+    shares = [(key, v.count(-9999.0) / len(v)) for key, v in canopies]
+    return sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), list(paths.values()).count(None)
+
+
 def versions(keys, folder):
-    """The print of each file that exists. It goes in its address: a corrected tile is never read from an old cache."""
+    """The print of each file. It goes in its address: a corrected tile is never read from an old cache."""
     paths = [folder / f"{x}_{y}.json" for x, y in keys]
-    return {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:10] for p in paths if p.exists()}
+    return {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:10] for p in paths}
 
 
 def picture(trace, line, top, found):
