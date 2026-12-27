@@ -8,7 +8,7 @@ import { BUDGET } from '../budget.ts';
 import { createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose } from '../camera.ts';
 import { farAround, farBlocks, squareIndex, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
-import { keyLight, noShadows, shadowBox } from '../scene/sky.ts';
+import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
 import { buildTile, inView, meshLook, plantLook, shadowInView, type BuiltTile, type Shape } from './index.ts';
@@ -16,7 +16,7 @@ import { treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
 export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], desktop: [[1280, 800]] };
-const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
+const BEE = 8100, SKY = 1280 + 7 * 80 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 /** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
 export const OUTFIT = { calls: 20, triangles: 24_800 }, EXTRAS = { calls: OUTFIT.calls + 10, triangles: OUTFIT.triangles + 9_910 };
 /** The view turned around her, wherever a drag may take it: twelve directions, as low as it goes, at the usual height, half way up and as high as it goes. */

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DirectionalLight, Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { DirectionalLight, Frustum, type InstancedMesh, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { HORIZON } from '../../../commun/sun.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { DROPS, U, aloft, createMaterials, setAir } from './materials.ts';
-import { createSky, keyLight, lightning, noShadows, shadowBox } from './sky.ts';
+import { shadowInView, type MeshData } from '../build/index.ts';
+import { CLOUDS_SEEN, createSky, keyLight, lightning, noShadows, shadowBox } from './sky.ts';
 
 const T = Date.UTC(2026, 0, 10, 12), under = (weather: Partial<Weather>, dt = 0) => setAir(T, { ...CALM, ...weather }, 0, dt);
 
@@ -76,5 +77,38 @@ test('what the shadow box holds is what the camera of the shadow map sees', () =
     }
     assert.ok(inside > 20 && inside < 1000, String(inside));
   }
+  sky.dispose();
+});
+test('a caster is left out only when no point of its shadow can be in view', () => {
+  const camera = new PerspectiveCamera(46, 1.6, 1, 90_000), bee = new Vector3(0, 300, 0), view = new Frustum(), shadows = noShadows(), L = new Vector3(), point = new Vector3();
+  camera.position.set(3, 302, 5); camera.lookAt(bee); camera.updateMatrixWorld();
+  view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  let left = 0, boxed = 0;
+  for (const [elevation, azimuth] of [[69, 180], [24, 60], [5, 250], [-20, 0]]) {
+    shadowBox(camera, bee, keyLight(elevation, azimuth, L), shadows);
+    for (let x = -300; x <= 300; x += 20) for (let z = -300; z <= 300; z += 20) {
+      const box: MeshData['box'] = [10, 8, 10];
+      if (!shadows.box.containsPoint(point.set(x, 290, z))) continue;
+      boxed++;
+      if (shadowInView(view, shadows, { sphere: [x, 290, z, 17], box }, 0, 0)) continue;
+      left++;
+      for (const dx of [-10, 0, 10]) for (const dy of [-8, 8]) for (const dz of [-10, 0, 10]) for (let far = 0; far < 700; far += 5) {
+        point.set(x + dx, 290 + dy, z + dz).addScaledVector(L, -far);
+        assert.ok(!view.containsPoint(point) || !shadows.box.containsPoint(point), `${elevation}°: ${x} ${z}, ${far} m along the light`);
+      }
+    }
+  }
+  assert.ok(left > 0.15 * boxed && left < boxed, `${left} of ${boxed} left out`);
+});
+test('only the clouds in view are drawn, and never more than the budget counts', () => {
+  const sky = createSky(createMaterials(), false, true), clouds = sky.group.children.find(o => (o as InstancedMesh).isInstancedMesh) as InstancedMesh, counts: number[] = [];
+  under({ cloudCover: 100 }); sky.setSun(20, 180);
+  for (let i = 0; i < 400; i++) {
+    const camera = new PerspectiveCamera(46, 1.6, 1, 90_000);
+    camera.rotation.set(-0.2, i, 0, 'YXZ'); camera.position.set(0, 500, 0);
+    sky.update(T + i * 7_000_000, camera, new Vector3(0, 500, 0)); counts.push(clouds.count);
+  }
+  assert.ok(Math.max(...counts) <= CLOUDS_SEEN && Math.max(...counts) > 6, String(Math.max(...counts)));
+  assert.ok(counts.reduce((a, b) => a + b) / counts.length < 12);
   sky.dispose();
 });

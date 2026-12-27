@@ -1,5 +1,5 @@
 // Sun, sky, clouds and pollen: everything above the ground that is weather or light, not landscape.
-import { Color, DirectionalLight, Euler, Frustum, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
+import { Color, DirectionalLight, Euler, Frustum, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sphere, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
 import { HORIZON } from '../../../commun/sun.ts';
 import type { Shadows } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep } from '../build/ground.ts';
@@ -45,6 +45,8 @@ export function shadowBox(camera: PerspectiveCamera, bee: Vector3, L: Vector3, o
   out.light.copy(L); out.end = focus.dot(L) - past;
 }
 const CLOUDS = 26, SPREAD = 9000; // metres
+/** Clouds in one picture, at most: those out of the view are left out, and it never holds more in a year of instants (choix de l'agent). */
+export const CLOUDS_SEEN = 16;
 
 const STORM = 14, WANDER = 6; // seconds: one lightning in each stretch of time, that much later at most. Two never start less than 8 s apart
 /** The light of a storm, 0 to 1: a slow brightening, 0.8 s up and 2.4 s down, never a flash (choix de l'agent). It only depends on the instant, so a moment drawn again has the same. */
@@ -78,7 +80,7 @@ export function createSky(materials: Materials, realistic = false, calm = matchM
   pollen.geometry = pollen.geometry.clone().setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: pollen.count * 4 }, rnd), 4)) as typeof pollen.geometry;
   group.add(sun, sun.target, fill, dome, clouds, pollen);
 
-  const focus = new Vector3(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), size = new Vector3(), euler = new Euler();
+  const focus = new Vector3(), view = new Frustum(), puff = new Sphere(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), size = new Vector3(), euler = new Euler();
   return {
     group, shadows,
     /** After setAir. Degrees: elevation above the horizon, azimuth from true north. */
@@ -108,12 +110,15 @@ export function createSky(materials: Materials, realistic = false, calm = matchM
       pollen.visible = !aloft.rain && !aloft.snow && U.season.value.y > 0.9; // rain washes it down, and it flies in spring and summer only
       dome.position.copy(camera.position);
       const ex = camera.position.x + origin.x, ez = camera.position.z - origin.y; // absolute, so that a cloud stays over its place
-      clouds.count = Math.round(CLOUDS * clamp(U.cover.value * 1.6, 0, 1));
-      for (let i = 0; i < clouds.count; i++) {
+      const there = Math.round(CLOUDS * clamp(U.cover.value * 1.6, 0, 1));
+      camera.updateMatrixWorld(); view.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      clouds.count = 0;
+      for (let i = 0; i < there && clouds.count < CLOUDS_SEEN; i++) {
         const { index, age, span } = life(t / 1000, i / CLOUDS), luck = (k: number) => hash(index * 64 + i, k), wrap = (v: number) => v - Math.round(v / SPREAD) * SPREAD;
         const x = wrap(luck(1) * SPREAD + U.windDir.value.x * CLOUD_SPEED * age - ex), z = wrap(luck(2) * SPREAD + U.windDir.value.y * CLOUD_SPEED * age - ez);
         const s = lerp(70, 210, luck(3)) * lerp(1, 1.7, aloft.overcast) * smoothstep(SPREAD / 2, SPREAD * 0.4, Math.max(Math.abs(x), Math.abs(z))) * smoothstep(0, 120, age) * smoothstep(span, span - 120, age);
-        clouds.setMatrixAt(i, m.compose(p.set(camera.position.x + x, lerp(1050, 1500, luck(4)), camera.position.z + z), q.setFromEuler(euler.set(0, luck(5) * 6, 0)), size.set(s, s * 0.8, s)));
+        puff.set(p.set(camera.position.x + x, lerp(1050, 1500, luck(4)), camera.position.z + z), s * 2.3); // its puffs reach 2.2 times its size
+        if (view.intersectsSphere(puff)) clouds.setMatrixAt(clouds.count++, m.compose(p, q.setFromEuler(euler.set(0, luck(5) * 6, 0)), size.set(s, s * 0.8, s)));
       }
       clouds.instanceMatrix.needsUpdate = true;
       shadowBox(camera, bee, U.sunDir.value, shadows, focus);
