@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, et le jeu tourne en production avec Coolify. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -273,13 +273,13 @@ Pas vérifié : beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vr
 
 ### La mise en ligne
 
-Le code du lot 10 est prêt, **rien n'est installé**. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
+Le jeu tourne en production avec Coolify, sur la branche `main`. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
 restaurer, lire les journaux, désinstaller. OshOEz a décidé le 2026-12-26 que le jeu va sur une machine qu'il a déjà, à côté d'un
 autre projet : le jeu y est un invité, derrière le frontal en place.
 
 - **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
   page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
-- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, ou la plage de son réseau. Sans
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, la plage de son réseau, ou plusieurs entre virgules. Sans
   lui, l'en-tête est ignoré.
 - **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
@@ -287,20 +287,26 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 - **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
   changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
 - **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
-- **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` construit
-  l'image, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
+- **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` décrit
+  l'image, `docker-compose.yml` dit à la plateforme comment la lancer, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
   systemd reste, au choix.
+- **Le déploiement par GitHub Actions** : demandé par OshOEz le 2026-12-27. Fusionner `dev` dans `main` lance
+  `.github/workflows/deploiement.yml`, seul workflow du dépôt : GitHub construit l'image et la pousse dans GHCR, Coolify la tire, et
+  l'exécution n'est verte qu'une fois que le site sert ce commit (`GET /api/version`). Il lui faut les quatre secrets de l'environnement
+  `production`, que GitHub ne donne qu'à `main` ([exploitation](exploitation.md), « Mettre à jour avec
+  GitHub Actions »). **Jamais lancé pour de vrai** : le script n'a été essayé qu'avec de fausses réponses. Il ne lance pas les tests : la
+  question P4 reste ouverte.
 
-**Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
-dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
-du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse un dossier de données
-déjà pris ; le domaine et son entrée DNS.
+**Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
+([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »). Trois pièges : le nom du volume en place, à
+copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
+dont les plages changent avec les réseaux.
 
-**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
+**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit
 compte par adresse IP.
 
-Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par Docker (ses commandes ont été rejouées à la main),
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par GitHub, `docker-compose.yml` dans
 Coolify, `X-RateLimit-Cost` additionné sur une vraie journée.
 
 ### Le panneau du mainteneur
@@ -841,7 +847,7 @@ Les numéros ne changent pas : d'autres documents les citent. Tranchées par les
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
 
 La question **19**, l'hébergement du serveur, devenue P2, est tranchée : une machine qu'OshOEz a déjà, à côté d'un autre projet
-(OshOEz, 2026-12-26). Rien n'y est encore installé.
+(OshOEz, 2026-12-26). Le jeu y tourne avec Coolify.
 
 Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
 ne les a pas tranchées.
