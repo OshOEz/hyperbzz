@@ -1,18 +1,33 @@
 import math
 import unittest
+from functools import lru_cache
+from unittest.mock import patch
 
+from fabrique import route
 from fabrique.geometry import lambert93
-from fabrique.route import control, longest_straight
+from fabrique.line import KM, position, resample
+from fabrique.route import control, drawn, longest_straight, segments, thread_at
 
 WEST, EAST = [2.0, 48.0], [2.4, 48.0]  # 29.8 km apart
+CROW = math.dist(lambert93(*WEST), lambert93(*EAST))
 NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "point": EAST}}
 LINE = {"type": "LineString"}
 
 
-def wave(height=0.012, points=121):
-    """A route that winds from one node to the other: ten arches, a point every 400 m or so."""
-    out = [[2 + 0.4 * i / (points - 1), 48 + height * math.sin(10 * math.pi * i / (points - 1)), None] for i in range(points)]
+def wave(height=0.007, points=161):
+    """A route that winds from one node to the other: sixteen arches, a point every 200 m or so."""
+    out = [[2 + 0.4 * i / (points - 1), 48 + height * math.sin(16 * math.pi * i / (points - 1)), None] for i in range(points)]
     return [[*WEST, "West"], *out[1:-1], [*EAST, "East"]]
+
+
+@lru_cache
+def wave_of(length):
+    """The wave of that many metres, to the metre."""
+    low, high = 0, 0.05
+    while high - low > 1e-7:
+        height = (low + high) / 2
+        low, high = (height, high) if resample(wave(height), 100)[-1]["s"] < length else (low, height)
+    return wave(low)
 
 
 def flat(points):
@@ -23,20 +38,28 @@ def spot(x, y):
     return {"type": "Point", "coordinates": [x, y]}
 
 
-class Route(unittest.TestCase):
+def marks(points, *kilometres):
+    """Landmarks right on the route, at these kilometres."""
+    line = resample(points, 100)
+    return [(f"mark {km}", spot(*position(line, km * KM))) for km in kilometres]
+
+
+class Checked(unittest.TestCase):
     def setUp(self):
         self.points = wave()
         self.threads = [("the river", {**LINE, "coordinates": flat(self.points)})]
-        self.landmarks = [(f"mark {i}", spot(*flat(self.points)[i])) for i in (20, 60, 100)]
+        self.landmarks = [(f"mark {i}", spot(*flat(self.points)[i])) for i in (40, 80, 120)]
 
     def wrong(self, points=None, threads=None, landmarks=None, towns=()):
         given = lambda value, normal: normal if value is None else value
         return " / ".join(control("west-east", given(points, self.points), NODES, given(threads, self.threads), given(landmarks, self.landmarks), towns)[1])
 
+
+class Route(Checked):
     def test_a_route_that_follows_its_river_passes(self):
         facts, wrong = control("west-east", self.points, NODES, self.threads, self.landmarks, [])
         self.assertEqual(wrong, [])
-        self.assertEqual((facts["followed"], [name for name, _, _ in facts["landmarks"]]), (1, ["mark 20", "mark 60", "mark 100"]))
+        self.assertEqual((facts["followed"], [name for name, _, _ in facts["landmarks"]]), (1, ["mark 40", "mark 80", "mark 120"]))
         self.assertTrue(1.15 < facts["ratio"] < 1.6)
 
     def test_the_ends_are_the_nodes_to_the_digit(self):
@@ -46,53 +69,188 @@ class Route(unittest.TestCase):
     def test_an_unknown_node_is_said(self):
         self.assertIn("noeuds.json", " / ".join(control("west-north", self.points, NODES, self.threads, self.landmarks, [])[1]))
 
-    def test_a_straight_flight_is_refused_even_cut_in_small_pieces(self):
-        for points in (wave(0), [self.points[0], *self.points[8:]]):
+    def test_a_straight_flight_is_refused(self):
+        for points in (wave(0), [self.points[0], *self.points[15:]]):
             self.assertIn("straight", self.wrong(points=points))
 
-    def test_a_route_too_short_or_too_long_is_refused(self):
-        for height in (0.004, 0.03):
-            self.assertIn("as the crow flies", self.wrong(points=wave(height)))
+    def test_a_point_written_twice_changes_nothing(self):
+        for i in (0, 80, 160):
+            self.assertEqual(self.wrong(points=[*self.points[:i], self.points[i], *self.points[i:]]), "", i)
 
-    def test_a_route_away_from_its_threads_is_refused(self):
-        aside = [("the river", {**LINE, "coordinates": [(x, y + 5000) for x, y in flat(self.points)]})]
-        half = [("the river", {**LINE, "coordinates": flat(self.points)[:61]})]
-        for threads in ([], aside, half):
+    def test_a_route_is_1_15_to_1_6_times_the_distance_as_the_crow_flies(self):
+        for ratio, refused in ((1.145, True), (1.155, False), (1.595, False), (1.605, True)):
+            self.assertEqual("as the crow flies" in self.wrong(points=wave_of(ratio * CROW)), refused, ratio)
+
+    def test_60_percent_of_the_route_is_beside_a_thread(self):
+        river, shares = flat(self.points), {}
+        for i in range(2, len(river)):  # a river that goes with her further and further
+            facts, wrong = control("west-east", self.points, NODES, [("the river", {**LINE, "coordinates": river[:i]})], self.landmarks, [])
+            shares[facts["followed"]] = any("threads" in w for w in wrong)
+        refused, accepted = [s for s, bad in shares.items() if bad], [s for s, bad in shares.items() if not bad]
+        self.assertTrue(0.59 < max(refused) < 0.6 <= min(accepted) < 0.61, (max(refused), min(accepted)))
+
+    def test_beside_a_thread_is_400_metres(self):
+        index = segments([("the river", {**LINE, "coordinates": [(0, 500), (5000, 500)]})])
+        self.assertEqual([thread_at(index, 2500, 500 + away) for away in (398, 402)], ["the river", None])
+        aside = lambda away: [("the river", {**LINE, "coordinates": [(x, y + away) for x, y in flat(self.points)]})]
+        self.assertEqual(self.wrong(threads=aside(398)), "")
+        for threads in ([], aside(5000)):
             self.assertIn("threads", self.wrong(threads=threads))
 
-    def test_a_town_is_left_out_of_the_share_that_follows_a_thread(self):
-        half = [("the river", {**LINE, "coordinates": flat(self.points)[:61]})]
-        self.assertEqual(self.wrong(threads=half, towns=[["mark 60", "mark 100"]]), "")
-        self.assertIn("mark 99", self.wrong(threads=half, towns=[["mark 60", "mark 99"]]))
-
-    def test_a_landmark_too_far_is_refused(self):
-        x, y = flat(self.points)[60]
-        self.assertIn("far away: 4", self.wrong(landmarks=[*self.landmarks, ("far away", spot(x + 280, y + 340))]))
+    def test_a_landmark_is_at_most_300_metres_away(self):
+        (x, y), cases = flat(self.points)[65], {}  # the top of an arch: further and further above it, nothing of the route is closer
+        for up in range(290, 310):
+            facts, wrong = control("west-east", self.points, NODES, self.threads, [*self.landmarks, ("mark", spot(x, y + up))], [])
+            cases[next(away for name, _, away in facts["landmarks"] if name == "mark")] = bool(wrong)
+        accepted, refused = [away for away, bad in cases.items() if not bad], [away for away, bad in cases.items() if bad]
+        self.assertTrue(298 < max(accepted) <= 300 < min(refused) < 302, (max(accepted), min(refused)))
 
     def test_a_landmark_is_where_its_middle_is(self):
-        x, y = flat(self.points)[60]
-        near_edge = {"type": "MultiPolygon", "coordinates": [[[[x, y], [x + 2000, y], [x + 2000, y + 2000], [x, y + 2000], [x, y]]]]}
+        x, y = flat(self.points)[80]
+        near_edge = {"type": "MultiPolygon", "coordinates": [[[[x, y], [x + 4000, y], [x + 4000, y + 4000], [x, y + 4000], [x, y]]]]}
         self.assertIn("park", self.wrong(landmarks=[*self.landmarks, ("park", near_edge)]))
 
-    def test_the_rhythm_counts_both_ends(self):
-        self.assertIn("nothing for", self.wrong(landmarks=self.landmarks[:1]))
-        self.assertIn("a landmark every", self.wrong(landmarks=self.landmarks[:1]))
-        self.assertIn("nothing for", self.wrong(landmarks=[]))
+    def test_30_km_at_most_without_a_landmark_counted_from_both_ends(self):
+        points = wave_of(45 * KM)
+        for kilometres, refused in (((29.9,), False), ((30.1,), True), ((15.1,), False), ((14.9,), True), ((7, 36.9), False), ((7, 37.1), True), ((), True)):
+            self.assertEqual("nothing for" in self.wrong(points=points, landmarks=marks(points, *kilometres)), refused, kilometres)
+
+    def test_a_landmark_every_15_km_on_average(self):
+        for length, refused in ((44.9, False), (45.1, True)):
+            points = wave_of(length * KM)
+            self.assertEqual("a landmark every" in self.wrong(points=points, landmarks=marks(points, 10, 20, 30)), refused, length)
+
+
+class Towns(Checked):
+    """A town is crossed from landmark to landmark, where no thread is asked. It may not swallow the route."""
+
+    def setUp(self):
+        self.points = wave_of(45 * KM)
+        self.threads, self.landmarks = [("the river", {**LINE, "coordinates": flat(self.points)})], []
+
+    def crossing(self, *kilometres, towns=None):
+        towns = towns or [(kilometres[0], kilometres[-1])]
+        return self.wrong(landmarks=marks(self.points, *kilometres), towns=[[f"mark {km}" for km in town] for town in towns])
+
+    def test_a_town_is_left_out_of_the_share_that_follows_a_thread(self):
+        river = [("the river", {**LINE, "coordinates": flat(self.points)[:81]})]
+        landmarks = marks(self.points, 10, 25, 27.9, 30.8, 33.7)
+        self.assertIn("threads", self.wrong(threads=river, landmarks=landmarks))
+        self.assertEqual(self.wrong(threads=river, landmarks=landmarks, towns=[["mark 25", "mark 33.7"]]), "")
+        self.assertIn("mark 99", self.wrong(threads=river, landmarks=landmarks, towns=[["mark 25", "mark 99"]]))
+
+    def test_a_town_is_15_km_at_most(self):
+        for end, refused in ((24.9, False), (25.1, True)):
+            self.assertEqual("a town of" in self.crossing(10, 12.5, 15, 17.5, 20, 22.5, end), refused, end)
+
+    def test_two_towns_that_touch_are_one(self):
+        for towns in ([(10, 20), (20, 26)], [(10, 22.5), (17.5, 26)], [(20, 26), (10, 22.5)], [(10, 26), (12.5, 15)]):
+            self.assertIn("a town of 16.0 km from km 10.0", self.crossing(10, 12.5, 15, 17.5, 20, 22.5, 25, 26, towns=towns), towns)
+
+    def test_a_town_has_a_landmark_every_3_km(self):
+        for middle, refused in ((12.95, False), (13.05, True)):
+            self.assertEqual("in a town" in self.crossing(10, middle, 15.9), refused, middle)
+
+    def test_towns_are_20_percent_of_the_route_at_most(self):
+        for end, refused in ((33.9, False), (34.1, True)):  # 9 km out of 45, in two towns
+            wrong = self.crossing(10, 12.5, 15, 30, 32, end, towns=[(10, 15), (30, end)])
+            self.assertEqual("of the route in towns" in wrong, refused, end)
+
+
+def ground(*metres):
+    """A trace through these points, in metres east and north of a place on the central meridian of Lambert-93."""
+    (x, y), (east, _), (_, north) = lambert93(3, 48), lambert93(3.01, 48), lambert93(3, 48.01)
+    return [[3 + 0.01 * e / (east - x), 48 + 0.01 * n / (north - y), None] for e, n in metres]
+
+
+def arc(radius, length):
+    return ground(*((radius * math.sin(s / radius), radius * (1 - math.cos(s / radius))) for s in range(0, length + 1, 10)))
 
 
 class Straight(unittest.TestCase):
-    def test_a_bend_of_three_degrees_starts_a_new_run(self):
-        turn = lambda degrees: [(0, 0), (1500, 0), (1500 + 1500 * math.cos(math.radians(degrees)), 1500 * math.sin(math.radians(degrees)))]
-        self.assertAlmostEqual(longest_straight(turn(2.5))[0], 3000)
-        self.assertAlmostEqual(longest_straight(turn(3.5))[0], 1500)
+    """No stretch of more than 2 km within 30 m of the line through its two ends."""
 
-    def test_a_long_slow_curve_is_not_straight(self):
-        x = y = 0
-        path = [(0, 0)]
-        for i in range(60):
-            x, y = x + 500 * math.cos(math.radians(1.2 * i)), y + 500 * math.sin(math.radians(1.2 * i))
-            path.append((x, y))
-        self.assertLessEqual(longest_straight(path)[0], 2000)
+    def longest(self, points):
+        return longest_straight(resample(points, 50))[0]
+
+    def test_a_lazy_10_km_is_straight_whatever_its_points(self):
+        for name, points in {
+            "straight": ground((0, 0), (10000, 0)),
+            "points written twice": ground(*((x, 0) for x in range(0, 10001, 1500) for _ in range(2)), (10000, 0)),
+            "rounded to 5 decimals": [[round(lon, 5), round(lat, 5), None] for lon, lat, _ in ground(*((x, 0.3 * x) for x in range(0, 9601, 10)))],
+            "zigzag of 1.6 degrees": ground(*((100 * i, 2.8 * (i % 2)) for i in range(101))),
+        }.items():
+            self.assertGreater(self.longest(points), 9900, name)
+
+    def test_a_real_curve_is_not(self):
+        self.assertLess(self.longest(arc(1000 ** 2 / 2 / 60, 10000)), 2000)  # 60 m aside in the middle of 2 km
+
+    def test_30_metres_aside(self):
+        for aside, refused in ((29.7, True), (30.3, False)):  # in the middle of 2,050 m, the first stretch over 2 km
+            self.assertEqual(self.longest(arc(2050 ** 2 / 8 / aside, 6000)) > 2000, refused, aside)
+
+    def test_2_km_long(self):
+        for length, refused in ((1995, False), (2005, True)):
+            _, _, wrong = drawn("west-east", ground((0, 0), (length, 0)), NODES)
+            self.assertEqual("straight ahead" in " / ".join(wrong), refused, length)
+
+    def test_it_is_found_between_two_curves_and_over_a_hairpin(self):
+        long, start = longest_straight(resample(ground((0, 0), (0, 1000), (3000, 1000), (3000, 0)), 50))
+        self.assertTrue(3000 <= long < 3200 and 900 <= start <= 1000, (long, start))
+        self.assertLess(self.longest(ground((0, 0), (1500, 0), (1500, 40), (0, 40), (0, 0))), 2000)
+
+
+def thing(key, layer, **more):
+    return {"name": f"my {key}", "layer": layer, "key": key, **more}
+
+
+class Things(unittest.TestCase):
+    """What the IGN says of a declared object, against what the route says of it."""
+    IGN = {
+        "eure": {"toponyme": "l'Eure"}, "tour": {"toponyme": "Étang de la Tour", "nature": "Retenue"},
+        "a11": {"toponyme": None, "nature": "Type autoroutier", "nom_collaboratif_gauche": "ALL A11"}, "rails": {"nature": "Voie ferrée principale"},
+        "street": {"nature": "Route à 1 chaussée", "nom_collaboratif_gauche": "ALL DES TULIPES"}, "path": {"nature": "Sentier", "nom_collaboratif_gauche": None},
+        "alley": {"nature": "Route empierrée", "nom_collaboratif_gauche": "ALL DE BAILLY"}, "alley too": {"nature": "Chemin", "nom_collaboratif_gauche": "Allée Royale"},
+        "shore": {"type_de_limite": None, "niveau": "Plus hautes eaux"}, "salt": {"type_de_limite": "Limite de salure des eaux", "niveau": None},
+        "oaks": {"nature": "Forêt fermée de feuillus"}, "vines": {"nature": "Vigne"}, "public": {"toponyme": "Forêt de Rambouillet", "nature": "Forêt domaniale"},
+        "arches": {"toponyme": None, "nature": "Pont", "nature_detaillee": "Aqueduc"}, "bridge": {"toponyme": None, "nature": "Pont", "nature_detaillee": None},
+        "house": {"nature": "Indifférenciée"}, "church": {"nature": "Eglise"}, "mast": {"toponyme": None, "nature": "Antenne"},
+        "castle": {"toponyme": "Château de Maintenon", "nature": "Château"},
+    }
+
+    def judged(self, things, accepts):
+        feature = lambda layer, where, name: [{"properties": self.IGN[where.split("'")[1]], "geometry": spot(0, 0)}]
+        with patch.object(route, "features", feature):
+            return route.judged(things, accepts)
+
+    def test_a_thread_is_of_the_kind_it_declares_for_the_ign_too(self):
+        roads, walls = "troncon_de_route", "construction_lineaire"
+        for key, layer, kind, good in (
+            ("eure", "cours_d_eau", "watercourse", True), ("tour", "plan_d_eau", "lake", True), ("tour", "plan_d_eau", "watercourse", False),
+            ("a11", "route_numerotee_ou_nommee", "watercourse", False), ("a11", roads, "avenue", False), ("rails", "troncon_de_voie_ferree", "avenue", False),
+            ("rails", "troncon_de_voie_ferree", "railway", False), ("street", roads, "avenue", False), ("path", roads, "avenue", False),
+            ("alley", roads, "avenue", True), ("alley too", roads, "avenue", True), ("shore", "limite_terre_mer", "coast", True), ("salt", "limite_terre_mer", "coast", False),
+            ("oaks", "zone_de_vegetation", "wood", True), ("vines", "zone_de_vegetation", "wood", False), ("public", "foret_publique", "wood", True),
+            ("arches", walls, "aqueduct", True), ("bridge", walls, "aqueduct", False),
+        ):
+            kept, _, wrong = self.judged([thing(key, layer, kind=kind)], route.is_thread)
+            self.assertEqual((len(kept), len(wrong)), (good, not good), (key, kind))
+        self.assertEqual(self.judged([thing("eure", "cours_d_eau")], route.is_thread)[0], [])  # no kind
+
+    def test_a_landmark_has_a_name_or_a_remarkable_nature(self):
+        for key, layer, good in (("castle", "zone_d_habitation", True), ("church", "batiment", True), ("arches", "construction_lineaire", True),
+                                 ("house", "batiment", False), ("mast", "construction_ponctuelle", False), ("a11", "troncon_de_route", False)):
+            kept, _, wrong = self.judged([thing(key, layer)], route.is_landmark)
+            self.assertEqual((len(kept), len(wrong)), (good, not good), key)
+
+    def test_a_key_counts_once(self):
+        kept, _, wrong = self.judged([thing("castle", "zone_d_habitation"), thing("castle", "zone_d_habitation", name="another")], route.is_landmark)
+        self.assertEqual((len(kept), wrong), (1, ["another: castle is already declared"]))
+
+    def test_the_ign_words_are_told_beside_the_declared_name(self):
+        things = [thing("arches", "construction_lineaire"), thing("eure", "cours_d_eau")]
+        self.assertEqual(self.judged(things, lambda *_: True)[1], {"my arches": "no name, Aqueduc", "my eure": "l'Eure, cours_d_eau"})
+        self.assertEqual(self.judged([thing("house", "batiment")], route.is_landmark)[2], ["my house: no name, Indifférenciée in batiment does not count as a landmark"])
 
 
 if __name__ == "__main__":

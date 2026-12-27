@@ -25,6 +25,8 @@ quoted = lambda texts: ",".join(f"'{t}'" for t in texts)
 
 def resample(points, step):
     """One point every `step` metres along the trace, plus its very end."""
+    points = [p for i, p in enumerate(points) if i == 0 or p[:2] != points[i - 1][:2]]  # written twice, a point goes nowhere
+    assert len(points) > 1, "a trace needs two different points"
     flat = [lambert93(lon, lat) for lon, lat, _ in points]
     ends = [0, *accumulate(math.dist(a, b) for a, b in zip(flat, flat[1:]))]
     total = round(ends[-1], 1)

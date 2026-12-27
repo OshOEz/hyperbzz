@@ -2,28 +2,41 @@
 
 Next to trace.json, `fils.json` says what the route follows and what it passes, by their keys in the BD TOPO:
 
-    {"threads":   [{"name": "l'Eure", "layer": "cours_d_eau", "key": "COURDEAU…"}, …],     rivers, canals, avenues, edges of a wood
-     "landmarks": [{"name": "Château de Maintenon", "layer": "…", "key": "…"}, …],
-     "towns":     [["first landmark", "last landmark"], …]}                                 crossed from monument to monument
+    {"threads":   [{"name": "l'Eure", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU…"}, …],    kinds: see THREADS
+     "landmarks": [{"name": "Château de Maintenon", "layer": "…", "key": "…"}, …],    named by the IGN, or of a remarkable nature
+     "towns":     [["first landmark", "last landmark"], …]}    crossed from monument to monument, where no thread is asked
 
 The thresholds are game design, the same for every route: a route that cannot hold one is reported, the threshold stays.
 """
 import json
 import math
+import re
 
 from fabrique.geometry import lambert93, simplify
 from fabrique.ign import features
-from fabrique.line import KM, cells, closest, middle, paths, position, resample
+from fabrique.line import KM, ORDINARY, cells, closest, middle, paths, position, resample
 
-STRAIGHT, BEND = 2 * KM, 3  # metres flown without turning by this many degrees
+STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many metres of the line through its two ends
 DETOUR = 1.15, 1.6  # length over distance as the crow flies
 FOLLOWED, BESIDE = 0.6, 400  # share of the route at most this many metres from a thread
 PASSED = 300  # metres from a landmark
 SILENCE, RHYTHM = 30 * KM, 15 * KM  # between two landmarks, at most and on average
+TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two landmarks in it, share of the route for all of them
+
+# What may be followed: for each kind, the layers of the BD TOPO that hold it and what their attributes must say.
+# The IGN keeps rivers and canals together, and has no line for a ridge or a valley: only a point with a name.
+THREADS = {
+    "watercourse": {"cours_d_eau": {}},
+    "lake": {"plan_d_eau": {}},
+    "coast": {"limite_terre_mer": {"niveau": "Plus (hautes|basses) eaux"}},
+    "wood": {"zone_de_vegetation": {"nature": "Bois|Forêt .*"}, "foret_publique": {}},
+    "avenue": {"troncon_de_route": {"nature": "Chemin|Sentier|Route empierrée", "nom_collaboratif_gauche": "(ALL|[Aa]llée) .*"}},
+    "aqueduct": {"construction_lineaire": {"nature_detaillee": "Aqueduc"}},
+}
 
 
-def control(name, points, nodes, threads, landmarks, towns):
-    """The measures of a route, and what is wrong in it. `threads` and `landmarks`: (name, geometry in Lambert-93)."""
+def drawn(name, points, nodes):
+    """The line, its measures and what is wrong in it, as far as the drawing alone tells: nothing is asked to the IGN."""
     line, wrong = resample(points, 100), []
     length = line[-1]["s"]
     ends = [(nodes[a]["point"], nodes[b]["point"]) for a in nodes for b in nodes if f"{a}-{b}" == name]
@@ -33,13 +46,19 @@ def control(name, points, nodes, threads, landmarks, towns):
     else:
         wrong.append(f"noeuds.json does not have both ends of {name}")
 
-    straight, start = longest_straight([lambert93(lon, lat) for lon, lat, _ in points])
+    straight, start = longest_straight(resample(points, 50))
     if straight > STRAIGHT:
         wrong.append(f"{straight:.0f} m straight ahead from {start:.0f} m, over {STRAIGHT}")
     ratio = length / math.dist(*((line[i]["x"], line[i]["y"]) for i in (0, -1)))
     if not DETOUR[0] <= ratio <= DETOUR[1]:
         wrong.append(f"{ratio:.2f} times the distance as the crow flies, out of {DETOUR[0]} to {DETOUR[1]}")
+    return line, {"length": length, "ratio": ratio, "straight": straight}, wrong
 
+
+def control(name, points, nodes, threads, landmarks, towns):
+    """The measures of a route, and what is wrong in it. `threads` and `landmarks`: (name, geometry in Lambert-93)."""
+    line, facts, wrong = drawn(name, points, nodes)
+    length = facts["length"]
     marks = []
     for title, shape in landmarks:
         x, y = center(shape)
@@ -58,29 +77,52 @@ def control(name, points, nodes, threads, landmarks, towns):
 
     along = {title: s for title, s, _ in marks}
     wrong += [f"town: no landmark named {end}" for town in towns for end in town if end not in along]
-    crossed = [sorted(along[end] for end in town) for town in towns if all(end in along for end in town)]
+    crossed = []
+    for a, b in sorted(sorted(along[end] for end in town) for town in towns if all(end in along for end in town)):
+        if crossed and a <= crossed[-1][1]:  # two towns that touch are one: a long town is not cut in pieces
+            a, b = crossed[-1][0], max(b, crossed.pop()[1])
+        crossed.append((a, b))
+    for a, b in crossed:
+        if b - a > TOWN:
+            wrong.append(f"a town of {(b - a) / KM:.1f} km from km {a / KM:.1f}, over {TOWN // KM}")
+        stops = [s for _, s, _ in marks if a <= s <= b]
+        gap_there, start = max(((d - c, c) for c, d in zip(stops, stops[1:])), default=(0, a))
+        if gap_there > PACE:
+            wrong.append(f"{gap_there / KM:.1f} km without a landmark in a town, from km {start / KM:.1f}, over {PACE // KM}")
+    in_towns = sum(b - a for a, b in crossed)
+    if in_towns > TOWNS * length:
+        wrong.append(f"{in_towns / length:.1%} of the route in towns, over {TOWNS:.0%}")
     counted = [p for p in line if not any(a <= p["s"] <= b for a, b in crossed)]
     index = segments(threads)
     beside = {p["s"]: found for p in line if (found := thread_at(index, p["x"], p["y"]))}
     followed = sum(p["s"] in beside for p in counted) / max(1, len(counted))
     if followed < FOLLOWED:
         wrong.append(f"{followed:.0%} of the route is less than {BESIDE} m from its threads, under {FOLLOWED:.0%}")
-    return {"length": length, "ratio": ratio, "straight": straight, "gap": gap, "followed": followed,
-            "followed_with_towns": len(beside) / len(line), "towns": sum(b - a for a, b in crossed),
+    return facts | {
+            "gap": gap, "followed": followed, "followed_with_towns": len(beside) / len(line), "towns": crossed,
             "threads": {title: sum(found == title for found in beside.values()) / len(line) for title, _ in threads}, "landmarks": marks}, wrong
 
 
-def longest_straight(path):
-    """(length, start) of the longest run of segments whose headings stay under BEND degrees from its first one."""
-    legs = [(math.dist(a, b), math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))) for a, b in zip(path, path[1:])]
-    best, start = (0, 0), 0
-    for i, (long, heading) in enumerate(legs):
-        run = 0
-        for more, other in legs[i:]:
-            if abs((other - heading + 180) % 360 - 180) >= BEND:
-                break
-            run += more
-        best, start = max(best, (run, start), key=lambda b: b[0]), start + long
+def longest_straight(line):
+    """(length, start) of the longest stretch that stays within CORRIDOR metres of the line through its two ends."""
+    best = 0, 0
+    for i, a in enumerate(line):
+        low, high = -math.inf, math.inf  # the directions from a that pass close enough to every point so far
+        for b in line[i + 1:]:
+            dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+            away = math.hypot(dx, dy)
+            if not away:
+                continue  # back where she started: no line goes through the two ends
+            aim = math.atan2(dy, dx)
+            if low > -math.inf:  # a line has two opposite directions: the one that is nearest to the others
+                aim = (low + high) / 2 + math.remainder(aim - (low + high) / 2, math.pi)
+            if low <= aim <= high and b["s"] - a["s"] > best[0]:
+                best = b["s"] - a["s"], a["s"]
+            if away > CORRIDOR:
+                spread = math.asin(CORRIDOR / away)
+                low, high = max(low, aim - spread), min(high, aim + spread)
+                if low > high:
+                    break
     return best
 
 
@@ -114,17 +156,49 @@ def thread_at(index, x, y):
     return best[1]
 
 
+def declared(thing):
+    """A declared thing in the BD TOPO. An unknown key stops here: nothing is drawn from memory."""
+    shapes = features(f"BDTOPO_V3:{thing['layer']}", f"cleabs='{thing['key']}'", f"route-{thing['key']}")
+    assert len(shapes) == 1, f"{thing['name']}: {len(shapes)} objects {thing['key']} in {thing['layer']}"
+    return shapes[0]
+
+
 def found(things):
-    """The declared things in the BD TOPO. An unknown key stops here: nothing is drawn from memory."""
-    out = []
+    return [(thing["name"], declared(thing)["geometry"]) for thing in things]
+
+
+def judged(things, accepts):
+    """The things that count, what the IGN says of each one by its declared name, and what is wrong in the others."""
+    kept, words, wrong, seen = [], {}, [], set()
     for thing in things:
-        shapes = features(f"BDTOPO_V3:{thing['layer']}", f"cleabs='{thing['key']}'", f"route-{thing['key']}")
-        assert len(shapes) == 1, f"{thing['name']}: {len(shapes)} objects {thing['key']} in {thing['layer']}"
-        out.append((thing["name"], shapes[0]["geometry"]))
-    return out
+        p = declared(thing)["properties"]
+        words[thing["name"]] = f"{p.get('toponyme') or 'no name'}, {p.get('nature_detaillee') or p.get('nature') or thing['layer']}"
+        if thing["key"] in seen:
+            wrong.append(f"{thing['name']}: {thing['key']} is already declared")
+        elif not accepts(thing, p):
+            role = thing.get("kind", "thread without a kind") if accepts is is_thread else "landmark"
+            wrong.append(f"{thing['name']}: {words[thing['name']]} in {thing['layer']} does not count as a {role}")
+        else:
+            kept.append(thing)
+        seen.add(thing["key"])
+    return kept, words, wrong
+
+
+def is_thread(thing, properties):
+    asked = THREADS.get(thing.get("kind"), {}).get(thing["layer"])
+    return asked is not None and all(re.fullmatch(words, properties.get(name) or "") for name, words in asked.items())
+
+
+def is_landmark(thing, properties):
+    """Named by the IGN, a bridge, or a building of a nature that the places of a line tell too."""
+    return bool(properties.get("toponyme") or properties.get("nature") == "Pont"
+                or thing["layer"] == "batiment" and properties["nature"] not in ORDINARY)
 
 
 def control_folder(folder):
     trace, nodes = (json.loads(path.read_text()) for path in (folder / "trace.json", folder.parent / "noeuds.json"))
     told = json.loads((folder / "fils.json").read_text())
-    return control(folder.name, trace["points"], nodes, found(told["threads"]), found(told["landmarks"]), told["towns"])
+    threads, thread_words, no_threads = judged(told["threads"], is_thread)
+    landmarks, landmark_words, no_landmarks = judged(told["landmarks"], is_landmark)
+    facts, wrong = control(folder.name, trace["points"], nodes, found(threads), found(landmarks), told["towns"])
+    return facts | {"thread_words": thread_words, "landmark_words": landmark_words}, no_threads + no_landmarks + wrong
