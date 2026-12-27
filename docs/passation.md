@@ -498,10 +498,11 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 elle, 8 sont ceux de `chartres-paris`) et ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
 
 - **Le relief lointain avait des trous** : là où l'IGN n'a pas de donnée, le service rend une altitude très basse, et la fabrique en faisait de
-  faux creux, ou la mer. Règle décidée le 2026-12-27 : au lointain, un point sous -10 m est un point manquant, lu entre ses voisins connus ;
-  sans voisin, il est à 0 m, comme la pleine mer. Neuf carrés sont refaits, dont quatre de `chartres-paris` : le détail est dans
-  [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ». **La règle efface un vrai étang sous le niveau de la mer**, près de
-  Fos, dans le carré `848_6256` de `lyon-valensole` : ce carré n'est pas refait, et la règle reste à ajuster avant de l'être.
+  faux creux, ou la mer. Règle décidée le 2026-12-27 (`fabrique/far.py`) : au lointain, un point sous -15 m est un point manquant, lu entre ses
+  voisins connus ; sans voisin, il est à 0 m, comme la pleine mer. Un point qui touche un trou comblé, à plus de 40 m sous ses voisins, est
+  manquant lui aussi (choix de l'agent pour les 40 m). Neuf carrés sont refaits, dont quatre de `chartres-paris` ; refaits à part, tous les
+  carrés de `lyon-valensole` sortent identiques, l'étang sous le niveau de la mer près de Fos compris. Reste faux : quatre points du carré
+  `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
   pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
   contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau

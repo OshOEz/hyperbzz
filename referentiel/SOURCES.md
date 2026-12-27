@@ -124,22 +124,31 @@ Le long de `paris-sens`, de même. RGE ALTI du lointain seul : 60, le 2019-07-22
 2020-02-24 ; 92, le 2020-07-30 ; 02, le 2020-09-04 ; 28, le 2021-01-13 ; 10, le 2021-11-04 ; 27, le 2022-12-21 ; 45, le 2023-01-03.
 
 **Les trous du relief lointain.** Là où le relief de l'IGN n'a pas de donnée (une fissure entre deux levés), le service rend, au pas de 250 m,
-une altitude très basse, ou un mélange de ce vide et du sol voisin. Règle décidée le 2026-12-27 (`MISSING`, dans `fabrique/far.py`) : un point
-sous -10 m est un point manquant. Il est lu entre ses voisins connus, comme une fissure du relief proche (`mend`, dans `fabrique/line.py` : deux
-points manquants de suite au plus, un voisin connu de chaque côté) ; sans cela il est à 0 m, ce qui est le cas de la pleine mer.
+une altitude très basse, de -84 à -695 m dans les carrés relevés, ou un mélange de ce vide et du sol voisin. Règle décidée le 2026-12-27, dans
+`fabrique/far.py` :
 
-Neuf carrés ont été refaits ainsi le 2026-12-27. Plus basse altitude avant, puis après : `528_6800`, 0 puis 95 m ; `688_6816`, 0 puis 81 m ;
-`688_6864`, 0 puis 42 m ; `688_6880`, -24 puis 50 m ; `672_6768`, 0 puis 67 m ; `672_6800`, 0 puis 43 m ; `688_6800`, -40 puis -5 m ;
-`704_6736`, 0 puis 12 m ; `704_6800`, -84 puis 42 m. Les quatre premiers sont des carrés de `chartres-paris`.
+- **un point sous -15 m est un point manquant** (`MISSING`). Le terrain le plus bas de la France métropolitaine est un étang près de Fos, vers
+  -10 m : aucun n'est sous -15 m. Un point manquant est lu entre ses voisins connus, comme une fissure du relief proche (`mend`, dans
+  `fabrique/line.py` : deux points manquants de suite au plus, un voisin connu de chaque côté). Sans cela il est à 0 m : c'est la pleine mer ;
+- **un point mélangé au vide est manquant aussi** (`BLEND`) : un point qui touche un trou comblé, et qui est à plus de 40 m sous les deux bouts
+  d'une ligne qui le traverse (rangée, colonne ou diagonale), est lu de même entre ses voisins, puis ses propres voisins sont regardés à leur
+  tour. Un point qui ne touche aucun trou comblé n'est jamais changé, ni un point du bord du carré, que le carré voisin ne verrait pas de même.
+  Les 40 m sont un choix de l'agent, à mi-chemin de deux mesures : les points mélangés relevés sont à 62 et 64 m sous leurs voisins, le vrai
+  terrain à côté des mêmes trous à 22 m au plus ; dans le Bassin parisien, un point sur 4 000 dépasse 40 m.
 
-Deux limites, relevées et laissées telles quelles :
+Neuf carrés ont été refaits le 2026-12-27. Plus basse altitude avant, puis après : `528_6800`, 0 puis 95 m ; `688_6816`, 0 puis 81 m ;
+`688_6864`, 0 puis 42 m ; `688_6880`, -24 puis 50 m ; `672_6768`, 0 puis 67 m ; `672_6800`, 0 puis 43 m ; `688_6800`, -40 puis 45 m ;
+`704_6736`, 0 puis 12 m ; `704_6800`, -84 puis 42 m. Les quatre premiers sont des carrés de `chartres-paris`. Les 305 carrés des trois lignes ont
+ensuite été fabriqués à part avec cette règle et comparés, octet par octet, à ceux du dépôt : tous sont identiques, les 179 de `lyon-valensole`
+compris, avec l'étang du carré `848_6256` (54 points à -10 et -11 m) et les carrés qui touchent la mer.
 
-- un point que le service a mélangé au vide sans descendre sous -10 m reste : deux points de `688_6800`, à -5 et -4 m dans une plaine à 90 m, et
-  sans doute quatre de `704_6736`, à 12 et 51 m, 40 m sous leurs voisins ;
-- **la règle efface un vrai creux** : dans `848_6256`, sur `lyon-valensole`, 54 points de 250 m sont à -10 et -11 m dans le RGE ALTI, d'un seul
-  tenant sur 1,75 km par 2,5 km, près de Fos (un étang sous le niveau de la mer, probablement celui de Lavalduc : nom non vérifié dans la BD TOPO).
-  Refait, le carré les mettait à 0 m. **Il n'est pas refait** : le carré publié garde ses -11 m, et `lyon-valensole` n'a pas changé. Tant que la
-  règle est celle-ci, ne pas supprimer ce carré. Les trois autres carrés du sud relevés (`816_6288`, `864_6272`, `880_6240`) sortent identiques.
+Limites connues :
+
+- **quatre points de `704_6736` restent faux**, à 12 et 51 m, 40 m et plus sous leurs voisins : aucun point manquant ne les touche, la règle
+  ne les voit donc pas ;
+- un point mélangé au vide de moins de 40 m n'est pas reconnu ; un bras de mer de 500 m au plus, entre deux terres, serait comblé comme une
+  fissure (aucun cas dans les carrés publiés) ; là où un trou touche une gorge, son fond serait relevé jusqu'à ses parois (aucun cas non plus) ;
+- les carrés du sud qui touchent la mer ne sont pas refaits : ils sortent identiques.
 
 | Dossier | Contenu | Sources |
 |---|---|---|
