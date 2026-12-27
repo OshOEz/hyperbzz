@@ -568,6 +568,7 @@ Limites connues :
   scooter, un instant, 0,5 cm. Avec la doudoune, leur racine y entre dès qu'un chapeau ou un sac les descend, jusqu'à 1,7 cm (2,5 cm avec l'écharpe).
   La baguette, seule, n'est pas touchée ; avec un chapeau, l'écharpe ou un sac, l'aile droite la frôle deux ou trois instants, jusqu'à 3,7 cm.
   Dans son corps nu, elles entrent déjà de 4,6 cm. Les 23 autres objets, portés seuls, ne sont jamais touchés ;
+- debout sur une planche, son bras droit longe la baguette et y entre (un tiers du pain est sous sa peau) ;
 - **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
   accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
 
