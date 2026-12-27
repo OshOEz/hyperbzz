@@ -1,12 +1,12 @@
 // For the tests: the few pieces of a page that the sheets and the birth use. It draws nothing.
-class FakeNode {
+class FakeNode extends EventTarget {
   readonly tag: string; children: (FakeNode | string)[] = []; parent: FakeNode | null = null;
   id = ''; hidden = false; open = false; checked = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; ariaLabel: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
   onclick: ((event: { target: FakeNode }) => void) | null = null;
   onclose: (() => void) | null = null;
   onchange: (() => void) | null = null;
   onsubmit: ((event: { preventDefault(): void }) => void) | null = null;
-  constructor(tag: string) { this.tag = tag; }
+  constructor(tag: string) { super(); this.tag = tag; }
   get textContent(): string { return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join(''); }
   set textContent(text: string) { this.children = text ? [text] : []; }
   append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
@@ -19,7 +19,7 @@ class FakeNode {
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
   showModal() { this.open = true; }
-  close() { if (this.open) { this.open = false; this.onclose?.(); } }
+  close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }
   click() { this.onclick?.({ target: this }); }
   submit() { this.onsubmit?.({ preventDefault() {} }); }
   querySelector(tag: string) { return this.all(tag)[0] ?? null; }
@@ -28,8 +28,8 @@ class FakeNode {
 }
 export type { FakeNode };
 const page = Object.assign(new EventTarget(), { createElement: (tag: string) => new FakeNode(tag), createElementNS: (_: string, tag: string) => new FakeNode(tag), body: new FakeNode('body'),
-  /** Knows `#id` and `#id:not([hidden])`, separated by commas: the first one in the page. */
-  querySelector: (selectors: string) => page.body.all('button').find(({ id, hidden }) => selectors.split(', ').some(one => one === `#${id}` || (one === `#${id}:not([hidden])` && !hidden))) ?? null,
+  /** Knows `dialog[open]`, `#id` and `#id:not([hidden])`, separated by commas: the first one in the page. */
+  querySelector: (selectors: string): FakeNode | null => selectors === 'dialog[open]' ? page.body.all('dialog').find(({ open }) => open) ?? null : page.body.all('button').find(({ id, hidden }) => selectors.split(', ').some(one => one === `#${id}` || (one === `#${id}:not([hidden])` && !hidden))) ?? null,
   activeElement: null as FakeNode | null, hidden: false });
 /** Puts the page in place, empty, with an empty `localStorage` that counts its writes. */
 export function fakePage() {

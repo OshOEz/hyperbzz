@@ -23,3 +23,10 @@ test('Poly is offered with two buttons, in the order of the words', () => {
   assert.deepEqual(box.all('button').map(one => one.textContent), ['Passer en Poly', 'Garder Texture']);
   box.all('button')[1].click(); assert.deepEqual([pressed, box.hidden], [['Texture'], true]);
 });
+test('a notice waits for an open sheet to close: under it, nobody would hear it nor press it', () => {
+  const { page } = fakePage(), { show, hide } = createNotice(fr), box = page.body.all('aside')[0], sheet = page.body.appendChild(page.createElement('dialog'));
+  sheet.showModal(); show(['look.fell'], []); assert.equal(box.hidden, true);
+  sheet.close(); assert.equal(box.hidden, false);
+  hide(); sheet.showModal(); show(['look.fell'], []); hide(); sheet.close(); assert.equal(box.hidden, true); // what it said is over
+  sheet.showModal(); show(['look.fell'], []); show(['offer.slow'], []); sheet.close(); assert.equal(box.all('p').map(one => one.textContent).join(), 'L’affichage saccade sur cet appareil. Passer en mode Poly ?'); // the last one alone
+});
