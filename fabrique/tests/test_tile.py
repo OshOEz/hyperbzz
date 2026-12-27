@@ -200,6 +200,24 @@ class Far(unittest.TestCase):
                  (936000, 6312000): -342, (936000, 6312250): -28, (940000, 6308000): -236, (940250, 6308000): -47, (940000, 6308250): -236, (940250, 6308250): -47}
         self.assertEqual(self.far_heights(lambda x, y: holes.get((x, y), plain(x, y))), self.far_heights(plain))
 
+    def test_a_pond_under_the_sea_level_stays(self):
+        pond = lambda x, y: -10 - (x // 250) % 2 if 934000 <= x <= 935750 and 6308000 <= y <= 6310500 else 20  # like the one near Fos, in 848_6256
+        heights = self.far_heights(pond)
+        self.assertEqual(sum(row.count(-11) for row in heights), 4 * 11)
+        self.assertEqual({v for row in heights for v in row}, {-11, -10, 20})
+
+    def test_a_point_blended_with_a_hole_is_read_between_its_neighbours_too(self):
+        plain = lambda x, y: 50 + 2 * ((y - 6304000) // 250)
+        # as in 688_6800 and 704_6800: beside the hole, heights that the check lets through, far under the plain; here on two rows
+        crack = {(x, y): v for y in (6310000, 6310250) for x, v in ((931000, -400), (931250, -12), (931500, -5), (931750, -4), (930750, 6))}
+        self.assertEqual(self.far_heights(lambda x, y: crack.get((x, y), plain(x, y))), self.far_heights(plain))
+
+    def test_steep_ground_away_from_any_hole_is_left_alone(self):
+        gorge = lambda x, y: 300 if abs(x - 936000) >= 500 else 100 + 150 * (abs(x - 936000) // 250)  # 200 m deep, 250 m from wall to wall
+        heights = self.far_heights(lambda x, y: -4000 if (x, y) == (931000, 6310000) else gorge(x, y))
+        self.assertEqual(heights, self.far_heights(gorge))
+        self.assertEqual({row[32] for row in heights}, {100})
+
     def test_the_open_sea_is_flat(self):
         self.assertEqual({v for row in self.far_heights(lambda x, y: -99999) for v in row}, {0})
 
