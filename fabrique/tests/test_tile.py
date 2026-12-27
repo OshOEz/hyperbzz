@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from fabrique import far, tile
 from fabrique.geometry import long_axis, spans
-from fabrique import make
+from fabrique import line, make
 from fabrique.make import make_ground, make_tiles, read_tiles, versions
 
 KM = 1000
@@ -38,8 +38,9 @@ def stream(line, way):
             {"type": "LineString", "coordinates": line})
 
 
-def world(ground=hills, tops=(), **layers):
-    """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model."""
+def world(ground=hills, tops=(), told=None, **layers):
+    """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model.
+    told: what tells the canopy of a metre, from its place in the tile; the LiDAR if not given."""
     def features(layer, where, name, only=""):
         kind = name.split("-")[0]
         found = {"departments": [({"code_insee": "04"}, None)], "lidar": [({"date_edition": "2025-04-02Z"}, None)]} | layers
@@ -47,16 +48,18 @@ def world(ground=hills, tops=(), **layers):
 
     def grid(layer, x0, y0, w, h, step, half, name):
         cols, rows = (w + 2 * half) // step, (h + 2 * half) // step
-        if "MNH" not in layer:
-            return array("f", [ground(x0 + c * step, y0 + h - r * step) for r in range(rows) for c in range(cols)])
-        out = array("f", [0]) * (cols * rows)
+        return array("f", [ground(x0 + c * step, y0 + h - r * step) for r in range(rows) for c in range(cols)])
+
+    def canopy(x0, y0, half, name):
+        wide = KM + 2 * half
+        out = array("f", [0]) * (wide * wide)
         for x, y, v in tops:
-            c, r = int(x - x0 + half), int(y0 + h + half - y)
-            if 0 <= c < cols and 0 <= r < rows:
-                out[r * cols + c] = v
-        return out
+            c, r = int(x - x0 + half), int(y0 + KM + half - y)
+            if 0 <= c < wide and 0 <= r < wide:
+                out[r * wide + c] = v
+        return out, bytearray(told(c - half, KM + half - 1 - r) if told else line.LIDAR for r in range(wide) for c in range(wide))
     ground_tile = lambda x0, y0: [ground(x0 + 5 * c, y0 + KM - 5 * r) for r in range(201) for c in range(201)]
-    return patch.multiple(tile, features=features, grid=grid, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
+    return patch.multiple(tile, features=features, canopy=canopy, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
 
 
 def build(x=940, y=6308, **given):
@@ -120,6 +123,15 @@ class Build(unittest.TestCase):
     def test_sources_carry_their_dates_by_department(self):
         self.assertEqual(build()["sources"], ["BD TOPO, IGN, 2026-09-15", "RGE ALTI, IGN, département 04, 2024-02-02",
                                               "MNH LiDAR HD, IGN, 2025-04-02", "RPG 2025, ASP et IGN, 2026-09-29"])
+
+    def test_a_tile_cites_what_tells_its_canopy_and_never_its_rim(self):
+        lidar, surface = "MNH LiDAR HD, IGN, 2025-04-02", "MNS corrélé, IGN, édition non datée par le service"
+        inside = lambda x, y: 0 <= x < KM and 0 <= y < KM
+        for told, cited in ((lambda x, y: line.SURFACE if inside(x, y) else line.LIDAR, [surface]), (lambda x, y: line.LIDAR if inside(x, y) else line.SURFACE, [lidar]),
+                            (lambda x, y: line.SURFACE if (x, y) == (999, 0) else line.LIDAR, [lidar, surface]), (lambda x, y: line.NOTHING, [])):
+            self.assertEqual(build(told=told)["sources"][2:-1], cited)
+        # the list of flights is late on the rasters: the canopy is there, its date is not
+        self.assertEqual(build(lidar=[])["sources"][2:-1], ["MNH LiDAR HD, IGN, édition non datée par le service"])
 
     def test_check_accepts_a_built_tile_and_names_what_a_hand_edit_broke(self):
         doc = build(crops=[field(SLANTED)], tops=[(940500.5, 6308500.5, 5)])
