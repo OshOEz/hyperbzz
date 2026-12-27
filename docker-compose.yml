@@ -3,8 +3,9 @@
 # No text after « :? »: Coolify may take it for a default value, and a public pepper protects nothing.
 services:
   hyperbzz:
-    image: ghcr.io/oshoez/hyperbzz:sha-${SOURCE_COMMIT:?} # the full SHA of the commit that Coolify checked out
-    pull_policy: always
+    # The full SHA of the commit that Coolify checked out. No pull_policy: the tag never moves, and Coolify pulls it before it stops the old
+    # container. Pulling again after the stop would only be one more way to be down.
+    image: ghcr.io/oshoez/hyperbzz:sha-${SOURCE_COMMIT:?}
     restart: unless-stopped
     init: true
     environment:

@@ -22,7 +22,7 @@ const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Typ
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 
-async function setup(file = ':memory:', options: { front?: string } = {}) {
+async function setup(file = ':memory:', options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
   const store = openStore(file), world = createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [] });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
@@ -207,6 +207,12 @@ test('a connection is kept longer than any front keeps it: it never closes under
   const { server } = await setup();
   assert.ok(server.keepAliveTimeout > 120_000); // Caddy's, the longest
   assert.ok(server.headersTimeout > server.keepAliveTimeout);
+});
+test('anybody can read which commit is served, and no cache keeps it', async () => {
+  for (const commit of [undefined, 'a'.repeat(40)]) {
+    const { status, headers, body } = await (await setup(':memory:', { commit })).call('GET /api/version');
+    assert.deepEqual([status, headers.get('cache-control'), body], [200, 'no-store', { commit: commit ?? '' }]);
+  }
 });
 test('what does not exist is a 404', async () => {
   const { call } = await setup();

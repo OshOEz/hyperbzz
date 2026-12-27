@@ -292,13 +292,13 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   systemd reste, au choix.
 - **Le déploiement par GitHub Actions** : demandé par OshOEz le 2026-12-27. Fusionner `dev` dans `main` lance
   `.github/workflows/deploiement.yml`, seul workflow du dépôt : GitHub construit l'image et la pousse dans GHCR, Coolify la tire, et
-  l'exécution n'est verte qu'une fois le jeu sain. Il lui faut trois secrets du dépôt ([exploitation](exploitation.md), « Mettre à jour avec
+  l'exécution n'est verte qu'une fois que le site sert ce commit (`GET /api/version`). Il lui faut quatre secrets du dépôt ([exploitation](exploitation.md), « Mettre à jour avec
   GitHub Actions »). **Jamais lancé pour de vrai** : le script n'a été essayé qu'avec de fausses réponses. Il ne lance pas les tests : la
   question P4 reste ouverte.
 
 **Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
 ([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »). Deux pièges : le nom du volume en place, à
-donner avant le premier déploiement, et `HYPERBZZ_FRONT`, dont la plage change avec le réseau.
+donner avant le premier déploiement, et `HYPERBZZ_FRONT`, dont les plages changent avec les réseaux.
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit

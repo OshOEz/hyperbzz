@@ -105,13 +105,14 @@ function fromHere({ headers: { origin = '', host } }: IncomingMessage): void {
 
 const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its files as vite names them
 
-type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null; commit?: string };
 /**
  * `front`: the address of the HTTPS server in front of this one, or its ranges (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
  * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
+ * `commit`: the one this server was built from, empty when nobody said it.
  */
-export function createHttp({ store, world, pepper, now, front = '', site, admin }: Parts): Server {
+export function createHttp({ store, world, pepper, now, front = '', site, admin, commit = '' }: Parts): Server {
   const log = createLog(), isFront = frontOf(front), countHive = limiter(now, isFront, log), countGuess = limiter(now, isFront, log), countSister = limiter(now, isFront, log), countKey = limiter(now, isFront, log);
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
@@ -127,6 +128,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
   }
 
   const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
+    ['GET /api/version', () => ({ status: 200, body: { commit } })],
     ['POST /api/hive', async request => {
       const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
       if (replace !== true && known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
