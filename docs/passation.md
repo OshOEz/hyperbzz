@@ -694,7 +694,7 @@ d'appels plus haut pour ce mode.
 
 - éteint, l'image est identique à celle d'avant, octet pour octet, à trois lieux sur trois (lavande, forêt, vallée) ;
 - allumé, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
-- une bascule rend l'image en 5 à 6 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
+- une bascule rend l'image en 5 à 8 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
 - **pas vérifiés** : le temps d'image des deux rendus, un moment rejoué en réaliste, et WebGPU.
 
