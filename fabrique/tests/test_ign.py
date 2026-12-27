@@ -11,7 +11,7 @@ ERROR = b'<?xml version="1.0"?>\n<ServiceExceptionReport version="1.3.0" xmlns="
 OWS_ERROR = b'<ows:ExceptionReport xmlns:ows="http://www.opengis.net/ows/1.1"/>'
 ANSWERS = (
     ("feed.xml", b"<?xml version='1.0'?>\n<feed xmlns='http://www.w3.org/2005/Atom'/>", "application/atom+xml"),
-    ("trees.json", b'{"type":"FeatureCollection","features":[]}', "application/json;charset=UTF-8"),
+    ("trees.json", b'{"type":"FeatureCollection","features":[{"id":"a"}]}', "application/json;charset=UTF-8"),
     ("relief.bil", b"\0\0\0\0", "image/x-bil;bits=32"),
     ("photo.jpg", b"\xff\xd8\xff\xe0", "image/jpeg"),
 )
@@ -47,6 +47,14 @@ class Get(unittest.TestCase):
                 self.assertIsInstance(error, RuntimeError, (name, data, kind))
                 self.assertIn("https://ign.test/feed?zone=D004", str(error))
                 self.assertEqual(files, 0)
+
+    def test_an_empty_answer_is_never_cached(self):
+        nothing = b'{"type":"FeatureCollection","features":[],"totalFeatures":0}'  # true in many places: given, and asked again next time
+        self.assertEqual(self.get(nothing, "application/json", "trees.json"), (nothing, 0))
+        for name, _, kind in ANSWERS:
+            error, files = self.get(b"", kind, name)
+            self.assertIsInstance(error, RuntimeError, name)
+            self.assertEqual(files, 0)
 
 
 if __name__ == "__main__":

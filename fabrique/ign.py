@@ -22,8 +22,10 @@ def get(url, name):
         with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
             data, kind = r.read(), r.headers.get_content_type()
         expected, mark = EXPECTED[Path(name).suffix]
-        if kind != expected or mark not in data[:1000]:  # some errors come with status 200
+        if kind != expected or not data or mark not in data[:1000]:  # some errors come with status 200
             raise RuntimeError(f"{name}, {url}: {data[:500]!r}")
+        if b'"features":[]' in data:
+            return data  # often true, sometimes a failure of the service: kept, it would last until someone deletes the file
         path.parent.mkdir(exist_ok=True)
         partial = path.with_name(path.name + ".partial")
         partial.write_bytes(data)
