@@ -57,3 +57,7 @@ test('the settings have their gear on the card and in the free flight, not over 
   free.click(); assert.equal(opened(), 2);
   assert.doesNotMatch(page.body.all('nav')[0].textContent, /Mode|Texture|Poly/);
 });
+test('in the free flight the gear comes right after the way home, before anything whose width changes', () => {
+  const { page } = fakePage(); createFreePanel(fr, () => {});
+  assert.deepEqual(page.body.all('button').slice(0, 2).map(b => b.ariaLabel ?? b.textContent), ['Rentrer', 'Paramètres']);
+});

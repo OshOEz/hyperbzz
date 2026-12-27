@@ -11,6 +11,7 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement) => parent.appendChild(document.createElement(tag));
   panel.id = 'free'; panel.hidden = true;
   if (leave) Object.assign(add('button', bar), { className: 'home', textContent: t(texts, 'free.leave') }).onclick = leave;
+  bar.append(settingsButton(texts)); // before what wraps and what comes and goes: it never moves
   const choice = add('div', bar);
   choice.setAttribute('role', 'group'); choice.setAttribute('aria-label', t(texts, 'free.schemes'));
   const buttons = SCHEMES.map(one => {
@@ -22,7 +23,6 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   draw();
   const status = add('p', bar), stick = add('i', panel), knob = add('i', stick);
   Object.assign(add('p', bar), { className: 'keys', textContent: t(texts, leave ? 'free.keysHome' : 'free.keys') });
-  bar.append(settingsButton(texts));
   status.setAttribute('role', 'status');
   stick.id = 'stick'; stick.hidden = true;
   stick.style.width = stick.style.height = `${2 * FREE.reach}px`;
