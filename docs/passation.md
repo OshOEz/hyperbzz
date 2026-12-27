@@ -244,19 +244,29 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 
 - **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
   page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
-- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs. Sans lui, l'en-tête est ignoré.
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, ou la plage de son réseau. Sans
+  lui, l'en-tête est ignoré.
 - **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
   celle d'avant. Ses tests n'utilisent que des dossiers locaux.
 - **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
   changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
 - **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
+- **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` construit
+  l'image, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
+  systemd reste, au choix.
+
+**Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
+dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
+du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse un dossier de données
+déjà pris ; le domaine et son entrée DNS.
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
-entier. Il faut savoir : quel frontal tourne et qui le modifie, le sous-domaine, le compte à utiliser sur la machine, Node ou
-conteneur, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit compte par adresse IP.
+entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit
+compte par adresse IP.
 
-Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit-Cost` additionné sur une vraie journée.
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par Docker (ses commandes ont été rejouées à la main),
+Coolify, `X-RateLimit-Cost` additionné sur une vraie journée.
 
 ### Le panneau du mainteneur
 
