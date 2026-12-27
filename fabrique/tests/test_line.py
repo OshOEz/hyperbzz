@@ -87,7 +87,7 @@ class Raster(unittest.TestCase):
 
     def test_an_empty_lidar_is_filled_with_the_surface_model_less_the_ground(self):
         # the middle of row 10 is 989.5 m high; a surface under the ground is the ground
-        high, origin, asked = self.canopy({"rest": -9999}, {"rest": 0, (4, 10): 1001.5, (5, 10): 989})
+        high, origin, asked = self.canopy({"rest": -9999}, {"rest": 1000, (4, 10): 1001.5, (5, 10): 989})
         self.assertEqual((high[10004], high[10005], set(origin), asked), (12, 0, {maker.SURFACE}, 2))
 
     def test_only_the_empty_metres_are_filled(self):
@@ -95,6 +95,12 @@ class Raster(unittest.TestCase):
         self.assertEqual((high[10004], high[10006], high[0]), (20, 7, 0))
         self.assertLess(high[10005], maker.NO_DATA)
         self.assertEqual(list(origin[10003:10007]), [maker.LIDAR, maker.SURFACE, maker.NOTHING, maker.LIDAR])
+
+    def test_a_surface_far_under_the_ground_tells_nothing(self):
+        # the middle of row 10 is 989.5 m high; next to a hole, the service blends the heights with its -9999
+        high, origin, _ = self.canopy({(4, 10): -9999, (5, 10): -9999}, {"rest": 0, (4, 10): 980, (5, 10): 979})
+        self.assertEqual((high[10004], list(origin[10004:10006])), (0, [maker.SURFACE, maker.NOTHING]))
+        self.assertLess(high[10005], maker.NO_DATA)
 
     def test_the_rim_of_a_tile_is_filled_over_the_same_slope(self):
         high, _, _ = self.canopy({"rest": -9999}, {"rest": 1100}, half=3)

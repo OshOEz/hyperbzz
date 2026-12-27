@@ -16,6 +16,7 @@ KEEP = 10  # samples per point of the line
 KM = 1000
 NO_CANOPY = 20.0  # metres above the ground, where nothing tells the canopy
 LIDAR, SURFACE, NOTHING = range(3)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, or neither
+SUNK = 10  # choice of the agent: metres under the ground from which a surface is no surface, but the service blending heights with its -9999
 ORDINARY = ("Indifférenciée", "Industriel, agricole ou commercial", "Serre", "Silo")
 WIDTHS = {"Entre 15 et 50 m": 15, "Plus de 50 m": 50}
 RUNNING = ("Ecoulement naturel", "Ecoulement canalisé", "Canal")  # surfaces already told as watercourses
@@ -79,10 +80,11 @@ def canopy(x0, y0, half, name):
         z = ground_tile(x0, y0)
         for i, v in enumerate(high):
             if v < NO_DATA:
-                origin[i] = NOTHING if top[i] < NO_DATA else SURFACE
+                r, c = divmod(i, KM + 2 * half)
+                above = top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
+                origin[i] = NOTHING if above < -SUNK else SURFACE
                 if origin[i] == SURFACE:
-                    r, c = divmod(i, KM + 2 * half)
-                    high[i] = max(0, top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5))
+                    high[i] = max(0, above)
     return high, origin
 
 
