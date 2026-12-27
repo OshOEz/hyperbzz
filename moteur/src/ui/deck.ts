@@ -49,7 +49,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
   sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="stages"></span></span>`)}
     ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', SUN)}<b class="sun-now"></b>`)}
-    ${value('energy', '<b class="energy-now"></b><i class="gauge"><i></i></i>')}<a href="https://open-meteo.com/" target="_blank" rel="noopener"></a><p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
+    ${value('energy', '<b class="energy-now"></b><i class="gauge"><i></i></i>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
   document.body.append(band, sheet);
   const find = <T extends Element>(selector: string) => (band.querySelector<T>(selector) ?? sheet.querySelector<T>(selector))!;
   const write = (selector: string) => { const node = find(selector); return (text: string) => { if (node.textContent !== text) node.textContent = text; }; };
@@ -57,7 +57,6 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
 
   const why = createSheet(texts), reason = why.body.appendChild(document.createElement('p'));
   for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { reason.textContent = say(`why.${button.dataset.why}`); why.open(); };
-  write('a')(say('weather.source'));
   write('.marker text')(say('deck.marker'));
 
   const points = [...band.querySelectorAll('.card text')];

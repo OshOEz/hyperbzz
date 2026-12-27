@@ -14,6 +14,9 @@ import { bindTouch } from './touch.ts';
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
 
+/** The way back to the usual view, on the picture once the player has turned it. */
+const recentre = Object.assign(document.createElement('button'), { id: 'recentre', hidden: true, ariaLabel: t(texts, 'buttons.recentre'), innerHTML: '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="7.5" /><path d="M15 2.5V10M15 20V27.5M2.5 15H10M20 15H27.5" /></svg>' });
+
 /** What flies, and the view it chose: the landscape when it has no say. */
 type Player = Director & { view?(): View };
 const viewOf = (director: Player): View => director.view?.() ?? 'vision';
@@ -47,7 +50,8 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await createScene(renderer, line), unbind = bindTouch(canvas, scene.touch);
+    const scene = await createScene(renderer, line), unbind = bindTouch(canvas, scene.touch, scene.turn);
+    recentre.onclick = () => { scene.recentre(); document.querySelector<HTMLElement>('#vision')?.focus(); }; // the button that had it goes
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);
     status.hidden = true;
@@ -60,6 +64,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
       scene.show(last.moment, viewOf(director), seconds > 1 || last.moment.cut ? 0 : seconds);
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
+      if (recentre.hidden === scene.turned) recentre.hidden = !scene.turned;
       const tiles = scene.pending ? 'loading' : 'ready';
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
     });
@@ -76,7 +81,8 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
 
 /** A phone takes the graphics card back when the page sleeps: then everything opens again, where she is now. */
 async function play(line: Line, director: Player): Promise<void> {
-  const last: { moment?: Moment | FreeMoment } = {};
+  const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
+  if (strip) strip.after(recentre); else document.body.append(recentre); // under what the page says at the top
   while (await open(line, director, last)) { await visible(); await new Promise(done => setTimeout(done, 500)); }
 }
 

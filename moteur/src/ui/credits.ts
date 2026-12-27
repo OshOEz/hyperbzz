@@ -2,9 +2,6 @@
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { DOUBLE } from './moment.ts';
 
-/** The licence wants it beside any weather that is shown. */
-export const weatherLink = (texts: Texts): HTMLAnchorElement => Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') });
-
 type Sheet = {
   body: HTMLElement; readonly on: boolean; open(): void; close(): void; read(write: (body: HTMLElement) => void): void;
   /** Opens at once, and writes what was asked for when it comes: unless the sheet was closed meanwhile, or shows something else. */
@@ -52,7 +49,7 @@ function writeLinks(parent: HTMLElement, text: string): void {
   }
 }
 
-/** Returns what opens the page of credits. */
+/** Returns what opens the page of credits: the only place where the player reads whose weather this is, which the licence asks for (OshOEz, 2026-12-27). */
 export function createCredits(texts: Texts): () => void {
   const { body, open } = createSheet(texts), add = (tag: 'h2' | 'h3' | 'p') => body.appendChild(document.createElement(tag));
   add('h2').textContent = t(texts, 'buttons.credits');
