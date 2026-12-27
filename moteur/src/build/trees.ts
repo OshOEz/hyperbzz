@@ -107,8 +107,8 @@ export function cloudShape(): BufferGeometry {
 }
 
 /* ---------- where they stand ---------- */
-type Stand = { shape: Tree; x: number; z: number; height: number };
-const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
+export type Stand = { shape: Tree; x: number; z: number; height: number };
+export const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
 
 /** Real single trees; trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. */
 export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
