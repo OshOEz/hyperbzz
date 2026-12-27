@@ -132,6 +132,17 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
       const { sent, state } = await world.sister(hive);
       return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
+    ['POST /api/presence', async request => {
+      const { hive } = player(request), { gestureAgo } = await readJson(request);
+      if (typeof gestureAgo !== 'number' || !(gestureAgo >= 0)) throw new Refused(400, 'bad-presence');
+      return { status: 200, body: { glimmer: await world.presence(hive, gestureAgo) } };
+    }],
+    ['GET /api/finds', request => ({ status: 200, body: world.finds(player(request).hive) })],
+    ['PUT /api/outfit', async request => {
+      const { hive } = player(request), { items } = await readJson(request), refusal = world.wear(hive, items);
+      if (refusal) throw new Refused(refusal === 'not-owned' ? 403 : 400, refusal);
+      return { status: 204 };
+    }],
   ]);
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
@@ -154,19 +165,26 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
-  /** `GET /api/stages/2`: the only address with a number in it. */
-  function stageRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
-    const n = /^GET \/api\/stages\/([1-9]\d{0,3})$/.exec(route)?.[1];
-    return n === undefined ? undefined : async request => {
-      const sheet = await world.sheet(player(request).hive, Number(n));
+  /** `GET /api/stages/2`, `POST /api/finds/7`: the addresses with a number in them. */
+  const numbered: [RegExp, (hive: number, n: number) => Promise<Answer>][] = [
+    [/^GET \/api\/stages\/([1-9]\d{0,3})$/, async (hive, n) => {
+      const sheet = await world.sheet(hive, n);
       if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
       return { status: 200, body: sheet };
-    };
+    }],
+    [/^POST \/api\/finds\/([1-9]\d{0,14})$/, async (hive, n) => {
+      const taken = await world.touch(hive, n);
+      if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
+      return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
+    }],
+  ];
+  function numberedRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
+    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return async request => answer(player(request).hive, Number(n)); }
   }
 
   const server = createServer(async (request, response) => {
     if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
-    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
+    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? numberedRoute(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
     try {

@@ -1,5 +1,5 @@
 // What the server writes of a flight once flown: the sheet of a stage, and the lines of the logbook. Pure: data only, the words are in traductions/.
-import type { LogLine, StageSheet } from '../commun/api.ts';
+import type { Find, LogLine, StageSheet } from '../commun/api.ts';
 import type { FlightEvent, Sample } from '../commun/flight.ts';
 import { pointAt, type Line, type Place } from '../commun/line.ts';
 import { RAREST_FIRST, chooseMoments, communeOver, sampleAt, skyClass } from '../commun/moments.ts';
@@ -7,25 +7,28 @@ import { DAY, HOUR, dayOf, days } from '../commun/sun.ts';
 import { headwind, type Weather } from '../commun/weather.ts';
 
 /** `end`: null while she flies. */
-export type Stage = { samples: Sample[]; end: FlightEvent | null };
+export type Stage = { samples: Sample[]; finds: Find[]; end: FlightEvent | null };
 
 /** One for each take-off, in order. */
-export function stagesOf({ samples, events }: { samples: Sample[]; events: FlightEvent[] }): Stage[] {
+export function stagesOf({ samples, events, finds = [] }: { samples: Sample[]; events: FlightEvent[]; finds?: Find[] }): Stage[] {
   const wakes = events.filter(e => e.kind === 'wake');
   return wakes.map(({ t: from }, i) => {
     const to = wakes[i + 1]?.t ?? Infinity, inside = ({ t }: { t: number }) => t >= from && t < to;
-    return { samples: samples.filter(inside), end: events.find(e => e.kind !== 'wake' && inside(e)) ?? null };
+    return { samples: samples.filter(inside), finds: finds.filter(inside), end: events.find(e => e.kind !== 'wake' && inside(e)) ?? null };
   });
 }
 
-/** `samples`: those of the stage, from the take-off to the landing. `past`: the hours known before the landing in a weather cell. */
-export function writeSheet(line: Line, places: Place[], stage: number, samples: Sample[], past: (cell: string) => Weather[]): StageSheet {
+/** The stamp without the object: what the drawing of a moment needs. */
+const noted = ({ t, s, speed, weather }: Find): Sample => ({ t, s, speed, weather });
+
+/** `samples` and `finds`: those of the stage, from the take-off to the landing. `past`: the hours known before the landing in a weather cell. */
+export function writeSheet(line: Line, places: Place[], stage: number, samples: Sample[], finds: Find[], past: (cell: string) => Weather[]): StageSheet {
   const first = samples[0], last = samples.at(-1)!, km = (last.s - first.s) / 1000, hours = (last.t - first.t) / HOUR;
   const pushed = samples.slice(1).reduce((sum, { t }, i) => sum - headwind(samples[i].weather, pointAt(line, samples[i].s).heading) * (t - samples[i].t), 0);
   return {
     title: { stage, from: communeOver(places, first.s), to: communeOver(places, last.s) },
-    km, hours, wokenAt: first.t, average: km / hours, max: Math.max(...samples.map(x => x.speed)), wind: pushed / (last.t - first.t), finds: [],
-    moments: chooseMoments({ line, samples, places, finds: [], fights: [], past }),
+    km, hours, wokenAt: first.t, average: km / hours, max: Math.max(...samples.map(x => x.speed)), wind: pushed / (last.t - first.t), finds,
+    moments: chooseMoments({ line, samples, places, finds: finds.map(noted), fights: [], past }),
   };
 }
 
@@ -37,7 +40,7 @@ export function writeLog(places: Place[], stages: Stage[], now: number): LogLine
   const entered = communes.filter((p, i) => i && !communes.slice(0, i).some(before => before.department === p.department)); // the first commune of each new department
   const lines: { line: LogLine; keep: number }[] = []; // when a day is too full, the smallest `keep` falls first
   let fastest = RECORD;
-  stages.forEach(({ samples, end }, i) => {
+  stages.forEach(({ samples, finds, end }, i) => {
     const first = samples[0], last = samples.at(-1)!, over = (s: number) => communeOver(places, s), flownOver = (s: number) => s > first.s && s <= last.s;
     const add = (kind: LogLine['kind'], sample: Sample, name = over(sample.s), keep = Infinity) => { lines.push({ line: { kind, t: sample.t, stage: i + 1, name, sample }, keep }); };
     add('wake', first);
@@ -48,6 +51,7 @@ export function writeLog(places: Place[], stages: Stage[], now: number): LogLine
       const sky = skyClass(sample.weather.code);
       if (j && sky !== skyClass(samples[j - 1].weather.code)) add('sky', sample, undefined, 1e9 * (RAREST_FIRST.length - RAREST_FIRST.indexOf(sky))); // over any town; a storm falls after a clear sky
     });
+    for (const find of finds) add('find', noted(find), find.item); // three a day at most
     const top = samples.reduce((a, b) => (b.speed > a.speed ? b : a));
     if (top.speed > fastest) { fastest = top.speed; add('record', top); }
     if (!end) return;
