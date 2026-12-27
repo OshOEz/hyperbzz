@@ -3,6 +3,7 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import { clamp } from '../build/ground.ts';
 import type { Thumb } from '../free/controls.ts';
 import { FREE, SCHEMES, choose, scheme } from '../free/settings.ts';
+import { lookSwitch } from './look.ts';
 
 /** `leave`: null when there is nowhere to go back to. */
 export function createFreePanel(texts: Texts, leave: (() => void) | null): { panel: HTMLElement; show(said: string | null, thumb: Thumb | null): void } {
@@ -21,6 +22,7 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   draw();
   const status = add('p', bar), stick = add('i', panel), knob = add('i', stick);
   Object.assign(add('p', bar), { className: 'keys', textContent: t(texts, leave ? 'free.keysHome' : 'free.keys') });
+  bar.append(lookSwitch(texts));
   status.setAttribute('role', 'status');
   stick.id = 'stick'; stick.hidden = true;
   stick.style.width = stick.style.height = `${2 * FREE.reach}px`;
