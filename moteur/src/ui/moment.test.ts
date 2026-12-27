@@ -28,7 +28,7 @@ test('the moment button follows the table of the rules, 5.4', () => {
     assert.equal(momentAction(there(now, plateau), { sheet: true }), 'out');
     assert.equal(momentAction(there(now, { ...plateau, outAt: now })), 'sister');
     assert.equal(momentAction(there(now, null)), 'out'); // the page knows she has arrived before the server says so
-    assert.equal(momentAction(there(now, { ...plateau, outAt: now }, 2)), 'out'); // the one before her came out, not her
+    assert.equal(momentAction(there(now, { ...plateau, outAt: now }, 2)), 'sister'); // the one before her came out: the plateau is open for the hive
   }
 });
 test('a wake-up is offered from sunrise to sunset, both included', () => {

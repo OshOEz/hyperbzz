@@ -11,8 +11,8 @@ const asleep = ({ now, sunrise, sunset, flight }: State): boolean => now < sunri
 
 /** `sheet`: there is a stage sheet to read. `glimmer`: something shines beside the way. */
 export function momentAction(state: State, { sheet = false, glimmer = false } = {}): MomentAction {
-  const { sister, plateau, flight: { phase } } = state;
-  if (phase === 'arrived') return plateau?.sister === sister && plateau.outAt !== null ? 'sister' : 'out';
+  const { plateau, flight: { phase } } = state;
+  if (phase === 'arrived') return plateau && plateau.outAt !== null ? 'sister' : 'out'; // the first way out is the hive's
   if (phase === 'flying') return glimmer ? 'glimmer' : 'vision';
   return !asleep(state) ? 'wake' : sheet ? 'sheet' : 'sleep';
 }

@@ -134,7 +134,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     }],
     ['POST /api/out', async request => {
       const { out, state } = await world.out(player(request).hive);
-      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back
+      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
     }],
   ]);
   if (admin) {

@@ -23,8 +23,8 @@ const FINE: Weather = { ...CALM, temperature: 10, windSpeed: 23.9 };
 
 /** A server, a hive and its first bee, at rest. `sky.now` is the weather of every cell. */
 async function setup() {
-  const clock = { t: MORNING }, now = () => clock.t, store = openStore(':memory:'), sky = { now: FINE as Weather };
-  const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
+  const clock = { t: MORNING }, now = () => clock.t, store = openStore(':memory:'), sky = { now: FINE as Weather | null }; // null: the weather service is down
+  const source = async (cell: string) => { const { now } = sky; if (!now) throw new Error('HTTP 503'); return { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => now) }; };
   const world = createWorld({ store, source, now, random: Math.random, line, places: [] }), admin = createAdmin({ key: KEY, now, store, world, line, copies: folder, build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -38,7 +38,7 @@ async function setup() {
   const state = () => call('GET', 'state', { cookie });
   /** Another sky: the weather is read again after three hours, behind the first answer. */
   const under = async (weather: Weather) => { sky.now = weather; clock.t += 3 * HOUR; await state(); };
-  return { clock, store, call, under, out: post('out'), wake: post('wake'), sister: post('sister'), state };
+  return { clock, store, call, sky, under, out: post('out'), wake: post('wake'), sister: post('sister'), state };
 }
 type Game = Awaited<ReturnType<typeof setup>>;
 const flying = async (game: Game) => { await game.wake(); game.clock.t += HOUR / 2; return game; };
@@ -75,7 +75,7 @@ test('at night the way out waits; once out, the plateau stays open under any sky
   const night = await game.out();
   assert.deepEqual([night.status, night.body.plateau!.outAt], [200, plateau!.outAt]);
 });
-test('a sister on her way leaves the plateau open; when she arrives, she has her own way out', async () => {
+test('the plateau is open for good once one bee of the hive came out: neither her sister on her way nor her arrival closes it', async () => {
   const game = await arrived(await setup()), { outAt } = (await game.out()).body.plateau!;
   await game.sister(); game.clock.t = Date.parse('2026-06-22T07:52Z');
   await flying(game);
@@ -84,8 +84,32 @@ test('a sister on her way leaves the plateau open; when she arrives, she has her
   assert.equal((await game.out()).status, 200);
   game.clock.t += 3 * HOUR;
   const there = (await game.state()).body;
-  assert.deepEqual([there.flight.phase, there.plateau!.sister, there.plateau!.outAt], ['arrived', 2, null]);
-  assert.equal((await game.out()).body.plateau!.outAt, game.clock.t);
+  assert.deepEqual([there.flight.phase, there.plateau!.sister, there.plateau!.outAt], ['arrived', 2, outAt]);
+  const again = await game.out();
+  assert.deepEqual([again.status, again.body.plateau!.outAt], [200, outAt]);
+});
+test('one bee out in June, her sister there under the December rain: she comes out with no wait', async () => {
+  const game = await arrived(await setup()), { outAt } = (await game.out()).body.plateau!, wet = { ...FINE, temperature: 4, precipitation: 2 };
+  await game.sister();
+  game.clock.t = Date.parse('2026-12-21T09:00Z'); game.sky.now = wet;
+  await arrived(game); await game.under(wet);
+  const { plateau, flight } = (await game.state()).body;
+  assert.deepEqual([flight.phase, plateau!.sister, plateau!.outAt, plateau!.weather.precipitation], ['arrived', 2, outAt, 2]);
+  const { status, body } = await game.out();
+  assert.deepEqual([status, body.plateau!.outAt], [200, outAt]);
+});
+test('a sky that nobody knows is not a fine one: she waits, the state offers nothing, and an open plateau stays open', async () => {
+  const log = mock.method(console, 'error', () => {}), game = await arrived(await setup()), other = await arrived(await setup());
+  const { outAt } = (await other.out()).body.plateau!;
+  for (const { clock, sky } of [game, other]) { sky.now = null; clock.t = Date.parse('2026-06-27T10:00Z'); } // the forecast it kept has run out
+  const refused = await game.out();
+  assert.deepEqual([refused.status, refused.body.flight.phase, refused.body.plateau, (await game.state()).body.plateau], [409, 'arrived', null, null]);
+  const open = await other.out();
+  assert.deepEqual([open.status, open.body.plateau!.outAt], [200, outAt]);
+  await game.under(FINE); // the service is back
+  const { status, body } = await game.out();
+  assert.deepEqual([status, body.plateau!.outAt], [200, game.clock.t]);
+  log.mock.restore();
 });
 test('the way out asks for the cookie of a hive: neither nothing nor the session of the panel opens it', async () => {
   const log = mock.method(console, 'error', () => {}), game = await arrived(await setup()), session = await game.call('POST', 'admin/session', { body: { key: KEY } });

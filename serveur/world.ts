@@ -20,7 +20,7 @@ export interface World {
   wake(hiveId: number): Promise<State>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
-  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival, or while the sky holds her back the first time. */
+  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival, or as long as no bee of the hive has come out and the sky holds her back, or is not known. */
   out(hiveId: number): Promise<{ out: boolean; state: State }>;
   /** The logbook of the bee that travels, or of the last one that did, the first line first. */
   log(hiveId: number): Promise<LogLine[]>;
@@ -81,10 +81,12 @@ export function createWorld({ store, source, now, pace = 1, line, places }: { st
     store.saveSheet(id, sheet);
     return sheet;
   }
-  /** To read once the bee is caught up: she may have just arrived. */
+  /** To read once the bee is caught up: she may have just arrived. Null too while nobody has come out and the sky there is unknown: calm air stands in for the journey, never for the first way out. */
   function plateauOf(hive: number, t: number): State['plateau'] {
     const last = store.arrived(hive), { lon, lat } = line.points.at(-1)!;
-    return last && { sister: last.sister, outAt: last.outAt, weather: lookup(cellOf(lon, lat), t), elevation: sunAt(lon, lat, t).elevation };
+    const cell = cellOf(lon, lat);
+    if (!last || (last.outAt === null && !weather.at(cell, t))) return null;
+    return { sister: last.sister, outAt: last.outAt, weather: lookup(cell, t), elevation: sunAt(lon, lat, t).elevation };
   }
   function describe(hive: number, t: number): State {
     const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
