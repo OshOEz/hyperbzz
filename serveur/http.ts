@@ -50,10 +50,15 @@ const IPV4_IN_IPV6 = new BlockList();
 IPV4_IN_IPV6.addSubnet('::ffff:0:0', 96, 'ipv6');
 /**
  * Whether an address is the front's. `front`: its IP address, or the range it calls from, `192.0.2.0/24`, when a platform gives it another
- * one at each start. Null when it is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent). So is an IPv6 range
+ * one at each start; or several of them between commas, without spaces, when it may come through more than one network. Null as soon as one
+ * is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent). So is an IPv6 range
  * that meets the IPv4 addresses, `::ffff:0:0/96`: `::ffff:192.0.2.0/24` holds them all.
  */
 export function frontOf(front: string): ((address: string) => boolean) | null {
+  const entries = front.split(',').map(oneFront);
+  return entries.every(entry => entry !== null) ? address => entries.some(entry => entry(address)) : null;
+}
+function oneFront(front: string): ((address: string) => boolean) | null {
   if (isIP(front)) return address => address === front;
   const [, start = '', size] = /^([^/%]+)\/([1-9]\d{0,2})$/.exec(front) ?? [], version = isIP(start) as 0 | 4 | 6;
   if (!version || Number(size) > (version === 4 ? 32 : 128)) return null;
@@ -100,13 +105,14 @@ function fromHere({ headers: { origin = '', host } }: IncomingMessage): void {
 
 const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its files as vite names them
 
-type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null; commit?: string };
 /**
- * `front`: the address of the HTTPS server in front of this one, or its range (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
+ * `front`: the address of the HTTPS server in front of this one, or its ranges (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
  * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
+ * `commit`: the one this server was built from, empty when nobody said it.
  */
-export function createHttp({ store, world, pepper, now, front = '', site, admin }: Parts): Server {
+export function createHttp({ store, world, pepper, now, front = '', site, admin, commit = '' }: Parts): Server {
   const log = createLog(), isFront = frontOf(front), countHive = limiter(now, isFront, log), countGuess = limiter(now, isFront, log), countSister = limiter(now, isFront, log), countKey = limiter(now, isFront, log);
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
@@ -122,6 +128,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
   }
 
   const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
+    ['GET /api/version', () => ({ status: 200, body: { commit } })],
     ['POST /api/hive', async request => {
       const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
       if (replace !== true && await known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down

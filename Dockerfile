@@ -23,6 +23,9 @@ USER node
 
 # HYPERBZZ_DATABASE_URL, HYPERBZZ_PEPPER, HYPERBZZ_FRONT and HYPERBZZ_ADMIN come from the platform, never from here.
 ENV NODE_ENV=production HYPERBZZ_HOST=0.0.0.0 HYPERBZZ_PORT=8787
+# The commit of the image, which GET /api/version gives: the release waits for it (.github/scripts/coolify-deploy.sh).
+ARG HYPERBZZ_COMMIT=""
+ENV HYPERBZZ_COMMIT=$HYPERBZZ_COMMIT
 EXPOSE 8787
 # The page, without a word to the database: the server listens only once it has it, and stops when it loses it.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \

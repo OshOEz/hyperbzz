@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite --config moteur/vite.config.ts",
     "build": "vite build --config moteur/vite.config.ts",
-    "test": "node --test --test-reporter=spec \"commun/**/*.test.ts\" \"serveur/**/*.test.ts\" \"moteur/**/*.test.ts\" outils/deployer.test.mjs"
+    "test": "node --test --test-reporter=spec \"commun/**/*.test.ts\" \"serveur/**/*.test.ts\" \"moteur/**/*.test.ts\" outils/deployer.test.mjs outils/deploiement.test.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"

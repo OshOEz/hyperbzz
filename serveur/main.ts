@@ -19,13 +19,13 @@ function refuse(reason: string): never {
   process.exit(1);
 }
 
-const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DATABASE_URL: url, HYPERBZZ_IMPORT_SQLITE: before, HYPERBZZ_HOST: host, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_ADMIN: key = '', HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, OPEN_METEO_URL: service, NODE_ENV } = process.env;
+const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DATABASE_URL: url, HYPERBZZ_IMPORT_SQLITE: before, HYPERBZZ_HOST: host, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_ADMIN: key = '', HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, HYPERBZZ_COMMIT: commit, OPEN_METEO_URL: service, NODE_ENV } = process.env;
 if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
 if (!url && NODE_ENV === 'production') refuse('HYPERBZZ_DATABASE_URL: in production, the address of the PostgreSQL database, postgres://user:password@host:5432/database');
 // A `/` or a `#` written as it is in the password would cut the address there, and a part of the password would be taken for a host or a name, which are logged.
 if (url && !(/^postgres(ql)?:/.test(url) && URL.canParse(url) && new URL(url).username && /^\/[^/@]+$/.test(new URL(url).pathname))) refuse('HYPERBZZ_DATABASE_URL: a whole address, postgres://user:password@host:5432/database, the signs of the password written %2F, %23…');
 if (host && !isIP(host)) refuse('HYPERBZZ_HOST: one IP address of this machine, the one to listen on');
-if (front && !frontOf(front)) refuse('HYPERBZZ_FRONT: one IP address, or one range such as 192.0.2.0/24, that the front end calls from. An IPv6 range that meets the IPv4 addresses (::ffff:…) is refused: write the IPv4 range instead');
+if (front && !frontOf(front)) refuse('HYPERBZZ_FRONT: one IP address, or one range such as 192.0.2.0/24, that the front end calls from; or several, between commas and without spaces. An IPv6 range that meets the IPv4 addresses (::ffff:…) is refused: write the IPv4 range instead');
 // `fetch` would write the whole address in its error, password included.
 if (service && !(URL.canParse(service) && new URL(service).username + new URL(service).password === '')) refuse('OPEN_METEO_URL: a whole address, without user:password@. A key goes into OPEN_METEO_KEY');
 if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');
@@ -62,7 +62,7 @@ if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');
 else if (key) note('HYPERBZZ_ADMIN: under 24 characters, so the panel stays off', console.error);
 
 // This machine only, by default: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent). In a container, that front end is another machine.
-const server = createHttp({ store, world, pepper, now, front, site, admin }).listen(Number(port || 8787), host || '127.0.0.1', () => note(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
+const server = createHttp({ store, world, pepper, now, front, site, admin, commit }).listen(Number(port || 8787), host || '127.0.0.1', () => note(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
 
 const log = createLog(), today = () => new Date().toISOString().slice(0, 10); // UTC, as Open-Meteo counts
 let day = today();
