@@ -56,7 +56,7 @@ function fractalTree(o: {
   const rnd = mulberry32(o.seed), wood: BufferGeometry[] = [], leaves: BufferGeometry[] = [];
   const grow = (base: Vector3, way: Vector3, length: number, r: number, depth: number) => {
     const tip = base.clone().addScaledVector(way, length);
-    wood.push(stick(base, tip, r, r * 0.6, 3));
+    if (!o.crown || depth === o.depth) wood.push(stick(base, tip, r, r * 0.6, 3)); // the crown hides the branches
     if (depth === 0) { leaves.push(blob(o.leaf * lerp(0.85, 1.15, rnd()), 0, 0.16, o.seed + leaves.length, [tip.x, tip.y, tip.z], o.squash)); return; }
     const turn = rnd() * 6.28;
     for (let i = 0; i < o.kids; i++) {
@@ -85,7 +85,7 @@ export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> {
       farTree('broadleaf', 0.62, 0.42, [1.1, 0.9, 1.1], 3),
     ],
     broadleafWide: [
-      fractalTree({ depth: 1, kids: 4, spread: 1.4, length: 0.36, leaf: 0.26, squash: [1.15, 0.8, 1.1], colours: COLOURS.broadleafWide, crown: { r: 0.36, y: 0.7 }, seed: 8 }),
+      fractalTree({ depth: 1, kids: 3, spread: 1.4, length: 0.36, leaf: 0.26, squash: [1.15, 0.8, 1.1], colours: COLOURS.broadleafWide, crown: { r: 0.36, y: 0.7 }, seed: 8 }),
       farTree('broadleafWide', 0.6, 0.43, [1.15, 0.9, 1.1], 8),
     ],
     fruit: [
@@ -93,7 +93,7 @@ export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> {
       farTree('fruit', 0.65, 0.38, [1.1, 0.9, 1.1], 21),
     ],
     conifer: [
-      fractalTree({ depth: 1, kids: 4, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }),
+      fractalTree({ depth: 1, kids: 3, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }),
       farTree('conifer', 0.74, 0.36, [1.15, 0.7, 1.15], 13),
     ],
     shrub: [shrub(), shrub()],
@@ -133,14 +133,19 @@ export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => 
 }
 const isClosed = (rings: number[][][], count: number) => area(rings[0]) / count < 200; // square metres per tree: beyond, one sees between them
 
+const FEW = 12; // trees of one shape: a cell with fewer gives them to a cell twice as wide, for fewer draw calls (choix de l'agent)
+type Heap = { shape: Tree; cell: Cell; list: Stand[] };
 export function treeInstances(ground: Ground, list: Stand[], rnd: () => number): InstanceData[] {
-  const heaps = new Map<string, { shape: Tree; cell: Cell; list: Stand[] }>();
-  for (const tree of list) {
-    const cell = cellAt(tree.x, tree.z, INSTANCE_CELL),
-      shape = tree.shape === 'broadleaf' && hash(cell.x, cell.z) < 0.5 ? 'broadleafWide' : tree.shape; // one broad-leaved shape per cell: one draw call less
+  const heaps = new Map<string, Heap>();
+  const gather = (shape: Tree, cell: Cell, list: Stand[]) => {
     const key = `${shape}|${cell.x}|${cell.z}`, heap = heaps.get(key);
-    if (heap) heap.list.push(tree); else heaps.set(key, { shape, cell, list: [tree] });
+    if (heap) heap.list.push(...list); else heaps.set(key, { shape, cell, list });
+  };
+  for (const tree of list) {
+    const cell = cellAt(tree.x, tree.z, INSTANCE_CELL);
+    gather(tree.shape === 'broadleaf' && hash(cell.x, cell.z) < 0.5 ? 'broadleafWide' : tree.shape, cell, [tree]); // one broad-leaved shape per cell: one draw call less
   }
+  for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   return [...heaps.values()].map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;
@@ -158,7 +163,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
 const SQUARE = 20; // metres
 const crownColour = (shape: Tree, luck: number) => new Color(COLOURS[shape][0]).lerp(new Color(COLOURS[shape][1]), lerp(0.3, 0.75, luck));
 
-/** Closed woods as one faceted surface over their crowns, with walls at the edge of the wood; the other trees as eight facets each, or the upper four when `plain`, longer; hedges as a ridge. */
+/** Closed woods as one faceted surface over their crowns, with walls at the edge of the wood; the other trees as eight facets each, or three when `plain`: a pyramid, longer; hedges as a ridge. */
 export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], sheet: Sheet, plain: boolean): void {
   const colour = new Color(), n = SIDE / SQUARE, height = new Float32Array(n * n), what: Tree[][] = [];
   for (const { kind, rings, height: tall, trees } of woods) if (trees && isClosed(rings, trees)) {
@@ -193,7 +198,7 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
   }
   for (const { shape, x, z, height: tall } of open) if (shape !== 'shrub') {
     const y = ground.height(x, z), r = tall * slim(tall) * 0.46,
-      ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * (plain ? 0.2 : 0.55), z + b]),
+      ring = (plain ? [[r, 0], [-r / 2, -0.87 * r], [-r / 2, 0.87 * r]] : [[r, 0], [0, -r], [-r, 0], [0, r]]).map(([a, b]) => [x + a, y + tall * (plain ? 0.2 : 0.55), z + b]),
       top = [x, y + tall, z], low = [x, y + tall * 0.12, z],
       c = crownColour(shape, hash(Math.round(x * 4), Math.round(z * 4)));
     ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; colour.copy(c); face(p, q, top); if (!plain) { colour.copy(c).multiplyScalar(0.7); face(q, p, low); } });

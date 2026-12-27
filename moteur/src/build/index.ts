@@ -14,10 +14,10 @@ export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instanc
 /** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
 export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 400 };
 const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
-const OFF = { far: 1.5, beyond: 1.5 }; // metres: a corner of a building nearer than that to its wall is left out, in a full tile from LOD.building on, and at level 1 (choix de l'agent)
+const OFF = { far: 1.5, beyond: 3 }; // metres: a corner of a building nearer than that to its wall is left out, in a full tile from LOD.building on, and at level 1 (choix de l'agent)
 const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
-const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from afar, one with fewer has its relief in larger cells, for fewer draw calls (choix de l'agent)
-const LIGHT = 1500; // triangles: the buildings and the roads of a cell with fewer go in a larger one, for fewer draw calls (choix de l'agent)
+const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
+const LIGHT = 2000; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), cover = new Cover(), floors: (Color | undefined)[] = [undefined];
@@ -48,7 +48,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
   canopy(ground, local, standing.trees, distant, false);
   return {
-    key, level, meshes: [...(town ? near : near.recut(FAR_CELL)).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
+    key, level, meshes: [...near.recut(FAR_CELL, LIGHT).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
     instances: [...rows(ground, local.crops), ...treeInstances(ground, [...standing.trees, ...standing.closed], rnd)],
   };
 }

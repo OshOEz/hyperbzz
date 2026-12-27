@@ -123,16 +123,23 @@ test('a tile out of town keeps its roads whole from near to far, in one piece wi
   assert.ok(buildTile(tile, 0).meshes.filter(m => m.layer === 'sheet').every(m => m.from === 0 && m.until === Infinity));
 });
 
-test('a single tree is four triangles at level 1, as high as the tree', () => {
+test('a single tree is three triangles at level 1, as high as the tree', () => {
   const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
-  assert.equal(weight(planted) - weight(bare), 4 * alone.trees.length);
+  assert.equal(weight(planted) - weight(bare), 3 * alone.trees.length);
   const { ground, trees: [{ x, y, height }] } = alone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
   assert.ok(tops.some(([a, b, c]) => Math.hypot(a - x + ground.x, c - ground.y + y) < 0.01 && Math.abs(b - ground.height(x, y) - height) < 0.5));
 });
 
-test('a near tree is 130 triangles at most, and a shrub casts a shadow only when it is near', () => {
-  for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 130, shape);
+test('a near tree is 90 triangles at most, and a shrub casts a shadow only when it is near', () => {
+  for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 90, shape);
   assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
+});
+
+test('a cell with fewer than twelve trees of one shape gives them to a cell twice as wide', () => {
+  for (const key of ['869_6299', '862_6309']) {
+    const trees = builtOf(key, 0).instances.filter(({ shape }) => shape !== 'row'), few = trees.filter(({ cell, matrices }) => cell.half < 125 && matrices.length < 12 * 16);
+    assert.deepEqual([trees.length > 0, few.length], [true, 0], key);
+  }
 });
 
 test('the far relief leaves its place to the tiles, and walls the hole', () => {
