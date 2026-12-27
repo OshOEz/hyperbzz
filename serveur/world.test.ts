@@ -6,7 +6,8 @@ import test, { after, mock } from 'node:test';
 import { advance, wake as takeOff, type Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE, sunTimes } from '../commun/sun.ts';
-import { CALM, weatherAt, type Weather, type WeatherSeries } from '../commun/weather.ts';
+import { CALM, parseOpenMeteo, weatherAt, type Weather, type WeatherSeries } from '../commun/weather.ts';
+import snowyDays from './scenarios/neige.json' with { type: 'json' };
 import { openStore, type Store } from './store.ts';
 import { createWorld } from './world.ts';
 
@@ -202,4 +203,14 @@ test('she sleeps until a wake-up by day, and the hours since sunrise are lost', 
   assert.deepEqual([woken.flight.phase, woken.flight.stage, woken.flight.s, woken.lostKm], ['flying', 2, asleep.flight.s, 0]);
   clock.advance(MINUTE); await world.tick();
   assert.deepEqual(store.events(hive).map(e => e.kind), ['wake', 'landed', 'wake']);
+});
+test('the snow on the ground is kept with each sample of the journey, for the day it is drawn again', async () => {
+  const START_OF_SNOW = at('2026-01-07T09:00'), clock = { t: START_OF_SNOW }, answer = structuredClone(snowyDays);
+  answer.hourly.snowfall = answer.hourly.snowfall.map(() => 0.5); answer.hourly.temperature_2m = answer.hourly.temperature_2m.map(() => -3);
+  const store = openStore(':memory:'), world = createWorld({ store, source: async cell => parseOpenMeteo(answer, cell), now: () => clock.t, random: Math.random, line, places: [] }), hive = world.create('hash', 'Miellette');
+  await world.wake(hive);
+  clock.t += 2 * HOUR;
+  assert.equal((await world.state(hive)).weather.snowDepth, 18); // 36 hours of half a centimetre: what the phone draws now
+  const samples = store.samples(store.bee(hive).id);
+  assert.deepEqual([samples[0].weather.snowDepth, Math.round(samples.at(-1)!.weather.snowDepth)], [17, 18]); // and what it will draw when she comes back to that place
 });

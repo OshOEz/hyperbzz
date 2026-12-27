@@ -1,9 +1,10 @@
 // Sun, sky, clouds and pollen: everything above the ground that is weather or light, not landscape.
 import { Color, DirectionalLight, Euler, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
+import { HORIZON } from '../../../commun/sun.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep } from '../build/ground.ts';
 import { cloudShape } from '../build/trees.ts';
 import { origin } from '../camera.ts';
-import { CLOUD_SPEED, U, life, type Materials } from './materials.ts';
+import { CLOUD_SPEED, U, aloft, life, type Materials } from './materials.ts';
 
 type Row = [elevation: number, zenith: string, horizon: string, haze: string, sun: string, sunStrength: number, ambient: number];
 const SKY: Row[] = [ // by elevation of the sun, in degrees
@@ -18,8 +19,17 @@ const SKY: Row[] = [ // by elevation of the sun, in degrees
 export const SHADOW = { reach: 85, ahead: 0.62, size: 1536, layer: 1 };
 const CLOUDS = 26, SPREAD = 9000; // metres
 
-type Sky = { group: Group; setSun(elevation: number, azimuth: number, convergence?: number): void; update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
-export function createSky(materials: Materials): Sky {
+const STORM = 14, WANDER = 6; // seconds: one lightning in each stretch of time, that much later at most. Two never start less than 8 s apart
+/** The light of a storm, 0 to 1: a slow brightening, 0.8 s up and 2.4 s down, never a flash (choix de l'agent). It only depends on the instant, so a moment drawn again has the same. */
+export function lightning(seconds: number): number {
+  const n = Math.floor(seconds / STORM), age = seconds - n * STORM - hash(n, 77) * WANDER;
+  return smoothstep(0, 0.8, age) * smoothstep(3.2, 0.8, age);
+}
+const pale = new Color(), grey = new Color();
+
+type Sky = { group: Group; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
+/** `calm`: the player asked for less motion, so a storm has no lightning. */
+export function createSky(materials: Materials, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Sky {
   const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), { reach } = SHADOW;
   sun.castShadow = true;
   Object.assign(sun.shadow, { normalBias: 0.12, bias: -0.0004, intensity: 0.85 });
@@ -42,29 +52,37 @@ export function createSky(materials: Materials): Sky {
   const right = new Vector3(), up = new Vector3(), focus = new Vector3(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), size = new Vector3(), euler = new Euler();
   return {
     group,
-    /** Degrees: elevation above the horizon, azimuth from true north. */
+    /** After setAir. Degrees: elevation above the horizon, azimuth from true north. */
     setSun(elevation, azimuth, convergence = 0) {
       let i = 0;
       while (i < SKY.length - 2 && elevation > SKY[i + 1][0]) i++;
       const a = SKY[i], b = SKY[i + 1], k = clamp((elevation - a[0]) / (b[0] - a[0]), 0, 1), mixed = (column: 1 | 2 | 3 | 4) => new Color(a[column]).lerp(new Color(b[column]), k);
       U.zenith.value.copy(mixed(1)); U.horizon.value.copy(mixed(2)); U.haze.value.copy(mixed(3)); U.sunColour.value.copy(mixed(4));
-      U.sunGlow.value.copy(U.sunColour.value).multiplyScalar(clamp((elevation + 6) / 8, 0, 1));
+      // Colour grading by cloud cover: the sky goes from its colours to one grey, darker under a storm, the same all over in fog.
+      const { overcast, storm, fog } = aloft, { r, g, b: blue } = U.haze.value, dark = 1 - 0.4 * storm;
+      pale.setScalar(r * 0.2126 + g * 0.7152 + blue * 0.0722).lerp(U.haze.value, 0.22);
+      for (const [colour, bright] of [[U.zenith, 0.62], [U.horizon, 1.15], [U.haze, 0.95]] as const) colour.value.lerp(grey.copy(pale).multiplyScalar(lerp(bright, 1, fog) * dark), overcast * 0.92);
+      U.sunGlow.value.copy(U.sunColour.value).multiplyScalar(clamp((elevation + 6) / 8, 0, 1) * (1 - overcast));
+      U.night.value = smoothstep(HORIZON, HORIZON - 4, elevation);
       const e = (elevation * Math.PI) / 180, w = ((azimuth - convergence) * Math.PI) / 180, L = U.sunDir.value.set(Math.sin(w) * Math.cos(e), Math.sin(e), -Math.cos(w) * Math.cos(e));
       // Below the horizon the key light stands for the moon: it never shines from under the ground.
       // It climbs there once the glow around it is out, so that no shadow jumps.
       if (L.y < 0.06) L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize();
-      sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], k);
-      fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, 0.3); fill.intensity = lerp(a[6], b[6], k) * 1.25;
-      U.light.value = clamp(0.22 + sun.intensity / 4, 0.25, 1.05);
+      sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], k) * lerp(1, 0.2, overcast);
+      fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, lerp(0.3, 0.85, overcast)); fill.intensity = lerp(a[6], b[6], k) * 1.25 * lerp(1, 1.15, overcast) * dark;
+      U.light.value = clamp(0.22 + lerp(a[5], b[5], k) / 4, 0.25, 1.05) * lerp(1, 0.75, overcast) * lerp(1, 0.8, storm);
     },
     update(t, camera, bee) {
+      U.flash.value = calm ? 0 : aloft.storm * lightning(t / 1000);
+      fill.intensity += U.flash.value * 1.4;
+      pollen.visible = !aloft.rain && !aloft.snow && U.season.value.y > 0.9; // rain washes it down, and it flies in spring and summer only
       dome.position.copy(camera.position);
       const ex = camera.position.x + origin.x, ez = camera.position.z - origin.y; // absolute, so that a cloud stays over its place
       clouds.count = Math.round(CLOUDS * clamp(U.cover.value * 1.6, 0, 1));
       for (let i = 0; i < clouds.count; i++) {
         const { index, age, span } = life(t / 1000, i / CLOUDS), luck = (k: number) => hash(index * 64 + i, k), wrap = (v: number) => v - Math.round(v / SPREAD) * SPREAD;
         const x = wrap(luck(1) * SPREAD + U.windDir.value.x * CLOUD_SPEED * age - ex), z = wrap(luck(2) * SPREAD + U.windDir.value.y * CLOUD_SPEED * age - ez);
-        const s = lerp(70, 210, luck(3)) * smoothstep(SPREAD / 2, SPREAD * 0.4, Math.max(Math.abs(x), Math.abs(z))) * smoothstep(0, 120, age) * smoothstep(span, span - 120, age);
+        const s = lerp(70, 210, luck(3)) * lerp(1, 1.7, aloft.overcast) * smoothstep(SPREAD / 2, SPREAD * 0.4, Math.max(Math.abs(x), Math.abs(z))) * smoothstep(0, 120, age) * smoothstep(span, span - 120, age);
         clouds.setMatrixAt(i, m.compose(p.set(camera.position.x + x, lerp(1050, 1500, luck(4)), camera.position.z + z), q.setFromEuler(euler.set(0, luck(5) * 6, 0)), size.set(s, s * 0.8, s)));
       }
       clouds.instanceMatrix.needsUpdate = true;
