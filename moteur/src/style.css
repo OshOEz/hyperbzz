@@ -87,7 +87,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; }
 nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 nav a { position: absolute; right: 0; bottom: calc(100% + 0.5rem); padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); white-space: nowrap; } /* on paper, whatever the landscape behind */
-[data-view=tunnel] nav button { padding: 0 0.55rem; } /* three of them, beside the weather link */
+[data-view=tunnel] nav button { padding: 0 0.55rem; } /* up to four of them, beside the weather link */
 nav #vision { background: var(--honey); }
 nav #tube { display: flex; align-items: center; gap: 0.5rem; }
 nav #tube i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
@@ -198,7 +198,9 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; left: var(--left); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav a { position: static; display: flex; margin-right: auto; padding: 0; border: 0; background: none; }
 
-/* A third button in the row: the weather link stands on two lines. */
+/* A fourth button in the row: the weather link stands on two lines, and the buttons closer, or they would cover it on a screen 360 px wide. */
+body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav { gap: 0.3rem; }
+body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav button { padding: 0 0.3rem; }
 body[data-view=tunnel]:has(nav #plateau:not([hidden])) :is(nav, .sheet:not(.panel)) a { width: 6.3rem; white-space: normal; line-height: 1.1; }
 
 .birth { margin-top: auto; }
