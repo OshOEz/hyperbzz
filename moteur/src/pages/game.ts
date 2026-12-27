@@ -21,7 +21,7 @@ import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { writeLogbook } from '../ui/logbook.ts';
 import { createMap } from '../ui/map.ts';
-import { createMoment, momentAction, nextSunrise, restOf, type MomentAction } from '../ui/moment.ts';
+import { createMoment, momentAction, nextSunrise, phaseOf, restOf, type MomentAction } from '../ui/moment.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
@@ -164,7 +164,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
           s, t: state.now, weather, speed, air, ...restOf(state),
           cut: replay.back() || free.back(), waiting: glimmer ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
-        if (past) map.show({ ...reading, flight: { ...flight, phase: past.rest ? 'resting' : 'flying', s: past.s, t: state.now }, landsAt: state.now }, null, localNow); // where that was, and nothing of what came next
+        if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow); // where that was, and nothing of what came next
         else if (action && buttons.view !== 'tunnel') map.show(reading, forecast, localNow);
         return Object.assign(drawn, { outfit, dressing: trunk.on }); // in a replay too: what she wears is not kept (choix de l'agent)
       },

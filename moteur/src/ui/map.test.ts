@@ -68,6 +68,7 @@ test('at rest, arrived, in the last kilometre and in an instant drawn again, it 
   assert.deepEqual(said({ phase: 'arrived', s: line.length }, { stagesLeft: 0, landsS: line.length }), ['Elle est à Valensole', '0 km.', '', 'Arrivée à 14 h 00', 'Suivre']);
   assert.deepEqual(said({ s: line.length - 420 }, { stagesLeft: 0, landsS: line.length }).slice(0, 2), ['Valensole, dans 0,4 km', '0 km.']);
   assert.deepEqual(said({}, null), ['Valence, dans 12 km', '236 km.', '', '', 'Toute la ligne']);
+  assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), ['Elle est à Valensole', '0 km.', '', '', 'Suivre']); // her arrival, drawn again
 });
 test('without its relief or its logbook the map still opens', async () => {
   const { show, button, turn, names } = shown({}, undefined, { relief: async () => { throw new Error('404'); }, log: async () => 'offline' });
