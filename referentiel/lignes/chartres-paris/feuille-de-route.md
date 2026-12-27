@@ -4,7 +4,7 @@
 mener jusqu'aux fontaines de Versailles ; on fait ce trajet à sa place, par les vallées et les étangs, puis la Seine conduit au
 point zéro des routes de France.
 
-114,1 km, soit 1,46 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+114,3 km, soit 1,47 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le parvis de la cathédrale de Chartres, devant le portail royal.
 - **Arrivée** : le parvis de Notre-Dame de Paris, là où se trouve le point zéro. Le point est placé dans l'axe de la nef, à une
@@ -24,14 +24,16 @@ point zéro des routes de France.
 | 53,6 | 61,8 | **Le ru des Vaux**, vers l'aval : les Vaux-de-Cernay, l'étang de Cernay, Senlisse, Dampierre |
 | 61,8 | 67,5 | **L'Yvette**, vers l'aval : la vallée de Chevreuse |
 | 67,5 | 74,2 | **Le Rhodon**, vers l'amont : Milon-la-Chapelle, Saint-Lambert, le vallon de Port-Royal |
-| 74,2 | 78,4 | Le plateau : Voisins et Montigny-le-Bretonneux, par le bassin de la Sourderie. Le moins beau passage de la route |
-| 78,4 | 85,3 | **La Bièvre**, depuis ses sources : une suite d'étangs dans les bois, jusqu'aux arcades de Buc |
-| 85,3 | 87,6 | Les bois de Versailles |
-| 87,6 | 92,3 | **Les eaux de Versailles** : la pièce d'eau des Suisses, le bras sud du Grand Canal, puis son axe jusqu'au château |
-| 92,3 | 100,4 | Les avenues de Versailles, les bois de Fausses-Reposes, les étangs de Corot, le parc de Saint-Cloud |
-| 100,4 | 108,4 | **La Seine**, vers l'amont : l'île Seguin, Issy, l'île aux Cygnes |
-| 108,4 | 110,6 | Le Champ-de-Mars et les Invalides |
-| 110,6 | 114,1 | **La Seine** de nouveau, un pas sur la rive droite par les Tuileries et le Louvre, puis le petit bras jusqu'à la Cité |
+| 74,2 | 75,3 | Le bord du plateau au-dessus de Port-Royal |
+| 75,3 | 75,8 | **La Mérantaise**, vers l'aval, le temps d'un coude |
+| 75,8 | 78,5 | Le plateau : Voisins et Montigny-le-Bretonneux, par le bassin de la Sourderie. Le moins beau passage de la route |
+| 78,5 | 85,5 | **La Bièvre**, depuis ses sources : une suite d'étangs dans les bois, jusqu'aux arcades de Buc |
+| 85,5 | 87,8 | Les bois de Versailles |
+| 87,8 | 92,4 | **Les eaux de Versailles** : la pièce d'eau des Suisses, le bras sud du Grand Canal, puis son axe jusqu'au château |
+| 92,4 | 100,6 | Les avenues de Versailles, les bois de Fausses-Reposes, la rive sud des étangs de Corot, le parc de Saint-Cloud |
+| 100,6 | 108,6 | **La Seine**, vers l'amont : l'île Seguin, Issy, l'île aux Cygnes |
+| 108,6 | 110,8 | Le Champ-de-Mars et les Invalides |
+| 110,8 | 114,3 | **La Seine** de nouveau, un pas sur la rive droite par les Tuileries et le Louvre, puis le petit bras jusqu'à la Cité |
 
 ## Les lieux remarquables
 
@@ -56,27 +58,27 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 65,9 | Château de la Madeleine, à Chevreuse | 164 m | Le château fort sur son éperon, au-dessus du bourg |
 | 70,5 | Château de Milon | 115 m | Le vallon du Rhodon |
 | 73,9 | Abbaye de Port-Royal des Champs | 3 m | Les ruines au creux du vallon |
-| 80,6 | Étang du Moulin à Renard | 38 m | Le premier des grands étangs de la Bièvre |
-| 85,0 | Arcades de Buc | 151 m | Un second aqueduc, entier celui-là, au travers de la vallée |
-| 88,2 | Pièce d'eau des Suisses | 23 m | Le bassin au sud de l'Orangerie |
-| 90,6 | Grand Canal de Versailles | 84 m | La croix d'eau, prise par son bras sud |
-| 92,3 | Château de Versailles | 31 m | Le château dans l'axe, après le bassin et les parterres |
-| 97,2 | Étangs de Corot, à Ville-d'Avray | 26 m | Deux étangs dans la forêt |
-| 100,3 | Fer à Cheval du parc de Saint-Cloud | 67 m | Le parc en terrasses au-dessus de la Seine |
-| 101,5 | Pont de Sèvres | 16 m | L'entrée sur le fleuve |
-| 102,2 | Île Seguin | 118 m | L'île au milieu du méandre |
-| 106,5 | Pont Mirabeau | 69 m | Le premier grand pont de Paris |
-| 107,0 | Statue de la Liberté de l'île aux Cygnes | 17 m | La statue, à la pointe de l'île |
-| 108,3 | Tour Eiffel | 197 m | La tour, contournée par le sud-ouest : la survoler ferait monter le vol à plus de 300 m |
-| 110,1 | Hôtel des Invalides et son dôme | 80 m | Le dôme de près, puis l'esplanade |
-| 111,0 | Pont Alexandre III | 30 m | Le pont dans l'axe de l'esplanade |
-| 111,6 | Obélisque de la Concorde | 55 m | La place, entre les Champs-Élysées et les Tuileries |
-| 112,0 | Jardin des Tuileries | 33 m | La grande allée |
-| 112,8 | Pyramide du Louvre | 0 m | La cour, entre les ailes du palais |
-| 113,1 | Pont des Arts | 56 m | Le retour sur la Seine |
-| 113,4 | Pont Neuf | 9 m | La pointe de la Cité |
-| 113,8 | Sainte-Chapelle | 117 m | La flèche, vue du petit bras |
-| 114,1 | Cathédrale Notre-Dame de Paris | 116 m | La façade en face, à l'arrivée |
+| 80,8 | Étang du Moulin à Renard | 37 m | Le premier des grands étangs de la Bièvre |
+| 85,2 | Arcades de Buc | 151 m | Un second aqueduc, entier celui-là, au travers de la vallée |
+| 88,3 | Pièce d'eau des Suisses | 27 m | Le bassin au sud de l'Orangerie |
+| 90,7 | Grand Canal de Versailles | 84 m | La croix d'eau, prise par son bras sud |
+| 92,4 | Château de Versailles | 31 m | Le château dans l'axe, après le bassin et les parterres |
+| 97,4 | Étangs de Corot, à Ville-d'Avray | 12 m | Deux étangs dans la forêt |
+| 100,5 | Fer à Cheval du parc de Saint-Cloud | 68 m | Le parc en terrasses au-dessus de la Seine |
+| 101,7 | Pont de Sèvres | 10 m | L'entrée sur le fleuve |
+| 102,4 | Île Seguin | 119 m | L'île au milieu du méandre |
+| 106,7 | Pont Mirabeau | 66 m | Le premier grand pont de Paris |
+| 107,2 | Statue de la Liberté de l'île aux Cygnes | 16 m | La statue, à la pointe de l'île |
+| 108,5 | Tour Eiffel | 192 m | La tour, contournée par le sud-ouest : la survoler ferait monter le vol à plus de 300 m |
+| 110,2 | Hôtel des Invalides et son dôme | 79 m | Le dôme de près, puis l'esplanade |
+| 111,2 | Pont Alexandre III | 26 m | Le pont dans l'axe de l'esplanade |
+| 111,8 | Obélisque de la Concorde | 51 m | La place, entre les Champs-Élysées et les Tuileries |
+| 112,2 | Jardin des Tuileries | 33 m | La grande allée |
+| 113,0 | Pyramide du Louvre | 1 m | La cour, entre les ailes du palais |
+| 113,3 | Pont des Arts | 55 m | Le retour sur la Seine |
+| 113,6 | Pont Neuf | 9 m | La pointe de la Cité |
+| 113,9 | Sainte-Chapelle | 116 m | La flèche, vue du petit bras |
+| 114,3 | Cathédrale Notre-Dame de Paris | 116 m | La façade en face, à l'arrivée |
 
 « Ce qu'on voit » dit ce qui est là. **Le jeu n'en montre encore qu'une partie**, d'après les carreaux et six captures :
 
