@@ -109,10 +109,10 @@ calculées, la dernière colonne avec la pluie et les carreaux du plateau :
 
 | Écran | À la mesure | Vue bornée | Après les villes |
 |---|---|---|---|
-| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120 | 262 795 et 85 |
-| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 | 331 091 et 113 |
-| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 331 091 et 113 |
-| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 326 671 et 113 |
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120 | 239 526 et 85 |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 | 319 571 et 113 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 319 571 et 113 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 315 151 et 113 |
 
 **À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un
 carreau en a en moyenne 379 (291 avant ces cellules) ; le plus chargé, `938_6308`, 570 (422 avant). Ils sont créés d'un coup, dans une seule image.
@@ -122,7 +122,7 @@ La vue bornée se remet en cause, si OshOEz le veut :
 | Issue | Ce que ça coûte |
 |---|---|
 | Borner la vue à 68° de large (état actuel, choix de l'agent) | Couché, l'image est plus serrée et l'abeille 1,4 à 1,5 fois plus grande ; sur un écran d'ordinateur 16:9, 1,1 fois |
-| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car les villes n'ont que 1 % de marge |
+| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car il ne reste aucun appel de dessin de marge |
 
 ### La ligne entière
 
@@ -136,19 +136,20 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   en a besoin.
 - **Le budget du moteur tient partout, par le calcul.** `node outils/budget.mjs` compte, sans navigateur, ce que dessine une vue tous les 100 m, au
   téléphone et à l'ordinateur, posée ou pendant qu'un niveau de détail en remplace un autre ; il échoue en disant à quels kilomètres le budget est
-  dépassé (`--de 85 --a 100` pour un tronçon ; une demi-heure pour toute la ligne). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
+  dépassé (`--de 85 --a 100` pour un tronçon ; une demi-heure pour toute la ligne ; `--pas 20` pour regarder tous les 20 m, car entre deux centaines de mètres une vue peut être plus lourde). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
 
-  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, sous la pluie, aucune au-dessus |
+  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, tous les 20 m, sous la pluie, aucune au-dessus |
   |---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 386 810 et 118 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 401 774 et 123 |
-  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 444 711 et 150 |
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 364 460 et 125 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 381 120 et 129 |
+  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 427 578 et 150 |
 
-  Couché et sur ordinateur, il reste 1 % de triangles et plus un seul appel de dessin de marge (150 le temps d'un changement de niveau au kilomètre 234,2, 144 ailleurs) : tout ajout au décor doit repasser par cette commande. Elle ne compte pas le tube montré
-  au-dessus du paysage (2 appels, 4 032 triangles) : un ordinateur ferait alors 152 appels au kilomètre 234,2, sous la pluie, le temps du changement.
+  Couché et sur ordinateur, il reste 5 % de triangles et **plus un seul appel de dessin** de marge (150 le temps d'un changement de niveau au kilomètre 234,2, 149 au
+  kilomètre 232,76, posé) : tout ajout au décor doit repasser par cette commande. Elle ne compte ni le tube montré au-dessus du paysage (2 appels, 4 032 triangles),
+  ni la terrasse, ni l'objet, ni la tenue : chacun suffit à passer au-dessus de 150 là, sur un ordinateur.
 - **Comment** (choix de l'agent, dans `moteur/src/build/` et `scene/far.ts`) : à partir de 400 m, les bâtiments n'ont plus ni fenêtre ni petit
   décrochement, et les cabanons disparaissent ; les routes d'une ville y sont de simples rubans ; les carrés de relief presque plats se joignent deux à deux ; un arbre
-  proche a 86 triangles au lieu de 200 ; un carreau de niveau 1 trop lourd est coupé en quatre ; ce que sa boîte dit hors du champ n'est
+  proche a 86 triangles au lieu de 200, et son ombre est celle de sa forme lointaine (shadow proxy) ; un carreau de niveau 1 trop lourd est coupé en quatre ; ce que sa boîte dit hors du champ n'est
   pas dessiné ; les cellules presque vides et le relief de l'horizon sont regroupés. `fullTiles` reste à 3.
 - **La page gardait en mémoire les carreaux qu'elle avait quittés : c'était une fuite, elle est corrigée.** three.js garde un objet, et tous ses
   tableaux, tant que l'objet lui-même n'a pas dit qu'il s'en va (`dispose()`) ; seule sa géométrie le disait. Mesuré sous Chromium, format
@@ -381,9 +382,9 @@ faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape, So
 | `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
 
 La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
-alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 444 711 et 144 dans la
-vue la plus lourde de la ligne (« La ligne entière », plus haut) : une terrasse posée là, au kilomètre 233,1, ferait 152 appels sur un ordinateur, deux de trop, et partout
-ailleurs elle tient. Sur un téléphone droit (118 appels au plus), elle tient partout.
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 427 578 triangles et 149 appels sur
+la ligne (« La ligne entière », plus haut) : sur un ordinateur, une terrasse posée au mauvais endroit dépasserait donc 150 appels. Sur 15 894 vues, une tous les 20 m,
+cela arrive sur 5, vers le kilomètre 233. Sur un téléphone droit (125 appels au plus), elle tient partout.
 
 Choix de l'agent, à corriger au besoin :
 
@@ -625,9 +626,9 @@ Choix de l'agent, à corriger au besoin :
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
-village, la pluie comprise) : 275 743 triangles et 83 appels de dessin au plus au format téléphone, 325 758 et 104 sur ordinateur, pour un
-budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, le format téléphone tient partout (358 683 et 124 au pire) ; sur ordinateur,
-3 dépassent les triangles et 6 les appels (464 077 et 165 au pire, à l'est). Avant l'allègement des villes, 20 vues dépassaient les triangles au téléphone, et 187 les appels sur ordinateur. Les images par seconde d'un vrai téléphone ne sont pas connues.
+village, la pluie comprise) : 269 923 triangles et 83 appels de dessin au plus au format téléphone, 322 098 et 104 sur ordinateur, pour un
+budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, le format téléphone tient partout (333 680 et 124 au pire) ; sur ordinateur,
+aucune ne dépasse les triangles et 6 dépassent les appels (426 892 et 165 au pire, à l'est). Avant l'allègement des villes, 20 vues dépassaient les triangles au téléphone, et 187 les appels sur ordinateur. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
