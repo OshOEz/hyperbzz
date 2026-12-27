@@ -20,21 +20,34 @@ export function rebase(x: number, y: number): boolean {
 }
 
 const BACK = 5.2, YAW = 0.5, TILT = 0.27; // metres and radians: a little to the side and above
-const euler = new Euler(), wanted = new Quaternion(), offset = new Vector3(), target = new Vector3(), up = new Vector3();
+const UP = new Vector3(0, 1, 0), euler = new Euler(), wanted = new Quaternion(), offset = new Vector3(), target = new Vector3(), up = new Vector3();
 
 /** Turns the heading of a pose, given from true north, into an angle around the world's y axis. 0 looks north, towards -z. */
 export const yawOf = ({ x, y, heading }: Pose): number => ((gridConvergence(x, y) - heading) * Math.PI) / 180;
 
+/** Where the view stands around her, in radians: `turn` positive from her right, which looks to her left, `tilt` from above. */
+export type Aim = { turn: number; tilt: number };
+const USUAL: Aim = { turn: YAW, tilt: TILT };
+const ASIDE = 0.14, UNDER = 0.25, FURTHEST = 2.2, STEEPEST = 1; // radians: what lies by the road shows beside her and not behind her; past these two the view follows no more
+/** The view that shows a place of the map with her, on a phone held upright. */
+export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number }): Aim {
+  const angle = Math.atan2(pose.x - x, y - pose.y) - yawOf(pose), left = Math.atan2(Math.sin(angle), Math.cos(angle)); // from her heading, positive to her left
+  const down = Math.atan2(pose.z - z, Math.hypot(x - pose.x, y - pose.y)), within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+  return { turn: within(left - Math.sign(left) * ASIDE, -FURTHEST, FURTHEST), tilt: within(down - UNDER, TILT, STEEPEST) };
+}
+
 /** Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once. */
-export function follow(camera: PerspectiveCamera, pose: Pose, dt: number): void {
+export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, aim = USUAL): void {
   // The view takes the heading fully, the pitch and the bank only partly.
   wanted.setFromEuler(euler.set(pose.pitch * 0.35, yawOf(pose), pose.bank * 0.3, 'YXZ'));
   const view: Quaternion = (camera.userData.view ??= wanted.clone());
   if (dt) view.slerp(wanted, 1 - Math.exp(-dt * 2.2)); else view.copy(wanted);
+  const at: Aim = (camera.userData.aim ??= { ...aim }), k = dt ? 1 - Math.exp(-dt * 2) : 1;
+  at.turn += (aim.turn - at.turn) * k; at.tilt += (aim.tilt - at.tilt) * k;
   const bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-  camera.position.copy(bee).add(offset.set(Math.sin(YAW) * Math.cos(TILT), Math.sin(TILT), Math.cos(YAW) * Math.cos(TILT)).multiplyScalar(BACK).applyQuaternion(view));
-  camera.up.copy(up.set(0, 1, 0).applyQuaternion(view));
-  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyQuaternion(view)));
+  camera.position.copy(bee).add(offset.set(Math.sin(at.turn) * Math.cos(at.tilt), Math.sin(at.tilt), Math.cos(at.turn) * Math.cos(at.tilt)).multiplyScalar(BACK).applyQuaternion(view));
+  camera.up.copy(up.copy(UP).applyQuaternion(view));
+  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyAxisAngle(UP, at.turn - YAW).applyQuaternion(view))); // she stays at the same place in the picture
 }
 
 /** A narrow screen held upright needs a wider angle. */

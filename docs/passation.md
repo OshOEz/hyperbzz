@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, **ni relu ni montré** (« Les objets au bord du chemin et la Malle », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -322,13 +322,71 @@ Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pe
 
 Limites connues :
 
-- les objets trouvés (lot 13) et les combats ont leur place dans les moments, mais rien ne les remplit encore ;
+- les combats ont leur place dans les moments, mais rien ne la remplit encore ;
 - une étape volée avant ce lot n'a que les heures de météo encore gardées (10 jours) : son « ciel rare » se juge sur moins d'heures ;
 - **tout premier jour rapide depuis Lyon montre le même relief**, à Crozes-Hermitage (km 76,6) : c'est le seul noté 10 dans ces
   étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2 ;
 - un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
+
+### Les objets au bord du chemin et la Malle
+
+Depuis le lot 13, quand le joueur regarde et qu'elle vole, un objet luit parfois au bord du chemin. Le bouton du moment le signale ; dans le
+paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'affiche (« Trouvé à Montélimar, le 3 mai, sous la pluie »), et
+« La Malle » l'habille.
+
+- **Le voir** : `npm run build && node outils/capture.mjs --parcours objet`. En vrai, le premier objet arrive une vingtaine de secondes à
+  trois minutes après le premier départ, puis le temps d'atteindre un emplacement.
+- **Les routes** : `POST /api/presence`, `GET /api/finds`, `POST /api/finds/<n>`, `PUT /api/outfit`. Toutes demandent le cookie de la
+  ruchée ; un test à deux ruchées le montre.
+- **La base passe en version 3** : tables `encounter` et `find`, colonnes `hive.outfit` et `bee.draws`. Une base de la version 2 est
+  convertie par un test, copie comprise.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/draws.ts` | La règle des tirages, sans réseau ni base |
+| `referentiel/accessoires.json` | Les 200 : famille, ancre, modèle s'il existe, donné au départ ou non |
+| `serveur/world.ts` | Choisit l'objet et l'emplacement, vérifie le toucher, garde la tenue |
+| `moteur/src/presence.ts` | Le signal du joueur, une fois par minute |
+| `moteur/src/scene/find.ts` | L'objet, sa lueur et son anneau |
+| `moteur/src/bee/gear.ts`, `anchors.json` | Ce qu'elle porte : points d'accroche et réglages repris de l'atelier E6 |
+| `moteur/src/ui/trunk.ts` | La Malle, les silhouettes, le tampon |
+
+**P3, choix de l'agent, à confirmer par OshOEz** : les 20 accessoires du lot 1 sont donnés, et les 5 pilotes du lot 0 sont à trouver
+(canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
+n'apparaît, jusqu'à ce que d'autres modèles existent. Pour changer d'avis : le champ `given` de `referentiel/accessoires.json`.
+
+Autres choix de l'agent, à corriger au besoin :
+
+- un tirage a une chance sur trois de donner un objet, une sur trois une embuscade, une sur trois rien. L'embuscade compte comme « rien » et
+  s'écrit dans la base, sans se montrer, jusqu'au lot du combat ;
+- s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
+- la limite de trois objets par jour vaut pour la ruchée : une sœur ne la remet pas à zéro ;
+- **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
+  tous les emplacements de la ligne, de 5 à 60 km/h ;
+- la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
+- le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, la planche quand elle se repose ;
+- une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
+- Malle ouverte, elle montre son visage au-dessus de la feuille ;
+- les 175 objets sans modèle ont une silhouette par famille, sans nom ; les 5 pilotes aussi, tant qu'ils ne sont pas trouvés.
+
+Limites connues :
+
+- **règles contre plan** : les règles, section 9.2, disent « emissive + bloom » ; le plan garde le bloom éteint. L'objet a une émission et un
+  halo dessiné, sans bloom ;
+- les règles réservent certaines familles à un lieu, une saison ou une heure. Les 5 pilotes sont tous dans les familles qui sortent
+  partout ; un test échouera le jour où un objet d'une autre famille aura un modèle sans être donné ;
+- un objet trouvé dans les 20 premières minutes ou les 10 premiers kilomètres n'a pas de moment sur la feuille : la règle d'écart des moments
+  passe avant. Il est quand même dans la ligne « Trouvé au bord du chemin » ;
+- à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
+- **ce qui traverse l'abeille**, vu sur les 25 accessoires portés dans trois poses (croisière, virage, surplace), de face et de dos, en WebGL 2 :
+  - nettement : le masque aux concombres (le visage en couvre la plus grande partie), les bottes, les baskets montantes et les chaussures de course (les jambes
+    sortent par l'avant, les pieds par la semelle et le bout), l'ordinateur (la main passe à travers le clavier) ;
+  - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
+  - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
+
+Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
 ### Les essais
 
@@ -494,7 +552,7 @@ La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, le lot 12 aussi, sur `feat/carnet` : relire ses corrections, puis ouvrir la PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, le lot 12 aussi, réuni à `dev`, et le lot 13 sur `feat/objets` : le relire, puis ouvrir la PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
 villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
@@ -502,7 +560,7 @@ seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du r
 Ensuite, ou en parallèle :
 
 1. exécuter le plan lot par lot sur la branche `feat/ligne-lyon` ;
-2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
+2. essayer une armure en pièces sur l'abeille en mouvement (les 25 accessoires le sont, au lot 13) ;
 3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
    [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
 
@@ -543,7 +601,7 @@ qu'aucune réponse ne vient.
 | # | Question | Recommandation | À trancher avant |
 |---|---|---|---|
 | P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6, fait avec cette hypothèse |
-| P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
+| P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13, fait avec cette hypothèse (choix de l'agent, à confirmer par OshOEz) |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
 | S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
 | S2 | Les amis voient-ils par défaut quand on joue ? | Oui, avec un réglage pour se cacher | La course au souffle |
@@ -622,7 +680,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
 - **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
   lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9, 12, 13 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue

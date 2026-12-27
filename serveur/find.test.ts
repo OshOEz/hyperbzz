@@ -217,6 +217,14 @@ test('with no spot ahead nothing appears, and the first object is not lost', asy
   const { store, glimmer } = await flying({ on: [] });
   assert.deepEqual([glimmer, store.bee(1).draws.lastDraw, store.bee(1).draws.today, store.encounters(1)], [null, null, 0, []]);
 });
+test('nothing appears that would still be in reach when her flight ends', async () => {
+  const last = async (seconds: number) => {
+    const { wake, clock, presence } = await setup({ on: [{ ...spots[0], s: line.length - seconds * 25 / 3.6 }] }), { body } = await wake();
+    clock.t = Math.round(body.forecast.landsAt - 150_000);
+    return (await presence()).glimmer;
+  };
+  assert.deepEqual([(await last(30))?.spot.id, await last(10)], ['tree-0', null]);
+});
 test('three objects a day for the hive: a sister does not start again', async () => {
   const { clock, touch, wake, sister, state, store, glimmer } = await flying();
   clock.set(glimmer.passesAt); await touch(glimmer.id);

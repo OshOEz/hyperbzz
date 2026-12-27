@@ -442,6 +442,17 @@ Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur
 | Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
 | Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
 
+Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Emissive | L'objet posé au bord du chemin luit ; sans bloom, d'après le plan |
+| Particle system sur la carte graphique | Son anneau : vingt-huit étincelles et un halo, tournés vers l'œil (billboard), visibles à travers les feuilles |
+| Screen-space constant size | L'anneau s'élargit avec la distance : jamais moins de 56 pixels à l'écran, pour un doigt |
+| Orbit camera | La vue tourne autour d'elle et se penche pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
+| Bone attachment | Chaque accessoire est accroché à un os : il suit la tête, la main ou le pied sans skinning |
+| Raycasting | Les points d'accroche se trouvent sur la surface du modèle, au chargement, par les règles de l'atelier E6 |
+
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
 

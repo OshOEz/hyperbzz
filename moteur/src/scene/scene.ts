@@ -9,13 +9,15 @@ import { sunAt } from '../../../commun/sun.ts';
 import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
+import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
 import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
-import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { aimAt, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
+import { createFind, type Waiting } from './find.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
@@ -26,9 +28,10 @@ import { createTunnel } from './tunnel.ts';
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; cut?: boolean };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
 /** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */
@@ -42,6 +45,8 @@ export interface GameScene {
   show(m: Moment, view: View, dt: number): void;
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
+  /** Where what waits by the road is on the page, in pixels, and how wide. Null when it is not on the screen. */
+  readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
   readonly news: News;
   /** Tiles still to come. */
@@ -142,16 +147,20 @@ function specks(): BuiltTile {
 
 /* ---------- the scene ---------- */
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const DRESSING = 0.27; // the same, over the open trunk
+const MIRROR = { turn: 2.2, tilt: 0.12 }; // radians around her: the view shows her face and her side (choix de l'agent)
+const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
-  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
   scene.fogNode = aerialPerspective();
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
+  const find = createFind(root => compile(root)); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
+  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -190,7 +199,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
 
   /** Puts her, the view, the sun and the air where they are at one moment. */
-  function set({ s, t, weather, air = t, rest, cups = 0 }: Moment, dt: number): Pose {
+  function set({ s, t, weather, air = t, rest, cups = 0, dressing, waiting }: Moment, dt: number, looks = false): Pose {
     const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth}×${innerHeight}` && innerWidth > 0 && innerHeight > 0;
@@ -205,8 +214,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), rest);
     terrace.show(pose, rest, cups, dt);
-    follow(camera, pose, dt);
-    const raised = lift + ((rest && innerWidth < innerHeight ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    follow(camera, pose, dt, looks && waiting && !waiting.taken ? aimAt(pose, waiting.spot) : dressing && !rest ? MIRROR : undefined);
+    const raised = lift + ((innerWidth < innerHeight ? (dressing ? DRESSING : rest ? LIFT : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -216,7 +225,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
 
   // The warm-up: any moment will do. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
-  const warm = raise(specks(), materials, shapes);
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
+  warm.group.add(swatch);
   set({ s: 0, t: 0, weather: CALM, rest: 'coffee', cups: 1 }, 0);
   warm.group.position.copy(here);
   scene.add(warm.group);
@@ -230,10 +240,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   return {
     show(moment, view, dt) {
       news = { tiles: [], preparing: [], kinds: [] };
-      const pose = set(moment, dt);
+      outside = view !== 'tunnel';
+      const pose = set(moment, dt, outside);
+      bee.wear(moment.outfit ?? NAKED);
+      find.show(moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, pose, moment.speed ?? 0, dt);
-      outside = view !== 'tunnel';
       for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
@@ -261,17 +273,18 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       instanceData.needsUpdate = true;
       return true;
     },
+    get waitingAt() { return find.at(camera); },
     get news() { return news; },
     get pending() { return wanted.length ? stream.pending : available.size; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
-      free(warm);
+      free(warm); disposeItem(swatch);
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
+      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); find.dispose();
     },
   };
 }

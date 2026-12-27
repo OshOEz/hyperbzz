@@ -1,10 +1,10 @@
 // The only place that talks to the server. It keeps the last answer, and asks again when something may have changed.
-import type { LogLine, StageSheet, State } from '../../commun/api.ts';
+import type { Find, Glimmer, LogLine, StageSheet, State } from '../../commun/api.ts';
 import { MINUTE } from '../../commun/sun.ts';
 
 export type Answer = { status: number; body: unknown };
 /** Fails when no answer comes. */
-export type Ask = (method: 'GET' | 'POST', path: string, body?: object) => Promise<Answer>;
+export type Ask = (method: 'GET' | 'POST' | 'PUT', path: string, body?: object) => Promise<Answer>;
 
 const PATIENCE = 15_000, SOON = 2000; // milliseconds: before a silent server is given up, and between two reads at least (choix de l'agent)
 
@@ -23,6 +23,7 @@ export type Net = ReturnType<typeof createNet>;
 /** `hidden`: nobody is looking at the page, so nothing is read. */
 export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   let state: State | null = null, receivedAt = 0, hive: 'unknown' | 'none' | 'open' = 'unknown', version: number | null = null, outdated: number | null = null;
+  let glimmer: Glimmer | null = null, epoch = 0, dressing: Promise<unknown> = Promise.resolve(); // `epoch`: an answer about what waits for her counts only if it is still the same
   let failures = 0, sent = 0, held = 0, timer: ReturnType<typeof setTimeout> | undefined;
 
   /** Null when no answer came, or one that is not the game's. */
@@ -36,7 +37,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   }
   /** A hive has just opened: what was asked before is about another one, or none, and its answer will not count. */
   function opened(): Promise<string | null> {
-    hive = 'open'; state = null; held = ++sent;
+    hive = 'open'; state = null; glimmer = null; epoch++; held = ++sent;
     return askState('GET', 'state').finally(plan); // not `refresh`: a read that left before may still be waiting
   }
   const codeOf = (answer: Answer | null): string => (answer ? (answer.body as { error?: string } | null)?.error ?? 'server' : 'offline');
@@ -58,7 +59,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   async function askState(method: 'GET' | 'POST', path: string): Promise<string | null> {
     const order = ++sent, answer = await call(method, path);
     if (answer?.status === 200 || answer?.status === 409) { keep(answer.body as State, order); return null; }
-    if (answer?.status === 401 && order >= held) { state = null; outdated = null; hive = 'none'; }
+    if (answer?.status === 401 && order >= held) { state = null; glimmer = null; epoch++; outdated = null; hive = 'none'; }
     return codeOf(answer);
   }
   function plan(): void {
@@ -107,6 +108,31 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     },
     /** Opens the hive this browser turned out to hold. */
     reopen: opened,
+    /** What waits for her by the road, by the last signal. */
+    get glimmer() { return glimmer; },
+    /** A signal of the player, `gestureAgo` milliseconds after the last gesture. Without an answer, what waited still does. */
+    async presence(gestureAgo: number): Promise<void> {
+      const mine = epoch, answer = await call('POST', 'presence', { gestureAgo });
+      if (answer?.status === 200 && mine === epoch) ({ glimmer } = answer.body as { glimmer: Glimmer | null });
+    },
+    /** Takes what waits for her, or gives the code of what went wrong. Asked once more when no answer comes: it can have been hers already, and that is no error. */
+    async touch(id: number): Promise<Find | string> {
+      const ask = () => call('POST', `finds/${id}`), answer = await ask() ?? await new Promise(done => setTimeout(done, SOON)).then(ask);
+      if (answer && glimmer?.id === id) { glimmer = null; epoch++; }
+      return answer?.status === 200 || answer?.status === 409 ? answer.body as Find : codeOf(answer);
+    },
+    /** Dresses her at once, and tells the server, one change after the other. Refused, the next state undresses her. */
+    async wear(items: string[]): Promise<string | null> {
+      const mine = hive === 'open' && state;
+      if (!mine) return 'offline';
+      state = { ...mine, outfit: items }; held = ++sent; // a state asked before this one does not know it
+      const answer = await (dressing = dressing.then(() => call('PUT', 'outfit', { items }))) as Answer | null;
+      if (answer?.status === 204) return null;
+      if (answer) refresh();
+      return codeOf(answer);
+    },
+    /** All that the hive found, the first one first. */
+    finds: () => read<Find[]>('finds'),
     /** The logbook of the bee, and the sheet of one of her stages; or the code of what went wrong. */
     log: () => read<LogLine[]>('log'),
     sheet: (stage: number) => read<StageSheet>(`stages/${stage}`),
