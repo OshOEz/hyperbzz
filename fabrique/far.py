@@ -8,12 +8,15 @@ from collections import defaultdict
 from fabrique import tile
 from fabrique.geometry import simplify
 from fabrique.ign import grid
-from fabrique.line import KM
+from fabrique.line import KM, mend
 
 FORMAT = "hyperbzz-far/1"
 SIDE, STEP = 16 * KM, 250
 REACH = 48 * KM  # choice of the agent: the horizon of the E1 and Valensole trials
 Z_STEP = 1  # metres
+# Decided on 2026-12-27: no ground of mainland France is that low. Lower is a point the IGN has no data for, or the service blending such a point
+# with the ground around. Cost if wrong: the bottom of a quarry under the sea level is smoothed away, 250 m apart, far off.
+MISSING = -10  # metres
 # For the map of the game (choices of the agent): what stays readable when a screen is 40 to 200 km high.
 LEVELS = (200, 400, 800, 1200, 1600, 2000, 2400)  # metres
 COARSE, SHORTEST, ROUGH = 1 * KM, 8 * KM, 150  # metres: between two heights, the length of a line worth drawing, how far it may be simplified
@@ -27,7 +30,8 @@ def build(x, y):
     x0, y0, name = x * KM, y * KM, f"far-{x}_{y}"
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, SIDE, SIDE, STEP, STEP // 2, f"{name}.bil")
     cols = SIDE // STEP + 1
-    rows = [[v if v > -100 else 0 for v in z[r:r + cols]] for r in range(0, len(z), cols)]  # no data out at sea
+    mend(z, cols, MISSING)  # a missing point is not the sea: among the land, it is read between its neighbours
+    rows = [[v if v >= MISSING else 0 for v in z[r:r + cols]] for r in range(0, len(z), cols)]  # no ground known around: the open sea
     return {"format": FORMAT, "crs": "EPSG:2154", "origin": [x0, y0], "size": [SIDE, SIDE],
             "sources": tile.rge_alti(x0, y0, SIDE, name), "relief": tile.relief(rows, STEP, Z_STEP)}
 

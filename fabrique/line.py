@@ -72,10 +72,10 @@ def ground_tile(x0, y0):
     return z
 
 
-def mend(z, side):
+def mend(z, side, below=-50):
     """Fills, in place, the thin cracks that the service leaves where two surveys meet: its -9999, blended with the heights around.
     A hole wider than CRACK stays, and so does one at the edge of the tile: they stop the building."""
-    missing = {i for i, v in enumerate(z) if v < -50}
+    missing = {i for i, v in enumerate(z) if v < below}
     for i in missing:
         for step, place in (side, i // side), (1, i % side):
             before = next((k for k in range(1, CRACK + 1) if k <= place and i - k * step not in missing), None)

@@ -188,6 +188,30 @@ class Far(unittest.TestCase):
         self.assertEqual([row[-1] for row in west], [row[0] for row in east])
         self.assertEqual({row[-1] for row in east}, {0})
 
+    def far_heights(self, ground, x=928):
+        tiles, away = world(ground=ground)
+        with tiles, away:
+            return tile.heights(far.build(x, 6304)["relief"])
+
+    def test_a_point_without_data_among_the_land_takes_the_height_of_its_neighbours(self):
+        plain = lambda x, y: 50 + (x - 928000) // 250 + 2 * ((y - 6304000) // 250)
+        # what the service sends where the IGN has no data: its -9999, or a blend of it with the ground around, down to a few metres under the sea
+        holes = {(931000, 6310000): -99999, (931250, 6310000): -695, (931500, 6310000): -84, (931750, 6310000): -11,  # along a row
+                 (936000, 6312000): -342, (936000, 6312250): -28, (940000, 6308000): -236, (940250, 6308000): -47, (940000, 6308250): -236, (940250, 6308250): -47}
+        self.assertEqual(self.far_heights(lambda x, y: holes.get((x, y), plain(x, y))), self.far_heights(plain))
+
+    def test_the_open_sea_is_flat(self):
+        self.assertEqual({v for row in self.far_heights(lambda x, y: -99999) for v in row}, {0})
+
+    def test_on_a_coast_the_sea_stays_flat_and_the_land_has_no_pit(self):
+        shore, land = 936000, lambda x, y: 30 + (y - 6304000) // 250
+        blended = {(935750, 6306000): -5000, (935750, 6306250): -40}  # the last points of land, mixed with the sea
+        heights = self.far_heights(lambda x, y: blended.get((x, y), land(x, y)) if x < shore else -99999 if x > shore else -60)
+        for r, row in enumerate(heights):
+            y = 6320000 - r * 250
+            self.assertEqual(row[:32], [land(928000 + c * 250, y) for c in range(32)], y)
+            self.assertEqual(set(row[32:]), {0}, y)
+
     def test_check_names_what_is_wrong(self):
         tiles, away = world()
         with tiles, away:
