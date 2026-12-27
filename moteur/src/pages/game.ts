@@ -20,6 +20,7 @@ import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { writeLogbook } from '../ui/logbook.ts';
+import { createMap } from '../ui/map.ts';
 import { createMoment, momentAction, nextSunrise, restOf, type MomentAction } from '../ui/moment.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { writeSheet } from '../ui/sheet.ts';
@@ -61,13 +62,14 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
   const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau);
+  const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log });
 
   let action: MomentAction | null = null, busy = false, born = false, trouble: { code: string; at: number } | null = null, renewed = 0;
   const fail = (code: string | null) => { trouble = code ? { code, at: Date.now() } : null; };
   const asleep = () => say('moment.asleep', { time: hour(nextSunrise(line, now()!)) });
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   /** On the plateau, at any hour: the flight deck waits behind. */
-  const fly = () => { page.close(); journal.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
+  const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
   /** Why the sky keeps her in, null when it does not. */
   const refusal = () => { const way = net.state && wayOut(texts, lang, net.state); return way && !way.open ? way.words : null; };
   const explain = () => sheet.read(body => { for (const text of [refusal()!, say('out.rule')]) body.appendChild(document.createElement('p')).textContent = text; });
@@ -85,7 +87,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   });
   const news = Object.assign(document.createElement('p'), { id: 'news', hidden: true });
   news.setAttribute('role', 'status');
-  deck.band.after(news, moment.bar);
+  deck.band.after(news, map.button, moment.bar);
   document.querySelector('nav')!.before(bulletin.panel, arrival.panel, birth.panel);
   document.body.append(replay.bar);
 
@@ -144,7 +146,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         follow(action);
         document.body.dataset.game = born ? 'birth' : action ? SCREENS[action] ?? 'deck' : 'none';
         buttons.plateau(!!state?.plateau && action !== 'out'); // one way out at a time
-        if (!action) { replay.stop(); free.leave(); } // the hive it was about is gone
+        if (!action) { replay.stop(); free.leave(); map.close(); } // the hive it was about is gone
         if (!state || !reading) { // nobody yet: she who will be born, where she will be
           moment.show('', false);
           return { s: 0, t: localNow, weather: CALM, rest: sleepsUntil() ? 'sleep' : 'coffee' };
@@ -158,10 +160,12 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
         const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : null;
         moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {})), busy);
-        const drawn: Moment = replay.next(seconds) ?? {
+        const past = replay.next(seconds), drawn: Moment = past ?? {
           s, t: state.now, weather, speed, air, ...restOf(state),
           cut: replay.back() || free.back(), waiting: glimmer ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
+        if (past) map.show({ ...reading, flight: { ...flight, phase: past.rest ? 'resting' : 'flying', s: past.s, t: state.now }, landsAt: state.now }, null, localNow); // where that was, and nothing of what came next
+        else if (action && buttons.view !== 'tunnel') map.show(reading, forecast, localNow);
         return Object.assign(drawn, { outfit, dressing: trunk.on }); // in a replay too: what she wears is not kept (choix de l'agent)
       },
     },

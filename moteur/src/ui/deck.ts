@@ -12,7 +12,7 @@ const ROSE = `<svg class="rose" viewBox="-56 -56 112 112" aria-hidden="true">
   <g class="card"><path class="lavender" d="M0 0L17-17L8-2ZM0 0L17 17L2 8ZM0 0L-17 17L-8 2ZM0 0L-17-17L-2-8Z" /><path class="sheet-of" d="M0-29L5-5L29 0L5 5L0 29L-5 5L-29 0L-5-5Z" />
     <path class="ink" d="M0-29V0L5-5ZM29 0H0L5 5ZM0 29V0L-5 5ZM-29 0H0L-5-5Z" /><text>N</text><text>E</text><text>S</text><text>W</text></g>
   <path class="wind" d="M0-38L12-17H4.5V38L0 33L-4.5 38V-17H-12Z" /></svg>`;
-const MARKER = '<svg class="marker" viewBox="0 0 78 74" aria-hidden="true"><path d="M5 73V30C5 12 20 2 39 2S73 12 73 30V73Z" /><path class="cap-of" d="M5 31V30C5 12 20 2 39 2S73 12 73 30V31Z" /><text x="39" y="25" /><text class="big" x="39" y="62" /></svg>';
+export const MARKER = '<svg class="marker" viewBox="0 0 78 74" aria-hidden="true"><path d="M5 73V30C5 12 20 2 39 2S73 12 73 30V73Z" /><path class="cap-of" d="M5 31V30C5 12 20 2 39 2S73 12 73 30V31Z" /><text x="39" y="25" /><text class="big" x="39" y="62" /></svg>';
 const CLOUD = '<path class="white" d="M8 18a5 5 0 0 1 0-10a7 7 0 0 1 13-1a5.500 5.500 0 0 1 1 11Z" />', DISC = (x: number, y: number, r: number) => `<circle class="honey" cx="${x}" cy="${y}" r="${r}" />`;
 const SKIES: Record<ReturnType<typeof skyOf>, string> = (() => {
   const rain = `${CLOUD}<path d="M10 22l-2 5M16 22l-2 5M22 22l-2 5" />`, snow = `${CLOUD}<path d="M9 23v4M7 25h4M20 23v4M18 25h4" />`, veiled = `${DISC(20, 9, 6)}${CLOUD}`;
