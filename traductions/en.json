@@ -17,7 +17,7 @@
   "bench.over": "Over 50 ms",
   "bench.triangles": "Triangles, maximum",
   "bench.calls": "Draw calls, maximum",
-  "bench.peak": "{count} (km {km}, {size})",
+  "bench.peak": "{count} (km\u00a0{km}, {size})",
   "bench.missing": "Time with tiles missing",
   "bench.share": "{value}%",
   "bench.arrivals": "Whole landscape after: {seconds} s",

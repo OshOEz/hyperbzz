@@ -17,7 +17,7 @@
   "bench.over": "Au-dessus de 50 ms",
   "bench.triangles": "Triangles, maximum",
   "bench.calls": "Appels de dessin, maximum",
-  "bench.peak": "{count} (km {km}, {size})",
+  "bench.peak": "{count} (km\u00a0{km}, {size})",
   "bench.missing": "Temps avec des carreaux manquants",
   "bench.share": "{value} %",
   "bench.arrivals": "Décor complet après : {seconds} s",
