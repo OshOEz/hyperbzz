@@ -16,7 +16,7 @@ export const EARLY = 30_000, LATE = 20_000;                       // around the 
 export function draw(d: DrawState, now: number, gestureAgo: number, random: () => number): { state: DrawState; drawn: Drawn | null; delay: number } {
   const day = dayOf(now), since = d.lastSeen === null ? Infinity : now - d.lastSeen, opening = since >= AWAY;
   const state = { ...d, lastSeen: now, day, today: d.day === day ? d.today : 0, active: d.active + (!opening && gestureAgo < IDLE ? since : 0) };
-  const due = d.lastDraw === null || state.active >= APART || (opening && now - d.lastDraw >= APART);
+  const due = gestureAgo < IDLE && (d.lastDraw === null || state.active >= APART || (opening && now - d.lastDraw >= APART)); // two signals lost look like an opening: nobody is there all the same
   if (!due) return { state, drawn: null, delay: 0 };
   const chance = random(), drawn: Drawn = state.today >= A_DAY ? 'nothing' : d.lastDraw === null || d.empty >= EMPTY ? 'object' : chance < 1 / 3 ? 'ambush' : chance < 2 / 3 ? 'object' : 'nothing';
   return {

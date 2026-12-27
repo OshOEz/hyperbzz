@@ -25,8 +25,18 @@ test('ten openings three minutes apart make one draw too, and the eleventh anoth
   assert.equal(drawsOf(openings(10, 27 * MINUTE)), 1); assert.equal(drawsOf(openings(11, 30 * MINUTE)), 2);
 });
 test('a page left open draws after 30 active minutes, not 30 idle ones', () => {
-  assert.equal(drawsOf(pings(31, { gestureAgo: 0 })), 2); assert.equal(drawsOf(pings(31, { gestureAgo: 6 * MINUTE })), 1);
+  assert.equal(drawsOf(pings(31, { gestureAgo: 0 })), 2); assert.equal(drawsOf([{ at: T0, gestureAgo: 0 }, ...pings(31, { gestureAgo: 6 * MINUTE }).slice(1)]), 1);
   assert.equal(drawsOf(pings(30, { gestureAgo: 0 })), 1); assert.equal(drawsOf(pings(61, { gestureAgo: 0 })), 3);
+});
+test('a page nobody is at draws nothing, even when signals get lost', () => {
+  const idle = pings(12 * 60, { gestureAgo: 0 }).map(({ at }) => ({ at, gestureAgo: at - T0 }));
+  assert.deepEqual([drawsOf(idle), drawsOf(idle.filter((_, i) => i % 20 !== 19))], [1, 1]);
+  assert.equal(draw(fresh, T0, 5 * MINUTE, () => 0.99).drawn, null); // nor the first one
+  assert.equal(draw(due, T1, 5 * MINUTE - 1, () => 0.99).drawn, 'nothing');
+});
+test('the time away is not time played', () => {
+  const back = [{ at: T0, gestureAgo: 0 }, ...pings(41, { gestureAgo: 0 }).slice(10)]; // away for ten minutes
+  assert.deepEqual([drawsOf(back.slice(0, -1)), drawsOf(back)], [1, 2]);
 });
 test('three empty draws, then an object', () => {
   assert.equal(draw({ ...due, empty: 3 }, T1, 0, () => 0.99).drawn, 'object');
