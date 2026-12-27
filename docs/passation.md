@@ -433,10 +433,10 @@ Choix de l'agent, à corriger au besoin :
 - au bord, la page le dit : « Le bord du plateau : elle fait demi-tour. » ;
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
-**Mesure** (calculée, une image par seconde pendant trois minutes au-dessus du village) : 297 120 triangles et 109 appels de dessin au plus au
-format téléphone, 357 658 et 149 sur ordinateur, pour un budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau,
-21 dépassent les triangles au format téléphone (529 868 au pire, à l'est) et 112 sur ordinateur (646 280 au pire). Les images par seconde
-d'un vrai téléphone ne sont pas connues.
+**Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
+village) : 297 120 triangles et 109 appels de dessin au plus au format téléphone, 357 658 et 148 sur ordinateur, pour un budget de 450 000 et
+150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, 18 dépassent les triangles au format téléphone (529 868 au pire, à l'est) et 2 les
+appels (168 au pire) ; sur ordinateur, 78 et 176 (644 316 et 227 au pire). Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
