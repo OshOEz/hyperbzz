@@ -411,10 +411,28 @@ Des routes vont relier les grandes villes à Valensole, fabriquées une à une s
 **Chartres → Paris** : 114,2 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
 est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
 
-**La deuxième, Paris → Sens, est en cours** : 156,5 km par la Seine, Vaux-le-Vicomte, Fontainebleau, le Loing et l'Yonne
-([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle et sa ligne est faite. Il manque 296 carreaux
-sur 503 et 47 carrés lointains ; les 207 faits attendent, avec la marche à suivre, dans
-[`fabrique/en-cours/paris-sens/`](../fabrique/en-cours/paris-sens/LISEZMOI.md). Ni son budget de triangles ni ses captures ne sont faits.
+**La deuxième est Paris → Sens** : 156,5 km par la Seine, Vaux-le-Vicomte, Fontainebleau, le Loing et l'Yonne
+([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle ; sa ligne, ses 511 carreaux (8 sont
+aussi ceux de `chartres-paris`) et 92 de ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
+
+- **Un carré lointain manque, `704_6800`**, celui de Montereau à Sens : le relief de l'IGN y a des trous, et le contrôle de la fabrique refuse
+  le carré. D'autres carrés ont les mêmes trous sans être refusés : 12 sont publiés avec de faux creux. La règle est à décider ; l'état et le
+  relevé sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ». Tant qu'il manque, `make.py carreaux paris-sens`
+  le refabrique et s'arrête sur ce refus.
+- **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
+  pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont.
+- **Elle dépasse le budget plus que Chartres**, calcul tous les 100 m, pour 450 000 triangles et 150 appels de dessin :
+
+  | Vue | Pire | Vues au-dessus, sur 1 565 |
+  |---|---|---|
+  | Ordinateur et téléphone couché, triangles | **875 591** au km 0,2, à Paris | 387 |
+  | Ordinateur et téléphone couché, appels | **183** au km 149,5, avant Sens | 166 |
+  | Téléphone droit, triangles | **667 458** au km 0,1 | 86 |
+  | Téléphone droit, appels | 142 au km 30,8 | 0 |
+
+  Les vues au-dessus sont surtout de Paris à Melun (km 0 à 60 : 298 des 387), puis de Moret à La Grande-Paroisse (km 100 à 110) et à Sens. Le
+  carreau le plus lourd, tout au plus fin, est `682_6818` : 1 920 212 triangles. Calcul fait sans le carré lointain qui manque.
+- Au nœud de Paris, `chartres-paris` arrive à 72,2 m et cette route part à 58,9 m : une marche de 13 m si l'on enchaîne les deux.
 
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
   Un nœud est écrit une fois, à la main, dans un commit : aucun outil ne le réécrit à partir d'un tracé.
@@ -437,7 +455,7 @@ sur 503 et 47 carrés lointains ; les 207 faits attendent, avec la marche à sui
 - `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
   la photographie.
 - **Ce que le serveur de production ferait d'une seconde ligne**, si cette branche partait telle quelle (lu dans le code, pas essayé) :
-  - `outils/deployer.mjs` envoie tout `referentiel/`, donc les deux lignes : 118 Mo de carreaux par version, et il en garde trois ;
+  - `outils/deployer.mjs` envoie tout `referentiel/`, donc les trois lignes : 160 Mo de carreaux par version, et il en garde trois ;
   - `serveur/static.ts` liste tout `referentiel/` au démarrage : la seconde ligne, ses carreaux, `fils.json` et `noeuds.json` se
     téléchargent par leur nom exact. Chaque fichier demandé reste compressé en mémoire jusqu'à l'arrêt du serveur ;
   - le monde (`serveur/main.ts`), la page du jeu (`moteur/src/pages/game.ts`) et le panneau du mainteneur (`moteur/src/admin.ts`) ne lisent
@@ -897,7 +915,7 @@ libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reporté
 ### Le réseau de routes, avant la suite
 
 **Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
-des tests vaut pour chaque ligne ; le total publié, 118,2 Mo pour deux lignes, n'a pas de limite, et `npm test` l'affiche.
+des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
 
 ### Les questions du plan et d'E10
 

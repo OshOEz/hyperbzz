@@ -82,20 +82,23 @@ Transformations :
 - **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,4 : la hauteur des arbres et
   des toits y vient du **MNS corrélé**, téléchargé le 2026-12-27.
 
-`paris-sens/` : données téléchargées le 2026-12-27, mêmes fichiers et mêmes transformations. **Route en cours** : la ligne est faite, ses carreaux ne
-sont pas publiés (207 sur 503 attendent dans `fabrique/en-cours/paris-sens/`). Le nœud de Sens est placé d'après le contour de la cathédrale et la
-place de la République (BD TOPO).
+`paris-sens/` : données téléchargées le 2026-12-27, mêmes fichiers et mêmes transformations. Le nœud de Sens est placé d'après le contour de la
+cathédrale et la place de la République (BD TOPO).
 
-- **RGE ALTI**, par département, pour les 207 carreaux faits : 94, le 2020-03-05 ; 75, le 2020-07-30 ; 77 et 91, le 2021-03-03.
-- **MNH LiDAR HD**, pour les mêmes : les 2025-01-21 et 2025-06-06. **Il manque de Moret à Sens**, du km 99,9 au km 103,9 et du km 105,3 au
-  km 156,5 : la hauteur des arbres et des toits y vient du **MNS corrélé**.
+- **RGE ALTI**, par département : 94, le 2020-03-05 ; 75, le 2020-07-30 ; 77 et 91, le 2021-03-03 ; 89, le 2022-12-08.
+- **MNH LiDAR HD** : les 2025-01-21 et 2025-06-06. **Il manque de Moret à Sens**, du km 99,9 au km 103,9 et du km 105,4 au
+  km 156,5 : la hauteur des arbres et des toits y vient du **MNS corrélé**, dans 175 carreaux. Lui-même manque sur 9,7 % du carreau `696_6808`,
+  du km 119,5 au km 120,1 : aucun arbre n'y est connu.
+- **Un carré lointain manque, `704_6800`** : 92 sont publiés sur les 93 à moins de 48 km. Le relief de l'IGN n'a pas de donnée en 14 de ses
+  points, et le contrôle de la fabrique le refuse (« relief: impossible height », un point à -84 m). Voir « Les trous du relief lointain », plus bas.
 - **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
 
 ## `carreaux/` et `lointain/`
 
 Données téléchargées les 2026-12-26 et 2026-12-27 par `python3 fabrique/make.py carreaux <ligne>` : tous les carreaux à moins de
 1 km d'une ligne, et les carrés lointains à moins de 48 km. Il y en a 1 028 et 179 pour `lyon-valensole`, 358 et 79 pour
-`chartres-paris`, sans carreau commun.
+`chartres-paris`, 511 et 92 pour `paris-sens`. Les deux premières lignes n'ont aucun carreau commun ; `paris-sens` partage 8 carreaux et
+46 carrés lointains avec `chartres-paris`, autour de Paris. En tout : 1 902 carreaux et 304 carrés lointains.
 
 Le plateau, où elle vole librement, fait 5 × 5 carreaux autour du bout de la ligne : 12 existaient, 13 ont été ajoutés le
 2026-12-27 par `python3 fabrique/make.py plateau lyon-valensole` (0,6 Mo). Aucun trou de LiDAR dans les 25. Pour ces 13 :
@@ -115,6 +118,16 @@ Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, 
 Le long de `chartres-paris`, BD TOPO et RPG sont les mêmes ; les autres dates sont plus haut. RGE ALTI du lointain seul : 60, le 2019-07-22 ; 95, le
 2019-12-09 ; 41, le 2019-12-16 ; 93, le 2020-02-24 ; 94, le 2020-03-05 ; 77 et 91, le 2021-03-03 ; 27, le 2022-12-21 ; 45, le
 2023-01-03 ; 61 et 72, le 2023-01-12.
+
+Le long de `paris-sens`, de même. RGE ALTI du lointain seul : 60, le 2019-07-22 ; 51, le 2019-10-14 ; 78 et 95, le 2019-12-09 ; 93, le
+2020-02-24 ; 92, le 2020-07-30 ; 02, le 2020-09-04 ; 28, le 2021-01-13 ; 10, le 2021-11-04 ; 27, le 2022-12-21 ; 45, le 2023-01-03.
+
+**Les trous du relief lointain.** Là où le relief de l'IGN n'a pas de donnée (une fissure entre deux levés), le service rend, au pas de 250 m,
+une altitude très basse, ou un mélange de ce vide et du sol voisin. `fabrique/far.py` met à 0 m ce qui est sous -100 m, règle écrite pour la mer,
+et garde le reste : il en sort de faux creux dans la plaine, que le contrôle n'arrête qu'en dessous de -50 m. Relevé le 2026-12-27, par une lecture
+de tous les carrés : 12 carrés publiés ont un point au moins à 0 m ou en dessous dans un sol à plus de 20 m, dont 4 faits pour `paris-sens`
+(`672_6768`, `672_6800`, `688_6800`, `704_6736`) et 8 plus anciens (`528_6800`, `688_6816`, `688_6864`, `688_6880`, `816_6288`, `848_6256`,
+`864_6272`, `880_6240` ; ceux du sud peuvent être de vrais bords de mer ou d'étang, non regardés). Rien n'est corrigé : la règle est à décider.
 
 | Dossier | Contenu | Sources |
 |---|---|---|
