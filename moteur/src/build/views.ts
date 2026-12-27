@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
 import type { Line } from '../../../commun/line.ts';
-import { decodeFar, decodeTile, tileKey, type Tile, type TileIndex } from '../../../commun/tile.ts';
+import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { follow, frame, origin, poseAt, rebase } from '../camera.ts';
-import { farIndex, strideAt } from '../scene/far.ts';
+import { farBlocks, farSphere, squareIndex, strideOf } from '../scene/far.ts';
 import { SHADOW } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
@@ -24,7 +24,7 @@ export function openViews(id: string) {
   const keep = <T>(make: (key: string) => T) => { const kept = new Map<string, T>(); return (key: string): T => { const value = kept.get(key) ?? make(key); kept.delete(key); kept.set(key, value); if (kept.size > KEPT) kept.delete(kept.keys().next().value!); return value; }; };
   const tileOf = keep<Tile>(key => decodeTile(read(`carreaux/${key}.json`))), built = keep<BuiltTile>(name => { const [key, level] = name.split('/'); return buildTile(tileOf(key), Number(level) as 0 | 1); });
   const builtOf = (key: string, level: 0 | 1) => built(`${key}/${level}`);
-  const available = new Set(Object.keys(index.tiles)), far = Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`)));
+  const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
 
   /** What one picture draws from `s`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. `held`: the tiles on show, when not those wanted. */
@@ -46,13 +46,16 @@ export function openViews(id: string) {
       for (const m of tile.meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, meshCasts(m));
       for (const i of tile.instances) { const detail = detailOf(i, eye); if (detail !== -1) draw(i.sphere, dx, dz, triangles(i.shape, detail) * (i.matrices.length / 16), plantCasts(i.shape, detail)); }
     }
-    for (const { x, y, z } of far) {
-      const top = z.reduce((a, b) => Math.max(a, b)), sphere: Sphere4 = [8000, top / 2, -8000, Math.hypot(8000, 8000, top / 2)], dx = x - origin.x, dz = origin.y - y;
-      if (!seen(sphere, dx, dz)) continue; // most of them: counting their triangles is long
-      const away = Math.hypot(Math.max(0, Math.abs(pose.x - x - 8000) - 8000), Math.max(0, Math.abs(pose.y - y - 8000) - 8000));
-      draw(sphere, dx, dz, farIndex(64, strideAt(away), (i, j) => covered.has(tileKey(Math.floor((x + i * 250) / 1000), Math.floor((y + (63 - j) * 250) / 1000)))).length / 3, false);
+    for (const block of far) {
+      const strides = new Map(block.map(grid => [grid, strideOf(grid, pose)])), x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
+      const part = (grids: Grid[], around: Grid[]) => {
+        const sphere = farSphere(around, block);
+        if (grids.length && seen(sphere, x, z)) draw(sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), false);
+      };
+      for (const grid of block) if (strides.get(grid) !== 4) part([grid], [grid]);
+      part(block.filter(grid => strides.get(grid) === 4), block);
     }
     return sum;
   }
-  return { line, available, tileOf, builtOf, drawn };
+  return { line, available, far, tileOf, builtOf, drawn };
 }

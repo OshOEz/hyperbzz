@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MeshBasicMaterial, Vector3, type Mesh } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import { BUDGET } from '../budget.ts';
-import { farIndex } from '../scene/far.ts';
+import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
@@ -10,7 +11,7 @@ import { buildTile, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
 import { VIEWS, openViews } from './views.ts';
 
-const { line, available, tileOf, builtOf, drawn } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -125,6 +126,23 @@ test('the far relief leaves its place to the tiles, and walls the hole', () => {
   assert.deepEqual(area(farIndex(8, 4, () => false)), [8, 16]);
   assert.deepEqual(area(farIndex(8, 1, (i, j) => i >= 4 && j >= 4)), [96, 64]);
   assert.deepEqual(area(farIndex(8, 4, (i, j) => i >= 4 && j >= 4)), [6, 16]);
+});
+
+test('the far relief draws each of its squares once, and those of the horizon four by four', () => {
+  const at = pointAt(line, 185_300), blocks = far.map(grids => farBlock(grids, new MeshBasicMaterial())), squares = far.flat(), strides = squares.map(grid => strideOf(grid, at)), point = new Vector3();
+  blocks.forEach(block => block.dress(at, new Map()));
+  const meshes = blocks.flatMap(({ group }) => group.children as Mesh[]).filter(mesh => mesh.visible);
+  assert.ok(meshes.length - strides.filter(stride => stride !== 4).length <= far.length && far.length < squares.length / 2.5, `${meshes.length} meshes for ${squares.length} squares`);
+  let flat = 0;
+  for (const { geometry } of meshes) {
+    const { drawRange: { count }, attributes: { position }, boundingSphere } = geometry, corners = Array.from({ length: count }, (_, i) => geometry.index!.getX(i));
+    for (const corner of new Set(corners)) assert.ok(boundingSphere!.containsPoint(point.fromBufferAttribute(position, corner)));
+    for (let i = 0; i < count; i += 3) { // counted from above: a wall has no surface there
+      const [a, b, c] = [0, 1, 2].map(k => point.fromBufferAttribute(position, corners[i + k]).toArray());
+      flat += ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) / 2;
+    }
+  }
+  assert.equal(flat, squares.length * 16_000 ** 2);
 });
 
 /* ---------- the budget ---------- */

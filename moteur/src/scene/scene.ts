@@ -15,7 +15,7 @@ import { treeShapes } from '../build/trees.ts';
 import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
-import { farTile, strideAt } from './far.ts';
+import { farBlock, farBlocks } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
@@ -151,12 +151,12 @@ const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, 
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
-  const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
+  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version]) => decodeFar(await readData(`lointain/${key}.json`, version))))).map(grids => farBlock(grids, materials.far));
   scene.fogNode = aerialPerspective();
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
+  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.group));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -207,9 +207,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     free,
   }), { held } = stream;
 
-  const settle = (group: Group | Mesh, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
+  const settle = (group: Group, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
-  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
+  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
 
   /** Puts her, the view, the sun and the air where they are at one moment. */
   function set({ s, t, weather, air = t, rest, cups = 0 }: Moment, dt: number): Pose {
@@ -247,7 +247,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   warm.group.visible = false; // kept: freeing it would free the shaders
   // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
-  for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
+  for (const root of [sky.group, bee.group, ...far.map(f => f.group)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
   const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
 
@@ -259,13 +259,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, pose, moment.speed ?? 0, dt);
       outside = view !== 'tunnel';
-      for (const f of far) f.mesh.visible = outside;
+      for (const f of far) f.group.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);
-        for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
+        for (const f of far) f.dress(pose, held);
       }
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
@@ -297,7 +297,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       workshop.close();
       stream.dispose();
       free(warm);
-      for (const f of far) f.mesh.geometry.dispose();
+      for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
       sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
