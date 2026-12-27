@@ -423,10 +423,29 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 (canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
 n'apparaît, jusqu'à ce que d'autres modèles existent. Pour changer d'avis : le champ `given` de `referentiel/accessoires.json`.
 
+**Choix de l'agent principal, à confirmer par OshOEz à l'essai 3 : un objet trouvé a toujours sa place sur la feuille d'étape.** La règle d'écart (10 km,
+20 minutes) ne vaut pas pour lui.
+
+| Lecture des règles, 6.5 | Ce que voit le joueur |
+|---|---|
+| **Retenue** : « ce que le joueur a fait passe devant » | Son premier objet, trouvé quelques minutes après l'Envol, est sur la feuille, juste après le Réveil : deux moments presque au même endroit. Trois objets remplissent la feuille : ni pointe, ni ciel rare, ni lieu |
+| L'autre : un objet trop près du Réveil cède sa place | Cinq moments bien répartis, mais le premier objet n'y est presque jamais ; il reste dans la ligne « Trouvé au bord du chemin » |
+
+Les autres moments, et les combats à venir, gardent leurs distances, y compris avec un objet.
+
+**À confirmer aussi par OshOEz** :
+
+- **le bloom** : les règles, section 9.2, disent « emissive + bloom » ; le plan et le lexique le gardent éteint. Il est éteint : l'objet a une émission et un
+  halo dessiné ;
+- **cinq accessoires traversent nettement l'abeille**, et dix un peu (« Limites connues », plus bas). Trois des cinq sont parmi les cinq à trouver : le masque
+  aux concombres, les bottes, l'ordinateur.
+
 Autres choix de l'agent, à corriger au besoin :
 
 - un tirage a une chance sur trois de donner un objet, une sur trois une embuscade, une sur trois rien. L'embuscade compte comme « rien » et
   s'écrit dans la base, sans se montrer, jusqu'au lot du combat ;
+- sans geste depuis cinq minutes, aucun tirage, même quand des signaux se perdent : les règles, 8.5, passent avant le plan, pour qui deux minutes sans
+  signal étaient une ouverture ;
 - s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
 - la limite de trois objets par jour vaut pour la ruchée : une sœur ne la remet pas à zéro ;
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
@@ -439,20 +458,19 @@ Autres choix de l'agent, à corriger au besoin :
 
 Limites connues :
 
-- **règles contre plan** : les règles, section 9.2, disent « emissive + bloom » ; le plan garde le bloom éteint. L'objet a une émission et un
-  halo dessiné, sans bloom ;
 - les règles réservent certaines familles à un lieu, une saison ou une heure. Les 5 pilotes sont tous dans les familles qui sortent
   partout ; un test échouera le jour où un objet d'une autre famille aura un modèle sans être donné ;
-- un objet trouvé dans les 20 premières minutes ou les 10 premiers kilomètres n'a pas de moment sur la feuille : la règle d'écart des moments
-  passe avant. Il est quand même dans la ligne « Trouvé au bord du chemin » ;
 - à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
-- **ce qui traverse l'abeille**, vu sur les 25 accessoires portés dans trois poses (croisière, virage, surplace), de face et de dos, en WebGL 2 :
+- **ce qui traverse l'abeille**, vu de face et de dos, en WebGL 2, sur 23 accessoires dans trois poses (croisière, virage, surplace), et sur la
+  planche à roulettes et le surf dans deux, car elle les quitte en surplace :
   - nettement : le masque aux concombres (le visage en couvre la plus grande partie), les bottes, les baskets montantes et les chaussures de course (les jambes
     sortent par l'avant, les pieds par la semelle et le bout), l'ordinateur (la main passe à travers le clavier) ;
   - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
   - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
 
-En WebGPU logiciel, `node outils/capture.mjs --webgpu` passe avec ce lot, mais la page de mesure n'a ni objet ni tenue.
+**Ce que rien ne mesure** : la tenue et l'objet. D'après les fichiers, une tenue complète fait jusqu'à 10 meshes et 12 400 triangles, doublés par les
+ombres ; avec l'objet et son anneau, environ 23 appels de dessin et 28 000 triangles. Ils ne comptent ni dans le plafond des ombres préparées par image,
+ni dans la page de mesure, qui n'a ni objet ni tenue : `node outils/capture.mjs --webgpu` ne les voit pas non plus.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
