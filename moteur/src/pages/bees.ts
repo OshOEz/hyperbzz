@@ -75,7 +75,6 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
   const trace = atlas.ground('path', '', { class: 'trace' });
   if (line) atlas.offer(say('line'), showLine); else make(atlas.stage, 'p', say('lineMissing'), 'missing');
   function showLine(): void { atlas.show(boxOf(way)); }
-  card.tabIndex = -1;
 
   const side = make(body, 'section', '', 'side'), label = make(side, 'label', say('search')), field = label.appendChild(document.createElement('input')), shown = make(side, 'p', '', 'shown'), list = make(side, 'ul', '', 'rows'), capped = make(side, 'p', '', 'capped');
   field.type = 'search'; shown.setAttribute('role', 'status');
@@ -124,6 +123,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     const outside = ([x, y]: Point) => x < -20 || y < -20 || x > size.width + 20 || y > size.height + 20, others = seen.filter(({ id }) => id !== open && where.has(id)), mine = report.bees.find(({ id }) => id === open);
     marks = cluster(others.map(({ id }) => where.get(id)!), k, REACH).map(group => ({ bees: group.map(i => others[i]), at: at(where.get(others[group[0]].id)!) })).filter(mark => !outside(mark.at));
     const names = lettering(size, [...covered, ...marks.map(({ at: [x, y], bees }): [number, number, number, number] => { const r = bees.length > 1 ? 16 : 11; return [x - r, y - r, x + r, y + r]; })]);
+    names.along(way.filter((_, i) => i % 5 === 0).map(at));
     const dots = drawer(over('g', '', { class: 'dots' })), signs = drawer(over('g')), texts = drawer(over('g'));
     if (mine && where.has(mine.id)) { const point = at(where.get(mine.id)!); names.keep(point, 20); marks.push({ bees: [mine], at: point }); }
     /** A mark over a town hides its dot, not its name; over several, only the largest is named. */
@@ -171,15 +171,9 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     if (Math.max(box[2] - box[0], box[3] - box[1]) * atlas.closest > REACH) atlas.show(box); else openGroup(mark.bees); // as near as can be, they would still be one
   }
 
-  /** The card, empty, with its title and the button that closes it. It takes the focus. */
   function openCard(title: string): void {
     if (card.hidden) opener = document.activeElement as HTMLElement | null;
-    card.replaceChildren(); card.hidden = false; card.ariaLabel = title;
-    make(card, 'h2', title);
-    const shut = make(card, 'button', '×', 'shut');
-    shut.type = 'button'; shut.ariaLabel = say('close'); shut.onclick = close;
-    card.focus({ preventScroll: true });
-    atlas.stage.scrollIntoView({ block: 'nearest' }); // on a phone the list is under the map
+    atlas.open(title, close);
   }
   function close(): void {
     const last = open;

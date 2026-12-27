@@ -12,14 +12,3 @@ export type Network = { towns: Record<string, [number, number]>; routes: Route[]
 export function stateOf({ legs }: Route): State | 'underway' {
   return legs.every(({ state }) => state === legs[0].state) ? legs[0].state : 'underway';
 }
-
-export type Stretch = { towns: string[]; km: number; state: State };
-/** The legs of a route that follow each other in the same state, put together. */
-export function stretchesOf({ legs }: Route): Stretch[] {
-  const stretches: Stretch[] = [];
-  for (const { from, to, km, state } of legs) {
-    const last = stretches.at(-1);
-    if (last?.state === state) { last.towns.push(to); last.km += km; } else stretches.push({ towns: [from, to], km, state });
-  }
-  return stretches;
-}

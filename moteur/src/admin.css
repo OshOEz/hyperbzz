@@ -98,7 +98,7 @@ body { background: var(--paper); }
 .side { display: flex; flex-direction: column; overflow: hidden; }
 .side .shown, .side .capped { padding: 0.35rem 0; color: var(--ink-soft); }
 .side .rows { flex: 1; overflow: auto; border: var(--line); background: var(--card); }
-.rows li + li { border-top: 1px solid var(--contour); }
+.rows > li + li { border-top: 1px solid var(--contour); }
 .admin .row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.6rem; width: 100%; padding: 0.35rem 0.6rem; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 500; line-height: 1.2; }
 .row .sign { grid-row: 1 / 3; }
 .row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -110,12 +110,70 @@ body { background: var(--paper); }
 .admin .row:focus-visible { outline-offset: -3px; }
 .card .rows { margin: 0.5rem -0.9rem -0.9rem; border-top: var(--line); }
 
+/* « La cartographie ». How far a leg is made: the stroke says it as well as the ink. */
+.figures { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 0.8rem; margin: 0.7rem 0; }
+.figures section { padding: 0.5rem 0.8rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--card); }
+.bar { display: flex; gap: 1.5px; height: 1rem; border: var(--line); background: var(--ink); }
+.bar i { min-width: 4px; }
+.bar .online { background: #2f7a2f; }
+.bar .reviewed { background: var(--blue); }
+.bar .built { background: repeating-linear-gradient(115deg, #e8762b 0 6px, #ffe1c7 6px 9px); }
+.bar .traced { background: repeating-linear-gradient(90deg, var(--ink) 0 5px, #fff 5px 8px); }
+.bar .todo { background: var(--card); }
+.key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1.2rem; margin-top: 0.5rem !important; }
+.key li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.5rem; line-height: 1.15; }
+.key strong { font-size: 1.3rem; }
+.key span { grid-column: 2; }
+.stroke { flex: none; width: 2.6rem; height: 0.87rem; }
+.land dl { display: flex; justify-content: space-between; gap: 0.8rem; }
+.land dt { color: var(--ink-soft); font-size: 1rem; line-height: 1.15; }
+.land dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.land dd { white-space: nowrap; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.figures ~ .body { height: clamp(34rem, calc(100svh - 12.8rem), 62rem); }
+.meter { height: 0.6rem; margin-top: 0.35rem; border: var(--line); background: #fff; }
+.meter i { display: block; height: 100%; background: var(--stamp); }
+.meter.over i { background: var(--warn); }
+.view > .error { margin: 0 0 0.7rem; padding: 0.5rem 0.7rem; border: var(--line); background: var(--honey); font-weight: 700; }
+.admin .way { fill: none; stroke-linejoin: round; }
+.admin .way.todo { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 2 4; }
+.admin .way.traced { stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 8 4; }
+.admin .way.built { stroke: #c24e00; stroke-width: 5; stroke-dasharray: 11 3; }
+.admin .way.reviewed { stroke: var(--blue); stroke-width: 4; }
+.admin .way.online { stroke: #2f7a2f; stroke-width: 6.5; }
+.admin .tiles { fill: var(--stamp); stroke: var(--stamp); stroke-width: 2; }
+.stroke .tiles { stroke-width: 8; }
+.stage g:has(> .tiles) { opacity: 0.45; }
+.stage .chosen:not(g) { stroke: var(--honey); stroke-width: 18; stroke-linecap: round; }
+.stage circle.town { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
+.stage circle.badge { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+.stage circle.badge.online { fill: #2f7a2f; }
+.stage svg .digits { stroke: none; font: 700 13px var(--labels); }
+.stage svg .badge.online + .digits { fill: #fff; }
+.rows { position: relative; }
+.made { padding: 0.6rem 0.7rem; }
+.admin :is(.line, .route) { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 0 0.6rem; width: 100%; padding: 0.35rem 0.6rem; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 500; line-height: 1.2; }
+.admin .line { margin-top: 0.3rem; padding: 0.35rem 0.5rem; border: var(--line); border-radius: 4px; background: #fff; }
+.admin .route { grid-template-columns: 1.7rem minmax(0, 1fr); }
+:is(.line, .route) > :first-child { grid-row: 1 / 3; }
+:is(.line, .route) span, .leg { color: var(--ink-soft); }
+.admin .route:hover { background: var(--paper); }
+.admin .route[aria-current=true] { background: var(--honey); }
+.admin .route[aria-current=true] span { color: var(--ink); }
+.admin .route:focus-visible { outline-offset: -3px; }
+.route .badge { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: var(--line); border-radius: 50%; background: #fff; font-size: 1rem; }
+.route .badge.online { background: #2f7a2f; color: #fff; }
+.leg { display: flex; align-items: center; gap: 0.6rem; padding: 0.12rem 0.6rem; font-size: 1.0625rem; line-height: 1.2; }
+.road > ul { padding-bottom: 0.45rem; }
+.card > ul:not(.rows) { margin: 0.5rem -0.6rem 0; }
+
 @media (max-width: 60rem) {
   .counters { grid-template-columns: repeat(4, 1fr); }
   .counter:first-child { grid-column: span 2; }
   .admin .counter { padding: 0.3rem 0.5rem; font-size: 1rem; }
-  .body { display: block; height: auto; }
+  .figures { grid-template-columns: 1fr; }
+  .body, .figures ~ .body { display: block; height: auto; }
   .stage { height: clamp(26rem, 68svh, 44rem); margin: 0 -1rem; border-inline: 0; }
+  .figures ~ .body .stage { height: clamp(26rem, 105vw, 44rem); }
   .side { margin-top: 0.8rem; }
   .side .rows { flex: none; max-height: 80svh; }
 }
@@ -124,5 +182,6 @@ body { background: var(--paper); }
   .admin header h1 { padding-bottom: 0.3rem; font-size: 1.5rem; }
   .admin .tabs { width: 100%; gap: 0.25rem; }
   .admin .tabs a { flex: 1 1 auto; justify-content: center; padding: 0 0.4rem; }
+  .key li { width: 46%; }
   .card { top: auto; right: 0.6rem; bottom: 0.6rem; left: 0.6rem; width: auto; max-height: 62%; }
 }

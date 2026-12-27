@@ -1,80 +1,135 @@
-// The map of the network of France: where things go on it, its strokes and their key, and the same thing in a list.
-import { t, type Texts } from '../../../commun/i18n.ts';
-import { stateOf, STATES, stretchesOf, type Network } from '../../../commun/network.ts';
-import type { Language } from '../ui/format.ts';
+// « La cartographie »: the network of France leg by leg, the tiles that are really made, what they weigh, and the list that says the same.
+import type { Coverage } from '../../../commun/api.ts';
+import { stateOf, STATES, type Leg, type Network, type Route, type State } from '../../../commun/network.ts';
+import { wrong } from '../ui/birth.ts';
+import { boxOf, createAtlas, lettering, pathOf, spot, type Box, type Name, type Point, type Scene, type Size } from './atlas.ts';
+import type { Ground } from './bees.ts';
 import { drawer, make, SVG } from './draw.ts';
+import type { Words } from './words.ts';
 
-/** Longitude and latitude, or a place on the drawing. */
-export type Point = [number, number];
-const WEST = -5.3, NORTH = 51.2, SCALE = 33, FLAT = Math.cos(46.5 * Math.PI / 180); // the drawing of France, in units per degree of latitude
-export const MAP = { width: 340, height: 330 };
-/** From longitude and latitude. shortcut: degrees stretched once for all of France, a few kilometres off at its edges; project them when something must be measured on it. */
-export const spot = ([lon, lat]: Point): Point => [(lon - WEST) * FLAT * SCALE, (NORTH - lat) * SCALE];
-export const pathOf = (points: Point[]): string => `M${points.map(point => spot(point).map(v => v.toFixed(1)).join(' ')).join('L')}`;
+/** The ground of a tile, from its name: the Lambert-93 kilometres of its south-west corner. */
+export function squareOf(key: string): Box { const [x, y] = key.split('_').map(Number); return [x, 7199 - y, x + 1, 7200 - y]; }
 
-export type Name = { text: string; dot: Point | null; x: number; y: number; box: [number, number, number, number] };
-/** How far a point is from a box, 0 inside. */
-const gap = ([x0, y0, x1, y1]: Name['box'], [x, y]: Point) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
-const TALL = 9, LETTER = 5.4, DIGIT = 5.2, DOT = 2.5; // the letters of admin.css, a little wide: there is no ruler outside a browser
-/** The names of the towns, each with its dot, and the numbers of the routes, the most useful first: what finds no room is left to the list below the map. */
-export function namesOf({ towns, routes }: Network): Name[] {
-  const made = routes.flatMap(stretchesOf).filter(({ state }) => state !== 'todo'), main = new Set([...made.flatMap(one => [one.towns[0], one.towns.at(-1)!]), ...routes.map(({ legs }) => legs[0].from)]);
-  const around = ([x, y]: Point): Name['box'] => [x - DOT, y - DOT, x + DOT, y + DOT], taken = [...main].map(name => around(spot(towns[name]))), dots = [...main].map(name => spot(towns[name])), names: Name[] = []; // the dot of a main town keeps its place
-  const free = (box: Name['box']) => box[0] >= 0 && box[1] >= 0 && box[2] <= MAP.width && box[3] <= MAP.height && !taken.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3]);
-  const write = (text: string, dot: Point | null, width: number, corners: Point[]) => {
-    const boxes: Name['box'][] = corners.map(([x, y]) => [x, y, x + width, y + TALL]), box = boxes.find(one => free(one) && (!dot || dots.every(other => gap(one, other) >= gap(one, dot)))); // nearer to another dot, it would be read as that town's name
-    if (!box) return;
-    taken.push(box); names.push({ text, dot, x: box[0], y: box[3] - 2, box });
-    if (dot) { taken.push(around(dot)); dots.push(dot); }
-  };
-  const town = (name: string) => {
-    const [x, y] = spot(towns[name]), width = name.length * LETTER, right = x + 4, left = x - 4 - width, middle = x - width / 2, up = y - 12, down = y + 3;
-    if (!main.has(name) && (!free(around([x, y])) || names.some(({ dot, box }) => dot && gap(box, [x, y]) < gap(box, dot)))) return;
-    write(name, [x, y], width, [[right, y - 5], [right - 2, up], [right - 2, down], [left, y - 5], [middle, down], [middle, up], [left + 2, up], [left + 2, down]]);
-  };
-  main.forEach(town);
+const DOT = 3.2, BADGE = 10; // pixels
+/** The names of the towns and the numbers of the routes that find room, the most useful first: the list has the others. */
+export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point, size: Size, covered: Box[], zoom: number): { names: Name[]; badges: { number: number; at: Point }[] } {
+  const place = new Map(Object.entries(towns).map(([name, point]) => [name, at(spot(point))])), inside = (name: string) => { const [x, y] = place.get(name)!; return x > 0 && y > 0 && x < size.width && y < size.height; };
+  const made = routes.flatMap(({ legs }) => legs).filter(({ state }) => state !== 'todo'), ends = made.flatMap(({ from, to }) => [from, to]).filter((name, _, all) => all.filter(one => one === name).length === 1); // where what is made begins and stops
+  const main = [...new Set([...ends, ...routes.map(({ legs }) => legs[0].from)])].filter(inside), letters = lettering(size, covered), badges: { number: number; at: Point }[] = [], large = size.width > 700 || zoom > 1.5;
+  for (const { from, to } of made) letters.along([place.get(from)!, place.get(to)!]);
+  for (const name of main) letters.keep(place.get(name)!, DOT);
+  for (const name of main) letters.town(name, place.get(name)!, DOT, large ? 16 : 13, true);
   for (const { number, legs } of routes) {
-    const width = String(number).length * DIGIT;
-    write(String(number), null, width, legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => {
-      const [ax, ay] = spot(towns[from]), [bx, by] = spot(towns[to]);
-      return [0.5, 0.35, 0.65].map((part): Point => [ax + (bx - ax) * part - width / 2, ay + (by - ay) * part - TALL / 2]);
-    }));
+    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
+    if (free) badges.push({ number, at: free });
   }
-  for (const name of Object.keys(towns)) if (!main.has(name)) town(name);
-  return names;
+  if (large) for (const name of place.keys()) if (!main.includes(name) && inside(name)) letters.town(name, place.get(name)!, DOT, 14);
+  return { names: letters.names, badges };
 }
 
-/** The map, the key of its strokes, and the list that says the same without the drawing: to put in the page in this order. `france`: closed rings of longitudes and latitudes. */
-export function drawNetwork(texts: Texts, lang: Language, network: Network, france: Point[][]): { map: SVGSVGElement; key: HTMLElement; list: HTMLElement } {
-  const say = (key: string, values?: Record<string, string | number>) => t(texts, `admin.${key}`, values), { towns, routes } = network;
-  const figure = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }), km = (all: { km: number }[]) => figure.format(all.reduce((sum, one) => sum + one.km, 0));
-  const legs = routes.flatMap(route => route.legs), label = (state: string) => say(`state.${state}`), title = ({ number, name }: { number: number; name: string }) => say('route', { number, name });
-  const counts = [...STATES, 'underway' as const].map(state => ({ state: label(state), count: routes.filter(route => stateOf(route) === state).length })).filter(({ count }) => count);
-  const map = document.createElementNS(SVG, 'svg'), draw = drawer(map);
-  for (const [name, value] of Object.entries({ class: 'network', role: 'img', viewBox: `0 0 ${MAP.width} ${MAP.height}`, 'aria-label': say('networkMap', { count: routes.length, states: counts.map(one => say('stateCount', one)).join(', ') }) })) map.setAttribute(name, value);
-  draw('path', '', { class: 'land', d: france.map(pathOf).join('') });
+/** `read`: what the server knows of the tiles, or the code of what went wrong. */
+export function createCoverage(words: Words, { network, france }: Ground, read: () => Promise<Coverage | string>) {
+  const { texts, say, figure, weight } = words, routes = network?.routes ?? [], legs = routes.flatMap(route => route.legs), label = (state: State | 'underway') => say(`state.${state}`), sum = (some: Leg[]) => some.reduce((all, { km }) => all + km, 0), long = (km: number) => say('km', { km: figure(km) });
+  const view = document.createElement('div'), figures = make(view, 'div', '', 'figures'), error = make(view, 'p', '', 'error'), body = make(view, 'div', '', 'body');
+  view.className = 'view';
+  let told: Coverage | null = null, asking = false, chosen: Route | null = null, opener: HTMLElement | null = null;
 
-  const key = document.createElement('ul'), list = document.createElement('ul');
-  key.className = 'key'; list.className = 'roads';
-  for (const state of STATES) {
-    const row = make(key, 'li'), sample = row.appendChild(document.createElementNS(SVG, 'svg'));
-    sample.setAttribute('viewBox', '0 0 40 10'); sample.setAttribute('aria-hidden', 'true');
-    drawer(sample)('path', '', { class: `way ${state}`, d: 'M2 5H38' });
-    make(row, 'span', say('stateKm', { state: label(state), km: km(legs.filter(leg => leg.state === state)) }));
+  // The kilometres: a bar, and the key of the strokes with the figures.
+  const roads = make(figures, 'section', '', 'roads'), bar = make(roads, 'div', '', 'bar'), key = make(roads, 'ul', '', 'key');
+  bar.setAttribute('aria-hidden', 'true');
+  const stroke = (parent: HTMLElement, name: string) => { const sample = parent.appendChild(document.createElementNS(SVG, 'svg')); sample.setAttribute('viewBox', '0 0 36 12'); sample.setAttribute('class', 'stroke'); sample.setAttribute('aria-hidden', 'true'); return drawer(sample)('path', '', { class: name, d: 'M2 6H34' }); };
+  if (network) for (const state of STATES.toReversed()) {
+    const km = sum(legs.filter(leg => leg.state === state)), row = make(key, 'li');
+    stroke(row, `way ${state}`); make(row, 'strong', long(km)); make(row, 'span', say(`kmState.${state}`));
+    if (km) make(bar, 'i', '', state).style.flexGrow = String(km);
+  } else make(roads, 'p', say('networkMissing'));
+  const land = make(figures, 'section', '', 'land'), facts = make(land, 'dl');
+
+  const atlas = createAtlas(texts, network ? say('networkMap', { count: routes.length, states: [...STATES, 'underway' as const].map(state => ({ state: label(state), count: routes.filter(route => stateOf(route) === state).length })).filter(({ count }) => count).map(one => say('stateCount', one)).join(', ') }) : say('networkMissing'), france, { draw, tap }), { card, ground } = atlas;
+  body.append(atlas.stage);
+  const corridors = drawer(ground('g')), glow = ground('path', '', { class: 'chosen' });
+  const lines = network ? routes.flatMap(route => route.legs.map(leg => {
+    const ends = [leg.from, leg.to].map(name => spot(network.towns[name])), path = ground('path', '', { class: `way ${leg.state}`, d: pathOf(ends) });
+    drawer(path)('title', `${titleOf(route)}. ${toldOf(leg)}`);
+    return { route, ends };
+  })) : [];
+  function titleOf({ number, name }: Route): string { return say('route', { number, name }); }
+  function toldOf({ from, to, km, state }: Leg): string { return say('leg', { from, to, state: label(state), km: figure(km) }); }
+
+  const side = make(body, 'section', '', 'side'), list = make(side, 'ul', '', 'rows'), made = make(list, 'li', '', 'made');
+  make(made, 'h3', say('made')); const corridorsList = make(made, 'ul');
+  const items = new Map(routes.map(route => {
+    const item = make(list, 'li', '', 'road'), button = make(item, 'button', '', 'route');
+    button.type = 'button';
+    make(button, 'b', String(route.number), `badge ${stateOf(route)}`); make(button, 'strong', route.name); make(button, 'span', say('stateKm', { state: label(stateOf(route)), km: figure(sum(route.legs)) }));
+    button.onclick = () => choose(route);
+    writeLegs(item, route);
+    return [route, { item, button }];
+  }));
+  function writeLegs(parent: HTMLElement, { legs }: Route): void {
+    const all = make(parent, 'ul');
+    for (const leg of legs) { const row = make(all, 'li', '', 'leg'); stroke(row, `way ${leg.state}`); make(row, 'span', toldOf(leg)); }
   }
-  for (const route of routes) {
-    const row = make(list, 'li'), stretches = stretchesOf(route), way = (names: string[]) => names.join(' → ');
-    make(row, 'strong', title(route));
-    make(row, 'span', say('stateKm', { state: label(stateOf(route)), km: km(route.legs) }));
-    for (const stretch of stretches) {
-      const told = say('stretch', { towns: way(stretch.towns), state: label(stretch.state), km: km([stretch]) });
-      make(row, 'span', stretches.length > 1 ? told : way(stretch.towns));
-      drawer(draw('path', '', { class: `way ${stretch.state}`, d: pathOf(stretch.towns.map(town => towns[town])) }))('title', `${title(route)}, ${told}`);
-    }
+
+  function draw({ size, at, marks, covered, zoom }: Scene): void {
+    if (!network) return;
+    const { names, badges } = namesOf(network, at, size, covered, zoom);
+    for (const { text, dot: [cx, cy], x, y, anchor, size: px } of names) { marks('circle', '', { class: 'town', cx, cy, r: DOT }); marks('text', text, { x, y, 'text-anchor': anchor, 'font-size': px }); }
+    for (const { number, at: [cx, cy] } of badges) { marks('circle', '', { class: `badge ${stateOf(routes.find(route => route.number === number)!)}`, cx, cy, r: BADGE - 1 }); marks('text', String(number), { class: 'digits', x: cx, y: cy + 4.5, 'text-anchor': 'middle' }); }
   }
-  for (const { text, dot, x, y } of namesOf(network)) {
-    if (dot) draw('circle', '', { cx: dot[0], cy: dot[1], r: 1.8 });
-    draw('text', text, { x, y, class: dot ? 'town' : 'road' });
+  const TOUCH = 22; // pixels
+  function tap([x, y]: Point): void {
+    const { k, x: dx, y: dy } = atlas.view(), away = ([[ax, ay], [bx, by]]: Point[]) => { const px = (x - dx) / k, py = (y - dy) / k, part = Math.min(1, Math.max(0, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(ax + part * (bx - ax) - px, ay + part * (by - ay) - py) * k; };
+    const near = lines.map(({ route, ends }) => ({ route, far: away(ends) })).filter(({ far }) => far < TOUCH).sort((a, b) => a.far - b.far)[0];
+    if (near) choose(near.route); else if (!card.hidden) close();
   }
-  return { map, key, list };
+  function mark(route: Route | null): void {
+    if (chosen) items.get(chosen)!.button.setAttribute('aria-current', 'false');
+    chosen = route;
+    if (route) items.get(route)!.button.setAttribute('aria-current', 'true');
+    glow.setAttribute('d', route ? pathOf(waysOf(route)) : '');
+  }
+  const waysOf = ({ legs }: Route): Point[] => [legs[0].from, ...legs.map(({ to }) => to)].map(name => spot(network!.towns[name]));
+  function choose(route: Route): void {
+    if (card.hidden) opener = document.activeElement as HTMLElement | null;
+    mark(route); atlas.open(titleOf(route), close);
+    make(card, 'p', say('stateKm', { state: label(stateOf(route)), km: figure(sum(route.legs)) }), 'status');
+    writeLegs(card, route);
+    list.scrollTop = items.get(route)!.item.offsetTop;
+    atlas.show(boxOf(waysOf(route)));
+  }
+  function close(): void {
+    const last = chosen;
+    card.hidden = true; mark(null); atlas.redraw();
+    (opener && opener !== document.body ? opener : items.get(last!)!.button).focus({ preventScroll: true });
+  }
+  view.addEventListener('keydown', event => { if (event.key === 'Escape' && !card.hidden) close(); });
+
+  function tell({ lines: known, tiles, far, bytes, limit }: Coverage): void {
+    words.facts(facts, [[say('tiles'), figure(tiles)], [say('far'), figure(far)], [say('weight'), say('weightOf', { weight: weight(bytes), limit: weight(limit) })]]);
+    const meter = make(land, 'div', '', bytes > limit ? 'meter over' : 'meter');
+    make(meter, 'i').style.width = `${Math.min(100, bytes / limit * 100)}%`;
+    const boxes = known.map(({ tiles }) => tiles.map(squareOf));
+    known.forEach(({ from, to, km, tiles }, i) => {
+      corridors('path', '', { class: 'tiles', d: boxes[i].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('') });
+      const button = make(make(corridorsList, 'li'), 'button', '', 'line');
+      button.type = 'button';
+      stroke(button, 'tiles'); make(button, 'strong', say('fromTo', { from, to })); make(button, 'span', say('lineTiles', { km: figure(km), tiles: figure(tiles.length) }));
+      button.onclick = () => { atlas.stage.scrollIntoView({ block: 'nearest' }); showTiles(boxes[i]); };
+    });
+    atlas.offer(say('tilesShort'), () => showTiles(boxes.flat()));
+  }
+  const showTiles = (boxes: Box[]) => { if (boxes.length) atlas.show(boxOf(boxes.flatMap(([a, b, c, d]): Point[] => [[a, b], [c, d]]))); };
+
+  return {
+    view, show() {},
+    /** Somebody looks at it: the tiles are asked for, once. */
+    async opened(): Promise<void> {
+      if (told || asking) return;
+      asking = true;
+      const answer = await read();
+      asking = false; error.textContent = typeof answer === 'string' ? wrong(texts, answer) : '';
+      if (typeof answer !== 'string') tell(told = answer);
+    },
+  };
 }

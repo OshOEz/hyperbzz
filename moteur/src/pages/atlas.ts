@@ -47,33 +47,44 @@ export function cluster(points: Point[], k: number, reach: number): number[][] {
 
 type Anchor = 'start' | 'middle' | 'end';
 /** `x`: where its `anchor` is, on the side of its dot, so a name narrower than its box still touches it. */
-export type Name = { text: string; dot: Point | null; x: number; y: number; anchor: Anchor; size: number; box: Box };
+export type Name = { text: string; dot: Point; x: number; y: number; anchor: Anchor; size: number; box: Box };
 /** How far a point is from a box, 0 inside. */
 const gap = ([x0, y0, x1, y1]: Box, [x, y]: Point) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
 const LETTER = 0.52, TALL = 0.9, EDGE = 10; // the letters of admin.css for each pixel of their size, a little wide; and the frame of the map
 /** Writes names where there is room, the first asked for first: what finds none is not written. `taken`: what no name may cover. */
 export function lettering({ width, height }: Size, taken: Box[] = []) {
-  const boxes = [...taken], dots: Point[] = [], names: Name[] = [], around = ([x, y]: Point, r: number): Box => [x - r, y - r, x + r, y + r];
-  const free = (box: Box) => box[0] >= EDGE && box[1] >= EDGE && box[2] <= width - EDGE && box[3] <= height - EDGE && !boxes.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3]);
-  function write(text: string, dot: Point | null, size: number, wide: number, corners: [...Point, Anchor][]): boolean {
-    const found = corners.map(([x, y, anchor]) => ({ anchor, box: [x, y, x + wide, y + size * TALL] as Box })).find(({ box: one }) => free(one) && (!dot || dots.every(other => gap(one, other) >= gap(one, dot)))); // nearer to another dot, it would be read as that town's name
+  const boxes = [...taken], lines: Box[] = [], dots: Point[] = [], names: Name[] = [], around = ([x, y]: Point, r: number): Box => [x - r, y - r, x + r, y + r];
+  const over = (box: Box, others: Box[]) => others.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3]);
+  const free = (box: Box) => box[0] >= EDGE && box[1] >= EDGE && box[2] <= width - EDGE && box[3] <= height - EDGE && !over(box, boxes);
+  function write(text: string, dot: Point, size: number, wide: number, corners: [...Point, Anchor][]): boolean {
+    const found = corners.map(([x, y, anchor]) => ({ anchor, box: [x, y, x + wide, y + size * TALL] as Box })).find(({ box: one }) => free(one) && !over(one, lines) && dots.every(other => gap(one, other) >= gap(one, dot))); // nearer to another dot, it would be read as that town's name
     if (found) { const { anchor, box } = found; boxes.push(box); names.push({ text, dot, size, anchor, x: anchor === 'start' ? box[0] : anchor === 'end' ? box[2] : (box[0] + box[2]) / 2, y: box[1] + size * 0.72, box }); }
     return !!found;
   }
   return {
     names,
+    /** No name will cover this line, seen on the screen. */
+    along(points: Point[]): void {
+      let last: Point | null = null;
+      for (const point of points) { // a box each few pixels
+        const from: Point = last ?? point, steps = Math.max(1, Math.floor(Math.hypot(point[0] - from[0], point[1] - from[1]) / 6));
+        if (last && Math.hypot(point[0] - last[0], point[1] - last[1]) < 6) continue;
+        for (let i = 1; i <= steps; i++) { const [x, y] = [from[0] + (point[0] - from[0]) * i / steps, from[1] + (point[1] - from[1]) * i / steps]; if (x > 0 && y > 0 && x < width && y < height) lines.push(around([x, y], 2)); }
+        last = point;
+      }
+    },
     /** No name will cover this dot, nor be taken for its own. */
     keep(dot: Point, r: number): void { boxes.push(around(dot, r)); dots.push(dot); },
     /** Beside its dot, of radius `r`. `kept`: the dot has its place already. */
     town(text: string, dot: Point, r: number, size: number, kept = false): boolean {
       const [x, y] = dot, wide = text.length * size * LETTER, tall = size * TALL, right = x + r + 3, left = x - r - 3 - wide, middle = x - wide / 2, up = y - r - 1 - tall, down = y + r + 1;
-      if (!kept && (!free(around(dot, r)) || names.some(name => name.dot && gap(name.box, dot) < gap(name.box, name.dot)))) return false;
+      if (!kept && (!free(around(dot, r)) || names.some(name => gap(name.box, dot) < gap(name.box, name.dot)))) return false;
       const written = write(text, dot, size, wide, [[right, y - tall / 2, 'start'], [left, y - tall / 2, 'end'], [right - 3, up, 'start'], [right - 3, down, 'start'], [middle, down, 'middle'], [middle, up, 'middle'], [left + 3, up, 'end'], [left + 3, down, 'end']]);
       if (written && !kept) this.keep(dot, r);
       return written;
     },
-    /** Around the first of `spots` that is free: the number of a road. */
-    middle(text: string, spots: Point[], size: number): boolean { const wide = text.length * size * LETTER; return write(text, null, size, wide, spots.map(([x, y]) => [x - wide / 2, y - size * TALL / 2, 'middle'])); },
+    /** The first of `spots` with room for a disc of radius `r`, null without one. */
+    badge(spots: Point[], r: number): Point | null { const at = spots.find(one => free(around(one, r))); if (at) boxes.push(around(at, r)); return at ?? null; },
   };
 }
 
@@ -94,10 +105,10 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
   for (const name of ['shore', 'land']) ground('path', '', { class: name, d: `${rings.map(pathOf).join('Z')}Z` });
 
   const zoom = make(stage, 'div', '', 'tools zoom'), views = make(stage, 'div', '', 'tools views'), card = make(stage, 'section', '', 'card');
-  card.hidden = true;
+  card.hidden = true; card.tabIndex = -1;
   let size: Size = { width: 0, height: 0 }, view: View = { k: 0, x: 0, y: 0 }, goal: (() => View) | null = null, slide = 0;
   const free = (): Free => {
-    const around = { top: PAD, right: PAD, bottom: PAD, left: PAD };
+    const around = { top: PAD, right: PAD, bottom: size.width > WIDE || !card.hidden ? PAD : 2 * PAD, left: PAD }; // on a phone, above the buttons
     if (!card.hidden) { const { width, height } = card.getBoundingClientRect(); if (size.width > WIDE) around.right += width + 60; else around.bottom += height; }
     return around;
   };
@@ -182,6 +193,14 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
     show,
     /** Brings a point to the middle, no further than now and near enough to tell where it is. */
     centre(point: Point): void { const k = Math.max(view.k, NEAR * furthest()); show([...point, ...point], k); },
+    /** The card, empty but for its title and the button that closes it. It takes the focus; `close` hides it and gives the focus back. */
+    open(title: string, close: () => void): void {
+      card.replaceChildren(); card.hidden = false; card.ariaLabel = title;
+      make(card, 'h2', title);
+      button(card, '×', close).ariaLabel = say('close'); card.querySelector('button')!.className = 'shut';
+      card.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: 'nearest' }); // on a phone the list is under the map
+    },
     redraw: () => { if (view.k) paint(view); },
     view: () => view,
     closest: CLOSEST,

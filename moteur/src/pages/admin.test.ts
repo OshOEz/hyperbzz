@@ -24,7 +24,7 @@ const report: AdminReport = {
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(first: Answer, map: Network | null = network) {
   const { page } = fakePage(), asked: string[] = [], next = { answer: first as Answer | null }, view = { hidden: false };
-  const { panel, look } = createPanel(fr, 'fr', { places: [], line: null, network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
+  const { panel, look } = createPanel(fr, 'fr', { places: [], line: null, network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); if (path === 'admin/coverage') return { status: 500, body: { error: 'server' } }; return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
   const node = panel as unknown as ReturnType<typeof page.createElement>;
   return { page, node, asked, next, view, look, button: (text: string) => node.all('button').find(one => one.textContent === text)! };
 }
@@ -62,7 +62,7 @@ test('what a player typed is written as text', async () => {
   await settle();
   assert.ok(node.textContent.includes('<b>Zoé</b>') && node.textContent.includes('<i>disk full</i>'));
   assert.ok(node.textContent.includes(`${fr['admin.wrongKeys']}3`));
-  assert.equal(node.all('b').length + node.all('i').length, 0);
+  assert.ok(![...node.all('b'), ...node.all('i')].some(one => /Zoé|disk/.test(one.textContent)));
   assert.match(node.all('li').map(one => one.textContent).join(), /il y a 3 h 00.*km 42/);
 });
 test('no answer: the last report stays, and the page says so and tries again', async () => {

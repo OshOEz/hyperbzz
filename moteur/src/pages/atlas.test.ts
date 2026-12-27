@@ -42,6 +42,13 @@ test('a name goes where there is room, by its own dot, or nowhere', () => {
   assert.ok(!names.town('Valence', [102, 52], 3, 14)); // it would be read as the other one
   assert.ok(!names.town('A name far too long for the map', [100, 90], 3, 14));
 });
+test('no name is written over a line', () => {
+  const size = { width: 200, height: 100 }, plain = lettering(size), lined = lettering(size);
+  lined.along([[60, 50], [190, 50]]);
+  plain.town('Lyon', [100, 50], 3, 14); assert.ok(lined.town('Lyon', [100, 50], 3, 14)); // its dot may be on the line
+  assert.ok(plain.names[0].box[1] < 50 && plain.names[0].box[3] > 50);
+  assert.ok(lined.names[0].box[3] <= 48 || lined.names[0].box[1] >= 52);
+});
 test('the buttons move the map, and a touch says where', () => {
   fakePage();
   let seen = { k: 0, x: 0, y: 0 }; const taps: Point[] = [];

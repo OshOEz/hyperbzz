@@ -1,5 +1,5 @@
 // The maintainer's panel: its key, its three views, and the report they read each minute. It only reads.
-import type { AdminReport, BeeDetail } from '../../../commun/api.ts';
+import type { AdminReport, BeeDetail, Coverage } from '../../../commun/api.ts';
 import type { Texts } from '../../../commun/i18n.ts';
 import { MINUTE } from '../../../commun/sun.ts';
 import { request, type Answer, type Ask } from '../net.ts';
@@ -7,10 +7,11 @@ import { wrong } from '../ui/birth.ts';
 import type { Language } from '../ui/format.ts';
 import { createBees, type Ground } from './bees.ts';
 import { make } from './draw.ts';
-import { drawNetwork } from './network.ts';
+import { createCoverage } from './network.ts';
 import { createWords } from './words.ts';
 
-type View = { view: HTMLElement; show(report: AdminReport): void };
+/** `opened`: its tab was just chosen. */
+type View = { view: HTMLElement; show(report: AdminReport): void; opened?(): void };
 /** The views, by their address. */
 const VIEWS = [['abeilles', 'bees'], ['cartographie', 'coverage'], ['serveur', 'server']] as const;
 
@@ -79,28 +80,23 @@ export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: A
     content.replaceChildren();
     const nav = tabsOf = make(top, 'div', '', 'tabs'), views: Record<(typeof VIEWS)[number][1], View> = {
       bees: createBees(words, ground, id => read<BeeDetail>(`admin/bees/${id}`)),
-      coverage: roads(),
+      coverage: createCoverage(words, ground, () => read<Coverage>('admin/coverage')),
       server: health(),
     };
     nav.setAttribute('role', 'navigation'); nav.ariaLabel = say('tabs');
     const tabs = VIEWS.map(([address, name]) => {
-      const link = make(nav, 'a', say(`tab.${name}`)), { view } = views[name];
+      const link = make(nav, 'a', say(`tab.${name}`)), { view, opened } = views[name];
       link.href = `#${address}`; view.ariaLabel = say(`tab.${name}`); view.setAttribute('role', 'region');
       content.append(view);
-      return { address, link, view };
+      return { address, link, view, opened };
     });
     turnTo = () => {
       const now = tabs.find(({ address }) => location.hash === `#${address}`) ?? tabs[0];
       for (const tab of tabs) { tab.view.hidden = tab !== now; tab.link.setAttribute('aria-current', tab === now ? 'page' : 'false'); }
+      now.opened?.();
     };
     turnTo();
     return report => { for (const { show } of Object.values(views)) show(report); };
-  }
-
-  function roads(): View {
-    const view = document.createElement('div');
-    if (ground.network) view.append(...Object.values(drawNetwork(texts, lang, ground.network, ground.france))); else make(view, 'p', say('networkMissing'));
-    return { view, show() {} };
   }
 
   function health(): View {
