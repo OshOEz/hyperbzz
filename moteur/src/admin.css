@@ -1,0 +1,28 @@
+/* The maintainer's panel, in the inks of the travel map (style.css). */
+body { background: var(--paper); }
+.admin { box-sizing: border-box; max-width: 40rem; margin: auto; padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); color: var(--ink); font: 500 1.125rem/1.35 var(--labels); overflow-wrap: anywhere; }
+.admin :is(h1, h2) { margin: 0; font: italic 700 1.875rem/1.1 var(--places); }
+.admin h2 { font-size: 1.5rem; }
+.admin h3 { margin: 0.8rem 0 0.2rem; font-size: 1.125rem; }
+.admin p { margin: 0.5rem 0 0; }
+.admin p:empty { display: none; }
+.admin .news, .admin [role=alert] { padding: 0.5rem 0.7rem; border: var(--line); background: var(--honey); font-weight: 700; }
+.admin section { margin-top: 1rem; padding-top: 0.7rem; border-top: var(--line); }
+.admin dl { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: 0.2rem 0.8rem; margin: 0.5rem 0; font-variant-numeric: tabular-nums; }
+.admin dt, .admin time, .admin section > p { color: var(--ink-soft); }
+.admin dd { margin: 0; font-weight: 700; }
+.admin button { min-height: 2.75rem; margin-top: 0.5rem; padding: 0 0.9rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; touch-action: manipulation; }
+.admin .go { display: block; width: 100%; background: var(--honey); }
+.admin :is(button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.admin form { margin-top: 1rem; }
+.admin label { font-weight: 700; }
+.admin input { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
+.admin :is(ul, ol) { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.admin li { padding: 0.4rem 0; border-bottom: 1px solid var(--contour); }
+.admin li > * { display: block; }
+.admin ol { font-size: 1rem; }
+.admin ol span { white-space: pre-wrap; }
+.admin svg { display: block; width: 100%; margin-top: 0.5rem; fill: var(--ink); stroke: none; font: 700 10px var(--labels); }
+.admin svg rect { fill: var(--honey); stroke: var(--ink); }
+.admin svg path { fill: none; stroke: var(--ink); }
+.admin svg .town { font: italic 700 11px var(--places); }

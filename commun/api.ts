@@ -1,0 +1,70 @@
+// What the server answers and the phone reads.
+import type { Flight, Sample } from './flight.ts';
+import type { ChosenMoment } from './moments.ts';
+import type { Weather } from './weather.ts';
+
+/** Instants in milliseconds since 1970, by the server's clock: `now` tells the phone what time it is. */
+export type State = {
+  now: number;
+  pseudo: string;                                       // typed by a player: shown through `textContent` only
+  sister: number;                                       // her rank in the hive, from 1
+  lineVersion: number;                                  // the line the server uses now: the page must draw the same one. The server does not start when a bee on her way flies on another
+  pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
+  tookOffAt: number | null;                             // her first take-off, null before it
+  flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
+  speed: number;                                        // km/h over the ground, 0 when she does not fly
+  weather: Weather;                                     // where she is: the one that gives `speed`
+  sunrise: number;                                      // where she is, the solar day of `now`: past in the evening
+  sunset: number;
+  waitsSince: number;                                   // while she rests: today's sunrise, or her birth when it came later
+  lostKm: number;                                       // not flown since then, by day
+  forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
+  wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
+};
+
+/** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
+export type StageSheet = {
+  title: { stage: number; from: string | null; to: string | null }; // the communes where she took off and landed
+  km: number; hours: number; wokenAt: number; average: number; max: number; wind: number;
+  finds: Sample[];                                      // empty until the game has objects to find
+  moments: ChosenMoment[];                              // in flight order, five at most
+};
+
+/**
+ * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, or the code of the department entered.
+ * `sample`: what she noted there, enough to draw it again; null for `rest`, the days without a flight, which are `days` in a row from `t`.
+ */
+export type LogLine = {
+  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'landed' | 'arrived' | 'rest';
+  t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
+};
+
+/** `waiting`: by day, for her player to wake her. `night`: until the sun rises. */
+export type BeeStatus = 'waiting' | 'flying' | 'night' | 'arrived';
+/** What the maintainer's panel reads. Never a secret number, its hash, or the address of a player. Instants as above. */
+export type AdminReport = {
+  now: number;
+  server: {
+    build: string | null;                               // the version in service, null when the deploy tool did not put it there
+    lineVersion: number;
+    startedAt: number;
+    size: number;                                       // bytes of the database
+    backup: { count: number; last: { at: number; size: number } | null };
+    weather: { readAt: number | null; failingSince: number | null }; // the last answer of Open-Meteo, and the first of the failures since
+    wrongKeys: number;                                  // in the last hour, from everybody
+    log: { t: number; text: string }[];                 // the oldest first, addresses masked
+  };
+  hives: {
+    total: number; today: number; week: number;         // by `seenAt`: today in Paris, and in the last seven days
+    lastActivity: number | null;                        // a birth, a wake-up, a landing or an arrival
+    phases: Record<BeeStatus, number>;                  // one bee for each hive: the last one born
+    recent: {
+      pseudo: string;                                   // typed by a player: shown through `textContent` only
+      sister: number; status: BeeStatus; s: number;
+      seenAt: number;                                   // the birth of the hive, or its first take-off once `flown`: the database keeps no more
+      flown: boolean;
+      waitsSince: number | null;                        // while she waits
+    }[];                                                // the newest first
+  };
+  line: { length: number; counts: number[] };           // metres, and the bees in each ten kilometres
+};

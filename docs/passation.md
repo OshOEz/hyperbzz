@@ -1,6 +1,6 @@
 # Passation
 
-État au 2026-12-26. Ce document transmet ce que la conception a appris et qui ne figure
+État au 2026-12-27. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
 ## Où on en est
@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol) et 5 (le voyage calculé) faits sur `feat/ligne-lyon` ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -20,11 +20,13 @@ L'état de chaque exploration et le lien vers son résultat sont dans le tableau
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
 Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
-`outils/check.mjs`. Depuis le lot 4, sa page dessine l'abeille en vol sur les 6 derniers kilomètres, avec
-les carreaux chargés au fil du vol. Pour l'ouvrir : `npm ci`, puis `npm run dev`. `?page=mesure` ouvre la
-page de mesure ; `?depart=3600` part 3 600 m plus loin ; `?moteur=webgl` force le repli.
+`outils/check.mjs`. Depuis le lot 9, sa page est **le jeu**, et il lui faut le serveur (« Le matin et l'arrivée », plus bas).
+Sans serveur, `npm ci`, puis `npm run dev`, et l'une de ces adresses : `?page=mesure` ouvre la page de mesure, et
+`?page=mesure&km=120` l'ouvre au kilomètre 120 ; son curseur va ensuite partout, de Lyon à Valensole. `?page=demo` ouvre la
+démonstration, `?depart=3600` l'abeille en vol sur les 6 derniers kilomètres, 3 600 m plus loin. `?moteur=webgl` force le repli.
 Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
-sans adresse particulière. Vérifié sous Chromium sans écran, en WebGL 2 seulement.
+sans adresse particulière ; elle porte maintenant 1 207 fichiers de paysage, plus que les 511 d'une page hébergée. Vérifié
+sous Chromium sans écran, en WebGL 2 seulement.
 
 ### La mesure du moteur
 
@@ -60,25 +62,273 @@ premier dessin oriente vers le système ; un carreau nommé est une piste, pas u
 « Aucun carreau » n'exclut pas non plus tout travail de carreau : une image qui ne fait que retirer un carreau libère ses
 tampons et refait l'index du relief lointain, et sa ligne dit quand même « aucun carreau ». Ce coût n'est pas mesuré.
 
+### La ligne entière
+
+Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là, avec 179 carrés de relief lointain : 88 Mo de JSON,
+fabriqués le 2026-12-26 en 3 h 54, avec une seule erreur du service (HTTP 502). `python3 fabrique/make.py carreaux
+lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et quatre corrections faites à la
+main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
+
+- **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
+  écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
+  en a besoin.
+- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, au départ d'une vue posée : au format téléphone,
+  135 vues sur 3 179 passent 450 000 triangles, au pire 745 639 au kilomètre 185,3 (Orange) et 711 102 au kilomètre 93 (Valence) ;
+  les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
+  au kilomètre 93,4 et 202 appels.
+- **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
+  kilomètre 110, au format téléphone : 22 lieux dessinés sur 23, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
+  kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
+  établie, mais la mémoire de la page était passée de 0,7 à 1,3 Go en une vingtaine de lieux : fuite ou mémoire pas encore rendue, à
+  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés.
+  **Ce parcours est reporté à la tâche « alléger les villes »**, dont il est le critère de fin (choix de l'agent) : il échoue tant que
+  le budget est dépassé. Pour le finir, 1 à 4 h sur une machine libre : `npm run build`, puis
+  `flock fabrique/bruts/tmp/capture.lock node outils/capture.mjs --page mesure --tous-les 5km`. Comparer à la photo aérienne les
+  dix-sept carreaux les plus lourds qui ne l'ont pas été revient à la même tâche.
+- **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
+  59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
+  ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
+  suffit donc pas** : il faut aussi alléger les trois carreaux complets, dont les routes, les arbres proches et leur ombre. Rien n'est changé :
+  ni le budget, ni les données. Leviers proposés, dans `moteur/src/build/` : au niveau 1, toits plats et petits bâtiments laissés de
+  côté ; au niveau 0, moins de triangles par arbre proche ; et un seuil `fullTiles` à 2 en ville.
+
 ### Le voyage et la démonstration
 
 Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
-le même code pour le futur serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
+le même code pour le serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
 journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
 part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
 
-- « Vent de face » : le vent enregistré à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
+- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
   d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
 - « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
-- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls ont un
-  décor, la page montre la ligne vue du dessus.
+- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls avaient un
+  décor au lot 5, le mode vision montre la ligne vue du dessus.
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
   ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
   29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
-- Posée, elle garde sa pose de vol : celle du repos vient avec le lot 7.
+- Posée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
+
+### Les deux vues et le tableau de vol
+
+Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
+deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
+
+| Fichier, dans `moteur/src/` | Ce qu'il fait |
+|---|---|
+| `live.ts` | Où elle est entre deux réponses du serveur. L'heure du téléphone ne compte pas, seulement le temps écoulé |
+| `ui/deck.ts` | Les six valeurs. `show(reading, outlook, localNow)` : la démonstration et le jeu s'en servent |
+| `ui/buttons.ts` | Les boutons et la vue choisie ; les lots suivants y ajoutent les leurs |
+| `ui/credits.ts` | La page de crédits, et la bulle qui dit d'où vient une valeur |
+| `scene/tunnel.ts` | Le tube : 2 appels de dessin et 4 032 triangles, seulement quand on le voit |
+| `style.css` | L'habillage : encres, polices, cadre gradué. Les prochains écrans d'information le reprennent |
+
+Choix de l'agent, à corriger au besoin :
+
+- les anneaux défilent à la vraie vitesse, dans le temps de l'image et non dans celui de la journée accélérée : à ×30, ils
+  clignoteraient. En temps réel, c'est la même chose ;
+- dans la vue tunnel, les carreaux continuent d'arriver, pour que le paysage soit prêt quand on le demande. Coût : le même
+  téléchargement que le mode vision, 50 Ko par kilomètre environ ;
+- toucher une valeur ouvre sa bulle (règles, section 6.1) ;
+- la caméra de suivi, celle du lot 4, regarde un peu de côté : sur un téléphone tenu droit, le bout du tube sort du cadre à
+  droite. Il se voit sur un écran large ;
+- Gentium Book Plus n'est là qu'en italique gras (367 Ko) : son nom est réservé, donc on ne peut pas l'alléger sans le renommer ;
+- si le système demande moins d'animations, les anneaux ne défilent pas.
+
+À l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
+tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
+(`department.<code>`), et un test le vérifie.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
+### Le serveur
+
+Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
+au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller, faire partir une sœur. Un arrêt ne fait
+rien perdre : au redémarrage, elle est là où elle aurait été.
+
+- **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
+  que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
+- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
+  `HYPERBZZ_PORT`, `HYPERBZZ_ADMIN`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
+  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
+- **Un seul processus par fichier** de base.
+
+Ce que les lots suivants doivent savoir :
+
+- **Une ruchée déjà ouverte** : la créer une seconde fois répond 409, `has-hive`, sauf si la demande dit `replace: true`. La page
+  montre alors le numéro à noter avant de la remplacer.
+- **Le tracé** : le serveur annonce la version qu'il utilise, et la page se rouvre si elle change. `line_version`, gardée avec
+  l'abeille, est celle sur laquelle elle vole : le serveur refuse de démarrer si une abeille en chemin vole sur une autre (choix de
+  l'agent). Changer de tracé demande donc d'écrire d'abord le déplacement des abeilles ([exploitation](exploitation.md)).
+- **Une météo lente** ne fait plus attendre qui a déjà une prévision : la suivante arrive derrière. Sans prévision du tout, un
+  joueur dont l'abeille est posée attend 6 secondes au plus. Une abeille en vol dont une maille est inconnue, ou qui a plus d'une
+  heure de retard, attend la vraie météo : son trajet s'écrit pour de bon.
+- **Une erreur qui dure** s'écrit une fois en entier, puis son compte, une fois par heure (`serveur/log.ts`).
+
+Pas vérifié : beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vrai appel.
+
+### La mise en ligne
+
+Le code du lot 10 est prêt, **rien n'est installé**. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
+restaurer, lire les journaux, désinstaller. OshOEz a décidé le 2026-12-26 que le jeu va sur une machine qu'il a déjà, à côté d'un
+autre projet : le jeu y est un invité, derrière le frontal en place.
+
+- **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
+  page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs. Sans lui, l'en-tête est ignoré.
+- **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
+- **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
+  celle d'avant. Ses tests n'utilisent que des dossiers locaux.
+- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
+  changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
+- **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
+
+**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
+entier. Il faut savoir : quel frontal tourne et qui le modifie, le sous-domaine, le compte à utiliser sur la machine, Node ou
+conteneur, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit compte par adresse IP.
+
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit-Cost` additionné sur une vraie journée.
+
+### Le panneau du mainteneur
+
+OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
+pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal, et fait une sauvegarde. Elle est éteinte
+sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `serveur/admin.ts` | La clé, les sessions, le rapport. Les routes `/api/admin/*` sont dans `http.ts` |
+| `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
+| `moteur/src/pages/admin.ts` | Ce qu'elle montre, relu chaque minute tant qu'on la regarde |
+
+Choix de l'agent, à corriger au besoin :
+
+- une page à part, et non `?page=…` : seule une adresse à elle peut répondre 404 quand le panneau est éteint ;
+- **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
+  et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
+- le temps perdu et les tasses de café sont ceux de l'attente en cours : la base ne garde pas le total du voyage ;
+- une seule abeille par ruchée, la dernière née ; les villes de la bande sont les communes de 20 000 habitants, à 15 km au moins l'une
+  de l'autre, et Valensole ;
+- aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
+- une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
+  pourrait en chasser toutes les autres lignes ;
+- une sauvegarde à la demande par minute au plus : le serveur ne répond à personne pendant la copie ;
+- le schéma de `Origin` n'est pas comparé, seulement l'hôte : `http://` et `https://` du même hôte passent. Accepté : le cookie est
+  `Secure`, et le serveur, derrière son frontal, ne voit que du `http` ;
+- des chemins absolus de la machine figurent dans le journal du panneau. Accepté : il faut une session pour les voir.
+
+**À vérifier avec le mainteneur à la mise en ligne :**
+
+- le journal ne doit pas contenir `front: its X-Forwarded-For gives no address`. Sinon, tous les clients partagent un seul compteur
+  d'essais, et dix mauvaises clés venues de n'importe qui ferment le panneau pendant une heure ;
+- la chaîne du frontal doit passer `Host` tel quel ([exploitation](exploitation.md), « Le frontal », point 3).
+
+**Pour une version 2, à choisir par OshOEz** (ordre alphabétique, sans recommandation ; durées estimées par l'agent, tests compris) :
+
+| Action possible | Coût | Risque |
+|---|---|---|
+| Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
+| Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
+| Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
+| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec sa copie ; les ruchées déjà parties n'auront pas leur vraie date |
+| Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
+| Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
+| Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
+| Télécharger une sauvegarde | Deux à trois heures | Les pseudos et les empreintes des numéros sortent de la machine, vers un téléphone |
+
+Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal, plus de quelques dizaines de ruchées.
+
+### Le matin et l'arrivée
+
+Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au départ d'une sœur. Un seul bouton dit la chose à
+faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape ou Faire partir une sœur.
+
+- **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
+  vrai serveur dix minutes par seconde trop rapide, et prend huit images dans `fabrique/bruts/captures/`.
+
+| Fichier, dans `moteur/src/` | Ce qu'il fait |
+|---|---|
+| `net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
+| `pages/game.ts` | Relie le serveur, la scène et les écrans |
+| `ui/birth.ts`, `bulletin.ts`, `arrival.ts`, `moment.ts` | La naissance et le numéro secret, le Bulletin de vol, l'arrivée, le bouton |
+| `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
+
+La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis ; c'était sans les carreaux des
+villes, qui dépassent ce budget à eux seuls (« La ligne entière », plus haut).
+
+Choix de l'agent, à corriger au besoin :
+
+- un appareil qui a déjà eu une ruchée demande d'abord son numéro secret ; ce numéro se relit en touchant « Ruchée de … » ;
+- le premier matin compte comme les autres (règles, section 5.1) : `waitsSince`, donné par le serveur, dit depuis quand elle attend,
+  et les tasses, la durée et les kilomètres perdus en viennent. Née en plein jour, elle ne perd rien d'affiché la première heure ;
+- les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
+- à l'arrivée, elle vole sur place, sans terrasse : la fête vient avec le lot 14 ;
+- le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
+- si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
+
+Limites connues : la page privée n'a pas de serveur, donc ne montre pas le jeu. Sur un écran de 320 × 568, le Bulletin de vol cache
+presque toute la terrasse. Les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. Un réveil après épuisement,
+de jour, est accepté par le serveur alors que le bouton dit d'attendre le lever.
+
+**Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas
+connecté pendant un essai local : pas vérifié, et sans effet derrière le frontal en HTTPS. Pas vérifiés non plus : un vrai
+téléphone, WebGPU, un lecteur d'écran.
+
+### Le carnet et la Feuille d'étape
+
+Depuis le lot 12, le soir, le bouton du moment ouvre la **Feuille d'étape** : les villes, les kilomètres, les vitesses, le vent et cinq
+moments. « Carnet », dans la vue tunnel, ouvre le **Carnet de bord** : douze lignes par jour au plus. Toucher un moment ou une ligne
+redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ramène au présent.
+
+- **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole un jour, ouvre la feuille et le carnet, rejoue un
+  moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
+  arrêtée, en WebGL 2 et en rendu logiciel.
+- **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
+  ruchées le montrent.
+- **La base passe en version 2** : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/moments.ts` | La règle des cinq moments, sans réseau ni base |
+| `serveur/stage.ts` | Écrit la feuille d'une étape et les lignes du carnet |
+| `moteur/src/ui/sheet.ts`, `logbook.ts` | Leurs mots et leurs lignes |
+| `moteur/src/ui/replay.ts` | Le rejeu : l'attente des carreaux, trente secondes de vol, puis elle vole sur place |
+
+Choix de l'agent, à corriger au besoin :
+
+- la feuille n'a ni carte ni prévision du lendemain ;
+- « Une pointe », et non « La pointe » : les moments sont écartés d'au moins 20 minutes et 10 km, donc la vraie vitesse maximale, trop
+  près de l'envol, peut céder sa place. La feuille donne le maximum à part ;
+- la feuille et le carnet s'ouvrent dès le toucher, sur « Un instant… » ; fermés avant la réponse, ils ne se rouvrent pas ;
+- le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
+  de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
+- la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
+- faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
+
+**Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
+Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :
+
+- **des lieux**, comme aujourd'hui : rien à faire, et cela vaut pour toute route future ;
+- **des territoires** : deux formes par département dans les traductions (« de la Drôme », « à la Drôme »), pour chaque département
+  de chaque route.
+
+**À montrer aussi à l'essai 2 : « Une pointe ».** Elle peut être plus lente qu'un autre moment de la même feuille : 117 feuilles sur
+554 dans le relevé de la relecture, avec un écart qui va jusqu'à 14 km/h. Les règles, section 6.5, le permettent : c'est gardé tel quel.
+
+Limites connues :
+
+- les objets trouvés (lot 13) et les combats ont leur place dans les moments, mais rien ne les remplit encore ;
+- une étape volée avant ce lot n'a que les heures de météo encore gardées (10 jours) : son « ciel rare » se juge sur moins d'heures ;
+- **tout premier jour rapide depuis Lyon montre le même relief**, à Crozes-Hermitage (km 76,6) : c'est le seul noté 10 dans ces
+  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2 ;
+- un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
+
+Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
 ### Le réseau de routes
 
 Des routes vont relier les grandes villes à Valensole, fabriquées une à une sur la branche `feat/reseau`. La première est
@@ -245,38 +495,37 @@ Deux décisions d'OshOEz :
    dans les règles, section 5.5, et dans le
    [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 6.3.
 
-**Ce que le lot 7 doit maintenant faire** ([plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), lot 7) :
-
-- dessiner le tableau de vol, les crédits et les boutons d'après la maquette, style A ;
-- ajouter les deux polices dans `moteur/public/polices/`, avec leur licence, `SOURCES.md` et `LICENSE-CONTENU.md`
-  dans le même commit ;
-- ajouter la commande « Tube » au mode vision, garder son réglage sur l'appareil, et capturer les deux états.
+Le lot 7 les a appliquées : voir « Les deux vues et le tableau de vol », plus haut.
 
 Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, environ 1 028 carreaux, 4 h 20 de machine et
-60 Mo de JSON (estimations).
+60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
 
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
+0. regarder la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
+   « Tube ». La bascule doit tenir en une seconde ;
 1. refaire la mesure du moteur (page à republier par l'agent) et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
    « Copier les mesures » et les coller ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
-   sans rechargement. **À faire avant le lot 6** ;
+   sans rechargement ;
 2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
    l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
    l'application Claude ;
 3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-5. répondre aux questions du plan, P1 à P4 ci-dessous. P1, le tracé, est à trancher avant le lot 6.
+5. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
 La fusion de la PR #4 attend aussi son accord.
 
-**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 5 (le socle, la ligne,
-les carreaux des 6 derniers kilomètres, le moteur au fil du vol, le voyage calculé) sont faits ; la suite est dans le
-[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), et le lot 6 attend la nouvelle mesure sur l'iPhone et la question P1. Si la mesure passe sous les
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
+fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
+lot 10 sont faits, le lot 12 aussi, sur `feat/carnet` : relire ses corrections, puis ouvrir la PR vers `dev`. L'essai 2 vient
+ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
+villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
@@ -305,7 +554,8 @@ Les numéros ne changent pas : d'autres documents les citent. Tranchées par les
 - **21** : un sceau à usage unique débloque le pack (OshOEz) ;
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
 
-La question **19**, l'hébergement du serveur, est devenue P2.
+La question **19**, l'hébergement du serveur, devenue P2, est tranchée : une machine qu'OshOEz a déjà, à côté d'un autre projet
+(OshOEz, 2026-12-26). Rien n'y est encore installé.
 
 Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
 ne les a pas tranchées.
@@ -326,8 +576,7 @@ qu'aucune réponse ne vient.
 
 | # | Question | Recommandation | À trancher avant |
 |---|---|---|---|
-| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6 |
-| P2 | Où tourne le serveur ? | Un petit serveur loué | Le lot 10 |
+| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6, fait avec cette hypothèse |
 | P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
 | P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
 | S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
@@ -405,7 +654,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   quantité de mémoire. La vue la
   plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
   relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 5 faits. Les coûts d'hébergement sont un ordre de
+- **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
+  lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue

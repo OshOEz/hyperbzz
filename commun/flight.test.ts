@@ -59,13 +59,13 @@ test('the state never runs ahead of the clock', () => {
   const { flight } = advance(line, wokenAt0752, T0 + 90_000, calm);
   assert.deepEqual([flight.t, Math.round(flight.s)], [T0 + MINUTE, 50_417]); // whole minutes: `t` says which instant `s` is for
 });
-test('a late wake-up loses the hours since sunrise', () => {
-  assert.equal(lostKm(line, rested, SUNRISE + 78 * MINUTE), 32);         // the rules' own example
-  assert.equal(lostKm(line, rested, SUNRISE + 120 * MINUTE), 50);
-  assert.equal(lostKm(line, newborn, NOON), 0);                          // the first take-off loses nothing
-  assert.equal(lostKm(line, rested, MIDNIGHT), 0);
-  assert.equal(lostKm(line, rested, at('2026-06-21T21:00')), 0);
-  assert.equal(lostKm(line, wokenAt0752, NOON), 0);
+test('a late wake-up loses the hours since she began to wait', () => {
+  assert.equal(lostKm(line, rested, SUNRISE, SUNRISE + 78 * MINUTE), 32);         // the rules' own example
+  assert.equal(lostKm(line, rested, SUNRISE, SUNRISE + 120 * MINUTE), 50);
+  assert.equal(lostKm(line, newborn, NOON - 2 * HOUR, NOON), 50);                 // the first morning counts like the others
+  assert.equal(lostKm(line, rested, SUNRISE, MIDNIGHT), 0);
+  assert.equal(lostKm(line, rested, SUNRISE, at('2026-06-21T21:00')), 0);
+  assert.equal(lostKm(line, wokenAt0752, SUNRISE, NOON), 0);
 });
 test('samples fall on five-minute marks, plus take-off and landing', () => {
   const { samples, flight: landed } = advance(line, wokenAt0752, T0 + 20 * HOUR, calm), short = advance(line, woken(rested, NOON), T0 + 20 * HOUR, calm);

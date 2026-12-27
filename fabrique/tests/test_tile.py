@@ -253,11 +253,12 @@ class Ground(unittest.TestCase):
                 (self.data / name / f"{x}_{y}.json").write_text(text)
         (self.data / "carreaux/950_6308.json").unlink()
 
-    def make(self, last=1):
+    def make(self, starts="tiles: "):
+        """The first line said that starts so."""
         tiles, away = world()
-        with tiles, away, patch.object(make, "ROOT", self.data.parent), patch("builtins.print") as said:
-            make_ground("test", last, False, False)
-        return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith("tiles: "))
+        with tiles, away, patch.multiple(make, ROOT=self.data.parent, RAW=self.data.parent), patch("builtins.print") as said:
+            make_ground("test", 1, False, False)
+        return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith(starts))
 
     def test_the_missing_tile_is_built_once_and_the_index_lists_what_exists(self):
         self.assertTrue(self.make().startswith("tiles: 1 built, "))
@@ -265,6 +266,12 @@ class Ground(unittest.TestCase):
         self.assertEqual({kind: set(found) for kind, found in index.items()},
                          {kind: {p.stem for p in (self.data / name).iterdir()} for kind, name in (("tiles", "carreaux"), ("far", "lointain"))})
         self.assertTrue(self.make().startswith("tiles: 0 built, "))
+
+    def test_the_share_without_lidar_is_told_from_the_raw_files_that_are_there(self):
+        for key, empty in (("949_6308", 270), ("950_6309", 1000), ("950_6307", 9), ("950_6308", 0), ("7_7", 1000)):  # out of 1,000; the last one is on another line
+            (self.data.parent / f"canopy-{key}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [2] * (1000 - empty)).tobytes())
+        tiles = len(list((self.data / "carreaux").iterdir())) + 1  # the missing one is built
+        self.assertEqual(self.make("without LiDAR"), f"without LiDAR, so without a known tree: 950_6309 100.0 %, 949_6308 27.0 % ({tiles - 4} tiles not looked at: no raw file)")
 
     def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
         (self.data / "carreaux/941_6308.json").write_text('{"format":')

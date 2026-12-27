@@ -197,6 +197,7 @@ La fiction, en trois phrases (Agent) :
 | Au coucher du soleil, l'abeille se pose seule | OshOEz ; cadrage §4 |
 | Le matin, elle ne repart pas sans le joueur. Il doit se reconnecter : c'est **le Réveil** | OshOEz |
 | S'il se reconnecte plus tard, elle repart à ce moment-là. Le temps écoulé depuis le lever du soleil est perdu | OshOEz |
+| Le premier matin compte comme les autres : l'attente commence au lever du soleil, ou à sa naissance si elle est née plus tard. Pour une sœur, sa naissance est l'instant où elle est envoyée | Agent |
 | Tant qu'elle attend le Réveil, on la voit prendre un café sur la terrasse d'un petit chalet (section 5.8) | OshOEz |
 | Le Réveil est possible du lever au coucher du soleil. Aucun départ ne se programme la veille | Agent (lecture de sa règle) |
 | Une fois réveillée, elle vole jusqu'au coucher du soleil, ou jusqu'à ce que l'énergie manque (section 8.3). On ne la rappelle pas | Agent ; énergie : OshOEz |
@@ -404,10 +405,13 @@ La note d'un lieu est la plus haute de ces quatre (seuils à régler) :
 
 | Ce qu'elle survole | Donnée de l'IGN | Note |
 |---|---|---|
-| Une commune | Population (ADMIN EXPRESS) | 10 au-delà de 100 000 habitants, 6 au-delà de 10 000, 3 au-delà de 1 000 |
+| Une commune | Population (ADMIN EXPRESS) | 10 au-delà de 20 000 habitants, 6 au-delà de 5 000, 3 au-delà de 1 000 |
 | Un cours d'eau permanent, un plan d'eau | Largeur (BD TOPO) | 10 au-delà de 50 m, 6 au-delà de 15 m |
 | Un relief | Dénivelé dans le kilomètre (RGE ALTI) | 10 au-delà de 200 m, 6 au-delà de 100 m |
 | Un bâtiment | Hauteur et nature (BD TOPO) | 8 pour une nature remarquable, 5 au-delà de 30 m |
+
+À note égale, le genre de lieu le plus rare parmi ceux qu'on peut encore montrer l'emporte (relief, bâtiment,
+commune, puis eau s'ils sont aussi rares), puis le plus grand, puis le premier survolé (Agent).
 
 Trois règles de plus :
 

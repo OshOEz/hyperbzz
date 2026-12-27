@@ -15,6 +15,7 @@ Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilom
 and about 15 seconds per tile.
 """
 import argparse, hashlib, json, math, sys
+from array import array
 from html import escape
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from fabrique.ign import RAW
 from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
+HOLE = 0.01  # choice of the agent: share of a tile without LiDAR from which it is told
 
 
 def dumps(value):
@@ -141,6 +143,9 @@ def make_ground(name, last, redo, control):
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
+    empty, unknown = holes(there)
+    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
+          + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
     # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
     close = existing(tile.tiles_along(line, REACH), near)
     found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
@@ -155,6 +160,16 @@ def make_ground(name, last, redo, control):
 
 def existing(keys, folder):
     return [(x, y) for x, y in keys if (folder / f"{x}_{y}.json").exists()]
+
+
+def holes(keys):
+    """The tiles where the LiDAR is empty, with the share, most empty first; and how many tiles have no raw file in bruts/ to tell it.
+    A finished tile cannot say it: there, no data and no tree look the same."""
+    raw = {p.name.split(".")[0]: p for p in RAW.glob("canopy-*.bil-??????????")}
+    paths = {f"{x}_{y}": raw.get(f"canopy-{x}_{y}") for x, y in keys}
+    canopies = ((key, array("f", path.read_bytes())) for key, path in paths.items() if path)
+    shares = [(key, v.count(-9999.0) / len(v)) for key, v in canopies]
+    return sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), list(paths.values()).count(None)
 
 
 def versions(keys, folder):

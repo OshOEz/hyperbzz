@@ -405,7 +405,7 @@ l'agent :
 
 | Technique | Usage proposé | Statut |
 |---|---|---|
-| Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Proposée, non adoptée ; pas essayée |
+| Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Adoptée au lot 12 ; non vérifiée sur téléphone |
 | Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
@@ -425,6 +425,22 @@ sont venues après cette mesure :
 | Aerial perspective | Extinction par canal de couleur, à la place du Rayleigh scattering |
 | Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
 | Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
+
+Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| InstancedMesh et uniform de phase | Seize anneaux, une seule forme ; un nombre les fait avancer tous, à la vitesse de l'abeille |
+| Vertex displacement | La paroi et les anneaux se courbent en parabole dans les virages de la ligne |
+| Alpha blending selon la profondeur de vue | Au-dessus du paysage, la paroi n'est visible que près de l'objectif, donc au bord de l'image |
+
+Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| InstancedMesh à couleur par exemplaire (instance colour) | Planches, mur, avant-toit, siège et table : une seule boîte ; les tasses vides : une seule tasse |
+| Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
+| Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
 
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.

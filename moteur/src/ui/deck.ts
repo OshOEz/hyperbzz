@@ -1,0 +1,98 @@
+// The flight deck: six values read without touching, drawn as a travel map (rules, sections 6.1 and 6.7).
+import { t, type Texts } from '../../../commun/i18n.ts';
+import { communeAt, pointAt, type Line, type Place } from '../../../commun/line.ts';
+import type { Weather } from '../../../commun/weather.ts';
+import { liveS, serverTime, type Reading } from '../live.ts';
+import { createSheet } from './credits.ts';
+import { clock, coordinates, duration, over, skyOf, speedSum, windSide, type Language } from './format.ts';
+
+// The drawings. No word here: they all come from traductions/.
+const ROSE = `<svg class="rose" viewBox="-56 -56 112 112" aria-hidden="true">
+  <circle r="54.5" class="sheet-of" /><circle r="40" class="ticks" />
+  <g class="card"><path class="lavender" d="M0 0L17-17L8-2ZM0 0L17 17L2 8ZM0 0L-17 17L-8 2ZM0 0L-17-17L-2-8Z" /><path class="sheet-of" d="M0-29L5-5L29 0L5 5L0 29L-5 5L-29 0L-5-5Z" />
+    <path class="ink" d="M0-29V0L5-5ZM29 0H0L5 5ZM0 29V0L-5 5ZM-29 0H0L-5-5Z" /><text>N</text><text>E</text><text>S</text><text>W</text></g>
+  <path class="wind" d="M0-38L12-17H4.5V38L0 33L-4.5 38V-17H-12Z" /></svg>`;
+const MARKER = '<svg class="marker" viewBox="0 0 78 74" aria-hidden="true"><path d="M5 73V30C5 12 20 2 39 2S73 12 73 30V73Z" /><path class="cap-of" d="M5 31V30C5 12 20 2 39 2S73 12 73 30V31Z" /><text x="39" y="25" /><text class="big" x="39" y="62" /></svg>';
+const CLOUD = '<path class="white" d="M8 18a5 5 0 0 1 0-10a7 7 0 0 1 13-1a5.500 5.500 0 0 1 1 11Z" />', DISC = (x: number, y: number, r: number) => `<circle class="honey" cx="${x}" cy="${y}" r="${r}" />`;
+const SKIES: Record<ReturnType<typeof skyOf>, string> = (() => {
+  const rain = `${CLOUD}<path d="M10 22l-2 5M16 22l-2 5M22 22l-2 5" />`, snow = `${CLOUD}<path d="M9 23v4M7 25h4M20 23v4M18 25h4" />`, veiled = `${DISC(20, 9, 6)}${CLOUD}`;
+  return {
+    clear: DISC(15, 15, 8), fair: veiled, cloudy: veiled, overcast: CLOUD, fog: `${CLOUD}<path d="M6 22H24M9 26H21" />`,
+    drizzle: rain, rain, showers: rain, snow, snowShowers: snow, storm: `${CLOUD}<path class="honey" d="M16 19L11 25H15L13 29L20 23H16L18 19Z" />`,
+  };
+})();
+const SUN = '<path class="honey" d="M7 21a8 8 0 0 1 16 0Z" /><path d="M2 21H28M7 26H23M15 9V4M6 13L3 10M24 13L27 10" />';
+const icon = (name: string, drawing = '') => `<svg class="icon ${name}" viewBox="0 0 30 30" aria-hidden="true">${drawing}</svg>`;
+const value = (name: string, inside: string) => `<button type="button" class="value ${name}" data-why="${name}">${inside}</button>`;
+
+/** `weather`: where she is. `stagesLeft`: as `forecast` gives it, so for a resting bee the stages after the one she would start now. */
+export type Outlook = { weather: Weather; stagesLeft: number };
+
+/** What the deck writes of her journey: her speed, taken apart, what is left in kilometres and in stages, and the sun. */
+export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, stagesLeft: number, localNow: number): Record<'sum' | 'total' | 'left' | 'stages' | 'sun', string> {
+  const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0'), stages = stagesLeft + (flight.phase === 'resting' ? 1 : 0);
+  return {
+    sum: flying ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
+    total: say('deck.speed', { speed: flying ? total : 0 }),
+    left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
+    stages: there ? say('deck.there') : stages === 0 ? say('deck.today') : stages === 1 ? say('deck.stage') : say('deck.stages', { count: stages }),
+    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(stagesLeft ? 'deck.lands' : 'deck.arrives', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
+  };
+}
+
+/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. */
+export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
+  const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+  const band = document.createElement('header'), sheet = document.createElement('section');
+  band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
+  band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
+  sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="stages"></span></span>`)}
+    ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', SUN)}<b class="sun-now"></b>`)}
+    ${value('energy', '<b class="energy-now"></b><i class="gauge"><i></i></i>')}<a href="https://open-meteo.com/" target="_blank" rel="noopener"></a><p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
+  document.body.append(band, sheet);
+  const find = <T extends Element>(selector: string) => (band.querySelector<T>(selector) ?? sheet.querySelector<T>(selector))!;
+  const write = (selector: string) => { const node = find(selector); return (text: string) => { if (node.textContent !== text) node.textContent = text; }; };
+  const draw = (selector: string, name: string) => { const node = find(selector); return (drawn: string) => { if (node.getAttribute(name) !== drawn) node.setAttribute(name, drawn); }; };
+
+  const why = createSheet(texts), reason = why.body.appendChild(document.createElement('p'));
+  for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { reason.textContent = say(`why.${button.dataset.why}`); why.open(); };
+  write('a')(say('weather.source'));
+  write('.marker text')(say('deck.marker'));
+
+  const points = [...band.querySelectorAll('.card text')];
+  ['deck.north', 'deck.east', 'deck.south', 'deck.west'].forEach((key, i) => { points[i].textContent = say(key); });
+  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setStages, setSky, setSun, setEnergy, setWest, setEast] =
+    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.stages', '.sky-now', '.sun-now', '.energy-now', '.west span', '.east span'].map(write);
+  const turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility'), spent = find<HTMLElement>('.gauge i').style;
+  let icons = '', turned = NaN;
+
+  return {
+    band, sheet: why,
+    show(reading, { weather, stagesLeft }, localNow) {
+      const { flight } = reading, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
+      const { name, department } = communeAt(communes, s), above = over(name!, lang), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);
+      setOver(say(above.key)); setCommune(above.name); setDepartment(say('deck.department', { name: say(`department.${department}`) }));
+      setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
+
+      const side = windSide(weather, heading);
+      setSum(words.sum); setTotal(words.total);
+      setWind(side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: whole(weather.windSpeed) }));
+      // The top of the rose is ahead of her, not north (E11, section 4): the card turns, and its letters stay upright.
+      const degrees = Math.round(heading);
+      if (degrees !== turned) {
+        turned = degrees; turnCard(`rotate(${-degrees})`);
+        points.forEach((point, i) => { point.setAttribute('transform', `rotate(${i * 90}) translate(0 -47.5) rotate(${degrees - i * 90})`); });
+      }
+      turnWind(`rotate(${Math.round(weather.windFrom + 180 - heading)})`); hideWind(side === 'none' ? 'hidden' : 'visible');
+
+      setMarker(words.left); setLeft(say('deck.left', { km: words.left })); setStages(words.stages);
+
+      const sky = skyOf(weather.code);
+      if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
+      setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
+      setSun(words.sun);
+      setEnergy(say('deck.energy', { energy: whole(flight.energy) })); spent.width = `${100 - flight.energy}%`; // the attribute would break the content security policy
+    },
+  };
+}

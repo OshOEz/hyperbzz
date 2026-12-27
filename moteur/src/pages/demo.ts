@@ -1,12 +1,18 @@
 // The demonstration: a day of flight in less than a minute, against a recorded wind, then without wind, again and again.
 import { t, type Texts } from '../../../commun/i18n.ts';
-import { advance, wake, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
-import { pointAt, type Line } from '../../../commun/line.ts';
+import { advance, forecast, wake, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
+import { pointAt, type Line, type Place } from '../../../commun/line.ts';
 import { DAY, HOUR, MINUTE, sunTimes } from '../../../commun/sun.ts';
-import { CALM, cellOf, groundSpeed, headwind, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
+import { CALM, cellOf, groundSpeed, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
 import windyDays from '../../../serveur/scenarios/vent-de-face.json' with { type: 'json' };
 import { keepAwake } from '../awake.ts';
 import { LAST_KILOMETRES, type Director } from '../bench.ts';
+import { liveS, type Reading } from '../live.ts';
+import type { View } from '../scene/scene.ts';
+import { createButtons } from '../ui/buttons.ts';
+import { createCredits } from '../ui/credits.ts';
+import { createDeck } from '../ui/deck.ts';
+import { clock, type Language } from '../ui/format.ts';
 
 // Times real time (choix de l'agent, for the durations that demo.test.ts checks).
 const MAP_SPEED = 4800; // outside the last kilometres, where there is only the line seen from above
@@ -82,73 +88,65 @@ function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void
   return s => { const [x, y] = at(s); bee.setAttribute('cx', String(x)); bee.setAttribute('cy', String(y)); flown.setAttribute('stroke-dasharray', `0 ${START} ${s - START} ${line.length}`); };
 }
 
-export function createDemo(texts: Texts, line: Line): Director {
-  const language = document.documentElement.lang;
+/** The flight deck and the buttons of the game, fed by the journey of the day. Under the band, a strip of its own: the hour, the speed of the clock, the other day. */
+export function createDemo(texts: Texts, line: Line, places: Place[]): Director & { view(): View } {
+  const language = document.documentElement.lang as Language;
   const whole = (v: number) => Math.round(v).toLocaleString(language);
-  const clock = new Intl.DateTimeFormat(language, { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
-  const page = document.body.appendChild(document.createElement('section'));
-  const panel = document.createElement('div');
-  const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
+  const deck = createDeck(texts, language, line, places), buttons = createButtons(texts, createCredits(texts));
+  const page = document.createElement('section'), strip = document.createElement('div');
+  const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = strip) => parent.appendChild(document.createElement(tag));
   page.id = 'demo';
-  const moveOnMap = drawMap(texts, line, page);
-  page.append(panel);
-  add('h1').textContent = t(texts, 'demo.title');
-  const state = add('p');
-  const hour = add('strong');
-  const pace = add('span');
-  const facts = add('ul');
-  const [km, speed, wind] = [0, 1, 2].map(() => add('li', facts));
-  const note = add('p');
-  const said = add('span', note);
-  const source = add('a', note);
-  const other = add('button');
+  deck.band.after(page);
+  const moveOnMap = drawMap(texts, line, page); // seen in vision mode, where there is no landscape yet
+  page.append(strip);
+  const title = add('h1'), state = add('p'), hour = add('time'), pace = add('span'), other = add('button'), said = add('p');
+  title.textContent = t(texts, 'demo.title');
   state.setAttribute('role', 'status');
-  source.href = 'https://open-meteo.com/';
-  source.target = '_blank';
-  source.rel = 'noopener';
-  source.textContent = t(texts, 'weather.source');
+  title.className = state.className = 'unseen'; // the deck says it already
 
-  let windy: boolean, day: ReturnType<typeof demoDay>, elapsed: number;
+  let windy: boolean, day: ReturnType<typeof demoDay>, elapsed: number, ahead: ReturnType<typeof forecast>;
+  /** The recorded wind ends with the day: past it, `forecast` counts on calm air. */
+  const lookAhead = () => { ahead = forecast(line, day.flight, day.weather, day.parts[2].to); };
   const start = (withWind: boolean) => {
     windy = withWind; day = demoDay(line, windy); elapsed = 0;
-    said.textContent = t(texts, windy ? 'demo.windyDay' : 'demo.calmDay'); source.hidden = !windy;
+    lookAhead();
+    said.textContent = t(texts, windy ? 'demo.windyDay' : 'demo.calmDay');
     other.textContent = t(texts, windy ? 'demo.seeCalm' : 'demo.seeWindy');
-    show(START, day.flight.t);
+    show(day.flight.t);
   };
   other.onclick = () => start(!windy);
 
-  const show = (s: number, now: number) => {
-    const { flight, weather } = day, { lon, lat, heading } = pointAt(line, s), w = weather(cellOf(lon, lat), now), flying = flight.phase === 'flying';
-    const against = headwind(w, heading), left = whole((line.length - s) / 1000);
-    const news = t(texts, flying ? 'demo.flying' : flight.phase === 'arrived' ? 'demo.arrived' : 'demo.landed', flight.phase === 'resting' ? { km: left } : {});
+  const show = (now: number) => {
+    const { flight } = day, { lon, lat, heading } = pointAt(line, flight.s), weather = day.weather(cellOf(lon, lat), flight.phase === 'flying' ? flight.t : now);
+    const reading: Reading = { serverNow: now, receivedAt: now, flight, speed: flight.phase === 'flying' ? groundSpeed(weather, heading) : 0, landsAt: ahead.landsAt };
+    const s = liveS(reading, now, line);
+    deck.show(reading, { weather, stagesLeft: ahead.stagesLeft }, now);
+    const news = t(texts, flight.phase === 'flying' ? 'demo.flying' : flight.phase === 'arrived' ? 'demo.arrived' : 'demo.landed', flight.phase === 'resting' ? { km: whole((line.length - s) / 1000) } : {});
     if (state.textContent !== news) state.textContent = news; // a screen reader says it once
-    hour.textContent = clock.format(now);
-    km.textContent = t(texts, 'demo.km', { km: whole(s / 1000), total: whole(line.length / 1000) });
-    speed.textContent = t(texts, 'demo.speed', { speed: whole(flying ? groundSpeed(w, heading) : 0) });
-    wind.textContent = windy ? t(texts, against > 0 ? 'demo.against' : 'demo.behind', { speed: whole(w.windSpeed), part: whole(Math.abs(against)) }) : t(texts, 'demo.noWind');
+    hour.textContent = clock(now, language);
+    hour.dateTime = clock(now, 'en');
     page.className = s < line.length - LAST_KILOMETRES ? 'far' : 'near';
     moveOnMap(s);
-    return w;
+    return { s, weather, speed: reading.speed };
   };
   start(true);
   keepAwake(); // a phone locks before the end of the day
 
   return {
+    view: () => buttons.view,
     next(seconds) {
       elapsed += Math.min(seconds, 1) * 1000; // a page that slept goes on where it was
       let instant = clockAt(day.parts, elapsed);
       if (!instant) { start(!windy); instant = clockAt(day.parts, 0)!; } // the other day, by itself
-      const { now, speed: factor } = instant, [{ from: began }, { from: entry }] = day.parts;
+      const { now, speed: factor } = instant, [{ from: began }, { from: entry }] = day.parts, { phase } = day.flight;
       pace.textContent = t(texts, 'demo.pace', { factor: whole(factor) });
       day.flight = advance(line, day.flight, now, day.weather).flight;
-      // `advance` flies whole minutes, two seconds of the landscape: the rest of the minute at the speed of its start.
-      const { s: from, t: since, phase } = day.flight, p = pointAt(line, from);
-      const s = phase === 'flying' ? Math.min(line.length, from + groundSpeed(day.weather(cellOf(p.lon, p.lat), since), p.heading) / 3600 * (now - since)) : from;
+      if (day.flight.phase !== phase) lookAhead();
       // Behind the map the scene waits at the first kilometre it can draw, so that its tiles are there when she comes.
       // The air of the picture follows the time of the picture, and the wind it had when she came: hours pass in a second, and the
-      // clouds would swing with each turn of the wind (choix de l'agent). The panel gives the real one.
-      const { windSpeed, windFrom } = day.weather(cellOf(p.lon, p.lat), entry);
-      return { s: Math.max(s, line.length - LAST_KILOMETRES), t: now, weather: { ...show(s, now), windSpeed, windFrom }, air: began + elapsed };
+      // clouds would swing with each turn of the wind (choix de l'agent). The deck gives the real one.
+      const { s, weather, speed } = show(now), { lon, lat } = pointAt(line, s), { windSpeed, windFrom } = day.weather(cellOf(lon, lat), entry);
+      return { s: Math.max(s, line.length - LAST_KILOMETRES), t: now, weather: { ...weather, windSpeed, windFrom }, air: began + elapsed, speed };
     },
   };
 }
