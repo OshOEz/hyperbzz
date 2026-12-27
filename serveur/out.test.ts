@@ -98,6 +98,15 @@ test('one bee out in June, her sister there under the December rain: she comes o
   const { status, body } = await game.out();
   assert.deepEqual([status, body.plateau!.outAt], [200, outAt]);
 });
+test('the way out of one hive opens nothing for another: the bee of the second waits under the rain', async () => {
+  const game = await arrived(await setup()), wet = { ...FINE, precipitation: 0.1 };
+  assert.equal((await game.out()).status, 200);
+  const { cookie } = await game.call('POST', 'hive', { body: { pseudo: 'Butineuse' } });
+  await game.call('POST', 'wake', { cookie }); game.clock.t += 3 * HOUR;
+  await game.under(wet);
+  const { status, body } = await game.call('POST', 'out', { cookie });
+  assert.deepEqual([status, body.flight.phase, body.plateau!.outAt, body.plateau!.weather.precipitation], [409, 'arrived', null, 0.1]);
+});
 test('a sky that nobody knows is not a fine one: she waits, the state offers nothing, and an open plateau stays open', async () => {
   const log = mock.method(console, 'error', () => {}), game = await arrived(await setup()), other = await arrived(await setup());
   const { outAt } = (await other.out()).body.plateau!;
