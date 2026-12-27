@@ -1,24 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
-import { pointAt, type Line } from '../../../commun/line.ts';
-import { decodeFar, decodeTile, tileKey, type Tile, type TileIndex } from '../../../commun/tile.ts';
+import { pointAt } from '../../../commun/line.ts';
 import { BUDGET } from '../budget.ts';
-import { follow, frame, origin, poseAt, rebase } from '../camera.ts';
-import { farIndex, strideAt } from '../scene/far.ts';
-import { SHADOW } from '../scene/sky.ts';
+import { farIndex } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE } from './ground.ts';
-import { ROW_STEP, rowShapes } from './crops.ts';
-import { buildTile, detailOf, meshShown, type BuiltTile, type Shape } from './index.ts';
-import { treeShapes } from './trees.ts';
+import { ROW_STEP } from './crops.ts';
+import { buildTile, type BuiltTile } from './index.ts';
+import { VIEWS, openViews } from './views.ts';
 
-const home = new URL('../../../referentiel/', import.meta.url), read = (path: string) => JSON.parse(readFileSync(new URL(path, home), 'utf8'));
-const line: Line = read('lignes/lyon-valensole/ligne.json'), index: TileIndex = read('lignes/lyon-valensole/carreaux.json');
-const tiles = new Map<string, Tile>(), built = new Map<string, BuiltTile>();
-const tileOf = (key: string) => tiles.get(key) ?? tiles.set(key, decodeTile(read(`carreaux/${key}.json`))).get(key)!;
-const builtOf = (key: string, level: 0 | 1) => built.get(`${key}/${level}`) ?? built.set(`${key}/${level}`, buildTile(tileOf(key), level)).get(`${key}/${level}`)!;
+const { line, available, tileOf, builtOf, drawn } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 
 test('same tile, same scene', () => assert.deepEqual(buildTile(tile, 0), buildTile(tile, 0)));
@@ -81,38 +72,8 @@ test('the far relief leaves its place to the tiles, and walls the hole', () => {
 
 /* ---------- the budget ---------- */
 const START = line.length - 6000, everyHundredMetres = () => Array.from({ length: 61 }, (_, i) => START + i * 100);
-const available = new Set(Object.keys(index.tiles)), far = Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`)));
-const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
-const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 1000; // drawn in every view: her body and wings; dome, clouds, pollen
-
-/** What one picture draws from `s`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. `held`: the tiles on show, when not those wanted. */
-function wanted(s: number, width: number, height: number, held?: Wanted[]): { triangles: number; calls: number } {
-  const pose = poseAt(line, s), camera = new PerspectiveCamera(60, 1, 1, 90_000), frustum = new Frustum(), ball = new Sphere();
-  rebase(pose.x, pose.y); frame(camera, width, height); follow(camera, pose, 0); camera.updateMatrixWorld();
-  frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
-  const sum = { triangles: 2 * BEE + SKY, calls: 9 };
-  const draw = ([x, y, z, r]: [number, number, number, number], dx: number, dz: number, count: number, casts: boolean) => {
-    ball.set(new Vector3(x + dx, y, z + dz), r);
-    if (frustum.intersectsSphere(ball)) { sum.triangles += count; sum.calls++; }
-    // the shadow map looks down from 69°: a square seen almost from above
-    if (casts && Math.max(Math.abs(ball.center.x - focus.x), Math.abs(ball.center.z - focus.z)) < SHADOW.reach * 1.1 + r) { sum.triangles += count; sum.calls++; }
-  };
-  const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
-  for (const { key, level } of tilesThere) {
-    const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-    for (const m of tile.meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
-    for (const i of tile.instances) { const detail = detailOf(i, eye); if (detail >= 0) draw(i.sphere, dx, dz, triangles(i.shape, detail as 0 | 1) * (i.matrices.length / 16), i.shape !== 'row'); }
-  }
-  for (const { x, y, z } of far) {
-    const away = Math.hypot(Math.max(0, Math.abs(pose.x - x - 8000) - 8000), Math.max(0, Math.abs(pose.y - y - 8000) - 8000)), top = z.reduce((a, b) => Math.max(a, b));
-    draw([8000, top / 2, -8000, Math.hypot(8000, 8000, top / 2)], x - origin.x, origin.y - y, farIndex(64, strideAt(away), (i, j) => covered.has(tileKey(Math.floor((x + i * 250) / 1000), Math.floor((y + (63 - j) * 250) / 1000)))).length / 3, false);
-  }
-  return sum;
-}
-// Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
-const VIEWS = [[390, 844], [390, 651], [844, 390], [844, 340], [1280, 800]];
-const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...VIEWS.map(([w, h]) => wanted(s, w, h)[count])));
+const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
+const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));
 
 test('the heaviest view of the six kilometres stays in budget', () => {
   const views = heaviest('triangles'); // instances count for what they draw
@@ -125,7 +86,7 @@ test('and so do its draw calls', () => {
 test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
   const PREPARED = 2000; // milliseconds from an order to its tile
   const ordered: { at: number; tile: Wanted }[] = [], stream = new TileStream<Wanted, { wanted: Wanted }>({ order: tile => ordered.push({ at: clock, tile }), raise: tile => ({ wanted: tile }), compile: async () => {}, show() {}, free() {} });
-  const most = VIEWS.map(([w, h]) => ({ view: `${w} × ${h}`, triangles: 0, calls: 0 }));
+  const most = SCREENS.map(([w, h]) => ({ view: `${w} × ${h}`, triangles: 0, calls: 0 }));
   let clock = 0, full = 0;
   for (let s = START - 200; s < line.length; s += 3.5) {
     const { x, y } = pointAt(line, Math.max(s, START)), before = [...stream.held.values()];
@@ -136,8 +97,8 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
     if (s < START) continue;
     const held = [...stream.held.values()].map(tile => tile.wanted);
     full = Math.max(full, held.filter(tile => tile.level === 0).length);
-    if (Math.round((s - START) / 3.5) % 6 === 0 || before.length !== held.length || before.some((tile, i) => tile.wanted !== held[i])) VIEWS.forEach(([w, h], i) => {
-      const { triangles, calls } = wanted(s, w, h, held);
+    if (Math.round((s - START) / 3.5) % 6 === 0 || before.length !== held.length || before.some((tile, i) => tile.wanted !== held[i])) SCREENS.forEach((screen, i) => {
+      const { triangles, calls } = drawn(s, screen, held);
       most[i].triangles = Math.max(most[i].triangles, triangles); most[i].calls = Math.max(most[i].calls, calls);
     });
   }
