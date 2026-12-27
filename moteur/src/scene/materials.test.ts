@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Color } from 'three';
+import { DAY } from '../../../commun/sun.ts';
+import { Grid } from '../../../commun/tile.ts';
+import { CALM } from '../../../commun/weather.ts';
+import { fields, floorOf, rowShapes, rows } from '../build/crops.ts';
+import { Ground, Sheet, bare, type Local } from '../build/ground.ts';
+import { canopy, treeInstances, treeShapes, type Stand } from '../build/trees.ts';
+import { U, createMaterials, setAir } from './materials.ts';
+import { seasonOf } from './season.ts';
+import { colourAt, type Point } from './shader.fake.ts';
+
+const JULY = Date.UTC(2026, 6, 1), days = (step: number) => Array.from({ length: Math.ceil(365 / step) }, (_, i) => Date.UTC(2026, 0, 1) + i * step * DAY);
+const materials = createMaterials(), flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300)));
+/** The day and the snow, in centimetres, as scene.ts sets them. A clear sky and still air: no shadow of a cloud, no wave of wind. */
+const on = (t: number, snowDepth = 0) => { const { leaves, green } = seasonOf(t, 300); setAir(t, { ...CALM, snowDepth }, 0); U.season.value.set(leaves, green); U.shade.value.z = 0; U.gustForce.value = 0; };
+/** The vertex colours of a mesh, one for each facet. */
+const facets = (color: ArrayLike<number>) => Array.from({ length: color.length / 12 }, (_, i) => Array.from({ length: 4 }, (_, k) => color[i * 12 + k] / 255));
+const field = (code: string): Local['crops'] => [{ code, axis: 0, rings: [[[100, -200], [200, -200], [200, -100], [100, -100]]] }];
+const far = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+
+test('the lavender of Valensole is the same violet every day of the year, and never under the snow', () => {
+  const sheet = new Sheet('sheet', 1000);
+  fields(flat, field('LAV'), sheet);
+  const [planted] = rows(flat, field('LAV')), colour = floorOf('LAV');
+  const lavender: [string, object, Point][] = [
+    ...facets(rowShapes()[0].getAttribute('color').array).map((color, i): [string, object, Point] => ['a row', materials.row, { color, instanceData: [...planted.data.slice(4 * i, 4 * i + 4)] }]),
+    ...facets(sheet.meshes()[0].color).map((color): [string, object, Point] => ['its floor', materials.sheet, { color, uv: [0, 1] }]),
+    ...[materials.ground, materials.far].map((material): [string, object, Point] => ['from afar', material, { color: [...colour, 1] }]),
+  ];
+  assert.ok(lavender.length > 20);
+  for (const [what, material, point] of lavender) {
+    on(JULY); const violet = colourAt(material, point);
+    assert.ok(violet[2] > 1.3 * violet[1] && violet[2] > violet[0], `${what}: ${violet}`);
+    for (const t of days(15)) for (const snow of [0, 30]) { on(t, snow); assert.ok(far(colourAt(material, point), violet) < 1e-9, `${what}, ${new Date(t).toISOString()}, ${snow} cm of snow`); }
+  }
+});
+test('the snow whitens what looks up, and not the walls', () => {
+  const point: Point = { color: [...floorOf('BTH'), 1] };
+  on(Date.UTC(2026, 0, 15), 30);
+  for (const material of [materials.ground, materials.far, materials.sheet]) assert.ok(Math.min(...colourAt(material, point)) > 0.7);
+  assert.ok(Math.min(...colourAt(materials.building, { ...point, uv: [0, -1] })) > 0.7);
+  assert.ok(Math.min(...colourAt(materials.building, { ...point, uv: [0, -1], normal: [1, 0, 0] })) < 0.3);
+});
+
+const tree = (shape: Stand['shape'], x = 500): Stand => ({ shape, x, z: -500, height: 8 });
+/** The mean colour of a crown at the instant set by `on`: as a tree, near and less near, then as the facets that stand for it beyond 250 m. */
+function crowns(stand: Stand): number[][] {
+  const [{ shape, data }] = treeInstances(flat, [stand], () => 0.5), sheet = new Sheet('ground', 1000), mean = (list: number[][]) => [0, 1, 2].map(k => list.reduce((sum, c) => sum + c[k], 0) / list.length);
+  canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand], sheet);
+  const leaves = (color: ArrayLike<number>) => facets(color).filter(([r, g, b]) => g > r && g > b); // the bark is brown
+  return [
+    ...treeShapes()[shape as Stand['shape']].map(near => mean(leaves(near.getAttribute('color').array).map(color => colourAt(materials.tree, { color, instanceData: [...data], normal: [1, 0, 0] })))),
+    mean(facets(sheet.meshes()[0].color).map(color => colourAt(materials.ground, { color, normal: [1, 0, 0] }))),
+  ];
+}
+const hue = ([r, g, b]: number[]) => [r / g, b / g];
+test('a tree has the same season near and far, and leaves without a jump of colour', () => {
+  for (const shape of ['fruit', 'broadleaf'] as const) for (const x of [500, 520, 543]) {
+    on(JULY); const summer = crowns(tree(shape, x)), apart = far(hue(summer[1]), hue(summer[2]));
+    for (const t of days(15)) {
+      on(t); const [close, there, beyond] = crowns(tree(shape, x));
+      for (const near of [close, there]) assert.ok(far(hue(near), hue(beyond)) < apart + 0.03, `${shape}, ${new Date(t).toISOString()}: ${near} / ${beyond}`);
+    }
+    on(Date.UTC(2026, 0, 15));
+    for (const [r, g] of crowns(tree(shape, x))) assert.ok(r > g, `${shape} is still green in January`);
+  }
+});
+test('a conifer keeps its colour all year long, near and far', () => {
+  on(JULY); const summer = crowns(tree('conifer'));
+  for (const t of days(15)) { on(t); crowns(tree('conifer')).forEach((colour, i) => assert.ok(far(colour, summer[i]) < 1e-9, `${new Date(t).toISOString()}: ${colour} / ${summer[i]}`)); }
+});
+test('grass pales in winter, it is not a crown: no russet, no bare twigs', () => {
+  const winter = (c: Color) => { on(Date.UTC(2026, 10, 19)); return hue(colourAt(materials.ground, { color: [...c, 1] })); };
+  for (const c of [new Color('#67b052'), bare(new Color(), 0.3, 300), floorOf('PPH')]) { // along a river, on a slope, in a meadow
+    const [red] = winter(c);
+    assert.ok(red < 1, `#${c.getHexString()}: ${red}`);
+  }
+});

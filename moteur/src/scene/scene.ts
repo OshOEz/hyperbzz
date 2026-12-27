@@ -97,7 +97,6 @@ function raise({ key, level, meshes, instances }: BuiltTile, materials: Material
     group.add(mesh);
     return mesh;
   };
-  for (const { shape, data } of instances) if (shape === 'conifer') for (let i = 3; i < data.length; i += 4) data[i] = 1; // the number the build leaves unused: an evergreen keeps its colours
   return {
     wanted: { key, level }, group,
     meshes: meshes.map(data => {

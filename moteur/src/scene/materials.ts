@@ -113,19 +113,18 @@ const snowed = (c: Vec3): Vec3 => {
 /** 1 for a green thing: leaves, meadows. */
 const leafy = (c: Vec3) => smoothstep(1, 1.25, c.g.div(max(c.r, c.b).add(1e-4)));
 /**
- * Palette lookup: the painted colour says what grows there. `crown`: 1 for what loses its leaves, 0 for grass. `luck`: from yellow to russet.
- * In July (leaves and green at 1) nothing changes.
+ * Palette lookup: `habit` says what grows there (see habitOf in build/trees.ts), the painted colour what is green in it.
+ * In July (leaves and green at 1) nothing changes, and an evergreen never does.
  */
-const grown = (c: Vec3, crown: Node<'float'>, luck: Node<'float'>): Vec3 => {
-  const green = leafy(c), autumn = mix(vec3(2.4, 1.35, 0.15), vec3(2.2, 0.62, 0.1), luck).mul(c.g), twigs = vec3(0.62, 0.5, 0.42).mul(c.g), straw = vec3(1, 0.86, 0.4).mul(c.g), turned = U.season.y.oneMinus();
-  return mix(mix(mix(c, straw, green.mul(crown.oneMinus()).mul(turned).mul(0.6)), autumn, green.mul(crown).mul(turned)), twigs, green.mul(crown).mul(U.season.x.oneMinus()));
+const grown = (c: Vec3, habit: Node<'float'>): Vec3 => {
+  const green = leafy(c), grass = green.mul(step(0.9, habit)), crown = green.mul(step(0.1, habit)).mul(step(habit, 0.9)), turned = U.season.y.oneMinus();
+  const autumn = mix(vec3(2.4, 1.35, 0.15), vec3(2.2, 0.62, 0.1), habit.sub(0.2).div(0.6)).mul(c.g), twigs = vec3(0.62, 0.5, 0.42).mul(c.g), straw = vec3(1, 0.86, 0.4).mul(c.g);
+  return mix(mix(mix(c, straw, grass.mul(turned).mul(0.6)), autumn, crown.mul(turned)), twigs, crown.mul(U.season.x.oneMinus()));
 };
-/** On the ground the crowns of far woods and the grass share one mesh: the crowns are the greenest, and those of conifers have as much blue as red. */
-const field = (c: Vec3): Vec3 => grown(c, smoothstep(0.56, 0.5, c.r.div(c.g.add(1e-4))).mul(smoothstep(0.85, 0.6, c.b.div(c.r.add(1e-4)))), float(0.5));
 
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
 export function createMaterials(): Materials {
-  const noise = noiseTexture(), paint = vertexColor().rgb, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
+  const noise = noiseTexture(), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
   // Scrolling noise, cut into patches, multiplied into the albedo.
   const cloudShadow = (c: Vec3): Vec3 => {
     const edge = mix(float(0.8), float(0.42), U.cover);
@@ -133,15 +132,15 @@ export function createMaterials(): Materials {
   };
 
   const ground = lambert();
-  ground.colorNode = cloudShadow(snowed(field(paint)));
+  ground.colorNode = cloudShadow(snowed(grown(paint, habit)));
 
   const far = lambert(), worldXZ = positionLocal.xz.add(modelPosition.xz), afar = distance(U.eye.xz, worldXZ);
-  far.colorNode = cloudShadow(snowed(field(paint)));
+  far.colorNode = cloudShadow(snowed(grown(paint, habit)));
   far.positionNode = positionLocal.sub(vec3(0, afar.mul(afar).div(14.8e6), 0)); // curve of the Earth, refraction included; 60 cm at 3 km, so the tiles do without
 
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
   const sheet = lambert(), v = uv().x, w = fwidth(v), stripe = smoothstep(0.12, 0.24, fract(v).sub(0.5).abs());
-  const crop = grown(paint, float(0), float(0));
+  const crop = grown(paint, habit);
   sheet.colorNode = cloudShadow(mix(snowed(mix(crop, color('#c98d5a'), uv().y)), snowed(crop), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
@@ -161,13 +160,13 @@ export function createMaterials(): Materials {
   row.positionNode = positionLocal.sub(vec3(0, h.mul(sink).mul(1.15), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.75).add(U.windForce.mul(0.1)))));
   row.colorNode = cloudShadow(snowed(paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.gustForce).mul(0.55).add(0.88))));
 
-  // Trees: data = (size, phase, moment of the last touch, 1 for an evergreen). The mean wind leans them, the gusts wave them. A touched tree bends and comes back (damped spring).
+  // Trees: data = (size, phase, moment of the last touch, what the season does to it). The mean wind leans them, the gusts wave them. A touched tree bends and comes back (damped spring).
   const tree = lambert(), th = positionGeometry.y, age = U.clock.sub(planted.z), shake = exp(age.mul(-1.9)).mul(sin(age.mul(13))).mul(step(0, age)).mul(step(age, 5)).mul(0.34);
   const push = gust(worldXZ).mul(U.gustForce).mul(0.24).add(U.windForce.mul(0.05)).add(sin(U.beat.z.add(planted.y).add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))),
     lean = th.mul(th).mul(planted.x);
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
-  tree.colorNode = cloudShadow(snowed(grown(paint, varying(planted.w).oneMinus(), varying(fract(planted.y.mul(7.3)))).mul(varying(shake).abs().mul(2).add(1))));
+  tree.colorNode = cloudShadow(snowed(grown(paint, varying(planted.w)).mul(varying(shake).abs().mul(2).add(1))));
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');

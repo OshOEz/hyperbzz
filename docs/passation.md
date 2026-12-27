@@ -409,6 +409,7 @@ couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La
 |---|---|
 | `commun/snow.ts` | La neige au sol, heure par heure : ce qui tombe s'ajoute, la chaleur et la pluie l'enlèvent |
 | `moteur/src/scene/season.ts` | La table des feuillages, par jour et par altitude |
+| `moteur/src/scene/materials.test.ts`, `scene.test.ts` | Ce que les shaders donnent vraiment : la lavande violette chaque jour et sous la neige, les conifères, un arbre de près et de loin ; et la vraie scène, sans carte graphique |
 | `moteur/src/scene/precipitation.ts` | Pluie et neige, en particle system |
 | `moteur/src/scene/materials.ts`, `sky.ts` | Le reste : `setAir` lit la météo d'un instant, les matériaux et le ciel s'en servent |
 
@@ -420,7 +421,7 @@ couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La
   Sous un ciel clair, rien de plus n'est dessiné.
 - **La mesure, avant et après**, au même endroit (`?page=mesure&depart=4500`, 390 × 844, deux passages) : image médiane de 300 ms avant,
   300 ms après sous un ciel clair, 317 ms sous l'orage ou la neige ; la plus longue passe de 450 à 467 ms. C'est un rendu logiciel, en
-  WebGL 2 : il donne l'écart, environ 5 %, pas la cadence d'un téléphone. **Les seuils du lot 4 sous la pluie restent à vérifier
+  WebGL 2, où l'écart vaut un seul pas de 16,7 ms : un ordre de grandeur, pas une mesure, et pas la cadence d'un téléphone. **Les seuils du lot 4 sous la pluie restent à vérifier
   sur l'iPhone**, avec `?page=mesure&ciel=orage`.
 
 Choix de l'agent, à corriger au besoin :
@@ -431,7 +432,8 @@ Choix de l'agent, à corriger au besoin :
 - un éclair est une lueur lente (0,8 s de montée, 2,4 s de descente), toutes les 8 à 20 secondes, et jamais si le système demande
   moins d'animations ; la pluie et la neige, elles, tombent quand même ;
 - dans la vue tunnel, rien ne tombe : le tube l'abrite. Dans le paysage vu à travers le tube, il pleut dehors seulement ;
-- la saison reconnaît les plantes à leur couleur peinte ; les arbres dénudés gardent leur volume, couleur de branches ;
+- la construction du carreau dit de chaque arbre s'il est persistant ou caduc (`habitOf` dans `moteur/src/build/trees.ts`), le même de près
+  et de loin ; l'herbe pâlit seulement. Les arbres dénudés gardent leur volume, couleur de branches ;
 - deux fenêtres sur cinq s'allument au coucher du soleil, dans les trois carreaux complets seulement.
 
 Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
