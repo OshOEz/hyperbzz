@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { request as open } from 'node:http';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
-import { createHttp, networkOf } from './http.ts';
+import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
 import { openStore } from './store.ts';
 import { recorded } from './weather.ts';
@@ -37,6 +37,7 @@ async function setup(file = ':memory:', options: { front?: string } = {}) {
   };
   return { clock, store, world, server, port, call };
 }
+const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', '192.0.2.0/24,198.51.100.0/24', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
 test('a hive is created, and its cookie opens it', async () => {
@@ -138,6 +139,38 @@ test('the header is ignored without a trusted front, or from anybody else', asyn
   assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/); // without its address
   log.mock.restore();
 });
+test('a front is one address, or a range; anything else is nobody', () => {
+  const trusted = (front: string, address: string) => frontOf(front)!(address);
+  for (const [front, inside, outside] of [
+    ['192.0.2.7', ['192.0.2.7'], ['192.0.2.8', '::ffff:192.0.2.7', '']],
+    ['192.0.2.64/26', ['192.0.2.64', '192.0.2.127'], ['192.0.2.63', '192.0.2.128', '2001:db8::1', '', 'x']],
+    ['192.0.2.7/32', ['192.0.2.7'], ['192.0.2.6', '192.0.2.8']],
+    ['2001:db8:0:8::/61', ['2001:db8:0:8::1', '2001:DB8:0:f:ffff::'], ['2001:db8:0:7:ffff::', '2001:db8:0:10::', '192.0.2.7', '']],
+  ] as const) {
+    for (const address of inside) assert.equal(trusted(front, address), true, `${front} ${address}`);
+    for (const address of outside) assert.equal(trusted(front, address), false, `${front} ${address}`);
+  }
+  for (const front of MALFORMED) assert.equal(frontOf(front), null, front);
+});
+test('behind a range, the header is read from inside it, and ignored from outside', async () => {
+  const log = mock.method(console, 'error', () => {}), { call, port } = await setup(':memory:', { front: '127.0.0.2/31' });
+  const guess = async (localAddress: string, from: string) => {
+    const [response] = await once(open({ port, host: '127.0.0.1', localAddress, method: 'POST', path: '/api/session', headers: { ...JSON_TYPE, 'X-Forwarded-For': from } }).end(JSON.stringify(wrong(1))), 'response');
+    response.resume();
+    return response.statusCode;
+  };
+  for (let i = 0; i < 10; i++) assert.equal(await guess(`127.0.0.${2 + i % 2}`, `198.51.100.${i}, 203.0.113.7`), 401);
+  assert.deepEqual([await guess('127.0.0.2', '203.0.113.7'), await guess('127.0.0.3', '203.0.113.8')], [429, 401]);
+  await call('GET /api/state');
+  assert.equal(log.mock.callCount(), 0); // 127.0.0.1 is the health check of the container: nothing to say
+  for (let i = 0; i < 10; i++) assert.equal(await guess('127.0.0.4', `203.0.113.${100 + i}`), 401);
+  assert.deepEqual([await guess('127.0.0.4', '203.0.113.200'), await guess('127.0.0.2', '203.0.113.100')], [429, 401]); // a forged address counts for nobody else
+  for (let i = 0; i < 10; i++) assert.equal(await guess('127.0.0.1', `203.0.113.${100 + i}`), 401); // nor is the health check's address trusted
+  assert.equal(await guess('127.0.0.1', '203.0.113.200'), 429);
+  assert.equal(log.mock.callCount(), 1);
+  assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/);
+  log.mock.restore();
+});
 test('only small JSON gets in', async () => {
   const { call, port } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
   assert.equal(await status('{"pseudo":"Miellette"}', 'text/plain'), 415);
@@ -223,6 +256,18 @@ test('the server refuses to start without a pepper, or with the settings of a tr
   store.close();
   const other = start({ HYPERBZZ_PEPPER, HYPERBZZ_DB: database });
   assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
-  for (const HYPERBZZ_FRONT of ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.0/8']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
+  for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
+  for (const HYPERBZZ_HOST of ['jeu.example', 'localhost', '0.0.0.0:8787', '0.0.0.0/0']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_HOST }), /HYPERBZZ_HOST/);
   for (const HYPERBZZ_SPEED of ['fast', '0', '-1']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SCENARIO, HYPERBZZ_SPEED }), /HYPERBZZ_SPEED/);
+});
+test('the server listens on this machine alone, unless HYPERBZZ_HOST says otherwise', async () => {
+  for (const [HYPERBZZ_HOST, address] of [['', '127.0.0.1'], ['0.0.0.0', '0.0.0.0']]) {
+    const server = spawn(process.execPath, [join(import.meta.dirname, 'main.ts')], { env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_DB: join(folder, 'listens.sqlite'), HYPERBZZ_PORT: '0', HYPERBZZ_FRONT: '192.0.2.0/24', HYPERBZZ_HOST } });
+    let said = '';
+    for await (const chunk of server.stdout) { said += chunk; if (said.includes('listens on')) break; }
+    server.kill();
+    if (server.exitCode === null && server.signalCode === null) await once(server, 'exit');
+    assert.match(said, /those that 192\.0\.2\.0\/24 gives/);
+    assert.ok(said.includes(`"address":"${address}"`), said);
+  }
 });
