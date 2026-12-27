@@ -29,7 +29,8 @@ const ASLEEP = 2000;
 
 /** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
  * milliseconds. A long interval after a short one, or after a sleep, is a stop, and capped. Two long ones are taken for a slow machine, whose
- * tiles the cap would starve: two stops in a row raise it too, to half their milliseconds. */
+ * tiles the cap would starve: two stops in a row raise it too, to half their milliseconds. A machine that takes `ASLEEP` or more for every
+ * picture is not told from a sleep: it stays at the cap. */
 export const castersAt = (since: number, before: number): number => Math.ceil(Math.min(CASTERS * since, Math.max(CAP, before < ASLEEP ? CASTERS * before : 0)));
 
 /** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
