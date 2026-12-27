@@ -5,8 +5,8 @@
 import { Quaternion, Vector3 } from 'three';
 import type { BodyPose, RigInfo, Triple } from './rig.ts';
 
-/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. */
-type Wish = { speed: number; wind: number; roll: number; info: RigInfo };
+/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. `board`: she stands on one. */
+type Wish = { speed: number; wind: number; roll: number; info: RigInfo; board?: boolean };
 
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
 const turn = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
@@ -25,8 +25,8 @@ type Standing = BodyPose & { torso: Triple; head: Triple };
 /** Uneven gusts from three sines whose periods never line up. Range about -1..1. */
 const gust = (t: number, seed = 0) => (Math.sin(1.3 * t + seed) + Math.sin(2.9 * t + 2 * seed) * 0.6 + Math.sin(5.3 * t + 3 * seed) * 0.4) / 2;
 
-function flight(t: number, { speed, wind, roll }: Wish): Flying {
-  const pitch = mix(0.3, 1.15, speed) + 0.05 * Math.sin(1.7 * t);
+function flight(t: number, { speed, wind, roll, board }: Wish): Flying {
+  const pitch = mix(0.3, 1.15, speed) + 0.05 * Math.sin(1.7 * t), stance = board ? 0.65 : 0; // on a board she stands three quarters on, her left foot ahead, and looks where she goes
   const shake = mix(0.05, 0.13, speed) + 0.08 * wind, rate = mix(4, 11, speed);
   // Drag pulls backwards, weight pulls down; both are brought into the leaning body's axes.
   const drag = mix(0.25, 1, speed), weight = mix(1, 0.35, speed);
@@ -36,21 +36,24 @@ function flight(t: number, { speed, wind, roll }: Wish): Flying {
     [side * (0.62 - 0.12 * speed) + 0.4 * wave(phase), down * 0.8 + wave(phase), back * 0.8 - 0.15],
     [side * (0.35 - 0.1 * speed) + 0.6 * wave(phase + 0.9), down + 1.3 * wave(phase + 0.9), back - 0.2],
   ];
-  // The thighs stop before they reach the abdomen, the shins trail further.
-  const leg = (side: number, phase: number): Triple[] => [
+  // On a board, her legs hold still under her and her soles stay flat on it. Otherwise the thighs stop before they reach the abdomen, the shins trail further.
+  const leg = (side: number, phase: number): Triple[] => board ? [[side * 0.22, -1, 0.3 + side * 0.5], [side * 0.14, -1, 0.26 + side * 0.3], [side * 0.1, 0.35, 1]] : [
     [side * 0.2, -1, Math.max(back * 0.5, -0.45) + wave(phase)],
     [side * 0.12, -1, Math.max(back, -0.6) - 0.35 + 1.4 * wave(phase + 0.9)],
     [side * 0.1, -0.75, 0.55 + 1.2 * wave(phase + 1.7)],
   ];
+  const tilt = turn(Y, roll * 0.5).multiply(turn(Z, -roll)).multiply(turn(Y, -stance)).multiply(turn(X, pitch)), level = tilt.clone().invert();
+  // On a board, her right arm stays out whichever way she leans, for balance: what it holds stays level, and would otherwise go through it.
+  const out = (x: number, y: number, z: number): Triple => new Vector3(x, y + 0.5 * wave(2.1), z).applyQuaternion(level).toArray();
   return {
     height: 0.34 + 0.02 * Math.sin(2.1 * t),
-    tilt: turn(Y, roll * 0.5).multiply(turn(Z, -roll)).multiply(turn(X, pitch)),
+    tilt,
     torso: [0.06 * Math.sin(1.7 * t + 0.6), 0, 0.04 * wind * gust(t)],
-    head: [-0.62 * pitch, 0.35 * roll, 0.25 * roll],
+    head: [-0.62 * pitch, 0.35 * roll + stance, 0.25 * roll],
     // The abdomen trails too, but never folds down between the legs.
     tail: [[0.06 * wind * gust(t, 4), -0.25 * Math.cos(pitch) - Math.sin(pitch) + 0.06 * Math.sin(rate * 0.5 * t), Math.min(-0.55, 0.25 * Math.sin(pitch) - Math.cos(pitch))]],
     antennaL: [-0.5 * speed + 0.12 * Math.sin(rate * t), 0, 0], antennaR: [-0.5 * speed + 0.12 * Math.sin(rate * t + 1), 0, 0],
-    armL: arm(1, 0), armR: arm(-1, 2.1), legL: leg(1, 1), legR: leg(-1, 3.6),
+    armL: arm(1, 0), armR: board ? [out(-0.95, -0.7, -0.2), out(-0.95, -0.55, -0.3)] : arm(-1, 2.1), legL: leg(1, 1), legR: leg(-1, 3.6),
     flap: 1,
   };
 }
@@ -95,9 +98,9 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
     fade: 0.7,
     at(t, wish) {
       const { roll } = wish, pose = flight(t, wish);
-      // The arm outside the turn opens, the legs swing outwards.
-      for (const [arm, side] of [[pose.armL, 1], [pose.armR, -1]] as const) { arm[0][0] += side * 0.5 * Math.abs(roll) + 0.2 * roll; arm[1][0] += side * 0.4 * Math.abs(roll) + 0.3 * roll; }
-      for (const leg of [pose.legL, pose.legR]) { leg[0][0] += 0.2 * roll; leg[1][0] += 0.45 * roll; }
+      // The arm outside the turn opens, the legs swing outwards. A board holds her legs, and her right arm stays out.
+      for (const [arm, side] of [[pose.armL, 1], [pose.armR, -1]] as const) if (!wish.board || side > 0) { arm[0][0] += side * 0.5 * Math.abs(roll) + 0.2 * roll; arm[1][0] += side * 0.4 * Math.abs(roll) + 0.3 * roll; }
+      if (!wish.board) for (const leg of [pose.legL, pose.legR]) { leg[0][0] += 0.2 * roll; leg[1][0] += 0.45 * roll; }
       return pose;
     },
   },
