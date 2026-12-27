@@ -98,7 +98,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     if (written || lineVersion !== line.version) return written; // her metres are those of another line
     const stage = stagesOf({ ...await held.journey(id), finds: await held.finds(hive, id) })[n - 1];
     if (!stage?.end) return null;
-    const { t } = stage.end, sheet = writeSheet(line, places, n, stage.samples, stage.finds, cell => weather.before(cell, t));
+    const { t } = stage.end, sheet = writeSheet(line, places, villages, n, stage.samples, stage.finds, cell => weather.before(cell, t));
     await held.saveSheet(id, sheet);
     return sheet;
   }
@@ -192,7 +192,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       await ready(hive);
       return store.withHive(hive, async held => {
         const t = now(), { id: bee } = await catchUp(held, hive, t);
-        return writeLog(places, stagesOf({ ...await held.journey(bee), finds: await held.finds(hive, bee) }), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+        return writeLog(places, villages, stagesOf({ ...await held.journey(bee), finds: await held.finds(hive, bee) }), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
       });
     },
     async sheet(hive, stage) {
