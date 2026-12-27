@@ -42,7 +42,6 @@ export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number
 
 // Radians above her, and radians for a pixel of the drag: those of the first trials (E1). At 5.2 m from her the view touches nothing: the line passes 5.5 m over the highest thing within 10 m of it.
 const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
-export type Orbit = ReturnType<typeof createOrbit>;
 /** The view that the player turns around her with a drag. It stays as he left it until it is centred. `calm`: he asked for less motion, so it comes back at once. */
 export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
   let held: Aim | undefined;
