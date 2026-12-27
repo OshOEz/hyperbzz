@@ -21,7 +21,8 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : les villes, puis un point tous les 1,5 km environ, au plus bas des vallées | RGE ALTI ; chefs-lieux d'ADMIN EXPRESS |
 | `ligne.json` | Un point tous les 100 m : position, cap, altitude de vol | RGE ALTI, MNH LiDAR HD |
 | `lieux.json` | Communes, eau, dénivelé par kilomètre, bâtiments hauts ou remarquables | ADMIN EXPRESS, BD TOPO, RGE ALTI |
-| `carreaux.json` | La liste des carreaux qui existent le long de la ligne, avec l'empreinte de chaque fichier | Aucune |
+| `carreaux.json` | La liste des carreaux qui existent le long de la ligne et sur le plateau, avec l'empreinte de chaque fichier | Aucune |
+| `plateau.json` | Le terrain du vol libre : son centre et sa taille, et la Sortie, au bout de la ligne, tournée vers la parcelle de lavande la plus proche. `heading` depuis le nord géographique. Fait par `make.py plateau` | `ligne.json` ; RPG |
 | `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
 
 Éditions le long de la ligne :
@@ -52,6 +53,11 @@ Transformations :
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py carreaux lyon-valensole` : 1 028 carreaux, tous ceux à
 moins de 1 km de la ligne, et 179 carrés lointains, à moins de 48 km.
+
+Le plateau, où elle vole librement, fait 5 × 5 carreaux autour du bout de la ligne : 12 existaient, 13 ont été ajoutés le
+2026-12-27 par `python3 fabrique/make.py plateau lyon-valensole` (0,6 Mo). Aucun trou de LiDAR dans les 25. Pour ces 13 :
+RGE ALTI, 04, le 2024-02-02 ; MNH LiDAR HD, le 2025-04-02 ; BD TOPO et RPG, comme ci-dessous.
+
 Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, le LiDAR HD par dalle de
 1 km. Le format est décrit en tête de `fabrique/tile.py` et de `fabrique/far.py`.
 

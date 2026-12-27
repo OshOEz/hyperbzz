@@ -10,6 +10,11 @@ def lambert93(lon, lat):
     return xs + r * math.sin(g), ys - r * math.cos(g)
 
 
+def convergence(x, y):
+    """Degrees from Lambert-93 north to true north: heading on the grid = true heading - this. The same as in commun/line.ts."""
+    return math.degrees(math.atan2(x - 700000, 12655612.050 - y))
+
+
 def clip_ring(ring, w, h):
     """Sutherland-Hodgman against the rectangle (0, 0, w, h). The ring is open: its first point is not repeated."""
     for axis, limit, sign in ((0, 0, 1), (0, w, -1), (1, 0, 1), (1, h, -1)):

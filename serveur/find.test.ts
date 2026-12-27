@@ -266,20 +266,21 @@ test('an object found by one bee stays with the hive when her sister leaves', as
 
 test('the file of the server before this one is brought up to date, with a copy, and keeps everything', async () => {
   const file = join(folder, 'before.sqlite'), before = new DatabaseSync(file), log = mock.method(console, 'log', () => {}), sheet = { title: { stage: 1, from: 'Lyon', to: 'Vienne' }, finds: [], moments: [] };
-  before.exec(`${VERSIONS[0]}; ${VERSIONS[1]}; PRAGMA user_version = 2`); // as the server in place left it
-  before.exec("INSERT INTO hive VALUES (1, 'hash', 'Miellette'), (2, 'other', 'Autre'); INSERT INTO bee VALUES (1, 1, 1, 1, 'arrived', 232000, 5, 1, 1, NULL, 100), (2, 1, 2, 1, 'resting', 0, 7, 0, NULL, NULL, 100), (3, 2, 1, 1, 'flying', 900, 9, 1, 8, NULL, 100)");
+  before.exec(`${VERSIONS.slice(0, 3).join(';')}; PRAGMA user_version = 3`); // as the server in place left it
+  before.exec("INSERT INTO hive VALUES (1, 'hash', 'Miellette'), (2, 'other', 'Autre'); INSERT INTO bee VALUES (1, 1, 1, 1, 'arrived', 232000, 5, 1, 1, NULL, 100, 6), (2, 1, 2, 1, 'resting', 0, 7, 0, NULL, NULL, 100, NULL), (3, 2, 1, 1, 'flying', 900, 9, 1, 8, NULL, 100, NULL)");
   before.prepare('INSERT INTO sample VALUES (1, 1, 0, 25, ?)').run(JSON.stringify(CALM));
   before.prepare('INSERT INTO stage VALUES (1, 1, ?)').run(JSON.stringify(sheet));
   before.close();
   const store = openStore(file);
   log.mock.restore();
-  assert.ok(existsSync(join(folder, 'sauvegardes', `hyperbzz-avant-migration-2-vers-${VERSIONS.length}.sqlite`)));
+  assert.ok(existsSync(join(folder, 'sauvegardes', `hyperbzz-avant-migration-3-vers-${VERSIONS.length}.sqlite`)));
   const { id, sister, flight, outfit, draws } = store.bee(store.hiveOf('hash')!);
   assert.deepEqual([id, sister, flight.t, outfit, draws, store.finds(1)], [2, 2, 7, [], FRESH, []]);
+  assert.deepEqual(store.arrived(1), { id: 1, sister: 1, outAt: 6 }); // the first way out of the hive
   assert.deepEqual([store.sheet(1, 1), store.samples(1).length, store.bee(2).flight.s], [sheet, 1, 900]);
   store.close();
   const raw = new DatabaseSync(file);
-  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: 3 });
+  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: 4 });
   raw.close();
 });
 

@@ -143,6 +143,10 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
       if (refusal) throw new Refused(refusal === 'not-owned' ? 403 : 400, refusal);
       return { status: 204 };
     }],
+    ['POST /api/out', async request => {
+      const { out, state } = await world.out(player(request).hive);
+      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
+    }],
   ]);
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);

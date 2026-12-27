@@ -26,6 +26,8 @@ export const VERSIONS = [`
 `, `
   CREATE TABLE stage (bee INTEGER NOT NULL REFERENCES bee, stage INTEGER NOT NULL, sheet TEXT NOT NULL, PRIMARY KEY (bee, stage)) STRICT, WITHOUT ROWID;
 `, `
+  ALTER TABLE bee ADD COLUMN out_at INTEGER;
+`, `
   ALTER TABLE hive ADD COLUMN outfit TEXT NOT NULL DEFAULT '[]';
   ALTER TABLE bee ADD COLUMN draws TEXT;
   CREATE TABLE encounter (id INTEGER PRIMARY KEY, bee INTEGER NOT NULL REFERENCES bee, t INTEGER NOT NULL, kind TEXT NOT NULL, item TEXT, spot TEXT) STRICT;
@@ -81,6 +83,8 @@ export function openStore(file: string, versions = VERSIONS) {
     flying: db.prepare("SELECT hive FROM bee WHERE phase = 'flying'"),
     linesFlown: db.prepare("SELECT DISTINCT line_version FROM bee WHERE phase <> 'arrived' ORDER BY line_version"),
     fly: db.prepare('UPDATE bee SET phase = ?, s = ?, t = ?, stage = ?, woken_at = ?, landing = ?, energy = ? WHERE id = ?'),
+    arrived: db.prepare("SELECT id, sister, (SELECT min(out_at) FROM bee AS any_bee WHERE any_bee.hive = bee.hive) AS outAt FROM bee WHERE hive = ? AND phase = 'arrived' ORDER BY sister DESC LIMIT 1"),
+    goOut: db.prepare('UPDATE bee SET out_at = ? WHERE id = ? AND out_at IS NULL'),
     addSample: db.prepare('INSERT INTO sample (bee, t, s, speed, weather) VALUES (?, ?, ?, ?, ?)'),
     samples: db.prepare('SELECT t, s, speed, weather FROM sample WHERE bee = ? ORDER BY t'),
     addEvent: db.prepare('INSERT INTO event (bee, t, kind, s) VALUES (?, ?, ?, ?)'),
@@ -159,6 +163,10 @@ export function openStore(file: string, versions = VERSIONS) {
     /** All that the hive found, or one of its bees, the oldest first. */
     finds: (hive: number, only?: number): Find[] => sql.finds.all(hive).filter(({ bee }) => !only || bee === only).map(({ bee, ...row }) => ({ ...row, weather: JSON.parse(row.weather as string) }) as Find),
     wear: (hive: number, items: string[]): void => { sql.wear.run(JSON.stringify(items), hive); },
+    /** The last bee of a hive that reached the end of the line, null before the first one. `outAt`: when a bee of the hive first came out of the tube, she or a sister before her. */
+    arrived: (hive: number): { id: number; sister: number; outAt: number | null } | null => { const row = sql.arrived.get(hive); return row ? { ...row } as { id: number; sister: number; outAt: number | null } : null; },
+    /** Her first way out. The later ones change nothing. */
+    goOut: (bee: number, t: number): void => { sql.goOut.run(t, bee); },
     tookOffAt: (bee: number): number | null => (sql.tookOffAt.get(bee) as { t: number | null }).t,
     /** Replaces what was known of the cell. */
     saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },
