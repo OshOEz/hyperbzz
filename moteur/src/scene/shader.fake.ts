@@ -1,9 +1,9 @@
 // For the tests: works out what a colour node of a material gives, on the processor and for one point. It throws on any node it does not know.
-import { normalWorldGeometry } from 'three/tsl';
-import type { Node } from 'three/webgpu';
+import { normalWorldGeometry, positionWorld } from 'three/tsl';
+import type { DataTexture, Node } from 'three/webgpu';
 
-/** The point: its vertex attributes by name, the four numbers of its instance, and its normal in world axes. */
-export type Point = { color: number[]; uv?: number[]; instanceData?: number[]; normal?: number[] };
+/** The point: its vertex attributes by name, the four numbers of its instance, and its normal in world axes. `position`: where it stands, for textures that are really read. */
+export type Point = { position?: number[]; color: number[]; uv?: number[]; instanceData?: number[]; normal?: number[] };
 type Any = Record<string, any>;
 const typeOf = (node: Any): string => (node.constructor as Any).type;
 
@@ -17,13 +17,18 @@ const MATHS: Record<string, (...v: number[][]) => number[]> = {
 };
 const numbers = (v: any): number[] => (typeof v === 'number' ? [v] : v.isColor ? [v.r, v.g, v.b] : v.toArray());
 
-/** Textures give a middling grey, and everything stands at the origin. */
+/** The texel under a point of a texture that repeats. */
+function texel(map: DataTexture, [u, v]: number[]): number[] {
+  const { data, width, height } = map.image, at = (x: number, size: number) => Math.floor((x - Math.floor(x)) * size) % size, i = (at(v, height) * width + at(u, width)) * 4;
+  return [...(data as Uint8Array).subarray(i, i + 4)].map(byte => byte / 255);
+}
+/** Without a position, textures give a middling grey and everything stands at the origin. */
 export function colourAt(material: object, point: Point): number[] {
-  const known = new Map<unknown, number[]>([[normalWorldGeometry, point.normal ?? [0, 1, 0]]]);
-  const given: Record<string, number[] | undefined> = { color: point.color, uv: point.uv ?? [0, 0], instanceData: point.instanceData, position: [0, 0, 0] };
+  const known = new Map<unknown, number[]>([[normalWorldGeometry, point.normal ?? [0, 1, 0]], [positionWorld, point.position ?? [0, 0, 0]]]);
+  const given: Record<string, number[] | undefined> = { color: point.color, uv: point.uv ?? [0, 0], instanceData: point.instanceData, position: point.position ?? [0, 0, 0] };
   const work = (node: Any): number[] => {
     if (node.isConstNode || (node.isUniformNode && !node.isTextureNode)) return numbers(node.value);
-    if (node.isTextureNode) return [0.5, 0.5, 0.5, 0.5];
+    if (node.isTextureNode) return point.position ? texel(node.value, of(node.uvNode)) : [0.5, 0.5, 0.5, 0.5];
     if (node.isOperatorNode) return OPERATORS[node.op](of(node.aNode), of(node.bNode));
     if (node.isMathNode) return MATHS[node.method](...[node.aNode, node.bNode, node.cNode].filter(Boolean).map(of));
     if (node.isSplitNode) { const v = of(node.node); return [...node.components as string].map(c => v['xyzw'.indexOf(c) >= 0 ? 'xyzw'.indexOf(c) : 'rgba'.indexOf(c)]); }

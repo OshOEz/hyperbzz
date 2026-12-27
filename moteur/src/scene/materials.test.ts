@@ -47,6 +47,27 @@ test(`${look}: the snow whitens what looks up, and not the walls`, () => {
   assert.ok(Math.min(...colourAt(materials.building, { ...point, uv: [0, -1], normal: [1, 0, 0] })) < 0.3);
 });
 
+test(`${look}: the darkest and the lightest grain change neither the violet nor what the snow covers`, () => {
+  const violet = [...floorOf('LAV'), 1], colours = [floorOf('BTH'), floorOf('PPH'), new Color('#67b052')].map(c => [...c, 1]);
+  let dark = 1, light = 0;
+  U.sunDir.value.set(0.8, 0.42, 0.42); // low: the relief of the grain is at its strongest
+  on(Date.UTC(2026, 0, 15), 30);
+  for (let i = 0; i < 3000; i++) {
+    const position = [(i * 0.6180339887 * 997) % 1000, 300, -((i * 0.7548776662 * 991) % 1000)], onRow = [position[0] / 1000 - 0.5, (i % 97) / 97, (i % 2) - 0.5], instanceData = [1, 1, 1, i / 3000];
+    for (const color of colours) for (const [what, material, point] of [
+      ['ground', materials.ground, { color, position }], ['field', materials.sheet, { color, position, uv: [i / 7, 1] }], ['row', materials.row, { color, position: onRow, instanceData }],
+    ] as const) assert.ok(Math.min(...colourAt(material, point as unknown as Point)) > 0.7, `${what} under the snow, at ${position}: ${colourAt(material, point as unknown as Point)}`);
+    for (const [what, material, point] of [
+      ['ground', materials.ground, { color: violet, position }], ['field', materials.sheet, { color: violet, position, uv: [0, 1] }], ['row', materials.row, { color: violet, position: onRow, instanceData }],
+    ] as const) {
+      const [r, g, b] = colourAt(material, point as unknown as Point);
+      assert.ok(g > 0 && b > 1.3 * g && b > r, `${what} of lavender, at ${position}: ${[r, g, b]}`);
+      if (what === 'ground') { dark = Math.min(dark, b); light = Math.max(light, b); }
+    }
+  }
+  if (look === 'realistic') assert.ok(light > 8 * dark, `the grain was hardly met: ${dark} to ${light}`);
+});
+
 const tree = (shape: Stand['shape'], x = 500): Stand => ({ shape, x, z: -500, height: 8 });
 /** The mean colour of a crown at the instant set by `on`: as a tree, near and less near, then as the facets that stand for it beyond 250 m. */
 function crowns(stand: Stand): number[][] {

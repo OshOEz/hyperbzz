@@ -51,6 +51,8 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   /** Calmer than the paint of the facets. */
   const calm = (c: Vec3, keep = 0.7): Vec3 => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, keep);
   const grain = (q: Vec2): Vec4 => texture(grains, q).mul(2);
+  /** A grain is never black: the snow and the violet are read from the hue under it (materials.ts), and black has none. */
+  const lit = <T extends Float | Vec4>(g: T): T => max(g as Float, 0.05) as unknown as T;
   // Patterns of the ground follow the metres of the tile, where the floating origin has no part. Each one repeats over a divisor of 1 km, so
   // it goes on in the next tile, and over the 30 km of the lattice too.
   const here = positionLocal.xz, turned = vec2(here.x.mul(0.8).sub(here.y.mul(0.6)), here.x.mul(0.6).add(here.y.mul(0.8)));
@@ -62,7 +64,7 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   /** Two scales of one grain, the second one turned, or the eye would see it repeat; and its relief, lit from the side of the sun. */
   const strewn = (() => {
     const fine = grain(here.div(2.5)), coarse = grain(turned.div(10)), behind = grain(here.div(2.5).add(sunDir.xz.mul(0.008)));
-    return fine.mul(0.6).add(coarse.mul(0.4)).add(fine.sub(behind).mul(0.5));
+    return lit(fine.mul(0.6).add(coarse.mul(0.4)).add(fine.sub(behind).mul(0.5)));
   })();
   const floorOf = (c: Vec3, bare: number): Vec3 => {
     const plant = grows(c), flower = violet(c), thin = smoothstep(0.45, 0.8, clump).mul(plant).mul(flower.oneMinus()).mul(bare);
@@ -71,7 +73,7 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
 
   /* ----- plants: the grain is carried by the shape, so that the wind takes it along ----- */
   const p = positionGeometry, own = varying(fract(planted.w.mul(97.3)));
-  const rowGrain = texture(grains, vec2(p.x.mul(SEGMENT / 1.2).add(own), p.y.mul(0.95).add(step(0, p.z).mul(0.37)).add(own.mul(3)))).a.mul(2);
+  const rowGrain = lit(grain(vec2(p.x.mul(SEGMENT / 1.2).add(own), p.y.mul(0.95).add(step(0, p.z).mul(0.37)).add(own.mul(3)))).a);
   // Trees: the shape at its size and turned as its instance is, in metres from the foot; each facet takes the plane it faces.
   const turn = planted.y, size = planted.x, stood = varying(vec3(p.x.mul(cos(turn)).add(p.z.mul(sin(turn))), p.y, p.z.mul(cos(turn)).sub(p.x.mul(sin(turn)))).mul(size)), faces = facet.abs();
   const plane = mix(mix(stood.xy, stood.zy, step(faces.z, faces.x)), stood.xz, step(max(faces.x, faces.z), faces.y));
