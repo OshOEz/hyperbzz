@@ -7,9 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fabrique import far, tile
-from fabrique.geometry import convergence, long_axis, spans
+from fabrique.geometry import area, convergence, long_axis, spans
 from fabrique import make
-from fabrique.make import make_ground, make_plateau, make_tiles, read_tiles, versions
+from fabrique.make import make_ground, make_plateau, make_relief, make_tiles, read_tiles, versions
 
 KM = 1000
 # rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
@@ -186,6 +186,46 @@ class Far(unittest.TestCase):
         short = {**doc["relief"], "z": doc["relief"]["z"][:-65]}
         self.assertEqual(far.check({**doc, "relief": short}), ["relief: 64 rows for a step of 250 m"])
         self.assertIn("unreadable", far.check({"format": "hyperbzz-far/1"})[0])
+
+
+class Contours(unittest.TestCase):
+    CONE = {(x, y): 1000 - 50 * math.hypot(x - 20, y - 20) for x in range(41) for y in range(41)}  # 400 m high 12 km from its top
+
+    def points(self, line):
+        """In kilometres."""
+        x, y, *steps = line[1:]
+        out = [(x / 10, y / 10)]
+        for dx, dy in zip(steps[::2], steps[1::2], strict=True):
+            out.append((out[-1][0] + dx / 10, out[-1][1] + dy / 10))
+        return out
+
+    def test_a_hill_has_one_closed_ring_with_its_top_on_the_right(self):
+        found = far.contours(self.CONE, [400, 2000])
+        self.assertEqual([line[0] for line in found], [400])
+        ring = self.points(found[0])
+        for a, b in zip(ring[0], ring[-1]):
+            self.assertAlmostEqual(a, b)
+        self.assertTrue(all(abs(math.dist(p, (20, 20)) - 12) < 0.2 for p in ring))
+        self.assertAlmostEqual(area(ring), -math.pi * 12 ** 2, delta=20)  # clockwise
+
+    def test_a_line_that_leaves_the_known_ground_stays_open_and_a_short_one_is_left_out(self):
+        west = {(x, y): z for (x, y), z in self.CONE.items() if x <= 20}
+        [half] = far.contours(west, [400])
+        self.assertEqual(sorted(p[0] for p in self.points(half))[-2:], [20, 20])
+        self.assertEqual(far.contours(self.CONE, [960]), [])  # a ring 5 km long
+
+    def test_smoothed_heights_are_named_in_kilometres_and_shared_by_neighbours(self):
+        tiles, away = world(ground=lambda x, y: (x - 928000) / 100)
+        with tiles, away:
+            heights = far.smooth([far.build(x, 6304) for x in (928, 944)])
+        self.assertEqual((min(heights), max(heights)), ((928, 6304), (960, 6320)))
+        self.assertAlmostEqual(heights[944, 6310], 160, delta=1)
+
+    def test_the_published_ones_are_what_the_far_tiles_give(self):
+        with patch.object(Path, "write_text") as written, patch("builtins.print"):
+            make_relief("lyon-valensole")
+        there = (make.ROOT / "referentiel/lignes/lyon-valensole/relief.json").read_text()
+        self.assertTrue(written.call_args.args[0] == there, "run python3 fabrique/make.py relief lyon-valensole")
 
 
 class Make(unittest.TestCase):

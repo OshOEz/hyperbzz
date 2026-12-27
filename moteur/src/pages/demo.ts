@@ -13,6 +13,7 @@ import { createButtons } from '../ui/buttons.ts';
 import { createCredits } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
+import { svg } from '../ui/map.ts';
 
 // Times real time (choix de l'agent, for the durations that demo.test.ts checks).
 const MAP_SPEED = 4800; // outside the last kilometres, where there is only the line seen from above
@@ -62,12 +63,6 @@ export function clockAt(parts: Part[], elapsed: number): { now: number; speed: n
   }
   return null;
 }
-
-const svg = <K extends keyof SVGElementTagNameMap>(tag: K, parent: Element, attributes: Record<string, string | number>) => {
-  const element = parent.appendChild(document.createElementNS('http://www.w3.org/2000/svg', tag));
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
-};
 
 /** The whole line seen from above, in kilometres, north at the top. */
 function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void {
