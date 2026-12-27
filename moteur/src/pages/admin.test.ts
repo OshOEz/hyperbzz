@@ -12,7 +12,7 @@ import { createPanel, stopsOf } from './admin.ts';
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
   now: NOW,
-  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, backup: { count: 2, last: { at: NOW - HOUR, size: 47_000 } }, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>' }] },
+  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>' }] },
   hives: { total: 1, today: 1, week: 1, lastActivity: NOW, phases: { waiting: 1, flying: 0, night: 0, arrived: 0 }, recent: [{ pseudo: '<b>Zoé</b>', sister: 1, status: 'waiting', s: 42_000, seenAt: NOW - 3 * HOUR, flown: false, waitsSince: NOW - 2.2 * HOUR }] },
   line: { length: 317_804.8, counts: Array.from({ length: 32 }, (_, i) => Number(i === 4)) },
 };
@@ -73,18 +73,9 @@ test('no answer: the last report stays, and the page says so and tries again', a
   next.answer = ok; mock.timers.tick(MINUTE); await settle();
   assert.deepEqual([asked.length, node.textContent.includes(fr['error.offline'])], [3, false]);
 });
-test('a copy on demand says how it went; a closed session leaves nothing on the page', async () => {
+test('a closed session leaves nothing on the page', async () => {
   const { node, asked, next, button } = setup(ok);
-  await settle(); next.answer = { status: 500, body: { error: 'server' } };
-  button(fr['admin.backup']).click(); await settle();
-  assert.ok(node.textContent.includes(fr['admin.backupFailed']));
-  next.answer = { status: 429, body: { error: 'too-soon' } };
-  button(fr['admin.backup']).click(); await settle();
-  assert.ok(node.textContent.includes(fr['error.too-soon']) && !node.textContent.includes(fr['admin.backupFailed']));
-  next.answer = { status: 200, body: { count: 3, last: { at: NOW, size: 50_000 } } };
-  button(fr['admin.backup']).click(); await settle();
-  assert.ok(node.textContent.includes('Sauvegarde faite'));
-  next.answer = { status: 204, body: null };
+  await settle(); next.answer = { status: 204, body: null };
   button(fr['admin.signOut']).click(); await settle();
   assert.equal(asked.at(-1), 'POST admin/logout');
   assert.ok(node.all('form').length === 1 && !node.textContent.includes('Zoé'));

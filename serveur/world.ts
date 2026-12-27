@@ -9,12 +9,12 @@ import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
-import type { Bee, Store } from './store.ts';
+import type { Bee, Encounter, Held, Store } from './store.ts';
 import { weatherCache, type WeatherSource } from './weather.ts';
 
 export interface World {
   /** A new hive, and its first bee at the start of the line. Gives the number of the hive. */
-  create(secretHash: string, pseudo: string): number;
+  create(secretHash: string, pseudo: string): Promise<number>;
   /** Brings every flying bee up to the present. Nothing depends on how often: `state` and `wake` catch up too. */
   tick(): Promise<void>;
   state(hiveId: number): Promise<State>;
@@ -33,9 +33,9 @@ export interface World {
   /** Takes what waits for her. `given` is false when the hive had it already. Null when it is out of reach, whatever the reason. */
   touch(hiveId: number, id: number): Promise<{ given: boolean; find: Find } | null>;
   /** All that the hive found, the first one first. */
-  finds(hiveId: number): Find[];
+  finds(hiveId: number): Promise<Find[]>;
   /** Dresses the bees of the hive, all of them. Anything can come in `items`: gives the code of the refusal, and then nothing changes. */
-  wear(hiveId: number, items: unknown): 'bad-outfit' | 'not-owned' | null;
+  wear(hiveId: number, items: unknown): Promise<'bad-outfit' | 'not-owned' | null>;
   /** When the weather was last read, and since when it cannot be. */
   weather(): { readAt: number | null; failingSince: number | null };
 }
@@ -54,8 +54,8 @@ export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: 
 
 type Parts = { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[]; spots?: Spot[]; accessories?: Accessory[] };
 /** `random` serves the draws. `pace`: how many times faster than real `now` runs. Without `spots` or `accessories`, nothing ever waits by the road. */
-export function createWorld({ store, source, now, pace = 1, random, line, places, spots = [], accessories = [] }: Parts): World {
-  const weather = weatherCache({ store, source, now }), log = createLog();
+export async function createWorld({ store, source, now, pace = 1, random, line, places, spots = [], accessories = [] }: Parts): Promise<World> {
+  const weather = await weatherCache({ store, source, now }), log = createLog();
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
   // Every cell of the line, with the last metre where she is in it.
@@ -65,7 +65,7 @@ export function createWorld({ store, source, now, pace = 1, random, line, places
   const ahead = (s: number) => [...lastMetre].filter(([, last]) => last >= s).map(([cell]) => cell);
   /** For a player: whoever has a forecast has it at once, and the next one comes behind. */
   async function ready(hive: number): Promise<void> {
-    const { flight } = store.bee(hive), cells = ahead(flight.s), t = now(), loading = weather.load(cells), known = cells.every(cell => weather.at(cell, t));
+    const { flight } = await store.bee(hive), cells = ahead(flight.s), t = now(), loading = weather.load(cells), known = cells.every(cell => weather.at(cell, t));
     if (flight.phase === 'flying') { if (!known || t - flight.t > STOPPED) await loading; return; } // her journey is about to be written for good
     if (known) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -73,51 +73,53 @@ export function createWorld({ store, source, now, pace = 1, random, line, places
     clearTimeout(timer!);
   }
 
-  // Below, nothing waits: two requests on the same hive never mix.
-  function catchUp(hive: number, t: number): Bee {
-    const bee = store.bee(hive), step = advance(line, bee.flight, t, lookup);
-    if (bee.flight.phase !== 'flying') return { ...bee, flight: step.flight };
-    store.save(bee.id, step);
+  // Below, everything takes the hive that `withHive` holds, and nothing waits for the weather: two requests on the same hive never mix.
+  async function catchUp(held: Held, hive: number, t: number): Promise<Bee & { bornAt: number }> {
+    const bee = await held.bee(hive), step = advance(line, bee.flight, t, lookup);
+    const caught = { ...bee, bornAt: bee.flight.t, flight: step.flight }; // before her first take-off, the row still has the instant of her birth
+    if (bee.flight.phase !== 'flying') return caught;
+    await held.save(bee.id, step);
     if (step.flight.phase !== 'flying') {
-      try { sheetOf(hive, bee, bee.flight.stage); } catch (error) { log(`sheet: ${(error as Error).message}`, `sheet, hive ${hive}: ${(error as Error).stack}`); } // she has landed all the same, and it is written when someone asks for it
+      try { await held.attempt(() => sheetOf(held, hive, bee, bee.flight.stage)); } catch (error) { log(`sheet: ${(error as Error).message}`, `sheet, hive ${hive}: ${(error as Error).stack}`); } // she has landed all the same, and it is written when someone asks for it
     }
-    return { ...bee, flight: step.flight };
+    return caught;
   }
   /** The sheet of a stage that is over. Written at the landing, while the ten days before it are known; or here, for one flown before the server knew sheets. */
-  function sheetOf(hive: number, { id, lineVersion }: Bee, n: number): StageSheet | null {
-    const written = store.sheet(id, n);
+  async function sheetOf(held: Held, hive: number, { id, lineVersion }: Bee, n: number): Promise<StageSheet | null> {
+    const written = await held.sheet(id, n);
     if (written || lineVersion !== line.version) return written; // her metres are those of another line
-    const stage = stagesOf({ ...store.journey(id), finds: store.finds(hive, id) })[n - 1];
+    const stage = stagesOf({ ...await held.journey(id), finds: await held.finds(hive, id) })[n - 1];
     if (!stage?.end) return null;
     const { t } = stage.end, sheet = writeSheet(line, places, n, stage.samples, stage.finds, cell => weather.before(cell, t));
-    store.saveSheet(id, sheet);
+    await held.saveSheet(id, sheet);
     return sheet;
   }
   /** To read once the bee is caught up: she may have just arrived. Null too while nobody has come out and the sky there is unknown: calm air stands in for the journey, never for the first way out. */
-  function plateauOf(hive: number, t: number): State['plateau'] {
-    const last = store.arrived(hive), { lon, lat } = line.points.at(-1)!;
+  async function plateauOf(held: Held, hive: number, t: number): Promise<State['plateau']> {
+    const last = await held.arrived(hive), { lon, lat } = line.points.at(-1)!;
     const cell = cellOf(lon, lat);
     if (!last || (last.outAt === null && !weather.at(cell, t))) return null;
     return { sister: last.sister, outAt: last.outAt, weather: lookup(cell, t), elevation: sunAt(lon, lat, t).elevation };
   }
-  function describe(hive: number, t: number): State {
-    const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, outfit, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
+  async function describe(held: Held, hive: number, t: number): Promise<State> {
+    const { id, pseudo, outfit, sister, bornAt, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);
+    const { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
-    const since = waitsSince(line, flight, bornAt, t); // before her first take-off, the row still has the instant of her birth
+    const since = waitsSince(line, flight, bornAt, t);
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
-      now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: store.tookOffAt(id) ?? flight.wokenAt, // the first step has yet to write the event
+      now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: tookOffAt ?? flight.wokenAt, // the first step has yet to write the event
       flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
-      plateau: plateauOf(hive, t),
+      plateau,
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
   }
 
   const speedOf = ({ s, t }: Flight): number => { const { lon, lat, heading } = pointAt(line, s); return groundSpeed(lookup(cellOf(lon, lat), t), heading); };
   /** What waits for her with this number, or the last thing that did: null once it is behind her, or when she landed since. Its instant follows the wind. */
-  function glimmerOf({ id, flight }: Bee, t: number, wanted?: number): Glimmer | null {
-    const met = store.encounters(id).findLast(x => x.kind === 'object' && (wanted === undefined || x.id === wanted)), spot = met && spots.find(x => x.id === met.spot);
+  function glimmerOf(encounters: Encounter[], { flight }: Bee, t: number, wanted?: number): Glimmer | null {
+    const met = encounters.findLast(x => x.kind === 'object' && (wanted === undefined || x.id === wanted)), spot = met && spots.find(x => x.id === met.spot);
     if (!met || !spot || flight.phase !== 'flying' || met.t < flight.wokenAt!) return null;
     const passes = passesAt(spot.s, flight.s, speedOf(flight), flight.t);
     return t <= passes + LATE ? { id: met.id, spot, item: met.item!, passesAt: passes } : null;
@@ -126,82 +128,95 @@ export function createWorld({ store, source, now, pace = 1, random, line, places
   return {
     create: (secretHash, pseudo) => store.addHive(secretHash, pseudo, line.version, newborn(now())),
     async tick() {
-      for (const hive of store.flying()) {
+      for (const hive of await store.flying()) {
         try {
-          await weather.load(ahead(store.bee(hive).flight.s));
-          catchUp(hive, now());
+          await weather.load(ahead((await store.bee(hive)).flight.s));
+          await store.withHive(hive, held => catchUp(held, hive, now()));
         } catch (error) { log(`tick: ${(error as Error).message}`, `tick, hive ${hive}: ${(error as Error).stack}`); } // the others fly on
       }
     },
     async state(hive) {
       await ready(hive);
-      return describe(hive, now());
+      return store.withHive(hive, held => describe(held, hive, now()));
     },
     async wake(hive) {
       await ready(hive);
-      const t = now(), bee = catchUp(hive, t), woken = wake(line, bee.flight, t);
-      if ('flight' in woken) store.save(bee.id, { flight: woken.flight, samples: [], events: [] });
-      return describe(hive, t);
+      return store.withHive(hive, async held => {
+        const t = now(), bee = await catchUp(held, hive, t), woken = wake(line, bee.flight, t);
+        if ('flight' in woken) await held.save(bee.id, { flight: woken.flight, samples: [], events: [] });
+        return describe(held, hive, t);
+      });
     },
     async sister(hive) {
       await ready(hive);
-      const t = now(), { sister, flight, draws: { day, today } } = catchUp(hive, t), sent = flight.phase === 'arrived';
-      if (sent) store.addBee(hive, sister + 1, line.version, newborn(t), { ...FRESH, day, today }); // three objects a day are for the hive
+      const sent = await store.withHive(hive, async held => {
+        const t = now(), { sister, flight, draws: { day, today } } = await catchUp(held, hive, t), over = flight.phase === 'arrived';
+        if (over) await held.addBee(hive, sister + 1, line.version, newborn(t), { ...FRESH, day, today }); // three objects a day are for the hive
+        return over;
+      });
       await ready(hive); // the new one is back at the start: the cells of the whole line
-      return { sent, state: describe(hive, now()) };
+      return { sent, state: await store.withHive(hive, held => describe(held, hive, now())) };
     },
     async out(hive) {
       await ready(hive);
-      const t = now();
-      catchUp(hive, t);
-      const there = plateauOf(hive, t), out = !!there && (there.outAt !== null || canGoOut(there.weather, there.elevation));
-      if (out) store.goOut(store.arrived(hive)!.id, t);
-      return { out, state: describe(hive, t) };
+      return store.withHive(hive, async held => {
+        const t = now();
+        await catchUp(held, hive, t);
+        const there = await plateauOf(held, hive, t), out = !!there && (there.outAt !== null || canGoOut(there.weather, there.elevation));
+        if (out) await held.goOut((await held.arrived(hive))!.id, t);
+        return { out, state: await describe(held, hive, t) };
+      });
     },
     async log(hive) {
       await ready(hive);
-      const t = now(), { id: bee } = catchUp(hive, t);
-      return writeLog(places, stagesOf({ ...store.journey(bee), finds: store.finds(hive, bee) }), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+      return store.withHive(hive, async held => {
+        const t = now(), { id: bee } = await catchUp(held, hive, t);
+        return writeLog(places, stagesOf({ ...await held.journey(bee), finds: await held.finds(hive, bee) }), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+      });
     },
     async sheet(hive, stage) {
       await ready(hive);
-      return sheetOf(hive, catchUp(hive, now()), stage);
+      return store.withHive(hive, async held => sheetOf(held, hive, await catchUp(held, hive, now()), stage));
     },
     async presence(hive, gestureAgo) {
       await ready(hive);
-      const t = now(), bee = catchUp(hive, t), { id, flight, draws } = bee;
-      if (flight.phase !== 'flying') return null; // not a signal either: her take-off is an opening
-      let { state, drawn, delay } = draw(draws, t, gestureAgo, random);
-      if (drawn !== 'object') store.saveDraws(id, state, drawn === 'ambush' ? { t, kind: drawn, item: null, spot: null } : undefined); // shortcut: nothing shows an ambush; read them here once the game has hornets, three a day at most
-      else {
-        const found = new Set(store.finds(hive).map(find => find.item)), left = accessories.filter(x => x.model && !x.given && !found.has(x.id));
-        const item = left[Math.floor(random() * left.length)]?.id, { landsAt } = forecast(line, flight, lookup, t + WIND_HOURS * HOUR);
-        const met = item === undefined ? null : pickSpot(spots, flight.s, speedOf(flight), flight.t, t - flight.t + delay, landsAt - LATE); // she is still in the air when it leaves her reach
-        if (met) store.saveDraws(id, state, { t, kind: 'object', item, spot: met.spot.id });
-        else store.saveDraws(id, { ...state, empty: draws.empty + 1, today: state.today - 1, lastDraw: item && draws.lastDraw === null ? null : t }); // the first object waits for the first spot (choix de l'agent)
-      }
-      const glimmer = glimmerOf(bee, t);
-      return glimmer && !store.finds(hive).some(find => find.item === glimmer.item) ? glimmer : null;
+      return store.withHive(hive, async held => {
+        const t = now(), bee = await catchUp(held, hive, t), { id, flight, draws } = bee;
+        if (flight.phase !== 'flying') return null; // not a signal either: her take-off is an opening
+        const { state, drawn, delay } = draw(draws, t, gestureAgo, random), found = new Set((await held.finds(hive)).map(find => find.item));
+        if (drawn !== 'object') await held.saveDraws(id, state, drawn === 'ambush' ? { t, kind: drawn, item: null, spot: null } : undefined); // shortcut: nothing shows an ambush; read them here once the game has hornets, three a day at most
+        else {
+          const left = accessories.filter(x => x.model && !x.given && !found.has(x.id));
+          const item = left[Math.floor(random() * left.length)]?.id, { landsAt } = forecast(line, flight, lookup, t + WIND_HOURS * HOUR);
+          const met = item === undefined ? null : pickSpot(spots, flight.s, speedOf(flight), flight.t, t - flight.t + delay, landsAt - LATE); // she is still in the air when it leaves her reach
+          if (met) await held.saveDraws(id, state, { t, kind: 'object', item, spot: met.spot.id });
+          else await held.saveDraws(id, { ...state, empty: draws.empty + 1, today: state.today - 1, lastDraw: item && draws.lastDraw === null ? null : t }); // the first object waits for the first spot (choix de l'agent)
+        }
+        const glimmer = glimmerOf(await held.encounters(id), bee, t);
+        return glimmer && !found.has(glimmer.item) ? glimmer : null;
+      });
     },
     async touch(hive, id) {
       const t = now(); // when it was asked, however long the weather takes
       await ready(hive);
-      const bee = catchUp(hive, now()), met = store.encounters(bee.id).find(x => x.id === id), had = met && store.finds(hive).find(find => find.item === met.item);
-      if (had) return { given: false, find: had }; // before the reach: a phone that lost the first answer asks again too late
-      const glimmer = glimmerOf(bee, t, id);
-      if (!glimmer || !canTouch(glimmer.passesAt, t)) return null;
-      const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
-      const speed = speedOf(flight), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
-      store.addFind(hive, bee.id, find, MEAL);
-      return { given: true, find };
+      return store.withHive(hive, async held => {
+        const bee = await catchUp(held, hive, now()), encounters = await held.encounters(bee.id), met = encounters.find(x => x.id === id), had = met && (await held.finds(hive)).find(find => find.item === met.item);
+        if (had) return { given: false, find: had }; // before the reach: a phone that lost the first answer asks again too late
+        const glimmer = glimmerOf(encounters, bee, t, id);
+        if (!glimmer || !canTouch(glimmer.passesAt, t)) return null;
+        const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
+        const speed = speedOf(flight), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
+        await held.addFind(hive, bee.id, find, MEAL);
+        return { given: true, find };
+      });
     },
     finds: hive => store.finds(hive),
-    wear(hive, items) {
+    async wear(hive, items) {
       const worn = Array.isArray(items) && items.length <= accessories.length ? items.map(id => accessories.find(x => x.id === id)) : [undefined];
       if (!worn.every(x => x !== undefined) || new Set(worn.map(x => x.anchor)).size < worn.length) return 'bad-outfit';
-      const found = new Set(store.finds(hive).map(find => find.item));
+      const found = new Set((await store.finds(hive)).map(find => find.item)); // what is found is never lost: nobody needs to hold the hive
       if (!worn.every(x => x.given || found.has(x.id))) return 'not-owned';
-      store.wear(hive, worn.map(x => x.id));
+      await store.wear(hive, worn.map(x => x.id));
       return null;
     },
     weather: weather.health,

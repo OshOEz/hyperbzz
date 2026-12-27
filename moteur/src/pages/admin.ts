@@ -87,23 +87,14 @@ export function createPanel(texts: Texts, lang: Language, places: Place[], ask: 
   function openBoard(): (report: AdminReport) => void {
     content.replaceChildren();
     const section = (key: string) => { const box = make(content, 'section'); make(box, 'h2', say(key)); return box; };
-    const server = section('server'), serverFacts = make(server, 'dl'), backup = make(server, 'button', say('backup')), saved = make(server, 'p');
+    const server = section('server'), serverFacts = make(server, 'dl');
     const hives = section('hives'), hiveFacts = make(hives, 'dl'), recentTitle = make(hives, 'h3'), recent = make(hives, 'ul');
     const line = section('line'), strip = line.appendChild(document.createElementNS(SVG, 'svg'));
     const journal = section('journal'), entries = make(journal, 'ol');
     const leave = make(content, 'button', say('signOut'));
     make(journal, 'p', say('journalNote'));
-    saved.setAttribute('role', 'status');
     strip.setAttribute('role', 'img'); strip.setAttribute('viewBox', `0 0 ${WIDTH} 118`);
 
-    backup.onclick = () => once(backup, async () => {
-      saved.textContent = '';
-      const answer = await call('POST', 'admin/backup');
-      if (answer?.status === 401) { askKey(); return; }
-      const last = answer?.status === 200 ? (answer.body as AdminReport['server']['backup']).last : null;
-      saved.textContent = last ? say('backupDone', { at: when(last.at), size: size(last.size) }) : codeOf(answer) === 'too-soon' ? wrong(texts, 'too-soon') : say('backupFailed');
-      if (last) await refresh();
-    });
     leave.onclick = () => once(leave, async () => {
       const answer = await call('POST', 'admin/logout');
       if (answer?.status === 204 || answer?.status === 401) askKey(); else news.textContent = wrong(texts, codeOf(answer)); // the session is still open: never say otherwise
@@ -114,7 +105,6 @@ export function createPanel(texts: Texts, lang: Language, places: Place[], ask: 
       const ago = (at: number) => say('ago', { time: lasted(now - at) });
       facts(serverFacts, [
         ['now', when(now)], ['started', `${when(s.startedAt)} (${ago(s.startedAt)})`], ['build', s.build ?? say('noBuild')], ['lineVersion', String(s.lineVersion)], ['size', size(s.size)],
-        ['lastBackup', s.backup.last ? say('copies', { at: when(s.backup.last.at), size: size(s.backup.last.size), count: s.backup.count }) : say('noBackup')],
         ['weather', s.weather.failingSince !== null ? say('weatherFails', { at: when(s.weather.failingSince) }) : s.weather.readAt === null ? say('weatherNever') : say('weatherRead', { ago: ago(s.weather.readAt) })],
         ['wrongKeys', String(s.wrongKeys)],
       ]);

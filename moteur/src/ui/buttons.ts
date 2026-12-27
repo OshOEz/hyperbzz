@@ -1,6 +1,7 @@
 // The buttons of the game, and the view they choose. Later lots add theirs here.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { View } from '../scene/scene.ts';
+import { lookSwitch } from './look.ts';
 
 const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the landscape? (choix de l'agent)
 // A private window, or an isolated frame, may refuse the storage: the tube is then hidden at each opening.
@@ -23,13 +24,14 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
   const tunnelOnly = [add('credits', openCredits), openLogbook && add('logbook', openLogbook)];
   if (openTrunk) add('trunk', openTrunk); // in both views (OshOEz, 2026-12-27)
   const ground = openPlateau && add('plateau', openPlateau);
+  const dress = nav.appendChild(lookSwitch(texts));
   const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
   wall.setAttribute('role', 'switch');
   wall.append(document.createElement('i'));
   const draw = () => {
     document.body.dataset.view = outside ? 'vision' : 'tunnel';
     look.textContent = t(texts, outside ? 'buttons.deck' : 'buttons.vision');
-    wall.hidden = !outside;
+    wall.hidden = dress.hidden = !outside; // both are about the landscape
     for (const button of tunnelOnly) if (button) button.hidden = outside; // buttons of the tunnel view (rules, section 5.4)
     if (ground) ground.hidden = outside || !landed;
     wall.setAttribute('aria-checked', String(tube));

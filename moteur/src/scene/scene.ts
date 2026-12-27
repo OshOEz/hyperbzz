@@ -175,11 +175,12 @@ const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bot
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
-export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
+/** `realistic`: the look of the landscape, for as long as the scene lives. */
+export async function createScene(renderer: WebGPURenderer, line: Line, realistic = false): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
-  const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
+  const materials = createMaterials(realistic), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, realistic);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
-  scene.fogNode = aerialPerspective();
+  scene.fogNode = aerialPerspective(realistic);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
   const find = createFind(root => compile(root)); // the same

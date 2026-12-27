@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,6 +14,7 @@ import { createHttp } from './http.ts';
 import { lastLines, maskAddresses, note } from './log.ts';
 import { secretHash } from './secret.ts';
 import { openSite } from './static.ts';
+import { freshDatabase } from './database.fake.ts';
 import { openStore } from './store.ts';
 import { recorded } from './weather.ts';
 import { createWorld } from './world.ts';
@@ -33,12 +34,11 @@ const printed: string[] = [];
 beforeEach(() => { printed.length = 0; for (const way of ['log', 'error'] as const) mock.method(console, way, (text: string) => { printed.push(text); }); });
 afterEach(() => mock.restoreAll());
 
-let nth = 0;
 async function setup({ key = KEY, front = '' } = {}) {
-  const folder = join(root, String(nth++)), clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
-  const store = openStore(':memory:'), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const world = createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [] });
-  const admin = createAdmin({ key, now, store, world, line, copies: folder, build: '20260621-075200-abc1234' });
+  const clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
+  const store = await openStore(await freshDatabase()), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
+  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [] });
+  const admin = createAdmin({ key, now, store, world, line, build: '20260621-075200-abc1234' });
   const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -50,9 +50,9 @@ async function setup({ key = KEY, front = '' } = {}) {
   };
   const signIn = async () => ({ Cookie: (await call('POST /api/admin/session', { key })).set!.split(';')[0] });
   const report = async (cookie: Record<string, string>): Promise<AdminReport> => JSON.parse((await call('GET /api/admin/report', undefined, cookie)).text);
-  return { clock, store, world, folder, sky, origin, call, signIn, report };
+  return { clock, store, world, sky, origin, call, signIn, report };
 }
-const ROUTES = ['GET /api/admin/report', 'POST /api/admin/session', 'POST /api/admin/backup', 'POST /api/admin/logout'];
+const ROUTES = ['GET /api/admin/report', 'POST /api/admin/session', 'POST /api/admin/logout'];
 
 test('off, or with a key that is too short, the panel is an address like any other that does not exist', async () => {
   for (const key of ['', 'x'.repeat(23)]) {
@@ -110,19 +110,17 @@ test('the eleventh try of the hour is refused, even with the right key, at that 
   assert.ok(!printed.join().includes('203.0.113'));
 });
 test('without a session, nothing answers', async () => {
-  const { call, folder } = await setup(), { set } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  const { call } = await setup(), { set } = await call('POST /api/hive', { pseudo: 'Miellette' });
   for (const Cookie of ['', 'admin=', `admin=${KEY}`, `admin=${'A'.repeat(43)}`, set!.split(';')[0]]) {
     for (const route of ROUTES.filter(route => !route.endsWith('/session'))) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
   }
-  assert.throws(() => readdirSync(folder)); // no copy was made
 });
 test('a POST that does not come from the page is refused, and does nothing', async () => {
-  const { call, signIn, folder, origin } = await setup(), cookie = await signIn();
+  const { call, signIn, origin } = await setup(), cookie = await signIn();
   for (const Origin of ['', 'null', 'https://other.example', origin.replace('127.0.0.1', 'localhost'), `${origin}0`]) {
     assert.equal((await call('POST /api/admin/session', { key: KEY }, { Origin })).status, 403, Origin);
-    for (const route of ['POST /api/admin/backup', 'POST /api/admin/logout']) assert.equal((await call(route, undefined, { ...cookie, Origin })).status, 403, `${route} ${Origin}`);
+    assert.equal((await call('POST /api/admin/logout', undefined, { ...cookie, Origin })).status, 403, Origin);
   }
-  assert.throws(() => readdirSync(folder));
   assert.equal((await call('GET /api/admin/report', undefined, cookie)).status, 200); // still open
 });
 test('the session is found among several cookies of the same name, and closing it closes them all', async () => {
@@ -136,47 +134,17 @@ test('a session that is closed is closed on the server too, and the others stay'
   assert.deepEqual([status, set], [204, 'admin=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict']);
   assert.deepEqual([(await call('GET /api/admin/report', undefined, cookie)).status, (await call('GET /api/admin/report', undefined, other)).status], [401, 200]);
 });
-test('a copy on demand is made, replaces only the one asked for before, and is in the report', async () => {
-  const { call, signIn, report, folder, store, clock } = await setup(), cookie = await signIn();
-  assert.deepEqual((await report(cookie)).server.backup, { count: 0, last: null });
-  store.addHive('hash', 'Miellette', 1, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 });
-  for (let i = 0; i < 2; i++) {
-    const { status, text } = await call('POST /api/admin/backup', undefined, cookie);
-    assert.equal(status, 200);
-    assert.deepEqual(JSON.parse(text), (await report(cookie)).server.backup);
-    clock.t += MINUTE;
-  }
-  assert.deepEqual(readdirSync(folder), ['hyperbzz-a-la-demande.sqlite']);
-  const copy = openStore(join(folder, 'hyperbzz-a-la-demande.sqlite'));
-  assert.equal(copy.hiveOf('hash'), 1);
-  copy.close();
-  store.close();
-  assert.equal((await call('POST /api/admin/backup', undefined, cookie)).status, 500); // and the page says that it failed
-});
-test('a copy a minute at most, whoever asks, and a failure counts: the server answers nobody meanwhile', async () => {
-  const { call, signIn, clock, store } = await setup(), cookies = [await signIn(), await signIn()], ask = (i = 0) => call('POST /api/admin/backup', undefined, cookies[i]), { copyTo } = store;
-  let copies = 0, slow = 0;
-  store.copyTo = to => { copies++; clock.t += slow; copyTo(to); };
-  const answers = await Promise.all(Array.from({ length: 10 }, (_, i) => ask(i % 2)));
-  assert.deepEqual(answers.map(({ status }) => status).sort(), [200, ...Array(9).fill(429)]);
-  assert.equal(answers.find(({ status }) => status === 429)!.text, '{"error":"too-soon"}');
-  clock.t += MINUTE - 1; assert.equal((await ask()).status, 429);
-  clock.t += 1; slow = 2 * MINUTE; assert.equal((await ask()).status, 200);
-  assert.equal((await ask()).status, 429); // counted from its end, however long it took
-  clock.t += MINUTE; store.copyTo = () => { copies++; throw new Error('disk full'); };
-  assert.deepEqual([(await ask()).status, (await ask()).status, copies], [500, 429, 3]);
-});
 test('the report: every hive once, in the state she is in', async () => {
   const { call, signIn, report, clock, store, world } = await setup(), cookie = await signIn(), day = (n: number) => MORNING - n * DAY;
   const flight = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 } as const;
-  const old = store.addHive('a', 'Doyenne', 1, { ...flight, phase: 'arrived', s: line.length, t: day(8), stage: 1, wokenAt: day(9) });
-  store.save(1, { flight: store.bee(old).flight, samples: [], events: [{ kind: 'wake', t: day(9), s: 0 }, { kind: 'arrived', t: day(8), s: line.length }] });
-  store.addBee(old, 2, 1, { ...flight, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age
-  store.addHive('b', 'Butineuse', 1, { ...flight, t: day(3) });
-  const flying = world.create('c', 'Miellette');
+  const old = await store.addHive('a', 'Doyenne', 1, { ...flight, phase: 'arrived', s: line.length, t: day(8), stage: 1, wokenAt: day(9) });
+  await store.save(1, { flight: (await store.bee(old)).flight, samples: [], events: [{ kind: 'wake', t: day(9), s: 0 }, { kind: 'arrived', t: day(8), s: line.length }] });
+  await store.addBee(old, 2, 1, { ...flight, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age
+  await store.addHive('b', 'Butineuse', 1, { ...flight, t: day(3) });
+  const flying = await world.create('c', 'Miellette');
   await world.wake(flying);
   clock.t += 30 * MINUTE; await world.tick();
-  store.addHive('d', '<b>Zoé</b>', 1, { ...flight, phase: 'arrived', s: line.length, t: day(1), stage: 2, wokenAt: day(1) });
+  await store.addHive('d', '<b>Zoé</b>', 1, { ...flight, phase: 'arrived', s: line.length, t: day(1), stage: 2, wokenAt: day(1) });
   const { now, server, hives, line: strip } = await report(cookie);
   assert.equal(now, clock.t);
   assert.deepEqual([server.build, server.lineVersion, server.startedAt], ['20260621-075200-abc1234', 1, MORNING]);
@@ -193,7 +161,7 @@ test('the report: every hive once, in the state she is in', async () => {
 });
 test('twenty hives at most are told one by one', async () => {
   const { signIn, report, world } = await setup();
-  for (let i = 0; i < 25; i++) world.create(`hash ${i}`, `Abeille ${i}`);
+  for (let i = 0; i < 25; i++) await world.create(`hash ${i}`, `Abeille ${i}`);
   const { hives } = await report(await signIn());
   assert.deepEqual([hives.total, hives.recent.length, hives.recent[0].pseudo], [25, 20, 'Abeille 24']);
 });
@@ -223,7 +191,7 @@ test('an address is masked before the line is cut, so no half of it stays', () =
 test('the weather: when it was last read, and since when it fails', async () => {
   const { signIn, report, world, clock, sky } = await setup(), weather = async () => (await report(await signIn())).server.weather;
   assert.deepEqual(await weather(), { readAt: null, failingSince: null });
-  const hive = world.create('hash', 'Miellette');
+  const hive = await world.create('hash', 'Miellette');
   await world.wake(hive);
   assert.deepEqual(await weather(), { readAt: MORNING, failingSince: null });
   sky.down = true; clock.t += 4 * HOUR; await world.tick();
