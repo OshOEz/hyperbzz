@@ -81,7 +81,7 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const uphill = normalize(facet.xz.add(vec2(1e-4, 0))), across = dot(here, vec2(uphill.y.negate(), uphill.x)), pitched = step(0.35, facet.y).mul(step(facet.y, 0.985));
   const tile = vec2(across.div(0.24), dot(here, uphill).div(max(facet.y, 0.3)).div(0.42)), near = smoothstep(0.7, 0.2, max(fwidth(tile.x), fwidth(tile.y))), round = tile.x.mul(2 * Math.PI);
   const lap = fract(tile.y), tone = fract(sin(dot(floor(tile), vec2(12.99, 78.23))).mul(43758.5));
-  const canal = mix(float(1), tone.mul(0.5).add(0.8).mul(cos(round).mul(0.2).add(0.92)).mul(smoothstep(1, 0.8, lap).mul(0.35).add(0.7)), near);
+  const canal = mix(float(1), tone.mul(0.3).add(0.9).mul(cos(round).mul(0.2).add(0.92)).mul(smoothstep(1, 0.8, lap).mul(0.35).add(0.7)), near);
   const plaster = grain(vec2(across, positionLocal.y).div(2.5)).g.mul(0.3).add(0.7).mul(texture(noise, vec2(across.div(10), positionLocal.y.div(25))).r.mul(0.35).add(0.82));
 
   return {
