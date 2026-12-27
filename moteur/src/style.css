@@ -112,6 +112,7 @@ nav #vision { background: var(--honey); }
 #notice > div + div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
 #notice button { min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 #notice button:first-child { background: var(--honey); }
+[data-view=tunnel]:not([data-free]) #notice:has(button + button) { display: none; } /* an offer waits for the landscape: on the card nothing stutters */
 :is([data-view=vision], [data-free]) #notice { position: fixed; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.4rem); max-width: 24rem; padding: 0.5rem 0.7rem; border: var(--line); border-radius: 4px; }
 [data-view=vision]:not([data-free]):has(#moment:not([hidden])) #notice { bottom: calc(var(--bottom) + 7.4rem); }
 

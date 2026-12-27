@@ -16,3 +16,10 @@ test('a notice says its lines to a screen reader, and goes with the first button
   show(['look.fell'], []); assert.equal(box.all('button').length, 0); // nothing is left of the one before
   hide(); assert.equal(box.hidden, true);
 });
+test('Poly is offered with two buttons, in the order of the words', () => {
+  const { page } = fakePage(), pressed: string[] = [], { show } = createNotice(fr), box = page.body.all('aside')[0];
+  show(['offer.slow', 'offer.later'], [['offer.poly', () => pressed.push('Poly')], ['offer.keep', () => pressed.push('Texture')]]);
+  assert.deepEqual(box.all('p').map(one => one.textContent), ['L’affichage saccade sur cet appareil. Passer en mode Poly ?', 'Tu peux changer dans Paramètres.']);
+  assert.deepEqual(box.all('button').map(one => one.textContent), ['Passer en Poly', 'Garder Texture']);
+  box.all('button')[1].click(); assert.deepEqual([pressed, box.hidden], [['Texture'], true]);
+});

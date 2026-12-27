@@ -3,8 +3,9 @@ import type { Line, Place } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
+import { createFrameWatch } from './frames.ts';
 import { texts } from './language.ts';
-import { isForced, isTexture, onLook, visitLook } from './look.ts';
+import { chooseLook, isForced, isTexture, keepTexture, onLook, visitLook } from './look.ts';
 import { keepOpen, watchOpening } from './opening.ts';
 import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
@@ -26,7 +27,7 @@ const recentre = Object.assign(document.createElement('button'), { id: 'recentre
 const refocus = () => document.querySelector<HTMLElement>('body[data-free] #free button, body:not([data-free]) #vision')?.focus();
 
 /** What the page has to say about the look. It goes when the look changes by another way. */
-const notice = createNotice(texts);
+const notice = createNotice(texts), tooSlow = createFrameWatch();
 onLook(notice.hide);
 
 /** What flies, and the view it chose: the landscape when it has no say. */
@@ -87,6 +88,8 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
       opening.drawn();
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
+      const landscape = 'view' in document.body.dataset && ('pose' in last.moment || viewOf(director) !== 'tunnel'); // not on the pages of the tests, which only measure
+      if (tooSlow(seconds, { landscape, loading: scene.pending > 0, hidden: document.hidden })) notice.show(['offer.slow', 'offer.later'], [['offer.poly', () => { chooseLook(false); refocus(); }], ['offer.keep', () => { keepTexture(); refocus(); }]]);
       if (recentre.hidden === scene.turned) recentre.hidden = !scene.turned;
       const tiles = scene.pending ? 'loading' : 'ready';
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
