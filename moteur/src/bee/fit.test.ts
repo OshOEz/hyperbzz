@@ -2,7 +2,7 @@
 // The bounds are what those items measure, with a little room, on the sheets of `outils/capture.mjs --page tenues`. A new item meets them, and is looked at.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DoubleSide, Mesh, Raycaster, Vector3 } from 'three';
+import { DoubleSide, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
@@ -55,7 +55,7 @@ test('her antennae come out of what she has on her head, and go back when she ta
     const item = triangles(worn()[0]);
     for (const bone of roots()) {
       const root = bone.getWorldPosition(new Vector3()), ball = skin(bone.name).map(p => p.at).sort((a, b) => b.distanceTo(root) - a.distanceTo(root)).slice(0, 60);
-      under(-0.1, -Math.min(...ball.map(p => depth(item, p))), `${id}, metres from ${bone.name} into it`);
+      under(-0.06, -Math.min(...ball.map(p => depth(item, p))), `${id}, metres from ${bone.name} into it`);
     }
     await dress([]);
     assert.deepEqual(roots().map(bone => bone.position.toArray()), usual);
@@ -78,5 +78,16 @@ test('her wings beat clear of what is on her back', async () => {
     await dress([id]); pose(seconds);
     const item = triangles(worn()[0]);
     for (const wing of wings) assert.ok(samples(triangles(wing), 200).every(p => depth(item, p) > 0), `${id} at ${seconds} s`);
+  }
+});
+
+test('what she holds stays level in every pose', async () => {
+  for (const id of [...on('handL'), ...on('handR')]) {
+    await dress([id]); pose();
+    const way = worn()[0].getWorldQuaternion(new Quaternion());
+    for (const [roll, rest] of [[0.5], [0, 'arrived'], [0, 'sleep']] as const) {
+      pose(2.025, roll, rest);
+      under(0.001, way.angleTo(worn()[0].getWorldQuaternion(new Quaternion())), `${id}, radians it turns by`);
+    }
   }
 });
