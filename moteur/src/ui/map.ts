@@ -37,7 +37,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
     let drawn = '', lines = false;
     return (mode: Mode) => {
       const [reading, ahead, localNow] = told!, { width, height } = root.getBoundingClientRect(), s = liveS(reading, localNow, line), frame = frameOf(mode, line, chart, s, width, height), { scale, up } = frame;
-      const tonight = ahead && reading.flight.phase === 'flying' && ahead.landsS < line.length ? [{ stage: reading.flight.stage, s: ahead.landsS }] : [], stages = mode === 'near' ? [] : [...slept, ...tonight];
+      const tonight = ahead && reading.flight.phase === 'flying' && ahead.landsS < line.length ? [{ stage: reading.flight.stage, s: ahead.landsS }] : [], stages = mode === 'near' ? [] : [...slept.filter(night => night.s <= s), ...tonight]; // the logbook knows them all, an instant drawn again only the ones before it
       const now = [mode, width, height, Math.round(s / scale), !!contours, ...stages.map(({ s }) => Math.round(s / scale))].join();
       if (now === drawn) return;
       drawn = now;
@@ -52,10 +52,11 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
 
       marks.replaceChildren();
       const taken = [around(here, 13)];
-      for (const { stage, s: at } of stages) {
+      for (const night of stages) {
+        const { stage, s: at } = night;
         const { x, y } = toPicture(matrix, pointAt(line, at)), side = (gridHeading(line, at) - up + 90) * Math.PI / 180, mark = { x: x + 17 * Math.sin(side), y: y - 17 * Math.cos(side) }; // on the right of the way
         svg('path', marks, { d: path([{ x, y }, mark]), class: 'pin' });
-        svg('circle', marks, { cx: mark.x, cy: mark.y, r: 10, class: at > s ? 'tonight' : 'slept' });
+        svg('circle', marks, { cx: mark.x, cy: mark.y, r: 10, class: tonight.includes(night) ? 'tonight' : 'slept' });
         svg('text', marks, { x: mark.x, y: mark.y, class: 'stage' }).textContent = String(stage);
         taken.push(around(mark, 11));
       }

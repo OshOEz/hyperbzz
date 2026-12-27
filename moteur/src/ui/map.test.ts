@@ -53,6 +53,17 @@ test('one button goes from her to the whole line and back, with the places where
   turn.click();
   assert.ok(!names().includes('Valensole'));
 });
+test('an instant drawn again knows no night after it, and yellow is for tonight alone', async () => {
+  const nights = async (s: number, ahead?: Ahead) => {
+    const { button, turn, dialog, show } = shown({ s, stage: 3 }, ahead, { log: async () => [landed(1, 61_000), landed(2, 124_000)] });
+    show(); button.click(); await null; turn.click();
+    return dialog.all('circle').flatMap(({ attributes: { class: name, r } }) => (r === '10' ? [name] : []));
+  };
+  assert.deepEqual(await nights(30_000, null), []);
+  assert.deepEqual(await nights(61_000, null), ['slept']); // as she lands there
+  assert.deepEqual(await nights(100_000, null), ['slept']);
+  assert.deepEqual(await nights(131_000, { stagesLeft: 1, landsS: 190_000 }), ['slept', 'slept', 'tonight']);
+});
 test('closed, the focus is back on the small map; the next time it follows her again', () => {
   const { page, button, dialog, turn, close, show, map } = shown();
   show(); button.click(); turn.click(); close.click();

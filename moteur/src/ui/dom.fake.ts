@@ -2,6 +2,7 @@
 class FakeNode {
   readonly tag: string; children: (FakeNode | string)[] = []; parent: FakeNode | null = null;
   id = ''; hidden = false; open = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; ariaLabel: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
+  attributes: Record<string, string> = {};
   onclick: ((event: { target: FakeNode }) => void) | null = null;
   onclose: (() => void) | null = null;
   onsubmit: ((event: { preventDefault(): void }) => void) | null = null;
@@ -12,7 +13,7 @@ class FakeNode {
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren() { this.children = []; }
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
-  setAttribute() {}
+  setAttribute(name: string, value: string) { this.attributes[name] = value; }
   getBoundingClientRect() { return { width: 390, height: 600 }; }
   /** `innerHTML` is not read: two nodes stand for what a drawing holds. */
   querySelectorAll() { return [new FakeNode('text'), new FakeNode('text')]; }
