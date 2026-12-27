@@ -17,9 +17,9 @@ export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, road: 
 const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
 const PLAIN = { far: { off: 1.5, full: 0.85 }, beyond: { off: 3, full: 0.65 } }; // the buildings of a full tile from LOD.building on, and those of level 1: see `Plain` (choix de l'agent)
 const WHOLE = 14_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see, until it is AS_ONE away (choix de l'agent)
-const AS_ONE = 1300; // metres
+const AS_ONE = 1000; // metres
 const PAVED = 8000; // triangles of roads: a full tile with more has plainer ones from LOD.road on (choix de l'agent)
-const CROWDED = 2500; // triangles: a cell of near buildings with more casts its shadows by quarters (choix de l'agent)
+const CROWDED = 3500; // triangles: a cell of near buildings with more casts its shadows by quarters (choix de l'agent)
 const HEAVY = 90_000; // triangles: a full tile with fewer has room for whole trees near her (choix de l'agent)
 const WET = 6000; // triangles: a tile with less water draws it in one mesh (choix de l'agent)
 const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
