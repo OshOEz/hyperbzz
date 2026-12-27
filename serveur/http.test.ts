@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { request as open } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
-import { openStore } from './store.ts';
+import { DatabaseSync, VERSIONS, openStore } from './store.ts';
 import { recorded } from './weather.ts';
 import { createWorld } from './world.ts';
 
@@ -283,4 +283,34 @@ test('the server listens on this machine alone, unless HYPERBZZ_HOST says otherw
     assert.match(said, /those that 192\.0\.2\.0\/24 gives/);
     assert.ok(said.includes(`"address":"${address}"`), said);
   }
+});
+test('one server for each data folder: the second leaves before it touches anything, and SIGKILL frees the place', async () => {
+  const data = join(folder, 'one-server'), old = join(data, 'old.sqlite'), main = join(import.meta.dirname, 'main.ts');
+  const env = (name: string) => ({ HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DB: join(data, name) });
+  mkdirSync(data);
+  const before = new DatabaseSync(old);
+  before.exec(`${VERSIONS[0]}; PRAGMA user_version = 1`);
+  const version = () => (before.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  const run = async () => {
+    const server = spawn(process.execPath, [main], { env: env('game.sqlite') });
+    after(() => server.kill('SIGKILL')); // a failure must not leave it behind
+    let said = '';
+    for await (const chunk of server.stdout) { said += chunk; if (said.includes('listens on')) break; }
+    assert.match(said, /listens on/);
+    return async () => { server.kill('SIGKILL'); await once(server, 'exit'); };
+  };
+  const kill = await run();
+  for (const name of ['game.sqlite', 'old.sqlite']) { // the copies are in the same place, whatever the name of the database
+    const { status, stdout, stderr } = spawnSync(process.execPath, [main], { env: env(name), encoding: 'utf8', timeout: 5000 });
+    assert.equal(status, 1); assert.doesNotMatch(stdout, /listens on|goes from version/);
+    assert.match(stderr, /^another server .*one-server/);
+  }
+  assert.equal(version(), 1);
+  assert.ok(!readdirSync(data, { recursive: true }).some(name => String(name).includes('avant-migration')));
+  before.close();
+  const reader = openStore(join(data, 'game.sqlite')); // the database itself stays open to others
+  assert.deepEqual(reader.flying(), []);
+  reader.close();
+  await kill();
+  await (await run())();
 });

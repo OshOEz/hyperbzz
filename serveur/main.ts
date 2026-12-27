@@ -1,7 +1,7 @@
 // Starts the server: `node --env-file=.env serveur/main.ts`. Its settings are described in .env.exemple.
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
-import { basename, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import type { Line, Place } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
 import { createAdmin } from './admin.ts';
@@ -9,7 +9,7 @@ import { copiesOf, createBackup } from './backup.ts';
 import { createHttp, frontOf } from './http.ts';
 import { createLog, note } from './log.ts';
 import { openSite } from './static.ts';
-import { openStore } from './store.ts';
+import { holdFolder, openStore } from './store.ts';
 import { openMeteo, recorded, takeSpent } from './weather.ts';
 import { createWorld } from './world.ts';
 
@@ -35,7 +35,9 @@ const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(star
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
 const read = (file: string) => JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole', file), 'utf8')), line: Line = read('ligne.json'), places: Place[] = read('lieux.json');
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
-const database = db || 'hyperbzz.sqlite', store = openStore(database);
+const database = db || 'hyperbzz.sqlite';
+if (!holdFolder(database)) refuse(`another server already runs on the data folder ${resolve(dirname(database))}: this one stops, and has changed nothing. docs/exploitation.md, « Un seul serveur par dossier »`);
+const store = openStore(database);
 // Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
 const others = store.linesFlown().filter(version => version !== line.version);
 if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
