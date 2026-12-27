@@ -1,4 +1,5 @@
 // Everything the server keeps, in one SQLite file. The only module that knows about SQL.
+import { dirname, join } from 'node:path';
 import type { Find, StageSheet } from '../commun/api.ts';
 import { FRESH, type DrawState, type Drawn } from '../commun/draws.ts';
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
@@ -43,6 +44,23 @@ export type Bee = { id: number; pseudo: string; outfit: string[]; sister: number
 /** What a draw put on her way. An ambush has neither item nor spot, until the game has hornets. */
 export type Encounter = { id: number; t: number; kind: Drawn; item: string | null; spot: string | null };
 export type Store = ReturnType<typeof openStore>;
+
+const held: InstanceType<typeof DatabaseSync>[] = []; // kept in sight: collected as garbage, a lock would fall without a word
+/**
+ * Takes the folder of a database for this process, until it ends, SIGKILL included. False when another server has it: two of them would refuse
+ * each other's writes, and one could migrate the file under the other. The lock is on a file of its own: the database stays open to others.
+ */
+export function holdFolder(file: string): boolean {
+  if (file === ':memory:') return true;
+  const lock = new DatabaseSync(join(dirname(file), 'verrou.sqlite'));
+  try { lock.exec('BEGIN EXCLUSIVE'); } catch (error) {
+    lock.close();
+    if ((error as { errcode?: number }).errcode === 5) return false; // SQLITE_BUSY
+    throw error;
+  }
+  held.push(lock);
+  return true;
+}
 
 /** `versions`: only a test gives others. */
 export function openStore(file: string, versions = VERSIONS) {
