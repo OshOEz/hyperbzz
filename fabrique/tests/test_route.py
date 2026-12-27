@@ -212,6 +212,8 @@ class Straight(unittest.TestCase):
         self.assertFalse(self.refused(run, segments(threads)))  # the alley takes over
         banks = [("the canal", {**LINE, "coordinates": flat(ground(*part))}) for part in (((0, 0), (1200, 0)), ((1800, 0), (3000, 0)))]
         self.assertTrue(self.refused(run, segments(banks)))  # nothing for 600 m in the middle
+        late = [("the canal", {**LINE, "coordinates": flat(ground((140, 0), (3000, 0)))})]
+        self.assertTrue(self.refused(run, segments(late)))  # only the very start is too far
 
     def test_a_long_flight_beside_a_thread_does_not_hide_a_shorter_one_without(self):
         canal = segments([("the canal", {**LINE, "coordinates": flat(ground((0, 0), (3500, 0)))})])
