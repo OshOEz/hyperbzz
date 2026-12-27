@@ -44,12 +44,9 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
       rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : seconds, { speed: 0.45, wind, roll, info, board }), dt);
       beatWings(wings, seconds, rig.now, wardrobe.room);
       wardrobe.anchors.underfoot.visible = !rest; // she sits, sleeps and waits without her board
-      if (cup) {
-        wardrobe.anchors.handR.visible = pose !== 'coffee';
-        cup.visible = pose === 'coffee';
-        cup.quaternion.identity(); // level, whatever her arm does
-        if (cup.visible) cup.quaternion.copy(cup.parent!.getWorldQuaternion(level).invert()).multiply(group.getWorldQuaternion(level));
-      }
+      const { handL, handR } = wardrobe.anchors, held: Object3D[] = [handL, handR];
+      if (cup) { handR.visible = pose !== 'coffee'; cup.visible = pose === 'coffee'; held.push(cup); }
+      for (const object of held) if (object.visible) object.quaternion.copy(object.parent!.getWorldQuaternion(level).invert()).multiply(group.getWorldQuaternion(level)); // level, whatever her arm does
     },
     dispose() {
       wardrobe.dispose();
