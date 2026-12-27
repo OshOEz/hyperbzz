@@ -38,6 +38,7 @@ async function setup(file = ':memory:', options: { front?: string } = {}) {
   return { clock, store, world, server, port, call };
 }
 const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', '192.0.2.0/24,198.51.100.0/24', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
+const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120'];
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
 test('a hive is created, and its cookie opens it', async () => {
@@ -145,12 +146,13 @@ test('a front is one address, or a range; anything else is nobody', () => {
     ['192.0.2.7', ['192.0.2.7'], ['192.0.2.8', '::ffff:192.0.2.7', '']],
     ['192.0.2.64/26', ['192.0.2.64', '192.0.2.127'], ['192.0.2.63', '192.0.2.128', '2001:db8::1', '', 'x']],
     ['192.0.2.7/32', ['192.0.2.7'], ['192.0.2.6', '192.0.2.8']],
-    ['2001:db8:0:8::/61', ['2001:db8:0:8::1', '2001:DB8:0:f:ffff::'], ['2001:db8:0:7:ffff::', '2001:db8:0:10::', '192.0.2.7', '']],
+    ['2001:db8:0:8::/61', ['2001:db8:0:8::1', '2001:DB8:0:f:ffff::'], ['2001:db8:0:7:ffff::', '2001:db8:0:10::', '192.0.2.7', '::ffff:192.0.2.7', '']],
+    ['2000::/3', ['2001:db8::1'], ['192.0.2.7', '32.1.13.184', '']], // its first bits are those of 32.1.13.184
   ] as const) {
     for (const address of inside) assert.equal(trusted(front, address), true, `${front} ${address}`);
     for (const address of outside) assert.equal(trusted(front, address), false, `${front} ${address}`);
   }
-  for (const front of MALFORMED) assert.equal(frontOf(front), null, front);
+  for (const front of [...MALFORMED, ...HOLDS_IPV4]) assert.equal(frontOf(front), null, front);
 });
 test('behind a range, the header is read from inside it, and ignored from outside', async () => {
   const log = mock.method(console, 'error', () => {}), { call, port } = await setup(':memory:', { front: '127.0.0.2/31' });
@@ -169,6 +171,16 @@ test('behind a range, the header is read from inside it, and ignored from outsid
   assert.equal(await guess('127.0.0.1', '203.0.113.200'), 429);
   assert.equal(log.mock.callCount(), 1);
   assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/);
+  log.mock.restore();
+});
+test('behind a range, only a health check from 127.0.0.1 goes without a word: it sends no X-Forwarded-For', async () => {
+  const log = mock.method(console, 'error', () => {}), { call } = await setup(':memory:', { front: '2001:db8::/32' }); // an IPv6 range, and a caller in IPv4
+  await call('GET /api/state');
+  assert.equal(log.mock.callCount(), 0);
+  for (let i = 0; i < 10; i++) assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': `203.0.113.${i}` })).status, 401);
+  assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': '203.0.113.99' })).status, 429); // a front on this machine, and a wrong range
+  assert.equal(log.mock.callCount(), 1);
+  assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front/);
   log.mock.restore();
 });
 test('only small JSON gets in', async () => {
@@ -257,6 +269,7 @@ test('the server refuses to start without a pepper, or with the settings of a tr
   const other = start({ HYPERBZZ_PEPPER, HYPERBZZ_DB: database });
   assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
+  for (const HYPERBZZ_FRONT of HOLDS_IPV4.slice(0, 4)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT.*write the IPv4 range/);
   for (const HYPERBZZ_HOST of ['jeu.example', 'localhost', '0.0.0.0:8787', '0.0.0.0/0']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_HOST }), /HYPERBZZ_HOST/);
   for (const HYPERBZZ_SPEED of ['fast', '0', '-1']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SCENARIO, HYPERBZZ_SPEED }), /HYPERBZZ_SPEED/);
 });

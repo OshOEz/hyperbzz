@@ -46,17 +46,21 @@ export function networkOf(address: string): string {
   return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':'); // one spelling for each
 }
 
+const IPV4_IN_IPV6 = new BlockList();
+IPV4_IN_IPV6.addSubnet('::ffff:0:0', 96, 'ipv6');
 /**
  * Whether an address is the front's. `front`: its IP address, or the range it calls from, `192.0.2.0/24`, when a platform gives it another
- * one at each start. Null when it is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent).
+ * one at each start. Null when it is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent). So is an IPv6 range
+ * that meets the IPv4 addresses, `::ffff:0:0/96`: `::ffff:192.0.2.0/24` holds them all.
  */
 export function frontOf(front: string): ((address: string) => boolean) | null {
   if (isIP(front)) return address => address === front;
-  const [, start = '', size] = /^([^/%]+)\/([1-9]\d{0,2})$/.exec(front) ?? [], version = isIP(start);
+  const [, start = '', size] = /^([^/%]+)\/([1-9]\d{0,2})$/.exec(front) ?? [], version = isIP(start) as 0 | 4 | 6;
   if (!version || Number(size) > (version === 4 ? 32 : 128)) return null;
   const range = new BlockList();
-  range.addSubnet(start, Number(size), `ipv${version as 4 | 6}`);
-  return address => range.check(address, isIP(address) === 6 ? 'ipv6' : 'ipv4'); // false for what is not an address: a socket already closed has none
+  range.addSubnet(start, Number(size), `ipv${version}`);
+  if (version === 6 && (range.check('::ffff:0:0', 'ipv6') || IPV4_IN_IPV6.check(start, 'ipv6'))) return null;
+  return address => isIP(address) === version && range.check(address, `ipv${version}`); // a BlockList alone would compare the two families
 }
 
 const callerOf = (request: IncomingMessage): string => (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
@@ -182,7 +186,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
   }
 
   const server = createServer(async (request, response) => {
-    const caller = callerOf(request), ownCheck = front.includes('/') && caller === '127.0.0.1'; // behind a range, the health check of the container (Dockerfile): no more trusted, but it would hide the real warning
+    const caller = callerOf(request), ownCheck = front.includes('/') && caller === '127.0.0.1' && request.headers['x-forwarded-for'] === undefined; // behind a range, the health check of the container (Dockerfile): no more trusted, but it would hide the real warning
     if (isFront && !isFront(caller) && !ownCheck) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
     const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
     let answer: Answer;
