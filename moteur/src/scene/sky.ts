@@ -14,8 +14,8 @@ const SKY: Row[] = [ // by elevation of the sun, in degrees
   [32, '#1f7fe6', '#bfe3fa', '#8cc2f2', '#ffdfa6', 4.8, 2.5],
   [70, '#1f7be0', '#c4e8fa', '#9accf4', '#fff3dc', 3.5, 1.9], // less than at 32°: a flat ground takes the noon sun full face
 ];
-/** The shadow map covers a square of twice `reach` metres, centred `ahead` × `reach` in front of the bee. */
-export const SHADOW = { reach: 85, ahead: 0.62, size: 1536 };
+/** The shadow map covers a square of twice `reach` metres, centred `ahead` × `reach` in front of the bee. It also takes the meshes of `layer`, which the picture does not show. */
+export const SHADOW = { reach: 85, ahead: 0.62, size: 1536, layer: 1 };
 const CLOUDS = 26, SPREAD = 9000; // metres
 
 type Sky = { group: Group; setSun(elevation: number, azimuth: number, convergence?: number): void; update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
@@ -26,6 +26,7 @@ export function createSky(materials: Materials): Sky {
   sun.shadow.mapSize.setScalar(SHADOW.size);
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 700 });
   sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.camera.layers.enable(SHADOW.layer);
 
   const dome = new Mesh(new IcosahedronGeometry(500, 3), materials.sky);
   dome.frustumCulled = false; dome.renderOrder = -10;
