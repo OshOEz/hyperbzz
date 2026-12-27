@@ -297,8 +297,9 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   question P4 reste ouverte.
 
 **Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
-([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »). Deux pièges : le nom du volume en place, à
-donner avant le premier déploiement, et `HYPERBZZ_FRONT`, dont les plages changent avec les réseaux.
+([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »). Trois pièges : le nom du volume en place, à
+copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
+dont les plages changent avec les réseaux.
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit
