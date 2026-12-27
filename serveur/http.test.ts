@@ -22,7 +22,7 @@ const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Typ
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 
-async function setup(file = ':memory:', options: { front?: string } = {}) {
+async function setup(file = ':memory:', options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
   const store = openStore(file), world = createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [] });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
@@ -37,8 +37,8 @@ async function setup(file = ':memory:', options: { front?: string } = {}) {
   };
   return { clock, store, world, server, port, call };
 }
-const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', '192.0.2.0/24,198.51.100.0/24', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
-const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120'];
+const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.1,', ',127.0.0.1', '192.0.2.7,,192.0.2.8', '192.0.2.0/24,jeu.example', '192.0.2.0/24,0.0.0.0/0', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
+const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120', '192.0.2.0/24,::ffff:0:0/96'];
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
 test('a hive is created, and its cookie opens it', async () => {
@@ -140,11 +140,12 @@ test('the header is ignored without a trusted front, or from anybody else', asyn
   assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/); // without its address
   log.mock.restore();
 });
-test('a front is one address, or a range; anything else is nobody', () => {
+test('a front is one address, a range, or a list of them; anything else is nobody', () => {
   const trusted = (front: string, address: string) => frontOf(front)!(address);
   for (const [front, inside, outside] of [
     ['192.0.2.7', ['192.0.2.7'], ['192.0.2.8', '::ffff:192.0.2.7', '']],
     ['192.0.2.64/26', ['192.0.2.64', '192.0.2.127'], ['192.0.2.63', '192.0.2.128', '2001:db8::1', '', 'x']],
+    ['192.0.2.0/24,198.51.100.7,2001:db8::/64', ['192.0.2.9', '198.51.100.7', '2001:db8::1'], ['198.51.100.8', '203.0.113.7', '2001:db8:0:1::1', '::ffff:192.0.2.9', '']],
     ['192.0.2.7/32', ['192.0.2.7'], ['192.0.2.6', '192.0.2.8']],
     ['2001:db8:0:8::/61', ['2001:db8:0:8::1', '2001:DB8:0:f:ffff::'], ['2001:db8:0:7:ffff::', '2001:db8:0:10::', '192.0.2.7', '::ffff:192.0.2.7', '']],
     ['2000::/3', ['2001:db8::1'], ['192.0.2.7', '32.1.13.184', '']], // its first bits are those of 32.1.13.184
@@ -206,6 +207,12 @@ test('a connection is kept longer than any front keeps it: it never closes under
   const { server } = await setup();
   assert.ok(server.keepAliveTimeout > 120_000); // Caddy's, the longest
   assert.ok(server.headersTimeout > server.keepAliveTimeout);
+});
+test('anybody can read which commit is served, and no cache keeps it', async () => {
+  for (const commit of [undefined, 'a'.repeat(40)]) {
+    const { status, headers, body } = await (await setup(':memory:', { commit })).call('GET /api/version');
+    assert.deepEqual([status, headers.get('cache-control'), body], [200, 'no-store', { commit: commit ?? '' }]);
+  }
 });
 test('what does not exist is a 404', async () => {
   const { call } = await setup();

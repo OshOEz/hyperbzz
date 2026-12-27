@@ -15,7 +15,7 @@ import { rowShapes } from '../build/crops.ts';
 import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
-import { ALONG, FREELY, aimAt, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
@@ -62,6 +62,12 @@ export interface GameScene {
   aim(px: number, py: number): { from: Vector3; way: Vector3 };
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
+  /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her. */
+  turn(dx: number, dy: number): void;
+  /** True once the player has turned the view, until `recentre` or the free flight. */
+  readonly turned: boolean;
+  /** Eases the view back to its usual place. */
+  recentre(): void;
   /** Where what waits by the road is on the page, in pixels, and how wide. Null when it is not on the screen. */
   readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
@@ -184,8 +190,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
+  const orbit = createOrbit(camera, matchMedia('(prefers-reduced-motion: reduce)').matches);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0, top: Grid | null = null;
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, top: Grid | null = null;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -260,7 +267,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
     terrace.show(pose, rest, cups, dt);
-    const aim = looks && waiting && !waiting.taken ? aimAt(pose, waiting.spot) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    if (freely = free) orbit.centre(true);
+    const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
+    orbit.shows(glow?.id); // she can touch it for less than a minute
+    const aim = orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     if (free) follow(camera, pose, dt, FREELY, buried); else follow(camera, pose, dt, ALONG, undefined, aim);
     const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
@@ -334,6 +344,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
       instanceData.needsUpdate = true;
       return true;
     },
+    turn(dx, dy) { if (!freely) orbit.drag(dx, dy); },
+    get turned() { return !!orbit.aim; },
+    recentre: () => orbit.centre(),
     get waitingAt() { return find.at(camera); },
     async openPlateau({ x, y, w, d }) {
       const west = x - w / 2, south = y - d / 2, keys = [...available].filter(key => { const [i, j] = key.split('_').map(v => Number(v) * 1000); return i >= west && i < west + w && j >= south && j < south + d; });

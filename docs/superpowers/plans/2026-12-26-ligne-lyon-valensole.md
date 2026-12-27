@@ -113,8 +113,8 @@ Elles s'appliquent à chaque lot.
 - Dépôt public : aucun nom de personne ; aucun nom de jeu, de personnage ou de franchise.
 - Toute donnée ajoutée est citée dans `LICENSE-CONTENU.md` et dans le `SOURCES.md` de son dossier, dans le
   même commit.
-- Le lien « Météo : Open-Meteo.com » accompagne tout affichage de météo ; la page de crédits porte la
-  mention complète d'E4, section 10.
+- La page de crédits porte la mention complète d'E4, section 10. Aucun autre écran n'a de lien vers
+  Open-Meteo (OshOEz, 2026-12-27).
 - Aucune dépendance à l'exécution hors three.js. Pour construire et vérifier : Vite, TypeScript, les types,
   `playwright-core` pour les captures.
 - Aucun fichier au-dessus de 2 Mo (`outils/check.mjs`) ; `bruts/` et `node_modules/` hors du dépôt.

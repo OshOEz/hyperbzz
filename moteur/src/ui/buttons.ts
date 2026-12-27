@@ -1,7 +1,6 @@
 // The buttons of the game, and the view they choose. Later lots add theirs here.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { View } from '../scene/scene.ts';
-import { weatherLink } from './credits.ts';
 import { lookSwitch } from './look.ts';
 
 const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the landscape? (choix de l'agent)
@@ -22,10 +21,9 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
   };
   let outside = false, tube = remembered(), landed = false;
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
-  // The sky, the clouds and the wind of the landscape are weather too: the licence wants the link beside them. In the tunnel view the deck has its own.
-  nav.append(weatherLink(texts));
-  add('credits', openCredits);
-  const tunnelOnly = [openLogbook && add('logbook', openLogbook), openTrunk && add('trunk', openTrunk)], ground = openPlateau && add('plateau', openPlateau);
+  const tunnelOnly = [add('credits', openCredits), openLogbook && add('logbook', openLogbook)];
+  if (openTrunk) add('trunk', openTrunk); // in both views (OshOEz, 2026-12-27)
+  const ground = openPlateau && add('plateau', openPlateau);
   const dress = nav.appendChild(lookSwitch(texts));
   const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
   wall.setAttribute('role', 'switch');
