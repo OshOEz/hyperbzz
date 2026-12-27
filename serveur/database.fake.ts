@@ -1,10 +1,12 @@
 // The databases of the tests: PGlite runs the real SQL. It takes seconds to start, so a file of tests has one, and each database in it is a schema.
 import { once } from 'node:events';
 import { createServer, type AddressInfo, type Socket } from 'node:net';
+import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import type { Database, Queries } from './database.ts';
 
 let lite: Promise<PGlite> | undefined, last = Promise.resolve(), shown = '', nth = 0;
+after(async () => { await (await lite)?.close(); }); // left open, a timer of PGlite holds the process for ten seconds
 const over = (db: Pick<PGlite, 'query'>): Queries => ({ query: async <Row>(text: string, values?: unknown[]) => (await db.query<Row>(text, values)).rows });
 
 /** An empty database. Its statements wait for each other's turn, and for those of the other databases of the file: as with one connection. */
