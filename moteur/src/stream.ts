@@ -23,7 +23,9 @@ const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one bei
 
 const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
 const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 374 casters, would make that picture long too
-const ASLEEP = 2000; // milliseconds: a longer interval is a sleep, not a slow machine (choix de l'agent)
+// Milliseconds: from there on an interval is a sleep, not a slow machine (choix de l'agent). The step is sharp: the heaviest tile, 374 casters, takes
+// one picture at 1999 ms a picture, and six at 2000.
+const ASLEEP = 2000;
 
 /** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
  * milliseconds. A long interval after a short one, or after a sleep, is a stop, and capped. Two long ones are taken for a slow machine, whose
@@ -92,8 +94,12 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   }
   /** Tiles being fetched, built or compiled, the oldest order first. */
   get preparing(): Wanted[] { return [...this.asked.values()]; }
-  /** Tiles still to come, without those given up. */
+  /** Tiles still to come at the level wanted, without those given up. Another level of them may be on show. */
   get pending(): number { return this.wanted.filter(w => !this.has(w) && this.failed.get(w.key)?.until !== Infinity).length; }
+  /** Tiles of which nothing is on show, those given up included: the far relief is bare there. */
+  get absent(): number { return this.wanted.filter(w => !this.held.has(w.key)).length; }
+  /** True when every tile is on show at the level wanted: never while one is given up. */
+  get complete(): boolean { return this.wanted.every(w => this.has(w)); }
   dispose(): void {
     this.held.forEach(tile => this.steps.free(tile));
     if (this.coming) this.steps.free(this.coming.tile);

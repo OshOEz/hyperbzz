@@ -10,7 +10,7 @@ class FakeNode {
   set textContent(text: string) { this.children = text ? [text] : []; }
   append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
   appendChild(node: FakeNode) { this.append(node); return node; }
-  replaceChildren() { this.children = []; }
+  replaceChildren(...nodes: (FakeNode | string)[]) { this.children = []; this.append(...nodes); }
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
   setAttribute() {}
   focus() { page.activeElement = this; }

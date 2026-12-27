@@ -49,8 +49,8 @@ export interface GameScene {
   touch(x: number, y: number): boolean;
   /** Of the last picture. */
   readonly news: News;
-  /** Tiles still to come. */
-  readonly pending: number;
+  /** Tiles still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
+  readonly pending: number; readonly absent: number; readonly complete: boolean;
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
   dispose(): void;
@@ -290,6 +290,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     },
     get news() { return news; },
     get pending() { return wanted.length ? stream.pending : available.size; },
+    get absent() { return stream.absent; },
+    get complete() { return stream.complete; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();

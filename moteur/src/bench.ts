@@ -23,18 +23,18 @@ const LONG = 50; // milliseconds: the threshold of the measure
 export class FrameTimes {
   private readonly bins = new Uint32Array(10_000); // 0.1 ms each
   count = 0; longest = 0; slow = 0;
-  private total = 0; private waited = 0;
-  /** `waiting`: tiles were still missing in this picture. */
-  push(ms: number, waiting = false): void {
+  private total = 0; private bared = 0;
+  /** `bare`: this picture showed nothing of some tile. */
+  push(ms: number, bare = false): void {
     this.bins[Math.min(this.bins.length - 1, Math.round(ms * 10))]++;
     this.count++;
     this.longest = Math.max(this.longest, ms);
     if (ms > LONG) this.slow++;
     this.total += ms;
-    if (waiting) this.waited += ms;
+    if (bare) this.bared += ms;
   }
-  /** The share of the time during which tiles were missing. */
-  get missing(): number { return this.total && this.waited / this.total; }
+  /** The share of the time during which tiles were missing: the bare far relief stood in their place. */
+  get missing(): number { return this.total && this.bared / this.total; }
   quantile(q: number): number {
     let left = q * this.count;
     for (let i = 0; i < this.bins.length; i++) { left -= this.bins[i]; if (left <= 0 && this.bins[i]) return i / 10; }
@@ -87,13 +87,14 @@ function countAsked(): { pipelines: number; bytes: number } {
   return asked;
 }
 
-/** How long the tiles took to be all there, each time the engine opened: at first, and when a phone had taken the graphics card back. In milliseconds. */
+/** How long the tiles took to be all there, each time the engine opened: at first, and when a phone had taken the graphics card back. In milliseconds.
+ * While she is near a tile given up the scenery is not complete: nothing is noted before she has left it behind. */
 export class Arrivals {
   readonly seconds: number[] = [];
   private since: number | null = null;
   opened(now: number): void { this.since = now; }
   slept(ms: number): void { if (this.since !== null) this.since += ms; }
-  drawn(now: number, waiting: boolean): void { if (this.since !== null && !waiting) { this.seconds.push((now - this.since) / 1000); this.since = null; } }
+  drawn(now: number, complete: boolean): void { if (this.since !== null && complete) { this.seconds.push((now - this.since) / 1000); this.since = null; } }
 }
 
 /** The highest count of a flight, with the place and the size of the picture that had it. */
@@ -205,14 +206,14 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
       const counts = seconds > 0 && !slept, measured = settled >= SETTLE && now < runs.length; // a page that slept drew nothing
       const time = performance.now(), back = slept || time - returned < BACK;
       slept = false;
-      arrivals.drawn(time, scene.pending > 0);
+      arrivals.drawn(time, scene.complete);
       if (measured) began ||= time;
       const km = (stretch.start + flown) / 1000;
       log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back, ...made } : undefined);
       if (settled < SETTLE) { if (!scene.pending && counts) settled += seconds; }
       else if (measured && counts) {
         const run = runs[now];
-        run.times.push(seconds * 1000, scene.pending > 0);
+        run.times.push(seconds * 1000, scene.absent > 0);
         for (const count of ['triangles', 'drawCalls'] as const) if (info[count] > run[count].count) run[count] = { count: info[count], km, size: `${innerWidth}\u00a0×\u00a0${innerHeight}` };
       }
       if (now < runs.length && time - written > 1000) { written = time; write(); } // once finished the page stays still, or it could not be selected

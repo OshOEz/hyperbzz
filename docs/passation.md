@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 et du lot 12 est réuni sur `dev` (PR #5 et #8, fusionnées). Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -89,8 +89,8 @@ compilés au premier dessin, et le système.
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
 - les maximums de triangles et d'appels de dessin disent à quel kilomètre et à quelle taille de page ils ont été atteints ;
-- la page de mesure dit combien de temps les carreaux ont mis à être tous là après chaque ouverture du moteur (« Décor complet après »), et quelle
-  part du vol s'est passée avec des carreaux manquants ;
+- la page de mesure dit combien de temps les carreaux ont mis à être tous là, à leur niveau, après chaque ouverture du moteur (« Décor complet
+  après »), et quelle part du vol s'est passée avec un carreau au moins dont rien n'était à l'écran (« Temps avec des carreaux manquants ») ;
 - `node outils/capture.mjs --webgpu` échoue si un pipeline ou un shader est créé pendant que l'image est à l'écran, ou quoi que
   ce soit quand aucun carreau n'est en route.
 
@@ -418,8 +418,8 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
-  séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est ouverte,
-  non fusionnée : elle attend OshOEz. Rien ne va sur `main`.
+  séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
+  fusionnée aussi. La PR #6, de `dev` vers `main`, est ouverte et attend OshOEz.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
   texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Aucun n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
@@ -556,18 +556,18 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
    (« Mesures », « Comparer ») ;
 5. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
-La fusion de la PR #4 attend aussi son accord.
+La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, le lot 12 aussi, sur `feat/carnet` : relire ses corrections, puis ouvrir la PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, le lot 12 et le travail sur les images longues aussi, tous réunis sur `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
 villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
 
-1. exécuter le plan lot par lot sur la branche `feat/ligne-lyon` ;
+1. exécuter la suite du plan lot par lot, une branche par lot tirée de `dev` ;
 2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
 3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
    [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
@@ -667,12 +667,13 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
   l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
   logiciel. Pour E1, l'écran cache le coût de tout sauf du GTAO.
-- **L'arrivée des carreaux sur un téléphone très lent, à mesurer sur un vrai téléphone.** À 2 ou 3 images par seconde, les douze carreaux voulus à
-  l'ouverture mettent environ 20 secondes à arriver, le plus proche d'abord : le relief nu peut se voir. Cela recommence au retour d'une mise
+- **L'arrivée des carreaux sur un téléphone très lent, à mesurer sur un vrai téléphone.** À 2 ou 3 images par seconde, les carreaux voulus à
+  l'ouverture (12 à Lyon, 15 sur la page de mesure, de 11 à 17 le long de la ligne) mettent environ 20 secondes à arriver, le plus proche d'abord : le relief nu peut se voir. Cela recommence au retour d'une mise
   en veille, si le téléphone a repris la carte graphique. En vol, à 25 km/h, la marge est d'environ dix fois. **Accepté pour l'essai 1**
   (choix de l'agent). La page de mesure donne les deux nombres qui trancheront : « Décor complet après », compté depuis l'ouverture du moteur
-  (sans le téléchargement de la page), une valeur par ouverture ; et « Temps avec des carreaux manquants », à 25 km/h. Le jeu lui-même
-  ne les note pas. Relevé en rendu logiciel, sur une machine chargée, à 2 images par seconde : 30 à 40 secondes, et 71 une fois, préparation des
+  (sans le téléchargement de la page), une valeur par ouverture ; et « Temps avec des carreaux manquants », à 25 km/h : la part du vol où un carreau au moins n'a rien à l'écran, donc où le relief
+  lointain est nu à sa place. Un carreau déjà là qui change de niveau n'y compte pas ; un carreau abandonné y compte, et le décor n'est pas dit
+  complet tant qu'elle est près de lui. Le jeu lui-même ne les note pas. Relevé en rendu logiciel, sur une machine chargée, à 2 images par seconde : 30 à 40 secondes, et 71 une fois, préparation des
   shaders comprise.
 - **La marge de l'essai semi-réaliste.** Deux relevés, un passage chacun :
 
