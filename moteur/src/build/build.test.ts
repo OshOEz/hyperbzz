@@ -6,7 +6,7 @@ import { farIndex } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
-import { buildTile, type BuiltTile } from './index.ts';
+import { buildTile, meshShown, type BuiltTile } from './index.ts';
 import { VIEWS, openViews } from './views.ts';
 
 const { line, available, tileOf, builtOf, drawn } = openViews('lyon-valensole');
@@ -90,6 +90,19 @@ test('a town at level 1 keeps its large buildings and its tall ones, for less th
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] > ground.height(ground.x + p[i], ground.y - p[i + 2]) + 2.4) tops.add(Math.floor(p[i] / 10) * 1000 + Math.floor(-p[i + 2] / 10));
     const lost = buildings.filter(({ height, rings: [ring] }) => (area(ring) >= 100 || height >= 12) && !ring.some(([x, y]) => [-1, 0, 1].some(i => [-1, 0, 1].some(j => tops.has((Math.floor((x - ground.x) / 10) + i) * 1000 + Math.floor((y - ground.y) / 10) + j)))));
     assert.equal(lost.length, 0, `${key}: ${lost.length} large buildings are not drawn`);
+  }
+});
+
+test('500 m away a cell of a full tile draws its buildings once, plainer and without a window, and its bridges whole', () => {
+  for (const key of TOWNS) {
+    const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), shownAt = (far: number) => solid.filter(m => meshShown(m, { x: m.cell.x + m.cell.half + far, y: 100, z: m.cell.z }));
+    const [near, far] = [shownAt(499), shownAt(500)], cells = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
+    assert.deepEqual([cells(near).size, cells(far).size], [near.length, far.length], key); // one mesh a cell: one draw call
+    assert.ok(cells(near).size - cells(far).size <= 1, `${key}: ${cells(near).size} cells near, ${cells(far).size} far`); // a cell may hold nothing but a shed
+    assert.ok(weight(far) < 0.55 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
+    const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
+    assert.equal(weight(bridges.filter(m => m.from)), weight(bridges.filter(m => !m.from)), key);
+    assert.ok(near.some(m => m.uv!.some((v, i) => i % 2 && v >= 0)) && far.every(m => m.uv!.every((v, i) => i % 2 === 0 || v === -1)), key);
   }
 });
 

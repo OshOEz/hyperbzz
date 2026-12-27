@@ -11,8 +11,8 @@ export type { Layer, MeshData } from './ground.ts';
 /** Positions are in the local axes of the tile: x east, z south, y altitude, from its south-west corner. */
 export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
 
-/** Levels of detail, in metres from the eye to the cell (choix de l'agent). */
-export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310 };
+/** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
+export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 500 };
 const CELL = 250, FAR_STEP = 20; // metres: side of a culling cell at level 0, step of the relief at level 1 (choix de l'agent)
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
@@ -20,8 +20,8 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7)); // the same trees every time
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
-  const solids = new Sheet('building', CELL), sheet = new Sheet('sheet', CELL), water = new Sheet('water', CELL);
-  roads(ground, local.roads, busy, sheet, solids); // before the trees, which keep off the roads and the houses
+  const solids = new Sheet('building', CELL), massing = new Sheet('building', CELL), sheet = new Sheet('sheet', CELL), water = new Sheet('water', CELL);
+  roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
   const standing = stands(local, busy, rnd);
 
@@ -38,9 +38,10 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   fields(ground, local.crops, sheet);
   waters(ground, local, sheet, water);
   buildings(ground, local.buildings, solids, true);
+  buildings(ground, local.buildings, massing, false);
   canopy(ground, local, standing.trees, distant);
   return {
-    key, level, meshes: [...near.meshes(), ...sheet.meshes(), ...water.meshes(), ...solids.meshes(), ...distant.meshes(LOD.canopy)],
+    key, level, meshes: [...near.meshes(), ...sheet.meshes(), ...water.meshes(), ...solids.meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
     instances: [...rows(ground, local.crops), ...treeInstances(ground, [...standing.trees, ...standing.closed], rnd)],
   };
 }
@@ -50,7 +51,10 @@ type Eye = { x: number; y: number; z: number };
 const away = ({ x, z, half, top }: Cell, eye: Eye) => Math.hypot(Math.max(0, Math.abs(eye.x - x) - half), Math.max(0, Math.abs(eye.z - z) - half), Math.max(0, eye.y - top));
 
 // The trees of a culling cell leave together, when its canopy comes: both ignore the height of the eye.
-export const meshShown = (mesh: MeshData, eye: Eye): boolean => mesh.from === 0 || away({ ...mesh.cell, top: Infinity }, eye) >= mesh.from;
+export function meshShown({ cell, from, until }: MeshData, eye: Eye): boolean {
+  const d = away({ ...cell, top: Infinity }, eye);
+  return d >= from && d < until;
+}
 /** 0: the near shape, 1: the far one, -1: nothing. */
 export function detailOf({ shape, cell }: InstanceData, eye: Eye): 0 | 1 | -1 {
   const d = away(cell, eye);

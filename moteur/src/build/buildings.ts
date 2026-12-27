@@ -56,7 +56,7 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
     const [ux, uz] = longAxis(ring), side = ([x, z]: P) => z * ux - x * uz, sides = ring.map(side), middle = (Math.min(...sides) + Math.max(...sides)) / 2, half = (Math.max(...sides) - Math.min(...sides)) / 2;
     const pitch = near || ring.length === 4 ? style.pitch : 0, eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2) + (pitch ? 0 : style.pitch * half / 2);
     const roof = (p: P) => eave + pitch * Math.max(0, half - Math.abs(side(p) - middle)); // a gable profile, whatever the footprint
-    const point = ([x, z]: P, y: number, c: Color, u = 0, v = -1) => { put(heap, x, y, z, c); if (near) heap.uv.push(u, v); };
+    const point = ([x, z]: P, y: number, c: Color, u = 0, v = -1) => { put(heap, x, y, z, c); if (sheet.layer === 'building') heap.uv.push(u, v); };
     /** A convex face standing on a wall, from its corners [point, altitude]. */
     const face = (corners: [P, number][]) => { for (let k = 1; k + 1 < corners.length; k++) for (const [p, y] of [corners[0], corners[k], corners[k + 1]]) point(p, y, wall); };
     const storeys = Math.max(1, Math.round((eave - mean) / 2.9)), level = (y: number) => ((y - mean) / (eave - mean)) * storeys;

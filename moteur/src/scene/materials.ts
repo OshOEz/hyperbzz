@@ -100,10 +100,10 @@ export function createMaterials(): Materials {
   const sheet = lambert(), v = uv().x, w = fwidth(v), stripe = smoothstep(0.12, 0.24, fract(v).sub(0.5).abs());
   sheet.colorNode = cloudShadow(mix(mix(paint, color('#c98d5a'), uv().y), paint, mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
-  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
+  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too, and gone where the plain massing comes.
   const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
     high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
-    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
+    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y))).mul(smoothstep(LOD.building, LOD.building * 0.7, afar));
   building.colorNode = cloudShadow(mix(mix(paint, color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur)), color('#3d4258'), step(wide, 0.13).mul(high).mul(blur)));
 
   // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts.

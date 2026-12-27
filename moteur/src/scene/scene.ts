@@ -105,7 +105,7 @@ function raise({ key, level, meshes, instances }: BuiltTile, materials: Material
       if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
       if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
       geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
-      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building')];
+      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building' && data.from === 0)]; // what is far away is out of the shadow map
     }),
     plants: instances.map(data => {
       const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
@@ -132,10 +132,10 @@ function specks(): BuiltTile {
   return {
     key: '', level: 0,
     meshes: [
-      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color() },
-      { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'water', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), flow: new Float32Array(12) },
+      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
     ],
     instances: (['row', 'broadleaf'] as const).map(shape => ({
       shape, cell: cell(), sphere: sphere(),

@@ -149,8 +149,8 @@ export type Sphere = [number, number, number, number];
 /** A square of the tile. Its distance to the eye chooses the level of detail; `top` is the highest thing in it. */
 export type Cell = { x: number; z: number; half: number; top: number };
 export type Layer = 'ground' | 'sheet' | 'water' | 'building';
-/** Non-indexed triangles. `from`: drawn only when the cell is at least that far, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
-export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; from: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
+/** Non-indexed triangles. `from` and `until`: drawn only when the cell is at least that far, and nearer than that, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
+export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; from: number; until: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
 
 export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
@@ -175,12 +175,12 @@ export class Sheet {
     if (!heap) this.heaps.set(key, heap = { cell, position: [], color: [], uv: [], flow: [] });
     return heap;
   }
-  meshes(from = 0): MeshData[] {
+  meshes(from = 0, until = Infinity): MeshData[] {
     return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
       const sphere = sphereAround(position);
       for (let i = 1; i < position.length; i += 3) cell.top = Math.max(cell.top, position[i]);
       return {
-        layer: this.layer, cell, sphere, from, position: Float32Array.from(position), color: Uint8Array.from(color),
+        layer: this.layer, cell, sphere, from, until, position: Float32Array.from(position), color: Uint8Array.from(color),
         ...(uv.length && { uv: Float32Array.from(uv) }), ...(flow.length && { flow: Float32Array.from(flow) }),
       };
     });
@@ -291,8 +291,8 @@ const ROADS: [RegExp, string, number][] = [ // first match on the nature given b
 ];
 const PARAPET = new Color('#e2cfa8');
 
-/** Roads and paths, and bridges as a straight deck between their two ends. Marks the ground they take. */
-export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: Sheet, solids: Sheet): void {
+/** Roads and paths, and bridges as a straight deck between their two ends. Marks the ground they take. The bridges go in each of the `solids`. */
+export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: Sheet, ...solids: Sheet[]): void {
   for (const { kind, width, level, line } of list) {
     const [, colour, usual] = ROADS.find(([test]) => test.test(kind))!, w = width || usual, paved = width > 0;
     for (const [x, z] of along(line, 1.5)) for (let a = -w / 2 - 1; a <= w / 2 + 1; a += 1.5) for (let b = -w / 2 - 1; b <= w / 2 + 1; b += 1.5) busy.mark(x + a, z + b, 1);
@@ -303,8 +303,8 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
       if (i) run += Math.hypot(at[0][0] - rows[i - 1].at[0][0], at[0][1] - rows[i - 1].at[0][1]);
       return at.map(([x, z]) => [x, z, run]);
     }).map(row => row.map(([x, z, s]) => [x, lerp(ends[0], ends[1], s / (run || 1)), z]));
-    const heap = solids.at(line[0][0], line[0][1]), lift = ([x, y, z]: P, h: number) => [x, y + h, z];
-    const quad = (p: P, q: P, r: P, s: P, paint: Color) => { for (const v of [p, q, r, q, s, r, p, r, q, q, r, s]) { put(heap, v[0], v[1], v[2], paint); heap.uv.push(0, -1); } }; // both faces
+    const heaps = solids.map(solid => solid.at(line[0][0], line[0][1])), lift = ([x, y, z]: P, h: number) => [x, y + h, z];
+    const quad = (p: P, q: P, r: P, s: P, paint: Color) => { for (const heap of heaps) for (const v of [p, q, r, q, s, r, p, r, q, q, r, s]) { put(heap, v[0], v[1], v[2], paint); heap.uv.push(0, -1); } }; // both faces
     for (let i = 0; i + 1 < deck.length; i++) {
       quad(deck[i][0], deck[i][1], deck[i + 1][0], deck[i + 1][1], c);
       for (const k of [0, 1]) quad(lift(deck[i][k], -1.2), lift(deck[i][k], 0.8), lift(deck[i + 1][k], -1.2), lift(deck[i + 1][k], 0.8), PARAPET);
