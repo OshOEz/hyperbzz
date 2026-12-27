@@ -22,11 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from fabrique import far, route, tile
-from fabrique.ign import RAW
-from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
+from fabrique.ign import NO_DATA, RAW
+from fabrique.line import KM, NO_CANOPY, NOTHING, REACH, STEP, SURFACE, canopy_origins, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
-HOLE = 0.01  # choice of the agent: share of a tile without LiDAR from which it is told
+HOLE = 0.01  # choice of the agent: share of a tile without a canopy from which it is told
 
 
 def dumps(value):
@@ -63,6 +63,18 @@ def hold(name):
         check_trace(name)
 
 
+def told(marks, tiles):
+    """The parts of a route that are marked, [(s, marked)], and their tiles."""
+    parts = []
+    for i, (s, marked) in enumerate(marks):
+        if marked and i and marks[i - 1][1]:
+            parts[-1][1] = s
+        elif marked:
+            parts.append([s, s])
+    kms = ", ".join(f"km {a / KM:.1f} to {b / KM:.1f}" for a, b in parts)
+    return ", ".join(filter(None, [kms, "tiles " + ", ".join(tiles) if tiles else ""])) or "none"
+
+
 def make_line(name, control):
     hold(name)
     folder = ROOT / "referentiel/lignes" / name
@@ -80,6 +92,10 @@ def make_line(name, control):
     kinds = [p["kind"] for p in found]
     print(f"{name}: {length / KM:.1f} km, flight {min(p['z'] for p in line):.0f} to {max(p['z'] for p in line):.0f} m, "
           + ", ".join(f"{kinds.count(k)} {k}" for k in dict.fromkeys(kinds)))
+    origins = canopy_origins(line)
+    for origin, title in (SURFACE, "canopy from the correlated surface model"), (NOTHING, f"without a canopy, {NO_CANOPY:.0f} m supposed"):
+        keys = sorted({key for _, found in origins for what, key in found if what == origin})
+        print(f"{title}: " + told([(s, any(what == origin for what, _ in found)) for s, found in origins], [f"{x}_{y}" for x, y in keys]))
     if control:
         RAW.mkdir(exist_ok=True)
         (RAW / "controle.svg").write_text(picture(trace, line, top, found))
@@ -143,8 +159,10 @@ def make_ground(name, last, redo, control):
         "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
-    empty, unknown = holes(there)
-    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
+    filled, empty, unknown = holes(there, near)
+    over = lambda keys: [(p["s"], f"{int(p['x'] // KM)}_{int(p['y'] // KM)}" in keys) for p in line]
+    print("canopy from the correlated surface model: " + told(over(filled), filled))
+    print("without a canopy, so without a known tree: " + told(over(dict(empty)), [f"{k} {v:.1%}".replace("%", " %") for k, v in empty])
           + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
     # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
     close = existing(tile.tiles_along(line, REACH), near)
@@ -162,14 +180,24 @@ def existing(keys, folder):
     return [(x, y) for x, y in keys if (folder / f"{x}_{y}.json").exists()]
 
 
-def holes(keys):
-    """The tiles where the LiDAR is empty, with the share, most empty first; and how many tiles have no raw file in bruts/ to tell it.
-    A finished tile cannot say it: there, no data and no tree look the same."""
-    raw = {p.name.split(".")[0]: p for p in RAW.glob("canopy-*.bil-??????????")}
-    paths = {f"{x}_{y}": raw.get(f"canopy-{x}_{y}") for x, y in keys}
-    canopies = ((key, array("f", path.read_bytes())) for key, path in paths.items() if path)
-    shares = [(key, v.count(-9999.0) / len(v)) for key, v in canopies]
-    return sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), list(paths.values()).count(None)
+def holes(keys, folder):
+    """The tiles that cite the surface model; those with no canopy at all, with the share, most empty first; and how many tiles have no raw
+    file in bruts/ to tell it. A finished tile cannot say how much of it is empty: there, no data and no tree look the same."""
+    raw = {p.name.split(".")[0]: p for p in RAW.glob("*canopy-*.bil-??????????")}
+    filled, shares, unknown = [], [], 0
+    for key in (f"{x}_{y}" for x, y in keys):
+        text = (folder / f"{key}.json").read_text()
+        lidar, surface = tile.MNH in text, tile.MNS in text
+        if surface:
+            filled.append(key)
+        if (lidar or surface) and f"{'mns-' * surface}canopy-{key}" not in raw:
+            unknown += 1
+            continue
+        # an all-empty raster is not kept: a tile that cites no canopy and has no raw file is a hole
+        rasters = [array("f", raw[name].read_bytes()) for name in (f"canopy-{key}", *[f"mns-canopy-{key}"] * surface) if name in raw]
+        if all(min(v) < NO_DATA for v in rasters):
+            shares.append((key, sum(max(v) < NO_DATA for v in zip(*rasters)) / len(rasters[0]) if rasters else 1))
+    return filled, sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), unknown
 
 
 def versions(keys, folder):
@@ -214,7 +242,7 @@ def picture(trace, line, top, found):
         svg.append(text(left, base - 66, f"{title} ({len(mine)})") + f'<path d="M{left},{base}h{wide}" stroke="{rule}"/>')
         svg += [f'<path d="M{px(p["at"]):.1f},{base}v{-55 * share(p):.1f}" stroke="{color}" stroke-width="1.5"/>' for p in mine]
     svg += [text(px(s), 915, f"{s // KM} km", 'text-anchor="middle"') for s in range(0, int(length) + 1, 50 * KM)]
-    svg.append(text(left, 940, "Données transformées : IGN (RGE ALTI®, MNH LiDAR HD, BD TOPO®, ADMIN EXPRESS), Licence Ouverte 2.0. Sans caution de l'IGN."))
+    svg.append(text(left, 940, "Données transformées : IGN (RGE ALTI®, MNH LiDAR HD, MNS corrélé, BD TOPO®, ADMIN EXPRESS), Licence Ouverte 2.0. Sans caution de l'IGN."))
     return "\n".join(svg) + "\n</svg>\n"
 
 

@@ -279,11 +279,31 @@ class Ground(unittest.TestCase):
                          {kind: {p.stem for p in (self.data / name).iterdir()} for kind, name in (("tiles", "carreaux"), ("far", "lointain"))})
         self.assertTrue(self.make().startswith("tiles: 0 built, "))
 
-    def test_the_share_without_lidar_is_told_from_the_raw_files_that_are_there(self):
+    def cite(self, key, *sources):
+        path = self.data / f"carreaux/{key}.json"
+        path.write_text(tile.dumps({**json.loads(path.read_text()), "sources": list(sources)}))
+
+    def raster(self, name, empty):
+        (self.data.parent / f"{name}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [2] * (1000 - empty)).tobytes())
+
+    def test_the_tiles_filled_with_the_surface_model_are_told_with_the_part_of_the_route_over_them(self):
+        self.make()
+        self.assertEqual(self.make("canopy from"), "canopy from the correlated surface model: none")
+        for key in "950_6308", "949_6308", "949_6309":
+            self.cite(key, tile.MNS)
+        self.raster("canopy-949_6308", 1000)  # as kept by an older version: what fills it counts
+        self.raster("mns-canopy-949_6308", 0)
+        self.assertEqual(self.make("canopy from"), "canopy from the correlated surface model: km 8.5 to 10.0, tiles 949_6308, 949_6309, 950_6308")
+        self.assertNotIn("949_6308", self.make("without a canopy"))
+
+    def test_the_share_without_any_canopy_is_told_from_the_sources_and_the_raw_files_that_are_there(self):
+        self.make()
         for key, empty in (("949_6308", 270), ("950_6309", 1000), ("950_6307", 9), ("950_6308", 0), ("7_7", 1000)):  # out of 1,000; the last one is on another line
-            (self.data.parent / f"canopy-{key}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [2] * (1000 - empty)).tobytes())
-        tiles = len(list((self.data / "carreaux").iterdir())) + 1  # the missing one is built
-        self.assertEqual(self.make("without LiDAR"), f"without LiDAR, so without a known tree: 950_6309 100.0 %, 949_6308 27.0 % ({tiles - 4} tiles not looked at: no raw file)")
+            self.raster(f"canopy-{key}", empty)
+        self.cite("949_6307", "BD TOPO")  # no raw file: an all-empty raster is not kept, and the tile cites no canopy
+        tiles = len(list((self.data / "carreaux").iterdir()))
+        self.assertEqual(self.make("without a canopy"), "without a canopy, so without a known tree: km 8.5 to 9.4, tiles 949_6307 100.0 %, 950_6309 100.0 %, "
+                         f"949_6308 27.0 % ({tiles - 5} tiles not looked at: no raw file)")
 
     def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
         (self.data / "carreaux/941_6308.json").write_text('{"format":')

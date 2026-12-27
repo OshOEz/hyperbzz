@@ -121,6 +121,15 @@ class Profile(unittest.TestCase):
         self.assertEqual({i for i, z in enumerate(top) if z == 112}, {24, 25})
         self.assertEqual(max(top), 112)  # the 30 m tree stands 12 m aside
 
+    def test_what_tells_the_canopy_is_known_all_along_the_band(self):
+        origin = bytearray(1000 * 1000)
+        origin[maker.metre(250.5, 9.5)] = maker.SURFACE
+        origin[maker.metre(450.5, 12.5)] = maker.SURFACE  # 12 m aside
+        with patch.object(maker, "canopy_tile", lambda x0, y0: (None, origin)):
+            found = maker.canopy_origins(straight(900))
+        self.assertEqual({s for s, there in found if (maker.SURFACE, (0, 0)) in there}, {240, 250})
+        self.assertEqual({key for _, there in found for told, key in there}, {(0, 0), (0, -1)})
+
     def test_flight_heights_hold_on_a_short_last_gap(self):
         points = straight(1000) + [{**straight(0)[0], "s": 1013, "x": 1013}]
         with patch.object(maker, "ground_at", lambda x, y: max(0, x - 500)), patch.object(maker, "canopy_at", lambda x, y: 0):

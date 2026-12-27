@@ -131,6 +131,12 @@ def surface(line):
     return [max(ground_at(*p) + canopy_at(*p) for p in dots) for _, dots in band(line)]
 
 
+def canopy_origins(line):
+    """Every STEP metres, its s and what tells the canopy of the band, with the tile: {(LIDAR, SURFACE or NOTHING, corner in km)}."""
+    return [(s, {(canopy_tile(i * KM, j * KM)[1][metre(x - i * KM, y - j * KM)], (i, j))
+                 for x, y in dots for i, j in [(int(x // KM), int(y // KM))]}) for s, dots in band(line)]
+
+
 def flight_profile(surface, step, clear=5.5, slope=0.15, keep=10):
     """Flight heights that stay `clear` above the surface and under `slope`, even when one out of `keep` is kept."""
     n, w = len(surface), 6
