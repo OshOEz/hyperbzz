@@ -74,11 +74,11 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is one mesh, a small share of the triangles, without rows', () => {
+test('level 1 is four meshes, so that what is beside the view is left out, a small share of the triangles, without rows', () => {
   for (const key of ['939_6308', '938_6309', '935_6310']) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([far.meshes.length, far.instances.length], [1, 0]);
-    assert.ok(far.meshes[0].position.length < 0.7 * near.meshes.reduce((sum, m) => sum + m.position.length, 0), key);
+    assert.deepEqual([far.meshes.length, far.instances.length], [4, 0]);
+    assert.ok(weight(far.meshes) < 0.7 * weight(near.meshes), key);
   }
 });
 
@@ -86,7 +86,7 @@ test('a town at level 1 keeps its large buildings and its tall ones, for less th
   for (const key of TOWNS) {
     const far = builtOf(key, 1).meshes;
     assert.ok(weight(far) < 60_000, `${key}: ${weight(far)}`);
-    const { buildings, ground } = tileOf(key), tops = new Set<number>(), { position: p } = far[0]; // a 10 m square of the tile where something stands above the ground
+    const { buildings, ground } = tileOf(key), tops = new Set<number>(), p = far.flatMap(m => [...m.position]); // a 10 m square of the tile where something stands above the ground
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] > ground.height(ground.x + p[i], ground.y - p[i + 2]) + 2.4) tops.add(Math.floor(p[i] / 10) * 1000 + Math.floor(-p[i + 2] / 10));
     const lost = buildings.filter(({ height, rings: [ring] }) => (area(ring) >= 100 || height >= 12) && !ring.some(([x, y]) => [-1, 0, 1].some(i => [-1, 0, 1].some(j => tops.has((Math.floor((x - ground.x) / 10) + i) * 1000 + Math.floor((y - ground.y) / 10) + j)))));
     assert.equal(lost.length, 0, `${key}: ${lost.length} large buildings are not drawn`);

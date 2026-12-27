@@ -13,7 +13,7 @@ export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instanc
 
 /** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
 export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 500 };
-const CELL = 250, FAR_STEP = 20; // metres: side of a culling cell at level 0, step of the relief at level 1 (choix de l'agent)
+const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell at level 0 and at level 1, step of the relief at level 1 (choix de l'agent)
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), cover = new Cover(), floors: (Color | undefined)[] = [undefined];
@@ -26,7 +26,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const standing = stands(local, busy, rnd);
 
   if (level === 1) {
-    const all = new Sheet('ground', SIDE);
+    const all = new Sheet('ground', FAR_CELL);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
     canopy(ground, local, standing.trees, all);
