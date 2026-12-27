@@ -23,7 +23,7 @@ test('lightning: one slow brightening at a time, eight seconds apart at least', 
 });
 test('it lights the sky under a storm only, and never for a player who asked for less motion', () => {
   const brightest = (code: number, calm: boolean) => {
-    const sky = createSky(createMaterials(), calm), camera = new PerspectiveCamera(), bee = new Vector3(0, 0, -5);
+    const sky = createSky(createMaterials(), false, calm), camera = new PerspectiveCamera(), bee = new Vector3(0, 0, -5);
     let most = 0;
     for (let s = 0; s < 60; s += 0.25) { under({ code }); sky.setSun(20, 180); sky.update(T + s * 1000, camera, bee); most = Math.max(most, U.flash.value); }
     sky.dispose();
@@ -55,7 +55,7 @@ test('the snow of the ground, the gusts and the clouds are those of the weather'
   assert.ok(white > 0.9 && windy > 10 * still);
 });
 test('the windows light up when the sun has set, not before', () => {
-  const sky = createSky(createMaterials(), true), at = (elevation: number) => { sky.setSun(elevation, 270); return U.night.value; };
+  const sky = createSky(createMaterials(), false, true), at = (elevation: number) => { sky.setSun(elevation, 270); return U.night.value; };
   assert.deepEqual([at(30), at(HORIZON), at(-10)], [0, 0, 1]);
   sky.dispose();
 });

@@ -1,5 +1,5 @@
 // For the tests: works out what a colour node of a material gives, on the processor and for one point. It throws on any node it does not know.
-import { normalWorld } from 'three/tsl';
+import { normalWorldGeometry } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 
 /** The point: its vertex attributes by name, the four numbers of its instance, and its normal in world axes. */
@@ -11,19 +11,19 @@ const each = (f: (...v: number[]) => number) => (...lists: number[][]) => Array.
 const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 const OPERATORS: Record<string, (...v: number[][]) => number[]> = { '+': each((a, b) => a + b), '-': each((a, b) => a - b), '*': each((a, b) => a * b), '/': each((a, b) => a / b) };
 const MATHS: Record<string, (...v: number[][]) => number[]> = {
-  mix: each((a, b, k) => a + (b - a) * k), step: each((edge, v) => (v < edge ? 0 : 1)), max: each(Math.max), min: each(Math.min), abs: each(Math.abs), sin: each(Math.sin), exp: each(Math.exp),
+  mix: each((a, b, k) => a + (b - a) * k), step: each((edge, v) => (v < edge ? 0 : 1)), max: each(Math.max), min: each(Math.min), abs: each(Math.abs), sin: each(Math.sin), cos: each(Math.cos), exp: each(Math.exp),
   smoothstep: each((a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }),
-  oneMinus: each(v => 1 - v), fract: each(v => v - Math.floor(v)), floor: each(Math.floor), fwidth: each(() => 0), dot: (a, b) => [dot(a, b)], // fwidth: seen from close by
+  oneMinus: each(v => 1 - v), fract: each(v => v - Math.floor(v)), floor: each(Math.floor), fwidth: each(() => 0), dot: (a, b) => [dot(a, b)], negate: each(v => -v), normalize: a => { const l = Math.hypot(...a); return a.map(v => v / l); }, // fwidth: seen from close by
 };
 const numbers = (v: any): number[] => (typeof v === 'number' ? [v] : v.isColor ? [v.r, v.g, v.b] : v.toArray());
 
 /** Textures give a middling grey, and everything stands at the origin. */
 export function colourAt(material: object, point: Point): number[] {
-  const known = new Map<unknown, number[]>([[normalWorld, point.normal ?? [0, 1, 0]]]);
+  const known = new Map<unknown, number[]>([[normalWorldGeometry, point.normal ?? [0, 1, 0]]]);
   const given: Record<string, number[] | undefined> = { color: point.color, uv: point.uv ?? [0, 0], instanceData: point.instanceData, position: [0, 0, 0] };
   const work = (node: Any): number[] => {
     if (node.isConstNode || (node.isUniformNode && !node.isTextureNode)) return numbers(node.value);
-    if (node.isTextureNode) return [0.5, 0.5, 0.5, 1];
+    if (node.isTextureNode) return [0.5, 0.5, 0.5, 0.5];
     if (node.isOperatorNode) return OPERATORS[node.op](of(node.aNode), of(node.bNode));
     if (node.isMathNode) return MATHS[node.method](...[node.aNode, node.bNode, node.cNode].filter(Boolean).map(of));
     if (node.isSplitNode) { const v = of(node.node); return [...node.components as string].map(c => v['xyzw'.indexOf(c) >= 0 ? 'xyzw'.indexOf(c) : 'rgba'.indexOf(c)]); }
