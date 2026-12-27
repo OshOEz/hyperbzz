@@ -200,7 +200,7 @@ button[aria-busy=true] { opacity: 0.6; }
 #moment:not([hidden]) ~ .sheet:not(.panel) { margin-top: 0; }
 body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
 [data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 6.9rem); }
-@media (max-width: 33rem) { [data-view=vision]:not([data-game=none], [data-game=birth]) #moment { margin-bottom: calc(var(--bottom) + 10.15rem); } } /* the row has two lines there */
+@media (max-width: 33rem) { [data-view=vision]:not([data-game=none], [data-game=birth]) #moment { translate: 0 -3.25rem; } } /* the row has two lines there */
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.35rem); margin: 0; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment button { width: 100%; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + 7.2rem); }
