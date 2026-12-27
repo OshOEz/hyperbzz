@@ -33,6 +33,15 @@ test('the camera stands behind her and looks where she goes', () => {
   assert.ok(camera.getWorldDirection(look).z < -0.7, 'eased, so still turned to the north');
 });
 
+test('no screen sees wider than a desktop, and the desktop and the upright phone keep their angle', () => {
+  const camera = new PerspectiveCamera(), angle = (w: number, h: number) => { frame(camera, w, h); return camera.fov; };
+  assert.deepEqual([angle(1280, 800), angle(390, 651)], [46, 60]);
+  for (const [w, h] of [[844, 390], [844, 340], [1920, 1080]]) {
+    const across = 2 * Math.atan(Math.tan(angle(w, h) * Math.PI / 360) * w / h) * 180 / Math.PI;
+    assert.ok(across > 68 && across < 69, `${w} × ${h}: ${across}`);
+  }
+});
+
 test('the air of an instant is always the same, and its waves fit the lattice of the origin', () => {
   const air = () => [U.waves, U.beat, U.drift, U.shade].flatMap(u => u.value.toArray());
   setAir(1_782_907_200_000, JULY, 2);
