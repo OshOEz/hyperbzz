@@ -305,7 +305,11 @@ class Things(unittest.TestCase):
         "dead": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Monument aux morts"}, "stele": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Stèle"},
         "dead too": {"toponyme": "Monument aux Morts du Maquis", "nature": "Monument"}, "stele too": {"toponyme": "Stèles Gauloises", "nature": "Mégalithe"},
         "cross": {"toponyme": "Croix des Martyrs", "nature": "Monument"}, "calvary": {"toponyme": "le Calvaire", "nature": "Culte chrétien"},
-        "iron cross": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Croix de Lorraine"}, "monument": {"nature": "Monument"},
+        "iron cross": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Croix de Lorraine"}, "monument": {"toponyme": None, "nature": "Monument"},
+        "milestone": {"toponyme": "Borne Armoriée", "nature": "Monument"}, "milestones": {"toponyme": "les Bornes du Planet", "nature": "Monument"},
+        "kilometre": {"toponyme": "Kilomètre Zéro", "nature": "Monument", "nature_detaillee": "Borne"}, "museum": {"toponyme": None, "nature": "Musée"},
+        "dolmen": {"toponyme": "Dolmen de la Pierre Levée", "nature": "Mégalithe"}, "borne church": {"toponyme": "Église de la Grande Borne", "nature": "Culte chrétien"},
+        "bornel": {"toponyme": "Bornel l'Ancien", "nature": "Vestige archéologique"},
         "calvary church": {"toponyme": "Église Notre-Dame du Calvaire", "nature": "Culte chrétien", "nature_detaillee": "Eglise"},
         "school": {"toponyme": "École Saint-Pierre", "nature": "Enseignement primaire", "nature_detaillee": "Ecole élémentaire"},
         "camp": {"toponyme": "Camping de la Plage", "nature": "Camping"}, "chalet": {"toponyme": "Chalet du Varchet", "nature": "Construction"},
@@ -347,8 +351,9 @@ class Things(unittest.TestCase):
         site, linear, relief = "zone_d_activite_ou_d_interet", "construction_lineaire", "detail_orographique"
         for layer, good, bad in (
             ("batiment", ("church", "arch"), ("house", "warehouse", "stand", "monument")), ("zone_d_habitation", ("castle", "mill"), ("hamlet",)),
-            (site, ("chapel", "tower", "abbey", "ruins", "fort", "park", "view", "calvary church"),
-             ("school", "camp", "chalet", "bunker", "square", "dead", "dead too", "stele", "stele too", "cross", "iron cross", "calvary")),
+            (site, ("chapel", "tower", "abbey", "ruins", "fort", "park", "view", "calvary church", "museum", "dolmen", "borne church", "bornel"),
+             ("school", "camp", "chalet", "bunker", "square", "dead", "dead too", "stele", "stele too", "cross", "iron cross", "calvary",
+              "monument", "milestone", "milestones", "kilometre")),
             (linear, ("pont neuf", "dam"), ("bridge", "arches", "wall")), ("construction_surfacique", ("pont neuf",), ("bridge",)),
             ("construction_ponctuelle", ("lighthouse",), ("mast",)), ("plan_d_eau", ("lake", "tour"), ("pond", "basin")),
             ("detail_hydrographique", ("falls",), ("fountain",)), (relief, ("pass", "island"), ()),
@@ -358,8 +363,9 @@ class Things(unittest.TestCase):
                 kept, _, wrong = self.judged([thing(key, layer)], route.is_landmark)
                 self.assertEqual((len(kept), len(wrong)), (key in good, key in bad), (key, layer))
 
-    def test_a_view_a_bridge_water_and_a_relief_need_a_name(self):
-        for key, layer in (("view", "zone_d_activite_ou_d_interet"), ("pont neuf", "construction_lineaire"), ("dam", "construction_surfacique"),
+    def test_a_monument_a_view_a_bridge_water_and_a_relief_need_a_name(self):
+        for key, layer in (("tower", "zone_d_activite_ou_d_interet"), ("dolmen", "zone_d_activite_ou_d_interet"), ("ruins", "zone_d_activite_ou_d_interet"),
+                           ("view", "zone_d_activite_ou_d_interet"), ("pont neuf", "construction_lineaire"), ("dam", "construction_surfacique"),
                            ("lake", "plan_d_eau"), ("falls", "detail_hydrographique"), ("pass", "detail_orographique"), ("island", "detail_orographique")):
             words = self.IGN[key]
             self.assertEqual([route.is_landmark(thing(key, layer), words | {"toponyme": name}) for name in (words["toponyme"], None, "")], [True, False, False], key)

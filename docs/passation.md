@@ -407,7 +407,7 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 - `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les fils suivis,
   les lieux survolés et les traversées de ville, par leur clé dans la BD TOPO. L'outil affiche le nom et la nature que donne l'IGN à
   côté du nom déclaré. Les règles, les natures de fils et celles de lieux acceptées sont en tête de `fabrique/route.py`. Un nom ne fait
-  pas un lieu remarquable : une école, un lieu-dit, un pont sans nom, un monument aux morts, une stèle ou une croix sont refusés. Des lieux
+  pas un lieu remarquable : une école, un lieu-dit, un pont ou un monument sans nom, un monument aux morts, une stèle, une croix ou une borne sont refusés. Des lieux
   à moins de 300 m les uns des autres comptent pour un seul. `chartres-paris` passe le contrôle.
 - **Un fil ne compte que là où la ligne le suit 2 km d'une traite**, à moins de 400 m. 100 m de suite plus loin ne coupent pas la traite, mais ne
   comptent pas comme suivis. Les morceaux d'une rivière sont un seul fil si l'IGN leur donne le même nom et qu'ils se touchent. Un bois n'est pas un

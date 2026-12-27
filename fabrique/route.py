@@ -37,15 +37,17 @@ THREADS = {
     "aqueduct": {"construction_lineaire": {"nature_detaillee": "Aqueduc"}},
 }
 # What counts as a landmark: a layer of the BD TOPO and what its attributes must say. A name alone is not enough,
-# and a bridge, water or a relief needs one too. The IGN gives no name to a confluence: none can be declared.
-# It calls a stele or a war memorial a monument: its detail tells, or its name. A `batiment` has neither, so none is a monument.
+# and a monument, a bridge, water or a relief needs one too. The IGN gives no name to a confluence: none can be declared.
+# It calls a stele, a milestone or a war memorial a monument: its detail tells, or its name. A `batiment` has neither, so none is a monument.
 NAMED, SITE = {"toponyme": ".+"}, "zone_d_activite_ou_d_interet"
+DETAIL = {"nature_detaillee": "(?!Monument aux morts|Stèle|Croix|Borne).*"}
+TITLE = r"(?!(?i:((ancien|le|la|les) )?(monuments? aux morts|stèles?|croix|calvaires?|bornes?))\b)"
 LANDMARKS = [
     ("batiment", {"nature": "Eglise|Chapelle|Château|Tour, donjon|Fort, blockhaus, casemate|Arc de triomphe|Moulin à vent|Arène ou théâtre antique"}),
     ("zone_d_habitation", {"nature": "Château|Moulin"}),
     ("construction_ponctuelle", {"nature": "Phare"}),
-    (SITE, {"nature": "Culte .*|Monument|Mégalithe|Vestige archéologique|Musée|Ecomusée|Parc zoologique",
-            "nature_detaillee": "(?!Monument aux morts|Stèle|Croix).*", "toponyme": r"(?!(?i:((ancien|le|la|les) )?(monuments? aux morts|stèles?|croix|calvaires?))\b).*"}),
+    (SITE, {"nature": "Culte .*|Musée|Ecomusée|Parc zoologique", "toponyme": TITLE + ".*"} | DETAIL),
+    (SITE, {"nature": "Monument|Mégalithe|Vestige archéologique", "toponyme": TITLE + ".+"} | DETAIL),
     (SITE, {"nature": "Construction", "nature_detaillee": "Ancienne abbaye|Ancien (couvent|monastère|prieuré)|Donjon|Beffroi|Moulin à vent"}),
     (SITE, {"nature": "Ouvrage militaire", "nature_detaillee": "Fort|Citadelle"}),
     (SITE, {"nature": "Espace public", "nature_detaillee": "Parc|Jardin public|Jardin botanique|Arboretum"}),
