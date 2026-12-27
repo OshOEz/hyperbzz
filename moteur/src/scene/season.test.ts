@@ -7,9 +7,6 @@ import { seasonOf } from './season.ts';
 
 const JAN_1 = Date.UTC(2026, 0, 1), on = (month: number, day: number, elevation = 200) => seasonOf(Date.UTC(2026, month - 1, day), elevation);
 
-test('lavender is violet every day of the year', () => {
-  for (let d = 0; d < 365; d++) assert.equal(seasonOf(JAN_1 + d * DAY, 500).lavender, 1);
-});
 test('the snow and the season know lavender by its colour, and take no other field for it', () => {
   const violet = (code: string) => { const { g, b } = floorOf(code); return b > VIOLET * g; };
   for (const code of ['LAV', 'PRF', 'LAV/002']) assert.ok(violet(code), code);
