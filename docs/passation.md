@@ -79,6 +79,24 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
+### Le réseau de routes
+
+Des routes vont relier les grandes villes à Valensole, fabriquées une à une sur la branche `feat/reseau`. La première est
+**Chartres → Paris** : 114,1 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
+est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
+
+- `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
+- `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les rivières
+  suivies et les lieux survolés, par leur clé dans la BD TOPO. Les règles sont en tête de `fabrique/route.py`.
+- `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
+  la photographie.
+- **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,3 : aucun arbre n'y est connu, et le vol y suppose 20 m
+  d'arbres et de toits. Le modèle de surface de l'IGN (MNS) y existe ; s'en servir reste à décider.
+- **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
+- **Le budget de triangles est dépassé en ville** : jusqu'à 951 000 sur ordinateur et 671 000 au format téléphone, au Louvre, pour
+  450 000 (calcul au kilomètre). Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur
+  téléphone.
+
 ### Les essais
 
 Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
