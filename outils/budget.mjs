@@ -13,13 +13,17 @@ const STEP = 100; // metres
 const { values: { de, a } } = parseArgs({ options: { de: { type: 'string', default: '0' }, a: { type: 'string', default: 'Infinity' } } });
 let wrong = 0;
 for (const id of readdirSync(new URL('../referentiel/lignes/', import.meta.url))) {
-  const { line, drawn } = openViews(id), views = [];
+  const { line, drawn, drawnSwapping } = openViews(id), views = [];
   for (let s = Math.ceil(Number(de) * 1000 / STEP) * STEP; s <= Math.min(line.length, Number(a) * 1000); s += STEP) {
     const { x, y } = pointAt(line, s);
-    for (const [format, screens] of Object.entries(VIEWS)) for (const screen of screens) views.push({ format, screen: screen.join(' × '), km: s / 1000, tile: tileKey(Math.floor(x / 1000), Math.floor(y / 1000)), ...drawn(s, screen) });
+    for (const [format, screens] of Object.entries(VIEWS)) for (const screen of screens) {
+      const place = { format, screen: screen.join(' × '), km: s / 1000, tile: tileKey(Math.floor(x / 1000), Math.floor(y / 1000)) }, swapping = drawnSwapping(s, STEP, screen);
+      views.push({ ...place, when: 'settled', ...drawn(s, screen) });
+      if (swapping) views.push({ ...place, when: 'while a level takes the place of another', ...swapping });
+    }
   }
   if (!views.length) throw new Error(`${id}: no view between kilometres ${de} and ${a}`);
-  for (const [name, mine] of Object.entries(Object.groupBy(views, ({ format, screen }) => `${format} ${screen}`))) {
+  for (const [name, mine] of Object.entries(Object.groupBy(views, ({ format, screen, when }) => `${format} ${screen}, ${when}`))) {
     const most = (what) => mine.reduce((top, view) => (view[what] > top[what] ? view : top)), heavy = most('triangles'), many = most('calls');
     const over = mine.filter(({ triangles, calls }) => triangles > BUDGET.triangles || calls > BUDGET.drawCalls);
     console.log(`${id}, ${name}: ${over.length} of ${mine.length} views over budget; at most ${heavy.triangles} triangles (km ${heavy.km}, tile ${heavy.tile}) and ${many.calls} draw calls (km ${many.km}, tile ${many.tile})`);

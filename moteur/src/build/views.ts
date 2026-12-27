@@ -57,5 +57,10 @@ export function openViews(id: string) {
     }
     return sum;
   }
-  return { line, available, far, tileOf, builtOf, drawn };
+  /** The same while the tiles wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there. Null when none changes. */
+  function drawnSwapping(s: number, step: number, screen: number[]) {
+    const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
+    return left ? drawn(s, screen, now.map((w): Wanted => (before.has(w.key) ? { key: w.key, level: 0 } : w))) : null;
+  }
+  return { line, available, far, tileOf, builtOf, drawn, drawnSwapping };
 }
