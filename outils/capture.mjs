@@ -244,6 +244,21 @@ if (options['perte-gpu']) {
     await click('#replay button');
     await picture('retour', 'deck', 'La Feuille d’étape', 3000);
     if (await page.evaluate(() => 'replay' in document.body.dataset)) report('the replay never ended');
+    const focusOn = async (id) => { const at = await page.evaluate(() => (document.activeElement.checkVisibility() ? document.activeElement.id : 'a hidden element')); console.log(`focus after the replay: ${at}`); if (at !== id) report(`the focus is on ${at || 'nothing'}, not on ${id}`); };
+    await focusOn('logbook');
+    await page.route('**/api/log', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); });
+    const late = page.waitForResponse(/api\/log/, { timeout: 60_000 });
+    await click('#logbook');
+    await picture('attente', 'deck', 'Un instant');
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await late; await page.waitForTimeout(1000);
+    if (await page.evaluate(() => !!document.querySelector('dialog[open]'))) report('a late answer opened the logbook again');
+    await click('#vision');
+    await click('#moment button');
+    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await click('dialog[open] .entry');
+    await click('#replay button');
+    await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
   } else {
   await birth('Miellette');
