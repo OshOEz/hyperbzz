@@ -79,8 +79,9 @@ compilés au premier dessin, et le système.
 
 **Ce qui a changé depuis :**
 
-- les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image à 60 i/s et jamais plus de 64, même après un
-  arrêt (choix de l'agent) : un carreau détaillé paraît environ une demi-seconde plus tard ;
+- les objets de shadow map d'un carreau sont créés pendant sa préparation, huit par image à 60 i/s : un carreau détaillé
+  paraît environ une demi-seconde plus tard. L'image qui suit un arrêt en crée 64 au plus ; une machine lente à chaque image en crée
+  davantage, sinon les carreaux n'arrivent plus (choix de l'agent) ;
 - un téléphone qui tourne ne vide plus le canevas qu'une fois, et un changement de taille annoncé deux fois ne coûte rien ;
 - chaque ligne du journal donne aussi le temps de notre mise à jour et de l'appel de rendu, les pipelines et les mégaoctets de tampons
   créés, les carreaux retirés, les changements de niveau et la nouvelle taille de l'image ;
@@ -107,6 +108,10 @@ de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
 | Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
 | Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
 
+**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail, un carreau
+passe en moyenne de 291 à 419 objets ; le plus chargé, `938_6308`, de 422 à 664 ; la plus forte hausse est celle de `938_6309`, de 243 à 585. Ils
+sont créés d'un coup, dans une seule image : environ 3 ms de plus au pire, mesurées sous Node sur une machine chargée, pas sur un téléphone.
+
 Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur ce choix :
 
 | Issue | Ce que ça coûte |
@@ -130,6 +135,9 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
   ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
   29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
+- À ×30, elle traverse un carreau en 5 secondes. À 2 ou 3 images par seconde, comme en rendu logiciel, les carreaux n'arrivent pas à temps et
+  l'on voit surtout le relief lointain. `node outils/capture.mjs --page demo` arrête donc la journée avant chaque image du décor, jusqu'à ce que
+  tous les carreaux soient là : il vérifie ce que la démonstration montre, pas qu'une machine lente la suit.
 - Posée, elle garde sa pose de vol : celle du repos vient avec le lot 7.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.

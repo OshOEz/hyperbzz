@@ -5,7 +5,7 @@ import { pointAt, type Line } from '../../commun/line.ts';
 import { tileKey, type TileIndex } from '../../commun/tile.ts';
 import { LongFrames } from './bench.ts';
 import { BUDGET } from './budget.ts';
-import { TileStream, wantedTiles, type Wanted } from './stream.ts';
+import { TileStream, castersAt, wantedTiles, type Wanted } from './stream.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../referentiel/lignes/lyon-valensole/${name}.json`, import.meta.url), 'utf8'));
 const line: Line = read('ligne'), index: TileIndex = read('carreaux');
@@ -33,6 +33,17 @@ test('nearest first, and nothing beyond 2.5 km', () => {
 test('a missing tile is skipped, not requested', () => {
   assert.deepEqual(wantedTiles(939_500, 6_309_500, new Set()), []);
   assert.ok(wantedTiles(940_900, 6_309_500, new Set(Object.keys(index.tiles))).every(w => w.key in index.tiles));
+});
+
+test('a stop does not make the next picture long, and a slow machine does not wait for its tiles', () => {
+  const MOST = 268; // casters in the heaviest tile of the line
+  /** Pictures that a tile waits for, the intervals between them coming round again and again. */
+  const pictures = (intervals: number[]) => { let left = MOST, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
+  assert.equal(castersAt(16.7, 16.7), 9);
+  assert.deepEqual([castersAt(187, 17), castersAt(20_000, 17)], [64, 64]); // a turn of the phone, a sleep
+  assert.equal(castersAt(17, 187), 9); // then the usual pace
+  assert.equal(pictures([500]), 2);
+  assert.ok(pictures([500, 130]) <= 5); // however uneven
 });
 
 /** A stream whose worker and compiler answer when the test says so. */

@@ -21,6 +21,13 @@ const RETRY = 5000; // milliseconds before a tile that failed is asked for again
 const TRIES = 3; // failures in a row before a tile is given up until the page opens the scene again: the far relief stays there
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
+const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
+const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 268 casters, would make that picture long too
+
+/** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
+ * milliseconds. A long interval after a short one is a stop, and capped. Two long ones are a slow machine: the cap would starve its tiles. */
+export const castersAt = (since: number, before: number): number => Math.ceil(Math.min(CASTERS * since, Math.max(CAP, CASTERS * before)));
+
 /** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
 type Steps<Built, Tile> = {
   /** Answered later through `answer`. */
