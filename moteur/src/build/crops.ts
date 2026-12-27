@@ -6,6 +6,7 @@ import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, sphereAr
 export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub';
 export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
+const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };
@@ -61,7 +62,7 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
           const [x, z] = at((u0 + u1) / 2), [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
           ex.set(x1 - x0, ground.height(x1, z1) - ground.height(x0, z0), z1 - z0).normalize();
           ez.crossVectors(ex, up).normalize(); ey.crossVectors(ez, ex);
-          const cell = cellAt(x, z, INSTANCE_CELL), key = `${cell.x}|${cell.z}`;
+          const cell = cellAt(x, z, ROW_CELL), key = `${cell.x}|${cell.z}`;
           let heap = heaps.get(key);
           if (!heap) heaps.set(key, heap = { cell, matrices: [], data: [] });
           const l = long * 1.03, w = look.width * lerp(1.1, 0.9, luck), y = ground.height(x, z);
