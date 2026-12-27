@@ -1,10 +1,10 @@
 // Fields: what the engine makes of each crop code, their floor and their rows.
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
-import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, sphereAround, type Cell, type Ground, type Local, type P, type Sheet, type Sphere } from './ground.ts';
+import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, boundsOf, type Cell, type Ground, type Local, type P, type Sheet, type Sphere, type Triple } from './ground.ts';
 
 /** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). */
 export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub';
-export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; matrices: Float32Array; data: Float32Array };
+export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Triple; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
@@ -74,7 +74,7 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
       }
     }
   }
-  return [...heaps.values()].map(({ cell, matrices, data }) => ({ shape: 'row', cell, sphere: sphereAround(matrices, 16, 12, SEGMENT), matrices: Float32Array.from(matrices), data: Float32Array.from(data) }));
+  return [...heaps.values()].map(({ cell, matrices, data }) => ({ shape: 'row', cell, ...boundsOf(matrices, SEGMENT), matrices: Float32Array.from(matrices), data: Float32Array.from(data) }));
 }
 
 /** One stretch of a planted row, 1 m long, wide and high: a ridge pinched between its tufts. Its grey is multiplied by the colour of the crop. */

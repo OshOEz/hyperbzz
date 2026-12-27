@@ -1,6 +1,6 @@
 // Counts what the free flight over the plateau draws, against the budget of a picture: node outils/budget-plateau.mjs (a few minutes).
 // Three minutes of flight over the densest houses, one view a second, then 1,600 views all over the plateau; each on a phone and on a desktop.
-// Calculated, nothing is drawn. It fails on nothing: the plateau goes over in places, see docs/passation.md.
+// Calculated, nothing is drawn, at the heaviest hour, in the rain and with a whole outfit: there is no tube, terrace or object there. Fails when a view goes over.
 // The count is that of the line, for another view: moteur/src/build/views.ts.
 import { readFileSync } from 'node:fs';
 import { tileKey } from '../commun/tile.ts';
@@ -8,16 +8,16 @@ import { BUDGET } from '../moteur/src/budget.ts';
 import { FREELY, follow, origin } from '../moteur/src/camera.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
-import { openViews } from '../moteur/src/build/views.ts';
+import { OUTFIT, openViews, overBudget } from '../moteur/src/build/views.ts';
 import { startOf } from '../moteur/src/free/free.ts';
 import { pilot, poseOf } from '../moteur/src/free/pilot.ts';
 
 const { tileOf, drawnFrom } = openViews('lyon-valensole');
 const LIFT = 0.09; // FREE_LIFT of moteur/src/scene/scene.ts
-const wanted = (pose, width, height) => drawnFrom(pose, [width, height], undefined, (camera) => {
+const wanted = (pose, width, height) => drawnFrom(pose, [width, height], { extras: OUTFIT, aim: (camera) => {
   follow(camera, pose, 0, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0);
   camera.setViewOffset(width, height, 0, LIFT * height, width, height);
-});
+} });
 
 const plateau = JSON.parse(readFileSync(new URL('../referentiel/lignes/lyon-valensole/plateau.json', import.meta.url), 'utf8')), west = plateau.x - 2500, south = plateau.y - 2500, keys = [];
 for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
@@ -47,3 +47,5 @@ for (const [title, list] of [['village', views], ['whole plateau', all]]) for (c
   const { at } = mine.reduce((a, b) => (b.triangles > a.triangles ? b : a));
   console.log(`${title}, ${screen}, ${mine.length} views: ${count('triangles', BUDGET.triangles)}; ${count('calls', BUDGET.drawCalls)}; heaviest at ${at}`);
 }
+const wrong = [...views, ...all].filter(overBudget).length;
+if (wrong) { console.error(`budget: ${wrong} view(s) over ${BUDGET.triangles} triangles or ${BUDGET.drawCalls} draw calls`); process.exitCode = 1; } else console.log('budget: every view counted holds');

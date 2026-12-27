@@ -11,7 +11,7 @@ import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
-import { detailOf, inView, meshCasts, meshShown, type BuiltTile, type MeshData } from '../build/index.ts';
+import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
@@ -121,7 +121,7 @@ function specks(): BuiltTile {
       { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
     ],
     instances: (['row', 'broadleaf'] as const).map(shape => ({
-      shape, cell: cell(), sphere: sphere(),
+      shape, cell: cell(), sphere: sphere(), box: box(),
       matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1),
       data: new Float32Array(4),
     })),
@@ -288,8 +288,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
-        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye) && (meshCasts(data) || inView(frustum, data, group.position.x, group.position.z)); // a caster stays: its shadow may show when it does not
-        for (const [data, pair] of plants) show(pair, detailOf(data, eye));
+        const sight = { eye, view: frustum, shadows: sky.shadows, dx: group.position.x, dz: group.position.z };
+        for (const [data, mesh] of meshes) show(mesh, meshLook(data, sight));
+        for (const [data, pair] of plants) plantLook(data, sight).forEach((look, i) => show(pair[i], look));
       }
       const placed = performance.now();
       draw(began);

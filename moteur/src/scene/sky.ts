@@ -1,5 +1,5 @@
 // Sun, sky, clouds and pollen: everything above the ground that is weather or light, not landscape.
-import { Color, DirectionalLight, Euler, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
+import { Color, DirectionalLight, Euler, Frustum, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
 import { HORIZON } from '../../../commun/sun.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep } from '../build/ground.ts';
 import { cloudShape } from '../build/trees.ts';
@@ -15,8 +15,33 @@ const SKY: Row[] = [ // by elevation of the sun, in degrees
   [32, '#1f7fe6', '#bfe3fa', '#8cc2f2', '#ffdfa6', 4.8, 2.5],
   [70, '#1f7be0', '#c4e8fa', '#9accf4', '#fff3dc', 3.5, 1.9], // less than at 32°: a flat ground takes the noon sun full face
 ];
-/** The shadow map covers a square of twice `reach` metres, centred `ahead` × `reach` in front of the bee. It also takes the meshes of `layer`, which the picture does not show. */
-export const SHADOW = { reach: 85, ahead: 0.62, size: 1536, layer: 1 };
+/**
+ * The shadow map covers a square of twice `reach` metres, centred `ahead` × `reach` in front of the bee, from `towards` metres nearer the light than that
+ * middle to `past` metres beyond it. It also takes the meshes of `layer`, which the picture does not show.
+ */
+export const SHADOW = { reach: 85, ahead: 0.62, size: 1536, layer: 1, towards: 349, past: 350 };
+
+/** Unit vector towards the light that casts the shadows, for a sun in degrees: elevation above the horizon, azimuth from the north of the map. */
+export function keyLight(elevation: number, azimuth: number, out = new Vector3()): Vector3 {
+  const e = (elevation * Math.PI) / 180, w = (azimuth * Math.PI) / 180, L = out.set(Math.sin(w) * Math.cos(e), Math.sin(e), -Math.cos(w) * Math.cos(e));
+  // Below the horizon the key light stands for the moon: it never shines from under the ground.
+  // It climbs there once the glow around it is out, so that no shadow jumps.
+  return L.y < 0.06 ? L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize() : L;
+}
+const right = new Vector3(), up = new Vector3(), normal = new Vector3();
+/** Fills `box` with what the shadow map takes around `bee`, and `focus` with its middle. The scene and the budget share it: what is out of the box casts no shadow. */
+export function shadowBox(camera: PerspectiveCamera, bee: Vector3, L: Vector3, box: Frustum, focus = new Vector3()): Vector3 {
+  const { reach, ahead, size, towards, past } = SHADOW, texel = (reach * 2) / size;
+  camera.getWorldDirection(focus).setY(0).normalize().multiplyScalar(reach * ahead).add(bee);
+  right.set(0, 1, 0).cross(L).normalize(); up.crossVectors(L, right);
+  const a = focus.dot(right), b = focus.dot(up); // it follows the view in steps of one texel, so that the edges of shadows do not crawl
+  focus.addScaledVector(right, Math.round(a / texel) * texel - a).addScaledVector(up, Math.round(b / texel) * texel - b);
+  [[right, reach, reach], [up, reach, reach], [L, past, towards]].forEach(([axis, low, high], i) => {
+    const at = focus.dot(axis as Vector3);
+    box.planes[2 * i].set(axis as Vector3, (low as number) - at); box.planes[2 * i + 1].set(normal.copy(axis as Vector3).negate(), (high as number) + at);
+  });
+  return focus;
+}
 const CLOUDS = 26, SPREAD = 9000; // metres
 
 const STORM = 14, WANDER = 6; // seconds: one lightning in each stretch of time, that much later at most. Two never start less than 8 s apart
@@ -27,15 +52,16 @@ export function lightning(seconds: number): number {
 }
 const pale = new Color(), grey = new Color();
 
-type Sky = { group: Group; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
+/** `shadows`: what the shadow map takes, once updated. */
+type Sky = { group: Group; readonly shadows: Frustum; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
 /** `calm`: the player asked for less motion, so a storm has no lightning. `realistic`: textures are darker than flat colours, they want more sun and a paler shade. */
 export function createSky(materials: Materials, realistic = false, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Sky {
-  const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), { reach } = SHADOW;
+  const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), shadows = new Frustum(), { reach, towards, past } = SHADOW;
   sun.castShadow = true;
   Object.assign(sun.shadow, { normalBias: 0.12, bias: -0.0004, intensity: 0.85 });
   sun.shadow.mapSize.setScalar(SHADOW.size);
   if (realistic) sun.shadow.radius = 2.5; // texels, for 1: a softer edge
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 700 });
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 1 + towards + past });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.camera.layers.enable(SHADOW.layer);
 
@@ -50,9 +76,9 @@ export function createSky(materials: Materials, realistic = false, calm = matchM
   pollen.geometry = pollen.geometry.clone().setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: pollen.count * 4 }, rnd), 4)) as typeof pollen.geometry;
   group.add(sun, sun.target, fill, dome, clouds, pollen);
 
-  const right = new Vector3(), up = new Vector3(), focus = new Vector3(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), size = new Vector3(), euler = new Euler();
+  const focus = new Vector3(), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), size = new Vector3(), euler = new Euler();
   return {
-    group,
+    group, shadows,
     /** After setAir. Degrees: elevation above the horizon, azimuth from true north. */
     setSun(elevation, azimuth, convergence = 0) {
       let i = 0;
@@ -65,10 +91,7 @@ export function createSky(materials: Materials, realistic = false, calm = matchM
       for (const [colour, bright] of [[U.zenith, 0.62], [U.horizon, 1.15], [U.haze, 0.95]] as const) colour.value.lerp(grey.copy(pale).multiplyScalar(lerp(bright, 1, fog) * dark), overcast * 0.92);
       U.sunGlow.value.copy(U.sunColour.value).multiplyScalar(clamp((elevation + 6) / 8, 0, 1) * (1 - overcast));
       U.night.value = smoothstep(HORIZON, HORIZON - 4, elevation);
-      const e = (elevation * Math.PI) / 180, w = ((azimuth - convergence) * Math.PI) / 180, L = U.sunDir.value.set(Math.sin(w) * Math.cos(e), Math.sin(e), -Math.cos(w) * Math.cos(e));
-      // Below the horizon the key light stands for the moon: it never shines from under the ground.
-      // It climbs there once the glow around it is out, so that no shadow jumps.
-      if (L.y < 0.06) L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize();
+      keyLight(elevation, azimuth - convergence, U.sunDir.value);
       sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], k) * lerp(1, 0.2, overcast);
       fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, lerp(0.3, 0.85, overcast)); fill.intensity = lerp(a[6], b[6], k) * 1.25 * lerp(1, 1.15, overcast) * dark;
       if (realistic) { // the balance of the trial (explorations/beta-semi-realiste)
@@ -91,13 +114,8 @@ export function createSky(materials: Materials, realistic = false, calm = matchM
         clouds.setMatrixAt(i, m.compose(p.set(camera.position.x + x, lerp(1050, 1500, luck(4)), camera.position.z + z), q.setFromEuler(euler.set(0, luck(5) * 6, 0)), size.set(s, s * 0.8, s)));
       }
       clouds.instanceMatrix.needsUpdate = true;
-      // The shadow frustum follows the view in steps of one texel, so that the edges of shadows do not crawl.
-      camera.getWorldDirection(focus).setY(0).normalize().multiplyScalar(reach * SHADOW.ahead).add(bee);
-      const texel = (reach * 2) / SHADOW.size, L = U.sunDir.value;
-      right.set(0, 1, 0).cross(L).normalize(); up.crossVectors(L, right);
-      const a = focus.dot(right), b = focus.dot(up);
-      focus.addScaledVector(right, Math.round(a / texel) * texel - a).addScaledVector(up, Math.round(b / texel) * texel - b);
-      sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(L, 350);
+      shadowBox(camera, bee, U.sunDir.value, shadows, focus);
+      sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(U.sunDir.value, 1 + towards);
     },
     dispose() { dome.geometry.dispose(); clouds.geometry.dispose(); clouds.dispose(); pollen.geometry.dispose(); sun.dispose(); },
   };

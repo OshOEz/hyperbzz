@@ -160,9 +160,10 @@ export function boxAround(position: ArrayLike<number>, stride = 3, first = 0): {
   const middle = low.map((v, k) => (v + high[k]) / 2) as Triple;
   return { middle, half: middle.map((v, k) => high[k] - v) as Triple };
 }
-export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
-  const { middle, half } = boxAround(position, stride, first);
-  return [...middle, Math.hypot(...half) + margin];
+/** What surrounds things planted at the end of each 4 × 4 matrix, up to `margin` metres around that point. */
+export function boundsOf(matrices: ArrayLike<number>, margin: number): { sphere: Sphere; box: Triple } {
+  const { middle, half } = boxAround(matrices, 16, 12), box = half.map(v => v + margin) as Triple;
+  return { sphere: [...middle, Math.hypot(...box)], box };
 }
 /** The cell of `side` metres that holds a point. What sticks out of the tile belongs to its edge. */
 export function cellAt(x: number, z: number, side: number): Cell {

@@ -1,21 +1,34 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { readFileSync } from 'node:fs';
-import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
-import type { Line } from '../../../commun/line.ts';
+import { Frustum, Matrix4, Plane, PerspectiveCamera, Vector3 } from 'three';
+import { gridConvergence, type Line } from '../../../commun/line.ts';
+import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
-import { follow, frame, origin, poseAt, rebase, type Pose } from '../camera.ts';
+import { BUDGET } from '../budget.ts';
+import { createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose } from '../camera.ts';
 import { farAround, farBlocks, squareIndex, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
-import { SHADOW } from '../scene/sky.ts';
+import { keyLight, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import type { Sphere as Sphere4 } from './ground.ts';
-import { buildTile, detailOf, inView, meshCasts, meshShown, plantCasts, type BuiltTile, type Shape } from './index.ts';
+import { buildTile, inView, meshLook, plantLook, type BuiltTile, type Shape } from './index.ts';
 import { treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
 export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], desktop: [[1280, 800]] };
 const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
+/** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
+export const OUTFIT = { calls: 20, triangles: 24_800 }, EXTRAS = { calls: OUTFIT.calls + 10, triangles: OUTFIT.triangles + 9_910 };
+/** The view turned around her, wherever a drag may take it: twelve directions, as low as it goes, at the usual height, half way up and as high as it goes. */
+export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 12 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 12 / 0.0065, high); return orbit.aim!; }));
+export const overBudget = ({ triangles, calls }: { triangles: number; calls: number }): boolean => triangles > BUDGET.triangles || calls > BUDGET.drawCalls;
+const EVERYWHERE = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3(), 1)));
+type Sun = { elevation: number; azimuth: number };
+type Count = { triangles: number; calls: number; sun: Sun };
+type Options = { held?: Wanted[]; aim?: (camera: PerspectiveCamera) => void; suns?: Sun[]; extras?: { calls: number; triangles: number } };
+/** Every half hour of the longest day, of the shortest and of an equinox. The night counts too: the moon casts shadows. */
+const HALF_HOURS = ['2026-06-21', '2026-12-21', '2026-03-21'].flatMap(day => Array.from({ length: 48 }, (_, i) => Date.parse(`${day}T00:00:00Z`) + i * 30 * MINUTE));
+const sunsOver = ({ x, y }: Pose): Sun[] => HALF_HOURS.map(t => sunAt(3 + gridConvergence(x, y) / Math.sin(46.5 * Math.PI / 180), 46.5 + (y - 6_600_000) / 111_000, t)); // Lambert-93 back to degrees, within a tenth: the sun does not see the difference
 const KEPT = 60; // tiles: a place needs fewer, and the whole line does not fit in memory
 
 export function openViews(id: string) {
@@ -30,41 +43,46 @@ export function openViews(id: string) {
   for (const block of far) { around.set(block, farAround(block, block)); for (const grid of block) around.set(grid, farAround([grid], block)); }
   const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
 
-  /** What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. `held`: the tiles on show, when not those wanted. */
-  function drawnFrom(pose: Pose, [width, height]: number[], held?: Wanted[], aim = (camera: PerspectiveCamera) => follow(camera, pose, 0)): { triangles: number; calls: number } {
-    const camera = new PerspectiveCamera(60, 1, 1, 90_000), frustum = new Frustum(), ball = new Sphere();
+  /**
+   * What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene, under the heaviest of the `suns`, and with all that she may wear and
+   * have around her. `held`: the tiles on show, when not those wanted. Triangles and calls may come from two suns: `sun` is that of the most calls.
+   */
+  function drawnFrom(pose: Pose, [width, height]: number[], { held, aim = camera => follow(camera, pose, 0), suns = sunsOver(pose), extras = EXTRAS }: Options = {}): Count {
+    const camera = new PerspectiveCamera(60, 1, 1, 90_000), view = new Frustum(), bee = new Vector3(), L = new Vector3();
     rebase(pose.x, pose.y); frame(camera, width, height); aim(camera); camera.updateMatrixWorld();
-    frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
-    const sum = { triangles: 2 * BEE + SKY, calls: 10 };
-    const draw = (sphere: Sphere4, dx: number, dz: number, count: number, shows: boolean, casts: boolean) => {
-      ball.set(new Vector3(sphere[0] + dx, sphere[1], sphere[2] + dz), sphere[3]);
-      if (shows && frustum.intersectsSphere(ball)) { sum.triangles += count; sum.calls++; }
-      // the shadow map looks down from 69°: a square seen almost from above
-      if (casts && Math.max(Math.abs(ball.center.x - focus.x), Math.abs(ball.center.z - focus.z)) < SHADOW.reach * 1.1 + sphere[3]) { sum.triangles += count; sum.calls++; }
-    };
+    view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    bee.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+    const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => { const box = new Frustum(); shadowBox(camera, bee, keyLight(sun.elevation, sun.azimuth - convergence, L), box); return { sun, box, triangles: 0, calls: 0 }; });
+    const sum = { triangles: 2 * BEE + SKY + extras.triangles, calls: 10 + extras.calls };
+    const add = (to: { triangles: number; calls: number }, count: number) => { to.triangles += count; to.calls++; };
     const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
     for (const { key, level } of tilesThere) {
       const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-      for (const m of tile.meshes) if (meshShown(m, eye) && (meshCasts(m) || inView(frustum, m, dx, dz))) draw(m.sphere, dx, dz, m.position.length / 9, true, meshCasts(m));
-      for (const i of tile.instances) { const detail = detailOf(i, eye); for (const shape of [0, 1] as const) draw(i.sphere, dx, dz, triangles(i.shape, shape) * (i.matrices.length / 16), detail === shape, detail !== -1 && detail <= shape && plantCasts(i.shape, shape)); }
+      for (const m of tile.meshes) {
+        const { seen, casts } = meshLook(m, { eye, view, shadows: EVERYWHERE, dx, dz }), count = m.position.length / 9;
+        if (seen) add(sum, count);
+        if (casts) for (const light of lights) if (inView(light.box, m, dx, dz)) add(light, count);
+      }
+      for (const i of tile.instances) plantLook(i, { eye, view, shadows: EVERYWHERE, dx, dz }).forEach(({ seen, casts }, shape) => {
+        const count = triangles(i.shape, shape as 0 | 1) * (i.matrices.length / 16);
+        if (seen) add(sum, count);
+        if (casts) for (const light of lights) if (inView(light.box, i, dx, dz)) add(light, count);
+      });
     }
     for (const block of far) {
       const strides = new Map(block.map(grid => [grid, strideOf(grid, pose)])), x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
-      const part = (grids: Grid[], of: Grid | Grid[]) => {
-        const bounds = around.get(of)!;
-        if (grids.length && inView(frustum, bounds, x, z)) draw(bounds.sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), true, false);
-      };
+      const part = (grids: Grid[], of: Grid | Grid[]) => { if (grids.length && inView(view, around.get(of)!, x, z)) add(sum, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0)); };
       for (const grid of block) if (strides.get(grid) !== 4) part([grid], grid);
       part(block.filter(grid => strides.get(grid) === 4), block);
     }
-    return sum;
+    const longest = lights.reduce((top, light) => (light.calls > top.calls ? light : top));
+    return { triangles: sum.triangles + Math.max(...lights.map(light => light.triangles)), calls: sum.calls + longest.calls, sun: longest.sun };
   }
-  const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnFrom(poseAt(line, s), screen, held);
-  /** The same while the tiles wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there. Null when none changes. */
-  function drawnSwapping(s: number, step: number, screen: number[]) {
+  const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnFrom(poseAt(line, s), screen, { held });
+  /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there. Null when none changes. */
+  function swapping(s: number, step: number): Wanted[] | null {
     const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
-    return left ? drawn(s, screen, now.map((w): Wanted => (before.has(w.key) ? { key: w.key, level: 0 } : w))) : null;
+    return left ? now.map((w): Wanted => (before.has(w.key) ? { key: w.key, level: 0 } : w)) : null;
   }
-  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnSwapping };
+  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping };
 }

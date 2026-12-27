@@ -1,7 +1,7 @@
 // Trees: their shapes, where they stand, and the canopy that stands for them far away.
 import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, IcosahedronGeometry, Quaternion, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, sphereAround, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
+import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row'>;
@@ -163,7 +163,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
       data.set([height, turn, -100, habitOf(shape, luckAt(x, z))], i * 4);
       cell.top = Math.max(cell.top, y + height); tallest = Math.max(tallest, height);
     });
-    return { shape, cell, sphere: sphereAround(matrices, 16, 12, tallest), matrices, data };
+    return { shape, cell, ...boundsOf(matrices, tallest), matrices, data };
   });
 }
 

@@ -91,6 +91,20 @@ export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: 
 export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
 export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && detail === (shape === 'shrub' ? 0 : 1);
 
+/** Whether a mesh is drawn in the picture, and in its shadow map. */
+export type Look = { seen: boolean; casts: boolean };
+/** The view and the shadow map of one picture, and where the tile is: its eye in local axes, its corner in those of the world. */
+export type Sight = { eye: Eye; view: Frustum; shadows: Frustum; dx: number; dz: number };
+export function meshLook(data: MeshData, { eye, view, shadows, dx, dz }: Sight): Look {
+  const shown = meshShown(data, eye);
+  return { seen: shown && inView(view, data, dx, dz), casts: shown && meshCasts(data) && inView(shadows, data, dx, dz) };
+}
+/** Of its near shape, then of its far one, which stays behind the near one for the shadow map alone. */
+export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Sight): [Look, Look] {
+  const detail = detailOf(data, eye), seen = detail !== -1 && inView(view, data, dx, dz), cast = detail !== -1 && data.shape !== 'row' && inView(shadows, data, dx, dz);
+  return ([0, 1] as const).map(shape => ({ seen: seen && detail === shape, casts: cast && detail <= shape && plantCasts(data.shape, shape) })) as [Look, Look];
+}
+
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>
   [...meshes.flatMap(m => [m.position, m.color, m.uv, m.flow]), ...instances.flatMap(i => [i.matrices, i.data])].flatMap(a => (a ? [a.buffer as ArrayBuffer] : []));

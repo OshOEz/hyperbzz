@@ -1,6 +1,6 @@
 // A tile on the graphics card, from its triangles to its objects, and back.
 import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, Sphere, Vector3 } from 'three/webgpu';
-import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape } from '../build/index.ts';
 import type { Wanted } from '../stream.ts';
 import type { Materials } from './materials.ts';
 import { SHADOW } from './sky.ts';
@@ -41,11 +41,11 @@ export function raise({ key, level, meshes, instances }: BuiltTile, materials: M
   };
 }
 
-/** Shows the shape for a level of detail: 0 near, 1 far, -1 none. Behind the near shape of a tree, the far one stays for the shadow map alone. */
-export function show([near, distant]: [Planted, Planted], detail: 0 | 1 | -1): void {
-  near.visible = detail === 0;
-  distant.visible = detail === 1 || (detail === 0 && distant.castShadow);
-  distant.layers.set(detail === 1 ? 0 : SHADOW.layer);
+/** Draws a mesh in the picture, in the shadow map, in both or in neither. The picture leaves out the layer of what only casts. */
+export function show(mesh: Mesh, { seen, casts }: Look): void {
+  mesh.visible = seen || casts;
+  mesh.castShadow = casts;
+  mesh.layers.set(seen ? 0 : SHADOW.layer);
 }
 
 export function free({ group, meshes, plants }: Shown): void {

@@ -2,16 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Vector3 } from 'three';
 import { pointAt } from '../../../commun/line.ts';
+import type { Accessory } from '../../../commun/api.ts';
+import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
+import { openBee } from '../bee/bee.fake.ts';
+import { follow, poseAt, ALONG } from '../camera.ts';
 import { BUDGET } from '../budget.ts';
+import { createFind } from '../scene/find.ts';
+import { createTerrace } from '../scene/terrace.ts';
+import { createTunnel } from '../scene/tunnel.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
-import { VIEWS, openViews } from './views.ts';
+import { EXTRAS, OUTFIT, TURNED, VIEWS, openViews, overBudget } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn, drawnSwapping } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -201,10 +208,39 @@ test('a mesh is left out by its box, more often than by its sphere, and never wh
 const START = line.length - 6000, everyHundredMetres = () => Array.from({ length: 61 }, (_, i) => START + i * 100);
 const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
 // Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls; orchards and pines (km 217.81, 220.46, 231.39), heavier between two hundreds of metres than on them.
-const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 223.6, 231.39, 231.4, 232.8, 234.2, 266, 300.5];
+// Km 232.756, and 234.211 to 234.214 while a level leaves: one metre and four of the line, that no even step finds.
+const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 223.6, 231.39, 231.4, 232.756, 232.8, 234.2, 234.211, 234.212, 234.214, 266, 300.5];
 test('the heaviest places of the line stay in budget, on a phone and on a desktop, also while a level takes the place of another', () => {
-  const over = HEAVIEST.flatMap(km => SCREENS.flatMap(screen => [drawn(km * 1000, screen), drawnSwapping(km * 1000, 100, screen) ?? []].flat().map(view => ({ km, screen: screen.join(' × '), ...view })))).filter(({ triangles, calls }) => triangles > BUDGET.triangles || calls > BUDGET.drawCalls);
+  const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
+});
+test('and when the view is turned around her, where it is the heaviest', () => {
+  const over = [167.5, 169.05, 169.15, 169.25, 169.35, 169.45, 185.3, 234.2].flatMap(km => TURNED.map((aim, turn) => { const pose = poseAt(line, km * 1000); return { km, turn, ...drawnFrom(pose, VIEWS.desktop[0], { held: swapping(km * 1000, 100) ?? undefined, aim: camera => follow(camera, pose, 0, ALONG, undefined, aim) }) }; })).filter(overBudget);
+  assert.deepEqual(over, []);
+});
+test('the count follows the light: a low sun, or the moon, draws more shadows than noon', () => {
+  const count = (elevation: number) => drawnFrom(poseAt(line, 185_300), VIEWS.desktop[0], { suns: [{ elevation, azimuth: 92 }] }), whole = drawn(185_300, VIEWS.desktop[0]);
+  assert.ok(count(5).triangles > count(69).triangles + 5000 && count(-20).triangles > count(69).triangles, `${count(5).triangles} ${count(-20).triangles} ${count(69).triangles}`);
+  assert.ok([5, 69, -20].every(elevation => count(elevation).triangles <= whole.triangles * 1.005), 'the suns of the count hold the heaviest');
+});
+test('what the count adds to the landscape is what the scene may add: her outfit, the tube, the terrace, the object by the road', async () => {
+  const size = (mesh: Mesh) => (mesh.geometry.index ?? mesh.geometry.attributes.position).count / 3 * ((mesh as { count?: number }).count ?? 1);
+  const sum = (meshes: Mesh[], casts = (mesh: Mesh) => mesh.castShadow) => meshes.reduce(({ calls, triangles }, mesh) => { const passes = casts(mesh) ? 2 : 1; return { calls: calls + passes, triangles: triangles + passes * size(mesh) }; }, { calls: 0, triangles: 0 });
+  const { bee, dress, pose, worn } = await openBee(), body: Mesh[] = [], items = new Map<string, { calls: number; triangles: number }>();
+  bee.group.traverse(o => { if (o instanceof Mesh) body.push(o); });
+  assert.deepEqual([sum(body).calls, sum(body).triangles <= 2 * 8100], [4, true]);
+  let heaviest = 0;
+  for (const { id, anchor } of (accessories as Accessory[]).filter(item => item.model)) {
+    await dress([id]); pose();
+    const meshes = worn(), mine = sum(meshes);
+    heaviest = Math.max(heaviest, 2 * size(meshes[0]));
+    if (mine.triangles > (items.get(anchor)?.triangles ?? 0)) items.set(anchor, mine);
+  }
+  const all = (list: { calls: number; triangles: number }[]) => list.reduce((a, b) => ({ calls: a.calls + b.calls, triangles: a.triangles + b.triangles }));
+  assert.deepEqual(all([...items.values()]), OUTFIT);
+  const tunnel = createTunnel(false), terrace = createTerrace(false), find = createFind(async () => {}, false), tube = sum(tunnel.group.children as Mesh[]), left = sum(terrace.group.children as Mesh[]), held = sum([terrace.cup]), ring = find.group.children.at(-1) as Mesh & { count: number };
+  const resting = all([OUTFIT, tube, left, held, { calls: 1, triangles: 2 * terrace.steam.count }]), flying = all([OUTFIT, tube, left, { calls: 3, triangles: heaviest + 2 * ring.count }]); // she finds nothing while she rests, and drinks nothing while she flies
+  assert.deepEqual([Math.max(resting.calls, flying.calls), Math.max(resting.triangles, flying.triangles)], [EXTRAS.calls, EXTRAS.triangles]);
 });
 
 const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));

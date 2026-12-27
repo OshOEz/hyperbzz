@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { DirectionalLight, Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { HORIZON } from '../../../commun/sun.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { DROPS, U, aloft, createMaterials, setAir } from './materials.ts';
-import { createSky, lightning } from './sky.ts';
+import { createSky, keyLight, lightning, shadowBox } from './sky.ts';
 
 const T = Date.UTC(2026, 0, 10, 12), under = (weather: Partial<Weather>, dt = 0) => setAir(T, { ...CALM, ...weather }, 0, dt);
 
@@ -57,5 +57,24 @@ test('the snow of the ground, the gusts and the clouds are those of the weather'
 test('the windows light up when the sun has set, not before', () => {
   const sky = createSky(createMaterials(), false, true), at = (elevation: number) => { sky.setSun(elevation, 270); return U.night.value; };
   assert.deepEqual([at(30), at(HORIZON), at(-10)], [0, 0, 1]);
+  sky.dispose();
+});
+test('what the shadow box holds is what the camera of the shadow map sees', () => {
+  const sky = createSky(createMaterials(), false, true), camera = new PerspectiveCamera(), bee = new Vector3(120, 300, -80), point = new Vector3(), seen = new Frustum();
+  camera.position.set(123, 302, -76); camera.lookAt(bee); camera.updateMatrixWorld();
+  for (const [elevation, azimuth] of [[69, 180], [3, 95], [-20, 10], [18, 300]]) {
+    sky.setSun(elevation, azimuth); sky.update(T, camera, bee);
+    const light = sky.group.children[0] as DirectionalLight, { camera: map } = light.shadow, box = new Frustum();
+    light.updateMatrixWorld(); light.target.updateMatrixWorld(); light.shadow.updateMatrices(light);
+    seen.setFromProjectionMatrix(new Matrix4().multiplyMatrices(map.projectionMatrix, map.matrixWorldInverse));
+    shadowBox(camera, bee, keyLight(elevation, azimuth), box);
+    let inside = 0;
+    for (let i = 0; i < 4000; i++) {
+      point.set((i % 20) * 40 - 400, Math.floor(i / 20) % 10 * 40 - 200, Math.floor(i / 200) * 40 - 400).add(bee);
+      assert.equal(box.containsPoint(point), seen.containsPoint(point), `${elevation}°: ${point.toArray()}`);
+      inside += +box.containsPoint(point);
+    }
+    assert.ok(inside > 20 && inside < 1000, String(inside));
+  }
   sky.dispose();
 });
