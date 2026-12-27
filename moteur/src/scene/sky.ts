@@ -1,6 +1,7 @@
 // Sun, sky, clouds and pollen: everything above the ground that is weather or light, not landscape.
 import { Color, DirectionalLight, Euler, Frustum, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, Sprite, Vector3, type PerspectiveCamera, type SpriteNodeMaterial } from 'three/webgpu';
 import { HORIZON } from '../../../commun/sun.ts';
+import type { Shadows } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep } from '../build/ground.ts';
 import { cloudShape } from '../build/trees.ts';
 import { origin } from '../camera.ts';
@@ -29,8 +30,9 @@ export function keyLight(elevation: number, azimuth: number, out = new Vector3()
   return L.y < 0.06 ? L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize() : L;
 }
 const right = new Vector3(), up = new Vector3(), normal = new Vector3();
-/** Fills `box` with what the shadow map takes around `bee`, and `focus` with its middle. The scene and the budget share it: what is out of the box casts no shadow. */
-export function shadowBox(camera: PerspectiveCamera, bee: Vector3, L: Vector3, box: Frustum, focus = new Vector3()): Vector3 {
+export const noShadows = (): Shadows => ({ box: new Frustum(), light: new Vector3(), end: 0 });
+/** Fills `out` with what the shadow map takes around `bee`, for a light towards `L`, and `focus` with its middle. The scene and the budget share it: what is out of the box casts no shadow. */
+export function shadowBox(camera: PerspectiveCamera, bee: Vector3, L: Vector3, out: Shadows, focus = new Vector3()): void {
   const { reach, ahead, size, towards, past } = SHADOW, texel = (reach * 2) / size;
   camera.getWorldDirection(focus).setY(0).normalize().multiplyScalar(reach * ahead).add(bee);
   right.set(0, 1, 0).cross(L).normalize(); up.crossVectors(L, right);
@@ -38,9 +40,9 @@ export function shadowBox(camera: PerspectiveCamera, bee: Vector3, L: Vector3, b
   focus.addScaledVector(right, Math.round(a / texel) * texel - a).addScaledVector(up, Math.round(b / texel) * texel - b);
   [[right, reach, reach], [up, reach, reach], [L, past, towards]].forEach(([axis, low, high], i) => {
     const at = focus.dot(axis as Vector3);
-    box.planes[2 * i].set(axis as Vector3, (low as number) - at); box.planes[2 * i + 1].set(normal.copy(axis as Vector3).negate(), (high as number) + at);
+    out.box.planes[2 * i].set(axis as Vector3, (low as number) - at); out.box.planes[2 * i + 1].set(normal.copy(axis as Vector3).negate(), (high as number) + at);
   });
-  return focus;
+  out.light.copy(L); out.end = focus.dot(L) - past;
 }
 const CLOUDS = 26, SPREAD = 9000; // metres
 
@@ -53,10 +55,10 @@ export function lightning(seconds: number): number {
 const pale = new Color(), grey = new Color();
 
 /** `shadows`: what the shadow map takes, once updated. */
-type Sky = { group: Group; readonly shadows: Frustum; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
+type Sky = { group: Group; readonly shadows: Shadows; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
 /** `calm`: the player asked for less motion, so a storm has no lightning. `realistic`: textures are darker than flat colours, they want more sun and a paler shade. */
 export function createSky(materials: Materials, realistic = false, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Sky {
-  const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), shadows = new Frustum(), { reach, towards, past } = SHADOW;
+  const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), shadows = noShadows(), { reach, towards, past } = SHADOW;
   sun.castShadow = true;
   Object.assign(sun.shadow, { normalBias: 0.12, bias: -0.0004, intensity: 0.85 });
   sun.shadow.mapSize.setScalar(SHADOW.size);

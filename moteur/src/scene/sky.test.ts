@@ -4,7 +4,7 @@ import { DirectionalLight, Frustum, Matrix4, PerspectiveCamera, Vector3 } from '
 import { HORIZON } from '../../../commun/sun.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { DROPS, U, aloft, createMaterials, setAir } from './materials.ts';
-import { createSky, keyLight, lightning, shadowBox } from './sky.ts';
+import { createSky, keyLight, lightning, noShadows, shadowBox } from './sky.ts';
 
 const T = Date.UTC(2026, 0, 10, 12), under = (weather: Partial<Weather>, dt = 0) => setAir(T, { ...CALM, ...weather }, 0, dt);
 
@@ -64,15 +64,15 @@ test('what the shadow box holds is what the camera of the shadow map sees', () =
   camera.position.set(123, 302, -76); camera.lookAt(bee); camera.updateMatrixWorld();
   for (const [elevation, azimuth] of [[69, 180], [3, 95], [-20, 10], [18, 300]]) {
     sky.setSun(elevation, azimuth); sky.update(T, camera, bee);
-    const light = sky.group.children[0] as DirectionalLight, { camera: map } = light.shadow, box = new Frustum();
+    const light = sky.group.children[0] as DirectionalLight, { camera: map } = light.shadow, shadows = noShadows();
     light.updateMatrixWorld(); light.target.updateMatrixWorld(); light.shadow.updateMatrices(light);
     seen.setFromProjectionMatrix(new Matrix4().multiplyMatrices(map.projectionMatrix, map.matrixWorldInverse));
-    shadowBox(camera, bee, keyLight(elevation, azimuth), box);
+    shadowBox(camera, bee, keyLight(elevation, azimuth), shadows);
     let inside = 0;
     for (let i = 0; i < 4000; i++) {
       point.set((i % 20) * 40 - 400, Math.floor(i / 20) % 10 * 40 - 200, Math.floor(i / 200) * 40 - 400).add(bee);
-      assert.equal(box.containsPoint(point), seen.containsPoint(point), `${elevation}°: ${point.toArray()}`);
-      inside += +box.containsPoint(point);
+      assert.equal(shadows.box.containsPoint(point), seen.containsPoint(point), `${elevation}°: ${point.toArray()}`);
+      inside += +shadows.box.containsPoint(point);
     }
     assert.ok(inside > 20 && inside < 1000, String(inside));
   }

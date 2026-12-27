@@ -1,6 +1,6 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { readFileSync } from 'node:fs';
-import { Frustum, Matrix4, Plane, PerspectiveCamera, Vector3 } from 'three';
+import { Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { gridConvergence, type Line } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
@@ -8,10 +8,10 @@ import { BUDGET } from '../budget.ts';
 import { createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose } from '../camera.ts';
 import { farAround, farBlocks, squareIndex, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
-import { keyLight, shadowBox } from '../scene/sky.ts';
+import { keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { buildTile, inView, meshLook, plantLook, type BuiltTile, type Shape } from './index.ts';
+import { buildTile, inView, meshLook, plantLook, shadowInView, type BuiltTile, type Shape } from './index.ts';
 import { treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
@@ -22,7 +22,6 @@ export const OUTFIT = { calls: 20, triangles: 24_800 }, EXTRAS = { calls: OUTFIT
 /** The view turned around her, wherever a drag may take it: twelve directions, as low as it goes, at the usual height, half way up and as high as it goes. */
 export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 12 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 12 / 0.0065, high); return orbit.aim!; }));
 export const overBudget = ({ triangles, calls }: { triangles: number; calls: number }): boolean => triangles > BUDGET.triangles || calls > BUDGET.drawCalls;
-const EVERYWHERE = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3(), 1)));
 type Sun = { elevation: number; azimuth: number };
 type Count = { triangles: number; calls: number; sun: Sun };
 type Options = { held?: Wanted[]; aim?: (camera: PerspectiveCamera) => void; suns?: Sun[]; extras?: { calls: number; triangles: number } };
@@ -52,21 +51,21 @@ export function openViews(id: string) {
     rebase(pose.x, pose.y); frame(camera, width, height); aim(camera); camera.updateMatrixWorld();
     view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     bee.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-    const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => { const box = new Frustum(); shadowBox(camera, bee, keyLight(sun.elevation, sun.azimuth - convergence, L), box); return { sun, box, triangles: 0, calls: 0 }; });
+    const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => { const shadows = noShadows(); shadowBox(camera, bee, keyLight(sun.elevation, sun.azimuth - convergence, L), shadows); return { sun, shadows, triangles: 0, calls: 0 }; });
     const sum = { triangles: 2 * BEE + SKY + extras.triangles, calls: 10 + extras.calls };
     const add = (to: { triangles: number; calls: number }, count: number) => { to.triangles += count; to.calls++; };
     const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
     for (const { key, level } of tilesThere) {
       const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
       for (const m of tile.meshes) {
-        const { seen, casts } = meshLook(m, { eye, view, shadows: EVERYWHERE, dx, dz }), count = m.position.length / 9;
+        const { seen, casts } = meshLook(m, { eye, view, dx, dz }), count = m.position.length / 9;
         if (seen) add(sum, count);
-        if (casts) for (const light of lights) if (inView(light.box, m, dx, dz)) add(light, count);
+        if (casts) for (const light of lights) if (shadowInView(view, light.shadows, m, dx, dz)) add(light, count);
       }
-      for (const i of tile.instances) plantLook(i, { eye, view, shadows: EVERYWHERE, dx, dz }).forEach(({ seen, casts }, shape) => {
+      for (const i of tile.instances) plantLook(i, { eye, view, dx, dz }).forEach(({ seen, casts }, shape) => {
         const count = triangles(i.shape, shape as 0 | 1) * (i.matrices.length / 16);
         if (seen) add(sum, count);
-        if (casts) for (const light of lights) if (inView(light.box, i, dx, dz)) add(light, count);
+        if (casts) for (const light of lights) if (shadowInView(view, light.shadows, i, dx, dz)) add(light, count);
       });
     }
     for (const block of far) {

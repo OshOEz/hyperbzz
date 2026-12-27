@@ -23,9 +23,9 @@ const ALL = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3
 test('a near tree is drawn by its near shape, and by its far one in the shadow map alone; a row and a shrub by one shape at a time', () => {
   const material = new MeshBasicMaterial(), materials = new Proxy({}, { get: () => material }) as Materials, { plants } = raise(buildTile(openViews('lyon-valensole').tileOf('939_6309'), 0), materials, { ...treeShapes(), row: rowShapes() });
   const seen = (pair: [Planted, Planted], layer: number) => pair.map(mesh => mesh.visible && mesh.layers.isEnabled(layer)), cast = (pair: [Planted, Planted]) => pair.map(mesh => mesh.visible && mesh.castShadow);
-  const looks = (kind: string, view = ALL, shadows = ALL) => {
+  const looks = (kind: string, view = ALL, box = ALL) => {
     const [data, pair] = plants.find(([{ shape }]) => shape === kind)!;
-    return [0, 100, 9000].map(far => { plantLook(data, { eye: { x: data.cell.x + data.cell.half + far, y: 0, z: data.cell.z }, view, shadows, dx: 0, dz: 0 }).forEach((look, i) => show(pair[i], look)); return [seen(pair, 0), cast(pair)]; });
+    return [0, 100, 9000].map(far => { plantLook(data, { eye: { x: data.cell.x + data.cell.half + far, y: 0, z: data.cell.z }, view, shadows: { box, light: new Vector3(0, 1, 0), end: -1e4 }, dx: 0, dz: 0 }).forEach((look, i) => show(pair[i], look)); return [seen(pair, 0), cast(pair)]; });
   };
   assert.deepEqual(looks('broadleafWide'), [[[true, false], [false, true]], [[false, true], [false, true]], [[false, false], [false, false]]]);
   assert.deepEqual(looks('shrub'), [[[true, false], [true, false]], [[false, true], [false, false]], [[false, false], [false, false]]]);

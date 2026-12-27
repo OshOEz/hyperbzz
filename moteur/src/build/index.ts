@@ -1,5 +1,5 @@
 // A tile, from what stands where to triangles. Pure: the Web Worker, the main thread and the tests call the same function.
-import { Box3, type Color, type Frustum } from 'three';
+import { Box3, type Color, type Frustum, type Vector3 } from 'three';
 import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
@@ -91,17 +91,27 @@ export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: 
 export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
 export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && detail === (shape === 'shrub' ? 0 : 1);
 
+/** What the shadow map takes: a box, the unit vector towards the light, and how far along it the box ends, away from the light. */
+export type Shadows = { box: Frustum; light: Vector3; end: number };
+/** Whether the shadow map holds a mesh and the view may see its shadow, which runs from it, away from the light, to the end of the box (shadow caster culling). */
+export function shadowInView(view: Frustum, { box: shadows, light, end }: Shadows, data: { sphere: Sphere; box: Triple }, dx: number, dz: number): boolean {
+  if (!inView(shadows, data, dx, dz)) return false;
+  const { sphere: [x, y, z], box: [a, b, c] } = data, reach = (n: Vector3) => Math.abs(n.x) * a + Math.abs(n.y) * b + Math.abs(n.z) * c;
+  const long = (x + dx) * light.x + y * light.y + (z + dz) * light.z + reach(light) - end;
+  return view.planes.every(({ normal: n, constant }) => n.x * (x + dx) + n.y * y + n.z * (z + dz) + constant + reach(n) + Math.max(0, -n.dot(light)) * long >= 0);
+}
+
 /** Whether a mesh is drawn in the picture, and in its shadow map. */
 export type Look = { seen: boolean; casts: boolean };
-/** The view and the shadow map of one picture, and where the tile is: its eye in local axes, its corner in those of the world. */
-export type Sight = { eye: Eye; view: Frustum; shadows: Frustum; dx: number; dz: number };
+/** The view and the shadow map of one picture, or none for what casts under some light, and where the tile is: its eye in local axes, its corner in those of the world. */
+export type Sight = { eye: Eye; view: Frustum; shadows?: Shadows; dx: number; dz: number };
 export function meshLook(data: MeshData, { eye, view, shadows, dx, dz }: Sight): Look {
   const shown = meshShown(data, eye);
-  return { seen: shown && inView(view, data, dx, dz), casts: shown && meshCasts(data) && inView(shadows, data, dx, dz) };
+  return { seen: shown && inView(view, data, dx, dz), casts: shown && meshCasts(data) && (!shadows || shadowInView(view, shadows, data, dx, dz)) };
 }
 /** Of its near shape, then of its far one, which stays behind the near one for the shadow map alone. */
 export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Sight): [Look, Look] {
-  const detail = detailOf(data, eye), seen = detail !== -1 && inView(view, data, dx, dz), cast = detail !== -1 && data.shape !== 'row' && inView(shadows, data, dx, dz);
+  const detail = detailOf(data, eye), seen = detail !== -1 && inView(view, data, dx, dz), cast = detail !== -1 && data.shape !== 'row' && (!shadows || shadowInView(view, shadows, data, dx, dz));
   return ([0, 1] as const).map(shape => ({ seen: seen && detail === shape, casts: cast && detail <= shape && plantCasts(data.shape, shape) })) as [Look, Look];
 }
 
