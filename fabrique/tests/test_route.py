@@ -18,8 +18,8 @@ CROW = math.dist(lambert93(*WEST), lambert93(*EAST))
 NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "point": EAST}}
 LINE = {"type": "LineString"}
 # The straight flights over 2 km of the published routes that control() allows along a thread, which this file cannot see:
-# {route: [(from this metre, to this one, the name of the thread)]}. None today.
-ALLOWED = {}
+# {route: [(from this metre, to this one, the name of the thread)]}.
+ALLOWED = {"paris-sens": [(132_950, 136_850, "la dérivation de Courlon")]}
 
 
 def wave(height=0.007, points=161):
