@@ -427,6 +427,18 @@ sont venues après cette mesure :
 | Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
 | Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
 
+Techniques ajoutées pour que les villes tiennent dans le budget (choix de l'agent), le 2026-12-27, pas encore mesurées sur un
+téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Massing LOD | À partir de 400 m, un bâtiment n'est plus qu'un volume simple : des murs sans fenêtre, sans leurs petits décrochements, et un toit à deux pentes s'il a quatre coins, plat sinon ; les cabanons disparaissent |
+| Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et un arbre isolé une pyramide à trois faces |
+| Low-poly foliage | Un arbre proche tient en 86 triangles au plus au lieu de 200 : trois branches au lieu de quatre, sans ce qu'une couronne cache |
+| Spatial partitioning (cells) | Un carreau de niveau 1 est découpé en quatre, pour ne pas dessiner ce qui est hors du champ |
+| Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère ; ce qui porte une ombre dans l'image reste dessiné |
+| Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |
+
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |

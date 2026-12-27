@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 et du lot 12 est réuni sur `dev` (PR #5 et #8, fusionnées). Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 et du lot 12 est réuni sur `dev` (PR #5 et #8, fusionnées). Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur tient dans les villes, par le calcul (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -101,29 +101,28 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 - à côté d'un carreau en préparation ou d'une nouvelle taille, peut donc venir de nous ;
 - sans l'un ni l'autre, désigne plutôt la carte graphique, le navigateur ou le système.
 
-**Le budget** (450 000 triangles, 150 appels de dessin) tient sur les six derniers kilomètres (pas dans les villes : « La ligne entière », plus bas), sur tous les écrans essayés, même pendant un changement de
-niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
-(choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont découpés en cellules de 62,5 m au lieu
-de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
+**Le budget** (450 000 triangles, 150 appels de dessin) tient sur toute la ligne, sur tous les écrans essayés, même pendant un changement de
+niveau (« La ligne entière », plus bas). Avant, un téléphone couché le dépassait dès les six derniers kilomètres : il voyait jusqu'à 99° de large, et le
+test ne regardait pas cette vue. Deux changements (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont
+découpés en cellules de 62,5 m au lieu de 125 m. L'allègement des villes a ensuite tout fait baisser. Valeurs les plus hautes sur ces six kilomètres,
+calculées :
 
-| Écran | Avant | Maintenant |
-|---|---|---|
-| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120, même cadrage |
-| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 |
-| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
-| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
+| Écran | À la mesure | Vue bornée | Après les villes |
+|---|---|---|---|
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120 | 260 795 et 84 |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 | 329 091 et 111 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 329 091 et 111 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 324 671 et 111 |
 
-**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un carreau
-passe en moyenne de 291 à 419 objets ; le plus chargé, `938_6308`, de 422 à 664 ; la plus forte hausse est celle de `938_6309`, de 243 à 585. Ils
-sont créés d'un coup, dans une seule image : environ 3 ms de plus au pire, mesurées sous Node sur une machine chargée, pas sur un téléphone.
+**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un
+carreau en a en moyenne 379 (291 avant ces cellules) ; le plus chargé, `938_6308`, 570 (422 avant). Ils sont créés d'un coup, dans une seule image.
 
-Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur ce choix :
+La vue bornée se remet en cause, si OshOEz le veut :
 
 | Issue | Ce que ça coûte |
 |---|---|
 | Borner la vue à 68° de large (état actuel, choix de l'agent) | Couché, l'image est plus serrée et l'abeille 1,4 à 1,5 fois plus grande ; sur un écran d'ordinateur 16:9, 1,1 fois |
-| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Le budget est de nouveau dépassé couché, et son test échoue |
-| Baisser `fullTiles` ou les distances de détail | Moins de détail au loin, sur tous les écrans |
+| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car les villes n'ont que 2 % de marge |
 
 ### La ligne entière
 
@@ -135,25 +134,38 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
   écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
   en a besoin.
-- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, avant la vue bornée et les rangs de 62,5 m (pas recalculé depuis), au départ d'une vue posée : au format téléphone,
-  135 vues sur 3 179 passent 450 000 triangles, au pire 745 639 au kilomètre 185,3 (Orange) et 711 102 au kilomètre 93 (Valence) ;
-  les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
-  au kilomètre 93,4 et 202 appels.
-- **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
-  kilomètre 110, au format téléphone : 22 lieux dessinés sur 23, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
-  kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
-  établie, mais la mémoire de la page était passée de 0,7 à 1,3 Go en une vingtaine de lieux : fuite ou mémoire pas encore rendue, à
-  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés.
-  **Ce parcours est reporté à la tâche « alléger les villes »**, dont il est le critère de fin (choix de l'agent) : il échoue tant que
-  le budget est dépassé. Pour le finir, 1 à 4 h sur une machine libre : `npm run build`, puis
-  `flock fabrique/bruts/tmp/capture.lock node outils/capture.mjs --page mesure --tous-les 5km`. Comparer à la photo aérienne les
-  dix-sept carreaux les plus lourds qui ne l'ont pas été revient à la même tâche.
-- **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
-  59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
-  ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
-  suffit donc pas** : il faut aussi alléger les trois carreaux complets, dont les routes, les arbres proches et leur ombre. Rien n'est changé :
-  ni le budget, ni les données. Leviers proposés, dans `moteur/src/build/` : au niveau 1, toits plats et petits bâtiments laissés de
-  côté ; au niveau 0, moins de triangles par arbre proche ; et un seuil `fullTiles` à 2 en ville.
+- **Le budget du moteur tient partout, par le calcul.** `node outils/budget.mjs` compte, sans navigateur, ce que dessine une vue tous les 100 m, au
+  téléphone et à l'ordinateur, posée ou pendant qu'un niveau de détail en remplace un autre ; il échoue en disant à quels kilomètres le budget est
+  dépassé (`--de 85 --a 100` pour un tronçon ; une demi-heure pour toute la ligne). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
+
+  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, aucune au-dessus |
+  |---|---|---|
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 384 810 et 117 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 399 774 et 122 |
+  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 442 711 et 149 |
+
+  Couché et sur ordinateur, il reste 2 % de triangles et un seul appel de dessin de marge : tout ajout au décor doit repasser par cette commande. Elle ne compte pas le tube montré
+  au-dessus du paysage (2 appels, 4 032 triangles) : un ordinateur ferait alors 151 appels, un de trop, le temps d'un changement de niveau au kilomètre 234,2.
+- **Comment** (choix de l'agent, dans `moteur/src/build/` et `scene/far.ts`) : à partir de 400 m, les bâtiments n'ont plus ni fenêtre ni petit
+  décrochement, et les cabanons disparaissent ; les routes d'une ville y sont de simples rubans ; les carrés de relief presque plats se joignent deux à deux ; un arbre
+  proche a 86 triangles au lieu de 200 ; un carreau de niveau 1 trop lourd est coupé en quatre ; ce que sa boîte dit hors du champ n'est
+  pas dessiné ; les cellules presque vides et le relief de l'horizon sont regroupés. `fullTiles` reste à 3.
+- **La page gardait en mémoire les carreaux qu'elle avait quittés : c'était une fuite, elle est corrigée.** three.js garde un objet, et tous ses
+  tableaux, tant que l'objet lui-même n'a pas dit qu'il s'en va (`dispose()`) ; seule sa géométrie le disait. Mesuré sous Chromium, format
+  téléphone, après garbage collection, en vol sans saut du kilomètre 80 au kilomètre 100, Valence comprise : avant, de 79 à 486 Mo, soit 20 Mo de plus
+  par kilomètre ; maintenant, **entre 75 et 102 Mo, et 77 Mo à l'arrivée**, plus 54 à 82 Mo de tampons de la carte graphique. En repassant quatre fois par les trois
+  lieux les plus lourds, la page retombe chaque fois au même chiffre. `--tous-les` échoue si elle garde plus de 200 Mo (choix de l'agent).
+- **Les dix-sept carreaux les plus lourds, comparés à la photo aérienne** : bâtiments, routes, bois et cultures sont au bon endroit partout. Rien
+  n'est corrigé dans les données. Ce qui est faux, à reprendre dans la fabrique :
+  - des ponts et des bateaux à quai pris pour des arbres au-dessus de l'eau : `846_6493` (90 arbres, jusqu'à 24,5 m), `844_6442` (82),
+    `863_6305` (46, le long d'un pont sur la Durance, dont les bancs de gravier sont donnés comme de l'eau), `841_6519` (18, et deux théâtres antiques
+    donnés comme des bâtiments fermés) ;
+  - des ruisseaux enterrés dessinés en surface, sous des maisons : `922_6302` (192 m), `863_6306` (48 m), `850_6333` (15 m, et deux bassins sur un
+    lotissement), `849_6428` (2 m), et l'embouchure couverte de `846_6493` ;
+  - `844_6509` : une cinquantaine d'arbres sur un terrain de gravier nu ;
+  - des bassins douteux : il en manque un sur `923_6307`, il y en a un de trop sur `901_6291` (un chantier) et peut-être sur `891_6295` (un jardin).
+
+  Justes : `844_6338`, `841_6520`, `877_6297`, `844_6441` et `844_6419`. Les voies ferrées manquent partout : aucune couche ne les donne.
 
 ### Le voyage et la démonstration
 
@@ -324,8 +336,9 @@ faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape ou 
 | `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
 
 La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
-alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis ; c'était sans les carreaux des
-villes, qui dépassent ce budget à eux seuls (« La ligne entière », plus haut).
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 442 711 et 143 dans la
+vue la plus lourde de la ligne (« La ligne entière », plus haut) : une terrasse posée là, au kilomètre 233,1, ferait 151 appels sur un ordinateur, un de trop, et partout
+ailleurs elle tient. Sur un téléphone droit (117 appels au plus), elle tient partout.
 
 Choix de l'agent, à corriger au besoin :
 
@@ -561,8 +574,7 @@ La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son ac
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
 lot 10 sont faits, le lot 12 et le travail sur les images longues aussi, tous réunis sur `dev`. L'essai 2 vient
-ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
-villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
+ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 Ensuite, ou en parallèle :
@@ -690,10 +702,10 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   les commandes de vol sont au lot 14 du plan, d'après E9.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
-- **Le moteur au fil du vol** (lot 4) : ni l'effet du shader warm-up sur un téléphone, ni son passage en WebGPU, ni la
-  quantité de mémoire. La vue la
-  plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
-  relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
+- **Le moteur au fil du vol** (lot 4) : ni l'effet du shader warm-up sur un téléphone, ni son passage en WebGPU, ni la quantité de
+  mémoire qu'il y prend (elle est mesurée sous Chromium seulement : « La ligne entière »).
+- **Les villes allégées** : ni leur fluidité ni leur allure sur un téléphone. Le budget compte des triangles et des appels de dessin, pas des
+  images par seconde.
 - **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
   lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
 - **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
