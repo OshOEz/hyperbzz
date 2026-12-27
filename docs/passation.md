@@ -712,8 +712,8 @@ sur les maisons, lit de rivière. Les maillages sont ceux des facettes : **ni tr
 **Ce qu'elle ne fait pas** : les formes restent celles des facettes. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (447 527 triangles sur 450 000 et 147 appels sur
-150 au pire des six derniers kilomètres) :
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 427 578 triangles sur 450 000 et 150 appels sur
+150, le même dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
@@ -733,6 +733,8 @@ d'appels plus haut pour ce mode.
 - allumé, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
 - une bascule rend l'image en 5 à 8 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
+- **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain. Les arbres
+  proches, passés de 200 à 86 triangles, ont une silhouette plus anguleuse, et ce rendu le montre plus que les facettes ;
 - **pas vérifiés** : le temps d'image des deux rendus, un moment rejoué en réaliste, et WebGPU.
 
 Choix de l'agent, à corriger au besoin :
