@@ -470,11 +470,11 @@ if (options['perte-gpu']) {
     await click('#vision');
     await click('#logbook');
     await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
-    await click('dialog[open] .entry'); // her first take-off, in Lyon
+    await click('dialog[open] .entry'); // the last line, at kilometre 131: she is far ahead of it by now
     await page.waitForTimeout(4000); await ready(page);
     await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
     await click('#minimap');
-    await picture('rejeu-suivre', 'deck', 'Vienne, dans 2\\d', 500);
+    await picture('rejeu-suivre', 'deck', 'Montélimar, dans \\d', 500);
     await escape();
     await checkShaders(page, 'carte');
     await page.context().close();

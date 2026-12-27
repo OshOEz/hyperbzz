@@ -565,6 +565,7 @@ Choix de l'agent, à corriger au besoin :
 - la petite carte montre 36 km de côté, le nord en haut : la ligne entière n'y dirait rien. La grande montre 25 km devant elle ;
 - **« prochaine ville »** : une commune qui n'en a pas de plus grande à moins de 10 km le long de la ligne. Il y en a 19 de Lyon à Valensole, et la règle
   marche aussi sur une ligne de hameaux ;
+- « Toute la ligne » ne nomme que ces villes ; les courbes de niveau s'y effacent vers 40 km de la ligne, là où le relief connu s'arrête ;
 - une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
 - les étapes sont les lieux où elle a dormi, d'après le carnet, et celui de ce soir, en jaune. Les suivantes ne sont pas connues de la page ;
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
