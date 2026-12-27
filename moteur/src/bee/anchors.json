@@ -12,10 +12,10 @@
     "underfoot": {"bone": "pelvis", "tip": {"axis": 1, "way": -1}}
   },
   "items": {
-    "acc-canotier": {"position": [-0.03, -0.2, -0.02], "rotation": [-8, 0, 9], "scale": [1.35, 1.35, 1.35]},
+    "acc-canotier": {"position": [-0.03, -0.2, -0.02], "rotation": [-8, 0, 9], "scale": [1.35, 1.35, 1.35], "wings": [0.05, 0, -0.06]},
     "acc-casquette": {"position": [0, -0.43, 0.04], "rotation": [-10, -12, 6], "scale": [1.65, 1.65, 1.65], "wings": [0.05, 0, -0.06]},
     "acc-bob": {"position": [0, -0.385, 0], "rotation": [-11, 0, 6], "scale": [1.65, 1.6, 1.65], "wings": [0.05, 0, -0.06]},
-    "acc-bonnet-pompon": {"position": [0, -0.4, 0], "rotation": [-15, 0, 7], "scale": [1.28, 1.28, 1.28]},
+    "acc-bonnet-pompon": {"position": [0, -0.4, 0], "rotation": [-15, 0, 7], "scale": [1.28, 1.28, 1.28], "wings": [0.05, 0, -0.06]},
     "acc-couronne-miel": {"position": [-0.05, -0.19, 0], "rotation": [-5, 0, 12], "scale": [0.95, 0.95, 0.95]},
     "acc-casque-scooter": {"centred": true, "position": [0, -0.35, 0], "scale": [1.55, 1.55, 1.55], "wings": [0.05, 0, -0.06]},
     "acc-casque-velo": {"position": [0, -0.44, 0], "rotation": [-12, 0, 0], "scale": [1.55, 1.55, 1.55], "wings": [0.05, 0, -0.06]},
@@ -34,8 +34,8 @@
     "acc-doudoune": {"centred": true, "position": [0, -0.29, 0.03], "scale": [1.2, 1.14, 1.56]},
     "acc-skateboard": {"position": [0, -0.492, 0.317], "rotation": [-17, 149, 0], "scale": [1.95, 1.95, 1.95]},
     "acc-surf": {"position": [0, -0.307, 0.261], "rotation": [-17, 149, 0], "scale": [2.7, 2.7, 2.7]},
-    "acc-beret": {"position": [-0.03, -0.3, 0], "rotation": [-10, 0, 17], "scale": [1.42, 1.42, 1.42]},
+    "acc-beret": {"position": [-0.03, -0.3, 0], "rotation": [-10, 0, 17], "scale": [1.42, 1.42, 1.42], "wings": [0.05, 0, -0.06]},
     "acc-baguette": {"centred": true, "position": [-0.007, 0.284, 0.456], "rotation": [73.2, -15, 104.6], "scale": [1.55, 1.55, 1.55]},
-    "acc-bonnet-nuit": {"position": [0, -0.37, 0], "rotation": [-12, 165, 0], "scale": [1.42, 1.42, 1.42]}
+    "acc-bonnet-nuit": {"position": [0, -0.37, 0], "rotation": [-12, 165, 0], "scale": [1.42, 1.42, 1.42], "wings": [0.05, 0, -0.06]}
   }
 }

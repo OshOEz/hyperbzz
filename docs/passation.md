@@ -588,11 +588,11 @@ Limites connues :
 - à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
 - **ce qui traverse encore** : son abdomen sort par le dos de la doudoune, qui n'a pas d'ouverture pour lui ; les bottes mordent un peu sur le bas de la
   doudoune, debout sur une planche, en surplace et au café ; la sangle des lunettes d'aviateur passe par-dessus le casque de scooter puis s'y enfonce ;
-- **les ailes entrent encore dans deux objets**, sur dix instants d'un battement en croisière : l'écharpe, trois instants, 2,5 cm au plus, et le casque de
-  scooter, un instant, 0,5 cm. Avec la doudoune, leur racine y entre dès qu'un chapeau ou un sac les descend, jusqu'à 1,7 cm (2,5 cm avec l'écharpe).
-  La baguette, seule, n'est pas touchée ; avec un chapeau, l'écharpe ou un sac, l'aile droite la frôle deux ou trois instants, jusqu'à 3,7 cm.
-  Dans son corps nu, elles entrent déjà de 4,6 cm. Les 23 autres objets, portés seuls, ne sont jamais touchés ;
-- debout sur une planche, son bras droit longe la baguette et y entre (un tiers du pain est sous sa peau) ;
+- **les ailes entrent encore dans trois objets**, sur dix instants d'un battement, à 600 points par aile. En croisière : l'écharpe, huit instants, 4,9 cm au plus ;
+  le casque de scooter, neuf instants, 2 cm ; le bob, un instant, 0,4 cm. En virage, le casque de scooter va jusqu'à 4,7 cm, le bob jusqu'à 2,1 cm, et la casquette
+  et le casque de vélo sont touchés aussi, de 0,8 à 1,6 cm. Dans son corps nu, elles entrent de 6,4 cm en croisière, 9,2 cm en virage ;
+- les ailes et deux objets ensemble : dans la doudoune, leur racine entre de 1,7 cm au plus dès qu'un chapeau, l'écharpe ou un sac les descend ; dans la baguette,
+  l'aile droite entre deux à quatre instants, 4,2 cm au plus, avec un chapeau, les lunettes ou un sac. Sur une planche, la baguette n'est pas touchée ;
 - **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
   accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
 
@@ -609,19 +609,20 @@ Limites connues :
 | `--vers apres` | Un sous-dossier, pour comparer avant et après |
 
 `moteur/src/bee/fit.test.ts` garde le résultat sans navigateur : chaque accessoire la touche sans s'y enfoncer, les chaussures cachent les pieds, la doudoune
-cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, les ailes évitent chaque objet
-sur dix instants d'un battement, et chaque chapeau porté avec un sac, ce qu'elle tient reste droit. **Un nouvel accessoire** :
+cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, son bras
+n'y entre pas dans ce qu'elle tient, les ailes n'entrent pas dans un objet plus qu'on ne l'a mesuré, sur dix instants d'un battement, ce qu'elle tient reste droit. **Un nouvel accessoire** :
 son modèle dans le catalogue, sa ligne dans `anchors.json`, une planche regardée, puis ce test.
 
 Choix de l'agent, à corriger au besoin :
 
 - les points d'accroche étaient tous 10 cm trop en arrière (elle mesure 1,50 m) : c'était la cause commune de presque tout ce qui la traversait ;
 - une antenne part de l'extérieur du chapeau, comme par un trou fait pour elle, et reprend sa place quand il s'enlève ;
-- la charnière des ailes descend de 9 cm et s'écarte de 7,5 cm avec la casquette, le bob, les trois casques, les lunettes d'aviateur ou l'écharpe, de 13 à 15 cm
+- la charnière des ailes descend de 9 cm et s'écarte de 7,5 cm avec un chapeau ou un casque (sauf la couronne), les lunettes d'aviateur ou l'écharpe, de 13 à 15 cm
   avec un sac ou un jetpack (`wings` dans `anchors.json`) ; de tout ce qu'elle porte, le plus large décide. La racine est alors à 1,4 cm de la peau, à 3,3 cm
   avec un sac ;
 - sur une planche, elle se tient de trois quarts, le pied gauche devant, et regarde où elle va ; la planche pointe 23° à gauche du vol, le nez un peu bas, et descend
-  de l'épaisseur des chaussures ;
+  de l'épaisseur des chaussures. Son bras droit reste ouvert sur le côté, à la même hauteur dans tous les virages, comme pour l'équilibre : sinon il passait à travers ce
+  qu'il tient ;
 - le canotier, la casquette, le bob, le bonnet à pompon, la couronne et le béret penchent vers sa droite, du côté de la vue du jeu ; le pompon du bonnet de
   nuit tombe du même côté ;
 - ce qu'elle tient reste droit, quoi que fassent ses bras, comme sa tasse : le miel ne coule pas, l'écran de l'ordinateur regarde le joueur ;

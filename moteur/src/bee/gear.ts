@@ -43,7 +43,7 @@ export function addWings(rig: Rig): Mesh[] {
 }
 
 /** 10 beats per second: six images per beat at 60 Hz, so no temporal aliasing. `room`: how far each hinge stands aside, ahead and up from its place, for what she wears. */
-export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }, [aside, ahead, up]: number[]): void {
+export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }, [aside, ahead, up = 0]: number[]): void {
   for (const wing of wings) {
     const side: number = wing.userData.side, sweep = 0.45 + 0.7 * fold + flap * 0.6 * Math.sin(2 * Math.PI * 10 * t);
     wing.position.set(side * aside, up, ahead);

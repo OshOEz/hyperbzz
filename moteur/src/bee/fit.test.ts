@@ -84,14 +84,14 @@ test('on her board, her arm stays out of what she holds', async () => {
   }
 });
 
-/** What her wings still cut as they beat: at how many of ten instants, and how deep in metres. Nothing for the others. They enter her own body by 4.6 cm. */
-const CUT: Record<string, [number, number]> = { 'acc-casque-scooter': [1, 0.01], 'acc-echarpe': [3, 0.03] };
+/** What her wings still cut as they beat: at how many of ten instants, and how deep in metres. Nothing for the others. They enter her own body by 6.4 cm. */
+const CUT: Record<string, [number, number]> = { 'acc-bob': [1, 0.005], 'acc-casque-scooter': [9, 0.021], 'acc-echarpe': [8, 0.05] };
 test('her wings beat clear of what she wears', async () => {
   for (const outfit of [...ITEMS.map(item => [item.id]), ...on('back').flatMap(bag => on('head').map(hat => [hat, bag]))]) {
     await dress(outfit);
     const depths = Array.from({ length: 10 }, (_, i) => { // one beat
       pose(2 + i / 100);
-      const points = wings.flatMap(wing => samples(triangles(wing), 120));
+      const points = wings.flatMap(wing => samples(triangles(wing), 600));
       return Math.max(0, ...worn().map(triangles).flatMap(item => { const box = new Box3().setFromArray(item); return points.filter(p => box.containsPoint(p)).map(p => -depth(item, p)); }));
     });
     const [instants, metres] = (outfit.length === 1 && CUT[outfit[0]]) || [0, 0];
