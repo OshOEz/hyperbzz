@@ -29,7 +29,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
     const all = new Sheet('ground', FAR_CELL);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
-    canopy(ground, local, standing.trees, all);
+    canopy(ground, local, standing.trees, all, true);
     buildings(ground, local.buildings, all, false);
     return { key, level, meshes: all.meshes(), instances: [] };
   }
@@ -39,7 +39,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   waters(ground, local, sheet, water);
   buildings(ground, local.buildings, solids, true);
   buildings(ground, local.buildings, massing, false);
-  canopy(ground, local, standing.trees, distant);
+  canopy(ground, local, standing.trees, distant, false);
   return {
     key, level, meshes: [...near.meshes(), ...sheet.meshes(), ...water.meshes(), ...solids.meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
     instances: [...rows(ground, local.crops), ...treeInstances(ground, [...standing.trees, ...standing.closed], rnd)],

@@ -106,6 +106,13 @@ test('500 m away a cell of a full tile draws its buildings once, plainer and wit
   }
 });
 
+test('a single tree is four triangles at level 1, as high as the tree', () => {
+  const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
+  assert.equal(weight(planted) - weight(bare), 4 * alone.trees.length);
+  const { ground, trees: [{ x, y, height }] } = alone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
+  assert.ok(tops.some(([a, b, c]) => Math.hypot(a - x + ground.x, c - ground.y + y) < 0.01 && Math.abs(b - ground.height(x, y) - height) < 0.5));
+});
+
 test('the far relief leaves its place to the tiles, and walls the hole', () => {
   const area = (list: Uint16Array) => { let flat = 0, walls = 0; for (let i = 0; i < list.length; i += 3) list.slice(i, i + 3).every(v => v < 81) ? flat++ : walls++; return [flat, walls]; };
   assert.deepEqual(area(farIndex(8, 1, () => false)), [128, 64]);

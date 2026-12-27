@@ -158,9 +158,9 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
 const SQUARE = 20; // metres
 const crownColour = (shape: Tree, luck: number) => new Color(COLOURS[shape][0]).lerp(new Color(COLOURS[shape][1]), lerp(0.3, 0.75, luck));
 
-/** Closed woods as one faceted surface over their crowns, with walls at the edge of the wood; the other trees as eight facets each; hedges as a ridge. */
-export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], sheet: Sheet, colour = new Color()): void {
-  const n = SIDE / SQUARE, height = new Float32Array(n * n), what: Tree[][] = [];
+/** Closed woods as one faceted surface over their crowns, with walls at the edge of the wood; the other trees as eight facets each, or the upper four when `plain`, longer; hedges as a ridge. */
+export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], sheet: Sheet, plain: boolean): void {
+  const colour = new Color(), n = SIDE / SQUARE, height = new Float32Array(n * n), what: Tree[][] = [];
   for (const { kind, rings, height: tall, trees } of woods) if (trees && isClosed(rings, trees)) {
     for (let j = 0; j < n; j++) for (const [a, b] of spans(rings, [1, 0], (j + 0.5) * SQUARE - SIDE))
       for (let i = Math.max(0, Math.round(a / SQUARE)); i < Math.min(n, Math.round(b / SQUARE)); i++) {
@@ -193,10 +193,10 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
   }
   for (const { shape, x, z, height: tall } of open) if (shape !== 'shrub') {
     const y = ground.height(x, z), r = tall * slim(tall) * 0.46,
-      ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * 0.55, z + b]),
+      ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * (plain ? 0.2 : 0.55), z + b]),
       top = [x, y + tall, z], low = [x, y + tall * 0.12, z],
       c = crownColour(shape, hash(Math.round(x * 4), Math.round(z * 4)));
-    ring.forEach((p, i) => { const q = ring[(i + 1) % 4]; colour.copy(c); face(p, q, top); colour.copy(c).multiplyScalar(0.7); face(q, p, low); });
+    ring.forEach((p, i) => { const q = ring[(i + 1) % 4]; colour.copy(c); face(p, q, top); if (!plain) { colour.copy(c).multiplyScalar(0.7); face(q, p, low); } });
   }
   for (const { line, height: tall } of hedges) {
     const h = clamp(tall * 0.35, 1.6, 3.4);
