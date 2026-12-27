@@ -261,6 +261,9 @@ class Straight(unittest.TestCase):
         for aside, refused in ((29, False), (31, True)):
             self.assertEqual(self.refused(run, ("the canal", [(0, 0), (1950, aside), (3900, 0)])), refused, aside)
         self.assertFalse(self.refused(run, ("the canal", [(0, -60), (3900, 60)])))  # straight, across her way
+        for aside, refused in ((60, False), (88, True)):  # she goes 28 m the other way for a moment: up to 116 m from it
+            self.assertEqual(self.refused(ground((0, 0), (1750, 0), (1850, -28), (1950, 0), (3700, 0)), ("the canal", [(0, aside), (3900, aside)])), refused, aside)
+        self.assertTrue(self.refused(run, ("the river", [*meander(90, 400), (3900, 300), (0, 300)])))  # its straight part is 300 m away
         self.assertTrue(self.refused(run, *((f"brook {x}", [(x, -500), (x, 500)]) for x in range(0, 3901, 190))))
 
     def test_a_long_flight_beside_a_thread_does_not_hide_a_shorter_one_without(self):
