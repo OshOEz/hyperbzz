@@ -282,7 +282,8 @@ def thing(key, layer, **more):
 class Things(unittest.TestCase):
     """What the IGN says of a declared object, against what the route says of it."""
     IGN = {
-        "eure": {"toponyme": "l'Eure"}, "tour": {"toponyme": "Étang de la Tour", "nature": "Retenue"},
+        "eure": {"toponyme": "l'Eure"}, "vanne": {"toponyme": "Aqueduc de la Vanne"}, "avre": {"toponyme": "AQUEDUC DE L'AVRE"}, "ditch": {"toponyme": None},
+        "arch brook": {"toponyme": "Ruisseau de l'Aqueduc"}, "tour": {"toponyme": "Étang de la Tour", "nature": "Retenue"},
         "a11": {"toponyme": None, "nature": "Type autoroutier", "nom_collaboratif_gauche": "ALL A11"}, "rails": {"nature": "Voie ferrée principale"},
         "street": {"nature": "Route à 1 chaussée", "nom_collaboratif_gauche": "ALL DES TULIPES"}, "path": {"nature": "Sentier", "nom_collaboratif_gauche": None},
         "alley": {"nature": "Route empierrée", "nom_collaboratif_gauche": "ALL DE BAILLY"}, "alley too": {"nature": "Chemin", "nom_collaboratif_gauche": "Allée Royale"},
@@ -319,7 +320,8 @@ class Things(unittest.TestCase):
     def test_a_thread_is_of_the_kind_it_declares_for_the_ign_too(self):
         roads, walls = "troncon_de_route", "construction_lineaire"
         for key, layer, kind, good in (
-            ("eure", "cours_d_eau", "watercourse", True), ("tour", "plan_d_eau", "lake", True), ("tour", "plan_d_eau", "watercourse", False),
+            ("eure", "cours_d_eau", "watercourse", True), ("ditch", "cours_d_eau", "watercourse", True), ("arch brook", "cours_d_eau", "watercourse", True),
+            ("vanne", "cours_d_eau", "watercourse", False), ("avre", "cours_d_eau", "watercourse", False), ("tour", "plan_d_eau", "lake", True), ("tour", "plan_d_eau", "watercourse", False),
             ("a11", "route_numerotee_ou_nommee", "watercourse", False), ("a11", roads, "avenue", False), ("rails", "troncon_de_voie_ferree", "avenue", False),
             ("rails", "troncon_de_voie_ferree", "railway", False), ("street", roads, "avenue", False), ("path", roads, "avenue", False),
             ("alley", roads, "avenue", True), ("alley too", roads, "avenue", True), ("shore", "limite_terre_mer", "coast", True), ("salt", "limite_terre_mer", "coast", False),
@@ -329,6 +331,8 @@ class Things(unittest.TestCase):
             kept, _, wrong = self.judged([thing(key, layer, kind=kind)], route.is_thread)
             self.assertEqual((len(kept), len(wrong)), (good, not good), (key, kind))
         self.assertEqual(self.judged([thing("eure", "cours_d_eau")], route.is_thread)[0], [])  # no kind
+        self.assertEqual(self.judged([thing("vanne", "cours_d_eau", kind="watercourse")], route.is_thread)[2],
+                         ["my vanne: Aqueduc de la Vanne, cours_d_eau in cours_d_eau does not count as a watercourse: a buried aqueduct is not seen from the sky"])
 
     def test_a_landmark_is_of_a_remarkable_nature_and_a_name_is_not_enough(self):
         site, linear, relief = "zone_d_activite_ou_d_interet", "construction_lineaire", "detail_orographique"

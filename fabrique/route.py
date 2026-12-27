@@ -28,8 +28,9 @@ TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two
 # What may be followed: for each kind, the layers of the BD TOPO that hold it and what their attributes must say.
 # The IGN keeps rivers and canals together, and has no line for a ridge or a valley: only a point with a name.
 # A forest is a surface: to cross it would be to follow its edge and that of every clearing.
+# A `cours_d_eau` named after an aqueduct runs under the ground: only one that is built, and seen from the sky, is followed.
 THREADS = {
-    "watercourse": {"cours_d_eau": {}},
+    "watercourse": {"cours_d_eau": {"toponyme": "(?!(?i:aqueduc)).*"}},
     "lake": {"plan_d_eau": {}},
     "coast": {"limite_terre_mer": {"niveau": "Plus (hautes|basses) eaux"}},
     "avenue": {"troncon_de_route": {"nature": "Chemin|Sentier|Route empierrée", "nom_collaboratif_gauche": "(ALL|[Aa]llée) .*"}},
@@ -267,7 +268,11 @@ def judged(things, accepts):
             wrong.append(f"{thing['name']}: {thing['key']} is already declared")
         elif not accepts(thing, p):
             role = thing.get("kind", "thread without a kind") if accepts is is_thread else "landmark"
-            why = ": a forest is a surface, not a line" if role == "wood" else ""
+            why = ""
+            if role == "wood":
+                why = ": a forest is a surface, not a line"
+            elif (role, thing["layer"]) == ("watercourse", "cours_d_eau"):
+                why = ": a buried aqueduct is not seen from the sky"
             wrong.append(f"{thing['name']}: {words[thing['name']]} in {thing['layer']} does not count as a {role}{why}")
         else:
             kept.append(thing)
