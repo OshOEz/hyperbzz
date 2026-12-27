@@ -92,11 +92,11 @@ const skyColour = (dir: Vec3): Vec3 => {
 };
 /**
  * Aerial perspective, in place of Rayleigh scattering: exponential height fog with one extinction coefficient per colour
- * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene. A little thicker in the realistic look.
+ * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene. A little thicker in Texture.
  */
-export const aerialPerspective = (realistic = false) => Fn(() => {
+export const aerialPerspective = (textured = false) => Fn(() => {
   const ray = positionWorld.sub(cameraPosition), d = ray.length(), dir = ray.div(d), mean = max(positionWorld.y.add(cameraPosition.y).mul(0.5).sub(560), 0); // thins out above the plateau
-  const depth = d.div(realistic ? 7500 / 1.3 : 7500).mul(exp(mean.div(-900))), keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()); // fog takes every colour alike
+  const depth = d.div(textured ? 7500 / 1.3 : 7500).mul(exp(mean.div(-900))), keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()); // fog takes every colour alike
   const airlight = mix(U.haze, U.horizon, smoothstep(0.6, 3, depth)).add(U.sunGlow.mul(pow(max(dot(dir, U.sunDir), 0), 6)).mul(0.3));
   return vec4(mix(airlight, output.rgb, keep), output.a);
 })();
@@ -125,10 +125,10 @@ const grown = (c: Vec3, habit: Node<'float'>): Vec3 => {
 };
 
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
-/** `realistic`: the same materials and meshes with other surfaces, see surfaces.ts. The facets hold nothing of them. */
-export function createMaterials(realistic = false): Materials {
+/** `textured`: the look, Texture or Poly: the same materials and meshes with other surfaces, see surfaces.ts. Poly holds nothing of them. */
+export function createMaterials(textured = false): Materials {
   const noise = noiseTexture(), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
-  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = realistic ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null;
+  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null;
   // Scrolling noise, cut into patches, multiplied into the albedo.
   const cloudShadow = (c: Vec3): Vec3 => {
     const edge = mix(float(0.8), float(0.42), U.cover);

@@ -64,7 +64,9 @@ export interface GameScene {
   touch(x: number, y: number): boolean;
   /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her. */
   turn(dx: number, dy: number): void;
-  /** True once the player has turned the view, until `recentre` or the free flight. */
+  /** Multiplies the distance to her, within its bounds: over 1, the view goes away. Does nothing in the tunnel view. */
+  zoom(by: number): void;
+  /** True once the player has turned or zoomed the view, until `recentre` or the free flight. */
   readonly turned: boolean;
   /** Eases the view back to its usual place. */
   recentre(): void;
@@ -173,14 +175,15 @@ const LIFT = 0.2; // of the height of an upright screen: how far up the picture 
 const DRESSING = 0.27; // the same, over the open trunk
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
+const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no nearer view may go through its wall or its eaves while she waits there (choix de l'agent)
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
-/** `realistic`: the look of the landscape, for as long as the scene lives. */
-export async function createScene(renderer: WebGPURenderer, line: Line, realistic = false): Promise<GameScene> {
+/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. */
+export async function createScene(renderer: WebGPURenderer, line: Line, textured = false): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
-  const materials = createMaterials(realistic), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, realistic);
+  const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
-  scene.fogNode = aerialPerspective(realistic);
+  scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
   const find = createFind(root => compile(root)); // the same
@@ -190,9 +193,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
-  const orbit = createOrbit(camera, matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, top: Grid | null = null;
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null; // `floor`: metres, no nearer to her than that
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -267,11 +270,15 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
     terrace.show(pose, rest, cups, dt);
-    if (freely = free) orbit.centre(true);
+    if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
     const aim = orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
-    if (free) follow(camera, pose, dt, FREELY, buried); else follow(camera, pose, dt, ALONG, undefined, aim);
+    floor = rest && rest !== 'arrived' ? AROUND : 0;
+    const back = looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
+    if (calm) delete camera.userData.back; // the distance never eases
+    else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
+    if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
     const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
@@ -345,7 +352,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
       return true;
     },
     turn(dx, dy) { if (!freely) orbit.drag(dx, dy); },
-    get turned() { return !!orbit.aim; },
+    zoom(by) { if (outside) orbit.zoom(by, floor); },
+    get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),
     get waitingAt() { return find.at(camera); },
     async openPlateau({ x, y, w, d }) {

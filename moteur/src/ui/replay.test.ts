@@ -63,9 +63,9 @@ test('the view jumps to the instant, and back to the present, without gliding ov
 });
 test('on the way out the focus goes to a button that can be seen, in both views', () => {
   const { replay, page, back } = open(), { toggle } = createButtons(fr, () => {}, () => {});
-  const leave = () => { replay.play(sample, false, 'Orage'); back.click(); return page.activeElement!.textContent; };
-  assert.equal(leave(), 'Carnet');
-  toggle(); assert.equal(leave(), 'Tableau de vol'); // over the landscape the logbook has no button
+  const leave = () => { replay.play(sample, false, 'Orage'); back.click(); return page.activeElement!.id; };
+  assert.equal(leave(), 'logbook');
+  toggle(); assert.equal(leave(), 'vision'); // over the landscape the logbook has no button
 });
 test('a page that slept does not come back at the end of the replay', () => {
   const { replay } = open();
