@@ -7,14 +7,20 @@ import { createFreePanel } from './free.ts';
 
 test('the logbook has its button in the tunnel view, the trunk in both, and neither where there is no server', () => {
   const { page } = fakePage(), called: string[] = [], { toggle } = createButtons(fr, () => {}, () => { called.push('logbook'); }, () => { called.push('trunk'); });
-  const both = ['Carnet', 'Malle'].map(name => page.body.all('button').find(b => b.textContent === name)!), hidden = () => both.map(b => b.hidden);
+  const both = ['Carnet', 'Sac à dos'].map(name => page.body.all('button').find(b => b.textContent === name)!), hidden = () => both.map(b => b.hidden);
   both.forEach(b => b.click());
   assert.deepEqual([called, hidden()], [['logbook', 'trunk'], [false, false]]);
   toggle(); assert.deepEqual(hidden(), [true, false]); // the landscape
   toggle(); assert.deepEqual(hidden(), [false, false]);
   const { page: demo } = fakePage();
   createButtons(fr, () => {});
-  assert.doesNotMatch(demo.body.textContent, /Carnet|Malle/);
+  assert.doesNotMatch(demo.body.textContent, /Carnet|Sac/);
+});
+test('the bag is drawn, and keeps its name where the row has no room for the word', () => {
+  const { page } = fakePage(); createButtons(fr, () => {}, () => {}, () => {});
+  const bag = page.body.all('button').find(b => b.id === 'trunk')!;
+  assert.match(bag.innerHTML, /^<svg [^>]*aria-hidden="true"/);
+  assert.equal(bag.ariaLabel, 'Sac à dos');
 });
 test('the credits open from the card, in the game and in the demonstration, and are not over the landscape', () => {
   const { page } = fakePage(); let opened = 0;

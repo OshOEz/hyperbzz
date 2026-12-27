@@ -90,6 +90,11 @@ nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 
 [data-view=tunnel] nav button { padding: 0 0.55rem; } /* up to four of them, beside the credits */
 nav #credits { margin-right: auto; padding: 0; text-align: left; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } /* at the bottom left of the card, quieter than the others */
 nav #vision { background: var(--honey); }
+nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+#trunk svg { flex: none; width: 1.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#trunk .cloth { fill: var(--lavender); }
+#trunk .pocket { fill: var(--honey); }
+@media (max-width: 43.99rem), (max-height: 30rem) { nav #trunk { width: 2.75rem; padding: 0; } #trunk span { display: none; } } /* a phone: the bag alone, with its name for a screen reader */
 :is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
 .gear svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 [data-view=vision] nav { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - var(--left) - var(--right)); pointer-events: none; } /* two lines on a phone, and what is between them is still landscape */

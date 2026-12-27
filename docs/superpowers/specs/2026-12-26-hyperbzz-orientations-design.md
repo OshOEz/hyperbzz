@@ -470,14 +470,14 @@ Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première ve
 | Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
 | Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |
 
-Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
+Techniques des objets au bord du chemin et du Sac à dos, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
 | Emissive | L'objet posé au bord du chemin luit ; sans bloom, d'après le plan |
 | Particle system sur la carte graphique | Son anneau : vingt-huit étincelles et un halo, tournés vers l'œil (billboard), visibles à travers les feuilles |
 | Screen-space constant size | L'anneau s'élargit avec la distance : jamais moins de 56 pixels à l'écran, pour un doigt |
-| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
+| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Sac à dos ouvert, elle montre son visage |
 | Bone attachment | Chaque accessoire est accroché à un os : il suit la tête, la main ou le pied sans skinning |
 | Raycasting | Les points d'accroche se trouvent sur la surface du modèle, au chargement, par les règles de l'atelier E6 |
 

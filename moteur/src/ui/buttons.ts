@@ -8,6 +8,9 @@ const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the land
 const remembered = (): boolean => { try { return localStorage.getItem(TUBE) === '1'; } catch { return false; } };
 const remember = (shown: boolean): void => { try { localStorage.setItem(TUBE, shown ? '1' : '0'); } catch { /* it lasts as long as the page */ } };
 
+// An original drawing: the handle, the bag, its flap and its pocket.
+const BAG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.500 6V5a3.500 3.500 0 0 1 7 0v1" /><path class="cloth" d="M6 15c0-6 4-9 10-9s10 3 10 9v10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" /><path d="M6 14.500c6 3 14 3 20 0M3.500 18v6M28.500 18v6" /><path class="pocket" d="M10.500 20.500h11V28h-11zM16 20.500v3" /></svg>';
+
 /**
  * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`: absent where there is no server to ask. `plateau` shows or hides the last one.
  * style.css reads `data-view` on the body to show what goes with each view.
@@ -22,7 +25,11 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
   let outside = false, tube = remembered(), landed = false;
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
   const tunnelOnly = [add('credits', openCredits), openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts), { id: 'settings' }))];
-  if (openTrunk) add('trunk', openTrunk); // in both views (OshOEz, 2026-12-27)
+  if (openTrunk) { // in both views (OshOEz, 2026-12-27)
+    const bag = add('trunk', openTrunk);
+    bag.ariaLabel = bag.textContent;
+    bag.innerHTML = `${BAG}<span>${bag.textContent}</span>`; // the word goes where the row has no room for it: see style.css
+  }
   const ground = openPlateau && add('plateau', openPlateau);
   const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
   wall.setAttribute('role', 'switch');
