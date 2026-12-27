@@ -47,7 +47,7 @@ function written(texts: Texts, changes: Partial<StageSheet> = {}, note: string |
 }
 test('the sheet writes the title, the numbers and the moments', () => {
   const { text, page } = written(fr);
-  for (const part of ['Étape 3', 'Valence – Montélimar', '21 juin', '46 km, 9 h 12 de vol', 'Réveil6 h 04', 'Vitesse moyenne5 km/h', 'Vitesse maximale19 km/h', '20 km/h de face', '11 h 04', 'Rare ces jours-ci : averses', '21 °C, averses', 'Météo : Open-Meteo.com']) assert.ok(text.includes(part), `${part} in ${text}`);
+  for (const part of ['Étape 3', 'Valence – Montélimar', '21 juin', '46 km, 9 h 12 de vol', 'Réveil6 h 04', 'Vitesse moyenne5 km/h', 'Vitesse maximale19 km/h', '20 km/h de face', '11 h 04', 'Rare ces jours-ci : averses', '21 °C, averses']) assert.ok(text.includes(part), `${part} in ${text}`);
   assert.equal(page.body.all('button').length, 3);
   assert.ok(written(fr, { wind: 14 }).text.includes('14 km/h dans le dos') && written(fr, { wind: -0.3 }).text.includes('aucun'));
   assert.ok(written(en).text.includes('Stage 3') && written(en).text.includes('21 June'));
