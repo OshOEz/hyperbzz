@@ -17,6 +17,7 @@ from fabrique.ign import features
 from fabrique.line import KM, ORDINARY, cells, closest, middle, paths, position, resample
 
 STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many metres of the line through its two ends
+ALONG, HUG = 4 * KM, 100  # the same, when a thread is at most this many metres away from end to end: then the thread is straight, not the drawing
 DETOUR = 1.15, 1.6  # length over distance as the crow flies
 FOLLOWED, BESIDE = 0.6, 400  # share of the route at most this many metres from a thread
 PASSED = 300  # metres from a landmark
@@ -37,8 +38,9 @@ THREADS = {
 OLDER = {"lyon-valensole": "drawn before the network and its rules; it breaks them, with 27.5 km straight ahead from km 142"}
 
 
-def drawn(name, points, nodes):
-    """The line, its measures and what is wrong in it, as far as the drawing alone tells: nothing is asked to the IGN."""
+def drawn(name, points, nodes, index=None):
+    """The line, its measures and what is wrong in it, as far as the drawing alone tells: nothing is asked to the IGN.
+    `index`: the segments of the threads. Without them, only a straight flight that no thread could excuse is wrong."""
     line, wrong = resample(points, 100), []
     length = line[-1]["s"]
     ends = [(nodes[a]["point"], nodes[b]["point"]) for a in nodes for b in nodes if f"{a}-{b}" == name]
@@ -48,18 +50,24 @@ def drawn(name, points, nodes):
     else:
         wrong.append(f"noeuds.json does not have both ends of {name}")
 
-    straight, start = longest_straight(resample(points, 50))
-    if straight > STRAIGHT:
-        wrong.append(f"{straight:.0f} m straight ahead from {start:.0f} m, over {STRAIGHT}")
+    fine = resample(points, 50)
+    beside = {p["s"] for p in fine if index is None or thread_at(index, p["x"], p["y"], HUG)}
+    straight, start = longest_straight(fine)
+    alone, alone_start = longest_straight(fine, beside)
+    if alone > STRAIGHT:
+        wrong.append(f"{alone:.0f} m straight ahead from {alone_start:.0f} m, over {STRAIGHT} without a thread from end to end")
+    if straight > ALONG:
+        wrong.append(f"{straight:.0f} m straight ahead from {start:.0f} m, over {ALONG}")
     ratio = length / math.dist(*((line[i]["x"], line[i]["y"]) for i in (0, -1)))
     if not DETOUR[0] <= ratio <= DETOUR[1]:
         wrong.append(f"{ratio:.2f} times the distance as the crow flies, out of {DETOUR[0]} to {DETOUR[1]}")
-    return line, {"length": length, "ratio": ratio, "straight": straight}, wrong
+    return line, {"length": length, "ratio": ratio, "straight": straight, "alone": alone}, wrong
 
 
 def control(name, points, nodes, threads, landmarks, towns):
     """The measures of a route, and what is wrong in it. `threads` and `landmarks`: (name, geometry in Lambert-93)."""
-    line, facts, wrong = drawn(name, points, nodes)
+    index = segments(threads)
+    line, facts, wrong = drawn(name, points, nodes, index)
     length = facts["length"]
     marks = []
     for title, shape in landmarks:
@@ -95,7 +103,6 @@ def control(name, points, nodes, threads, landmarks, towns):
     if in_towns > TOWNS * length:
         wrong.append(f"{in_towns / length:.1%} of the route in towns, over {TOWNS:.0%}")
     counted = [p for p in line if not any(a <= p["s"] <= b for a, b in crossed)]
-    index = segments(threads)
     beside = {p["s"]: found for p in line if (found := thread_at(index, p["x"], p["y"]))}
     followed = sum(p["s"] in beside for p in counted) / max(1, len(counted))
     if followed < FOLLOWED:
@@ -105,12 +112,15 @@ def control(name, points, nodes, threads, landmarks, towns):
             "threads": {title: sum(found == title for found in beside.values()) / len(line) for title, _ in threads}, "landmarks": marks}, wrong
 
 
-def longest_straight(line):
-    """(length, start) of the longest stretch that stays within CORRIDOR metres of the line through its two ends."""
+def longest_straight(line, beside=()):
+    """(length, start) of the longest stretch that stays within CORRIDOR metres of the line through its two ends.
+    `beside`: the places near a thread, by their metre. A stretch that never leaves them is not counted."""
     best = 0, 0
     for i, a in enumerate(line):
+        followed = a["s"] in beside
         low, high = -math.inf, math.inf  # the directions from a that pass close enough to every point so far
         for b in line[i + 1:]:
+            followed = followed and b["s"] in beside
             dx, dy = b["x"] - a["x"], b["y"] - a["y"]
             away = math.hypot(dx, dy)
             if not away:
@@ -118,7 +128,7 @@ def longest_straight(line):
             aim = math.atan2(dy, dx)
             if low > -math.inf:  # a line has two opposite directions: the one that is nearest to the others
                 aim = (low + high) / 2 + math.remainder(aim - (low + high) / 2, math.pi)
-            if low <= aim <= high and b["s"] - a["s"] > best[0]:
+            if not followed and low <= aim <= high and b["s"] - a["s"] > best[0]:
                 best = b["s"] - a["s"], a["s"]
             if away > CORRIDOR:
                 spread = math.asin(CORRIDOR / away)
@@ -147,9 +157,9 @@ def segments(threads):
     return index
 
 
-def thread_at(index, x, y):
-    """The nearest thread at most BESIDE metres from a point, or None."""
-    i, j, best = int(x // KM), int(y // KM), (BESIDE, None)
+def thread_at(index, x, y, within=BESIDE):
+    """The nearest thread less than `within` metres from a point, or None."""
+    i, j, best = int(x // KM), int(y // KM), (within, None)
     for cell in ((i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)):
         for name, ((ax, ay), (bx, by)) in index.get(cell, ()):
             dx, dy = bx - ax, by - ay

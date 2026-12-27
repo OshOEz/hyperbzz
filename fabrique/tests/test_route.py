@@ -15,8 +15,6 @@ LINES = Path(__file__).parents[2] / "referentiel/lignes"
 WEST, EAST = [2.0, 48.0], [2.4, 48.0]  # 29.8 km apart
 CROW = math.dist(lambert93(*WEST), lambert93(*EAST))
 NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "point": EAST}}
-# What the tool refuses in a published route, for the maintainer to decide. Nothing else may be wrong, and this may not grow.
-WAITING = {"chartres-paris": ["2050 m straight ahead from 90750 m, over 2000"]}  # the axis of the Grand Canal, up to the palace: straight itself
 LINE = {"type": "LineString"}
 
 
@@ -196,9 +194,32 @@ class Straight(unittest.TestCase):
             self.assertEqual(self.longest(arc(2050 ** 2 / 8 / aside, 6000)) > 2000, refused, aside)
 
     def test_2_km_long(self):
-        for length, refused in ((1995, False), (2005, True)):
-            _, _, wrong = drawn("west-east", ground((0, 0), (length, 0)), NODES)
-            self.assertEqual("straight ahead" in " / ".join(wrong), refused, length)
+        for length, refused in ((1998, False), (2002, True)):
+            self.assertEqual(self.refused(ground((0, 0), (length, 0)), {}), refused, length)
+
+    def refused(self, points, index):
+        return "straight ahead" in " / ".join(drawn("west-east", points, NODES, index)[2])
+
+    def test_beside_a_straight_thread_she_may_go_4_km(self):
+        canal = segments([("the canal", {**LINE, "coordinates": flat(ground((0, 0), (9000, 0)))})])
+        for length, aside, refused in ((3000, 0, False), (3000, 97, False), (3000, 103, True), (3000, 150, True), (3995, 0, False), (4005, 0, True), (4100, 0, True)):
+            self.assertEqual(self.refused(ground((0, aside), (length, aside)), canal), refused, (length, aside))
+
+    def test_the_thread_goes_from_end_to_end_of_the_straight_flight(self):
+        run, bent, alley = ground((0, 0), (3000, 0)), ground((0, 0), (2700, 0), (2700, 2000)), ground((2700, 50), (3000, 50))
+        threads = [("the canal", {**LINE, "coordinates": flat(bent)}), ("the alley", {**LINE, "coordinates": flat(alley)})]
+        self.assertTrue(self.refused(run, segments(threads[:1])))  # the canal leaves her for the last 300 m
+        self.assertFalse(self.refused(run, segments(threads)))  # the alley takes over
+        banks = [("the canal", {**LINE, "coordinates": flat(ground(*part))}) for part in (((0, 0), (1200, 0)), ((1800, 0), (3000, 0)))]
+        self.assertTrue(self.refused(run, segments(banks)))  # nothing for 600 m in the middle
+
+    def test_a_long_flight_beside_a_thread_does_not_hide_a_shorter_one_without(self):
+        canal = segments([("the canal", {**LINE, "coordinates": flat(ground((0, 0), (3500, 0)))})])
+        self.assertTrue(self.refused(ground((0, 0), (3500, 0), (3500, 2500)), canal))
+
+    def test_without_the_threads_only_4_km_is_sure(self):
+        for length, refused in ((3995, False), (4005, True)):
+            self.assertEqual(self.refused(ground((0, 0), (length, 0)), None), refused, length)
 
     def test_it_is_found_between_two_curves_and_over_a_hairpin(self):
         long, start = longest_straight(resample(ground((0, 0), (0, 1000), (3000, 1000), (3000, 0)), 50))
@@ -302,7 +323,7 @@ class Published(unittest.TestCase):
         self.assertTrue(folders)
         for folder in folders:
             line, _, wrong = drawn(folder.name, json.loads((folder / "trace.json").read_text())["points"], nodes)
-            self.assertEqual(wrong, WAITING.get(folder.name, []), folder.name)
+            self.assertEqual(wrong, [], folder.name)
             told, built = json.loads((folder / "fils.json").read_text()), json.loads((folder / "ligne.json").read_text())
             self.assertEqual([[p[k] for k in ("s", "x", "y")] for p in built["points"]], [[p[k] for k in ("s", "x", "y")] for p in line], "ligne.json is not built from trace.json")
             for things in told["threads"], told["landmarks"]:

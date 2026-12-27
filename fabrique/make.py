@@ -43,7 +43,7 @@ def check_trace(name):
     facts, wrong = route.control_folder(ROOT / "referentiel/lignes" / name)
     towns = sum(b - a for a, b in facts["towns"])
     print(f"{name}: {facts['length'] / KM:.1f} km, {facts['ratio']:.2f} times the distance as the crow flies\n"
-          f"longest straight flight: {facts['straight']:.0f} m\n"
+          f"longest straight flight: {facts['straight']:.0f} m, or {facts['alone']:.0f} m where no thread goes with her from end to end\n"
           f"near its threads: {facts['followed']:.0%}, or {facts['followed_with_towns']:.0%} with the towns\n"
           f"towns: {towns / KM:.1f} km, {towns / facts['length']:.1%} of the route: " + (", ".join(f"km {a / KM:.1f} to {b / KM:.1f}" for a, b in facts["towns"]) or "none") + "\n"
           f"{len(facts['landmarks'])} landmarks, one every {facts['length'] / KM / max(1, len(facts['landmarks'])):.1f} km, at most {facts['gap'] / KM:.1f} km apart")
