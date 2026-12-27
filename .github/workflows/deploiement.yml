@@ -1,0 +1,30 @@
+# Deploys the game when dev reaches main; the only workflow of the repository. docs/exploitation.md, « Le déploiement par GitHub Actions ».
+# Never on a pull request: the repository is public, and the job holds the key of the deployment.
+name: deploiement
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+# One deployment at a time, and a running one is never cut: it may be changing the database.
+concurrency:
+  group: deploiement
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploiement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Deploy, and wait until the game is healthy
+        run: bash .github/scripts/coolify-deploy.sh
+        env:
+          COOLIFY_API: ${{ secrets.COOLIFY_API }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}

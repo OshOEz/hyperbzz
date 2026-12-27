@@ -290,6 +290,10 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 - **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` construit
   l'image, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
   systemd reste, au choix.
+- **Le déploiement par GitHub Actions** : demandé par OshOEz le 2026-12-27. Fusionner `dev` dans `main` lance
+  `.github/workflows/deploiement.yml`, seul workflow du dépôt, qui déploie par l'API de Coolify et attend que le jeu soit sain. Il lui faut trois
+  secrets du dépôt ([exploitation](exploitation.md), « Le déploiement par GitHub Actions »). Essayé avec de fausses réponses seulement. Il ne
+  lance pas les tests : la question P4 reste ouverte.
 
 **Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
 dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
