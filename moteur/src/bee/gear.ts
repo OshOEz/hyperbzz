@@ -116,7 +116,22 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
     hang(rig, bone as Role, anchor, rig.model.worldToLocal(places[name].clone()).toArray());
     return [name, anchor];
   })) as Record<Anchor, Group>;
-  const takeOff = (id: string) => { const mounts = worn.get(id)!; worn.delete(id); mounts.forEach(disposeItem); };
+  // Each antenna, in the axes of her head: its bone, where it grows, and which way it points.
+  const head = rig.bone('head'), ray = new Raycaster(), antennae = (['antennaL', 'antennaR'] as const).map(role => {
+    const bone = rig.bone(role), tip = head.worldToLocal(rig.model.localToWorld(new Vector3(...rig.info.ends[role]!)));
+    return { bone, root: bone.position.clone(), tip };
+  });
+  /** After each change, fits what is worn together. An antenna grows from the outside of what covers her head, as through a hole made for it. */
+  function settle(): void {
+    anchors.head.updateWorldMatrix(true, true);
+    for (const { bone, root, tip } of antennae) {
+      const from = head.localToWorld(root.clone()), way = head.localToWorld(tip.clone()).sub(from).normalize();
+      ray.set(from.clone().addScaledVector(way, 2), way.clone().negate()); ray.far = 2;
+      const out = ray.intersectObject(anchors.head)[0];
+      bone.position.copy(out ? head.worldToLocal(out.point.addScaledVector(way, -0.015)) : root);
+    }
+  }
+  const takeOff = (id: string) => { const mounts = worn.get(id)!; worn.delete(id); mounts.forEach(disposeItem); settle(); };
   async function putOn(id: string): Promise<void> {
     const mounts: Object3D[] = [], { position, rotation, scale, centred = false } = MOUNTS[id], { anchor } = CATALOGUE.get(id)!;
     worn.set(id, mounts);
@@ -129,6 +144,7 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
       await prepare(pair[0][1]);
       if (worn.get(id) !== mounts) { disposeItem(item); return; } // taken off meanwhile
       for (const [name, mount] of pair) { anchors[name].add(mount); mounts.push(mount); }
+      settle();
     } catch (error) { console.warn(`${id} does not open`, error); } // shortcut: she goes without it until it is put on again, or the page opens again
   }
   let last: string[] = [];
