@@ -79,12 +79,13 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const plane = mix(mix(stood.xy, stood.zy, step(faces.z, faces.x)), stood.xz, step(max(faces.x, faces.z), faces.y));
   const leaves = texture(grains, plane.div(2.6)).b.mul(2);
 
-  /* ----- buildings ----- */
-  const uphill = normalize(facet.xz.add(vec2(1e-4, 0))), across = dot(here, vec2(uphill.y.negate(), uphill.x)), pitched = step(0.35, facet.y).mul(step(facet.y, 0.985));
-  const tile = vec2(across.div(0.24), dot(here, uphill).div(max(facet.y, 0.3)).div(0.42)), near = smoothstep(0.7, 0.2, max(fwidth(tile.x), fwidth(tile.y))), round = tile.x.mul(2 * Math.PI);
+  /* ----- buildings: their patterns follow uv, in metres of the building itself (see build/buildings.ts). The picture gives the normal of a facet with a small error, which a distance to the corner of the tile would turn into noise. ----- */
+  const wide = uv().x, high = uv().y, tiled = step(high, -75), uphill = normalize(facet.xz.add(vec2(1e-4, 0)));
+  const tile = vec2(wide.div(0.24), high.div(0.42)), near = smoothstep(0.7, 0.2, max(fwidth(tile.x), fwidth(tile.y))), round = tile.x.mul(2 * Math.PI);
   const lap = fract(tile.y), tone = fract(sin(dot(floor(tile), vec2(12.99, 78.23))).mul(43758.5));
   const canal = mix(float(1), tone.mul(0.3).add(0.9).mul(cos(round).mul(0.2).add(0.92)).mul(smoothstep(1, 0.8, lap).mul(0.35).add(0.7)), near);
-  const plaster = grain(vec2(across, positionLocal.y).div(2.5)).g.mul(0.3).add(0.7).mul(texture(noise, vec2(across.div(10), positionLocal.y.div(25))).r.mul(0.35).add(0.82));
+  const metres = wide.mul(mix(float(1), float(3.4), step(-40, high))); // an opening every 3.4 m, or so
+  const plaster = grain(vec2(metres, positionLocal.y).div(2.5)).g.mul(0.3).add(0.7).mul(texture(noise, vec2(metres.div(10), positionLocal.y.div(25))).r.mul(0.35).add(0.82));
 
   return {
     /** The earth between two rows. */
@@ -102,9 +103,9 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     /** Normal transfer: a ridge and a crown are lit as round things, not facet by facet. */
     rowNormal: transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs())))),
     treeNormal: transformNormalToView(normalize(facet.mul(0.55).add(normalize(stood.sub(vec3(0, varying(size).mul(0.6), 0)))))),
-    /** Canal tiles on what is pitched, render on what stands. */
-    wall: (c: Vec3): Vec3 => calm(c, 0.8).mul(mix(plaster, canal.mul(clump.mul(0.5).add(0.75)), step(0.35, facet.y))),
-    wallNormal: transformNormalToView(normalize(facet.add(vec3(uphill.y.negate(), 0, uphill.x).mul(sin(round).mul(-0.5).mul(pitched).mul(near))))),
+    /** Canal tiles on the roofs that have some, render on the rest. */
+    wall: (c: Vec3): Vec3 => calm(c, 0.8).mul(mix(plaster, canal.mul(clump.mul(0.5).add(0.75)), tiled)),
+    wallNormal: transformNormalToView(normalize(facet.add(vec3(uphill.y.negate(), 0, uphill.x).mul(sin(round).mul(-0.5).mul(tiled).mul(near))))),
     shutter: flat('#7f8f96').mul(sin(uv().y.mul(190)).mul(0.1).add(0.95)),
     /** The bed of a river, seen through it. `deep`: 0 to 1. */
     bed: (deep: Float): Vec3 => mix(flat('#8d7d5a').mul(grain(here.div(4)).g), flat('#2f4a3c'), deep.mul(0.8)),

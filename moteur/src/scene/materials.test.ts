@@ -113,3 +113,10 @@ test('the facets read no picture of the realistic look, which adds one, and no o
   assert.deepEqual([pictures(plain), pictures(realistic)], [1, 2]);
   assert.deepEqual([Object.keys(plain).length, Object.keys(realistic)], [10, Object.keys(plain)]);
 });
+
+test('the tiles of a roof stand still: the picture gives its normal with a small error, and a roof may be 1 km from the corner of its tile', () => {
+  const { building } = createMaterials(true), roof = (normal: number[], i: number) => colourAt(building, { color: [0.6, 0.2, 0.05, 1], uv: [i * 0.37, -100 - i * 0.11], position: [990 + i * 0.3, 520, -990], normal });
+  on(JULY);
+  for (let i = 0; i < 40; i++) assert.ok(far(roof([0.2, 0.952, 0.232], i), roof([0.2003, 0.9519, 0.2317], i)) < 0.002, `${roof([0.2, 0.952, 0.232], i)} / ${roof([0.2003, 0.9519, 0.2317], i)}`);
+  assert.ok(new Set(Array.from({ length: 40 }, (_, i) => roof([0.2, 0.952, 0.232], i)[0].toFixed(3))).size > 10, 'no pattern at all');
+});
