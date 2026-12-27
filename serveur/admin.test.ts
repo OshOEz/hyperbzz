@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test, { after, afterEach, beforeEach, mock } from 'node:test';
+import type { AdminReport } from '../commun/api.ts';
+import type { Line } from '../commun/line.ts';
+import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import { createAdmin, maskAddresses, perTenKm } from './admin.ts';
+import { createHttp } from './http.ts';
+import { note } from './log.ts';
+import { secretHash } from './secret.ts';
+import { openSite } from './static.ts';
+import { openStore } from './store.ts';
+import { recorded } from './weather.ts';
+import { createWorld } from './world.ts';
+
+const root = mkdtempSync(join(tmpdir(), 'hyperbzz-admin-'));
+after(() => rmSync(root, { recursive: true }));
+const KEY = randomBytes(24).toString('hex'), PEPPER = randomBytes(24).toString('hex'); // drawn at each run: none is written anywhere
+const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
+const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
+const MORNING = Date.parse('2026-06-21T07:52Z');
+
+const printed: string[] = [];
+beforeEach(() => { printed.length = 0; for (const way of ['log', 'error'] as const) mock.method(console, way, (text: string) => { printed.push(text); }); });
+afterEach(() => mock.restoreAll());
+
+let nth = 0;
+async function setup({ key = KEY, front = '' } = {}) {
+  const folder = join(root, String(nth++)), clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
+  const store = openStore(':memory:'), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
+  const world = createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line });
+  const admin = createAdmin({ key, now, store, world, line, copies: folder, build: '20260621-075200-abc1234' });
+  const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(import.meta.dirname, '../moteur') }) }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  after(() => { server.close(); server.closeAllConnections(); });
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const call = async (route: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const [method, path] = route.split(' ');
+    const response = await fetch(origin + path, { method, headers: { ...(method === 'POST' && { Origin: origin }), ...(body !== undefined && { 'Content-Type': 'application/json' }), ...headers }, body: JSON.stringify(body) });
+    return { status: response.status, headers: response.headers, text: await response.text(), set: response.headers.get('set-cookie') };
+  };
+  const signIn = async () => ({ Cookie: (await call('POST /api/admin/session', { key })).set!.split(';')[0] });
+  const report = async (cookie: Record<string, string>): Promise<AdminReport> => JSON.parse((await call('GET /api/admin/report', undefined, cookie)).text);
+  return { clock, store, world, folder, sky, origin, call, signIn, report };
+}
+const ROUTES = ['GET /api/admin/report', 'POST /api/admin/session', 'POST /api/admin/backup', 'POST /api/admin/logout'];
+
+test('off, or with a key that is too short, the panel is an address like any other that does not exist', async () => {
+  for (const key of ['', 'x'.repeat(23)]) {
+    const { call } = await setup({ key }), unknown = await call('GET /api/nothing');
+    for (const route of [...ROUTES, 'GET /admin.html', 'GET /admin.html?a=1', 'HEAD /admin.html']) {
+      const { status, text, set, headers } = await call(route, route.startsWith('POST') ? { key } : undefined);
+      assert.deepEqual([status, text, set, headers.get('cache-control')], [404, route.startsWith('HEAD') ? '' : unknown.text, null, 'no-store'], route);
+    }
+  }
+  const { call } = await setup(), page = await call('GET /admin.html');
+  assert.equal(page.status, 200);
+  assert.match(page.text, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(String(page.headers.get('content-security-policy')), /unsafe/);
+});
+test('a wrong key: 401, and a line in the journal without it', async () => {
+  const { call } = await setup();
+  for (const key of ['a wrong one', `${KEY}x`, KEY.slice(1), '', null, 7]) {
+    const { status, set, text } = await call('POST /api/admin/session', { key });
+    assert.deepEqual([status, set, text], [401, null, '{"error":"bad-key"}']);
+  }
+  assert.deepEqual(printed, Array(6).fill('admin: a wrong key'));
+});
+test('the right key: a cookie that lasts twelve hours, and a line in the journal', async () => {
+  const { call, clock } = await setup(), { status, set, text, headers } = await call('POST /api/admin/session', { key: KEY });
+  assert.deepEqual([status, text, headers.get('cache-control')], [204, '', 'no-store']);
+  assert.match(set!, /^admin=[\w-]{43}; Path=\/api\/admin; Max-Age=43200; HttpOnly; Secure; SameSite=Strict$/);
+  assert.deepEqual(printed, ['admin: a session is open']);
+  const cookie = { Cookie: `other=1; ${set!.split(';')[0]}` }, read = async () => (await call('GET /api/admin/report', undefined, cookie)).status;
+  assert.equal(await read(), 200);
+  clock.t += 12 * HOUR - 1; assert.equal(await read(), 200);
+  clock.t += 1; assert.equal(await read(), 401);
+});
+test('the eleventh try of the hour is refused, even with the right key, at that address only', async () => {
+  const { call } = await setup({ front: '127.0.0.1' }), attempt = async (key: string, from: string) => (await call('POST /api/admin/session', { key }, { 'X-Forwarded-For': from })).status;
+  for (let i = 0; i < 10; i++) assert.equal(await attempt('wrong', '203.0.113.7'), 401);
+  assert.deepEqual([await attempt(KEY, '203.0.113.7'), await attempt(KEY, '203.0.113.7'), await attempt(KEY, '203.0.113.8')], [429, 429, 204]);
+  assert.equal(printed.filter(text => /too many/.test(text)).length, 1); // said once an hour: a flood does not fill the journal
+  assert.ok(!printed.join().includes('203.0.113'));
+});
+test('without a session, nothing answers', async () => {
+  const { call, folder } = await setup(), { set } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  for (const Cookie of ['', 'admin=', `admin=${KEY}`, `admin=${'A'.repeat(43)}`, set!.split(';')[0]]) {
+    for (const route of ROUTES.filter(route => !route.endsWith('/session'))) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
+  }
+  assert.throws(() => readdirSync(folder)); // no copy was made
+});
+test('a POST that does not come from the page is refused, and does nothing', async () => {
+  const { call, signIn, folder, origin } = await setup(), cookie = await signIn();
+  for (const Origin of ['', 'null', 'https://other.example', origin.replace('127.0.0.1', 'localhost'), `${origin}0`]) {
+    assert.equal((await call('POST /api/admin/session', { key: KEY }, { Origin })).status, 403, Origin);
+    for (const route of ['POST /api/admin/backup', 'POST /api/admin/logout']) assert.equal((await call(route, undefined, { ...cookie, Origin })).status, 403, `${route} ${Origin}`);
+  }
+  assert.throws(() => readdirSync(folder));
+  assert.equal((await call('GET /api/admin/report', undefined, cookie)).status, 200); // still open
+});
+test('a session that is closed is closed on the server too, and the others stay', async () => {
+  const { call, signIn } = await setup(), cookie = await signIn(), other = await signIn(), { status, set } = await call('POST /api/admin/logout', undefined, cookie);
+  assert.deepEqual([status, set], [204, 'admin=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict']);
+  assert.deepEqual([(await call('GET /api/admin/report', undefined, cookie)).status, (await call('GET /api/admin/report', undefined, other)).status], [401, 200]);
+});
+test('a copy on demand is made, replaces only the one asked for before, and is in the report', async () => {
+  const { call, signIn, report, folder, store } = await setup(), cookie = await signIn();
+  assert.deepEqual((await report(cookie)).server.backup, { count: 0, last: null });
+  store.addHive('hash', 'Miellette', 1, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 });
+  for (let i = 0; i < 2; i++) {
+    const { status, text } = await call('POST /api/admin/backup', undefined, cookie);
+    assert.equal(status, 200);
+    assert.deepEqual(JSON.parse(text), (await report(cookie)).server.backup);
+  }
+  assert.deepEqual(readdirSync(folder), ['hyperbzz-a-la-demande.sqlite']);
+  const copy = openStore(join(folder, 'hyperbzz-a-la-demande.sqlite'));
+  assert.equal(copy.hiveOf('hash'), 1);
+  copy.close();
+  store.close();
+  assert.equal((await call('POST /api/admin/backup', undefined, cookie)).status, 500); // and the page says that it failed
+});
+test('the report: every hive once, in the state she is in', async () => {
+  const { call, signIn, report, clock, store, world } = await setup(), cookie = await signIn(), day = (n: number) => MORNING - n * DAY;
+  const flight = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 } as const;
+  const old = store.addHive('a', 'Doyenne', 1, { ...flight, phase: 'arrived', s: line.length, t: day(8), stage: 1, wokenAt: day(9) });
+  store.save(1, { flight: store.bee(old).flight, samples: [], events: [{ kind: 'wake', t: day(9), s: 0 }, { kind: 'arrived', t: day(8), s: line.length }] });
+  store.addBee(old, 2, 1, { ...flight, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age
+  store.addHive('b', 'Butineuse', 1, { ...flight, t: day(3) });
+  const flying = world.create('c', 'Miellette');
+  await world.wake(flying);
+  clock.t += 30 * MINUTE; await world.tick();
+  store.addHive('d', '<b>Zoé</b>', 1, { ...flight, phase: 'arrived', s: line.length, t: day(1), stage: 2, wokenAt: day(1) });
+  const { now, server, hives, line: strip } = await report(cookie);
+  assert.equal(now, clock.t);
+  assert.deepEqual([server.build, server.lineVersion, server.startedAt], ['20260621-075200-abc1234', 1, MORNING]);
+  assert.ok(server.size > 0);
+  assert.deepEqual([hives.total, hives.today, hives.week, hives.lastActivity], [4, 1, 3, MORNING]);
+  assert.deepEqual(hives.phases, { waiting: 2, flying: 1, night: 0, arrived: 1 });
+  assert.deepEqual(hives.recent.map(({ pseudo, sister, status, flown }) => [pseudo, sister, status, flown]), [['<b>Zoé</b>', 1, 'arrived', true], ['Miellette', 1, 'flying', true], ['Butineuse', 1, 'waiting', false], ['Doyenne', 2, 'waiting', true]]);
+  assert.deepEqual(hives.recent.map(hive => hive.seenAt), [day(1), MORNING, day(3), day(9)]);
+  assert.ok(hives.recent[1].s > 1000 && hives.recent[1].waitsSince === null);
+  assert.ok(hives.recent[2].waitsSince! > MORNING - 6 * HOUR && hives.recent[2].waitsSince! < MORNING); // since this morning's sunrise, not since her birth
+  assert.deepEqual([strip.length, strip.counts.length, strip.counts[0] + strip.counts[1], strip.counts.at(-1)], [232_000, 24, 3, 1]);
+  clock.t = Date.parse('2026-06-22T01:00Z'); await world.tick();
+  assert.deepEqual((await report(await signIn())).hives.phases, { waiting: 0, flying: 0, night: 3, arrived: 1 });
+});
+test('twenty hives at most are told one by one', async () => {
+  const { signIn, report, world } = await setup();
+  for (let i = 0; i < 25; i++) world.create(`hash ${i}`, `Abeille ${i}`);
+  const { hives } = await report(await signIn());
+  assert.deepEqual([hives.total, hives.recent.length, hives.recent[0].pseudo], [25, 20, 'Abeille 24']);
+});
+test('neither a number, nor its hash, nor the key, nor an address of a player is in an answer', async () => {
+  const { call, signIn, clock } = await setup({ front: '127.0.0.1' }), from = { 'X-Forwarded-For': '203.0.113.7' };
+  const made = await call('POST /api/hive', { pseudo: 'Miellette' }, from), { secret } = JSON.parse(made.text);
+  await call('POST /api/wake', undefined, { ...from, Cookie: made.set!.split(';')[0] });
+  await call('POST /api/admin/session', { key: 'wrong' }, from);
+  note('a fault for 203.0.113.7 and for [2001:db8:1:2::9]:4711');
+  clock.t += MINUTE;
+  const cookie = await signIn(), answers = (await Promise.all(ROUTES.map(route => call(route, route.endsWith('/session') ? { key: KEY } : undefined, cookie)))).map(({ text }) => text).join();
+  assert.match(answers, /Miellette/); assert.match(answers, /a fault for \[address\] and for \[\[address\]\]/);
+  for (const hidden of [secret, secretHash(secret, PEPPER), PEPPER, KEY, cookie.Cookie.slice('admin='.length), '203.0.113.7', '2001:db8', '127.0.0.1']) assert.ok(!answers.includes(hidden));
+});
+test('the last fifty lines of the journal, each one cut when it is long', async () => {
+  const { signIn, report } = await setup(), cookie = await signIn();
+  for (let i = 0; i < 60; i++) note(`line ${i}`);
+  note('x'.repeat(100_000));
+  const { log } = (await report(cookie)).server;
+  assert.deepEqual([log.length, log[0].text, log.at(-1)!.text.length], [50, 'line 11', 2000]);
+  assert.ok(Math.abs(log[0].t - Date.now()) < MINUTE);
+});
+test('the weather: when it was last read, and since when it fails', async () => {
+  const { signIn, report, world, clock, sky } = await setup(), weather = async () => (await report(await signIn())).server.weather;
+  assert.deepEqual(await weather(), { readAt: null, failingSince: null });
+  const hive = world.create('hash', 'Miellette');
+  await world.wake(hive);
+  assert.deepEqual(await weather(), { readAt: MORNING, failingSince: null });
+  sky.down = true; clock.t += 4 * HOUR; await world.tick();
+  const broken = clock.t;
+  clock.t += 10 * MINUTE; await world.tick();
+  assert.deepEqual(await weather(), { readAt: MORNING, failingSince: broken });
+  sky.down = false; clock.t += 10 * MINUTE; await world.tick();
+  assert.deepEqual(await weather(), { readAt: clock.t, failingSince: null });
+});
+test('the bees by ten kilometres: every one is counted, the end of the line included', () => {
+  assert.deepEqual(perTenKm([], 25_000), [0, 0, 0]);
+  assert.deepEqual(perTenKm([0, 9999.9, 10_000, 24_999, 25_000], 25_000), [2, 1, 2]);
+  assert.deepEqual(perTenKm([0, 20_000], 20_000), [1, 1]); // a length in whole tens
+});
+test('addresses are masked, and what only looks like one stays', () => {
+  for (const address of ['203.0.113.7', '203.0.113.7:4711', '::ffff:203.0.113.7', '::1', '2001:db8::1', '2001:DB8:0:7:1:2:3:4', 'fe80::1']) assert.equal(maskAddresses(`from ${address}, twice ${address}`), 'from [address], twice [address]', address);
+  assert.equal(maskAddresses('seen:2001:db8::1'), 'seen[address]');
+  for (const text of ['weather 44.9,4.9: HTTP 429', 'at file:///srv/serveur/http.ts:120:11', 'tick, hive 12: at 12:34:56', 'node 22.23.5']) assert.equal(maskAddresses(text), text);
+});

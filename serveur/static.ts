@@ -6,6 +6,7 @@ import type { IncomingMessage, OutgoingHttpHeaders } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, constants } from 'node:zlib';
+import { note } from './log.ts';
 
 /** What leaves: a file of any other kind is not served. */
 const TYPES: Record<string, string> = {
@@ -28,7 +29,7 @@ export type Site = (request: IncomingMessage) => Promise<{ status: number; heade
 export function openSite(folders: Record<string, string>): Site {
   const files = new Map<string, string>(), known = new Map<string, Promise<Known>>();
   for (const [address, folder] of Object.entries(folders)) {
-    if (!existsSync(folder)) { console.log(`${folder} is not there: nothing to serve under ${address}`); continue; }
+    if (!existsSync(folder)) { note(`${folder} is not there: nothing to serve under ${address}`); continue; }
     for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
       const file = join(entry.parentPath, entry.name);
       if (entry.isFile() && extname(file) in TYPES) files.set(address + relative(folder, file), file);

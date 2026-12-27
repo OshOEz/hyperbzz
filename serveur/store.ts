@@ -2,6 +2,7 @@
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
 import { copiesOf, saveCopy } from './backup.ts';
+import { note } from './log.ts';
 
 // node:sqlite warns that it is experimental when it loads: that warning alone is silenced, whatever the command line.
 const { emitWarning } = process;
@@ -35,7 +36,7 @@ export function openStore(file: string, versions = VERSIONS) {
   const copyTo = (to: string): void => { db.prepare('VACUUM INTO ?').run(to); };
   if (version && version < versions.length) { // the server before this one could not open the file any more; without its copy, nothing changes
     const copy = saveCopy(copiesOf(file), `hyperbzz-avant-migration-${version}-vers-${versions.length}.sqlite`, copyTo);
-    console.log(`the database goes from version ${version} to version ${versions.length}. As it was: ${copy}`);
+    note(`the database goes from version ${version} to version ${versions.length}. As it was: ${copy}`);
   }
 
   function transaction<T>(write: () => T): T {
@@ -57,6 +58,11 @@ export function openStore(file: string, versions = VERSIONS) {
     addBee: db.prepare('INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
     bee: db.prepare(`SELECT bee.id, pseudo, sister, line_version AS lineVersion, phase, s, t, stage, woken_at AS wokenAt, landing, energy
       FROM bee JOIN hive ON hive.id = bee.hive WHERE hive = ? ORDER BY sister DESC LIMIT 1`),
+    // `seenAt`: her birth, as long as no bee of the hive has flown; then the first take-off, which is an event a minute later.
+    hives: db.prepare(`SELECT pseudo, sister, phase, s, t, stage, woken_at AS wokenAt, landing, energy,
+      coalesce((SELECT min(event.t) FROM event JOIN bee AS any_bee ON any_bee.id = event.bee WHERE any_bee.hive = hive.id), woken_at, t) AS seenAt
+      FROM hive JOIN bee ON bee.hive = hive.id WHERE sister = (SELECT max(sister) FROM bee AS any_bee WHERE any_bee.hive = hive.id) ORDER BY hive.id DESC`),
+    size: db.prepare('SELECT page_count * page_size AS size FROM pragma_page_count, pragma_page_size'),
     flying: db.prepare("SELECT hive FROM bee WHERE phase = 'flying'"),
     linesFlown: db.prepare("SELECT DISTINCT line_version FROM bee WHERE phase <> 'arrived' ORDER BY line_version"),
     fly: db.prepare('UPDATE bee SET phase = ?, s = ?, t = ?, stage = ?, woken_at = ?, landing = ?, energy = ? WHERE id = ?'),
@@ -88,6 +94,13 @@ export function openStore(file: string, versions = VERSIONS) {
       const { id, pseudo, sister, lineVersion, ...flight } = row;
       return { id, pseudo, sister, lineVersion, flight };
     },
+    /** Every hive with its last bee, the newest hive first. `seenAt`: its birth, or its first take-off once it has one. */
+    hives: (): { pseudo: string; sister: number; seenAt: number; flight: Flight }[] => sql.hives.all().map(row => {
+      const { pseudo, sister, seenAt, ...flight } = row as Flight & { pseudo: string; sister: number; seenAt: number };
+      return { pseudo, sister, seenAt, flight };
+    }),
+    /** Bytes. */
+    size: (): number => (sql.size.get() as { size: number }).size,
     /** The hives whose bee is in the air. */
     flying: (): number[] => sql.flying.all().map(row => row.hive as number),
     /** The versions of the line that the bees still on their way were measured on. */

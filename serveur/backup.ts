@@ -1,5 +1,5 @@
 // Copies of the database: one a day, the last seven kept, and one before each migration. docs/exploitation.md says how to put one back.
-import { chmodSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { HOUR } from '../commun/sun.ts';
 import type { Store } from './store.ts';
@@ -23,6 +23,15 @@ export function saveCopy(folder: string, name: string, write: (file: string) => 
     renameSync(draft, copy);
   } catch (error) { clear(); throw error; }
   return copy;
+}
+
+/** A copy asked for by hand. One name for all of them: it replaces the one asked for before, never one of a day (choix de l'agent). */
+export const saveNow = (store: Store, folder: string): string => saveCopy(folder, 'hyperbzz-a-la-demande.sqlite', store.copyTo);
+/** The whole copies that are there, of any kind, and the newest. */
+export function copiesIn(folder: string): { count: number; last: { at: number; size: number } | null } {
+  const names = existsSync(folder) ? readdirSync(folder).filter(name => /^hyperbzz-.*\.sqlite$/.test(name)) : [];
+  const copies = names.map(name => { const { mtimeMs, size } = statSync(join(folder, name)); return { at: Math.floor(mtimeMs), size }; }).sort((a, b) => b.at - a.at);
+  return { count: copies.length, last: copies[0] ?? null };
 }
 
 /** To call as often as one likes: it does nothing when the copy of the day (UTC) is there, nor in the hour after a failure. True when it has just made it. */
