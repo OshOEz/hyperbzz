@@ -21,10 +21,11 @@ export function rebase(x: number, y: number): boolean {
 
 const BACK = 5.2; // metres
 /**
- * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen. Farthest: the line passes
- * 5.5 m over all that lies within 10 m of it, so at 9 m the view is still clear, and the budget of the pictures hardly moves (outils/budget-tour.mjs).
+ * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen; on the lowest ones she
+ * does from the usual place already. Farthest: the line passes
+ * 5.5 m over all that lies within 10 m of it, so at 9 m the view is still clear. The budget of the pictures is exceeded in some towns from 5.2 m already, and by 1 % more at worst from there (outils/budget-tour.mjs).
  */
-const nearest = (camera: PerspectiveCamera): number => 1.5 / Math.tan(camera.fov * Math.PI / 360);
+const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
 export const FARTHEST = 9;
 /** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
 export type Stand = { side: number; tilt: number; rate: number };
@@ -65,8 +66,11 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
     /** Metres from her, undefined as long as he has not zoomed. Apart from the aim: a view that is only nearer still turns by itself towards what waits by the road. */
     get back(): number | undefined { return back && Math.max(nearest(camera), back); },
     get moved(): boolean { return !!(held || back); },
-    /** `by`: what multiplies the distance as it is now. */
-    zoom(by: number): void { back = camera.userData.back = Math.min(FARTHEST, Math.max(nearest(camera), (camera.userData.back ?? BACK) * by)); },
+    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. */
+    zoom(by: number, floor = 0): void {
+      const now: number = camera.userData.back ?? BACK, next = Math.min(FARTHEST, Math.max(nearest(camera), floor, now * by));
+      if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
+    },
     centre,
     /** At each picture, what the view has to show now, if anything: his view gives way when it changes, once, and he may turn it again. */
     shows(what?: string): void { if (what && what !== shown) centre(); shown = what; },

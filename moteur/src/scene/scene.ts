@@ -195,7 +195,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, top: Grid | null = null;
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null; // `floor`: metres, no nearer to her than that
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -274,8 +274,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
     const aim = orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
-    const back = looks && !dressing && orbit.back ? Math.max(orbit.back, rest && rest !== 'arrived' ? AROUND : 0) : undefined;
+    floor = rest && rest !== 'arrived' ? AROUND : 0;
+    const back = looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
+    else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
     const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
@@ -350,7 +352,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       return true;
     },
     turn(dx, dy) { if (!freely) orbit.drag(dx, dy); },
-    zoom(by) { if (outside) orbit.zoom(by); },
+    zoom(by) { if (outside) orbit.zoom(by, floor); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),
     get waitingAt() { return find.at(camera); },

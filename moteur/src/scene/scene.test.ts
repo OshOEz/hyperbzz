@@ -74,7 +74,18 @@ test('the zoom is for the landscape: the tunnel view keeps its own distance, and
 test('while she waits on the terrace no zoom takes the view through its wall', t => {
   t.after(() => scene.recentre());
   show({ rest: 'coffee' }); scene.zoom(0.1); show({ rest: 'coffee' }, 0.02); near(away(), 4.4);
-  show({}, 0.02); assert.ok(away() < 2.7); // in flight it comes nearer
+  show({}, 0.02); near(away(), 4.4); // she leaves, and the view does not come nearer by itself
+  scene.zoom(0.1); show({}, 0.02); assert.ok(away() < 2.7); // in flight it may
+});
+test('nor does it for who takes the motion: the view stops there at once, and she never sits down in front of a nearer one', async t => {
+  const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+  const lively = await (await import('./scene.ts')).createScene(renderer, line).finally(() => Object.assign(globalThis, { matchMedia }));
+  t.after(() => lively.dispose());
+  const show = (rest?: 'coffee') => { lively.show({ s: S, t: T, weather: CALM, rest }, 'vision', 1 / 60); return away(); };
+  show('coffee'); lively.zoom(0.1);
+  for (let i = 0; i < 60; i++) near(show('coffee'), 4.4);
+  show(); lively.zoom(0.1); assert.ok(show() < 2.7);
+  assert.ok(show('coffee') >= 4.4 - 1e-6, 'she lands under a near view');
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {
   const pose = poseAt(line, line.length), free = () => scene.show({ t: T, weather: CALM, pose, hovers: false }, 'tunnel', 0.02);

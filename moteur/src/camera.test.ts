@@ -180,6 +180,16 @@ test('the zoom stops where she fills half the height of the screen, whatever the
   }
   assert.ok(FARTHEST < 10); // the line passes 5.5 m over all that lies within 10 m of it
 });
+test('on a screen so low that she fills half of it from the usual place, coming nearer does not move away', () => {
+  for (const [w, h] of [[844, 340], [2560, 950]]) {
+    const { orbit, go, from, camera } = zooming(); frame(camera, w, h);
+    orbit.zoom(1 / 1.15); go(1); assert.ok(Math.abs(from().length() - 5.2) < 1e-6, `${w} × ${h}: ${from().length()} m`);
+    assert.equal(orbit.moved, false); // no way back to press where nothing has moved
+  }
+});
+test('a wheel that turns sideways zooms by nothing, and leaves no way back to press', () => {
+  const { orbit } = zooming(); orbit.zoom(1); assert.equal(orbit.moved, false);
+});
 test('a phone that turns on its side keeps the zoom within what that screen allows', () => {
   const { orbit, go, from, camera } = zooming(); frame(camera, 390, 844);
   orbit.zoom(0.1); go(1); const near = from().length();
