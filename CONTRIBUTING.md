@@ -27,6 +27,8 @@ meilleur. Pas besoin de savoir comment la construire.
    push : `git config core.hooksPath .githooks`. Elle demande node 22.18 ou plus récent et python3,
    lance aussi les tests et le contrôle des types, et se lance à la main :
    `node outils/check.mjs`.
+   Sur macOS, deux tests du serveur sont sautés : ils appellent depuis `127.0.0.2`, que seul Linux
+   a d'office. Pour les lancer : `sudo ifconfig lo0 alias 127.0.0.2 up`, puis `.3` et `.4`.
 4. Une PR fait une seule chose et explique laquelle.
 5. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
    ou refuser une PR qui s'écarte des orientations.
