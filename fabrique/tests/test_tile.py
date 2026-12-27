@@ -9,7 +9,7 @@ from unittest.mock import patch
 from fabrique import far, tile
 from fabrique.geometry import area, convergence, long_axis, spans
 from fabrique import make
-from fabrique.make import make_ground, make_plateau, make_tiles, read_tiles, versions
+from fabrique.make import make_ground, make_plateau, make_relief, make_tiles, read_tiles, versions
 
 KM = 1000
 # rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
@@ -220,6 +220,12 @@ class Contours(unittest.TestCase):
             heights = far.smooth([far.build(x, 6304) for x in (928, 944)])
         self.assertEqual((min(heights), max(heights)), ((928, 6304), (960, 6320)))
         self.assertAlmostEqual(heights[944, 6310], 160, delta=1)
+
+    def test_the_published_ones_are_what_the_far_tiles_give(self):
+        with patch.object(Path, "write_text") as written, patch("builtins.print"):
+            make_relief("lyon-valensole")
+        there = (make.ROOT / "referentiel/lignes/lyon-valensole/relief.json").read_text()
+        self.assertTrue(written.call_args.args[0] == there, "run python3 fabrique/make.py relief lyon-valensole")
 
 
 class Make(unittest.TestCase):
