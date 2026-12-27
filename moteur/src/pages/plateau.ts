@@ -1,0 +1,40 @@
+// The trial page of the free flight, ?page=plateau: at once, on a fine day, whatever the season. It counts what each way of flying her was given.
+import { t, type Texts } from '../../../commun/i18n.ts';
+import type { Plateau } from '../../../commun/plateau.ts';
+import { FrameTimes, JULY, julyNoon, type Director } from '../bench.ts';
+import { createFree } from '../free/free.ts';
+import { SCHEMES } from '../free/settings.ts';
+
+/** `ahead`: metres to skip at the start, for the captures. */
+export function createTrial(texts: Texts, plateau: Plateau, ahead: number): Director {
+  const free = createFree(texts, plateau, { ahead, home: false }), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+  const counts = free.panel.appendChild(document.createElement('div')), measures = free.panel.appendChild(document.createElement('details')), line = (parent: HTMLElement) => parent.appendChild(document.createElement('p'));
+  const rows = SCHEMES.map(() => line(counts)), frames = line(measures), heaviest = line(measures); // folded: they would hide where she goes
+  counts.className = 'flown';
+  measures.appendChild(document.createElement('summary')).textContent = say('free.measures'); // the browser puts it first
+  document.body.dataset.view = 'vision';
+  const times = new FrameTimes(), whole = (v: number) => Math.round(v).toLocaleString(document.documentElement.lang);
+  let triangles = 0, drawCalls = 0, before = 0, written = -Infinity;
+  free.enter();
+
+  return {
+    next: seconds => free.next(seconds, { t: julyNoon(), weather: JULY })!,
+    drawn(scene, seconds, info) {
+      free.drawn(scene, seconds);
+      const flown = SCHEMES.reduce((sum, one) => sum + free.flown[one].seconds, 0);
+      if (flown > before && seconds && seconds < 1) { // the flight alone, not the wait before it
+        times.push(seconds * 1000);
+        triangles = Math.max(triangles, info.triangles); drawCalls = Math.max(drawCalls, info.drawCalls);
+      }
+      before = flown;
+      if (performance.now() - written < 1000) return;
+      written = performance.now();
+      SCHEMES.forEach((one, i) => {
+        const { seconds: s, touches } = free.flown[one];
+        rows[i].textContent = say(touches === 1 ? 'free.flownOnce' : 'free.flown', { scheme: say(`free.scheme.${one}`), time: say('free.time', { minutes: Math.floor(s / 60), seconds: Math.floor(s % 60) }), count: touches });
+      });
+      frames.textContent = say('free.frames', { median: whole(times.quantile(0.5)), p95: whole(times.quantile(0.95)), longest: whole(times.longest), slow: times.slow });
+      heaviest.textContent = say('free.heaviest', { triangles: whole(triangles), calls: whole(drawCalls) });
+    },
+  };
+}

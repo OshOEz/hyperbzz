@@ -19,20 +19,29 @@ export function rebase(x: number, y: number): boolean {
   return moved;
 }
 
-const BACK = 5.2, YAW = 0.5, TILT = 0.27; // metres and radians: a little to the side and above
+const BACK = 5.2; // metres
+/** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
+export type Stand = { side: number; tilt: number; rate: number };
+/** Along the line: a little to the side. In the free flight: straight behind her, and quicker, or a phone held upright would not show where she goes (E9). */
+export const ALONG: Stand = { side: 0.5, tilt: 0.27, rate: 2.2 }, FREELY: Stand = { side: 0, tilt: 0.25, rate: 4 };
 const euler = new Euler(), wanted = new Quaternion(), offset = new Vector3(), target = new Vector3(), up = new Vector3();
 
 /** Turns the heading of a pose, given from true north, into an angle around the world's y axis. 0 looks north, towards -z. */
 export const yawOf = ({ x, y, heading }: Pose): number => ((gridConvergence(x, y) - heading) * Math.PI) / 180;
 
-/** Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once. */
-export function follow(camera: PerspectiveCamera, pose: Pose, dt: number): void {
+/**
+ * Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once.
+ * `over`: metres that the view must rise to stay above what stands under it, from the place it takes.
+ */
+export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side, tilt, rate } = ALONG, over: (place: Vector3) => number = () => 0): void {
   // The view takes the heading fully, the pitch and the bank only partly.
   wanted.setFromEuler(euler.set(pose.pitch * 0.35, yawOf(pose), pose.bank * 0.3, 'YXZ'));
   const view: Quaternion = (camera.userData.view ??= wanted.clone());
-  if (dt) view.slerp(wanted, 1 - Math.exp(-dt * 2.2)); else view.copy(wanted);
+  if (dt) view.slerp(wanted, 1 - Math.exp(-dt * rate)); else view.copy(wanted);
   const bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-  camera.position.copy(bee).add(offset.set(Math.sin(YAW) * Math.cos(TILT), Math.sin(TILT), Math.cos(YAW) * Math.cos(TILT)).multiplyScalar(BACK).applyQuaternion(view));
+  camera.position.copy(bee).add(offset.set(Math.sin(side) * Math.cos(tilt), Math.sin(tilt), Math.cos(side) * Math.cos(tilt)).multiplyScalar(BACK).applyQuaternion(view));
+  const raised: number = camera.userData.raised ?? 0, needed = Math.max(0, over(camera.position));
+  camera.position.y += camera.userData.raised = dt ? raised + (needed - raised) * (1 - Math.exp(-dt * 6)) : needed; // a tree that comes under the view does not make it jump
   camera.up.copy(up.set(0, 1, 0).applyQuaternion(view));
   camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyQuaternion(view)));
 }

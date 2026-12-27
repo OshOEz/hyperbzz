@@ -122,11 +122,21 @@ test('a touch where the ground is not known yet keeps the place she was going to
   for (floor of [NaN, -Infinity, Infinity, undefined as unknown as number]) assert.deepEqual(touch(), known, String(floor));
 });
 
-test('a finger still points through ground not known yet, at what is behind it', () => {
+test('a finger never points through ground that is not known: she would go on to what is behind it', () => {
   for (const bad of [NaN, -Infinity, undefined as unknown as number]) {
     const ground: Below = { floor: x => (x < 50 ? bad : 590), w: 400, d: 400, speed: 9 };
-    const p = goalAlong({ x: 0, y: 600, z: 0 }, { x: 0.99, y: -Math.sqrt(1 - 0.99 ** 2), z: 0 }, ground);
-    assert.ok(p && p.x > 68 && p.x < 72 && Math.abs(p.y - 592.2) < 1e-9, `${bad}: ${JSON.stringify(p)}`);
+    assert.equal(goalAlong({ x: 0, y: 600, z: 0 }, { x: 0.99, y: -Math.sqrt(1 - 0.99 ** 2), z: 0 }, ground), null, String(bad));
+  }
+});
+
+test('the thumb shows under the finger with the stick only, and goes with it', () => {
+  for (const [scheme, shown] of [['stick', { x: 0, y: 0 }], ['drag', null], ['tap', null]] as const) {
+    const c = controls(scheme);
+    assert.equal(c.thumb(), null);
+    c.down(FIRST); c.move({ ...FIRST, x: FIRST.x + 20 });
+    assert.deepEqual(c.thumb(), shown && { fromX: FIRST.x, fromY: FIRST.y, x: FIRST.x + 20, y: FIRST.y });
+    c.up(FIRST);
+    assert.equal(c.thumb(), null);
   }
 });
 

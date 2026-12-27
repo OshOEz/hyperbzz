@@ -11,7 +11,7 @@ export type PilotState = Spot & { yaw: number; pitch: number; turn: number; pace
 export type Order = { turn: number; climb: number } | { yaw: number; pitch: number } | { goal: Spot | null };
 /**
  * `floor` is the altitude of the ground, a roof or a crown. It is asked up to 9 m past the edge by the pilot, 260 m along a finger's ray.
- * A number that is not finite means « not known yet »: she keeps her altitude over it, and it is never a place to go to.
+ * A number that is not finite means « not known yet »: she keeps her altitude over it, and a finger points neither at it nor through it.
  * `w` and `d` the plateau from west to east and from north to south; `speed` in m/s.
  */
 export type Below = { floor(x: number, z: number): number; w: number; d: number; speed: number };

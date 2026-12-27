@@ -5,8 +5,10 @@ import { FREE, type Scheme } from './settings.ts';
 
 /** Pixels of the page. */
 export type Finger = { id: number; x: number; y: number };
+/** Where a thumb landed and where it is, for the scheme that draws something under it. */
+export type Thumb = { fromX: number; fromY: number; x: number; y: number };
 /** Only the first finger down steers, until it lifts. `cancel`, for a `pointercancel`, lets go without giving a place. Call `order` once per image: it uses up what the finger did since the last one. */
-export interface Controls { down(e: Finger): void; move(e: Finger): void; up(e: Finger): void; cancel(e: Finger): void; order(s: PilotState): Order }
+export interface Controls { down(e: Finger): void; move(e: Finger): void; up(e: Finger): void; cancel(e: Finger): void; order(s: PilotState): Order; thumb(): Thumb | null }
 
 /** Pixels from where the thumb landed, into a rate: nothing in the dead zone, then softer near the middle than at the end. */
 const soft = (v: number) => Math.sign(v) * Math.max(0, (clamp(Math.abs(v) / FREE.reach, 0, 1) - FREE.dead) / (1 - FREE.dead)) ** 1.4;
@@ -52,23 +54,30 @@ export function createControls(scheme: () => Scheme, goalAt: (px: number, py: nu
       const c = current(), f = c.finger;
       if (flown === 'stick') return f ? { turn: soft(f.x - f.fromX), climb: soft(f.fromY - f.y) } : { turn: 0, climb: 0 };
       if (flown === 'tap') return { goal: c.goal };
-      // After a U-turn she keeps the way back, not the one to the edge. Read one image later than in E9: at most 0.04 rad apart.
+      // After a U-turn she keeps the way back, not the one to the edge. Read one image later than in E9: apart by what she turns in one image, 0.04 rad at 60 images per second and 0.24 at ten.
       c.yaw = (c.yaw === null || s.back ? s.yaw : c.yaw) + c.swing;
       c.swing = 0;
       return { yaw: c.yaw, pitch: c.pitch };
+    },
+    thumb() {
+      const f = current().finger;
+      return f && flown === 'stick' ? { fromX: f.fromX, fromY: f.fromY, x: f.x, y: f.y } : null;
     },
   };
 }
 
 /**
  * The place under a finger: along its ray, down to what `floor` gives; in the sky, 70 m that way. `way` is a unit vector.
- * Null where the ground is not known yet; on the way there, unknown ground does not stop the ray. For `createControls`, once the view has turned a pixel into a ray.
+ * Null where the ground is not known yet, on the way there too: what is behind it is not what the finger shows. For `createControls`, once the view has turned a pixel into a ray.
  */
 export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot | null {
   const at = (t: number): Spot => ({ x: from.x + way.x * t, y: from.y + way.y * t, z: from.z + way.z * t });
-  const under = (p: Spot) => { const y = floor(p.x, p.z); return Number.isFinite(y) && p.y < y; };
   let t = 4, p = at(t);
-  while (t < 260 && !under(p)) p = at(++t);
+  for (; t < 260; p = at(++t)) {
+    const y = floor(p.x, p.z);
+    if (!Number.isFinite(y)) return null;
+    if (p.y < y) break;
+  }
   if (t >= 260) p = at(70);
   const x = clamp(p.x, MARGIN - w / 2, w / 2 - MARGIN), z = clamp(p.z, MARGIN - d / 2, d / 2 - MARGIN);
   const ground = floor(x, z);

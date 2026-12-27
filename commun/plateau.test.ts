@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canGoOut } from './plateau.ts';
+import { canGoOut, holdsBack } from './plateau.ts';
 import { HORIZON } from './sun.ts';
 import { CALM } from './weather.ts';
 
@@ -16,4 +16,10 @@ test('the first way out waits for flyable weather', () => {
 test('the day is the one of the journey: it starts at sunrise, not when the centre of the sun is up', () => {
   assert.equal(canGoOut(CALM, HORIZON), true);
   assert.equal(canGoOut(CALM, HORIZON - 0.01), false);
+});
+
+test('what holds her back is said, all of it and nothing else, in the order she would tell it', () => {
+  assert.deepEqual(holdsBack(CALM, 20), []);
+  assert.deepEqual(holdsBack({ ...CALM, temperature: 5 }, 20), ['cold']);
+  assert.deepEqual(holdsBack({ ...CALM, temperature: 5, precipitation: 0.4, windSpeed: 30 }, -5), ['night', 'cold', 'rain', 'wind']);
 });
