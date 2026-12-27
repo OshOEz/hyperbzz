@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { join } from 'node:path';
-import type { Line } from '../commun/line.ts';
+import type { Line, Place } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
 import { copiesOf, createBackup } from './backup.ts';
 import { createHttp } from './http.ts';
@@ -31,14 +31,14 @@ if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast c
 process.umask(0o077); // the database and its copies: for the user of the service alone
 const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
-const line: Line = JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole/ligne.json'), 'utf8'));
+const read = (file: string) => JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole', file), 'utf8')), line: Line = read('ligne.json'), places: Place[] = read('lieux.json');
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
 const database = db || 'hyperbzz.sqlite', store = openStore(database);
 // Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
 const others = store.linesFlown().filter(version => version !== line.version);
 if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
 const backup = createBackup(store, copiesOf(database));
-const world = createWorld({ store, source, now, pace, random: Math.random, line });
+const world = createWorld({ store, source, now, pace, random: Math.random, line, places });
 
 // This machine only: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent).
 const server = createHttp({ store, world, pepper, now, front, site }).listen(Number(port || 8787), '127.0.0.1', () => console.log(`Hyperbzz listens on ${JSON.stringify(server.address())}`));

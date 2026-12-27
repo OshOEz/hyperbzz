@@ -77,6 +77,11 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
     async load(cells: string[]): Promise<void> {
       if (due(cells).length) await (queue = queue.then(() => askAll(due(cells))));
     },
+    /** The hours known of the cell before `t`, ten days at most, and none of the forecast behind it. */
+    before(cell: string, t: number): Weather[] {
+      const series = known.get(cell);
+      return series ? series.hours.slice(0, Math.max(0, Math.ceil((t - series.start) / HOUR))).slice(-BACK) : [];
+    },
     /** Null outside the hours known of the cell. */
     at(cell: string, t: number): Weather | null {
       const series = known.get(cell);

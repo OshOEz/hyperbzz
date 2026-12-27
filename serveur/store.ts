@@ -1,4 +1,5 @@
 // Everything the server keeps, in one SQLite file. The only module that knows about SQL.
+import type { StageSheet } from '../commun/api.ts';
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
 import { copiesOf, saveCopy } from './backup.ts';
@@ -20,6 +21,8 @@ export const VERSIONS = [`
   CREATE TABLE sample (bee INTEGER NOT NULL REFERENCES bee, t INTEGER NOT NULL, s REAL NOT NULL, speed REAL NOT NULL, weather TEXT NOT NULL, PRIMARY KEY (bee, t)) STRICT, WITHOUT ROWID;
   CREATE TABLE event (bee INTEGER NOT NULL REFERENCES bee, t INTEGER NOT NULL, kind TEXT NOT NULL, s REAL NOT NULL, PRIMARY KEY (bee, t, kind)) STRICT, WITHOUT ROWID;
   CREATE TABLE weather (cell TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, start INTEGER NOT NULL, hours TEXT NOT NULL) STRICT;
+`, `
+  CREATE TABLE stage (bee INTEGER NOT NULL REFERENCES bee, stage INTEGER NOT NULL, sheet TEXT NOT NULL, PRIMARY KEY (bee, stage)) STRICT, WITHOUT ROWID;
 `];
 
 /** The bee of a hive that travels, or the last one that did. `sister`: her rank in the hive, from 1. */
@@ -65,6 +68,9 @@ export function openStore(file: string, versions = VERSIONS) {
     addEvent: db.prepare('INSERT INTO event (bee, t, kind, s) VALUES (?, ?, ?, ?)'),
     tookOffAt: db.prepare("SELECT min(t) AS t FROM event WHERE bee = ? AND kind = 'wake'"),
     events: db.prepare('SELECT kind, event.t, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = ? ORDER BY event.t'),
+    beeEvents: db.prepare('SELECT kind, t, s FROM event WHERE bee = ? ORDER BY t'),
+    addSheet: db.prepare('INSERT INTO stage (bee, stage, sheet) VALUES (?, ?, ?)'),
+    sheet: db.prepare('SELECT sheet FROM stage WHERE bee = ? AND stage = ?'),
     saveWeather: db.prepare('INSERT OR REPLACE INTO weather (cell, fetched_at, start, hours) VALUES (?, ?, ?, ?)'),
     weather: db.prepare('SELECT cell, fetched_at, start, hours FROM weather'),
   };
@@ -101,6 +107,11 @@ export function openStore(file: string, versions = VERSIONS) {
     addSample,
     samples: (bee: number): Sample[] => sql.samples.all(bee).map(row => ({ ...row, weather: JSON.parse(row.weather as string) }) as Sample),
     events: (hive: number): FlightEvent[] => sql.events.all(hive).map(row => ({ ...row }) as FlightEvent),
+    /** All that one bee has flown. */
+    journey(bee: number): { samples: Sample[]; events: FlightEvent[] } { return { samples: this.samples(bee), events: sql.beeEvents.all(bee).map(row => ({ ...row }) as FlightEvent) }; },
+    /** Written once for each stage, and never again. */
+    saveSheet: (bee: number, sheet: StageSheet): void => { sql.addSheet.run(bee, sheet.title.stage, JSON.stringify(sheet)); },
+    sheet(bee: number, stage: number): StageSheet | null { const row = sql.sheet.get(bee, stage); return row ? JSON.parse(row.sheet as string) : null; },
     tookOffAt: (bee: number): number | null => (sql.tookOffAt.get(bee) as { t: number | null }).t,
     /** Replaces what was known of the cell. */
     saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },

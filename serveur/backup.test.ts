@@ -20,7 +20,7 @@ const mode = (path: string) => (statSync(path).mode & 0o777).toString(8);
 
 test('a copy opens again with the hive in it, and her bee is where she would have been', async () => {
   const folder = join(root, 'whole/sauvegardes'), clock = { t: NOON }, now = () => clock.t, source = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const open = (store: Store) => createWorld({ store, source, now, random: Math.random, line });
+  const open = (store: Store) => createWorld({ store, source, now, random: Math.random, line, places: [] });
   const store = openStore(join(root, 'game.sqlite')), world = open(store), hive = world.create('hash', 'Miellette');
   await world.wake(hive);
   clock.t += HOUR; await world.tick();

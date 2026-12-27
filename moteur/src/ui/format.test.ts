@@ -3,9 +3,9 @@ import test from 'node:test';
 import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import { HOUR, MINUTE } from '../../../commun/sun.ts';
+import { HOUR, MINUTE, days } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { clock, coordinates, days, duration, over, skyOf, speedSum, windSide } from './format.ts';
+import { clock, coordinates, duration, over, skyOf, speedSum, windSide } from './format.ts';
 
 test('hours are French hours anywhere', () => assert.equal(clock(Date.parse('2026-06-21T19:08Z'), 'fr'), '21 h 08'));
 test('hours in winter, in the morning, at midnight and in English', () => {

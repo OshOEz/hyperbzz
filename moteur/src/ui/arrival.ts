@@ -2,7 +2,8 @@
 import type { State } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Line } from '../../../commun/line.ts';
-import { clock, days, type Language } from './format.ts';
+import { days } from '../../../commun/sun.ts';
+import { clock, type Language } from './format.ts';
 
 const POSTMARK = `<svg class="postmark" viewBox="0 0 150 92" role="img"><path d="M88 26q10-7 20 0t20 0t20 0M90 42q10-7 20 0t20 0t18 0M88 58q10-7 20 0t20 0t20 0" />
   <circle cx="46" cy="46" r="43" /><circle cx="46" cy="46" r="27" /><path id="postmark-arc" class="arc" d="M14.5 46a31.5 31.5 0 0 1 63 0" />

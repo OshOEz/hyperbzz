@@ -1,5 +1,5 @@
 // What the flight deck writes: pure, and the words themselves stay in traductions/.
-import { DAY, HOUR, MINUTE } from '../../../commun/sun.ts';
+import { HOUR, MINUTE } from '../../../commun/sun.ts';
 import { CRUISE, headwind, type Weather } from '../../../commun/weather.ts';
 
 export type Language = 'fr' | 'en';
@@ -11,10 +11,6 @@ export function clock(t: number, lang: Language): string {
   const part = (type: 'hour' | 'minute') => Number(paris.formatToParts(t).find(p => p.type === type)!.value), hour = part('hour'), minute = two(part('minute'));
   return lang === 'fr' ? `${hour} h ${minute}` : `${two(hour)}:${minute}`;
 }
-
-const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }); // 2026-06-21
-/** The days of a journey in the French calendar, the first and the last included. */
-export const days = (from: number, to: number): number => Math.round((Date.parse(date.format(to)) - Date.parse(date.format(from))) / DAY) + 1;
 
 /** Milliseconds as "3 h 12" or "12 min", the same in both languages. */
 export function duration(ms: number): string {
