@@ -4,7 +4,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import realLine from '../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realSpots from '../../referentiel/lignes/lyon-valensole/emplacements.json' with { type: 'json' };
 import type { Line, Spot } from '../../commun/line.ts';
-import { ALONG, FREELY, aimAt, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from './camera.ts';
+import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from './camera.ts';
 import { U, setAir } from './scene/materials.ts';
 import { JULY } from './bench.ts';
 
@@ -47,6 +47,53 @@ test('in the free flight the view stands straight behind her, and rises smoothly
   assert.ok(Math.abs(level() - 605) < 0.01);
   follow(camera, at, 0);
   assert.ok(level() < 602, 'back on the line, nothing is left of it');
+});
+
+/** The view behind her, settled, and what a player does with it. `gap`: radians between the view and its usual place, seen from her. */
+function orbiting(calm = false) {
+  const camera = new PerspectiveCamera(60, 390 / 844, 1, 90_000), at = pose(939_628, 6_309_076, 170), orbit = createOrbit(camera, calm);
+  rebase(at.x, at.y);
+  const bee = new Vector3(at.x - origin.x, at.z, origin.y - at.y), from = () => camera.position.clone().sub(bee);
+  const go = (seconds: number) => { for (let i = 0; i < Math.max(1, seconds * 60); i++) follow(camera, at, seconds && 1 / 60, ALONG, undefined, orbit.aim); camera.updateMatrixWorld(); };
+  go(0);
+  const usual = from();
+  /** Where a far thing straight ahead of her is on the screen, from left to right. */
+  const ahead = () => bee.clone().add(new Vector3(0, 0, -5000).applyAxisAngle(new Vector3(0, 1, 0), yawOf(at))).project(camera).x;
+  return { orbit, go, from, ahead, gap: () => from().angleTo(usual) };
+}
+test('a drag turns the view around her at once, the landscape goes with the finger, and it stays there', () => {
+  const { orbit, go, from, ahead, gap } = orbiting(), before = ahead();
+  assert.equal(orbit.aim, undefined);
+  orbit.drag(40, 0); go(1 / 60);
+  assert.ok(Math.abs(gap() - 40 * 0.0065 * Math.cos(ALONG.tilt)) < 0.01, `${gap()}`);
+  assert.ok(ahead() > before + 0.1, `${before}, then ${ahead()}`);
+  orbit.drag(400, 0); go(20);
+  assert.ok(gap() > 2 && Math.abs(from().length() - 5.2) < 1e-6);
+  const high = from().y; orbit.drag(0, 50); go(1 / 60); assert.ok(from().y > high);
+});
+test('however far the finger goes, the view stays above what the tube clears, and never goes over her head', () => {
+  const { orbit, go, from } = orbiting();
+  orbit.drag(0, 9000); go(1 / 60); assert.ok(Math.abs(from().y - 5.2 * Math.sin(1.5)) < 1e-6);
+  orbit.drag(0, -9000); go(1 / 60); assert.ok(Math.abs(from().y + 5.2 * Math.sin(0.25)) < 1e-6); // 1.3 m under her, and nothing is within 5.5 m
+});
+test('the way back is smooth, the shortest, and leaves nothing of the drag', () => {
+  const { orbit, go, gap } = orbiting();
+  for (let i = 0; i < 30; i++) orbit.drag(200, 0); // six times around her
+  go(1); const away = gap();
+  orbit.centre();
+  assert.equal(orbit.aim, undefined);
+  go(1 / 60); assert.ok(away - gap() < 0.2, 'no jump');
+  let most = 0; for (let i = 0; i < 60; i++) { const last = gap(); go(1 / 60); most = Math.max(most, gap() - last); }
+  assert.ok(most < 1e-9, 'it never moves away');
+  go(8); assert.ok(gap() < 1e-3);
+});
+test('the way back is a cut for who asked for less motion, and nothing happens to a view that did not move', () => {
+  const { orbit, go, gap } = orbiting(true);
+  orbit.drag(300, 60); go(1); assert.ok(gap() > 1);
+  orbit.centre(); go(1 / 60); assert.ok(gap() < 1e-6);
+  const other = orbiting(), camera = new PerspectiveCamera(); camera.userData.aim = { turn: 1, tilt: 0 };
+  createOrbit(camera, true).centre(true); assert.deepEqual(camera.userData.aim, { turn: 1, tilt: 0 }); // the trunk turns the view too
+  other.orbit.centre(); other.go(1); assert.ok(other.gap() < 1e-6);
 });
 
 test('no screen sees wider than a desktop, and the desktop and the upright phone keep their angle', () => {

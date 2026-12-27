@@ -281,6 +281,7 @@ Coût : léger.
 
 | Geste | Où | Effet | Source |
 |---|---|---|---|
+| Glisser sur l'image | Mode vision ; vue tunnel : Agent | La vue tourne autour d'elle ; « Recentrer » la ramène | OshOEz, 2026-12-27 |
 | Geste rapide sur un arbre | Mode vision | Il plie et revient (damped spring) | E7 |
 | Appui maintenu, puis glisser | Mode vision | L'objet se soulève, suit le relief, se repose | E7 ; cadrage §4 : reste dans le navigateur |
 | Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |

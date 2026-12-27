@@ -95,6 +95,11 @@ nav #tube i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15re
 nav #tube[aria-checked=true] i { background: var(--honey); }
 nav #tube[aria-checked=true] i::after { left: auto; right: 0.15rem; }
 
+/* The way back to the usual view (main.ts), at the top right. On a phone it comes under the strips that the page has there, and moves nothing. */
+#recentre { position: fixed; z-index: 1; top: calc(0.5rem + env(safe-area-inset-top)); right: var(--right); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
+#recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
+
 /* A sheet over the game: the credits, the meaning of a value. */
 dialog.paper { box-sizing: border-box; width: min(30rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: var(--line); border-radius: 3px; background-image: url("./ui/contours.svg"); background-size: cover; }
 dialog.paper[open] { display: flex; flex-direction: column; }
@@ -121,7 +126,7 @@ dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
 dialog.paper div > a:last-child { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
-body[data-replay] > :not(canvas, #engine, #replay) { display: none !important; }
+body[data-replay] > :not(canvas, #engine, #replay, #recentre) { display: none !important; }
 #replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
@@ -245,7 +250,7 @@ body[data-view=tunnel]:has(nav #plateau:not([hidden])) :is(nav, .sheet:not(.pane
 /* The trunk: low, so that she is seen dressing above it. */
 dialog.trunk { margin: auto auto 0.5rem; max-height: 58dvh; }
 dialog.trunk::backdrop { background: none; }
-body:has(dialog.trunk[open]) .band { opacity: 0; } /* it would cut her hat */
+body:has(dialog.trunk[open]) :is(.band, #recentre) { opacity: 0; } /* it would cut her hat */
 .trunk ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 dialog.trunk li { border: 0; line-height: 1.15; }
 dialog.trunk .item { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; column-gap: 0.5rem; width: 100%; height: 100%; min-height: 3.25rem; margin: 0; padding: 0.3rem 0.5rem; text-align: left; font-size: 1.0625rem; }
@@ -267,6 +272,7 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) :is(#moment, nav) { left: auto; right: var(--right); width: calc(44vw - var(--left) - var(--right)); }
+  [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
 }

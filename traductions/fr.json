@@ -143,6 +143,7 @@
   "buttons.tube": "Tube",
   "buttons.credits": "Crédits",
   "buttons.close": "Fermer",
+  "buttons.recentre": "Recentrer",
   "credits.weather": "Météo",
   "credits.weatherText": "Données météo : [Open-Meteo.com](https://open-meteo.com/), à partir des modèles de Météo-France, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Données adaptées pour le jeu.",
   "credits.land": "Paysage, ligne et communes",

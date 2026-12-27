@@ -209,6 +209,26 @@ tableau de vol en ajoute une. Une ligne qui traverse un nouveau département dem
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
+### Tourner autour d'elle
+
+Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en haut à droite, la ramène.
+
+- **Pourquoi le geste manquait** : il n'a jamais été dans le jeu. Les essais (rendu E1, assemblage, bêta semi-réaliste) l'avaient. Le lot 4 a
+  réécrit leur `bindTouch` dans `moteur/src/touch.ts` (commit `713fe01`) avec le seul toucher sur un arbre, que le plan demandait ; ni le
+  plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
+- **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
+  bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
+- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Un objet au bord du chemin ne la
+  reprend pas non plus ; « Recentrer » le montre. La Malle ouverte montre toujours son visage, puis rend la vue choisie.
+- **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
+  règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
+- **En vol libre**, le doigt pilote : ni rotation, ni bouton, et y entrer recentre la vue.
+- **Sans zoom** : les essais en avaient un, à deux doigts et à la molette. Il n'a pas été demandé.
+- **Le budget** : calculé sur 600 vues des six derniers kilomètres par format, huit directions et trois hauteurs. Téléphone droit : une vue passe
+  450 000 triangles (456 225). Ordinateur : 17 vues passent un seuil, au pire 506 301 triangles et 156 appels. Les tests du budget ne
+  regardent que la vue habituelle.
+- **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`.
+
 ### Le serveur
 
 Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
