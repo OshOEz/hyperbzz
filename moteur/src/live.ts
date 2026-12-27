@@ -29,7 +29,7 @@ export function stateAt(state: State, receivedAt: number, localNow: number, line
   if (flight.phase !== 'flying' || now < landsAt) return { ...state, now };
   const there = landsS >= line.length;
   return {
-    ...state, now, speed: 0, flight: { ...flight, phase: there ? 'arrived' : 'resting', s: landsS, t: landsAt, landing: there ? null : 'sunset' },
+    ...state, now, speed: 0, flight: { ...flight, phase: there ? 'arrived' : 'resting', s: landsS, t: landsAt, landing: there ? null : 'sunset', destination: null, free: false },
     forecast: { landsAt, landsS, stagesLeft: Math.max(0, stagesLeft - 1) }, // at rest, the stage she would start now is not counted
   };
 }

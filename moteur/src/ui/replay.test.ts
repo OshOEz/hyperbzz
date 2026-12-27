@@ -16,7 +16,7 @@ test('a replay starts on what she noted, and goes on for thirty seconds as she d
   assert.deepEqual(replayAt(line, sample, false, 0), { s: 120_000, t: T, air: T, weather: sample.weather, speed: 36 });
   const { s, t, air } = replayAt(line, sample, false, 12);
   assert.deepEqual([s, t, air], [120_120, T + 12_000, T + 12_000]);
-  const reading = { serverNow: T, receivedAt: 0, flight: { phase: 'flying', s: sample.s, t: T, stage: 1, wokenAt: T, landing: null, energy: 100 }, speed: 36, landsAt: T + 1e9 } as const;
+  const reading = { serverNow: T, receivedAt: 0, flight: { phase: 'flying', s: sample.s, t: T, stage: 1, wokenAt: T, landing: null, destination: null, free: false, energy: 100 }, speed: 36, landsAt: T + 1e9 } as const;
   assert.equal(liveS(reading, 12_000, line), s); // the same place as live
 });
 test('after thirty seconds she hovers there, in air that still moves', () => {

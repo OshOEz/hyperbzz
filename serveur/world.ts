@@ -1,5 +1,6 @@
 // The journeys: brings a bee up to the present from the weather of her cells, and wakes her.
 import type { Accessory, Find, Glimmer, LogLine, StageSheet, State } from '../commun/api.ts';
+import { FIND, GAUGE } from '../commun/dosage.ts';
 import { FRESH, LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws.ts';
 import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
 import { pointAt, type Line, type Place, type Spot } from '../commun/line.ts';
@@ -43,8 +44,7 @@ export interface World {
 const STEP = 10; // metres between two looks at the cell
 const WIND_HOURS = 48;
 const PATIENCE = 6000, STOPPED = HOUR; // milliseconds, choix de l'agent: one group of calls that gives no answer, and a little more; a bee this late: the server was stopped
-const MEAL = 10;                              // energy that an object gives
-const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, energy: 100 });
+const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: GAUGE });
 
 /** Since when a bee at rest waits: today's sunrise where she is, or her birth when it came later. `bornAt` only counts before her first take-off. */
 export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: number): number {
@@ -110,7 +110,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: tookOffAt ?? flight.wokenAt, // the first step has yet to write the event
       flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
-      forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
+      forecast: forecast(line, flight.phase === 'resting' ? { ...flight, t } : flight, lookup, t + WIND_HOURS * HOUR), // at rest it counts from `flight.t`
       plateau,
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
@@ -206,7 +206,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
         if (!glimmer || !canTouch(glimmer.passesAt, t)) return null;
         const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
         const speed = speedOf(flight), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
-        await held.addFind(hive, bee.id, find, MEAL);
+        await held.addFind(hive, bee.id, find, FIND);
         return { given: true, find };
       });
     },

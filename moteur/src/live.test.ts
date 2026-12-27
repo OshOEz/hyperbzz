@@ -9,7 +9,7 @@ import { liveS, stateAt, type Reading } from './live.ts';
 
 const serverNow = Date.parse('2026-06-21T12:00:30Z');
 // As `advance` leaves it: the last whole minute, half a minute before the server answered.
-const flight: Flight = { phase: 'flying', s: 100_000, t: serverNow - 30_000, stage: 1, wokenAt: serverNow - 4 * HOUR, landing: null, energy: 100 };
+const flight: Flight = { phase: 'flying', s: 100_000, t: serverNow - 30_000, stage: 1, wokenAt: serverNow - 4 * HOUR, landing: null, destination: null, free: false, energy: 100 };
 const reading: Reading = { serverNow, receivedAt: serverNow, flight, speed: 36, landsAt: serverNow + 2 * HOUR };
 
 test('a phone clock two hours off does not move the bee', () => {

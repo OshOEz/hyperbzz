@@ -117,7 +117,7 @@ test('a sister begins with an empty logbook', async () => {
 
 test('a stage that has no sheet gets one, from what was noted in flight', async () => {
   const { world, store, clock } = await setup(), samples: Sample[] = Array.from({ length: 25 }, (_, i) => ({ t: NOON + i * 5 * MINUTE, s: i * 25_000 / 12, speed: 25, weather: CALM })), last = samples.at(-1)!;
-  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, landing: 'sunset', energy: 100 } as const, hive = await store.addHive('hash', 'Miellette', 1, flight);
+  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, landing: 'sunset', destination: null, free: false, energy: 100 } as const, hive = await store.addHive('hash', 'Miellette', 1, flight);
   await store.save((await store.bee(hive)).id, { flight, samples, events: [{ kind: 'wake', t: NOON, s: 0 }, { kind: 'landed', t: last.t, s: last.s }] });
   clock.t += 10 * HOUR;
   const sheet = (await world.sheet(hive, 1))!;
@@ -125,7 +125,7 @@ test('a stage that has no sheet gets one, from what was noted in flight', async 
 });
 
 test('no sheet is made up for a journey flown on another line', async () => {
-  const { store, world } = await setup(), flight = { phase: 'arrived', s: 50_000, t: NOON - HOUR, stage: 1, wokenAt: NOON - 3 * HOUR, landing: null, energy: 100 } as const;
+  const { store, world } = await setup(), flight = { phase: 'arrived', s: 50_000, t: NOON - HOUR, stage: 1, wokenAt: NOON - 3 * HOUR, landing: null, destination: null, free: false, energy: 100 } as const;
   const hive = await store.addHive('old', 'Ancienne', 99, flight), { id } = await store.bee(hive);
   await store.save(id, { flight, ...flown({ t: NOON - 3 * HOUR, hours: 2 }) });
   assert.equal(await world.sheet(hive, 1), null);

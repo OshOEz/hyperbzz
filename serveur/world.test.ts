@@ -38,7 +38,7 @@ test('a hive is born with a bee that rests at the start of the line', async () =
   const { world, hive, store } = await setup();
   const state = await world.state(hive);
   assert.deepEqual([state.now, state.pseudo, state.sister, state.speed, state.lostKm], [MORNING, 'Miellette', 1, 0, 0]);
-  assert.deepEqual(state.flight, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 });
+  assert.deepEqual(state.flight, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 });
   assert.equal((await store.bee(hive)).lineVersion, 7);
 });
 test('two wake-ups make one take-off', async () => {

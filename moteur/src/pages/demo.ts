@@ -30,7 +30,7 @@ type Part = { from: number; to: number; speed: number };
 /** The bee as she takes off at sunrise, the weather of her day, and its three parts: the map, the landscape, the rest until dusk. */
 export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: WeatherLookup; parts: Part[] } {
   const { lon, lat } = pointAt(line, START), { sunrise } = sunTimes(lon, lat, NOON), series = parseOpenMeteo(windyDays, 'vent-de-face');
-  const asleep: Flight = { phase: 'resting', s: START, t: sunrise, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
+  const asleep: Flight = { phase: 'resting', s: START, t: sunrise, stage: 1, wokenAt: null, landing: 'sunset', destination: null, free: false, energy: 100 };
   const { flight } = wake(line, asleep, sunrise) as { flight: Flight };
   const weather: WeatherLookup = windy ? (_, at) => weatherAt(series, at - NOON + RECORDED) : () => CALM;
 

@@ -136,7 +136,7 @@ test('a session that is closed is closed on the server too, and the others stay'
 });
 test('the report: every hive once, in the state she is in', async () => {
   const { call, signIn, report, clock, store, world } = await setup(), cookie = await signIn(), day = (n: number) => MORNING - n * DAY;
-  const flight = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 } as const;
+  const flight = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 } as const;
   const old = await store.addHive('a', 'Doyenne', 1, { ...flight, phase: 'arrived', s: line.length, t: day(8), stage: 1, wokenAt: day(9) });
   await store.save(1, { flight: (await store.bee(old)).flight, samples: [], events: [{ kind: 'wake', t: day(9), s: 0 }, { kind: 'arrived', t: day(8), s: line.length }] });
   await store.addBee(old, 2, 1, { ...flight, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age

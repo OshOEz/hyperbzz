@@ -295,7 +295,7 @@ test('the server refuses to start without a pepper, without a database in produc
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
+  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', destination: null, free: false, energy: 100 } as const;
   await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
   await store.addHive('resting', 'Miellette', 99, flight);
   await store.close();

@@ -224,7 +224,7 @@ test('a hole of two hours in the samples: a place inside is still seen, on the w
 
 const LINE = realLine as Line, PLACES = realPlaces as Place[];
 test('a real December stage, from kilometre 60 at 11:00 in Paris to sunset', () => {
-  const start = Date.parse('2026-12-21T10:00Z'), rested: Flight = { phase: 'resting', s: 60_000, t: start, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
+  const start = Date.parse('2026-12-21T10:00Z'), rested: Flight = { phase: 'resting', s: 60_000, t: start, stage: 1, wokenAt: null, landing: 'sunset', destination: null, free: false, energy: 100 };
   const woken = wake(LINE, rested, start);
   assert.ok('flight' in woken);
   const { samples, flight } = advance(LINE, woken.flight, start + DAY, (_, t) => ({ ...CALM, windSpeed: 8, windFrom: 350, code: t > start + 200 * MINUTE ? RAIN : CLEAR }));
@@ -239,7 +239,7 @@ test('a real December stage, from kilometre 60 at 11:00 in Paris to sunset', () 
 test('calm stages from every 5 km of the real line: water is not the only kind of place', t => {
   const start = Date.parse('2026-12-21T09:00Z'), kinds: Record<string, number> = {}; // 14 of them show the relief of kilometre 76.6: all 14 fly over it, and no other one is noted 10
   for (let s = 0; s < LINE.length; s += 5_000) {
-    const { samples } = advance(LINE, { phase: 'flying', s, t: start, stage: 1, wokenAt: start, landing: null, energy: 100 }, start + DAY, () => CALM);
+    const { samples } = advance(LINE, { phase: 'flying', s, t: start, stage: 1, wokenAt: start, landing: null, destination: null, free: false, energy: 100 }, start + DAY, () => CALM);
     const place = chooseMoments({ line: LINE, samples, places: PLACES, finds: [], fights: [], past: () => hours([CLEAR, 240]) }).find(m => m.slot === 'place');
     if (place) assert.ok(place.s >= s && place.s <= samples.at(-1)!.s && PLACES.some(p => p.at === place.s && p.kind === place.kind), `from ${s}: ${place.s}`); // of its own stage, shown where it is
     if (place) kinds[String(place.kind)] = (kinds[String(place.kind)] ?? 0) + 1;

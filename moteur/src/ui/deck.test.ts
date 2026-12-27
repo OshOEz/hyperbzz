@@ -11,7 +11,7 @@ import type { Reading } from '../live.ts';
 import { journeyWords, placeWords } from './deck.ts';
 
 const serverNow = Date.parse('2026-06-21T12:00:30Z'), receivedAt = serverNow - 9 * HOUR; // a phone nine hours late
-const flight: Flight = { phase: 'flying', s: 117_804.8, t: serverNow, stage: 1, wokenAt: serverNow - 4 * HOUR, landing: null, energy: 100 };
+const flight: Flight = { phase: 'flying', s: 117_804.8, t: serverNow, stage: 1, wokenAt: serverNow - 4 * HOUR, landing: null, destination: null, free: false, energy: 100 };
 const reading: Reading = { serverNow, receivedAt, flight, speed: 36, landsAt: serverNow + 3 * HOUR + 12 * MINUTE };
 const words = (r: Reading, stagesLeft: number, later = 0) => journeyWords(fr, 'fr', line, r, stagesLeft, receivedAt + later);
 

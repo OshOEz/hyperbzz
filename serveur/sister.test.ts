@@ -43,7 +43,7 @@ test('a sister leaves from Lyon, keeps the hive and takes the next rank', async 
   await wake(); clock.t += 3 * HOUR;
   const { status, body } = await sister();
   assert.deepEqual([status, body.sister, body.pseudo, body.speed, body.lostKm, body.tookOffAt], [200, 2, 'Miellette', 0, 0, null]);
-  assert.deepEqual(body.flight, { phase: 'resting', s: 0, t: clock.t, stage: 0, wokenAt: null, landing: null, energy: 100 });
+  assert.deepEqual(body.flight, { phase: 'resting', s: 0, t: clock.t, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 });
   assert.equal((await call('GET', 'secret', { cookie })).body.secret, secret);
   assert.deepEqual((await store.events(1)).map(e => e.kind), ['wake', 'arrived']); // the first one's journey is kept
   clock.t += HOUR;

@@ -1,5 +1,6 @@
 // Everything the server keeps, in PostgreSQL. The only module that knows about SQL.
 import type { Find, StageSheet } from '../commun/api.ts';
+import { GAUGE } from '../commun/dosage.ts';
 import { FRESH, type DrawState, type Drawn } from '../commun/draws.ts';
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
@@ -50,7 +51,7 @@ async function migrate(db: Database, versions: string[][]): Promise<void> {
   while (await next()) { /* each version in a transaction of its own */ }
 }
 
-const FLIGHT = 'phase, s, t, stage, woken_at AS "wokenAt", landing, energy';
+const FLIGHT = 'phase, s, t, stage, woken_at AS "wokenAt", landing, NULL::double precision AS destination, false AS free, energy'; // shortcut: the table has no destination yet; read the columns once it has them
 const columns = (f: Flight) => [f.phase, f.s, f.t, f.stage, f.wokenAt, f.landing, f.energy];
 const ADD_SAMPLES = 'INSERT INTO sample (bee, t, s, speed, weather) SELECT $1::integer, * FROM jsonb_to_recordset($2::jsonb) AS x (t bigint, s double precision, speed double precision, weather jsonb)';
 
@@ -109,10 +110,10 @@ function statements(db: Queries) {
       : none('UPDATE bee SET draws = $2 WHERE id = $1', [bee, JSON.stringify(draws)])),
     /** The oldest first. */
     encounters: (bee: number): Promise<Encounter[]> => db.query('SELECT id, t, kind, item, spot FROM encounter WHERE bee = $1 ORDER BY id', [bee]),
-    /** An object joins the hive, once: the table refuses a second one. `energy`: what it gives the bee, 100 at most. */
+    /** An object joins the hive, once: the table refuses a second one. `energy`: what it gives the bee, a full gauge at most. */
     addFind: (hive: number, bee: number, { item, t, s, speed, weather, place }: Find, energy: number): Promise<void> =>
       none(`WITH found AS (INSERT INTO find (hive, item, bee, t, s, speed, weather, place) VALUES ($1, $2, $3, $4, $5, $6, $7, $8))
-        UPDATE bee SET energy = least(100, energy + $9) WHERE id = $3`, [hive, item, bee, t, s, speed, JSON.stringify(weather), place, energy]),
+        UPDATE bee SET energy = least($10, energy + $9) WHERE id = $3`, [hive, item, bee, t, s, speed, JSON.stringify(weather), place, energy, GAUGE]),
     /** All that the hive found, or one of its bees, the oldest first. */
     finds: (hive: number, only: number | null = null): Promise<Find[]> => db.query('SELECT t, s, speed, weather, item, place FROM find WHERE hive = $1 AND ($2::integer IS NULL OR bee = $2) ORDER BY t', [hive, only]),
     wear: (hive: number, items: string[]): Promise<void> => none('UPDATE hive SET outfit = $2 WHERE id = $1', [hive, JSON.stringify(items)]),

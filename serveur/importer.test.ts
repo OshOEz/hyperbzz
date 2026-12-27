@@ -74,7 +74,7 @@ function sqlite(name: string, version = 4) {
   return { file, cwd, db };
 }
 const COUNTS = { hive: 2, bee: 3, sample: SAMPLES, event: 1, stage: 1, encounter: 1, find: 1, weather: 1 };
-const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, energy: 100 };
+const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 };
 
 test('every row comes over as it was, the hashes to the letter, and the numbers go on after them', async () => {
   const { file, db: old } = sqlite('whole'), db = await freshDatabase(), store = await openStore(db);
