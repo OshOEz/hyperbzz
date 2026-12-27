@@ -135,8 +135,7 @@ test('a database of version 2 is copied, then takes the way out, with all it hel
     INSERT INTO event VALUES (7, ${MORNING}, 'arrived', 50000)`);
   old.close();
   const store = openStore(file);
-  assert.equal(VERSIONS.length, 3);
-  assert.ok(existsSync(join(folder, 'sauvegardes/hyperbzz-avant-migration-2-vers-3.sqlite')));
+  assert.ok(existsSync(join(folder, `sauvegardes/hyperbzz-avant-migration-2-vers-${VERSIONS.length}.sqlite`)));
   assert.deepEqual(store.arrived(4), { id: 7, sister: 1, outAt: null });
   assert.deepEqual([store.bee(4).sister, store.bee(4).flight.s, store.events(4)], [2, 12.5, [{ kind: 'arrived', t: MORNING, s: 50_000 }]]);
   store.goOut(7, MORNING + 1); store.goOut(7, MORNING + 2);

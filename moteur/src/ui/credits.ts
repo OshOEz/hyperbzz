@@ -6,15 +6,15 @@ import { DOUBLE } from './moment.ts';
 export const weatherLink = (texts: Texts): HTMLAnchorElement => Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') });
 
 type Sheet = {
-  body: HTMLElement; open(): void; close(): void; read(write: (body: HTMLElement) => void): void;
+  body: HTMLElement; readonly on: boolean; open(): void; close(): void; read(write: (body: HTMLElement) => void): void;
   /** Opens at once, and writes what was asked for when it comes: unless the sheet was closed meanwhile, or shows something else. */
   load<T>(asked: Promise<T>, write: (body: HTMLElement, found: T) => void): Promise<void>;
 };
-/** A sheet that covers the page until it is closed: by its button, by Escape, or by a tap beside it. */
-export function createSheet(texts: Texts): Sheet {
+/** A sheet that covers the page until it is closed: by its button, by Escape, or by a tap beside it. `kind`: one more class, for style.css. */
+export function createSheet(texts: Texts, kind = ''): Sheet {
   const sheet = document.body.appendChild(document.createElement('dialog')), body = sheet.appendChild(document.createElement('div')), close = sheet.appendChild(document.createElement('button'));
   let shown = 0, since = 0; // how many times something was written here, and when it last opened
-  sheet.className = 'paper';
+  sheet.className = `paper ${kind}`.trim();
   Object.assign(body, { tabIndex: -1, autofocus: true }); // or the first link would take the focus
   close.textContent = t(texts, 'buttons.close');
   close.onclick = () => sheet.close();
@@ -27,6 +27,7 @@ export function createSheet(texts: Texts): Sheet {
   };
   return {
     body, read,
+    get on() { return sheet.open; },
     open: () => sheet.showModal(),
     close: () => sheet.close(),
     async load(asked, write) {

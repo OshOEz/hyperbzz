@@ -52,6 +52,11 @@ test('the sheet writes the title, the numbers and the moments', () => {
   assert.ok(written(fr, { wind: 14 }).text.includes('14 km/h dans le dos') && written(fr, { wind: -0.3 }).text.includes('aucun'));
   assert.ok(written(en).text.includes('Stage 3') && written(en).text.includes('21 June'));
 });
+test('what she found that day has its line, and there is none for a day without a find', () => {
+  const find = (item: string) => ({ t: T, s: 1000, speed: 25, weather: CALM, item, place: null });
+  assert.ok(written(fr, { finds: [find('acc-botte'), find('acc-canotier')] }).text.includes('Trouvé au bord du cheminBottes de pluie, Canotier à ruban lavande'));
+  assert.ok(!written(fr).text.includes('Trouvé'));
+});
 test('under what a place is, its own name; without one, the commune under her; without a commune, nothing', () => {
   const name = (facts: Partial<ChosenMoment>) => written(fr, { moments: [moment('place', facts)] }).page.body.all('button')[0].all('i').map(node => node.textContent);
   assert.deepEqual(name({ kind: 'water', place: 'le Rhône' }), ['le Rhône']);

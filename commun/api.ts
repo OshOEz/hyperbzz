@@ -1,5 +1,6 @@
 // What the server answers and the phone reads.
 import type { Flight, Sample } from './flight.ts';
+import type { Spot } from './line.ts';
 import type { ChosenMoment } from './moments.ts';
 import type { Weather } from './weather.ts';
 
@@ -18,25 +19,33 @@ export type State = {
   sunset: number;
   waitsSince: number;                                   // while she rests: today's sunrise, or her birth when it came later
   lostKm: number;                                       // not flown since then, by day
+  outfit: string[];                                     // what the hive's bees wear: ids of referentiel/accessoires.json, one for each anchor
   forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
   plateau: { sister: number; outAt: number | null; weather: Weather; elevation: number } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line, and the sun's elevation there, in degrees. Null before an arrival, and while nobody has come out and that sky is unknown
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
 };
 
+/** One of the 200 of referentiel/accessoires.json. `anchor`: one item at a time on each. `model`: the file in modeles/, null until it is made. `given`: every hive has it from the start. */
+export type Accessory = { id: string; family: string; anchor: string; model: string | null; given: boolean };
+/** Something waits for her on `spot`, for whoever touches it around `passesAt` (`canTouch`). `id`: the draw it comes from. */
+export type Glimmer = { id: number; spot: Spot; item: string; passesAt: number };
+/** An object of the hive, and its stamp: what she noted when she took it, and the commune, null before the first one. */
+export type Find = Sample & { item: string; place: string | null };
+
 /** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
 export type StageSheet = {
   title: { stage: number; from: string | null; to: string | null }; // the communes where she took off and landed
   km: number; hours: number; wokenAt: number; average: number; max: number; wind: number;
-  finds: Sample[];                                      // empty until the game has objects to find
+  finds: Find[];                                        // in flight order
   moments: ChosenMoment[];                              // in flight order, five at most
 };
 
 /**
- * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, or the code of the department entered.
+ * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, the code of the department entered, or the id of the object found.
  * `sample`: what she noted there, enough to draw it again; null for `rest`, the days without a flight, which are `days` in a row from `t`.
  */
 export type LogLine = {
-  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'landed' | 'arrived' | 'rest';
+  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'find' | 'landed' | 'arrived' | 'rest';
   t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
 

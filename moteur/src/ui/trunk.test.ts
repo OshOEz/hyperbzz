@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Find, State } from '../../../commun/api.ts';
+import { CALM } from '../../../commun/weather.ts';
+import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
+import en from '../../../traductions/en.json' with { type: 'json' };
+import fr from '../../../traductions/fr.json' with { type: 'json' };
+import type { Net } from '../net.ts';
+import { fakePage, type FakeNode } from './dom.fake.ts';
+import { at, skyOf } from './format.ts';
+import { SHAPES, createTrunk, dressed, stampWords } from './trunk.ts';
+
+const MAY = Date.parse('2026-05-03T12:00Z'), RAIN = { ...CALM, code: 63 };
+const boots: Find = { t: MAY, s: 150_000, speed: 25, weather: RAIN, item: 'acc-botte', place: 'Montélimar' };
+const settle = () => new Promise(done => setImmediate(done));
+
+/** A trunk over a hive that found `finds`. `wear` answers `refusal`. */
+function setup(finds: Find[] | string = [boots], refusal: string | null = null) {
+  const { page } = fakePage(), asked: string[][] = [], state = { outfit: ['acc-bob'] } as State;
+  const net = { state, finds: async () => finds, async wear(items: string[]) { asked.push(items); if (!refusal) state.outfit = items; return refusal; } } as unknown as Net;
+  const trunk = createTrunk(fr, 'fr', net), items = () => page.body.all('button').filter(b => b.className === 'item');
+  return { page, trunk, asked, items, item: (name: string): FakeNode => items().find(b => b.textContent.includes(name))! };
+}
+
+test('the trunk shows the 20 given, the finds with their stamp, and a nameless shape for each of the others', async () => {
+  const { page, trunk, items, item } = setup();
+  trunk.open(); await settle();
+  assert.equal(items().length, 21);
+  assert.match(item('Bottes de pluie').textContent, /Trouvé à Montélimar, le 3 mai, sous la pluie/);
+  assert.match(page.body.textContent, /À trouver : 179/);
+  assert.ok(!page.body.textContent.includes('Canotier')); // not found: no name
+  assert.equal(page.body.all('p').find(p => p.className === 'missing')!.innerHTML.match(/<svg/g)!.length, 179);
+});
+test('a touch puts an item on in place of the one it replaces, another takes it off', async () => {
+  const { trunk, asked, item } = setup();
+  trunk.open(); await settle();
+  assert.equal(item('Bob').ariaPressed, 'true');
+  item('Béret').click(); await settle(); // a head has room for one
+  item('Bottes de pluie').click(); await settle();
+  item('Béret').click(); await settle();
+  assert.deepEqual(asked, [['acc-beret'], ['acc-beret', 'acc-botte'], ['acc-botte']]);
+  assert.deepEqual(['Bob', 'Béret', 'Bottes de pluie'].map(name => item(name).ariaPressed), ['false', 'false', 'true']);
+});
+test('a server that refuses or does not answer is told, in words', async () => {
+  const refused = setup([], 'offline');
+  refused.trunk.open(); await settle();
+  refused.item('Béret').click(); await settle();
+  assert.match(refused.page.body.textContent, /Pas de réseau/);
+  const { page, trunk, items } = setup('offline');
+  trunk.open(); await settle();
+  assert.deepEqual([items().length, /Pas de réseau/.test(page.body.textContent)], [0, true]);
+});
+test('the stamp of a find opens the trunk in one touch', async () => {
+  const { page, trunk, items } = setup();
+  trunk.stamp(boots);
+  assert.match(page.body.textContent, /Bottes de pluie.*Trouvé à Montélimar, le 3 mai, sous la pluie/s);
+  page.body.all('button').find(b => b.textContent === 'La Malle')!.click(); await settle();
+  assert.deepEqual([items().length, page.body.all('dialog').filter(d => d.open).length], [21, 1]);
+});
+test('one item for each anchor', () => {
+  assert.deepEqual(dressed(['acc-bob', 'acc-jetpack'], 'acc-beret'), ['acc-jetpack', 'acc-beret']);
+  assert.deepEqual(dressed(['acc-bob', 'acc-jetpack'], 'acc-bob'), ['acc-jetpack']);
+  assert.deepEqual(dressed(['acc-bob'], 'acc-casque-audio'), ['acc-casque-audio']); // both go around the head
+});
+test('French says « au Pouzin », « aux Mées », « à Orange », and nothing before the first commune', () => {
+  assert.deepEqual(['Le Pouzin', 'Les Mées', 'Orange', 'La Palud'].map(name => { const { key, name: rest } = at(name, 'fr'); return fr[key as keyof typeof fr] + rest; }), ['Trouvé au Pouzin', 'Trouvé aux Mées', 'Trouvé à Orange', 'Trouvé à La Palud']);
+  assert.equal(stampWords(fr, 'fr', { ...boots, place: null }), 'Trouvé le 3 mai, sous la pluie');
+  assert.equal(stampWords(en, 'en', { ...boots, place: 'Les Mées' }), 'Found at Les Mées, 3 May, in the rain');
+});
+test('each family has its shape, each item with a model its name, and each sky its words, in both languages', () => {
+  assert.deepEqual([...new Set(accessories.map(x => x.family))].filter(family => !SHAPES[family]), []);
+  for (const texts of [fr, en] as Record<string, string>[]) {
+    assert.deepEqual(accessories.filter(x => x.model && !texts[`item.${x.id}`]), []);
+    for (let code = 0; code < 100; code++) assert.ok(texts[`stamp.sky.${skyOf(code)}`], `${code}`);
+  }
+});
