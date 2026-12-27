@@ -17,7 +17,7 @@ const line: Line = { id: 'short', version: 3, length: 50_000, points: [end(0, 4.
 async function setup(t = MORNING) {
   const clock = { t }, now = () => clock.t, store = openStore(':memory:');
   const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
-  const server = createHttp({ store, world: createWorld({ store, source, now, random: Math.random, line }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
+  const server = createHttp({ store, world: createWorld({ store, source, now, random: Math.random, line, places: [] }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   const { port } = server.address() as AddressInfo;

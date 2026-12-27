@@ -1,18 +1,12 @@
 import type { Line, Place } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
-import en from '../../traductions/en.json' with { type: 'json' };
-import fr from '../../traductions/fr.json' with { type: 'json' };
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
+import { texts } from './language.ts';
 import { createDemo } from './pages/demo.ts';
 import { openGame } from './pages/game.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type Moment, type View } from './scene/scene.ts';
 import { bindTouch } from './touch.ts';
-
-// Any other browser language gets English (choix de l'agent).
-const language = navigator.language.startsWith('fr') ? 'fr' : 'en';
-const texts = { fr, en }[language];
-document.documentElement.lang = language;
 
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
@@ -60,7 +54,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment }): Pr
       const seconds = before ? (time - before) / 1000 : 0;
       before = time;
       last.moment = director.next(seconds);
-      scene.show(last.moment, viewOf(director), seconds > 1 ? 0 : seconds);
+      scene.show(last.moment, viewOf(director), seconds > 1 || last.moment.cut ? 0 : seconds);
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
       const tiles = scene.pending ? 'loading' : 'ready';
@@ -89,7 +83,7 @@ try {
   const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
   const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
   if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0)) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

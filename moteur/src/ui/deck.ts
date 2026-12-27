@@ -64,7 +64,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   ['deck.north', 'deck.east', 'deck.south', 'deck.west'].forEach((key, i) => { points[i].textContent = say(key); });
   const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setStages, setSky, setSun, setEnergy, setWest, setEast] =
     ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.stages', '.sky-now', '.sun-now', '.energy-now', '.west span', '.east span'].map(write);
-  const turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility'), spend = draw('.gauge i', 'style');
+  const turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility'), spent = find<HTMLElement>('.gauge i').style;
   let icons = '', turned = NaN;
 
   return {
@@ -92,7 +92,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
       setSun(words.sun);
-      setEnergy(say('deck.energy', { energy: whole(flight.energy) })); spend(`width:${100 - flight.energy}%`);
+      setEnergy(say('deck.energy', { energy: whole(flight.energy) })); spent.width = `${100 - flight.energy}%`; // the attribute would break the content security policy
     },
   };
 }

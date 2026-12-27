@@ -22,13 +22,15 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `ligne.json` | Un point tous les 100 m : position, cap, altitude de vol | RGE ALTI, MNH LiDAR HD |
 | `lieux.json` | Communes, eau, dénivelé par kilomètre, bâtiments hauts ou remarquables | ADMIN EXPRESS, BD TOPO, RGE ALTI |
 | `carreaux.json` | La liste des carreaux qui existent le long de la ligne, avec l'empreinte de chaque fichier | Aucune |
+| `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
 
 Éditions le long de la ligne :
 
 - **RGE ALTI**, pas de 1 m, par département : 69, le 2023-07-28 ; 07, 26, 38 et 84, le 2024-01-15 ;
   13, le 2022-12-16 ; 04, le 2024-02-02. Ces dates sont celles des archives ; le service en ligne,
   utilisé ici, n'affiche pas la sienne.
-- **MNH LiDAR HD**, par dalle de 1 km : du 2024-10-24 au 2026-03-27. Aucun trou sous la ligne.
+- **MNH LiDAR HD**, par dalle de 1 km : du 2024-10-24 au 2026-03-27. Un seul trou sous la
+  ligne, au kilomètre 286,9, sur une vingtaine de mètres : 20 m de hauteur y sont supposés, sans effet sur le vol.
 - **ADMIN EXPRESS COG** : communes au 2026-01-01, population du recensement de 2023 (Insee).
 
 Transformations :
@@ -40,13 +42,26 @@ Transformations :
 - un cours d'eau est placé là où la ligne croise son axe, une fois par kilomètre au plus (choix de
   l'agent). Sa largeur est la classe donnée par la BD TOPO : elle range par endroits le Rhône « entre 15
   et 50 m », alors qu'il est plus large ;
-- la largeur d'un plan d'eau est la longueur survolée.
+- la largeur d'un plan d'eau est la longueur survolée ;
+- un emplacement est entre 15 et 60 m de la ligne, un tous les 200 m au plus, visible au moment où l'abeille passe au plus
+  près : ni un toit, ni un bois, ni le sol ne le cache (choix de l'agent : le premier visible est pris, et les arbres isolés
+  ne cachent rien). `z` est l'égout du toit (la hauteur que donne la BD TOPO), la cime de l'arbre ou le sol de la berge. Une
+  berge est à 2 m du bord, au sec, le long d'une surface d'eau permanente.
 
 ## `carreaux/` et `lointain/`
 
-Données téléchargées le 2026-12-26 par `python3 fabrique/make.py carreaux lyon-valensole --derniers 6`.
+Données téléchargées le 2026-12-26 par `python3 fabrique/make.py carreaux lyon-valensole` : 1 028 carreaux, tous ceux à
+moins de 1 km de la ligne, et 179 carrés lointains, à moins de 48 km.
 Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, le LiDAR HD par dalle de
 1 km. Le format est décrit en tête de `fabrique/tile.py` et de `fabrique/far.py`.
+
+Éditions :
+
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29 ;
+- **RGE ALTI**, par département. Carreaux et lointain : 13, le 2022-12-16 ; 69, le 2023-07-28 ; 07, 26, 38 et 84, le
+  2024-01-15 ; 04 et 83, le 2024-02-02. Lointain seul : 43, le 2022-12-16 ; 01, le 2023-08-08 ; 71, le 2023-08-10 ; 05, 30
+  et 42, le 2024-01-15 ;
+- **MNH LiDAR HD**, par dalle : du 2024-10-24 au 2026-03-27.
 
 | Dossier | Contenu | Sources |
 |---|---|---|
@@ -66,5 +81,21 @@ Transformations :
   comptés dedans ;
 - en mer, le relief lointain est à 0 m.
 
+**Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
+zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
+à 27 % dans douze autres : `837_6359`, `838_6360` à `838_6362`, `838_6393`, `838_6394`, `839_6393`, `839_6394`, `847_6338`,
+`920_6293`, `920_6294` et `921_6294`.
+
 **Une correction faite à la main est gardée** : `make.py` ne refait jamais un carreau présent, sauf avec
 `--refaire`. Après une correction, relance-le : il contrôle les carreaux et met à jour `carreaux.json`.
+
+Corrections faites à la main, le 2026-12-26 : pour quatre points partagés par deux carreaux, le service de l'IGN donne une
+altitude différente d'une requête à l'autre. Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se
+joignent.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `861_6308` | bord nord, 960 m à l'est du coin | 61,1 m | 63,6 m |
+| `896_6293` | bord est, 990 m au sud du coin nord-est | 206,9 m | 206,5 m |
+| `905_6288` | bord est, 60 m au sud du coin nord-est | 206,0 m | 205,9 m |
+| `924_6308` | bord est, 580 m au sud du coin nord-est | 447,7 m | 448,1 m |

@@ -405,7 +405,7 @@ l'agent :
 
 | Technique | Usage proposé | Statut |
 |---|---|---|
-| Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Proposée, non adoptée ; pas essayée |
+| Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Adoptée au lot 12 ; non vérifiée sur téléphone |
 | Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de

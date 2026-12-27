@@ -3,6 +3,12 @@ export const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR; // millisecon
 /** Centre of the sun when its edge touches the horizon, refraction included: she flies from here up. */
 export const HORIZON = -0.833;
 
+const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
+/** The day in the French calendar: "2026-06-21". */
+export const dayOf = (t: number): string => date.format(t);
+/** The days from one instant to another in the French calendar, the first and the last included. */
+export const days = (from: number, to: number): number => Math.round((Date.parse(dayOf(to)) - Date.parse(dayOf(from))) / DAY) + 1;
+
 const rad = Math.PI / 180;
 const sin = (d: number) => Math.sin(d * rad);
 const cos = (d: number) => Math.cos(d * rad);

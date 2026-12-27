@@ -1,5 +1,5 @@
 // The only place that talks to the server. It keeps the last answer, and asks again when something may have changed.
-import type { State } from '../../commun/api.ts';
+import type { LogLine, StageSheet, State } from '../../commun/api.ts';
 import { MINUTE } from '../../commun/sun.ts';
 
 export type Answer = { status: number; body: unknown };
@@ -8,7 +8,7 @@ export type Ask = (method: 'GET' | 'POST', path: string, body?: object) => Promi
 
 const PATIENCE = 15_000, SOON = 2000; // milliseconds: before a silent server is given up, and between two reads at least (choix de l'agent)
 
-const request: Ask = async (method, path, body) => {
+export const request: Ask = async (method, path, body) => {
   const response = await fetch(`/api/${path}`, { method, headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(PATIENCE) });
   return { status: response.status, body: response.status === 204 ? null : await response.json() }; // a page in place of JSON: there is no server behind it
 };
@@ -29,7 +29,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   async function call(...what: Parameters<Ask>): Promise<Answer | null> {
     try {
       const answer = await ask(...what);
-      if (answer.status >= 500 || answer.status === 404) throw new Error(`HTTP ${answer.status}`);
+      if (answer.status >= 500 || (answer.status === 404 && codeOf(answer) !== 'no-sheet')) throw new Error(`HTTP ${answer.status}`);
       failures = 0;
       return answer;
     } catch { failures++; plan(); return null; }
@@ -40,6 +40,12 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     return askState('GET', 'state').finally(plan); // not `refresh`: a read that left before may still be waiting
   }
   const codeOf = (answer: Answer | null): string => (answer ? (answer.body as { error?: string } | null)?.error ?? 'server' : 'offline');
+
+  /** What a route gives, or the code of what went wrong. */
+  async function read<T>(path: string): Promise<T | string> {
+    const answer = await call('GET', path);
+    return answer?.status === 200 ? answer.body as T : codeOf(answer);
+  }
 
   /** The state that answers request number `order`. One that left before the last one kept is late: it says less. */
   function keep(news: State, order: number): void {
@@ -52,7 +58,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   async function askState(method: 'GET' | 'POST', path: string): Promise<string | null> {
     const order = ++sent, answer = await call(method, path);
     if (answer?.status === 200 || answer?.status === 409) { keep(answer.body as State, order); return null; }
-    if (answer?.status === 401 && order >= held) { state = null; hive = 'none'; }
+    if (answer?.status === 401 && order >= held) { state = null; outdated = null; hive = 'none'; }
     return codeOf(answer);
   }
   function plan(): void {
@@ -101,6 +107,9 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     },
     /** Opens the hive this browser turned out to hold. */
     reopen: opened,
+    /** The logbook of the bee, and the sheet of one of her stages; or the code of what went wrong. */
+    log: () => read<LogLine[]>('log'),
+    sheet: (stage: number) => read<StageSheet>(`stages/${stage}`),
     /** The number of the hive this browser holds. */
     async secret(): Promise<string | null> { return ((await call('GET', 'secret'))?.body as { secret?: string } | undefined)?.secret ?? null; },
   };

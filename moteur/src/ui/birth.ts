@@ -10,7 +10,8 @@ const remember = (): void => { try { localStorage.setItem(HIVE, '1'); } catch { 
 export const wrong = (texts: Texts, code: string): string => t(texts, Object.hasOwn(texts, `error.${code}`) ? `error.${code}` : 'error.server');
 
 type Add = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => HTMLElementTagNameMap[K];
-const adder = (parent: HTMLElement): Add => (tag, text = '') => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
+/** Adds one element after another to `parent`, each with its text. */
+export const adder = (parent: HTMLElement): Add => (tag, text = '') => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
 
 /** The secret number, four digits at a time, what losing it means, and « Copier ». */
 export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): void {

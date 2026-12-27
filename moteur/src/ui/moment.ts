@@ -34,7 +34,7 @@ export function restOf(state: State): { rest: Rest | undefined; cups: number } {
   return momentAction(state) === 'wake' ? { rest: 'coffee', cups: emptyCups(waitsSince, now) } : { rest: 'sleep', cups: 0 };
 }
 
-const DOUBLE = 700; // milliseconds (choix de l'agent)
+export const DOUBLE = 700; // milliseconds (choix de l'agent)
 /** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. The end of a double touch does not do the next thing. */
 export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean): void } {
   const bar = document.createElement('div'), button = bar.appendChild(document.createElement('button'));
