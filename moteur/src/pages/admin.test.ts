@@ -17,9 +17,9 @@ const network = reseau as unknown as Network;
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
   now: NOW,
-  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>' }] },
-  hives: { total: 1, today: 1, week: 1, lastActivity: NOW, phases: { waiting: 1, flying: 0, night: 0, arrived: 0 }, recent: [{ pseudo: '<b>Zoé</b>', sister: 1, status: 'waiting', s: 42_000, seenAt: NOW - 3 * HOUR, flown: false, waitsSince: NOW - 2.2 * HOUR }] },
-  line: { length: 317_804.8, counts: Array.from({ length: 32 }, (_, i) => Number(i === 4)) },
+  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
+  counts: { total: 1, here: 0, flying: 0, resting: 1, arrived: 0, today: 1, week: 1 }, births: [], arrivals: [],
+  bees: [{ id: 1, pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', status: 'waiting', s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
 };
 
 const settle = () => new Promise<void>(done => setImmediate(done));
@@ -62,13 +62,13 @@ test('without a session: the key is asked for, sent once, and not kept in the pa
   next.answer = { status: 204, body: null }; form.submit(); next.answer = ok; await settle(); await settle();
   assert.equal(asked.at(-1), 'GET admin/report');
 });
-test('what a player typed is written as text, with what her wait costs', async () => {
+test('what a player typed is written as text', async () => {
   const { node } = setup(ok);
   await settle();
   assert.ok(node.textContent.includes('<b>Zoé</b>') && node.textContent.includes('<i>disk full</i>'));
   assert.ok(node.textContent.includes(`${fr['admin.wrongKeys']}3`));
   assert.equal(node.all('b').length + node.all('i').length, 0);
-  assert.match(node.all('li').map(one => one.textContent).join(), /km 42.*née il y a 3 h 00.*café : 2.*2 h 12/);
+  assert.match(node.all('li').map(one => one.textContent).join(), /km 42.*née il y a 3 h 00/);
 });
 test('no answer: the last report stays, and the page says so and tries again', async () => {
   const { node, asked, next } = setup(ok);
@@ -85,13 +85,6 @@ test('a closed session leaves nothing on the page', async () => {
   assert.equal(asked.at(-1), 'POST admin/logout');
   assert.ok(node.all('form').length === 1 && !node.textContent.includes('Zoé'));
   mock.timers.tick(HOUR); await settle(); assert.equal(asked.at(-1), 'POST admin/logout');
-});
-test('the network is under the line', async () => {
-  const { node } = setup(ok);
-  await settle();
-  const titles = node.all('h2').map(one => one.textContent);
-  assert.equal(titles.indexOf(fr['admin.network']), titles.indexOf(fr['admin.line']) + 1);
-  assert.equal(node.all('ul').find(one => one.className === 'roads')!.all('li').length, network.routes.length);
 });
 test('without the network, the panel says so and shows the rest', async () => {
   const { node } = setup(ok, null);

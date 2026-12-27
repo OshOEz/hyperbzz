@@ -7,8 +7,7 @@ import { DAY, HOUR, MINUTE } from '../../../commun/sun.ts';
 import { request, type Answer, type Ask } from '../net.ts';
 import { wrong } from '../ui/birth.ts';
 import { clock, duration, type Language } from '../ui/format.ts';
-import { emptyCups } from '../ui/moment.ts';
-import { drawer, make, SVG } from './draw.ts';
+import { make } from './draw.ts';
 import { drawNetwork } from './network.ts';
 
 const TOWN = 20_000, APART = 15_000; // inhabitants, and metres between two names: closer, they would be written one over the other (choix de l'agent)
@@ -19,14 +18,12 @@ export function stopsOf(places: Place[]): Place[] {
   return last ? [...stops, last] : [];
 }
 
-const WIDTH = 340, BASE = 78, TALLEST = 60; // the drawing of the line
-
 /** What the page draws and does not ask the server for. `network`: null when it could not be read. `france`: its outline, closed rings of longitudes and latitudes. */
 export type Ground = { places: Place[]; network: Network | null; france: [number, number][][] };
 
 /** `look`: to call when the page is seen again. `hidden`: nobody looks at it, so nothing is read. */
-export function createPanel(texts: Texts, lang: Language, { places, network, france }: Ground, ask: Ask = request, hidden = () => document.hidden): { panel: HTMLElement; look(): void } {
-  const say = (key: string, values?: Record<string, string | number>) => t(texts, `admin.${key}`, values), stops = stopsOf(places);
+export function createPanel(texts: Texts, lang: Language, { network, france }: Ground, ask: Ask = request, hidden = () => document.hidden): { panel: HTMLElement; look(): void } {
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, `admin.${key}`, values);
   const date = new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
   const when = (at: number) => `${date.format(at)}, ${clock(at, lang)}`;
   const lasted = (ms: number) => (ms < DAY ? duration(ms) : say('days', { days: Math.floor(ms / DAY), hours: Math.floor(ms % DAY / HOUR) }));
@@ -86,14 +83,12 @@ export function createPanel(texts: Texts, lang: Language, { places, network, fra
     content.replaceChildren();
     const section = (key: string) => { const box = make(content, 'section'); make(box, 'h2', say(key)); return box; };
     const server = section('server'), serverFacts = make(server, 'dl');
-    const hives = section('hives'), hiveFacts = make(hives, 'dl'), recentTitle = make(hives, 'h3'), recent = make(hives, 'ul');
-    const line = section('line'), strip = line.appendChild(document.createElementNS(SVG, 'svg'));
+    const hives = section('hives'), hiveFacts = make(hives, 'dl'), recent = make(hives, 'ul');
     const roads = section('network');
     if (network) roads.append(...Object.values(drawNetwork(texts, lang, network, france))); else make(roads, 'p', say('networkMissing'));
     const journal = section('journal'), entries = make(journal, 'ol');
     const leave = make(content, 'button', say('signOut'));
     make(journal, 'p', say('journalNote'));
-    strip.setAttribute('role', 'img'); strip.setAttribute('viewBox', `0 0 ${WIDTH} 118`);
 
     leave.onclick = () => once(leave, async () => {
       const answer = await call('POST', 'admin/logout');
@@ -101,41 +96,20 @@ export function createPanel(texts: Texts, lang: Language, { places, network, fra
     });
 
     const facts = (list: HTMLElement, rows: [string, string][]) => { list.replaceChildren(); for (const [key, value] of rows) { make(list, 'dt', say(key)); make(list, 'dd', value); } };
-    return ({ now, server: s, hives: h, line: { length, counts } }) => {
+    return ({ now, server: s, counts, bees }) => {
       const ago = (at: number) => say('ago', { time: lasted(now - at) });
       facts(serverFacts, [
         ['now', when(now)], ['started', `${when(s.startedAt)} (${ago(s.startedAt)})`], ['build', s.build ?? say('noBuild')], ['lineVersion', String(s.lineVersion)], ['size', size(s.size)],
         ['weather', s.weather.failingSince !== null ? say('weatherFails', { at: when(s.weather.failingSince) }) : s.weather.readAt === null ? say('weatherNever') : say('weatherRead', { ago: ago(s.weather.readAt) })],
         ['wrongKeys', String(s.wrongKeys)],
       ]);
-      facts(hiveFacts, [
-        ['total', String(h.total)], ['today', String(h.today)], ['week', String(h.week)],
-        ['waiting', String(h.phases.waiting)], ['flying', String(h.phases.flying)], ['night', String(h.phases.night)], ['arrived', String(h.phases.arrived)],
-        ['lastActivity', h.lastActivity === null ? say('none') : ago(h.lastActivity)],
-      ]);
-      recentTitle.textContent = h.recent.length ? say('recent', { count: h.recent.length }) : '';
+      facts(hiveFacts, (['total', 'today', 'week', 'flying', 'arrived'] as const).map(key => [key, String(counts[key])]));
       recent.replaceChildren();
-      for (const { pseudo, sister, status, s: at, seenAt, flown, waitsSince } of h.recent) {
+      for (const { pseudo, sister, status, s: at, seenAt, flown } of bees) {
         const row = make(recent, 'li');
         make(row, 'strong', sister > 1 ? say('sister', { pseudo, sister }) : pseudo);
         make(row, 'span', say('place', { status: say(`one.${status}`), km: Math.floor(at / 1000), age: say(flown ? 'flownSince' : 'born', { time: lasted(now - seenAt) }) }));
-        if (waitsSince !== null) make(row, 'span', say('lost', { cups: emptyCups(waitsSince, now), time: lasted(now - waitsSince) }));
       }
-      strip.replaceChildren();
-      const draw = drawer(strip), column = WIDTH / counts.length, most = Math.max(1, ...counts);
-      counts.forEach((count, i) => {
-        if (!count) return;
-        const height = Math.max(3, count / most * TALLEST), x = i * column;
-        draw('rect', '', { x: x + 1, y: BASE - height, width: column - 2, height });
-        draw('text', String(count), { x: x + column / 2, y: BASE - height - 4, 'text-anchor': 'middle' });
-      });
-      draw('path', '', { d: `M0 ${BASE}H${WIDTH}` });
-      stops.forEach(({ name, at }, i) => {
-        const x = Math.min(1, at / length) * WIDTH, y = i % 2 ? 114 : 98;
-        draw('path', '', { d: `M${x} ${BASE}V${y - 10}` });
-        draw('text', name!, { x, y, class: 'town', 'text-anchor': x < 20 ? 'start' : x > WIDTH - 30 ? 'end' : 'middle' });
-      });
-      strip.setAttribute('aria-label', counts.flatMap((count, i) => (count ? [say('slice', { from: i * 10, to: (i + 1) * 10, count })] : [])).join(', ') || say('none'));
       entries.replaceChildren();
       for (const { t: at, text } of [...s.log].reverse()) { const row = make(entries, 'li'); make(row, 'time', when(at)); make(row, 'span', text); }
     };
