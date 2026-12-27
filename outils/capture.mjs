@@ -34,6 +34,8 @@ const asked = options.km?.split(',').map(Number);
 if (asked && !(asked.every(km => km >= 0) && options.page === 'mesure')) throw new Error('--km wants kilometres such as 19.8,92, and --page mesure');
 const line = lineAsked(options.ligne ?? null);
 if (options.ligne !== undefined && options.ligne !== line) throw new Error('--ligne wants the name of a line such as chartres-paris');
+if (options.ligne !== undefined && (options.page === 'demo' || options.parcours)) throw new Error('--page demo and --parcours only know lyon-valensole: not with --ligne');
+if (options.page === 'mesure' && line !== 'lyon-valensole' && !every && !asked && !options['perte-gpu'] && !options.veille && !options.webgpu) throw new Error('--page mesure measures the end of lyon-valensole: --ligne wants --km or --tous-les with it');
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
