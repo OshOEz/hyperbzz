@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +20,10 @@ import { createWorld } from './world.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'hyperbzz-admin-'));
 after(() => rmSync(root, { recursive: true }));
+mkdirSync(join(root, 'dist/assets'), { recursive: true });
+copyFileSync(join(import.meta.dirname, '../moteur/admin.html'), join(root, 'dist/admin.html'));
+const FILES = ['/admin.html', '/assets/admin-CWbcUlUq.js', '/assets/admin-CYGnDi6W.css']; // as vite names them
+for (const file of FILES.slice(1)) writeFileSync(join(root, 'dist', file), '/* the panel */');
 const KEY = randomBytes(24).toString('hex'), PEPPER = randomBytes(24).toString('hex'); // drawn at each run: none is written anywhere
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
@@ -35,7 +39,7 @@ async function setup({ key = KEY, front = '' } = {}) {
   const store = openStore(':memory:'), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
   const world = createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line });
   const admin = createAdmin({ key, now, store, world, line, copies: folder, build: '20260621-075200-abc1234' });
-  const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(import.meta.dirname, '../moteur') }) }).listen(0, '127.0.0.1');
+  const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -52,14 +56,18 @@ const ROUTES = ['GET /api/admin/report', 'POST /api/admin/session', 'POST /api/a
 
 test('off, or with a key that is too short, the panel is an address like any other that does not exist', async () => {
   for (const key of ['', 'x'.repeat(23)]) {
-    const { call } = await setup({ key }), unknown = await call('GET /api/nothing');
-    for (const route of [...ROUTES, 'GET /admin.html', 'GET /admin.html?a=1', 'HEAD /admin.html']) {
-      const { status, text, set, headers } = await call(route, route.startsWith('POST') ? { key } : undefined);
-      assert.deepEqual([status, text, set, headers.get('cache-control')], [404, route.startsWith('HEAD') ? '' : unknown.text, null, 'no-store'], route);
+    const { call } = await setup({ key }), all = async (route: string) => {
+      const { status, text, headers } = await call(route, route.startsWith('POST') ? { key } : undefined), { date, ...told } = Object.fromEntries(headers);
+      return { status, text, told };
+    };
+    for (const route of [...ROUTES, ...FILES.flatMap(file => [`GET ${file}`, `GET ${file}?a=1`, `HEAD ${file}`, `POST ${file}`])]) {
+      const answer = await all(route);
+      assert.deepEqual(answer, await all(`${route.split(' ')[0]} /nothing.html`), route); // to the last header: nothing says that it is there
+      assert.equal(answer.status, 404);
     }
   }
   const { call } = await setup(), page = await call('GET /admin.html');
-  assert.equal(page.status, 200);
+  assert.deepEqual([page.status, (await call(`GET ${FILES[1]}`)).status], [200, 200]);
   assert.match(page.text, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(String(page.headers.get('content-security-policy')), /unsafe/);
 });

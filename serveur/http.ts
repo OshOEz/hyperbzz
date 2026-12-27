@@ -81,6 +81,8 @@ function fromHere({ headers: { origin = '', host } }: IncomingMessage): void {
   if (!URL.canParse(origin) || new URL(origin).host !== host) throw new Refused(403, 'bad-origin');
 }
 
+const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its files as vite names them
+
 type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
 /**
  * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
@@ -152,7 +154,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
     try {
-      const file = handle || (path === '/admin.html' && !admin) ? null : await site?.(request);
+      const file = handle ? null : await (!admin && PANEL.test(path!) ? null : site?.(request)); // waits in every case: an answer that leaves at once has other headers, and would say that the panel is there
       if (file) { response.writeHead(file.status, file.headers).end(file.body); return; }
       if (!handle) throw new Refused(404, 'not-found');
       answer = await handle(request);
