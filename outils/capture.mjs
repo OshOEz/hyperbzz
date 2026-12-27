@@ -12,13 +12,16 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { lineAsked } from '../commun/line.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string', default: 'lyon-valensole' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
 if (asked && !(asked.every(km => km >= 0) && options.page === 'mesure')) throw new Error('--km wants kilometres such as 19.8,92, and --page mesure');
+const line = lineAsked(options.ligne ?? null);
+if (options.ligne !== undefined && options.ligne !== line) throw new Error('--ligne wants the name of a line such as chartres-paris');
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
@@ -62,7 +65,7 @@ async function open(screen, at) {
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
-  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ligne: options.ligne, ...at })}`}`);
+  await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ...(options.ligne && { ligne: options.ligne }), ...at })}`}`);
   await ready(page);
   return page;
 }
@@ -118,7 +121,7 @@ if (options['perte-gpu']) {
   if (await warning.isVisible()) problems.push('the wake lock is granted, and the page still asks for it');
   console.log(`veille: ${flown.toFixed(1)} km around the sleep |`, (await page.locator('#bench').innerText()).replace(/\s*\n\s*/g, ' | '));
 } else if (every || asked) {
-  const { length } = JSON.parse(readFileSync(path(`../referentiel/lignes/${options.ligne}/ligne.json`), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
+  const { length } = JSON.parse(readFileSync(path(`../referentiel/lignes/${line}/ligne.json`), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
   const seen = async (page, name) => {
     await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => problems.push(`${name}: nothing was measured`));
@@ -131,7 +134,7 @@ if (options['perte-gpu']) {
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
     console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
   };
-  const stops = asked ?? Array.from({ length: Math.ceil((length / 1000 - 1) / every) }, (_, i) => i * every), prefix = options.ligne === 'lyon-valensole' ? 'ligne' : `reseau-${options.ligne}`;
+  const stops = asked ?? Array.from({ length: Math.ceil((length / 1000 - 1) / every) }, (_, i) => i * every), prefix = line === 'lyon-valensole' ? 'ligne' : `reseau-${line}`;
   for (const screen of asked ? ['bureau'] : Object.keys(SCREENS)) {
     let page; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
     for (const km of stops) {
