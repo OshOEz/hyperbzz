@@ -53,8 +53,9 @@ function bestOf(slot: ChosenMoment[]): ChosenMoment {
 }
 
 /**
- * In flight order. The landing never gives way, then the wake-up, then two finds or fights at most, which take the peak and sky slots.
- * The other slots are placed from the best noted to the least, each with its best moment far enough from those already placed.
+ * In flight order. The landing never gives way, then the wake-up. A find always has its place, however near another moment: past five
+ * moments, the earliest finds stay. Then the fights, as long as they and the finds are two at most. Together they take the peak slot, then
+ * the sky and the place. The other slots are placed from the best noted to the least, each with its best moment far enough from those already placed.
  * Ties: between slots peak, sky, place, highest, middle; within a slot the first in flight. Places of equal note: the rarest kind
  * among those far enough, then the biggest, then the first in flight, then the order of `places`.
  */
@@ -67,9 +68,10 @@ export function chooseMoments({ line, samples, places, finds, fights, past }: St
   const chosen = [moment(last, 'landing', 10)];
   const isFree = (m: Sample) => chosen.every(c => Math.abs(c.s - m.s) >= APART && Math.abs(c.t - m.t) >= APART_TIME);
   if (isFree(first)) chosen.push(moment(first, 'wake', 10));
-  const done = [...finds.map(x => moment(x, 'find', 10)), ...fights.map(x => moment(x, 'fight', 10))].sort((a, b) => a.t - b.t);
-  let taken = 0;
-  for (const deed of done) if (taken < 2 && isFree(deed)) { chosen.push(deed); taken++; }
+  const kept = finds.toSorted((a, b) => a.t - b.t).slice(0, 5 - chosen.length).map(x => moment(x, 'find', 10));
+  chosen.push(...kept);
+  let taken = kept.length;
+  for (const fight of fights.toSorted((a, b) => a.t - b.t).map(x => moment(x, 'fight', 10))) if (taken < 2 && isFree(fight)) { chosen.push(fight); taken++; }
 
   // Each slot lists its moments, the best first. `sort` is stable: equals stay in flight order.
   const peaks = samples.filter(x => x.speed > FLAT_SPEED).sort((a, b) => b.speed - a.speed)
@@ -86,7 +88,7 @@ export function chooseMoments({ line, samples, places, finds, fights, past }: St
   const highest = samples.toSorted((a, b) => height(b) - height(a)).map(x => moment(x, 'highest', 0));
   const middles = samples.toSorted((a, b) => Math.abs(a.s - middle) - Math.abs(b.s - middle)).map(x => moment(x, 'middle', 0));
 
-  const slots = [...[peaks, skies].slice(taken), seen], flat = slots.filter(slot => !slot.length).length;
+  const slots = [peaks, skies, seen].slice(taken), flat = slots.filter(slot => !slot.length).length;
   // Flat is judged on the whole day: a slot whose moments are all too near those placed stays empty, without a fallback.
   let left = [...slots, ...[highest, middles].slice(0, flat)];
   while ((left = left.map(slot => slot.filter(isFree)).filter(slot => slot.length)).length) {
@@ -94,5 +96,6 @@ export function chooseMoments({ line, samples, places, finds, fights, past }: St
     chosen.push(best);
     left = left.filter(slot => !slot.includes(best));
   }
-  return chosen.sort((a, b) => a.t - b.t);
+  const [landing, ...others] = chosen;
+  return [...others.sort((a, b) => a.t - b.t), landing]; // the last, even after a find of the same instant
 }

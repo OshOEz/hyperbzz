@@ -72,11 +72,12 @@ test('30 km/h is still flat, a little more is not', () => {
   assert.ok(slots(day({ speed: () => 30.1 })).includes('peak'));
 });
 
-test('never two within 10 km or 20 minutes', () => {
+test('never two within 10 km or 20 minutes, except around a find, which always has its place', () => {
   for (const stage of randomDays(500)) {
     const before = structuredClone([stage.samples, stage.finds]), chosen = chooseMoments(stage);
     assert.ok(chosen.length >= 1 && chosen.length <= 5);
-    for (const [a, b] of pairs(chosen)) assert.ok(Math.abs(a.s - b.s) >= 10_000 && Math.abs(a.t - b.t) >= 20 * MINUTE);
+    assert.deepEqual(chosen.filter(m => m.slot === 'find').map(m => m.t), stage.finds.map(x => x.t)); // three at most, in flight order
+    for (const [a, b] of pairs(chosen.filter(m => m.slot !== 'find'))) assert.ok(Math.abs(a.s - b.s) >= 10_000 && Math.abs(a.t - b.t) >= 20 * MINUTE);
     assert.deepEqual(chosen, chosen.toSorted((a, b) => a.t - b.t));
     assert.deepEqual([chosen.at(-1)!.slot, chosen.at(-1)!.t], ['landing', stage.samples.at(-1)!.t]);
     assert.ok(chosen.every(m => m.note >= 0 && m.note <= 10 && Number.isInteger(m.t)));
@@ -161,23 +162,29 @@ test('fewer than 240 hours: the share is taken over those there are, and none sa
   assert.deepEqual(slots(day({ sky: () => RAIN, past: () => [] })), slots(flatDay));
 });
 
-test('a find takes the peak slot, then the sky slot', () => {
+test('a find takes the peak slot, then the sky slot, then the place', () => {
   const oneFind = { ...fullDay, finds: findAt(60) }, twoFinds = { ...fullDay, finds: findAt(60, 360) };
   assert.deepEqual(slots(oneFind).sort(), ['find', 'landing', 'place', 'sky', 'wake']);
   assert.deepEqual(slots(twoFinds).sort(), ['find', 'find', 'landing', 'place', 'wake']);
-  assert.deepEqual(slots({ ...fullDay, finds: findAt(60, 180, 360) }), ['wake', 'find', 'find', 'place', 'landing']); // a third one waits in the logbook
+  assert.deepEqual(slots({ ...fullDay, finds: findAt(60, 180, 360) }), ['wake', 'find', 'find', 'find', 'landing']); // then the one of the place
 });
-test('a fight takes the same slots as a find, and the two share them in flight order', () => {
+test('a fight takes the same slots, once the finds have theirs, and keeps its distance', () => {
   assert.deepEqual(slots({ ...fullDay, fights: findAt(60) }).sort(), ['fight', 'landing', 'place', 'sky', 'wake']);
-  assert.deepEqual(slots({ ...fullDay, fights: findAt(180), finds: findAt(60, 360) }), ['wake', 'find', 'fight', 'place', 'landing']);
+  assert.deepEqual(slots({ ...fullDay, fights: findAt(180), finds: findAt(360) }), ['wake', 'fight', 'find', 'place', 'landing']);
+  assert.deepEqual(slots({ ...fullDay, fights: findAt(180), finds: findAt(60, 360) }), ['wake', 'find', 'find', 'place', 'landing']);
+  assert.ok(!slots({ ...fullDay, fights: findAt(10) }).includes('fight') && !slots({ ...fullDay, fights: findAt(185), finds: findAt(180) }).includes('fight'));
 });
 test('a find comes before a place as well noted', () => {
   const chosen = chooseMoments({ ...fullDay, finds: findAt(430) }); // 4 km before the big town
   assert.deepEqual(chosen.map(m => m.slot), ['wake', 'sky', 'find', 'landing']);
 });
-test('a find too near the wake-up or another find leaves the slot to the next', () => {
-  assert.deepEqual(slots({ ...fullDay, finds: findAt(10) }), slots(fullDay));
-  assert.deepEqual(chooseMoments({ ...fullDay, finds: findAt(60, 65, 360) }).filter(m => m.slot === 'find').map(m => (m.t - T0) / MINUTE), [60, 360]);
+test('a find has its place however near the wake-up, the landing or another find it is', () => {
+  const near = { ...fullDay.samples[0], t: T0 + 2 * MINUTE, s: 833 }, found = (...finds: Sample[]) => chooseMoments({ ...fullDay, finds }).map(m => [m.slot, (m.t - T0) / MINUTE]);
+  assert.deepEqual(found(near).slice(0, 2), [['wake', 0], ['find', 2]]);
+  assert.deepEqual(found(...findAt(475)).slice(-2), [['find', 475], ['landing', 480]]);
+  assert.deepEqual(found(...findAt(480)).slice(-2), [['find', 480], ['landing', 480]]); // the landing stays the last
+  assert.deepEqual(found(...findAt(60, 65)).filter(([slot]) => slot === 'find'), [['find', 60], ['find', 65]]);
+  assert.deepEqual(found(near, ...findAt(60, 65, 360)), [['wake', 0], ['find', 2], ['find', 60], ['find', 65], ['landing', 480]]); // five at most: the earliest
 });
 
 test('a place is seen between two samples, and says its name or its commune', () => {

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
+import { FRESH } from '../commun/draws.ts';
 import type { Flight, Sample } from '../commun/flight.ts';
 import { CALM } from '../commun/weather.ts';
 import { DatabaseSync, VERSIONS, openStore } from './store.ts';
@@ -21,7 +22,7 @@ test('a hive is found by its hash, with its first bee', () => {
   assert.equal(store.hiveOf('other'), undefined);
   const { id, ...bee } = store.bee(hive);
   assert.equal(typeof id, 'number');
-  assert.deepEqual(bee, { pseudo: 'Miellette', sister: 1, lineVersion: 3, flight: newborn });
+  assert.deepEqual(bee, { pseudo: 'Miellette', sister: 1, lineVersion: 3, flight: newborn, outfit: [], draws: FRESH });
   assert.throws(() => store.addHive('hash', 'Autre', 3, newborn));
   assert.throws(() => store.bee(hive + 1), /no hive/);
 });
