@@ -191,8 +191,10 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
 carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
-translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
-deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
+disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Malle » est dans les deux vues. La
+mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
+lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|
@@ -220,6 +222,39 @@ tableau de vol en ajoute une. Une ligne qui traverse un nouveau département dem
 (`department.<code>`), et un test le vérifie.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
+
+### Tourner autour d'elle
+
+Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en haut à droite, la ramène.
+
+- **Pourquoi le geste manquait** : il n'a jamais été dans le jeu. Les essais (rendu E1, assemblage, bêta semi-réaliste) l'avaient. Le lot 4 a
+  réécrit leur `bindTouch` dans `moteur/src/touch.ts` (commit `713fe01`) avec le seul toucher sur un arbre, que le plan demandait ; ni le
+  plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
+- **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
+  bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
+- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. La Malle ouverte ne la suit pas,
+  puis la rend.
+- **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
+  coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
+  lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
+- **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
+  règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
+- **En vol libre**, le doigt pilote : ni rotation, ni bouton, et y entrer recentre la vue.
+- **Sans zoom** : les essais en avaient un, à deux doigts et à la molette. Il n'a pas été demandé.
+- **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
+  montre l'attente à Lyon, avant le premier départ.
+- **Il manque** un moyen de tourner la vue au clavier : seul « Recentrer » s'y atteint.
+- **Le budget** (450 000 triangles, 150 appels), calculé sans rien dessiner par `node outils/budget-tour.mjs`, un lieu tous les 250 m sur toute la ligne,
+  48 vues tournées par lieu, carreaux posés. Tourner ne fait guère monter le pire, déjà atteint devant elle, mais dépasse en bien plus
+  de lieux ; rien n'est changé pour l'instant. Les tests du budget ne regardent que la vue habituelle.
+
+  | Sur 1 272 lieux | Au-dessus, vue habituelle | Au-dessus, une vue tournée au moins | Au pire, habituelle | Au pire, tournée |
+  | --- | --- | --- | --- | --- |
+  | Téléphone droit | 54 | 212 | 713 102 et 148 | 713 502 et 155 |
+  | Téléphone couché | 401 | 990 | 997 689 et 203 | 998 009 et 206 |
+  | Ordinateur | 399 | 991 | 997 689 et 203 | 997 689 et 206 |
+
+- **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
 
 ### Le serveur
 
@@ -397,7 +432,6 @@ Choix de l'agent, à corriger au besoin :
 - le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
   de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
 - la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
-- faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
 
 **Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
 Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :

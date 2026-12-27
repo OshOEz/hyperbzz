@@ -477,7 +477,7 @@ Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'ag
 | Emissive | L'objet posé au bord du chemin luit ; sans bloom, d'après le plan |
 | Particle system sur la carte graphique | Son anneau : vingt-huit étincelles et un halo, tournés vers l'œil (billboard), visibles à travers les feuilles |
 | Screen-space constant size | L'anneau s'élargit avec la distance : jamais moins de 56 pixels à l'écran, pour un doigt |
-| Orbit camera | La vue tourne autour d'elle et se penche pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
+| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
 | Bone attachment | Chaque accessoire est accroché à un os : il suit la tête, la main ou le pied sans skinning |
 | Raycasting | Les points d'accroche se trouvent sur la surface du modèle, au chargement, par les règles de l'atelier E6 |
 

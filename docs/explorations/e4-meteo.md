@@ -412,6 +412,7 @@ les fichiers de traduction :
 
 - **Dans le jeu** : un petit lien « Météo : Open-Meteo.com » dans le panneau qui affiche la météo,
   et dans le journal de bord. Une page de crédits seule ne suffirait pas à la règle du « à côté ».
+  **Écarté par OshOEz le 2026-12-27** : la mention est dans la page de crédits seulement.
 - **Relevés de Météo-France** (scénarios) : citer « Météo-France » et la date de mise à jour.
   Vérifié : https://github.com/etalab/licence-ouverte/blob/master/LO.md
 - **Secours** : « Based on data from MET Norway », avec un lien.
