@@ -11,10 +11,10 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, le jeu tourne en production avec Coolify. Le code des lots 1 à 10 et du lot 12 est réuni sur `dev` (PR #5 et #8, fusionnées). Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur tient dans les villes, par le calcul (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, et le jeu tourne en production avec Coolify. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et le Sac à dos) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et le Sac à dos », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur tient dans toutes les vues comptées (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
-| 8. Mode bêta semi-réaliste | **Commencé le 2026-12-27**, à la demande d'OshOEz : une première version derrière un interrupteur, sur `feat/realiste` (« Le mode réaliste (bêta) », plus bas). Le reste vient toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
+| 8. Mode bêta semi-réaliste | **Commencé le 2026-12-27**, à la demande d'OshOEz : une première version derrière un interrupteur, sur `feat/realiste`, renommée « Texture » le même jour et devenue le rendu par défaut, Poly restant dans « Paramètres » (« Les modes Texture et Poly », plus bas). Le reste vient toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
@@ -213,9 +213,9 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 ### Les deux vues et le tableau de vol
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
-carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube » y montre la paroi
 translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
-disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Malle » est dans les deux vues. La
+disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Sac à dos » est dans les deux vues. La
 mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
 lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
@@ -240,6 +240,18 @@ Choix de l'agent, à corriger au besoin :
 - Gentium Book Plus n'est là qu'en italique gras (367 Ko) : son nom est réservé, donc on ne peut pas l'alléger sans le renommer ;
 - si le système demande moins d'animations, les anneaux ne défilent pas.
 
+**La rangée des boutons.** OshOEz, le 2026-12-27 : « il faut une cohérence entre la position du bouton vision et mode tableau de vol (malle aussi) », « Au lieu
+de malle on met un sac a dos (icone ou image) et on renomme ». De droite à gauche : le bouton de la vue, puis le sac, au même rectangle dans les deux vues ;
+puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, « Tube » sur le paysage. `node outils/capture.mjs --page rangee` lit les
+rectangles sur dix tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
+recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
+
+- le bouton de la vue a la largeur de « Tableau de vol » dans les deux vues ; sur un téléphone, le sac est une icône seule, avec son nom pour un lecteur d'écran ;
+- **un écart à « une seule rangée »** : jusqu'à 400 px de large, et sur un téléphone couché, « Plateau », une fois ouvert, monte d'une ligne avec « Crédits ». À
+  390 px il manque 8 px pour six boutons de 44 px. La rangée du bas ne bouge pas ;
+- sur un ordinateur, la rangée est en bas à droite de l'écran, sur l'image, et non plus sur la carte : c'est le prix du même endroit dans les deux vues ;
+- « Sac à dos » et l'accessoire « Sac à dos de randonnée » se rencontrent sur le tampon et dans le panneau du sac. Le code dit toujours `trunk`.
+
 À l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
 tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
 (`department.<code>`), et un test le vérifie.
@@ -255,18 +267,24 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
 - **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
   bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
-- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. La Malle ouverte ne la suit pas,
+- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Le Sac à dos ouvert ne la suit pas,
   puis la rend.
 - **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
   coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
-- **En vol libre**, le doigt pilote : ni rotation, ni bouton, et y entrer recentre la vue.
-- **Sans zoom** : les essais en avaient un, à deux doigts et à la molette. Il n'a pas été demandé.
+- **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
+  vient alors en bas à droite, parce que le bandeau occupe le haut.
+- **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
+  même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
+- **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
+  jamais sous 4,4 m quand elle se repose sur la terrasse, même un instant, et la vue y reste quand elle repart. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
+- **Le budget aux bornes**, compté le 2026-12-27 sur toute la ligne, avant l'arrivée du lot « villes » et donc à refaire après lui : il était déjà dépassé sans zoom. À 9 m,
+  le pire cas passe de 713 102 à 692 792 triangles debout et de 997 689 à 1 009 039 sur ordinateur ; à 2,6 m, rien ne change.
 - **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
   montre l'attente à Lyon, avant le premier départ.
-- **Il manque** un moyen de tourner la vue au clavier : seul « Recentrer » s'y atteint.
+- **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
 - **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 100 m et 48 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
   l'heure la plus lourde : au pire 443 939 et 146 sur ordinateur, 366 000 et 128 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
   `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde les lieux les plus serrés.
@@ -541,11 +559,11 @@ Choix de l'agent, à corriger au besoin :
 Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
 compte de la vitesse de l'abeille.
 
-### Les objets au bord du chemin et la Malle
+### Les objets au bord du chemin et le Sac à dos
 
 Depuis le lot 13, quand le joueur regarde et qu'elle vole, un objet luit parfois au bord du chemin. Le bouton du moment le signale ; dans le
 paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'affiche (« Trouvé à Montélimar, le 3 mai, sous la pluie »), et
-« La Malle » l'habille.
+« Le Sac à dos » l'habille.
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours objet`. En vrai, le premier objet arrive une vingtaine de secondes à
   trois minutes après le premier départ, puis le temps d'atteindre un emplacement.
@@ -562,7 +580,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 | `moteur/src/presence.ts` | Le signal du joueur, une fois par minute |
 | `moteur/src/scene/find.ts` | L'objet, sa lueur et son anneau |
 | `moteur/src/bee/gear.ts`, `anchors.json` | Ce qu'elle porte : points d'accroche et réglages repris de l'atelier E6 |
-| `moteur/src/ui/trunk.ts` | La Malle, les silhouettes, le tampon |
+| `moteur/src/ui/trunk.ts` | Le Sac à dos, les silhouettes, le tampon |
 
 **P3, choix de l'agent, à confirmer par OshOEz** : les 20 accessoires du lot 1 sont donnés, et les 5 pilotes du lot 0 sont à trouver
 (canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
@@ -600,7 +618,7 @@ Autres choix de l'agent, à corriger au besoin :
 - le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, celui de la main gauche sur la terrasse, où la table est de
   ce côté, et la planche quand elle se repose ;
 - une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
-- Malle ouverte, elle montre son visage au-dessus de la feuille ;
+- Sac à dos ouvert, elle montre son visage au-dessus de la feuille ;
 - au plateau, elle garde sa tenue ; pendant ce vol, le signal du joueur s'arrête, et rien n'apparaît sur le chemin de la sœur qui voyage : il ne le verrait
   pas ;
 - les 175 objets sans modèle ont une silhouette par famille, sans nom ; les 5 pilotes aussi, tant qu'ils ne sont pas trouvés.
@@ -632,7 +650,7 @@ Limites connues :
 | `--pres` | Cadre sur ce qu'elle porte |
 | `--tenue acc-bob+acc-echarpe` | Une tenue au choix, à répéter pour en avoir plusieurs |
 | `--pose virage` | `croisiere`, `aile-haut`, `aile-bas`, `virage`, `virage-droite`, `surplace`, `cafe`, `cafe-bu`, `sommeil` |
-| `--angle face` | `jeu`, `malle`, `face`, `dos`, `gauche`, `droite`, `dessus` |
+| `--angle face` | `jeu`, `sac`, `face`, `dos`, `gauche`, `droite`, `dessus` |
 | `--vers apres` | Un sous-dossier, pour comparer avant et après |
 
 `moteur/src/bee/fit.test.ts` garde le résultat sans navigateur : chaque accessoire la touche sans s'y enfoncer, les chaussures cachent les pieds, la doudoune
@@ -690,9 +708,9 @@ Choix de l'agent, à corriger au besoin :
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
   d'animations » n'a donc rien à changer ;
 - arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
-- un glissé qui part de la petite carte ne tourne pas la vue ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand la Malle
+- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand le Sac à dos
   s'ouvre, comme lui : elle couperait le chapeau ;
-- une bascule vers « Réaliste (bêta) » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
+- un changement de rendu dans « Paramètres » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
 - ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
 
 Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
@@ -762,29 +780,43 @@ recommandation :
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
 
-### Le mode réaliste (bêta)
+### Les modes Texture et Poly
 
-Demande d'OshOEz, le 2026-12-27 : « Tu me met un toggle pour activer le bêta mode réaliste ? » C'est fait, dans une première version : un
-interrupteur « Réaliste (bêta) », **éteint par défaut**. Tant qu'il est éteint, le jeu ne charge, ne compile et ne calcule rien de plus.
+Deux demandes d'OshOEz, le 2026-12-27. D'abord : « Tu me met un toggle pour activer le bêta mode réaliste ? » Puis, une fois vu : « Le mode réaliste est
+par défaut et si le frame rate est instable ou trop bas ca propose de passer en mode Poly », « On renome realiste en mode Texture », « le switch est
+dans les paramètres et pas sur la page ». Le jeu s'ouvre donc en **Texture** ; **Poly**, les facettes, est le mode léger. En Poly, le jeu ne charge, ne
+compile et ne calcule rien de Texture.
 
-- **Où** : dans la rangée du vol, en mode vision, à côté de « Tube », et dans le panneau du vol libre. Le choix est retenu sur l'appareil.
-- **Forcer un rendu, le temps d'une visite** : `?rendu=realiste` ou `?rendu=facettes`, avec toutes les adresses. Le choix retenu ne change pas ;
-  toucher l'interrupteur l'emporte sur l'adresse.
+- **Changer de mode** : « Paramètres », puis « Affichage ». Le choix est retenu sur l'appareil. Qui avait allumé la bêta reste en Texture ; qui l'avait
+  allumée puis éteinte reste en Poly (choix de l'agent : la clé de stockage garde son ancien nom, `hyperbzz.realistic`, pour lire ces choix).
+- **« Paramètres »** s'ouvre par un engrenage, sur le tableau de vol et dans le panneau du vol libre. La place de l'engrenage est un choix de l'agent :
+  jamais sur la vue paysage, à la suite de « pas sur la page » ; dans le vol libre, juste après « Rentrer », où rien ne le déplace.
+- **Le filet vers Poly** (choix de l'agent) : si le décor ne s'ouvre pas en Texture (une erreur, un programme que la carte graphique refuse, la carte perdue
+  avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly, et le dit quand Poly est là ; si Poly échoue aussi, il ne dit que l'échec. Rien n'est retenu : la visite suivante
+  réessaie Texture. L'avis attend qu'un panneau ouvert se ferme, comme la proposition de Poly : dessous, personne ne l'entendrait. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
+- **La veille des images** : elle propose Poly, elle ne bascule jamais seule. La demande est d'OshOEz, les seuils sont un choix de l'agent : des fenêtres de
+  5 s ; trop bas, la médiane sous 24 images par seconde ; instable, plus de 20 % des images au-delà de 50 ms ; deux fenêtres de suite font une proposition,
+  une seule par visite. « Garder Texture » est retenu : plus jamais proposé sur cet appareil. Elle se tait hors du paysage, quand la page est cachée et
+  pendant qu'un carreau charge : un appareil qui charge sans cesse pourrait ne jamais recevoir la proposition.
+- **Forcer un rendu, le temps d'une visite** : `?rendu=texture` ou `?rendu=poly`, avec toutes les adresses. Ni filet minuté, ni proposition dans ce cas.
+  Le choix retenu ne change pas ; choisir dans « Paramètres » l'emporte sur l'adresse.
 - **La bascule rouvre le moteur**, comme après la perte de la carte graphique : même moment du vol, avis « Le décor se charge… », et un seul des
-  deux rendus est compilé.
-- **En planche** : `npm run build && node outils/capture.mjs --rendu paires` prend quatre lieux dans les deux rendus. `--rendu realiste` ouvre
-  n'importe quelle autre capture en réaliste.
+  deux rendus est compilé. Le panneau reste ouvert pendant ce temps.
+- **En images** : `npm run build && node outils/capture.mjs --parcours reglages` joue Paramètres, les deux rendus, le sac, le zoom, la proposition et le
+  filet. `--rendu paires` prend quatre lieux dans les deux rendus. `--rendu poly` ouvre n'importe quelle autre capture en Poly.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `moteur/src/look.ts`, `ui/look.ts` | Le choix, puis l'interrupteur |
-| `moteur/src/scene/surfaces.ts` | Les surfaces réalistes, toutes calculées par le code : ni image, ni modèle, rien à ajouter à `SOURCES.md` |
-| `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en réaliste, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
+| `moteur/src/look.ts` | Le choix, ce qui est retenu, ce que l'adresse force |
+| `moteur/src/ui/settings.ts`, `ui/notice.ts` | L'engrenage et son panneau ; l'avis d'une ligne ou deux |
+| `moteur/src/opening.ts`, `frames.ts` | Le filet ; la veille des images et ses seuils |
+| `moteur/src/scene/surfaces.ts` | Les surfaces de Texture, toutes calculées par le code : ni image, ni modèle, rien à ajouter à `SOURCES.md` |
+| `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en Texture, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
 
 **Ce que fait cette version** : herbe et terre sur le sol, fleurs sur les rangs, feuillage sur les couronnes, tuiles, enduit, volets et croisées
-sur les maisons, lit de rivière. Les maillages sont ceux des facettes : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
+sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
 
-**Ce qu'elle ne fait pas** : les formes restent celles des facettes. De près, un arbre a une silhouette anguleuse et un rang se découpe en
+**Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
 **La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 443 939 triangles sur 450 000 et 146 appels sur
@@ -796,27 +828,27 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
-**À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image avec le rendu allumé, puis éteint, au même endroit
-(`?page=mesure&depart=4500&rendu=realiste`, puis `&rendu=facettes`), et la durée d'une bascule.
+**À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
+(`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
 
 **Question pour OshOEz** : est-ce le rendu voulu, ou faut-il les touffes et les arbres à feuilles ? Ils demandent un budget de triangles et
 d'appels plus haut pour ce mode.
 
 **Vu sur ordinateur**, dans un Chromium en rendu logiciel, WebGL 2, donc pas la cadence d'un téléphone :
 
-- éteint, l'image est identique à celle d'avant, octet pour octet, à trois lieux sur trois (lavande, forêt, vallée) ;
-- allumé, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
+- en Poly, l'image est identique à celle d'avant Texture, octet pour octet, à trois lieux sur trois (lavande, forêt, vallée) ;
+- en Texture, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
 - une bascule rend l'image en 5 à 8 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
-- **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain. Les arbres
-  proches, passés de 200 à 86 triangles, ont une silhouette plus anguleuse, et ce rendu le montre plus que les facettes ;
-- **pas vérifiés** : le temps d'image des deux rendus, un moment rejoué en réaliste, et WebGPU.
+- **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain, qui gardent leurs toits en pente et leurs
+  fenêtres. Dans les carreaux lourds, un arbre proche n'a qu'une couronne ronde (« La ligne entière », « Ce qui se voit encore ») ;
+- un moment rejoué rend l'image du direct dans les deux rendus (`--parcours soir`) ; le filet a été vu avec une carte qui refuse tout programme ;
+- **pas vérifiés** : le temps d'image des deux rendus et les seuils de la veille sur un vrai appareil, le filet en WebGPU, et Texture sur une vraie carte en WebGPU.
 
 Choix de l'agent, à corriger au besoin :
 
-- les couleurs sont un peu moins vives qu'en facettes, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
-- à 390 px, la rangée du mode vision passe sur deux lignes, sans réduire les boutons, qui gardent 44 px ; ce qui est entre eux laisse passer le doigt ;
-- l'interrupteur n'est pas dans la vue tunnel, où il n'y a pas de paysage.
+- les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
+- le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
 ### Les essais
 

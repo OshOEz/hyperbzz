@@ -1,4 +1,4 @@
-// The trunk of the hive (rules, section 9): what she can wear, what is still to be found, and the stamp of a find. The shapes are original drawings, made by code.
+// The trunk of the hive (rules, section 9), « Le Sac à dos » for the player since 2026-12-27: what she can wear, what is still to be found, and the stamp of a find. The shapes are original drawings, made by code.
 import type { Accessory, Find } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };

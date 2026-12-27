@@ -21,20 +21,24 @@ export function startOf(plateau: Plateau, ahead = 0): PilotState {
   return createPilot(x - plateau.x + Math.sin(yaw) * ahead, z, plateau.y - y + Math.cos(yaw) * ahead, yaw);
 }
 
-/** Fingers that land on the picture, not on a button. Listens to the page: the canvas is replaced when the graphics card is lost. */
+/** Fingers that land on the picture, not on a button. Two of them zoom (touch.ts): they fly her no more, until both have gone. Listens to the page: the canvas is replaced when the graphics card is lost. */
 function bindFingers(controls: () => Controls | null, landed: () => void): void {
+  const down = new Set<number>();
   const listen = (type: string, act: (controls: Controls, finger: { id: number; x: number; y: number }, event: PointerEvent) => void) => document.addEventListener(type, event => {
     const e = event as PointerEvent, now = controls();
     if (now) act(now, { id: e.pointerId, x: e.clientX, y: e.clientY }, e);
   });
-  listen('pointerdown', (now, finger, { target, button }) => {
+  listen('pointerdown', (now, finger, { target, button, isPrimary }) => {
     if ((target as Element).id !== 'stage' || button) return;
     (target as Element).setPointerCapture?.(finger.id); // a mouse that leaves the window still lets go
+    if (isPrimary) down.clear(); // what the page has not seen lift
+    down.add(finger.id);
+    if (down.size > 1) { for (const id of down) now.cancel({ ...finger, id }); return; }
     now.down(finger); landed();
   });
   listen('pointermove', (now, finger) => now.move(finger));
-  listen('pointerup', (now, finger) => now.up(finger));
-  listen('pointercancel', (now, finger) => now.cancel(finger)); // the phone took the finger away: it gives no place
+  listen('pointerup', (now, finger) => { down.delete(finger.id); now.up(finger); });
+  listen('pointercancel', (now, finger) => { down.delete(finger.id); now.cancel(finger); }); // the phone took the finger away: it gives no place
 }
 
 const ARROWS: Record<string, { turn: number; climb: number }> = { ArrowLeft: { turn: -1, climb: 0 }, ArrowRight: { turn: 1, climb: 0 }, ArrowUp: { turn: 0, climb: 1 }, ArrowDown: { turn: 0, climb: -1 } };

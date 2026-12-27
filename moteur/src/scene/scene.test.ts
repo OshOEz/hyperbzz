@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
-import { Sprite, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { Sprite, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
-import { poseAt } from '../camera.ts';
+import { FARTHEST, origin, poseAt, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
-let scene: GameScene, drawn: Scene, renderer: WebGPURenderer, published = false; // `published`: with its tiles
+let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {
@@ -26,7 +26,7 @@ before(async () => {
     },
     ProgressEvent: class extends Event {},
   });
-  renderer = { shadowMap: {}, compileAsync: async () => {}, render(root: Object3D) { drawn = root as Scene; } } as unknown as WebGPURenderer;
+  renderer = { shadowMap: {}, compileAsync: async () => {}, render(root: Object3D, camera: Camera) { drawn = root as Scene; view = camera; } } as unknown as WebGPURenderer;
   scene = await (await import('./scene.ts')).createScene(renderer, line);
 });
 after(() => scene.dispose());
@@ -59,12 +59,48 @@ test('the fog of a new hour comes with the time between two pictures, and at onc
   assert.ok(0 < first && first < 0.2 * whole && first < later && later < 0.9 * whole, `${first} ${later} ${whole}`);
 });
 
-test('the realistic look draws the same meshes as the facets, triangle for triangle, with no more materials', async t => {
+/** Metres between the view and her. */
+const away = ({ x, y, z }: Pose = poseAt(line, S)) => Math.hypot(view.position.x - (x - origin.x), view.position.y - z, view.position.z - (origin.y - y));
+const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} m, not ${b}`);
+test('the zoom is for the landscape: the tunnel view keeps its own distance, and does not hear it', t => {
+  t.after(() => scene.recentre());
+  show({}, 0, 'tunnel'); scene.zoom(1.5); show({}, 0, 'tunnel'); near(away(), 5.2); assert.equal(scene.turned, false);
+  show({}); scene.zoom(1.5); show({}, 0.02); near(away(), 7.8); assert.equal(scene.turned, true);
+  show({}, 0.02, 'tunnel'); near(away(), 5.2); assert.equal(scene.turned, false); // no way back to press where nothing has moved
+  show({}, 0.02); near(away(), 7.8);
+  show({ dressing: true }, 0.02); near(away(), 5.2); // the open bag shows her from its own place
+  show({}, 0.02); scene.recentre(); show({}, 0.02); near(away(), 5.2); assert.equal(scene.turned, false);
+});
+test('while she waits on the terrace no zoom takes the view through its wall', t => {
+  t.after(() => scene.recentre());
+  show({ rest: 'coffee' }); scene.zoom(0.1); show({ rest: 'coffee' }, 0.02); near(away(), 4.4);
+  show({}, 0.02); near(away(), 4.4); // she leaves, and the view does not come nearer by itself
+  scene.zoom(0.1); show({}, 0.02); assert.ok(away() < 2.7); // in flight it may
+});
+test('nor does it for who takes the motion: the view stops there at once, and she never sits down in front of a nearer one', async t => {
+  const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+  const lively = await (await import('./scene.ts')).createScene(renderer, line).finally(() => Object.assign(globalThis, { matchMedia }));
+  t.after(() => lively.dispose());
+  const show = (rest?: 'coffee') => { lively.show({ s: S, t: T, weather: CALM, rest }, 'vision', 1 / 60); return away(); };
+  show('coffee'); lively.zoom(0.1);
+  for (let i = 0; i < 60; i++) near(show('coffee'), 4.4);
+  show(); lively.zoom(0.1); assert.ok(show() < 2.7);
+  assert.ok(show('coffee') >= 4.4 - 1e-6, 'she lands under a near view');
+});
+test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {
+  const pose = poseAt(line, line.length), free = () => scene.show({ t: T, weather: CALM, pose, hovers: false }, 'tunnel', 0.02);
+  show({}); scene.zoom(1.5); scene.turn(200, 0); free(); near(away(pose), 5.2); assert.equal(scene.turned, false);
+  scene.turn(200, 0); free(); assert.equal(scene.turned, false);
+  scene.zoom(9); free(); near(away(pose), FARTHEST); assert.equal(scene.turned, true);
+  show({}, 0.02); near(away(), 5.2); assert.equal(scene.turned, false);
+});
+
+test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
   /** All that the picture and its shadow map may draw, over the lavender of the plateau and with its real tiles. */
-  const look = async (realistic: boolean) => {
-    const other = await createScene(renderer, line, realistic), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+  const look = async (textured: boolean) => {
+    const other = await createScene(renderer, line, textured), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {
@@ -77,9 +113,9 @@ test('the realistic look draws the same meshes as the facets, triangle for trian
     other.dispose();
     return { triangles, materials: materials.size, meshes: meshes.sort() };
   };
-  const facets = await look(false);
-  assert.ok(facets.triangles > 200_000 && facets.meshes.length > 40, `${facets.triangles} triangles, ${facets.meshes.length} meshes`);
-  assert.deepEqual(await look(true), facets);
+  const poly = await look(false);
+  assert.ok(poly.triangles > 200_000 && poly.meshes.length > 40, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
+  assert.deepEqual(await look(true), poly);
 });
 test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {
   published = true; t.after(() => { published = false; });

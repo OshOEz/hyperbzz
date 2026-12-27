@@ -22,7 +22,7 @@ const field = (code: string): Local['crops'] => [{ code, axis: 0, rings: [[[100,
 const far = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
 
 // Both looks keep the same rules of colour.
-for (const [look, materials] of [['facets', createMaterials()], ['realistic', createMaterials(true)]] as const) {
+for (const [look, materials] of [['Poly', createMaterials()], ['Texture', createMaterials(true)]] as const) {
 test(`${look}: the lavender of Valensole is the same violet every day of the year, and never under the snow`, () => {
   const sheet = new Sheet('sheet', 1000);
   fields(flat, field('LAV'), sheet);
@@ -65,7 +65,7 @@ test(`${look}: the darkest and the lightest grain change neither the violet nor 
       if (what === 'ground') { dark = Math.min(dark, b); light = Math.max(light, b); }
     }
   }
-  if (look === 'realistic') assert.ok(light > 8 * dark, `the grain was hardly met: ${dark} to ${light}`);
+  if (look === 'Texture') assert.ok(light > 8 * dark, `the grain was hardly met: ${dark} to ${light}`);
 });
 
 const tree = (shape: Stand['shape'], x = 500): Stand => ({ shape, x, z: -500, height: 8 });
@@ -104,14 +104,14 @@ test(`${look}: grass pales in winter, it is not a crown: no russet, no bare twig
 });
 }
 
-test('the facets read no picture of the realistic look, which adds one, and no other material', () => {
+test('Poly reads no picture of Texture, which adds one, and no other material', () => {
   const pictures = (materials: object) => new Set(Object.values(materials).flatMap(material => {
     const found: unknown[] = [];
     for (const node of Object.values(material)) (node as Node | null)?.isNode && (node as Node).traverse(inner => { if ((inner as TextureNode).isTextureNode) found.push((inner as TextureNode).value); });
     return found;
-  })).size, plain = createMaterials(), realistic = createMaterials(true);
-  assert.deepEqual([pictures(plain), pictures(realistic)], [1, 2]);
-  assert.deepEqual([Object.keys(plain).length, Object.keys(realistic)], [10, Object.keys(plain)]);
+  })).size, plain = createMaterials(), textured = createMaterials(true);
+  assert.deepEqual([pictures(plain), pictures(textured)], [1, 2]);
+  assert.deepEqual([Object.keys(plain).length, Object.keys(textured)], [10, Object.keys(plain)]);
 });
 
 test('the tiles of a roof stand still: the picture gives its normal with a small error, and a roof may be 1 km from the corner of its tile', () => {

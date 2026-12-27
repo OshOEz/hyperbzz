@@ -20,6 +20,13 @@ export function rebase(x: number, y: number): boolean {
 }
 
 const BACK = 5.2; // metres
+/**
+ * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen; on the lowest ones she
+ * does from the usual place already. Farthest: the line passes
+ * 5.5 m over all that lies within 10 m of it, so at 9 m the view is still clear. The budget of the pictures is exceeded in some towns from 5.2 m already, and by 1 % more at worst from there (outils/budget-tour.mjs).
+ */
+const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
+export const FARTHEST = 9;
 /** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
 export type Stand = { side: number; tilt: number; rate: number };
 /** Along the line: a little to the side. In the free flight: straight behind her, and quicker, or a phone held upright would not show where she goes (E9). */
@@ -44,8 +51,8 @@ export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number
 const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
 /** The view that the player turns around her with a drag. It stays as he left it until it is centred, or until something new has to be seen. `calm`: he asked for less motion, so it comes back at once. */
 export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
-  let held: Aim | undefined, shown: string | undefined;
-  const centre = (cut = calm): void => { if (held && cut) delete camera.userData.aim; held = undefined; };
+  let held: Aim | undefined, back: number | undefined, shown: string | undefined;
+  const centre = (cut = calm): void => { if (held && cut) delete camera.userData.aim; if (back && cut) delete camera.userData.back; held = back = undefined; };
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
@@ -56,6 +63,14 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
       at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(LOWEST - ALONG.tilt, tilt));
       held = { ...at };
     },
+    /** Metres from her, undefined as long as he has not zoomed. Apart from the aim: a view that is only nearer still turns by itself towards what waits by the road. */
+    get back(): number | undefined { return back && Math.max(nearest(camera), back); },
+    get moved(): boolean { return !!(held || back); },
+    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. */
+    zoom(by: number, floor = 0): void {
+      const now: number = camera.userData.back ?? BACK, next = Math.min(FARTHEST, Math.max(nearest(camera), floor, now * by));
+      if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
+    },
     centre,
     /** At each picture, what the view has to show now, if anything: his view gives way when it changes, once, and he may turn it again. */
     shows(what?: string): void { if (what && what !== shown) centre(); shown = what; },
@@ -64,21 +79,22 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
 
 /**
  * Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once.
- * `over`: metres that the view must rise to stay above what stands under it, from the place it takes.
+ * `over`: metres that the view must rise to stay above what stands under it, from the place it takes. `back`: metres from her.
  */
-export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side, tilt, rate } = ALONG, over: (place: Vector3) => number = () => 0, aim = STRAIGHT): void {
+export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side, tilt, rate } = ALONG, over: (place: Vector3) => number = () => 0, aim = STRAIGHT, back = BACK): void {
   // The view takes the heading fully, the pitch and the bank only partly.
   wanted.setFromEuler(euler.set(pose.pitch * 0.35, yawOf(pose), pose.bank * 0.3, 'YXZ'));
   const view: Quaternion = (camera.userData.view ??= wanted.clone());
   if (dt) view.slerp(wanted, 1 - Math.exp(-dt * rate)); else view.copy(wanted);
   const at: Aim = (camera.userData.aim ??= { ...aim }), k = dt ? 1 - Math.exp(-dt * 2) : 1;
   at.turn += (aim.turn - at.turn) * k; at.tilt += (aim.tilt - at.tilt) * k;
+  const far: number = camera.userData.back = (camera.userData.back ??= back) + (back - camera.userData.back) * k;
   const around = side + at.turn, above = tilt + at.tilt, bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-  camera.position.copy(bee).add(offset.set(Math.sin(around) * Math.cos(above), Math.sin(above), Math.cos(around) * Math.cos(above)).multiplyScalar(BACK).applyQuaternion(view));
+  camera.position.copy(bee).add(offset.set(Math.sin(around) * Math.cos(above), Math.sin(above), Math.cos(around) * Math.cos(above)).multiplyScalar(far).applyQuaternion(view));
   const raised: number = camera.userData.raised ?? 0, needed = Math.max(0, over(camera.position));
   camera.position.y += camera.userData.raised = dt ? raised + (needed - raised) * (1 - Math.exp(-dt * 6)) : needed; // a tree that comes under the view does not make it jump
   camera.up.copy(up.copy(UP).applyQuaternion(view));
-  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyAxisAngle(UP, at.turn).applyQuaternion(view))); // she stays at the same place in the picture
+  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).multiplyScalar(far / BACK).applyAxisAngle(UP, at.turn).applyQuaternion(view))); // she stays at the same place in the picture, from near and from afar
 }
 
 const rad = Math.PI / 180;
