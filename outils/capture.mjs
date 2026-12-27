@@ -49,7 +49,7 @@ let expected = false; // true while the browser's own errors are the point of th
 const report = (text) => { if (expected || problems.has(text)) return; problems.add(text); console.error(text); };
 
 /** `at`: `depart`, in metres from the start of the last six kilometres, `km` on the whole line, or 'jeu', the game as a newcomer finds it. */
-async function open(screen, at, trial = options.page) {
+async function open(screen, at, trial = options.page, held = options.page === 'demo') { // `held`: the picture opens with time standing still, see `paused`
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
   page.on('console', async (m) => {
     if (/given up/.test(m.text())) report(`${page.url()}: ${m.text()}`); // a tile given up is only a warning on a phone
@@ -70,13 +70,14 @@ async function open(screen, at, trial = options.page) {
     // `paused` goes on drawing the same instant.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
     let last = 0, before = 0, stood = 0;
+    globalThis.drawn = 0; // pictures: what a slow machine takes longer to reach, but not more of
     globalThis.requestAnimationFrame = (draw) => {
       const id = ++last, serve = (time) => {
         if (globalThis.asleep) return next(serve);
         if (!waiting.delete(id)) return;
         if (globalThis.paused) stood += time - before;
         before = time;
-        draw(time - stood);
+        draw(time - stood); globalThis.drawn++;
         const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       };
       waiting.add(id); next(serve);
@@ -91,7 +92,7 @@ async function open(screen, at, trial = options.page) {
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
   if (options.webgpu) await page.addInitScript(watchWebGPU);
-  if (options.page === 'demo') await page.addInitScript(() => { globalThis.paused = true; });
+  if (held) await page.addInitScript(() => { globalThis.paused = true; });
   const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
   await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(trial && { page: trial }), ...at })}`, site).href);
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
@@ -368,7 +369,7 @@ if (options['perte-gpu']) {
     };
     /** A finger of the phone, from the browser's own door: `type` is touchStart, touchMove, touchEnd or touchCancel. */
     const fingers = async (page) => { const door = await page.context().newCDPSession(page); return (type, x, y) => door.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x, y, id: 1 }] }); };
-    const said = (page, text, timeout = 180_000) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });
+    const said = (page, text) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout: 180_000 }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });
     await birth('Miellette');
     await page.waitForSelector('.number');
     await click('.birth .go:last-of-type');
@@ -433,8 +434,17 @@ if (options['perte-gpu']) {
       if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
       await page.context().close();
     }
-    const edge = await open('telephone', { depart: 2030 }, 'plateau');
-    if (await said(edge, 'elle fait demi-tour', 400_000)) { await edge.waitForTimeout(4000); await shot(edge, 'demi-tour'); await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 200_000 }); await shot(edge, 'demi-tour-fini'); }
+    // The line where she turns back is 2,371 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2350 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
+    await edge.evaluate(() => { globalThis.paused = false; });
+    if (await said(edge, 'elle fait demi-tour')) {
+      const turning = await drawn();
+      await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 60_000 }); // well into the turn, which lasts thirteen
+      await shot(edge, 'demi-tour');
+      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 60_000 }); await shot(edge, 'demi-tour-fini');
+      console.log(`plateau: the U-turn begins ${turning - there} pictures later, and is over ${await drawn() - turning} after that`);
+    }
   } else {
   await birth('Miellette');
   await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue', 5000); // the number comes before the state, and the backdrop then follows the hour of this machine
