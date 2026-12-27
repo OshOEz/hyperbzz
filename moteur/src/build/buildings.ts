@@ -25,14 +25,21 @@ function longAxis(ring: P[]): P {
   return best;
 }
 
+type Building = Local['buildings'][number];
+/** Metres of altitude: the foot of the walls on average and at the lowest, the eave, and the roof over a point: a gable profile, whatever the footprint. `side`: metres from the line under the ridge. */
+export function shapeOf(ground: Ground, { kind, height, rings: [ring] }: Building) {
+  const style = STYLES.find(([test]) => test.test(kind))![1], feet = ring.map(([x, z]) => ground.height(x, z)), low = Math.min(...feet) - 0.6, mean = feet.reduce((a, b) => a + b) / feet.length, eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2);
+  const [ux, uz] = longAxis(ring), across = ([x, z]: P) => z * ux - x * uz, sides = ring.map(across), middle = (Math.min(...sides) + Math.max(...sides)) / 2, half = (Math.max(...sides) - Math.min(...sides)) / 2;
+  const side = (p: P) => across(p) - middle;
+  return { style, low, mean, eave, side, roof: (p: P) => eave + style.pitch * Math.max(0, half - Math.abs(side(p))) };
+}
+
 /** Marks the footprints and raises walls and roofs. `openings`: windows and shutters, drawn by the material from uv. */
 export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, openings: boolean): void {
-  for (const { kind, height, rings } of list) {
-    const [ring] = rings, style = STYLES.find(([test]) => test.test(kind))![1], cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length, heap = sheet.at(cx, cz);
+  for (const building of list) {
+    const { rings } = building, [ring] = rings, { style, low, mean, eave, side, roof } = shapeOf(ground, building), cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length, heap = sheet.at(cx, cz);
     const rnd = mulberry32(Math.round(cx * 2) * 7919 + Math.round(cz * 2)), pick = (colours: string[]) => new Color(colours[Math.floor(rnd() * colours.length)]).multiplyScalar(0.94 + rnd() * 0.12);
-    const wall = pick(style.walls), tiles = pick(style.roof), feet = ring.map(([x, z]) => ground.height(x, z)), low = Math.min(...feet) - 0.6, mean = feet.reduce((a, b) => a + b) / feet.length, eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2);
-    const [ux, uz] = longAxis(ring), side = ([x, z]: P) => z * ux - x * uz, sides = ring.map(side), middle = (Math.min(...sides) + Math.max(...sides)) / 2, half = (Math.max(...sides) - Math.min(...sides)) / 2;
-    const roof = (p: P) => eave + style.pitch * Math.max(0, half - Math.abs(side(p) - middle)); // a gable profile, whatever the footprint
+    const wall = pick(style.walls), tiles = pick(style.roof);
     const point = ([x, z]: P, y: number, c: Color, u = 0, v = -1) => { put(heap, x, y, z, c); if (openings) heap.uv.push(u, v); };
     const storeys = Math.max(1, Math.round((eave - mean) / 2.9)), level = (y: number) => ((y - mean) / (eave - mean)) * storeys;
     for (const r of rings) {
@@ -40,7 +47,7 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
       way.forEach((a, i) => {
         const b = way[(i + 1) % way.length], l = lengthOf([a, b]), n = openings && style.windows && l > 2.6 ? Math.round(l / 3.4) || 1 : 0;
         for (const [p, y, u] of [[a, low, 0], [a, eave, 0], [b, low, n], [b, low, n], [a, eave, 0], [b, eave, n]] as const) point(p, y, wall, u, n ? level(y) : -1);
-        const sa = side(a) - middle, sb = side(b) - middle, k = sa / (sa - sb), stops = sa * sb < 0 ? [a, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], b] : [a, b];
+        const sa = side(a), sb = side(b), k = sa / (sa - sb), stops = sa * sb < 0 ? [a, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], b] : [a, b];
         for (let s = 0; s + 1 < stops.length; s++) { // the gable, between the eave and the roof
           const [p, q] = [stops[s], stops[s + 1]];
           if (roof(p) - eave > 0.01) for (const [m, y] of [[p, eave], [p, roof(p)], [q, eave]] as const) point(m, y, wall);
@@ -49,7 +56,7 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
       });
     }
     for (const t of triangles(rings)) for (const s of [1, -1]) {
-      const part = clip(t, p => s * (side(p) - middle));
+      const part = clip(t, p => s * side(p));
       if (part.length < 3 || area(part) < 1e-3) continue;
       const up = part.reduce((sum, [x, z], i) => { const [a, b] = part[(i + 1) % part.length]; return sum + x * b - z * a; }, 0) < 0 ? part : part.reverse(), c = tiles.clone().multiplyScalar(s > 0 ? 1 : 0.95);
       for (let k = 1; k + 1 < up.length; k++) for (const p of [up[0], up[k], up[k + 1]]) point(p, roof(p), c);

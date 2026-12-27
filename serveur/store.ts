@@ -1,4 +1,5 @@
 // Everything the server keeps, in one SQLite file. The only module that knows about SQL.
+import { dirname, join } from 'node:path';
 import type { StageSheet } from '../commun/api.ts';
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
@@ -24,11 +25,30 @@ export const VERSIONS = [`
   CREATE TABLE weather (cell TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, start INTEGER NOT NULL, hours TEXT NOT NULL) STRICT;
 `, `
   CREATE TABLE stage (bee INTEGER NOT NULL REFERENCES bee, stage INTEGER NOT NULL, sheet TEXT NOT NULL, PRIMARY KEY (bee, stage)) STRICT, WITHOUT ROWID;
+`, `
+  ALTER TABLE bee ADD COLUMN out_at INTEGER;
 `];
 
 /** The bee of a hive that travels, or the last one that did. `sister`: her rank in the hive, from 1. */
 export type Bee = { id: number; pseudo: string; sister: number; lineVersion: number; flight: Flight };
 export type Store = ReturnType<typeof openStore>;
+
+const held: InstanceType<typeof DatabaseSync>[] = []; // kept in sight: collected as garbage, a lock would fall without a word
+/**
+ * Takes the folder of a database for this process, until it ends, SIGKILL included. False when another server has it: two of them would refuse
+ * each other's writes, and one could migrate the file under the other. The lock is on a file of its own: the database stays open to others.
+ */
+export function holdFolder(file: string): boolean {
+  if (file === ':memory:') return true;
+  const lock = new DatabaseSync(join(dirname(file), 'verrou.sqlite'));
+  try { lock.exec('BEGIN EXCLUSIVE'); } catch (error) {
+    lock.close();
+    if ((error as { errcode?: number }).errcode === 5) return false; // SQLITE_BUSY
+    throw error;
+  }
+  held.push(lock);
+  return true;
+}
 
 /** `versions`: only a test gives others. */
 export function openStore(file: string, versions = VERSIONS) {
@@ -69,6 +89,8 @@ export function openStore(file: string, versions = VERSIONS) {
     flying: db.prepare("SELECT hive FROM bee WHERE phase = 'flying'"),
     linesFlown: db.prepare("SELECT DISTINCT line_version FROM bee WHERE phase <> 'arrived' ORDER BY line_version"),
     fly: db.prepare('UPDATE bee SET phase = ?, s = ?, t = ?, stage = ?, woken_at = ?, landing = ?, energy = ? WHERE id = ?'),
+    arrived: db.prepare("SELECT id, sister, (SELECT min(out_at) FROM bee AS any_bee WHERE any_bee.hive = bee.hive) AS outAt FROM bee WHERE hive = ? AND phase = 'arrived' ORDER BY sister DESC LIMIT 1"),
+    goOut: db.prepare('UPDATE bee SET out_at = ? WHERE id = ? AND out_at IS NULL'),
     addSample: db.prepare('INSERT INTO sample (bee, t, s, speed, weather) VALUES (?, ?, ?, ?, ?)'),
     samples: db.prepare('SELECT t, s, speed, weather FROM sample WHERE bee = ? ORDER BY t'),
     addEvent: db.prepare('INSERT INTO event (bee, t, kind, s) VALUES (?, ?, ?, ?)'),
@@ -125,6 +147,10 @@ export function openStore(file: string, versions = VERSIONS) {
     /** Written once for each stage, and never again. */
     saveSheet: (bee: number, sheet: StageSheet): void => { sql.addSheet.run(bee, sheet.title.stage, JSON.stringify(sheet)); },
     sheet(bee: number, stage: number): StageSheet | null { const row = sql.sheet.get(bee, stage); return row ? JSON.parse(row.sheet as string) : null; },
+    /** The last bee of a hive that reached the end of the line, null before the first one. `outAt`: when a bee of the hive first came out of the tube, she or a sister before her. */
+    arrived: (hive: number): { id: number; sister: number; outAt: number | null } | null => { const row = sql.arrived.get(hive); return row ? { ...row } as { id: number; sister: number; outAt: number | null } : null; },
+    /** Her first way out. The later ones change nothing. */
+    goOut: (bee: number, t: number): void => { sql.goOut.run(t, bee); },
     tookOffAt: (bee: number): number | null => (sql.tookOffAt.get(bee) as { t: number | null }).t,
     /** Replaces what was known of the cell. */
     saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },

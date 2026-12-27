@@ -5,6 +5,7 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Sample } from '../../../commun/flight.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { liveS } from '../live.ts';
+import { U, aloft, setAir } from '../scene/materials.ts';
 import { createButtons } from './buttons.ts';
 import { fakePage } from './dom.fake.ts';
 import { createReplay, replayAt } from './replay.ts';
@@ -70,4 +71,21 @@ test('a page that slept does not come back at the end of the replay', () => {
   const { replay } = open();
   replay.play(sample, false, 'Orage'); replay.next(0); replay.drawn(0);
   assert.equal(replay.next(3600)!.t, T + 1000);
+});
+test('a replayed instant has the weather it had, its snow on the ground too, from its first picture; so has the present after it', () => {
+  const { replay, back } = open(), snowy: Sample = { ...sample, weather: { ...CALM, temperature: -2, precipitation: 1, snowfall: 0.7, snowDepth: 12, cloudCover: 100, windSpeed: 40, gusts: 70, code: 45 } };
+  const draw = (moment: { t: number; air?: number; weather: Sample['weather']; cut?: boolean }) => { // as main.ts and scene.ts do
+    setAir(moment.air ?? moment.t, moment.weather, 0, moment.cut ? 0 : 0.02);
+    return [U.snow.value, U.fog.value, U.cover.value, U.gustForce.value, aloft.snow];
+  };
+  const alone = (moment: Parameters<typeof draw>[0]) => draw({ ...moment, cut: true }), today = { t: T + 1e9, weather: CALM };
+  const live = alone(today), then = alone(snowy);
+  assert.ok(then.every((value, i) => value > live[i]), `${then} / ${live}`);
+  alone(today);
+  replay.play(snowy, false, 'Neige');
+  assert.deepEqual(draw(replay.next(0.02)!), then);
+  replay.drawn(0);
+  assert.deepEqual(draw(replay.next(0.02)!), then);
+  back.click();
+  assert.deepEqual(draw({ ...today, cut: replay.back() }), live);
 });

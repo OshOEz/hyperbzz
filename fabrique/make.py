@@ -8,6 +8,8 @@
         --derniers 6    only the tiles of the last 6 km
         --refaire       build again the tiles already there: corrections made by hand are lost
         --controle      also draw bruts/carreaux.svg, over the aerial photo
+    python3 fabrique/make.py plateau lyon-valensole            the missing ones of the 5 x 5 tiles around the end of the line,
+                                                               then plateau.json and carreaux.json
 
 Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second,
 and about 15 seconds per tile.
@@ -20,10 +22,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from fabrique import far, tile
+from fabrique.geometry import area, convergence, inside
 from fabrique.ign import RAW
 from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
+PLATEAU = 5  # tiles on a side, for the free flight: she never leaves them
 HOLE = 0.01  # choice of the agent: share of a tile without LiDAR from which it is told
 
 
@@ -104,19 +108,10 @@ def make_ground(name, last, redo, control):
     for out in near, away:
         out.mkdir(exist_ok=True)
     built = make_tiles(keys, near, redo=redo), make_tiles(far_keys, away, far.build, redo)
-    # the whole line, not only the part asked: the game reads there what exists
-    there, far_there = existing(tile.tiles_along(line), near), existing(far.tiles_along(line), away)
-    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
-    if wrong:
-        sys.exit("\n".join(wrong))
-    index = {"tiles": versions(there, near), "far": versions(far_there, away)}
-    (folder / "carreaux.json").write_text(
-        "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
+    there = publish(folder, line)
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
-    empty, unknown = holes(there)
-    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
-          + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
+    tell_holes(there)
     # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
     close = existing(tile.tiles_along(line, REACH), near)
     found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
@@ -127,6 +122,74 @@ def make_ground(name, last, redo, control):
     if control:
         (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
         print(RAW / "carreaux.svg")
+
+
+def publish(folder, line):
+    """Checks every tile that is there, the whole line's and the plateau's, and lists them in carreaux.json: the game reads there what exists."""
+    near, away = ROOT / "referentiel/carreaux", ROOT / "referentiel/lointain"
+    around = plateau_tiles(line) if (folder / "plateau.json").exists() else []
+    there, far_there = existing(sorted({*tile.tiles_along(line), *around}), near), existing(far.tiles_along(line), away)
+    wrong = read_tiles(there, near, tile.check)[1] + read_tiles(far_there, away, far.check)[1]
+    if wrong:
+        sys.exit("\n".join(wrong))
+    index = {"tiles": versions(there, near), "far": versions(far_there, away)}
+    (folder / "carreaux.json").write_text(
+        "{" + ",\n".join(f'"{kind}":{{\n' + ",\n".join(f'"{k}":"{v}"' for k, v in found.items()) + "\n}" for kind, found in index.items()) + "}\n")
+    return there
+
+
+def plateau_tiles(line):
+    """South-west corners, in km, of the squares around the end of the line."""
+    x, y = (int(line[-1][k] // KM) - PLATEAU // 2 for k in "xy")
+    return [(x + i, y + j) for i in range(PLATEAU) for j in range(PLATEAU)]
+
+
+def make_plateau(name):
+    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned to the nearest lavender."""
+    folder, near = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux"
+    line = json.loads((folder / "ligne.json").read_text())["points"]
+    keys, end = plateau_tiles(line), line[-1]
+    built = make_tiles(keys, near)
+    docs, wrong = read_tiles(keys, near, tile.check)
+    if wrong:
+        sys.exit("\n".join(wrong))
+    fields = [[(x * KM + a, y * KM + b) for a, b in rings[0]] for (x, y), doc in zip(keys, docs)
+              for named, rings in tile.decode(doc)["crops"] if named["code"].startswith("LAV")]
+    if not fields:
+        sys.exit(f"{name}: no lavender within {PLATEAU // 2} km of the end of the line")
+    x, y = middle(min(fields, key=lambda ring: away_from((end["x"], end["y"]), ring)))
+    # from true north, like the line and the wind
+    heading = math.degrees(math.atan2(x - end["x"], y - end["y"])) + convergence(end["x"], end["y"])
+    side = PLATEAU * KM
+    (folder / "plateau.json").write_text(dumps({
+        "x": keys[0][0] * KM + side // 2, "y": keys[0][1] * KM + side // 2, "w": side, "d": side,
+        "start": {"x": end["x"], "y": end["y"], "z": end["z"], "heading": round(heading % 360, 1)}}) + "\n")
+    publish(folder, line)
+    print(f"tiles: {built} built, {len(keys) - built} kept")
+    tell_holes(keys)
+
+
+def away_from(p, ring):
+    """Metres from a point to an open ring, 0 inside it."""
+    def to(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = min(1, max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+        return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+    closed = ring + ring[:1]
+    return 0 if inside(p, [closed]) else min(map(to, closed, closed[1:]))
+
+
+def middle(ring):
+    """The centre of gravity of an open ring."""
+    (x0, y0), whole = ring[0], area(ring)  # from its first point: far from the origin, the products would lose their digits
+    pairs = [((a[0] - x0, a[1] - y0), (b[0] - x0, b[1] - y0)) for a, b in zip(ring, ring[1:] + ring[:1])]
+    return tuple(o + sum((a[k] + b[k]) * (a[0] * b[1] - b[0] * a[1]) for a, b in pairs) / (6 * whole) for k, o in enumerate((x0, y0)))
+
+
+def tell_holes(keys):
+    empty, unknown = holes(keys)
+    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
+          + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
 
 
 def existing(keys, folder):
@@ -191,7 +254,7 @@ def picture(trace, line, top, found):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ligne", "carreaux"])
+    parser.add_argument("what", choices=["ligne", "carreaux", "plateau"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
     parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
     parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
@@ -199,5 +262,7 @@ if __name__ == "__main__":
     asked = parser.parse_args()
     if asked.what == "ligne":
         make_line(asked.name, asked.controle)
+    elif asked.what == "plateau":
+        make_plateau(asked.name)
     else:
         make_ground(asked.name, asked.derniers, asked.refaire, asked.controle)

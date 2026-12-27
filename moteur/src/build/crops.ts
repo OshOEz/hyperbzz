@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
 import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, sphereAround, type Cell, type Ground, type Local, type P, type Sheet, type Sphere } from './ground.ts';
 
-/** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, unused. */
+/** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). */
 export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub';
 export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
