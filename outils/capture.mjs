@@ -3,7 +3,8 @@
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
-// --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends.
+// --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends. Before each picture
+// of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -25,7 +26,7 @@ const problems = [];
 
 async function open(screen, from) {
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' || /given up after/.test(m.text())) problems.push(m.text()); }); // a tile given up is no error for the page, and it no longer waits for it
   page.on('pageerror', (e) => problems.push(e.stack ?? e.message));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) problems.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => {
@@ -37,14 +38,17 @@ async function open(screen, from) {
     globalThis.late = 0;
     WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden) globalThis.late++; return link.call(this, program); };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
-    // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does.
+    // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does;
+    // `still` goes on drawing the same instant.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
-    let last = 0;
+    let last = 0, before = 0, stood = 0;
     globalThis.requestAnimationFrame = (draw) => {
       const id = ++last, serve = (time) => {
         if (globalThis.asleep) return next(serve);
         if (!waiting.delete(id)) return;
-        draw(time);
+        if (globalThis.still) stood += time - before;
+        before = time;
+        draw(time - stood);
         const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       };
       waiting.add(id); next(serve);
@@ -57,6 +61,7 @@ async function open(screen, from) {
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
   if (options.webgpu) await page.addInitScript(watchWebGPU);
+  if (options.page === 'demo') await page.addInitScript(() => { globalThis.still = true; });
   await page.goto(`${server.resolvedUrls.local[0]}${options.page === 'demo' ? '#demo' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), depart: from })}`}`);
   await ready(page);
   return page;
@@ -198,21 +203,22 @@ if (options['perte-gpu']) {
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('#demo div').innerText();
-    // Leaves the frames held after each picture: the day would go on in the meantime.
+    // Leaves the frames held after each picture: the day would go on in the meantime. `end`: what the page says then, over the landscape.
     const picture = async (name, hour, end) => {
-      await page.evaluate(() => { globalThis.asleep = false; });
+      await page.evaluate(() => { globalThis.asleep = globalThis.still = false; });
       const there = await page.waitForFunction(([hour, end]) => {
         const at = document.querySelector('#demo strong').textContent, view = document.querySelector('#demo').className;
-        return globalThis.asleep = at >= hour && (!end || (view === 'near' && document.querySelector('#demo [role=status]').textContent.includes(end)));
+        return globalThis.still = at >= hour && (!end || (view === 'near' && document.querySelector('#demo [role=status]').textContent.includes(end)));
       }, [hour, end], { polling: 20, timeout: 400_000 }).catch(() => null);
       if (!there) problems.push(`${screen}, ${name}: never came: ${await text()}`);
+      if (end) await ready(page);
+      await page.evaluate(() => { globalThis.asleep = true; });
       if (end && await colours(page) < 8) problems.push(`${screen}, ${name}: the picture is empty`);
       await page.screenshot({ path: `${folder}demo-${screen}-${name}.png`, timeout: 120_000 });
       console.log(`demo-${screen}-${name}`, (await text()).replace(/\s*\n\s*/g, ' | '));
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 0) problems.push(`${screen}: the page is ${wide} px too wide`);
     };
-    // The map of this first day is gone by the time the tiles are there: the other day shows it.
     await picture('vent-vol', '21:14', 'elle vole');
     await picture('vent-pose', '21:23', 'soleil est couché');
     await picture('vent-crepuscule', '22:00', 'soleil est couché');
