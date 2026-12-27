@@ -418,6 +418,10 @@ couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La
 - **Le budget** compte la pluie : 1 500 gouttes et flocons au plus, soit 3 000 triangles. Le pollen, qu'ils remplacent, en
   faisait 1 000. Il reste donc 0,5 % de marge en triangles dans les vues larges des six derniers kilomètres, au lieu de 1 %.
   Sous un ciel clair, rien de plus n'est dessiné.
+- **La mesure, avant et après**, au même endroit (`?page=mesure&depart=4500`, 390 × 844, deux passages) : image médiane de 300 ms avant,
+  300 ms après sous un ciel clair, 317 ms sous l'orage ou la neige ; la plus longue passe de 450 à 467 ms. C'est un rendu logiciel, en
+  WebGL 2 : il donne l'écart, environ 5 %, pas la cadence d'un téléphone. **Les seuils du lot 4 sous la pluie restent à vérifier
+  sur l'iPhone**, avec `?page=mesure&ciel=orage`.
 
 Choix de l'agent, à corriger au besoin :
 
