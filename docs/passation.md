@@ -252,13 +252,24 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 
 Choix de l'agent, à corriger au besoin :
 
-- la feuille porte des noms de communes (« Lyon – Pertuis »), pas de régions, et n'a ni carte ni prévision du lendemain ;
+- la feuille n'a ni carte ni prévision du lendemain ;
 - « Une pointe », et non « La pointe » : les moments sont écartés d'au moins 20 minutes et 10 km, donc la vraie vitesse maximale, trop
   près de l'envol, peut céder sa place. La feuille donne le maximum à part ;
+- la feuille et le carnet s'ouvrent dès le toucher, sur « Un instant… » ; fermés avant la réponse, ils ne se rouvrent pas ;
 - le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
   de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
 - la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
 - faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
+
+**Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
+Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :
+
+- **des lieux**, comme aujourd'hui : rien à faire, et cela vaut pour toute route future ;
+- **des territoires** : deux formes par département dans les traductions (« de la Drôme », « à la Drôme »), pour chaque département
+  de chaque route.
+
+**À montrer aussi à l'essai 2 : « Une pointe ».** Elle peut être plus lente qu'un autre moment de la même feuille : 117 feuilles sur
+554 dans le relevé de la relecture, avec un écart qui va jusqu'à 14 km/h. Les règles, section 6.5, le permettent : c'est gardé tel quel.
 
 Limites connues :
 
