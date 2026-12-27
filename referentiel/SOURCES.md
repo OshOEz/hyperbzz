@@ -82,6 +82,15 @@ Transformations :
 - **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,4 : la hauteur des arbres et
   des toits y vient du **MNS corrélé**, téléchargé le 2026-12-27.
 
+`paris-sens/` : données téléchargées le 2026-12-27, mêmes fichiers et mêmes transformations. **Route en cours** : la ligne est faite, ses carreaux ne
+sont pas publiés (207 sur 503 attendent dans `fabrique/en-cours/paris-sens/`). Le nœud de Sens est placé d'après le contour de la cathédrale et la
+place de la République (BD TOPO).
+
+- **RGE ALTI**, par département, pour les 207 carreaux faits : 94, le 2020-03-05 ; 75, le 2020-07-30 ; 77 et 91, le 2021-03-03.
+- **MNH LiDAR HD**, pour les mêmes : les 2025-01-21 et 2025-06-06. **Il manque de Moret à Sens**, du km 99,9 au km 103,9 et du km 105,3 au
+  km 156,5 : la hauteur des arbres et des toits y vient du **MNS corrélé**.
+- **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
+
 ## `carreaux/` et `lointain/`
 
 Données téléchargées les 2026-12-26 et 2026-12-27 par `python3 fabrique/make.py carreaux <ligne>` : tous les carreaux à moins de

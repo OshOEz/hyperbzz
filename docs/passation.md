@@ -411,6 +411,11 @@ Des routes vont relier les grandes villes à Valensole, fabriquées une à une s
 **Chartres → Paris** : 114,2 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
 est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
 
+**La deuxième, Paris → Sens, est en cours** : 156,5 km par la Seine, Vaux-le-Vicomte, Fontainebleau, le Loing et l'Yonne
+([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle et sa ligne est faite. Il manque 296 carreaux
+sur 503 et 47 carrés lointains ; les 207 faits attendent, avec la marche à suivre, dans
+[`fabrique/en-cours/paris-sens/`](../fabrique/en-cours/paris-sens/LISEZMOI.md). Ni son budget de triangles ni ses captures ne sont faits.
+
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
   Un nœud est écrit une fois, à la main, dans un commit : aucun outil ne le réécrit à partir d'un tracé.
 - `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les fils suivis,
@@ -425,7 +430,7 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 - **`make.py ligne` et `make.py carreaux` refusent une route qui ne passe pas ce contrôle.** Une seule exception, écrite avec sa
   raison dans `OLDER` (`fabrique/route.py`), liste close par un essai : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
 - **Tout droit, 2 km au plus**, ou 4 km le long d'un seul fil déclaré, droit lui aussi, à moins de 100 m d'un bout à l'autre. Les essais n'ont pas la
-  géométrie des fils : ils refusent plus de 2 km, sauf un tronçon écrit dans `ALLOWED` (`fabrique/tests/test_route.py`), vide aujourd'hui.
+  géométrie des fils : ils refusent plus de 2 km, sauf un tronçon écrit dans `ALLOWED` (`fabrique/tests/test_route.py`) : un seul aujourd'hui, la dérivation de Courlon, sur `paris-sens`.
 - Une vallée se déclare par son cours d'eau ; les crêtes et les côtes attendent la première route qui en aura besoin.
 - **Le cache de l'IGN** (`fabrique/bruts/`) n'a pas de date : une géométrie déjà téléchargée n'est jamais relue après une nouvelle
   édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
