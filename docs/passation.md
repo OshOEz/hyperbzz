@@ -373,14 +373,15 @@ OshOEz**. La page `/admin.html` lit, et ne change rien. Elle est éteinte sans l
 | `serveur/admin.ts`, `serveur/coverage.ts` | La clé, les sessions, le rapport de chaque minute, le détail d'une abeille ; les carreaux et leur poids. Les routes `/api/admin/*` sont dans `http.ts` |
 | `commun/bees.ts` | Les sept façons de compter : le serveur compte et la page filtre avec les mêmes |
 | `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
-| `moteur/src/pages/admin.ts` | La clé, les onglets, la lecture chaque minute tant qu'on regarde |
+| `moteur/src/pages/admin.ts`, `ground.ts` | La clé, les onglets, la lecture chaque minute tant qu'on regarde ; les fichiers du référentiel, et ce qui en manque |
 | `moteur/src/pages/atlas.ts` | La carte des deux premières vues : projection Lambert-93, gestes, regroupement des points, place des noms, fiche |
 | `moteur/src/pages/bees.ts`, `network.ts`, `health.ts` | Les trois vues |
 
 **`referentiel/reseau.json` est la seule source de l'avancement du réseau**, à tenir à jour dans la PR qui fait changer un tronçon d'état
 (`todo`, `traced`, `built`, `reviewed`, `online`). Le script de l'ancienne page « Réseau des abeilles » n'a pas été retrouvé. Une route dont
 les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'agent). Une ligne de plus dans `referentiel/lignes/`, avec son
-`carreaux.json`, apparaît d'elle-même sur la carte de couverture.
+`carreaux.json`, apparaît d'elle-même sur la carte de couverture. **La carte des abeilles, elle, ne connaît que Lyon → Valensole**, comme le serveur : quand des abeilles voleront
+sur une autre ligne, il faudra y revenir (`moteur/src/pages/ground.ts` lit ses fichiers, `bees.ts` place chaque abeille par son `s`).
 
 **Pour le lot des villages** : la carte et les compteurs vont par `phase` (en vol, posée, arrivée), les mots par `status`. Un état sans mot
 `admin.one.…` se dit par sa phase. L'énergie affichée est celle de la base : une fois la jauge qui remonte au repos en place, passer par
@@ -431,8 +432,8 @@ Choix de l'agent, à corriger au besoin :
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
 
-Vérifié dans Chrome, en 1 280 et en 390 px, sur trente-trois ruchées d'essai ; la page seule avec 2 000 abeilles (3 ms au plus pour redessiner la
-carte sur un Mac). Pas vérifiés : un vrai téléphone et le pincement au doigt, Safari, un lecteur d'écran, le panneau derrière un vrai frontal,
+Vérifié dans Chrome, en 1 280 et en 390 px, un et deux doigts simulés, sur trente-trois ruchées d'essai ; la page seule avec 2 000 abeilles (3 ms au plus pour redessiner la
+carte sur un Mac). Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal,
 le serveur avec des milliers de vraies ruchées.
 
 ### Le matin et l'arrivée
