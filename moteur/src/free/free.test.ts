@@ -80,6 +80,19 @@ test('the graphics card is lost in flight: she waits where she is until the new 
   assert.ok(Math.hypot(fly(free, 2, two.scene).pose.x - x, y - there.y) > 1);
 });
 
+test('the time of a scheme runs from the first finger that uses it, not while she flies untouched', async () => {
+  const { free, finger } = setup(), { scene, calls } = ground(), seconds = () => SCHEMES.map(one => Math.round(free.flown[one].seconds * 10) / 10);
+  free.enter(); fly(free, 0.1, scene); await calls[0].ready();
+  assert.equal(fly(free, 3, scene).hovers, false);
+  assert.deepEqual([seconds(), free.flying], [[0, 0, 0], true]);
+  finger('pointerdown', 200, 600); finger('pointerup', 200, 600); fly(free, 2, scene);
+  assert.deepEqual(seconds(), [2, 0, 0]); // the finger let go: she still flies by that scheme
+  choose('drag'); fly(free, 4, scene);
+  assert.deepEqual(seconds(), [2, 0, 0]);
+  finger('pointerdown', 200, 600); fly(free, 1, scene);
+  assert.deepEqual(seconds(), [2, 1, 0]);
+});
+
 test('at the edge the page says why she no longer obeys, for as long as she turns back', async () => {
   const { page } = fakePage(), free = createFree(fr, plateau, { ahead: 2030 }), { scene, calls } = ground(), told = () => page.body.textContent.includes(fr['free.edge']);
   free.enter(); fly(free, 0.1, scene); await calls[0].ready();
@@ -142,7 +155,6 @@ for (const scheme of SCHEMES) test(`${scheme}: four minutes of random fingers ov
     if (i % 90 === 0) { const x = rnd() * 390, y = rnd() * 844; if (!down) finger('pointerdown', x, y); else if (rnd() < 0.5) finger('pointerup', x, y); else { finger('pointermove', x, y); down = !down; } down = !down; }
     ({ pose } = free.next(IMAGE, SKY)!);
     free.drawn(scene, IMAGE);
-    if (i < 60) continue; // the first second lifts her off the end of the line
     const over = pose.z - real().height(pose.x, pose.y);
     assert.ok(over >= 0.39 && over <= CEILING + 0.01 && Math.abs(pose.x - plateau.x) < plateau.w / 2 && Math.abs(pose.y - plateau.y) < plateau.d / 2, `seed 7, image ${i}: ${over} m over what is there`);
   }

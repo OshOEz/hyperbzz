@@ -90,7 +90,9 @@ export function createFree(texts: Texts, plateau: Plateau, { ahead = 0, home = t
   return {
     panel, leave,
     get on() { return on; },
-    /** By scheme: seconds flown, and fingers that landed, since the page opened. */
+    /** She flies, and no longer waits for the heights under her. */
+    get flying() { return on && tops === 'ready'; },
+    /** By scheme, since the page opened: fingers that landed, and seconds flown since the first of them. */
     flown,
     /** Always from the end of the line (choix de l'agent). */
     enter(): void {
@@ -109,7 +111,8 @@ export function createFree(texts: Texts, plateau: Plateau, { ahead = 0, home = t
         const dt = Math.min(seconds, LONGEST), pressed = [...keys].map(key => ARROWS[key]);
         const order = pressed.length ? { turn: pressed.reduce((sum, k) => sum + k.turn, 0), climb: pressed.reduce((sum, k) => sum + k.climb, 0) } : controls.order(s);
         s = pilot(s, order, dt, below);
-        flown[scheme()].seconds += dt;
+        const count = flown[scheme()];
+        if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
       }
       show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? 'free.loading' : s.back ? 'free.edge' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' ? controls.thumb() : null);
       const moment: FreeMoment = { ...sky, pose: poseOf(s, plateau), hovers: tops !== 'ready' || s.pace < STILL, ...(cut && { cut }) };

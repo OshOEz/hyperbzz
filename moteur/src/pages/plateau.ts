@@ -14,19 +14,17 @@ export function createTrial(texts: Texts, plateau: Plateau, ahead: number): Dire
   measures.appendChild(document.createElement('summary')).textContent = say('free.measures'); // the browser puts it first
   document.body.dataset.view = 'vision';
   const times = new FrameTimes(), whole = (v: number) => Math.round(v).toLocaleString(document.documentElement.lang);
-  let triangles = 0, drawCalls = 0, before = 0, written = -Infinity;
+  let triangles = 0, drawCalls = 0, written = -Infinity;
   free.enter();
 
   return {
     next: seconds => free.next(seconds, { t: julyNoon(), weather: JULY })!,
     drawn(scene, seconds, info) {
       free.drawn(scene, seconds);
-      const flown = SCHEMES.reduce((sum, one) => sum + free.flown[one].seconds, 0);
-      if (flown > before && seconds && seconds < 1) { // the flight alone, not the wait before it
+      if (free.flying && seconds && seconds < 1) { // the flight alone, not the wait before it
         times.push(seconds * 1000);
         triangles = Math.max(triangles, info.triangles); drawCalls = Math.max(drawCalls, info.drawCalls);
       }
-      before = flown;
       if (performance.now() - written < 1000) return;
       written = performance.now();
       SCHEMES.forEach((one, i) => {
