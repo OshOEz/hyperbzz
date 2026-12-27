@@ -26,3 +26,18 @@ body { background: var(--paper); }
 .admin svg rect { fill: var(--honey); stroke: var(--ink); }
 .admin svg path { fill: none; stroke: var(--ink); }
 .admin svg .town { font: italic 700 11px var(--places); }
+.admin .network { background: none; font-size: 9px; }
+.admin .network .land { fill: #f4f1fa; stroke: var(--lavender); stroke-width: 0.8; stroke-linejoin: round; }
+.admin .network circle { fill: var(--paper); stroke: var(--ink); }
+.admin .network text { paint-order: stroke; stroke: #f4f1fa; stroke-width: 2.5px; stroke-linejoin: round; }
+.admin .network .town { font-size: 10px; }
+/* How far a leg is made: the stroke says it as well as the ink. */
+.admin .way { stroke-linejoin: round; }
+.admin .way.todo { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 1.2 2.6; }
+.admin .way.traced { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.admin .way.built { stroke: #c24e00; stroke-width: 3; stroke-dasharray: 7 1.8; }
+.admin .way.reviewed { stroke: #0a55d0; stroke-width: 2.4; }
+.admin .way.online { stroke: #2f7a2f; stroke-width: 4.5; }
+.admin .key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin-top: 0.5rem; }
+.admin .key li { display: flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; }
+.admin .key svg { width: 2.5rem; margin: 0; }

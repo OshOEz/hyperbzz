@@ -2,11 +2,14 @@
 import type { AdminReport } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Place } from '../../../commun/line.ts';
+import type { Network } from '../../../commun/network.ts';
 import { DAY, HOUR, MINUTE } from '../../../commun/sun.ts';
 import { request, type Answer, type Ask } from '../net.ts';
 import { wrong } from '../ui/birth.ts';
 import { clock, duration, type Language } from '../ui/format.ts';
 import { emptyCups } from '../ui/moment.ts';
+import { drawer, make, SVG } from './draw.ts';
+import { drawNetwork } from './network.ts';
 
 const TOWN = 20_000, APART = 15_000; // inhabitants, and metres between two names: closer, they would be written one over the other (choix de l'agent)
 /** The towns where the line passes, and its last commune. */
@@ -16,23 +19,18 @@ export function stopsOf(places: Place[]): Place[] {
   return last ? [...stops, last] : [];
 }
 
-const SVG = 'http://www.w3.org/2000/svg', WIDTH = 340, BASE = 78, TALLEST = 60; // the drawing of the line
-type Child = (tag: string, text?: string, attributes?: Record<string, string | number>) => Element;
-const drawer = (parent: Element): Child => (tag, text = '', attributes = {}) => {
-  const node = parent.appendChild(document.createElementNS(SVG, tag));
-  if (text) node.textContent = text;
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
-  return node;
-};
+const WIDTH = 340, BASE = 78, TALLEST = 60; // the drawing of the line
+
+/** What the page draws and does not ask the server for. `network`: null when it could not be read. `france`: its outline, closed rings of longitudes and latitudes. */
+export type Ground = { places: Place[]; network: Network | null; france: [number, number][][] };
 
 /** `look`: to call when the page is seen again. `hidden`: nobody looks at it, so nothing is read. */
-export function createPanel(texts: Texts, lang: Language, places: Place[], ask: Ask = request, hidden = () => document.hidden): { panel: HTMLElement; look(): void } {
+export function createPanel(texts: Texts, lang: Language, { places, network, france }: Ground, ask: Ask = request, hidden = () => document.hidden): { panel: HTMLElement; look(): void } {
   const say = (key: string, values?: Record<string, string | number>) => t(texts, `admin.${key}`, values), stops = stopsOf(places);
   const date = new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
   const when = (at: number) => `${date.format(at)}, ${clock(at, lang)}`;
   const lasted = (ms: number) => (ms < DAY ? duration(ms) : say('days', { days: Math.floor(ms / DAY), hours: Math.floor(ms % DAY / HOUR) }));
   const size = (bytes: number) => { const [unit, by] = bytes < 1e6 ? ['kilobyte', 1e3] : ['megabyte', 1e6]; return new Intl.NumberFormat(lang, { style: 'unit', unit: unit as string, maximumFractionDigits: by === 1e3 ? 0 : 1 }).format(bytes / Number(by)); };
-  const make = <K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, text = '', className = ''): HTMLElementTagNameMap[K] => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text, className });
 
   const panel = document.createElement('main');
   panel.className = 'admin';
@@ -90,6 +88,8 @@ export function createPanel(texts: Texts, lang: Language, places: Place[], ask: 
     const server = section('server'), serverFacts = make(server, 'dl');
     const hives = section('hives'), hiveFacts = make(hives, 'dl'), recentTitle = make(hives, 'h3'), recent = make(hives, 'ul');
     const line = section('line'), strip = line.appendChild(document.createElementNS(SVG, 'svg'));
+    const roads = section('network');
+    if (network) roads.append(...Object.values(drawNetwork(texts, lang, network, france))); else make(roads, 'p', say('networkMissing'));
     const journal = section('journal'), entries = make(journal, 'ol');
     const leave = make(content, 'button', say('signOut'));
     make(journal, 'p', say('journalNote'));

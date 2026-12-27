@@ -356,7 +356,7 @@ Coolify, la ressource PostgreSQL de la plateforme et ses sauvegardes, `X-RateLim
 ### Le panneau du mainteneur
 
 OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
-pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal. Elle ne change rien. Elle est éteinte
+pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne, le réseau de France et le journal. Elle ne change rien. Elle est éteinte
 sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
 
 | Fichier | Ce qu'il fait |
@@ -364,6 +364,12 @@ sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du
 | `serveur/admin.ts` | La clé, les sessions, le rapport. Les routes `/api/admin/*` sont dans `http.ts` |
 | `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
 | `moteur/src/pages/admin.ts` | Ce qu'elle montre, relu chaque minute tant qu'on la regarde |
+| `moteur/src/pages/network.ts` | La carte du réseau, sa légende et sa liste ; `spot` y place une longitude et une latitude |
+
+**`referentiel/reseau.json` est la seule source de l'avancement du réseau**, à tenir à jour dans la PR qui fait changer un tronçon d'état
+(`todo`, `traced`, `built`, `reviewed`, `online`). Le script de l'ancienne page « Réseau des abeilles » n'a pas été retrouvé. Une route dont
+les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'agent). OshOEz a demandé le 2026-12-27 de refaire le panneau en
+entier, avec une grande carte des abeilles et une page de couverture : c'est la suite.
 
 Choix de l'agent, à corriger au besoin :
 

@@ -2,12 +2,17 @@ import assert from 'node:assert/strict';
 import test, { afterEach, beforeEach, mock } from 'node:test';
 import type { AdminReport } from '../../../commun/api.ts';
 import type { Place } from '../../../commun/line.ts';
+import type { Network } from '../../../commun/network.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
+import france from '../../../referentiel/france.json' with { type: 'json' };
 import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
+import reseau from '../../../referentiel/reseau.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Answer } from '../net.ts';
 import { fakePage } from '../ui/dom.fake.ts';
-import { createPanel, stopsOf } from './admin.ts';
+import { createPanel, stopsOf, type Ground } from './admin.ts';
+
+const network = reseau as unknown as Network;
 
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
@@ -18,9 +23,9 @@ const report: AdminReport = {
 };
 
 const settle = () => new Promise<void>(done => setImmediate(done));
-function setup(first: Answer) {
+function setup(first: Answer, map: Network | null = network) {
   const { page } = fakePage(), asked: string[] = [], next = { answer: first as Answer | null }, view = { hidden: false };
-  const { panel, look } = createPanel(fr, 'fr', [], async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); return method === 'GET' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
+  const { panel, look } = createPanel(fr, 'fr', { places: [], network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); return method === 'GET' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
   const node = panel as unknown as ReturnType<typeof page.createElement>;
   return { node, asked, next, view, look, button: (text: string) => node.all('button').find(one => one.textContent === text)! };
 }
@@ -80,4 +85,16 @@ test('a closed session leaves nothing on the page', async () => {
   assert.equal(asked.at(-1), 'POST admin/logout');
   assert.ok(node.all('form').length === 1 && !node.textContent.includes('Zoé'));
   mock.timers.tick(HOUR); await settle(); assert.equal(asked.at(-1), 'POST admin/logout');
+});
+test('the network is under the line', async () => {
+  const { node } = setup(ok);
+  await settle();
+  const titles = node.all('h2').map(one => one.textContent);
+  assert.equal(titles.indexOf(fr['admin.network']), titles.indexOf(fr['admin.line']) + 1);
+  assert.equal(node.all('ul').find(one => one.className === 'roads')!.all('li').length, network.routes.length);
+});
+test('without the network, the panel says so and shows the rest', async () => {
+  const { node } = setup(ok, null);
+  await settle();
+  assert.ok(node.textContent.includes(fr['admin.networkMissing']) && node.textContent.includes('Zoé'));
 });
