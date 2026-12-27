@@ -234,34 +234,37 @@ if (options.page === 'rangee') {
     await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
     await page.goto(site);
     await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
-    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, true], ['waiting'], ['arrived', true]]) {
+    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
       const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
         await document.fonts.ready;
         document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
         const [moment, notice] = ['#moment', '#notice'].map((id) => document.querySelector(id)), write = (parent, tag, text) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
         document.querySelector('#recentre').hidden = false; moment.hidden = notice.hidden = !told;
-        if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
-        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #moment, #notice')].map((node) => [node.id, node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i).filter(Boolean)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
+        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #moment, #notice, .band')].map((node) => [node.id || 'band', node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
         document.querySelector('#plateau').hidden = !plateau;
         const card = read(); document.querySelector('#vision').click();
         const landscape = read(); document.querySelector('#vision').click();
         document.querySelector('#plateau').hidden = !plateau;
         return [card, landscape];
-      }, [game, plateau, told && ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep'].map((key) => texts[key])]);
-      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? ', told' : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
+      }, [game, plateau, told?.map((key) => texts[key])]);
+      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
       console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
       for (const id of ['vision', 'trunk']) {
         const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
         if (!here || !there || here.slice(1).some((v, i) => Math.abs(v - there[i + 1]) > 1)) report(`${name}: « ${id} » is not at the same place in both views`);
       }
+      const [strip, above] = ['notice', 'band'].map((id) => card.find(([name]) => name === id));
+      if (strip && Math.abs(strip[3] - above[3]) > 1) report(`${name}: the strip of the notice ends at ${strip[3]} px, and the band above it at ${above[3]} px`);
+      const paper = [strip, above]; // they go to the edge of the screen, under a notch: their padding keeps the words clear of it
       for (const row of [card, landscape]) for (const [i, [id, left, top, right, bottom]] of row.entries()) {
-        if (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0)) report(`${name}: « ${id} » goes out of the screen`);
+        if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
         const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
         if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
         for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom) report(`${name}: « ${id} » and « ${other} » overlap`);
       }
       if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
-        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? '-avis' : ''}-${view}.png` });
+        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1]}` : ''}-${view}.png` });
         await page.evaluate(() => document.querySelector('#vision').click());
       }
     }
@@ -685,7 +688,7 @@ if (options.page === 'rangee') {
     await click('#free .gear'); await page.screenshot({ path: `${folder}reglages-libre-parametres.png`, timeout: 120_000 });
     await page.context().close();
 
-    // The card refuses every program until the page has said that it goes to Poly.
+    // The card refuses every program of the first engine, which wears Texture.
     expected = true;
     page = await (await browser.newContext({ ...SCREENS.telephone, locale: 'fr-FR' })).newPage();
     await page.addInitScript(() => {

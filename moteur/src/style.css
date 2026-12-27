@@ -336,6 +336,7 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
 /* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
 @media (min-width: 44rem) {
   .band, .sheet, #demo div, #news, #replay { width: min(26rem, 40vw); border-right: var(--line); }
+  [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
   .map .chart { grid-area: 1 / 2 / 3; border-left: var(--line); box-sizing: border-box; }
