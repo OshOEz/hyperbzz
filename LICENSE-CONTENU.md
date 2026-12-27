@@ -42,6 +42,7 @@ cautionnent ce projet.
 |---|---|---|
 | RGE ALTI® | IGN | Tracé, altitude de vol, dénivelés, relief des carreaux et du lointain |
 | MNH LiDAR HD | IGN | Altitude de vol au-dessus des arbres et des toits, arbres des carreaux, emplacements d'objets |
+| MNS corrélé | IGN | La même chose, dans les trous du LiDAR HD seulement |
 | BD TOPO® | IGN | Cours d'eau, plans d'eau, bâtiments, bois, haies, routes, emplacements d'objets |
 | ADMIN EXPRESS COG | IGN | Communes et population |
 | RPG 2025 | ASP et IGN | Parcelles cultivées, dont la lavande |

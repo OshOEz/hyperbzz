@@ -6,11 +6,26 @@
 Référentiel Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :
 - RGE ALTI®, IGN — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI
 - MNH LiDAR HD, IGN — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD
+- MNS corrélé, IGN, édition servie non datée par le service — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNS-CORREL
 - BD TOPO®, IGN, édition du 2026-09-15 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO
 - ADMIN EXPRESS COG, IGN, édition 2026 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_ADMIN-EXPRESS
 - RPG 2025, ASP et IGN, publié le 2026-09-29 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG
 Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.
 ```
+
+## Le MNS corrélé, dans les trous du LiDAR HD seulement
+
+Là où le MNH LiDAR HD est vide, et nulle part ailleurs, la hauteur des arbres et des toits vient du **MNS corrélé** de l'IGN : la
+surface vue par les photos aériennes de la BD ORTHO, moins le sol du RGE ALTI au pas de 5 m.
+
+- Fiche : <https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNS-CORREL>. Licence Ouverte 2.0.
+- Couche du service (WMS raster) : `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS`, lue au pas de 1 m.
+- **Édition servie non datée par le service.** L'IGN en publie plusieurs (2020, 2023 et 2026 pour l'Eure-et-Loir) et le service ne dit
+  pas laquelle il donne ; les arbres peuvent donc dater de l'une ou l'autre.
+- Il sert à l'altitude de vol (`ligne.json`), aux arbres des carreaux et aux emplacements d'objets. Un carreau qui s'en sert le cite
+  dans ses `sources`. `make.py ligne` et `make.py carreaux` disent où, et où rien ne donne la hauteur.
+- Il est moins fin que le LiDAR HD : sur cinq carreaux qui ont les deux, la hauteur médiane des bois diffère de 0 à 2 m. Il peut se
+  tromper sur l'eau, les vignes et les labours.
 
 ## `lignes/lyon-valensole/`
 
