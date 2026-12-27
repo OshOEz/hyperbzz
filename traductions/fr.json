@@ -222,7 +222,7 @@
   "bulletin.coffee": "Café du matin offert : +{points}.",
   "bulletin.reachOne": "À portée : une halte, {name}.",
   "bulletin.reachMany": "À portée : {count} haltes, jusqu’à {name}.",
-  "bulletin.reachNone": "Aucune halte à portée. {name} dans {time} de repos.",
+  "bulletin.reachNone": "Aucune halte à portée. {name}\u00a0dans\u00a0{time}\u00a0de\u00a0repos.",
   "bulletin.wind": "Le vent sur sa route, heure par heure",
   "bulletin.noWind": "Pas de prévision de vent pour l’instant.",
   "bulletin.push": "+ pousse, {speed} km/h au plus",

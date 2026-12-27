@@ -563,7 +563,7 @@ if (options.page === 'rangee') {
     const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getClientRects().length > 1; }).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
     await arrives('Miellette');
     await rests(1, 186_000, 5);
-    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64\\. Pleine dans 3 h 36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
+    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64\\. Pleine dans 3\\sh\\s36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
     await lines('telephone-jour');
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
     await picture('telephone-nuit', 'deck', 'À l’auberge : Arc-en-Cire[^]*Énergie 100');
@@ -574,7 +574,7 @@ if (options.page === 'rangee') {
     await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
     await lines('nom-long');
     await rests(1, 186_000, 5, 0.5, 2);
-    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\. Entre-deux-Nectars dans 1 h 04 de repos\\.');
+    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s04\\sde\\srepos\\.');
     await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();

@@ -222,7 +222,7 @@
   "bulletin.coffee": "Free morning coffee: +{points}.",
   "bulletin.reachOne": "In reach: one halt, {name}.",
   "bulletin.reachMany": "In reach: {count} halts, as far as {name}.",
-  "bulletin.reachNone": "No halt in reach. {name} after {time} of rest.",
+  "bulletin.reachNone": "No halt in reach. {name}\u00a0after\u00a0{time}\u00a0of\u00a0rest.",
   "bulletin.wind": "The wind on her way, hour by hour",
   "bulletin.noWind": "No wind forecast for now.",
   "bulletin.push": "+ pushes, {speed} km/h at most",
