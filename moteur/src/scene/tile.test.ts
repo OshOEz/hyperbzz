@@ -20,16 +20,17 @@ test('a tile that leaves tells three.js so for each of its objects, and leaves t
 });
 
 const ALL = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3(), 1))), NONE = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3(), -1)));
-test('a near tree is drawn by its near shape, and by its far one in the shadow map alone; a row and a shrub by one shape at a time', () => {
+test('a tree, a row and a shrub are drawn by one shape at a time; a shade casts for the trees, and is never in the picture', () => {
   const material = new MeshBasicMaterial(), materials = new Proxy({}, { get: () => material }) as Materials, { plants } = raise(buildTile(openViews('lyon-valensole').tileOf('939_6309'), 0), materials, { ...treeShapes(), row: rowShapes() });
-  const seen = (pair: [Planted, Planted], layer: number) => pair.map(mesh => mesh.visible && mesh.layers.isEnabled(layer)), cast = (pair: [Planted, Planted]) => pair.map(mesh => mesh.visible && mesh.castShadow);
+  const seen = (pair: Planted[], layer: number) => pair.map(mesh => mesh.visible && mesh.layers.isEnabled(layer)), cast = (pair: Planted[]) => pair.map(mesh => mesh.visible && mesh.castShadow);
   const looks = (kind: string, view = ALL, box = ALL) => {
     const [data, pair] = plants.find(([{ shape }]) => shape === kind)!;
     return [0, 100, 9000].map(far => { plantLook(data, { eye: { x: data.cell.x + data.cell.half + far, y: 0, z: data.cell.z }, view, shadows: { box, light: new Vector3(0, 1, 0), end: -1e4 }, dx: 0, dz: 0 }).forEach((look, i) => show(pair[i], look)); return [seen(pair, 0), cast(pair)]; });
   };
-  assert.deepEqual(looks('broadleafWide'), [[[true, false], [false, true]], [[false, true], [false, true]], [[false, false], [false, false]]]);
+  assert.deepEqual(looks('broadleafWide'), [[[true, false], [false, false]], [[false, true], [false, false]], [[false, false], [false, false]]]);
+  assert.deepEqual(looks('shade'), [[[false], [true]], [[false], [true]], [[false], [false]]]);
   assert.deepEqual(looks('shrub'), [[[true, false], [true, false]], [[false, true], [false, false]], [[false, false], [false, false]]]);
   assert.deepEqual(looks('row'), [[[true, false], [false, false]], [[false, true], [false, false]], [[false, false], [false, false]]]);
-  assert.deepEqual(looks('broadleafWide', NONE)[1], [[false, false], [false, true]]); // beside the view, its shadow alone
-  assert.deepEqual(looks('broadleafWide', ALL, NONE)[1], [[false, true], [false, false]]);
+  assert.deepEqual(looks('shrub', NONE)[0], [[false, false], [false, false]]); // no light from above can bring its shadow into a view that holds nothing
+  assert.deepEqual(looks('shrub', ALL, NONE)[0], [[true, false], [false, false]]);
 });

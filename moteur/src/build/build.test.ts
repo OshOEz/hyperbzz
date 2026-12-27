@@ -79,7 +79,7 @@ test('rows line up across an edge', () => assert.ok(rowGapAcross(builtOf('938_63
 test('objects stand on the ground at both steps of the relief', () => {
   for (const key of ['939_6308', '935_6310']) {
     const ground = new Ground(tileOf(key).ground);
-    for (const { shape, matrices: m } of builtOf(key, 0).instances) for (let k = 0; k < m.length; k += 160) {
+    for (const { shape, matrices: m } of builtOf(key, 0).instances) if (shape !== 'shade') for (let k = 0; k < m.length; k += 160) {
       assert.ok(Math.abs(m[k + 13] - ground.height(m[k + 12], m[k + 14])) < 0.15, `${key} ${shape}`);
     }
   }
@@ -150,16 +150,26 @@ test('a tile out of town keeps its roads whole from near to far, in one piece wi
   assert.ok(buildTile(tile, 0).meshes.filter(m => m.layer === 'sheet').every(m => m.from === 0 && m.until === Infinity));
 });
 
-test('a single tree is three triangles at level 1, as high as the tree', () => {
+test('a single tree is three triangles at level 1, as high as the tree, and trees that touch are one crown', () => {
   const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
-  assert.equal(weight(planted) - weight(bare), 3 * alone.trees.length);
-  const { ground, trees: [{ x, y, height }] } = alone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
+  const [more, squares] = [weight(planted) - weight(bare), new Set(alone.trees.map(({ x, y }) => `${Math.floor((x - alone.ground.x) / 12)}|${Math.floor((alone.ground.y - y) / 12)}`)).size];
+  assert.equal(more, 3 * squares);
+  assert.ok(squares < alone.trees.length);
+  const { ground, trees } = alone, lone = trees.find(a => trees.every(b => a === b || Math.hypot(a.x - b.x, a.y - b.y) > 20))!, { x, y, height } = lone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
   assert.ok(tops.some(([a, b, c]) => Math.hypot(a - x + ground.x, c - ground.y + y) < 0.01 && Math.abs(b - ground.height(x, y) - height) < 0.5));
 });
 
-test('a near tree is 90 triangles at most, and a shrub casts a shadow only when it is near', () => {
-  for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 90, shape);
-  assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[false, true], [true, false], [false, false]]);
+test('a near tree is 90 triangles at most, but where a tile is light: it has its branches there', () => {
+  const size = (shape: { getAttribute(name: string): { count: number } }) => shape.getAttribute('position').count / 3;
+  for (const [shape, [near, , whole]] of Object.entries(treeShapes())) assert.ok(size(near) <= 90 && (!whole || shape === 'shrub' || size(whole) > 130), shape);
+  const trees = (key: string) => builtOf(key, 0).instances.filter(i => !['row', 'shrub', 'shade'].includes(i.shape));
+  assert.ok(trees('844_6339').every(i => !i.whole) && trees('939_6309').some(i => i.whole));
+});
+
+test('a shade casts for the trees, wherever they are drawn one by one, and a shrub for itself, when it is near', () => {
+  assert.deepEqual((['broadleaf', 'shrub', 'row', 'shade'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[false, false], [true, false], [false, false], [true, true]]);
+  const { instances } = builtOf('862_6309', 0), of = (test: (shape: string) => boolean) => instances.filter(({ shape }) => test(shape)).flatMap(({ matrices: m }) => Array.from({ length: m.length / 16 }, (_, k) => `${m[16 * k + 12].toFixed(2)} ${m[16 * k + 14].toFixed(2)}`)).sort();
+  assert.deepEqual(of(shape => shape === 'shade'), of(shape => !['row', 'shrub', 'shade'].includes(shape)));
 });
 
 test('from afar the walls that had windows still say so: at night the material gives them their mean light', () => {
@@ -179,7 +189,7 @@ test('the trunk of a near tree goes into its crown', () => {
 
 test('a cell with fewer than thirty trees of one shape gives them to a cell twice as wide', () => {
   for (const key of ['869_6299', '862_6309']) {
-    const trees = builtOf(key, 0).instances.filter(({ shape }) => shape !== 'row'), few = trees.filter(({ cell, matrices }) => cell.half < 125 && matrices.length < 30 * 16);
+    const trees = builtOf(key, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shrub' && shape !== 'shade'), few = trees.filter(({ cell, matrices }) => cell.half < 125 && matrices.length < 30 * 16);
     assert.deepEqual([trees.length > 0, few.length], [true, 0], key);
   }
 });

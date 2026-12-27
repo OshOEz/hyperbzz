@@ -120,7 +120,7 @@ function specks(): BuiltTile {
       { layer: 'building', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
       { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
     ],
-    instances: (['row', 'broadleaf'] as const).map(shape => ({
+    instances: (['row', 'broadleaf', 'shade'] as const).map(shape => ({
       shape, cell: cell(), sphere: sphere(), box: box(),
       matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1),
       data: new Float32Array(4),
@@ -290,7 +290,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
         eye.copy(camera.position).sub(group.position);
         const sight = { eye, view: frustum, shadows: sky.shadows, dx: group.position.x, dz: group.position.z };
         for (const [data, mesh] of meshes) show(mesh, meshLook(data, sight));
-        for (const [data, pair] of plants) plantLook(data, sight).forEach((look, i) => show(pair[i], look));
+        for (const [data, all] of plants) plantLook(data, sight).forEach((look, i) => show(all[i], look));
       }
       const placed = performance.now();
       draw(began);
@@ -299,7 +299,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, realisti
     touch(x, y) {
       if (!outside) return false;
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
-      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
+      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, all]) => (data.shape === 'row' ? [] : all.filter(mesh => mesh.visible && mesh.layers.isEnabled(0))))),
         hit = ray.intersectObjects<Planted>(trees, false)[0];
       if (!hit) return false;
       const { instanceData } = hit.object; // shared by both levels of detail

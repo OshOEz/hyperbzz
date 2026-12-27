@@ -78,6 +78,17 @@ test('the realistic look draws the same meshes as the facets, triangle for trian
     return { triangles, materials: materials.size, meshes: meshes.sort() };
   };
   const facets = await look(false);
-  assert.ok(facets.triangles > 300_000 && facets.meshes.length > 100, `${facets.triangles} triangles, ${facets.meshes.length} meshes`);
+  assert.ok(facets.triangles > 200_000 && facets.meshes.length > 40, `${facets.triangles} triangles, ${facets.meshes.length} meshes`);
   assert.deepEqual(await look(true), facets);
+});
+test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {
+  published = true; t.after(() => { published = false; });
+  const pictures: Set<string>[] = [], casting = (root: Object3D) => { const found = new Set<string>(); root.traverseVisible(object => { const { material, castShadow } = object as InstancedMesh; if (material && castShadow) found.add([material].flat()[0].uuid); }); return found; };
+  const other = await (await import('./scene.ts')).createScene({ ...renderer, render(root: Object3D) { pictures.push(casting(root)); drawn = root as Scene; } } as unknown as WebGPURenderer, line), moment = { s: 185_300, t: T, weather: CALM };
+  const [warm] = pictures;
+  for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
+  const cold = [...casting(drawn)].filter(material => !warm.has(material));
+  other.dispose();
+  assert.ok(warm.size > 2);
+  assert.deepEqual(cold, []);
 });

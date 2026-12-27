@@ -1,6 +1,6 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { readFileSync } from 'node:fs';
-import { Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { gridConvergence, type Line } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
@@ -11,7 +11,7 @@ import { DROPS } from '../scene/materials.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { buildTile, inView, meshLook, plantLook, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { buildTile, inView, meshLook, plantLook, shadowInView, shapesOf, type BuiltTile, type Shape } from './index.ts';
 import { treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
@@ -40,7 +40,7 @@ export function openViews(id: string) {
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const around = new Map<Grid | Grid[], ReturnType<typeof farAround>>(); // once: it reads every point
   for (const block of far) { around.set(block, farAround(block, block)); for (const grid of block) around.set(grid, farAround([grid], block)); }
-  const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
+  const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
 
   /**
    * What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene, under the heaviest of the `suns`, and with all that she may wear and
@@ -63,7 +63,7 @@ export function openViews(id: string) {
         if (casts) for (const light of lights) if (shadowInView(view, light.shadows, m, dx, dz)) add(light, count);
       }
       for (const i of tile.instances) plantLook(i, { eye, view, dx, dz }).forEach(({ seen, casts }, shape) => {
-        const count = triangles(i.shape, shape as 0 | 1) * (i.matrices.length / 16);
+        const count = shapesOf(i, shapes)[shape].getAttribute('position').count / 3 * (i.matrices.length / 16);
         if (seen) add(sum, count);
         if (casts) for (const light of lights) if (shadowInView(view, light.shadows, i, dx, dz)) add(light, count);
       });

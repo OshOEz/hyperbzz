@@ -19,6 +19,7 @@ const PLAIN = { far: { off: 1.5, full: 0.85 }, beyond: { off: 3, full: 0.65 } };
 const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
 const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
 const LIGHT = 2500; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
+const HEAVY = 90_000; // triangles: a full tile with fewer has room for whole trees near her (choix de l'agent)
 
 /** What stands on a tile: the same trees every time, in the picture and in its tops. */
 function standing(tile: Tile) {
@@ -57,9 +58,10 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const town = solids.triangles + paved > TOWN, farSheet = new Sheet('sheet', FAR_CELL);
   if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
   canopy(ground, local, trees, distant, false);
+  const weight = [near, sheet, water, solids, distant].reduce((sum, { triangles }) => sum + triangles, 0);
   return {
     key, level, meshes: [...near.recut(FAR_CELL, LIGHT).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
-    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd)],
+    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd, weight < HEAVY)],
   };
 }
 
@@ -87,9 +89,9 @@ export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: 
   return frustum.intersectsBox(around);
 }
 
-/** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. The far shape of a tree also casts for the near one: a third of the triangles, for nearly the same shadow (choix de l'agent). */
+/** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. The shades cast for the trees, near and far (choix de l'agent). */
 export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
-export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && detail === (shape === 'shrub' ? 0 : 1);
+export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape === 'shade' || (shape === 'shrub' && detail === 0);
 
 /** What the shadow map takes: a box, the unit vector towards the light, and how far along it the box ends, away from the light. */
 export type Shadows = { box: Frustum; light: Vector3; end: number };
@@ -109,11 +111,15 @@ export function meshLook(data: MeshData, { eye, view, shadows, dx, dz }: Sight):
   const shown = meshShown(data, eye);
   return { seen: shown && inView(view, data, dx, dz), casts: shown && meshCasts(data) && (!shadows || shadowInView(view, shadows, data, dx, dz)) };
 }
-/** Of its near shape, then of its far one, which stays behind the near one for the shadow map alone. */
-export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Sight): [Look, Look] {
-  const detail = detailOf(data, eye), seen = detail !== -1 && inView(view, data, dx, dz), cast = detail !== -1 && data.shape !== 'row' && (!shadows || shadowInView(view, shadows, data, dx, dz));
-  return ([0, 1] as const).map(shape => ({ seen: seen && detail === shape, casts: cast && detail <= shape && plantCasts(data.shape, shape) })) as [Look, Look];
+/** Of its near shape, then of its far one. A shade only casts, by its one shape. */
+export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Sight): Look[] {
+  const shade = data.shape === 'shade', detail = shade ? Math.min(0, detailOf(data, eye)) as 0 | -1 : detailOf(data, eye), seen = detail !== -1 && !shade && inView(view, data, dx, dz);
+  const casts = detail !== -1 && plantCasts(data.shape, detail) && (!shadows || shadowInView(view, shadows, data, dx, dz));
+  return (shade ? [0] : [0, 1]).map(shape => ({ seen: seen && detail === shape, casts: casts && detail === shape }));
 }
+
+/** The shapes that a cell draws, near then far, among those of its kind. */
+export const shapesOf = <T>({ shape, whole }: InstanceData, shapes: Record<Shape, T[]>): T[] => { const [near, far, all] = shapes[shape]; return far === undefined ? [near] : [whole && all !== undefined ? all : near, far]; };
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>
