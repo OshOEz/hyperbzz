@@ -1,10 +1,11 @@
 # Les villages abeilles : conception (2026-12-27)
 
-**État : à approuver par OshOEz. Rien n'est construit.** Ce document change la boucle de jeu décrite dans
-`2026-12-26-hyperbzz-regles-design.md`. Tant qu'il n'est pas approuvé, les règles du 2026-12-26 restent en vigueur.
+**État : approuvé par OshOEz le 2026-12-27, avec ses réponses de la section 10. Rien n'est construit ; le lot 1 se planifie.** Ce
+document change la boucle de jeu décrite dans `2026-12-26-hyperbzz-regles-design.md` : là où les deux se contredisent, celui-ci
+l'emporte (section 6).
 
 Chaque ligne dit d'où elle vient : **OshOEz** (ses mots du 2026-12-27) ou **choix de l'agent** (une proposition, qu'il peut
-corriger).
+corriger). Les choix de l'agent qu'il a validés depuis sont listés en section 10 : ils valent décision.
 
 ## 1. Pourquoi
 
@@ -180,6 +181,8 @@ Toutes les valeurs sont des choix de l'agent, à régler en jouant. Elles sont r
 - **Explorer de nuit** est permis (choix de l'agent). Variante non retenue pour l'instant : des rencontres plus dures et des coffres
   plus riches la nuit.
 - **Le Réveil du matin disparaît** : il n'y a plus de rendez-vous imposé. Le bulletin du jour s'ouvre à l'auberge, avant un départ.
+- **Le café du matin** (OshOEz : « garder un petit bonus pour le premier départ du matin ») : le premier départ après le lever du
+  soleil, une fois par jour, offre le café, soit 10 points d'énergie (valeur : choix de l'agent). Il ne dépasse pas 100.
 - **Absent** : en vol, elle continue jusqu'au village choisi ; arrivée, elle entre à l'auberge et se repose. Trois jours d'absence
   ne coûtent rien.
 - **Valensole** ne change pas : le Terminus, la Sortie, le vol libre au plateau, le Rucher. Le plateau est le premier haut lieu.
@@ -253,18 +256,21 @@ jouant, et il vaut mieux le régler avant d'empiler le reste.
 - Les tables de butin et les trois effets de spécialité.
 - La forme de la feuille d'étape par village.
 
-## 10. Questions pour OshOEz
+## 10. Les réponses d'OshOEz (2026-12-27, sur la page de revue)
 
-1. **Manger rend de l'énergie tout de suite.** Est-ce bien l'avantage voulu ? L'autre option : manger augmente la jauge maximale
-   pour le vol suivant.
-2. **Explorer coûte de l'énergie.** D'accord, ou l'exploration est-elle gratuite ?
-3. **On n'avance que vers Valensole.** D'accord, ou peut-on revenir à un village sauté ?
-4. **Elle vole et explore de nuit.** D'accord ?
-5. **Le dosage** : un village tous les 15 à 25 km, 100 km de portée, 10 heures pour une jauge pleine. Trop long, trop court ?
-6. **Les hauts lieux** : lesquels en premier, après Valensole ?
-7. **Le matin** : le café et le bulletin passent à l'auberge, la série de matins est à repenser. D'accord ?
-8. **Plus de rencontre pendant le vol** entre deux villages : elles sont toutes dans les hautes herbes. Cela revient sur ta
-   décision du 2026-12-26 (des frelons en embuscade sur le chemin). D'accord, ou en garde-t-on aussi en route ?
+| Question | Sa réponse |
+|---|---|
+| À quoi sert de manger ? | Manger rend de l'énergie tout de suite |
+| Explorer coûte-t-il de l'énergie ? | Oui : 1 point par minute de vol libre |
+| Peut-on revenir en arrière ? | Non, on n'avance que vers Valensole |
+| Que fait-elle la nuit ? | Elle vole et explore de nuit comme de jour |
+| Le dosage | Bon pour commencer, on réglera en jouant |
+| Des méchants aussi pendant le vol ? | Non : seulement dans les hautes herbes des villages |
+| Que devient le matin ? | Garder un petit bonus pour le premier départ du matin (5.7, le café du matin) |
+| Quels hauts lieux en premier ? | Pas de réponse : le lot 4 attend son choix |
+| Son accord | « J'approuve avec mes réponses ci-dessus : écris le plan du lot 1 » |
+
+Il a ensuite demandé : le plan, puis la construction par des sous-agents, en autonomie.
 
 ## 11. Ce qui n'est pas vérifié
 
