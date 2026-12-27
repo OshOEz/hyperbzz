@@ -1,6 +1,7 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
+//   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
@@ -19,6 +20,8 @@
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
 // --rendu realiste, or facettes, with any of the others: every page opens with that look of the landscape.
 // --rendu paires takes a few places of the line at one instant, in facets then in the realistic look, and puts them on one contact sheet, rendu.png.
+// --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
+// an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
@@ -34,13 +37,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue', 'carte'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 if (options.rendu && !['realiste', 'facettes', 'paires'].includes(options.rendu)) throw new Error('--rendu wants realiste, facettes or paires');
@@ -54,7 +57,8 @@ mkdirSync(folder, { recursive: true });
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
 const game = options.parcours && await startGame();
-const server = !options.url && !game && await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
+const bench = options.page === 'tenues', configFile = path('../moteur/vite.config.ts');
+const server = !options.url && !game && await (bench ? createServer({ configFile, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } }).then((s) => s.listen()) : preview({ configFile, preview: { port: 0, host: '127.0.0.1' } }));
 const site = options.url ?? (game ? `http://127.0.0.1:${game.port}/` : server.resolvedUrls.local[0]);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [...(options.webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--disable-dev-shm-usage'] });
 const problems = new Set();
@@ -878,6 +882,24 @@ if (options['perte-gpu']) {
   await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
   await village.waitForTimeout(4000);
   await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
+} else if (bench) {
+  const POSES = { croisiere: {}, 'aile-haut': { seconds: 2.025 }, 'aile-bas': { seconds: 2.075 }, virage: { roll: 0.5 }, 'virage-droite': { roll: -0.5 }, surplace: { rest: 'arrived' }, cafe: { rest: 'coffee', seconds: 0 }, 'cafe-bu': { rest: 'coffee', seconds: 9 }, sommeil: { rest: 'sleep' } };
+  const catalogue = JSON.parse(readFileSync(path('../referentiel/accessoires.json'), 'utf8')).filter((item) => item.model), poses = options.pose ?? ['croisiere'], to = path(`../fabrique/bruts/accessoires/${options.vers}/`);
+  const outfits = options.tenue ? { tenues: options.tenue.map((text) => text.split('+').filter(Boolean)) } : Object.groupBy(catalogue.map((item) => [item.id]), ([id]) => catalogue.find((item) => item.id === id).anchor);
+  mkdirSync(to, { recursive: true });
+  const page = await (await browser.newContext()).newPage();
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) report(m.text()); });
+  page.on('pageerror', (e) => report(e.stack ?? e.message));
+  await page.goto(new URL('tenues.html?moteur=webgl', site).href);
+  await page.waitForFunction(() => globalThis.sheet, null, { timeout: 180_000 });
+  for (const [name, list] of Object.entries(outfits)) {
+    const rows = list.flatMap((items) => poses.map((pose) => ({ label: [items.map((id) => id.replace('acc-', '')).join(' + '), ...(poses.length > 1 ? [pose] : [])].join(' · '), items, ...POSES[pose] })));
+    for (let i = 0; i < rows.length; i += 6) { // six rows: what a phone can still read
+      const file = `${to}${[name, ...(options.tenue || poses.length === 1 ? [] : [poses.join('-')]), ...(options.pres ? ['pres'] : []), ...(rows.length > 6 ? [i / 6 + 1] : [])].join('-')}.png`;
+      writeFileSync(file, Buffer.from(await page.evaluate(([rows, close, angles]) => globalThis.sheet(rows, angles && angles.length < 4 ? 480 : 320, close, angles), [rows.slice(i, i + 6), options.pres, options.angle]), 'base64'));
+      console.log(file);
+    }
+  }
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('body').innerText();
