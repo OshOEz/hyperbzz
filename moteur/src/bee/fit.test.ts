@@ -2,7 +2,7 @@
 // The bounds are what those items measure, with a little room, on the sheets of `outils/capture.mjs --page tenues`. A new item meets them, and is looked at.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DoubleSide, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
+import { Box3, DoubleSide, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
@@ -73,11 +73,19 @@ test('she stands on her board, barefoot or with shoes', async () => {
   }
 });
 
-test('her wings beat clear of what is on her back', async () => {
-  for (const id of on('back')) for (const seconds of [2.025, 2.05, 2.075]) { // both ends of the beat, and its middle
-    await dress([id]); pose(seconds);
-    const item = triangles(worn()[0]);
-    for (const wing of wings) assert.ok(samples(triangles(wing), 200).every(p => depth(item, p) > 0), `${id} at ${seconds} s`);
+/** What her wings still cut as they beat: at how many of ten instants, and how deep in metres. Nothing for the others. They enter her own body by 4.6 cm. */
+const CUT: Record<string, [number, number]> = { 'acc-casque-scooter': [1, 0.01], 'acc-echarpe': [3, 0.03] };
+test('her wings beat clear of what she wears', async () => {
+  for (const outfit of [...ITEMS.map(item => [item.id]), ...on('back').flatMap(bag => on('head').map(hat => [hat, bag]))]) {
+    await dress(outfit);
+    const depths = Array.from({ length: 10 }, (_, i) => { // one beat
+      pose(2 + i / 100);
+      const points = wings.flatMap(wing => samples(triangles(wing), 120));
+      return Math.max(0, ...worn().map(triangles).flatMap(item => { const box = new Box3().setFromArray(item); return points.filter(p => box.containsPoint(p)).map(p => -depth(item, p)); }));
+    });
+    const [instants, metres] = (outfit.length === 1 && CUT[outfit[0]]) || [0, 0];
+    under(instants, depths.filter(d => d > 0).length, `${outfit}, instants out of ten when they cut it`);
+    under(metres, Math.max(...depths), `${outfit}, metres they enter it by`);
   }
 });
 
