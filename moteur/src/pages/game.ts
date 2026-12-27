@@ -37,15 +37,13 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   const replay = createReplay(texts, line), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
   const show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
-  const openStage = async (stage: number) => {
-    const found = await net.sheet(stage);
-    if (typeof found === 'string') { journal.close(); fail(found); return; } // the news are under it
-    page.read(body => writeSheet(texts, lang, line.length, body, found, action === 'sheet' ? asleep() : null, show));
-  };
-  const openLogbook = async () => {
-    const lines = await net.log();
-    if (typeof lines === 'string') fail(lines); else journal.read(body => writeLogbook(texts, lang, body, lines, show, openStage));
-  };
+  const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
+  const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
+    if (typeof found === 'string') sorry(body, found); else writeSheet(texts, lang, line.length, body, found, action === 'sheet' ? asleep() : null, show);
+  });
+  const openLogbook = () => journal.load(net.log(), (body, lines) => {
+    if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
+  });
   const deck = createDeck(texts, lang, line, places), buttons = createButtons(texts, createCredits(texts), openLogbook), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, net, () => { const { state } = net; return state && momentAction(state) === 'sleep' ? hour(nextSunrise(line, state)) : null; });
   const bulletin = createBulletin(texts, lang, line, async () => {

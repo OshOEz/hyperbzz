@@ -133,6 +133,7 @@
   "credits.code": "Code",
   "credits.codeText": "[Hyperbzz](https://github.com/OshOEz/hyperbzz), under the MIT licence. 3D engine: [three.js](https://threejs.org/), under the MIT licence.",
   "news.loading": "The game is reading the weather on her way…",
+  "news.wait": "One moment…",
   "news.offline": "No network. The game keeps trying.",
   "news.offlineSince": "No network. Last news at {time}.",
   "news.line": "The line has changed. The game is updating.",

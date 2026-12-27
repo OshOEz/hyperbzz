@@ -133,6 +133,7 @@
   "credits.code": "Code",
   "credits.codeText": "[Hyperbzz](https://github.com/OshOEz/hyperbzz), sous licence MIT. Moteur 3D : [three.js](https://threejs.org/), sous licence MIT.",
   "news.loading": "Le jeu lit la météo de sa route…",
+  "news.wait": "Un instant…",
   "news.offline": "Pas de réseau. Le jeu réessaie tout seul.",
   "news.offlineSince": "Pas de réseau. Dernières nouvelles à {time}.",
   "news.line": "La ligne a changé. Le jeu se met à jour.",
