@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { decodeFar, decodeTile, Grid, tileKey, type RawTile, type Tile, type TileIndex } from './tile.ts';
 
@@ -48,22 +48,23 @@ test('another format is refused', () => {
 // The published files.
 const home = new URL('../referentiel/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, home));
-const index: TileIndex = JSON.parse(read('lignes/lyon-valensole/carreaux.json').toString());
-const folders = [['carreaux', index.tiles], ['lointain', index.far]] as const;
+const indexes: TileIndex[] = readdirSync(new URL('lignes/', home)).filter(id => existsSync(new URL(`lignes/${id}/carreaux.json`, home))).map(id => JSON.parse(read(`lignes/${id}/carreaux.json`).toString()));
+// Every tile of every line. Two lines may share one: they then cite the same print.
+const folders = [['carreaux', indexes.map(i => i.tiles)], ['lointain', indexes.map(i => i.far)]] as const;
 
 test('carreaux.json and the folders say the same thing', () => {
-  for (const [folder, listed] of folders) {
-    assert.deepEqual(Object.keys(listed).sort(), readdirSync(new URL(folder, home)).map(f => f.replace('.json', '')).sort());
-    for (const [key, version] of Object.entries(listed)) {
+  for (const [folder, lists] of folders) {
+    assert.deepEqual([...new Set(lists.flatMap(Object.keys))].sort(), readdirSync(new URL(folder, home)).map(f => f.replace('.json', '')).sort());
+    for (const [key, version] of lists.flatMap(Object.entries<string>)) {
       assert.equal(createHash('sha1').update(read(`${folder}/${key}.json`)).digest('hex').slice(0, 10), version, `${folder}/${key}: run make.py carreaux again`);
     }
   }
 });
 
 test('every tile is read, and neighbours of the same step share their edge heights', () => {
-  for (const [folder, listed] of folders) {
+  for (const [folder, lists] of folders) {
     const side = folder === 'carreaux' ? 1 : 16; // km
-    const grids = new Map(Object.keys(listed).map(key => {
+    const grids = new Map([...new Set(lists.flatMap(Object.keys))].map(key => {
       const raw = JSON.parse(read(`${folder}/${key}.json`).toString());
       assert.equal(tileKey(raw.origin[0] / 1000, raw.origin[1] / 1000), key);
       const ground = folder === 'carreaux' ? sound(decodeTile(raw), key) : decodeFar(raw);

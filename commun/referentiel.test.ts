@@ -8,16 +8,10 @@ import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
-const lines = readdirSync(join(DATA, 'lignes')).filter(id => existsSync(join(DATA, 'lignes', id, 'carreaux.json'))), indexOf = (id: string) => read<TileIndex>(`lignes/${id}/carreaux.json`);
-
-test('nothing is published that no line cites', () => {
-  for (const [folder, kind] of [['carreaux', 'tiles'], ['lointain', 'far']] as const) {
-    assert.deepEqual(readdirSync(join(DATA, folder)).sort(), [...new Set(lines.flatMap(id => Object.keys(indexOf(id)[kind])))].map(key => `${key}.json`).sort());
-  }
-});
+const lines = readdirSync(join(DATA, 'lignes')).filter(id => existsSync(join(DATA, 'lignes', id, 'carreaux.json')));
 
 for (const id of lines) {
-  const line = read<Line>(`lignes/${id}/ligne.json`), index = indexOf(id);
+  const line = read<Line>(`lignes/${id}/ligne.json`), index = read<TileIndex>(`lignes/${id}/carreaux.json`);
 
   test(`${id}: every square less than 1 km from the line has a tile that can be read, and all of them weigh less than 100 MB`, () => {
     const near = new Set<string>();

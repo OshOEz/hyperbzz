@@ -78,7 +78,13 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 113,8 | Sainte-Chapelle | 117 m | La flèche, vue du petit bras |
 | 114,1 | Cathédrale Notre-Dame de Paris | 116 m | La façade en face, à l'arrivée |
 
-« Ce qu'on voit » dit ce qui est là, d'après les données et les photos de l'IGN : ce que le jeu en montre dépend des carreaux.
+« Ce qu'on voit » dit ce qui est là. **Le jeu n'en montre encore qu'une partie**, d'après les carreaux et six captures :
+
+- les deux aqueducs, les ponts, les statues et l'obélisque n'y sont pas : les carreaux ne prennent que les bâtiments, et seulement
+  avec une hauteur connue ;
+- un monument bâti a son vrai plan et sa hauteur moyenne, mais il est dessiné comme un immeuble, avec des fenêtres et un toit
+  orange. La tour Eiffel est un gradin de trois blocs (62, 116 et 286 m) ; la cathédrale de Chartres n'a pas de flèches ;
+- de Chartres à Maintenon, il n'y a aucun arbre : le LiDAR HD y manque.
 
 ## Ce qui a été écarté
 

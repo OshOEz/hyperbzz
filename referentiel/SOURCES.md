@@ -47,20 +47,42 @@ Transformations :
   ne cachent rien). `z` est l'égout du toit (la hauteur que donne la BD TOPO), la cime de l'arbre ou le sol de la berge. Une
   berge est à 2 m du bord, au sec, le long d'une surface d'eau permanente.
 
+## `lignes/noeuds.json` et `lignes/chartres-paris/`
+
+`noeuds.json` : les points que les routes partagent. Chartres et Paris sont placés d'après les clochers des deux cathédrales
+(BD TOPO) ; Lyon et Valensole sont les deux bouts de `lyon-valensole`.
+
+`chartres-paris/` : données téléchargées les 2026-12-26 et 2026-12-27. Mêmes fichiers et mêmes transformations que ci-dessus, et :
+
+| Fichier | Contenu | Sources |
+|---|---|---|
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
+| `fils.json` | Les rivières suivies et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
+| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+
+- **RGE ALTI**, par département : 78, le 2019-12-09 ; 75 et 92, le 2020-07-30 ; 28, le 2021-01-13.
+- **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,3 : l'altitude de vol y
+  suppose 20 m d'arbres et de toits.
+
 ## `carreaux/` et `lointain/`
 
-Données téléchargées le 2026-12-26 par `python3 fabrique/make.py carreaux lyon-valensole` : 1 028 carreaux, tous ceux à
-moins de 1 km de la ligne, et 179 carrés lointains, à moins de 48 km.
+Données téléchargées les 2026-12-26 et 2026-12-27 par `python3 fabrique/make.py carreaux <ligne>` : tous les carreaux à moins de
+1 km d'une ligne, et les carrés lointains à moins de 48 km. Il y en a 1 028 et 179 pour `lyon-valensole`, 358 et 79 pour
+`chartres-paris`, sans carreau commun.
 Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, le LiDAR HD par dalle de
 1 km. Le format est décrit en tête de `fabrique/tile.py` et de `fabrique/far.py`.
 
-Éditions :
+Éditions, le long de `lyon-valensole` :
 
 - **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29 ;
 - **RGE ALTI**, par département. Carreaux et lointain : 13, le 2022-12-16 ; 69, le 2023-07-28 ; 07, 26, 38 et 84, le
   2024-01-15 ; 04 et 83, le 2024-02-02. Lointain seul : 43, le 2022-12-16 ; 01, le 2023-08-08 ; 71, le 2023-08-10 ; 05, 30
   et 42, le 2024-01-15 ;
 - **MNH LiDAR HD**, par dalle : du 2024-10-24 au 2026-03-27.
+
+Le long de `chartres-paris`, BD TOPO et RPG sont les mêmes ; les autres dates sont plus haut. RGE ALTI du lointain seul : 60, le 2019-07-22 ; 95, le
+2019-12-09 ; 41, le 2019-12-16 ; 93, le 2020-02-24 ; 94, le 2020-03-05 ; 77 et 91, le 2021-03-03 ; 27, le 2022-12-21 ; 45, le
+2023-01-03 ; 61 et 72, le 2023-01-12.
 
 | Dossier | Contenu | Sources |
 |---|---|---|
@@ -83,12 +105,12 @@ Transformations :
 **Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
 zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
 à 27 % dans douze autres : `837_6359`, `838_6360` à `838_6362`, `838_6393`, `838_6394`, `839_6393`, `839_6394`, `847_6338`,
-`920_6293`, `920_6294` et `921_6294`.
+`920_6293`, `920_6294` et `921_6294`. Sur `chartres-paris`, 68 carreaux sont vides en entier : tous ceux de Chartres à Maintenon.
 
 **Une correction faite à la main est gardée** : `make.py` ne refait jamais un carreau présent, sauf avec
 `--refaire`. Après une correction, relance-le : il contrôle les carreaux et met à jour `carreaux.json`.
 
-Corrections faites à la main, le 2026-12-26 : pour trois points partagés par deux carreaux, le service de l'IGN donne une
+Corrections faites à la main, les 2026-12-26 et 2026-12-27 : pour quatre points partagés par deux carreaux, le service de l'IGN donne une
 altitude différente d'une requête à l'autre. Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se
 joignent.
 
@@ -97,3 +119,4 @@ joignent.
 | `861_6308` | bord nord, 960 m à l'est du coin | 61,1 m | 63,6 m |
 | `905_6288` | bord est, 60 m au sud du coin nord-est | 206,0 m | 205,9 m |
 | `924_6308` | bord est, 580 m au sud du coin nord-est | 447,7 m | 448,1 m |
+| `595_6837` | bord est, 870 m au sud du coin nord-est | 126,1 m | 126,0 m |
