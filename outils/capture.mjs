@@ -691,8 +691,8 @@ if (options.page === 'rangee') {
     await page.addInitScript(() => {
       const next = globalThis.requestAnimationFrame.bind(globalThis); let first;
       globalThis.requestAnimationFrame = (draw) => next((time) => draw(first ??= time)); // she stands still here too
-      const read = WebGL2RenderingContext.prototype.getProgramParameter;
-      WebGL2RenderingContext.prototype.getProgramParameter = function (program, what) { return what === this.LINK_STATUS && document.querySelector('#notice')?.hidden !== false ? false : read.call(this, program, what); };
+      const read = WebGL2RenderingContext.prototype.getProgramParameter; let broken;
+      WebGL2RenderingContext.prototype.getProgramParameter = function (program, what) { broken ??= this; return what === this.LINK_STATUS && this === broken ? false : read.call(this, program, what); };
     });
     await page.goto(new URL('?page=plateau', site).href);
     const told = await page.waitForSelector('#notice:not([hidden])', { timeout: 180_000 }).then((box) => box.innerText(), () => 'nothing');

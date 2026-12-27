@@ -42,8 +42,8 @@ function wander(line: Line): Director {
 
 const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
 
-/** Opens an engine and a scene, and keeps them drawing until the graphics card is lost, or the player asks for the other look. False when nothing can be drawn at all. Throws when the scenery cannot open. */
-async function open(line: Line, director: Player, last: { moment?: Moment | FreeMoment }): Promise<boolean> {
+/** Opens an engine and a scene, and keeps them drawing until the graphics card is lost, or the player asks for the other look. False when nothing can be drawn at all. Throws when the scenery cannot open, calls `opened` once it has. */
+async function open(line: Line, director: Player, last: { moment?: Moment | FreeMoment }, opened: () => void): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
   canvas.hidden = true; // until everything is compiled
@@ -57,8 +57,8 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   }
   const { renderer, backend } = engine;
   const resize = () => fitToWindow(renderer);
-  const textured = isTexture(), opening = watchOpening(textured && !isForced());
-  let lost = false, deaf = () => {};
+  const textured = isTexture(), opening = watchOpening(textured && !isForced(), opened);
+  let lost = false, deaf = () => {}, unbind = () => {};
   const loss = new Promise<void>(done => {
     const stop = () => { lost = true; done(); };
     // A card lost by a page on show, before anything was drawn: Texture may be too much for it. A phone that sleeps takes it back too, and that is no failure.
@@ -71,7 +71,8 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured), opening.failed]), unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
+    const scene = await Promise.race([made = createScene(renderer, line, textured), opening.failed]);
+    unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);
@@ -95,12 +96,12 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
     });
     await Promise.race([loss, opening.failed]);
-    unbind(); scene.dispose();
+    scene.dispose();
   } catch (error) {
     made?.then(scene => scene.dispose()).catch(() => {}); // it may still come
     if (!lost) throw error;
   } finally {
-    removeEventListener('resize', resize); deaf(); opening.stop(); setConsoleFunction(null!); // null: three.js writes in the console by itself again
+    removeEventListener('resize', resize); deaf(); unbind(); opening.stop(); setConsoleFunction(null!); // null: three.js writes in the console by itself again
     renderer.dispose().catch(console.error); // or its loop would run for ever, and hold the lost engine
   }
   return true;
@@ -110,7 +111,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
 async function play(line: Line, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
   if (strip) strip.after(notice.box, recentre); else document.body.append(recentre); // under what the page says at the top
-  await keepOpen(() => open(line, director, last), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
+  await keepOpen(opened => open(line, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
     failed: () => say('scene.failed'),
   });
