@@ -15,7 +15,7 @@
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister; then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
-// --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, its stamp, the trunk, and what she puts on.
+// --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -305,8 +305,13 @@ if (options['perte-gpu']) {
       if (Math.min(width, height) < 44) report(`${name}: the zone to touch is ${width} × ${height} px`);
       if (await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at) !== 'find') report(`${name}: something covers the object`);
     }
+    let asked = 0; // the first answer gets lost, and the phone asks again once the object is out of reach: it is hers, and she gets its stamp
+    await page.route('**/api/finds/*', async (route) => { if (asked++) return route.continue(); await route.fetch(); game.clock.t += 30_000; await route.abort('aborted'); });
+    const again = page.waitForResponse(/api\/finds\/\d/, { timeout: 120_000 });
     await page.evaluate(() => document.querySelector('#find').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await picture('tampon', 'deck', 'Sac à dos de randonnée[^]*Trouvé à');
+    console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
+    if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
     await page.evaluate(() => document.querySelector('dialog[open] .go').click());
     await picture('malle', 'deck', 'À trouver : 179', 2000);
     await page.evaluate(() => document.querySelector('.missing').scrollIntoView());

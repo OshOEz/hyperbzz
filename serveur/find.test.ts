@@ -27,10 +27,10 @@ const commune = (name: string, s: number): Place => ({ kind: 'commune', name, s,
 const PILOTS = catalogue.filter(x => x.model && !x.given).map(x => x.id);
 
 type Reply<T> = { status: number; body: T; cookie: string };
-/** `chance`: what the next draws of the server give, 0.5 for an object. */
+/** `chance`: what the next draws of the server give, 0.5 for an object. `slow`: the instant when the weather answers. */
 async function setup({ t = MORNING, file = ':memory:', on = spots } = {}) {
-  const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.5 }, store = openStore(file);
-  const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
+  const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.5 }, slow = { until: 0 }, store = openStore(file);
+  const source = async (cell: string) => (clock.t = Math.max(clock.t, slow.until), { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
   const world = createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], spots: on, accessories: catalogue as Accessory[] });
   const admin = createAdmin({ key: KEY, now, store, world, line, copies: folder, build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
@@ -54,14 +54,14 @@ async function setup({ t = MORNING, file = ':memory:', on = spots } = {}) {
     };
   }
   const one = await player();
-  return { clock, chance, store, world, call, player, ...one };
+  return { clock, chance, slow, store, world, call, player, ...one };
 }
-/** In the air, with something ahead. */
+/** In the air, with something ahead. `other`: the player of another hive, in the air before anything is drawn. */
 async function flying(options = {}) {
-  const game = await setup(options);
-  await game.wake();
+  const game = await setup(options), other = await game.player();
+  await game.wake(); await other.wake();
   game.clock.t += MINUTE;
-  return { ...game, glimmer: (await game.presence()).glimmer! };
+  return { ...game, other, glimmer: (await game.presence()).glimmer! };
 }
 const energy = (store: Awaited<ReturnType<typeof setup>>['store'], value?: number) => {
   const { id, flight } = store.bee(1);
@@ -72,8 +72,22 @@ const energy = (store: Awaited<ReturnType<typeof setup>>['store'], value?: numbe
 test('a late request still wins, once', async () => {
   const { clock, touch, trunk, glimmer: { id, item, passesAt } } = await flying();
   clock.set(passesAt + 15_000);
-  assert.equal((await touch(id)).status, 200); assert.equal((await touch(id)).status, 409);
+  const given = await touch(id);
+  assert.equal(given.status, 200); assert.equal((await touch(id)).status, 409);
+  clock.t += 17_000; // the phone lost the first answer, and asks again: too late to take, not to be told
+  assert.deepEqual(await touch(id), { ...given, status: 409 });
+  clock.t = Date.parse('2026-06-21T22:00Z'); // she has landed
+  assert.deepEqual(await touch(id), { ...given, status: 409 });
   assert.equal((await trunk()).filter(i => i === item).length, 1);
+});
+test('a touch counts from when it was asked, however long the weather takes', async () => {
+  const { clock, slow, wake, presence, touch } = await setup();
+  await wake();
+  clock.t += 3 * HOUR - 30_000; // the forecast is read again every three hours: after the signal, and before the touch
+  const { id, passesAt } = (await presence()).glimmer!;
+  clock.set(passesAt); slow.until = passesAt + 25_000;
+  const { status, body } = await touch(id);
+  assert.deepEqual([status, body.t, clock.t], [200, passesAt, slow.until]);
 });
 test('no draw while she rests', async () => {
   const { presence, store, clock, wake } = await setup();
@@ -143,8 +157,7 @@ test('the same object waits from one signal to the next, and nothing once it is 
   assert.equal((await other.presence()).glimmer, null);
 });
 test('too early, too late, never drawn, or another hive\'s: the same answer', async () => {
-  const { clock, touch, player, trunk, glimmer: { id, passesAt } } = await flying(), other = await player();
-  await other.wake();
+  const { clock, touch, other, trunk, glimmer: { id, passesAt } } = await flying();
   const refused = { status: 410, body: { error: 'out-of-reach' }, cookie: '' };
   clock.set(passesAt - 31_000); assert.deepEqual(await touch(id), refused);
   clock.set(passesAt); assert.deepEqual([await other.touch(id), await touch(id + 1)], [refused, refused]);
@@ -152,11 +165,11 @@ test('too early, too late, never drawn, or another hive\'s: the same answer', as
   assert.deepEqual([await trunk(), (await touch('0')).status, (await touch('1x')).status], [[], 404, 404]);
 });
 test('each hive has its own finds and its own outfit, and no route gives or changes those of another', async () => {
-  const { clock, touch, wear, player, state, trunk, glimmer: { id, passesAt, item } } = await flying(), other = await player();
-  await other.wake(); await other.wear(['acc-bob']);
+  const { clock, touch, wear, other, state, trunk, glimmer: { id, passesAt, item } } = await flying();
+  await other.wear(['acc-bob']);
   clock.set(passesAt); await touch(id); await wear([item]);
   assert.deepEqual([await trunk(), await other.trunk(), (await state()).outfit, (await other.state()).outfit], [[item], [], [item], ['acc-bob']]);
-  assert.deepEqual([(await other.touch(id)).status, (await other.wear([item])).status], [410, 403]);
+  assert.deepEqual([(await other.touch(id)).status, (await other.wear([item])).status, await other.trunk()], [410, 403, []]);
 });
 test('none of these routes opens without the cookie of a hive, not even to the maintainer, whose panel stays closed to players', async () => {
   const { call, cookie } = await flying(), { cookie: session } = await call('POST', 'admin/session', '', { key: KEY });
@@ -191,10 +204,8 @@ test('the stamp says where and when, and the trunk keeps it', async () => {
   assert.deepEqual({ ...body, s: Math.round(body.s) }, { t: clock.t, s: spot.s, speed: 25, weather: CALM, item, place: 'Lyon' });
   assert.deepEqual((await get<Find[]>('finds')).body, [body]);
 });
-test('what she found is on the sheet of the stage and in the logbook, and takes a slot', async () => {
-  const { clock, touch, get, wake, sister, presence } = await flying(); // the first one is left behind
-  clock.t += 2 * HOUR;
-  const glimmer = (await presence()).glimmer!;
+test('what she found is on the sheet of the stage and in the logbook, and takes a slot, minutes after the take-off', async () => {
+  const { clock, touch, get, wake, sister, glimmer } = await flying();
   clock.set(glimmer.passesAt);
   const { body: find } = await touch(glimmer.id);
   clock.set(Date.parse('2026-06-21T22:00Z'));
@@ -203,7 +214,7 @@ test('what she found is on the sheet of the stage and in the logbook, and takes 
   assert.ok(!('item' in slot!));
   const { item, place, ...sample } = find;
   assert.deepEqual((await get<LogLine[]>('log')).body.filter(x => x.kind === 'find'), [{ kind: 'find', t: find.t, stage: 1, name: item, sample }]);
-  assert.equal(place, 'Vienne'); // in the air for two hours
+  assert.equal(place, 'Lyon');
   clock.set(Date.parse('2026-06-22T08:00Z')); await sister(); await wake(); clock.set(Date.parse('2026-06-22T22:00Z'));
   assert.deepEqual((await get<StageSheet>('stages/1')).body.finds, []); // her sister found nothing
 });
@@ -215,7 +226,18 @@ test('an ambush is kept and never shown', async () => {
 });
 test('with no spot ahead nothing appears, and the first object is not lost', async () => {
   const { store, glimmer } = await flying({ on: [] });
-  assert.deepEqual([glimmer, store.bee(1).draws.lastDraw, store.bee(1).draws.today, store.encounters(1)], [null, null, 0, []]);
+  const { lastDraw, today, empty } = store.bee(1).draws;
+  assert.deepEqual([glimmer, lastDraw, today, empty, store.encounters(1)], [null, null, 0, 1, []]);
+});
+test('what waited on a stage that is over waits no more, even further on her way', async () => {
+  const { clock, chance, wake, state, presence, touch, store } = await setup({ t: Date.parse('2026-06-21T14:00Z') });
+  await wake(); clock.t += MINUTE;
+  store.saveDraws(1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'object', item: PILOTS[0], spot: 'tree-400' }); // where the wind of that hour would have taken her before night
+  const { id } = (await presence()).glimmer!;
+  clock.t = Date.parse('2026-06-22T06:00Z'); await wake(); clock.t += MINUTE; chance.is = 0.9;
+  const { phase, stage, s } = (await state()).flight;
+  assert.deepEqual([phase, stage, s < 200_000], ['flying', 2, true]);
+  assert.deepEqual([(await presence()).glimmer, (await touch(id)).status], [null, 410]);
 });
 test('nothing appears that would still be in reach when her flight ends', async () => {
   const last = async (seconds: number) => {

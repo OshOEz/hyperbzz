@@ -167,10 +167,11 @@ export function createWorld({ store, source, now, pace = 1, random, line, places
     async touch(hive, id) {
       const t = now(); // when it was asked, however long the weather takes
       await ready(hive);
-      const bee = catchUp(hive, now()), glimmer = glimmerOf(bee, t, id);
+      const bee = catchUp(hive, now()), met = store.encounters(bee.id).find(x => x.id === id), had = met && store.finds(hive).find(find => find.item === met.item);
+      if (had) return { given: false, find: had }; // before the reach: a phone that lost the first answer asks again too late
+      const glimmer = glimmerOf(bee, t, id);
       if (!glimmer || !canTouch(glimmer.passesAt, t)) return null;
-      const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer, had = store.finds(hive).find(find => find.item === item);
-      if (had) return { given: false, find: had };
+      const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
       const speed = speedOf(flight), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
       store.addFind(hive, bee.id, find, MEAL);
       return { given: true, find };
