@@ -453,6 +453,30 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
   | Actuel | 500 m | 711 091 au km 103 | 887 599 au km 108,5 |
   | Actuel, à partir du km 100 | 100 m | 727 822 au km 113,8 | 967 542 au km 112,1 |
 
+  **Chartres le dépasse aussi**, du km 0 au km 22, et les arbres venus du MNS l'aggravent. Pire vue, pour 450 000 triangles et 150 appels de dessin :
+
+  | Vue | Avant les arbres, tous les 500 m | Avec eux, tous les 500 m | Avec eux, tous les 100 m |
+  |---|---|---|---|
+  | Ordinateur et téléphone couché, triangles | 539 833 | 627 818 | **656 163** au km 0,4 ; 20 vues sur 221 au-dessus |
+  | Ordinateur et téléphone couché, appels | 146 | 166 | **174** au km 9,1 ; 30 vues sur 221 au-dessus |
+  | Téléphone droit, triangles | 404 908 | 468 997 | **501 555** au km 0,3 ; 5 vues sur 221 au-dessus |
+  | Téléphone droit, appels | 111 | 128 | 134 |
+
+  Ces calculs datent d'avant la météo dans le décor. Avec la pluie, refaits après la reprise du tronc : 2 000 triangles et un appel de plus
+  partout, soit 658 163 et 175 au pire, et 33 vues au-dessus en appels.
+
+  **Les arbres restent** (choix de l'agent principal, à confirmer par OshOEz) : ils sont la vérité du lieu, et la ville seule dépassait déjà le
+  budget en triangles. Trois allègements ont été calculés tous les 500 m, puis écartés : aucun ne ramène l'ordinateur dans le budget.
+
+  | Allègement | Ordinateur | Téléphone droit | Appels, ordinateur |
+  |---|---|---|---|
+  | Un arbre isolé sur deux | 590 686 | 441 869 | 166 |
+  | 500 arbres isolés au plus par carreau | 579 804 | 435 901 | 166 |
+  | Aucun arbre isolé de Chartres à Maintenon | 554 134 | 416 157 | 166 |
+
+  Le dépassement revient à l'allègement des villes (`feat/villes`), et à qui fera entrer cette route dans le jeu. **`npm test` n'en voit
+  rien** : il ne mesure que les six derniers kilomètres de Lyon → Valensole.
+
   Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur téléphone.
 
 ### La météo et la saison dans le décor
