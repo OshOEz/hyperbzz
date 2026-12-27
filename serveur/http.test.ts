@@ -3,6 +3,7 @@ import { execFile, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { request as open } from 'node:http';
+import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +19,10 @@ import { recorded } from './weather.ts';
 import { createWorld } from './world.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-http-'));
+// Linux answers on all of 127.0.0.0/8, macOS on 127.0.0.1 alone: without a second loopback address, nothing can call "from elsewhere".
+const SECOND_LOOPBACK = await new Promise<boolean>(resolve => { const probe = createServer().once('error', () => resolve(false)).listen(0, '127.0.0.2', () => probe.close(() => resolve(true))); });
+const NEEDS_LOOPBACK = { skip: !SECOND_LOOPBACK && 'this machine has no 127.0.0.2 (macOS): sudo ifconfig lo0 alias 127.0.0.2 up, and .3, .4' };
+
 after(() => rmSync(folder, { recursive: true }));
 
 const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Type': 'application/json' };
@@ -77,7 +82,7 @@ test('the number opens the hive again, however it is typed', async () => {
   const no = await call('POST /api/session', wrong(1));
   assert.deepEqual([no.status, no.set], [401, null]);
 });
-test('the eleventh guess is refused, for an hour, at that address', async () => {
+test('the eleventh guess is refused, for an hour, at that address', NEEDS_LOOPBACK, async () => {
   const { call, clock, port } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
   for (const secret of ['12', '', null, 1234567890123456, '12345678901234567']) assert.equal((await call('POST /api/session', { secret })).status, 400); // not a guess: not counted
   const guess = async (nth: number) => { for (let i = 1; i < nth; i++) { assert.equal((await call('POST /api/session', wrong(i))).status, 401); clock.t += MINUTE; } return call('POST /api/session', { secret }); };
@@ -157,7 +162,7 @@ test('a front is one address, a range, or a list of them; anything else is nobod
   }
   for (const front of [...MALFORMED, ...HOLDS_IPV4]) assert.equal(frontOf(front), null, front);
 });
-test('behind a range, the header is read from inside it, and ignored from outside', async () => {
+test('behind a range, the header is read from inside it, and ignored from outside', NEEDS_LOOPBACK, async () => {
   const log = mock.method(console, 'error', () => {}), { call, port } = await setup({ front: '127.0.0.2/31' });
   const guess = async (localAddress: string, from: string) => {
     const [response] = await once(open({ port, host: '127.0.0.1', localAddress, method: 'POST', path: '/api/session', headers: { ...JSON_TYPE, 'X-Forwarded-For': from } }).end(JSON.stringify(wrong(1))), 'response');
