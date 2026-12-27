@@ -116,6 +116,7 @@ export function createPanel(texts: Texts, lang: Language, places: Place[], ask: 
         ['now', when(now)], ['started', `${when(s.startedAt)} (${ago(s.startedAt)})`], ['build', s.build ?? say('noBuild')], ['lineVersion', String(s.lineVersion)], ['size', size(s.size)],
         ['lastBackup', s.backup.last ? say('copies', { at: when(s.backup.last.at), size: size(s.backup.last.size), count: s.backup.count }) : say('noBackup')],
         ['weather', s.weather.failingSince !== null ? say('weatherFails', { at: when(s.weather.failingSince) }) : s.weather.readAt === null ? say('weatherNever') : say('weatherRead', { ago: ago(s.weather.readAt) })],
+        ['wrongKeys', String(s.wrongKeys)],
       ]);
       facts(hiveFacts, [
         ['total', String(h.total)], ['today', String(h.today)], ['week', String(h.week)],

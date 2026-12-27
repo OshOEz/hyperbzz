@@ -12,7 +12,7 @@ import { createPanel, stopsOf } from './admin.ts';
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
   now: NOW,
-  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, backup: { count: 2, last: { at: NOW - HOUR, size: 47_000 } }, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, log: [{ t: NOW, text: 'tick: <i>disk full</i>' }] },
+  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, backup: { count: 2, last: { at: NOW - HOUR, size: 47_000 } }, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>' }] },
   hives: { total: 1, today: 1, week: 1, lastActivity: NOW, phases: { waiting: 1, flying: 0, night: 0, arrived: 0 }, recent: [{ pseudo: '<b>Zoé</b>', sister: 1, status: 'waiting', s: 42_000, seenAt: NOW - 3 * HOUR, flown: false, waitsSince: NOW - 2.2 * HOUR }] },
   line: { length: 317_804.8, counts: Array.from({ length: 32 }, (_, i) => Number(i === 4)) },
 };
@@ -61,6 +61,7 @@ test('what a player typed is written as text, with what her wait costs', async (
   const { node } = setup(ok);
   await settle();
   assert.ok(node.textContent.includes('<b>Zoé</b>') && node.textContent.includes('<i>disk full</i>'));
+  assert.ok(node.textContent.includes(`${fr['admin.wrongKeys']}3`));
   assert.equal(node.all('b').length + node.all('i').length, 0);
   assert.match(node.all('li').map(one => one.textContent).join(), /km 42.*née il y a 3 h 00.*café : 2.*2 h 12/);
 });

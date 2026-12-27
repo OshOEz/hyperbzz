@@ -180,7 +180,19 @@ Choix de l'agent, à corriger au besoin :
 - le temps perdu et les tasses de café sont ceux de l'attente en cours : la base ne garde pas le total du voyage ;
 - une seule abeille par ruchée, la dernière née ; les villes de la bande sont les communes de 20 000 habitants, à 15 km au moins l'une
   de l'autre, et Valensole ;
-- aucune adresse dans les lignes de connexion, comme dans le reste du journal.
+- aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
+- une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
+  pourrait en chasser toutes les autres lignes ;
+- une sauvegarde à la demande par minute au plus : le serveur ne répond à personne pendant la copie ;
+- le schéma de `Origin` n'est pas comparé, seulement l'hôte : `http://` et `https://` du même hôte passent. Accepté : le cookie est
+  `Secure`, et le serveur, derrière son frontal, ne voit que du `http` ;
+- des chemins absolus de la machine figurent dans le journal du panneau. Accepté : il faut une session pour les voir.
+
+**À vérifier avec le mainteneur à la mise en ligne :**
+
+- le journal ne doit pas contenir `front: its X-Forwarded-For gives no address`. Sinon, tous les clients partagent un seul compteur
+  d'essais, et dix mauvaises clés venues de n'importe qui ferment le panneau pendant une heure ;
+- la chaîne du frontal doit passer `Host` tel quel ([exploitation](exploitation.md), « Le frontal », point 3).
 
 **Pour une version 2, à choisir par OshOEz** (ordre alphabétique, sans recommandation ; durées estimées par l'agent, tests compris) :
 

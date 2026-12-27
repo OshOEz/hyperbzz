@@ -13,9 +13,6 @@ const SHORTEST = 24; // characters of the key
 export const SESSION = 12 * HOUR;
 const RECENT = 20, TEN_KM = 10_000;
 
-/** The journal is written without any address of a player; should one slip in, it stops here. Whatever could be one goes: better a word too many. */
-export const maskAddresses = (text: string): string => text.replace(/[\da-f:.]{2,}/gi, run => (run.includes('::') || run.split(':').length > 7 || /\d+(\.\d+){3}/.test(run) ? '[address]' : run));
-
 /** How many bees in each ten kilometres of the line; its end belongs to the last ones. */
 export function perTenKm(places: number[], length: number): number[] {
   const counts: number[] = Array(Math.ceil(length / TEN_KM)).fill(0);
@@ -32,6 +29,9 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
   if (key.length < SHORTEST) return null;
   const expected = digest(key), startedAt = now();
   const sessions = new Map<string, number>(); // token → its end. shortcut: in memory, a restart closes them all; move them to the store if that becomes a nuisance
+
+  let wrongKeys: number[] = []; // when each one came, in the last hour
+  const wrongLately = () => (wrongKeys = wrongKeys.filter(at => at > now() - HOUR)).length;
 
   // shortcut: reads every hive at each report, once a minute for each open panel; count in SQL past ten thousand hives or so.
   function hives(t: number) {
@@ -54,7 +54,11 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
   return {
     /** The token of a new session, null when the key is wrong. */
     signIn(typed: unknown): string | null {
-      if (!timingSafeEqual(digest(typeof typed === 'string' ? typed : ''), expected)) { note('admin: a wrong key', console.error); return null; }
+      if (!timingSafeEqual(digest(typeof typed === 'string' ? typed : ''), expected)) {
+        console.error('admin: a wrong key'); // not `note`: whoever has no key could push all the other lines out of the panel
+        wrongKeys.push(now());
+        return null;
+      }
       for (const [token, end] of sessions) if (end <= now()) sessions.delete(token);
       const token = randomBytes(32).toString('base64url');
       sessions.set(token, now() + SESSION);
@@ -73,7 +77,7 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
         now: t, hives: told, line: { length: line.length, counts: perTenKm(places, line.length) },
         server: {
           build, lineVersion: line.version, startedAt, size: store.size(), backup: copiesIn(copies), weather: world.weather(),
-          log: lastLines().map(({ t, text }) => ({ t, text: maskAddresses(text) })),
+          wrongKeys: wrongLately(), log: [...lastLines()],
         },
       };
     },

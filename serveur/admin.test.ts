@@ -9,9 +9,9 @@ import test, { after, afterEach, beforeEach, mock } from 'node:test';
 import type { AdminReport } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
-import { createAdmin, maskAddresses, perTenKm } from './admin.ts';
+import { createAdmin, perTenKm } from './admin.ts';
 import { createHttp } from './http.ts';
-import { note } from './log.ts';
+import { lastLines, maskAddresses, note } from './log.ts';
 import { secretHash } from './secret.ts';
 import { openSite } from './static.ts';
 import { openStore } from './store.ts';
@@ -71,13 +71,19 @@ test('off, or with a key that is too short, the panel is an address like any oth
   assert.match(page.text, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(String(page.headers.get('content-security-policy')), /unsafe/);
 });
-test('a wrong key: 401, and a line in the journal without it', async () => {
-  const { call } = await setup();
+test('a wrong key: 401, a line on the output without it, and a count in the panel, whose lines it cannot push out', async () => {
+  const { call, clock, signIn, report } = await setup();
+  note('a fault to be seen');
   for (const key of ['a wrong one', `${KEY}x`, KEY.slice(1), '', null, 7]) {
     const { status, set, text } = await call('POST /api/admin/session', { key });
     assert.deepEqual([status, set, text], [401, null, '{"error":"bad-key"}']);
   }
-  assert.deepEqual(printed, Array(6).fill('admin: a wrong key'));
+  assert.deepEqual(printed.slice(1), Array(6).fill('admin: a wrong key'));
+  const read = async () => (await report(await signIn())).server, { wrongKeys, log } = await read();
+  assert.equal(wrongKeys, 6);
+  assert.deepEqual(log.slice(-2).map(({ text }) => text), ['a fault to be seen', 'admin: a session is open']);
+  clock.t += HOUR;
+  assert.equal((await read()).wrongKeys, 0);
 });
 test('the right key: a cookie that lasts twelve hours, and a line in the journal', async () => {
   const { call, clock } = await setup(), { status, set, text, headers } = await call('POST /api/admin/session', { key: KEY });
@@ -124,13 +130,14 @@ test('a session that is closed is closed on the server too, and the others stay'
   assert.deepEqual([(await call('GET /api/admin/report', undefined, cookie)).status, (await call('GET /api/admin/report', undefined, other)).status], [401, 200]);
 });
 test('a copy on demand is made, replaces only the one asked for before, and is in the report', async () => {
-  const { call, signIn, report, folder, store } = await setup(), cookie = await signIn();
+  const { call, signIn, report, folder, store, clock } = await setup(), cookie = await signIn();
   assert.deepEqual((await report(cookie)).server.backup, { count: 0, last: null });
   store.addHive('hash', 'Miellette', 1, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 });
   for (let i = 0; i < 2; i++) {
     const { status, text } = await call('POST /api/admin/backup', undefined, cookie);
     assert.equal(status, 200);
     assert.deepEqual(JSON.parse(text), (await report(cookie)).server.backup);
+    clock.t += MINUTE;
   }
   assert.deepEqual(readdirSync(folder), ['hyperbzz-a-la-demande.sqlite']);
   const copy = openStore(join(folder, 'hyperbzz-a-la-demande.sqlite'));
@@ -188,6 +195,10 @@ test('the last fifty lines of the journal, each one cut when it is long', async 
   const { log } = (await report(cookie)).server;
   assert.deepEqual([log.length, log[0].text, log.at(-1)!.text.length], [50, 'line 11', 2000]);
   assert.ok(Math.abs(log[0].t - Date.now()) < MINUTE);
+});
+test('an address is masked before the line is cut, so no half of it stays', () => {
+  note(`${'x'.repeat(1991)} 203.0.113.7`); note(`${'x'.repeat(1990)} 2001:db8:1:2::9`);
+  for (const { text } of lastLines().slice(-2)) { assert.equal(text.length, 2000); assert.doesNotMatch(text, /\d/); }
 });
 test('the weather: when it was last read, and since when it fails', async () => {
   const { signIn, report, world, clock, sky } = await setup(), weather = async () => (await report(await signIn())).server.weather;
