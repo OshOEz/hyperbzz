@@ -59,12 +59,12 @@ async function open(screen, at) {
     // Keeps the graphics card within reach, to take it away.
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const context = get.call(this, kind, ...rest); if (kind === 'webgl2') globalThis.card = context; return context; };
-    // A shader compiled while the picture is on show would stop a phone: `late` counts them.
+    // A shader compiled while the picture is on show would stop a phone: `late` counts them. Not those asked of a card already lost, by a tile that was on its way.
     const link = WebGL2RenderingContext.prototype.linkProgram;
     globalThis.late = 0;
     globalThis.buffers = 0; // on the graphics card
     for (const [name, step] of [['createBuffer', 1], ['deleteBuffer', -1]]) { const old = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function (...given) { globalThis.buffers += step; return old.apply(this, given); }; }
-    WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden) globalThis.late++; return link.call(this, program); };
+    WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden && !this.isContextLost()) globalThis.late++; return link.call(this, program); };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
     // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does;
     // `paused` goes on drawing the same instant.
