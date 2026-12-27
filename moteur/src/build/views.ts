@@ -26,6 +26,8 @@ export function openViews(id: string) {
   const tileOf = keep<Tile>(key => decodeTile(read(`carreaux/${key}.json`))), built = keep<BuiltTile>(name => { const [key, level] = name.split('/'); return buildTile(tileOf(key), Number(level) as 0 | 1); });
   const builtOf = (key: string, level: 0 | 1) => built(`${key}/${level}`);
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
+  const around = new Map<Grid | Grid[], ReturnType<typeof farAround>>(); // once: it reads every point
+  for (const block of far) { around.set(block, farAround(block, block)); for (const grid of block) around.set(grid, farAround([grid], block)); }
   const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
 
   /** What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. `held`: the tiles on show, when not those wanted. */
@@ -49,11 +51,11 @@ export function openViews(id: string) {
     }
     for (const block of far) {
       const strides = new Map(block.map(grid => [grid, strideOf(grid, pose)])), x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
-      const part = (grids: Grid[], around: Grid[]) => {
-        const bounds = farAround(around, block);
+      const part = (grids: Grid[], of: Grid | Grid[]) => {
+        const bounds = around.get(of)!;
         if (grids.length && inView(frustum, bounds, x, z)) draw(bounds.sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), true, false);
       };
-      for (const grid of block) if (strides.get(grid) !== 4) part([grid], [grid]);
+      for (const grid of block) if (strides.get(grid) !== 4) part([grid], grid);
       part(block.filter(grid => strides.get(grid) === 4), block);
     }
     return sum;
