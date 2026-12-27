@@ -1,6 +1,7 @@
 import io
 import tempfile
 import unittest
+from array import array
 from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
@@ -55,6 +56,20 @@ class Get(unittest.TestCase):
             error, files = self.get(b"", kind, name)
             self.assertIsInstance(error, RuntimeError, name)
             self.assertEqual(files, 0)
+
+    def test_a_raster_without_any_data_is_given_and_never_kept_nor_read_from_the_cache(self):
+        nothing, half = array("f", [-9999] * 4).tobytes(), array("f", [-9999, -9999, 0, 7]).tobytes()  # a place that IGN may publish one day
+        self.assertEqual(self.get(nothing, "image/x-bil", "canopy.bil"), (nothing, 0))
+        self.assertEqual(self.get(half, "image/x-bil", "canopy.bil"), (half, 1))
+        none = b'{"type":"FeatureCollection","features":[]}'
+        for name, kept, fresh, kind in (("canopy.bil", nothing, half, "image/x-bil"), ("lidar.json", none, ANSWERS[1][1], "application/json")):
+            with tempfile.TemporaryDirectory() as folder, patch.object(ign, "RAW", Path(folder)), patch("time.sleep"):
+                with patch.object(ign, "empty", lambda *a: False), patch("urllib.request.urlopen", lambda *a, **k: answer(kept, kind)):
+                    ign.get("https://ign.test/a", name)  # as kept by an older version
+                with patch("urllib.request.urlopen", lambda *a, **k: answer(fresh, kind)):
+                    self.assertEqual(ign.get("https://ign.test/a", name), fresh)
+                with patch("urllib.request.urlopen", side_effect=AssertionError("asked again")):
+                    self.assertEqual(ign.get("https://ign.test/a", name), fresh)
 
 
 if __name__ == "__main__":
