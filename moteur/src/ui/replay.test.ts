@@ -51,8 +51,9 @@ test('the view jumps to the instant, and back to the present, without gliding ov
   const { replay, page, back } = open();
   replay.play(sample, false, 'Orage');
   assert.deepEqual([replay.next(0.1)!.cut, replay.next(0.1)!.cut, page.activeElement === back], [true, undefined, true]);
-  assert.equal(replay.back(), false);
+  assert.deepEqual([replay.back(), 'replay' in page.body.dataset], [false, true]);
   back.click();
+  assert.equal('replay' in page.body.dataset, false); // or the page would stay hidden
   assert.deepEqual([replay.on, replay.next(0.1), replay.back(), replay.back()], [false, null, true, false]);
   replay.play(sample, false, 'Orage'); replay.next(1); replay.drawn(0); replay.next(1);
   replay.play({ ...sample, t: T + 9 }, false, 'Autre'); // another one starts from its own beginning
