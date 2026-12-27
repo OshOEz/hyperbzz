@@ -52,6 +52,12 @@ Ces portes s'ouvriront au fur et à mesure que les pièces existent :
   d'orientations, section 7.1.
 - N'ajoute aucune donnée ni aucun modèle dont la licence interdit la republication.
 
+## La mise en ligne
+
+Le mainteneur met le jeu en ligne lui-même, avec `outils/deployer.mjs`. [docs/exploitation.md](docs/exploitation.md) dit comment
+l'installer, le mettre à jour, le sauvegarder et le restaurer ; il sert aussi à qui veut faire tourner sa propre copie. N'écris
+dans le dépôt ni adresse de machine, ni nom d'hôte, ni réglage secret.
+
 ## Licence de tes contributions
 
 En contribuant, tu acceptes que ton code soit publié sous licence [MIT](LICENSE) et tes

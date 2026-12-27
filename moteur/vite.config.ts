@@ -23,7 +23,7 @@ const landscape = (page: boolean): Plugin => ({
   writeBundle({ dir }) {
     if (!page) return;
     const { tiles, far }: TileIndex = JSON.parse(readFileSync(join(DATA, LINE, 'carreaux.json'), 'utf8'));
-    for (const file of [`${LINE}/ligne.json`, `${LINE}/carreaux.json`, ...Object.keys(tiles).map(key => `carreaux/${key}.json`), ...Object.keys(far).map(key => `lointain/${key}.json`)]) {
+    for (const file of [`${LINE}/ligne.json`, `${LINE}/carreaux.json`, `${LINE}/lieux.json`, ...Object.keys(tiles).map(key => `carreaux/${key}.json`), ...Object.keys(far).map(key => `lointain/${key}.json`)]) {
       const to = join(dir!, 'referentiel', file);
       mkdirSync(dirname(to), { recursive: true });
       copyFileSync(join(DATA, file), to);
@@ -34,6 +34,10 @@ const landscape = (page: boolean): Plugin => ({
 export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
   base: './', // the built site must open from any folder (choix de l'agent)
-  build: { chunkSizeWarningLimit: 1000 }, // kB: three.js alone is over the default 500 (choix de l'agent)
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.HYPERBZZ_PORT || 8787}` } }, // the game server, in development and in preview
+  build: {
+    chunkSizeWarningLimit: 1200, // kB: three.js alone is over the default 500 (choix de l'agent)
+    rolldownOptions: { input: ['index.html', 'admin.html'].map(page => join(import.meta.dirname, page)) }, // the game, and the maintainer's panel
+  },
   plugins: [landscape(mode === 'page')],
 }));

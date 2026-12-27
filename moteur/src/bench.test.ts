@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FrameTimes, LongFrames } from './bench.ts';
+import type { Line } from '../../commun/line.ts';
+import { FrameTimes, LongFrames, stretchAt } from './bench.ts';
 import type { News } from './scene/scene.ts';
 
 test('median, 95th percentile, longest and slow frames of a flight', () => {
@@ -42,4 +43,14 @@ test('a long frame gives the work of the picture it waited for, the tiles that l
   log.push({ ...nothing, update: 3, render: 4 }, { ...frame(90), pipelines: 2, bytes: 5e6 });
   log.push(nothing, frame(60));
   assert.deepEqual(log.longest.map(f => [f.ms, f.update, f.render, f.pipelines, f.bytes, f.gone, f.size]), [[90, 12, 30, 2, 5e6, gone, '844 × 340'], [60, 3, 4, 0, 0, [], undefined]]);
+});
+
+test('the measure flies the last six kilometres, or six from the kilometre asked, and never past the end', () => {
+  const at = (km: string | null) => { const { start, length } = stretchAt({ length: 317_804.8 } as Line, km); return [start, Math.round(length)]; };
+  assert.deepEqual(at(null), [311_804.8, 6000]);
+  assert.deepEqual(at('0'), [0, 6000]);
+  assert.deepEqual(at('120.5'), [120_500, 6000]);
+  assert.deepEqual(at('315'), [315_000, 2805]);
+  for (const beyond of ['400', 'Infinity']) assert.deepEqual(at(beyond), [316_804.8, 1000]);
+  for (const wrong of ['-3', 'Lyon', '']) assert.deepEqual(at(wrong), [0, 6000]);
 });

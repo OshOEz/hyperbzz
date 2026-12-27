@@ -6,6 +6,8 @@ export type Place = {
   s: number; at: number; kind: 'commune' | 'water' | 'relief' | 'building'; name: string | null;
   department?: string; population?: number; width?: 15 | 50; drop?: number; height?: number; nature?: string;
 };
+/** Where an object may wait, 15 to 60 m from the line and in sight of it. s: where she passes closest; z: the eave of the roof, the top of the tree, the ground of the bank. */
+export type Spot = { id: string; s: number; x: number; y: number; z: number; kind: 'roof' | 'tree' | 'bank' };
 
 export function pointAt({ points }: Line, s: number): LinePoint {
   let low = 0, high = points.length - 1;

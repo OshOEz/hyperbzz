@@ -47,9 +47,11 @@ export function frame(camera: PerspectiveCamera, width: number, height: number):
   camera.updateProjectionMatrix();
 }
 
+/** `REACH`: metres of line read behind her and ahead of her. `BANK`: radians of bank for a radian of turn between the two. */
+export const REACH = 20, BANK = 2.6;
 /** Her pose at `s` metres on a line: nose along the slope, bank into the turn. */
 export function poseAt(line: Line, s: number): Pose {
-  const { x, y, z, heading } = pointAt(line, s), behind = pointAt(line, s - 20), ahead = pointAt(line, s + 20);
+  const { x, y, z, heading } = pointAt(line, s), behind = pointAt(line, s - REACH), ahead = pointAt(line, s + REACH);
   const turn = ((ahead.heading - behind.heading + 540) % 360) - 180;
-  return { x, y, z, heading, pitch: Math.atan2(ahead.z - behind.z, ahead.s - behind.s || 1), bank: Math.min(0.8, Math.max(-0.8, -turn * rad * 2.6)) };
+  return { x, y, z, heading, pitch: Math.atan2(ahead.z - behind.z, ahead.s - behind.s || 1), bank: Math.min(0.8, Math.max(-0.8, -turn * rad * BANK)) };
 }

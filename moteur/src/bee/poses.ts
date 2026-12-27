@@ -12,6 +12,7 @@ const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 
 const turn = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
 const mirror = (limb: Triple[]) => limb.map(([x, y, z]): Triple => [-x, y, z]);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
 /** Banked enough to turn? Coming out of a turn takes less bank than going in; a cut (`dt` 0) forgets what she was doing. */
 export function inFlight(before: string, roll: number, dt: number): 'turn' | 'cruise' {
@@ -75,8 +76,19 @@ function stand(t: number): Standing {
   };
 }
 
+/** Awake on the chair she sleeps on: her head is up, and one arm carries a cup, that she lifts to her mouth now and then. At 0 the cup is down. */
+function coffee(t: number, wish: Wish): BodyPose {
+  const round = t % 14, lift = smooth((round - 6.5) / 1.6) - smooth((round - 11) / 1.6), look = Math.sin(0.45 * t) * (1 - lift);
+  const between = (down: Triple, up: Triple) => down.map((v, i) => mix(v, up[i], lift)) as Triple;
+  return {
+    ...POSES.sleep.at(t, wish), torso: [0.04 + 0.02 * Math.sin(1.4 * t), 0, 0], head: [mix(0, 0.16, lift), 0.28 * look - 0.12 * lift, 0.04 * look],
+    antennaL: [0.06 * Math.sin(1.4 * t), 0, 0], antennaR: [0.06 * Math.sin(1.4 * t - 0.6), 0, 0],
+    armR: [between([-0.5, -0.6, 0.5], [-0.25, -0.1, 1]), between([0.15, 0.15, 1], [0.35, 0.6, 0.85])],
+  };
+}
+
 /** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'wave' | 'hold' | 'land', { fade: number; at(t: number, wish: Wish): BodyPose }> = {
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land', { fade: number; at(t: number, wish: Wish): BodyPose }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -103,6 +115,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'wave' | 'hol
       };
     },
   },
+  coffee: { fade: 0.9, at: coffee },
   wave: {
     fade: 0.45,
     at(t) {

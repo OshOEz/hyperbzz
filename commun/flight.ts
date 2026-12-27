@@ -23,11 +23,9 @@ function isDay(line: Line, s: number, t: number): boolean {
   return sunAt(lon, lat, t).elevation >= HORIZON;
 }
 
-/** Kilometres not flown since today's sunrise. 0 at night, in flight, and before the first take-off. */
-export function lostKm(line: Line, f: Flight, t: number): number {
-  if (f.phase !== 'resting' || !f.stage || !isDay(line, f.s, t)) return 0;
-  const { lon, lat } = pointAt(line, f.s);
-  return Math.floor((t - sunTimes(lon, lat, t).sunrise) / HOUR * CRUISE);
+/** Kilometres not flown since `since`, when she began to wait. 0 at night, and in flight. */
+export function lostKm(line: Line, f: Flight, since: number, t: number): number {
+  return f.phase === 'resting' && isDay(line, f.s, t) ? Math.max(0, Math.floor((t - since) / HOUR * CRUISE)) : 0;
 }
 
 export function wake(line: Line, f: Flight, t: number): { flight: Flight } | { refused: 'night' | 'flying' | 'arrived' } {

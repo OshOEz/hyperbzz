@@ -1,0 +1,48 @@
+# The game's server, for a machine that runs systemd. docs/exploitation.md, « Installer », says where it goes and what must be there first.
+# Everything it may write is in /srv/hyperbzz/donnees; everything it needs is under /srv/hyperbzz.
+[Unit]
+Description=Hyperbzz
+Wants=network-online.target
+After=network-online.target
+# A setting refused at the start would be refused for ever: twenty tries, then it stops.
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+User=hyperbzz
+Group=hyperbzz
+UMask=0077
+WorkingDirectory=/srv/hyperbzz/donnees
+Environment=NODE_ENV=production
+Environment=HYPERBZZ_DB=/srv/hyperbzz/donnees/hyperbzz.sqlite
+# The pepper is there: root alone reads that file, and systemd passes it on.
+EnvironmentFile=/srv/hyperbzz/reglages.env
+ExecStart=/srv/hyperbzz/node/bin/node /srv/hyperbzz/actuelle/serveur/main.ts
+Restart=on-failure
+RestartSec=5
+
+# A guest on this machine: it leaves the rest alone, and lets the others go first.
+Nice=5
+MemoryMax=512M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/srv/hyperbzz/donnees
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

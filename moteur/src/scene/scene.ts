@@ -8,7 +8,7 @@ import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
-import { loadBee } from '../bee/bee.ts';
+import { loadBee, type Rest } from '../bee/bee.ts';
 import { rowShapes } from '../build/crops.ts';
 import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
@@ -18,13 +18,19 @@ import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { SHADOW, createSky } from './sky.ts';
+import { createTerrace } from './terrace.ts';
+import { createTunnel } from './tunnel.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
+ * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
+ * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number };
-export type View = 'tunnel' | 'vision';
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; cut?: boolean };
+/** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
+export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
  * What changes with a picture. `tiles`: shown from now on, in the place of level `from` if there is one. `gone`: shown no more. `preparing`: on their way
  * to a later picture. `kinds`: drawn for the first time since the scene opened. `size`: the new size of the picture, when it changes.
@@ -37,7 +43,7 @@ const KINDS: Record<keyof Materials, Kind> = {
   ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
 };
 export interface GameScene {
-  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. Until lot 7 both views draw 'vision'. */
+  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
   show(m: Moment, view: View, dt: number): void;
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
@@ -140,18 +146,22 @@ function specks(): BuiltTile {
 }
 
 /* ---------- the scene ---------- */
-
+const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
   scene.fogNode = aerialPerspective();
-  scene.add(sky.group, bee.group, ...far.map(f => f.mesh));
+  const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
+  const terrace = createTerrace(); // the same
+  bee.carry(terrace.cup);
+  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '';
+  let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -202,19 +212,24 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
 
   /** Puts her, the view, the sun and the air where they are at one moment. */
-  function set({ s, t, weather, air = t }: Moment, dt: number): Pose {
+  function set({ s, t, weather, air = t, rest, cups = 0 }: Moment, dt: number): Pose {
     const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
-    if (size !== `${innerWidth} × ${innerHeight}` && innerWidth && innerHeight) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
+    const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
+    if (resized) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
     setAir(air, weather, convergence);
     sky.setSun(sun.elevation, sun.azimuth, convergence);
     U.clock.value += dt;
 
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
     bee.group.position.copy(here);
-    bee.group.rotation.set(0, yawOf(pose) + Math.PI, 0); // her head points to +z
-    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value));
+    facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+    bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
+    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), rest);
+    terrace.show(pose, rest, cups, dt);
     follow(camera, pose, dt);
+    const raised = lift + ((rest && innerWidth < innerHeight ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
     sky.update(air, camera, here);
@@ -224,7 +239,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   // The warm-up: any moment will do. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const warm = raise(specks(), materials, shapes);
-  set({ s: 0, t: 0, weather: CALM }, 0);
+  set({ s: 0, t: 0, weather: CALM, rest: 'coffee', cups: 1 }, 0);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -237,10 +252,14 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
 
   return {
-    show(moment, _view, dt) {
+    show(moment, view, dt) {
       const began = performance.now();
       news = noNews();
       const pose = set(moment, dt);
+      // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
+      tunnel.show(view, pose, moment.speed ?? 0, dt);
+      outside = view !== 'tunnel';
+      for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
@@ -249,6 +268,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
       }
       for (const { group, meshes, plants } of held.values()) {
+        group.visible = outside;
         eye.copy(camera.position).sub(group.position);
         for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
@@ -258,6 +278,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       Object.assign(news, { update: placed - began, render: performance.now() - placed });
     },
     touch(x, y) {
+      if (!outside) return false;
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
       const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
         hit = ray.intersectObjects<Planted>(trees, false)[0];
@@ -277,7 +298,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); bee.dispose();
+      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
     },
   };
 }
