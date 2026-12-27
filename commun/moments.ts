@@ -4,11 +4,11 @@ import { communeAt, pointAt, type Line, type Place } from './line.ts';
 import { HOUR, MINUTE } from './sun.ts';
 import { cellOf, weatherAt, type Weather } from './weather.ts';
 
-export type Slot = 'wake' | 'peak' | 'sky' | 'place' | 'landing' | 'find' | 'highest' | 'middle';
-/** `place`: the name of the place shown, or else the commune she flies over. `kind`: what that place is, null outside the place slot. `note`: from 0 to 10, it only ranks the slots. */
-export type ChosenMoment = Sample & { slot: Slot; place: string | null; kind: Place['kind'] | null; note: number };
-/** One stage, `samples` and `finds` in flight order. `past`: the hours known before the landing in a weather cell, 240 at most. */
-export type StageInput = { line: Line; samples: Sample[]; places: Place[]; finds: Sample[]; past: (cell: string) => Weather[] };
+export type Slot = 'wake' | 'peak' | 'sky' | 'place' | 'landing' | 'find' | 'fight' | 'highest' | 'middle';
+/** `place`: the name of the place shown, or else the commune she flies over. `kind`: what that place is, and `nature` when it is a remarkable building, null outside the place slot. `note`: from 0 to 10, it only ranks the slots. */
+export type ChosenMoment = Sample & { slot: Slot; place: string | null; kind: Place['kind'] | null; nature: string | null; note: number };
+/** One stage, `samples` in flight order. `finds` and `fights`: what the player did, empty until the game has them. `past`: the hours known before the landing in a weather cell, 240 at most. */
+export type StageInput = { line: Line; samples: Sample[]; places: Place[]; finds: Sample[]; fights: Sample[]; past: (cell: string) => Weather[] };
 
 const APART = 10_000, APART_TIME = 20 * MINUTE; // metres, milliseconds
 const FLAT_SPEED = 30, FLAT_PLACE = 3;          // a peak must be over the first, a place at least the second
@@ -23,7 +23,7 @@ export function placeNote({ kind, population = 0, width, drop = 0, height = 0, n
 }
 
 const SKIES = [[1, 'clear'], [3, 'cloud'], [48, 'fog'], [67, 'rain'], [77, 'snow'], [82, 'rain'], [86, 'snow']] as const; // up to this WMO code
-const RAREST_FIRST = ['storm', 'snow', 'fog', 'rain', 'cloud', 'clear'] as const; // at equal shares; the rules stop at rain (choix de l'agent)
+export const RAREST_FIRST = ['storm', 'snow', 'fog', 'rain', 'cloud', 'clear'] as const; // at equal shares; the rules stop at rain (choix de l'agent)
 export const skyClass = (code: number): (typeof RAREST_FIRST)[number] => SKIES.find(([last]) => code <= last)?.[1] ?? 'storm';
 
 /** 10 for a sky never seen in these hours, 0 for a constant one. Null for the usual sky: no other was more frequent. */
@@ -33,12 +33,15 @@ function skyNote(sky: string, hours: Weather[]): number | null {
 }
 
 /** What she would have noted at `s`, between two samples. The code is the one of the first. */
-function sampleAt(samples: Sample[], s: number): Sample {
+export function sampleAt(samples: Sample[], s: number): Sample {
   const i = samples.findLastIndex(sample => sample.s <= s), a = samples[i], b = samples[i + 1];
   if (!b) return a;
   const k = (s - a.s) / (b.s - a.s);
   return { t: Math.round(a.t + (b.t - a.t) * k), s, speed: a.speed + (b.speed - a.speed) * k, weather: weatherAt({ cell: '', start: 0, hours: [a.weather, b.weather] }, k * HOUR) };
 }
+
+/** The commune under her, null before the first one. */
+export const communeOver = (places: Place[], s: number): string | null => (places.some(p => p.kind === 'commune' && p.s <= s) ? communeAt(places, s).name : null);
 
 const size = ({ population, width, drop, height }: Place): number => population ?? width ?? drop ?? height ?? 0; // each kind has its own, only compared within it
 const KINDS = ['relief', 'building', 'commune', 'water'] as const; // when as many of each (choix de l'agent)
@@ -50,22 +53,23 @@ function bestOf(slot: ChosenMoment[]): ChosenMoment {
 }
 
 /**
- * In flight order. The landing never gives way, then the wake-up, then two finds at most, which take the peak and sky slots.
+ * In flight order. The landing never gives way, then the wake-up, then two finds or fights at most, which take the peak and sky slots.
  * The other slots are placed from the best noted to the least, each with its best moment far enough from those already placed.
  * Ties: between slots peak, sky, place, highest, middle; within a slot the first in flight. Places of equal note: the rarest kind
  * among those far enough, then the biggest, then the first in flight, then the order of `places`.
  */
-export function chooseMoments({ line, samples, places, finds, past }: StageInput): ChosenMoment[] {
+export function chooseMoments({ line, samples, places, finds, fights, past }: StageInput): ChosenMoment[] {
   if (!samples.length) return [];
-  const first = samples[0], last = samples.at(-1)!, communes = places.filter(p => p.kind === 'commune');
+  const first = samples[0], last = samples.at(-1)!;
   const moment = (sample: Sample, slot: Slot, note: number, shown?: Place): ChosenMoment =>
-    ({ ...sample, slot, place: shown?.name ?? (communes.some(p => p.s <= sample.s) ? communeAt(communes, sample.s).name : null), kind: shown?.kind ?? null, note });
+    ({ ...sample, slot, place: shown?.name ?? communeOver(places, sample.s), kind: shown?.kind ?? null, nature: shown?.nature ?? null, note });
 
   const chosen = [moment(last, 'landing', 10)];
   const isFree = (m: Sample) => chosen.every(c => Math.abs(c.s - m.s) >= APART && Math.abs(c.t - m.t) >= APART_TIME);
   if (isFree(first)) chosen.push(moment(first, 'wake', 10));
-  let found = 0;
-  for (const find of finds) if (found < 2 && isFree(find)) { chosen.push(moment(find, 'find', 10)); found++; }
+  const done = [...finds.map(x => moment(x, 'find', 10)), ...fights.map(x => moment(x, 'fight', 10))].sort((a, b) => a.t - b.t);
+  let taken = 0;
+  for (const deed of done) if (taken < 2 && isFree(deed)) { chosen.push(deed); taken++; }
 
   // Each slot lists its moments, the best first. `sort` is stable: equals stay in flight order.
   const peaks = samples.filter(x => x.speed > FLAT_SPEED).sort((a, b) => b.speed - a.speed)
@@ -82,7 +86,7 @@ export function chooseMoments({ line, samples, places, finds, past }: StageInput
   const highest = samples.toSorted((a, b) => height(b) - height(a)).map(x => moment(x, 'highest', 0));
   const middles = samples.toSorted((a, b) => Math.abs(a.s - middle) - Math.abs(b.s - middle)).map(x => moment(x, 'middle', 0));
 
-  const slots = [...[peaks, skies].slice(found), seen], flat = slots.filter(slot => !slot.length).length;
+  const slots = [...[peaks, skies].slice(taken), seen], flat = slots.filter(slot => !slot.length).length;
   // Flat is judged on the whole day: a slot whose moments are all too near those placed stays empty, without a fallback.
   let left = [...slots, ...[highest, middles].slice(0, flat)];
   while ((left = left.map(slot => slot.filter(isFree)).filter(slot => slot.length)).length) {
