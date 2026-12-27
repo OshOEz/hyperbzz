@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { State } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
@@ -11,11 +8,10 @@ import { HOUR, sunAt } from '../commun/sun.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import { createAdmin } from './admin.ts';
 import { createHttp } from './http.ts';
-import { DatabaseSync, VERSIONS, openStore } from './store.ts';
+import { freshDatabase } from './database.fake.ts';
+import { openStore } from './store.ts';
 import { createWorld } from './world.ts';
 
-const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-out-'));
-after(() => rmSync(folder, { recursive: true }));
 const PEPPER = 'a pepper for the tests, long enough', KEY = 'a key for the tests, long enough', MORNING = Date.parse('2026-06-21T07:52:03.456Z');
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'short', version: 3, length: 50_000, points: [end(0, 5.7, 44.2), end(50_000, 5.98, 43.84)] }; // two hours of flight
@@ -23,9 +19,9 @@ const FINE: Weather = { ...CALM, temperature: 10, windSpeed: 23.9 };
 
 /** A server, a hive and its first bee, at rest. `sky.now` is the weather of every cell. */
 async function setup() {
-  const clock = { t: MORNING }, now = () => clock.t, store = openStore(':memory:'), sky = { now: FINE as Weather | null }; // null: the weather service is down
+  const clock = { t: MORNING }, now = () => clock.t, store = await openStore(await freshDatabase()), sky = { now: FINE as Weather | null }; // null: the weather service is down
   const source = async (cell: string) => { const { now } = sky; if (!now) throw new Error('HTTP 503'); return { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => now) }; };
-  const world = createWorld({ store, source, now, random: Math.random, line, places: [] }), admin = createAdmin({ key: KEY, now, store, world, line, copies: folder, build: null });
+  const world = await createWorld({ store, source, now, random: Math.random, line, places: [] }), admin = createAdmin({ key: KEY, now, store, world, line, build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -126,21 +122,4 @@ test('the way out asks for the cookie of a hive: neither nothing nor the session
   for (const cookie of ['', session.cookie]) assert.equal((await game.call('POST', 'out', { cookie })).status, 401);
   assert.equal((await game.state()).body.plateau!.outAt, null);
   log.mock.restore();
-});
-test('a database of version 2 is copied, then takes the way out, with all it held', () => {
-  const file = join(folder, 'two.sqlite'), old = new DatabaseSync(file), log = mock.method(console, 'log', () => {});
-  old.exec(`${VERSIONS.slice(0, 2).join(';')}; PRAGMA user_version = 2;
-    INSERT INTO hive VALUES (4, 'hash', 'Miellette');
-    INSERT INTO bee VALUES (7, 4, 1, 3, 'arrived', 50000, ${MORNING}, 1, ${MORNING - HOUR}, NULL, 100), (8, 4, 2, 3, 'flying', 12.5, ${MORNING}, 1, ${MORNING}, NULL, 100);
-    INSERT INTO event VALUES (7, ${MORNING}, 'arrived', 50000)`);
-  old.close();
-  const store = openStore(file);
-  assert.ok(existsSync(join(folder, `sauvegardes/hyperbzz-avant-migration-2-vers-${VERSIONS.length}.sqlite`)));
-  assert.deepEqual(store.arrived(4), { id: 7, sister: 1, outAt: null });
-  assert.deepEqual([store.bee(4).sister, store.bee(4).flight.s, store.events(4)], [2, 12.5, [{ kind: 'arrived', t: MORNING, s: 50_000 }]]);
-  store.goOut(7, MORNING + 1); store.goOut(7, MORNING + 2);
-  store.close();
-  const again = openStore(file);
-  assert.deepEqual(again.arrived(4), { id: 7, sister: 1, outAt: MORNING + 1 });
-  again.close(); log.mock.restore();
 });

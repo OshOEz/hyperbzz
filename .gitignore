@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 .env
 *.sqlite*
+base-locale*
 moteur/dist/
 fabrique/bruts/
 *.partial
