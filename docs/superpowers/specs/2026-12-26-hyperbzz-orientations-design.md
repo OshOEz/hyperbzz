@@ -70,7 +70,7 @@ Hors périmètre pour l'instant :
 - un système d'auberges ou de haltes élaboré ;
 - le photoréalisme ;
 - le mode bêta semi-réaliste (textures détaillées de roche, d'herbe et de bois), voulu par
-  OshOEz pour une étape ultérieure.
+  OshOEz pour une étape ultérieure. Une première version est commencée depuis le 2026-12-27.
 
 Échecs à éviter (choix de Claude, tirés de ce qu'OshOEz a dit) :
 
@@ -457,6 +457,18 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
 
+Techniques du mode « Réaliste (bêta) », première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Procedural textures, tiling texture à canaux regroupés (channel packing) | Herbe, terre, feuilles et fleurs : quatre gris dans une seule texture, calculée à l'ouverture |
+| Detail texturing à deux échelles, macro variation | Le grain du sol se répète tous les 2,5 et 10 m, et des taches de 50 et 500 m cassent la répétition |
+| Emboss bump mapping | Le relief du grain : la même texture relue un peu plus loin, du côté du soleil |
+| Normal transfer | Les rangs et les couronnes sont éclairés comme des volumes ronds, sans changer de forme |
+| Normal mapping procédural | Le galbe des tuiles canal |
+| Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
+| Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |
+
 Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
@@ -614,7 +626,8 @@ son propre plan.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Paris.
 6. Ajouter le premier lot du combat et le vol libre, après l'exploration E9, puis la course au souffle,
    après E10, et enfin le combat complet (place dans l'ordre : choix de l'agent).
-7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. **Commencé le 2026-12-27**, à la demande d'OshOEz : un
+   interrupteur « Réaliste (bêta) », éteint par défaut ([passation](../../passation.md)). Un premier essai jetable, demandé en
    avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
    iPhone ; une troisième passe, demandée par lui, est faite et reste à mesurer sur téléphone. Il
    affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de

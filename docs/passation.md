@@ -14,7 +14,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
+| 8. Mode bêta semi-réaliste | **Commencé le 2026-12-27**, à la demande d'OshOEz : une première version derrière un interrupteur, sur `feat/realiste` (« Le mode réaliste (bêta) », plus bas). Le reste vient toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
@@ -609,6 +609,60 @@ recommandation :
   de mistral, l'attente s'allonge.
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
+
+### Le mode réaliste (bêta)
+
+Demande d'OshOEz, le 2026-12-27 : « Tu me met un toggle pour activer le bêta mode réaliste ? » C'est fait, dans une première version : un
+interrupteur « Réaliste (bêta) », **éteint par défaut**. Tant qu'il est éteint, le jeu ne charge, ne compile et ne calcule rien de plus.
+
+- **Où** : dans la rangée du vol, en mode vision, à côté de « Tube », et dans le panneau du vol libre. Le choix est retenu sur l'appareil.
+- **Forcer un rendu, le temps d'une visite** : `?rendu=realiste` ou `?rendu=facettes`, avec toutes les adresses. Le choix retenu ne change pas ;
+  toucher l'interrupteur l'emporte sur l'adresse.
+- **La bascule rouvre le moteur**, comme après la perte de la carte graphique : même moment du vol, avis « Le décor se charge… », et un seul des
+  deux rendus est compilé.
+- **En planche** : `npm run build && node outils/capture.mjs --rendu paires` prend quatre lieux dans les deux rendus. `--rendu realiste` ouvre
+  n'importe quelle autre capture en réaliste.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `moteur/src/look.ts`, `ui/look.ts` | Le choix, puis l'interrupteur |
+| `moteur/src/scene/surfaces.ts` | Les surfaces réalistes, toutes calculées par le code : ni image, ni modèle, rien à ajouter à `SOURCES.md` |
+| `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en réaliste, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
+
+**Ce que fait cette version** : herbe et terre sur le sol, fleurs sur les rangs, feuillage sur les couronnes, tuiles, enduit, volets et croisées
+sur les maisons, lit de rivière. Les maillages sont ceux des facettes : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
+
+**Ce qu'elle ne fait pas** : les formes restent celles des facettes. De près, un arbre a une silhouette anguleuse et un rang se découpe en
+triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
+
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (447 527 triangles sur 450 000 et 147 appels sur
+150 au pire des six derniers kilomètres) :
+
+| Étape | Ce qu'elle change | Ce qu'elle coûte |
+|---|---|---|
+| Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
+| Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
+| Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
+
+**À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image avec le rendu allumé, puis éteint, au même endroit
+(`?page=mesure&depart=4500&rendu=realiste`, puis `&rendu=facettes`), et la durée d'une bascule.
+
+**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il les touffes et les arbres à feuilles ? Ils demandent un budget de triangles et
+d'appels plus haut pour ce mode.
+
+**Vu sur ordinateur**, dans un Chromium en rendu logiciel, WebGL 2, donc pas la cadence d'un téléphone :
+
+- éteint, l'image est identique à celle d'avant, octet pour octet, à trois lieux sur trois (lavande, forêt, vallée) ;
+- allumé, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
+- une bascule rend l'image en 5 à 6 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
+  reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
+- **pas vérifiés** : le temps d'image des deux rendus, un moment rejoué en réaliste, et WebGPU.
+
+Choix de l'agent, à corriger au besoin :
+
+- les couleurs sont un peu moins vives qu'en facettes, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
+- à 390 px, la rangée du mode vision passe sur deux lignes, sans réduire les boutons, qui gardent 44 px ; ce qui est entre eux laisse passer le doigt ;
+- l'interrupteur n'est pas dans la vue tunnel, où il n'y a pas de paysage.
 
 ### Les essais
 
