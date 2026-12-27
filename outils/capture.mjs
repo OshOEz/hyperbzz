@@ -19,7 +19,7 @@
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
-// --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
+// --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // The journey is served by the game's own server, under its content security policy.
@@ -314,6 +314,14 @@ if (options['perte-gpu']) {
     for (let i = 0; i < a.length; i += 4) { const gap = Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))); sum += gap; if (gap > 24) over++; }
     return [sum / (a.length / 4), over / (a.length / 4)];
   }, pictures);
+  /** One drag of a finger, or of a mouse, across the picture, from its middle or from `high` of its height. */
+  const drag = async (touch, across, down, high = 0.5) => {
+    const { width, height } = page.viewportSize(), x = width / 2, y = height * high, under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [x, y]);
+    if (under !== 'stage') report(`${options.parcours}: « ${under} » lies where the drag starts`);
+    const steps = [0.1, 0.4, 0.7, 1].map((k) => [x + across * k, y + down * k]);
+    if (touch) { await touch('touchStart', x, y); for (const at of steps) await touch('touchMove', ...at); await touch('touchEnd'); }
+    else { await page.mouse.move(x, y); await page.mouse.down(); for (const at of steps) await page.mouse.move(...at); await page.mouse.up(); }
+  };
   /** On the narrowest phone, the row of the buttons holds in the page, and none covers another. */
   const rowFits = async (name) => {
     const size = page.viewportSize();
@@ -332,6 +340,23 @@ if (options['perte-gpu']) {
     await takeOff();
     const { glimmer } = await (await drawn).json();
     console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
+    // The view is turned, then the object comes in reach: the view goes back to it by itself. Turned again, it stays so and the page asks for nothing, until « Une lueur… » is pressed.
+    const touch = await fingers(page), told = () => page.evaluate(() => ({ asks: /Touche la lueur/.test(document.body.innerText), zone: !document.querySelector('#find').hidden, turned: !document.querySelector('#recentre').hidden }));
+    const isTold = async (name, asks, turned) => { const now = await told(); console.log(`${name}: ${JSON.stringify(now)}`); if (now.asks !== asks || now.zone !== asks || now.turned !== turned) report(`${name}: the page should ${asks ? '' : 'not '}ask for the glow, in a view ${turned ? '' : 'not '}turned`); };
+    await before(60);
+    await click('#vision');
+    await page.waitForTimeout(3000); await ready(page);
+    await drag(touch, 190, 40, 0.7); await page.waitForTimeout(3000);
+    await isTold('turned, nothing in reach', false, true);
+    await picture('tournee-avant', 'deck', 'Tableau de vol');
+    await before(27);
+    await picture('tournee-a-portee', 'deck', 'Touche la lueur');
+    await page.waitForTimeout(4000);
+    await isTold('in reach', true, false);
+    await drag(touch, 190, 40, 0.7); await page.waitForTimeout(3000);
+    await isTold('turned again', false, true);
+    await picture('retournee', 'deck', 'Tableau de vol');
+    await click('#vision');
     await before(27);
     await picture('signal', 'deck', 'Une lueur au bord du chemin', 1500);
     await click('#moment button');
@@ -340,6 +365,7 @@ if (options['perte-gpu']) {
       await page.waitForTimeout(4000); await ready(page); // the view turns towards it
       await picture(name, 'deck', 'Touche la lueur', 500);
       const { width, height, ...at } = await target();
+      if (name === 'loin') await isTold('after « Une lueur… »', true, false);
       console.log(`${name}: ${seconds} s before, a zone of ${width} × ${height} px around ${at.x}, ${at.y}`);
       if (Math.min(width, height) < 44) report(`${name}: the zone to touch is ${width} × ${height} px`);
       if (await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at) !== 'find') report(`${name}: something covers the object`);
@@ -440,14 +466,6 @@ if (options['perte-gpu']) {
     await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
   } else if (options.parcours === 'vue') {
-    /** One drag of a finger, or of a mouse, across the middle of the picture. */
-    const drag = async (touch, across, down) => {
-      const { width, height } = page.viewportSize(), x = width / 2, y = height / 2, under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [x, y]);
-      if (under !== 'stage') report(`vue: « ${under} » lies over the middle of the picture`);
-      const steps = [0.1, 0.4, 0.7, 1].map((k) => [x + across * k, y + down * k]);
-      if (touch) { await touch('touchStart', x, y); for (const at of steps) await touch('touchMove', ...at); await touch('touchEnd'); }
-      else { await page.mouse.move(x, y); await page.mouse.down(); for (const at of steps) await page.mouse.move(...at); await page.mouse.up(); }
-    };
     const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
     /** Where the way back is. Null when it is not shown. */
     const wayBack = () => page.evaluate(() => {

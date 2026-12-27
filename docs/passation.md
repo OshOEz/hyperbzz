@@ -220,16 +220,29 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
 - **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
   bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
-- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Un objet au bord du chemin ne la
-  reprend pas non plus ; « Recentrer » le montre. La Malle ouverte montre toujours son visage, puis rend la vue choisie.
+- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. La Malle ouverte ne la suit pas,
+  puis la rend.
+- **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
+  coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
+  lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
 - **En vol libre**, le doigt pilote : ni rotation, ni bouton, et y entrer recentre la vue.
 - **Sans zoom** : les essais en avaient un, à deux doigts et à la molette. Il n'a pas été demandé.
-- **Le budget** : calculé sur 600 vues des six derniers kilomètres par format, huit directions et trois hauteurs. Téléphone droit : une vue passe
-  450 000 triangles (456 225). Ordinateur : 17 vues passent un seuil, au pire 506 301 triangles et 156 appels. Les tests du budget ne
-  regardent que la vue habituelle.
-- **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`.
+- **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
+  montre l'attente à Lyon, avant le premier départ.
+- **Il manque** un moyen de tourner la vue au clavier : seul « Recentrer » s'y atteint.
+- **Le budget** (450 000 triangles, 150 appels), calculé sans rien dessiner par `node outils/budget-tour.mjs`, un lieu tous les 250 m sur toute la ligne,
+  48 vues tournées par lieu, carreaux posés. Tourner ne fait guère monter le pire, déjà atteint devant elle, mais dépasse en bien plus
+  de lieux ; rien n'est changé pour l'instant. Les tests du budget ne regardent que la vue habituelle.
+
+  | Sur 1 272 lieux | Au-dessus, vue habituelle | Au-dessus, une vue tournée au moins | Au pire, habituelle | Au pire, tournée |
+  | --- | --- | --- | --- | --- |
+  | Téléphone droit | 54 | 212 | 713 102 et 148 | 713 502 et 155 |
+  | Téléphone couché | 401 | 990 | 997 689 et 203 | 998 009 et 206 |
+  | Ordinateur | 399 | 991 | 997 689 et 203 | 997 689 et 206 |
+
+- **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
 
 ### Le serveur
 
