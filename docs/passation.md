@@ -329,6 +329,7 @@ Limites connues :
 - un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
+
 ### Le réseau de routes
 
 Des routes vont relier les grandes villes à Valensole, fabriquées une à une sur la branche `feat/reseau`. La première est
@@ -352,12 +353,27 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
   édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
 - `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
   la photographie.
+- **Ce que le serveur de production ferait d'une seconde ligne**, si cette branche partait telle quelle (lu dans le code, pas essayé) :
+  - `outils/deployer.mjs` envoie tout `referentiel/`, donc les deux lignes : 118 Mo de carreaux par version, et il en garde trois ;
+  - `serveur/static.ts` liste tout `referentiel/` au démarrage : la seconde ligne, ses carreaux, `fils.json` et `noeuds.json` se
+    téléchargent par leur nom exact. Chaque fichier demandé reste compressé en mémoire jusqu'à l'arrêt du serveur ;
+  - le monde (`serveur/main.ts`), la page du jeu (`moteur/src/pages/game.ts`) et le panneau du mainteneur (`moteur/src/admin.ts`) ne lisent
+    que `lyon-valensole` : aucune abeille ne vole sur l'autre ligne ;
+  - `?ligne=chartres-paris` et `?page=mesure&ligne=chartres-paris` y ouvrent pourtant le décor de cette ligne, sans ruchée ;
+  - la base ne garde que le numéro de version de la ligne, pas son nom, et les deux lignes sont en version 1 : elle ne les distinguerait pas.
 - **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,3 : aucun arbre n'y est connu, et le vol y suppose 20 m
   d'arbres et de toits. Le modèle de surface de l'IGN (MNS) y existe ; s'en servir reste à décider.
 - **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
-- **Le budget de triangles est dépassé en ville** : jusqu'à 951 000 sur ordinateur et 671 000 au format téléphone, au Louvre, pour
-  450 000 (calcul au kilomètre). Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur
-  téléphone.
+- **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic du téléphone dépend du pas du calcul :
+
+  | Tracé | Pas | Téléphone | Ordinateur |
+  |---|---|---|---|
+  | D'avant le 2026-12-27 | 1 km | 671 148 au km 112 | 950 632 au km 112 |
+  | D'avant le 2026-12-27 | 500 m | 735 520 au km 113,5 | |
+  | Actuel | 1 km et 500 m | 716 430 au km 103 | 974 651 au km 113 |
+  | Actuel, à partir du km 100 | 100 m | 732 501 au km 113,8 | 974 651 au km 113 |
+
+  Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur téléphone.
 
 ### Les essais
 
