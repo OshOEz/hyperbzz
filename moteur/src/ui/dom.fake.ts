@@ -22,7 +22,7 @@ class FakeNode {
   all(tag: string): FakeNode[] { return this.children.flatMap(c => (typeof c === 'string' ? [] : [...(c.tag === tag ? [c] : []), ...c.all(tag)])); }
 }
 export type { FakeNode };
-const page = { createElement: (tag: string) => new FakeNode(tag), body: new FakeNode('body'), activeElement: null as FakeNode | null, hidden: false };
+const page = { createElement: (tag: string) => new FakeNode(tag), createElementNS: (_: string, tag: string) => new FakeNode(tag), body: new FakeNode('body'), activeElement: null as FakeNode | null, hidden: false };
 /** Puts the page in place, empty, with an empty `localStorage` that counts its writes. */
 export function fakePage() {
   const kept = new Map<string, string>(), storage = { writes: 0, getItem: (key: string) => kept.get(key) ?? null, setItem(key: string, value: string) { storage.writes++; kept.set(key, value); } };

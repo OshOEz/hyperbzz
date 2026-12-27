@@ -48,6 +48,7 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
   const known = new Map<string, WeatherSeries>(), notBefore = new Map<string, number>(), log = createLog();
   for (const { series, fetchedAt } of store.weather()) { known.set(series.cell, series); notBefore.set(series.cell, fetchedAt + FRESH); }
   const due = (cells: string[]) => cells.filter(cell => now() >= (notBefore.get(cell) ?? 0));
+  let readAt = store.weather().reduce<number | null>((last, { fetchedAt }) => Math.max(last ?? 0, fetchedAt), null), failingSince: number | null = null;
   let queue = Promise.resolve(); // one caller at a time: the second finds the cells of the first
 
   async function ask(cell: string): Promise<boolean> {
@@ -55,6 +56,7 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
       const series = await source(cell), t = now();
       known.set(cell, series); notBefore.set(cell, t + FRESH);
       store.saveWeather(series, t);
+      readAt = t;
       return true;
     } catch (error) {
       const { message, cause } = error as Error & { cause?: { code?: string } };
@@ -67,7 +69,8 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
   async function askAll(cells: string[]): Promise<void> {
     for (let i = 0; i < cells.length; i += AT_ONCE) {
       const answered = await Promise.all(cells.slice(i, i + AT_ONCE).map(ask));
-      if (answered.includes(true)) continue;
+      if (answered.includes(true)) { failingSince = null; continue; }
+      failingSince ??= now();
       for (const cell of cells.slice(i + AT_ONCE)) notBefore.set(cell, now() + RETRY); // the service is down: nobody waits for the others
       return;
     }
@@ -77,6 +80,8 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
     async load(cells: string[]): Promise<void> {
       if (due(cells).length) await (queue = queue.then(() => askAll(due(cells))));
     },
+    /** When a cell was last read, and since when no question has had an answer: null when the last ones had one. */
+    health: () => ({ readAt, failingSince }),
     /** Null outside the hours known of the cell. */
     at(cell: string, t: number): Weather | null {
       const series = known.get(cell);

@@ -86,8 +86,7 @@ test('the content security policy: this site only, nothing written in the page',
     assert.doesNotMatch(policy, /unsafe|\*|https?:/);
     assert.deepEqual([headers['x-content-type-options'], headers['referrer-policy']], ['nosniff', 'no-referrer']);
   }
-  const page = readFileSync(join(import.meta.dirname, '../moteur/index.html'), 'utf8');
-  assert.doesNotMatch(page, /<style| style=| on\w+=|<script(?![^>]* src=)/);
+  for (const page of ['index.html', 'admin.html']) assert.doesNotMatch(readFileSync(join(import.meta.dirname, '../moteur', page), 'utf8'), /<style| style=| on\w+=|<script(?![^>]* src=)/);
   const sources = join(import.meta.dirname, '../moteur/src'); // nor by the code: an attribute written there is refused too, `node.style.width` is not
   for (const name of readdirSync(sources, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.ts'))) assert.doesNotMatch(readFileSync(join(sources, name), 'utf8'), /'style'|<style| style=/, name);
 });
