@@ -70,13 +70,16 @@ test('a rest day has no sheet, and neither has a number that is not a stage', as
   assert.ok(body.moments[0].t >= NOON + 2 * DAY); // nothing of the first stage
 });
 test('a sheet never changes, whatever the server learns later', async () => {
-  const { clock, sky, hive } = await setup(), { get, wake } = await hive('Miellette');
+  const { clock, store, sky, hive } = await setup(), { get, wake } = await hive('Miellette');
   sky.of = t => ({ code: t >= NOON + 3 * HOUR && t < NOON + 5 * HOUR ? 61 : 1 });
   await wake(); clock.t += 12 * HOUR;
   const first = await get<StageSheet>('stages/1');
   assert.ok(first.body.moments.some(m => m.slot === 'sky' && m.weather.code === 61));
-  sky.of = () => ({ code: 61 }); clock.t += 3 * DAY; await get('state'); // rain is the usual sky now
+  sky.of = () => ({ code: 61 }); clock.t += 3 * DAY; // rain is the usual sky now
+  await (await hive('Butineuse')).get('state'); // born at the start of the line: the cells flown over are read again
   assert.equal((await get('stages/1')).text, first.text);
+  Object.assign(store, { sheet: () => null, saveSheet: () => {} });
+  assert.notEqual((await get('stages/1')).text, first.text); // written again today, it would be another one
 });
 test('the sheet is written by the tick that lands her, with the hours known then, and no hour after her landing', async () => {
   const { clock, store, world, sky, hive } = await setup(), { wake } = await hive('Miellette');
