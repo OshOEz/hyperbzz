@@ -36,6 +36,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 /* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
 body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
 body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
+body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
 body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
