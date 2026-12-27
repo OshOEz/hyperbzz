@@ -435,6 +435,7 @@ téléphone :
 | Massing LOD | À partir de 400 m, un bâtiment n'est plus qu'un volume simple : des murs sans fenêtre, sans leurs petits décrochements, et un toit à deux pentes s'il a quatre coins, plat sinon ; les cabanons disparaissent |
 | Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et un arbre isolé une pyramide à trois faces |
 | Low-poly foliage | Un arbre proche tient en 86 triangles au plus au lieu de 200 : trois branches au lieu de quatre, sans ce qu'une couronne cache |
+| Shadow proxy | L'ombre d'un arbre proche est faite par sa forme lointaine, en 26 triangles au lieu de 86 |
 | Spatial partitioning (cells) | Un carreau de niveau 1 est découpé en quatre, pour ne pas dessiner ce qui est hors du champ |
 | Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère ; ce qui porte une ombre dans l'image reste dessiné |
 | Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |

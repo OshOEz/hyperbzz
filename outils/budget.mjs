@@ -1,6 +1,6 @@
 // Counts what every view of every line of referentiel/lignes/ draws, every 100 m, at the formats of a phone and of a desktop, without a browser.
 // Fails with the kilometres that go over the budget of moteur/src/budget.ts.
-//   node outils/budget.mjs [--de 85] [--a 100]     only from one kilometre to another
+//   node outils/budget.mjs [--de 85] [--a 100] [--pas 20]     only from one kilometre to another, and every 20 m: a view can be heavier between two hundreds of metres
 // The count is that of the tests: moteur/src/build/views.ts.
 import { readdirSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -9,8 +9,8 @@ import { tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { VIEWS, openViews } from '../moteur/src/build/views.ts';
 
-const STEP = 100; // metres
-const { values: { de, a } } = parseArgs({ options: { de: { type: 'string', default: '0' }, a: { type: 'string', default: 'Infinity' } } });
+const { values: { de, a, pas } } = parseArgs({ options: { de: { type: 'string', default: '0' }, a: { type: 'string', default: 'Infinity' }, pas: { type: 'string', default: '100' } } }), STEP = Number(pas); // metres
+if (!(STEP > 0)) throw new Error('--pas wants metres, such as 20');
 let wrong = 0;
 for (const id of readdirSync(new URL('../referentiel/lignes/', import.meta.url))) {
   const { line, drawn, drawnSwapping } = openViews(id), views = [];
