@@ -76,12 +76,13 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is four meshes, so that what is beside the view is left out, a small share of the triangles, without rows', () => {
+test('level 1 is a small share of the triangles, without rows: one mesh, and four in a town, to leave out what is beside the view', () => {
   for (const key of ['939_6308', '938_6309', '935_6310']) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([far.meshes.length, far.instances.length], [4, 0]);
+    assert.deepEqual([far.meshes.length, far.instances.length], [key === '939_6308' ? 4 : 1, 0]);
     assert.ok(weight(far.meshes) < 0.7 * weight(near.meshes), key);
   }
+  for (const key of TOWNS) assert.equal(builtOf(key, 1).meshes.length, 4);
 });
 
 test('a town at level 1 keeps its large buildings and its tall ones, for less than 60,000 triangles', () => {
@@ -95,17 +96,31 @@ test('a town at level 1 keeps its large buildings and its tall ones, for less th
   }
 });
 
-test('500 m away a cell of a full tile draws its buildings once, plainer and without a window, and its bridges whole', () => {
+test('400 m away a quarter of a town draws its buildings once, plainer and without a window, and its bridges whole', () => {
   for (const key of TOWNS) {
     const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), shownAt = (far: number) => solid.filter(m => meshShown(m, { x: m.cell.x + m.cell.half + far, y: 100, z: m.cell.z }));
-    const [near, far] = [shownAt(499), shownAt(500)], cells = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
-    assert.deepEqual([cells(near).size, cells(far).size], [near.length, far.length], key); // one mesh a cell: one draw call
-    assert.ok(cells(near).size - cells(far).size <= 1, `${key}: ${cells(near).size} cells near, ${cells(far).size} far`); // a cell may hold nothing but a shed
+    const [near, far] = [shownAt(399), shownAt(400)], quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
+    assert.deepEqual([[...quarters(near)].sort(), far.length], [[...quarters(far)].sort(), quarters(far).size], key); // far away, one draw call a quarter
     assert.ok(weight(far) < 0.55 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
     assert.equal(weight(bridges.filter(m => m.from)), weight(bridges.filter(m => !m.from)), key);
     assert.ok(near.some(m => m.uv!.some((v, i) => i % 2 && v >= 0)) && far.every(m => m.uv!.every((v, i) => i % 2 === 0 || v === -1)), key);
   }
+});
+test('400 m away the roads of a town are a sixth of the triangles, and lie on the ground', () => {
+  for (const key of TOWNS) {
+    const { ground: grid, ...tile } = tileOf(key), ground = new Ground(grid), sheets = buildTile({ ...tile, ground: grid, crops: [], streams: [] }, 0).meshes.filter(m => m.layer === 'sheet'), [near, far] = [sheets.filter(m => m.until === 400), sheets.filter(m => m.from === 400)];
+    assert.ok(near.length && far.length && weight(far) < weight(near) / 6, `${key}: ${weight(far)} for ${weight(near)}`);
+    let off = 0;
+    for (const { position: p } of far) for (let i = 0; i < p.length; i += 9) {
+      const [x, y, z] = [0, 1, 2].map(k => (p[i + k] + p[i + 3 + k] + p[i + 6 + k]) / 3), above = y - ground.height(x, z);
+      if (above < 0 || above > 2) off++; // a quay, an underpass
+    }
+    assert.ok(off / weight(far) < 0.03, `${key}: ${off} of ${weight(far)} under the ground, or over 2 m above`);
+  }
+});
+test('a tile out of town keeps its roads whole from near to far, in one piece with its fields', () => {
+  assert.ok(buildTile(tile, 0).meshes.filter(m => m.layer === 'sheet').every(m => m.from === 0 && m.until === Infinity));
 });
 
 test('a single tree is four triangles at level 1, as high as the tree', () => {
@@ -178,5 +193,5 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
     });
   }
   assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
-  assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 300_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
+  assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 250_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
 });

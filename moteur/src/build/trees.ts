@@ -89,7 +89,7 @@ export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> {
       farTree('broadleafWide', 0.6, 0.43, [1.15, 0.9, 1.1], 8),
     ],
     fruit: [
-      fractalTree({ depth: 2, kids: 2, spread: 0.85, length: 0.36, leaf: 0.24, squash: [1, 0.85, 1], colours: COLOURS.fruit, seed: 21 }),
+      fractalTree({ depth: 1, kids: 3, spread: 0.95, length: 0.45, leaf: 0.3, squash: [1.05, 0.85, 1.05], colours: COLOURS.fruit, seed: 21 }),
       farTree('fruit', 0.65, 0.38, [1.1, 0.9, 1.1], 21),
     ],
     conifer: [
@@ -196,7 +196,7 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
       ring = [[r, 0], [0, -r], [-r, 0], [0, r]].map(([a, b]) => [x + a, y + tall * (plain ? 0.2 : 0.55), z + b]),
       top = [x, y + tall, z], low = [x, y + tall * 0.12, z],
       c = crownColour(shape, hash(Math.round(x * 4), Math.round(z * 4)));
-    ring.forEach((p, i) => { const q = ring[(i + 1) % 4]; colour.copy(c); face(p, q, top); if (!plain) { colour.copy(c).multiplyScalar(0.7); face(q, p, low); } });
+    ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; colour.copy(c); face(p, q, top); if (!plain) { colour.copy(c).multiplyScalar(0.7); face(q, p, low); } });
   }
   for (const { line, height: tall } of hedges) {
     const h = clamp(tall * 0.35, 1.6, 3.4);

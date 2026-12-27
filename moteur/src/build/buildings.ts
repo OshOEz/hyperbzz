@@ -39,17 +39,17 @@ export function simplify(ring: P[], off: number): P[] {
   return out.length > 2 ? out : ring;
 }
 
-const OFF = 1.5; // metres: from afar a corner nearer than that to its wall is left out (choix de l'agent)
 const SMALL = 40, LOW = 8; // square metres and metres: from afar a building that is smaller and lower is left out: sheds and garages (choix de l'agent)
 
 /**
- * Raises walls and roofs. Near: every building, with its openings, windows and shutters, drawn by the material from uv. From afar (discrete LOD), a
- * plainer massing: fewer corners, a gable on four corners only, a flat roof as high as the middle of the slopes elsewhere, and no shed.
+ * Raises walls and roofs. `off` 0, near: every building, with its openings, windows and shutters, drawn by the material from uv. From afar (discrete LOD), a
+ * plainer massing: no corner that stands less than `off` metres away from its wall, a gable on four corners only, a flat roof as high as the middle of the slopes elsewhere, and no shed.
  */
-export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, near: boolean): void {
+export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, off: number): void {
+  const near = off === 0;
   for (const { kind, height, rings: all } of list) {
     if (!near && area(all[0]) < SMALL && height < LOW) continue;
-    const rings = near ? all : [simplify(all[0], OFF), ...all.slice(1).filter(r => area(r) >= SMALL).map(r => simplify(r, OFF))];
+    const rings = near ? all : [simplify(all[0], off), ...all.slice(1).filter(r => area(r) >= SMALL).map(r => simplify(r, off))];
     const [ring] = rings, style = STYLES.find(([test]) => test.test(kind))![1], cx = all[0].reduce((sum, p) => sum + p[0], 0) / all[0].length, cz = all[0].reduce((sum, p) => sum + p[1], 0) / all[0].length, heap = sheet.at(cx, cz);
     const rnd = mulberry32(Math.round(cx * 2) * 7919 + Math.round(cz * 2)), pick = (colours: string[]) => new Color(colours[Math.floor(rnd() * colours.length)]).multiplyScalar(0.94 + rnd() * 0.12); // from the true outline: the same colours near and far
     const wall = pick(style.walls), tiles = pick(style.roof), feet = ring.map(([x, z]) => ground.height(x, z)), low = Math.min(...feet) - 0.6, mean = feet.reduce((a, b) => a + b) / feet.length;

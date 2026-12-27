@@ -3,7 +3,7 @@ import type { Color } from 'three';
 import { tileKey, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
-import { Cover, Ground, Sheet, cellAt, localise, mulberry32, relief, roads, waters, SIDE, type Cell, type MeshData } from './ground.ts';
+import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData } from './ground.ts';
 import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
 
 export type { InstanceData, Shape } from './crops.ts';
@@ -12,36 +12,43 @@ export type { Layer, MeshData } from './ground.ts';
 export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
 
 /** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
-export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 500 };
-const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell at level 0 and at level 1, step of the relief at level 1 (choix de l'agent)
+export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 400 };
+const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
+const OFF = { far: 1.5, beyond: 1.5 }; // metres: a corner of a building nearer than that to its wall is left out, in a full tile from LOD.building on, and at level 1 (choix de l'agent)
+const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
+const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from afar, one with fewer has its relief in larger cells, for fewer draw calls (choix de l'agent)
+const LIGHT = 1500; // triangles: the buildings and the roads of a cell with fewer go in a larger one, for fewer draw calls (choix de l'agent)
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), cover = new Cover(), floors: (Color | undefined)[] = [undefined];
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7)); // the same trees every time
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
-  const solids = new Sheet('building', CELL), massing = new Sheet('building', CELL), sheet = new Sheet('sheet', CELL), water = new Sheet('water', CELL);
+  const solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL), water = new Sheet('water', FAR_CELL);
   roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
+  const paved = sheet.triangles;
   markBuildings(local.buildings, busy);
   const standing = stands(local, busy, rnd);
 
   if (level === 1) {
-    const all = new Sheet('ground', FAR_CELL);
+    const all = new Sheet('ground', SIDE);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
     canopy(ground, local, standing.trees, all, true);
-    buildings(ground, local.buildings, all, false);
-    return { key, level, meshes: all.meshes(), instances: [] };
+    buildings(ground, local.buildings, all, OFF.beyond);
+    return { key, level, meshes: (all.triangles > WHOLE ? all.recut(FAR_CELL) : all).meshes(), instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near);
   fields(ground, local.crops, sheet);
   waters(ground, local, sheet, water);
-  buildings(ground, local.buildings, solids, true);
-  buildings(ground, local.buildings, massing, false);
+  buildings(ground, local.buildings, solids, 0);
+  buildings(ground, local.buildings, massing, OFF.far);
+  const town = solids.triangles + paved > TOWN, farSheet = new Sheet('sheet', FAR_CELL);
+  if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
   canopy(ground, local, standing.trees, distant, false);
   return {
-    key, level, meshes: [...near.meshes(), ...sheet.meshes(), ...water.meshes(), ...solids.meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
+    key, level, meshes: [...(town ? near : near.recut(FAR_CELL)).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
     instances: [...rows(ground, local.crops), ...treeInstances(ground, [...standing.trees, ...standing.closed], rnd)],
   };
 }

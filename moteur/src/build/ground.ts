@@ -165,16 +165,30 @@ export function cellAt(x: number, z: number, side: number): Cell {
 }
 
 type Heap = { cell: Cell; position: number[]; color: number[]; uv: number[]; flow: number[] };
-/** Triangles gathered per culling cell, then turned into one mesh per cell. */
+/** Triangles gathered per culling cell, then turned into one mesh per cell. `leaving`: the side of the larger cell whose distance chooses the level of detail, when several meshes leave together. */
 export class Sheet {
-  readonly layer: Layer; readonly side: number; readonly heaps = new Map<string, Heap>();
-  constructor(layer: Layer, side: number) { this.layer = layer; this.side = side; }
+  readonly layer: Layer; readonly side: number; readonly leaving: number; readonly heaps = new Map<string, Heap>();
+  constructor(layer: Layer, side: number, leaving = side) { this.layer = layer; this.side = side; this.leaving = leaving; }
   at(x: number, z: number): Heap {
-    const cell = cellAt(x, z, this.side), key = `${cell.x}|${cell.z}`;
+    const { x: cx, z: cz } = cellAt(x, z, this.side), cell = cellAt(cx, cz, this.leaving), key = `${cx}|${cz}`;
     let heap = this.heaps.get(key);
     if (!heap) this.heaps.set(key, heap = { cell, position: [], color: [], uv: [], flow: [] });
     return heap;
   }
+  /** The same triangles in larger or smaller cells; the cells with `kept` triangles or more stay as they are. */
+  recut(side: number, kept = Infinity): Sheet {
+    const out = new Sheet(this.layer, side, Math.max(side, this.leaving));
+    for (const [key, from] of this.heaps) {
+      const { position: p } = from;
+      if (p.length / 9 >= kept) { out.heaps.set(key, from); continue; }
+      for (let i = 0; i < p.length; i += 9) {
+        const to = out.at((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3);
+        for (const [list, size] of [['position', 3], ['color', 4], ['uv', 2], ['flow', 4]] as const) if (from[list].length) for (let k = i / 3 * size; k < (i / 3 + 3) * size; k++) to[list].push(from[list][k]);
+      }
+    }
+    return out;
+  }
+  get triangles(): number { let sum = 0; for (const { position } of this.heaps.values()) sum += position.length / 9; return sum; }
   meshes(from = 0, until = Infinity): MeshData[] {
     return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
       const sphere = sphereAround(position);
@@ -291,6 +305,16 @@ const ROADS: [RegExp, string, number][] = [ // first match on the nature given b
 ];
 const PARAPET = new Color('#e2cfa8');
 
+const PLAIN = 20, OVER = 0.6; // metres: from afar, the longest stretch of a road, and how far above the relief it goes (choix de l'agent)
+/** Roads and paths from afar, without the bridges: a ribbon over the relief, not cut along its facets, for a tenth of the triangles. */
+export function plainRoads(ground: Ground, list: Local['roads'], sheet: Sheet): void {
+  for (const { kind, width, level, line } of list) if (level < 1) {
+    const [, colour, usual] = ROADS.find(([test]) => test.test(kind))!, w = width || usual, use = pen(sheet, colour, 0);
+    const points = line.flatMap((p, i) => { const [x, z] = line[i - 1] ?? p, n = Math.ceil(Math.hypot(p[0] - x, p[1] - z) / PLAIN) || 1; return Array.from({ length: n }, (_, k) => [lerp(x, p[0], (k + 1) / n), lerp(z, p[1], (k + 1) / n)]); });
+    ribbon(points, [-w / 2, w / 2], width > 0 ? w / 2 : 0).forEach(({ at: [a, b] }, i, rows) => { if (i) { const [c, d] = rows[i - 1].at; draw(ground, [a, b, c], i, OVER, use); draw(ground, [b, d, c], i, OVER, use); } });
+  }
+}
+
 /** Roads and paths, and bridges as a straight deck between their two ends. Marks the ground they take. The bridges go in each of the `solids`. */
 export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: Sheet, ...solids: Sheet[]): void {
   for (const { kind, width, level, line } of list) {
@@ -313,17 +337,17 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
 }
 
 const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
-/** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
-export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
-  const half = STREAM_WIDTH / 2, wet = waterPen(water);
+/** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. Without `water`, the beds alone. */
+export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water?: Sheet): void {
+  const half = STREAM_WIDTH / 2, wet = water && waterPen(water);
   for (const { permanent, line } of streams) {
     const edge = permanent ? half + 1.6 : 1.6;
     strip(ground, line, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
-    if (!permanent) continue;
+    if (!permanent || !wet) continue;
     const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
     strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
   }
-  for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+  if (wet) for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
 }
 
 /* ---------- a tile in local axes ---------- */
