@@ -68,6 +68,27 @@ test('two departures to the same village make one flight', async () => {
   const other = (await world.depart(hive, 'v4'))!;
   assert.deepEqual([other.left, other.state.flight.destination, (await store.events(hive)).filter(e => e.kind === 'wake').length], [false, 60_000, 1]);
 });
+test('two departures and a tick at the very instant she lands: one stage more, paid once, a millisecond later', async () => {
+  const { world, hive, store, clock } = await setup(CALM_AIR), landsAt = (await world.depart(hive, 'v1'))!.state.forecast.landsAt;
+  clock.t = landsAt;
+  const [a, b] = await Promise.all([world.depart(hive, 'v2'), world.depart(hive, 'v2'), world.tick()]);
+  for (const answer of [a, b]) {
+    const { left, state: { flight } } = answer!;
+    assert.deepEqual([left, flight.stage, flight.wokenAt, flight.s, flight.destination, Math.round(flight.energy)], [true, 2, landsAt + 1, 20_000, 40_000, 80]);
+  }
+  clock.advance(HOUR); await world.tick();
+  const { flight } = await store.bee(hive);
+  assert.deepEqual([flight.phase, flight.s, Math.round(flight.energy)], ['resting', 40_000, 60]);
+  assert.deepEqual((await store.events(hive)).map(e => [e.kind, e.s]), [['wake', 0], ['landed', 20_000], ['wake', 20_000], ['landed', 40_000]]);
+});
+test('two departures at once to two villages: one is taken, the other refused', async () => {
+  const { world, hive, store, clock } = await setup(CALM_AIR), answers = await Promise.all([world.depart(hive, 'v2'), world.depart(hive, 'v3')]);
+  assert.deepEqual(answers.map(a => a!.left).sort(), [false, true]);
+  const goal = answers.find(a => a!.left)!.state.flight.destination;
+  assert.deepEqual(answers.map(a => [a!.state.flight.destination, a!.state.flight.stage]), Array(2).fill([goal, 1]));
+  clock.advance(MINUTE); await world.tick();
+  assert.deepEqual((await store.events(hive)).map(e => e.kind), ['wake']);
+});
 test('a departure that cannot be changes nothing', async () => {
   const { world, hive, store, clock } = await setup(CALM_AIR), { id } = await store.bee(hive);
   const flight: Flight = { phase: 'resting', s: 60_000, t: clock.t, stage: 1, wokenAt: clock.t - HOUR, landing: null, destination: null, free: false, energy: 30 };

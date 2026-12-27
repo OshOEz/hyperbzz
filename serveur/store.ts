@@ -25,7 +25,7 @@ export const VERSIONS = [[
     t bigint NOT NULL, s double precision NOT NULL, speed double precision NOT NULL, weather jsonb NOT NULL, place text, PRIMARY KEY (hive, item)
   )`,
   'CREATE TABLE weather (cell text PRIMARY KEY, fetched_at bigint NOT NULL, start bigint NOT NULL, hours jsonb NOT NULL)',
-], [ // the villages: where a flight goes, and whether it is counted. `landing` stays, unread: the import from SQLite still fills it
+], [ // the villages: where a flight goes, and whether it is counted. `landing` stays: the import from SQLite still fills it
   'ALTER TABLE bee ADD COLUMN destination double precision, ADD COLUMN free boolean NOT NULL DEFAULT false',
   "UPDATE bee SET energy = 100 WHERE phase <> 'arrived'",
 ]];

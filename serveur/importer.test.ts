@@ -84,7 +84,7 @@ test('every row comes over as it was, the hashes to the letter, and the numbers 
   const JSONS = ['outfit', 'draws', 'weather', 'sheet', 'hours'], from = new DatabaseSync(file, { readOnly: true });
   for (const table of Object.keys(COUNTS)) {
     const order = { hive: 'id', bee: 'id', encounter: 'id', weather: 'cell', find: 'item' }[table] ?? 'bee, 2';
-    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value]))).map(row => (table === 'bee' ? { ...row, destination: null, free: false } : row)); // the villages came after SQLite
+    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value]))).map(row => (table === 'bee' ? { ...row, destination: null, free: false, ...(row.phase !== 'arrived' && { energy: 100 }) } : row)); // the villages came after SQLite, and every bee on her way starts again with a full gauge
     assert.deepEqual(await db.query(`SELECT * FROM ${table} ORDER BY ${order}`), was, table);
   }
   from.close();
@@ -92,6 +92,23 @@ test('every row comes over as it was, the hashes to the letter, and the numbers 
   assert.equal((await store.bee(8)).id, 10);
   await store.saveDraws(10, FRESH, { t: T, kind: 'object', item: 'sac', spot: 'a-spot' });
   assert.equal((await store.encounters(10))[0].id, 13);
+});
+test('the bees on their way when the file was copied: a full gauge for all, and a free flight to the next village, never backwards', async () => {
+  const { file, db: old } = sqlite('travelling'), db = await freshDatabase(), store = await openStore(db), clock = { t: T + 5 * 60_000 };
+  old.exec("INSERT INTO hive VALUES (8, 'a', 'Voyageuse', '[]'), (9, 'b', 'Dormeuse', '[]')");
+  const bee = old.prepare('INSERT INTO bee VALUES (?, ?, 1, 1, ?, ?, ?, 2, ?, ?, ?, NULL, NULL)');
+  bee.run(20, 8, 'flying', 61_000, T, T - 3 * 3_600_000, null, 40);
+  bee.run(21, 9, 'resting', 33_333, T, T - 3 * 3_600_000, 'energy', 0);
+  old.close();
+  await importSqlite(db, file);
+  const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 }), line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
+  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now: () => clock.t, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
+  const { flight } = await world.state(8), { flight: resting } = await world.state(9);
+  assert.deepEqual([flight.phase, flight.destination, flight.free, flight.energy], ['flying', 80_000, true, 100]); assert.ok(flight.s > 61_000);
+  assert.deepEqual([resting.phase, resting.s, resting.t, resting.energy], ['resting', 33_333, T, 100]);
+  clock.t += 2 * 3_600_000; await world.tick();
+  const { flight: landed } = await world.state(8);
+  assert.deepEqual([landed.phase, landed.s, landed.energy, landed.free], ['resting', 80_000, 100, false]);
 });
 test('a player of before comes back with the secret, and with the cookie the browser kept', async () => {
   const { file, db: old } = sqlite('player'), db = await freshDatabase(), store = await openStore(db);

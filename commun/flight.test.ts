@@ -113,8 +113,8 @@ test('beyond the horizon she is counted at 25 km/h, and the weather is not asked
   assert.ok(asked.length && Math.max(...asked) < horizon);
 });
 test('a resting bee is forecast as woken now, or at sunrise when it is night', () => {
-  const day = forecast(line, { ...rested, t: NOON }, calm, Infinity), night = forecast(line, rested, calm, Infinity);
-  assert.deepEqual(day, forecast(line, woken(rested, NOON), calm, Infinity));
+  const now = { ...rested, t: NOON }, day = forecast(line, now, calm, Infinity), night = forecast(line, rested, calm, Infinity);
+  assert.deepEqual(day, forecast(line, woken(now, NOON), calm, Infinity));
   assert.deepEqual(night, forecast(line, woken(rested, SUNRISE), calm, Infinity));
 });
 test('an arrival leaves nothing to fly', () => {
@@ -179,6 +179,7 @@ test('the coffee: the first departure after sunrise, once a day, a hundred at mo
 });
 test('she never leaves at the very instant she landed: two samples would have one key', () => {
   const landed = inn({ t: T1 });
+  assert.deepEqual([woken(landed, T1).wokenAt, woken(landed, T1).t, woken(landed, T1 + 5).wokenAt, woken({ ...newborn, t: T1 }, T1).wokenAt], [T1 + 1, T1 + 1, T1 + 5, T1]);
   assert.deepEqual([left(landed, 60_000, T1).wokenAt, left(landed, 60_000, T1 + 5).wokenAt, left({ ...newborn, t: T1 }, 60_000, T1).wokenAt], [T1 + 1, T1 + 5, T1]);
 });
 test('the hours of arrival are those of the flight', () => {

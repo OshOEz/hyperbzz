@@ -36,7 +36,8 @@ export function lostKm(line: Line, f: Flight, since: number, t: number): number 
 export function wake(line: Line, f: Flight, t: number): { flight: Flight } | { refused: 'night' | 'flying' | 'arrived' } {
   if (f.phase !== 'resting') return { refused: f.phase };
   if (!isDay(line, f.s, t)) return { refused: 'night' };
-  return { flight: { phase: 'flying', s: f.s, t, stage: f.stage + 1, wokenAt: t, landing: null, destination: null, free: false, energy: GAUGE } };
+  const leaves = f.stage ? Math.max(t, f.t + 1) : t; // as in `depart`
+  return { flight: { phase: 'flying', s: f.s, t: leaves, stage: f.stage + 1, wokenAt: leaves, landing: null, destination: null, free: false, energy: GAUGE } };
 }
 
 /** Points of energy, for metres. */
