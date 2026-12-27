@@ -405,10 +405,13 @@ La note d'un lieu est la plus haute de ces quatre (seuils à régler) :
 
 | Ce qu'elle survole | Donnée de l'IGN | Note |
 |---|---|---|
-| Une commune | Population (ADMIN EXPRESS) | 10 au-delà de 100 000 habitants, 6 au-delà de 10 000, 3 au-delà de 1 000 |
+| Une commune | Population (ADMIN EXPRESS) | 10 au-delà de 20 000 habitants, 6 au-delà de 5 000, 3 au-delà de 1 000 |
 | Un cours d'eau permanent, un plan d'eau | Largeur (BD TOPO) | 10 au-delà de 50 m, 6 au-delà de 15 m |
 | Un relief | Dénivelé dans le kilomètre (RGE ALTI) | 10 au-delà de 200 m, 6 au-delà de 100 m |
 | Un bâtiment | Hauteur et nature (BD TOPO) | 8 pour une nature remarquable, 5 au-delà de 30 m |
+
+À note égale, le genre de lieu le plus rare parmi ceux qu'on peut encore montrer l'emporte (relief, bâtiment,
+commune, puis eau s'ils sont aussi rares), puis le plus grand, puis le premier survolé (Agent).
 
 Trois règles de plus :
 
