@@ -54,6 +54,19 @@ class Resample(unittest.TestCase):
 
 
 class Raster(unittest.TestCase):
+    def test_a_thin_crack_of_the_relief_is_read_between_its_neighbours(self):
+        slope = [float(10 * r + c) for r in range(7) for c in range(7)]
+        def broken(*holes):
+            z = [-4000.0 if (r, c) in holes else slope[7 * r + c] for r in range(7) for c in range(7)]
+            maker.mend(z, 7)
+            return z
+        one, two, three = ([(r, c) for r in range(2, 2 + n) for c in range(1, 6)] for n in (1, 2, 3))
+        for holes in one, two, [(c, r) for r, c in two]:  # along a row, two rows, two columns
+            for mended, true in zip(broken(*holes), slope):
+                self.assertAlmostEqual(mended, true)
+        self.assertEqual(min(broken(*three)), -4000)  # a hole, not a crack
+        self.assertEqual(min(broken(*((0, c) for c in range(7)))), -4000)  # nothing on the other side: the next tile would not join
+
     def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
         z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
         with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):

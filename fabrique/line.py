@@ -17,6 +17,7 @@ KM = 1000
 NO_CANOPY = 20.0  # metres above the ground, where nothing tells the canopy
 LIDAR, SURFACE, NOTHING = range(3)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, or neither
 SUNK = 10  # choice of the agent: metres under the ground from which a surface is no surface, but the service blending heights with its -9999
+CRACK = 2  # choice of the agent: points of the relief, 5 m apart, that may be missing in a row and are read between their neighbours
 ORDINARY = ("Indifférenciée", "Industriel, agricole ou commercial", "Serre", "Silo")
 WIDTHS = {"Entre 15 et 50 m": 15, "Plus de 50 m": 50}
 RUNNING = ("Ecoulement naturel", "Ecoulement canalisé", "Canal")  # surfaces already told as watercourses
@@ -66,8 +67,22 @@ def samples(line):
 @lru_cache(maxsize=8)
 def ground_tile(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")
+    mend(z, KM // 5 + 1)
     assert min(z) > -50, f"relief: no data in {x0}_{y0}"
     return z
+
+
+def mend(z, side):
+    """Fills, in place, the thin cracks that the service leaves where two surveys meet: its -9999, blended with the heights around.
+    A hole wider than CRACK stays, and so does one at the edge of the tile: they stop the building."""
+    missing = {i for i, v in enumerate(z) if v < -50}
+    for i in missing:
+        for step, place in (side, i // side), (1, i % side):
+            before = next((k for k in range(1, CRACK + 1) if k <= place and i - k * step not in missing), None)
+            after = next((k for k in range(1, CRACK + 1) if place + k < side and i + k * step not in missing), None)
+            if before and after and before + after <= CRACK + 1:
+                z[i] = (z[i - before * step] * after + z[i + after * step] * before) / (before + after)
+                break
 
 
 def canopy(x0, y0, half, name):
