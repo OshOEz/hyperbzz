@@ -1,9 +1,9 @@
 // A tile, from what stands where to triangles. Pure: the Web Worker, the main thread and the tests call the same function.
-import type { Color } from 'three';
+import { Box3, type Color, type Frustum } from 'three';
 import { tileKey, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
-import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData } from './ground.ts';
+import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Sphere, type Triple } from './ground.ts';
 import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
 
 export type { InstanceData, Shape } from './crops.ts';
@@ -17,7 +17,7 @@ const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling ce
 const OFF = { far: 1.5, beyond: 3 }; // metres: a corner of a building nearer than that to its wall is left out, in a full tile from LOD.building on, and at level 1 (choix de l'agent)
 const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
 const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
-const LIGHT = 2000; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
+const LIGHT = 2500; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), cover = new Cover(), floors: (Color | undefined)[] = [undefined];
@@ -53,7 +53,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   };
 }
 
-/* ---------- what to draw from a point of view: the scene and the budget test share these two ---------- */
+/* ---------- what to draw from a point of view: the scene and the budget test share these ---------- */
 type Eye = { x: number; y: number; z: number };
 const away = ({ x, z, half, top }: Cell, eye: Eye) => Math.hypot(Math.max(0, Math.abs(eye.x - x) - half), Math.max(0, Math.abs(eye.z - z) - half), Math.max(0, eye.y - top));
 
@@ -68,6 +68,13 @@ export function detailOf({ shape, cell }: InstanceData, eye: Eye): 0 | 1 | -1 {
   if (shape === 'row') return d < LOD.nearRow ? 0 : d < LOD.rowEnd ? 1 : -1;
   if (away({ ...cellAt(cell.x, cell.z, CELL), top: Infinity }, eye) >= LOD.canopy) return -1;
   return d < LOD.nearTree ? 0 : 1;
+}
+
+const around = new Box3();
+/** Whether the view may hold a mesh that stands `dx` and `dz` away from the origin. three.js culls by the sphere, wider than a flat cell and far taller: this leaves out more, and nothing that shows. */
+export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: { sphere: Sphere; box: Triple }, dx: number, dz: number): boolean {
+  around.min.set(x + dx - a, y - b, z + dz - c); around.max.set(x + dx + a, y + b, z + dz + c);
+  return frustum.intersectsBox(around);
 }
 
 /** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. */

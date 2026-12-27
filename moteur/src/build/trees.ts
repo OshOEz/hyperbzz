@@ -133,7 +133,7 @@ export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => 
 }
 const isClosed = (rings: number[][][], count: number) => area(rings[0]) / count < 200; // square metres per tree: beyond, one sees between them
 
-const FEW = 12; // trees of one shape: a cell with fewer gives them to a cell twice as wide, for fewer draw calls (choix de l'agent)
+const FEW = 30; // trees of one shape: a cell with fewer gives them to a cell twice as wide, for fewer draw calls (choix de l'agent)
 type Heap = { shape: Tree; cell: Cell; list: Stand[] };
 export function treeInstances(ground: Ground, list: Stand[], rnd: () => number): InstanceData[] {
   const heaps = new Map<string, Heap>();

@@ -4,12 +4,12 @@ import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
 import type { Line } from '../../../commun/line.ts';
 import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { follow, frame, origin, poseAt, rebase } from '../camera.ts';
-import { farBlocks, farSphere, squareIndex, strideOf } from '../scene/far.ts';
+import { farAround, farBlocks, squareIndex, strideOf } from '../scene/far.ts';
 import { SHADOW } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
 import type { Sphere as Sphere4 } from './ground.ts';
-import { buildTile, detailOf, meshCasts, meshShown, plantCasts, type BuiltTile, type Shape } from './index.ts';
+import { buildTile, detailOf, inView, meshCasts, meshShown, plantCasts, type BuiltTile, type Shape } from './index.ts';
 import { treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
@@ -43,14 +43,14 @@ export function openViews(id: string) {
     const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
     for (const { key, level } of tilesThere) {
       const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-      for (const m of tile.meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, meshCasts(m));
+      for (const m of tile.meshes) if (meshShown(m, eye) && (meshCasts(m) || inView(frustum, m, dx, dz))) draw(m.sphere, dx, dz, m.position.length / 9, meshCasts(m));
       for (const i of tile.instances) { const detail = detailOf(i, eye); if (detail !== -1) draw(i.sphere, dx, dz, triangles(i.shape, detail) * (i.matrices.length / 16), plantCasts(i.shape, detail)); }
     }
     for (const block of far) {
       const strides = new Map(block.map(grid => [grid, strideOf(grid, pose)])), x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
       const part = (grids: Grid[], around: Grid[]) => {
-        const sphere = farSphere(around, block);
-        if (grids.length && seen(sphere, x, z)) draw(sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), false);
+        const bounds = farAround(around, block);
+        if (grids.length && inView(frustum, bounds, x, z)) draw(bounds.sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), false);
       };
       for (const grid of block) if (strides.get(grid) !== 4) part([grid], [grid]);
       part(block.filter(grid => strides.get(grid) === 4), block);

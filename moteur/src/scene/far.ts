@@ -1,8 +1,10 @@
 // The far relief: 16 km squares, one point every 250 m, down to the horizon.
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Sphere, Vector3, type Material } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Sphere, Vector3, type Frustum, type Material } from 'three';
 import { tileKey, type Grid } from '../../../commun/tile.ts';
-import { bare, type Sphere as SphereAround } from '../build/ground.ts';
+import { bare, type Sphere as SphereAround, type Triple } from '../build/ground.ts';
+import { inView } from '../build/index.ts';
 
+const CURVE = 600; // metres: how far down the curve of the Earth takes the horizon, 90 km away
 const DROP = 60; // metres: how far the walls go down around a hole, to close the seam with the finer relief of the tiles
 
 /** Triangles of a square of `cells` × `cells`, taking one point out of `stride`. Vertices: row by row from the north-west, then the same again, lowered. */
@@ -33,17 +35,18 @@ export function farBlocks(grids: Grid[]): Grid[][] {
 /** Lambert-93 metres of the south-west corner of some squares. */
 const corner = (grids: Grid[]) => ({ x: Math.min(...grids.map(g => g.x)), y: Math.min(...grids.map(g => g.y)) });
 /** Around some squares, from the south-west corner of the block they are in. */
-export function farSphere(grids: Grid[], block: Grid[]): SphereAround {
+export function farAround(grids: Grid[], block: Grid[]): { sphere: SphereAround; box: Triple } {
   const { x, y } = corner(block), low = corner(grids), wide = Math.max(...grids.map(g => g.x)) + SIDE - low.x, deep = Math.max(...grids.map(g => g.y)) + SIDE - low.y, z = grids.map(g => g.z);
-  const bottom = Math.min(...z.map(list => list.reduce((a, b) => Math.min(a, b)))) - DROP, top = Math.max(...z.map(list => list.reduce((a, b) => Math.max(a, b))));
-  return [low.x - x + wide / 2, (bottom + top) / 2, y - low.y - deep / 2, Math.hypot(wide / 2, deep / 2, (top - bottom) / 2) + 200]; // 200: the curve of the Earth
+  const bottom = Math.min(...z.map(list => list.reduce((a, b) => Math.min(a, b)))) - DROP - CURVE, top = Math.max(...z.map(list => list.reduce((a, b) => Math.max(a, b))));
+  const box: Triple = [wide / 2, (top - bottom) / 2, deep / 2];
+  return { sphere: [low.x - x + wide / 2, (bottom + top) / 2, y - low.y - deep / 2, Math.hypot(...box)], box };
 }
 type Keys = { has(key: string): boolean; keys(): Iterable<string> };
 /** The triangles of one square. `covered` names the tiles on show: the far relief leaves them their place. */
 export const squareIndex = ({ x, y, cols, step }: Grid, stride: Stride, covered: Pick<Keys, 'has'>): Uint16Array =>
   farIndex(cols - 1, stride, (i, j) => covered.has(tileKey(Math.floor((x + i * step) / 1000), Math.floor((y + (cols - 2 - j) * step) / 1000))));
 
-type FarBlock = { group: Group; x: number; y: number; dress(at: { x: number; y: number }, covered: Keys): void };
+type FarBlock = { group: Group; x: number; y: number; dress(at: { x: number; y: number }, covered: Keys): void; look(view: Frustum): void };
 export function farBlock(grids: Grid[], material: Material): FarBlock {
   const { x, y } = corner(grids), points = grids.map(g => 2 * g.z.length), firsts = points.map((_, n) => points.slice(0, n).reduce((a, b) => a + b, 0)), all = points.reduce((a, b) => a + b), position = new Float32Array(all * 3), color = new Uint8Array(all * 4), c = new Color();
   grids.forEach((grid, n) => {
@@ -61,15 +64,14 @@ export function farBlock(grids: Grid[], material: Material): FarBlock {
   const group = new Group(), positions = new BufferAttribute(position, 3), colors = new BufferAttribute(color, 4, true);
   /** A mesh over the shared points, with room for `cells` × `cells` squares of two triangles for each of `mine`: a covered tile takes away as many triangles as its walls can add. */
   const mesh = (mine: Grid[], cells: number) => {
-    const geometry = new BufferGeometry().setAttribute('position', positions).setAttribute('color', colors).setIndex(new BufferAttribute(new Uint16Array(mine.length * (cells * cells + 4 * cells) * 6), 1)), [a, b, d, r] = farSphere(mine, grids);
+    const geometry = new BufferGeometry().setAttribute('position', positions).setAttribute('color', colors).setIndex(new BufferAttribute(new Uint16Array(mine.length * (cells * cells + 4 * cells) * 6), 1)), bounds = farAround(mine, grids), [a, b, d, r] = bounds.sphere;
     geometry.boundingSphere = new Sphere(new Vector3(a, b, d), r);
-    const out = new Mesh(geometry, material);
+    const out = Object.assign(new Mesh(geometry, material), { bounds });
     group.add(out);
     return out;
   };
-  const wearing = (mesh: Mesh, list: number[]) => {
-    const { geometry } = mesh, index = geometry.index!;
-    mesh.visible = list.length > 0;
+  const wearing = ({ geometry }: Mesh, list: number[]) => {
+    const index = geometry.index!;
     index.array.set(list);
     index.needsUpdate = true;
     geometry.setDrawRange(0, list.length);
@@ -86,5 +88,6 @@ export function farBlock(grids: Grid[], material: Material): FarBlock {
       alone.forEach((mesh, n) => wearing(mesh, strides[n] === 4 ? [] : lists[n]));
       wearing(together, lists.filter((_, n) => strides[n] === 4).flat());
     },
+    look(view) { for (const mesh of [...alone, together]) mesh.visible = mesh.geometry.drawRange.count > 0 && inView(view, mesh.bounds, group.position.x, group.position.z); },
   };
 }

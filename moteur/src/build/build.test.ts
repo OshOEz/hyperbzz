@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MeshBasicMaterial, Vector3, type Mesh } from 'three';
+import { Frustum, MeshBasicMaterial, PerspectiveCamera, Sphere, Vector3, type Mesh } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import { BUDGET } from '../budget.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
-import { buildTile, meshShown, plantCasts, type BuiltTile } from './index.ts';
+import { buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
 import { VIEWS, openViews } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnSwapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -135,9 +135,9 @@ test('a near tree is 90 triangles at most, and a shrub casts a shadow only when 
   assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
 });
 
-test('a cell with fewer than twelve trees of one shape gives them to a cell twice as wide', () => {
+test('a cell with fewer than thirty trees of one shape gives them to a cell twice as wide', () => {
   for (const key of ['869_6299', '862_6309']) {
-    const trees = builtOf(key, 0).instances.filter(({ shape }) => shape !== 'row'), few = trees.filter(({ cell, matrices }) => cell.half < 125 && matrices.length < 12 * 16);
+    const trees = builtOf(key, 0).instances.filter(({ shape }) => shape !== 'row'), few = trees.filter(({ cell, matrices }) => cell.half < 125 && matrices.length < 30 * 16);
     assert.deepEqual([trees.length > 0, few.length], [true, 0], key);
   }
 });
@@ -153,12 +153,12 @@ test('the far relief leaves its place to the tiles, and walls the hole', () => {
 test('the far relief draws each of its squares once, and those of the horizon four by four', () => {
   const at = pointAt(line, 185_300), blocks = far.map(grids => farBlock(grids, new MeshBasicMaterial())), squares = far.flat(), strides = squares.map(grid => strideOf(grid, at)), point = new Vector3();
   blocks.forEach(block => block.dress(at, new Map()));
-  const meshes = blocks.flatMap(({ group }) => group.children as Mesh[]).filter(mesh => mesh.visible);
+  const meshes = blocks.flatMap(({ group }) => group.children as Mesh[]).filter(mesh => mesh.geometry.drawRange.count > 0);
   assert.ok(meshes.length - strides.filter(stride => stride !== 4).length <= far.length && far.length < squares.length / 2.5, `${meshes.length} meshes for ${squares.length} squares`);
   let flat = 0;
   for (const { geometry } of meshes) {
     const { drawRange: { count }, attributes: { position }, boundingSphere } = geometry, corners = Array.from({ length: count }, (_, i) => geometry.index!.getX(i));
-    for (const corner of new Set(corners)) assert.ok(boundingSphere!.containsPoint(point.fromBufferAttribute(position, corner)));
+    for (const corner of new Set(corners)) assert.ok(boundingSphere!.distanceToPoint(point.fromBufferAttribute(position, corner)) < 0.01);
     for (let i = 0; i < count; i += 3) { // counted from above: a wall has no surface there
       const [a, b, c] = [0, 1, 2].map(k => point.fromBufferAttribute(position, corners[i + k]).toArray());
       flat += ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) / 2;
@@ -167,9 +167,31 @@ test('the far relief draws each of its squares once, and those of the horizon fo
   assert.equal(flat, squares.length * 16_000 ** 2);
 });
 
+test('a mesh is left out by its box, more often than by its sphere, and never while a corner of it is in view', () => {
+  const camera = new PerspectiveCamera(60, 0.46, 1, 90_000), view = new Frustum(), ball = new Sphere(), point = new Vector3(), meshes = builtOf('844_6339', 0).meshes;
+  let boxes = 0, spheres = 0;
+  for (let turn = 0; turn < 12; turn++) {
+    camera.position.set(500, 90, -500); camera.rotation.set(-0.2, turn * Math.PI / 6, 0, 'YXZ'); camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse));
+    for (const mesh of meshes) {
+      const [x, y, z, r] = mesh.sphere, { position: p } = mesh, kept = inView(view, mesh, 0, 0);
+      boxes += +kept; spheres += +view.intersectsSphere(ball.set(point.set(x, y, z), r));
+      if (!kept) for (let i = 0; i < p.length; i += 3) if (view.containsPoint(point.set(p[i], p[i + 1], p[i + 2]))) assert.fail(`turn ${turn}: a ${mesh.layer} mesh is in view and left out`);
+    }
+  }
+  assert.ok(boxes < 0.9 * spheres, `${boxes} by the box, ${spheres} by the sphere`);
+});
+
 /* ---------- the budget ---------- */
 const START = line.length - 6000, everyHundredMetres = () => Array.from({ length: 61 }, (_, i) => START + i * 100);
 const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
+// Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls.
+const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 220.5, 223.6, 231.4, 232.8, 234.2, 266, 300.5];
+test('the heaviest places of the line stay in budget, on a phone and on a desktop, also while a level takes the place of another', () => {
+  const over = HEAVIEST.flatMap(km => SCREENS.flatMap(screen => [drawn(km * 1000, screen), drawnSwapping(km * 1000, 100, screen) ?? []].flat().map(view => ({ km, screen: screen.join(' × '), ...view })))).filter(({ triangles, calls }) => triangles > BUDGET.triangles || calls > BUDGET.drawCalls);
+  assert.deepEqual(over, []);
+});
+
 const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));
 
 test('the heaviest view of the six kilometres stays in budget', () => {

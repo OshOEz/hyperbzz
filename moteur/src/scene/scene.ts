@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping,
+  BufferAttribute, BufferGeometry, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, NeutralToneMapping,
   PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
@@ -10,7 +10,7 @@ import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
 import { rowShapes } from '../build/crops.ts';
-import { detailOf, meshCasts, meshShown, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { detailOf, inView, meshCasts, meshShown, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
 import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
@@ -128,14 +128,14 @@ function free({ group, meshes, plants }: Shown): void {
 function specks(): BuiltTile {
   const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }),
     position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0),
-    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
+    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1], box = (): MeshData['box'] => [1, 1, 1];
   return {
     key: '', level: 0,
     meshes: [
-      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color() },
-      { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'water', cell: cell(), sphere: sphere(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
+      { layer: 'ground', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
     ],
     instances: (['row', 'broadleaf'] as const).map(shape => ({
       shape, cell: cell(), sphere: sphere(),
@@ -160,7 +160,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
-  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
+  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), projected = new Matrix4(), dressedAt = new Vector3(NaN);
   let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
@@ -267,10 +267,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         dressedAt.copy(here);
         for (const f of far) f.dress(pose, held);
       }
+      frustum.setFromProjectionMatrix(projected.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+      for (const f of far) f.look(frustum);
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
-        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
+        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye) && (meshCasts(data) || inView(frustum, data, group.position.x, group.position.z)); // a caster stays: its shadow may show when it does not
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
       }
       const placed = performance.now();

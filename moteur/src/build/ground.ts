@@ -146,17 +146,23 @@ function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => voi
 /* ---------- triangles on their way to the graphics card ---------- */
 /** [x, y, z, radius] */
 export type Sphere = [number, number, number, number];
+export type Triple = [number, number, number];
 /** A square of the tile. Its distance to the eye chooses the level of detail; `top` is the highest thing in it. */
 export type Cell = { x: number; z: number; half: number; top: number };
 export type Layer = 'ground' | 'sheet' | 'water' | 'building';
 /** Non-indexed triangles. `from` and `until`: drawn only when the cell is at least that far, and nearer than that, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
-export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; from: number; until: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
+/** `box`: its half sides, around the middle of the sphere. */
+export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; box: Triple; from: number; until: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
 
-export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
+export function boxAround(position: ArrayLike<number>, stride = 3, first = 0): { middle: Triple; half: Triple } {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   for (let i = first; i < position.length; i += stride) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], position[i + k]); high[k] = Math.max(high[k], position[i + k]); }
-  const [x, y, z] = low.map((v, k) => (v + high[k]) / 2);
-  return [x, y, z, Math.hypot(high[0] - x, high[1] - y, high[2] - z) + margin];
+  const middle = low.map((v, k) => (v + high[k]) / 2) as Triple;
+  return { middle, half: middle.map((v, k) => high[k] - v) as Triple };
+}
+export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
+  const { middle, half } = boxAround(position, stride, first);
+  return [...middle, Math.hypot(...half) + margin];
 }
 /** The cell of `side` metres that holds a point. What sticks out of the tile belongs to its edge. */
 export function cellAt(x: number, z: number, side: number): Cell {
@@ -191,10 +197,10 @@ export class Sheet {
   get triangles(): number { let sum = 0; for (const { position } of this.heaps.values()) sum += position.length / 9; return sum; }
   meshes(from = 0, until = Infinity): MeshData[] {
     return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
-      const sphere = sphereAround(position);
+      const { middle, half: box } = boxAround(position);
       for (let i = 1; i < position.length; i += 3) cell.top = Math.max(cell.top, position[i]);
       return {
-        layer: this.layer, cell, sphere, from, until, position: Float32Array.from(position), color: Uint8Array.from(color),
+        layer: this.layer, cell, sphere: [...middle, Math.hypot(...box)], box, from, until, position: Float32Array.from(position), color: Uint8Array.from(color),
         ...(uv.length && { uv: Float32Array.from(uv) }), ...(flow.length && { flow: Float32Array.from(flow) }),
       };
     });
