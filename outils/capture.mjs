@@ -403,13 +403,16 @@ if (options['perte-gpu']) {
 } else if (every) {
   const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
+  const HELD = 200; // MB: twice what the heaviest places of the line hold; a page that keeps the tiles it leaves goes over within 15 km of flight (choix de l'agent)
   /** What the page still holds once the garbage is out: it must not grow from place to place. */
-  const memory = async (page) => {
+  const memory = async (page, name) => {
     const devtools = await page.context().newCDPSession(page);
     await devtools.send('HeapProfiler.collectGarbage');
     const { usedSize, backingStorageSize = 0 } = await devtools.send('Runtime.getHeapUsage');
     await devtools.detach();
-    return `${Math.round((usedSize + backingStorageSize) / 2 ** 20)} MB in ${await page.evaluate(() => globalThis.buffers)} buffers`;
+    const held = Math.round((usedSize + backingStorageSize) / 2 ** 20);
+    if (held > HELD) report(`${name}: the page still holds ${held} MB, over ${HELD}: what does it keep of the tiles that left?`);
+    return `${held} MB in ${await page.evaluate(() => globalThis.buffers)} buffers`;
   };
   const seen = async (page, name) => {
     await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => report(`${name}: nothing was measured`));
@@ -420,7 +423,7 @@ if (options['perte-gpu']) {
     }
     if (await colours(page) < 8) report(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
-    console.log(name, `${triangles} triangles, ${drawCalls} draw calls, ${await memory(page)}`);
+    console.log(name, `${triangles} triangles, ${drawCalls} draw calls, ${await memory(page, name)}`);
   };
   /** Slides to a place, and looks at it. */
   const visit = async (page, km, name) => {
