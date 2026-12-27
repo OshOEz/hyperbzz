@@ -106,19 +106,21 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
 
   const zoom = make(stage, 'div', '', 'tools zoom'), views = make(stage, 'div', '', 'tools views'), card = make(stage, 'section', '', 'card');
   card.hidden = true; card.tabIndex = -1;
-  let size: Size = { width: 0, height: 0 }, view: View = { k: 0, x: 0, y: 0 }, goal: (() => View) | null = null, slide = 0;
-  const free = (): Free => {
-    const around = { top: PAD, right: PAD, bottom: size.width > WIDE || !card.hidden ? PAD : 2 * PAD, left: PAD }; // on a phone, above the buttons
-    if (!card.hidden) { const { width, height } = card.getBoundingClientRect(); if (size.width > WIDE) around.right += width + 60; else around.bottom += height; }
+  let size: Size = { width: 0, height: 0 }, view: View = { k: 0, x: 0, y: 0 }, goal: (() => View) | null = null, slide = 0, opening: Box | null = null;
+  const free = (laid = !card.hidden): Free => {
+    const around = { top: PAD, right: PAD, bottom: size.width > WIDE || laid ? PAD : 2 * PAD, left: PAD }; // on a phone, above the buttons
+    if (laid) { const { width, height } = card.getBoundingClientRect(); if (size.width > WIDE) around.right += width + 60; else around.bottom += height; }
     return around;
   };
   const whole = () => fit(country, size, { top: 14, right: 14, bottom: 14, left: 14 }, CLOSEST), furthest = () => whole().k;
+  /** No nearer than as it opened: there, one finger is for the page. */
+  const opened = () => view.k <= 1.001 * Math.max(furthest(), opening ? fit(opening, size, free(false), CLOSEST).k : 0);
 
   function paint(next: View): void {
     const far = whole();
     view = next.k <= far.k ? far : held(next, country, size);
     world.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
-    map.style.touchAction = view.k > far.k ? 'none' : 'pan-y'; // the whole of France: one finger still scrolls the page
+    map.style.touchAction = opened() ? 'pan-y' : 'none';
     over.replaceChildren(); frame.replaceChildren();
     const covered = [zoom, views, card].filter(({ hidden }) => !hidden).map(({ offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h }): Box => [x - 4, y - 4, x + w + 4, y + h + 4]);
     const unit = [200, 100, 50, 20, 10, 5, 2, 1].find(km => km * view.k < 130) ?? 1, bar = unit * view.k, x = size.width - 20 - bar, y = size.height - 20;
@@ -165,13 +167,15 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
     fingers.set(event.pointerId, place(event));
     const now = hold(), { view: from, x, y, apart } = grip;
     if (still && fingers.size < 2 && Math.hypot(now.x - x, now.y - y) < STILL) return;
-    if (still) moved?.();
+    const first = still;
     still = false;
+    if (event.pointerType === 'touch' && fingers.size < 2 && opened()) return; // the browser scrolls the page with it
+    if (first) moved?.();
     take(zoomed({ k: from.k, x: from.x + now.x - x, y: from.y + now.y - y }, apart && now.apart ? now.apart / apart : 1, [now.x, now.y], furthest(), CLOSEST));
   });
   map.addEventListener('pointerup', event => { if (fingers.delete(event.pointerId) && !fingers.size && still) tap(place(event)); if (fingers.size) grip = hold(); });
   map.addEventListener('pointercancel', event => { fingers.delete(event.pointerId); if (fingers.size) grip = hold(); });
-  map.addEventListener('touchmove', event => { if (event.touches.length > 1 && event.cancelable) event.preventDefault(); }, { passive: false }); // two fingers are for the map, never for the page
+  for (const name of ['touchstart', 'touchmove'] as const) map.addEventListener(name, event => { if (event.touches.length > 1 && event.cancelable) event.preventDefault(); }, { passive: false }); // two fingers are for the map, never for the page
   map.addEventListener('wheel', event => {
     const next = zoomed(view, Math.exp(-event.deltaY * (event.deltaMode ? 16 : 1) / (event.ctrlKey ? 120 : 400)), place(event), furthest(), CLOSEST);
     if (next.k === view.k) return; // no further: the page scrolls again
@@ -191,6 +195,8 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
     /** One more button beside « France ». */
     offer: (text: string, act: () => void) => button(views, text, () => { moved?.(); act(); }),
     show,
+    /** What the map opens on, when it is not the whole of France. */
+    start(box: Box): void { opening = box; show(box); },
     /** Brings a point to the middle, no further than now and near enough to tell where it is. */
     centre(point: Point): void { const k = Math.max(view.k, NEAR * furthest()); show([...point, ...point], k); },
     /** The card, empty but for its title and the button that closes it. It takes the focus; `close` hides it and gives the focus back. */

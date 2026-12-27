@@ -67,3 +67,18 @@ test('the buttons move the map, and a touch says where', () => {
   pointer('pointerdown', 100, 100); pointer('pointerdown', 200, 100, 2); pointer('pointermove', 300, 100, 2);
   assert.ok(Math.abs(seen.k / before.k - 2) < 0.01); // two fingers, twice as far from each other
 });
+test('on a phone one finger scrolls the page as long as the map is as it opened, moves it once enlarged, and two fingers always enlarge it', () => {
+  fakePage();
+  let seen = { k: 0, x: 0, y: 0 }, moves = 0;
+  const taps: Point[] = [], atlas = createAtlas(fr, 'x', [[[0, 42], [5, 50], [8, 45], [0, 42]]], { draw: ({ view }) => { seen = view; }, tap: point => taps.push(point), moved: () => { moves++; } }), stage = atlas.stage as unknown as FakeNode, map = stage.all('svg')[0];
+  const pointer = (type: string, clientX: number, clientY: number, pointerId = 1, pointerType = 'touch') => map.dispatchEvent(Object.assign(new Event(type), { clientX, clientY, pointerId, pointerType }));
+  const drag = (pointerType: string) => { const before = seen.y; pointer('pointerdown', 50, 60, 1, pointerType); pointer('pointermove', 50, 90, 1, pointerType); pointer('pointerup', 50, 90, 1, pointerType); return Math.round(seen.y - before); };
+  const middle: Point = [seen.x, seen.y].map((v, i) => ((i ? 300 : 195) - v) / seen.k) as Point;
+  atlas.start([middle[0] - 50, middle[1] - 50, middle[0] + 50, middle[1] + 50]);
+  const opening = seen.k;
+  assert.deepEqual([map.style.touchAction, drag('touch'), moves, taps.length], ['pan-y', 0, 0, 0]); // the page scrolled: neither a move nor a touch of a bee
+  assert.equal(drag('mouse'), 30); // a mouse has a wheel for the page
+  pointer('pointerdown', 100, 100); pointer('pointerdown', 200, 100, 2); pointer('pointermove', 300, 100, 2); pointer('pointerup', 100, 100); pointer('pointerup', 300, 100, 2);
+  assert.ok(seen.k > opening * 1.9);
+  assert.deepEqual([map.style.touchAction, drag('touch')], ['none', 30]);
+});

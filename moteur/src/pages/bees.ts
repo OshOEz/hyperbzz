@@ -230,7 +230,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
       report = news; where.clear();
       if (line) for (const { id, s } of news.bees) where.set(id, flat(pointAt(line, s)));
       update();
-      if (first && line) showLine();
+      if (first && line) atlas.start(boxOf(way));
       if (open === null) return;
       if (following) centre();
       void ask(open);
