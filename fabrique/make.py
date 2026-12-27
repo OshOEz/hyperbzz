@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the published data from IGN services.
 
+    python3 fabrique/make.py trace chartres-paris              checks the drawing: trace.json and fils.json, see route.py
     python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
     python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
     python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, then
@@ -18,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from fabrique import far, tile
+from fabrique import far, route, tile
 from fabrique.ign import RAW
 from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
 
@@ -32,6 +33,21 @@ def dumps(value):
 def rows(values):
     """One object per line: a changed place is a one-line diff in git."""
     return "[\n" + ",\n".join(map(dumps, values)) + "\n]"
+
+
+def check_trace(name):
+    """Tells the measures of the drawing, then what is wrong in it."""
+    facts, wrong = route.control_folder(ROOT / "referentiel/lignes" / name)
+    print(f"{name}: {facts['length'] / KM:.1f} km, {facts['ratio']:.2f} times the distance as the crow flies\n"
+          f"longest straight flight: {facts['straight']:.0f} m\n"
+          f"near its threads: {facts['followed']:.0%}, or {facts['followed_with_towns']:.0%} with the {facts['towns'] / KM:.1f} km of towns\n"
+          f"{len(facts['landmarks'])} landmarks, one every {facts['length'] / KM / max(1, len(facts['landmarks'])):.1f} km, at most {facts['gap'] / KM:.1f} km apart")
+    for title, share in facts["threads"].items():
+        print(f"  thread {title}: {share:.0%}")
+    for title, s, away in facts["landmarks"]:
+        print(f"  km {s / KM:5.1f}  {title}, {away:.0f} m")
+    if wrong:
+        sys.exit("\n".join(wrong))
 
 
 def make_line(name, control):
@@ -176,13 +192,15 @@ def picture(trace, line, top, found):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ligne", "carreaux"])
+    parser.add_argument("what", choices=["trace", "ligne", "carreaux"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
     parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
     parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
     parser.add_argument("--refaire", action="store_true", help="carreaux: build again the tiles already there")
     asked = parser.parse_args()
-    if asked.what == "ligne":
+    if asked.what == "trace":
+        check_trace(asked.name)
+    elif asked.what == "ligne":
         make_line(asked.name, asked.controle)
     else:
         make_ground(asked.name, asked.derniers, asked.refaire, asked.controle)
