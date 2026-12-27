@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hyperbzz : essai de rendu E1</title>
+<meta name="claude:search" content="Essai de rendu 3D jetable du jeu Hyperbzz. Une abeille survole le plateau de Valensole en été : vrai relief IGN à facettes, champs de lavande, arbres au vent et rivière. La page indique le moteur actif, WebGPU ou WebGL2, et mesure sur le téléphone le coût de chaque technique de rendu. Les mesures se copient en un geste.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4a">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <h1>Hyperbzz <small>essai E1</small></h1>
+  <p id="chip" role="status"><b id="chip-engine">…</b> <span id="chip-fps">–</span></p>
+</header>
+
+<p id="hint">Glisse pour tourner, pince pour zoomer, touche un arbre.</p>
+
+<nav aria-label="Commandes">
+  <button id="pause" aria-pressed="false">Pause</button>
+  <button id="toggle-panel" class="main" aria-expanded="false" aria-controls="panel">Mesures</button>
+  <button id="fullscreen">Plein écran</button>
+</nav>
+<p id="credit">Relief : <a href="https://www.data.gouv.fr/datasets/rge-alti" target="_blank" rel="noopener">IGN, RGE ALTI®</a>, 26/12/2026, Licence Ouverte 2.0</p>
+
+<section id="panel" hidden aria-label="Tableau de bord">
+  <div class="numbers">
+    <div><b id="n-fps">–</b><span>images/s</span></div>
+    <div><b id="n-ms">–</b><span>ms, médiane</span></div>
+    <div><b id="n-p95">–</b><span>ms, 95e centile</span></div>
+    <div><b id="n-tri">–</b><span>triangles</span></div>
+    <div><b id="n-calls">–</b><span>appels de dessin</span></div>
+    <div><b id="n-px">–</b><span>Mpx rendus</span></div>
+  </div>
+
+  <h2>Mesurer</h2>
+  <p>Appuie sur « Mesurer » et garde cette page à l'écran pendant les deux minutes, téléphone débranché. Chaque technique est coupée puis remise. Si tu quittes la page, la mesure attend ton retour.</p>
+  <div class="row">
+    <button id="bench" class="main">Mesurer</button>
+    <button id="copy">Copier les mesures</button>
+  </div>
+  <p id="bench-status" role="status"></p>
+  <div class="scroll"><table id="bench-table" hidden>
+    <thead><tr><th>Technique</th><th>Sans</th><th>Avec</th><th>Coût</th></tr></thead><tbody></tbody>
+  </table></div>
+  <textarea id="copy-area" hidden readonly rows="8" aria-label="Mesures à copier"></textarea>
+
+  <h2>Moteur</h2>
+  <p id="engine-detail"></p>
+  <button id="switch-engine">Forcer le repli WebGL2</button>
+  <label class="slider">Échelle de rendu <output id="o-scale"></output><input id="scale" type="range" min="0.3" max="3" step="0.05"></label>
+
+  <h2>Techniques</h2>
+  <div id="flags"></div>
+
+  <h2>Réglages</h2>
+  <label class="slider">Heure <output id="o-hour"></output><input id="hour" type="range" min="5" max="23" step="0.1" value="18.2"></label>
+  <label class="slider">Force du vent <output id="o-force"></output><input id="force" type="range" min="0" max="60" step="1" value="22"></label>
+  <label class="slider">Direction du vent <output id="o-dir"></output><input id="dir" type="range" min="0" max="355" step="5" value="315"></label>
+  <label class="slider">Allure de l'abeille <output id="o-speed"></output><input id="speed" type="range" min="7" max="28" step="1" value="12"></label>
+</section>
+
+<div id="loading"><p>L'abeille décolle…</p></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

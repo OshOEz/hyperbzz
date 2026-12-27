@@ -1,0 +1,139 @@
+import math
+import unittest
+from unittest.mock import patch
+
+from fabrique import line as maker
+from fabrique.line import flight_profile, places, resample, surface
+
+BENT = [(4.80, 45.00, "A"), (4.81, 45.01, None), (4.83, 45.01, "B")]
+
+
+def interpolate(kept, count=10):
+    """Every step again, from one point kept out of ten: what the game reads."""
+    return [a + (b - a) * k / count for a, b in zip(kept, kept[1:]) for k in range(count)] + kept[-1:]
+
+
+def straight(length, step=100):
+    """A line running east from (0, 0)."""
+    return [{"s": s, "x": s, "y": 0, "lon": 0, "lat": 0, "heading": 90} for s in range(0, length + 1, step)]
+
+
+def square(x0, y0, x1, y1):
+    return {"type": "Polygon", "coordinates": [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]}
+
+
+class Resample(unittest.TestCase):
+    def setUp(self):
+        self.points = resample(BENT, 100)
+
+    def test_keeps_both_ends(self):
+        for point, (lon, lat, _) in ((self.points[0], BENT[0]), (self.points[-1], BENT[-1])):
+            self.assertEqual((point["lon"], point["lat"]), (lon, lat))
+
+    def test_one_point_every_100_m(self):
+        gaps = [b["s"] - a["s"] for a, b in zip(self.points, self.points[1:])]
+        self.assertEqual(set(gaps[:-1]), {100})
+        self.assertTrue(0 < gaps[-1] <= 100)
+        for a, b in zip(self.points[:5], self.points[1:5]):  # before the bend
+            self.assertAlmostEqual(math.dist((a["x"], a["y"]), (b["x"], b["y"])), 100, delta=0.2)
+
+    def test_heading_is_degrees_from_true_north(self):
+        self.assertAlmostEqual(self.points[1]["heading"], math.degrees(math.atan(math.cos(math.radians(45.005)))), delta=0.3)
+        self.assertAlmostEqual(self.points[-1]["heading"], 90, delta=0.3)
+
+    def test_a_length_just_over_a_step_never_doubles_the_last_point(self):
+        flat = lambda x: patch.object(maker, "lambert93", lambda lon, lat: (lon * x, lat * x))
+        with flat(1e5):  # a flat Earth: 0.003 degrees are 300 m
+            for length in (299.97, 300, 300.03):
+                points = resample([(0, 0, "A"), (length / 1e5, 0, "B")], 100)
+                self.assertEqual([p["s"] for p in points], [0, 100, 200, 300], length)
+            for length, last in ((300.06, [300.1]), (300.94, [300.9]), (301, [300, 301])):
+                points = resample([(0, 0, "A"), (length / 1e5, 0, "B")], 100)
+                self.assertEqual([p["s"] for p in points], [0, 100, 200, *last], length)
+
+
+class Raster(unittest.TestCase):
+    def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
+        z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
+        with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):
+            for x, y in ((3000, 7000), (3012.5, 7001), (3999, 7998.5)):
+                self.assertAlmostEqual(maker.ground_at(x, y), (y - 7000) + (x - 3000) / 5)
+
+    def test_canopy_is_the_metre_under_the_point_and_20_m_where_the_lidar_is_empty(self):
+        v = [0.0] * 1000 * 1000
+        v[0], v[999 * 1000 + 2] = 7.0, -9999.0  # north-west corner; third metre of the south edge
+        with patch.object(maker, "canopy_tile", lambda x0, y0: v if (x0, y0) == (3000, 7000) else None):
+            self.assertEqual([maker.canopy_at(*p) for p in ((3000.5, 7999.5), (3002.5, 7000.5), (3002.5, 7000), (3003.5, 7000.5))], [7, 20, 20, 0])
+
+
+class Profile(unittest.TestCase):
+    def test_profile_stays_clear_and_gentle_once_thinned(self):
+        top = [100 + (85 if i > 1507 else 0) for i in range(3001)]         # an 85 m cliff, between two kept points
+        z = interpolate(flight_profile(top, step=10, clear=5.5, slope=0.15, keep=10)[::10])
+        self.assertGreaterEqual(min(a - b for a, b in zip(z, top)), 5.5 - 1e-6)
+        self.assertLessEqual(max(abs(b - a) / 10 for a, b in zip(z, z[1:])), 0.15 + 1e-6)
+
+    def test_surface_takes_the_highest_point_20_m_wide(self):
+        tree = lambda x, y: 12 if (x, y) == (250, 9) else 30 if (x, y) == (450, 12) else 0
+        with patch.object(maker, "ground_at", lambda x, y: 100), patch.object(maker, "canopy_at", lambda x, y: tree(round(x), round(y))):
+            top = surface(straight(1000))
+        self.assertEqual(len(top), 101)
+        self.assertEqual({i for i, z in enumerate(top) if z == 112}, {24, 25})
+        self.assertEqual(max(top), 112)  # the 30 m tree stands 12 m aside
+
+    def test_flight_heights_hold_on_a_short_last_gap(self):
+        points = straight(1000) + [{**straight(0)[0], "s": 1013, "x": 1013}]
+        with patch.object(maker, "ground_at", lambda x, y: max(0, x - 500)), patch.object(maker, "canopy_at", lambda x, y: 0):
+            z = maker.flight_heights(points, surface(points))
+        self.assertEqual(len(z), len(points))
+        for a, b, za, zb in zip(points, points[1:], z, z[1:]):
+            self.assertLessEqual(abs(zb - za) / (b["s"] - a["s"]), 0.15 + 1e-6)
+        self.assertGreaterEqual(z[-1], 513 + 5.5)
+
+
+class Places(unittest.TestCase):
+    def places(self, **layers):
+        def near(line, layer, name, within=0, where=""):
+            return [{"properties": p, "geometry": g} for p, g in layers.get(name, [])]
+        with patch.object(maker, "near", near), patch.object(maker, "ground_at", lambda x, y: x / 10):
+            return places(straight(3000))
+
+    def test_a_commune_entered_twice_is_told_twice(self):
+        town = lambda name, code: {"nom_officiel": name, "code_insee": code, "code_insee_du_departement": "26", "population": 1200}
+        inner = {"type": "MultiPolygon", "coordinates": [square(1000, -500, 2000, 500)["coordinates"]]}
+        ring = lambda *p: square(*p)["coordinates"][0]
+        outer = {"type": "Polygon", "coordinates": [ring(-10, -900, 3010, 900), ring(1000, -500, 2000, 500)]}
+        seat = {"type": "Point", "coordinates": [1700, 80]}
+        found = [p for p in self.places(communes=[(town("Outer", "1"), outer), (town("Inner", "2"), inner)],
+                                        seats=[({"code_insee_de_la_commune": "2"}, seat)]) if p["kind"] == "commune"]
+        self.assertEqual([(p["name"], p["s"]) for p in found], [("Outer", 0), ("Inner", 1000), ("Outer", 2000)])
+        self.assertEqual(found[1], {"s": 1000, "at": 1700, "kind": "commune", "name": "Inner", "department": "26", "population": 1200})
+
+    def test_one_river_place_per_kilometre_the_widest(self):
+        river = lambda x, width: ({"cpx_toponyme_de_cours_d_eau": "le Fleuve", "classe_de_largeur": width, "position_par_rapport_au_sol": "0"},
+                                  {"type": "LineString", "coordinates": [[x, -50, 0], [x, 50, 0]]})
+        found = self.places(rivers=[river(400, "Entre 15 et 50 m"), river(900, "Plus de 50 m"), river(2500, "Entre 15 et 50 m")])
+        self.assertEqual([(p["s"], p["width"], p["name"]) for p in found if p["kind"] == "water"],
+                         [(900, 50, "le Fleuve"), (2500, 15, "le Fleuve")])
+
+    def test_two_unnamed_streams_stay_two_places(self):
+        stream = lambda x: ({"cpx_toponyme_de_cours_d_eau": None, "classe_de_largeur": "Entre 15 et 50 m", "position_par_rapport_au_sol": "0"},
+                            {"type": "LineString", "coordinates": [[x, -50, 0], [x, 50, 0]]})
+        self.assertEqual([p["s"] for p in self.places(rivers=[stream(400), stream(900)]) if p["kind"] == "water"], [400, 900])
+
+    def test_ponds_count_by_the_length_flown(self):
+        pond = lambda a, b, nature="Retenue": ({"nature": nature, "cpx_toponyme_de_plan_d_eau": None, "position_par_rapport_au_sol": "0"}, square(a, -9, b, 9))
+        found = self.places(ponds=[pond(100, 160), pond(300, 320), pond(500, 510), pond(700, 900, "Ecoulement naturel")])
+        self.assertEqual([(p["s"], p["at"], p["width"]) for p in found if p["kind"] == "water"], [(100, 130, 50), (300, 310, 15)])
+
+    def test_relief_and_buildings_are_plain_facts(self):
+        building = lambda nature, height: ({"nature": nature, "hauteur": height}, square(1190, 90, 1210, 110))
+        found = self.places(buildings=[building("Indifférenciée", 31.4), building("Chapelle", None)])
+        self.assertEqual([(p["s"], p["at"], p["drop"]) for p in found if p["kind"] == "relief"], [(0, 1000, 100), (1000, 2000, 100), (2000, 3000, 100)])
+        self.assertEqual([p for p in found if p["kind"] == "building"],
+                         [{"s": 1200, "at": 1200, "kind": "building", "name": None, "height": 31.4},
+                          {"s": 1200, "at": 1200, "kind": "building", "name": None, "nature": "Chapelle"}])
+
+
+if __name__ == "__main__":
+    unittest.main()

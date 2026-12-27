@@ -3,4 +3,7 @@ node_modules/
 __pycache__/
 .venv/
 .env
-*.sqlite
+*.sqlite*
+moteur/dist/
+fabrique/bruts/
+*.partial

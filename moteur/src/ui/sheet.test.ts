@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
+import en from '../../../traductions/en.json' with { type: 'json' };
+import fr from '../../../traductions/fr.json' with { type: 'json' };
+import type { StageSheet } from '../../../commun/api.ts';
+import type { Texts } from '../../../commun/i18n.ts';
+import type { ChosenMoment, Slot } from '../../../commun/moments.ts';
+import { HOUR } from '../../../commun/sun.ts';
+import { CALM } from '../../../commun/weather.ts';
+import { fakePage } from './dom.fake.ts';
+import { momentWords, writeSheet } from './sheet.ts';
+
+const T = Date.parse('2026-06-21T04:04Z');
+const moment = (slot: Slot, facts: Partial<ChosenMoment> = {}): ChosenMoment => ({ slot, t: T, s: 100_000, speed: 25, weather: { ...CALM, temperature: 21.4, code: 80 }, place: 'Montélimar', kind: null, nature: null, note: 5, ...facts });
+const sheet: StageSheet = {
+  title: { stage: 3, from: 'Valence', to: 'Montélimar' }, km: 46.2, hours: 9.2, wokenAt: T, average: 5.02, max: 19.4, wind: -20.3, finds: [],
+  moments: [moment('wake', { place: 'Valence' }), moment('sky', { t: T + 5 * HOUR }), moment('landing', { t: T + 9.2 * HOUR, s: 146_200 })],
+};
+const say = (m: ChosenMoment) => momentWords(fr, m, 2, 300_000);
+
+test('each moment says why it was chosen', () => {
+  assert.equal(say(moment('wake')), 'Le Réveil');
+  assert.equal(momentWords(fr, moment('wake'), 1, 300_000), 'L’Envol'); // her very first one
+  assert.equal(say(moment('peak', { speed: 48.4 })), 'Une pointe : 48 km/h');
+  assert.equal(say(moment('sky')), 'Rare ces jours-ci : averses');
+  assert.equal(say(moment('landing')), 'Elle se pose');
+  assert.equal(say(moment('landing', { s: 300_000 })), 'Elle arrive');
+});
+test('a place says what it is, a remarkable building by its nature', () => {
+  const place = (kind: ChosenMoment['kind'], nature: string | null = null) => say(moment('place', { kind, nature }));
+  assert.deepEqual([place('commune'), place('water'), place('relief'), place('building'), place('building', 'Château'), place('building', 'Eglise')],
+    ['Une commune', 'De l’eau', 'Un grand relief', 'Un grand bâtiment', 'Un château', 'Une église']);
+});
+test('every slot, every kind and every nature the line has are said in both languages', () => {
+  const slots: Record<Slot, true> = { wake: true, peak: true, sky: true, place: true, landing: true, find: true, fight: true, highest: true, middle: true };
+  for (const texts of [fr, en]) {
+    for (const slot of Object.keys(slots) as Slot[]) assert.ok(momentWords(texts, moment(slot, { kind: 'commune' }), 2, 1e6));
+    for (const { kind, nature = null } of places as { kind: string; nature?: string }[]) assert.ok(momentWords(texts, moment('place', { kind: kind as 'water', nature }), 2, 1e6));
+  }
+});
+
+function written(texts: Texts, changes: Partial<StageSheet> = {}, note: string | null = null) {
+  const { page } = fakePage(), shown: unknown[][] = [];
+  writeSheet(texts, texts === fr ? 'fr' : 'en', 300_000, page.body as never, { ...sheet, ...changes }, note, (...what) => { shown.push(what); });
+  return { page, shown, text: page.body.textContent.replaceAll('\u00a0', ' ') };
+}
+test('the sheet writes the title, the numbers and the moments', () => {
+  const { text, page } = written(fr);
+  for (const part of ['Étape 3', 'Valence – Montélimar', '21 juin', '46 km, 9 h 12 de vol', 'Réveil6 h 04', 'Vitesse moyenne5 km/h', 'Vitesse maximale19 km/h', '20 km/h de face', '11 h 04', 'Rare ces jours-ci : averses', '21 °C, averses', 'Météo : Open-Meteo.com']) assert.ok(text.includes(part), `${part} in ${text}`);
+  assert.equal(page.body.all('button').length, 3);
+  assert.ok(written(fr, { wind: 14 }).text.includes('14 km/h dans le dos') && written(fr, { wind: -0.3 }).text.includes('aucun'));
+  assert.ok(written(en).text.includes('Stage 3') && written(en).text.includes('21 June'));
+});
+test('under what a place is, its own name; without one, the commune under her; without a commune, nothing', () => {
+  const name = (facts: Partial<ChosenMoment>) => written(fr, { moments: [moment('place', facts)] }).page.body.all('button')[0].all('i').map(node => node.textContent);
+  assert.deepEqual(name({ kind: 'water', place: 'le Rhône' }), ['le Rhône']);
+  assert.deepEqual(name({ kind: 'building', nature: 'Château', place: 'Montélimar' }), ['Montélimar']); // `chooseMoments` gives the commune of a place without a name
+  assert.deepEqual(name({ kind: 'relief', place: null }), []);
+});
+test('a stage that ends in the commune it left says it once, and one without a commune says none', () => {
+  assert.ok(!written(fr, { title: { stage: 1, from: 'Lyon', to: 'Lyon' } }).text.includes('–'));
+  assert.ok(!written(fr, { title: { stage: 1, from: null, to: null } }).text.includes('null'));
+});
+test('a touch on a moment gives its sample to the replay: the landing at rest, the others in flight', () => {
+  const { page, shown } = written(fr);
+  for (const button of page.body.all('button')) button.click();
+  assert.deepEqual(shown.map(([sample, landed]) => [(sample as ChosenMoment).t, landed]), [[T, false], [T + 5 * HOUR, false], [T + 9.2 * HOUR, true]]);
+  assert.equal(String(shown[1][2]).replaceAll('\u00a0', ' '), '21 juin, 11 h 04. Rare ces jours-ci : averses. Montélimar');
+});
+test('at night the sheet also says when to come back', () => assert.ok(written(fr, {}, 'Elle dort.').text.includes('Elle dort.')));

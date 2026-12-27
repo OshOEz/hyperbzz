@@ -1,0 +1,173 @@
+{
+ "defaut": {
+  "lacet": 0,
+  "ailes": { "visible": true, "battre": true, "eventail": false, "ecart": 0.05, "y": 0.02, "z": null, "taille": 0.5, "ouverture": 18, "diedre": 18, "inclinaison": 0, "amplitude": 28, "frequence": 10 },
+  "ancres": {
+   "tete": { "nom": "Sommet de la tête", "milieu": 0.2, "rayon": { "de": [0, 1, 0], "vers": [0, -1, 0] }, "position": [0, 0.4, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "visage": { "nom": "Visage", "rayon": { "de": [0, 0.2, 1], "vers": [0, 0, -1] }, "position": [0, 0.2, 0.2], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "cou": { "nom": "Cou", "milieu": 0.03, "position": [0, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "torse": { "nom": "Torse", "milieu": -0.02, "position": [0, -0.02, 0.07], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "dos": { "nom": "Dos", "rayon": { "de": [0, -0.05, -1], "vers": [0, 0, 1] }, "position": [0, -0.05, -0.2], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "main-gauche": { "nom": "Main gauche", "extremite": { "axe": 0, "sens": 1 }, "position": [0.35, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "main-droite": { "nom": "Main droite", "extremite": { "axe": 0, "sens": -1 }, "position": [-0.35, 0, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "pied-gauche": { "nom": "Pied gauche", "extremite": { "axe": 1, "sens": -1, "cote": 1 }, "position": [0.1, -0.5, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "pied-droit": { "nom": "Pied droit", "miroir": true, "extremite": { "axe": 1, "sens": -1, "cote": -1 }, "position": [-0.1, -0.5, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "sous-pieds": { "nom": "Sous les pieds", "extremite": { "axe": 1, "sens": -1 }, "position": [0, -0.5, 0], "rotation": [0, 0, 0], "echelle": 0.35 },
+   "epaule-gauche": { "nom": "Épaule gauche", "position": [0.17, 0.035, 0.05], "rotation": [90, 76, -90], "echelle": 0.35 },
+   "epaule-droite": { "nom": "Épaule droite", "miroir": true, "position": [-0.17, 0.035, 0.05], "rotation": [90, -76, 90], "echelle": 0.35 },
+   "avant-bras-gauche": { "nom": "Avant-bras gauche", "position": [0.272, -0.205, 0.09], "rotation": [-52, 56, -131], "echelle": 0.35 },
+   "avant-bras-droite": { "nom": "Avant-bras droit", "miroir": true, "position": [-0.272, -0.205, 0.09], "rotation": [-52, -56, 131], "echelle": 0.35 },
+   "arme-droite": { "nom": "Arme sur l’épaule droite", "position": [-0.26, 0.03, 0], "rotation": [0, 0, 0], "echelle": 0.35 }
+  }
+ },
+ "accessoires": {
+  "defaut": { "origine": "bas", "position": [0, 0, 0], "rotation": [0, 0, 0], "echelle": 1 },
+  "acc-canotier": { "position": [0, -0.12, -0.05], "rotation": [-8, 0, 0], "echelle": 1.05 },
+  "acc-casque-armure": { "origine": "centre", "position": [0, -0.37, 0], "echelle": 1.45 },
+  "acc-masque-concombre": { "origine": "centre", "position": [0, 0.03, -0.05], "echelle": 1 },
+  "acc-sac-a-dos": { "origine": "centre", "position": [0, 0, -0.2], "rotation": [0, 180, 0], "echelle": 0.85 },
+  "acc-sac-a-dos-t3quad": { "origine": "centre", "position": [0, 0, -0.2], "rotation": [0, 180, 0], "echelle": 0.85 },
+  "acc-ordinateur": { "position": [-0.1, 0.1, 0.3], "rotation": [0, 180, 0], "echelle": 0.8 },
+  "acc-botte": { "position": [0, -0.03, -0.07], "rotation": [0, 90, 0], "echelle": 1.12 },
+  "acc-casquette": { "ancres": ["tete"], "position": [0, -0.39, 0.1], "rotation": [-10, 0, 0], "echelle": 1.6 },
+  "acc-casquette-nobori": { "ancres": ["tete"], "position": [0, -0.39, 0.08], "rotation": [-6, 0, 0], "echelle": 1.6, "matiere": { "couleur": 0.75, "rugosite": 0.9 }, "decalque": { "image": "marques/nobori-sigle.png", "position": [0, 0.03], "taille": [0.2, 0.2], "couleur": 0.62 } },
+  "acc-bob": { "ancres": ["tete"], "position": [0, -0.35, 0], "rotation": [-10, 0, 0], "echelle": 1.65 },
+  "acc-bonnet-pompon": { "ancres": ["tete"], "position": [0, -0.4, 0], "rotation": [-10, 0, 0], "echelle": 1.25 },
+  "acc-couronne-miel": { "ancres": ["tete"], "position": [0, -0.2, 0], "rotation": [-8, 0, 0], "echelle": 0.9 },
+  "acc-casque-scooter": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.35, 0], "echelle": 1.55 },
+  "acc-casque-velo": { "ancres": ["tete"], "position": [0, -0.42, 0.05], "rotation": [-8, 0, 0], "echelle": 1.5 },
+  "acc-beret": { "ancres": ["tete"], "position": [0, -0.25, 0], "rotation": [-10, 0, 0], "echelle": 1.35 },
+  "acc-bonnet-nuit": { "ancres": ["tete"], "position": [0, -0.33, 0], "rotation": [-10, 0, 0], "echelle": 1.4 },
+  "acc-casque-audio": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.35, 0], "echelle": 1.6 },
+  "acc-lunettes-aviateur": { "ancres": ["visage"], "origine": "centre", "position": [0, 0.08, -0.45], "echelle": 1.25 },
+  "acc-echarpe": { "ancres": ["cou"], "origine": "centre", "position": [0, 0.02, 0.2], "rotation": [22, 0, 0], "echelle": 1.55, "etirement": [1, 0.8, 0.85] },
+  "acc-doudoune": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.29, 0.03], "echelle": 1.2, "etirement": [1, 0.95, 1.3] },
+  "acc-pull-nobori": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.23, 0.03], "echelle": 1.73, "etirement": [1, 0.95, 1.1], "matiere": { "couleur": 0.75, "rugosite": 0.9 }, "decalque": { "image": "marques/nobori-sigle.png", "position": [0.13, 0.12], "taille": [0.105, 0.11], "couleur": 0.62 } },
+  "acc-jetpack": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.12, -0.28], "rotation": [0, 180, 0], "echelle": 1.1 },
+  "acc-pot-miel": { "ancres": ["main-droite"], "position": [0.12, 0, 0.33], "echelle": 0.65 },
+  "acc-manette": { "ancres": ["main-droite"], "origine": "centre", "position": [0.1, 0.1, 0.3], "rotation": [-35, 0, 0], "echelle": 0.75 },
+  "acc-baguette": { "ancres": ["main-droite"], "origine": "centre", "position": [0.097, 0.265, 0.289], "rotation": [44.4, 10.1, 95.8], "echelle": 1.5 },
+  "acc-basket-montante": { "ancres": ["pied-gauche", "pied-droit"], "position": [0, -0.03, 0], "rotation": [0, 90, 0], "echelle": 0.92, "etirement": [1, 1, 1.25] },
+  "acc-chaussure-course": { "ancres": ["pied-gauche", "pied-droit"], "position": [0, -0.05, 0], "rotation": [0, 90, 0], "echelle": 0.95, "etirement": [1, 1.1, 1.5] },
+  "acc-skateboard": { "ancres": ["sous-pieds"], "position": [0, -0.58, 0], "echelle": 1.95 },
+  "acc-surf": { "ancres": ["sous-pieds"], "position": [0, -0.39, 0], "echelle": 2.7 },
+  "acc-armure-ruche-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.578, 0], "echelle": 0.999, "corps": ["tete"] },
+  "acc-armure-ruche-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.82, 1, 0.72], "fuseau": [-0.45, 0.62, 0.15, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-ruche-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.56 },
+  "acc-armure-ruche-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0, 0, -0.085], "echelle": 1, "etirement": [0.9, 0.8, 0.9], "fuseau": [-0.45, 0.85, 0.1, 1], "corps": ["bras"] },
+  "acc-armure-ruche-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [0.94, 1.02, 1], "corps": ["jambe"] },
+  "acc-armure-ruche-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.06], "rotation": [0, 180, 0], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-armure-plein-vent-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.571, 0], "echelle": 0.999, "corps": ["tete"] },
+  "acc-armure-plein-vent-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.82, 1, 0.72], "fuseau": [-0.45, 0.62, 0.15, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-plein-vent-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.56 },
+  "acc-armure-plein-vent-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0, 0, -0.155], "echelle": 1, "rotation": [0, 180, 0], "etirement": [-0.78, 0.74, 0.9], "fuseau": [-0.45, 0.76, 0.1, 1], "corps": ["bras"] },
+  "acc-armure-plein-vent-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [1, 1.15, 1.17], "corps": ["jambe"] },
+  "acc-armure-plein-vent-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.06], "rotation": [0, 180, 0], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-armure-lavande-nuit-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.586, 0.015], "echelle": 1.169, "corps": ["tete"] },
+  "acc-armure-lavande-nuit-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.82, 1, 0.72], "fuseau": [-0.45, 0.62, 0.15, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-lavande-nuit-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.56, "rotation": [0, -90, 0] },
+  "acc-armure-lavande-nuit-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0, 0, -0.115], "echelle": 1, "rotation": [0, 180, 0], "etirement": [-0.7, 0.76, 0.72], "fuseau": [-0.45, 0.76, 0.1, 1], "corps": ["bras"] },
+  "acc-armure-lavande-nuit-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [0.94, 1, 0.97], "corps": ["jambe"] },
+  "acc-armure-lavande-nuit-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.06], "rotation": [0, 180, 0], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-armure-scarabee-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.586, 0], "echelle": 1.036, "corps": ["tete"] },
+  "acc-armure-scarabee-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.82, 1, 0.72], "fuseau": [-0.45, 0.62, 0.15, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-scarabee-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.56 },
+  "acc-armure-scarabee-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0, 0, -0.155], "echelle": 1, "rotation": [0, 180, 0], "etirement": [0.82, 0.75, 0.97], "fuseau": [-0.5, 0.8, -0.2, 1], "corps": ["bras"] },
+  "acc-armure-scarabee-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [0.94, 1.1, 1.06], "corps": ["jambe"] },
+  "acc-armure-scarabee-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.06], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-armure-bricolo-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.526, 0], "echelle": 1.199, "corps": ["tete"] },
+  "acc-armure-bricolo-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.82, 1, 0.6], "fuseau": [-0.45, 0.62, 0.15, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-bricolo-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.56 },
+  "acc-armure-bricolo-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0.02, 0, -0.095], "echelle": 1, "rotation": [0, 180, 0], "etirement": [0.72, 0.76, 0.8], "fuseau": [-0.45, 0.76, 0.1, 1], "corps": ["bras"] },
+  "acc-armure-bricolo-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [0.94, 1.05, 0.9], "corps": ["jambe"] },
+  "acc-armure-bricolo-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.06], "rotation": [0, 180, 0], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-armure-exo-casque": { "ancres": ["tete"], "origine": "centre", "position": [0, -0.592, 0], "echelle": 1.036, "corps": ["tete"] },
+  "acc-armure-exo-plastron": { "ancres": ["torse"], "origine": "centre", "position": [0, -0.22, 0.03], "echelle": 1.15, "etirement": [0.77, 1, 0.72], "fuseau": [-0.5, 0.74, 0.05, 1], "corps": ["torse", "abdomen"] },
+  "acc-armure-exo-epauliere": { "ancres": ["epaule-gauche", "epaule-droite"], "origine": "centre", "position": [0, 0.03, 0.02], "echelle": 0.62, "etirement": [1.1, 0.8, 1.15] },
+  "acc-armure-exo-gantelet": { "ancres": ["avant-bras-gauche", "avant-bras-droite"], "origine": "centre", "position": [0.09, 0, -0.17], "rotation": [0, 195, 0], "echelle": 1, "etirement": [0.98, 0.8, 1.3], "corps": ["bras"] },
+  "acc-armure-exo-botte": { "ancres": ["pied-gauche", "pied-droit"], "position": [-0.06, -0.06, -0.03], "rotation": [0, 90, 0], "echelle": 0.76, "etirement": [1, 1.15, 1.1], "corps": ["jambe"] },
+  "acc-armure-exo-reacteurs": { "ancres": ["dos"], "origine": "centre", "position": [0, 0.06, -0.04], "rotation": [0, 180, 0], "echelle": 0.6, "corps": ["torse", "abdomen"] },
+  "acc-lance-dards": { "ancres": ["arme-droite"], "echelle": 0.6 },
+  "acc-reine-masque": { "origine": "centre", "echelle": 1.75 },
+  "acc-reine-plaque": { "origine": "centre", "echelle": 0.85 },
+  "acc-reine-dard-canon": { "origine": "centre", "rotation": [0, -90, 0], "echelle": 0.85 }
+ },
+ "modeles": {
+  "abeille-r3a-athlete-m75": { "ancres": { "pied-gauche": { "rotation": [0, 0, 7] }, "pied-droit": { "rotation": [0, 0, -7] } } },
+  "abeille-r3a-athlete-t3": { "ancres": { "pied-gauche": { "rotation": [0, 0, 7] }, "pied-droit": { "rotation": [0, 0, -7] } },
+   "corps": {
+    "tete": { "repere": [0, 0.22, 0.07], "pivot": [0, 0.045, 0.07], "echelle": [0.74, 0.74, 0.74] },
+    "torse": { "repere": [0, -0.08, 0.068], "pivot": [0, -0.02, 0.075], "echelle": [0.55, 0.92, 0.5], "fuseau": [-0.24, 0.8, 0, 1] },
+    "abdomen": { "repere": [0, -0.247, -0.12], "pivot": [0, -0.16, -0.03], "echelle": [0.75, 0.75, 0.75], "decalage": [0, 0, 0.03] },
+    "bras": { "repere": [0.212, -0.13, 0.086], "pivot": [0.12, 0, 0.08], "axe": 33, "echelle": [0.72, 0.95, 0.72], "decalage": [-0.03, 0, 0], "fuseau": [-0.26, 0.5, -0.12, 1] },
+    "jambe": { "repere": [0.118, -0.33, 0.115], "pivot": [0.118, -0.5, 0.09], "echelle": [0.56, 0.92, 0.64], "decalage": [-0.027, 0, -0.012], "fuseau": [0.03, 0.77, 0.14, 1] }
+   } },
+  "abeille-r3b-yeux-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.43 }, "pied-droit": { "echelle": 0.43 } } },
+  "abeille-r3c-aero-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.43 }, "pied-droit": { "echelle": 0.43 } } },
+  "abeille-r3d-facettes-t3": { "ancres": { "tete": { "echelle": 0.44 }, "visage": { "echelle": 0.44 }, "pied-gauche": { "echelle": 0.38 }, "pied-droit": { "echelle": 0.38 } } },
+  "peluche-oshoez-meshy75-4k": { "ailes": { "visible": false } },
+  "a-t25-1000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "a-t25-3000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "a-t3-quad-1500": { "lacet": 90, "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "d-facettes-t25-3000": { "ailes": { "ecart": 0.06, "y": 0.3, "z": 0, "ouverture": 25, "diedre": 0, "inclinaison": 90 } },
+  "c-ailes-t25-3000": { "ailes": { "visible": false } },
+  "adv-frelon-artilleur": { "ailes": { "visible": true, "ecart": 0.08, "y": 0, "z": 0.05, "taille": 0.45 } },
+  "adv-reine": { "ailes": { "visible": true, "ecart": 0.12, "y": 0.02, "z": 0.12, "taille": 0.55 }, "accessoires": { "reine-masque": "acc-reine-masque", "reine-plaque-gauche": "acc-reine-plaque", "reine-plaque-droite": "acc-reine-plaque", "reine-canon": "acc-reine-dard-canon" }, "ancres": { "reine-masque": { "nom": "Masque de la reine", "position": [0, 0.25, 0.36], "rotation": [0, 0, 0], "echelle": 0.35 }, "reine-plaque-gauche": { "nom": "Plaque gauche", "position": [0.11, -0.13, 0.33], "rotation": [55, 25, 0], "echelle": 0.35 }, "reine-plaque-droite": { "nom": "Plaque droite", "miroir": true, "position": [-0.11, -0.13, 0.33], "rotation": [55, -25, 0], "echelle": 0.35 }, "reine-canon": { "nom": "Dard-canon de la reine", "position": [0, 0.52, -0.1], "rotation": [0, 0, 0], "echelle": 0.35 } } }
+ },
+ "finitions": {
+  "acc-armure-exo": {
+   "nuit": { "couleurs": ["#162a48", "#0e1a30", "#1b2b60"], "teinte": "#16306b", "force": 0.5, "metal": 0.8, "rugosite": 0.32 },
+   "acier": { "teinte": "#8fb0d0", "force": 0.5, "metal": 1, "rugosite": 0.32, "couleurs": ["#30567c", "#44627c", "#5c7da0"] },
+   "or": { "teinte": "#ffc65a", "force": 0.65, "metal": 1, "rugosite": 0.22, "couleurs": ["#d2883c", "#c2661c", "#93501a"] },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#1c1c1b", "#050505"] },
+   "ambre": { "metal": 0, "rugosite": 0.15, "lumiere": 1.05, "couleurs": ["#e76624", "#fcb644", "#f8ce94"] }
+  },
+  "acc-armure-exo-casque": {
+   "nuit": { "rugosite": 0.4, "vernis": 1 },
+   "or": null,
+   "ambre": { "teinte": "#f2a81a", "force": 0.85, "lumiere": 0.2, "vernis": 1, "couleurs": ["#f58a08", "#be6020", "#e3915a", "#e39d6a"] }
+  },
+  "acc-armure-exo-gantelet": {
+   "or": { "couleurs": ["#f0b471", "#eb9f6f", "#ca8e57"] },
+   "ambre": { "couleurs": ["#f5dc9c", "#e06020"] }
+  },
+  "acc-armure-ruche": {
+   "or": { "teinte": "#ffb52e", "force": 0.4, "metal": 1, "rugosite": 0.22, "couleurs": ["#e5981e", "#d78c12", "#f0a040"] },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#493730", "#2f1f14", "#14100a", "#8a500f"] }
+  },
+  "acc-armure-scarabee": {
+   "vert": { "couleurs": ["#1e7b4e", "#125a36"], "teinte": "#0f9a55", "force": 0.6, "metal": 0.8, "rugosite": 0.26 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#343535", "#1a1b1b"] }
+  },
+  "acc-armure-scarabee-casque": {
+   "vert": { "rugosite": 0.34, "vernis": 1 }
+  },
+  "acc-armure-plein-vent": {
+   "blanc": { "couleurs": ["#e3d8c3", "#f1e6cf", "#c8bfae", "#d6d6c9"], "teinte": "#f4f1ea", "force": 0.45, "metal": 0, "rugosite": 0.24 },
+   "bleu": { "couleurs": ["#0e74c2", "#2476b5", "#3f7bab", "#15437b", "#0d81b6", "#0a5981"], "teinte": "#067ad6", "force": 0.5, "metal": 0.45, "rugosite": 0.24 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#111921", "#191612"] }
+  },
+  "acc-armure-plein-vent-casque": {
+   "blanc": { "rugosite": 0.35, "vernis": 1 },
+   "bleu": { "rugosite": 0.35, "vernis": 1 }
+  },
+  "acc-armure-plein-vent-reacteurs": {
+   "acier": { "teinte": "#c3c9cf", "force": 0.5, "metal": 1, "rugosite": 0.32, "couleurs": ["#393938", "#504f4d", "#6a6560"] },
+   "noir": { "couleurs": ["#0c0b0a"] }
+  },
+  "acc-armure-lavande-nuit": {
+   "petale": { "couleurs": ["#34284a", "#4d3068", "#42245a", "#472559", "#431352", "#551865", "#2c1b42"], "teinte": "#5a2a8c", "force": 0.4, "metal": 0.65, "rugosite": 0.4 },
+   "nervure": { "couleurs": ["#936eb1", "#9276ad", "#9568c2", "#84649c", "#8d679e", "#78598e"], "teinte": "#d3b8f2", "force": 0.6, "metal": 1, "rugosite": 0.24 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#0a0113", "#1f2023", "#0b0a0c"] }
+  },
+  "acc-armure-lavande-nuit-gantelet": {
+   "petale": { "couleurs": ["#3b2b65", "#322359", "#231b46"], "force": 0, "metal": 0, "rugosite": 0.85 }
+  },
+  "acc-armure-bricolo": {
+   "fer-blanc": { "couleurs": ["#b8b8b5", "#a4a9ac", "#9b9c9b", "#828488", "#cbced2", "#6b6c6c"], "teinte": "#d6d9dc", "force": 0.55, "metal": 1, "rugosite": 0.38 },
+   "cuir": { "couleurs": ["#d85249", "#bc5148", "#e4574e", "#c5473f", "#ac4639", "#91382a", "#c53e32"], "metal": 0, "rugosite": 0.5 },
+   "bois": { "couleurs": ["#976543", "#7c512e", "#5d371d", "#6d3f21", "#47260c"], "metal": 0, "rugosite": 0.62 },
+   "noir": { "metal": 0, "rugosite": 0.75, "couleurs": ["#363533", "#2c3035", "#3d4045", "#070704", "#1e1e1c"] }
+  }
+ }
+}

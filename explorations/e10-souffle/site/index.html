@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hyperbzz : essai E10, course au souffle</title>
+<meta name="claude:search" content="Essai jetable du jeu Hyperbzz. Une course de deux abeilles dans un tube droit, entre deux tribunes : on souffle dans le micro du téléphone pour pousser la sienne contre un adversaire simulé, ou on touche l'écran en rythme. La page règle le micro, montre son niveau et copie les mesures.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4a">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header>
+  <div id="track" role="img" aria-label="Avance des deux abeilles"><i id="dot-them"></i><i id="dot-me"></i></div>
+  <p><span><b id="speed">0</b> km/h</span> <span id="clock">0,0 s</span></p>
+</header>
+
+<p id="count" role="status" aria-live="assertive"></p>
+<div id="pulse" hidden><span>Touche</span></div>
+
+<div id="meter" hidden>
+  <p><span id="kind">silence</span> <button id="mute" class="small">Couper le micro</button></p>
+  <div id="gauge"><i></i></div>
+</div>
+
+<main id="panel">
+  <section id="home">
+    <h1>Course au souffle</h1>
+    <p>Tu es l'abeille en rouge. Souffle pour prendre de la vitesse ; elle continue sur sa lancée pendant que tu respires.</p>
+    <button id="use-mic" class="main">Souffler dans le micro</button>
+    <button id="use-touch">Toucher en rythme</button>
+    <p class="note">Le son reste dans ton téléphone : la page en tire quelques nombres et l'oublie. Si la tête te tourne, arrête et joue au toucher.</p>
+  </section>
+
+  <section id="tune" hidden>
+    <h1 id="tune-title">Silence…</h1>
+    <p id="tune-text">J'écoute le bruit de la pièce.</p>
+    <button id="tune-cancel">Annuler</button>
+  </section>
+
+  <section id="ready" hidden>
+    <h1 id="ready-title">Prêt</h1>
+    <p id="ready-text"></p>
+    <button id="go" class="main">Départ</button>
+    <button id="retune">Régler à nouveau</button>
+  </section>
+
+  <section id="result" hidden>
+    <h1 id="result-title"></h1>
+    <p id="result-text"></p>
+    <button id="again" class="main">Rejouer</button>
+    <button id="copy">Copier les mesures</button>
+    <button id="back">Changer de commande</button>
+    <textarea id="measures" readonly hidden rows="8" aria-label="Mesures à copier"></textarea>
+  </section>
+
+  <p id="problem" role="alert" hidden></p>
+
+  <details id="settings">
+    <summary>Réglages</summary>
+    <div id="fields"></div>
+    <p id="top-speed"></p>
+    <button id="reset" class="small">Valeurs de départ</button>
+  </details>
+</main>
+
+<button id="quit" hidden>Abandonner</button>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

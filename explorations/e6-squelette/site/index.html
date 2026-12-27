@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L’abeille articulée</title>
+<meta name="claude:search" content="Essai 3D pour le jeu Hyperbzz : une abeille debout, style jouet, animée par son squelette. On choisit le modèle, le squelette et la pose (croisière, surplace, virage, dodo, coucou, tenir, atterrir), on règle la vitesse de vol et on tourne autour au doigt. Fond lavande, chapeau, colis et bottes accrochés aux os, affichage des os et des poids.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="Abeille en 3D, à tourner au doigt">
+    <h1>L’abeille articulée</h1>
+    <p id="status" role="status">Chargement de la 3D…</p>
+  </section>
+  <section id="panel">
+    <div id="poses" role="group" aria-label="Pose"></div>
+    <label class="slider" for="speed"><span>Vitesse de vol</span><input id="speed" type="range" min="0" max="100" value="55"><output id="speed-value" for="speed">55 %</output></label>
+    <div class="pair">
+      <label for="model"><span>Abeille</span>
+        <select id="model">
+          <option value="abeille-r3a-athlete-t3">Athlète</option>
+          <option value="abeille-r3b-yeux-t3">Grands yeux</option>
+          <option value="abeille-r3d-facettes-t3">Facettes</option>
+          <option value="meca-robot-t3">Méca (× 1,5)</option>
+          <option value="exo-robot-t3">Exo (× 1,5)</option>
+        </select></label>
+      <label for="skeleton"><span>Squelette</span>
+        <select id="skeleton">
+          <option value="maison">Maison</option>
+          <option value="meshy">Meshy (en local)</option>
+        </select></label>
+    </div>
+    <div class="switches" role="group" aria-label="Affichage">
+      <label><input type="checkbox" id="hat" checked><span>Chapeau</span></label>
+      <label><input type="checkbox" id="box"><span>Colis</span></label>
+      <label><input type="checkbox" id="boots"><span>Bottes</span></label>
+      <label><input type="checkbox" id="bones"><span>Afficher les os</span></label>
+      <label><input type="checkbox" id="weights"><span>Afficher les poids</span></label>
+    </div>
+    <p id="engine"></p>
+  </section>
+</main>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

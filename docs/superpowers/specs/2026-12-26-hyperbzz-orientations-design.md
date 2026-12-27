@@ -1,13 +1,15 @@
 # Hyperbzz — document d'orientations
 
-Date : 2026-12-26. Statut : validé par OshOEz le 2026-12-26.
+Date : 2026-12-26. Statut : validé par OshOEz le 2026-12-26. Le mode combat (section 6.7) a
+été ajouté ensuite, à sa demande. Le même jour, il a décidé la direction et les règles principales du
+jeu (fin de la section 4) ; ce qu'elles changent ici est daté à sa place.
 
 Hyperbzz est le nom du jeu ; une « O-BEE-SSÉE » est le voyage d'une abeille.
 
-Ce document fixe les grandes orientations du jeu. Il ne décrit pas encore les règles
-détaillées (boutons d'action, stats, déblocages) : elles feront l'objet d'une étape à part,
-après la création du repo. Dans tout le document, « choix de Claude » marque ce qu'OshOEz
-n'a pas décidé lui-même et peut corriger.
+Ce document fixe les grandes orientations du jeu. Les règles détaillées (boutons d'action,
+stats, déblocages) sont dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md). Dans tout le
+document, « choix de Claude » ou « choix de l'agent » marque ce qu'OshOEz n'a pas décidé
+lui-même et peut corriger.
 
 ## 1. Intention
 
@@ -62,7 +64,8 @@ Objectifs :
 Hors périmètre pour l'instant :
 
 - la version États-Unis (hyperloop sous pression « façon sarbacane » vers la Californie) ;
-- le multijoueur en temps réel ;
+- le multijoueur en temps réel, sauf dans les mini-jeux entre amis : OshOEz l'y a ouvert le 2026-12-26
+  (avant cette date, il était entièrement hors périmètre). Le mode combat de la section 6.7 ne l'ouvre pas ;
 - le partage entre joueurs des objets déplacés au doigt ;
 - un système d'auberges ou de haltes élaboré ;
 - le photoréalisme ;
@@ -83,15 +86,53 @@ Hors périmètre pour l'instant :
 | Pays | France d'abord | États-Unis (plus tard) |
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
-| Durée du voyage | Plusieurs jours | Une séance de 40 min ; une saison entière |
-| Première ligne | Paris → Lyon → Valensole, construite depuis l'arrivée | Lyon → Valensole seul |
-| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier) | Vitesse d'un vrai hyperloop |
-| Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est | Nombre d'heures de vol fixe |
+| Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
+| Première ligne | Paris → Lyon → Valensole. Le premier chantier est la ligne depuis Lyon (OshOEz, 2026-12-26 ; section 10) | Lyon → Valensole seul. Jusqu'au 2026-12-26 : une ligne « construite depuis l'arrivée », en commençant par les derniers kilomètres avant Valensole |
+| Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
+| Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est. Elle se pose seule au coucher du soleil (OshOEz, 2026-12-26) | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
+| Vent (2026-12-26) | Le vent entier : vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h ([E4](../../explorations/e4-meteo.md), section 8) | La moitié du vent, entre 10 et 40 km/h ([E5](../../explorations/e5-vitesse-abeille.md), section 9), que l'agent recommandait |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
-| Autres abeilles | Présence légère : positions, compteur, arrivées | Solo ; temps réel |
+| Autres abeilles | Présence légère : positions, compteur, arrivées. Depuis le 2026-12-26, le temps réel est ouvert pour les mini-jeux entre amis en ligne (OshOEz) | Solo ; temps réel, écarté jusqu'au 2026-12-26 et qui le reste hors des mini-jeux |
 | Fabrication du monde | Par le serveur, en avance sur les abeilles, puis gardé | Voir section 5 |
 | Identité | Numéro secret à la Mullvad, sans e-mail ni mot de passe | Compte classique |
+| Mode combat | Chaque abeille peut mettre une armure de combat et se battre, dans l'esprit de deux vidéos apportées par OshOEz (section 6.7) | — |
+| Abeille (2026-12-26) | La finaliste A, « l'athlète » : debout, deux bras, deux jambes, avec le squelette maison ([conception E6](2026-12-26-e6-meshy-design.md)) | L'abeille ronde ; les finalistes B, C et D ; le squelette de Meshy |
+| Style de l'abeille (2026-12-26) | Lisse, comme un jouet posé dans le décor à facettes | Ombrage à facettes sur l'abeille |
+| Modèles à générer (2026-12-26) | Les 20 accessoires de départ du [catalogue](../../explorations/e6-accessoires.md), et les 38 modèles du combat tout de suite | Un ensemble pilote d'abord pour le combat, que l'agent recommandait |
+| Armures (2026-12-26) | Les cinq armures sont gardées. Deux s'y ajoutent : « Méca », un robot entier de 1,5 fois la taille de l'abeille, et « Exo », une armure volante à propulseurs. OshOEz a jugé l'Exo en six pièces trop rond, puis choisi le concept F1 : un corps entier, validé à 1,5 fois l'abeille, comme le Méca ; les six pièces restent au dépôt. Les six armures en pièces sont resserrées au cran « Athlétique » et l'abeille maigrit dessous : validé par OshOEz, réglé pour `abeille-r3a-athlete-t3` seulement (choix de l'agent). Les six armures en pièces, le Méca et l'Exo ont un rendu métallique, validé par OshOEz (section 7.1). Leur design est original, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante ([conception E6](2026-12-26-e6-meshy-design.md)) | — |
+| Pack d'accessoires (2026-12-26) | Un pack aux couleurs de Nobori Partners, décidé par OshOEz : casquette et pull noirs. Son sigle est une marque, hors CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise (section 9) | Le garder hors du dépôt |
+
+**Règles du jeu, décidées par OshOEz le 2026-12-26.** Le détail, et les choix de l'agent qui les
+complètent, sont dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md).
+
+| Sujet | Décision | Options écartées |
+|---|---|---|
+| Direction | « Elle vole sans toi » : une fois lancée, l'abeille vole en temps réel, et le joueur ne la pilote pas en route | « Le Routeur » ; « La Grande Ruche » |
+| Soir et matin | Elle se pose seule au coucher du soleil ; le matin, elle ne repart que si le joueur se reconnecte. S'il revient plus tard, elle repart à ce moment-là : le temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet | Elle repart seule, et se reconnecter donne un bonus |
+| Rencontres | Les combats se rencontrent sur le chemin, à toute heure, seulement quand le joueur regarde, et pas à chaque fois. Il n'y a ni lieu fixe, ni combat manqué. La règle d'apparition est un choix de l'agent : un tirage du serveur, tant qu'elle vole ; posée, il reste l'Entraînement (règles, sections 8.3 et 8.4) | Des combats en rêve, la nuit, que l'agent proposait |
+| Combat, premier lot | Déplacement automatique et combat au rythme : sur chaque zone d'attaque, un cercle se resserre vers le cercle optimal. Toucher au bon moment, avec une tolérance, porte le coup ; sinon, l'adversaire frappe. Les coups réussis font des combos | Le combat complet d'emblée ; il vient dans un lot suivant. Trois gestes au pouce, cochés d'abord, remplacés le même jour par le cercle |
+| Énergie | Une jauge d'énergie est nécessaire pour avancer. Chaque coup reçu la fait baisser ; à zéro, l'abeille se couche en pleine journée. Les valeurs sont un choix de l'agent (règles, section 8.3) | Un combat sans conséquence sur le voyage (section 6.7) |
+| Butin | Les armures et les accessoires se trouvent en combat et au bord du chemin. Un objet manqué est perdu, mais l'occasion revient | Des gains de rêve et des souvenirs |
+| Arrivée à Valensole | L'abeille sort du tube, quand le temps permet de voler, et le joueur la pilote en vol libre, avec les commandes du combat, dès le premier lot | Un vol libre qui attend le combat complet |
+| Lavande | Toujours violette | — |
+| Pot de miel | Simple pour le moment : une règle provisoire, à reprendre | Un pot rempli au prorata du vrai temps |
+| Après l'arrivée | L'abeille reste au Rucher, une sœur peut partir ; aucune règle ne limite les petits voyages | — |
+| Numéro secret | Un numéro garde une ruchée (section 6.4) | Un numéro, une seule abeille |
+| Départ | De là où est le joueur | — |
+| Pseudo | Libre. Pas de discussion entre joueurs | — |
+| Étiquette du pot | Entière, visible de tous (section 6.6) | — |
+| Classement | Un classement entre tous les joueurs | — |
+| Rappels et séries | Des rappels, cochés sur la page de revue ; dans son message, les notifications restent à décider (« on verra ») et les séries quotidiennes sont possibles (« pourquoi pas ») | — |
+| Accélérer | Pas de bouton pour l'instant ; des boosts se gagnent dans les mini-jeux. Il y en a trois, et celui qu'on gagne est tiré au hasard : un départ seul à l'aube, du vent dans le dos, du vol après le coucher | Un bouton pour accélérer ; un seul boost ; laisser le gagnant choisir |
+| Mini-jeux | Entre amis en ligne au même moment, dont une course où l'on souffle dans le micro du téléphone pour pousser son abeille dans un tube. Elle se court dans un stade : départ à 0 km/h, le souffle donne de la vitesse, et l'abeille a de l'inertie | — |
+| Tenues en duo | Casquettes et salopettes de plombier, une rouge et une verte, au dessin original, sans emblème ni nom de personnage | — |
+| Accessoires à l'ouverture | Les 200 sont annoncés. Il en reste 175 à fabriquer : 63 par Meshy, 112 par le code | — |
+| Pack aux couleurs de Nobori Partners | Débloqué par un sceau à usage unique (section 9) | — |
+
+**Principe fixé par OshOEz le 2026-12-26 : le jeu ne refuse rien par principe.** Les options sont
+présentées avec leur coût, et il décide. Le paiement, la publicité et un éventuel compte classique
+restent des questions ouvertes.
 
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
 voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
@@ -161,7 +202,9 @@ Trois façons de regarder :
 
 - **vue tunnel** : l'abeille dans le tube, effet de vitesse, stats et boutons d'action ;
 - **mode vision** : le système d'observation de l'hyperloop montre l'extérieur comme si
-  l'abeille volait dehors, en première personne ou en caméra cinématique ;
+  l'abeille volait dehors, en première personne ou en caméra cinématique. Une commande y montre
+  le tube, translucide, sans cacher le paysage (OshOEz, 2026-12-26) ; il est caché par défaut
+  (choix de l'agent) ;
 - **balade et suivi** : on visite librement un tronçon existant, ou on suit l'abeille de
   quelqu'un d'autre.
 
@@ -183,8 +226,10 @@ Le numéro secret est la seule clé de l'abeille : perdu, l'abeille est perdue. 
 partage jamais. Pour s'ajouter en amis, on échange un code ami public, distinct (choix de
 Claude).
 
-Un numéro secret vaut une seule abeille (choix de Claude). Ce qui se passe après l'arrivée
-(repartir, nouvelle abeille) relève de l'étape des règles.
+Un numéro secret garde une **ruchée** : toutes les abeilles d'un joueur, leurs accessoires et leurs
+pots (OshOEz, 2026-12-26). Une abeille arrivée reste au Rucher de Valensole, et une sœur peut partir.
+Un numéro perdu fait donc perdre toute la ruchée. Avant cette date, un numéro valait une seule abeille
+(choix de Claude, remplacé). Détail : [règles du jeu](2026-12-26-hyperbzz-regles-design.md), section 10.3.
 
 Départ : l'abeille part de la commune du joueur et vole en ligne droite jusqu'au point le
 plus proche de la ligne la plus proche. Seule la commune est enregistrée, jamais la
@@ -226,6 +271,74 @@ carte publique, seules les lignes sont visibles et ouvertes à la balade ; un ra
 n'est visible que par son abeille et ses amis, sinon son tracé montrerait la commune de
 départ.
 
+> Règle insuffisante, à revoir : voir [E8](../../explorations/e8-commune-du-joueur.md)
+> (résultat du 2026-12-26, non validé).
+
+Depuis le 2026-12-26, l'étiquette du pot d'une abeille arrivée est entière et visible de tous (OshOEz).
+Elle porte la distance et la durée : avec le point de jonction, ces deux valeurs désignent une seule
+commune de départ dans 89 % des cas (E8, section 6.2). Après l'arrivée, la commune est donc presque
+toujours identifiable. Détail : [règles du jeu](2026-12-26-hyperbzz-regles-design.md), section 6.6.
+
+### 6.7 Le mode combat
+
+Décidé par OshOEz le 2026-12-26 : chaque abeille peut mettre une armure de combat et se
+battre, comme dans deux vidéos qu'il a apportées et qui, d'après lui, sont faites en
+three.js.
+
+Ce que montrent les vidéos :
+
+- la première (30 s) : un robot volant affronte des vagues d'ennemis dans un couloir
+  industriel ; quatre vagues sont visibles. Deux types d'ennemis portent un nom d'insecte :
+  « Mantis » (mante) et « Avispa » (guêpe) ;
+- la seconde (44 s) : le même robot affronte un boss volant en trois phases. Chaque attaque
+  du boss est annoncée par son nom, puis son point faible s'ouvre (« Core exposed ») : c'est
+  le moment de frapper ;
+- les coups : un enchaînement à la lame en trois temps, un coup de grâce, des salves de
+  18 missiles à tête chercheuse suivies d'une recharge, et une ruée (« dash ») ;
+- la caméra suit le robot de dos, puis passe de profil au corps à corps ;
+- l'écran affiche l'armure restante, les missiles, le score et le multiplicateur.
+
+Leurs limites : les deux affichent « Autoplay », le jeu s'y joue seul. Elles ne montrent
+donc ni commandes ni prise en main. L'appareil, la fluidité réelle, l'auteur et la licence
+sont inconnus : on s'en inspire, on ne copie ni code, ni modèles, ni noms.
+
+Décidé par OshOEz le 2026-12-26, avec les règles du jeu : les adversaires se rencontrent sur le
+chemin, à toute heure, seulement quand le joueur regarde et pas à chaque fois. Le premier lot
+se joue en déplacement automatique et au rythme : un cercle se resserre sur la zone d'attaque, on
+touche au bon moment, et les coups réussis font des combos. Le combat complet, où le joueur déplace
+l'abeille, vient dans un lot suivant. Les armures sont du butin et se portent aussi en route.
+Détail : [règles du jeu](2026-12-26-hyperbzz-regles-design.md),
+section 8.
+
+Ce qu'on en fait dans Hyperbzz (choix de Claude) :
+
+- le combat est facultatif. Il était « un mode à part » jusqu'au 2026-12-26 ; il se rencontre
+  maintenant pendant le voyage ;
+- **remplacé par OshOEz le 2026-12-26** : chaque coup reçu fait baisser une jauge d'énergie,
+  nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Un combat mal mené peut
+  donc coûter le reste de la journée de vol. Avant cette date : « un combat ne change ni la position,
+  ni la vitesse, ni la vie de l'abeille : perdre ne coûte rien au voyage » (choix de Claude) ;
+- il se joue au-dessus d'un tronçon existant, sous sa météo, et ne déclenche jamais de
+  fabrication ;
+- le style à facettes reste : on reprend la mise en scène des vidéos (caméra, rythme,
+  effets), pas leurs matériaux réalistes ;
+- l'armure est faite de pièces rigides séparées, accrochées à l'abeille et animées
+  par le code, comme ses ailes ; le Méca et l'Exo sont des corps entiers, qui la remplacent ;
+- les adversaires sont des insectes, à commencer par le frelon, prédateur réel des
+  abeilles.
+
+Contre qui se bat-on ? Les règles retiennent l'option A : des frelons, puis leur Reine (choix de
+l'agent, d'après les adversaires qu'OshOEz veut rencontrer sur le chemin). B et C restent possibles :
+
+| Option | Ce que voit le joueur | Ce qu'elle coûte |
+|---|---|---|
+| **A. L'ordinateur** | Des vagues de frelons, puis un boss, comme dans les vidéos | Tout reste dans le navigateur |
+| B. L'abeille d'un ami, pilotée par l'ordinateur | Un duel sans que l'ami soit connecté | L'option A, plus l'armure de chaque abeille gardée par le serveur |
+| C. Un autre joueur en direct | Un duel en temps réel | Un serveur de combat. Le temps réel n'est ouvert que pour les mini-jeux (section 3) |
+
+Recommandation de Claude : A d'abord, puis B, qui fait s'affronter les abeilles entre elles
+sans temps réel.
+
 ## 7. Choix techniques
 
 Validés par OshOEz :
@@ -241,12 +354,23 @@ Décidés par OshOEz sur la page de validation :
 - tous les textes du jeu passent par un système de traduction (i18n), en français et en
   anglais dès le développement initial ; d'autres langues pourront s'ajouter ensuite.
 
+Décidés par OshOEz le 2026-12-26 au matin :
+
+- les modèles 3D faits avec Meshy sont sous CC BY 4.0, avec la mention « généré avec Meshy,
+  puis modifié ». Les modèles allégés entrent dans le dépôt ; les fichiers bruts et le
+  squelette de Meshy restent dehors ;
+- le dépôt n'écrit aucun nom de personne, à une exception près : les auteurs d'études, cités
+  dans les bibliographies des recherches. Les skills three.js restent hors du dépôt, parce que
+  la licence de l'un d'eux contient un nom.
+
 Choix de Claude :
 
 - les documents du repo (présentation, règles de contribution) sont en français ;
 - un seul repo public pour les cinq pièces et les règles de contribution ;
 - toutes les données géographiques viennent de l'IGN (Licence Ouverte) plutôt que
-  d'OpenStreetMap, pour garder une seule obligation de licence, simple ;
+  d'OpenStreetMap, pour garder une seule obligation de licence, simple
+  (à revoir : voir [E2](../../explorations/e2-donnees-ign.md) et
+  [E8](../../explorations/e8-commune-du-joueur.md), résultats du 2026-12-26, non validés) ;
 - three.js sans surcouche, interface minimale par-dessus.
 
 ### 7.1 Vocabulaire de rendu
@@ -273,9 +397,127 @@ Première liste, à trier par l'exploration E1 (ce qui tient sur téléphone) :
 | Image-based lighting | Le ciel du moment éclaire l'abeille et le décor | À tester |
 | Texture splatting | Herbe, roche et neige peintes selon la pente et l'altitude | À adapter au style à facettes |
 | Wingtip vortices | Traînée derrière l'abeille dans la vue tunnel | À adapter |
+| Palette lookup | Métal des armures : la couleur peinte de chaque pixel choisit sa finition (metalness, roughness), sans texture de plus | Adoptée pour les six armures en pièces, le Méca et l'Exo ; rendu validé par OshOEz le 2026-12-26. Non vérifiée sur téléphone ni dans le décor |
+| Clearcoat | Vernis brillant par-dessus la peinture des armures | Adopté avec le palette lookup, mêmes réserves |
+
+Techniques liées aux [règles du jeu](2026-12-26-hyperbzz-regles-design.md). Leur emploi est un choix de
+l'agent :
+
+| Technique | Usage proposé | Statut |
+|---|---|---|
+| Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Adoptée au lot 12 ; non vérifiée sur téléphone |
+| Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
+
+Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
+l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières
+sont venues après cette mesure :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Web Worker | Les carreaux deviennent des triangles hors du fil qui dessine ; les tampons sont transférés, pas copiés |
+| Discrete LOD | Deux niveaux par carreau, trois carreaux complets au plus ; deux formes par arbre et par rang |
+| Canopy shell | Au loin, un bois fermé est une seule surface à facettes posée sur ses cimes |
+| Skirts | Murs vers le bas au bord des carreaux et du relief lointain : ils cachent les fentes entre deux pas de relief |
+| InstancedMesh | Rangs et arbres : une forme, une matrice par exemplaire |
+| Draping by clipping | Champs, chemins et eau découpés sur les facettes du relief |
+| Procedural window mask | Fenêtres et volets dans le shader, sans triangle |
+| Floating origin | Le zéro du monde suit l'abeille par sauts de 30 km, donc à 22 km d'elle au plus |
+| Aerial perspective | Extinction par canal de couleur, à la place du Rayleigh scattering |
+| Shadow map | Le décor vu du soleil, dessiné à part à chaque image : il dit quels endroits sont à l'ombre |
+| Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
+| Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
+
+Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| InstancedMesh et uniform de phase | Seize anneaux, une seule forme ; un nombre les fait avancer tous, à la vitesse de l'abeille |
+| Vertex displacement | La paroi et les anneaux se courbent en parabole dans les virages de la ligne |
+| Alpha blending selon la profondeur de vue | Au-dessus du paysage, la paroi n'est visible que près de l'objectif, donc au bord de l'image |
+
+Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| InstancedMesh à couleur par exemplaire (instance colour) | Planches, mur, avant-toit, siège et table : une seule boîte ; les tasses vides : une seule tasse |
+| Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
+| Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
+
+Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
+technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
+
+| Effet vu dans les vidéos | Technique supposée | Usage dans le jeu |
+|---|---|---|
+| Arc de feu derrière la lame | Ribbon trail | Coups au corps à corps |
+| Fumée courbe derrière les missiles | Particle system, homing steering | Salves de projectiles |
+| Boules de feu | Flipbook billboards | Ennemi abattu |
+| Flammes bleues des réacteurs | Additive blending, emissive + bloom | Ruée et propulsion de l'armure |
+| Rayon du boss, entouré d'anneaux | Emissive cylinder + bloom | Attaque annoncée d'un boss |
+| Bords flous et traits filants | Radial blur, speed lines | Ruée |
+| Onde circulaire à la mort du boss | Expanding shockwave ring | Fin de combat |
+| Ennemi coupé en deux, boss en morceaux | Mesh slicing ou modèle prédécoupé, rigid body debris | Armures qui se disloquent |
+| Bords de l'écran rougis | Vignette | Dégât reçu |
+
+Techniques de la mise en scène du combat, seconde passe d'E9 (choix de l'agent). Aucune n'est validée par OshOEz :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Lock-on chase camera | La caméra suit l'abeille de derrière et garde l'adversaire en vue |
+| Side-on melee camera | Au contact, la caméra pivote pour montrer les deux corps de profil |
+| Hit stop | Les corps se figent quelques centièmes de seconde quand un coup touche |
+| Hit flash | L'adversaire touché devient une silhouette blanche, un instant |
+| Knockback | Le coup repousse celui qui le reçoit |
+| Squash and stretch | Le corps s'étire dans l'élan et s'écrase à la retombée |
+| Screen shake | L'image tremble brièvement à l'impact, sans bouger les cercles ni les textes |
+| FOV kick | L'angle de vue s'ouvre d'un coup pendant une ruée, puis revient |
+| Telegraph | L'adversaire tient une pose qui annonce son coup |
+| Directional particle burst | Des éclats partent en cône dans le sens du coup |
 
 Réservées au mode bêta semi-réaliste : displacement mapping, alpha masking, procedural
 textures, interior mapping.
+
+La troisième passe de l'[essai semi-réaliste](../../explorations/beta-semi-realiste.md) a essayé tout le
+lexique ci-dessus, hors mode combat. Les statuts du premier tableau ne changent pas : ce qui suit vaut
+pour le mode bêta seulement. Ce sont des choix de l'agent, tirés de mesures sur ordinateur ; le téléphone
+n'a pas encore mesuré cette passe.
+
+| Technique | Statut proposé pour le mode bêta |
+|---|---|
+| Flow map, Fresnel, particle system, quaternion rotation, texture splatting, procedural textures, alpha masking | Adoptées par défaut |
+| Image-based lighting | Adoptée par défaut ; ciel filtré (PMREM) refait au changement d'heure seulement |
+| Fractal trees | Adoptée par défaut ; chêne, pin, cyprès, olivier |
+| Interior mapping, emissive | Adoptées par défaut ; fenêtres allumées la nuit |
+| Ambient occlusion cuite aux sommets (baked vertex ambient occlusion) | Adoptée par défaut |
+| Temporal dithering | Adoptée par défaut ; cache les points du dithered LOD cross-fade |
+| Bloom, crepuscular rays, soft shadows (PCSS), planar reflection | À trancher sur téléphone ; éteintes par défaut |
+| Wingtip vortices | À trancher par OshOEz, à l'œil ; coût négligeable |
+| Rayleigh scattering | Perspective aérienne adoptée ; vrai modèle de diffusion écarté pour l'instant |
+| GTAO | Écartée : 60 à 34 i/s sur téléphone (E1) |
+| Displacement mapping | Écartée : invisible à la hauteur de la caméra |
+| Geometry clipmaps | Écartée pour un tronçon d'un kilomètre ; à revoir pour une longue ligne |
+| Wave function collapse | Écartée pour les villages, dont l'IGN donne les vrais bâtiments ; possible pour les façades ou un lieu imaginaire |
+
+Le premier [essai semi-réaliste](../../explorations/beta-semi-realiste.md) (2026-12-26) emploie aussi
+les techniques ci-dessous. L'essai est jetable et aucune décision ne change : le choix des techniques
+et les statuts proposés sont des choix de l'agent, à confirmer quand viendra le mode bêta.
+
+| Technique | Usage dans l'essai | Statut proposé |
+|---|---|---|
+| Control map, signed distance field | Natures du sol et bords nets tirés du tronçon, sans maillage de plus | À adopter ; utile aussi aux facettes |
+| Camera-following instanced ring | Végétation dense près de l'œil seulement | À adopter ; utile aussi aux facettes |
+| Analytic row shadow | Ombre des rangs de lavande, sans carte d'ombre | À adopter ; utile aussi aux facettes |
+| Triplanar mapping | Roche des pentes, sans étirement ; lu sur les pentes raides seulement, par dynamic branching | À adopter, limité aux pentes |
+| Alpha to coverage | Bords doux des feuilles et des fleurs découpées | À adopter |
+| Dithered LOD cross-fade | Passage tramé entre deux niveaux de détail : touffes et rangs, arbres simples et détaillés | À adopter, avec le temporal dithering |
+| Coarse card LOD, vertex inflation along normals | Rangs lointains qui gardent les fleurs et l'épaisseur des touffes | À adopter |
+| Macro variation | Teinte propre à chaque parcelle et bruit à grande échelle, sans donnée de plus | À adopter ; utile aussi aux facettes |
+| Normal transfer | Feuillage éclairé comme un volume | À adopter |
+| Smooth vertex normals | Relief lisse au lieu des facettes | À adopter |
+| Normal mapping | Petit relief du sol, des rangs, des tuiles et de l'enduit | À adopter |
+| Fresnel | Rivière plus réfléchissante en vue rasante, transparente vue de dessus | À adopter |
+| Procedural tiles and render | Tuiles canal, enduit, volets et croisées | À tester |
+| View-dependent translucency | Feuilles et fleurs plus claires à contre-jour | À tester |
+| Projected noise clouds | Nuages lointains peu coûteux | À tester |
 
 Écartées : hydraulic erosion (le relief IGN est déjà érodé par la nature), shock diamonds
 et vapor cone (propres aux avions à réaction).
@@ -283,37 +525,50 @@ et vapor cone (propres aux avions à réaction).
 ## 8. Explorations et vérifications à faire en amont
 
 À la demande d'OshOEz, ces points sont levés avant de s'engager dans la construction.
-Chacun donne un résultat écrit dans le repo.
+Chacun donne un résultat écrit dans le repo. Les recommandations de ces résultats ne sont pas
+des décisions tant qu'OshOEz ne les a pas validées.
 
-| # | Question | Comment |
-|---|---|---|
-| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 |
-| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol |
-| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (estimation actuelle : 100 Ko par km) |
-| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France |
-| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin |
-| E6 | Meshy donne-t-il des abeilles utilisables ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) |
-| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus |
-| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main |
+| # | Question | Comment | État au 2026-12-26 |
+|---|---|---|---|
+| E1 | Le rendu WebGPU de three.js tient-il sur les téléphones visés ? | Petit essai jetable : relief à facettes, arbres au vent, rivière, testé sur le téléphone d'OshOEz, avec le repli WebGL ; il mesure aussi le coût de chaque technique « à tester » de la section 7.1 | Oui sur un iPhone récent, en WebGPU : 60 i/s, même avec quatre fois les pixels de la page. Mesure par technique faite : seul le GTAO fait tomber la cadence (60 → 34 i/s à 6 Mpx). **Question ouverte** pour l'appareil le plus ancien visé, Android et le repli WebGL2. [Résultat](../../explorations/e1-rendu.md) |
+| E2 | Quelles données IGN exactement, sous quelle licence, avec quelles obligations ? | Relief (RGE ALTI, LiDAR HD), cours d'eau, bâti et végétation (BD TOPO), vues du ciel (BD ORTHO), occupation du sol | Terminée, à valider. [Résultat](../../explorations/e2-donnees-ign.md) |
+| E3 | Combien pèse un tronçon, sous quelle forme ? | Fabriquer un vrai kilomètre près de Valensole et mesurer (mesuré : 50 Ko compressés pour ce kilomètre, bande de 2 km ; l'estimation de 100 Ko par km tient) | Terminée, à valider. [Résultat](../../explorations/e3-poids-troncon.md) |
+| E4 | Quelle source météo ? | Open-Meteo : conditions d'usage, limites, historique des dernières 48 h ; comparer aux données ouvertes de Météo-France | Terminée, à valider. [Résultat](../../explorations/e4-meteo.md) |
+| E5 | La vitesse de vol de 25 km/h est-elle juste ? | Trouver une source sérieuse ; corriger les durées si besoin | Terminée, à valider. [Résultat](../../explorations/e5-vitesse-abeille.md) |
+| E6 | Meshy donne-t-il des abeilles utilisables, et une armure de combat en pièces séparées ? | Export, animation des ailes, poids sur téléphone, accord avec le style à facettes ; tout télécharger tant que l'abonnement est actif (les modèles créés par l'API sont effacés au bout de 3 jours) | Choix d'OshOEz faits (section 4). 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca et Exo en corps entier faits, articulés et validés à 1,5 fois l'abeille ; six armures en pièces resserrées et validées ; rendu métallique des armures validé par OshOEz ; essai des accessoires en mouvement et mesure sur téléphone à faire. [Conception et journal](2026-12-26-e6-meshy-design.md), [squelette](../../explorations/e6-squelette.md), [accessoires](../../explorations/e6-accessoires.md), [assemblage](../../explorations/assemblage-valensole.md) |
+| E7 | Que reprend-on de la référence ? | La regarder tourner, lister les effets voulus (toucher, oiseaux, rivières). On s'en inspire, on ne copie pas son code : son auteur et sa licence sont inconnus | Terminée, recommandations à valider. La référence n'est pas à facettes : c'est un diorama semi-réaliste, ce qui touche aussi l'[essai bêta](../../explorations/beta-semi-realiste.md). L'agent recommande de garder nos facettes et de lui prendre ses mouvements et ses gestes. [Résultat](../../explorations/e7-reference.md) |
+| E8 | Comment passer de la position du joueur à sa commune ? | Géolocalisation du navigateur ou choix de la commune à la main | Terminée, à valider. [Résultat](../../explorations/e8-commune-du-joueur.md) |
+| E9 | Le mode combat tient-il sur téléphone ? | À mener avant de construire ce mode (choix de Claude). Petit essai jetable : une abeille en armure contre un ennemi, sur le téléphone d'OshOEz ; il mesure le coût de chaque technique de combat de la section 7.1 et essaie les commandes au doigt. Élargi le 2026-12-26 au cercle qui se resserre et aux commandes de vol libre | **En cours**, pas de résultat. Lancée par l'agent plus tôt que prévu (choix de l'agent) : le combat est sur le chemin, et le vol libre dans le premier lot |
+| E10 | La course au souffle tient-elle entre deux téléphones ? | Petit essai jetable, sur deux téléphones dont un iPhone : permission du micro dans Safari, Chrome sur Android et un navigateur intégré ; distinguer un souffle d'un bruit et mesurer le délai ; régler deux téléphones ; les relier en temps réel par le serveur, avec la présence en ligne, et mesurer le retard ; commande au toucher pour qui ne souffle pas. [Détail](2026-12-26-hyperbzz-regles-design.md), section 11.3 | Faite, lancée par l'agent sans attendre le oui d'OshOEz (choix de l'agent) ; recommandations à valider. Un souffle se reconnaît s'il touche le micro. Micro utilisable dans Safari ou Chrome, pas dans l'application Claude, d'après la documentation. **Jamais essayée sur un téléphone** ; le temps réel est étudié sur papier, rien n'est construit. [Résultat](../../explorations/e10-souffle.md) |
+| E11 | Quel habillage pour les écrans d'information ? | Une maquette de deux écrans, le tableau de vol et la feuille d'étape, en carte de voyage et en affichage tête haute | Faite. OshOEz a choisi la carte de voyage pour les deux ([règles](2026-12-26-hyperbzz-regles-design.md), section 6.7). [Résultat](../../explorations/e11-habillage.md) |
 
 ## 9. Ce qui reste à décider
 
-Lors de l'étape des règles :
+Les [règles du jeu](2026-12-26-hyperbzz-regles-design.md) répondent aux points que cette section
+renvoyait à leur étape ; leur section 19 donne la réponse à chacun. La direction et les règles
+principales sont décidées par OshOEz (2026-12-26) ; le reste y est marqué comme choix de l'agent.
 
-- ce que le joueur fait pendant le voyage : boutons d'action, stats affichées ;
-- les accessoires, et ceux qui se débloquent en route ;
-- ce qui se passe à l'arrivée, et la saison : la lavande ne fleurit que fin juin ;
-- la vitesse minimale par fort vent de face ;
-- la définition exacte de la nuit.
+La preuve d'appartenance du pack aux couleurs de Nobori Partners est décidée aussi : un sceau à usage
+unique, un code que le joueur saisit une fois. Rien n'est construit.
 
-Sans réponse à ce jour, à redemander à OshOEz :
+Aucune question des règles n'attend plus OshOEz. Le téléphone le plus ancien qui doit faire tourner le
+jeu, qui fixe le niveau de détail, reste une question ouverte : il l'a reportée le 2026-12-26.
 
-- la date de fin de l'abonnement Meshy, qui fixe quand choisir l'abeille et ses accessoires ;
-- le téléphone le plus ancien qui doit faire tourner le jeu, qui fixe le niveau de détail.
+Sept questions sont venues ensuite, avec leurs options et leur coût dans le document cité :
+
+- [plan du premier chantier](../plans/2026-12-26-ligne-lyon-valensole.md), section 10 : le tracé de la
+  ligne, l'hébergement du serveur, les objets à trouver au bord du chemin, les tests sur GitHub Actions, le vol libre dans ce
+  chantier ou dans le suivant ;
+- [E10](../../explorations/e10-souffle.md), section 13 : un souffle continu maximal, et la présence en
+  ligne visible des amis.
+
+Restent aussi ouverts, sans refus de principe : les notifications, le paiement, la publicité ou un
+abonnement (l'accès gratuit à la météo suppose un usage non commercial,
+[E4](../../explorations/e4-meteo.md)), et un compte classique à côté du numéro secret.
 
 Par le constructeur de chaque pièce : le format précis d'un tronçon, le rythme auquel le
-serveur fait avancer les abeilles, la longueur du numéro secret, l'hébergement du serveur
-officiel.
+serveur fait avancer les abeilles, la longueur du numéro secret. L'hébergement du serveur
+officiel est devenu une question du plan, ci-dessus.
 
 ## 10. Ordre de travail proposé
 
@@ -321,10 +576,22 @@ Le projet est trop gros pour un seul plan. Chaque étape aura sa propre concepti
 son propre plan.
 
 1. Créer le repo public, avec ce document et le cadre de contribution.
-2. Mener les explorations E1 à E8.
-3. Définir les règles du jeu.
-4. Construire une première tranche jouable de bout en bout sur les derniers kilomètres
-   avant Valensole : une abeille, un tronçon fabriqué, la météo réelle, les deux vues.
-5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Lyon
-   puis Paris.
-6. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons.
+2. Mener les explorations E1 à E8. E9 et E10 s'y sont ajoutées.
+3. Définir les règles du jeu : [direction et règles principales décidées](2026-12-26-hyperbzz-regles-design.md)
+   par OshOEz le 2026-12-26 ; aucune question n'y attend de réponse, hors celles qu'il a reportées.
+4. Construire **la ligne depuis Lyon** (OshOEz, 2026-12-26) : une abeille, la météo réelle, les deux
+   vues. Le [plan](../plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en treize lots, et **pas
+   encore validé**. Il prend comme hypothèse un tracé par le Rhône puis la Durance, 318 km, à la place
+   de la ligne droite de 232 km (choix de l'agent). Il couvre les trois premiers essais des
+   règles (section 18) ; le combat, le vol libre et la course au souffle viennent après. OshOEz a demandé le vol libre dès le premier
+   lot : c'est une des questions du plan. Avant cette décision, l'étape était « une première tranche
+   jouable sur les derniers kilomètres avant Valensole ».
+5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Paris.
+6. Ajouter le premier lot du combat et le vol libre, après l'exploration E9, puis la course au souffle,
+   après E10, et enfin le combat complet (place dans l'ordre : choix de l'agent).
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
+   avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
+   iPhone ; une troisième passe, demandée par lui, est faite et reste à mesurer sur téléphone. Il
+   affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
+   l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
+   L'ordre des étapes et le style du jeu ne changent pas.

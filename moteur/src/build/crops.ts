@@ -1,0 +1,98 @@
+// Fields: what the engine makes of each crop code, their floor and their rows.
+import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
+import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, sphereAround, type Cell, type Ground, type Local, type P, type Sheet, type Sphere } from './ground.ts';
+
+/** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, unused. */
+export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub';
+export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; matrices: Float32Array; data: Float32Array };
+export const INSTANCE_CELL = 125; // metres
+const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
+
+export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
+type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };
+// RPG codes, by the look they get. `contrast`: how much bare soil shows between the stripes of the floor. `rows` are drawn as geometry.
+const CROPS: Crop[] = [
+  { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
+  { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
+  { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
+  { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
+  { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
+  { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },
+  { codes: ['JAC', 'SNE'], floor: '#d6c27c', contrast: 0 },
+];
+const MEADOW: Crop = { codes: [], floor: '#a9bd5a', contrast: 0 }; // meadows, field edges, and every code not listed: green rather than a hole
+const SOIL = new Color('#c98d5a');
+const cropOf = (code: string) => CROPS.find(c => c.codes.includes(code.slice(0, 3))) ?? MEADOW; // LAV/002: the end is the variety
+
+/** Mean colour of a field seen from far: what its stripes melt into. */
+export function floorOf(code: string): Color {
+  const { floor, contrast } = cropOf(code), c = new Color(floor);
+  return c.lerp(SOIL, contrast * 0.2);
+}
+
+// Rows follow the axis measured on the aerial photograph. Their phase comes from absolute Lambert-93 coordinates, so a field cut by the edge of a tile goes on beyond it.
+type Axis = { way: P; side: number; run: number }; // unit vector, and what to add to local distances to make them absolute
+function axisOf(ground: Ground, degrees: number): Axis {
+  const a = (degrees * Math.PI) / 180, [ux, uz] = [Math.cos(a), -Math.sin(a)], { x, y } = ground.grid;
+  return { way: [ux, uz], side: -y * ux - x * uz, run: x * ux - y * uz };
+}
+
+export function fields(ground: Ground, crops: Local['crops'], sheet: Sheet): void {
+  for (const { code, axis, rings } of crops) {
+    const { floor, contrast } = cropOf(code), { way: [ux, uz], side } = axisOf(ground, axis), base = Math.floor(side / ROW_STEP);
+    fill(ground, rings, 0.1, pen(sheet, floor, contrast), ([x, z]) => [(z * ux - x * uz + side) / ROW_STEP - base]); // a row sits on every whole value
+  }
+}
+
+const EDGE = 0.8; // metres left free at both ends of a row
+export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
+  const heaps = new Map<string, { cell: Cell; matrices: number[]; data: number[] }>(), ex = new Vector3(), ey = new Vector3(), ez = new Vector3(), up = new Vector3(0, 1, 0), c = new Color();
+  const onEdge = (x: number, z: number) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6; // the field goes on in the next tile: no free end there
+  for (const { code, axis, rings } of crops) {
+    const look = cropOf(code).rows;
+    if (!look) continue;
+    const { way: [ux, uz], side, run } = axisOf(ground, axis), sides = rings[0].map(([x, z]) => z * ux - x * uz);
+    for (let k = Math.ceil((Math.min(...sides) + side) / ROW_STEP); k * ROW_STEP - side < Math.max(...sides); k++) {
+      const v = k * ROW_STEP - side, at = (u: number): P => [u * ux - v * uz, u * uz + v * ux];
+      for (const [a, b] of spans(rings, [ux, uz], v)) {
+        const from = onEdge(at(a)[0], at(a)[1]) ? a : a + EDGE, to = onEdge(at(b)[0], at(b)[1]) ? b : b - EDGE;
+        for (let i = Math.floor((from + run) / SEGMENT); i * SEGMENT - run < to; i++) {
+          const u0 = Math.max(from, i * SEGMENT - run), u1 = Math.min(to, (i + 1) * SEGMENT - run), long = u1 - u0;
+          if (long < 0.3) continue;
+          const [x, z] = at((u0 + u1) / 2), [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
+          ex.set(x1 - x0, ground.height(x1, z1) - ground.height(x0, z0), z1 - z0).normalize();
+          ez.crossVectors(ex, up).normalize(); ey.crossVectors(ez, ex);
+          const cell = cellAt(x, z, ROW_CELL), key = `${cell.x}|${cell.z}`;
+          let heap = heaps.get(key);
+          if (!heap) heaps.set(key, heap = { cell, matrices: [], data: [] });
+          const l = long * 1.03, w = look.width * lerp(1.1, 0.9, luck), y = ground.height(x, z);
+          heap.matrices.push(ex.x * l, ex.y * l, ex.z * l, 0, ey.x * size, ey.y * size, ey.z * size, 0, ez.x * w, ez.y * w, ez.z * w, 0, x, y + 0.05, z, 1);
+          c.set(look.colour).multiplyScalar(lerp(0.92, 1.08, hash(k, i)));
+          heap.data.push(c.r, c.g, c.b, size);
+          cell.top = Math.max(cell.top, y + size);
+        }
+      }
+    }
+  }
+  return [...heaps.values()].map(({ cell, matrices, data }) => ({ shape: 'row', cell, sphere: sphereAround(matrices, 16, 12, SEGMENT), matrices: Float32Array.from(matrices), data: Float32Array.from(data) }));
+}
+
+/** One stretch of a planted row, 1 m long, wide and high: a ridge pinched between its tufts. Its grey is multiplied by the colour of the crop. */
+function rowSegment(tufts: number): BufferGeometry {
+  const rnd = mulberry32(9), count = Math.max(1, tufts * 2), position: number[] = [], color: number[] = [];
+  const ring = (s: number) => {
+    const k = tufts ? (s % 2 ? 1 : 0.7) : 0.95, j = s === 0 || s === count ? 0 : 0.035, x = s / count - 0.5 + (rnd() - 0.5) * j * 2;
+    return [[-0.5, 0], [0, 1], [0.5, 0]].map(([z, y]) => [x, y * k, z * lerp(1, k, 0.75) + (rnd() - 0.5) * j * 2]);
+  };
+  const rings = Array.from({ length: count + 1 }, (_, s) => ring(s));
+  for (let s = 0; s < count; s++) for (let i = 0; i + 1 < rings[s].length; i++) {
+    const [a, b, d, e] = [rings[s][i], rings[s][i + 1], rings[s + 1][i], rings[s + 1][i + 1]];
+    for (const tri of [[a, b, d], [b, e, d]]) {
+      const grey = lerp(0.6, 1, Math.min(1, ((tri[0][1] + tri[1][1] + tri[2][1]) / 3) * 1.5)) * (1 + (rnd() - 0.5) * 0.28);
+      for (const v of tri) { position.push(...v); color.push(clamp(grey * 235, 0, 255), clamp(grey * 235, 0, 255), clamp(grey * 255, 0, 255), 255); }
+    }
+  }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from(position), 3)).setAttribute('color', new BufferAttribute(Uint8Array.from(color), 4, true));
+}
+/** Near shape, then far shape. */
+export const rowShapes = (): [BufferGeometry, BufferGeometry] => [rowSegment(2), rowSegment(0)];

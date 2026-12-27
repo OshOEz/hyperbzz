@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<title>Habillage Hyperbzz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=B612:wght@400;700&family=Gentium+Book+Plus:ital,wght@1,400;1,700&family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#2b1d4a; --deep:#1c1232; --honey:#ffd76a; --lav:#8f80b8; --white:#fff;
+  /* A : encres à plat sur papier lavande */
+  --paper:#e6e1f1; --paper2:#d6cee7; --ink:#2b1d4a; --ink2:#54467b; --contour:#c3b8dc; --water:#7566a6; --stamp:#6a4aa6;
+  /* B : lumière sur verre sombre */
+  --glass:#120a22; --chip:rgba(18,10,34,.8); --light:#ffd76a; --light2:#cbbff0; --hair:rgba(203,191,240,.42);
+  --map:"Sofia Sans Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --place:"Gentium Book Plus",Gentium,Palatino,Georgia,serif;
+  --mono:"B612 Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+  --sans:"B612","DejaVu Sans",Verdana,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--white);font:500 18px/1.45 var(--map);overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:462px;margin:auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 34px/1.05 var(--map);margin:0 0 10px;text-wrap:balance}
+h2{font:800 28px/1.1 var(--map);margin:60px 0 0}
+p,dl,dd,h3,h4{margin:0}
+.tag{font:700 18px/1.2 var(--map);color:var(--honey);margin:22px 0 10px}
+.hint{color:#d9d0f0;margin-top:6px}
+svg{display:block}
+a:focus-visible,button:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+.scr{overflow:hidden;position:relative}
+.scene{position:relative;aspect-ratio:358/620}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.nb{white-space:nowrap}
+
+/* ---------- A. Carte de voyage ---------- */
+.a{background:var(--paper);color:var(--ink);font:500 17px/1.25 var(--map);border-radius:3px}
+.a dt,.a .cap{font:500 15px/1.2 var(--map);color:var(--ink2)}
+.a .pl{font-family:var(--place);font-style:italic}
+.a dd{font-weight:700}
+.a a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-underline-offset:3px}
+.band{display:grid;grid-template-columns:1fr 104px;gap:8px;padding:12px 10px 12px 16px;position:absolute;inset:0 0 auto;
+  background:var(--paper);border-bottom:1.5px solid var(--ink);z-index:1}
+.band .pl{font-size:19px;line-height:1.1}
+.band .pl b{font-size:33px;font-weight:700;line-height:1.05}
+.speed{font:500 23px/1 var(--map);margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed b{display:inline-block;background:var(--honey);border:1.5px solid var(--ink);border-radius:4px;padding:3px 7px 2px;font-weight:800}
+.band .cap{margin-top:7px}
+.rose{width:112px;margin:0 0 -34px -4px;filter:none}
+.neat{position:absolute;inset:auto 0 0;height:100%;pointer-events:none}
+.sheet{position:relative;padding:16px 16px 6px;border-top:1.5px solid var(--ink);margin-top:-10px;background:var(--paper)}
+.folds::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 33%,rgba(43,29,74,.07) 33.3%,transparent 36%,transparent 66%,rgba(43,29,74,.07) 66.3%,transparent 69%)}
+.relief{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.relief use{fill:none;stroke:var(--contour);stroke-width:.7;opacity:.75}
+.sheet>*:not(.relief){position:relative}
+.rest{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center}
+.rest p{font-size:18px}
+.leg{display:grid;grid-template-columns:1fr 1.25fr;gap:14px 16px;margin:16px 0 0}
+.leg>div{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center;align-content:center}
+.leg div>svg:not(.bar){grid-row:span 2;width:30px;height:30px}
+.leg .wide{grid-column:1/-1;display:block}
+.bar{width:100%;height:auto;margin-top:5px;overflow:visible}
+.bar text{font:500 13px var(--map);fill:var(--ink2)}
+
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:18px 18px 12px}
+.head h3{font:800 46px/.9 var(--map)}
+.head .pl{font-size:22px;line-height:1.15;margin-top:6px}
+.head .date{font:700 22px/1 var(--map);white-space:nowrap;padding-bottom:4px}
+.map{width:100%;height:auto}
+.map .cn{fill:none;stroke:var(--contour);stroke-width:.8}
+.map .grid{stroke:var(--lav);stroke-width:.5;stroke-dasharray:1 5}
+.map .riv{fill:none;stroke:var(--water);stroke-width:3.2;opacity:.62;stroke-linecap:round}
+.map .wn{font:italic 400 15px var(--place);fill:#5a4a90}
+.map .town{font:italic 400 17px var(--place);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.map .town.big{font-weight:700;font-size:20px}
+.map .co{font:500 12px var(--map);fill:var(--ink2)}
+.map .km{font:700 14px var(--map);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.case{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round}
+.road{fill:none;stroke:var(--honey);stroke-width:4.6;stroke-linecap:round}
+.todo{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:7 5}
+.ticket{display:grid;grid-template-columns:1fr 1.35fr;margin:18px 18px 0;color:var(--ink);background:
+  radial-gradient(circle at 0 50%,transparent 9px,var(--honey) 9.5px) left/51% 100% no-repeat,
+  radial-gradient(circle at 100% 50%,transparent 9px,var(--honey) 9.5px) right/50% 100% no-repeat}
+.ticket div{padding:12px 10px 10px 22px}
+.ticket div+div{border-left:2px dashed var(--ink)}
+.ticket dt{color:var(--ink)}
+.ticket dd{font:800 42px/1 var(--map);white-space:nowrap}
+.rows{padding:12px 18px 0}
+.rows div{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--lav)}
+.rows svg{width:26px;height:26px}
+.rows dt{font-size:17px}
+.rows dd{font-size:19px;text-align:right}
+.left{padding:14px 18px 20px}
+.left p{font:700 21px/1.2 var(--map)}
+
+/* ---------- B. Affichage tête haute ---------- */
+.b{background:var(--glass);color:var(--light);font:400 15px/1.45 var(--sans);border-radius:14px}
+.b .mono,.b dd{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.b dt,.b .lab,.b .r .lab{font:400 13px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--light2)}
+.b dd,.b .glow{text-shadow:0 0 9px rgba(255,215,106,.35)}
+.b a{color:var(--light2);display:inline-flex;align-items:center;min-height:44px;font:400 13px var(--mono);text-underline-offset:4px}
+.b .scene::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(18,10,34,.72),rgba(18,10,34,.12) 48%,transparent 62%,transparent 88%,var(--glass))}
+.b .scene>svg,.b .scene>div,.b .scene>p{z-index:1}
+.chip{position:absolute;background:var(--chip);padding:5px 9px;border-radius:2px}
+.b .tick{stroke:var(--light2);stroke-width:1}
+.b text{font-family:var(--mono);fill:var(--light2)}
+.hl{fill:none;stroke:var(--light);stroke-width:1.4}
+.h2l{fill:none;stroke:var(--light2);stroke-width:1;opacity:.7}
+.lieu{top:66px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font-size:15px;color:var(--white)}
+.vit{top:155px;left:66px}
+.vit .mono{font-size:19px;font-weight:700;white-space:nowrap;line-height:1.3}
+.nrj{left:48.3%;bottom:-6px;transform:translateX(-50%);font:700 15px/1.3 var(--mono);white-space:nowrap;border:1px solid var(--hair);background:var(--glass)}
+.pod{padding:16px 18px 10px}
+.two{display:grid;grid-template-columns:auto 1fr;gap:16px}.two div:first-child dd{white-space:nowrap}
+.two dd{font-size:15px;margin-top:3px}
+.pod .r{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
+.pod .r p{font:400 15px/1.5 var(--sans);margin-top:3px;color:var(--white)}
+.pod .r p b{font:700 19px var(--mono);color:var(--light)}
+.sweep{animation:turn 14s linear infinite;transform-origin:173px 490px}
+@keyframes turn{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 4.5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+.sum{padding:20px 18px 18px}
+.sum .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sum h3{font:700 27px/1.1 var(--mono);text-shadow:0 0 10px rgba(255,215,106,.35)}
+.sum .date{font:400 17px var(--mono);white-space:nowrap}
+.sum .de{color:var(--white);font-size:17px;margin-top:6px}
+.holo{width:100%;height:auto;margin:14px 0 16px}
+.holo .cn{fill:none;stroke:var(--lav);stroke-width:.6;opacity:.5}
+.holo .riv{fill:none;stroke:var(--light2);stroke-width:1;stroke-dasharray:2 3;opacity:.75}
+.holo .halo{fill:none;stroke:var(--light);stroke-width:8;opacity:.17;stroke-linecap:round}
+.holo .done{fill:none;stroke:var(--light);stroke-width:2.2}
+.holo .next{fill:none;stroke:var(--light2);stroke-width:1.5;stroke-dasharray:3 5}
+.holo text{font-size:13px;paint-order:stroke;stroke:var(--glass);stroke-width:4px}
+.holo .on{fill:var(--light);font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1.4fr;border:solid var(--hair);border-width:1px 0}
+.duo div{padding:12px 0}.duo div+div{border-left:1px solid var(--hair);padding-left:16px}
+.duo dd{font-size:32px;font-weight:700;line-height:1.15;white-space:nowrap}
+.gauge{padding:14px 0;border-bottom:1px solid var(--hair)}
+.gauge dl,.cells{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.gauge dd,.cells dd{font-size:18px;font-weight:700}
+.gauge svg{width:100%;height:auto;margin-top:8px;overflow:visible}
+.gauge text{font-size:13px}
+.cells{padding:14px 0;border-bottom:1px solid var(--hair)}
+.cells .long{font-size:16px;letter-spacing:-.03em;white-space:nowrap}
+.end{padding-top:14px}
+.end p{font:700 18px var(--mono)}
+.end .lab{display:inline}
+.end svg,.pod .r svg{width:100%;height:auto;margin-top:10px;overflow:visible}
+
+/* ---------- Tube ---------- */
+.tube{border-radius:14px;background:var(--night)}
+#rings ellipse{fill:none;stroke:#f1ebff}
+#sw{position:absolute;right:12px;top:12px;z-index:2;min-height:48px;padding:0 12px 0 16px;display:flex;align-items:center;gap:12px;
+  background:rgba(43,29,74,.92);color:#fff;border:1px solid var(--lav);border-radius:24px;font:700 18px var(--map);cursor:pointer}
+#sw i{width:46px;height:26px;border-radius:13px;background:#54467b;position:relative}
+#sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+#sw[aria-checked=true] i{background:var(--honey)}
+#sw[aria-checked=true] i::after{transform:translateX(20px);background:var(--night)}
+@media(prefers-reduced-motion:reduce){.sweep,.pulse{animation:none}#sw i::after{transition:none}}
+</style>
+</head>
+<body>
+<!-- Tracés partagés par les deux cartes (projection simple, 1,55 px par km) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="relief"/>
+  <path id="fait" d="M81 40C84 55 84 66 85 80.500S90 150 87 182.500S76 225 70 247"/>
+  <path id="reste" d="M70 247C64 275 76 295 77 319S72 345 78 354S92 368 105.500 371S140 396 162 397S186 378 196 373S212 372 221 371"/>
+  <path id="rhone" d="M110 0C104 22 84 30 74 46C70 62 78 72 76 88C70 112 82 130 80 152C82 178 74 196 72 214C66 232 58 244 58 262C58 290 68 306 66 328C64 346 60 366 50 384S46 404 40 420"/>
+  <path id="durance" d="M60 368C84 372 96 386 116 392S150 412 170 406S196 392 206 376S208 330 224 306S232 270 262 250"/>
+  <symbol id="star" viewBox="-50 -50 100 100">
+    <g fill="var(--lav)"><path d="M0 0L22-22L10-3ZM0 0L22 22L3 10ZM0 0L-22 22L-10 3ZM0 0L-22-22L-3-10Z"/></g>
+    <path fill="var(--paper)" stroke="var(--ink)" stroke-width="1" d="M0-38L7-7L38 0L7 7L0 38L-7 7L-38 0L-7-7Z"/>
+    <path fill="var(--ink)" d="M0-38V0L7-7ZM38 0H0L7 7ZM0 38V0L-7 7ZM-38 0H0L-7-7Z"/>
+  </symbol>
+</defs></svg>
+
+<main>
+<h1>Quel habillage pour Hyperbzz ?</h1>
+<p>Compare A et B sur chaque écran, puis dis lequel tu gardes pour chacun : tu peux mélanger, un style pour le vol et l’autre pour les résumés.</p>
+
+<!-- ================= 1 ================= -->
+<section>
+<h2>Le tableau de vol</h2>
+<p class="hint">Ce qu’on lit pendant qu’elle vole.</p>
+
+<h3 class="tag">A. Carte de voyage</h3>
+<article class="scr a">
+  <div class="scene">
+    <img src="./fond.jpg" alt="L’abeille vue de dos, au-dessus d’un village et d’oliviers, le soir.">
+    <div class="band">
+      <div>
+        <p class="pl">Au-dessus de<br><b>Montélimar</b> (Drôme)</p>
+        <p class="speed">25 + 14 = <b>39 km/h</b></p>
+        <p class="cap">Vent dans le dos</p>
+      </div>
+      <svg class="rose" viewBox="0 0 112 112" role="img" aria-label="Rose des vents : le vent la pousse vers l’avant">
+        <circle cx="56" cy="56" r="54.500" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.500"/>
+        <circle cx="56" cy="56" r="40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-dasharray="1 5.980"/>
+        <use href="#star" x="18" y="18" width="76" height="76"/>
+        <g font-family="var(--map)" font-weight="700" font-size="13" fill="var(--ink)" text-anchor="middle"><text x="56" y="15">S</text><text x="56" y="109">N</text><text x="7.500" y="60">E</text><text x="104" y="60">O</text></g>
+        <path d="M56 18L68 39H60.500V95L56 90L51.500 95V39H44Z" fill="var(--honey)" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <svg viewBox="0 0 358 620" aria-hidden="true">
+      <!-- marge de carte : cadre gradué et coordonnées -->
+      <path d="M0 0H14V620H0ZM344 0H358V620H344Z" fill="var(--paper)"/>
+      <path d="M14 0V620M344 0V620" stroke="var(--ink)" stroke-width="1.500"/>
+      <path d="M11 150V620M347 150V620" stroke="var(--ink)" stroke-width="4" stroke-dasharray="31 31"/>
+      <g font-family="var(--map)" font-size="12" font-weight="500" fill="var(--ink)">
+        <g fill="var(--paper)"><path d="M0 268H14V324H0ZM344 268H358V324H344Z"/></g>
+        <text transform="translate(11 320) rotate(-90)">44° 33′ N</text><text transform="translate(348 272) rotate(90)">4° 45′ E</text>
+      </g>
+    </svg>
+  </div>
+  <div class="sheet folds">
+    <svg class="relief" viewBox="120 60 238 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#relief"/></svg>
+    <div class="rest">
+      <svg viewBox="0 0 78 74" aria-hidden="true">
+        <path d="M5 73V30C5 12 20 2 39 2S73 12 73 30V73Z" fill="#fff" stroke="var(--ink)" stroke-width="1.500"/>
+        <path d="M5 31V30C5 12 20 2 39 2S73 12 73 30V31Z" fill="var(--honey)" stroke="var(--ink)" stroke-width="1.500"/>
+        <g font-family="var(--map)" text-anchor="middle" fill="var(--ink)"><text x="39" y="24" font-size="15" font-weight="500">reste</text><text x="39" y="61" font-size="29" font-weight="800">212</text></g>
+      </svg>
+      <p><b>212 km.</b> Valensole dans 2 étapes, si tu la réveilles au lever</p>
+    </div>
+    <dl class="leg">
+      <div><svg viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.600" stroke-linecap="round"><path fill="#fff" d="M8 18a5 5 0 0 1 0-10a7 7 0 0 1 13-1a5.500 5.500 0 0 1 1 11Z"/><path d="M10 22l-2 5M16 22l-2 5M22 22l-2 5"/></svg><dt>Le ciel</dt><dd>21 °C, averses</dd></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true" stroke="var(--ink)" stroke-width="1.600" stroke-linecap="round"><path fill="var(--honey)" d="M7 21a8 8 0 0 1 16 0Z"/><path d="M2 21H28M7 26H23M15 9V4M6 13L3 10M24 13L27 10"/></svg><dt>Le soleil</dt><dd>Elle se pose dans <span class="nb">3 h 12</span></dd></div>
+      <div class="wide"><dt hidden>L’énergie</dt><dd>Énergie 73</dd>
+        <svg class="bar" viewBox="0 0 326 26" style="height:auto;width:100%" aria-hidden="true">
+          <rect x=".7" y=".7" width="324.600" height="8.600" fill="#fff" stroke="var(--ink)" stroke-width="1.400"/>
+          <path d="M1 5H237" stroke="var(--honey)" stroke-width="7.400"/><path d="M1 5H237" stroke="var(--ink)" stroke-width="7.400" stroke-dasharray="32.500 32.500"/>
+          <path d="M237-3V13" stroke="var(--ink)" stroke-width="2.500"/>
+          <text x="0" y="24">0</text><text x="163" y="24" text-anchor="middle">50</text><text x="326" y="24" text-anchor="end">100</text>
+        </svg></div>
+    </dl>
+    <a href="https://open-meteo.com/">Météo : Open-Meteo.com</a>
+  </div>
+</article>
+
+<h3 class="tag">B. Affichage tête haute</h3>
+<article class="scr b">
+  <div class="scene">
+    <img src="./fond.jpg" alt="L’abeille vue de dos, au-dessus d’un village et d’oliviers, le soir.">
+    <svg viewBox="0 0 358 620" aria-hidden="true">
+      <defs><pattern id="t1" width="8" height="10" patternUnits="userSpaceOnUse" x="175"><path class="tick" d="M4 0V6"/></pattern>
+        <pattern id="t2" width="12" height="6" patternUnits="userSpaceOnUse" x="12" y="190"><path class="tick" d="M0 3H7"/></pattern></defs>
+      <!-- équerres -->
+      <path class="hl" d="M10 34V10H34M324 10H348V34M10 586V610H34M324 610H348V586"/>
+      <!-- ruban de cap -->
+      <rect x="44" y="12" width="270" height="44" fill="var(--chip)"/>
+      <rect x="51" y="14" width="256" height="6" fill="url(#t1)"/>
+      <g font-size="13" text-anchor="middle"><text x="67" y="37">E</text><text x="123" y="37">SE</text><text x="235" y="37">SO</text><text x="291" y="37">O</text><text x="179" y="37" style="fill:var(--light);font-weight:700;font-size:15px">S</text></g>
+      <path d="M179 41L188 52H182.500V60H175.500V52H170Z" fill="var(--light)"/>
+      <!-- ruban de vitesse : 6 px par km/h, 39 à y=190 -->
+      <rect x="12" y="112" width="46" height="188" fill="var(--chip)"/>
+      <rect x="12" y="115" width="8" height="182" fill="url(#t2)"/>
+      <path class="h2l" d="M12 112V300"/>
+      <path d="M14 190H20V274H14Z" fill="var(--light)" opacity=".85"/>
+      <g font-size="13" text-anchor="end"><text x="54" y="129">50</text><text x="54" y="249">30</text><text x="54" y="279" style="fill:var(--light);font-weight:700">25</text><text x="54" y="194.500" style="fill:var(--light);font-weight:700">39</text></g>
+      <path class="hl" d="M58 183L66 190L58 197"/>
+      <!-- anneau d'énergie autour de l'abeille : 300 degrés, 73 % allumés -->
+      <g fill="none" transform="rotate(120 173 490)">
+        <circle cx="173" cy="490" r="128" stroke="var(--glass)" stroke-opacity=".5" stroke-width="13" pathLength="360" stroke-dasharray="300 60"/>
+        <circle cx="173" cy="490" r="128" stroke="var(--light2)" stroke-opacity=".75" stroke-width="7" pathLength="360" stroke-dasharray=".6 2.400" stroke-dashoffset="0" mask="url(#arc)"/>
+        <circle cx="173" cy="490" r="128" stroke="var(--light)" stroke-opacity=".25" stroke-width="12" pathLength="360" stroke-dasharray="219 141"/>
+        <circle cx="173" cy="490" r="128" stroke="var(--light)" stroke-width="3.500" pathLength="360" stroke-dasharray="219 141"/>
+      </g>
+      <mask id="arc" maskUnits="userSpaceOnUse" x="0" y="300" width="358" height="380"><circle cx="173" cy="490" r="128" fill="none" stroke="#fff" stroke-width="16" pathLength="360" stroke-dasharray="300 60"/></mask>
+      <g class="sweep"><circle cx="173" cy="490" r="143" fill="none" stroke="var(--light2)" stroke-width="1.200" pathLength="360" stroke-dasharray="46 74"/></g>
+    </svg>
+    <p class="chip lieu">Au-dessus de Montélimar (Drôme)</p>
+    <div class="chip vit"><p class="lab">Vitesse</p><p class="mono glow">25 + 14 = 39 km/h</p><p class="lab">Vent dans le dos</p></div>
+    <p class="chip nrj glow">Énergie 73</p>
+  </div>
+  <div class="pod">
+    <dl class="two">
+      <div><dt>Le ciel</dt><dd>21 °C, averses</dd></div>
+      <div><dt>Le soleil</dt><dd>Elle se pose dans <span class="nb">3 h 12</span></dd></div>
+    </dl>
+    <div class="r"><p class="lab">Le reste</p><p><b class="glow">212 km.</b> Valensole dans 2 étapes, si tu la réveilles au lever</p></div>
+    <a href="https://open-meteo.com/">Météo : Open-Meteo.com</a>
+  </div>
+</article>
+</section>
+
+<!-- ================= 2 ================= -->
+<section>
+<h2>La feuille d’étape</h2>
+<p class="hint">Le résumé, quand elle s’est posée pour la nuit.</p>
+
+<h3 class="tag">A. Carte de voyage</h3>
+<article class="scr a folds">
+  <div class="head"><div><h3>Étape 3</h3><p class="pl">de Valence à Montélimar</p></div><p class="date">21 juin</p></div>
+  <svg class="map" viewBox="0 0 358 436" role="img" aria-label="Carte de la ligne Lyon – Valensole : parcourue jusqu’à Montélimar, le reste en pointillé">
+    <defs><clipPath id="nl"><rect x="18" y="16" width="322" height="404"/></clipPath></defs>
+    <g clip-path="url(#nl)">
+      <use class="cn" href="#relief"/>
+      <path class="grid" d="M18 85H340M18 171H340M18 257H340M18 343H340M100 16V420M161 16V420M222 16V420M283 16V420"/>
+      <use class="riv" href="#rhone"/><use class="riv" href="#durance"/>
+      <text class="wn" dy="15"><textPath href="#rhone" startOffset="26%">le Rhône</textPath></text>
+      <text class="wn" dy="-6"><textPath href="#durance" startOffset="61%">la Durance</textPath></text>
+      <use class="todo" href="#reste"/><use class="case" href="#fait"/><use class="road" href="#fait"/>
+    </g>
+    <!-- cadre gradué -->
+    <rect x="18" y="16" width="322" height="404" fill="none" stroke="var(--ink)" stroke-width="1.500"/>
+    <rect x="14.500" y="12.500" width="329" height="411" fill="none" stroke="var(--ink)" stroke-width="3.500" stroke-dasharray="30.830 30.830"/>
+    <g fill="var(--paper)" stroke="var(--ink)" stroke-width="2"><circle cx="81" cy="40" r="5.500"/><circle cx="85" cy="80.500" r="4"/><circle cx="87" cy="182.500" r="4.500"/><circle cx="221" cy="371" r="5.500"/><circle cx="70" cy="247" r="8" fill="var(--honey)"/><circle cx="70" cy="247" r="2.500" fill="var(--ink)" stroke="none"/></g>
+    <text class="town" x="94" y="45">Lyon</text><text class="town" x="97" y="86">Vienne</text><text class="town" x="100" y="188">Valence</text><text class="town big" x="84" y="253">Montélimar</text><text class="town big" x="233" y="377">Valensole</text>
+    <text class="km" x="84" y="270">reste 212 km</text><text class="km" x="233" y="393">318 km</text>
+    <!-- rose, vent de face : il souffle du sud vers le nord -->
+    <g transform="translate(228 190)">
+      <use href="#star" x="8" y="8" width="84" height="84"/>
+      <path d="M50 2L61 21H54V92L50 88L46 92V21H39Z" fill="var(--honey)" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round"/>
+      <text class="km" x="50" y="-4" text-anchor="middle">N</text>
+      <text class="km" x="50" y="110" text-anchor="middle">20 km/h de face</text>
+    </g>
+    <!-- cachet -->
+    <g transform="translate(270 88) rotate(-13)" fill="none" stroke="var(--stamp)" stroke-width="2.200">
+      <circle r="47"/><circle r="30" stroke-width="1.400"/>
+      <path d="M-120-14q9-6 18 0t18 0t18 0t18 0M-120-3q9-6 18 0t18 0t18 0t18 0M-120 8q9-6 18 0t18 0t18 0t18 0" stroke-width="1.800"/>
+      <path id="cc" d="M-34.500 0A34.500 34.500 0 0 1 34.500 0" stroke="none"/><path id="cb" d="M-43.500 0A43.500 43.500 0 0 0 43.500 0" stroke="none"/>
+      <g fill="var(--stamp)" stroke="none" font-family="var(--map)" font-weight="700" text-anchor="middle"><text font-size="14" letter-spacing="1"><textPath href="#cc" startOffset="50%">MONTÉLIMAR</textPath></text><text font-size="13" letter-spacing="1"><textPath href="#cb" startOffset="50%">Étape 3</textPath></text><text y="0" font-size="23" font-weight="800">21</text><text y="15" font-size="15">juin</text></g>
+    </g>
+    <!-- échelle : 50 km = 77,5 px -->
+    <g transform="translate(250 404)"><rect x="-6" y="-8" width="92" height="20" fill="var(--paper)"/><path d="M0 8H77.500" stroke="var(--ink)" stroke-width="5"/><path d="M19.400 8H38.700M58.100 8H76.500" stroke="#fff" stroke-width="2.600"/><text class="co" x="0" y="2">0</text><text class="co" x="77.500" y="2" text-anchor="end">50 km</text></g>
+    <g class="co"><text class="co" x="100" y="435" text-anchor="middle">5° E</text><text class="co" transform="translate(9 172) rotate(-90)" text-anchor="middle">45° N</text><text class="co" transform="translate(9 343) rotate(-90)" text-anchor="middle">44° N</text></g>
+  </svg>
+  <dl class="ticket"><div><dt>Kilomètres</dt><dd>46</dd></div><div><dt>Heures de vol</dt><dd>9 h 12</dd></div></dl>
+  <dl class="rows">
+    <div><svg viewBox="0 0 26 26" aria-hidden="true" stroke="var(--ink)" stroke-width="1.600" stroke-linecap="round"><path fill="var(--honey)" d="M6 18a7 7 0 0 1 14 0Z"/><path d="M2 18H24M13 7V3M5 10L3 8M21 10L23 8"/></svg><dt>Réveil</dt><dd>6 h 04</dd></div>
+    <div><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 13H24" stroke="var(--ink)" stroke-width="8"/><path d="M2 13H24" stroke="var(--honey)" stroke-width="4.600"/></svg><dt>Vitesse moyenne</dt><dd>5 km/h</dd></div>
+    <div><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 13H24" stroke="var(--ink)" stroke-width="12"/><path d="M2 13H24" stroke="var(--honey)" stroke-width="8.600"/><path d="M2 13H24" stroke="var(--ink)" stroke-width="1.400"/></svg><dt>Vitesse maximale</dt><dd>19 km/h</dd></div>
+    <div><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2L20 13H15.500V24H10.500V13H6Z" fill="var(--honey)" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round"/></svg><dt>Vent moyen dans l’axe</dt><dd>20 km/h de face</dd></div>
+    <div><svg viewBox="0 0 26 26" aria-hidden="true" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><path d="M4 4L20 20M22 4L6 20M16 21L21 16M5 16L10 21"/></svg><dt>Combats gagnés</dt><dd>2</dd></div>
+    <div><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3L22 13L13 23L4 13Z" fill="var(--honey)" stroke="var(--ink)" stroke-width="1.600"/><circle cx="13" cy="13" r="2.200" fill="var(--ink)"/></svg><dt>Objets trouvés</dt><dd>1</dd></div>
+  </dl>
+  <div class="left"><p>Reste : 212 km sur 318</p>
+    <svg class="bar" viewBox="0 0 322 26" aria-hidden="true"><path d="M107 6H320" stroke="var(--ink)" stroke-width="2.400" stroke-dasharray="7 5"/><path d="M3 6H107" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><path d="M3 6H107" stroke="var(--honey)" stroke-width="4.600" stroke-linecap="round"/><g fill="var(--paper)" stroke="var(--ink)" stroke-width="2"><circle cx="5" cy="6" r="4.500"/><circle cx="317" cy="6" r="4.500"/><circle cx="107" cy="6" r="6" fill="var(--honey)"/></g><text x="0" y="26">Lyon</text><text x="107" y="26" text-anchor="middle">Montélimar</text><text x="322" y="26" text-anchor="end">Valensole</text></svg></div>
+</article>
+
+<h3 class="tag">B. Affichage tête haute</h3>
+<article class="scr b"><div class="sum">
+  <div class="top"><h3>Étape 3</h3><p class="date">21 juin</p></div>
+  <p class="de">de Valence à Montélimar</p>
+  <svg class="holo" viewBox="0 0 322 404" role="img" aria-label="Carte de la ligne Lyon – Valensole : parcourue jusqu’à Montélimar, le reste en pointillé">
+    <defs><clipPath id="hc"><rect width="322" height="404"/></clipPath></defs>
+    <g clip-path="url(#hc)"><g transform="translate(-18 -10)">
+      <use class="cn" href="#relief"/>
+      <circle class="h2l" cx="70" cy="247" r="62" stroke-dasharray="1 5"/><circle class="h2l" cx="70" cy="247" r="124" stroke-dasharray="1 5"/><circle class="h2l" cx="70" cy="247" r="196" stroke-dasharray="1 5"/>
+      <use class="riv" href="#rhone"/><use class="riv" href="#durance"/>
+      <text dy="15"><textPath href="#rhone" startOffset="26%">le Rhône</textPath></text>
+      <text dy="-6"><textPath href="#durance" startOffset="61%">la Durance</textPath></text>
+      <use class="next" href="#reste"/><use class="halo" href="#fait"/><use class="done" href="#fait"/>
+      <g fill="var(--glass)" stroke="var(--light)" stroke-width="1.500"><circle cx="81" cy="40" r="4"/><circle cx="85" cy="80.500" r="3"/><circle cx="87" cy="182.500" r="3.500"/><path d="M221 364L228 371L221 378L214 371Z" stroke="var(--light2)"/><circle cx="70" cy="247" r="4" fill="var(--light)"/></g>
+      <circle class="hl pulse" cx="70" cy="247" r="11"/><path class="hl" d="M70 230V238M70 256V264M53 247H61M79 247H87"/>
+      <text x="94" y="45">Lyon</text><text x="97" y="85">Vienne</text><text x="100" y="187">Valence</text><text class="on" x="93" y="246">Montélimar</text><text x="93" y="263">reste 212 km</text><text class="on" x="234" y="370">Valensole</text><text x="234" y="387">318 km</text>
+      <!-- cadran du vent -->
+      <g transform="translate(262 96)"><circle r="44" fill="var(--glass)" fill-opacity=".7" stroke="none"/><circle class="h2l" r="44"/><circle r="38" fill="none" stroke="var(--light2)" stroke-width="7" stroke-dasharray="1 8.950"/><circle class="h2l" r="24"/>
+        <path d="M0-30L9-15H3.500V30H-3.500V-15H-9Z" fill="var(--light)"/><text y="-50" text-anchor="middle">N</text><text class="on" y="63" text-anchor="middle">20 km/h de face</text></g>
+    </g></g>
+    <path class="hl" d="M1 21V1H21M301 1H321V21M1 383V403H21M301 403H321V383"/>
+  </svg>
+  <dl class="duo"><div><dt>Kilomètres</dt><dd>46</dd></div><div><dt>Heures de vol</dt><dd>9 h 12</dd></div></dl>
+  <div class="gauge">
+    <dl><div><dt>Vitesse moyenne</dt><dd>5 km/h</dd></div><div><dt>Vitesse maximale</dt><dd>19 km/h</dd></div></dl>
+    <svg viewBox="0 0 322 40" aria-hidden="true"><defs><pattern id="t3" width="12.400" height="10" patternUnits="userSpaceOnUse"><path class="tick" d="M6 0V7"/></pattern></defs>
+      <!-- 12,4 px par km/h, 0 à x=6 -->
+      <rect y="10" width="322" height="8" fill="url(#t3)"/><path d="M68 14H241.600" stroke="var(--light)" stroke-width="3"/><path d="M68 9L62 0H74ZM241.600 9L235.600 0H247.600Z" fill="var(--light)"/>
+      <g text-anchor="middle"><text x="6" y="36">0</text><text x="68" y="36">5</text><text x="130" y="36">10</text><text x="192" y="36">15</text><text x="254" y="36">20</text><text x="313" y="36">25</text></g></svg>
+  </div>
+  <dl class="cells"><div><dt>Réveil</dt><dd>6 h 04</dd></div><div><dt>Vent moyen dans l'axe</dt><dd class="long">20 km/h de face</dd></div><div><dt>Combats gagnés</dt><dd>2</dd></div><div><dt>Objets trouvés</dt><dd>1</dd></div></dl>
+  <div class="end"><p class="glow">Reste : 212 km sur 318</p>
+    <svg viewBox="0 0 322 30" aria-hidden="true"><path d="M0 7H322" stroke="var(--light2)" stroke-width="8" stroke-dasharray="1 5.060" opacity=".7"/><path d="M0 7H107" stroke="var(--light)" stroke-width="8" stroke-dasharray="3 3.060"/><path class="hl" d="M107 0V15"/><g font-size="13"><text y="29">Lyon</text><text x="107" y="29" text-anchor="middle">Montélimar</text><text x="322" y="29" text-anchor="end">Valensole</text></g></svg></div>
+</div></article>
+</section>
+
+<!-- ================= 3 ================= -->
+<section>
+<h2>Le tube en mode vision</h2>
+<p class="hint">Quand on regarde autour d’elle : l’interrupteur montre ou cache le tube.</p>
+<div class="scr tube" style="margin-top:22px"><div class="scene">
+  <img src="./fond.jpg" alt="L’abeille vue de dos, au-dessus d’un village et d’oliviers, le soir.">
+  <svg id="tube" viewBox="0 0 358 620" aria-hidden="true">
+    <defs>
+      <radialGradient id="wall" gradientUnits="userSpaceOnUse" cx="176" cy="340" r="380"><stop offset=".08" stop-color="#cbbff0" stop-opacity="0"/><stop offset=".55" stop-color="#cbbff0" stop-opacity=".13"/><stop offset="1" stop-color="#cbbff0" stop-opacity=".36"/></radialGradient>
+      <!-- silhouette de l'abeille (pixels de la capture × 0,54) : les anneaux passent derrière elle -->
+      <mask id="bee" maskUnits="userSpaceOnUse" x="0" y="0" width="358" height="620"><rect width="358" height="620" fill="#fff"/>
+        <g transform="scale(.54)" fill="#000" stroke="#000"><circle cx="346" cy="808" r="75"/><circle cx="326" cy="713" r="13"/><circle cx="410" cy="713" r="13"/><path fill="none" stroke-width="10" d="M328 713L334 745M410 713Q388 725 386 748"/>
+        <path d="M250 880L290 862H360L400 868L412 900L416 985L400 1012L375 1015L352 1000L350 1060L343 1095L330 1112L300 1114L280 1090L274 1040L262 1010L245 1030L243 1075L228 1100L205 1108L182 1092L178 1060L190 1030L215 1015L240 985L222 975L210 1000L190 998L165 985L158 960L170 938L200 928L225 905Z"/></g></mask>
+    </defs>
+    <g mask="url(#bee)"><rect width="358" height="620" fill="url(#wall)"/><path id="glints" fill="#fff" opacity=".08"/><path id="seams" fill="none" stroke="#f1ebff" stroke-width=".7" opacity=".35"/><g id="rings"></g></g>
+  </svg>
+  <button id="sw" type="button" role="switch" aria-checked="true">Tube<i aria-hidden="true"></i></button>
+</div></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+// Courbes de niveau : une somme de bosses placées sur les vrais massifs, coupée par paliers (marching squares)
+const hills=[[215,165,46,62,1],[230,232,40,34,.9],[150,300,30,17,.75],[190,372,-60,9,.35],[238,318,36,14,.7],[330,110,40,60,1],[335,290,45,60,1],[10,230,34,60,.9],[30,100,26,40,.8],[180,60,40,30,.45],[320,400,40,24,.6]];
+const alt=(x,y)=>hills.reduce((s,[a,b,w,h,k])=>s+k*Math.exp(-(((x-a)/w)**2)-(((y-b)/h)**2)),0)+.05*Math.sin(x/13+y/21)+.05*Math.sin(y/11-x/29);
+const g=6;let d='';
+for(let l=.2;l<1.5;l+=.13)for(let x=0;x<360;x+=g)for(let y=0;y<438;y+=g){
+  const c=[[x,y],[x+g,y],[x+g,y+g],[x,y+g]],v=c.map(p=>alt(...p)-l),p=[];
+  for(let i=0;i<4;i++){const j=(i+1)%4;if(v[i]>0!==v[j]>0){const t=v[i]/(v[i]-v[j]);p.push((c[i][0]+t*(c[j][0]-c[i][0])).toFixed(1)+' '+(c[i][1]+t*(c[j][1]-c[i][1])).toFixed(1))}}
+  for(let i=0;i<p.length;i+=2)d+='M'+p[i]+'L'+p[i+1];
+}
+$('relief').setAttribute('d',d);
+
+// Tube : un cercle de rayon R à la distance z se projette en R/z autour d'un centre qui glisse vers le point de fuite
+const VX=176,VY=326,OY=92,R=232,N=11,GAP=.55,NEAR=.4;
+const at=(a,z)=>(VX+R*Math.cos(a)/z).toFixed(1)+' '+(VY+(OY+R*.97*Math.sin(a))/z).toFixed(1);
+const FAR=NEAR+N*GAP,rad=x=>x*Math.PI/180;
+$('seams').setAttribute('d',[-160,-78,-28,20,60,120,160].map(a=>`M${at(rad(a),FAR)}L${at(rad(a),NEAR)}`).join(''));
+$('glints').setAttribute('d',[[-128,-112],[-58,-50]].map(([a,b])=>`M${at(rad(a),FAR)}L${at(rad(a),NEAR)}L${at(rad(b),NEAR)}L${at(rad(b),FAR)}Z`).join(''));
+$('rings').innerHTML='<ellipse/>'.repeat(N);
+const rings=[...$('rings').children];
+const draw=phase=>rings.forEach((e,i)=>{
+  const z=NEAR+(i+1-phase)*GAP;
+  for(const [k,v] of Object.entries({cx:VX,cy:VY+OY/z,rx:R/z,ry:R*.97/z,'stroke-width':Math.min(3,Math.max(.6,2.4/z)),opacity:.8*Math.min(1,(FAR-z)/3+.1)}))e.setAttribute(k,v);
+});
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),sw=$('sw'),tube=$('tube');
+let raf=0;
+const tick=t=>{draw(t/2600%1);raf=requestAnimationFrame(tick)};
+const run=()=>{cancelAnimationFrame(raf);draw(0);if(!calm.matches&&!tube.hasAttribute('hidden'))raf=requestAnimationFrame(tick)};
+sw.onclick=()=>{const on=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',on);tube.toggleAttribute('hidden',!on);run()};
+calm.addEventListener('change',run);
+run();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { defineConfig, type Plugin } from 'vite';
+import type { TileIndex } from '../commun/tile.ts';
+
+const DATA = join(import.meta.dirname, '../referentiel');
+const LINE = 'lignes/lyon-valensole';
+
+/** Serves referentiel/ under /referentiel/, in development and in preview. */
+function serve(request: IncomingMessage, response: ServerResponse, next: () => void): void {
+  const path = normalize(decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)); // `normalize` keeps an absolute path under its root
+  if (!path.startsWith('/') || !path.endsWith('.json') || !existsSync(join(DATA, path))) return next();
+  response.setHeader('Content-Type', 'application/json');
+  createReadStream(join(DATA, path)).pipe(response);
+}
+
+/** The published landscape stays out of dist/, but for a private page, which carries the files its line cites. */
+const landscape = (page: boolean): Plugin => ({
+  name: 'hyperbzz-landscape',
+  configureServer(server) { server.middlewares.use('/referentiel', serve); },
+  configurePreviewServer(server) { server.middlewares.use('/referentiel', serve); },
+  writeBundle({ dir }) {
+    if (!page) return;
+    const { tiles, far }: TileIndex = JSON.parse(readFileSync(join(DATA, LINE, 'carreaux.json'), 'utf8'));
+    for (const file of [`${LINE}/ligne.json`, `${LINE}/carreaux.json`, `${LINE}/lieux.json`, ...Object.keys(tiles).map(key => `carreaux/${key}.json`), ...Object.keys(far).map(key => `lointain/${key}.json`)]) {
+      const to = join(dir!, 'referentiel', file);
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(join(DATA, file), to);
+    }
+  },
+});
+
+export default defineConfig(({ mode }) => ({
+  root: import.meta.dirname,
+  base: './', // the built site must open from any folder (choix de l'agent)
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.HYPERBZZ_PORT || 8787}` } }, // the game server, in development and in preview
+  build: {
+    chunkSizeWarningLimit: 1200, // kB: three.js alone is over the default 500 (choix de l'agent)
+    rolldownOptions: { input: ['index.html', 'admin.html'].map(page => join(import.meta.dirname, page)) }, // the game, and the maintainer's panel
+  },
+  plugins: [landscape(mode === 'page')],
+}));

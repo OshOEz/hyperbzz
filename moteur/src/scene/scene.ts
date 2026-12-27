@@ -1,0 +1,304 @@
+/// <reference types="vite/client" />
+// Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
+import {
+  BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, NeutralToneMapping,
+  PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
+} from 'three/webgpu';
+import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
+import { sunAt } from '../../../commun/sun.ts';
+import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
+import { CALM, type Weather } from '../../../commun/weather.ts';
+import { loadBee, type Rest } from '../bee/bee.ts';
+import { rowShapes } from '../build/crops.ts';
+import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { treeShapes } from '../build/trees.ts';
+import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
+import { openTile, type Answer, type Order } from '../worker.ts';
+import { farTile, strideAt } from './far.ts';
+import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { SHADOW, createSky } from './sky.ts';
+import { createTerrace } from './terrace.ts';
+import { createTunnel } from './tunnel.ts';
+
+/**
+ * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
+ * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
+ * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
+ * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `cut`: she was elsewhere a picture ago, so nothing is eased.
+ */
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; cut?: boolean };
+/** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
+export type View = 'tunnel' | 'vision' | 'vision-tube';
+/**
+ * What changes with a picture. `tiles`: shown from now on, in the place of level `from` if there is one. `gone`: shown no more. `preparing`: on their way
+ * to a later picture. `kinds`: drawn for the first time since the scene opened. `size`: the new size of the picture, when it changes.
+ * `update` and `render`: milliseconds spent placing things, then in the render call.
+ */
+export type News = { tiles: (Wanted & { from?: Wanted['level'] })[]; gone: Wanted[]; preparing: Wanted[]; kinds: Kind[]; size?: string; update: number; render: number };
+const noNews = (): News => ({ tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 });
+type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
+const KINDS: Record<keyof Materials, Kind> = {
+  ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
+};
+export interface GameScene {
+  /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
+  show(m: Moment, view: View, dt: number): void;
+  /** Shakes the tree under a point of the page, in pixels. */
+  touch(x: number, y: number): boolean;
+  /** Of the last picture. */
+  readonly news: News;
+  /** Tiles still to come. */
+  readonly pending: number;
+  /** True when no Web Worker could start: tiles are then built between two pictures. */
+  readonly onMainThread: boolean;
+  dispose(): void;
+}
+
+/** Address of a published file, next to the page. A private page is a new address at each publication: it does without the version (choix de l'agent). */
+const dataUrl = (path: string, version?: string): string => new URL(`referentiel/${path}${version && import.meta.env.MODE !== 'page' ? `?v=${version}` : ''}`, document.baseURI).href;
+export async function readData<T>(path: string, version?: string): Promise<T> {
+  const answer = await fetch(dataUrl(path, version));
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return answer.json();
+}
+
+/* ---------- the Web Worker, or the same work on this thread when there is none ---------- */
+function openWorkshop(deliver: (answer: Answer) => void) {
+  const waiting = new Map<string, Order>(), done = (answer: Answer) => { waiting.delete(answer.key); deliver(answer); };
+  const here = (order: Order) => openTile(order).then(built => done({ ...order, built }), error => done({ ...order, error: String(error) }));
+  let worker: Worker | null = null;
+  // An answer never comes as an 'error' event (see worker.ts): this one means that the worker itself could not load.
+  const giveUp = () => { worker?.terminate(); worker = null; for (const order of waiting.values()) here(order); };
+  try {
+    worker = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<Answer>) => done(data);
+    worker.onerror = event => { event.preventDefault(); giveUp(); };
+  } catch { giveUp(); }
+  return {
+    order(order: Order) { waiting.set(order.key, order); if (worker) worker.postMessage(order); else here(order); },
+    get here() { return !worker; },
+    close() { worker?.terminate(); },
+  };
+}
+
+/* ---------- a tile on the graphics card ---------- */
+type Shapes = Record<Shape, [BufferGeometry, BufferGeometry]>;
+type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
+type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, [Planted, Planted]][] };
+
+function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
+  const group = new Group();
+  const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
+    Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true });
+    group.add(mesh);
+    return mesh;
+  };
+  return {
+    wanted: { key, level }, group,
+    meshes: meshes.map(data => {
+      const geometry = new BufferGeometry()
+        .setAttribute('position', new BufferAttribute(data.position, 3))
+        .setAttribute('color', new BufferAttribute(data.color, 4, true));
+      const [x, y, z, r] = data.sphere;
+      if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
+      if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
+      geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
+      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building')];
+    }),
+    plants: instances.map(data => {
+      const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
+      const pair = shapes[data.shape].map(shape => {
+        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
+          instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
+        });
+        return still(mesh, !row);
+      });
+      return [data, pair as [Planted, Planted]];
+    }),
+  };
+}
+function free({ group, meshes, plants }: Shown): void {
+  group.removeFromParent();
+  for (const [, mesh] of meshes) mesh.geometry.dispose();
+  for (const [, pair] of plants) { for (const mesh of pair) mesh.dispose(); pair[0].instanceData.dispose(); } // the shapes are shared
+}
+/** One speck of every kind, so that every shader is compiled before the first picture and not when the first river comes. */
+function specks(): BuiltTile {
+  const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }),
+    position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0),
+    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
+  return {
+    key: '', level: 0,
+    meshes: [
+      { layer: 'ground', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), from: 0, position: position(), color: color(), flow: new Float32Array(12) },
+    ],
+    instances: (['row', 'broadleaf'] as const).map(shape => ({
+      shape, cell: cell(), sphere: sphere(),
+      matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1),
+      data: new Float32Array(4),
+    })),
+  };
+}
+
+/* ---------- the scene ---------- */
+const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
+export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
+  const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
+  const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
+  scene.fogNode = aerialPerspective();
+  const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
+  const terrace = createTerrace(); // the same
+  bee.carry(terrace.cup);
+  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
+  Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
+  renderer.shadowMap.enabled = true;
+
+  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
+  let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0;
+
+  const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
+  let news = noNews();
+  /** Notes the first time each kind of thing is really drawn: in the picture or in its shadow map, not only in the scene. */
+  const watch = (root: Object3D) => root.traverse(object => {
+    const { material } = object as Mesh;
+    if (!material) return;
+    const kind = kindOf.get(material as Material) ?? 'bee';
+    object.onBeforeRender = () => { if (!drawn.has(kind)) { drawn.add(kind); news.kinds.push(kind); } };
+  });
+
+  /** Compiles all that `root` holds, for this scene. `compileAsync` leaves out what the view does not see, so nothing is culled while it looks. */
+  const compile = (root: Object3D): Promise<void> => {
+    const culled: Object3D[] = [];
+    root.traverse(object => { if (object.frustumCulled) { object.frustumCulled = false; culled.push(object); } });
+    const compiled = renderer.compileAsync(root, camera, scene); // it has gone through `root` before it first waits
+    for (const object of culled) object.frustumCulled = true;
+    return compiled;
+  };
+  // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
+  // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
+  const backstage = new Group();
+  let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0, interval = 0; // milliseconds
+  scene.add(backstage);
+  const cast = (root: Object3D) => new Promise<void>(done => {
+    const meshes = (root.children as Mesh[]).filter(mesh => mesh.castShadow);
+    if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
+  });
+  const draw = (now: number) => {
+    const batch = (casting?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
+    interval = now - drawnAt; drawnAt = now;
+    renderer.render(scene, camera);
+    for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
+    if (casting && !casting.meshes.length) { casting.done(); casting = null; }
+  };
+  const available = new Set(Object.keys(index.tiles));
+  const stream: TileStream<BuiltTile, Shown> = new TileStream({
+    order: w => workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) }),
+    raise: built => raise(built, materials, shapes),
+    compile: tile => compile(tile.group).then(() => cast(tile.group)),
+    show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
+    free,
+  }), { held } = stream;
+
+  const settle = (group: Group | Mesh, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
+  const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
+  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
+
+  /** Puts her, the view, the sun and the air where they are at one moment. */
+  function set({ s, t, weather, air = t, rest, cups = 0 }: Moment, dt: number): Pose {
+    const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
+    if (rebase(pose.x, pose.y) || !size) settleAll();
+    const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
+    if (resized) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
+    setAir(air, weather, convergence);
+    sky.setSun(sun.elevation, sun.azimuth, convergence);
+    U.clock.value += dt;
+
+    here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+    bee.group.position.copy(here);
+    facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+    bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
+    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), rest);
+    terrace.show(pose, rest, cups, dt);
+    follow(camera, pose, dt);
+    const raised = lift + ((rest && innerWidth < innerHeight ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
+    camera.updateMatrixWorld();
+    U.eye.value.copy(camera.position);
+    sky.update(air, camera, here);
+    return pose;
+  }
+
+  // The warm-up: any moment will do. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
+  // nobody sees compiles them.
+  const warm = raise(specks(), materials, shapes);
+  set({ s: 0, t: 0, weather: CALM, rest: 'coffee', cups: 1 }, 0);
+  warm.group.position.copy(here);
+  scene.add(warm.group);
+  await compile(scene);
+  renderer.render(scene, camera);
+  warm.group.visible = false; // kept: freeing it would free the shaders
+  // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
+  backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
+  for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
+  // Opened last: nobody would close the worker of a scene whose warm-up failed.
+  const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
+
+  return {
+    show(moment, view, dt) {
+      const began = performance.now();
+      news = noNews();
+      const pose = set(moment, dt);
+      // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
+      tunnel.show(view, pose, moment.speed ?? 0, dt);
+      outside = view !== 'tunnel';
+      for (const f of far) f.mesh.visible = outside;
+      wanted = wantedTiles(pose.x, pose.y, available);
+      const changed = stream.update(wanted, performance.now());
+      Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
+      if (changed || !(dressedAt.distanceTo(here) < 500)) {
+        dressedAt.copy(here);
+        for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
+      }
+      for (const { group, meshes, plants } of held.values()) {
+        group.visible = outside;
+        eye.copy(camera.position).sub(group.position);
+        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
+        for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
+      }
+      const placed = performance.now();
+      draw(began);
+      Object.assign(news, { update: placed - began, render: performance.now() - placed });
+    },
+    touch(x, y) {
+      if (!outside) return false;
+      ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
+      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
+        hit = ray.intersectObjects<Planted>(trees, false)[0];
+      if (!hit) return false;
+      const { instanceData } = hit.object; // shared by both levels of detail
+      instanceData.setZ(hit.instanceId!, U.clock.value);
+      instanceData.needsUpdate = true;
+      return true;
+    },
+    get news() { return news; },
+    get pending() { return wanted.length ? stream.pending : available.size; },
+    get onMainThread() { return workshop.here; },
+    dispose() {
+      workshop.close();
+      stream.dispose();
+      free(warm);
+      for (const f of far) f.mesh.geometry.dispose();
+      for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
+      for (const material of Object.values(materials)) material.dispose();
+      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
+    },
+  };
+}

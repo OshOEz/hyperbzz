@@ -1,0 +1,36 @@
+// For the tests: the few pieces of a page that the sheets and the birth use. It draws nothing.
+class FakeNode {
+  readonly tag: string; children: (FakeNode | string)[] = []; parent: FakeNode | null = null;
+  id = ''; hidden = false; open = false; value = ''; className = ''; ariaBusy: string | null = null; dataset: Record<string, string> = {};
+  onclick: ((event: { target: FakeNode }) => void) | null = null;
+  onclose: (() => void) | null = null;
+  onsubmit: ((event: { preventDefault(): void }) => void) | null = null;
+  constructor(tag: string) { this.tag = tag; }
+  get textContent(): string { return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join(''); }
+  set textContent(text: string) { this.children = text ? [text] : []; }
+  append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
+  appendChild(node: FakeNode) { this.append(node); return node; }
+  replaceChildren() { this.children = []; }
+  before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
+  setAttribute() {}
+  focus() { page.activeElement = this; }
+  showModal() { this.open = true; }
+  close() { if (this.open) { this.open = false; this.onclose?.(); } }
+  click() { this.onclick?.({ target: this }); }
+  submit() { this.onsubmit?.({ preventDefault() {} }); }
+  /** Every node below that has this tag. */
+  all(tag: string): FakeNode[] { return this.children.flatMap(c => (typeof c === 'string' ? [] : [...(c.tag === tag ? [c] : []), ...c.all(tag)])); }
+}
+export type { FakeNode };
+const page = { createElement: (tag: string) => new FakeNode(tag), createElementNS: (_: string, tag: string) => new FakeNode(tag), body: new FakeNode('body'),
+  /** Knows `#id` and `#id:not([hidden])`, separated by commas: the first one in the page. */
+  querySelector: (selectors: string) => page.body.all('button').find(({ id, hidden }) => selectors.split(', ').some(one => one === `#${id}` || (one === `#${id}:not([hidden])` && !hidden))) ?? null,
+  activeElement: null as FakeNode | null, hidden: false };
+/** Puts the page in place, empty, with an empty `localStorage` that counts its writes. */
+export function fakePage() {
+  const kept = new Map<string, string>(), storage = { writes: 0, getItem: (key: string) => kept.get(key) ?? null, setItem(key: string, value: string) { storage.writes++; kept.set(key, value); } };
+  page.body = new FakeNode('body'); page.activeElement = null;
+  Object.defineProperty(globalThis, 'document', { value: page, configurable: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+  return { page, storage };
+}
