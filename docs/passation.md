@@ -392,10 +392,7 @@ les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'
   de chaque joueur ; après un redémarrage, « ici maintenant » se refait en une minute, mais la visite d'un joueur dont l'abeille est posée
   redevient « pas connue » ;
 - **les joueurs actifs par jour** ne sont pas dessinés : la base ne garde que le dernier signal. Les arrivées par jour le sont ;
-- **« depuis quand » la version est en ligne** est l'heure du démarrage : rien ne garde celle de la mise en ligne ;
-- **la météo de plus de deux heures passe en alerte**, comme la conception le demande, alors que le serveur ne la relit que toutes les trois
-  heures, et seulement pour les abeilles en vol. L'alerte viendra donc souvent sans panne ; la carte le dit. À remonter à quatre heures, ou à
-  limiter aux heures où une abeille vole, si OshOEz la trouve bruyante (`OLD`, dans `health.ts`).
+- **« depuis quand » la version est en ligne** est l'heure du démarrage : rien ne garde celle de la mise en ligne.
 
 Choix de l'agent, à corriger au besoin :
 
@@ -403,6 +400,8 @@ Choix de l'agent, à corriger au besoin :
 - **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
   et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
 - une seule abeille par ruchée, la dernière née, désignée par le rang de sa ruchée dans la base, le même que dans le journal ;
+- la météo passe en alerte quand une abeille vole et qu'elle n'a pas été lue depuis plus de quatre heures : le serveur la relit toutes les
+  trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
 - le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo que tient le test du référentiel ;

@@ -10,8 +10,8 @@ import { createWords } from './words.ts';
 const NOW = Date.parse('2026-06-21T12:00Z'), words = createWords(fr, 'fr');
 const well: AdminReport['server'] = { build: '20260620-221500-1444ad9', lineVersion: 3, startedAt: NOW - 26 * HOUR, size: 48_000_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 0, log: [] };
 const days = (counts: Record<string, number>) => Array.from({ length: 30 }, (_, i) => new Date(NOW - (29 - i) * DAY).toISOString().slice(0, 10)).map(day => ({ day, count: counts[day] ?? 0 }));
-const report = (server: Partial<AdminReport['server']> = {}, births = days({}), arrivals = days({})) => ({ now: NOW, server: { ...well, ...server }, births, arrivals }) as AdminReport;
-const alerts = (server: Partial<AdminReport['server']>) => signsOf(words, report(server)).filter(({ alert }) => alert).map(({ name }) => name);
+const report = (server: Partial<AdminReport['server']> = {}, births = days({}), arrivals = days({}), flying = 1) => ({ now: NOW, server: { ...well, ...server }, counts: { flying }, births, arrivals }) as AdminReport;
+const alerts = (server: Partial<AdminReport['server']>, flying = 1) => signsOf(words, report(server, undefined, undefined, flying)).filter(({ alert }) => alert).map(({ name }) => name);
 
 test('all is well: six cards, and none in alert', () => {
   const signs = signsOf(words, report());
@@ -19,12 +19,16 @@ test('all is well: six cards, and none in alert', () => {
   assert.deepEqual(signs.map(({ value }) => value.replace(/[\u202f\u00a0]/g, ' ')), ['1444ad9', '1 j 2 h', '48 Mo', 'il y a 5 min', '0', '3']);
   assert.match(signs[0].note, /20 juin/); // since when
 });
-test('an alert says why: a weather never read, too old or failing, a key refused, a version nobody knows', () => {
-  const weather = fr['admin.weather'];
-  assert.deepEqual(alerts({ weather: { readAt: null, failingSince: null } }), [weather]);
-  assert.deepEqual(alerts({ weather: { readAt: NOW - 2 * HOUR, failingSince: null } }), []);
-  assert.deepEqual(alerts({ weather: { readAt: NOW - 2 * HOUR - 1, failingSince: null } }), [weather]);
-  assert.deepEqual(alerts({ weather: { readAt: NOW, failingSince: NOW - MINUTE } }), [weather]);
+test('the weather is in alert when a bee flies on one that was not read for four hours, and never when none flies', () => {
+  const name = fr['admin.weather'], card = (weather: AdminReport['server']['weather'], flying: number) => signsOf(words, report({ weather }, undefined, undefined, flying)).find(one => one.name === name)!;
+  const never = { readAt: null, failingSince: null }, late = { readAt: NOW - 4 * HOUR - 1, failingSince: null }, failing = { readAt: NOW - 5 * HOUR, failingSince: NOW - HOUR };
+  for (const weather of [never, late, failing]) assert.deepEqual([card(weather, 1).alert, card(weather, 0).alert], [true, false]);
+  assert.deepEqual([card({ readAt: NOW - 4 * HOUR, failingSince: null }, 1).alert, card({ readAt: NOW - HOUR, failingSince: NOW - MINUTE }, 1).alert], [false, false]); // the server reads it again every three hours
+  assert.deepEqual([card(late, 0).value, card(late, 0).note], ['il y a 4 h 00', fr['admin.weatherNote']]);
+  assert.equal(card(late, 1).note, fr['admin.weatherOld']);
+  assert.match(card(failing, 0).note, /13\sh\s00/); // it says so all the same
+});
+test('an alert says why: a key refused, a version nobody knows', () => {
   assert.deepEqual(alerts({ wrongKeys: 1 }), [fr['admin.wrongKeys']]);
   assert.deepEqual(alerts({ build: null }), [fr['admin.build']]);
   for (const server of [{ weather: { readAt: null, failingSince: null } }, { wrongKeys: 2 }, { build: null }]) assert.ok(signsOf(words, report(server)).find(({ alert }) => alert)!.note);

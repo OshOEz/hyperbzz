@@ -54,7 +54,9 @@ Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l
 
 - **L'état de santé**, en cartes : la version en ligne et depuis quand, la durée depuis le démarrage, la taille de la base, la
   dernière lecture de la météo, les clés refusées depuis une heure, la version de la ligne. Une carte passe en alerte, avec un mot
-  qui dit pourquoi : météo jamais lue ou lue il y a plus de deux heures, clé refusée dans l'heure, version inconnue.
+  qui dit pourquoi : météo pas lue depuis plus de quatre heures, ou jamais, alors qu'une
+  abeille vole (le serveur la relit toutes les trois heures, pour les abeilles en vol ; sans abeille en vol, la carte dit seulement
+  depuis quand elle n'a pas été lue ; choix de l'agent, corrigé à la relecture : deux heures d'abord), clé refusée dans l'heure, version inconnue.
 - **L'activité** : les nouvelles ruchées par jour sur trente jours, en barres. D'autres courbes (joueurs actifs par jour, arrivées
   par jour) seulement si la base sait y répondre sans rien inventer ; sinon elles ne sont pas dessinées, et la passation le dit.
 - **Le journal** : les cinquante dernières lignes, les erreurs mises en avant, un champ pour filtrer.
