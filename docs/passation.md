@@ -409,8 +409,10 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
   côté du nom déclaré. Les règles, les natures de fils et celles de lieux acceptées sont en tête de `fabrique/route.py`. Un nom ne fait
   pas un lieu remarquable : une école, un lieu-dit, un pont sans nom, un monument aux morts, une stèle ou une croix sont refusés. Des lieux
   à moins de 300 m les uns des autres comptent pour un seul. `chartres-paris` passe le contrôle.
-- **Un fil ne compte que là où la ligne le suit 2 km d'une traite**, à moins de 400 m. Les morceaux d'une rivière sont un seul fil si l'IGN leur
-  donne le même nom et qu'ils se touchent. `chartres-paris` suit ses fils sur 74 % de sa longueur, pour 60 % demandés.
+- **Un fil ne compte que là où la ligne le suit 2 km d'une traite**, à moins de 400 m. 100 m de suite plus loin ne coupent pas la traite, mais ne
+  comptent pas comme suivis. Les morceaux d'une rivière sont un seul fil si l'IGN leur donne le même nom et qu'ils se touchent. Un bois n'est pas un
+  fil, ni un cours d'eau que l'IGN nomme « Aqueduc … », qui coule sous terre. `chartres-paris` suit ses fils sur 77 % de sa longueur hors des villes, pour
+  60 % demandés.
 - **`make.py ligne` et `make.py carreaux` refusent une route qui ne passe pas ce contrôle.** Une seule exception, écrite avec sa
   raison dans `OLDER` (`fabrique/route.py`), liste close par un essai : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
 - **Tout droit, 2 km au plus**, ou 4 km le long d'un seul fil déclaré, droit lui aussi, à moins de 100 m d'un bout à l'autre. Les essais n'ont pas la

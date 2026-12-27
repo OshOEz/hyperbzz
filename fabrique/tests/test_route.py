@@ -111,10 +111,19 @@ class Route(Checked):
             self.assertEqual(shares(ground((0, 0), (5000, 0)), [("the river", {**LINE, "coordinates": flat(ground((-900, away), (5900, away)))})]), {"the river": share})
 
     def test_a_thread_counts_where_it_is_followed_2_km_at_a_stretch(self):
-        for end, share in ((2250, 0), (2350, 21 / 61), (2450, 22 / 61)):  # beside her for 1.9 km, 2 km and 2.1 km
-            self.assertEqual(shares(ground((0, 0), (6000, 0)), [("the river", {**LINE, "coordinates": flat(ground((1050, 0), (end, 0)))})]), {"the river": share}, end)
+        for end, share in ((2240, 0), (2260, 41 / 121), (2310, 42 / 121)):  # beside her for 1.95 km, 2 km and 2.05 km, seen every 50 m
+            self.assertEqual(shares(ground((0, 0), (6000, 0)), [("the river", {**LINE, "coordinates": flat(ground((1040, 0), (end, 0)))})]), {"the river": share}, end)
         twice = [("the river", {"type": "MultiLineString", "coordinates": [flat(ground((x, 0), (x + 1100, 0))) for x in (450, 3450)]})]
         self.assertEqual(shares(ground((0, 0), (6000, 0)), twice), {"the river": 0})  # 3.6 km of it, in two times
+
+    def test_100_metres_too_far_do_not_cut_a_stretch(self):
+        def share(length, *pieces, names=("the river", "the river")):
+            return shares(ground((0, 0), (length, 0)), [(name, {**LINE, "coordinates": flat(ground(*((x, 0) for x in piece)))}) for name, piece in zip(names, pieces)])
+        for why, (end, start), left in (("one point", (1560, 2440), 78 / 79), ("two points, 100 m", (1540, 2440), 77 / 79), ("three points, 150 m", (1540, 2460), 0)):  # 400 m away from her at both ends
+            self.assertEqual(share(3900, (0, end), (start, 3900)), {"the river": left}, why)
+        self.assertEqual(share(3900, (0, 1560), (2440, 3900), names=("the river", "the canal")), {"the river": 0, "the canal": 0})  # one thread only
+        for start, left in ((1440, 39 / 121), (1540, 0)):  # 2 km from end to end, the 100 m too far included; then 2.05 km, but cut
+            self.assertEqual(share(6000, (0, 540), (start, 1610)), {"the river": left}, start)
 
     def test_a_hundred_brooks_that_she_crosses_are_not_a_thread(self):
         line = resample(self.points, 100)

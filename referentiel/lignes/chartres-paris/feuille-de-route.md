@@ -35,7 +35,8 @@ point zéro des routes de France.
 | 108,6 | 110,8 | Le Champ-de-Mars et les Invalides |
 | 110,8 | 114,2 | **La Seine** de nouveau, un pas sur la rive droite par les Tuileries et le Louvre, puis le petit bras jusqu'à la Cité |
 
-Le contrôle compte comme suivis les 74 % de la route où un même fil reste à moins de 400 m pendant 2 km au moins. L'étang de la Tour, la
+Le contrôle compte comme suivis les 77 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins,
+une coupure de 100 m au plus étant pardonnée. L'étang de la Tour, la
 Mérantaise, la pièce d'eau des Suisses et les étangs de Corot sont longés moins longtemps : ils sont de vrais passages, mais ne comptent pas.
 
 ## Les lieux remarquables

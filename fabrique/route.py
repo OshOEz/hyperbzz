@@ -11,7 +11,6 @@ The thresholds are game design, the same for every route: a route that cannot ho
 import json
 import math
 import re
-from itertools import groupby
 
 from fabrique.geometry import lambert93, simplify
 from fabrique.ign import features
@@ -21,6 +20,7 @@ STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many m
 ALONG, HUG = 4 * KM, 100  # the same along one thread, at most this many metres away from end to end and as straight as her
 DETOUR = 1.15, 1.6  # length over distance as the crow flies
 FOLLOWED, BESIDE, STRETCH = 0.6, 400, 2 * KM  # share of the route that follows a thread: at most this many metres away, for this long at a stretch
+BREAK = 2  # points in a row, 50 m apart, that may be too far without cutting a stretch: 100 m. They do not count as followed
 PASSED, TOGETHER = 300, 300  # metres from a landmark, and between two of them along the route: any closer, they are one place
 SILENCE, RHYTHM = 30 * KM, 15 * KM  # between two landmarks, at most and on average
 TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two landmarks in it, share of the route for all of them
@@ -126,15 +126,16 @@ def control(name, points, nodes, threads, landmarks, towns):
     in_towns = sum(b - a for a, b in crossed)
     if in_towns > TOWNS * length:
         wrong.append(f"{in_towns / length:.1%} of the route in towns, over {TOWNS:.0%}")
-    counted = [p for p in line if not any(a <= p["s"] <= b for a, b in crossed)]
-    beside = followed_along(line, index)
+    fine = resample(points, 50)
+    counted = [p for p in fine if not any(a <= p["s"] <= b for a, b in crossed)]
+    beside = followed_along(fine, index)
     anywhere = set().union(*beside.values())
     followed = sum(p["s"] in anywhere for p in counted) / max(1, len(counted))
     if followed < FOLLOWED:
         wrong.append(f"{followed:.0%} of the route follows its threads, under {FOLLOWED:.0%}: less than {BESIDE} m away for {STRETCH // KM} km at a stretch")
     return facts | {
-            "gap": gap, "followed": followed, "followed_with_towns": len(anywhere) / len(line), "towns": crossed,
-            "threads": {title: len(beside.get(title, ())) / len(line) for title, _ in threads}, "landmarks": marks, "places": places}, wrong
+            "gap": gap, "followed": followed, "followed_with_towns": len(anywhere) / len(fine), "towns": crossed,
+            "threads": {title: len(beside.get(title, ())) / len(fine) for title, _ in threads}, "landmarks": marks, "places": places}, wrong
 
 
 def longest_straight(line, allowed=lambda stretch: False):
@@ -216,13 +217,16 @@ def near(index, x, y, within):
 
 
 def followed_along(line, index):
-    """For each thread, the metres of the line where she follows it: beside it for STRETCH metres without a break."""
+    """For each thread, the metres of the line where she follows it: beside it for STRETCH metres from end to end,
+    without more than BREAK points too far in a row."""
     beside = [{name for name, _ in near(index, p["x"], p["y"], BESIDE)} for p in line]
     out = {}
     for name in set().union(*beside):
-        for there, run in groupby(range(len(line)), lambda i: name in beside[i]):
-            run = [line[i]["s"] for i in run]
-            if there and run[-1] - run[0] >= STRETCH:
+        there = [i for i, names in enumerate(beside) if name in names]
+        cuts = [0, *(k for k in range(1, len(there)) if there[k] - there[k - 1] - 1 > BREAK), len(there)]
+        for a, b in zip(cuts, cuts[1:]):
+            run = [line[i]["s"] for i in there[a:b]]
+            if run[-1] - run[0] >= STRETCH:
                 out.setdefault(name, set()).update(run)
     return out
 
