@@ -11,6 +11,7 @@ import { brotliDecompressSync } from 'node:zlib';
 import type { TileIndex } from '../commun/tile.ts';
 import { createHttp } from './http.ts';
 import { openSite } from './static.ts';
+import { freshDatabase } from './database.fake.ts';
 import { openStore } from './store.ts';
 import type { World } from './world.ts';
 
@@ -27,7 +28,7 @@ const print = (content: string | Buffer) => createHash('sha1').update(content).d
 const YEAR = 'public, max-age=31536000, immutable', ASK = 'no-cache';
 
 async function serve(site = openSite({ '/': join(folder, 'dist'), '/referentiel/': join(folder, 'data') })) {
-  const server = createHttp({ store: openStore(':memory:'), world: {} as World, pepper: 'x'.repeat(32), now: Date.now, site }).listen(0, '127.0.0.1');
+  const server = createHttp({ store: await openStore(await freshDatabase()), world: {} as World, pepper: 'x'.repeat(32), now: Date.now, site }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   /** The path as it is given: `fetch` would tidy it up first. */

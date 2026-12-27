@@ -97,6 +97,8 @@ test('the platform pulls the image of the commit, and finds the data under a nam
   assert.deepEqual(volumes.donnees, { external: true, name: '${HYPERBZZ_VOLUME}' }); // Coolify refuses « :? » in the name of a volume
   assert.equal(game.environment.HYPERBZZ_VOLUME, '${HYPERBZZ_VOLUME:?}'); // what stops a deployment without a name, before the old container
   assert.equal(game.environment.HYPERBZZ_PEPPER, '${HYPERBZZ_PEPPER:?}'); // no default for the pepper
+  assert.equal(game.environment.HYPERBZZ_DATABASE_URL, '${HYPERBZZ_DATABASE_URL:?}'); // nor for the database: stopped before the old container too
+  assert.equal(game.environment.HYPERBZZ_IMPORT_SQLITE, '${HYPERBZZ_IMPORT_SQLITE:-}');
   assert.ok(!('SOURCE_COMMIT' in game.environment)); // Coolify would create it empty, and stop giving its own
   assert.doesNotMatch(text, /\b[a-z0-9]{20,}\b/); // what a platform's identifier looks like
 });

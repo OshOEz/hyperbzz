@@ -117,12 +117,12 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
-  function known(request: IncomingMessage): { secret: string; hive: number } | null {
-    const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
+  async function known(request: IncomingMessage): Promise<{ secret: string; hive: number } | null> {
+    const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : await store.hiveOf(secretHash(secret, pepper));
     return secret === null || hive === undefined ? null : { secret, hive };
   }
-  function player(request: IncomingMessage): { secret: string; hive: number } {
-    const found = known(request);
+  async function player(request: IncomingMessage): Promise<{ secret: string; hive: number }> {
+    const found = await known(request);
     if (!found) throw new Refused(401, 'no-hive');
     return found;
   }
@@ -131,44 +131,44 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     ['GET /api/version', () => ({ status: 200, body: { commit } })],
     ['POST /api/hive', async request => {
       const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
-      if (replace !== true && known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
+      if (replace !== true && await known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
       countHive(request);
-      world.create(secretHash(secret, pepper), pseudo);
+      await world.create(secretHash(secret, pepper), pseudo);
       return { status: 201, body: { secret }, cookie: hiveCookie(secret) };
     }],
     ['POST /api/session', async request => {
       const { secret: typed } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
       if (!/^\d{16}$/.test(secret)) throw new Refused(400, 'bad-secret');
       countGuess(request);
-      if (store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
+      if (await store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
       return { status: 204, cookie: hiveCookie(secret) };
     }],
-    ['GET /api/secret', request => ({ status: 200, body: { secret: player(request).secret } })],
-    ['GET /api/state', async request => ({ status: 200, body: await world.state(player(request).hive) })],
-    ['GET /api/log', async request => ({ status: 200, body: await world.log(player(request).hive) })],
+    ['GET /api/secret', async request => ({ status: 200, body: { secret: (await player(request)).secret } })],
+    ['GET /api/state', async request => ({ status: 200, body: await world.state((await player(request)).hive) })],
+    ['GET /api/log', async request => ({ status: 200, body: await world.log((await player(request)).hive) })],
     ['POST /api/wake', async request => {
-      const state = await world.wake(player(request).hive);
+      const state = await world.wake((await player(request)).hive);
       return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
     }],
     ['POST /api/sister', async request => {
-      const { hive } = player(request);
+      const { hive } = await player(request);
       countSister(request);
       const { sent, state } = await world.sister(hive);
       return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
     ['POST /api/presence', async request => {
-      const { hive } = player(request), { gestureAgo } = await readJson(request);
+      const { hive } = await player(request), { gestureAgo } = await readJson(request);
       if (typeof gestureAgo !== 'number' || !(gestureAgo >= 0)) throw new Refused(400, 'bad-presence');
       return { status: 200, body: { glimmer: await world.presence(hive, gestureAgo) } };
     }],
-    ['GET /api/finds', request => ({ status: 200, body: world.finds(player(request).hive) })],
+    ['GET /api/finds', async request => ({ status: 200, body: await world.finds((await player(request)).hive) })],
     ['PUT /api/outfit', async request => {
-      const { hive } = player(request), { items } = await readJson(request), refusal = world.wear(hive, items);
+      const { hive } = await player(request), { items } = await readJson(request), refusal = await world.wear(hive, items);
       if (refusal) throw new Refused(refusal === 'not-owned' ? 403 : 400, refusal);
       return { status: 204 };
     }],
     ['POST /api/out', async request => {
-      const { out, state } = await world.out(player(request).hive);
+      const { out, state } = await world.out((await player(request)).hive);
       return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
     }],
   ]);
@@ -183,13 +183,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
       if (!opened) throw new Refused(401, 'bad-key');
       return { status: 204, cookie: cookie(opened, SESSION) };
     });
-    routes.set('GET /api/admin/report', request => { signedIn(request); return { status: 200, body: admin.report() }; });
-    routes.set('POST /api/admin/backup', request => {
-      signedIn(request); fromHere(request);
-      const backup = admin.backup();
-      if (!backup) throw new Refused(429, 'too-soon');
-      return { status: 200, body: backup };
-    });
+    routes.set('GET /api/admin/report', async request => { signedIn(request); return { status: 200, body: await admin.report() }; });
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
@@ -207,7 +201,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     }],
   ];
   function numberedRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
-    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return async request => answer(player(request).hive, Number(n)); }
+    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return async request => answer((await player(request)).hive, Number(n)); }
   }
 
   const server = createServer(async (request, response) => {
