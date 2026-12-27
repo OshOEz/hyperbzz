@@ -458,7 +458,7 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
 
-Techniques du mode « Réaliste (bêta) », première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
+Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|

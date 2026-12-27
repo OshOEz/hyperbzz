@@ -59,12 +59,12 @@ test('the fog of a new hour comes with the time between two pictures, and at onc
   assert.ok(0 < first && first < 0.2 * whole && first < later && later < 0.9 * whole, `${first} ${later} ${whole}`);
 });
 
-test('the realistic look draws the same meshes as the facets, triangle for triangle, with no more materials', async t => {
+test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
   /** All that the picture and its shadow map may draw, over the lavender of the plateau and with its real tiles. */
-  const look = async (realistic: boolean) => {
-    const other = await createScene(renderer, line, realistic), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+  const look = async (textured: boolean) => {
+    const other = await createScene(renderer, line, textured), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {
@@ -77,7 +77,7 @@ test('the realistic look draws the same meshes as the facets, triangle for trian
     other.dispose();
     return { triangles, materials: materials.size, meshes: meshes.sort() };
   };
-  const facets = await look(false);
-  assert.ok(facets.triangles > 300_000 && facets.meshes.length > 100, `${facets.triangles} triangles, ${facets.meshes.length} meshes`);
-  assert.deepEqual(await look(true), facets);
+  const poly = await look(false);
+  assert.ok(poly.triangles > 300_000 && poly.meshes.length > 100, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
+  assert.deepEqual(await look(true), poly);
 });

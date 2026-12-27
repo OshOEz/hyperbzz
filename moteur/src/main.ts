@@ -3,7 +3,7 @@ import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
 import { texts } from './language.ts';
-import { isRealistic, onLook, visitLook } from './look.ts';
+import { isTexture, onLook, visitLook } from './look.ts';
 import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
 import { openGame } from './pages/game.ts';
@@ -13,7 +13,7 @@ import { createScene, readData, type FreeMoment, type Moment, type View } from '
 import { bindTouch } from './touch.ts';
 
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
-visitLook(query.get('rendu')); // `?rendu=realiste` or `?rendu=facettes`, for this visit
+visitLook(query.get('rendu')); // `?rendu=texture` or `?rendu=poly`, for this visit
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
 
 /** The way back to the usual view, on the picture once the player has turned it. */
@@ -55,7 +55,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await createScene(renderer, line, isRealistic()), unbind = bindTouch(canvas, scene.touch, scene.turn);
+    const scene = await createScene(renderer, line, isTexture()), unbind = bindTouch(canvas, scene.touch, scene.turn);
     recentre.onclick = () => { scene.recentre(); document.querySelector<HTMLElement>('#vision')?.focus(); }; // the button that had it goes
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);

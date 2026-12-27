@@ -38,7 +38,7 @@ test('the plateau has its button in the tunnel view, once the game says that it 
 test('the look has its switch over the landscape and in the free flight, and both say the same', () => {
   const { page } = fakePage(); visitLook(null);
   const { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
-  const [flight, free] = page.body.all('button').filter(b => b.textContent === 'Réaliste (bêta)'), said = () => [flight, free].map(b => b.attributes['aria-checked']);
+  const [flight, free] = page.body.all('button').filter(b => b.textContent === 'Mode Texture'), said = () => [flight, free].map(b => b.attributes['aria-checked']);
   assert.equal(flight.hidden, true); // the tunnel view shows no landscape
   toggle(); assert.equal(flight.hidden, false);
   assert.deepEqual([flight.attributes.role, free.attributes.role, ...said()], ['switch', 'switch', 'false', 'false']);

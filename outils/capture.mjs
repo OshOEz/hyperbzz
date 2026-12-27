@@ -16,8 +16,8 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
-// --rendu realiste, or facettes, with any of the others: every page opens with that look of the landscape.
-// --rendu paires takes a few places of the line at one instant, in facets then in the realistic look, and puts them on one contact sheet, rendu.png.
+// --rendu texture, or poly, with any of the others: every page opens with that look of the landscape.
+// --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
@@ -41,7 +41,7 @@ const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
-if (options.rendu && !['realiste', 'facettes', 'paires'].includes(options.rendu)) throw new Error('--rendu wants realiste, facettes or paires');
+if (options.rendu && !['texture', 'poly', 'paires'].includes(options.rendu)) throw new Error('--rendu wants texture, poly or paires');
 if (options.rendu === 'paires') options.page = 'ciels'; // a place, and time that stands still
 const PAIRS = { lavande: 4850, village: -63605, foret: -36105, vallee: -236005 }; // metres from the start of the last six kilometres
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
@@ -731,7 +731,7 @@ if (options['perte-gpu']) {
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
 } else if (options.rendu === 'paires') {
   const pictures = [];
-  for (const [name, depart] of Object.entries(PAIRS)) for (const rendu of ['facettes', 'realiste']) {
+  for (const [name, depart] of Object.entries(PAIRS)) for (const rendu of ['poly', 'texture']) {
     const page = await open('telephone', { depart, rendu }, 'ciels', true);
     await page.addStyleTag({ content: '#skies { display: none }' });
     const picture = (await page.screenshot({ path: `${folder}rendu-${name}-${rendu}.png`, timeout: 120_000 })).toString('base64');
