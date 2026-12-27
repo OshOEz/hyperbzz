@@ -287,7 +287,7 @@ class Things(unittest.TestCase):
         "street": {"nature": "Route à 1 chaussée", "nom_collaboratif_gauche": "ALL DES TULIPES"}, "path": {"nature": "Sentier", "nom_collaboratif_gauche": None},
         "alley": {"nature": "Route empierrée", "nom_collaboratif_gauche": "ALL DE BAILLY"}, "alley too": {"nature": "Chemin", "nom_collaboratif_gauche": "Allée Royale"},
         "shore": {"type_de_limite": None, "niveau": "Plus hautes eaux"}, "salt": {"type_de_limite": "Limite de salure des eaux", "niveau": None},
-        "oaks": {"nature": "Forêt fermée de feuillus"}, "vines": {"nature": "Vigne"}, "public": {"toponyme": "Forêt de Rambouillet", "nature": "Forêt domaniale"},
+        "oaks": {"nature": "Forêt fermée de feuillus"}, "public": {"toponyme": "Forêt de Rambouillet", "nature": "Forêt domaniale"},
         "arches": {"toponyme": None, "nature": "Pont", "nature_detaillee": "Aqueduc"}, "bridge": {"toponyme": None, "nature": "Pont", "nature_detaillee": None},
         "house": {"nature": "Indifférenciée"}, "church": {"nature": "Eglise"}, "mast": {"toponyme": None, "nature": "Antenne"},
         "castle": {"toponyme": "Château de Maintenon", "nature": "Château"}, "hamlet": {"toponyme": "la Petite Venise", "nature": "Lieu-dit habité"},
@@ -323,7 +323,7 @@ class Things(unittest.TestCase):
             ("a11", "route_numerotee_ou_nommee", "watercourse", False), ("a11", roads, "avenue", False), ("rails", "troncon_de_voie_ferree", "avenue", False),
             ("rails", "troncon_de_voie_ferree", "railway", False), ("street", roads, "avenue", False), ("path", roads, "avenue", False),
             ("alley", roads, "avenue", True), ("alley too", roads, "avenue", True), ("shore", "limite_terre_mer", "coast", True), ("salt", "limite_terre_mer", "coast", False),
-            ("oaks", "zone_de_vegetation", "wood", True), ("vines", "zone_de_vegetation", "wood", False), ("public", "foret_publique", "wood", True),
+            ("oaks", "zone_de_vegetation", "wood", False), ("public", "foret_publique", "wood", False),
             ("arches", walls, "aqueduct", True), ("bridge", walls, "aqueduct", False),
         ):
             kept, _, wrong = self.judged([thing(key, layer, kind=kind)], route.is_thread)
@@ -385,6 +385,14 @@ class Folder(Checked):
         _, wrong = self.told([thing("eure", "cours_d_eau", kind="watercourse"), thing("rails", "troncon_de_voie_ferree", kind="railway")], [*landmarks, thing("house", "batiment")], ign)
         self.assertEqual([w.partition("%")[2] or w for w in wrong], ["my rails: no name, troncon_de_voie_ferree in troncon_de_voie_ferree does not count as a railway",
                          "my house: no name, Indifférenciée in batiment does not count as a landmark", " of the route follows its threads, under 60%: less than 400 m away for 2 km at a stretch"])
+
+    def test_a_route_along_woods_only_is_refused(self):
+        ring = [*flat(self.points), *((x, y + 300) for x, y in reversed(flat(self.points)))]
+        wood = {"properties": {"nature": "Forêt fermée de feuillus"}, "geometry": {"type": "Polygon", "coordinates": [[*ring, ring[0]]]}}
+        facts, wrong = self.told([thing("oaks", "zone_de_vegetation", kind="wood"), thing("public", "foret_publique", kind="wood")], [], {"oaks": wood, "public": wood})
+        self.assertEqual(facts["followed"], 0)
+        self.assertEqual([w.rpartition(": ")[2] for w in wrong[:2]], ["a forest is a surface, not a line"] * 2)
+        self.assertIn("0% of the route follows its threads", " / ".join(wrong))
 
     def test_one_river_in_several_objects_is_one_thread(self):
         pieces = [thing(key, "cours_d_eau", kind="watercourse") for key in ("a", "b")]

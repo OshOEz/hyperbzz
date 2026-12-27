@@ -27,11 +27,11 @@ TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two
 
 # What may be followed: for each kind, the layers of the BD TOPO that hold it and what their attributes must say.
 # The IGN keeps rivers and canals together, and has no line for a ridge or a valley: only a point with a name.
+# A forest is a surface: to cross it would be to follow its edge and that of every clearing.
 THREADS = {
     "watercourse": {"cours_d_eau": {}},
     "lake": {"plan_d_eau": {}},
     "coast": {"limite_terre_mer": {"niveau": "Plus (hautes|basses) eaux"}},
-    "wood": {"zone_de_vegetation": {"nature": "Bois|Forêt .*"}, "foret_publique": {}},
     "avenue": {"troncon_de_route": {"nature": "Chemin|Sentier|Route empierrée", "nom_collaboratif_gauche": "(ALL|[Aa]llée) .*"}},
     "aqueduct": {"construction_lineaire": {"nature_detaillee": "Aqueduc"}},
 }
@@ -267,7 +267,8 @@ def judged(things, accepts):
             wrong.append(f"{thing['name']}: {thing['key']} is already declared")
         elif not accepts(thing, p):
             role = thing.get("kind", "thread without a kind") if accepts is is_thread else "landmark"
-            wrong.append(f"{thing['name']}: {words[thing['name']]} in {thing['layer']} does not count as a {role}")
+            why = ": a forest is a surface, not a line" if role == "wood" else ""
+            wrong.append(f"{thing['name']}: {words[thing['name']]} in {thing['layer']} does not count as a {role}{why}")
         else:
             kept.append(thing)
         seen.add(thing["key"])
