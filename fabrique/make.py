@@ -10,6 +10,8 @@
         --controle      also draw bruts/carreaux.svg, over the aerial photo
     python3 fabrique/make.py plateau lyon-valensole            the missing ones of the 5 x 5 tiles around the end of the line,
                                                                then plateau.json and carreaux.json
+    python3 fabrique/make.py relief lyon-valensole             the far tiles that are there -> relief.json, the contour lines
+                                                               of the game's map: no download
 
 Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second,
 and about 15 seconds per tile.
@@ -169,6 +171,18 @@ def make_plateau(name):
     tell_holes(keys)
 
 
+def make_relief(name):
+    """The contour lines of the game's map, from the far tiles already there."""
+    folder, away = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/lointain"
+    keys = existing(far.tiles_along(json.loads((folder / "ligne.json").read_text())["points"]), away)
+    docs, wrong = read_tiles(keys, away, far.check)
+    if wrong:
+        sys.exit("\n".join(wrong))
+    found = far.contours(far.smooth(docs))
+    (folder / "relief.json").write_text(rows(found) + "\n")
+    print(f"{name}: {len(found)} contour lines, {sum(len(line) // 2 for line in found)} points, {(folder / 'relief.json').stat().st_size / 1000:.0f} KB")
+
+
 def away_from(p, ring):
     """Metres from a point to an open ring, 0 inside it."""
     def to(a, b):
@@ -254,7 +268,7 @@ def picture(trace, line, top, found):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ligne", "carreaux", "plateau"])
+    parser.add_argument("what", choices=["ligne", "carreaux", "plateau", "relief"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
     parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
     parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
@@ -264,5 +278,7 @@ if __name__ == "__main__":
         make_line(asked.name, asked.controle)
     elif asked.what == "plateau":
         make_plateau(asked.name)
+    elif asked.what == "relief":
+        make_relief(asked.name)
     else:
         make_ground(asked.name, asked.derniers, asked.refaire, asked.controle)

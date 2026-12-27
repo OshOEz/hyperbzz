@@ -1,6 +1,7 @@
 // The moment button: the one thing to do now (rules, section 5.4).
 import type { Rest } from '../bee/bee.ts';
 import type { State } from '../../../commun/api.ts';
+import type { Flight } from '../../../commun/flight.ts';
 import { pointAt, type Line } from '../../../commun/line.ts';
 import { DAY, HOUR, sunTimes } from '../../../commun/sun.ts';
 
@@ -33,6 +34,9 @@ export function restOf(state: State): { rest: Rest | undefined; cups: number } {
   if (phase !== 'resting') return { rest: phase === 'arrived' ? 'arrived' : undefined, cups: 0 };
   return momentAction(state) === 'wake' ? { rest: 'coffee', cups: emptyCups(waitsSince, now) } : { rest: 'sleep', cups: 0 };
 }
+
+/** The phase that a picture shows, from how she rests in it: `restOf` read backwards, for an instant drawn again. */
+export const phaseOf = (rest: Rest | undefined): Flight['phase'] => (!rest ? 'flying' : rest === 'arrived' ? 'arrived' : 'resting');
 
 export const DOUBLE = 700; // milliseconds (choix de l'agent)
 /** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. The end of a double touch does not do the next thing. */

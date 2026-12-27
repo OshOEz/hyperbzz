@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import found from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
+import { pointAt, type Line, type Place } from '../../../commun/line.ts';
+import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, toPicture, type Mode } from './chart.ts';
+
+const places = found as Place[], chart = prepare(line, places), { length } = line, end = length - 0.1;
+const near = (a: number, b: number, by = 0.01) => assert.ok(Math.abs(a - b) < by, `${a}, not ${b}`);
+const seen = (mode: Mode, s: number, at: { x: number; y: number }, w = 390, h = 600) => toPicture(matrixOf(frameOf(mode, line, chart, s, w, h)), at);
+
+test('the next town and what is left to it: at the start, on the way, just before the last one, and none once over it', () => {
+  assert.equal(nextTown(chart, 0)!.name, 'Vienne');
+  const { name, metres } = nextTown(chart, 82_000)!;
+  assert.equal(name, 'Valence');
+  near(metres, places.find(p => p.name === 'Valence')!.s - 82_000); // the edge, as the deck counts
+  const edge = places.find(p => p.name === 'Valensole')!.s;
+  assert.deepEqual([nextTown(chart, edge - 800)!.name, Math.round(nextTown(chart, edge - 800)!.metres)], ['Valensole', 800]);
+  assert.equal(nextTown(chart, edge), null);
+});
+test('the landmarks are far enough apart to be announced, on a line of hamlets too', () => {
+  const at = chart.landmarks.map(p => p.at);
+  assert.ok(at.length > 10 && at.every((s, i) => !i || i === at.length - 1 || s - at[i - 1] >= 10_000), String(at));
+  const hamlets: Place[] = [['Un', 0, 90], ['Deux', 6000, 40], ['Trois', 20_000, 60], ['Quatre', 40_000, 10]].map(([name, s, population]) => ({ kind: 'commune', name: name as string, s: s as number, at: s as number, population: population as number }));
+  assert.deepEqual(prepare(line, hamlets).landmarks.map(p => p.name), ['Un', 'Trois', 'Quatre']);
+});
+test('north is up around her and on the whole line, which is in the picture from end to end, upright or on its side', () => {
+  const here = pointAt(line, 90_000);
+  const [middle, north] = [here, { x: here.x, y: here.y + 1000 }].map(p => seen('near', 90_000, p, 104, 104));
+  near(middle.x, 52); near(middle.y, 52); near(north.x, 52); assert.ok(north.y < 52);
+  for (const [w, h] of [[390, 600], [844, 390], [900, 800]]) for (const p of chart.points) { const { x, y } = seen('whole', 0, p, w, h); assert.ok(x > 29 && x < w - 29 && y > 29 && y < h - 29, `${p.s}: ${x}, ${y}`); }
+});
+test('when it follows her she is in the lower third and the way ahead goes up, in a bend, at the start and at the very end', () => {
+  for (const s of [0, 90_000, 242_000, 285_000, 299_000, end]) {
+    const here = seen('follow', s, pointAt(line, s)), angle = gridHeading(line, s) * Math.PI / 180, { x, y } = pointAt(line, s), ahead = seen('follow', s, { x: x + 1000 * Math.sin(angle), y: y + 1000 * Math.cos(angle) });
+    near(here.x, 195); near(here.y, 400); near(ahead.x, 195); assert.ok(ahead.y < 399);
+  }
+  const a = pointAt(line, 90_000), b = pointAt(line, 90_050); // the heading of the line, brought to the grid, is where the line really goes
+  near(Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI, gridHeading(line, 90_000) - 360 * Math.round(gridHeading(line, 90_000) / 360), 3);
+});
+test('the names: none of them on another one, on a mark, or out of the picture; the whole line says both ends', () => {
+  for (const [mode, w, h, size] of [['near', 104, 104, 12], ['follow', 390, 560, 16], ['whole', 390, 560, 16]] as const) for (let s = 0, last = ''; s < length; s += 5000) {
+    const frame = frameOf(mode, line, chart, s, w, h), bee = around(toPicture(matrixOf(frame), pointAt(line, s)), 12), names = namesIn(chart, frame, size, [bee]);
+    const boxes = names.map(({ name, tx, ty, anchor }) => { const wide = name.length * size / 2, left = tx - (anchor === 'start' ? 0 : anchor === 'end' ? wide : wide / 2); return { left, right: left + wide, top: ty - size / 2, bottom: ty + size / 2 }; });
+    boxes.forEach((a, i) => {
+      assert.ok(a.left > 0 && a.right < w && a.top > 0 && a.bottom < h, names[i].name);
+      for (const b of [bee, ...boxes.slice(0, i)]) assert.ok(a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom, `${mode}, ${s} m: ${names[i].name}`);
+    });
+    last = names.map(p => p.name).join();
+    if (mode === 'whole' && s > 20_000 && s < 300_000) assert.match(last, /Lyon.*Valensole|Valensole.*Lyon/);
+    if (mode !== 'near') assert.ok(names.length > 1, `${mode}, ${s} m: ${last}`);
+  }
+});
+test('the town she is over keeps its name', () => {
+  for (const [mode, w, h, size] of [['near', 104, 104, 12], ['follow', 390, 560, 16]] as const) for (const town of ['Lyon', 'Valence', 'Manosque']) {
+    const { at } = chart.towns.find(p => p.name === town)!, frame = frameOf(mode, line, chart, at, w, h);
+    assert.ok(namesIn(chart, frame, size, [around({ x: frame.cx, y: frame.cy }, 12)]).some(p => p.name === town), `${mode}, ${town}`);
+  }
+});
+test('a line with a single commune, or none, still has its map', () => {
+  const short: Line = { ...line, points: line.points.slice(0, 30), length: line.points[29].s };
+  assert.equal(nextTown(prepare(short, []), 0), null);
+  assert.deepEqual(prepare(short, places.slice(0, 1)).landmarks.map(p => p.name), ['Lyon']);
+});
