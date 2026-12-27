@@ -8,6 +8,13 @@ type Tree = Exclude<Shape, 'row'>;
 const COLOURS: Record<Tree, [low: string, high: string]> = {
   broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], shrub: ['#35682f', '#7fae4c'],
 };
+/**
+ * What the season does to a plant, one number that goes with its colour, near and far: 0 for an evergreen, which never changes; from 0.2 to 0.8
+ * for what turns, from yellow to russet by `luck`, then loses its leaves; 1 for all the rest, where only the grass pales.
+ */
+const habitOf = (shape: Tree, luck: number) => (shape === 'conifer' ? 0 : lerp(0.2, 0.8, luck));
+const luckAt = (x: number, z: number) => hash(Math.round(x * 4), Math.round(z * 4)); // the same for a tree and for the facets that stand for it far away
+
 type Wood = { floor: string; mix: Tree[] };
 const LEAFY: Tree[] = ['broadleaf'];
 const WOODS: Record<string, Wood> = { // by the nature BD TOPO gives
@@ -108,8 +115,8 @@ export function cloudShape(): BufferGeometry {
 }
 
 /* ---------- where they stand ---------- */
-type Stand = { shape: Tree; x: number; z: number; height: number };
-const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
+export type Stand = { shape: Tree; x: number; z: number; height: number };
+export const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
 
 /** Real single trees; trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. */
 export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
@@ -153,7 +160,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
     list.forEach(({ x, z, height }, i) => {
       const wide = height * slim(height) * lerp(0.88, 1.12, rnd()), turn = rnd() * 6.28, c = Math.cos(turn) * wide, s = Math.sin(turn) * wide, y = ground.height(x, z) - 0.1;
       matrices.set([c, 0, -s, 0, 0, height, 0, 0, s, 0, c, 0, x, y, z, 1], i * 16);
-      data.set([height, turn, -100, 0], i * 4);
+      data.set([height, turn, -100, habitOf(shape, luckAt(x, z))], i * 4);
       cell.top = Math.max(cell.top, y + height); tallest = Math.max(tallest, height);
     });
     return { shape, cell, sphere: sphereAround(matrices, 16, 12, tallest), matrices, data };
@@ -180,17 +187,19 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
     const shift = (k: number, edge: boolean) => (edge ? 0 : (hash(X + k, Y) - 0.5) * 11), x = i * SQUARE + shift(1, i === 0 || i === n), z = j * SQUARE - SIDE + shift(2, j === 0 || j === n);
     return [x, ground.height(x, z) + tall * (rim ? 0.62 : 0.8 + 0.3 * hash(X, Y + 3)), z];
   };
+  let habit = 1;
   const face = (a: number[], b: number[], c: number[]) => {
     const heap = sheet.at((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3);
-    for (const v of [a, b, c]) put(heap, v[0], v[1], v[2], colour);
+    for (const v of [a, b, c]) put(heap, v[0], v[1], v[2], colour, habit);
   };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const mix = what[j * n + i];
     if (!mix) continue;
     const nw = node(i, j), ne = node(i + 1, j), sw = node(i, j + 1), se = node(i + 1, j + 1),
       luck = (k: number) => hash(kx + i * 7 + k, ky + j * 13),
-      c = crownColour(mix[Math.floor(luck(1) * mix.length)], luck(2)),
+      shape = mix[Math.floor(luck(1) * mix.length)], c = crownColour(shape, luck(2)),
       foot = (p: number[]) => [p[0], ground.height(p[0], p[2]) - 1, p[2]];
+    habit = habitOf(shape, luck(4));
     colour.copy(c); face(nw, se, ne);
     colour.copy(c).multiplyScalar(lerp(0.86, 1.1, luck(3))); face(nw, sw, se);
     colour.copy(c).multiplyScalar(0.7);
@@ -198,6 +207,7 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
       if (!beyond) { face(p, foot(p), q); face(q, foot(p), foot(q)); }
   }
   for (const { shape, x, z, height: tall } of open) if (shape !== 'shrub') {
+    habit = habitOf(shape, luckAt(x, z));
     const y = ground.height(x, z), r = tall * slim(tall) * 0.46,
       ring = (plain ? [[r, 0], [-r / 2, -0.87 * r], [-r / 2, 0.87 * r]] : [[r, 0], [0, -r], [-r, 0], [0, r]]).map(([a, b]) => [x + a, y + tall * (plain ? 0.2 : 0.55), z + b]),
       top = [x, y + tall, z], low = [x, y + tall * 0.12, z],
@@ -212,7 +222,7 @@ export function canopy(ground: Ground, { woods, hedges }: Local, open: Stand[], 
         ridge = [point(x0, z0, h), point(x1, z1, h)],
         right = [point(x0 + a, z0 + b, 0), point(x1 + a, z1 + b, 0)],
         left = [point(x0 - a, z0 - b, 0), point(x1 - a, z1 - b, 0)];
-      colour.copy(crownColour('shrub', hash(i, Math.round(x0))));
+      colour.copy(crownColour('shrub', hash(i, Math.round(x0)))); habit = habitOf('shrub', luckAt(x0, z0));
       face(ridge[0], right[0], right[1]); face(ridge[0], right[1], ridge[1]); face(ridge[1], left[1], left[0]); face(ridge[1], left[0], ridge[0]);
     }
   }

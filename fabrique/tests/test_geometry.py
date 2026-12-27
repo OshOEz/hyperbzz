@@ -1,13 +1,18 @@
 import math
 import unittest
 
-from fabrique.geometry import clip_line, inside, lambert93, meet, simplify
+from fabrique.geometry import clip_line, convergence, inside, lambert93, meet, simplify
 
 
 class Geometry(unittest.TestCase):
     def test_lambert93_finds_its_control_points(self):
         self.assertLess(math.dist(lambert93(3, 46.5), (700000, 6600000)), 0.01)  # origin of EPSG:2154
         self.assertLess(math.dist(lambert93(5.98, 43.84), (939628, 6309077)), 5)  # E2, section 9
+
+    def test_convergence_is_the_way_true_north_leans_on_the_grid(self):
+        (x, y), (north_x, north_y) = lambert93(5.98, 43.84), lambert93(5.98, 43.85)
+        self.assertAlmostEqual(convergence(x, y), -math.degrees(math.atan2(north_x - x, north_y - y)), places=3)
+        self.assertGreater(convergence(x, y), 2)
 
     def test_clip_line_cuts_at_the_edges_and_splits(self):
         self.assertEqual(clip_line([(-5, 5), (5, 5), (15, 5)], 10, 10), [[(0, 5), (5, 5), (10, 5)]])

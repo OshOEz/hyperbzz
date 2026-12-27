@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { follow, frame, origin, rebase, type Pose } from './camera.ts';
+import { FREELY, follow, frame, origin, rebase, yawOf, type Pose } from './camera.ts';
 import { U, setAir } from './scene/materials.ts';
 import { JULY } from './bench.ts';
 
@@ -28,6 +28,22 @@ test('the camera stands behind her and looks where she goes', () => {
   assert.ok(camera.getWorldDirection(look).z < -0.7);
   follow(camera, at, 0.016);
   assert.ok(camera.getWorldDirection(look).z < -0.7, 'eased, so still turned to the north');
+});
+
+test('in the free flight the view stands straight behind her, and rises smoothly over what comes under it', () => {
+  const camera = new PerspectiveCamera(), at = pose(939_000, 6_309_000, 0), level = () => camera.position.y;
+  rebase(at.x, at.y);
+  let top = 590;
+  const go = (dt: number) => follow(camera, at, dt, FREELY, ({ y }) => top + 1 - y);
+  go(0);
+  const free = level(), look = camera.getWorldDirection(new Vector3());
+  assert.ok(Math.abs(camera.position.x - (at.x - origin.x) - (camera.position.z - (origin.y - at.y)) * Math.tan(yawOf(at))) < 1e-6 && look.z < -0.9 && free > 601 && free < 602, `${camera.position.toArray()}`);
+  top = 604; go(1 / 60);
+  assert.ok(level() > free && level() < free + 1, 'no jump');
+  for (let i = 0; i < 120; i++) go(1 / 60);
+  assert.ok(Math.abs(level() - 605) < 0.01);
+  follow(camera, at, 0);
+  assert.ok(level() < 602, 'back on the line, nothing is left of it');
 });
 
 test('no screen sees wider than a desktop, and the desktop and the upright phone keep their angle', () => {

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import headwind from '../serveur/scenarios/vent-de-face.json' with { type: 'json' };
+import snowy from '../serveur/scenarios/neige.json' with { type: 'json' };
+import { snowDepths } from './snow.ts';
 import { HOUR } from './sun.ts';
 import { CALM, cellOf, groundSpeed, headwind as against, parseOpenMeteo, weatherAt, type Weather, type WeatherSeries } from './weather.ts';
 
@@ -42,6 +44,11 @@ test('an Open-Meteo answer becomes a series', () => {
   const read = parseOpenMeteo(headwind, '45.7,4.9');
   assert.deepEqual([read.cell, read.start, read.hours.length], ['45.7,4.9', Date.parse('2026-12-18T00:00Z'), 72]);
   assert.deepEqual(read.hours[24 + 15], { temperature: 11.3, precipitation: 0.2, snowfall: 0, snowDepth: 0, cloudCover: 100, windSpeed: 20.9, windFrom: 201, gusts: 43.2, code: 51 });
+});
+test('a series says how much snow lies on the ground, hour by hour', () => {
+  const { hours } = parseOpenMeteo(snowy, '48.8,2.3'), depths = hours.map(hour => hour.snowDepth);
+  assert.deepEqual(depths, snowDepths(hours));
+  assert.ok(Math.max(...depths) > 0.1, String(Math.max(...depths)));
 });
 test('every recorded scenario is three whole days', () => {
   const folder = new URL('../serveur/scenarios/', import.meta.url), files = readdirSync(folder).filter(file => file.endsWith('.json'));

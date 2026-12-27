@@ -1,11 +1,14 @@
 import type { Line, Place } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
+import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
 import { texts } from './language.ts';
+import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
 import { openGame } from './pages/game.ts';
+import { createTrial } from './pages/plateau.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
-import { createScene, readData, type Moment, type View } from './scene/scene.ts';
+import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
 import { bindTouch } from './touch.ts';
 
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
@@ -24,7 +27,7 @@ function wander(line: Line): Director {
 const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
 
 /** Opens an engine and a scene, and keeps them drawing until the graphics card is lost. False when nothing can be drawn at all. */
-async function open(line: Line, director: Player, last: { moment?: Moment }): Promise<boolean> {
+async function open(line: Line, director: Player, last: { moment?: Moment | FreeMoment }): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
   canvas.hidden = true; // until everything is compiled
@@ -73,17 +76,22 @@ async function open(line: Line, director: Player, last: { moment?: Moment }): Pr
 
 /** A phone takes the graphics card back when the page sleeps: then everything opens again, where she is now. */
 async function play(line: Line, director: Player): Promise<void> {
-  const last: { moment?: Moment } = {};
+  const last: { moment?: Moment | FreeMoment } = {};
   while (await open(line, director, last)) { await visible(); await new Promise(done => setTimeout(done, 500)); }
 }
 
 say('scene.loading');
 try {
+  /** The measure, under the weather of one of the skies: `&ciel=pluie`, for the cost of what falls (choix de l'agent). */
+  const bench = (line: Line): Director => {
+    const measure = createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')), sky = SKIES[query.get('ciel') ?? ''];
+    return sky ? { ...measure, next: seconds => ({ ...measure.next(seconds), weather: sky.weather }) } : measure;
+  };
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
-  const page = query.get('page') ?? (location.hash === '#demo' ? 'demo' : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
+  const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
   const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
   if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

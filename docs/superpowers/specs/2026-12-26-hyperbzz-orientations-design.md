@@ -455,6 +455,20 @@ Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur
 | Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
 | Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
 
+Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Particle system sur la carte graphique | Pluie et neige : 1 500 sprites au plus, dans une boîte qui suit l'objectif. Aucun appel de dessin quand rien ne tombe |
+| Velocity-aligned billboards | Chaque trait de pluie est couché le long de sa chute, vue par la caméra, vent compris |
+| Exponential fog | Brouillard : une extinction par mètre, la même pour toutes les couleurs, ajoutée à l'aerial perspective |
+| Colour grading by cloud cover | Au-dessus de 50 % de nuages, le ciel et la lumière vont vers un seul gris ; plus sombre sous l'orage |
+| Slow emissive pulse | Éclair : une montée de 0,8 s et une descente de 2,4 s, huit secondes au moins entre deux ; aucune si le système demande moins d'animations |
+| Snow accumulation mask | Neige au sol : les facettes tournées vers le haut blanchissent, les plus plates d'abord |
+| Palette lookup | Saison : un nombre par sommet ou par arbre dit ce qui pousse là, persistant, caduc ou herbe ; les feuillages caducs roussissent puis se dénudent, les conifères et la lavande gardent leur couleur |
+| Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
+| Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
+
 Techniques du mode combat (section 6.7). Les vidéos montrent l'effet, pas le code : la
 technique est une supposition de Claude. Toutes sont « à tester », par l'exploration E9.
 

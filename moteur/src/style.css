@@ -127,6 +127,37 @@ body[data-replay] > :not(canvas, #engine, #replay) { display: none !important; }
 #replay button { width: 100%; min-height: 3.25rem; border: var(--line); border-radius: 4px; background: var(--honey); font-size: 1.375rem; font-weight: 700; }
 #replay a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 
+/* The page of the skies: ten buttons over one place. */
+#skies { position: fixed; z-index: 1; inset: auto 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.4rem; box-sizing: border-box; max-width: 40rem; padding: 0.5rem var(--right) var(--bottom) var(--left); }
+#skies h1 { margin: 0; }
+#skies button { min-height: 2.75rem; padding: 0.2rem 0.3rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1rem/1.05 var(--labels); touch-action: manipulation; }
+#skies button[aria-pressed=true] { background: var(--honey); }
+#skies button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
+
+/* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
+body[data-free] > :not(canvas, #engine, #free, dialog) { display: none !important; }
+#free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
+#free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
+#free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
+#free button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+#free .home { background: var(--honey); }
+#free [role=group] { display: flex; margin-left: auto; }
+#free [role=group] button { border-radius: 0; }
+#free [role=group] button + button { border-left: 0; }
+#free button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+#free p { margin: 0; line-height: 1.25; }
+#free > div:first-child > p { flex-basis: 100%; }
+#free p:empty, #free .keys { display: none; }
+@media (hover: hover) and (pointer: fine) { #free .keys { display: block; } }
+#free a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+#free > div:has(~ .flown) { border-bottom: 0; }
+#free > .flown { padding-top: 0; border-bottom: 0; }
+#free > details { padding-top: 0; padding-bottom: 0; }
+#free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
+#stick { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #e6e1f166; }
+#stick i { position: absolute; inset: 0; margin: auto; width: 3rem; height: 3rem; box-sizing: border-box; border: var(--line); border-radius: 50%; background: var(--honey); }
+
 /* The strip of the demonstration, under the band: an hour that runs too fast has no place on the deck. */
 #demo div { box-sizing: border-box; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 0.6rem; padding: 0.35rem var(--right) 0.35rem var(--left); border-bottom: var(--line); font-variant-numeric: tabular-nums; }
 #demo time { font-size: 1.5rem; font-weight: 700; }
@@ -172,6 +203,9 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 /* The row of the buttons takes the weather link, which was on the sheet. */
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; left: var(--left); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav a { position: static; display: flex; margin-right: auto; padding: 0; border: 0; background: none; }
+
+/* A third button in the row: the weather link stands on two lines. */
+body[data-view=tunnel]:has(nav #plateau:not([hidden])) :is(nav, .sheet:not(.panel)) a { width: 6.3rem; white-space: normal; line-height: 1.1; }
 
 .birth { margin-top: auto; }
 .birth label { display: block; margin-top: 0.6rem; font-weight: 700; }

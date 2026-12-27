@@ -1,9 +1,10 @@
 // A tile, from what stands where to triangles. Pure: the Web Worker, the main thread and the tests call the same function.
 import { Box3, type Color, type Frustum } from 'three';
-import { tileKey, type Tile } from '../../../commun/tile.ts';
+import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
 import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Sphere, type Triple } from './ground.ts';
+import { topOf } from './top.ts';
 import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
 
 export type { InstanceData, Shape } from './crops.ts';
@@ -19,22 +20,31 @@ const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, on
 const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
 const LIGHT = 2500; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
+/** What stands on a tile: the same trees every time, in the picture and in its tops. */
+function standing(tile: Tile) {
+  const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
+  const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
+  roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
+  markBuildings(local.buildings, busy);
+  return { key, local, ground, solids, massing, sheet, rnd, ...stands(local, busy, rnd) };
+}
+
+/** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */
+export function buildTop(tile: Tile): Grid {
+  const { local, ground, trees, closed } = standing(tile);
+  return topOf(ground, local.buildings, [...trees, ...closed]);
+}
+
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
-  const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), cover = new Cover(), floors: (Color | undefined)[] = [undefined];
-  const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7)); // the same trees every time
+  const { key, local, ground, solids, massing, sheet, rnd, trees, closed } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', FAR_CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
-  const solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL), water = new Sheet('water', FAR_CELL);
-  roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
-  const paved = sheet.triangles;
-  markBuildings(local.buildings, busy);
-  const standing = stands(local, busy, rnd);
 
   if (level === 1) {
     const all = new Sheet('ground', SIDE);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
-    canopy(ground, local, standing.trees, all, true);
+    canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, OFF.beyond);
     return { key, level, meshes: (all.triangles > WHOLE ? all.recut(FAR_CELL) : all).meshes(), instances: [] };
   }
@@ -46,10 +56,10 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   buildings(ground, local.buildings, massing, OFF.far);
   const town = solids.triangles + paved > TOWN, farSheet = new Sheet('sheet', FAR_CELL);
   if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
-  canopy(ground, local, standing.trees, distant, false);
+  canopy(ground, local, trees, distant, false);
   return {
     key, level, meshes: [...near.recut(FAR_CELL, LIGHT).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
-    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...standing.trees, ...standing.closed], rnd)],
+    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd)],
   };
 }
 
