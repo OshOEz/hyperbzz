@@ -152,9 +152,10 @@ export class Sheet {
     });
   }
 }
-export function put(heap: Heap, x: number, y: number, z: number, c: Color): void {
+/** `habit`: what the season does to it, see trees.ts. 1 for all that is not a crown. */
+export function put(heap: Heap, x: number, y: number, z: number, c: Color, habit = 1): void {
   heap.position.push(x, y, z);
-  heap.color.push(Math.min(255, c.r * 255), Math.min(255, c.g * 255), Math.min(255, c.b * 255), 255);
+  heap.color.push(Math.min(255, c.r * 255), Math.min(255, c.g * 255), Math.min(255, c.b * 255), habit * 255);
 }
 
 /* ---------- colours ---------- */

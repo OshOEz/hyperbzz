@@ -280,7 +280,7 @@ test('the file of the server before this one is brought up to date, with a copy,
   assert.deepEqual([store.sheet(1, 1), store.samples(1).length, store.bee(2).flight.s], [sheet, 1, 900]);
   store.close();
   const raw = new DatabaseSync(file);
-  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: 4 });
+  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: VERSIONS.length });
   raw.close();
 });
 

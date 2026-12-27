@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu une fois ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -104,20 +104,20 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 **Le budget** (450 000 triangles, 150 appels de dessin) tient sur les six derniers kilomètres (pas dans les villes : « La ligne entière », plus bas), sur tous les écrans essayés, même pendant un changement de
 niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
 (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont découpés en cellules de 62,5 m au lieu
-de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
+de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées, avec la pluie du lot 11 et les carreaux du plateau :
 
 | Écran | Avant | Maintenant |
 |---|---|---|
-| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120, même cadrage |
-| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 |
-| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
-| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 396 149 et 123, même cadrage |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 447 527 et 147 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 447 527 et 147 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 447 527 et 147, même cadrage |
 
 **À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un carreau
 passe en moyenne de 291 à 419 objets ; le plus chargé, `938_6308`, de 422 à 664 ; la plus forte hausse est celle de `938_6309`, de 243 à 585. Ils
 sont créés d'un coup, dans une seule image : environ 3 ms de plus au pire, mesurées sous Node sur une machine chargée, pas sur un téléphone.
 
-Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur ce choix :
+Il reste 0,5 % de marge en triangles et trois appels de dessin dans les vues larges. OshOEz peut revenir sur ce choix :
 
 | Issue | Ce que ça coûte |
 |---|---|
@@ -401,10 +401,57 @@ Limites connues :
 - les combats ont leur place dans les moments, mais rien ne la remplit encore ;
 - une étape volée avant ce lot n'a que les heures de météo encore gardées (10 jours) : son « ciel rare » se juge sur moins d'heures ;
 - **tout premier jour rapide depuis Lyon montre le même relief**, à Crozes-Hermitage (km 76,6) : c'est le seul noté 10 dans ces
-  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2 ;
-- un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
+  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2.
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
+
+### La météo et la saison dans le décor
+
+Depuis le lot 11, le ciel, les arbres et le sol suivent la vraie météo et la vraie date : pluie, neige qui tombe, neige au sol, ciel
+couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La lavande reste violette, sous la neige aussi.
+
+- **Le voir** : `npm run dev`, puis `?page=ciels`, ou `#ciels` sur la page privée : un même lieu sous dix ciels, par boutons ;
+  `&depart=5880` le montre au bord du village. `npm run build && node outils/capture.mjs --page ciels` en fait une planche. Ces ciels
+  sont inventés, pas relevés.
+- **Mesurer sous la pluie** : `?page=mesure&ciel=pluie`, ou `orage`, `neige`, et les autres noms de `moteur/src/pages/ciels.ts`.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/snow.ts` | La neige au sol, heure par heure : ce qui tombe s'ajoute, la chaleur et la pluie l'enlèvent |
+| `moteur/src/scene/season.ts` | La table des feuillages, par jour et par altitude |
+| `moteur/src/scene/materials.test.ts`, `scene.test.ts` | Ce que les shaders donnent vraiment : la lavande violette chaque jour et sous la neige, les conifères, un arbre de près et de loin ; et la vraie scène, sans carte graphique |
+| `moteur/src/scene/precipitation.ts` | Pluie et neige, en particle system |
+| `moteur/src/scene/materials.ts`, `sky.ts` | Le reste : `setAir` lit la météo d'un instant, les matériaux et le ciel s'en servent |
+
+- **La neige au sol voyage avec la météo**, donc avec chaque relevé : un moment rejoué montre la sienne. **La base ne change pas** :
+  `snowDepth` y était déjà, à 0. Les relevés d'avant ce lot se lisent donc sans neige. Après la mise à jour, une prévision déjà gardée
+  reste sans neige jusqu'à sa relecture, trois heures au plus.
+- **Le budget** compte la pluie : 1 500 gouttes et flocons au plus, soit 3 000 triangles. Le pollen, qu'ils remplacent, en
+  faisait 1 000 ; et un appel de dessin de plus. Au pire des six derniers kilomètres : 447 527 triangles sur 450 000 et 147 appels sur
+  150. Sous un ciel clair, rien de plus n'est dessiné.
+- **En réunissant cette branche et l'allègement des villes** (`feat/villes`), la seconde arrivée doit compter la pluie dans
+  `moteur/src/build/views.ts` : `2 * DROPS` à la place des 1 000 du pollen, et 10 appels fixes au lieu de 9. Les vues les plus chargées des
+  villes arrivent alors à 150 appels sur 150 : plus aucune marge. Près de Valensole, les carreaux du plateau en ajoutent trois : à recompter
+  avec `node outils/budget.mjs`.
+- **La mesure, avant et après**, au même endroit (`?page=mesure&depart=4500`, 390 × 844, deux passages) : image médiane de 300 ms avant,
+  300 ms après sous un ciel clair, 317 ms sous l'orage ou la neige ; la plus longue passe de 450 à 467 ms. C'est un rendu logiciel, en
+  WebGL 2, où l'écart vaut un seul pas de 16,7 ms : un ordre de grandeur, pas une mesure, et pas la cadence d'un téléphone. **Les
+  seuils du lot 4 sous la pluie restent à vérifier sur l'iPhone**, avec `?page=mesure&ciel=orage`.
+
+Choix de l'agent, à corriger au besoin :
+
+- la fonte est celle du plan, sans réglage sur un vrai hiver : 0,1 cm par degré et par heure, 0,1 cm par millimètre de pluie ;
+- la neige est celle de la maille de l'abeille, sur tout ce qu'on voit : les montagnes au loin ne blanchissent pas d'elles-mêmes ;
+- le brouillard et l'orage d'une nouvelle heure arrivent en une vingtaine de secondes ; après une coupure ou au rejeu, tout de suite ;
+- un éclair est une lueur lente (0,8 s de montée, 2,4 s de descente), toutes les 8 à 20 secondes, et jamais si le système demande
+  moins d'animations ; la pluie et la neige, elles, tombent quand même ;
+- dans la vue tunnel, rien ne tombe : le tube l'abrite. Dans le paysage vu à travers le tube, il pleut dehors seulement ;
+- la construction du carreau dit de chaque arbre s'il est persistant ou caduc (`habitOf` dans `moteur/src/build/trees.ts`), le même de près
+  et de loin ; l'herbe pâlit seulement. Les arbres dénudés gardent leur volume, couleur de branches ;
+- deux fenêtres sur cinq s'allument au coucher du soleil, dans les trois carreaux complets seulement.
+
+Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
+compte de la vitesse de l'abeille.
 
 ### Les objets au bord du chemin et la Malle
 
@@ -480,9 +527,20 @@ Limites connues :
   - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
   - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
 
-**Ce que rien ne mesure** : la tenue et l'objet. D'après les fichiers, une tenue complète fait jusqu'à 10 meshes et 12 400 triangles, doublés par les
-ombres ; avec l'objet et son anneau, environ 23 appels de dessin et 28 000 triangles. Ils ne comptent ni dans le plafond des ombres préparées par image,
-ni dans la page de mesure, qui n'a ni objet ni tenue : `node outils/capture.mjs --webgpu` ne les voit pas non plus.
+**Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
+son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
+chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Au pire des six derniers kilomètres, sous la pluie, pour 150 appels et 450 000 triangles :
+
+| Ce qu'on voit | Téléphone droit | Téléphone couché, ordinateur |
+|---|---|---|
+| Sans objet ni tenue | 124 et 396 149 | 147 et 447 527 |
+| Un objet au bord du chemin, sans tenue | 113 et 353 686 | 148 et 397 799 |
+| Une tenue complète, sans objet | 144 et 420 949 | **167 et 472 327** |
+| Les deux | 133 et 378 486 | **168** et 422 599 |
+
+Un téléphone droit reste donc toujours dans le budget. En large, une tenue complète le dépasse sur 20 vues sur 121, une tous les 50 m ; avec un seul
+accessoire, aucune. Au village du plateau, sur ordinateur, 149 appels deviennent 169. **À décider par OshOEz** : rien n'a été relevé ni enlevé. La page de
+mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
@@ -525,9 +583,9 @@ Choix de l'agent, à corriger au besoin :
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
-village) : 297 120 triangles et 109 appels de dessin au plus au format téléphone, 357 658 et 148 sur ordinateur, pour un budget de 450 000 et
-150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, 18 dépassent les triangles au format téléphone (529 868 au pire, à l'est) et 2 les
-appels (168 au pire) ; sur ordinateur, 78 et 176 (644 316 et 227 au pire). Les images par seconde d'un vrai téléphone ne sont pas connues.
+village, la pluie comprise) : 299 120 triangles et 110 appels de dessin au plus au format téléphone, 359 658 et 149 sur ordinateur, pour un
+budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, 20 dépassent les triangles au format téléphone (531 868 au
+pire, à l'est) et 2 les appels (169 au pire) ; sur ordinateur, 81 et 187 (646 316 et 228 au pire). Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
@@ -717,7 +775,7 @@ La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, le lot 12 aussi, réuni à `dev`, et le lot 13 sur `feat/objets` : le relire, puis ouvrir la PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, les lots 11, 12 et 14 aussi, réunis à `dev`, et le lot 13 sur `feat/objets`, relu : ouvrir sa PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
 villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.

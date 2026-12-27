@@ -8,6 +8,7 @@ import { decodeFar, decodeTile, tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { FREELY, follow, frame, origin, rebase } from '../moteur/src/camera.ts';
 import { farIndex, strideAt } from '../moteur/src/scene/far.ts';
+import { DROPS } from '../moteur/src/scene/materials.ts';
 import { SHADOW } from '../moteur/src/scene/sky.ts';
 import { wantedTiles } from '../moteur/src/stream.ts';
 import { rowShapes } from '../moteur/src/build/crops.ts';
@@ -25,7 +26,7 @@ const builtOf = (key, level) => built.get(`${key}/${level}`) ?? built.set(`${key
 const available = new Set(Object.keys(index.tiles)), far = Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`)));
 const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape, detail) => shapes[shape][detail].getAttribute('position').count / 3;
 const LIFT = 0.09; // FREE_LIFT of moteur/src/scene/scene.ts
-const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 1000; // drawn in every view: her body and wings; dome, clouds, pollen
+const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, sleet
 
 /** What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. */
 function wanted(pose, width, height) {
@@ -33,7 +34,7 @@ function wanted(pose, width, height) {
   rebase(pose.x, pose.y); frame(camera, width, height); follow(camera, pose, 0, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0); camera.setViewOffset(width, height, 0, LIFT * height, width, height); camera.updateMatrixWorld();
   frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
-  const sum = { triangles: 2 * BEE + SKY, calls: 9 };
+  const sum = { triangles: 2 * BEE + SKY, calls: 10 };
   const draw = ([x, y, z, r], dx, dz, count, casts) => {
     ball.set(new Vector3(x + dx, y, z + dz), r);
     if (frustum.intersectsSphere(ball)) { sum.triangles += count; sum.calls++; }

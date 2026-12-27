@@ -1,5 +1,6 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
+//   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
@@ -12,6 +13,7 @@
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends. Before each picture
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
+// --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
@@ -587,6 +589,32 @@ if (options['perte-gpu']) {
     await page?.context().close();
   }
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
+} else if (options.page === 'ciels') {
+  const page = await open('telephone'), pictures = [], buttons = page.locator('#skies button'), names = await buttons.allInnerTexts();
+  for (const [i, name] of names.entries()) {
+    await page.evaluate((i) => document.querySelectorAll('#skies button')[i].click(), i); // Playwright's own click waits for a frame
+    await page.waitForTimeout(4000);
+    const picture = (await page.screenshot({ path: `${folder}ciels-${i + 1}.png`, timeout: 120_000 })).toString('base64');
+    if (await colours(page, picture) < 8) report(`ciels, ${name}: the picture is empty`);
+    if (await buttons.nth(i).getAttribute('aria-pressed') !== 'true') report(`ciels: « ${name} » does not say that it is chosen`);
+    pictures.push(picture);
+    console.log(`ciels-${i + 1}`, name);
+  }
+  if (names.length !== 10) report(`ciels: ${names.length} skies`);
+  const small = await page.evaluate(() => [...document.querySelectorAll('#skies button')].map((node) => node.getBoundingClientRect()).filter(({ width, height }) => Math.min(width, height) < 44).length);
+  if (small) report(`ciels: ${small} button(s) under 44 px`);
+  await checkShaders(page, 'ciels'); // rain, snow and lamps are compiled before the first picture
+  const sheet = await page.evaluate(async (pictures) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 5 * 390, height: 2 * 844 }), context = canvas.getContext('2d');
+    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % 5) * 390, Math.floor(i / 5) * 844, 390, 844); }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, pictures);
+  writeFileSync(`${folder}ciels.png`, Buffer.from(sheet, 'base64'));
+  await page.context().close();
+  const village = await open('telephone', { depart: 5880 }); // the windows of the night, from close by
+  await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
+  await village.waitForTimeout(4000);
+  await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('body').innerText();
