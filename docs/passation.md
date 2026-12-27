@@ -82,12 +82,24 @@ Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'hist
 ### Le réseau de routes
 
 Des routes vont relier les grandes villes à Valensole, fabriquées une à une sur la branche `feat/reseau`. La première est
-**Chartres → Paris** : 114,1 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
+**Chartres → Paris** : 114,3 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
 est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
 
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
-- `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les rivières
-  suivies et les lieux survolés, par leur clé dans la BD TOPO. Les règles sont en tête de `fabrique/route.py`.
+  Un nœud est écrit une fois, à la main, dans un commit : aucun outil ne le réécrit à partir d'un tracé.
+- `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les fils suivis,
+  les lieux survolés et les traversées de ville, par leur clé dans la BD TOPO. L'outil affiche le nom et la nature que donne l'IGN à
+  côté du nom déclaré. Les règles et les natures de fils acceptées sont en tête de `fabrique/route.py`.
+- **`make.py ligne` et `make.py carreaux` refusent une route qui ne passe pas ce contrôle.** Une seule exception, écrite avec sa
+  raison dans `OLDER` (`fabrique/route.py`) : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
+- **`chartres-paris` est encore refusée, pour un seul tronçon** : 2 050 m tout droit à partir du km 90,75, pour 2 000 permis. C'est
+  l'axe du Grand Canal, prolongé jusqu'au château de Versailles ; le fil lui-même est droit. À trancher par le mainteneur. D'ici là,
+  ni la ligne ni les carreaux de cette route ne se refabriquent, et `WAITING` (`fabrique/tests/test_route.py`) retient ce refus-là et
+  aucun autre.
+- La BD TOPO n'a pas de ligne pour une crête ni pour une vallée, seulement des points nommés : une route de montagne ne peut pas
+  encore les déclarer comme fils.
+- **Le cache de l'IGN** (`fabrique/bruts/`) n'a pas de date : une géométrie déjà téléchargée n'est jamais relue après une nouvelle
+  édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
 - `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
   la photographie.
 - **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,3 : aucun arbre n'y est connu, et le vol y suppose 20 m
@@ -300,6 +312,11 @@ ne les a pas tranchées.
 
 Les règles n'ont plus de question en attente : les trois boosts existent, tirés au hasard, et le vol
 libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reportées.
+
+### Le réseau de routes, avant la suite
+
+**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
+des tests vaut pour chaque ligne ; le total publié, 118,2 Mo pour deux lignes, n'a pas de limite, et `npm test` l'affiche.
 
 ### Les questions du plan et d'E10
 

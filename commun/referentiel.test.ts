@@ -1,6 +1,6 @@
 // The published data as the game reads it, on the real lines: every tile is there, light enough, and can be read.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pointAt, type Line, type Spot } from './line.ts';
@@ -45,3 +45,9 @@ for (const id of lines) {
     });
   });
 }
+
+// The limit above is for each line. What the whole network may weigh is not decided: the total is told, not judged.
+test('the weight of all the lines together', t => {
+  const bytes = ['carreaux', 'lointain'].flatMap(folder => readdirSync(join(DATA, folder)).map(file => statSync(join(DATA, folder, file)).size)).reduce((a, b) => a + b);
+  t.diagnostic(`${(bytes / 1e6).toFixed(1)} MB of tiles for ${lines.length} lines: ${lines.join(', ')}`);
+});
