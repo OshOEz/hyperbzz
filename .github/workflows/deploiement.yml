@@ -1,14 +1,15 @@
-# Deploys the game when dev reaches main; the only workflow of the repository. docs/exploitation.md, « Le déploiement par GitHub Actions ».
-# Never on a pull request: the repository is public, and the job holds the key of the deployment.
+# Builds the image of the game when dev reaches main, then has Coolify pull and run it; the only workflow of the repository.
+# docs/exploitation.md, « Mettre à jour avec GitHub Actions ». The server never builds: it hosts other sites.
+# Never on a pull request: the repository is public, and the jobs hold the keys of the registry and of the deployment.
 name: deploiement
 
+# No paths-ignore: Coolify deploys the head of main and asks for the image of that very commit, so each one needs its own.
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 
-# One deployment at a time, and a running one is never cut: it may be changing the database.
+# One release at a time, and a running one is never cut: Coolify ignores a start while another is queued.
 concurrency:
   group: deploiement
   cancel-in-progress: false
@@ -16,12 +17,44 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  IMAGE: ghcr.io/oshoez/hyperbzz
+
 jobs:
+  image:
+    if: github.ref == 'refs/heads/main' # a manual run on another branch would move the tag main
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # TODO pin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3 # TODO pin
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3 # TODO pin
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The tags are written last, once every layer is there: a failed build leaves main where it was.
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6 # TODO pin
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:main
+          cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache
+          cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache,mode=max
+
   deploiement:
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # TODO pin
       - name: Deploy, and wait until the game is healthy
         run: bash .github/scripts/coolify-deploy.sh
         env:

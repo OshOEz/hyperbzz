@@ -1,0 +1,21 @@
+# What the platform (Coolify) reads to run the game: docs/exploitation.md, « Avec une plateforme à conteneurs (Coolify) ».
+# Nothing is built here: .github/workflows/deploiement.yml has pushed the image of each commit of main.
+# No text after « :? »: Coolify may take it for a default value, and a public pepper protects nothing.
+services:
+  hyperbzz:
+    image: ghcr.io/oshoez/hyperbzz:sha-${SOURCE_COMMIT:?} # the full SHA of the commit that Coolify checked out
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    environment:
+      HYPERBZZ_PEPPER: ${HYPERBZZ_PEPPER:?}
+      HYPERBZZ_ADMIN: ${HYPERBZZ_ADMIN:-}
+      HYPERBZZ_FRONT: ${HYPERBZZ_FRONT:-}
+    expose: ['8787'] # for the platform's proxy: nothing is published on the machine
+    volumes:
+      - donnees:/donnees
+
+volumes:
+  donnees: # the players' data: never created by a deployment, so a wrong name stops it instead of starting an empty game
+    external: true
+    name: ${HYPERBZZ_VOLUME:?}
