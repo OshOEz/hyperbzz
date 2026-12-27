@@ -5,19 +5,20 @@
 import { readFileSync } from 'node:fs';
 import { tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
-import { FREELY, follow, origin } from '../moteur/src/camera.ts';
+import { FREELY, origin } from '../moteur/src/camera.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
-import { OUTFIT, openViews, overBudget } from '../moteur/src/build/views.ts';
+import { OUTFIT, ZOOMS, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
 import { startOf } from '../moteur/src/free/free.ts';
 import { pilot, poseOf } from '../moteur/src/free/pilot.ts';
 
 const { tileOf, drawnFrom } = openViews('lyon-valensole');
 const LIFT = 0.09; // FREE_LIFT of moteur/src/scene/scene.ts
-const wanted = (pose, width, height) => drawnFrom(pose, [width, height], { extras: OUTFIT, aim: (camera) => {
-  follow(camera, pose, 0, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0);
+/** The heaviest view, from as near and as far as a zoom goes. */
+const wanted = (pose, width, height) => { const all = ZOOMS.map((by) => drawnFrom(pose, [width, height], { extras: OUTFIT, aim: (camera) => {
+  placed(pose, undefined, by, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0)(camera);
   camera.setViewOffset(width, height, 0, LIFT * height, width, height);
-} });
+} })); return { triangles: Math.max(...all.map((v) => v.triangles)), calls: Math.max(...all.map((v) => v.calls)) }; };
 
 const plateau = JSON.parse(readFileSync(new URL('../referentiel/lignes/lyon-valensole/plateau.json', import.meta.url), 'utf8')), west = plateau.x - 2500, south = plateau.y - 2500, keys = [];
 for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));

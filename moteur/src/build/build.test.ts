@@ -5,7 +5,7 @@ import { pointAt } from '../../../commun/line.ts';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import { openBee } from '../bee/bee.fake.ts';
-import { follow, poseAt, ALONG } from '../camera.ts';
+import { FARTHEST, origin, poseAt } from '../camera.ts';
 import { BUDGET } from '../budget.ts';
 import { createFind } from '../scene/find.ts';
 import { createTerrace } from '../scene/terrace.ts';
@@ -18,9 +18,9 @@ import { Ground, SIDE, Sheet, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
-import { EXTRAS, OUTFIT, TURNED, VIEWS, openViews, overBudget } from './views.ts';
+import { EXTRAS, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, overBudget, placed } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, swapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -258,13 +258,17 @@ const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
 // Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls; orchards and pines (km 217.81, 220.46, 231.39), heavier between two hundreds of metres than on them.
 // Km 232.756, and 234.211 to 234.214 while a level leaves: one metre and four of the line, that no even step finds.
 const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 223.6, 231.39, 231.4, 232.756, 232.8, 234.2, 234.211, 234.212, 234.214, 266, 300.5];
-test('the heaviest places of the line stay in budget, on a phone and on a desktop, also while a level takes the place of another', () => {
+test('the heaviest places of the line stay in budget, on a phone and on a desktop, as near and as far as a zoom goes, also while a level takes the place of another', () => {
   const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
 });
 test('and when the view is turned around her, where it is the heaviest', () => {
-  const over = [167.5, 169.05, 169.15, 169.25, 169.35, 169.45, 185.3, 234.2].flatMap(km => TURNED.map((aim, turn) => { const pose = poseAt(line, km * 1000); return { km, turn, ...drawnFrom(pose, VIEWS.desktop[0], { held: swapping(km * 1000, 100) ?? undefined, aim: camera => follow(camera, pose, 0, ALONG, undefined, aim) }) }; })).filter(overBudget);
+  const over = [167.5, 169.05, 169.15, 169.25, 169.35, 169.45, 185.3, 187.5, 218.1, 234.2, 267.715, 302.8].flatMap(km => TURNED.map((aim, turn) => { const pose = poseAt(line, km * 1000); return { km, turn, ...drawnZoomed(pose, VIEWS.desktop[0], { held: swapping(km * 1000, 100) ?? undefined, aim }) }; })).filter(overBudget);
   assert.deepEqual(over, []);
+});
+test('the count looks from as near and as far as a zoom goes', () => {
+  const pose = poseAt(line, 185_300), metres = ZOOMS.map(by => { const camera = new PerspectiveCamera(60, 390 / 844); placed(pose, undefined, by)(camera); return Math.hypot(camera.position.x - pose.x + origin.x, camera.position.y - pose.z, camera.position.z - origin.y + pose.y); });
+  assert.deepEqual(metres.map(m => m.toFixed(1)), ['5.2', '2.6', FARTHEST.toFixed(1)]);
 });
 test('the count follows the light: a low sun, or the moon, draws more shadows than noon', () => {
   const count = (elevation: number) => drawnFrom(poseAt(line, 185_300), VIEWS.desktop[0], { suns: [{ elevation, azimuth: 92 }] }), whole = drawn(185_300, VIEWS.desktop[0]);

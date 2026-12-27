@@ -4,21 +4,21 @@ import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
-import { TURNED, VIEWS, openViews, overBudget } from '../moteur/src/build/views.ts';
-import { ALONG, follow, poseAt } from '../moteur/src/camera.ts';
+import { TURNED, VIEWS, ZOOMS, openViews, overBudget } from '../moteur/src/build/views.ts';
+import { poseAt } from '../moteur/src/camera.ts';
 
-const LEFT = { triangles: 9000, calls: 4 }; // with less than that left, every metre on both sides is counted too (choix de l'agent)
+const LEFT = { triangles: 9000, calls: 6 }; // with less than that left, every metre on both sides is counted too (choix de l'agent)
 const LINGERS = 100; // metres: a full tile stays that far, at most, after its level 1 is asked for (choix de l'agent)
 const SWAPS = 'while a level takes the place of another', SETTLED = 'settled';
 const SCREENS = Object.entries(VIEWS).flatMap(([format, screens]) => screens.map((size) => ({ screen: `${format} ${size.join(' × ')}`, size })));
 
-/** The heaviest views from `from` to `to`, in metres: one for each place, screen and moment. `turned`: the worst of those turned around her. */
-function countStretch({ id, from, to, step, turned }) {
-  const { line, drawnFrom, swapping } = openViews(id), views = [], aims = turned ? TURNED : [undefined], screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
+/** The heaviest views from `from` to `to`, in metres: one for each place, screen and moment. `turned`: the worst of those turned around her. Each from as near and as far as a zoom goes, or from `zooms`. */
+function countStretch({ id, from, to, step, turned, zooms }) {
+  const { line, drawnZoomed, swapping } = openViews(id), views = [], aims = turned ? TURNED : [undefined], screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
   const at = (s) => {
     const pose = poseAt(line, s), tile = tileKey(Math.floor(pose.x / 1000), Math.floor(pose.y / 1000)), left = swapping(s, LINGERS);
     return [[SETTLED], ...(left ? [[SWAPS, left]] : [])].flatMap(([when, held]) => screens.map(({ screen, size }) => {
-      const all = aims.map((aim) => drawnFrom(pose, size, { held, ...(aim && { aim: (camera) => follow(camera, pose, 0, ALONG, undefined, aim) }) }));
+      const all = aims.map((aim) => drawnZoomed(pose, size, { held, aim, zooms }));
       return { km: s / 1000, tile, screen, when, triangles: Math.max(...all.map((v) => v.triangles)), calls: Math.max(...all.map((v) => v.calls)) };
     }));
   };
@@ -34,9 +34,9 @@ function countStretch({ id, from, to, step, turned }) {
 }
 
 /** Counts a line from `from` to `to`, a place every `step` metres, and prints what it finds. The number of views over the budget. */
-export async function countLine({ id, from, to, step, turned = false }) {
+export async function countLine({ id, from, to, step, turned = false, zooms = ZOOMS }) {
   const LONG = Math.max(step, 2000), stretches = []; // metres for one worker at a time
-  for (let s = Math.ceil(from / step) * step; s <= to; s += Math.ceil(LONG / step) * step) stretches.push({ id, from: s, to: Math.min(to + 1e-6, s + Math.ceil(LONG / step) * step), step, turned });
+  for (let s = Math.ceil(from / step) * step; s <= to; s += Math.ceil(LONG / step) * step) stretches.push({ id, from: s, to: Math.min(to + 1e-6, s + Math.ceil(LONG / step) * step), step, turned, zooms });
   if (!stretches.length) throw new Error(`${id}: no view between metres ${from} and ${to}`);
   const views = [], hands = Math.max(1, Math.min(stretches.length, availableParallelism() - 2)), size = Math.ceil(stretches.length / hands);
   await Promise.all(Array.from({ length: hands }, (_, i) => stretches.slice(i * size, (i + 1) * size)).filter((mine) => mine.length).map((mine) => new Promise((done, fail) => {
@@ -61,7 +61,7 @@ export async function countLine({ id, from, to, step, turned = false }) {
 /** The last word, and the exit code. */
 export function conclude(wrong) {
   if (wrong) { console.error(`budget: ${wrong} place(s) over ${BUDGET.triangles} triangles or ${BUDGET.drawCalls} draw calls`); process.exitCode = 1; }
-  else console.log('budget: every view counted holds, at the heaviest hour, in the rain, with the tube, the terrace, an object by the road and a whole outfit');
+  else console.log('budget: every view counted holds, from as near and as far as a zoom goes, at the heaviest hour, in the rain, with the tube, the terrace, an object by the road and a whole outfit');
 }
 
 if (!isMainThread && workerData?.budget) for (const stretch of workerData.budget) parentPort.postMessage(countStretch(stretch));

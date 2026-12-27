@@ -5,7 +5,7 @@ import { gridConvergence, type Line } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
-import { createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose } from '../camera.ts';
+import { ALONG, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
 import { farAround, farBlocks, squareIndex, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
@@ -21,6 +21,16 @@ const BEE = 8100, SKY = 1280 + 7 * 80 * CLOUDS_SEEN + 2 * DROPS; // drawn in eve
 export const OUTFIT = { calls: 20, triangles: 24_800 }, EXTRAS = { calls: OUTFIT.calls + 10, triangles: OUTFIT.triangles + 9_910 };
 /** The view turned around her, wherever a drag may take it: twelve directions, as low as it goes, at the usual height, half way up and as high as it goes. */
 export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 12 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 12 / 0.0065, high); return orbit.aim!; }));
+/** What a zoom multiplies the usual distance by: the usual view, then as near and as far as it goes. */
+export const ZOOMS = [1, 0, 99];
+/** Places the view as the scene does: turned, and zoomed within its bounds. */
+export const placed = (pose: Pose, aim?: Aim, by = 1, stand: Stand = ALONG, over?: (place: Vector3) => number) => (camera: PerspectiveCamera): void => {
+  const orbit = createOrbit(camera, true);
+  orbit.zoom(by);
+  const { back } = orbit;
+  delete camera.userData.back; // at once
+  follow(camera, pose, 0, stand, over, aim, back);
+};
 export const overBudget = ({ triangles, calls }: { triangles: number; calls: number }): boolean => triangles > BUDGET.triangles || calls > BUDGET.drawCalls;
 type Sun = { elevation: number; azimuth: number };
 type Count = { triangles: number; calls: number; sun: Sun };
@@ -77,11 +87,16 @@ export function openViews(id: string) {
     const longest = lights.reduce((top, light) => (light.calls > top.calls ? light : top));
     return { triangles: sum.triangles + Math.max(...lights.map(light => light.triangles)), calls: sum.calls + longest.calls, sun: longest.sun };
   }
-  const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnFrom(poseAt(line, s), screen, { held });
+  /** The most triangles and the most calls, from there, wherever a zoom puts the view. */
+  const drawnZoomed = (pose: Pose, screen: number[], { held, aim, zooms = ZOOMS }: { held?: Wanted[]; aim?: Aim; zooms?: number[] } = {}) => {
+    const all = zooms.map(by => drawnFrom(pose, screen, { held, aim: placed(pose, aim, by) }));
+    return { triangles: Math.max(...all.map(v => v.triangles)), calls: Math.max(...all.map(v => v.calls)) };
+  };
+  const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnZoomed(poseAt(line, s), screen, { held });
   /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there, and the next one waits for that. Null when none changes. */
   function swapping(s: number, step: number): Wanted[] | null {
     const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
     return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
-  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping };
+  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, swapping };
 }
