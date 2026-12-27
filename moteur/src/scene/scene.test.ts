@@ -37,6 +37,7 @@ test('what falls is that of the moment and of the view', () => {
   show({ weather: wet }); assert.equal(falling(), 1);
   show({ weather: { ...wet, snowfall: 1 } }); assert.equal(falling(), 2);
   show({ weather: wet }, 0, 'tunnel'); assert.equal(falling(), 0);
+  scene.show({ t: T, weather: wet, pose: poseAt(line, line.length), hovers: false }, 'tunnel', 0); assert.equal(falling(), 1); // off the line there is no tube, whatever the view was
 });
 test('the leaves are those of the day and of the altitude she flies at', () => {
   for (const t of [Date.UTC(2026, 0, 15, 12), T, Date.UTC(2026, 10, 5, 12)]) {

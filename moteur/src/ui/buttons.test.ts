@@ -15,3 +15,14 @@ test('the logbook has its button in the tunnel view, and none where there is no 
   createButtons(fr, () => {});
   assert.ok(!demo.body.textContent.includes('Carnet'));
 });
+test('the plateau has its button in the tunnel view, once the game says that it is open', () => {
+  const { page } = fakePage(), called: string[] = [], { toggle, plateau } = createButtons(fr, () => {}, () => {}, () => { called.push('plateau'); });
+  const button = page.body.all('button').find(b => b.id === 'plateau')!;
+  assert.equal(button.hidden, true);
+  plateau(true); assert.equal(button.hidden, false);
+  button.click();
+  assert.deepEqual(called, ['plateau']);
+  toggle(); assert.equal(button.hidden, true); // the landscape
+  toggle(); assert.equal(button.hidden, false);
+  plateau(false); assert.equal(button.hidden, true);
+});

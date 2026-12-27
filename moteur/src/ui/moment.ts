@@ -4,15 +4,15 @@ import type { State } from '../../../commun/api.ts';
 import { pointAt, type Line } from '../../../commun/line.ts';
 import { DAY, HOUR, sunTimes } from '../../../commun/sun.ts';
 
-export type MomentAction = 'wake' | 'sheet' | 'glimmer' | 'vision' | 'sister' | 'sleep';
+export type MomentAction = 'wake' | 'sheet' | 'glimmer' | 'vision' | 'out' | 'sister' | 'sleep';
 
 /** She sleeps at night, and through the rest of a day that took all her energy. */
 const asleep = ({ now, sunrise, sunset, flight }: State): boolean => now < sunrise || now > sunset || (flight.landing === 'energy' && flight.wokenAt! >= sunrise);
 
 /** `sheet`: there is a stage sheet to read. `glimmer`: something shines beside the way. */
 export function momentAction(state: State, { sheet = false, glimmer = false } = {}): MomentAction {
-  const { phase } = state.flight;
-  if (phase === 'arrived') return 'sister';
+  const { plateau, flight: { phase } } = state;
+  if (phase === 'arrived') return plateau && plateau.outAt !== null ? 'sister' : 'out'; // the first way out is the hive's
   if (phase === 'flying') return glimmer ? 'glimmer' : 'vision';
   return !asleep(state) ? 'wake' : sheet ? 'sheet' : 'sleep';
 }

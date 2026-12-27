@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, pas encore relu ni montré (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -23,9 +23,9 @@ Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et
 `outils/check.mjs`. Depuis le lot 9, sa page est **le jeu**, et il lui faut le serveur (« Le matin et l'arrivée », plus bas).
 Sans serveur, `npm ci`, puis `npm run dev`, et l'une de ces adresses : `?page=mesure` ouvre la page de mesure, et
 `?page=mesure&km=120` l'ouvre au kilomètre 120 ; son curseur va ensuite partout, de Lyon à Valensole. `?page=demo` ouvre la
-démonstration, `?depart=3600` l'abeille en vol sur les 6 derniers kilomètres, 3 600 m plus loin. `?moteur=webgl` force le repli.
+démonstration, `?page=plateau` le vol libre, `?depart=3600` l'abeille en vol sur les 6 derniers kilomètres, 3 600 m plus loin. `?moteur=webgl` force le repli.
 Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
-sans adresse particulière ; elle porte maintenant 1 207 fichiers de paysage, plus que les 511 d'une page hébergée. Vérifié
+sans adresse particulière ; elle porte maintenant 1 220 carreaux et reliefs, plus que les 511 d'une page hébergée. Vérifié
 sous Chromium sans écran, en WebGL 2, et en WebGPU logiciel par `node outils/capture.mjs --webgpu`.
 
 ### La mesure du moteur
@@ -104,20 +104,20 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 **Le budget** (450 000 triangles, 150 appels de dessin) tient sur les six derniers kilomètres (pas dans les villes : « La ligne entière », plus bas), sur tous les écrans essayés, même pendant un changement de
 niveau. Avant, un téléphone couché le dépassait : il voyait jusqu'à 99° de large, et le test ne regardait pas cette vue. Deux changements
 (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont découpés en cellules de 62,5 m au lieu
-de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées :
+de 125 m. Valeurs les plus hautes sur les six kilomètres, calculées, avec la pluie du lot 11 et les carreaux du plateau :
 
 | Écran | Avant | Maintenant |
 |---|---|---|
-| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120, même cadrage |
-| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 |
-| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 |
-| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144, même cadrage |
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 396 149 et 123, même cadrage |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 447 527 et 147 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 447 527 et 147 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 447 527 et 147, même cadrage |
 
 **À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un carreau
 passe en moyenne de 291 à 419 objets ; le plus chargé, `938_6308`, de 422 à 664 ; la plus forte hausse est celle de `938_6309`, de 243 à 585. Ils
 sont créés d'un coup, dans une seule image : environ 3 ms de plus au pire, mesurées sous Node sur une machine chargée, pas sur un téléphone.
 
-Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur ce choix :
+Il reste 0,5 % de marge en triangles et trois appels de dessin dans les vues larges. OshOEz peut revenir sur ce choix :
 
 | Issue | Ce que ça coûte |
 |---|---|
@@ -127,7 +127,7 @@ Il reste 1 % de marge en triangles dans les vues larges. OshOEz peut revenir sur
 
 ### La ligne entière
 
-Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là, avec 179 carrés de relief lointain : 88 Mo de JSON,
+Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là (le lot 14 en ajoute 13, autour de Valensole), avec 179 carrés de relief lointain : 88 Mo de JSON,
 fabriqués le 2026-12-26 en 3 h 54, avec une seule erreur du service (HTTP 502). `python3 fabrique/make.py carreaux
 lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et quatre corrections faites à la
 main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
@@ -310,7 +310,7 @@ Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau de
 ### Le matin et l'arrivée
 
 Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au départ d'une sœur. Un seul bouton dit la chose à
-faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape ou Faire partir une sœur.
+faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
 
 - **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
 - **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
@@ -333,7 +333,7 @@ Choix de l'agent, à corriger au besoin :
 - le premier matin compte comme les autres (règles, section 5.1) : `waitsSince`, donné par le serveur, dit depuis quand elle attend,
   et les tasses, la durée et les kilomètres perdus en viennent. Née en plein jour, elle ne perd rien d'affiché la première heure ;
 - les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
-- à l'arrivée, elle vole sur place, sans terrasse : la fête vient avec le lot 14 ;
+- à l'arrivée, elle vole sur place, sans terrasse. Il n'y a pas de fête : le lot 14 n'apporte que la Sortie ;
 - le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
 - si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
 
@@ -356,7 +356,7 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
   arrêtée, en WebGL 2 et en rendu logiciel.
 - **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
   ruchées le montrent.
-- **La base passe en version 2** : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
+- **La base passe en version 2** (3 depuis le lot 14) : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
 
 | Fichier | Ce qu'il fait |
 |---|---|
@@ -417,12 +417,16 @@ couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La
   `snowDepth` y était déjà, à 0. Les relevés d'avant ce lot se lisent donc sans neige. Après la mise à jour, une prévision déjà gardée
   reste sans neige jusqu'à sa relecture, trois heures au plus.
 - **Le budget** compte la pluie : 1 500 gouttes et flocons au plus, soit 3 000 triangles. Le pollen, qu'ils remplacent, en
-  faisait 1 000. Il reste donc 0,5 % de marge en triangles dans les vues larges des six derniers kilomètres, au lieu de 1 %.
-  Sous un ciel clair, rien de plus n'est dessiné.
+  faisait 1 000 ; et un appel de dessin de plus. Au pire des six derniers kilomètres : 447 527 triangles sur 450 000 et 147 appels sur
+  150. Sous un ciel clair, rien de plus n'est dessiné.
+- **En réunissant cette branche et l'allègement des villes** (`feat/villes`), la seconde arrivée doit compter la pluie dans
+  `moteur/src/build/views.ts` : `2 * DROPS` à la place des 1 000 du pollen, et 10 appels fixes au lieu de 9. Les vues les plus chargées des
+  villes arrivent alors à 150 appels sur 150 : plus aucune marge. Près de Valensole, les carreaux du plateau en ajoutent trois : à recompter
+  avec `node outils/budget.mjs`.
 - **La mesure, avant et après**, au même endroit (`?page=mesure&depart=4500`, 390 × 844, deux passages) : image médiane de 300 ms avant,
   300 ms après sous un ciel clair, 317 ms sous l'orage ou la neige ; la plus longue passe de 450 à 467 ms. C'est un rendu logiciel, en
-  WebGL 2, où l'écart vaut un seul pas de 16,7 ms : un ordre de grandeur, pas une mesure, et pas la cadence d'un téléphone. **Les seuils du lot 4 sous la pluie restent à vérifier
-  sur l'iPhone**, avec `?page=mesure&ciel=orage`.
+  WebGL 2, où l'écart vaut un seul pas de 16,7 ms : un ordre de grandeur, pas une mesure, et pas la cadence d'un téléphone. **Les
+  seuils du lot 4 sous la pluie restent à vérifier sur l'iPhone**, avec `?page=mesure&ciel=orage`.
 
 Choix de l'agent, à corriger au besoin :
 
@@ -438,6 +442,72 @@ Choix de l'agent, à corriger au besoin :
 
 Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
 compte de la vitesse de l'abeille.
+
+### Le vol libre au plateau
+
+Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.
+
+- **L'essayer tout de suite** : `npm run dev`, puis `?page=plateau`. Ni arrivée ni beau temps à attendre, trois façons de voler, et par façon
+  le temps volé et le nombre de touchers.
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie refusée, la Sortie, le vol de nuit, un
+  vol par façon avec de vrais touchers, et un demi-tour au bord.
+- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », ou pourquoi elle attend, avec les vraies valeurs : « Dehors, 5 °C. Elle
+  attend une éclaircie. » Le serveur décide (`POST /api/out`, 409 si elle attend) et retient l'heure de la première Sortie :
+  colonne `out_at` de l'abeille, **base en version 3**. La page ne demande plus rien ensuite : les sœurs suivantes volent, et leur `out_at` reste
+  vide. **Seule la première Sortie de la ruchée attend.** Dès qu'une sœur est sortie, le bouton « Plateau »
+  ouvre le vol à toute heure et par tous les temps, pour de bon : pendant qu'une autre voyage, et après son arrivée.
+- **Un ciel inconnu ne laisse pas sortir** : si le service météo ne répond pas et que la prévision gardée est finie, la première Sortie
+  attend, et la page ne propose rien. Le voyage, lui, continue par temps calme, comme avant.
+- **Rien du vol n'est envoyé** : pendant un vol, le serveur n'a reçu que la lecture habituelle de l'état.
+- **Changer de pilotage** : `FREE.scheme` dans `free/settings.ts`. Les trois boutons le remplacent pour ce téléphone, le temps que l'essai tranche.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/plateau.ts` | La forme de `plateau.json`, et ce qui la retient dans le tube |
+| `fabrique/make.py plateau <ligne>` | Les 5 × 5 carreaux autour du bout de la ligne, et `plateau.json` |
+| `moteur/src/free/` | `settings` (les réglages), `pilot` (le vol, traduit d'E9), `controls` (les trois commandes), `free` (le tout, image par image) |
+| `moteur/src/build/top.ts` | La plus haute chose tous les 4 m : sol, toits, arbres. Les ponts n'y sont pas : elle peut les traverser |
+| `moteur/src/ui/free.ts`, `pages/plateau.ts` | Le bandeau et la manette ; la page d'essai |
+
+Choix de l'agent, à corriger au besoin :
+
+- **le vol attend les hauteurs des 25 carreaux** (« Le plateau se prépare… ») : un sol qui arriverait en retard la jetterait en l'air ;
+- le cap de départ de `plateau.json` part du nord géographique, comme toute la ligne ; la fabrique fait la conversion ;
+- elle repart toujours du bout de la ligne, et « Rentrer » ramène à la vue tunnel ;
+- la caméra du vol est droit derrière elle, celle d'E9 : celle de la ligne, de côté, sortirait son chemin d'un téléphone tenu droit ;
+- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée : sinon un hiver bloquerait les voyages ;
+- sur la page d'essai, le temps d'une façon de voler part du premier toucher : lire la page ne compte pas pour la première ;
+- la température affichée dans un refus ne montre jamais 10 °C : 9,8 °C s'écrit 9 ;
+- au bord, la page le dit : « Le bord du plateau : elle fait demi-tour. » ;
+- les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
+
+**Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
+village, la pluie comprise) : 299 120 triangles et 110 appels de dessin au plus au format téléphone, 359 658 et 149 sur ordinateur, pour un
+budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, 20 dépassent les triangles au format téléphone (531 868 au
+pire, à l'est) et 2 les appels (169 au pire) ; sur ordinateur, 81 et 187 (646 316 et 228 au pire). Les images par seconde d'un vrai téléphone ne sont pas connues.
+
+**Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
+première Sortie attend un temps volable ». Deux lectures, sans recommandation :
+
+- **celle de la ruchée**, en place : le joueur attend une seule fois. Une sœur arrivée en décembre sort aussitôt, même sous la pluie : elle n'a
+  pas de belle journée à elle ;
+- **celle de chaque abeille** : chacune attend son beau jour, et l'arrivée garde son suspense. Le plateau, déjà ouvert, peut se refermer tout
+  un hiver à l'arrivée d'une sœur. Les sœurs qui volent déjà n'ont pas d'heure de sortie dans la base : si ce choix vient plus tard, elles
+  seraient retenues à nouveau, jusqu'à leur beau jour.
+
+**À confirmer aussi : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Avec le bouton, l'hiver ne bloque pas les voyages ;
+sans lui, le joueur attend l'éclaircie avant de relancer une abeille.
+
+**Point ouvert, à trancher par OshOEz : les rafales et l'orage.** La règle de la Sortie (section 10.1 : jour, 10 °C, sans pluie, moins de
+24 km/h de vent) ne regarde ni les rafales ni le code du temps : un orage annoncé avec 0 mm de pluie laisse sortir. Trois options, sans
+recommandation :
+
+- **garder la règle** : rien à faire ; elle peut sortir sous un ciel « orage », ou avec 23 km/h de vent et 60 km/h de rafales ;
+- **ajouter l'orage** : une condition dans `commun/plateau.ts`, un mot dans les deux traductions, un test. Quelques sorties de moins l'été ;
+- **ajouter les rafales** : la même chose, plus un seuil à choisir, qu'aucune source du projet ne donne : E5 ne parle que du vent moyen. En pays
+  de mistral, l'attente s'allonge.
+
+Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
 
 ### Les essais
 
@@ -584,7 +654,8 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
-0. regarder la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
+0. **l'essai 4, première moitié** : `?page=plateau` sur son téléphone, trois minutes par façon de voler. Laquelle garde-t-il ? A-t-il pu raser un
+   rang de lavande et revenir sur un toit ? Regarder aussi la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
    « Tube ». La bascule doit tenir en une seconde ;
 1. refaire la mesure du moteur (page à republier par l'agent), téléphone droit du début à la fin, et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
@@ -674,6 +745,9 @@ qu'aucune réponse ne vient.
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
+| 25 | La première Sortie attend-elle aussi la fin d'un orage, ou de fortes rafales ? | Aucune : trois options et leur coût | « Le vol libre au plateau », plus haut |
+| 26 | La première Sortie qui attend le beau temps est-elle celle de la ruchée, ou celle de chaque abeille ? | Aucune : celle de la ruchée est en place, choix de l'agent principal à confirmer. « Chaque abeille » retiendrait à nouveau les sœurs qui volent déjà | « Le vol libre au plateau », plus haut |
+| 27 | Une sœur peut-elle partir avant que la première soit sortie du tube ? | Aucune : oui, aujourd'hui, choix de l'agent à confirmer | « Le vol libre au plateau », plus haut |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 
 ### Elles attendent les extensions
@@ -729,7 +803,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
 - **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
-  les commandes de vol sont au lot 14 du plan, d'après E9.
+  les commandes de vol, au lot 14, viennent d'E9 et n'ont jamais été tenues en main.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
   dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
 - **Le moteur au fil du vol** (lot 4) : ni l'effet du shader warm-up sur un téléphone, ni son passage en WebGPU, ni la
@@ -738,7 +812,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
 - **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
   lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
-- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9, 12 et 14, et code du lot 10, faits. Les coûts d'hébergement sont un ordre de
   grandeur.
 - **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue

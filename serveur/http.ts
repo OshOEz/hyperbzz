@@ -132,6 +132,10 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
       const { sent, state } = await world.sister(hive);
       return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
+    ['POST /api/out', async request => {
+      const { out, state } = await world.out(player(request).hive);
+      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
+    }],
   ]);
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);

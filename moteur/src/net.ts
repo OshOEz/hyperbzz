@@ -92,6 +92,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     refresh,
     wake: once('POST', 'wake'),
     sister: once('POST', 'sister'),
+    out: once('POST', 'out'),
     /** The player is back, or the network is: reads at once, unless it has just been done. */
     look(): void { if (!hidden() && (failures || (hive !== 'none' && Date.now() - receivedAt > SOON))) refresh(); },
     async open(secret: string): Promise<string | null> {
