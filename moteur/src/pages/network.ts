@@ -103,7 +103,6 @@ export function createCoverage(words: Words, { network, france }: Ground, read: 
     card.hidden = true; mark(null); atlas.redraw();
     (opener && opener !== document.body ? opener : items.get(last!)!.button).focus({ preventScroll: true });
   }
-  view.addEventListener('keydown', event => { if (event.key === 'Escape' && !card.hidden) close(); });
 
   function tell({ lines: known, tiles, far, bytes, limit }: Coverage): void {
     words.facts(facts, [[say('tiles'), figure(tiles)], [say('far'), figure(far)], [say('weight'), say('weightOf', { weight: weight(bytes), limit: weight(limit) })]]);
@@ -123,6 +122,7 @@ export function createCoverage(words: Words, { network, france }: Ground, read: 
 
   return {
     view, show() {},
+    escape(): void { if (!card.hidden) close(); },
     /** Somebody looks at it: the tiles are asked for, once. */
     async opened(): Promise<void> {
       if (told || asking) return;

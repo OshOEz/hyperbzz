@@ -11,8 +11,8 @@ import { createHealth, signsOf } from './health.ts';
 import { createCoverage } from './network.ts';
 import { createWords } from './words.ts';
 
-/** `opened`: its tab was just chosen. */
-type View = { view: HTMLElement; show(report: AdminReport): void; opened?(): void };
+/** `opened`: its tab was just chosen. `escape`: the key was pressed while it is seen. */
+type View = { view: HTMLElement; show(report: AdminReport): void; opened?(): void; escape?(): void };
 /** The views, by their address. */
 const VIEWS = [['abeilles', 'bees'], ['cartographie', 'coverage'], ['serveur', 'server']] as const;
 
@@ -57,10 +57,12 @@ export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: A
   }
 
   let turnTo: () => void = () => {}, tabsOf: HTMLElement | null = null; // not a `nav`: style.css pins those of the game to a corner
+  let escape: () => void = () => {};
   addEventListener('hashchange', () => turnTo());
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') escape(); }); // not on a view: a finger on a map gives the focus back to the page
 
   function askKey(): void {
-    turn++; clearTimeout(timer); show = null; turnTo = () => {}; news.textContent = '';
+    turn++; clearTimeout(timer); show = null; turnTo = escape = () => {}; news.textContent = '';
     tabsOf?.remove(); content.replaceChildren();
     const form = make(content, 'form'), label = make(form, 'label', say('key')), input = label.appendChild(document.createElement('input')), go = make(form, 'button', say('signIn'), 'go'), error = make(form, 'p');
     Object.assign(input, { type: 'password', required: true, autocomplete: 'current-password' });
@@ -86,14 +88,15 @@ export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: A
     };
     nav.setAttribute('role', 'navigation'); nav.ariaLabel = say('tabs');
     const tabs = VIEWS.map(([address, name]) => {
-      const link = make(nav, 'a', say(`tab.${name}`)), { view, opened } = views[name];
+      const link = make(nav, 'a', say(`tab.${name}`)), { view, opened, escape } = views[name];
       link.href = `#${address}`; view.ariaLabel = say(`tab.${name}`); view.setAttribute('role', 'region');
       content.append(view);
-      return { address, link, view, opened };
+      return { address, link, view, opened, escape };
     });
     turnTo = () => {
       const now = tabs.find(({ address }) => location.hash === `#${address}`) ?? tabs[0];
       for (const tab of tabs) { tab.view.hidden = tab !== now; tab.link.setAttribute('aria-current', tab === now ? 'page' : 'false'); }
+      escape = () => now.escape?.();
       now.opened?.();
     };
     turnTo();

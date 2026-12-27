@@ -62,10 +62,10 @@ test('the squares are where the line is', () => {
   assert.ok(Math.hypot(lon - x, lat - y) < 0.01);
 });
 test('a route touched in the list opens its card, Escape closes it', () => {
-  const { view, roads } = setup(), [card] = view.all('section').filter(({ className }) => className === 'card'), button = roads()[1].all('button')[0];
+  const { made, view, roads } = setup(), [card] = view.all('section').filter(({ className }) => className === 'card'), button = roads()[1].all('button')[0];
   button.focus(); button.click();
   assert.ok(!card.hidden && card.textContent.includes(network.routes[1].name) && card.textContent.includes('Paris → Sens'));
-  view.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  made.escape();
   assert.equal(card.hidden, true);
 });
 test('no two names of the map are written one over the other, and each reads with its own dot', () => {

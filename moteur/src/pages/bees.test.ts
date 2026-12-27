@@ -32,7 +32,7 @@ function setup(bees = flock, from = ground) {
   made.show(report(bees));
   const view = made.view as unknown as FakeNode, all = (tag: string, name: string) => view.all(tag).filter(({ className }) => className.split(' ').includes(name));
   const rows = () => all('button', 'row'), card = () => all('section', 'card')[0];
-  return { page, asked, next, show: made.show, view, all, rows, card, counter: (key: string) => all('button', 'counter').find(one => one.textContent.endsWith(fr[`admin.filter.${key}` as keyof typeof fr]))!, press: (text: string) => view.all('button').find(one => one.textContent === text)!.click() };
+  return { page, asked, next, show: made.show, escape: made.escape, view, all, rows, card, counter: (key: string) => all('button', 'counter').find(one => one.textContent.endsWith(fr[`admin.filter.${key}` as keyof typeof fr]))!, press: (text: string) => view.all('button').find(one => one.textContent === text)!.click() };
 }
 
 test('a pseudo is found without its accents or its capitals', () => {
@@ -58,13 +58,13 @@ test('the search keeps what the counter chose, and says when nobody is left', ()
   assert.equal(rows().length, 0); assert.ok(view.textContent.includes(fr['admin.nobody']));
 });
 test('a row opens the card: it takes the focus, and gives it back when it closes', async () => {
-  const { rows, card, asked, page, view } = setup(), row = rows()[1];
+  const { rows, card, asked, page, view, escape } = setup(), row = rows()[1];
   assert.equal(card().hidden, true);
   row.focus(); row.click(); await settle();
   assert.deepEqual([card().hidden, asked, page.activeElement === card()], [false, [2], true]);
   assert.ok(card().textContent.includes('<b>Zoé</b>') && card().textContent.includes('Livron') === false && /km 40/.test(card().textContent));
   assert.equal(view.all('b').length, 0);
-  view.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  escape();
   assert.deepEqual([card().hidden, page.activeElement?.textContent], [true, rows()[1].textContent]);
 });
 test('the card stays open and is read again each minute; one that follows her keeps her in the middle', async () => {

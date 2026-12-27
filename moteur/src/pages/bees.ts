@@ -79,7 +79,6 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
   const side = make(body, 'section', '', 'side'), label = make(side, 'label', say('search')), field = label.appendChild(document.createElement('input')), shown = make(side, 'p', '', 'shown'), list = make(side, 'ul', '', 'rows'), capped = make(side, 'p', '', 'capped');
   field.type = 'search'; shown.setAttribute('role', 'status');
   field.addEventListener('input', update);
-  view.addEventListener('keydown', event => { if (event.key === 'Escape' && !card.hidden) close(); });
 
   const counters = (Object.keys(FILTERS) as Filter[]).map(key => {
     const button = make(strip, 'button', '', 'counter'), value = make(button, 'strong');
@@ -225,6 +224,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
 
   return {
     view,
+    escape(): void { if (!card.hidden) close(); },
     show(news: AdminReport): void {
       const first = !report;
       report = news; where.clear();
