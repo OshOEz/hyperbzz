@@ -161,6 +161,17 @@ test('a sheet and the logbook name the villages, or the communes away from them'
   assert.deepEqual(named(0, 50_000), ['Village 0', 'Village 2', 'wake Village 0', 'department 38', 'city Vienne', 'landed Village 2']);
   assert.deepEqual(named(33_333, 83_333), ['Vienne', 'Hameau', 'wake Vienne', 'landed Hameau']);
 });
+test('the first and last moments of a sheet have the names of its title, those between keep their commune', () => {
+  const villages = villagesEvery(line, 25_000), shown = (from: number, to: number) => {
+    const { samples } = flown({ from, hours: 2 });
+    samples.at(-1)!.s = to; samples[12].s = from + 25_000; // the middle one, at the very metre of a village too
+    return writeSheet(line, places, villages, 1, samples, [], () => []).moments.map(m => [m.slot, m.place]);
+  };
+  const inn = shown(0, 50_000), wild = shown(33_333, 83_333);
+  assert.deepEqual([inn[0], inn.at(-1)], [['wake', 'Village 0'], ['landing', 'Village 2']]);
+  assert.deepEqual([wild[0], wild.at(-1)], [['wake', 'Vienne'], ['landing', 'Hameau']]);
+  assert.deepEqual(inn.find(([slot]) => slot === 'middle'), ['middle', 'Vienne']);
+});
 test('a town is not told at the village where she takes off above it', () => {
   const here = [{ id: 'here', s: 25_100, name: 'Here', place: 'Here' }];
   assert.deepEqual(told(writeLog(places, here, journey(flown({ from: 25_100, hours: 1, landed: false })), NOON)), ['wake Here']);

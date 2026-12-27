@@ -41,7 +41,7 @@ test('the time away is not time played', () => {
 test('three empty draws, then an object', () => {
   assert.equal(draw({ ...due, empty: 3 }, T1, 0, () => 0.99).drawn, 'object');
   assert.equal(draw({ ...due, empty: 2 }, T1, 0, () => 0.99).drawn, 'nothing');
-  assert.equal(draw({ ...due, empty: 3 }, T1, 0, () => 0.99).state.empty, 0);
+  assert.deepEqual([draw({ ...due, empty: 3 }, T1, 0, () => 0.99).state.empty, draw({ ...due, empty: 1 }, T1, 0, () => 0.99).state.empty], [0, 2]);
 });
 test('an object one time in three, as before, and nothing else', () => {
   const kinds = Array.from({ length: 300 }, (_, i) => draw(due, T1, 0, () => (i + 0.5) / 300).drawn);

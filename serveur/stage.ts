@@ -32,7 +32,8 @@ export function writeSheet(line: Line, places: Place[], villages: Village[], sta
   return {
     title: { stage, from: nameAt(places, villages, first.s), to: nameAt(places, villages, last.s) },
     km, hours, wokenAt: first.t, average: km / hours, max: Math.max(...samples.map(x => x.speed)), wind: pushed / (last.t - first.t), finds,
-    moments: chooseMoments({ line, samples, places, finds: finds.map(noted), fights: [], past }),
+    moments: chooseMoments({ line, samples, places, finds: finds.map(noted), fights: [], past })
+      .map(m => (m.slot === 'wake' || m.slot === 'landing' ? { ...m, place: nameAt(places, villages, m.s) } : m)), // as in the title
   };
 }
 
