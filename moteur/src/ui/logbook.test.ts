@@ -15,6 +15,7 @@ const rest = (t: number, days: number) => line('rest', t, { name: null, sample: 
 test('each line is a sentence, in both languages', () => {
   assert.deepEqual([line('wake'), line('wake', T, { stage: 2 }), line('department', T, { name: '26' }), line('city'), line('sky'), line('record'), line('landed'), line('arrived'), rest(T, 1), rest(T, 2)].map(x => lineWords(fr, x)), [
     'L’Envol : Orange', 'Le Réveil : Orange', 'Nouveau département : Drôme', 'Elle survole Orange', 'Le ciel change : orage', 'Record de vitesse : 52 km/h', 'Elle se pose : Orange', 'Elle arrive : Orange', 'Un jour de repos', '2 jours de repos']);
+  assert.deepEqual([fr, en].map(texts => lineWords(texts, line('find', T, { name: 'acc-bob' }))), ['Elle trouve : Bob', 'She finds: Bucket hat']);
   for (const kind of ['wake', 'city', 'sky', 'record', 'landed', 'arrived'] as const) assert.ok(lineWords(en, line(kind)));
   assert.equal(lineWords(fr, line('wake', T, { name: null })), 'L’Envol'); // no commune there
 });

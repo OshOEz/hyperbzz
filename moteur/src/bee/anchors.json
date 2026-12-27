@@ -1,0 +1,41 @@
+{
+  "anchors": {
+    "head": {"bone": "head", "middle": 0.2, "ray": {"from": [0, 1, 0], "to": [0, -1, 0]}},
+    "face": {"bone": "head", "ray": {"from": [0, 0.2, 1], "to": [0, 0, -1]}},
+    "neck": {"bone": "torso", "middle": 0.03},
+    "torso": {"bone": "torso", "middle": -0.02},
+    "back": {"bone": "torso", "ray": {"from": [0, -0.05, -1], "to": [0, 0, 1]}},
+    "handL": {"bone": "foreArmL", "tip": {"axis": 0, "way": 1}},
+    "handR": {"bone": "foreArmR", "tip": {"axis": 0, "way": -1}},
+    "footL": {"bone": "footL", "tip": {"axis": 1, "way": -1, "side": 1}, "rotation": [0, 0, 7]},
+    "footR": {"bone": "footR", "tip": {"axis": 1, "way": -1, "side": -1}, "rotation": [0, 0, -7], "mirror": true},
+    "underfoot": {"bone": "pelvis", "tip": {"axis": 1, "way": -1}}
+  },
+  "items": {
+    "acc-canotier": {"position": [0, -0.12, -0.05], "rotation": [-8, 0, 0], "scale": [1.05, 1.05, 1.05]},
+    "acc-casquette": {"position": [0, -0.39, 0.1], "rotation": [-10, 0, 0], "scale": [1.6, 1.6, 1.6]},
+    "acc-bob": {"position": [0, -0.35, 0], "rotation": [-10, 0, 0], "scale": [1.65, 1.65, 1.65]},
+    "acc-bonnet-pompon": {"position": [0, -0.4, 0], "rotation": [-10, 0, 0], "scale": [1.25, 1.25, 1.25]},
+    "acc-couronne-miel": {"position": [0, -0.2, 0], "rotation": [-8, 0, 0], "scale": [0.9, 0.9, 0.9]},
+    "acc-casque-scooter": {"centred": true, "position": [0, -0.35, 0], "scale": [1.55, 1.55, 1.55]},
+    "acc-casque-velo": {"position": [0, -0.42, 0.05], "rotation": [-8, 0, 0], "scale": [1.5, 1.5, 1.5]},
+    "acc-masque-concombre": {"centred": true, "position": [0, 0.03, -0.05], "scale": [1, 1, 1]},
+    "acc-lunettes-aviateur": {"centred": true, "position": [0, 0.08, -0.45], "scale": [1.25, 1.25, 1.25]},
+    "acc-casque-audio": {"centred": true, "position": [0, -0.35, 0], "scale": [1.6, 1.6, 1.6]},
+    "acc-echarpe": {"centred": true, "position": [0, 0.02, 0.2], "rotation": [22, 0, 0], "scale": [1.55, 1.24, 1.3175]},
+    "acc-sac-a-dos": {"centred": true, "position": [0, 0, -0.2], "rotation": [0, 180, 0], "scale": [0.85, 0.85, 0.85]},
+    "acc-jetpack": {"centred": true, "position": [0, 0.12, -0.28], "rotation": [0, 180, 0], "scale": [1.1, 1.1, 1.1]},
+    "acc-ordinateur": {"position": [-0.1, 0.1, 0.3], "rotation": [0, 180, 0], "scale": [0.8, 0.8, 0.8]},
+    "acc-pot-miel": {"position": [0.12, 0, 0.33], "scale": [0.65, 0.65, 0.65]},
+    "acc-manette": {"centred": true, "position": [0.1, 0.1, 0.3], "rotation": [-35, 0, 0], "scale": [0.75, 0.75, 0.75]},
+    "acc-botte": {"position": [0, -0.03, -0.07], "rotation": [0, 90, 0], "scale": [1.12, 1.12, 1.12]},
+    "acc-basket-montante": {"position": [0, -0.03, 0], "rotation": [0, 90, 0], "scale": [0.92, 0.92, 1.15]},
+    "acc-chaussure-course": {"position": [0, -0.05, 0], "rotation": [0, 90, 0], "scale": [0.95, 1.045, 1.425]},
+    "acc-doudoune": {"centred": true, "position": [0, -0.29, 0.03], "scale": [1.2, 1.14, 1.56]},
+    "acc-skateboard": {"position": [0, -0.58, 0], "scale": [1.95, 1.95, 1.95]},
+    "acc-surf": {"position": [0, -0.39, 0], "scale": [2.7, 2.7, 2.7]},
+    "acc-beret": {"position": [0, -0.25, 0], "rotation": [-10, 0, 0], "scale": [1.35, 1.35, 1.35]},
+    "acc-baguette": {"centred": true, "position": [0.097, 0.265, 0.289], "rotation": [44.4, 10.1, 95.8], "scale": [1.5, 1.5, 1.5]},
+    "acc-bonnet-nuit": {"position": [0, -0.33, 0], "rotation": [-10, 0, 0], "scale": [1.4, 1.4, 1.4]}
+  }
+}
