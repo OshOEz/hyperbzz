@@ -452,7 +452,9 @@ Limites connues :
   - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
   - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
 
-Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
+En WebGPU logiciel, `node outils/capture.mjs --webgpu` passe avec ce lot, mais la page de mesure n'a ni objet ni tenue.
+
+Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
 ### Les essais
 
