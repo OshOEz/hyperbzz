@@ -4,7 +4,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import realLine from '../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realSpots from '../../referentiel/lignes/lyon-valensole/emplacements.json' with { type: 'json' };
 import type { Line, Spot } from '../../commun/line.ts';
-import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from './camera.ts';
+import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Aim, type Pose } from './camera.ts';
 import { U, setAir } from './scene/materials.ts';
 import { JULY } from './bench.ts';
 
@@ -54,12 +54,14 @@ function orbiting(calm = false) {
   const camera = new PerspectiveCamera(60, 390 / 844, 1, 90_000), at = pose(939_628, 6_309_076, 170), orbit = createOrbit(camera, calm);
   rebase(at.x, at.y);
   const bee = new Vector3(at.x - origin.x, at.z, origin.y - at.y), from = () => camera.position.clone().sub(bee);
-  const go = (seconds: number) => { for (let i = 0; i < Math.max(1, seconds * 60); i++) follow(camera, at, seconds && 1 / 60, ALONG, undefined, orbit.aim); camera.updateMatrixWorld(); };
+  const go = (seconds: number, usual?: Aim) => { for (let i = 0; i < Math.max(1, seconds * 60); i++) follow(camera, at, seconds && 1 / 60, ALONG, undefined, orbit.aim ?? usual); camera.updateMatrixWorld(); };
   go(0);
   const usual = from();
   /** Where a far thing straight ahead of her is on the screen, from left to right. */
   const ahead = () => bee.clone().add(new Vector3(0, 0, -5000).applyAxisAngle(new Vector3(0, 1, 0), yawOf(at))).project(camera).x;
-  return { orbit, go, from, ahead, gap: () => from().angleTo(usual) };
+  /** Is a place of the map in the picture, once the view that shows it has had `seconds` to come? */
+  const sees = (spot: { x: number; y: number; z: number }, seconds: number) => { go(seconds, aimAt(at, spot)); const { x, y, z } = new Vector3(spot.x - origin.x, spot.z, origin.y - spot.y).project(camera); return z < 1 && Math.abs(x) < 1 && Math.abs(y) < 1; };
+  return { orbit, go, sees, from, ahead, gap: () => from().angleTo(usual) };
 }
 test('a drag turns the view around her at once, the landscape goes with the finger, and it stays there', () => {
   const { orbit, go, from, ahead, gap } = orbiting(), before = ahead();
@@ -94,6 +96,18 @@ test('the way back is a cut for who asked for less motion, and nothing happens t
   const other = orbiting(), camera = new PerspectiveCamera(); camera.userData.aim = { turn: 1, tilt: 0 };
   createOrbit(camera, true).centre(true); assert.deepEqual(camera.userData.aim, { turn: 1, tilt: 0 }); // the trunk turns the view too
   other.orbit.centre(); other.go(1); assert.ok(other.gap() < 1e-6);
+});
+test('an object that can now be touched takes the view back, once: he may turn it again', () => {
+  for (const calm of [false, true]) {
+    const { orbit, ...view } = orbiting(calm), sees = () => view.sees({ x: 939_688, y: 6_308_956, z: 570 }, calm ? 1 / 60 : 4); // at once for who asked for less motion
+    orbit.shows(); view.sees({ x: 939_688, y: 6_308_956, z: 570 }, 4); assert.ok(sees());
+    orbit.drag(480, 0); assert.ok(!sees(), 'behind him');
+    orbit.shows('roof-1'); assert.equal(orbit.aim, undefined); assert.ok(sees(), 'it comes in reach');
+    orbit.drag(480, 0); orbit.shows('roof-1'); assert.ok(!sees(), 'the same one leaves him the view');
+    orbit.shows(); orbit.shows('roof-1'); assert.ok(sees(), 'the landscape opens on it again');
+    orbit.drag(480, 0); orbit.shows('tree-2'); assert.ok(sees(), 'another one');
+    orbit.drag(480, 0); orbit.shows(); assert.ok(!sees(), 'nothing waits');
+  }
 });
 
 test('no screen sees wider than a desktop, and the desktop and the upright phone keep their angle', () => {

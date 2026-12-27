@@ -267,7 +267,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
     terrace.show(pose, rest, cups, dt);
     if (freely = free) orbit.centre(true);
-    const aim = orbit.aim && !dressing ? orbit.aim : looks && waiting && !waiting.taken ? aimAt(pose, waiting.spot) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
+    orbit.shows(glow?.id); // she can touch it for less than a minute
+    const aim = orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     if (free) follow(camera, pose, dt, FREELY, buried); else follow(camera, pose, dt, ALONG, undefined, aim);
     const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }

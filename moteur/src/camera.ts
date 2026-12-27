@@ -42,9 +42,10 @@ export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number
 
 // Radians above her, and radians for a pixel of the drag: those of the first trials (E1). At 5.2 m from her the view touches nothing: the line passes 5.5 m over the highest thing within 10 m of it.
 const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
-/** The view that the player turns around her with a drag. It stays as he left it until it is centred. `calm`: he asked for less motion, so it comes back at once. */
+/** The view that the player turns around her with a drag. It stays as he left it until it is centred, or until something new has to be seen. `calm`: he asked for less motion, so it comes back at once. */
 export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
-  let held: Aim | undefined;
+  let held: Aim | undefined, shown: string | undefined;
+  const centre = (cut = calm): void => { if (held && cut) delete camera.userData.aim; held = undefined; };
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
@@ -55,7 +56,9 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
       at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(LOWEST - ALONG.tilt, tilt));
       held = { ...at };
     },
-    centre(cut = calm): void { if (held && cut) delete camera.userData.aim; held = undefined; },
+    centre,
+    /** At each picture, what the view has to show now, if anything: his view gives way when it changes, once, and he may turn it again. */
+    shows(what?: string): void { if (what && what !== shown) centre(); shown = what; },
   };
 }
 
