@@ -26,7 +26,7 @@ type Standing = BodyPose & { torso: Triple; head: Triple };
 const gust = (t: number, seed = 0) => (Math.sin(1.3 * t + seed) + Math.sin(2.9 * t + 2 * seed) * 0.6 + Math.sin(5.3 * t + 3 * seed) * 0.4) / 2;
 
 function flight(t: number, { speed, wind, roll, board }: Wish): Flying {
-  const pitch = mix(0.3, 1.15, speed) + 0.05 * Math.sin(1.7 * t);
+  const pitch = mix(0.3, 1.15, speed) + 0.05 * Math.sin(1.7 * t), stance = board ? 0.65 : 0; // on a board she stands three quarters on, her left foot ahead, and looks where she goes
   const shake = mix(0.05, 0.13, speed) + 0.08 * wind, rate = mix(4, 11, speed);
   // Drag pulls backwards, weight pulls down; both are brought into the leaning body's axes.
   const drag = mix(0.25, 1, speed), weight = mix(1, 0.35, speed);
@@ -37,16 +37,16 @@ function flight(t: number, { speed, wind, roll, board }: Wish): Flying {
     [side * (0.35 - 0.1 * speed) + 0.6 * wave(phase + 0.9), down + 1.3 * wave(phase + 0.9), back - 0.2],
   ];
   // On a board, her legs hold still under her and her soles stay flat on it. Otherwise the thighs stop before they reach the abdomen, the shins trail further.
-  const leg = (side: number, phase: number): Triple[] => board ? [[side * 0.22, -1, 0.3], [side * 0.14, -1, 0.26], [side * 0.1, 0.35, 1]] : [
+  const leg = (side: number, phase: number): Triple[] => board ? [[side * 0.22, -1, 0.3 + side * 0.5], [side * 0.14, -1, 0.26 + side * 0.3], [side * 0.1, 0.35, 1]] : [
     [side * 0.2, -1, Math.max(back * 0.5, -0.45) + wave(phase)],
     [side * 0.12, -1, Math.max(back, -0.6) - 0.35 + 1.4 * wave(phase + 0.9)],
     [side * 0.1, -0.75, 0.55 + 1.2 * wave(phase + 1.7)],
   ];
   return {
     height: 0.34 + 0.02 * Math.sin(2.1 * t),
-    tilt: turn(Y, roll * 0.5).multiply(turn(Z, -roll)).multiply(turn(X, pitch)),
+    tilt: turn(Y, roll * 0.5).multiply(turn(Z, -roll)).multiply(turn(Y, -stance)).multiply(turn(X, pitch)),
     torso: [0.06 * Math.sin(1.7 * t + 0.6), 0, 0.04 * wind * gust(t)],
-    head: [-0.62 * pitch, 0.35 * roll, 0.25 * roll],
+    head: [-0.62 * pitch, 0.35 * roll + stance, 0.25 * roll],
     // The abdomen trails too, but never folds down between the legs.
     tail: [[0.06 * wind * gust(t, 4), -0.25 * Math.cos(pitch) - Math.sin(pitch) + 0.06 * Math.sin(rate * 0.5 * t), Math.min(-0.55, 0.25 * Math.sin(pitch) - Math.cos(pitch))]],
     antennaL: [-0.5 * speed + 0.12 * Math.sin(rate * t), 0, 0], antennaR: [-0.5 * speed + 0.12 * Math.sin(rate * t + 1), 0, 0],
