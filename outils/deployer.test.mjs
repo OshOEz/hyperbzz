@@ -12,11 +12,15 @@ const work = mkdtempSync(join(tmpdir(), 'hyperbzz-deployer-test-')), repo = join
 after(() => rmSync(work, { recursive: true }));
 const write = (path, content) => { mkdirSync(dirname(join(repo, path)), { recursive: true }); writeFileSync(join(repo, path), content); };
 const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=test', '-c', 'user.email=test@example.org', '-c', 'core.hooksPath=/dev/null', ...args], { encoding: 'utf8' });
-write('package.json', JSON.stringify({ type: 'module', scripts: { build: 'mkdir -p moteur/dist && echo "<p>built" > moteur/dist/index.html' } }));
+// One dependency that comes without a network, and one for the builds that would not come.
+write('package/package.json', '{"name":"needed","version":"1.0.0"}'); mkdirSync(join(repo, 'commun')); execFileSync('tar', ['-czf', 'commun/needed.tgz', 'package'], { cwd: repo }); rmSync(join(repo, 'package'), { recursive: true });
+const needs = { dependencies: { needed: 'file:commun/needed.tgz' }, devDependencies: { tool: 'file:nowhere.tgz' } };
+write('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages: { '': needs, 'node_modules/needed': { version: '1.0.0', resolved: 'file:commun/needed.tgz' }, 'node_modules/tool': { version: '1.0.0', resolved: 'file:nowhere.tgz', dev: true } } }));
+write('package.json', JSON.stringify({ type: 'module', ...needs, scripts: { build: 'mkdir -p moteur/dist && echo "<p>built" > moteur/dist/index.html' } }));
 write('.gitignore', '.env\n*.sqlite\nmoteur/dist/\n');
 write('.env', 'HYPERBZZ_PEPPER=the-pepper');
 write('serveur/hyperbzz.sqlite', 'a hive');
-for (const path of ['commun/a.ts', 'serveur/main.ts', 'serveur/main.test.ts', 'serveur/scenarios/calme.json', 'referentiel/a.json', 'moteur/index.html', 'traductions/fr.json', 'package-lock.json', 'outils/hyperbzz.service', 'docs/a.md']) write(path, 'one');
+for (const path of ['commun/a.ts', 'serveur/main.ts', 'serveur/main.test.ts', 'serveur/main.fake.ts', 'serveur/scenarios/calme.json', 'referentiel/a.json', 'moteur/index.html', 'traductions/fr.json', 'outils/hyperbzz.service', 'docs/a.md']) write(path, 'one');
 copyFileSync(join(import.meta.dirname, 'deployer.mjs'), join(repo, 'outils/deployer.mjs'));
 execFileSync('git', ['init', '-q', repo]); git('add', '.'); git('commit', '-qm', 'one');
 
@@ -33,7 +37,8 @@ here('what leaves: the game, and nothing private', () => {
   assert.equal(status, 0, said);
   assert.match(said, /not started/);
   const files = readdirSync(join(folder, 'actuelle/'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
-  assert.deepEqual(files, ['a.json', 'a.ts', 'hyperbzz.service', 'index.html', 'main.ts', 'package.json']);
+  assert.deepEqual(files, ['.package-lock.json', 'a.json', 'a.ts', 'hyperbzz.service', 'index.html', 'main.ts', 'needed.tgz', 'package-lock.json', 'package.json', 'package.json']);
+  assert.deepEqual(readdirSync(join(folder, 'actuelle/node_modules')).filter((name) => name !== '.package-lock.json'), ['needed']);
   assert.ok(!said.includes('the-pepper'));
 });
 here('whatever the umask here, the user of the service can read what arrives', () => {
@@ -75,7 +80,7 @@ here('the version before does not answer either: the tool says that the game is 
   change('broken two');
   const { status, said } = run(...args.map((arg) => arg.replace('cp actuelle', 'touch migree; cp actuelle')));
   assert.equal(status, 1);
-  assert.match(said, /THE GAME IS DOWN/); assert.match(said, /avant-migration.*Revenir en arrière après une migration/s); assert.doesNotMatch(said, /which answers/);
+  assert.match(said, /THE GAME IS DOWN/); assert.match(said, /the backup made before the update.*Revenir en arrière après une migration/s); assert.doesNotMatch(said, /which answers/);
   assert.equal(served(folder), 'good two');
 });
 here('three versions stay, and what is not one is left alone', async () => {

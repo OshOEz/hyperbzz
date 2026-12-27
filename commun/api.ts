@@ -59,7 +59,6 @@ export type AdminReport = {
     lineVersion: number;
     startedAt: number;
     size: number;                                       // bytes of the database
-    backup: { count: number; last: { at: number; size: number } | null };
     weather: { readAt: number | null; failingSince: number | null }; // the last answer of Open-Meteo, and the first of the failures since
     wrongKeys: number;                                  // in the last hour, from everybody
     log: { t: number; text: string }[];                 // the oldest first, addresses masked
