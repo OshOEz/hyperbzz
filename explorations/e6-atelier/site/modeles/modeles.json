@@ -580,6 +580,198 @@
    }
   },
   {
+   "id": "acc-armure-exo-botte",
+   "nom": "Armure exo botte",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3928772,
+    "triangles": 1044,
+    "sommets": 945,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276521331
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-botte.texture.glb",
+     "poids": 50588,
+     "triangles": 1044,
+     "sommets": 945,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 42052
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 181
+   }
+  },
+  {
+   "id": "acc-armure-exo-casque",
+   "nom": "Armure exo casque",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 2465780,
+    "triangles": 1052,
+    "sommets": 867,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276517270
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-casque.texture.glb",
+     "poids": 40316,
+     "triangles": 1052,
+     "sommets": 867,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 32404
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 134
+   }
+  },
+  {
+   "id": "acc-armure-exo-epauliere",
+   "nom": "Armure exo epauliere",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 3575916,
+    "triangles": 1048,
+    "sommets": 852,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276519327
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-epauliere.texture.glb",
+     "poids": 44800,
+     "triangles": 1048,
+     "sommets": 852,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 36780
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 156
+   }
+  },
+  {
+   "id": "acc-armure-exo-gantelet",
+   "nom": "Armure exo gantelet",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4286892,
+    "triangles": 1048,
+    "sommets": 786,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276520346
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-gantelet.texture.glb",
+     "poids": 49688,
+     "triangles": 1048,
+     "sommets": 786,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 41760
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 210
+   }
+  },
+  {
+   "id": "acc-armure-exo-plastron",
+   "nom": "Armure exo plastron",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4236408,
+    "triangles": 1582,
+    "sommets": 1190,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276518336
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-plastron.texture.glb",
+     "poids": 57772,
+     "triangles": 1582,
+     "sommets": 1190,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 45468
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 207
+   }
+  },
+  {
+   "id": "acc-armure-exo-reacteurs",
+   "nom": "Armure exo reacteurs",
+   "groupe": "Accessoires",
+   "type": "accessoire",
+   "detaille": false,
+   "brut": {
+    "poids": 4143396,
+    "triangles": 1512,
+    "sommets": 1242,
+    "textures": [
+     "2048 px png"
+    ],
+    "date": 1798276522341
+   },
+   "variantes": {
+    "texture": {
+     "fichier": "acc-armure-exo-reacteurs.texture.glb",
+     "poids": 54896,
+     "triangles": 1512,
+     "sommets": 1242,
+     "textures": [
+      "512 px webp"
+     ],
+     "poidsMeshopt": 42632
+    }
+   },
+   "preparation": {
+    "secondes": 0,
+    "memoireMaxMo": 202
+   }
+  },
+  {
    "id": "acc-armure-lavande-nuit-botte",
    "nom": "Armure lavande nuit botte",
    "groupe": "Accessoires",

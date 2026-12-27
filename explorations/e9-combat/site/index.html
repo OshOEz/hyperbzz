@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hyperbzz : essai E9, combat et vol libre</title>
+<meta name="claude:search" content="Essai 3D jetable du jeu Hyperbzz, à jouer au pouce sur un téléphone. Une abeille vole au-dessus de Valensole. Dans une embuscade, des cercles se resserrent sur des frelons et on touche au bon moment, comme dans un jeu de rythme. En vol libre, on compare trois façons de piloter. Des réglages et un relevé des écarts en millisecondes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4a">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hurt" aria-hidden="true"></div>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<header>
+  <div id="energy" role="meter" aria-label="Énergie" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>
+  <button id="leave" hidden>Quitter</button>
+  <p id="chip"><b id="chip-engine">…</b> <span id="chip-fps">–</span></p>
+</header>
+<p id="combo" hidden></p>
+<p id="note" role="status"></p>
+
+<div id="schemes" hidden role="group" aria-label="Pilotage">
+  <button data-scheme="manette" aria-pressed="true">Manette</button>
+  <button data-scheme="glisser" aria-pressed="false">Glisser</button>
+  <button data-scheme="toucher" aria-pressed="false">Toucher</button>
+</div>
+
+<section id="card" hidden aria-live="polite"><h2></h2><div id="card-text"></div><div class="row"><button id="card-main" class="main"></button><button id="card-close">Fermer</button></div></section>
+
+<section id="panel" hidden aria-label="Réglages">
+  <div id="fields"></div>
+  <label class="switch"><input type="checkbox" id="anywhere">Toucher n’importe où, sans viser la zone</label>
+  <label class="switch"><input type="checkbox" id="sound" checked>Son : un tic à l’instant optimal</label>
+  <div class="row"><button id="use-lag">Compenser mon retard</button><button id="defaults">Valeurs des règles</button></div>
+  <button id="copy" class="main wide">Copier les mesures</button>
+  <p id="status" role="status"></p>
+  <textarea id="text" hidden readonly rows="6" aria-label="Mesures à copier"></textarea>
+  <details>
+    <summary>Sources des données et des modèles</summary>
+    <p>Modèles 3D : générés avec Meshy, puis modifiés, CC BY 4.0. Tronçon Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :</p>
+    <ul>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO" target="_blank" rel="noopener">BD TOPO®</a>, IGN, édition du 2026-09-15</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI" target="_blank" rel="noopener">RGE ALTI®</a>, IGN, édition du 2024-02-02 ; horizon extrait le 2026-12-26</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD" target="_blank" rel="noopener">MNH LiDAR HD</a>, IGN, édition du 2025-04-02</li>
+      <li><a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG" target="_blank" rel="noopener">RPG 2025</a>, ASP et IGN, publié le 2026-09-29</li>
+    </ul>
+    <p>Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.</p>
+  </details>
+</section>
+
+<button id="go" class="main">Lancer l’embuscade</button>
+<nav aria-label="Modes">
+  <button id="mode-embuscade" aria-pressed="true">Embuscade</button>
+  <button id="mode-vol" aria-pressed="false">Vol libre</button>
+  <button id="toggle-panel" aria-expanded="false" aria-controls="panel">Réglages</button>
+</nav>
+<p id="credit">Données transformées : IGN (BD TOPO®, RGE ALTI®, LiDAR HD) et RPG (ASP, IGN), Licence Ouverte 2.0</p>
+
+<div id="loading"><p>L'abeille décolle…</p></div>
+<noscript>Cette page a besoin de JavaScript.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

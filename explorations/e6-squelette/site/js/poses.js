@@ -93,9 +93,11 @@ export const POSES = {
   },
   salut: {
     label: 'Coucou', fade: 0.45,
-    at(t) {
+    at(t, { info }) {
       const wag = Math.sin(7.5 * t);
-      return { ...hover(t), torso: [0, 0, 0.08], head: [-0.05, -0.1, -0.14], armR: [[-0.9, 0.35, 0.2], [-0.42 - 0.38 * wag, 0.95, 0.25]] };
+      // Under a shoulder plate the elbow comes forward and the hand waves in front, or the forearm would go through the plate.
+      const armR = info.follow ? [[-0.6, -0.45, 1], [-0.6 - 0.3 * wag, 0.9, 0.7]] : [[-0.9, 0.35, 0.2], [-0.42 - 0.38 * wag, 0.95, 0.25]];
+      return { ...hover(t), torso: [0, 0, 0.08], head: [-0.05, -0.1, -0.14], armR };
     },
   },
   tenue: {

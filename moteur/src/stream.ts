@@ -1,0 +1,107 @@
+// Which tiles to hold around a place. Pure: a place, not a kilometre, since the bee will also fly off the line.
+import { tileKey } from '../../commun/tile.ts';
+import { BUDGET } from './budget.ts';
+
+/** level 0: everything. level 1: relief, woods and walls, without rows nor windows. */
+export type Wanted = { key: string; level: 0 | 1 };
+
+const REACH = 2500; // metres, from the place to the centre of a tile (choix de l'agent)
+
+/** (x, y) in Lambert-93 metres. Nearest first: the tile under the place always comes first. */
+export function wantedTiles(x: number, y: number, available: Set<string>): Wanted[] {
+  const near: { key: string; d: number }[] = [], reach = Math.ceil(REACH / 1000), kx = Math.floor(x / 1000), ky = Math.floor(y / 1000);
+  for (let i = kx - reach; i <= kx + reach; i++) for (let j = ky - reach; j <= ky + reach; j++) {
+    const key = tileKey(i, j), d = Math.hypot(i * 1000 + 500 - x, j * 1000 + 500 - y);
+    if (d <= REACH && available.has(key)) near.push({ key, d });
+  }
+  return near.sort((a, b) => a.d - b.d).map(({ key }, rank) => ({ key, level: rank < BUDGET.fullTiles ? 0 : 1 }));
+}
+
+const RETRY = 5000; // milliseconds before a tile that failed is asked for again
+const TRIES = 3; // failures in a row before a tile is given up until the page opens the scene again: the far relief stays there
+const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
+
+/** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
+type Steps<Built, Tile> = {
+  /** Answered later through `answer`. */
+  order(wanted: Wanted): void;
+  raise(built: Built): Tile;
+  /** Resolves when `tile` can be drawn without compiling anything. */
+  compile(tile: Tile): Promise<unknown>;
+  show(tile: Tile): void;
+  free(tile: Tile): void;
+};
+
+/** The tiles on their way to the picture, and those in it. A tile keeps its old level until the new one is compiled. */
+export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
+  /** What the picture shows. */
+  readonly held = new Map<string, Tile>();
+  private readonly steps: Steps<Built, Tile>;
+  private wanted: Wanted[] = [];
+  private readonly asked = new Map<string, Wanted>(); // from the order until the tile is shown or dropped
+  private readonly answers: (Built | (Wanted & { error: string }))[] = [];
+  private readonly failed = new Map<string, { times: number; until: number }>();
+  private coming: { tile: Tile; compiled: boolean } | null = null;
+  constructor(steps: Steps<Built, Tile>) { this.steps = steps; }
+
+  answer(answer: Built | (Wanted & { error: string })): void { this.answers.push(answer); }
+
+  /** Once a picture. `now` in milliseconds. True when the tiles on show have changed. */
+  update(wanted: Wanted[], now: number): boolean {
+    this.wanted = wanted;
+    let changed = false;
+    for (const [key, tile] of this.held) if (!wanted.some(w => w.key === key)) { this.steps.free(tile); this.held.delete(key); changed = true; }
+    if (this.coming?.compiled) {
+      const { tile } = this.coming, { key } = tile.wanted, old = this.held.get(key);
+      this.coming = null;
+      this.asked.delete(key);
+      if (this.isWanted(tile.wanted)) {
+        if (old) this.steps.free(old);
+        this.held.set(key, tile);
+        this.steps.show(tile);
+        this.failed.delete(key);
+        changed = true;
+      } else this.steps.free(tile);
+    }
+    while (!this.coming && this.answers.length) {
+      const answer = this.answers.shift()!;
+      if (!('error' in answer) && this.isWanted(answer)) { this.compile(this.steps.raise(answer)); break; }
+      this.asked.delete(answer.key);
+      if ('error' in answer) this.fail(answer.key, answer.error, now);
+    }
+    for (const w of wanted) {
+      if (this.asked.size >= ON_THEIR_WAY) break;
+      if (this.asked.has(w.key) || this.has(w) || now < (this.failed.get(w.key)?.until ?? 0)) continue;
+      this.asked.set(w.key, w);
+      this.steps.order(w);
+    }
+    return changed;
+  }
+  /** Tiles being fetched, built or compiled, the oldest order first. */
+  get preparing(): Wanted[] { return [...this.asked.values()]; }
+  /** Tiles still to come, without those given up. */
+  get pending(): number { return this.wanted.filter(w => !this.has(w) && this.failed.get(w.key)?.until !== Infinity).length; }
+  dispose(): void {
+    this.held.forEach(tile => this.steps.free(tile));
+    if (this.coming) this.steps.free(this.coming.tile);
+    this.coming = null;
+  }
+
+  private has({ key, level }: Wanted): boolean { return this.held.get(key)?.wanted.level === level; }
+  private isWanted({ key, level }: Wanted): boolean { return this.wanted.some(w => w.key === key && w.level === level); }
+  private fail(key: string, error: string, now: number): void {
+    const times = (this.failed.get(key)?.times ?? 0) + 1;
+    this.failed.set(key, { times, until: times < TRIES ? now + RETRY : Infinity });
+    if (times === TRIES) console.warn(`${key} given up after ${TRIES} failures: ${error}`);
+  }
+  private compile(tile: Tile): void {
+    const coming: { tile: Tile; compiled: boolean } = { tile, compiled: false };
+    this.coming = coming;
+    this.steps.compile(tile).then(() => { coming.compiled = true; }, error => {
+      if (this.coming !== coming) return; // the stream was closed meanwhile
+      this.coming = null;
+      this.steps.free(tile);
+      this.answer({ ...tile.wanted, error: String(error) });
+    });
+  }
+}

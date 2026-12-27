@@ -23,9 +23,10 @@ meilleur. Pas besoin de savoir comment la construire.
    retour : tu évites de travailler sur quelque chose qui ne sera pas retenu.
 2. Pars de la branche `dev` et ouvre ta PR vers `dev`. La branche `main` est la version en
    production : seul le mainteneur y fusionne `dev`.
-3. Dans ton clone, active une fois la vérification avant push :
-   `git config core.hooksPath .githooks`. Elle demande node 22 et python3, et se lance aussi à
-   la main : `node outils/check.mjs`.
+3. Dans ton clone, installe une fois les dépendances (`npm ci`) et active la vérification avant
+   push : `git config core.hooksPath .githooks`. Elle demande node 22.18 ou plus récent et python3,
+   lance aussi les tests et le contrôle des types, et se lance à la main :
+   `node outils/check.mjs`.
 4. Une PR fait une seule chose et explique laquelle.
 5. Le mainteneur (OshOEz) relit et fusionne toutes les PR. Il peut demander des changements
    ou refuser une PR qui s'écarte des orientations.
@@ -50,6 +51,12 @@ Ces portes s'ouvriront au fur et à mesure que les pièces existent :
   qu'un adjectif (« plus beau », « cinématique »). Le lexique est dans le document
   d'orientations, section 7.1.
 - N'ajoute aucune donnée ni aucun modèle dont la licence interdit la republication.
+
+## La mise en ligne
+
+Le mainteneur met le jeu en ligne lui-même, avec `outils/deployer.mjs`. [docs/exploitation.md](docs/exploitation.md) dit comment
+l'installer, le mettre à jour, le sauvegarder et le restaurer ; il sert aussi à qui veut faire tourner sa propre copie. N'écris
+dans le dépôt ni adresse de machine, ni nom d'hôte, ni réglage secret.
 
 ## Licence de tes contributions
 

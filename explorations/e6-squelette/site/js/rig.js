@@ -19,6 +19,9 @@ const FREE = ['pelvis', 'torso', 'head', 'abdomen', 'antennaL', 'antennaR'];
 
 const IDENTITY = new Quaternion(), euler = new Euler(), q = new Quaternion();
 
+/** Shortens a turn to `most` radians, around the same axis. */
+const clampAngle = (turn, most) => { const angle = turn.angleTo(IDENTITY); return angle > most ? turn.slerp(IDENTITY, 1 - most / angle) : turn; };
+
 export class Rig {
   /** `model` must be in its rest pose; `info` is the JSON written by squeletter.mjs. */
   constructor(model, info, map) {
@@ -26,13 +29,14 @@ export class Rig {
     this.tilt = new Group(); this.object = new Group(); // object: height, tilt: whole-body rotation around the pelvis
     const [, py, pz] = info.joints.pelvis;
     this.pelvisHeight = py;
+    this.scale = info.scale ?? 1; this.object.scale.setScalar(this.scale);
     this.tilt.position.set(0, py, 0); model.position.set(0, -py, -pz);
     this.object.add(this.tilt); this.tilt.add(model);
 
     model.updateWorldMatrix(true, true);
     const base = model.getWorldQuaternion(new Quaternion()).invert();
     this.roles = {};
-    for (const [role, names] of Object.entries(map)) {
+    for (const [role, names] of Object.entries({ ...map, ...Object.fromEntries(Object.keys(info.follow ?? {}).map((r) => [r, [r]])) })) {
       const bones = names.map((name) => model.getObjectByName(name));
       if (bones.includes(undefined)) throw new Error(`os introuvable : ${names[bones.indexOf(undefined)]}`);
       this.roles[role] = bones.map((bone) => ({ bone, rest: bone.quaternion.clone(), parent: base.clone().multiply(bone.parent.getWorldQuaternion(new Quaternion())) }));
@@ -67,7 +71,7 @@ export class Rig {
     const k = this.k * this.k * (3 - 2 * this.k), mix = (a, b) => a + (b - a) * k;
     now.height = mix(from.height, target.height); now.flap = mix(from.flap, target.flap); now.fold = mix(from.fold, target.fold);
     now.tilt.slerpQuaternions(from.tilt, target.tilt, k);
-    this.object.position.y = now.height;
+    this.object.position.y = now.height * this.scale;
     this.tilt.quaternion.copy(now.tilt);
     for (const [role, bones] of Object.entries(this.roles)) {
       const turn = now.turns[role].slerpQuaternions(from.turns[role], target.turns[role], k);
@@ -90,10 +94,14 @@ export class Rig {
         // Shortest turn from where the parent segment has carried this one: the joint bends like a hinge, without twisting.
         const carried = this.segments[role].clone().normalize().applyQuaternion(before);
         total.setFromUnitVectors(carried, new Vector3(...pose[limb][i]).normalize()).multiply(before);
-        out.turns[role].copy(before).invert().multiply(total);
+        const turn = out.turns[role].copy(before).invert().multiply(total), most = this.info.limits?.[role];
+        // A hinge between rigid parts opens a hole past its stop: `limits` holds the forward turn (toes down), in radians.
+        if (most !== undefined && turn.x * turn.w > 0) { clampAngle(turn, most); total.copy(before).multiply(turn); }
         before.copy(total);
       });
     }
+    // A plate takes a share of the turn of the limb it covers, around its own hinge.
+    for (const [role, { bone, share, most }] of Object.entries(this.info.follow ?? {})) clampAngle(out.turns[role].slerpQuaternions(IDENTITY, out.turns[bone], share), most);
     if (pose.standing) { // keep the ankles at their rest height while the knees bend
       const [thigh, shin] = ['thighL', 'shinL'].map((role, i) => this.segments[role].y - this.segments[role].length() * new Vector3(...pose.legL[i]).normalize().y);
       out.height += thigh + shin;

@@ -6,13 +6,16 @@ Les modèles 3D (`.glb`) de ce dossier sont sous licence
 > Générés avec Meshy, puis modifiés.
 
 Les modifications : maillage allégé, texture réduite ou remplacée par une couleur par
-triangle, et squelette maison pour les abeilles articulées.
+triangle, squelette maison pour les abeilles articulées, le robot Méca et l'Exo en corps entier. La texture du Méca est aussi
+retouchée : alvéoles des évents éclaircies, tache de l'abdomen effacée.
 
 | Dossier | Contenu |
 |---|---|
-| `e6-atelier/site/modeles/` | 78 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 5 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes, pack aux couleurs de Nobori Partners (casquette et pull) |
-| `e6-squelette/site/modeles/` | Trois abeilles avec le squelette maison |
+| `e6-atelier/site/modeles/` | 84 modèles sans squelette : abeilles, peluche, 20 accessoires de départ, 6 armures, lance-dards, frelons, reine et ses 3 pièces, objets pilotes, pack aux couleurs de Nobori Partners (casquette et pull) |
+| `e6-squelette/site/modeles/` | Trois abeilles, le robot Méca (`meca-robot-t3`, dessin original) et l'Exo en corps entier (`exo-robot-t3`, dessin original), avec le squelette maison |
 | `assemblage/site/modeles/` | Copie de deux abeilles de `e6-squelette` |
+| `beta-semi-realiste/site/modeles/` | Copie d'une abeille de `e6-squelette`, `abeille-r3a-athlete-t3` |
+| `e9-combat/site/modeles/` | Copies de `abeille-r3a-athlete-t3` (de `e6-squelette`) et de trois adversaires de `e6-atelier` : `adv-frelon-t3`, `adv-frelon-artilleur`, `adv-reine` |
 
 Les abeilles rejetées et la peluche de l'atelier n'y sont que pour comparaison.
 

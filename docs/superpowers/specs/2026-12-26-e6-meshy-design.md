@@ -3,8 +3,9 @@
 Date : 2026-12-26. Statut : en cours. Le premier essai (4 images, 5 modèles) a été rejeté par
 OshOEz. Le 2026-12-26 au matin, il a choisi l'abeille, son style et son squelette, et lancé les
 accessoires de départ et les modèles du combat (section 4). Leurs 57 modèles 3D sont faits
-et il les a validés l'après-midi. Une sixième armure est en cours. Ce qui reste à décider est en
-section 5.
+et il les a validés l'après-midi. Deux armures s'y ajoutent : « Méca », un robot entier en 3D,
+et « Exo », une armure volante, elle aussi en corps entier. OshOEz a validé les deux à 1,5 fois la
+taille de l'abeille, puis le rendu métallique des armures. Ce qui reste à décider est en section 5.
 
 Cette exploration répond à la question E6 du
 [document d'orientations](2026-12-26-hyperbzz-orientations-design.md) : Meshy donne-t-il des
@@ -243,8 +244,12 @@ Ordre des essais (choix de l'agent) :
 | Accessoires de départ | Lancer les 20 objets du lot 1, avec la liste du [catalogue](../../explorations/e6-accessoires.md) (OshOEz, 2026-12-26 au matin). Il a ensuite dit oui à la 3D des 20 objets (2026-12-26) | |
 | Mode combat | Générer les 38 modèles tout de suite (OshOEz, 2026-12-26 au matin). Après avoir revu les huit planches, il a dit oui à la 3D des 37 qui restent à faire, avec l'armure Bricolo et le masque C36 tels qu'ils sont (2026-12-26) | Un ensemble pilote d'abord, que l'agent recommandait |
 | 3D du lot 1 et du combat | Validées ; les cinq armures sont gardées (OshOEz, 2026-12-26 après-midi). Les sept modèles « moyens » du combat ne sont donc pas repris | |
-| Sixième armure | Une armure entièrement « méca », en plus des cinq. OshOEz a choisi le concept A, « Méca anguleux », parmi deux images (2026-12-26 après-midi). Règle : un design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante. Le nom « Méca » et l'identifiant `mecha` sont des choix de l'agent | Le concept B, une combinaison lisse à lignes lumineuses |
-| Pack d'accessoires | Un pack aux couleurs de Nobori Partners, décidé par OshOEz (2026-12-26 après-midi) : casquette et pull noirs, sigle seul, dans le dépôt public. Plus tard, il sera réservé aux abeilles des membres de cette entreprise et se débloquera par une preuve d'appartenance, à concevoir : rien n'est construit. Le sigle est une marque, hors CC BY 4.0 ([détail](../../../explorations/MODELES.md)) | Garder le pack hors du dépôt |
+| Baguette | Pose 3, « brandie », à sa grosseur d'origine (OshOEz, 2026-12-26 après-midi) | La baguette amincie, qu'il a refusée |
+| Sixième armure | Une armure entièrement « méca », en plus des cinq. OshOEz a choisi le concept A, « Méca anguleux », puis sa version A1, plus agressive, et demandé un robot agrandi pour qu'il reste élancé : 1,5 fois l'abeille (2026-12-26 après-midi). Lecture de l'agent (choix de l'agent) : un robot entier, qui remplace l'abeille quand elle l'enfile, et non six pièces. Règle : un design original dans le genre du robot, sans reprendre le dessin, les couleurs ni le nom d'une œuvre existante. Le nom « Méca » et l'identifiant `mecha` sont des choix de l'agent | Le concept B, une combinaison lisse à lignes lumineuses ; la version A2, à rayures ; les six pièces grises C39 à C44, abandonnées ; les tailles 1,3 et 1,8 |
+| Septième armure | « Exo », une armure volante à propulseurs, bleu nuit et or miel. OshOEz a choisi le concept E1 et validé les images des six pièces, puis a jugé leur 3D trop ronde. Il a alors choisi le concept F1 : un corps entier, validé à 1,5 fois l'abeille, comme le Méca (2026-12-26 après-midi). Les six pièces restent au dépôt. Même règle : un design original. Le nom « Exo » et l'identifiant `exo` sont des choix de l'agent | Le concept E2, plus doux, turquoise ; l'Exo en six pièces, trop ronde ; le concept F2, plus élancé encore |
+| Armures en pièces | Les six sont resserrées au cran « Athlétique », et l'abeille maigrit dessous (OshOEz, 2026-12-26 après-midi). Réglées pour `abeille-r3a-athlete-t3` seulement (choix de l'agent) | |
+| Rendu métallique | Oui, pour les six armures en pièces, le Méca et l'Exo (OshOEz, 2026-12-26). Technique (choix de l'agent) : palette lookup sur la couleur peinte, et clearcoat, sans texture de plus | |
+| Pack d'accessoires | Un pack aux couleurs de Nobori Partners, décidé par OshOEz (2026-12-26 après-midi) : casquette et pull noirs, sigle seul, dans le dépôt public. Plus tard, il sera réservé aux abeilles des membres de cette entreprise et se débloquera par un sceau à usage unique, choisi par OshOEz ([règles](2026-12-26-hyperbzz-regles-design.md), section 9.5) : rien n'est construit. Le sigle est une marque, hors CC BY 4.0 ([détail](../../../explorations/MODELES.md)) | Garder le pack hors du dépôt |
 | Licence des modèles | CC BY 4.0, avec la mention « généré avec Meshy, puis modifié » (OshOEz, 2026-12-26 au matin) | CC0 pour les modèles presque bruts |
 | Rangement des modèles | Les modèles allégés dans le dépôt, les fichiers bruts dehors (OshOEz, 2026-12-26 au matin) | |
 | Entraînement de Meshy sur les contenus | On laisse : aucun refus n'est envoyé (OshOEz, 2026-12-26 au matin) | Le refuser, que l'agent recommandait |
@@ -281,38 +286,49 @@ le solde lu n'est pas expliqué.
 | **Total du matin** | **1 245** |
 | Armure Méca, l'après-midi : 4 images de concept | 36 |
 | Armure Méca : concept retouché et six pièces, 2 images à 9 et 10 à 4 | 58 |
+| Armure Méca : versions A1 et A2, 2 images | 18 |
+| Armure Méca : A1 bras écartés, 1 image, et le robot en 3D | 29 |
+| Armure Exo : concepts, 3 images | 27 |
+| Armure Exo : six pièces, 10 images | 40 |
+| Armure Exo : six pièces en 3D | 90 |
+| Exo en corps entier : concepts F1 et F2, 2 images | 18 |
+| Exo en corps entier : F1 en 3D | 20 |
+| **Total de l'après-midi** | **336** |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
 - **Solde lu après les deux lots de 3D : 1 930 crédits.** Il tombe juste : 3 175 moins les 1 245
   du matin, pack compris.
-- Solde après les concepts de l'armure Méca : 1 894 crédits. Le journal de la passe suivante donne
-  1 836 : à relire avant toute dépense.
+- **Dernier solde lu, après l'Exo en corps entier : 1 594 crédits.** Il tombe juste : 1 930 moins les
+  336 de l'après-midi.
+- **Le serveur Meshy est déconnecté depuis le changement de compte** : aucune génération n'est possible
+  tant qu'il n'est pas rebranché ; OshOEz le fera plus tard.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
 - Il reste du catalogue les 63 accessoires du lot 2, pas lancés : 1 260 crédits, ou 1 449 avec
   15 % de reprises. Ils tiennent dans le solde.
+- Ces 63 accessoires sont maintenant promis : OshOEz a décidé d'annoncer les 200 à l'ouverture du jeu.
+  Il en reste 175 à fabriquer, 63 par Meshy et 112 par le code.
 
 ## 5. Ce qui reste à décider avec OshOEz
 
 Une à la fois :
 
-1. Son avis sur les images de l'armure Méca, et son oui ou non à leur 3D (section 7).
-2. Comment dort l'abeille, et quelle inclinaison lui va en vol :
+1. Comment dort l'abeille, et quelle inclinaison lui va en vol :
    [squelette](../../explorations/e6-squelette.md), section 10, questions 2 et 3.
-3. Les noms sans marque et les vêtements peints sur le corps :
+2. Les noms sans marque et les vêtements peints sur le corps :
    [catalogue](../../explorations/e6-accessoires.md), section 7.
-4. Contre qui on se bat : [document d'orientations](2026-12-26-hyperbzz-orientations-design.md),
-   section 6.7.
-5. Comment prouver qu'un joueur appartient à l'entreprise du pack, sans compte ni donnée
-   personnelle. Aucune réponse n'est proposée.
+
+Deux points de cette liste ont reçu leur réponse le 2026-12-26, dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md) :
+les adversaires se rencontrent sur le chemin (section 8), et un sceau à usage unique débloque le pack
+(section 9.5).
 
 ## 6. Prochain pas
 
-1. L'agent montre à OshOEz les images de l'armure Méca : le concept retouché et les six pièces.
-2. Après son oui, et pas avant, l'agent lance leur 3D.
-3. L'agent essaie les accessoires sur l'abeille en mouvement, puis sur téléphone.
+1. L'agent corrige l'arrière du casque de l'Exo, resté acier (section 7).
+2. L'agent essaie les accessoires et une armure en pièces sur l'abeille en mouvement, puis sur téléphone.
+3. Une fois Meshy rebranché : les images des 63 accessoires du lot 2, montrées à OshOEz avant leur 3D.
 
 ## 7. Journal des essais (2026-12-26)
 
@@ -573,7 +589,7 @@ Use this picture only as the style reference: the same designer art toy look, sa
 
 La chaîne d'allègement et la page qui montre les modèles sont dans
 [`explorations/e6-atelier/`](../../../explorations/e6-atelier/README.md) ; la page est aussi en
-ligne, visible d'OshOEz seul : https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW.
+ligne, visible d'OshOEz seul : https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y.
 
 19 modèles allégés à ce stade ; les 57 du lot 1 et du combat ont suivi. Tous gardent leurs triangles, sauf les deux qui dépassaient 10 000 : la
 peluche d'OshOEz et l'athlète en Meshy 7.5, ramenés à 8 000.
@@ -775,9 +791,9 @@ l'agent : 18 bons, 2 moyens. OshOEz les a validés le 2026-12-26 après-midi.
 - **La doudoune n° 12, l'objet le plus risqué, est creuse et sans trou.** Il a fallu l'étirer de
   30 % en profondeur.
 - L'écharpe n° 11 et les baskets n° 17 sont les deux « moyens ».
-- La baguette n° 16 était plaquée debout contre le bras. OshOEz a demandé de mieux la régler : elle
-  est maintenant tenue dans le poing, amincie de 45 % (`etirement`) et penchée de 30° vers l'avant.
-  La remarque du tableau décrit l'ancienne pose.
+- La baguette n° 16 était plaquée debout contre le bras. OshOEz a demandé de mieux la régler. Il a
+  refusé un premier réglage, qui l'amincissait de 45 %, puis choisi la pose 3, « brandie » : elle a sa
+  grosseur d'origine. La remarque du tableau décrit l'ancienne pose.
 - Le pot de miel n° 14 et la manette n° 15 restent posés contre la main, pas tenus. OshOEz n'a pas
   demandé de les reprendre.
 - Le skateboard n° 19 et le surf n° 20 sont posés en travers sous les pieds (choix de l'agent).
@@ -863,12 +879,13 @@ crédits et 2 modèles à 15, soit 38 crédits, sans reprise.
 - Les consignes sont dans
   [`consignes-pack.json`](../../../explorations/e6-atelier/consignes-pack.json).
 
-### Sixième armure, « Méca » : images
+### Sixième armure, « Méca » : premier essai en six pièces, abandonné
 
 Demandée par OshOEz en plus des cinq. Première passe : 4 images `nano-banana-pro` à 9 crédits, pour
 deux concepts. Il a choisi le A, « Méca anguleux ». Seconde passe, 58 crédits pour un plafond de 60 :
-le concept A retouché (2 images), puis les six pièces (10 images `nano-banana-3`). **Aucune 3D n'est
-lancée : elle attend son oui.** Les verdicts sont ceux de l'agent.
+le concept A retouché (2 images), puis les six pièces grises (10 images `nano-banana-3`, 40 crédits).
+**Ces six pièces sont abandonnées** : OshOEz veut une version « full méca », décrite plus bas. Elles
+n'ont pas été passées en 3D. Les verdicts sont ceux de l'agent.
 
 | N° | Pièce | Identifiant | Tâche de l'image retenue | Reprise | Verdict |
 |---|---|---|---|---|---|
@@ -884,6 +901,82 @@ lancée : elle attend son oui.** Les verdicts sont ceux de l'agent.
 - Le premier casque C39 a été écarté parce qu'il ressemblait trop à des casques connus de
   science-fiction : c'est la règle du design original.
 - Le dos du plastron est fermé, comme celui des cinq autres.
+
+### Sixième armure, « Méca » : le robot entier
+
+OshOEz a demandé une version « full méca », puis choisi le concept A1 parmi deux images, et demandé un
+robot agrandi pour qu'il reste élancé. Le reste est un choix de l'agent : **le Méca est un robot entier
+qui remplace l'abeille**, pas six pièces posées sur elle.
+
+| Étape | Réglage | Crédits | Tâche | Résultat |
+|---|---|---|---|---|
+| Concepts A1 et A2 | `nano-banana-pro`, à partir de l'athlète | 18 | A1 : `01a2b189-4f39-7583-80af-e5fd27d187d4` | A1 choisi par OshOEz |
+| A1, bras écartés | `nano-banana-pro` | 9 | `01a2b18e-e68d-710a-9ae7-a37b201da36a` | Bon au premier essai |
+| 3D | `meshy-smart-topology-latest`, 4 000 quads, et `meshy-n1` | 20 | `01a2b18f-9117-7027-ab13-3bf94d361706` | 8 884 triangles, 31 coquilles séparées |
+
+- **Poids** : 328 Ko allégé, avec sa texture ; 649 Ko avec le squelette.
+- **Squelette** : le squelette maison, à 16 os, plus deux os d'épaulière, posé par `squeletter.mjs` avec
+  l'option `--rigide` : une coquille rigide par os. Les articulations sont placées à
+  la main. Il tient sur les sept poses.
+- **Dans le dépôt** depuis `d08d975` : `explorations/e6-squelette/site/modeles/meca-robot-t3.glb`, ses
+  articulations et sa planche.
+- **Taille choisie par OshOEz : 1,5 fois l'abeille**, parmi 1,3, 1,5 et 1,8. C'est la plus petite des
+  trois où la tête de l'abeille tient dans le casque.
+- **Défauts du premier essai** : les alvéoles des évents sont éclaircies et la tache de l'abdomen est
+  effacée dans la texture ; l'épaulière a son propre os ; la visière est éclairée par le code. Le tibia
+  qui s'ouvrait en haut quand le genou plie n'a pas été relu pour ce document.
+- **L'originalité du dessin et des couleurs** a été jugée par l'agent seul.
+
+### Septième armure, « Exo » : les six pièces
+
+Une armure volante à propulseurs, bleu nuit et or miel, au design original. Première passe, 27 crédits :
+3 images `nano-banana-pro` pour deux concepts. OshOEz a choisi E1, tâche
+`01a2b18f-770a-7710-95f2-f753748bc4a1`. Seconde passe, 40 crédits : les six pièces, 10 images
+`nano-banana-3`. Il a validé les images. La 3D est faite : 6 modèles à 15 crédits, soit 90, sans
+reprise, de 40 à 58 Ko une fois allégés. **OshOEz a jugé l'ensemble trop rond** et lui a préféré un corps
+entier, décrit plus bas. Les six pièces restent au dépôt (`964e460`), resserrées comme les cinq autres
+armures. Les verdicts ci-dessous portent sur les images et sont ceux de l'agent.
+
+| N° | Pièce | Identifiant | Tâche de l'image retenue | Essai retenu | Verdict |
+|---|---|---|---|---|---|
+| C45 | Casque | `armor-exo-helmet` | `01a2b197-6926-772a-b926-831c3c9f6ef3` | 3 | Très bon, fidèle au concept. Vu un peu penché |
+| C46 | Plastron | `armor-exo-chest` | `01a2b196-d5b4-70ac-9f07-b2d5e58ecf85` | 2 | Très bon. Cœur hexagonal ; dos fermé, à ouvrir pour les ailes |
+| C47 | Épaulière | `armor-exo-shoulder` | `01a2b195-e162-76c8-8a56-9cd0e79a9ea9` | 1 | Très bon |
+| C48 | Gantelet | `armor-exo-gauntlet` | `01a2b195-ea95-7616-ad0f-de4159116365` | 1 | Très bon. Propulseur dans la paume ; pouce un peu écarté |
+| C49 | Botte | `armor-exo-boot` | `01a2b195-f332-711d-8fe7-fd514bbffda7` | 1 | Bon. Deux propulseurs au talon au lieu d'un |
+| C50 | Réacteurs | `armor-exo-thruster` | `01a2b196-e839-7754-bb75-3ed67fe384ff` | 2 | Très bon. Pont central plein |
+
+En 3D, l'agent juge cinq pièces bonnes et une moyenne, le gantelet : une moufle plate, étirée pour
+contenir le poing. Le dos du plastron est fermé : les ailes le traversent. L'originalité du dessin et des
+couleurs a été jugée par l'agent seul.
+
+Les images et la planche sont dans `explorations/e6-atelier/bruts/exo/`, hors du dépôt.
+
+### Septième armure, « Exo » : le corps entier
+
+OshOEz a choisi le concept F1 parmi deux images, puis validé le modèle à 1,5 fois l'abeille.
+
+| Étape | Réglage | Crédits | Tâche | Résultat |
+|---|---|---|---|---|
+| Concepts F1 et F2 | `nano-banana-pro`, à partir de E1 | 18 | F1 : `01a2b1b4-91e0-77b8-a4f5-7d4624de5870` | F1 choisi par OshOEz |
+| 3D | `meshy-smart-topology-latest`, 4 000 quads, et `meshy-n1` | 20 | `01a2b1b9-40e9-7513-80f7-cffec2a3b083` | 8 366 triangles, sans reprise |
+
+- **Dans le dépôt** depuis `8c4ebb6` : `explorations/e6-squelette/site/modeles/exo-robot-t3.glb`, 566 Ko
+  avec le squelette.
+- **Une peau soudée du cou aux pieds**, découpée par le champ `cuts` sur les joints noirs. De 0,9 à
+  2,2 % des arêtes changent de plus de 35 % selon la pose ([squelette](../../explorations/e6-squelette.md),
+  section 4).
+
+### Rendu métallique des armures
+
+Validé par OshOEz le 2026-12-26, dans le dépôt depuis `2f097f9`, pour les six armures en pièces, le Méca
+et l'Exo en corps entier. `metal.js` lit la couleur peinte de chaque pixel et en déduit la finition
+(palette lookup) : métal, rugosité et vernis (clearcoat). Aucune texture n'est ajoutée. Les réglages sont
+dans le champ `finitions` de `ancres.json` et des articulations.
+
+- **Défaut restant**, sur l'Exo en corps entier : l'arrière du casque reste acier, avec une limite
+  irrégulière sur la tempe.
+- **Non vérifié** : sur téléphone, en WebGPU depuis la retouche, dans le décor du jeu.
 
 ### Ce que les deux lots de 3D ne disent pas
 

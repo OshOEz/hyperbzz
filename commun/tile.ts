@@ -1,0 +1,101 @@
+// Reads the tiles written by fabrique/tile.py and fabrique/far.py. Everything comes out in Lambert-93 metres.
+type Rings = number[][];
+export type RawFar = {
+  format: string; origin: [number, number]; size: [number, number]; sources: string[];
+  relief: { step: number; z_step: number; base: number; cols: number; z: number[] };
+};
+export type RawTile = RawFar & {
+  xy_step: number; height_step: number; trees: number[];
+  tables: Record<'buildings' | 'water_lines' | 'water_areas' | 'crops' | 'woods' | 'roads', string[]>;
+  buildings: [kind: number, height: number, rings: Rings][];
+  water_lines: [kind: number, persistence: number, width: number, flow: number, rings: Rings][];
+  water_areas: [kind: number, persistence: number, rings: Rings][];
+  crops: [code: number, axis: number, rings: Rings][];
+  woods: [kind: number, height: number, trees: number, rings: Rings][];
+  hedges: [height: number, trees: number, rings: Rings][];
+  roads: [kind: number, width: number, level: number, rings: Rings][];
+};
+/** carreaux.json: the tiles that exist, and the version to put in their address. */
+export type TileIndex = { tiles: Record<string, string>; far: Record<string, string> };
+
+export type Point = [x: number, y: number];
+/** Kinds and codes are kept as IGN gives them. A height or a width of 0 is unknown. Rings are open: the first point is not repeated. */
+export type Tile = {
+  sources: string[]; ground: Grid;
+  buildings: { kind: string; height: number; rings: Point[][] }[];
+  streams: { kind: string; permanent: boolean; width: string; flow: string; line: Point[] }[]; // points run downstream
+  basins: { kind: string; permanent: boolean; rings: Point[][] }[];
+  crops: { code: string; axis: number; rings: Point[][] }[]; // axis of the rows: degrees from east towards north, under 180
+  woods: { kind: string; height: number; trees: number; rings: Point[][] }[];
+  hedges: { height: number; trees: number; line: Point[] }[];
+  roads: { kind: string; width: number; level: number; line: Point[] }[]; // level 1 and more: a bridge
+  trees: { x: number; y: number; height: number }[];
+};
+
+/** Name of a tile from its south-west corner, in kilometres. */
+export const tileKey = (x: number, y: number): string => `${x}_${y}`;
+
+const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
+
+/** Heights on a square grid, row by row from the north-west corner. (x, y) is the south-west corner. */
+export class Grid {
+  readonly x: number; readonly y: number; readonly step: number; readonly cols: number; readonly rows: number; readonly z: Float32Array;
+  constructor(x: number, y: number, step: number, cols: number, z: Float32Array) {
+    this.x = x; this.y = y; this.step = step; this.cols = cols; this.rows = z.length / cols; this.z = z;
+  }
+  /** Two triangles per cell, split from its north-west to its south-east corner: a mesh must split them the same way. */
+  height(x: number, y: number): number {
+    const { cols, rows, step, z } = this;
+    const u = clamp((x - this.x) / step, 0, cols - 1), v = clamp(rows - 1 - (y - this.y) / step, 0, rows - 1);
+    const i = Math.min(Math.floor(u), cols - 2), j = Math.min(Math.floor(v), rows - 2), a = u - i, b = v - j, k = j * cols + i;
+    const nw = z[k], ne = z[k + 1], sw = z[k + cols], se = z[k + cols + 1];
+    return a > b ? nw + (ne - nw) * a + (se - ne) * b : nw + (sw - nw) * b + (se - sw) * a;
+  }
+}
+
+function decodeRelief({ origin: [x, y], relief: { step, z_step, base, cols, z: differences } }: RawFar): Grid {
+  const z = new Float32Array(differences.length), above = new Int32Array(cols).fill(base);
+  for (let k = 0, run = 0; k < z.length; k++) {
+    const i = k % cols;
+    run = (i ? run : 0) + differences[k];
+    above[i] += run;
+    z[k] = above[i] * z_step;
+  }
+  return new Grid(x, y, step, cols, z);
+}
+
+function expect(raw: RawFar, format: string) {
+  if (raw.format !== format) throw new Error(`unknown tile format: ${raw.format}`);
+}
+
+export function decodeFar(raw: RawFar): Grid {
+  expect(raw, 'hyperbzz-far/1');
+  return decodeRelief(raw);
+}
+
+export function decodeTile(raw: RawTile): Tile {
+  expect(raw, 'hyperbzz-tile/1');
+  const { origin: [x0, y0], xy_step: s, height_step: hs, tables: T } = raw;
+  const points = (flat: number[]): Point[] => {
+    const out: Point[] = [];
+    for (let i = 0, x = 0, y = 0; i < flat.length; i += 2) out.push([x0 + (x += flat[i]) * s, y0 + (y += flat[i + 1]) * s]);
+    return out;
+  };
+  const trees: Tile['trees'] = [];
+  for (let i = 0, x = 0, y = 0; i < raw.trees.length; i += 3) {
+    trees.push({ x: x0 + (x += raw.trees[i]) * s, y: y0 + (y += raw.trees[i + 1]) * s, height: raw.trees[i + 2] * hs });
+  }
+  return {
+    sources: raw.sources, ground: decodeRelief(raw), trees,
+    buildings: raw.buildings.map(([k, h, r]) => ({ kind: T.buildings[k], height: h * hs, rings: r.map(points) })),
+    streams: raw.water_lines.map(([k, p, w, f, r]) => ({
+      kind: T.water_lines[k], permanent: T.water_lines[p] === 'Permanent', width: T.water_lines[w], flow: T.water_lines[f], line: points(r[0]),
+    })),
+    basins: raw.water_areas.map(([k, p, r]) => ({ kind: T.water_areas[k], permanent: T.water_areas[p] === 'Permanent', rings: r.map(points) })),
+    crops: raw.crops.map(([c, axis, r]) => ({ code: T.crops[c], axis, rings: r.map(points) })),
+    woods: raw.woods.map(([k, h, n, r]) => ({ kind: T.woods[k], height: h * hs, trees: n, rings: r.map(points) })),
+    hedges: raw.hedges.map(([h, n, r]) => ({ height: h * hs, trees: n, line: points(r[0]) })),
+    // a ford is « Gué ou radier » in BD TOPO, not a number: it lies on the ground
+    roads: raw.roads.map(([k, w, l, r]) => ({ kind: T.roads[k], width: w * hs, level: Number(T.roads[l]) || 0, line: points(r[0]) })),
+  };
+}

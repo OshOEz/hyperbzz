@@ -62,12 +62,12 @@ if (wanted('comparaison')) for (const [name, options] of [['comparaison', {}], [
   for (const skeleton of ['meshy', 'maison']) { await load(ATHLETE, skeleton, options); shots[skeleton] = []; for (const [pose] of POSES) shots[skeleton].push([await cell(pose, FRONT), await cell(pose, SIDE)]); }
   await sheet(name, ['Meshy, face', 'Maison, face', 'Meshy, profil', 'Maison, profil'], POSES.map(([, label], i) => ({ label, cells: [0, 1].flatMap((v) => [shots.meshy[i][v], shots.maison[i][v]]) })));
 }
-for (const [short, model] of [['yeux', 'abeille-r3b-yeux-t3'], ['facettes', 'abeille-r3d-facettes-t3']]) if (wanted(short)) {
+for (const [short, model] of [['yeux', 'abeille-r3b-yeux-t3'], ['facettes', 'abeille-r3d-facettes-t3'], ['meca', 'meca-robot-t3'], ['exo', 'exo-robot-t3']]) if (wanted(short)) {
   await load(model, 'maison'); const bare = [];
   for (const [pose] of POSES) bare.push([await cell(pose, FRONT), await cell(pose, SIDE), await cell(pose, BACK)]);
   await load(model, 'maison', { hat: true, box: true, boots: true });
   const rows = []; for (const [i, [pose, label]] of POSES.entries()) rows.push({ label, cells: [...bare[i], await cell(pose, [1.7, 1, 2.4])] });
-  await sheet(short, ['Face', 'Profil', 'Dos', 'Accessoires'], rows);
+  await sheet(short, ['Face', 'Profil', 'Dos', ['meca', 'exo'].includes(short) ? 'Trois quarts' : 'Accessoires'], rows);
 }
 /** Shape damage and weights that cross from one part of the body to another, read on the skinned vertices. */
 async function measure() {

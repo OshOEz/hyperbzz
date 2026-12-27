@@ -1,8 +1,9 @@
 // Repository check, run by .githooks/pre-push: `node outils/check.mjs`.
-// Needs git, node 22 and python3 only: no install, no network.
+// Needs git, node 22, python3 and the dependencies installed by `npm ci`: no network.
+// Checks every tracked file, then runs the game's tests (commun, serveur, moteur, the deploy tool, fabrique) and the type check.
 // shortcut: reads the working tree, not the pushed commits; check a clean export if a push ever slips through.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 
@@ -54,6 +55,26 @@ function checkGlb(file, content) {
   if (SIGNED_URL.test(json)) report(file, 'contains a signed Meshy URL', 'remove the URL from the model metadata');
 }
 
+function runTool(name, fix, command, ...args) {
+  const run = spawnSync(command, args, { cwd: root, encoding: 'utf8', env: { ...process.env, PYTHONPYCACHEPREFIX: pycache } });
+  if (run.status === 0) return;
+  // On failure node's spec reporter repeats the failing tests at the end: keep only that part.
+  report(name, run.error?.message ?? `${run.stdout}${run.stderr}`.split('failing tests:').at(-1).trim(), fix);
+}
+
+function checkGame() {
+  if (existsSync(join(root, 'node_modules'))) {
+    runTool('npm test', 'correct the code or the test', process.execPath, '--run', 'test');
+    runTool('tsc --noEmit', 'correct the types', process.execPath, 'node_modules/typescript/bin/tsc', '--noEmit');
+  } else {
+    report('node_modules/', 'dependencies not installed', 'npm ci');
+  }
+  // unittest exits with 5 when it finds no test.
+  if (readdirSync(join(root, 'fabrique/tests'), { recursive: true }).some((file) => /^test_.*\.py$/.test(basename(file)))) {
+    runTool('fabrique/tests', 'correct the code or the test', 'python3', '-m', 'unittest', 'discover', '-s', 'fabrique/tests', '-t', '.');
+  }
+}
+
 const pycache = mkdtempSync(join(tmpdir(), 'hyperbzz-check-'));
 try {
   for (const file of files) {
@@ -85,6 +106,7 @@ try {
       if (line) report(file, `line ${line}, signed Meshy URL`, 'remove the URL: it gives access to a private file');
     }
   }
+  if (files.includes('package.json')) checkGame(); // absent from the bare repositories of check.test.mjs
 } finally {
   rmSync(pycache, { recursive: true });
 }

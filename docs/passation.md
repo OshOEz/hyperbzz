@@ -9,41 +9,268 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 |---|---|
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
-| 3. Explorations E1 à E8 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai complet tient 60 i/s sur l'iPhone d'OshOEz en WebGPU ; mesure par technique et appareil plus ancien à faire. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; une sixième armure, « Méca », est en images |
-| 4. Règles du jeu | À faire |
-| 5. Première tranche jouable près de Valensole | À faire |
+| 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
+| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne` ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
-| 7. Mode combat, après l'exploration E9 | Ajouté au plan le 2026-12-26 ; ses propositions restent à valider. E9 non lancée, comme prévu. La 3D de ses modèles est faite et validée par OshOEz ; la sixième armure est en images |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier essai jetable est en cours, demandé en avance par OshOEz le 2026-12-26 |
+| 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
+| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
-Le jeu lui-même n'a pas encore de code. Le dossier `explorations/` contient cinq essais
-jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. Les pages sont privées, visibles d'OshOEz seul.
+Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
+`outils/check.mjs`. Depuis le lot 9, sa page est **le jeu**, et il lui faut le serveur (« Le matin et l'arrivée », plus bas).
+Sans serveur, `npm ci`, puis `npm run dev`, et l'une de ces adresses : `?page=mesure` ouvre la page de mesure, et
+`?page=mesure&km=120` l'ouvre au kilomètre 120 ; son curseur va ensuite partout, de Lyon à Valensole. `?page=demo` ouvre la
+démonstration, `?depart=3600` l'abeille en vol sur les 6 derniers kilomètres, 3 600 m plus loin. `?moteur=webgl` force le repli.
+Pour une page privée : `npm run build -- --mode page` met tout dans `moteur/dist/`, et la mesure s'ouvre
+sans adresse particulière ; elle porte maintenant 1 207 fichiers de paysage, plus que les 511 d'une page hébergée. Vérifié
+sous Chromium sans écran, en WebGL 2 seulement.
 
-| Essai | Page |
+### La mesure du moteur
+
+Relevée le 2026-12-26 sur un iPhone (Safari, iOS 18.7), en WebGPU, 390 × 651 × 3, version `8ff9577`, page ouverte
+15 min 25 s sans rechargement :
+
+| | 25 km/h | ×20 |
+|---|---|---|
+| Image médiane | 17,0 ms (59 i/s) | 17,0 ms |
+| 95e centile | 34,0 ms | 17,0 ms |
+| Plus longue image | 192,0 ms | 51,0 ms |
+| Au-dessus de 50 ms | 17 sur 44 672 | 1 sur 2 589 |
+
+**Lecture** : deux seuils sur trois sont tenus, la médiane et les dix minutes sans rechargement. Le troisième, aucune image
+au-dessus de 50 ms, est manqué 17 fois sur 44 672 à 25 km/h, et une fois à ×20. Or les carreaux arrivent vingt fois plus
+souvent à ×20 : leur arrivée seule n'explique pas les images longues. Deux suspects, aucun prouvé : les render pipelines
+compilés au premier dessin, et le système.
+
+**Ce qui a changé depuis**, avant le lot 6 :
+
+- la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
+  qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
+  « Copier les mesures » l'emporte ;
+- shader warm-up : tout est compilé derrière « Le décor se charge… », et un carreau n'apparaît qu'une fois ses meshes prêts.
+  L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
+- un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
+
+**L'effet sur un téléphone n'est pas encore mesuré.** En WebGL 2, dans un Chromium sans écran, aucun shader ne se compilait déjà
+en vol avant ce changement. Le gain attendu vient donc surtout de l'envoi des tampons, étalé sur plusieurs images. Si la
+prochaine mesure garde ses images longues, chaque ligne du journal dira si un carreau était en préparation (téléchargé, construit,
+compilé ou envoyé à la carte graphique), venait d'apparaître, ou s'il n'y en avait aucun. Une image longue sans carreau ni
+premier dessin oriente vers le système ; un carreau nommé est une piste, pas une preuve.
+« Aucun carreau » n'exclut pas non plus tout travail de carreau : une image qui ne fait que retirer un carreau libère ses
+tampons et refait l'index du relief lointain, et sa ligne dit quand même « aucun carreau ». Ce coût n'est pas mesuré.
+
+### La ligne entière
+
+Depuis le lot 6, les 1 028 carreaux à moins de 1 km de la ligne sont là, avec 179 carrés de relief lointain : 88 Mo de JSON,
+fabriqués le 2026-12-26 en 3 h 54, avec une seule erreur du service (HTTP 502). `python3 fabrique/make.py carreaux
+lyon-valensole` les contrôle tous et répond `0 built`. Les dates d'édition, les trous du LiDAR et quatre corrections faites à la
+main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
+
+- **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
+  écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
+  en a besoin.
+- **Le budget du moteur est dépassé dans les villes.** Calculé tous les 100 m, au départ d'une vue posée : au format téléphone,
+  135 vues sur 3 179 passent 450 000 triangles, au pire 745 639 au kilomètre 185,3 (Orange) et 711 102 au kilomètre 93 (Valence) ;
+  les appels de dessin tiennent (150 au plus). Sur ordinateur, 916 vues passent l'un des deux seuils, au pire 1 040 917 triangles
+  au kilomètre 93,4 et 202 appels.
+- **La ligne n'a pas été parcourue en entier dans le navigateur.** `node outils/capture.mjs --page mesure --tous-les 5km` a été arrêté au
+  kilomètre 110, au format téléphone : 22 lieux dessinés sur 23, deux au-dessus du budget (493 385 triangles au kilomètre 25, 450 880 au
+  kilomètre 45). La page est tombée au kilomètre 95, sur une machine de 4 Go partagée avec d'autres navigateurs ; la cause n'est pas
+  établie, mais la mémoire de la page était passée de 0,7 à 1,3 Go en une vingtaine de lieux : fuite ou mémoire pas encore rendue, à
+  regarder. Ni la suite de la ligne, ni le format ordinateur n'ont été dessinés.
+  **Ce parcours est reporté à la tâche « alléger les villes »**, dont il est le critère de fin (choix de l'agent) : il échoue tant que
+  le budget est dépassé. Pour le finir, 1 à 4 h sur une machine libre : `npm run build`, puis
+  `flock fabrique/bruts/tmp/capture.lock node outils/capture.mjs --page mesure --tous-les 5km`. Comparer à la photo aérienne les
+  dix-sept carreaux les plus lourds qui ne l'ont pas été revient à la même tâche.
+- **D'où viennent ces triangles.** Des bâtiments surtout : à Valence, le carreau `849_6428` dessiné au niveau 1 en a 82 000, dont
+  59 000 de murs et de toits à deux pentes. Au kilomètre 185,3, les carreaux de niveau 1 font 404 000 des 745 639 triangles. Ne garder à
+  ce niveau que les bâtiments de 100 m² et plus ramène cette vue à 627 000 ; n'en garder aucun, à 497 000. **Un seul levier ne
+  suffit donc pas** : il faut aussi alléger les trois carreaux complets, dont les routes, les arbres proches et leur ombre. Rien n'est changé :
+  ni le budget, ni les données. Leviers proposés, dans `moteur/src/build/` : au niveau 1, toits plats et petits bâtiments laissés de
+  côté ; au niveau 0, moins de triangles par arbre proche ; et un seuil `fullTiles` à 2 en ville.
+
+### Le voyage et la démonstration
+
+Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
+le même code pour le serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
+journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
+part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
+
+- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
+  d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
+- « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
+- Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls avaient un
+  décor au lot 5, le mode vision montre la ligne vue du dessus.
+- L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
+  ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
+  29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
+- Posée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
+
+### Les deux vues et le tableau de vol
+
+Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
+deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
+
+| Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|
-| [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq |
+| `live.ts` | Où elle est entre deux réponses du serveur. L'heure du téléphone ne compte pas, seulement le temps écoulé |
+| `ui/deck.ts` | Les six valeurs. `show(reading, outlook, localNow)` : la démonstration et le jeu s'en servent |
+| `ui/buttons.ts` | Les boutons et la vue choisie ; les lots suivants y ajoutent les leurs |
+| `ui/credits.ts` | La page de crédits, et la bulle qui dit d'où vient une valeur |
+| `scene/tunnel.ts` | Le tube : 2 appels de dessin et 4 032 triangles, seulement quand on le voit |
+| `style.css` | L'habillage : encres, polices, cadre gradué. Les prochains écrans d'information le reprennent |
+
+Choix de l'agent, à corriger au besoin :
+
+- les anneaux défilent à la vraie vitesse, dans le temps de l'image et non dans celui de la journée accélérée : à ×30, ils
+  clignoteraient. En temps réel, c'est la même chose ;
+- dans la vue tunnel, les carreaux continuent d'arriver, pour que le paysage soit prêt quand on le demande. Coût : le même
+  téléchargement que le mode vision, 50 Ko par kilomètre environ ;
+- toucher une valeur ouvre sa bulle (règles, section 6.1) ;
+- la caméra de suivi, celle du lot 4, regarde un peu de côté : sur un téléphone tenu droit, le bout du tube sort du cadre à
+  droite. Il se voit sur un écran large ;
+- Gentium Book Plus n'est là qu'en italique gras (367 Ko) : son nom est réservé, donc on ne peut pas l'alléger sans le renommer ;
+- si le système demande moins d'animations, les anneaux ne défilent pas.
+
+À l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
+tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
+(`department.<code>`), et un test le vérifie.
+
+Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
+
+### Le serveur
+
+Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
+au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller, faire partir une sœur. Un arrêt ne fait
+rien perdre : au redémarrage, elle est là où elle aurait été.
+
+- **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
+  que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
+- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
+  `HYPERBZZ_PORT`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
+  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
+- **Un seul processus par fichier** de base.
+
+Ce que les lots suivants doivent savoir :
+
+- **Une ruchée déjà ouverte** : la créer une seconde fois répond 409, `has-hive`, sauf si la demande dit `replace: true`. La page
+  montre alors le numéro à noter avant de la remplacer.
+- **Le tracé** : le serveur annonce la version qu'il utilise, et la page se rouvre si elle change. `line_version`, gardée avec
+  l'abeille, est celle sur laquelle elle vole : le serveur refuse de démarrer si une abeille en chemin vole sur une autre (choix de
+  l'agent). Changer de tracé demande donc d'écrire d'abord le déplacement des abeilles ([exploitation](exploitation.md)).
+- **Une météo lente** ne fait plus attendre qui a déjà une prévision : la suivante arrive derrière. Sans prévision du tout, un
+  joueur dont l'abeille est posée attend 6 secondes au plus. Une abeille en vol dont une maille est inconnue, ou qui a plus d'une
+  heure de retard, attend la vraie météo : son trajet s'écrit pour de bon.
+- **Une erreur qui dure** s'écrit une fois en entier, puis son compte, une fois par heure (`serveur/log.ts`).
+
+Pas vérifié : beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vrai appel.
+
+### La mise en ligne
+
+Le code du lot 10 est prêt, **rien n'est installé**. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
+restaurer, lire les journaux, désinstaller. OshOEz a décidé le 2026-12-26 que le jeu va sur une machine qu'il a déjà, à côté d'un
+autre projet : le jeu y est un invité, derrière le frontal en place.
+
+- **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
+  page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs. Sans lui, l'en-tête est ignoré.
+- **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
+- **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
+  celle d'avant. Ses tests n'utilisent que des dossiers locaux.
+- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
+  changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
+- **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
+
+**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
+entier. Il faut savoir : quel frontal tourne et qui le modifie, le sous-domaine, le compte à utiliser sur la machine, Node ou
+conteneur, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit compte par adresse IP.
+
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit-Cost` additionné sur une vraie journée.
+
+### Le matin et l'arrivée
+
+Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au départ d'une sœur. Un seul bouton dit la chose à
+faire maintenant : L'Envol, Le Réveil, Voir le paysage, l'heure du lever ou Faire partir une sœur.
+
+- **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
+  vrai serveur dix minutes par seconde trop rapide, et prend huit images dans `fabrique/bruts/captures/`.
+
+| Fichier, dans `moteur/src/` | Ce qu'il fait |
+|---|---|
+| `net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
+| `pages/game.ts` | Relie le serveur, la scène et les écrans |
+| `ui/birth.ts`, `bulletin.ts`, `arrival.ts`, `moment.ts` | La naissance et le numéro secret, le Bulletin de vol, l'arrivée, le bouton |
+| `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
+
+La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis ; c'était sans les carreaux des
+villes, qui dépassent ce budget à eux seuls (« La ligne entière », plus haut).
+
+Choix de l'agent, à corriger au besoin :
+
+- un appareil qui a déjà eu une ruchée demande d'abord son numéro secret ; ce numéro se relit en touchant « Ruchée de … » ;
+- le premier matin compte comme les autres (règles, section 5.1) : `waitsSince`, donné par le serveur, dit depuis quand elle attend,
+  et les tasses, la durée et les kilomètres perdus en viennent. Née en plein jour, elle ne perd rien d'affiché la première heure ;
+- les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
+- à l'arrivée, elle vole sur place, sans terrasse : la fête vient avec le lot 14 ;
+- le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
+- si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
+
+Limites connues : la page privée n'a pas de serveur, donc ne montre pas le jeu. Sur un écran de 320 × 568, le Bulletin de vol cache
+presque toute la terrasse. Les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. Un réveil après épuisement,
+de jour, est accepté par le serveur alors que le bouton dit d'attendre le lever.
+
+**Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas
+connecté pendant un essai local : pas vérifié, et sans effet derrière le frontal en HTTPS. Pas vérifiés non plus : un vrai
+téléphone, WebGPU, un lecteur d'écran.
+
+### Les essais
+
+Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
+Les pages sont privées, visibles d'OshOEz seul.
+
+| Essai ou document | Page |
+|---|---|
+| [Rendu E1](../explorations/e1-rendu/README.md) | https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k |
 | [Tronçon E3](../explorations/e3-troncon/README.md) | Aucune |
-| [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB |
-| [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/N9s6hmQsnb3HbYgFjYCmHW |
-| [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/7wz3MWPuwsL2TAHBr77BVP |
+| [Squelette E6](../explorations/e6-squelette/README.md) | https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW |
+| [Atelier des abeilles E6](../explorations/e6-atelier/README.md) : modèles allégés, ailes, accessoires | https://claude.ai/artifact/UQXFvTdawU2282dZRcPV1Y |
+| [Assemblage](../explorations/assemblage/README.md) : l'abeille au-dessus du vrai Valensole ([résultat](explorations/assemblage-valensole.md)) | https://claude.ai/artifact/W7NZqb61AwFDJqMC5ez842 |
+| [Bêta semi-réaliste](../explorations/beta-semi-realiste/README.md) : le même kilomètre, à facettes ou semi-réaliste ([résultat](explorations/beta-semi-realiste.md)) | https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj |
+| [Règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) : ses décisions | https://claude.ai/artifact/BdmQanNizS3xCfgqw1Pjy8 |
+| [Course au souffle E10](../explorations/e10-souffle/README.md) ([résultat](explorations/e10-souffle.md)) | https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c |
+| [Habillage E11](../explorations/e11-habillage/index.html) : la maquette de référence des écrans ([résultat](explorations/e11-habillage.md)) | https://claude.ai/artifact/BJ7rpM88LZHYA2mJf1hT6f |
+| Plan et avancement | https://claude.ai/artifact/UAcCRAkmqu2bCUUtarC9Ax |
 
 ### Où est le travail
 
-- Tout est sur la branche `feat/e6-meshy`, en commits séparés par sujet. Elle est poussée, avec la
-  commande de vérification, et la [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) vers `dev` est
-  ouverte. Rien ne va sur `main`.
+- La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
+  2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
+  séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est ouverte,
+  non fusionnée : elle attend OshOEz. Rien ne va sur `main`.
 - La 3D du lot 1 et celle du combat sont finies : 57 modèles allégés dans l'atelier E6, avec leur
-  texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Rien n'a
+  texture seule, plus les deux du pack aux couleurs de Nobori Partners, décidé par OshOEz. Aucun n'a
   été essayé en mouvement, ni en WebGPU, ni sur téléphone.
-- Trois travaux de sous-agents sont en cours : la correction du banc E1, les images de l'armure
-  Méca, et le premier essai semi-réaliste, dans `explorations/beta-semi-realiste/`. Cet essai montre
-  le même tronçon de Valensole, sans donnée ajoutée au tronçon, en facettes ou en semi-réaliste, par
-  un bouton. Le style du jeu reste celui décidé : à facettes. Le lancer avant son tour est la
-  décision d'OshOEz ; son contenu (techniques, variante avec l'orthophotographie de l'IGN) est un
-  choix de l'agent.
+- Le banc E1 est corrigé et publié : sa mesure par technique va au bout sur l'iPhone d'OshOEz.
+- L'essai semi-réaliste est dans `explorations/beta-semi-realiste/`. Il montre le même tronçon de
+  Valensole, sans donnée ajoutée, en facettes ou en semi-réaliste, par un bouton. Le lancer avant son
+  tour est la décision d'OshOEz ; ses techniques sont un choix de l'agent. Les passes 1 et 2 sont
+  commitées. La passe 3, avec un interrupteur par technique du lexique 7.1, est commitée (`5cbe22f`) et sa page privée
+  est à jour ; aucun téléphone ne l'a encore mesurée.
+- Le robot Méca et l'Exo en corps entier (F1, 8 366 triangles) sont dans
+  `explorations/e6-squelette/`, avec le squelette maison. Les six pièces de l'Exo restent dans
+  l'atelier E6, avec les cinq autres armures.
+- **Le rendu métallique est dans le dépôt** (`2f097f9`), validé par OshOEz, pour les six armures en
+  pièces, le Méca et l'Exo F1. Le code le fait seul, sans texture de plus : palette lookup en TSL sur la
+  couleur peinte, et clearcoat, dans `metal.js` (une copie identique par page : atelier et squelette).
+  Les deux pages privées sont à jour. Défaut restant, sur l'Exo F1 : l'arrière du casque reste acier,
+  avec une limite irrégulière sur la tempe.
 - Les modèles allégés entrent dans le dépôt, sous CC BY 4.0. Les dossiers `bruts/` restent dehors.
 - Le squelette de Meshy, et tout fichier qui en dérive, ne doit **jamais** entrer dans le dépôt.
 - 13 skills three.js sont installés dans `.claude/skills/`. Ils restent hors du dépôt.
@@ -51,8 +278,8 @@ jetables terminés sur ordinateur ; un sixième, semi-réaliste, est en cours. L
 ## Décisions du 2026-12-26 (matin)
 
 OshOEz a répondu aux 11 questions de la
-[page de décisions](https://claude.ai/artifact/QFzsDLrVGoM2M7pCNdobqe) ; les images de la nuit restent dans la
-[galerie](https://claude.ai/artifact/RQBQZJBaQQ6B9fLokbqv2S). Ses réponses sont dans le
+[page de décisions](https://claude.ai/artifact/MdFiVaHJW5cnvrY4WDkGqX) ; les images de la nuit restent dans la
+[galerie](https://claude.ai/artifact/G3aJYTjJuGPuRsaVP8vUXH). Ses réponses sont dans le
 [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), sections
 4 (abeille, style, vent, modèles à générer), 7 (licence, noms) et 8 (E7), et dans la
 [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md), section 4, pour tout ce qui
@@ -68,37 +295,115 @@ sections 4 et 7 :
 
 1. Les 3D du lot 1 et du combat sont validées, les cinq armures sont gardées. Les sept modèles
    « moyens » ne sont pas repris.
-2. La baguette devait être mieux réglée : c'est fait, elle est tenue dans le poing.
+2. La baguette est brandie dans le poing, à sa grosseur d'origine : c'est la pose 3, qu'il a choisie
+   après avoir refusé un réglage qui l'amincissait.
 3. Le pack aux couleurs de Nobori Partners entre dans le dépôt public. Son sigle est une marque, hors
    CC BY 4.0. Plus tard, le pack sera réservé aux abeilles des membres de cette entreprise, par une
-   preuve d'appartenance à concevoir : rien n'est construit.
-4. Une sixième armure, entièrement « méca », sur le concept A. Le design est original : il ne reprend
-   ni le dessin, ni les couleurs, ni le nom d'une œuvre existante.
+   preuve d'appartenance : un sceau à usage unique, décidé depuis. Rien n'est construit.
+4. Une sixième armure, « full méca », sur le concept A1, à 1,5 fois l'abeille. L'agent en a fait
+   un robot entier qui remplace l'abeille (choix de l'agent). Les six pièces grises du premier essai
+   sont abandonnées.
+5. Une septième armure, « Exo », volante, à propulseurs. OshOEz l'a jugée trop ronde en six pièces,
+   puis a choisi le concept F1 : un corps entier, validé à 1,5 fois l'abeille, comme le Méca. Les six
+   pièces restent au dépôt.
+6. Les six armures en pièces sont resserrées au cran « Athlétique », et l'abeille maigrit dessous
+   (« Très bien les armures »). Elles sont réglées pour `abeille-r3a-athlete-t3` seulement (choix de
+   l'agent) : les autres abeilles les percent.
+7. Pour l'essai bêta : « Juste le semi réaliste c'est génial ». La photo aérienne est écartée, et
+   l'essai est à améliorer avec toutes les techniques du lexique 7.1. L'agent lit cette décision comme
+   limitée à l'essai (choix de l'agent) : le style du jeu reste à facettes tant qu'OshOEz ne dit pas le
+   contraire (question 11).
+
+Règle pour le Méca et l'Exo : un design original, qui ne reprend ni le dessin, ni les couleurs, ni le nom
+d'une œuvre existante.
+
+## Décisions du 2026-12-26 (règles du jeu et métal)
+
+Toutes d'OshOEz. La liste complète est dans la section 4 du
+[document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), le détail
+dans les [règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md).
+
+1. **Le voyage.** L'abeille vole sans le joueur. Au coucher du soleil, elle se pose seule. Le
+   matin, elle ne repart que s'il se reconnecte ; s'il revient plus tard, elle repart à ce moment-là et le
+   temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet. À Valensole,
+   elle sort du tube et il la pilote en vol libre, dès le premier lot. La lavande est toujours violette,
+   le pot reste simple pour le moment.
+2. **Les rencontres.** Les combats sont sur le chemin. Ils n'apparaissent que quand le joueur regarde, et
+   pas à chaque fois : il n'y a ni lieu fixe, ni combat manqué. Ils se jouent au rythme : un cercle se
+   resserre vers le cercle optimal, on touche au bon moment, avec une tolérance, sinon l'adversaire
+   frappe ; les coups réussis font des combos. Chaque coup reçu fait baisser une jauge d'énergie,
+   nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Armures et accessoires sont
+   du butin.
+3. **Les mini-jeux.** Pas de bouton pour accélérer pour l'instant : des boosts se gagnent dans des
+   mini-jeux entre amis en ligne. Il y en a trois, et celui qu'on gagne est tiré au hasard. Le premier
+   mini-jeu est une course où l'on souffle dans le micro. Elle se court dans un
+   stade : départ à 0 km/h, le souffle donne de la vitesse, et l'abeille a de l'inertie. Le duo de tenues est décidé : casquettes et salopettes de
+   plombier, une rouge et une verte, sans emblème ni nom de personnage.
+4. **Les joueurs.** Pseudo libre, classement entre tous, étiquette visible de tous, 200 accessoires
+   annoncés à l'ouverture. Séries quotidiennes possibles, notifications à décider.
+5. **Quatre changements au cadrage.** Un numéro secret garde une ruchée et non une seule abeille ; le
+   temps réel est ouvert pour les mini-jeux ; le premier chantier est la ligne depuis Lyon ; un combat
+   mal mené peut coûter le reste de la journée de vol.
+6. **Le rendu métallique** des armures : oui.
+
+**Principe fixé par OshOEz : le jeu ne refuse rien par principe.** Présente chaque option avec son coût ;
+il décide.
+
+**Ce que l'annonce des 200 accessoires engage** : 175 restent à fabriquer, 63 par Meshy (lot 2, 1 260 à
+1 449 crédits estimés) et 112 par le code. Les 63 attendent que Meshy soit rebranché ;
+OshOEz le fera plus tard.
+
+## Décisions du 2026-12-26 (habillage et tube)
+
+Deux décisions d'OshOEz :
+
+1. **La carte de voyage habille tous les écrans d'information.** Il l'a choisie pour le tableau de vol et pour
+   la feuille d'étape, devant une maquette qui la comparait à un affichage tête haute ; le carnet, l'étiquette et
+   les crédits suivent. Il accepte que le bandeau de papier cache le haut du ciel pendant le vol. Écrit dans les
+   [règles](superpowers/specs/2026-12-26-hyperbzz-regles-design.md), section 6.7, et dans
+   [E11](explorations/e11-habillage.md).
+2. **En mode vision, une commande montre le tube**, translucide. Il est caché par défaut (choix de l'agent). Écrit
+   dans les règles, section 5.5, et dans le
+   [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 6.3.
+
+Le lot 7 les a appliquées : voir « Les deux vues et le tableau de vol », plus haut.
+
+Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, environ 1 028 carreaux, 4 h 20 de machine et
+60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
 
-**OshOEz relance la mesure par technique du banc E1 sur son téléphone, une fois la correction du
-banc publiée** : sur la [page de l'essai](https://claude.ai/artifact/2q8HxWF772Y9SZrXdckgeq),
-« Mesures », puis « Mesurer », sans toucher l'écran pendant 2 minutes environ, puis « Copier les
-mesures ». Ses trois relevés, dans l'application Claude et dans Safari, donnent 60 i/s en WebGPU,
-plafonnés par l'écran : ils ne disent pas la marge qui reste. Tous finissent par « Mesure par
-technique : pas encore lancée », malgré la consigne d'appuyer sur « Mesurer » : la cause est
-inconnue, c'est à lever. La correction en cours fera dire la raison au texte copié et gardera les
-résultats partiels.
-Puis, si possible, la même chose sur un téléphone Android. Le détail est dans le
-[document E1](explorations/e1-rendu.md).
+**Pour OshOEz, sur son téléphone, quand il veut :**
 
-**Ensuite, il donne son avis sur les images de l'armure Méca** : la 3D de ses six pièces attend son
-oui. Le détail est en section 7 de la [conception E6](superpowers/specs/2026-12-26-e6-meshy-design.md).
+0. regarder la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
+   « Tube ». La bascule doit tenir en une seconde ;
+1. refaire la mesure du moteur (page à republier par l'agent) et la laisser ouverte 15 minutes : le vol dure
+   14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
+   Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
+   « Copier les mesures » et les coller ici. Seuils (choix de l'agent) : 55 i/s de médiane, aucune image au-dessus de 50 ms, dix minutes
+   sans rechargement ;
+2. essayer la [course au souffle E10](https://claude.ai/artifact/6kv996uohe9HK6gVuhuX8c). Copier
+   l'adresse et la coller dans Safari ou Chrome : d'après la documentation, le micro est bloqué dans
+   l'application Claude ;
+3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
+4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
+   (« Mesures », « Comparer ») ;
+5. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
-Pour l'agent :
+La fusion de la PR #4 attend aussi son accord.
 
-1. finir et publier la correction du banc E1 (en cours) ;
-2. montrer à OshOEz les images de l'armure Méca ;
-3. finir le premier essai semi-réaliste (en cours), en tenant compte de l'exploration E7 : la
-   référence est elle-même semi-réaliste ;
-4. essayer les accessoires et une armure sur l'abeille en mouvement ;
-5. définir les règles du jeu avec OshOEz, une question à la fois.
+**Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
+fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
+lot 10 sont faits ; la suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
+villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
+seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
+
+Ensuite, ou en parallèle :
+
+1. exécuter le plan lot par lot sur la branche `feat/ligne-lyon` ;
+2. essayer les accessoires et une armure en pièces sur l'abeille en mouvement ;
+3. si un téléphone Android ou plus ancien se présente, y refaire les mesures de la
+   [page E1](https://claude.ai/artifact/X7tW4ZxKAA4R2T4TZ4gu4k) et de l'essai semi-réaliste.
 
 Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a demandé le
 2026-12-26 de ne plus poser cette question.
@@ -108,47 +413,75 @@ Ne redemande pas la date de fin de l'abonnement : il est actif, et OshOEz a dema
 Rangées par ce qu'elles bloquent, le plus urgent d'abord. Les recommandations sont des choix
 de l'agent. Le détail est dans le document cité, pas ici.
 
-### Elles bloquent les règles et la première tranche
+Les numéros ne changent pas : d'autres documents les citent. Tranchées par les règles du jeu, le
+2026-12-26, et retirées des tableaux :
+
+- **2** : pas de haltes (OshOEz). Dire au joueur que l'endurance est inventée, dans une fiche « vrai ou
+  faux », est un choix de l'agent ;
+- **3** : l'abeille se pose au coucher du soleil (OshOEz) ;
+- **20** : les adversaires sont sur le chemin (OshOEz) : des frelons, puis leur Reine (choix de
+  l'agent) ;
+- **21** : un sceau à usage unique débloque le pack (OshOEz) ;
+- **23** : on commence par la ligne depuis Lyon (OshOEz).
+
+La question **19**, l'hébergement du serveur, devenue P2, est tranchée : une machine qu'OshOEz a déjà, à côté d'un autre projet
+(OshOEz, 2026-12-26). Rien n'y est encore installé.
+
+Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
+ne les a pas tranchées.
+
+Les règles n'ont plus de question en attente : les trois boosts existent, tirés au hasard, et le vol
+libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reportées.
+
+### Les questions du plan et d'E10
+
+Les options et leur coût sont dans le
+[plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md), section 10, et dans [E10](explorations/e10-souffle.md), section 13. Le plan avance avec l'option recommandée tant
+qu'aucune réponse ne vient.
+
+| # | Question | Recommandation | À trancher avant |
+|---|---|---|---|
+| P1 | Quel tracé de Lyon à Valensole ? | Le Rhône puis la Durance : 305 km en ligne brisée, 318 km une fois dessiné | Le lot 6, fait avec cette hypothèse |
+| P3 | Quels objets trouve-t-on au bord du chemin, si les 20 premiers sont donnés au départ ? | Les 5 pilotes du lot 0 | Le lot 13 |
+| P4 | Les tests tournent-ils aussi sur GitHub Actions ? | Non, seulement avant chaque push | — |
+| S1 | Un souffle continu maximal de 5 à 6 secondes, dans la course ? | Oui, après l'avoir essayé | La course au souffle |
+| S2 | Les amis voient-ils par défaut quand on joue ? | Oui, avec un réglage pour se cacher | La course au souffle |
+
+### Elles touchent le premier chantier
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus | Répondre après le banc E1 | [E1](explorations/e1-rendu.md) |
-| 2 | En juin, Lyon → Valensole tient dans une journée : ajoute-t-on des haltes ? Et dit-on au joueur que l'endurance est inventée ? | Garder 25 km/h, ajouter de courtes haltes de nectar ; oui, dans une fiche « vrai ou faux » | [E5](explorations/e5-vitesse-abeille.md), section 12 |
-| 3 | La nuit commence-t-elle au coucher du soleil ? | Oui, avec le crépuscule civil comme transition | [E4](explorations/e4-meteo.md), section 6 |
-| 4 | Le jeu restera-t-il sans publicité ni abonnement ? L'accès gratuit à la météo en dépend | Oui ; les dons restent permis | E4, section 13 |
+| 1 | Quel est le téléphone le plus ancien qui doit faire tourner le jeu ? Il fixe le niveau de détail et dit si WebGPU est la base ou un bonus. **Reportée par OshOEz le 2026-12-26** : ne la repose pas tout de suite | Le banc E1 passe sur un iPhone récent ; mesurer un appareil plus ancien avant de répondre | [E1](explorations/e1-rendu.md) |
+| 4 | Le jeu aura-t-il de la publicité, un abonnement ou des achats ? Rien n'est écarté. L'accès gratuit à la météo suppose un usage non commercial ; les dons restent permis | Sans, tant que l'accès gratuit à la météo suffit | [E4](explorations/e4-meteo.md), sections 3 et 13 |
 | 5 | La forme du tronçon : 2 km de large, arbres des bois plantés par le moteur, arbres isolés tirés du LiDAR plutôt que de la carte CoSIA ? | Oui aux trois ; là où le LiDAR manque, il faudra une autre source | [E3](explorations/e3-poids-troncon.md), section 9 |
 | 6 | La vraie lavande, au plus 14 % du sol autour de Valensole, ou davantage ? Et cite-t-on l'ASP à côté de l'IGN ? | La vraie, puis des ajouts en atelier ; oui, sans quoi pas de lavande fiable | [E2](explorations/e2-donnees-ign.md), section 11 |
 | 7 | Au bord du tronçon : un relief nu au-delà, ou un brouillard plus proche qui le cache ? | Ni l'un ni l'autre : charger les tronçons voisins, ce que le jeu fera de toute façon | [Assemblage](explorations/assemblage-valensole.md), section 10 |
 | 8 | Les rangs de lavande : l'axe deviné par le moteur suffit-il, ou veut-on le vrai, mesuré sur la photo aérienne ? | Le vrai : il se calcule une fois, à la fabrique | Assemblage, section 10 |
-| 9 | Comment dort l'abeille : assise tête baissée, ou avec de vraies paupières ? | Aucune n'est écrite. [Page privée de l'essai](https://claude.ai/artifact/FnBfiPL2p3RWcGsJLgb6uB) | [Squelette](explorations/e6-squelette.md), section 10 |
+| 9 | Comment dort l'abeille : assise tête baissée (la seule pose écrite), suspendue par les griffes comme une vraie abeille, ou avec de vraies paupières ? | Assise, dans les règles, puisque la pose existe. [Page privée de l'essai](https://claude.ai/artifact/Wtp1UygxysoNJzdNuTu1YW) | [Squelette](explorations/e6-squelette.md), section 10 |
 | 10 | Les accessoires : des noms sans marque (« Ordi-ruche », « Bourdons »), et les vêtements souples peints sur le corps ? | Oui aux deux | [Catalogue](explorations/e6-accessoires.md), section 7 |
 | 11 | La référence « Weatherglass » est semi-réaliste : garde-t-on les facettes ? | Oui ; on lui prend le mouvement, l'eau et le toucher | [E7](explorations/e7-reference.md), section 8 |
 | 12 | Que fait le doigt sur un arbre : le plier sur place, le déplacer, ou les deux ? | Les deux : un geste rapide le plie, un appui maintenu le soulève | E7, section 8 |
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
-
-Restent aussi les autres points que la section 9 des orientations renvoie à l'étape des
-règles : actions du joueur, stats, déblocages, arrivée et saison de la lavande.
+| 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 
 ### Elles attendent les extensions
 
 | # | Question | Recommandation | Détail |
 |---|---|---|---|
-| 16 | Que voit un inconnu du départ d'une abeille ? | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
+| 16 | Que voit un inconnu du départ d'une abeille, pendant le vol ? Après l'arrivée, l'étiquette est visible de tous (OshOEz), et sa distance et sa durée trahissent la commune dans 89 % des cas | Le département seulement, avec cinq garde-fous | [E8](explorations/e8-commune-du-joueur.md), section 6 |
 | 17 | Un joueur d'outre-mer ou de l'étranger part-il d'un village de métropole choisi ? | Oui | E8, section 11 |
 | 18 | Les abeilles du Sud-Est, qui rejoignent la ligne à Valensole même, restent-elles invisibles des inconnus ? | Oui pour l'instant | E8, section 11 |
-| 19 | Où héberger le serveur officiel ? | Aucune ; E4 met en garde contre une adresse IP partagée | E4, section 3.1 |
-| 20 | Contre qui se bat-on, dans le mode combat ? | L'ordinateur d'abord, puis l'abeille d'un ami | Orientations, section 6.7 |
-| 21 | Comment prouver qu'un joueur est membre de Nobori Partners, pour débloquer le pack, sans compte ni donnée personnelle ? | Aucune : à concevoir | Orientations, section 9 |
+| 24 | Un compte classique s'ajoute-t-il au numéro secret ? | Aucune : le numéro secret reste la décision en cours | Orientations, sections 4 et 9 |
 
 ## Ce que les résultats remettent en cause
 
-Le vent et l'abeille ronde sont tranchés depuis le 2026-12-26 au matin. Le reste ne l'est pas ;
+Le vent, l'abeille ronde et le point 1 sont tranchés depuis le 2026-12-26. Le reste ne l'est pas ;
 le document d'orientations porte une note à côté des trois premiers points :
 
 1. **La durée de « plusieurs jours »** : en juin, Lyon → Valensole tient dans une journée et
-   Paris → Valensole ne compte qu'une nuit (E5).
+   Paris → Valensole ne compte qu'une nuit (E5). Tranché le 2026-12-26 : on n'ajoute rien (OshOEz).
 2. **Cacher le tracé du raccordement ne suffit pas** : le point de jonction et la distance
    parcourue désignent une seule commune dans 89 % des cas (E8).
 3. **« Tout vient de l'IGN »** : la lavande demande le registre parcellaire (ASP et IGN), les
@@ -163,13 +496,42 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
-- **Sur un vrai téléphone, seul l'essai E1 a été mesuré**, sur un iPhone récent en WebGPU, sans la
-  mesure par technique. Ni Android, ni un appareil plus ancien, ni l'abeille, ni l'assemblage, ni
-  la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu logiciel.
+- **Sur un vrai téléphone, seuls l'essai E1, l'essai semi-réaliste et le moteur du lot 4 ont été mesurés**, sur un
+  iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
+  l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
+  logiciel. Pour E1, l'écran cache le coût de tout sauf du GTAO.
+- **La marge de l'essai semi-réaliste.** Deux relevés, un passage chacun :
+
+  | Passe, habillage | À 1,50 Mpx | À 6,00 Mpx |
+  |---|---|---|
+  | Passe 1, toutes les lignes | 60 i/s, p95 17,0 ms | 60 i/s, p95 17,0 ms |
+  | Passe 2, semi-réaliste | 60 i/s, GPU 9,4 ms | 59 i/s, p95 28,0 ms, GPU 19,2 ms |
+  | Passe 2, facettes | GPU 7,1 ms | GPU 8,4 ms |
+
+  À 6,00 Mpx, la passe 2 coûte donc plus cher que la passe 1 ; la cause n'est pas établie. La passe 1
+  ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
+  n'est pas mesurée.
+- **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
+  les commandes de vol sont au lot 14 du plan, d'après E9.
+- **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet
+  dans claude.ai. La détection repose sur trois vrais souffles. Le temps réel n'est pas construit.
+- **Le moteur au fil du vol** (lot 4) : ni l'effet du shader warm-up sur un téléphone, ni son passage en WebGPU, ni la
+  quantité de mémoire. La vue la
+  plus lourde, sur ordinateur, dépasse un peu le budget de 450 000 triangles : 453 421 à 4 620 m, et 3 vues sur 601,
+  relevées tous les 10 m. Au format téléphone, le maximum est de 366 686.
+- **La vue tunnel et le tableau de vol** (lot 7) : ni sur un téléphone, ni en WebGPU, ni dehors en plein jour, ni avec un
+  lecteur d'écran. La durée de la bascule n'est connue qu'en rendu logiciel.
+- **Le plan du premier chantier** : pas encore lu par OshOEz ; lots 1 à 9 et code du lot 10 faits. Les coûts d'hébergement sont un ordre de
+  grandeur.
+- **Le rendu métallique** : ni sur téléphone, ni en WebGPU depuis sa retouche, ni dans le décor du jeu.
 - **L'affichage WebGPU direct à l'écran** fait tomber ce Chromium ; l'image a été relue
   hors écran.
-- **Le tracé de la ligne** : tous les calculs supposent une ligne droite Paris → Lyon →
-  Valensole.
+- **Le tracé de la ligne** : les calculs des explorations supposent une ligne droite Paris → Lyon →
+  Valensole, 232 km depuis Lyon. Le lot 2 l'a dessiné par le Rhône puis la Durance : 318 km, sol au plus
+  haut à 592 m. C'est une hypothèse, à confirmer par OshOEz (question P1). Pour en changer : modifier
+  `referentiel/lignes/lyon-valensole/trace.json`, puis `python3 fabrique/make.py ligne lyon-valensole`.
+- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR. Les lignes
+  électriques et les grues n'ont pas été regardées.
 - **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
 - **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui
   le citent.
@@ -186,8 +548,9 @@ Chaque document d'exploration a sa propre liste, plus complète.
   sur une page de revue où il coche ses réponses.
 - Les explorations ont été menées par des sous-agents dans la nuit du 2026-12-26, chacune avec
   son document de résultat.
-- Étape suivante prévue par cette méthode : la conception des règles du jeu, puis un plan
-  d'exécution pour la première tranche, avant tout code du jeu.
+- Les règles du jeu ont suivi le même chemin : écrites par un agent, relues par un agent tiers jouant
+  le constructeur, corrigées, mises sur une page à cocher, puis réécrites d'après les réponses d'OshOEz.
+  Le plan de construction de la ligne depuis Lyon a suivi, avant tout code du jeu.
 
 ## Ce que la conception a appris
 
@@ -290,10 +653,10 @@ Le détail est dans le [document E4](explorations/e4-meteo.md).
 - L'agent génère par le serveur MCP distant de Meshy (`https://mcp.meshy.ai/mcp`), que le
   mainteneur a fait installer et a connecté (que l'agent génère est l'interprétation de
   l'agent, à corriger si besoin). Il est inscrit dans la configuration privée de Claude
-  Code, hors du dépôt : un autre agent devra le reconnecter (OAuth).
-- Solde du 2026-12-26 : 1 930 crédits après la 3D du lot 1 et du combat, 1 894 après les concepts de
-  l'armure Méca, 1 836 d'après le journal de la passe suivante : à relire. Il était de 3 175 en fin
-  de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
+  Code, hors du dépôt. **Il est déconnecté depuis le changement de compte** : aucune génération n'est
+  possible tant qu'il n'est pas rebranché (OAuth), donc pas les 63 accessoires du lot 2.
+- Dernier solde lu, le 2026-12-26 : 1 594 crédits, après l'Exo en corps entier (20 crédits). Il était de
+  3 175 en fin de nuit, et les dépenses de la journée tombent juste. Relis-le avant chaque lot : un écart de 50
   crédits, pendant la nuit, n'est pas expliqué.
 - OshOEz a rejeté les abeilles low poly rondes, puis demandé un rendu « stylé, plus sportif,
   plus mignon, pour tout type de joueurs ». Quatre finalistes sont en 3D, avec six accessoires
@@ -329,8 +692,8 @@ code. C'est une page three.js de 1,5 Mo.
 
 **Elle n'est pas à facettes : c'est un diorama semi-réaliste**, à ombrage lisse, dont la roche et
 l'herbe sont détaillées dans les shaders. Ce document disait le contraire, d'après une première
-lecture de son code ; elle n'utilise pas non plus de brouillard three.js. Ce constat touche l'essai
-bêta semi-réaliste en cours.
+lecture de son code ; elle n'utilise pas non plus de brouillard three.js. Ce constat touche l'[essai
+bêta semi-réaliste](explorations/beta-semi-realiste.md).
 
 On y trouve des objets répétés par `InstancedMesh`, une carte de vent partagée par tout le décor, et
 une météo simulée complète : nuages, pluie, neige qui s'accumule, rivière qui gèle. Le mainteneur y

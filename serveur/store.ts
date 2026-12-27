@@ -1,0 +1,113 @@
+// Everything the server keeps, in one SQLite file. The only module that knows about SQL.
+import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
+import type { WeatherSeries } from '../commun/weather.ts';
+import { copiesOf, saveCopy } from './backup.ts';
+
+// node:sqlite warns that it is experimental when it loads: that warning alone is silenced, whatever the command line.
+const { emitWarning } = process;
+process.emitWarning = () => {};
+export const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+process.emitWarning = emitWarning;
+
+/** One entry per version of the file, `PRAGMA user_version`. A published entry never changes: add the next one. */
+export const VERSIONS = [`
+  CREATE TABLE hive (id INTEGER PRIMARY KEY, secret_hash TEXT NOT NULL UNIQUE, pseudo TEXT NOT NULL) STRICT;
+  CREATE TABLE bee (
+    id INTEGER PRIMARY KEY, hive INTEGER NOT NULL REFERENCES hive, sister INTEGER NOT NULL, line_version INTEGER NOT NULL,
+    phase TEXT NOT NULL, s REAL NOT NULL, t INTEGER NOT NULL, stage INTEGER NOT NULL, woken_at INTEGER, landing TEXT, energy REAL NOT NULL,
+    UNIQUE (hive, sister)
+  ) STRICT;
+  CREATE TABLE sample (bee INTEGER NOT NULL REFERENCES bee, t INTEGER NOT NULL, s REAL NOT NULL, speed REAL NOT NULL, weather TEXT NOT NULL, PRIMARY KEY (bee, t)) STRICT, WITHOUT ROWID;
+  CREATE TABLE event (bee INTEGER NOT NULL REFERENCES bee, t INTEGER NOT NULL, kind TEXT NOT NULL, s REAL NOT NULL, PRIMARY KEY (bee, t, kind)) STRICT, WITHOUT ROWID;
+  CREATE TABLE weather (cell TEXT PRIMARY KEY, fetched_at INTEGER NOT NULL, start INTEGER NOT NULL, hours TEXT NOT NULL) STRICT;
+`];
+
+/** The bee of a hive that travels, or the last one that did. `sister`: her rank in the hive, from 1. */
+export type Bee = { id: number; pseudo: string; sister: number; lineVersion: number; flight: Flight };
+export type Store = ReturnType<typeof openStore>;
+
+/** `versions`: only a test gives others. */
+export function openStore(file: string, versions = VERSIONS) {
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA journal_mode = WAL');
+  const { version } = db.prepare('SELECT user_version AS version FROM pragma_user_version').get() as { version: number };
+  if (version > versions.length) throw new Error(`${file} is at version ${version}, this server knows ${versions.length}: docs/exploitation.md, « Revenir en arrière après une migration »`);
+  const copyTo = (to: string): void => { db.prepare('VACUUM INTO ?').run(to); };
+  if (version && version < versions.length) { // the server before this one could not open the file any more; without its copy, nothing changes
+    const copy = saveCopy(copiesOf(file), `hyperbzz-avant-migration-${version}-vers-${versions.length}.sqlite`, copyTo);
+    console.log(`the database goes from version ${version} to version ${versions.length}. As it was: ${copy}`);
+  }
+
+  function transaction<T>(write: () => T): T {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = write();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  versions.slice(version).forEach((sql, i) => transaction(() => db.exec(`${sql}; PRAGMA user_version = ${version + i + 1}`)));
+
+  const sql = {
+    addHive: db.prepare('INSERT INTO hive (secret_hash, pseudo) VALUES (?, ?)'),
+    hiveOf: db.prepare('SELECT id FROM hive WHERE secret_hash = ?'),
+    addBee: db.prepare('INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
+    bee: db.prepare(`SELECT bee.id, pseudo, sister, line_version AS lineVersion, phase, s, t, stage, woken_at AS wokenAt, landing, energy
+      FROM bee JOIN hive ON hive.id = bee.hive WHERE hive = ? ORDER BY sister DESC LIMIT 1`),
+    flying: db.prepare("SELECT hive FROM bee WHERE phase = 'flying'"),
+    linesFlown: db.prepare("SELECT DISTINCT line_version FROM bee WHERE phase <> 'arrived' ORDER BY line_version"),
+    fly: db.prepare('UPDATE bee SET phase = ?, s = ?, t = ?, stage = ?, woken_at = ?, landing = ?, energy = ? WHERE id = ?'),
+    addSample: db.prepare('INSERT INTO sample (bee, t, s, speed, weather) VALUES (?, ?, ?, ?, ?)'),
+    samples: db.prepare('SELECT t, s, speed, weather FROM sample WHERE bee = ? ORDER BY t'),
+    addEvent: db.prepare('INSERT INTO event (bee, t, kind, s) VALUES (?, ?, ?, ?)'),
+    tookOffAt: db.prepare("SELECT min(t) AS t FROM event WHERE bee = ? AND kind = 'wake'"),
+    events: db.prepare('SELECT kind, event.t, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = ? ORDER BY event.t'),
+    saveWeather: db.prepare('INSERT OR REPLACE INTO weather (cell, fetched_at, start, hours) VALUES (?, ?, ?, ?)'),
+    weather: db.prepare('SELECT cell, fetched_at, start, hours FROM weather'),
+  };
+  const columns = (f: Flight) => [f.phase, f.s, f.t, f.stage, f.wokenAt, f.landing, f.energy];
+  const addBee = (hive: number, sister: number, lineVersion: number, flight: Flight): void => { sql.addBee.run(hive, sister, lineVersion, ...columns(flight)); };
+  const addSample = (bee: number, { t, s, speed, weather }: Sample): void => { sql.addSample.run(bee, t, s, speed, JSON.stringify(weather)); };
+
+  return {
+    /** A hive and its first bee. Gives the number of the hive. */
+    addHive: (secretHash: string, pseudo: string, lineVersion: number, flight: Flight): number => transaction(() => {
+      const hive = Number(sql.addHive.run(secretHash, pseudo).lastInsertRowid);
+      addBee(hive, 1, lineVersion, flight);
+      return hive;
+    }),
+    /** The next bee of a hive: `bee` gives her from now on. */
+    addBee,
+    hiveOf: (secretHash: string): number | undefined => (sql.hiveOf.get(secretHash) as { id: number } | undefined)?.id,
+    bee(hive: number): Bee {
+      const row = sql.bee.get(hive) as (Flight & Omit<Bee, 'flight'>) | undefined;
+      if (!row) throw new Error(`no hive ${hive}`);
+      const { id, pseudo, sister, lineVersion, ...flight } = row;
+      return { id, pseudo, sister, lineVersion, flight };
+    },
+    /** The hives whose bee is in the air. */
+    flying: (): number[] => sql.flying.all().map(row => row.hive as number),
+    /** The versions of the line that the bees still on their way were measured on. */
+    linesFlown: (): number[] => sql.linesFlown.all().map(row => row.line_version as number),
+    /** What `advance` gives, written whole or not at all. */
+    save: (bee: number, { flight, samples, events }: { flight: Flight; samples: Sample[]; events: FlightEvent[] }): void => transaction(() => {
+      for (const sample of samples) addSample(bee, sample);
+      for (const { t, kind, s } of events) sql.addEvent.run(bee, t, kind, s);
+      sql.fly.run(...columns(flight), bee);
+    }),
+    addSample,
+    samples: (bee: number): Sample[] => sql.samples.all(bee).map(row => ({ ...row, weather: JSON.parse(row.weather as string) }) as Sample),
+    events: (hive: number): FlightEvent[] => sql.events.all(hive).map(row => ({ ...row }) as FlightEvent),
+    tookOffAt: (bee: number): number | null => (sql.tookOffAt.get(bee) as { t: number | null }).t,
+    /** Replaces what was known of the cell. */
+    saveWeather: ({ cell, start, hours }: WeatherSeries, fetchedAt: number): void => { sql.saveWeather.run(cell, fetchedAt, start, JSON.stringify(hours)); },
+    weather: (): { fetchedAt: number; series: WeatherSeries }[] => sql.weather.all().map(row => (
+      { fetchedAt: row.fetched_at as number, series: { cell: row.cell as string, start: row.start as number, hours: JSON.parse(row.hours as string) } })),
+    /** A whole copy of the database, while it is in use. The server answers nobody meanwhile. */
+    copyTo,
+    close: (): void => db.close(),
+  };
+}

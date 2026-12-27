@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { pointAt, type Line } from '../../commun/line.ts';
+import { tileKey, type TileIndex } from '../../commun/tile.ts';
+import { LongFrames } from './bench.ts';
+import { BUDGET } from './budget.ts';
+import { TileStream, wantedTiles, type Wanted } from './stream.ts';
+
+const read = (name: string) => JSON.parse(readFileSync(new URL(`../../referentiel/lignes/lyon-valensole/${name}.json`, import.meta.url), 'utf8'));
+const line: Line = read('ligne'), index: TileIndex = read('carreaux');
+// every tile the line could ask for, published or not yet
+const all = new Set<string>();
+for (const { x, y } of line.points) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) all.add(tileKey(Math.floor(x / 1000) + i, Math.floor(y / 1000) + j));
+
+test('never more than three full tiles, the nearest ones first', () => {
+  for (let s = 0; s < line.length; s += 250) {
+    const { x, y } = pointAt(line, s), wanted = wantedTiles(x, y, all);
+    assert.ok(wanted.filter(w => w.level === 0).length <= BUDGET.fullTiles);
+    assert.equal(wanted.find(w => w.key === tileKey(Math.floor(x / 1000), Math.floor(y / 1000)))?.level, 0);
+  }
+});
+
+test('nearest first, and nothing beyond 2.5 km', () => {
+  const wanted = wantedTiles(939_900, 6_309_150, all);
+  assert.deepEqual(wanted.slice(0, 4), [
+    { key: '939_6309', level: 0 }, { key: '940_6309', level: 0 }, { key: '939_6308', level: 0 }, { key: '940_6308', level: 1 },
+  ]);
+  assert.equal(new Set(wanted.map(w => w.key)).size, wanted.length);
+  assert.ok(!wanted.some(w => w.key === '942_6309') && wanted.some(w => w.key === '941_6309'));
+});
+
+test('a missing tile is skipped, not requested', () => {
+  assert.deepEqual(wantedTiles(939_500, 6_309_500, new Set()), []);
+  assert.ok(wantedTiles(940_900, 6_309_500, new Set(Object.keys(index.tiles))).every(w => w.key in index.tiles));
+});
+
+/** A stream whose worker and compiler answer when the test says so. */
+function fakeStream() {
+  const ordered: Wanted[] = [], compiling: { name: string; done: () => void; fail: () => void }[] = [], log: string[] = [], name = ({ key, level }: Wanted) => `${key}/${level}`;
+  const stream = new TileStream<Wanted, { wanted: Wanted }>({
+    order: wanted => ordered.push(wanted),
+    raise: ({ key, level }) => ({ wanted: { key, level } }),
+    compile: tile => new Promise((done, fail) => compiling.push({ name: name(tile.wanted), done: () => done(undefined), fail: () => fail(new Error('no shader')) })),
+    show: tile => log.push(`show ${name(tile.wanted)}`),
+    free: tile => log.push(`free ${name(tile.wanted)}`),
+  });
+  const shown = () => [...stream.held.values()].map(tile => name(tile.wanted));
+  return { stream, ordered, compiling, log, shown };
+}
+const settled = () => new Promise(done => setImmediate(done));
+const NEAR: Wanted = { key: 'a', level: 0 }, FAR: Wanted = { key: 'a', level: 1 };
+
+test('a tile is not shown before it is compiled', async () => {
+  const { stream, ordered, compiling, log, shown } = fakeStream();
+  stream.update([NEAR], 0);
+  assert.deepEqual(ordered, [NEAR]);
+  stream.answer(NEAR);
+  for (let i = 0; i < 3; i++) { assert.equal(stream.update([NEAR], i), false); await settled(); }
+  assert.deepEqual([compiling.length, shown(), stream.pending], [1, [], 1]);
+  compiling[0].done(); await settled();
+  assert.deepEqual(shown(), []); // between two pictures nothing moves
+  assert.equal(stream.update([NEAR], 3), true);
+  assert.deepEqual([shown(), stream.pending, log, ordered.length], [['a/0'], 0, ['show a/0'], 1]);
+});
+test('the old level stays until the new one is compiled', async () => {
+  const { stream, compiling, log, shown } = fakeStream();
+  stream.update([FAR], 0); stream.answer(FAR); stream.update([FAR], 0);
+  compiling[0].done(); await settled(); stream.update([FAR], 0);
+  stream.update([NEAR], 0); stream.answer(NEAR); stream.update([NEAR], 0); await settled(); stream.update([NEAR], 0);
+  assert.deepEqual(shown(), ['a/1']);
+  compiling[1].done(); await settled(); stream.update([NEAR], 0);
+  assert.deepEqual([shown(), log], [['a/0'], ['show a/1', 'free a/1', 'show a/0']]);
+});
+test('a tile that nobody wants any more when its compilation ends is disposed, never shown', async () => {
+  const { stream, compiling, log, shown } = fakeStream();
+  stream.update([NEAR], 0); stream.answer(NEAR); stream.update([NEAR], 0);
+  stream.update([], 0); compiling[0].done(); await settled();
+  assert.equal(stream.update([], 0), false);
+  assert.deepEqual([shown(), log], [[], ['free a/0']]);
+});
+test('one tile is compiled at a time, and three at most are on their way', async () => {
+  const { stream, ordered, compiling } = fakeStream(), wanted: Wanted[] = ['a', 'b', 'c', 'd'].map(key => ({ key, level: 1 }));
+  stream.update(wanted, 0);
+  assert.deepEqual(ordered.map(w => w.key), ['a', 'b', 'c']);
+  for (const w of ordered.slice()) stream.answer(w);
+  stream.update(wanted, 0);
+  assert.deepEqual([compiling.map(c => c.name), ordered.length], [['a/1'], 3]);
+  compiling[0].done(); await settled(); stream.update(wanted, 0);
+  assert.deepEqual([compiling.map(c => c.name), ordered.length], [['a/1', 'b/1'], 4]);
+});
+test('a tile that fails is asked for again five seconds later, and one that does not compile is disposed', async () => {
+  const { stream, ordered, compiling, log } = fakeStream();
+  stream.update([NEAR], 0); stream.answer({ ...NEAR, error: '404' });
+  stream.update([NEAR], 1000); stream.update([NEAR], 5999);
+  assert.equal(ordered.length, 1);
+  stream.update([NEAR], 6000);
+  assert.equal(ordered.length, 2);
+  stream.answer(NEAR); stream.update([NEAR], 6000); compiling[0].fail(); await settled(); stream.update([NEAR], 7000);
+  assert.deepEqual([log, ordered.length], [['free a/0'], 2]);
+});
+test('a stream that closes while a tile is compiling frees it once', async () => {
+  const { stream, compiling, log } = fakeStream();
+  stream.update([NEAR], 0); stream.answer(NEAR); stream.update([NEAR], 0);
+  stream.dispose(); compiling[0].fail(); await settled();
+  assert.deepEqual(log, ['free a/0']);
+});
+
+test('after three failures a tile is given up, said once, and nothing waits for it any more', () => {
+  const { stream, ordered } = fakeStream(), said: unknown[] = [], { warn } = console;
+  console.warn = message => said.push(message);
+  try {
+    for (let i = 0; i < 6; i++) {
+      stream.update([NEAR], i * 6000);
+      if (ordered.length > i) stream.answer({ ...NEAR, error: 'tile a: 404' });
+      stream.update([NEAR], i * 6000);
+    }
+    stream.update([FAR], 60_000); // another level of the same tile is not worth another try
+  } finally { console.warn = warn; }
+  assert.deepEqual([ordered.length, stream.pending, said.length], [3, 0, 1]);
+  assert.match(String(said[0]), /tile a: 404/);
+});
+test('failures in a row count, not those before a success', async () => {
+  const { stream, ordered, compiling, shown } = fakeStream();
+  for (const at of [0, 6000]) { stream.update([FAR], at); stream.answer({ ...FAR, error: 'offline' }); stream.update([FAR], at); }
+  stream.update([FAR], 12_000); stream.answer(FAR); stream.update([FAR], 12_000); compiling[0].done(); await settled(); stream.update([FAR], 12_000);
+  assert.deepEqual(shown(), ['a/1']);
+  stream.update([NEAR], 13_000); stream.answer({ ...NEAR, error: 'offline' }); stream.update([NEAR], 13_000); stream.update([NEAR], 19_000);
+  assert.deepEqual([ordered.length, stream.pending], [5, 1]);
+});
+
+test('a long frame while a tile compiles over several pictures names that tile, in preparation and not shown', async () => {
+  const { stream, compiling, log: steps } = fakeStream(), frames = new LongFrames(), shown: Wanted[] = [];
+  let done = 0;
+  const picture = async (ms: number) => {
+    stream.update([NEAR], 0);
+    if (steps.length > done) { done = steps.length; shown.push(NEAR); }
+    frames.push({ tiles: shown.splice(0), preparing: stream.preparing, kinds: [] }, { at: 0, speed: 1, km: 0, ms, back: false });
+    await settled();
+  };
+  await picture(16); // ordered
+  stream.answer(NEAR);
+  await picture(60); // the worker was at it
+  for (const ms of [16, 120, 16]) await picture(ms); // compiled slice by slice
+  compiling[0].done(); await settled();
+  await picture(90); // the last slice, and the picture that shows it
+  await picture(80); // the work of that picture
+  await picture(70); // nothing any more
+  assert.deepEqual(frames.longest.map(({ ms, tiles, preparing }) => [ms, tiles, preparing]), [
+    [120, [], [NEAR]], [90, [NEAR], []], [80, [NEAR], []], [70, [], []], [60, [], [NEAR]],
+  ]);
+});
+test('every tile on its way is in preparation, from the order until it is shown or dropped', async () => {
+  const { stream, ordered, compiling } = fakeStream(), wanted: Wanted[] = ['a', 'b', 'c', 'd'].map(key => ({ key, level: 1 }));
+  stream.update(wanted, 0); stream.answer(ordered[0]); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(0, 3));
+  compiling[0].done(); await settled(); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(1));
+  stream.answer({ ...wanted[1], error: 'offline' }); stream.update(wanted, 0);
+  assert.deepEqual(stream.preparing, wanted.slice(2));
+});

@@ -1,0 +1,149 @@
+// The door of the server: reads requests, checks everything that comes from outside, answers in JSON or gives a file of the game.
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { isIP } from 'node:net';
+import { DAY, HOUR } from '../commun/sun.ts';
+import { createLog, type Log } from './log.ts';
+import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
+import type { Site } from './static.ts';
+import type { Store } from './store.ts';
+import type { World } from './world.ts';
+
+const MAX_BODY = 4096; // bytes
+const PER_HOUR = 10;
+
+/** `cookie`: the secret to leave with the player. The codes in `error` are for the page to translate, never to show. */
+type Answer = { status: number; body?: unknown; cookie?: string };
+class Refused extends Error {
+  status: number;
+  constructor(status: number, code: string) { super(code); this.status = status; }
+}
+
+async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
+  if (!/^application\/json *(;|$)/i.test(request.headers['content-type'] ?? '')) throw new Refused(415, 'json-only'); // a form on another site cannot send it
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) { // the socket stays open, to answer
+    size += chunk.length;
+    if (size > MAX_BODY) throw new Refused(413, 'too-big');
+    chunks.push(chunk);
+  }
+  try { return Object(JSON.parse(Buffer.concat(chunks).toString())); } catch { throw new Refused(400, 'bad-json'); }
+}
+
+const VISIBLE = /[^\s\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]/u; // the joiners inside an emoji are fine, alone they show nothing
+
+function readPseudo(value: unknown): string {
+  const pseudo = typeof value === 'string' ? value.trim() : '';
+  if (!VISIBLE.test(pseudo) || [...pseudo].length > 24 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\p{Bidi_Control}]/u.test(pseudo)) throw new Refused(400, 'bad-pseudo');
+  return pseudo;
+}
+
+/** Who is counted: an IPv4 address, or the first 64 bits of an IPv6 one, since a single line owns all the rest (choix de l'agent). */
+export function networkOf(address: string): string {
+  if (address.includes('.')) return address.slice(address.lastIndexOf(':') + 1);
+  const [left, right = []] = address.split('::').map(part => part.split(':').filter(Boolean));
+  return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':'); // one spelling for each
+}
+
+const callerOf = (request: IncomingMessage): string => (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
+/**
+ * Where a request comes from: the socket, unless it is the trusted front's. Then the last value of X-Forwarded-For, the one the
+ * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
+ * address: a count shared by all rather than one that a player chooses (choix de l'agent).
+ */
+function addressOf(request: IncomingMessage, front: string, log: Log): string {
+  const direct = callerOf(request);
+  if (!front || direct !== front) return direct;
+  const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
+  if (isIP(last)) return last;
+  log('front: no address', 'front: its X-Forwarded-For gives no address, so all its players share the same limits');
+  return direct;
+}
+
+/** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
+function limiter(now: () => number, front: string, log: Log): (request: IncomingMessage) => void {
+  const seen = new Map<string, number[]>(); // the least recent network first
+  return request => {
+    const since = now() - HOUR, network = networkOf(addressOf(request, front, log));
+    for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
+    const recent = (seen.get(network) ?? []).filter(t => t > since);
+    if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
+    seen.delete(network); seen.set(network, [...recent, now()]);
+  };
+}
+
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site };
+/**
+ * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
+ * `site`: the files of the game. Without it, only the routes of the API answer.
+ */
+export function createHttp({ store, world, pepper, now, front = '', site }: Parts): Server {
+  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log);
+
+  /** The player behind the cookie, null without one. */
+  function known(request: IncomingMessage): { secret: string; hive: number } | null {
+    const cookie = request.headers.cookie?.split(/; */).find(pair => pair.startsWith('hive='))?.slice('hive='.length);
+    const secret = readCookie(cookie ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
+    return secret === null || hive === undefined ? null : { secret, hive };
+  }
+  function player(request: IncomingMessage): { secret: string; hive: number } {
+    const found = known(request);
+    if (!found) throw new Refused(401, 'no-hive');
+    return found;
+  }
+
+  const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
+    ['POST /api/hive', async request => {
+      const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
+      if (replace !== true && known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
+      countHive(request);
+      world.create(secretHash(secret, pepper), pseudo);
+      return { status: 201, body: { secret }, cookie: secret };
+    }],
+    ['POST /api/session', async request => {
+      const { secret: typed } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
+      if (!/^\d{16}$/.test(secret)) throw new Refused(400, 'bad-secret');
+      countGuess(request);
+      if (store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
+      return { status: 204, cookie: secret };
+    }],
+    ['GET /api/secret', request => ({ status: 200, body: { secret: player(request).secret } })],
+    ['GET /api/state', async request => ({ status: 200, body: await world.state(player(request).hive) })],
+    ['POST /api/wake', async request => {
+      const state = await world.wake(player(request).hive);
+      return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
+    }],
+    ['POST /api/sister', async request => {
+      const { hive } = player(request);
+      countSister(request);
+      const { sent, state } = await world.sister(hive);
+      return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
+    }],
+  ]);
+
+  const server = createServer(async (request, response) => {
+    if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
+    const route = `${request.method} ${request.url?.split('?')[0]}`, handle = routes.get(route);
+    let answer: Answer;
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    try {
+      const file = handle ? null : await site?.(request);
+      if (file) { response.writeHead(file.status, file.headers).end(file.body); return; }
+      if (!handle) throw new Refused(404, 'not-found');
+      answer = await handle(request);
+    } catch (error) {
+      if (!(error instanceof Refused) && error !== request.errored) log(handle ? `${route}: ${(error as Error).message}` : `a file: ${(error as NodeJS.ErrnoException).code}`, `${route}: ${(error as Error).stack}`); // only a known route or a file that exists gets here: nothing of the player's is in it
+      if (request.socket.destroyed) return; // the player left before the end
+      answer = error instanceof Refused ? { status: error.status, body: { error: error.message } } : { status: 500, body: { error: 'server' } };
+    }
+    const { status, body, cookie } = answer;
+    response.setHeader('Cache-Control', 'no-store');
+    if (!request.complete) response.setHeader('Connection', 'close'); // the rest of the body is not read
+    if (cookie) response.setHeader('Set-Cookie', `hive=${writeCookie(cookie, pepper)}; Path=/api; Max-Age=${365 * DAY / 1000}; HttpOnly; Secure; SameSite=Strict`);
+    if (body !== undefined) response.setHeader('Content-Type', 'application/json');
+    response.writeHead(status).end(body === undefined ? undefined : JSON.stringify(body));
+  });
+  // Longer than the fronts keep an idle connection (nginx 60 s, Traefik 90 s, Caddy 120 s): closed first here, it would lose a request that was leaving.
+  server.keepAliveTimeout = 130_000; server.headersTimeout = 135_000;
+  return server;
+}

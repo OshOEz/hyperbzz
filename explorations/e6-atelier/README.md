@@ -54,9 +54,9 @@ Chaque modèle donne deux fichiers :
 - `<nom>.faces.glb` : aucune texture, une couleur par triangle, lue dans la texture au centre
   de ses UV. Sans normales, three.js ombre ce fichier à facettes.
 
-Les 57 modèles du lot 1 et du combat n'ont que leur texture dans le dépôt : le style retenu est le
-jouet lisse, et l'autre fichier doublerait leur poids. Leur entrée de `modeles.json` n'a donc pas de
-variante `faces` ; en « Couleur par face », la page les montre avec leur texture, à facettes. La
+Les 63 modèles du lot 1, du combat et de l'armure Exo n'ont que leur texture dans le dépôt : le style
+retenu est le jouet lisse, et l'autre fichier doublerait leur poids. Leur entrée de `modeles.json` n'a donc
+pas de variante `faces` ; en « Couleur par face », la page les montre avec leur texture, à facettes. La
 chaîne écrit toujours les deux fichiers : pour un nouvel accessoire ou un nouvel adversaire, retirer
 `faces` de son entrée avant de commiter. `explorations/.gitignore` écarte déjà le fichier.
 
@@ -100,7 +100,7 @@ Les bruts restent la référence : ne pas les supprimer.
 
 ## Ancres et accessoires
 
-`site/modeles/ancres.json` contient trois parties :
+`site/modeles/ancres.json` contient quatre parties :
 
 - `defaut` : ailes et ancres de toute abeille. `position` sert de repli ; une règle place
   l'ancre sur la surface du modèle affiché. `rayon` lance un rayon, `milieu` prend le milieu du
@@ -108,8 +108,28 @@ Les bruts restent la référence : ne pas les supprimer.
 - `accessoires` : la pose de chaque accessoire par rapport à son ancre. `ancres` nomme celles où il
   se porte (lu par `captures.mjs`) ; `etirement` l'étire sur ses trois axes, en plus de `echelle`.
   Facultatifs : `matiere` (facteur de `couleur`, `rugosite`) règle le matériau, `decalque` projette une
-  image de `site/marques/` sur l'avant du modèle (`position` et `taille` dans les unités du GLB).
-- `modeles` : ce qui change pour une abeille donnée.
+  image de `site/marques/` sur l'avant du modèle (`position` et `taille` dans les unités du GLB),
+  `fuseau` rétrécit la pièce en largeur et en profondeur selon la hauteur, `corps` nomme les parties
+  de l'abeille qui maigrissent tant que la pièce est portée.
+- `modeles` : ce qui change pour une abeille donnée. Facultatif : `corps`, le réglage de chaque partie
+  qui peut maigrir.
+- `finitions` : le métal, rangé par début d'identifiant ; le plus long complète le plus court, `null` retire
+  une finition. Chaque finition nomme les `couleurs` peintes qui la désignent, puis `metal`, `rugosite`, et au
+  besoin `teinte` et `force`, `vernis` (clearcoat), `lumiere` (émissif). Aucune image de plus.
+
+`fuseau` vaut `[hauteur basse, facteur, hauteur haute, facteur]` : au-dessous et au-dessus, le facteur
+est constant ; entre les deux, il change en douceur. Pour un accessoire, la hauteur se lit avant
+`echelle` et `etirement` (la pièce tient dans une boîte de côté 1).
+
+`corps` sert aux armures : l'abeille maigrit dessous, puis reprend sa forme exacte quand on les
+retire. Dans `modeles`, chaque morceau séparé du maillage suit la partie dont le `repere` est le plus
+proche ; `echelle` et `fuseau` s'appliquent autour de `pivot`, le long de `axe` (degrés), puis
+`decalage` déplace le tout. Les réglages sont ceux du côté gauche, le côté droit est leur miroir.
+
+- Des pièces de plusieurs armures se mélangent : chacune ne fait maigrir que ce qu'elle couvre.
+- Seule `abeille-r3a-athlete-t3` a un `corps`. Les autres abeilles ne maigrissent pas et percent les
+  six armures, réglées pour elle. `abeille-r3a-athlete-m75` est d'un seul morceau : elle ne peut pas
+  recevoir de `corps`.
 
 Une abeille et un accessoire se règlent donc séparément. Tout est exprimé dans une boîte de
 côté 1 centrée sur le modèle ; `miroir` retourne l'accessoire, ce qui fait la botte droite à

@@ -1,0 +1,293 @@
+// The ground of a tile and what lies flat on it. No DOM, no renderer: runs in the Web Worker and under node.
+// Local axes: x east, z south, y altitude, in metres. (0, 0) is the south-west corner of the tile, so z runs from -1000 to 0.
+import { Color, ShapeUtils, Vector2 } from 'three';
+import { Grid, type Point, type Tile } from '../../../commun/tile.ts';
+
+export const SIDE = 1000; // metres, one tile
+/** A point [x, z], followed by whatever it carries: every value is interpolated when the shape is cut. */
+export type P = number[];
+
+/* ---------- plane geometry ---------- */
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
+export const smoothstep = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function mulberry32(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** One steady random number, 0 to 1, per pair of whole numbers. */
+export const hash = (a: number, b: number) => mulberry32(Math.imul(a, 73856093) ^ Math.imul(b, 19349663))();
+
+const signedArea = (r: P[]) => r.reduce((sum, [x, z], i) => { const [a, b] = r[(i + 1) % r.length]; return sum + x * b - a * z; }, 0) / 2;
+export const area = (r: P[]) => Math.abs(signedArea(r));
+export const lengthOf = (line: P[]) => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
+
+/** Pieces of the line at `side` metres from the axis (ux, uz) that lie inside the rings, as [from, to] along it. Even-odd rule: holes need no special case. */
+export function spans(rings: P[][], [ux, uz]: P, side: number): [number, number][] {
+  const cuts: number[] = [];
+  for (const r of rings) for (let i = 0; i < r.length; i++) {
+    const [x, z] = r[i], [a, b] = r[(i + 1) % r.length], v0 = z * ux - x * uz - side, v1 = b * ux - a * uz - side;
+    if (v0 > 0 !== v1 > 0) cuts.push(lerp(x * ux + z * uz, a * ux + b * uz, v0 / (v0 - v1)));
+  }
+  cuts.sort((a, b) => a - b);
+  return Array.from({ length: cuts.length >> 1 }, (_, i) => [cuts[2 * i], cuts[2 * i + 1]]);
+}
+
+/** Keeps the part of a convex polygon where f(p) >= 0. */
+export function clip(poly: P[], f: (p: P) => number): P[] {
+  const out: P[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length], a = f(p), b = f(q);
+    if (a >= 0) out.push(p);
+    if (a >= 0 !== b >= 0) out.push(p.map((v, k) => lerp(v, q[k], a / (a - b))));
+  }
+  return out;
+}
+
+/** Triangles of an outline with its holes. */
+export function triangles(rings: P[][]): P[][] {
+  const flat = rings.map(r => r.map(([x, z]) => new Vector2(x, z))), all = rings.flat();
+  return ShapeUtils.triangulateShape(flat[0], flat.slice(1)).map(t => t.map(k => all[k]));
+}
+
+/** A polyline as mitred rows of points, one column per offset, in metres to the right of the way. `t` is the direction. */
+function ribbon(line: P[], offsets: number[], overlap: number): { t: P; at: P[] }[] {
+  const p = line.filter((q, i) => !i || Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) > 0.05), n = p.length;
+  if (n < 2) return [];
+  const way = p.slice(1).map((q, i) => { const l = Math.hypot(q[0] - p[i][0], q[1] - p[i][1]) || 1; return [(q[0] - p[i][0]) / l, (q[1] - p[i][1]) / l]; });
+  return p.map(([x, z], i) => {
+    const a = way[Math.max(i - 1, 0)], b = way[Math.min(i, n - 2)], l = Math.hypot(a[0] + b[0], a[1] + b[1]) || 1, t = [(a[0] + b[0]) / l, (a[1] + b[1]) / l];
+    const stretch = 1 / Math.max(0.5, t[0] * a[0] + t[1] * a[1]), end = i === 0 ? -overlap : i === n - 1 ? overlap : 0; // mitre, capped at twice the width
+    return { t, at: offsets.map(o => [x + t[0] * end - t[1] * o * stretch, z + t[1] * end + t[0] * o * stretch]) };
+  });
+}
+
+/** Points every `gap` metres along a line. */
+export function along(line: P[], gap: number): P[] {
+  const out: P[] = [];
+  for (let i = 1, left = gap / 2; i < line.length; i++) {
+    const [x, z] = line[i - 1], [a, b] = line[i], l = Math.hypot(a - x, b - z);
+    for (; left < l; left += gap) out.push([lerp(x, a, left / l), lerp(z, b, left / l)]);
+    left -= l;
+  }
+  return out;
+}
+
+/* ---------- the relief, in local axes ---------- */
+export class Ground {
+  readonly grid: Grid; readonly step: number; readonly cells: number;
+  constructor(grid: Grid) { this.grid = grid; this.step = grid.step; this.cells = grid.cols - 1; }
+  height(x: number, z: number): number { return this.grid.height(this.grid.x + x, this.grid.y - z); }
+  /** The same relief with fewer points. */
+  coarser(step: number): Ground {
+    const { grid } = this, k = step / grid.step, cols = this.cells / k + 1;
+    return new Ground(new Grid(grid.x, grid.y, step, cols, Float32Array.from({ length: cols * cols }, (_, i) => grid.z[Math.floor(i / cols) * k * grid.cols + (i % cols) * k])));
+  }
+}
+
+/** Cuts a triangle along the facets of the relief, so that a flat drawing lies exactly on them (draping by clipping). */
+function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => void): void {
+  const { step: s, cells: n } = ground, cell = (v: number) => clamp(Math.floor(v / s), 0, n - 1);
+  const range = (poly: P[], k: number) => { let low = Infinity, high = -Infinity; for (const p of poly) { low = Math.min(low, p[k]); high = Math.max(high, p[k]); } return [low, high]; };
+  const [north, south] = range(tri, 1);
+  for (let j = cell(north + SIDE); j <= cell(south + SIDE); j++) {
+    const z0 = j * s - SIDE, row = clip(clip(tri, p => p[1] - z0), p => z0 + s - p[1]);
+    if (row.length < 3) continue;
+    const [west, east] = range(row, 0);
+    for (let i = cell(west); i <= cell(east); i++) {
+      const x0 = i * s, quad = clip(clip(row, p => p[0] - x0), p => x0 + s - p[0]);
+      if (quad.length < 3) continue;
+      for (const half of [0, 1]) {
+        const part = clip(quad, p => (half ? -1 : 1) * (p[0] - x0 - p[1] + z0));
+        if (part.length > 2 && area(part) > 1e-3) emit(part, 2 * (j * n + i) + half);
+      }
+    }
+  }
+}
+
+/* ---------- triangles on their way to the graphics card ---------- */
+/** [x, y, z, radius] */
+export type Sphere = [number, number, number, number];
+/** A square of the tile. Its distance to the eye chooses the level of detail; `top` is the highest thing in it. */
+export type Cell = { x: number; z: number; half: number; top: number };
+export type Layer = 'ground' | 'sheet' | 'water' | 'building';
+/** Non-indexed triangles. `from`: drawn only when the cell is at least that far, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
+export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; from: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
+
+export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (let i = first; i < position.length; i += stride) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], position[i + k]); high[k] = Math.max(high[k], position[i + k]); }
+  const [x, y, z] = low.map((v, k) => (v + high[k]) / 2);
+  return [x, y, z, Math.hypot(high[0] - x, high[1] - y, high[2] - z) + margin];
+}
+/** The cell of `side` metres that holds a point. What sticks out of the tile belongs to its edge. */
+export function cellAt(x: number, z: number, side: number): Cell {
+  const n = SIDE / side, middle = (v: number) => (clamp(Math.floor(v / side), 0, n - 1) + 0.5) * side;
+  return { x: middle(x), z: middle(z + SIDE) - SIDE, half: side / 2, top: -Infinity };
+}
+
+type Heap = { cell: Cell; position: number[]; color: number[]; uv: number[]; flow: number[] };
+/** Triangles gathered per culling cell, then turned into one mesh per cell. */
+export class Sheet {
+  readonly layer: Layer; readonly side: number; readonly heaps = new Map<string, Heap>();
+  constructor(layer: Layer, side: number) { this.layer = layer; this.side = side; }
+  at(x: number, z: number): Heap {
+    const cell = cellAt(x, z, this.side), key = `${cell.x}|${cell.z}`;
+    let heap = this.heaps.get(key);
+    if (!heap) this.heaps.set(key, heap = { cell, position: [], color: [], uv: [], flow: [] });
+    return heap;
+  }
+  meshes(from = 0): MeshData[] {
+    return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
+      const sphere = sphereAround(position);
+      for (let i = 1; i < position.length; i += 3) cell.top = Math.max(cell.top, position[i]);
+      return {
+        layer: this.layer, cell, sphere, from, position: Float32Array.from(position), color: Uint8Array.from(color),
+        ...(uv.length && { uv: Float32Array.from(uv) }), ...(flow.length && { flow: Float32Array.from(flow) }),
+      };
+    });
+  }
+}
+export function put(heap: Heap, x: number, y: number, z: number, c: Color): void {
+  heap.position.push(x, y, z);
+  heap.color.push(Math.min(255, c.r * 255), Math.min(255, c.g * 255), Math.min(255, c.b * 255), 255);
+}
+
+/* ---------- colours ---------- */
+const DRY = new Color('#d9cb72').lerp(new Color('#adc25e'), 0.5), SCRUB = new Color('#83a850'), CLAY = new Color('#dfae78'), ROCK = new Color('#b9ad98'), LUSH = new Color('#67b052');
+/** Colour of bare ground, from its slope and altitude. */
+export const bare = (out: Color, slope: number, altitude: number) =>
+  out.copy(DRY).lerp(SCRUB, smoothstep(0.08, 0.3, slope)).lerp(CLAY, smoothstep(0.5, 0.75, slope) * 0.6).lerp(ROCK, smoothstep(1300, 2000, altitude));
+/** One brightness per facet of the relief, shared by everything drawn on it. */
+const shade = (facet: number) => 0.94 + mulberry32(facet * 7919 + 3)() * 0.12;
+
+/* ---------- what covers each square metre ---------- */
+const PATCH = 2; // metres
+/** A 2 m picture of the tile: the number of the thing that covers each square, 0 for none. */
+export class Cover {
+  readonly n = SIDE / PATCH; readonly what = new Uint16Array(this.n * this.n);
+  private index(x: number, z: number) { return clamp(Math.floor((z + SIDE) / PATCH), 0, this.n - 1) * this.n + clamp(Math.floor(x / PATCH), 0, this.n - 1); }
+  at(x: number, z: number): number { return this.what[this.index(x, z)]; }
+  mark(x: number, z: number, what: number): void { this.what[this.index(x, z)] = what; }
+  fill(rings: P[][], what: number): void {
+    const zs = rings[0].map(p => p[1] + SIDE), first = clamp(Math.floor(Math.min(...zs) / PATCH), 0, this.n - 1), last = clamp(Math.floor(Math.max(...zs) / PATCH), 0, this.n - 1);
+    for (let j = first; j <= last; j++) for (const [a, b] of spans(rings, [1, 0], (j + 0.5) * PATCH - SIDE)) {
+      this.what.fill(what, j * this.n + clamp(Math.round(a / PATCH), 0, this.n), j * this.n + clamp(Math.round(b / PATCH), 0, this.n));
+    }
+  }
+}
+
+/* ---------- relief ---------- */
+// Deep enough for the seam between a 20 m relief and the 250 m relief beyond it; between two tiles the worst crack is 1.8 m.
+const SKIRT = 40;
+
+/** The relief, one colour per facet, with a wall going down along the four edges (skirts). `floors[cover]` paints what covers the ground. */
+export function relief(ground: Ground, streams: Local['streams'], cover: Cover, floors: (Color | undefined)[], sheet: Sheet): void {
+  const { step: s, cells: n, grid: { z: h, cols } } = ground, c = new Color(), wet = streams.filter(w => w.permanent).flatMap(w => along(w.line, 8));
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * cols + i, x = i * s, z = j * s - SIDE, heap = sheet.at(x + s / 2, z + s / 2);
+    const nw = [x, h[k], z], ne = [x + s, h[k + 1], z], sw = [x, h[k + cols], z + s], se = [x + s, h[k + cols + 1], z + s];
+    const slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * s);
+    const wall = (p: number[], q: number[]) => { for (const [v, down] of [[p, 0], [p, 1], [q, 0], [q, 0], [p, 1], [q, 1]] as const) put(heap, v[0], v[1] - down * SKIRT, v[2], c); };
+    [[nw, se, ne], [nw, sw, se]].forEach((tri, half) => {
+      const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, mz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3, floor = floors[cover.at(mx, mz)];
+      if (floor) c.copy(floor);
+      else {
+        bare(c, slope, nw[1]);
+        let d = Infinity;
+        for (const [a, b] of wet) d = Math.min(d, (a - mx) ** 2 + (b - mz) ** 2);
+        c.lerp(LUSH, smoothstep(26, 8, Math.sqrt(d)) * 0.8);
+      }
+      c.multiplyScalar(shade(2 * (j * n + i) + half));
+      for (const v of tri) put(heap, v[0], v[1], v[2], c);
+      if (half ? i === 0 : i === n - 1) half ? wall(nw, sw) : wall(se, ne);
+      if (half ? j === n - 1 : j === 0) half ? wall(sw, se) : wall(ne, nw);
+    });
+  }
+}
+
+/* ---------- flat things, cut along the facets of the relief ---------- */
+/** Draws a polygon already cut to one facet. `write` adds what the material needs for each point. */
+type Pen = { sheet: Sheet; write: (heap: Heap, p: P) => void; colour: Color };
+export const pen = (sheet: Sheet, colour: string, contrast: number): Pen => ({ sheet, colour: new Color(colour), write: (heap, p) => heap.uv.push(p[2] ?? 0, contrast) });
+const waterPen = (water: Sheet): Pen => ({ sheet: water, colour: new Color('#ffffff'), write: (heap, p) => heap.flow.push(p[2], p[3], p[4], p[5]) });
+
+const tint = new Color();
+function draw(ground: Ground, part: P[], facet: number, lift: number, { sheet, colour, write }: Pen): void {
+  const heap = sheet.at(part.reduce((sum, p) => sum + p[0], 0) / part.length, part.reduce((sum, p) => sum + p[1], 0) / part.length), up = signedArea(part) < 0 ? part : [...part].reverse();
+  tint.copy(colour).multiplyScalar(shade(facet));
+  for (let i = 1; i + 1 < up.length; i++) for (const p of [up[0], up[i], up[i + 1]]) { put(heap, p[0], ground.height(p[0], p[1]) + lift, p[1], tint); write(heap, p); }
+}
+
+/** Fills an outline. `carry` gives what each point carries. A facet entirely inside is one triangle, not the pieces left by the triangulation. */
+export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry: (p: P) => number[]): void {
+  const facets = new Map<number, P[][]>(), { step: s, cells: n } = ground;
+  for (const t of triangles(rings)) drape(ground, t, (part, k) => { const parts = facets.get(k); if (parts) parts.push(part); else facets.set(k, [part]); });
+  for (const [k, parts] of facets) {
+    const x = ((k >> 1) % n) * s, z = Math.floor((k >> 1) / n) * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (s * s) / 2 - 0.1;
+    for (const part of whole ? [[[x, z], [x + s, z + s], k & 1 ? [x, z + s] : [x + s, z]]] : parts) draw(ground, part.map(p => [...p, ...carry(p)]), k, lift, use);
+  }
+}
+
+function strip(ground: Ground, line: P[], offsets: number[], overlap: number, carry: (column: number, way: P) => number[], lift: number, use: Pen): void {
+  const rows = ribbon(line, offsets, overlap), at = (i: number, k: number) => [...rows[i].at[k], ...carry(k, rows[i].t)];
+  for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k + 1 < offsets.length; k++) {
+    for (const t of [[at(i, k), at(i, k + 1), at(i + 1, k)], [at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)]]) drape(ground, t, (part, f) => draw(ground, part, f, lift, use));
+  }
+}
+
+const ROADS: [RegExp, string, number][] = [ // first match on the nature given by BD TOPO: colour, and width when the tile has none
+  [/^(Route à|Rond)/, '#c9c2b8', 4], [/empierrée|Chemin/, '#dcc191', 2.5], [/Sentier/, '#d3b583', 1.2], [/Escalier/, '#cbbfae', 2], [/./, '#cfc3ae', 2.5],
+];
+const PARAPET = new Color('#e2cfa8');
+
+/** Roads and paths, and bridges as a straight deck between their two ends. Marks the ground they take. */
+export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: Sheet, solids: Sheet): void {
+  for (const { kind, width, level, line } of list) {
+    const [, colour, usual] = ROADS.find(([test]) => test.test(kind))!, w = width || usual, paved = width > 0;
+    for (const [x, z] of along(line, 1.5)) for (let a = -w / 2 - 1; a <= w / 2 + 1; a += 1.5) for (let b = -w / 2 - 1; b <= w / 2 + 1; b += 1.5) busy.mark(x + a, z + b, 1);
+    if (level < 1) { strip(ground, line, [-w / 2, w / 2], paved ? w / 2 : 0, () => [0], paved ? 0.24 : 0.17, pen(sheet, colour, 0)); continue; }
+    const rows = ribbon(line, [-w / 2, w / 2], 1), ends = [line[0], line[line.length - 1]].map(([x, z]) => ground.height(x, z) + 0.26), c = new Color(colour);
+    let run = 0;
+    const deck = rows.map(({ at }, i) => {
+      if (i) run += Math.hypot(at[0][0] - rows[i - 1].at[0][0], at[0][1] - rows[i - 1].at[0][1]);
+      return at.map(([x, z]) => [x, z, run]);
+    }).map(row => row.map(([x, z, s]) => [x, lerp(ends[0], ends[1], s / (run || 1)), z]));
+    const heap = solids.at(line[0][0], line[0][1]), lift = ([x, y, z]: P, h: number) => [x, y + h, z];
+    const quad = (p: P, q: P, r: P, s: P, paint: Color) => { for (const v of [p, q, r, q, s, r, p, r, q, q, r, s]) { put(heap, v[0], v[1], v[2], paint); heap.uv.push(0, -1); } }; // both faces
+    for (let i = 0; i + 1 < deck.length; i++) {
+      quad(deck[i][0], deck[i][1], deck[i + 1][0], deck[i + 1][1], c);
+      for (const k of [0, 1]) quad(lift(deck[i][k], -1.2), lift(deck[i][k], 0.8), lift(deck[i + 1][k], -1.2), lift(deck[i + 1][k], 0.8), PARAPET);
+    }
+  }
+}
+
+const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
+/** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
+export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
+  const half = STREAM_WIDTH / 2, wet = waterPen(water);
+  for (const { permanent, line } of streams) {
+    const edge = permanent ? half + 1.6 : 1.6;
+    strip(ground, line, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
+    if (!permanent) continue;
+    const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
+    strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
+  }
+  for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+}
+
+/* ---------- a tile in local axes ---------- */
+/** The tile, its outlines moved to local axes. */
+export type Local = Omit<Tile, 'ground' | 'sources' | 'trees'> & { trees: { x: number; z: number; height: number }[] };
+export function localise({ ground, sources: _, ...tile }: Tile): Local {
+  const point = ([x, y]: Point): Point => [x - ground.x, ground.y - y], ring = (r: Point[]) => r.map(point);
+  const lines = <T extends { line: Point[] }>(list: T[]) => list.map(o => ({ ...o, line: ring(o.line) })), shapes = <T extends { rings: Point[][] }>(list: T[]) => list.map(o => ({ ...o, rings: o.rings.map(ring) }));
+  return {
+    buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins), crops: shapes(tile.crops), woods: shapes(tile.woods),
+    hedges: lines(tile.hedges), roads: lines(tile.roads), trees: tile.trees.map(({ x, y, height }) => ({ x: x - ground.x, z: ground.y - y, height })),
+  };
+}
