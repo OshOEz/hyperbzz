@@ -207,7 +207,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 
 /* A fourth button in the row: closer to each other, or they would not hold on a screen 360 px wide. */
 body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav { gap: 0.3rem; }
-body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav button { padding: 0 0.3rem; }
+body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav button:not(#credits) { padding: 0 0.3rem; }
 
 .birth { margin-top: auto; }
 .birth label { display: block; margin-top: 0.6rem; font-weight: 700; }
