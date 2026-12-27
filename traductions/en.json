@@ -57,7 +57,6 @@
   "kind.far": "far relief",
   "kind.bee": "bee",
   "kind.sky": "sky",
-  "weather.source": "Weather: Open-Meteo.com",
   "demo.title": "A day of flight, sped up",
   "demo.pace": "×{factor}",
   "demo.from": "Lyon",

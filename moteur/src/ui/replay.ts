@@ -3,7 +3,6 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Sample } from '../../../commun/flight.ts';
 import type { Line } from '../../../commun/line.ts';
 import type { Moment } from '../scene/scene.ts';
-import { weatherLink } from './credits.ts';
 
 /** Replays a sample. `landed`: her flight ended there. `words`: what the player touched. */
 export type Show = (sample: Sample, landed: boolean, words: string) => void;
@@ -35,7 +34,6 @@ export function createReplay(texts: Texts, line: Pick<Line, 'length'>): Replay {
   bar.id = 'replay'; bar.hidden = true;
   status.setAttribute('role', 'status');
   leave.textContent = t(texts, 'replay.back');
-  bar.append(weatherLink(texts));
   const stop = () => {
     if (!shown) return;
     shown = null; cut = true; bar.hidden = true;

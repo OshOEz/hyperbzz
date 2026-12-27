@@ -343,8 +343,8 @@ Coût : moyen.
 
 ### 6.1 Le Tableau de vol
 
-Six valeurs, lisibles sans toucher. Un lien « Météo : Open-Meteo.com » les accompagne : la licence
-des données le demande (E4, section 10).
+Six valeurs, lisibles sans toucher. Sous elles, « Crédits » nomme la source de la météo et sa licence. Le lien
+« Météo : Open-Meteo.com » qui les accompagnait a été enlevé par OshOEz le 2026-12-27.
 
 | Valeur | Exemple | Source |
 |---|---|---|

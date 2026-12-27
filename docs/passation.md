@@ -179,8 +179,10 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
 carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
-translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
-deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
+disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Malle » est dans les deux vues. La
+mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
+lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|
@@ -404,7 +406,6 @@ Choix de l'agent, à corriger au besoin :
 - le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
   de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
 - la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
-- faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
 
 **Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
 Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :

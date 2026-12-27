@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import { createSheet, followMoment } from './credits.ts';
+import { createCredits, createSheet, followMoment } from './credits.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
 
 const settled = () => new Promise(done => { setImmediate(done); });
@@ -25,6 +26,16 @@ test('a closed sheet keeps nothing of the secret number', () => {
   read('0123 4567'); assert.equal(text(), '0123 4567');
   dialog.close();
   assert.equal(text(), '');
+});
+test('the credits name Open-Meteo, with its link and its licence: nowhere else does the game say whose weather it shows', () => {
+  for (const texts of [fr, en]) {
+    const { page } = fakePage();
+    createCredits(texts)();
+    const [dialog] = page.body.all('dialog'), links = dialog.all('a') as (FakeNode & { href?: string })[], [weather, licence] = links;
+    assert.equal(dialog.open, true);
+    assert.match(weather.textContent, /Open-Meteo\.com/); assert.equal(weather.href, 'https://open-meteo.com/');
+    assert.deepEqual([licence.textContent, licence.href], ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']);
+  }
 });
 /** Asks for a text that comes when the test says so. */
 const slow = (sheet: ReturnType<typeof createSheet>) => {

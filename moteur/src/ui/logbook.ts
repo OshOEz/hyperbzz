@@ -3,7 +3,6 @@ import type { LogLine } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { dayOf } from '../../../commun/sun.ts';
 import { adder } from './birth.ts';
-import { weatherLink } from './credits.ts';
 import { calendarDay, clock, skyOf, type Language } from './format.ts';
 import type { Show } from './replay.ts';
 
@@ -37,5 +36,4 @@ export function writeLogbook(texts: Texts, lang: Language, body: HTMLElement, li
     }
     for (const { kind, stage } of day) if (kind === 'landed' || kind === 'arrived') add('button', say('sheet', { stage })).onclick = () => openSheet(stage);
   }
-  if (lines.length) body.append(weatherLink(texts));
 }
