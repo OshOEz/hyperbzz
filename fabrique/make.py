@@ -155,7 +155,7 @@ def picture(trace, line, top, found):
     blue, orange, aqua, ink, soft, rule = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e7e7e7"
     left, wide, length = 560, 1000, line[-1]["s"]
     x0, y1 = min(p["x"] for p in line), max(p["y"] for p in line)
-    scale = 840 / (y1 - min(p["y"] for p in line))
+    scale = min(840 / (y1 - min(p["y"] for p in line)), 440 / (max(p["x"] for p in line) - x0))
     mx, my = lambda p: 40 + (p["x"] - x0) * scale, lambda p: 70 + (y1 - p["y"]) * scale
     px, high = lambda s: left + s / length * wide, (max(top) // 100 + 1) * 100
     pz = lambda z: 430 - z / high * 360
