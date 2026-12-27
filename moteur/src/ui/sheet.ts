@@ -5,7 +5,6 @@ import type { ChosenMoment } from '../../../commun/moments.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import { postmark } from './arrival.ts';
 import { adder } from './birth.ts';
-import { weatherLink } from './credits.ts';
 import { calendarDay, clock, duration, skyOf, type Language } from './format.ts';
 import type { Show } from './replay.ts';
 
@@ -48,5 +47,4 @@ export function writeSheet(texts: Texts, lang: Language, length: number, body: H
     put('small', [say('deck.sky', { degrees: Math.round(weather.temperature) || 0, sky: say(`sky.${skyOf(weather.code)}`) }), ...(slot === 'landing' ? [] : [say('deck.speed', { speed: Math.round(speed) })])].join(', '));
     row.onclick = () => show(moment, slot === 'landing', say('replay.words', { day, time: hour(moment.t), words: [words, ...(place ? [place] : [])].join('. ') }));
   }
-  body.append(weatherLink(texts));
 }
