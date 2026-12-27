@@ -13,6 +13,9 @@ class FakeNode {
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren() { this.children = []; }
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
+  getBoundingClientRect() { return { width: 390, height: 600 }; }
+  /** `innerHTML` is not read: two nodes stand for what a drawing holds. */
+  querySelectorAll() { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
   showModal() { this.open = true; }

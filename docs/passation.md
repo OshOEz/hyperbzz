@@ -558,8 +558,9 @@ Les autres moments, et les combats à venir, gardent leurs distances, y compris 
 
 - **le bloom** : les règles, section 9.2, disent « emissive + bloom » ; le plan et le lexique le gardent éteint. Il est éteint : l'objet a une émission et un
   halo dessiné ;
-- **cinq accessoires traversent nettement l'abeille**, et dix un peu (« Limites connues », plus bas). Trois des cinq sont parmi les cinq à trouver : le masque
-  aux concombres, les bottes, l'ordinateur.
+- **la place des 25 accessoires sur l'abeille** : tous ont été repris un par un, pour l'allure autant que pour ce qui la traversait (« Voir ce qu'elle porte »,
+  plus bas). À regarder surtout : les antennes qui sortent par le dessus des chapeaux, les chapeaux penchés, l'ordinateur et la manette tournés vers la vue du
+  jeu, et sa façon de se tenir de trois quarts sur les planches.
 
 Autres choix de l'agent, à corriger au besoin :
 
@@ -572,7 +573,8 @@ Autres choix de l'agent, à corriger au besoin :
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
   tous les emplacements de la ligne, de 5 à 60 km/h ;
 - la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
-- le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, la planche quand elle se repose ;
+- le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, celui de la main gauche sur la terrasse, où la table est de
+  ce côté, et la planche quand elle se repose ;
 - une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
 - Sac à dos ouvert, elle montre son visage au-dessus de la feuille ;
 - au plateau, elle garde sa tenue ; pendant ce vol, le signal du joueur s'arrête, et rien n'apparaît sur le chemin de la sœur qui voyage : il ne le verrait
@@ -584,12 +586,50 @@ Limites connues :
 - les règles réservent certaines familles à un lieu, une saison ou une heure. Les 5 pilotes sont tous dans les familles qui sortent
   partout ; un test échouera le jour où un objet d'une autre famille aura un modèle sans être donné ;
 - à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
-- **ce qui traverse l'abeille**, vu de face et de dos, en WebGL 2, sur 23 accessoires dans trois poses (croisière, virage, surplace), et sur la
-  planche à roulettes et le surf dans deux, car elle les quitte en surplace :
-  - nettement : le masque aux concombres (le visage en couvre la plus grande partie), les bottes, les baskets montantes et les chaussures de course (les jambes
-    sortent par l'avant, les pieds par la semelle et le bout), l'ordinateur (la main passe à travers le clavier) ;
-  - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
-  - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
+- **ce qui traverse encore** : son abdomen sort par le dos de la doudoune, qui n'a pas d'ouverture pour lui ; les bottes mordent un peu sur le bas de la
+  doudoune, debout sur une planche, en surplace et au café ; la sangle des lunettes d'aviateur passe par-dessus le casque de scooter puis s'y enfonce ;
+- **les ailes entrent encore dans trois objets**, sur dix instants d'un battement, à 600 points par aile. En croisière : l'écharpe, huit instants, 4,9 cm au plus ;
+  le casque de scooter, neuf instants, 2 cm ; le bob, un instant, 0,4 cm. En virage, le casque de scooter va jusqu'à 4,7 cm, le bob jusqu'à 2,1 cm, et la casquette
+  et le casque de vélo sont touchés aussi, de 0,8 à 1,6 cm. Dans son corps nu, elles entrent de 6,4 cm en croisière, 9,2 cm en virage ;
+- les ailes et deux objets ensemble : dans la doudoune, leur racine entre de 1,7 cm au plus dès qu'un chapeau, l'écharpe ou un sac les descend ; dans la baguette,
+  l'aile droite entre deux à quatre instants, 4,2 cm au plus, avec un chapeau, les lunettes ou un sac. Sur une planche, la baguette n'est pas touchée ;
+- la baguette sur une planche : jusqu'à 0,7 rad de virage, 13,8 % du pain au plus est sous sa peau. À 0,8 rad à droite, le virage le plus serré, 16,8 % en moyenne et
+  18,7 % au pire, contre 14,3 % avant cette pose par la même mesure : le bout du pain entre dans sa tête. La ligne Lyon → Valensole ne dépasse pas 0,23 rad, seul le
+  vol libre atteint ce virage ;
+- **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
+  accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
+
+**Voir ce qu'elle porte.** `node outils/capture.mjs --page tenues` habille l'abeille du jeu, avec le code du jeu, et range les images en planches dans
+`fabrique/bruts/accessoires/` : un accessoire par ligne, un angle par colonne, une planche par point d'accroche. Rien à construire avant : la page
+`moteur/tenues.html` n'est pas dans le site publié.
+
+| Option | Ce qu'elle fait |
+|---|---|
+| `--pres` | Cadre sur ce qu'elle porte |
+| `--tenue acc-bob+acc-echarpe` | Une tenue au choix, à répéter pour en avoir plusieurs |
+| `--pose virage` | `croisiere`, `aile-haut`, `aile-bas`, `virage`, `virage-droite`, `surplace`, `cafe`, `cafe-bu`, `sommeil` |
+| `--angle face` | `jeu`, `malle`, `face`, `dos`, `gauche`, `droite`, `dessus` |
+| `--vers apres` | Un sous-dossier, pour comparer avant et après |
+
+`moteur/src/bee/fit.test.ts` garde le résultat sans navigateur : chaque accessoire la touche sans s'y enfoncer, les chaussures cachent les pieds, la doudoune
+cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, son bras
+n'y entre pas dans ce qu'elle tient, les ailes n'entrent pas dans un objet plus qu'on ne l'a mesuré, sur dix instants d'un battement, ce qu'elle tient reste droit. **Un nouvel accessoire** :
+son modèle dans le catalogue, sa ligne dans `anchors.json`, une planche regardée, puis ce test.
+
+Choix de l'agent, à corriger au besoin :
+
+- les points d'accroche étaient tous 10 cm trop en arrière (elle mesure 1,50 m) : c'était la cause commune de presque tout ce qui la traversait ;
+- une antenne part de l'extérieur du chapeau, comme par un trou fait pour elle, et reprend sa place quand il s'enlève ;
+- la charnière des ailes descend de 9 cm et s'écarte de 7,5 cm avec un chapeau ou un casque (sauf la couronne), les lunettes d'aviateur ou l'écharpe, de 13 à 15 cm
+  avec un sac ou un jetpack (`wings` dans `anchors.json`) ; de tout ce qu'elle porte, le plus large décide. La racine est alors à 1,4 cm de la peau, à 3,3 cm
+  avec un sac ;
+- sur une planche, elle se tient de trois quarts, le pied gauche devant, et regarde où elle va ; la planche pointe 23° à gauche du vol, le nez un peu bas, et descend
+  de l'épaisseur des chaussures. Son bras droit reste ouvert sur le côté, à la même hauteur dans tous les virages, comme pour l'équilibre : sinon il passait à travers ce
+  qu'il tient ;
+- le canotier, la casquette, le bob, le bonnet à pompon, la couronne et le béret penchent vers sa droite, du côté de la vue du jeu ; le pompon du bonnet de
+  nuit tombe du même côté ;
+- ce qu'elle tient reste droit, quoi que fassent ses bras, comme sa tasse : le miel ne coule pas, l'écran de l'ordinateur regarde le joueur ;
+- le canotier passe de 1,05 à 1,35, le jetpack de 1,1 à 0,8.
 
 **Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
 son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
@@ -607,6 +647,42 @@ accessoire, aucune. Au village du plateau, sur ordinateur, 149 appels deviennent
 mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
+
+### La carte du voyage
+
+OshOEz a demandé une « mini map sur l'écran de vision », et « quand on clique dessus on a la map en mode gps ». Une petite carte se tient en haut à
+gauche du paysage. Touchée, elle ouvre en plein écran la carte qui guide : l'abeille au tiers bas, son cap vers le haut, la commune survolée, la prochaine ville et sa
+distance, ce qui reste jusqu'à Valensole, l'heure où elle se pose. Un bouton passe de « Suivre » à « Toute la ligne », avec les étapes.
+
+- **La voir** : `npm run build && node outils/capture.mjs --parcours carte`.
+- **Le poids** : aucune dépendance, aucun objet 3D, aucun service extérieur. Du SVG, regardé une fois par seconde quand le paysage est visible, et redessiné
+  seulement si elle a bougé d'un pixel. `relief.json` (33 Ko, 10 Ko compressé) n'est lu qu'au premier paysage.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `moteur/src/ui/chart.ts` | La géométrie, sans page : ce que chaque carte montre, la prochaine ville, la place des noms |
+| `moteur/src/ui/map.ts` | La petite carte, la grande, et ce qu'elles écrivent. Les mots viennent de `journeyWords`, comme au tableau de vol |
+| `fabrique/far.py`, `make.py relief` | Les courbes de niveau, tirées des carrés lointains déjà au dépôt. À relancer pour chaque nouvelle ligne |
+
+Choix de l'agent, à corriger au besoin :
+
+- **le titre de la grande est celui du tableau de vol** (`placeWords`) : la commune qu'elle survole, comptée depuis le bord où elle entre. La distance de la
+  prochaine ville va jusqu'à ce bord aussi. Il n'y a donc plus de prochaine ville au-dessus de Valensole, soit les dix derniers kilomètres ;
+- la petite carte montre 36 km de côté, le nord en haut : la ligne entière n'y dirait rien. La grande montre 25 km devant elle ;
+- **« prochaine ville »** : une commune qui n'en a pas de plus grande à moins de 10 km le long de la ligne. Il y en a 19 de Lyon à Valensole, et la règle
+  marche aussi sur une ligne de hameaux ;
+- « Toute la ligne » ne nomme que ces villes ; les courbes de niveau s'y effacent vers 40 km de la ligne, là où le relief connu s'arrête ;
+- une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
+- les étapes sont les lieux où elle a dormi, d'après le carnet, et celui de ce soir, en jaune. Les suivantes ne sont pas connues de la page ;
+- la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
+  d'animations » n'a donc rien à changer ;
+- arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
+- un glissé qui part de la petite carte ne tourne pas la vue ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand la Malle
+  s'ouvre, comme lui : elle couperait le chapeau ;
+- une bascule vers « Réaliste (bêta) » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
+- ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
+
+Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
 ### Le vol libre au plateau
 

@@ -23,7 +23,7 @@ const landscape = (page: boolean): Plugin => ({
   writeBundle({ dir }) {
     if (!page) return;
     const { tiles, far }: TileIndex = JSON.parse(readFileSync(join(DATA, LINE, 'carreaux.json'), 'utf8'));
-    for (const file of [`${LINE}/ligne.json`, `${LINE}/carreaux.json`, `${LINE}/lieux.json`, `${LINE}/plateau.json`, ...Object.keys(tiles).map(key => `carreaux/${key}.json`), ...Object.keys(far).map(key => `lointain/${key}.json`)]) {
+    for (const file of [`${LINE}/ligne.json`, `${LINE}/carreaux.json`, `${LINE}/lieux.json`, `${LINE}/plateau.json`, `${LINE}/relief.json`, ...Object.keys(tiles).map(key => `carreaux/${key}.json`), ...Object.keys(far).map(key => `lointain/${key}.json`)]) {
       const to = join(dir!, 'referentiel', file);
       mkdirSync(dirname(to), { recursive: true });
       copyFileSync(join(DATA, file), to);
