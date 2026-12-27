@@ -88,11 +88,13 @@ nav { position: fixed !important; right: var(--right); bottom: var(--bottom); di
 nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 nav a { position: absolute; right: 0; bottom: calc(100% + 0.5rem); padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); white-space: nowrap; } /* on paper, whatever the landscape behind */
 nav #vision { background: var(--honey); }
-nav #tube { display: flex; align-items: center; gap: 0.5rem; }
-nav #tube i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
-nav #tube i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
-nav #tube[aria-checked=true] i { background: var(--honey); }
-nav #tube[aria-checked=true] i::after { left: auto; right: 0.15rem; }
+[data-view=vision] nav { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - var(--left) - var(--right)); pointer-events: none; } /* two lines on a phone, and what is between them is still landscape */
+[data-view=vision] nav > * { pointer-events: auto; }
+[role=switch] { display: flex; align-items: center; gap: 0.5rem; }
+[role=switch] i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
+[role=switch] i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
+[role=switch][aria-checked=true] i { background: var(--honey); }
+[role=switch][aria-checked=true] i::after { left: auto; right: 0.15rem; }
 
 /* A sheet over the game: the credits, the meaning of a value. */
 dialog.paper { box-sizing: border-box; width: min(30rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: var(--line); border-radius: 3px; background-image: url("./ui/contours.svg"); background-size: cover; }
@@ -197,6 +199,7 @@ button[aria-busy=true] { opacity: 0.6; }
 #moment:not([hidden]) ~ .sheet:not(.panel) { margin-top: 0; }
 body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
 [data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 6.9rem); }
+@media (max-width: 33rem) { [data-view=vision]:not([data-game=none], [data-game=birth]) #moment { margin-bottom: calc(var(--bottom) + 10.15rem); } } /* the row has two lines there */
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.35rem); margin: 0; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment button { width: 100%; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + 7.2rem); }

@@ -3,6 +3,7 @@ import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
 import { texts } from './language.ts';
+import { isRealistic, onLook, visitLook } from './look.ts';
 import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
 import { openGame } from './pages/game.ts';
@@ -12,6 +13,7 @@ import { createScene, readData, type FreeMoment, type Moment, type View } from '
 import { bindTouch } from './touch.ts';
 
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
+visitLook(query.get('rendu')); // `?rendu=realiste` or `?rendu=facettes`, for this visit
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
 
 /** What flies, and the view it chose: the landscape when it has no say. */
@@ -26,7 +28,7 @@ function wander(line: Line): Director {
 
 const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
 
-/** Opens an engine and a scene, and keeps them drawing until the graphics card is lost. False when nothing can be drawn at all. */
+/** Opens an engine and a scene, and keeps them drawing until the graphics card is lost, or the player asks for the other look. False when nothing can be drawn at all. */
 async function open(line: Line, director: Player, last: { moment?: Moment | FreeMoment }): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
@@ -41,13 +43,16 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   }
   const { renderer, backend } = engine;
   const resize = () => fitToWindow(renderer);
-  let lost = false;
-  const loss = new Promise<void>(done => { renderer.onDeviceLost = () => { lost = true; done(); }; });
+  let lost = false, deaf = () => {};
+  const loss = new Promise<void>(done => {
+    const stop = () => { lost = true; done(); };
+    renderer.onDeviceLost = stop; deaf = onLook(stop);
+  });
   addEventListener('resize', resize);
   try {
     resize();
     director.engine?.(backend);
-    const scene = await createScene(renderer, line), unbind = bindTouch(canvas, scene.touch);
+    const scene = await createScene(renderer, line, isRealistic()), unbind = bindTouch(canvas, scene.touch);
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);
     status.hidden = true;
@@ -68,13 +73,13 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   } catch (error) {
     if (!lost) { console.error(error); say('scene.failed'); return false; }
   } finally {
-    removeEventListener('resize', resize);
+    removeEventListener('resize', resize); deaf();
     renderer.dispose().catch(console.error); // or its loop would run for ever, and hold the lost engine
   }
   return true;
 }
 
-/** A phone takes the graphics card back when the page sleeps: then everything opens again, where she is now. */
+/** A phone takes the graphics card back when the page sleeps, and another look is another set of shaders: then everything opens again, where she is now. */
 async function play(line: Line, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {};
   while (await open(line, director, last)) { await visible(); await new Promise(done => setTimeout(done, 500)); }
