@@ -87,9 +87,9 @@ export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: 
   return frustum.intersectsBox(around);
 }
 
-/** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. */
+/** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. The far shape of a tree also casts for the near one: a third of the triangles, for nearly the same shadow (choix de l'agent). */
 export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
-export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && (shape !== 'shrub' || detail === 0);
+export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && detail === (shape === 'shrub' ? 0 : 1);
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>

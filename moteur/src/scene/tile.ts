@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, Insta
 import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import type { Wanted } from '../stream.ts';
 import type { Materials } from './materials.ts';
+import { SHADOW } from './sky.ts';
 
 export type Shapes = Record<Shape, [BufferGeometry, BufferGeometry]>;
 export type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
@@ -38,6 +39,13 @@ export function raise({ key, level, meshes, instances }: BuiltTile, materials: M
       return [data, pair as [Planted, Planted]];
     }),
   };
+}
+
+/** Shows the shape for a level of detail: 0 near, 1 far, -1 none. Behind the near shape of a tree, the far one stays for the shadow map alone. */
+export function show([near, distant]: [Planted, Planted], detail: 0 | 1 | -1): void {
+  near.visible = detail === 0;
+  distant.visible = detail === 1 || (detail === 0 && distant.castShadow);
+  distant.layers.set(detail === 1 ? 0 : SHADOW.layer);
 }
 
 export function free({ group, meshes, plants }: Shown): void {

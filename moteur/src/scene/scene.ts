@@ -22,7 +22,7 @@ import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
-import { free, raise, type Planted, type Shapes, type Shown } from './tile.ts';
+import { free, raise, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel } from './tunnel.ts';
 
 /**
@@ -264,7 +264,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
         for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye) && (meshCasts(data) || inView(frustum, data, group.position.x, group.position.z)); // a caster stays: its shadow may show when it does not
-        for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
+        for (const [data, pair] of plants) show(pair, detailOf(data, eye));
       }
       const placed = performance.now();
       draw(began);

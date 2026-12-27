@@ -35,23 +35,23 @@ export function openViews(id: string) {
     frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
     const sum = { triangles: 2 * BEE + SKY, calls: 10 };
-    const seen = ([x, y, z, r]: Sphere4, dx: number, dz: number) => frustum.intersectsSphere(ball.set(new Vector3(x + dx, y, z + dz), r));
-    const draw = (sphere: Sphere4, dx: number, dz: number, count: number, casts: boolean) => {
-      if (seen(sphere, dx, dz)) { sum.triangles += count; sum.calls++; }
+    const draw = (sphere: Sphere4, dx: number, dz: number, count: number, shows: boolean, casts: boolean) => {
+      ball.set(new Vector3(sphere[0] + dx, sphere[1], sphere[2] + dz), sphere[3]);
+      if (shows && frustum.intersectsSphere(ball)) { sum.triangles += count; sum.calls++; }
       // the shadow map looks down from 69°: a square seen almost from above
       if (casts && Math.max(Math.abs(ball.center.x - focus.x), Math.abs(ball.center.z - focus.z)) < SHADOW.reach * 1.1 + sphere[3]) { sum.triangles += count; sum.calls++; }
     };
     const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
     for (const { key, level } of tilesThere) {
       const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-      for (const m of tile.meshes) if (meshShown(m, eye) && (meshCasts(m) || inView(frustum, m, dx, dz))) draw(m.sphere, dx, dz, m.position.length / 9, meshCasts(m));
-      for (const i of tile.instances) { const detail = detailOf(i, eye); if (detail !== -1) draw(i.sphere, dx, dz, triangles(i.shape, detail) * (i.matrices.length / 16), plantCasts(i.shape, detail)); }
+      for (const m of tile.meshes) if (meshShown(m, eye) && (meshCasts(m) || inView(frustum, m, dx, dz))) draw(m.sphere, dx, dz, m.position.length / 9, true, meshCasts(m));
+      for (const i of tile.instances) { const detail = detailOf(i, eye); for (const shape of [0, 1] as const) draw(i.sphere, dx, dz, triangles(i.shape, shape) * (i.matrices.length / 16), detail === shape, detail !== -1 && detail <= shape && plantCasts(i.shape, shape)); }
     }
     for (const block of far) {
       const strides = new Map(block.map(grid => [grid, strideOf(grid, pose)])), x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
       const part = (grids: Grid[], around: Grid[]) => {
         const bounds = farAround(around, block);
-        if (grids.length && inView(frustum, bounds, x, z)) draw(bounds.sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), false);
+        if (grids.length && inView(frustum, bounds, x, z)) draw(bounds.sphere, x, z, grids.reduce((sum, grid) => sum + squareIndex(grid, strides.get(grid)!, covered).length / 3, 0), true, false);
       };
       for (const grid of block) if (strides.get(grid) !== 4) part([grid], [grid]);
       part(block.filter(grid => strides.get(grid) === 4), block);

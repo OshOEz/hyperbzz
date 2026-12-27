@@ -132,7 +132,7 @@ test('a single tree is three triangles at level 1, as high as the tree', () => {
 
 test('a near tree is 90 triangles at most, and a shrub casts a shadow only when it is near', () => {
   for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 90, shape);
-  assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
+  assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[false, true], [true, false], [false, false]]);
 });
 
 test('from afar the walls that had windows still say so: at night the material gives them their mean light', () => {
@@ -200,8 +200,8 @@ test('a mesh is left out by its box, more often than by its sphere, and never wh
 /* ---------- the budget ---------- */
 const START = line.length - 6000, everyHundredMetres = () => Array.from({ length: 61 }, (_, i) => START + i * 100);
 const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
-// Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls.
-const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 220.5, 223.6, 231.4, 232.8, 234.2, 266, 300.5];
+// Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls; orchards and pines (km 217.81, 220.46, 231.39), heavier between two hundreds of metres than on them.
+const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 223.6, 231.39, 231.4, 232.8, 234.2, 266, 300.5];
 test('the heaviest places of the line stay in budget, on a phone and on a desktop, also while a level takes the place of another', () => {
   const over = HEAVIEST.flatMap(km => SCREENS.flatMap(screen => [drawn(km * 1000, screen), drawnSwapping(km * 1000, 100, screen) ?? []].flat().map(view => ({ km, screen: screen.join(' × '), ...view })))).filter(({ triangles, calls }) => triangles > BUDGET.triangles || calls > BUDGET.drawCalls);
   assert.deepEqual(over, []);
@@ -237,5 +237,5 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
     });
   }
   assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
-  assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 250_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
+  assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 200_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
 });
