@@ -54,6 +54,7 @@ jobs:
 
   deploiement:
     needs: image
+    environment: production # it holds the four secrets, and GitHub gives them to main only, whatever a workflow of another branch says
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

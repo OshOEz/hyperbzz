@@ -292,7 +292,8 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   systemd reste, au choix.
 - **Le déploiement par GitHub Actions** : demandé par OshOEz le 2026-12-27. Fusionner `dev` dans `main` lance
   `.github/workflows/deploiement.yml`, seul workflow du dépôt : GitHub construit l'image et la pousse dans GHCR, Coolify la tire, et
-  l'exécution n'est verte qu'une fois que le site sert ce commit (`GET /api/version`). Il lui faut quatre secrets du dépôt ([exploitation](exploitation.md), « Mettre à jour avec
+  l'exécution n'est verte qu'une fois que le site sert ce commit (`GET /api/version`). Il lui faut les quatre secrets de l'environnement
+  `production`, que GitHub ne donne qu'à `main` ([exploitation](exploitation.md), « Mettre à jour avec
   GitHub Actions »). **Jamais lancé pour de vrai** : le script n'a été essayé qu'avec de fausses réponses. Il ne lance pas les tests : la
   question P4 reste ouverte.
 

@@ -107,6 +107,7 @@ test('the workflow: never on a pull request, one job writes the image, the deplo
   assert.deepEqual(concurrency, { group: 'deploiement-${{ github.ref }}', 'cancel-in-progress': false });
   assert.deepEqual([permissions, jobs.image.permissions, jobs.deploiement.permissions], [{ contents: 'read' }, { contents: 'read', packages: 'write' }, undefined]);
   assert.deepEqual([Object.keys(jobs), jobs.deploiement.needs], [['image', 'deploiement'], 'image']);
+  assert.deepEqual([jobs.image.environment, jobs.deploiement.environment], [undefined, 'production']); // the secrets, which GitHub gives to main only
   const { tags, 'build-args': args } = jobs.image.steps.find(({ uses }) => uses?.startsWith('docker/build-push-action@')).with;
   assert.match(tags, /^\$\{\{ env\.IMAGE \}\}:sha-\$\{\{ github\.sha \}\}$/m); // the one that docker-compose.yml asks for
   assert.equal(args, 'HYPERBZZ_COMMIT=${{ github.sha }}'); // the one that the script waits for
