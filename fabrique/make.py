@@ -22,8 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from fabrique import far, route, tile
-from fabrique.ign import NO_DATA, RAW
-from fabrique.line import KM, NO_CANOPY, NOTHING, REACH, STEP, SURFACE, canopy_origins, flight_heights, places, resample, spots, surface
+from fabrique.ign import RAW
+from fabrique.line import KM, NO_CANOPY, NOTHING, REACH, STEP, SURFACE, canopy_origins, fill, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
 HOLE = 0.01  # choice of the agent: share of a tile without a canopy from which it is told
@@ -184,19 +184,22 @@ def holes(keys, folder):
     """The tiles that cite the surface model; those with no canopy at all, with the share, most empty first; and how many tiles have no raw
     file in bruts/ to tell it. A finished tile cannot say how much of it is empty: there, no data and no tree look the same."""
     raw = {p.name.split(".")[0]: p for p in RAW.glob("*canopy-*.bil-??????????")}
+    read = lambda name: array("f", raw[name].read_bytes()) if name in raw else None
     filled, shares, unknown = [], [], 0
-    for key in (f"{x}_{y}" for x, y in keys):
+    for x, y in keys:
+        key = f"{x}_{y}"
         text = (folder / f"{key}.json").read_text()
         lidar, surface = tile.MNH in text, tile.MNS in text
         if surface:
             filled.append(key)
-        if (lidar or surface) and f"{'mns-' * surface}canopy-{key}" not in raw:
+        high, top = read(f"canopy-{key}"), read(f"mns-canopy-{key}") if surface else None
+        if lidar and not high or surface and not top:
             unknown += 1
-            continue
-        # an all-empty raster is not kept: a tile that cites no canopy and has no raw file is a hole
-        rasters = [array("f", raw[name].read_bytes()) for name in (f"canopy-{key}", *[f"mns-canopy-{key}"] * surface) if name in raw]
-        if all(min(v) < NO_DATA for v in rasters):
-            shares.append((key, sum(max(v) < NO_DATA for v in zip(*rasters)) / len(rasters[0]) if rasters else 1))
+        elif top:  # an all-empty raster is not kept
+            origin = fill(high or array("f", [-9999]) * len(top), top, tile.ground_tile(x * KM, y * KM), tile.RIM)
+            shares.append((key, origin.count(NOTHING) / len(origin)))
+        else:  # a tile that cites no canopy and has no raw file is a hole
+            shares.append((key, high.count(-9999.0) / len(high) if high else 1))
     return filled, sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), unknown
 
 

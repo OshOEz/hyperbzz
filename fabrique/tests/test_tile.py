@@ -244,6 +244,22 @@ class Make(unittest.TestCase):
         self.assertEqual([w.split(": ")[0] for w in wrong], [f"{out.name}/928_6304.json", f"{out.name}/944_6304.json"])
 
 
+class Line(unittest.TestCase):
+    def test_the_origin_of_the_canopy_is_told_by_kilometre_and_by_tile(self):
+        """make_line, on a flat line of 3 km."""
+        origins = [(s, {(line.SURFACE if s <= 1200 else line.NOTHING if s == 2000 else line.LIDAR, (s // KM, 7))}) for s in range(0, 3001, 10)]
+        points = [{"s": s, "x": s, "y": 7500} for s in range(0, 3001, 100)]
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder) / "referentiel/lignes/test"
+            home.mkdir(parents=True)
+            (home / "trace.json").write_text('{"id":"test","version":1,"points":[]}')
+            with patch.multiple(make, ROOT=Path(folder), hold=lambda name: None, resample=lambda *a: points, surface=lambda p: [100] * 301,
+                                places=lambda p: [], canopy_origins=lambda p: origins), patch("builtins.print") as said:
+                make.make_line("test", False)
+        self.assertEqual([call.args[0] for call in said.call_args_list][1:],
+                         ["canopy from the correlated surface model: km 0.0 to 1.2, tiles 0_7, 1_7", "without a canopy, 20 m supposed: km 2.0 to 2.0, tiles 2_7"])
+
+
 class Ground(unittest.TestCase):
     """The whole command, on a line of 10 km whose last kilometre alone is asked. Every tile is there, but one."""
 
@@ -283,8 +299,9 @@ class Ground(unittest.TestCase):
         path = self.data / f"carreaux/{key}.json"
         path.write_text(tile.dumps({**json.loads(path.read_text()), "sources": list(sources)}))
 
-    def raster(self, name, empty):
-        (self.data.parent / f"{name}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [2] * (1000 - empty)).tobytes())
+    def raster(self, name, empty, value=2, sunk=0):
+        """1,000 metres from the north-west corner: some empty, some far under the ground, the others at `value`."""
+        (self.data.parent / f"{name}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [200] * sunk + [value] * (1000 - empty - sunk)).tobytes())
 
     def test_the_tiles_filled_with_the_surface_model_are_told_with_the_part_of_the_route_over_them(self):
         self.make()
@@ -292,7 +309,7 @@ class Ground(unittest.TestCase):
         for key in "950_6308", "949_6308", "949_6309":
             self.cite(key, tile.MNS)
         self.raster("canopy-949_6308", 1000)  # as kept by an older version: what fills it counts
-        self.raster("mns-canopy-949_6308", 0)
+        self.raster("mns-canopy-949_6308", 0, 600)
         self.assertEqual(self.make("canopy from"), "canopy from the correlated surface model: km 8.5 to 10.0, tiles 949_6308, 949_6309, 950_6308")
         self.assertNotIn("949_6308", self.make("without a canopy"))
 
@@ -304,6 +321,15 @@ class Ground(unittest.TestCase):
         tiles = len(list((self.data / "carreaux").iterdir()))
         self.assertEqual(self.make("without a canopy"), "without a canopy, so without a known tree: km 8.5 to 9.4, tiles 949_6307 100.0 %, 950_6309 100.0 %, "
                          f"949_6308 27.0 % ({tiles - 5} tiles not looked at: no raw file)")
+
+    def test_a_surface_that_is_not_believed_is_told_as_nothing(self):
+        self.make()
+        for key in "949_6308", "950_6308":
+            self.cite(key, "MNH LiDAR HD, IGN, 2025-04-02", tile.MNS)
+            self.raster(f"mns-canopy-{key}", 100, 600, sunk=200)
+        self.raster("canopy-949_6308", 270)  # 270 metres to fill: 100 are empty, 170 far under the ground
+        self.assertIn("tiles 949_6308 27.0 % (", self.make("without a canopy"))
+        self.assertNotIn("950_6308", self.make("without a canopy"))  # its LiDAR raster is not there to tell what was to fill
 
     def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
         (self.data / "carreaux/941_6308.json").write_text('{"format":')

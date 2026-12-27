@@ -76,16 +76,21 @@ def canopy(x0, y0, half, name):
     high = grid("IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", x0, y0, KM, KM, 1, half, name)
     origin = bytearray(len(high))
     if min(high) < NO_DATA:
-        top = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS", x0, y0, KM, KM, 1, half, f"mns-{name}")
-        z = ground_tile(x0, y0)
-        for i, v in enumerate(high):
-            if v < NO_DATA:
-                r, c = divmod(i, KM + 2 * half)
-                above = top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
-                origin[i] = NOTHING if above < -SUNK else SURFACE
-                if origin[i] == SURFACE:
-                    high[i] = max(0, above)
+        origin = fill(high, grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS", x0, y0, KM, KM, 1, half, f"mns-{name}"), ground_tile(x0, y0), half)
     return high, origin
+
+
+def fill(high, top, z, half):
+    """Fills the empty metres of a canopy, in place, with the surface less the ground. Gives what tells each metre."""
+    origin = bytearray(len(high))
+    for i, v in enumerate(high):
+        if v < NO_DATA:
+            r, c = divmod(i, KM + 2 * half)
+            above = top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
+            origin[i] = NOTHING if above < -SUNK else SURFACE
+            if origin[i] == SURFACE:
+                high[i] = max(0, above)
+    return origin
 
 
 @lru_cache(maxsize=8)
