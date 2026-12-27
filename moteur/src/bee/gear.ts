@@ -1,6 +1,6 @@
 // What is hung on her bones by code: her wings, and what she wears.
 import {
-  Box3, BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, InterleavedBuffer, InterleavedBufferAttribute, MathUtils, Mesh, MeshStandardMaterial,
+  Box3, BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, MathUtils, Mesh, MeshStandardMaterial,
   Raycaster, SRGBColorSpace, SkinnedMesh, TextureLoader, Vector3, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -93,15 +93,17 @@ export function disposeItem(item: Object3D): void {
   item.removeFromParent();
   item.traverse(o => { if (o instanceof Mesh) { const material = o.material as MeshStandardMaterial; o.geometry.dispose(); material.map?.dispose(); material.dispose(); } });
 }
-/** A speck made like every item, so that their shader is compiled with the others, before the first picture. */
-export function itemSwatch(): Mesh {
-  const points = new InterleavedBuffer(Int16Array.of(0, 0, 0, 0, 0, 0, 9, 0, 9, 0, 0, 0), 4), geometry = new BufferGeometry(), map = new DataTexture(new Uint8Array(4).fill(255), 1, 1);
-  for (const name of ['position', 'normal']) geometry.setAttribute(name, new InterleavedBufferAttribute(points, 3, 0, true));
+/** A speck made like every item, so that their shader is compiled with the others, before the first picture. Twice: WebGPU has another pipeline for what is mirrored, as the right shoe. */
+export function itemSwatch(): Group {
+  const geometry = new BufferGeometry(), map = new DataTexture(new Uint8Array(4).fill(255), 1, 1);
+  for (const name of ['position', 'normal']) geometry.setAttribute(name, new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 0, 0, 0, 0, 0, 9, 0, 9, 0, 0, 0), 4), 3, 0, true)); // a buffer each, as in the files: WebGPU has a pipeline for each layout
   geometry.setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
-  map.colorSpace = SRGBColorSpace; map.needsUpdate = true;
+  Object.assign(map, { colorSpace: SRGBColorSpace, magFilter: LinearFilter, minFilter: LinearFilter, needsUpdate: true }); // left unfiltered, WebGPU would read it with another shader
   const mesh = new Mesh(geometry, new MeshStandardMaterial({ map, side: DoubleSide, metalness: 0, roughness: 1 }));
   mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
+  const mirrored = mesh.clone();
+  mirrored.scale.x = -1;
+  return new Group().add(mesh, mirrored);
 }
 
 /** `prepare`: compiles what is about to show. To call while she is in her rest pose, before anything else is hung on her. */
