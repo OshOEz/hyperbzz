@@ -43,18 +43,20 @@ const SMALL = 40, LOW = 8; // square metres and metres: from afar a building tha
 
 /**
  * Metres of altitude: the foot of the walls on average and at the lowest, the eave, and the roof over a point: a gable profile, whatever the footprint. `side`: metres from the line under
- * the ridge. `plain`: a gable on four corners only, a flat roof as high as the middle of the slopes elsewhere.
+ * the ridge, `half`: the furthest it goes, `along`: metres along the ridge. `plain`: a gable on four corners only, a flat roof as high as the middle of the slopes elsewhere.
  */
 export function shapeOf(ground: Ground, { kind, height, rings: [ring] }: { kind: string; height: number; rings: P[][] }, plain = false) {
   const style = STYLES.find(([test]) => test.test(kind))![1], feet = ring.map(([x, z]) => ground.height(x, z)), low = Math.min(...feet) - 0.6, mean = feet.reduce((a, b) => a + b) / feet.length;
   const [ux, uz] = longAxis(ring), across = ([x, z]: P) => z * ux - x * uz, sides = ring.map(across), middle = (Math.min(...sides) + Math.max(...sides)) / 2, half = (Math.max(...sides) - Math.min(...sides)) / 2;
   const side = (p: P) => across(p) - middle, pitch = plain && ring.length !== 4 ? 0 : style.pitch, eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2) + (pitch ? 0 : style.pitch * half / 2);
-  return { style, low, mean, eave, pitch, side, roof: (p: P) => eave + pitch * Math.max(0, half - Math.abs(side(p))) };
+  const along = ([x, z]: P) => (x - ring[0][0]) * ux + (z - ring[0][1]) * uz;
+  return { style, low, mean, eave, pitch, half, side, along, roof: (p: P) => eave + pitch * Math.max(0, half - Math.abs(side(p))) };
 }
 
 /**
  * Raises walls and roofs. `off` 0, near: every building, with its openings, windows and shutters, drawn by the material from uv. From afar (discrete LOD), a
  * plainer massing: no corner that stands less than `off` metres away from its wall, plain roofs (see shapeOf), and no shed.
+ * uv of a wall with openings: (openings along the wall, storeys); its foot on a slope is a few storeys below 0. Without: (metres along the wall, -50). Of a roof of tiles: (metres along the ridge, -100 less the metres down the slope).
  */
 export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, off: number): void {
   const near = off === 0;
@@ -62,13 +64,13 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
     const { height, rings: all } = building;
     if (!near && area(all[0]) < SMALL && height < LOW) continue;
     const rings = near ? all : [simplify(all[0], off), ...all.slice(1).filter(r => area(r) >= SMALL).map(r => simplify(r, off))];
-    const [ring] = rings, { style, low, mean, eave, pitch, side, roof } = shapeOf(ground, { ...building, rings }, !near), cx = all[0].reduce((sum, p) => sum + p[0], 0) / all[0].length, cz = all[0].reduce((sum, p) => sum + p[1], 0) / all[0].length, heap = sheet.at(cx, cz);
+    const [ring] = rings, { style, low, mean, eave, pitch, half, side, along, roof } = shapeOf(ground, { ...building, rings }, !near), cx = all[0].reduce((sum, p) => sum + p[0], 0) / all[0].length, cz = all[0].reduce((sum, p) => sum + p[1], 0) / all[0].length, heap = sheet.at(cx, cz);
     const rnd = mulberry32(Math.round(cx * 2) * 7919 + Math.round(cz * 2)), pick = (colours: string[]) => new Color(colours[Math.floor(rnd() * colours.length)]).multiplyScalar(0.94 + rnd() * 0.12); // from the true outline: the same colours near and far
-    const wall = pick(style.walls), tiles = pick(style.roof);
-    const point = ([x, z]: P, y: number, c: Color, u = 0, v = -1) => { put(heap, x, y, z, c); if (sheet.layer === 'building') heap.uv.push(u, v); };
-    const lit = !near && style.windows ? 0 : -1; // from afar no window shows, but at night the material gives such a wall their mean light
-    /** A convex face standing on a wall, from its corners [point, altitude]. */
-    const face = (corners: [P, number][]) => { for (let k = 1; k + 1 < corners.length; k++) for (const [p, y] of [corners[0], corners[k], corners[k + 1]]) point(p, y, wall, 0, lit); };
+    const wall = pick(style.walls), tiles = pick(style.roof), slope = Math.hypot(1, pitch), tiled = style.roof === TILES;
+    const point = ([x, z]: P, y: number, c: Color, u = 0, v = -50) => { put(heap, x, y, z, c); if (sheet.layer === 'building') heap.uv.push(u, v); };
+    const lit = !near && style.windows; // from afar no window shows, but at night the material gives such a wall their mean light: v is 0
+    /** A convex face standing on the wall that starts at `a`, from its corners [point, altitude]. */
+    const face = (a: P, corners: [P, number][]) => { for (let k = 1; k + 1 < corners.length; k++) for (const [p, y] of [corners[0], corners[k], corners[k + 1]]) point(p, y, wall, lengthOf([a, p]) / (lit ? 3.4 : 1), lit ? 0 : -50); };
     const storeys = Math.max(1, Math.round((eave - mean) / 2.9)), level = (y: number) => ((y - mean) / (eave - mean)) * storeys;
     for (const r of rings) {
       const turn = r.reduce((sum, [x, z], i) => { const [a, b] = r[(i + 1) % r.length]; return sum + x * b - z * a; }, 0), way = turn > 0 === (r === ring) ? r : [...r].reverse();
@@ -76,8 +78,8 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
         const b = way[(i + 1) % way.length], l = lengthOf([a, b]), n = near && style.windows && l > 2.6 ? Math.round(l / 3.4) || 1 : 0;
         const sa = side(a), sb = side(b), k = sa / (sa - sb), stops = sa * sb < 0 ? [a, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], b] : [a, b];
         const top = stops.filter(p => roof(p) - eave > 0.01).map((p): [P, number] => [p, roof(p)]); // the gable, between the eave and the roof
-        if (n) { for (const [p, y, u] of [[a, low, 0], [a, eave, 0], [b, low, n], [b, low, n], [a, eave, 0], [b, eave, n]] as const) point(p, y, wall, u, level(y)); face([[a, eave], ...top, [b, eave]]); }
-        else face([[a, low], ...(roof(a) - eave > 0.01 ? [] : [[a, eave] as [P, number]]), ...top, ...(roof(b) - eave > 0.01 ? [] : [[b, eave] as [P, number]]), [b, low]]);
+        if (n) { for (const [p, y, u] of [[a, low, 0], [a, eave, 0], [b, low, n], [b, low, n], [a, eave, 0], [b, eave, n]] as const) point(p, y, wall, u, level(y)); face(a, [[a, eave], ...top, [b, eave]]); }
+        else face(a, [[a, low], ...(roof(a) - eave > 0.01 ? [] : [[a, eave] as [P, number]]), ...top, ...(roof(b) - eave > 0.01 ? [] : [[b, eave] as [P, number]]), [b, low]]);
       });
     }
     const slopes = pitch ? [1, -1] : [0];
@@ -85,7 +87,7 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
       const part = s ? clip(t, p => s * side(p)) : t;
       if (part.length < 3 || area(part) < 1e-3) continue;
       const up = part.reduce((sum, [x, z], i) => { const [a, b] = part[(i + 1) % part.length]; return sum + x * b - z * a; }, 0) < 0 ? part : [...part].reverse(), c = tiles.clone().multiplyScalar(s < 0 ? 0.95 : 1);
-      for (let k = 1; k + 1 < up.length; k++) for (const p of [up[0], up[k], up[k + 1]]) point(p, roof(p), c);
+      for (let k = 1; k + 1 < up.length; k++) for (const p of [up[0], up[k], up[k + 1]]) point(p, roof(p), c, (s || 1) * along(p), tiled ? -100 - (s ? Math.abs(side(p)) * slope : side(p) + half) : -50);
     }
   }
 }

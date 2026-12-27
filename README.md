@@ -39,7 +39,7 @@ Vraies données (relief IGN, sol, rivières, vues du ciel)
 | Fabrique | Transforme les vraies données en tronçons de paysage | Python |
 | Référentiel | Range les tronçons, les familles d'objets, les lignes | Fichiers versionnés |
 | Moteur 3D | Affiche le monde dans le navigateur, lui applique la météo | TypeScript, three.js |
-| Serveur de jeu | Fait avancer les abeilles, tient leur journal de bord | TypeScript, SQLite |
+| Serveur de jeu | Fait avancer les abeilles, tient leur journal de bord | TypeScript, PostgreSQL |
 | Sources | Météo réelle, données extérieures, scénarios de test | — |
 
 Le détail est dans le

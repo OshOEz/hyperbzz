@@ -28,12 +28,13 @@ export function lightning(seconds: number): number {
 const pale = new Color(), grey = new Color();
 
 type Sky = { group: Group; setSun(elevation: number, azimuth: number, convergence?: number): void; /** After setSun. */ update(t: number, camera: PerspectiveCamera, bee: Vector3): void; dispose(): void };
-/** `calm`: the player asked for less motion, so a storm has no lightning. */
-export function createSky(materials: Materials, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Sky {
+/** `calm`: the player asked for less motion, so a storm has no lightning. `realistic`: textures are darker than flat colours, they want more sun and a paler shade. */
+export function createSky(materials: Materials, realistic = false, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Sky {
   const group = new Group(), sun = new DirectionalLight(0xffffff, 3), fill = new HemisphereLight(0xffffff, 0xffffff, 1), { reach } = SHADOW;
   sun.castShadow = true;
   Object.assign(sun.shadow, { normalBias: 0.12, bias: -0.0004, intensity: 0.85 });
   sun.shadow.mapSize.setScalar(SHADOW.size);
+  if (realistic) sun.shadow.radius = 2.5; // texels, for 1: a softer edge
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 700 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.camera.layers.enable(SHADOW.layer);
@@ -70,6 +71,10 @@ export function createSky(materials: Materials, calm = matchMedia('(prefers-redu
       if (L.y < 0.06) L.setY(lerp(0.06, 0.5, smoothstep(-6, -9, elevation))).normalize();
       sun.color.copy(U.sunColour.value); sun.intensity = lerp(a[5], b[5], k) * lerp(1, 0.2, overcast);
       fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.35); fill.groundColor.set('#b98a5e').lerp(U.horizon.value, lerp(0.3, 0.85, overcast)); fill.intensity = lerp(a[6], b[6], k) * 1.25 * lerp(1, 1.15, overcast) * dark;
+      if (realistic) { // the balance of the trial (explorations/beta-semi-realiste)
+        sun.intensity *= 1.208; fill.intensity *= 0.8;
+        fill.color.copy(U.zenith.value).lerp(new Color('#ffffff'), 0.55); fill.groundColor.lerp(new Color('#8a7657'), 0.6);
+      }
       U.light.value = clamp(0.22 + lerp(a[5], b[5], k) / 4, 0.25, 1.05) * lerp(1, 0.75, overcast) * lerp(1, 0.8, storm);
     },
     update(t, camera, bee) {

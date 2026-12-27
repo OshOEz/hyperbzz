@@ -239,3 +239,19 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
   assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
   assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 200_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
 });
+
+test('a roof carries its own metres: along its ridge and down its slope, as long as the edges of its triangles, and never far from zero', () => {
+  let roofs = 0, down = 0, afar = 0;
+  for (const { position, uv, from } of buildTile(tileOf('940_6308'), 0).meshes.filter(m => m.layer === 'building')) for (let i = 0; i < position.length / 3; i += 3) {
+    const corner = [i, i + 1, i + 2].map(k => ({ at: new Vector3().fromArray(position, 3 * k), u: uv![2 * k], v: uv![2 * k + 1] }));
+    if (Math.max(...corner.map(({ v }) => v)) > -75) continue;
+    if (from) afar++; else roofs++;
+    corner.forEach(({ at, u, v }, k) => {
+      const next = corner[(k + 1) % 3];
+      assert.ok(Math.abs(Math.hypot(next.u - u, next.v - v) - at.distanceTo(next.at)) < 0.01, `${at.toArray()}: ${Math.hypot(next.u - u, next.v - v)} m for ${at.distanceTo(next.at)}`);
+      assert.ok(Math.max(Math.abs(u), -100 - v) < 200, `${u} ${v}`);
+      if (at.y - next.at.y > 0.1) { down++; assert.ok(next.v < v); }
+    });
+  }
+  assert.ok(roofs > 200 && down > 200 && afar > 100, `${roofs} triangles of roof near, ${afar} from afar`);
+});

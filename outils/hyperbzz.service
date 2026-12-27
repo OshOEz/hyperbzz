@@ -1,21 +1,18 @@
 # The game's server, for a machine that runs systemd. docs/exploitation.md, « Installer », says where it goes and what must be there first.
-# Everything it may write is in /srv/hyperbzz/donnees; everything it needs is under /srv/hyperbzz.
+# It writes no file: all that it keeps is in a PostgreSQL that this machine can reach.
 [Unit]
 Description=Hyperbzz
 Wants=network-online.target
-After=network-online.target
-# A setting refused at the start would be refused for ever: twenty tries, then it stops.
-StartLimitIntervalSec=600
-StartLimitBurst=20
+After=network-online.target postgresql.service
+# It leaves when its database goes, and must be back with it, however long that takes: no limit to the tries.
+StartLimitIntervalSec=0
 
 [Service]
 User=hyperbzz
 Group=hyperbzz
-UMask=0077
-WorkingDirectory=/srv/hyperbzz/donnees
+WorkingDirectory=/srv/hyperbzz
 Environment=NODE_ENV=production
-Environment=HYPERBZZ_DB=/srv/hyperbzz/donnees/hyperbzz.sqlite
-# The pepper is there: root alone reads that file, and systemd passes it on.
+# The pepper and the address of the database are there: root alone reads that file, and systemd passes it on.
 EnvironmentFile=/srv/hyperbzz/reglages.env
 ExecStart=/srv/hyperbzz/node/bin/node /srv/hyperbzz/actuelle/serveur/main.ts
 Restart=on-failure
@@ -27,7 +24,6 @@ MemoryMax=512M
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 ProtectSystem=strict
-ReadWritePaths=/srv/hyperbzz/donnees
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes

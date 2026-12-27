@@ -12,7 +12,7 @@ class FakeNode {
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren(...nodes: (FakeNode | string)[]) { this.children = []; this.append(...nodes); }
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
-  setAttribute() {}
+  readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); } }
