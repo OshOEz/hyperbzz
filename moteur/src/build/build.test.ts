@@ -4,13 +4,16 @@ import { pointAt } from '../../../commun/line.ts';
 import { BUDGET } from '../budget.ts';
 import { farIndex } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
-import { Ground, SIDE } from './ground.ts';
+import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { buildTile, type BuiltTile } from './index.ts';
 import { VIEWS, openViews } from './views.ts';
 
 const { line, available, tileOf, builtOf, drawn } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
+const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
+
+const weight = (meshes: BuiltTile['meshes']) => meshes.reduce((sum, m) => sum + m.position.length / 9, 0); // triangles
 
 test('same tile, same scene', () => assert.deepEqual(buildTile(tile, 0), buildTile(tile, 0)));
 
@@ -59,6 +62,17 @@ test('level 1 is one mesh, a small share of the triangles, without rows', () => 
     const near = builtOf(key, 0), far = builtOf(key, 1);
     assert.deepEqual([far.meshes.length, far.instances.length], [1, 0]);
     assert.ok(far.meshes[0].position.length < 0.7 * near.meshes.reduce((sum, m) => sum + m.position.length, 0), key);
+  }
+});
+
+test('a town at level 1 keeps its large buildings and its tall ones, for less than 60,000 triangles', () => {
+  for (const key of TOWNS) {
+    const far = builtOf(key, 1).meshes;
+    assert.ok(weight(far) < 60_000, `${key}: ${weight(far)}`);
+    const { buildings, ground } = tileOf(key), tops = new Set<number>(), { position: p } = far[0]; // a 10 m square of the tile where something stands above the ground
+    for (let i = 0; i < p.length; i += 3) if (p[i + 1] > ground.height(ground.x + p[i], ground.y - p[i + 2]) + 2.4) tops.add(Math.floor(p[i] / 10) * 1000 + Math.floor(-p[i + 2] / 10));
+    const lost = buildings.filter(({ height, rings: [ring] }) => (area(ring) >= 100 || height >= 12) && !ring.some(([x, y]) => [-1, 0, 1].some(i => [-1, 0, 1].some(j => tops.has((Math.floor((x - ground.x) / 10) + i) * 1000 + Math.floor((y - ground.y) / 10) + j)))));
+    assert.equal(lost.length, 0, `${key}: ${lost.length} large buildings are not drawn`);
   }
 });
 
