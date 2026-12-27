@@ -13,6 +13,7 @@ export function lineWords(texts: Texts, { kind, stage, name, sample, days = 0 }:
   if (kind === 'sky') return say('sky', { sky: t(texts, `sky.${skyOf(sample!.weather.code)}`) });
   if (kind === 'record') return say('record', { speed: Math.round(sample!.speed) });
   if (kind === 'department') return say('department', { name: t(texts, `department.${name}`) });
+  if (kind === 'find') return say('find', { name: t(texts, `item.${name}`) });
   if (kind === 'city') return say('city', { name: name! });
   const what = say(kind === 'wake' && stage === 1 ? 'takeoff' : kind);
   return name ? say('at', { what, name }) : what;

@@ -216,13 +216,13 @@ test('the real line, one long day of June: twelve lines at most, all of them wit
   const PLACES = realPlaces as Place[], [stage] = journey(flown({ t: NOON - 8 * HOUR, hours: 12 })), lines = writeLog(PLACES, [stage], NOON), names = new Set(PLACES.flatMap(p => [p.name, p.department]));
   assert.ok(lines.length <= 12 && lines.length > 6, String(lines.length));
   for (const { kind, name } of lines) assert.ok(name && names.has(name), `${kind}: ${name}`);
-  const { title, km, hours } = writeSheet(realLine as Line, PLACES, 1, stage.samples, () => []);
+  const { title, km, hours } = writeSheet(realLine as Line, PLACES, 1, stage.samples, [], () => []);
   assert.deepEqual([title.from, Math.round(km), hours], ['Lyon', 300, 12]);
 });
 test('the mean wind is along her way, positive when it pushes, and each minute counts the same', () => {
   const { samples } = flown({ hours: 1 });
   samples.forEach((sample, i) => { sample.weather = { ...CALM, windSpeed: 20, windFrom: i < 6 ? 337 : 157 }; }); // in her back, then in her face
-  const both = writeSheet(line, places, 1, samples, () => []).wind;
+  const both = writeSheet(line, places, 1, samples, [], () => []).wind;
   assert.ok(Math.abs(both) < 1e-9, String(both));
-  assert.equal(Math.round(writeSheet(line, places, 1, samples.slice(0, 7), () => []).wind), 20);
+  assert.equal(Math.round(writeSheet(line, places, 1, samples.slice(0, 7), [], () => []).wind), 20);
 });
