@@ -102,7 +102,7 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
   map.setAttribute('role', 'img'); map.setAttribute('aria-label', label);
   const rings = france.map(ring => ring.map(spot)), country = rings.length ? boxOf(rings.flat()) : FRANCE, layer = (name: string) => { const node = map.appendChild(document.createElementNS(SVG, 'g')); node.setAttribute('class', name); return node; };
   const world = layer('ground'), over = layer('marks'), frame = layer('frame'), ground = drawer(world);
-  for (const name of ['shore', 'land']) ground('path', '', { class: name, d: `${rings.map(pathOf).join('Z')}Z` });
+  if (rings.length) for (const name of ['shore', 'land']) ground('path', '', { class: name, d: `${rings.map(pathOf).join('Z')}Z` });
 
   const zoom = make(stage, 'div', '', 'tools zoom'), views = make(stage, 'div', '', 'tools views'), card = make(stage, 'section', '', 'card');
   card.hidden = true; card.tabIndex = -1;

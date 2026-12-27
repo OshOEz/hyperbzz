@@ -473,5 +473,7 @@
   "admin.filterLog": "Filter the journal",
   "admin.fault": "fault",
   "admin.noLine": "No line matches.",
-  "admin.alerts": "alerts: {count}"
+  "admin.alerts": "alerts: {count}",
+  "admin.franceMissing": "The outline of France could not be read.",
+  "admin.placesMissing": "The communes could not be read: their names are missing."
 }

@@ -20,7 +20,9 @@ const VIEWS = [['abeilles', 'bees'], ['cartographie', 'coverage'], ['serveur', '
 export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: Ask = request, hidden = () => document.hidden): { panel: HTMLElement; look(): void } {
   const words = createWords(texts, lang), { say } = words, panel = document.createElement('main');
   panel.className = 'admin';
-  const top = make(panel, 'header'), news = make(panel, 'p', '', 'news'), content = make(panel, 'div', '', 'content');
+  const top = make(panel, 'header');
+  make(panel, 'p', [...(ground.france.length ? [] : [say('franceMissing')]), ...(ground.places.length ? [] : [say('placesMissing')])].join(' '), 'news'); // the views say it for the line and for the network
+  const news = make(panel, 'p', '', 'news'), content = make(panel, 'div', '', 'content');
   make(top, 'h1', say('title'));
   news.setAttribute('role', 'status');
   let timer: ReturnType<typeof setTimeout> | undefined, readAt = 0, turn = 0, show: ((report: AdminReport) => void) | null = null;

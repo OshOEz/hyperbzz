@@ -473,5 +473,7 @@
   "admin.filterLog": "Filtrer le journal",
   "admin.fault": "erreur",
   "admin.noLine": "Aucune ligne ne correspond.",
-  "admin.alerts": "alertes : {count}"
+  "admin.alerts": "alertes : {count}",
+  "admin.franceMissing": "Le contour de la France n’a pas pu être lu.",
+  "admin.placesMissing": "Les communes n’ont pas pu être lues : leurs noms manquent."
 }
