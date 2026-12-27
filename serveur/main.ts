@@ -22,7 +22,7 @@ function refuse(reason: string): never {
 const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DB: db, HYPERBZZ_HOST: host, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_ADMIN: key = '', HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, OPEN_METEO_URL: service, NODE_ENV } = process.env;
 if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
 if (host && !isIP(host)) refuse('HYPERBZZ_HOST: one IP address of this machine, the one to listen on');
-if (front && !frontOf(front)) refuse('HYPERBZZ_FRONT: one IP address, or one range such as 192.0.2.0/24, that the front end calls from. An IPv6 range that meets the IPv4 addresses (::ffff:…) is refused: write the IPv4 range instead');
+if (front && !frontOf(front)) refuse('HYPERBZZ_FRONT: one IP address, or one range such as 192.0.2.0/24, that the front end calls from; or several, between commas and without spaces. An IPv6 range that meets the IPv4 addresses (::ffff:…) is refused: write the IPv4 range instead');
 // `fetch` would write the whole address in its error, password included.
 if (service && !(URL.canParse(service) && new URL(service).username + new URL(service).password === '')) refuse('OPEN_METEO_URL: a whole address, without user:password@. A key goes into OPEN_METEO_KEY');
 if (NODE_ENV === 'production' && (speed || scenario)) refuse('HYPERBZZ_SPEED and HYPERBZZ_SCENARIO are for trials: refused in production');

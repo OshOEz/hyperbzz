@@ -279,7 +279,7 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 
 - **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
   page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
-- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, ou la plage de son réseau. Sans
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, la plage de son réseau, ou plusieurs entre virgules. Sans
   lui, l'en-tête est ignoré.
 - **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
