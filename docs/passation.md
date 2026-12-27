@@ -341,11 +341,14 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 - `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les fils suivis,
   les lieux survolés et les traversées de ville, par leur clé dans la BD TOPO. L'outil affiche le nom et la nature que donne l'IGN à
   côté du nom déclaré. Les règles, les natures de fils et celles de lieux acceptées sont en tête de `fabrique/route.py`. Un nom ne fait
-  pas un lieu remarquable : une école, un lieu-dit ou un pont sans nom sont refusés. `chartres-paris` passe le contrôle.
+  pas un lieu remarquable : une école, un lieu-dit, un pont sans nom, un monument aux morts, une stèle ou une croix sont refusés. Des lieux
+  à moins de 300 m les uns des autres comptent pour un seul. `chartres-paris` passe le contrôle.
+- **Un fil ne compte que là où la ligne le suit 2 km d'une traite**, à moins de 400 m. Les morceaux d'une rivière sont un seul fil si l'IGN leur
+  donne le même nom et qu'ils se touchent. `chartres-paris` suit ses fils sur 74 % de sa longueur, pour 60 % demandés.
 - **`make.py ligne` et `make.py carreaux` refusent une route qui ne passe pas ce contrôle.** Une seule exception, écrite avec sa
-  raison dans `OLDER` (`fabrique/route.py`) : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
-- **Tout droit, 2 km au plus**, ou 4 km le long d'un fil déclaré, à moins de 100 m d'un bout à l'autre. Les essais n'ont pas
-  la géométrie des fils : dans une route publiée ils ne voient que les 4 km dépassés, et c'est `make.py` qui tient les 2 km.
+  raison dans `OLDER` (`fabrique/route.py`), liste close par un essai : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
+- **Tout droit, 2 km au plus**, ou 4 km le long d'un seul fil déclaré, droit lui aussi, à moins de 100 m d'un bout à l'autre. Les essais n'ont pas la
+  géométrie des fils : ils refusent plus de 2 km, sauf un tronçon écrit dans `ALLOWED` (`fabrique/tests/test_route.py`), vide aujourd'hui.
 - Une vallée se déclare par son cours d'eau ; les crêtes et les côtes attendent la première route qui en aura besoin.
 - **Le cache de l'IGN** (`fabrique/bruts/`) n'a pas de date : une géométrie déjà téléchargée n'est jamais relue après une nouvelle
   édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
