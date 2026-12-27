@@ -23,12 +23,20 @@ export interface World {
   log(hiveId: number): Promise<LogLine[]>;
   /** The sheet of one of her stages, null when there is none, or when she has not landed yet. */
   sheet(hiveId: number, stage: number): Promise<StageSheet | null>;
+  /** When the weather was last read, and since when it cannot be. */
+  weather(): { readAt: number | null; failingSince: number | null };
 }
 
 const STEP = 10; // metres between two looks at the cell
 const WIND_HOURS = 48;
 const PATIENCE = 6000, STOPPED = HOUR; // milliseconds, choix de l'agent: one group of calls that gives no answer, and a little more; a bee this late: the server was stopped
 const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, energy: 100 });
+
+/** Since when a bee at rest waits: today's sunrise where she is, or her birth when it came later. `bornAt` only counts before her first take-off. */
+export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: number): number {
+  const { lon, lat } = pointAt(line, s), { sunrise } = sunTimes(lon, lat, t);
+  return stage ? sunrise : Math.max(sunrise, bornAt);
+}
 
 /** `random` serves the draws of the next lots. `pace`: how many times faster than real `now` runs. */
 export function createWorld({ store, source, now, pace = 1, line, places }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[] }): World {
@@ -73,11 +81,11 @@ export function createWorld({ store, source, now, pace = 1, line, places }: { st
   function describe(hive: number, t: number): State {
     const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
-    const waitsSince = flight.stage ? sunrise : Math.max(sunrise, bornAt); // before her first take-off, the row still has the instant of her birth
+    const since = waitsSince(line, flight, bornAt, t); // before her first take-off, the row still has the instant of her birth
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: store.tookOffAt(id) ?? flight.wokenAt, // the first step has yet to write the event
-      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince, lostKm: lostKm(line, flight, waitsSince, t),
+      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t),
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
@@ -119,5 +127,6 @@ export function createWorld({ store, source, now, pace = 1, line, places }: { st
       await ready(hive);
       return sheetOf(catchUp(hive, now()), stage);
     },
+    weather: weather.health,
   };
 }

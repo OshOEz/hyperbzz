@@ -8,7 +8,7 @@ export type Ask = (method: 'GET' | 'POST', path: string, body?: object) => Promi
 
 const PATIENCE = 15_000, SOON = 2000; // milliseconds: before a silent server is given up, and between two reads at least (choix de l'agent)
 
-const request: Ask = async (method, path, body) => {
+export const request: Ask = async (method, path, body) => {
   const response = await fetch(`/api/${path}`, { method, headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(PATIENCE) });
   return { status: response.status, body: response.status === 204 ? null : await response.json() }; // a page in place of JSON: there is no server behind it
 };

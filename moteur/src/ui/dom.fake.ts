@@ -22,7 +22,7 @@ class FakeNode {
   all(tag: string): FakeNode[] { return this.children.flatMap(c => (typeof c === 'string' ? [] : [...(c.tag === tag ? [c] : []), ...c.all(tag)])); }
 }
 export type { FakeNode };
-const page = { createElement: (tag: string) => new FakeNode(tag), body: new FakeNode('body'), 
+const page = { createElement: (tag: string) => new FakeNode(tag), createElementNS: (_: string, tag: string) => new FakeNode(tag), body: new FakeNode('body'),
   /** Knows `#id` and `#id:not([hidden])`, separated by commas: the first one in the page. */
   querySelector: (selectors: string) => page.body.all('button').find(({ id, hidden }) => selectors.split(', ').some(one => one === `#${id}` || (one === `#${id}:not([hidden])` && !hidden))) ?? null,
   activeElement: null as FakeNode | null, hidden: false };

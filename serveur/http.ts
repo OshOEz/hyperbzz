@@ -2,6 +2,7 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
+import { SESSION, type Admin } from './admin.ts';
 import { createLog, type Log } from './log.ts';
 import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
 import type { Site } from './static.ts';
@@ -11,7 +12,7 @@ import type { World } from './world.ts';
 const MAX_BODY = 4096; // bytes
 const PER_HOUR = 10;
 
-/** `cookie`: the secret to leave with the player. The codes in `error` are for the page to translate, never to show. */
+/** `cookie`: the line that leaves one in the browser. The codes in `error` are for the page to translate, never to show. */
 type Answer = { status: number; body?: unknown; cookie?: string };
 class Refused extends Error {
   status: number;
@@ -72,18 +73,29 @@ function limiter(now: () => number, front: string, log: Log): (request: Incoming
   };
 }
 
-type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site };
+const cookiesOf = (request: IncomingMessage, name: string): string[] => (request.headers.cookie ?? '').split(/; */).filter(pair => pair.startsWith(`${name}=`)).map(pair => pair.slice(name.length + 1));
+const cookieLine = (name: string, value: string, path: string, age: number): string => `${name}=${value}; Path=${path}; Max-Age=${age / 1000}; HttpOnly; Secure; SameSite=Strict`;
+
+/** Written by the browser, out of reach of any page. The front must pass `Host` as it came. */
+function fromHere({ headers: { origin = '', host } }: IncomingMessage): void {
+  if (!URL.canParse(origin) || new URL(origin).host !== host) throw new Refused(403, 'bad-origin');
+}
+
+const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its files as vite names them
+
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
 /**
  * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
+ * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
  */
-export function createHttp({ store, world, pepper, now, front = '', site }: Parts): Server {
-  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log);
+export function createHttp({ store, world, pepper, now, front = '', site, admin }: Parts): Server {
+  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log), countKey = limiter(now, front, log);
+  const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
   function known(request: IncomingMessage): { secret: string; hive: number } | null {
-    const cookie = request.headers.cookie?.split(/; */).find(pair => pair.startsWith('hive='))?.slice('hive='.length);
-    const secret = readCookie(cookie ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
+    const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
     return secret === null || hive === undefined ? null : { secret, hive };
   }
   function player(request: IncomingMessage): { secret: string; hive: number } {
@@ -98,14 +110,14 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
       if (replace !== true && known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
       countHive(request);
       world.create(secretHash(secret, pepper), pseudo);
-      return { status: 201, body: { secret }, cookie: secret };
+      return { status: 201, body: { secret }, cookie: hiveCookie(secret) };
     }],
     ['POST /api/session', async request => {
       const { secret: typed } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
       if (!/^\d{16}$/.test(secret)) throw new Refused(400, 'bad-secret');
       countGuess(request);
       if (store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
-      return { status: 204, cookie: secret };
+      return { status: 204, cookie: hiveCookie(secret) };
     }],
     ['GET /api/secret', request => ({ status: 200, body: { secret: player(request).secret } })],
     ['GET /api/state', async request => ({ status: 200, body: await world.state(player(request).hive) })],
@@ -121,6 +133,26 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
       return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
   ]);
+  if (admin) {
+    const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
+    const signedIn = (request: IncomingMessage) => { if (!tokens(request).some(admin.knows)) throw new Refused(401, 'no-session'); };
+    routes.set('POST /api/admin/session', async request => {
+      fromHere(request);
+      const { key } = await readJson(request);
+      try { countKey(request); } catch (error) { log('admin: too many tries', 'admin: too many tries from one network, its next ones are refused for an hour'); throw error; }
+      const opened = admin.signIn(key);
+      if (!opened) throw new Refused(401, 'bad-key');
+      return { status: 204, cookie: cookie(opened, SESSION) };
+    });
+    routes.set('GET /api/admin/report', request => { signedIn(request); return { status: 200, body: admin.report() }; });
+    routes.set('POST /api/admin/backup', request => {
+      signedIn(request); fromHere(request);
+      const backup = admin.backup();
+      if (!backup) throw new Refused(429, 'too-soon');
+      return { status: 200, body: backup };
+    });
+    routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
+  }
 
   /** `GET /api/stages/2`: the only address with a number in it. */
   function stageRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
@@ -134,11 +166,11 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
 
   const server = createServer(async (request, response) => {
     if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
-    const route = `${request.method} ${request.url?.split('?')[0]}`, handle = routes.get(route) ?? stageRoute(route);
+    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
     try {
-      const file = handle ? null : await site?.(request);
+      const file = handle ? null : await (!admin && PANEL.test(path!) ? null : site?.(request)); // waits in every case: an answer that leaves at once has other headers, and would say that the panel is there
       if (file) { response.writeHead(file.status, file.headers).end(file.body); return; }
       if (!handle) throw new Refused(404, 'not-found');
       answer = await handle(request);
@@ -150,7 +182,7 @@ export function createHttp({ store, world, pepper, now, front = '', site }: Part
     const { status, body, cookie } = answer;
     response.setHeader('Cache-Control', 'no-store');
     if (!request.complete) response.setHeader('Connection', 'close'); // the rest of the body is not read
-    if (cookie) response.setHeader('Set-Cookie', `hive=${writeCookie(cookie, pepper)}; Path=/api; Max-Age=${365 * DAY / 1000}; HttpOnly; Secure; SameSite=Strict`);
+    if (cookie) response.setHeader('Set-Cookie', cookie);
     if (body !== undefined) response.setHeader('Content-Type', 'application/json');
     response.writeHead(status).end(body === undefined ? undefined : JSON.stringify(body));
   });

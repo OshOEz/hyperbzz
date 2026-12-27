@@ -38,3 +38,33 @@ export type LogLine = {
   kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'landed' | 'arrived' | 'rest';
   t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
+
+/** `waiting`: by day, for her player to wake her. `night`: until the sun rises. */
+export type BeeStatus = 'waiting' | 'flying' | 'night' | 'arrived';
+/** What the maintainer's panel reads. Never a secret number, its hash, or the address of a player. Instants as above. */
+export type AdminReport = {
+  now: number;
+  server: {
+    build: string | null;                               // the version in service, null when the deploy tool did not put it there
+    lineVersion: number;
+    startedAt: number;
+    size: number;                                       // bytes of the database
+    backup: { count: number; last: { at: number; size: number } | null };
+    weather: { readAt: number | null; failingSince: number | null }; // the last answer of Open-Meteo, and the first of the failures since
+    wrongKeys: number;                                  // in the last hour, from everybody
+    log: { t: number; text: string }[];                 // the oldest first, addresses masked
+  };
+  hives: {
+    total: number; today: number; week: number;         // by `seenAt`: today in Paris, and in the last seven days
+    lastActivity: number | null;                        // a birth, a wake-up, a landing or an arrival
+    phases: Record<BeeStatus, number>;                  // one bee for each hive: the last one born
+    recent: {
+      pseudo: string;                                   // typed by a player: shown through `textContent` only
+      sister: number; status: BeeStatus; s: number;
+      seenAt: number;                                   // the birth of the hive, or its first take-off once `flown`: the database keeps no more
+      flown: boolean;
+      waitsSince: number | null;                        // while she waits
+    }[];                                                // the newest first
+  };
+  line: { length: number; counts: number[] };           // metres, and the bees in each ten kilometres
+};
