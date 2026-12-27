@@ -5,18 +5,24 @@ import {
   PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
+import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
-import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
+import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
+import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
 import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
-import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { ALONG, FREELY, aimAt, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
+import { createFind, type Waiting } from './find.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { createPrecipitation } from './precipitation.ts';
+import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
 import { createTunnel } from './tunnel.ts';
@@ -26,9 +32,12 @@ import { createTunnel } from './tunnel.ts';
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; cut?: boolean };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
+/** The same, off the line: her pose is given, and there is neither tube nor terrace, nor anything by a road. `hovers`: she is nearly still. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -44,9 +53,17 @@ const KINDS: Record<keyof Materials, Kind> = {
 };
 export interface GameScene {
   /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
-  show(m: Moment, view: View, dt: number): void;
+  show(m: Moment | FreeMoment, view: View, dt: number): void;
+  /** Loads the heights of all that a plateau holds: `heightAt` knows them once this resolves. To ask for again when it fails. */
+  openPlateau(plateau: Plateau): Promise<void>;
+  /** Altitude of the highest thing there, the ground, a roof or a crown, bridges apart. NaN before `openPlateau`. (x, y) in Lambert-93 metres. */
+  heightAt(x: number, y: number): number;
+  /** The view of the last picture, and the unit vector from it through a point of the page, in pixels. World axes: x east, y altitude, z south; `from.x` and `from.z` are Lambert-93 metres, z being minus the northing. */
+  aim(px: number, py: number): { from: Vector3; way: Vector3 };
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
+  /** Where what waits by the road is on the page, in pixels, and how wide. Null when it is not on the screen. */
+  readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
   readonly news: News;
   /** Tiles still to come. */
@@ -66,8 +83,8 @@ export async function readData<T>(path: string, version?: string): Promise<T> {
 
 /* ---------- the Web Worker, or the same work on this thread when there is none ---------- */
 function openWorkshop(deliver: (answer: Answer) => void) {
-  const waiting = new Map<string, Order>(), done = (answer: Answer) => { waiting.delete(answer.key); deliver(answer); };
-  const here = (order: Order) => openTile(order).then(built => done({ ...order, built }), error => done({ ...order, error: String(error) }));
+  const waiting = new Map<string, Order>(), named = ({ key, level }: Order) => `${key}/${level}`, done = (answer: Answer) => { waiting.delete(named(answer.order)); deliver(answer); };
+  const here = (order: Order) => openTile(order).then(done);
   let worker: Worker | null = null;
   // An answer never comes as an 'error' event (see worker.ts): this one means that the worker itself could not load.
   const giveUp = () => { worker?.terminate(); worker = null; for (const order of waiting.values()) here(order); };
@@ -77,7 +94,7 @@ function openWorkshop(deliver: (answer: Answer) => void) {
     worker.onerror = event => { event.preventDefault(); giveUp(); };
   } catch { giveUp(); }
   return {
-    order(order: Order) { waiting.set(order.key, order); if (worker) worker.postMessage(order); else here(order); },
+    order(order: Order) { waiting.set(named(order), order); if (worker) worker.postMessage(order); else here(order); },
     get here() { return !worker; },
     close() { worker?.terminate(); },
   };
@@ -147,21 +164,27 @@ function specks(): BuiltTile {
 
 /* ---------- the scene ---------- */
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const DRESSING = 0.27; // the same, over the open trunk
+const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
+const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
+const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 export async function createScene(renderer: WebGPURenderer, line: Line): Promise<GameScene> {
-  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee()]);
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
   const materials = createMaterials(), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
   scene.fogNode = aerialPerspective();
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
+  const find = createFind(root => compile(root)); // the same
+  const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0;
+  let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0, top: Grid | null = null;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -199,8 +222,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     if (casting && !casting.meshes.length) { casting.done(); casting = null; }
   };
   const available = new Set(Object.keys(index.tiles));
+  const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
-    order: w => workshop.order({ ...w, url: dataUrl(`carreaux/${w.key}.json`, index.tiles[w.key]) }),
+    order: w => workshop.order({ ...w, url: urlOf(w.key) }),
     raise: built => raise(built, materials, shapes),
     compile: tile => compile(tile.group).then(() => cast(tile.group)),
     show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
@@ -211,13 +235,21 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
 
+  const heightAt = (x: number, y: number) => top?.height(x, y) ?? NaN;
+  /** How far the view is under what stands there, and 1 m above it. */
+  const buried = ({ x, y, z }: Vector3) => heightAt(x + origin.x, origin.y - z) + 1 - y || 0;
+
   /** Puts her, the view, the sun and the air where they are at one moment. */
-  function set({ s, t, weather, air = t, rest, cups = 0 }: Moment, dt: number): Pose {
-    const pose = poseAt(line, s), convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
+  function set(moment: Moment | FreeMoment, dt: number, looks = false): Pose {
+    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, cups = 0, dressing, waiting } = free ? {} as Partial<Moment> : moment;
+    const s = free ? line.length : moment.s, pose = free ? moment.pose : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+    const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
     if (resized) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
-    setAir(air, weather, convergence);
+    setAir(air, weather, convergence, dt);
+    const { leaves, green } = seasonOf(t, pose.z);
+    U.season.value.set(leaves, green);
     sky.setSun(sun.elevation, sun.azimuth, convergence);
     U.clock.value += dt;
 
@@ -225,10 +257,11 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     bee.group.position.copy(here);
     facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
-    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), rest);
+    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
     terrace.show(pose, rest, cups, dt);
-    follow(camera, pose, dt);
-    const raised = lift + ((rest && innerWidth < innerHeight ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    const aim = looks && waiting && !waiting.taken ? aimAt(pose, waiting.spot) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    if (free) follow(camera, pose, dt, FREELY, buried); else follow(camera, pose, dt, ALONG, undefined, aim);
+    const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -236,10 +269,11 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     return pose;
   }
 
-  // The warm-up: any moment will do. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
+  // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
-  const warm = raise(specks(), materials, shapes);
-  set({ s: 0, t: 0, weather: CALM, rest: 'coffee', cups: 1 }, 0);
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
+  warm.group.add(swatch);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', cups: 1 }, 0);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -249,16 +283,27 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
   for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
-  const workshop = openWorkshop(answer => stream.answer('built' in answer ? answer.built : answer));
+  const tops = new Map<string, { resolve(top: Grid): void; reject(error: Error): void }>();
+  const workshop = openWorkshop(answer => {
+    const { order: { key, level } } = answer;
+    if (level !== 'top') stream.answer('built' in answer ? answer.built : { key, level, error: 'error' in answer ? answer.error : '' });
+    else if ('top' in answer) { const { x, y, step, cols, z } = answer.top; tops.get(key)?.resolve(new Grid(x, y, step, cols, z)); }
+    else tops.get(key)?.reject(new Error('error' in answer ? answer.error : ''));
+  });
+  const topOf = (key: string) => new Promise<Grid>((resolve, reject) => { tops.set(key, { resolve, reject }); workshop.order({ key, level: 'top', url: urlOf(key) }); });
 
   return {
     show(moment, view, dt) {
       const began = performance.now();
       news = noNews();
-      const pose = set(moment, dt);
+      const free = 'pose' in moment;
+      outside = free || view !== 'tunnel';
+      const pose = set(moment, dt, outside);
+      bee.wear(moment.outfit ?? NAKED);
+      find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
-      tunnel.show(view, pose, moment.speed ?? 0, dt);
-      outside = view !== 'tunnel';
+      tunnel.show(free ? 'vision' : view, pose, free ? 0 : moment.speed ?? 0, dt);
+      precipitation.show(free ? 'vision' : view, pose, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
@@ -288,17 +333,27 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       instanceData.needsUpdate = true;
       return true;
     },
+    get waitingAt() { return find.at(camera); },
+    async openPlateau({ x, y, w, d }) {
+      const west = x - w / 2, south = y - d / 2, keys = [...available].filter(key => { const [i, j] = key.split('_').map(v => Number(v) * 1000); return i >= west && i < west + w && j >= south && j < south + d; });
+      top = joinTops(west, south, w, d, await Promise.all(keys.map(topOf)));
+    },
+    heightAt,
+    aim(px, py) {
+      const from = camera.position.clone(), way = new Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(from).normalize();
+      return { from: from.set(from.x + origin.x, from.y, from.z - origin.y), way };
+    },
     get news() { return news; },
     get pending() { return wanted.length ? stream.pending : available.size; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
-      free(warm);
+      free(warm); disposeItem(swatch);
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); find.dispose();
     },
   };
 }

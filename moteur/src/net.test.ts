@@ -7,7 +7,7 @@ import { createNet, nextRead, type Answer } from './net.ts';
 
 const NOW = Date.parse('2026-06-21T12:00Z'), PHONE = NOW - 7 * HOUR;
 const resting: State = {
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, waitsSince: NOW, lostKm: 0, wind48: [],
+  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, waitsSince: NOW, lostKm: 0, outfit: [], plateau: null, wind48: [],
   flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, landing: null, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000, stagesLeft: 1 },
 };
 const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
@@ -181,4 +181,73 @@ test('the logbook and a sheet are read when asked for; a sheet that is not there
   assert.deepEqual([await sheet, net.offline, asked.length], ['no-sheet', false, 3]);
   const lost = net.sheet(2); await last().answer({ status: 404, body: { error: 'not-found' } }); // a site without its server
   assert.deepEqual([await lost, net.offline], ['offline', true]);
+});
+
+const glimmer = { id: 7, spot: { id: 'tree-1', s: 900, x: 0, y: 0, z: 0, kind: 'tree' }, item: 'acc-botte', passesAt: NOW + 60_000 } as const, find = { t: NOW, s: 900, speed: 25, weather: CALM, item: 'acc-botte', place: 'Lyon' };
+/** A page on a bee that flies, which knows that something waits for her. */
+async function glowing() {
+  const all = setup(), { net, last } = all;
+  net.refresh(); await last().answer(ok(flying));
+  net.presence(1234); await last().answer(ok({ glimmer }));
+  return all;
+}
+test('a signal says when the last gesture was, and brings what waits for her', async () => {
+  const { net, last } = await glowing();
+  assert.deepEqual([last().route, last().body, net.glimmer], ['POST presence', { gestureAgo: 1234 }, glimmer]);
+  net.presence(0); await last().answer(null);
+  assert.deepEqual([net.glimmer, net.offline], [glimmer, true]); // it still waits: the network does not
+  net.presence(0); await last().answer(ok({ glimmer: null }));
+  assert.equal(net.glimmer, null);
+});
+test('what waited for one hive never shows in another', async () => {
+  const { net, last, asked } = await glowing();
+  net.presence(0);
+  const late = last();
+  net.create('Autre'); await last().answer({ status: 201, body: { secret: '1' } });
+  assert.equal(net.glimmer, null);
+  await late.answer(ok({ glimmer }));
+  assert.equal(net.glimmer, null);
+  assert.equal(asked.at(-1)!.route, 'GET state');
+});
+test('a touch is asked again when no answer comes, and the object that was already hers is hers', async () => {
+  const { net, last, asked, tick } = await glowing(), given = net.touch(7), before = asked.length;
+  assert.equal(last().route, 'POST finds/7');
+  await last().answer(null); await tick(2000);
+  assert.deepEqual([asked.slice(before).filter(x => x.route === 'POST finds/7').length, net.glimmer], [1, glimmer]);
+  await asked.findLast(x => x.route === 'POST finds/7')!.answer({ status: 409, body: find });
+  assert.deepEqual([await given, net.glimmer], [find, null]);
+});
+test('a signal that left before the touch does not bring the object back', async () => {
+  const { net, last } = await glowing();
+  net.presence(0);
+  const late = last(), given = net.touch(7);
+  await last().answer(ok(find)); await given;
+  await late.answer(ok({ glimmer }));
+  assert.equal(net.glimmer, null);
+});
+test('too late: the object goes, and the code says why', async () => {
+  const { net, last } = await glowing(), given = net.touch(7);
+  await last().answer({ status: 410, body: { error: 'out-of-reach' } });
+  assert.deepEqual([await given, net.glimmer], ['out-of-reach', null]);
+});
+test('she dresses at once, one change after the other, and an older state does not undress her', async () => {
+  const { net, last, asked } = await glowing();
+  net.refresh();
+  const older = last();
+  net.wear(['acc-bob']); const second = net.wear(['acc-beret']);
+  await Promise.resolve();
+  assert.deepEqual(net.state!.outfit, ['acc-beret']);
+  const puts = () => asked.filter(x => x.route === 'PUT outfit');
+  assert.deepEqual(puts().map(x => x.body), [{ items: ['acc-bob'] }]);
+  await older.answer(ok(flying)); assert.deepEqual(net.state!.outfit, ['acc-beret']);
+  await puts()[0].answer({ status: 204, body: null }); await puts()[1].answer({ status: 204, body: null });
+  assert.deepEqual([puts()[1].body, await second, net.state!.outfit], [{ items: ['acc-beret'] }, null, ['acc-beret']]);
+});
+test('a refused outfit comes off with the next state', async () => {
+  const { net, last, asked } = await glowing(), given = net.wear(['acc-botte']);
+  await new Promise(done => setImmediate(done));
+  await last().answer({ status: 403, body: { error: 'not-owned' } });
+  assert.equal(await given, 'not-owned');
+  await asked.findLast(x => x.route === 'GET state')!.answer(ok(flying));
+  assert.deepEqual(net.state!.outfit, []);
 });

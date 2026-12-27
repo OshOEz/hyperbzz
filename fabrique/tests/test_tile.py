@@ -7,9 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fabrique import far, tile
-from fabrique.geometry import long_axis, spans
+from fabrique.geometry import convergence, long_axis, spans
 from fabrique import line, make
-from fabrique.make import make_ground, make_tiles, read_tiles, versions
+from fabrique.make import make_ground, make_plateau, make_tiles, read_tiles, versions
 
 KM = 1000
 # rows at 18.4 degrees. Its west corner alone, cut at x = 941000, is a triangle that would have them at 90
@@ -337,6 +337,34 @@ class Ground(unittest.TestCase):
             self.make()
         self.assertIn("carreaux/941_6308.json: not JSON", str(stop.exception))
         self.assertFalse((self.line / "carreaux.json").exists())
+
+    def make_the_plateau(self, **layers):
+        tiles, away = world(**layers)
+        with tiles, away, patch.multiple(make, ROOT=self.data.parent, RAW=self.data.parent), patch("builtins.print") as said:
+            make_plateau("test")
+        return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith("tiles: ")), json.loads((self.line / "plateau.json").read_text())
+
+    def test_the_plateau_is_25_tiles_around_the_end_of_the_line_and_the_index_keeps_them(self):
+        there = {p.name: p.read_text() for p in (self.data / "carreaux").iterdir()}
+        # two plots of lavender north-east and south of the end, (950500, 6308500), and wheat beside it: the nearest one by its edge is the first
+        said, plateau = self.make_the_plateau(crops=[field(box(950600, 6310100, 951800, 6311000)), field(box(950450, 6306000, 950550, 6306100)),
+                                                     field(box(950510, 6308510, 950600, 6308600), "BTH")])
+        around = {f"{x}_{y}" for x in range(948, 953) for y in range(6306, 6311)}
+        self.assertEqual(said, f"tiles: {25 - len(there)} built, {len(there)} kept")
+        self.assertEqual({p.stem for p in (self.data / "carreaux").iterdir()}, around)
+        self.assertEqual({name: (self.data / "carreaux" / name).read_text() for name in there}, there)
+        self.assertEqual({k: plateau[k] for k in "xywd"}, {"x": 950500, "y": 6308500, "w": 5000, "d": 5000})
+        self.assertEqual({k: plateau["start"][k] for k in "xyz"}, {"x": 950500, "y": 6308500, "z": 560})
+        # cut by the edges of the tiles: she turns to the middle of the piece that is the nearest
+        on_the_grid = math.degrees(math.atan2(950800 - 950500, 6310550 - 6308500))
+        self.assertAlmostEqual(plateau["start"]["heading"], on_the_grid + convergence(950500, 6308500), delta=0.05)
+        self.make()
+        self.assertEqual(set(json.loads((self.line / "carreaux.json").read_text())["tiles"]), around)
+
+    def test_a_plateau_without_lavender_stops_there(self):
+        with self.assertRaises(SystemExit):
+            self.make_the_plateau()
+        self.assertFalse((self.line / "plateau.json").exists())
 
 
 if __name__ == "__main__":

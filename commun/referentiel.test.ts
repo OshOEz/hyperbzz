@@ -3,22 +3,29 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { pointAt, type Line, type Spot } from './line.ts';
+import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
+import type { Plateau } from './plateau.ts';
 import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
 const lines = readdirSync(join(DATA, 'lignes')).filter(id => existsSync(join(DATA, 'lignes', id, 'carreaux.json')));
+const published = new Set<string>();
 
 for (const id of lines) {
   const line = read<Line>(`lignes/${id}/ligne.json`), index = read<TileIndex>(`lignes/${id}/carreaux.json`);
 
-  test(`${id}: every square less than 1 km from the line has a tile that can be read, and all of them weigh less than 100 MB`, () => {
-    const near = new Set<string>();
+  // the squares of the free flight, where the line has one
+  const plateau = existsSync(join(DATA, 'lignes', id, 'plateau.json')) ? read<Plateau>(`lignes/${id}/plateau.json`) : null, around: string[] = [];
+  if (plateau) for (let x = plateau.x - plateau.w / 2; x < plateau.x + plateau.w / 2; x += 1000) for (let y = plateau.y - plateau.d / 2; y < plateau.y + plateau.d / 2; y += 1000) around.push(tileKey(x / 1000, y / 1000));
+
+  test(`${id}: every square less than 1 km from the line, or of its plateau, has a tile that can be read, and all of them weigh less than 100 MB`, () => {
+    const near = new Set(around);
     for (const { x, y } of line.points) for (let i = Math.floor(x / 1000) - 1; i <= Math.floor(x / 1000) + 1; i++) for (let j = Math.floor(y / 1000) - 1; j <= Math.floor(y / 1000) + 1; j++) {
       if (Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - y, 0, y - j * 1000 - 1000)) < 1000) near.add(tileKey(i, j));
     }
     assert.deepEqual(Object.keys(index.tiles).sort(), [...near].sort());
+    for (const key of near) published.add(`${key}.json`);
     let bytes = 0;
     for (const key of near) {
       const raw = text(`carreaux/${key}.json`), { ground } = decodeTile(JSON.parse(raw));
@@ -34,6 +41,36 @@ for (const id of lines) {
     assert.ok(bytes < 100e6, `${bytes} bytes`);
   });
 
+  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender`, () => {
+    const last = line.points.at(-1)!, { start } = plateau;
+    assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
+    assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
+    type Ring = [number, number][];
+    const fields = around.flatMap(key => decodeTile(read(`carreaux/${key}.json`)).crops.filter(c => c.code.startsWith('LAV')).map(c => c.rings[0] as Ring));
+    /** Metres to the nearest point of the edges, every metre along them. */
+    const away = (ring: Ring) => Math.min(...ring.flatMap(([x, y], i) => {
+      const [a, b] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(a - x, b - y));
+      return Array.from({ length: n }, (_, k) => Math.hypot(x + (a - x) * k / n - start.x, y + (b - y) * k / n - start.y));
+    }));
+    const nearest = fields.map(ring => ({ ring, d: away(ring) })).reduce((a, b) => (b.d < a.d ? b : a));
+    /** Does she fly over the plot, straight on from the start, with a heading on the grid? */
+    const reaches = (heading: number) => {
+      const ux = Math.sin(heading * Math.PI / 180), uy = Math.cos(heading * Math.PI / 180);
+      return nearest.ring.some(([x, y], i) => {
+        const [a, b] = nearest.ring[(i + 1) % nearest.ring.length], side = (p: number, q: number) => (p - start.x) * uy - (q - start.y) * ux, s = side(x, y), t = side(a, b);
+        return s > 0 !== t > 0 && (x + (a - x) * s / (s - t) - start.x) * ux + (y + (b - y) * s / (s - t) - start.y) * uy > 0;
+      });
+    };
+    // counted from true north, like the line, the wind and `Pose`: on the grid she is 2 degrees further to the left
+    const convergence = gridConvergence(start.x, start.y), middle = [start.x, start.y];
+    let twice = 0;
+    const parts = nearest.ring.map(([x, y], i) => { const [a, b] = nearest.ring[(i + 1) % nearest.ring.length], [p, q, r, s] = [x - start.x, y - start.y, a - start.x, b - start.y], w = p * s - r * q; twice += w; return [(p + r) * w, (q + s) * w]; });
+    for (const [u, v] of parts) { middle[0] += u / 3 / twice; middle[1] += v / 3 / twice; }
+    assert.ok(reaches(start.heading - convergence), `${nearest.d} m away`);
+    const seen = Math.atan2(middle[0] - start.x, middle[1] - start.y) * 180 / Math.PI + convergence;
+    assert.ok(convergence > 2 && Math.abs(((start.heading - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not ${seen}`);
+  });
+
   test(`${id}: the spots follow the line, 15 to 60 m aside, at least 200 m apart`, () => {
     const spots = read<Spot[]>(`lignes/${id}/emplacements.json`);
     assert.ok(spots.length > 100, `${spots.length} spots`);
@@ -45,6 +82,10 @@ for (const id of lines) {
     });
   });
 }
+
+test('no tile is published that no line needs', () => {
+  assert.deepEqual(readdirSync(join(DATA, 'carreaux')).sort(), [...published].sort());
+});
 
 // The limit above is for each line. What the whole network may weigh is not decided: the total is told, not judged.
 test('the weight of all the lines together', t => {

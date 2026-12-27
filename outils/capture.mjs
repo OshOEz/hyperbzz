@@ -1,7 +1,10 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
+//   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
+//   npm run build && node outils/capture.mjs --parcours objet
+//   npm run build && node outils/capture.mjs --parcours plateau
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -11,10 +14,13 @@
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends. Before each picture
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
+// --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
-// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister; then the first morning of a bee born at night.
+// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
+// --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
+// --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -24,9 +30,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { lineAsked } from '../commun/line.ts';
+import { HOUR } from '../commun/sun.ts';
+import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'plateau'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -42,7 +50,7 @@ const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScal
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
-if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(' or ')}`);
+if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
 const game = options.parcours && await startGame();
 const server = !options.url && !game && await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
 const site = options.url ?? (game ? `http://127.0.0.1:${game.port}/` : server.resolvedUrls.local[0]);
@@ -53,9 +61,10 @@ let expected = false; // true while the browser's own errors are the point of th
 const report = (text) => { if (expected || problems.has(text)) return; problems.add(text); console.error(text); };
 
 /** `at`: `depart`, in metres from the start of the last six kilometres, `km` on the whole line, or 'jeu', the game as a newcomer finds it. */
-async function open(screen, at) {
+async function open(screen, at, trial = options.page, held = options.page === 'demo') { // `held`: the picture opens with time standing still, see `paused`
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: 'fr-FR' })).newPage();
   page.on('console', async (m) => {
+    if (/api\/finds\//.test(m.location().url) && /\b409\b/.test(m.text())) return; // `objet` loses an answer on purpose, and the browser logs the next one
     if (/given up/.test(m.text())) report(`${page.url()}: ${m.text()}`); // a tile given up is only a warning on a phone
     else if (m.type() === 'error' && !((options.parcours || options.url) && /\b401\b/.test(m.text()) && !(await page.context().cookies()).length)) report(`${page.url()}: ${m.text()}`);
   });
@@ -74,13 +83,14 @@ async function open(screen, at) {
     // `paused` goes on drawing the same instant.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
     let last = 0, before = 0, stood = 0;
+    globalThis.drawn = 0; // pictures: what a slow machine takes longer to reach, but not more of
     globalThis.requestAnimationFrame = (draw) => {
       const id = ++last, serve = (time) => {
         if (globalThis.asleep) return next(serve);
         if (!waiting.delete(id)) return;
         if (globalThis.paused) stood += time - before;
         before = time;
-        draw(time - stood);
+        draw(time - stood); globalThis.drawn++;
         const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       };
       waiting.add(id); next(serve);
@@ -95,9 +105,9 @@ async function open(screen, at) {
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
   if (options.webgpu) await page.addInitScript(watchWebGPU);
-  if (options.page === 'demo') await page.addInitScript(() => { globalThis.paused = true; });
-  const whole = options.parcours || at === 'jeu'; // the game itself, not one of its trial pages
-  await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(options.page && { page: options.page }), ...(options.ligne && { ligne: options.ligne }), ...at })}`, site).href);
+  if (held) await page.addInitScript(() => { globalThis.paused = true; });
+  const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
+  await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(trial && { page: trial }), ...(options.ligne && { ligne: options.ligne }), ...at })}`, site).href);
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
@@ -159,18 +169,21 @@ function watchWebGPU() {
     return canvas.toDataURL();
   };
 }
-/** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the evening it stands where `clock.t` puts it. */
+/** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the others it stands where `clock.t` puts it. */
 async function startGame() {
   const [{ createHttp }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
-  const evening = options.parcours === 'soir', clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = evening ? 1 : 600;
-  const now = evening ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
-  const [line, places] = ['ligne', 'lieux'].map((name) => JSON.parse(readFileSync(path(`../referentiel/lignes/lyon-valensole/${name}.json`), 'utf8'))), store = openStore(':memory:');
-  const open = (store) => createWorld({ store, source: recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: Math.random, line, places });
+  const still = options.parcours !== 'matin', cold = options.parcours === 'plateau', clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
+  const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
+  const [line, places, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = openStore(':memory:');
+  const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
+  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: options.parcours === 'objet' ? () => 0.5 : Math.random, line, places, spots, accessories }); // 0.5: the draw after the first is an object too
   const world = open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
-  return { port: http.address().port, now, clock, twin: () => open(openStore(':memory:')) };
+  const heard = []; // all that reaches the server, whatever the page used to send it
+  http.on('request', ({ method, url }) => heard.push(`${method} ${url.split('?')[0]}`));
+  return { heard, port: http.address().port, now, clock, sky, store, line, twin: () => open(openStore(':memory:')) };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -273,19 +286,77 @@ if (options['perte-gpu']) {
     await page.waitForSelector('.birth input');
     await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth form').requestSubmit(); }, pseudo);
   };
-  if (options.parcours === 'soir') {
+  /** Puts both clocks at an instant, and has the page read the state. */
+  const goTo = async (t) => {
+    game.clock.t = t;
+    const read = page.waitForResponse(/api\/state/, { timeout: 60_000 });
+    await page.evaluate(() => { globalThis.still = Date.now() + 5000; document.dispatchEvent(new Event('visibilitychange')); });
+    await read;
+  };
+  /** Through the birth and the first take-off. */
+  const takeOff = async () => {
+    await birth('Miellette');
+    await page.waitForSelector('.number');
+    await click('.birth .go:last-of-type');
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await page.waitForTimeout(2000); // the button ignores a touch that comes too soon after a change
+    await click('#moment button');
+    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+  };
+  if (options.parcours === 'objet') {
+    const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
+    const signal = async (t) => { const told = page.waitForResponse(/api\/presence/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
+    /** The instant when she is `seconds` before the object, by the server's clock. */
+    const before = async (seconds) => { const glimmer = await signal(game.clock.t); await goTo(Math.round(glimmer.passesAt - seconds * 1000)); };
+    const drawn = page.waitForResponse(/api\/presence/, { timeout: 120_000 });
+    await takeOff();
+    const { glimmer } = await (await drawn).json();
+    console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
+    await before(27);
+    await picture('signal', 'deck', 'Une lueur au bord du chemin', 1500);
+    await click('#moment button');
+    for (const [name, seconds] of [['loin', 25], ['pres', 6]]) {
+      await before(seconds);
+      await page.waitForTimeout(4000); await ready(page); // the view turns towards it
+      await picture(name, 'deck', 'Touche la lueur', 500);
+      const { width, height, ...at } = await target();
+      console.log(`${name}: ${seconds} s before, a zone of ${width} × ${height} px around ${at.x}, ${at.y}`);
+      if (Math.min(width, height) < 44) report(`${name}: the zone to touch is ${width} × ${height} px`);
+      if (await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at) !== 'find') report(`${name}: something covers the object`);
+    }
+    let asked = 0; // the first answer gets lost, and the phone asks again once the object is out of reach: it is hers, and she gets its stamp
+    await page.route('**/api/finds/*', async (route) => { if (asked++) return route.continue(); await route.fetch(); game.clock.t += 30_000; await route.abort('aborted'); });
+    const again = page.waitForResponse(/api\/finds\/\d/, { timeout: 120_000 });
+    await page.evaluate(() => document.querySelector('#find').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await picture('tampon', 'deck', 'Sac à dos de randonnée[^]*Trouvé à');
+    console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
+    if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
+    await page.evaluate(() => document.querySelector('dialog[open] .go').click());
+    await picture('malle', 'deck', 'À trouver : 179', 2000);
+    await page.evaluate(() => document.querySelector('.missing').scrollIntoView());
+    await picture('a-trouver', 'deck', 'À trouver : 179');
+    await page.evaluate(() => document.querySelector('dialog[open] h2').scrollIntoView());
+    for (const name of ['Sac à dos', 'Béret', 'Écharpe', 'Bottes', 'Baskets']) await page.evaluate((name) => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes(name))?.click(), name); // the boots are not hers yet
+    await page.waitForLoadState('networkidle');
+    await picture('habillee', 'deck', 'Sac à dos', 4000);
+    const worn = await page.evaluate(() => [...document.querySelectorAll('.trunk .item[aria-pressed=true]')].map((button) => button.querySelector('b').textContent));
+    console.log(`objet: she wears ${worn.join(', ')}`);
+    if (worn.length !== 4) report(`she wears ${worn.length} items, not 4`);
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await picture('paysage', 'deck', 'Vision|Tableau de vol', 3000);
+    await click('#vision');
+    await click('#trunk');
+    await picture('malle-tube', 'deck', 'À trouver : 179', 3000);
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await click('#logbook');
+    await picture('carnet', 'deck', 'Elle trouve : Sac à dos de randonnée');
+    await checkShaders(page, 'objet');
+  } else if (options.parcours === 'soir') {
     const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = game.twin(), other = twin.create('twin', 'Jumelle');
     await twin.wake(other); // the same flight, flown before: it says when she will be the fastest
     clock.t = DUSK;
     const { moments, title } = await twin.sheet(other, 1), peak = moments.find((m) => m.slot === 'peak') ?? moments[1];
     clock.t = started;
-    /** Puts both clocks at an instant, and has the page read the state. */
-    const goTo = async (t) => {
-      clock.t = t;
-      const read = page.waitForResponse(/api\/state/, { timeout: 60_000 });
-      await page.evaluate(() => { globalThis.still = Date.now() + 5000; document.dispatchEvent(new Event('visibilitychange')); });
-      await read;
-    };
     /** The upper part of the picture, where nothing is written. */
     const landscape = async () => (await page.screenshot({ clip: { x: 0, y: 0, width: 390, height: 520 }, timeout: 120_000 })).toString('base64');
     const settled = () => page.evaluate(() => new Promise((done) => { // held on the very picture where the tiles are all there: a replay starts with the next one
@@ -294,13 +365,7 @@ if (options['perte-gpu']) {
       watch.observe(stage, { attributeFilter: ['data-tiles'] });
       setTimeout(done, 180_000);
     }));
-    await birth('Miellette');
-    await page.waitForSelector('.number');
-    await click('.birth .go:last-of-type');
-    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
-    await page.waitForTimeout(2000); // the button ignores a touch that comes too soon after a change
-    await click('#moment button');
-    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await takeOff();
     await click('#vision');
     const there = settled();
     await goTo(peak.t);
@@ -359,6 +424,92 @@ if (options['perte-gpu']) {
     await click('#replay button');
     await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
+  } else if (options.parcours === 'plateau') {
+    const { store, line, clock, sky } = game;
+    /** Has the page read the state of the server. */
+    const read = async () => { // the page asks at most once every two seconds, by its own clock
+      let come = false;
+      const answer = page.waitForResponse(/api\/state/, { timeout: 60_000 }).then(() => { come = true; });
+      while (!come) { await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await Promise.race([answer, page.waitForTimeout(1000)]); }
+    };
+    /** A finger of the phone, from the browser's own door: `type` is touchStart, touchMove, touchEnd or touchCancel. */
+    const fingers = async (page) => { const door = await page.context().newCDPSession(page); return (type, x, y) => door.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x, y, id: 1 }] }); };
+    const said = (page, text) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout: 180_000 }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });
+    await birth('Miellette');
+    await page.waitForSelector('.number');
+    await click('.birth .go:last-of-type');
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    const { id, flight } = store.bee(1);
+    store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
+    await read();
+    await picture('refusee', 'arrived', 'Dehors, 5 °C\\. Elle attend une éclaircie', 8000);
+    await click('#moment button');
+    await picture('pourquoi', 'arrived', 'Pour sa première sortie');
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    sky.now = { ...CALM, temperature: 18 }; clock.t += 3 * HOUR;
+    await read(); await read(); // the forecast before is served once more
+    await picture('sortie', 'arrived', 'Sortir du tube');
+    await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
+    await click('#moment button');
+    await page.waitForSelector('body[data-free]', { timeout: 60_000 });
+    const before = game.heard.length;
+    await said(page, 'Pose le pouce');
+    const touch = await fingers(page);
+    await touch('touchStart', 120, 640); await touch('touchMove', 96, 610);
+    await page.waitForTimeout(8000);
+    await picture('vol', 'arrived', 'Rentrer');
+    await touch('touchEnd');
+    await read(); // the page goes on reading the state while she flies
+    await page.evaluate(() => document.querySelector('#free .home').click());
+    const asked = game.heard.slice(before);
+    console.log(`plateau: ${asked.length} request(s) reached the server during the flight: ${[...new Set(asked.map((line) => line.replace(/\d+_\d+/, '…')))].join(', ')}`);
+    if (asked.some((line) => !line.startsWith('GET ')) || !asked.length) report(`the free flight was sent something, or nothing was seen: ${asked.join(', ')}`);
+    await picture('retour', 'arrived', 'Faire partir une sœur[^]*Plateau', 2000);
+    const focus = await page.evaluate(() => document.activeElement.id);
+    if (focus !== 'plateau') report(`after the flight the focus is on ${focus || 'nothing'}, not on plateau`);
+    clock.t += 9 * HOUR; await read(); // the night, and she comes out all the same
+    await click('#plateau');
+    await picture('nuit', 'arrived', 'Rentrer', 6000);
+    await page.keyboard.press('Escape');
+    if (await page.evaluate(() => 'free' in document.body.dataset)) report('Escape does not bring her home');
+    await page.waitForTimeout(1000);
+    await click('#moment button');
+    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await picture('soeur', 'deck', 'Plateau', 4000);
+    await checkShaders(page, 'plateau');
+    await page.context().close();
+
+    // The trial page, a fresh one for each scheme, where the lavender starts.
+    const numbers = (page) => page.evaluate(() => [...document.querySelectorAll('#free .flown p')].map((row) => { const [, minutes, seconds, count] = /(\d+) min (\d+) s de vol, (\d+)/.exec(row.textContent); return [minutes * 60 + +seconds, +count]; }));
+    /** Holds the frames for the picture, and lets go. */
+    const shot = async (page, name) => { const file = `plateau-${name}`; await page.evaluate(() => { globalThis.asleep = true; }); if (await colours(page) < 8) report(`${file}: the picture is empty`); await page.screenshot({ path: `${folder}${file}.png`, timeout: 120_000 }); console.log(file, (await page.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ')); await page.evaluate(() => { globalThis.asleep = false; }); };
+    for (const [nth, name] of ['manette', 'glisser', 'toucher'].entries()) {
+      const page = await open('telephone', { depart: 290 }, 'plateau'), touch = await fingers(page), sent = [];
+      page.on('request', (request) => { if (request.method() !== 'GET') sent.push(request.url()); });
+      await page.evaluate((nth) => document.querySelectorAll('#free [role=group] button')[nth].click(), nth);
+      await touch('touchStart', 200, 600); await touch('touchMove', 200, 610); await touch('touchMove', 188, 640); // down and a little to the left: along the rows
+      if (name === 'toucher') { await touch('touchEnd'); await touch('touchStart', 210, 520); await touch('touchEnd'); }
+      await page.waitForTimeout(12_000);
+      await shot(page, name);
+      if (name !== 'toucher') await touch('touchEnd');
+      await touch('touchStart', 200, 300); await touch('touchCancel');
+      await page.waitForTimeout(1500);
+      const flown = await numbers(page);
+      if (!(flown[nth][0] > 0) || flown[nth][1] < 2) report(`${name}: ${JSON.stringify(flown)}`);
+      if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
+      await page.context().close();
+    }
+    // The line where she turns back is 2,371 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2350 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
+    await edge.evaluate(() => { globalThis.paused = false; });
+    if (await said(edge, 'elle fait demi-tour')) {
+      const turning = await drawn();
+      await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 60_000 }); // well into the turn, which lasts thirteen
+      await shot(edge, 'demi-tour');
+      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 60_000 }); await shot(edge, 'demi-tour-fini');
+      console.log(`plateau: the U-turn begins ${turning - there} pictures later, and is over ${await drawn() - turning} after that`);
+    }
   } else {
   await birth('Miellette');
   await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue', 5000); // the number comes before the state, and the backdrop then follows the hour of this machine
@@ -370,8 +521,8 @@ if (options['perte-gpu']) {
   await picture('matin', 'waiting', 'levé depuis [2-9] h');
   await click('#moment button');
   await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
-  await picture('arrivee', 'arrived', 'Elle est arrivée à');
-  await click('#moment button'); await click('#moment button');
+  await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
+  await click('.arrival .plain'); await click('.arrival .plain');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   await checkShaders(page, 'matin');
   await page.context().close();
@@ -447,6 +598,32 @@ if (options['perte-gpu']) {
     await page?.context().close();
   }
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
+} else if (options.page === 'ciels') {
+  const page = await open('telephone'), pictures = [], buttons = page.locator('#skies button'), names = await buttons.allInnerTexts();
+  for (const [i, name] of names.entries()) {
+    await page.evaluate((i) => document.querySelectorAll('#skies button')[i].click(), i); // Playwright's own click waits for a frame
+    await page.waitForTimeout(4000);
+    const picture = (await page.screenshot({ path: `${folder}ciels-${i + 1}.png`, timeout: 120_000 })).toString('base64');
+    if (await colours(page, picture) < 8) report(`ciels, ${name}: the picture is empty`);
+    if (await buttons.nth(i).getAttribute('aria-pressed') !== 'true') report(`ciels: « ${name} » does not say that it is chosen`);
+    pictures.push(picture);
+    console.log(`ciels-${i + 1}`, name);
+  }
+  if (names.length !== 10) report(`ciels: ${names.length} skies`);
+  const small = await page.evaluate(() => [...document.querySelectorAll('#skies button')].map((node) => node.getBoundingClientRect()).filter(({ width, height }) => Math.min(width, height) < 44).length);
+  if (small) report(`ciels: ${small} button(s) under 44 px`);
+  await checkShaders(page, 'ciels'); // rain, snow and lamps are compiled before the first picture
+  const sheet = await page.evaluate(async (pictures) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 5 * 390, height: 2 * 844 }), context = canvas.getContext('2d');
+    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % 5) * 390, Math.floor(i / 5) * 844, 390, 844); }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, pictures);
+  writeFileSync(`${folder}ciels.png`, Buffer.from(sheet, 'base64'));
+  await page.context().close();
+  const village = await open('telephone', { depart: 5880 }); // the windows of the night, from close by
+  await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
+  await village.waitForTimeout(4000);
+  await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('body').innerText();

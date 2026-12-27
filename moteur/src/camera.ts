@@ -19,22 +19,44 @@ export function rebase(x: number, y: number): boolean {
   return moved;
 }
 
-const BACK = 5.2, YAW = 0.5, TILT = 0.27; // metres and radians: a little to the side and above
-const euler = new Euler(), wanted = new Quaternion(), offset = new Vector3(), target = new Vector3(), up = new Vector3();
+const BACK = 5.2; // metres
+/** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
+export type Stand = { side: number; tilt: number; rate: number };
+/** Along the line: a little to the side. In the free flight: straight behind her, and quicker, or a phone held upright would not show where she goes (E9). */
+export const ALONG: Stand = { side: 0.5, tilt: 0.27, rate: 2.2 }, FREELY: Stand = { side: 0, tilt: 0.25, rate: 4 };
+const UP = new Vector3(0, 1, 0), euler = new Euler(), wanted = new Quaternion(), offset = new Vector3(), target = new Vector3(), up = new Vector3();
 
 /** Turns the heading of a pose, given from true north, into an angle around the world's y axis. 0 looks north, towards -z. */
 export const yawOf = ({ x, y, heading }: Pose): number => ((gridConvergence(x, y) - heading) * Math.PI) / 180;
 
-/** Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once. */
-export function follow(camera: PerspectiveCamera, pose: Pose, dt: number): void {
+/** How far the view leaves its stand, in radians: `turn` around her, positive to her right, which looks to her left, and `tilt` upwards. */
+export type Aim = { turn: number; tilt: number };
+const STRAIGHT: Aim = { turn: 0, tilt: 0 };
+const ASIDE = 0.14, UNDER = 0.25, FURTHEST = 2.2, STEEPEST = 1; // radians: what lies by the road shows beside her and not behind her; past these two the view follows no more
+/** From the stand along the line, the view that shows a place of the map with her, on a phone held upright. */
+export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number }): Aim {
+  const angle = Math.atan2(pose.x - x, y - pose.y) - yawOf(pose), left = Math.atan2(Math.sin(angle), Math.cos(angle)); // from her heading, positive to her left
+  const down = Math.atan2(pose.z - z, Math.hypot(x - pose.x, y - pose.y)), within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+  return { turn: within(left - Math.sign(left) * ASIDE, -FURTHEST, FURTHEST) - ALONG.side, tilt: within(down - UNDER, ALONG.tilt, STEEPEST) - ALONG.tilt };
+}
+
+/**
+ * Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once.
+ * `over`: metres that the view must rise to stay above what stands under it, from the place it takes.
+ */
+export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side, tilt, rate } = ALONG, over: (place: Vector3) => number = () => 0, aim = STRAIGHT): void {
   // The view takes the heading fully, the pitch and the bank only partly.
   wanted.setFromEuler(euler.set(pose.pitch * 0.35, yawOf(pose), pose.bank * 0.3, 'YXZ'));
   const view: Quaternion = (camera.userData.view ??= wanted.clone());
-  if (dt) view.slerp(wanted, 1 - Math.exp(-dt * 2.2)); else view.copy(wanted);
-  const bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-  camera.position.copy(bee).add(offset.set(Math.sin(YAW) * Math.cos(TILT), Math.sin(TILT), Math.cos(YAW) * Math.cos(TILT)).multiplyScalar(BACK).applyQuaternion(view));
-  camera.up.copy(up.set(0, 1, 0).applyQuaternion(view));
-  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyQuaternion(view)));
+  if (dt) view.slerp(wanted, 1 - Math.exp(-dt * rate)); else view.copy(wanted);
+  const at: Aim = (camera.userData.aim ??= { ...aim }), k = dt ? 1 - Math.exp(-dt * 2) : 1;
+  at.turn += (aim.turn - at.turn) * k; at.tilt += (aim.tilt - at.tilt) * k;
+  const around = side + at.turn, above = tilt + at.tilt, bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+  camera.position.copy(bee).add(offset.set(Math.sin(around) * Math.cos(above), Math.sin(above), Math.cos(around) * Math.cos(above)).multiplyScalar(BACK).applyQuaternion(view));
+  const raised: number = camera.userData.raised ?? 0, needed = Math.max(0, over(camera.position));
+  camera.position.y += camera.userData.raised = dt ? raised + (needed - raised) * (1 - Math.exp(-dt * 6)) : needed; // a tree that comes under the view does not make it jump
+  camera.up.copy(up.copy(UP).applyQuaternion(view));
+  camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).applyAxisAngle(UP, at.turn).applyQuaternion(view))); // she stays at the same place in the picture
 }
 
 const rad = Math.PI / 180;

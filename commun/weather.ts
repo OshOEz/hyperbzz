@@ -1,3 +1,4 @@
+import { snowDepths } from './snow.ts';
 import { HOUR } from './sun.ts';
 
 /** The weather of one place at one instant, in the units Open-Meteo gives (E4, section 3.4). */
@@ -5,7 +6,7 @@ export type Weather = {
   temperature: number;   // °C
   precipitation: number; // mm over the past hour, snow included
   snowfall: number;      // cm over the past hour
-  snowDepth: number;     // cm, always 0 until lot 11
+  snowDepth: number;     // cm on the ground, which `parseOpenMeteo` works out from the hours before (snow.ts)
   cloudCover: number;    // %
   windSpeed: number;     // km/h
   windFrom: number;      // degrees from true north, where the wind comes from
@@ -34,13 +35,11 @@ export function parseOpenMeteo(json: unknown, cell: string): WeatherSeries {
     if (hourly[name]?.length !== times.length || !hourly[name].every(Number.isFinite)) throw new Error(`Open-Meteo, ${cell}: ${name} is incomplete`);
   }
   const at = (column: keyof typeof COLUMNS, i: number) => hourly[COLUMNS[column]][i] as number;
-  return {
-    cell, start,
-    hours: times.map((_, i) => ({
-      temperature: at('temperature', i), precipitation: at('precipitation', i), snowfall: at('snowfall', i), snowDepth: 0, cloudCover: at('cloudCover', i),
-      windSpeed: at('windSpeed', i), windFrom: at('windFrom', i), gusts: at('gusts', i), code: at('code', i),
-    })),
-  };
+  const hours = times.map((_, i): Weather => ({
+    temperature: at('temperature', i), precipitation: at('precipitation', i), snowfall: at('snowfall', i), snowDepth: 0, cloudCover: at('cloudCover', i),
+    windSpeed: at('windSpeed', i), windFrom: at('windFrom', i), gusts: at('gusts', i), code: at('code', i),
+  })), depths = snowDepths(hours);
+  return { cell, start, hours: hours.map((hour, i) => ({ ...hour, snowDepth: depths[i] })) };
 }
 
 /** The weather cell of a place, a tenth of a degree wide: "43.8,6.0", latitude first. */

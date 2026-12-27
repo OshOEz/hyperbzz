@@ -48,6 +48,13 @@ export function over(name: string, lang: Language): { key: string; name: string 
   return { key: 'deck.over', name };
 }
 
+/** The text key of "Found at", and the name that follows it: « Trouvé au Pouzin », « aux Mées ». */
+export function at(name: string, lang: Language): { key: string; name: string } {
+  if (lang === 'fr' && name.startsWith('Le ')) return { key: 'stamp.atLe', name: name.slice(3) };
+  if (lang === 'fr' && name.startsWith('Les ')) return { key: 'stamp.atLes', name: name.slice(4) };
+  return { key: 'stamp.at', name };
+}
+
 /** Degrees and minutes, as in the margin of a map. */
 export function coordinates(degrees: number): string {
   const minutes = Math.round(degrees * 60);

@@ -1,8 +1,11 @@
 // The journeys: brings a bee up to the present from the weather of her cells, and wakes her.
-import type { LogLine, StageSheet, State } from '../commun/api.ts';
+import type { Accessory, Find, Glimmer, LogLine, StageSheet, State } from '../commun/api.ts';
+import { FRESH, LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws.ts';
 import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
-import { pointAt, type Line, type Place } from '../commun/line.ts';
-import { HOUR, sunTimes } from '../commun/sun.ts';
+import { pointAt, type Line, type Place, type Spot } from '../commun/line.ts';
+import { communeOver } from '../commun/moments.ts';
+import { canGoOut } from '../commun/plateau.ts';
+import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
@@ -19,10 +22,20 @@ export interface World {
   wake(hiveId: number): Promise<State>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
+  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival, or as long as no bee of the hive has come out and the sky holds her back, or is not known. */
+  out(hiveId: number): Promise<{ out: boolean; state: State }>;
   /** The logbook of the bee that travels, or of the last one that did, the first line first. */
   log(hiveId: number): Promise<LogLine[]>;
   /** The sheet of one of her stages, null when there is none, or when she has not landed yet. */
   sheet(hiveId: number, stage: number): Promise<StageSheet | null>;
+  /** Her player looks at the page, `gestureAgo` milliseconds after the last gesture. What waits for her, null when nothing does or when she does not fly. */
+  presence(hiveId: number, gestureAgo: number): Promise<Glimmer | null>;
+  /** Takes what waits for her. `given` is false when the hive had it already. Null when it is out of reach, whatever the reason. */
+  touch(hiveId: number, id: number): Promise<{ given: boolean; find: Find } | null>;
+  /** All that the hive found, the first one first. */
+  finds(hiveId: number): Find[];
+  /** Dresses the bees of the hive, all of them. Anything can come in `items`: gives the code of the refusal, and then nothing changes. */
+  wear(hiveId: number, items: unknown): 'bad-outfit' | 'not-owned' | null;
   /** When the weather was last read, and since when it cannot be. */
   weather(): { readAt: number | null; failingSince: number | null };
 }
@@ -30,6 +43,7 @@ export interface World {
 const STEP = 10; // metres between two looks at the cell
 const WIND_HOURS = 48;
 const PATIENCE = 6000, STOPPED = HOUR; // milliseconds, choix de l'agent: one group of calls that gives no answer, and a little more; a bee this late: the server was stopped
+const MEAL = 10;                              // energy that an object gives
 const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, energy: 100 });
 
 /** Since when a bee at rest waits: today's sunrise where she is, or her birth when it came later. `bornAt` only counts before her first take-off. */
@@ -38,8 +52,9 @@ export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: 
   return stage ? sunrise : Math.max(sunrise, bornAt);
 }
 
-/** `random` serves the draws of the next lots. `pace`: how many times faster than real `now` runs. */
-export function createWorld({ store, source, now, pace = 1, line, places }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[] }): World {
+type Parts = { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[]; spots?: Spot[]; accessories?: Accessory[] };
+/** `random` serves the draws. `pace`: how many times faster than real `now` runs. Without `spots` or `accessories`, nothing ever waits by the road. */
+export function createWorld({ store, source, now, pace = 1, random, line, places, spots = [], accessories = [] }: Parts): World {
   const weather = weatherCache({ store, source, now }), log = createLog();
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
@@ -64,31 +79,48 @@ export function createWorld({ store, source, now, pace = 1, line, places }: { st
     if (bee.flight.phase !== 'flying') return { ...bee, flight: step.flight };
     store.save(bee.id, step);
     if (step.flight.phase !== 'flying') {
-      try { sheetOf(bee, bee.flight.stage); } catch (error) { log(`sheet: ${(error as Error).message}`, `sheet, hive ${hive}: ${(error as Error).stack}`); } // she has landed all the same, and it is written when someone asks for it
+      try { sheetOf(hive, bee, bee.flight.stage); } catch (error) { log(`sheet: ${(error as Error).message}`, `sheet, hive ${hive}: ${(error as Error).stack}`); } // she has landed all the same, and it is written when someone asks for it
     }
     return { ...bee, flight: step.flight };
   }
   /** The sheet of a stage that is over. Written at the landing, while the ten days before it are known; or here, for one flown before the server knew sheets. */
-  function sheetOf({ id, lineVersion }: Bee, n: number): StageSheet | null {
+  function sheetOf(hive: number, { id, lineVersion }: Bee, n: number): StageSheet | null {
     const written = store.sheet(id, n);
     if (written || lineVersion !== line.version) return written; // her metres are those of another line
-    const stage = stagesOf(store.journey(id))[n - 1];
+    const stage = stagesOf({ ...store.journey(id), finds: store.finds(hive, id) })[n - 1];
     if (!stage?.end) return null;
-    const { t } = stage.end, sheet = writeSheet(line, places, n, stage.samples, cell => weather.before(cell, t));
+    const { t } = stage.end, sheet = writeSheet(line, places, n, stage.samples, stage.finds, cell => weather.before(cell, t));
     store.saveSheet(id, sheet);
     return sheet;
   }
+  /** To read once the bee is caught up: she may have just arrived. Null too while nobody has come out and the sky there is unknown: calm air stands in for the journey, never for the first way out. */
+  function plateauOf(hive: number, t: number): State['plateau'] {
+    const last = store.arrived(hive), { lon, lat } = line.points.at(-1)!;
+    const cell = cellOf(lon, lat);
+    if (!last || (last.outAt === null && !weather.at(cell, t))) return null;
+    return { sister: last.sister, outAt: last.outAt, weather: lookup(cell, t), elevation: sunAt(lon, lat, t).elevation };
+  }
   function describe(hive: number, t: number): State {
-    const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
+    const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, outfit, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
     const since = waitsSince(line, flight, bornAt, t); // before her first take-off, the row still has the instant of her birth
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: store.tookOffAt(id) ?? flight.wokenAt, // the first step has yet to write the event
-      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t),
+      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
+      plateau: plateauOf(hive, t),
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
+  }
+
+  const speedOf = ({ s, t }: Flight): number => { const { lon, lat, heading } = pointAt(line, s); return groundSpeed(lookup(cellOf(lon, lat), t), heading); };
+  /** What waits for her with this number, or the last thing that did: null once it is behind her, or when she landed since. Its instant follows the wind. */
+  function glimmerOf({ id, flight }: Bee, t: number, wanted?: number): Glimmer | null {
+    const met = store.encounters(id).findLast(x => x.kind === 'object' && (wanted === undefined || x.id === wanted)), spot = met && spots.find(x => x.id === met.spot);
+    if (!met || !spot || flight.phase !== 'flying' || met.t < flight.wokenAt!) return null;
+    const passes = passesAt(spot.s, flight.s, speedOf(flight), flight.t);
+    return t <= passes + LATE ? { id: met.id, spot, item: met.item!, passesAt: passes } : null;
   }
 
   return {
@@ -113,19 +145,64 @@ export function createWorld({ store, source, now, pace = 1, line, places }: { st
     },
     async sister(hive) {
       await ready(hive);
-      const t = now(), { sister, flight } = catchUp(hive, t), sent = flight.phase === 'arrived';
-      if (sent) store.addBee(hive, sister + 1, line.version, newborn(t));
+      const t = now(), { sister, flight, draws: { day, today } } = catchUp(hive, t), sent = flight.phase === 'arrived';
+      if (sent) store.addBee(hive, sister + 1, line.version, newborn(t), { ...FRESH, day, today }); // three objects a day are for the hive
       await ready(hive); // the new one is back at the start: the cells of the whole line
       return { sent, state: describe(hive, now()) };
     },
-    async log(hive) {
+    async out(hive) {
       await ready(hive);
       const t = now();
-      return writeLog(places, stagesOf(store.journey(catchUp(hive, t).id)), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+      catchUp(hive, t);
+      const there = plateauOf(hive, t), out = !!there && (there.outAt !== null || canGoOut(there.weather, there.elevation));
+      if (out) store.goOut(store.arrived(hive)!.id, t);
+      return { out, state: describe(hive, t) };
+    },
+    async log(hive) {
+      await ready(hive);
+      const t = now(), { id: bee } = catchUp(hive, t);
+      return writeLog(places, stagesOf({ ...store.journey(bee), finds: store.finds(hive, bee) }), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
     },
     async sheet(hive, stage) {
       await ready(hive);
-      return sheetOf(catchUp(hive, now()), stage);
+      return sheetOf(hive, catchUp(hive, now()), stage);
+    },
+    async presence(hive, gestureAgo) {
+      await ready(hive);
+      const t = now(), bee = catchUp(hive, t), { id, flight, draws } = bee;
+      if (flight.phase !== 'flying') return null; // not a signal either: her take-off is an opening
+      let { state, drawn, delay } = draw(draws, t, gestureAgo, random);
+      if (drawn !== 'object') store.saveDraws(id, state, drawn === 'ambush' ? { t, kind: drawn, item: null, spot: null } : undefined); // shortcut: nothing shows an ambush; read them here once the game has hornets, three a day at most
+      else {
+        const found = new Set(store.finds(hive).map(find => find.item)), left = accessories.filter(x => x.model && !x.given && !found.has(x.id));
+        const item = left[Math.floor(random() * left.length)]?.id, { landsAt } = forecast(line, flight, lookup, t + WIND_HOURS * HOUR);
+        const met = item === undefined ? null : pickSpot(spots, flight.s, speedOf(flight), flight.t, t - flight.t + delay, landsAt - LATE); // she is still in the air when it leaves her reach
+        if (met) store.saveDraws(id, state, { t, kind: 'object', item, spot: met.spot.id });
+        else store.saveDraws(id, { ...state, empty: draws.empty + 1, today: state.today - 1, lastDraw: item && draws.lastDraw === null ? null : t }); // the first object waits for the first spot (choix de l'agent)
+      }
+      const glimmer = glimmerOf(bee, t);
+      return glimmer && !store.finds(hive).some(find => find.item === glimmer.item) ? glimmer : null;
+    },
+    async touch(hive, id) {
+      const t = now(); // when it was asked, however long the weather takes
+      await ready(hive);
+      const bee = catchUp(hive, now()), met = store.encounters(bee.id).find(x => x.id === id), had = met && store.finds(hive).find(find => find.item === met.item);
+      if (had) return { given: false, find: had }; // before the reach: a phone that lost the first answer asks again too late
+      const glimmer = glimmerOf(bee, t, id);
+      if (!glimmer || !canTouch(glimmer.passesAt, t)) return null;
+      const { flight } = bee, { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
+      const speed = speedOf(flight), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
+      store.addFind(hive, bee.id, find, MEAL);
+      return { given: true, find };
+    },
+    finds: hive => store.finds(hive),
+    wear(hive, items) {
+      const worn = Array.isArray(items) && items.length <= accessories.length ? items.map(id => accessories.find(x => x.id === id)) : [undefined];
+      if (!worn.every(x => x !== undefined) || new Set(worn.map(x => x.anchor)).size < worn.length) return 'bad-outfit';
+      const found = new Set(store.finds(hive).map(find => find.item));
+      if (!worn.every(x => x.given || found.has(x.id))) return 'not-owned';
+      store.wear(hive, worn.map(x => x.id));
+      return null;
     },
     weather: weather.health,
   };

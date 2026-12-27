@@ -3,12 +3,12 @@ import { t, type Texts } from '../../commun/i18n.ts';
 import type { Line } from '../../commun/line.ts';
 import type { Weather } from '../../commun/weather.ts';
 import { keepAwake } from './awake.ts';
-import type { GameScene, Moment, News } from './scene/scene.ts';
+import type { FreeMoment, GameScene, Moment, News } from './scene/scene.ts';
 
 /** What a page flies, and what it wants to know of each picture. */
 export type Director = {
   /** `seconds` since the last picture. */
-  next(seconds: number): Moment;
+  next(seconds: number): Moment | FreeMoment;
   drawn?(scene: GameScene, seconds: number, info: { triangles: number; drawCalls: number }): void;
   engine?(backend: 'webgpu' | 'webgl2'): void;
 };

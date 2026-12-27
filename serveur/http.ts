@@ -1,6 +1,6 @@
 // The door of the server: reads requests, checks everything that comes from outside, answers in JSON or gives a file of the game.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { isIP } from 'node:net';
+import { BlockList, isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
 import { SESSION, type Admin } from './admin.ts';
 import { createLog, type Log } from './log.ts';
@@ -46,15 +46,32 @@ export function networkOf(address: string): string {
   return [...left, ...Array(8 - left.length - right.length).fill('0'), ...right].slice(0, 4).map(part => parseInt(part, 16).toString(16)).join(':'); // one spelling for each
 }
 
+const IPV4_IN_IPV6 = new BlockList();
+IPV4_IN_IPV6.addSubnet('::ffff:0:0', 96, 'ipv6');
+/**
+ * Whether an address is the front's. `front`: its IP address, or the range it calls from, `192.0.2.0/24`, when a platform gives it another
+ * one at each start. Null when it is neither. A range of size 0 is refused: it would trust everybody (choix de l'agent). So is an IPv6 range
+ * that meets the IPv4 addresses, `::ffff:0:0/96`: `::ffff:192.0.2.0/24` holds them all.
+ */
+export function frontOf(front: string): ((address: string) => boolean) | null {
+  if (isIP(front)) return address => address === front;
+  const [, start = '', size] = /^([^/%]+)\/([1-9]\d{0,2})$/.exec(front) ?? [], version = isIP(start) as 0 | 4 | 6;
+  if (!version || Number(size) > (version === 4 ? 32 : 128)) return null;
+  const range = new BlockList();
+  range.addSubnet(start, Number(size), `ipv${version}`);
+  if (version === 6 && (range.check('::ffff:0:0', 'ipv6') || IPV4_IN_IPV6.check(start, 'ipv6'))) return null;
+  return address => isIP(address) === version && range.check(address, `ipv${version}`); // a BlockList alone would compare the two families
+}
+
 const callerOf = (request: IncomingMessage): string => (request.socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/, '');
 /**
  * Where a request comes from: the socket, unless it is the trusted front's. Then the last value of X-Forwarded-For, the one the
  * front wrote itself: those before it came with the request, and anybody can write them. Unreadable, it stays the front's own
  * address: a count shared by all rather than one that a player chooses (choix de l'agent).
  */
-function addressOf(request: IncomingMessage, front: string, log: Log): string {
+function addressOf(request: IncomingMessage, isFront: ReturnType<typeof frontOf>, log: Log): string {
   const direct = callerOf(request);
-  if (!front || direct !== front) return direct;
+  if (!isFront?.(direct)) return direct;
   const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim(); // node joins repeated headers with commas
   if (isIP(last)) return last;
   log('front: no address', 'front: its X-Forwarded-For gives no address, so all its players share the same limits');
@@ -62,10 +79,10 @@ function addressOf(request: IncomingMessage, front: string, log: Log): string {
 }
 
 /** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
-function limiter(now: () => number, front: string, log: Log): (request: IncomingMessage) => void {
+function limiter(now: () => number, isFront: ReturnType<typeof frontOf>, log: Log): (request: IncomingMessage) => void {
   const seen = new Map<string, number[]>(); // the least recent network first
   return request => {
-    const since = now() - HOUR, network = networkOf(addressOf(request, front, log));
+    const since = now() - HOUR, network = networkOf(addressOf(request, isFront, log));
     for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
     const recent = (seen.get(network) ?? []).filter(t => t > since);
     if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
@@ -85,12 +102,12 @@ const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its file
 
 type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null };
 /**
- * `front`: the address of the HTTPS server in front of this one, the only one whose word is taken for the players' addresses. None by default.
+ * `front`: the address of the HTTPS server in front of this one, or its range (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
  * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
  */
 export function createHttp({ store, world, pepper, now, front = '', site, admin }: Parts): Server {
-  const log = createLog(), countHive = limiter(now, front, log), countGuess = limiter(now, front, log), countSister = limiter(now, front, log), countKey = limiter(now, front, log);
+  const log = createLog(), isFront = frontOf(front), countHive = limiter(now, isFront, log), countGuess = limiter(now, isFront, log), countSister = limiter(now, isFront, log), countKey = limiter(now, isFront, log);
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
@@ -132,6 +149,21 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
       const { sent, state } = await world.sister(hive);
       return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
     }],
+    ['POST /api/presence', async request => {
+      const { hive } = player(request), { gestureAgo } = await readJson(request);
+      if (typeof gestureAgo !== 'number' || !(gestureAgo >= 0)) throw new Refused(400, 'bad-presence');
+      return { status: 200, body: { glimmer: await world.presence(hive, gestureAgo) } };
+    }],
+    ['GET /api/finds', request => ({ status: 200, body: world.finds(player(request).hive) })],
+    ['PUT /api/outfit', async request => {
+      const { hive } = player(request), { items } = await readJson(request), refusal = world.wear(hive, items);
+      if (refusal) throw new Refused(refusal === 'not-owned' ? 403 : 400, refusal);
+      return { status: 204 };
+    }],
+    ['POST /api/out', async request => {
+      const { out, state } = await world.out(player(request).hive);
+      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
+    }],
   ]);
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
@@ -154,19 +186,27 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
-  /** `GET /api/stages/2`: the only address with a number in it. */
-  function stageRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
-    const n = /^GET \/api\/stages\/([1-9]\d{0,3})$/.exec(route)?.[1];
-    return n === undefined ? undefined : async request => {
-      const sheet = await world.sheet(player(request).hive, Number(n));
+  /** `GET /api/stages/2`, `POST /api/finds/7`: the addresses with a number in them. */
+  const numbered: [RegExp, (hive: number, n: number) => Promise<Answer>][] = [
+    [/^GET \/api\/stages\/([1-9]\d{0,3})$/, async (hive, n) => {
+      const sheet = await world.sheet(hive, n);
       if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
       return { status: 200, body: sheet };
-    };
+    }],
+    [/^POST \/api\/finds\/([1-9]\d{0,14})$/, async (hive, n) => {
+      const taken = await world.touch(hive, n);
+      if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
+      return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
+    }],
+  ];
+  function numberedRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
+    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return async request => answer(player(request).hive, Number(n)); }
   }
 
   const server = createServer(async (request, response) => {
-    if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
-    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
+    const caller = callerOf(request), ownCheck = front.includes('/') && caller === '127.0.0.1' && request.headers['x-forwarded-for'] === undefined; // behind a range, the health check of the container (Dockerfile): no more trusted, but it would hide the real warning
+    if (isFront && !isFront(caller) && !ownCheck) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
+    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? numberedRoute(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
     try {
