@@ -42,7 +42,8 @@ Tout ce qui n'est pas attribué à OshOEz est un choix de l'agent.
 14. **Le bouton du moment** propose la Feuille d'étape tant que cet appareil ne l'a pas ouverte, puis « Choisir la prochaine halte ».
 15. **La Feuille d'étape garde sa forme** ; ses deux noms sont ceux des villages. Entre deux moments, l'écart passe à un cinquième de l'étape,
     10 km et 20 minutes au plus : avec 10 km fixes, une étape de 20 km n'aurait que son départ et son arrivée.
-16. **Les tasses vides comptent les heures de repos**, cinq au plus, et non plus le temps perdu. De nuit, à l'auberge, elle garde la pose du sommeil.
+16. **Les tasses vides de la terrasse sont retirées** (OshOEz, 2026-12-27 : « on les retire ») : il n'y a plus de temps perdu à compter. Sa
+    tasse à elle et sa vapeur restent, avec la pose du café. De nuit, à l'auberge, elle garde la pose du sommeil.
 17. **Le tiers des tirages qui donnait une embuscade ne donne plus rien** : les objets restent aussi fréquents qu'avant.
 18. **La démonstration vole de Cavaillon à Valensole** et y arrive dans les deux cas ; le vent de face la fait arriver plus tard.
 
@@ -510,11 +511,12 @@ Pure, rien ne s'en sert encore : le vol sans destination reste celui d'aujourd'h
 ### Task 6: L'auberge : la jauge vivante et le bulletin du départ
 
 **Files:**
-- Modify: `moteur/src/ui/bulletin.ts`, `moteur/src/ui/deck.ts`, `moteur/src/ui/moment.ts` (`restOf`, `emptyCups`), `moteur/src/live.ts` (`stateAt`),
+- Modify: `moteur/src/ui/bulletin.ts`, `moteur/src/ui/deck.ts`, `moteur/src/ui/moment.ts` (`restOf`), `moteur/src/scene/terrace.ts` et
+  `moteur/src/scene/scene.ts` (les tasses vides retirées), `moteur/src/live.ts` (`stateAt`),
   `moteur/src/ui/replay.ts` (`replayAt`),
   `moteur/src/ui/map.ts` (l'appel à `journeyWords`), `moteur/src/pages/{game,demo}.ts` (les appels), `traductions/*.json`, `outils/capture.mjs`
   (parcours `auberge`)
-- Test: `moteur/src/ui/{bulletin,deck,moment,replay,map}.test.ts`, `moteur/src/live.test.ts`
+- Test: `moteur/src/ui/{bulletin,deck,moment,replay,map}.test.ts`, `moteur/src/live.test.ts`, `moteur/src/scene/terrace.test.ts`
 
 **Interfaces:**
 - Consumes: `State.halt`, `State.stops`, `State.coffee`, `energyAt`, `GAUGE`, `COFFEE`, `REST_PER_HOUR`.
@@ -523,7 +525,9 @@ Pure, rien ne s'en sert encore : le vol sans destination reste celui d'aujourd'h
   // bulletin.ts, in place of waitWords. One sentence each; `coffee` is '' when there is none
   export function innWords(texts: Texts, state: State): { where: string; gauge: string; coffee: string; reach: string };
   // deck.ts: Outlook = { weather: Weather; halt: string | null }  — the name; journeyWords takes `halt: string | null` where it took stagesLeft, and gives `halt` where it gave `stages`
-  // moment.ts: emptyCups(since, now) is unchanged, and restOf calls it with flight.t
+  // moment.ts: restOf(state): Rest | undefined — no cups any more. emptyCups stays exported, unused here, until task 8 deletes it with its last caller (pages/admin.ts)
+  // terrace.ts: show(pose: Pose, rest: Rest | undefined, dt: number) — the empty cups (the InstancedMesh, CUPS) are gone; her own cup and its steam stay
+  // scene.ts: Moment loses `cups`
   ```
 
 - [ ] **Step 1: Écrire les tests rouges**
@@ -542,7 +546,8 @@ Pure, rien ne s'en sert encore : le vol sans destination reste celui d'aujourd'h
     assert.deepEqual([there.flight.phase, there.flight.s, there.flight.t, there.flight.destination, there.flight.free, there.stops], ['resting', 170_000, landsAt, null, false, []]);
     assert.ok(Math.abs(there.flight.energy - 20) < 1e-6 && energyAt(there.flight, landsAt + HOUR) > 29.9);
   });
-  // moment.test.ts: restOf by day → coffee, one cup per hour since flight.t, five at most, and since her birth for a newborn; by night → sleep, 0 cup
+  // moment.test.ts: restOf by day → 'coffee', by night → 'sleep', in flight → undefined, arrived → 'arrived'; the tests of the cups on her table are deleted
+  // terrace.test.ts: no empty cup on the table whatever the rest; steam over her coffee only; one draw call fewer than with the cups
   // replay.test.ts: the end of a flight is drawn again with a coffee by day, asleep by night, arrived at the end of the line
   ```
 - [ ] **Step 2: Les voir échouer** — `node --test moteur/src/live.test.ts "moteur/src/ui/*.test.ts"`
@@ -653,7 +658,7 @@ Pure, rien ne s'en sert encore : le vol sans destination reste celui d'aujourd'h
 - Test: tous ceux que `tsc` et `npm test` désignent
 
 **Interfaces:**
-- Retirés : `wake`, `lostKm`, `Flight.landing`, la branche du vol sans destination dans `advance`, `World.wake`, `POST /api/wake`, `waitsSince`,
+- Retirés : `emptyCups` (`moteur/src/ui/moment.ts`, son dernier appelant est `pages/admin.ts`) et le mot `{cups}` de `admin.lost`, `wake`, `lostKm`, `Flight.landing`, la branche du vol sans destination dans `advance`, `World.wake`, `POST /api/wake`, `waitsSince`,
   `State.waitsSince`, `State.lostKm`, `forecast.stagesLeft`.
 - Produces:
   ```ts
