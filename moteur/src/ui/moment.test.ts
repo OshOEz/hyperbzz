@@ -9,7 +9,7 @@ import { emptyCups, momentAction, nextSunrise, restOf } from './moment.ts';
 
 const { sunrise, sunset } = sunTimes(line.points[0].lon, line.points[0].lat, Date.parse('2026-06-21T12:00Z'));
 const at = (now: number, flight: Partial<Flight> = {}): State => ({
-  now, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise, sunset, waitsSince: sunrise, lostKm: 0, wind48: [],
+  now, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise, sunset, waitsSince: sunrise, lostKm: 0, plateau: null, wind48: [],
   flight: { phase: 'resting', s: 0, t: now, stage: 1, wokenAt: sunrise - DAY, landing: 'sunset', energy: 100, ...flight },
   forecast: { landsAt: sunset, landsS: 200_000, stagesLeft: 1 },
 });

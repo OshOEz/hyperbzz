@@ -19,6 +19,7 @@ export type State = {
   waitsSince: number;                                   // while she rests: today's sunrise, or her birth when it came later
   lostKm: number;                                       // not flown since then, by day
   forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
+  plateau: { sister: number; outAt: number | null; weather: Weather; elevation: number } | null; // the last bee of the hive that arrived, and when she first came out of the tube; the sky at the end of the line, and the sun's elevation there, in degrees
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
 };
 
