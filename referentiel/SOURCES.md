@@ -40,6 +40,7 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `carreaux.json` | La liste des carreaux qui existent le long de la ligne et sur le plateau, avec l'empreinte de chaque fichier | Aucune |
 | `plateau.json` | Le terrain du vol libre : son centre et sa taille, et la Sortie, au bout de la ligne, tournée vers la parcelle de lavande la plus proche. `heading` depuis le nord géographique. Fait par `make.py plateau` | `ligne.json` ; RPG |
 | `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
+| `relief.json` | Les courbes de niveau de la carte du jeu, à moins de 48 km de la ligne : l'altitude, un point en hectomètres Lambert-93, puis des écarts. Tiré de `lointain/` par `make.py relief`, sans téléchargement : une moyenne par kilomètre, sept altitudes de 200 à 2 400 m, les courbes de moins de 8 km écartées (choix de l'agent) | RGE ALTI |
 
 Éditions le long de la ligne :
 

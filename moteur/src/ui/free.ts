@@ -3,7 +3,7 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import { clamp } from '../build/ground.ts';
 import type { Thumb } from '../free/controls.ts';
 import { FREE, SCHEMES, choose, scheme } from '../free/settings.ts';
-import { weatherLink } from './credits.ts';
+import { settingsButton } from './settings.ts';
 
 /** `leave`: null when there is nowhere to go back to. */
 export function createFreePanel(texts: Texts, leave: (() => void) | null): { panel: HTMLElement; show(said: string | null, thumb: Thumb | null): void } {
@@ -11,6 +11,7 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement) => parent.appendChild(document.createElement(tag));
   panel.id = 'free'; panel.hidden = true;
   if (leave) Object.assign(add('button', bar), { className: 'home', textContent: t(texts, 'free.leave') }).onclick = leave;
+  bar.append(settingsButton(texts)); // before what wraps and what comes and goes: it never moves
   const choice = add('div', bar);
   choice.setAttribute('role', 'group'); choice.setAttribute('aria-label', t(texts, 'free.schemes'));
   const buttons = SCHEMES.map(one => {
@@ -22,7 +23,6 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   draw();
   const status = add('p', bar), stick = add('i', panel), knob = add('i', stick);
   Object.assign(add('p', bar), { className: 'keys', textContent: t(texts, leave ? 'free.keysHome' : 'free.keys') });
-  if (leave) bar.append(weatherLink(texts)); // the licence wants it beside the sky she flies under; the trial page makes its own
   status.setAttribute('role', 'status');
   stick.id = 'stick'; stick.hidden = true;
   stick.style.width = stick.style.height = `${2 * FREE.reach}px`;

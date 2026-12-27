@@ -1,30 +1,37 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { request as open } from 'node:http';
+import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
+import { openServer } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
-import { DatabaseSync, VERSIONS, openStore } from './store.ts';
+import { freshDatabase, wire } from './database.fake.ts';
+import { openStore } from './store.ts';
 import { recorded } from './weather.ts';
 import { createWorld } from './world.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-http-'));
+// Linux answers on all of 127.0.0.0/8, macOS on 127.0.0.1 alone: without a second loopback address, nothing can call "from elsewhere".
+const SECOND_LOOPBACK = await new Promise<boolean>(resolve => { const probe = createServer().once('error', () => resolve(false)).listen(0, '127.0.0.2', () => probe.close(() => resolve(true))); });
+const NEEDS_LOOPBACK = { skip: !SECOND_LOOPBACK && 'this machine has no 127.0.0.2 (macOS): sudo ifconfig lo0 alias 127.0.0.2 up, and .3, .4' };
+
 after(() => rmSync(folder, { recursive: true }));
 
 const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Type': 'application/json' };
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 
-async function setup(file = ':memory:', options: { front?: string } = {}) {
+async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
-  const store = openStore(file), world = createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [] });
+  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [] });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -35,10 +42,10 @@ async function setup(file = ':memory:', options: { front?: string } = {}) {
     const text = await response.text(), set = response.headers.get('set-cookie');
     return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null, set, cookie: { Cookie: set?.split(';')[0] ?? '' } };
   };
-  return { clock, store, world, server, port, call };
+  return { clock, db, store, world, server, port, call };
 }
-const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', '192.0.2.0/24,198.51.100.0/24', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
-const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120'];
+const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.1,', ',127.0.0.1', '192.0.2.7,,192.0.2.8', '192.0.2.0/24,jeu.example', '192.0.2.0/24,0.0.0.0/0', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
+const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120', '192.0.2.0/24,::ffff:0:0/96'];
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
 test('a hive is created, and its cookie opens it', async () => {
@@ -75,7 +82,7 @@ test('the number opens the hive again, however it is typed', async () => {
   const no = await call('POST /api/session', wrong(1));
   assert.deepEqual([no.status, no.set], [401, null]);
 });
-test('the eleventh guess is refused, for an hour, at that address', async () => {
+test('the eleventh guess is refused, for an hour, at that address', NEEDS_LOOPBACK, async () => {
   const { call, clock, port } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
   for (const secret of ['12', '', null, 1234567890123456, '12345678901234567']) assert.equal((await call('POST /api/session', { secret })).status, 400); // not a guess: not counted
   const guess = async (nth: number) => { for (let i = 1; i < nth; i++) { assert.equal((await call('POST /api/session', wrong(i))).status, 401); clock.t += MINUTE; } return call('POST /api/session', { secret }); };
@@ -107,7 +114,7 @@ test('an address is counted with its neighbours in IPv6, alone in IPv4', () => {
   for (const spelling of ['2001:DB8:0:7::1', '2001:db8:0:7::1', '2001:0db8:0000:0007::1', '2001:db8:0:7:0:0:0:1', '2001:db8::7:0:0:0:1']) assert.equal(networkOf(spelling), '2001:db8:0:7', spelling);
 });
 test('behind the front, each player is counted at the address the front gives', async () => {
-  const { call } = await setup(':memory:', { front: '127.0.0.1' });
+  const { call } = await setup({ front: '127.0.0.1' });
   const guess = async (from?: string) => (await call('POST /api/session', wrong(1), from === undefined ? {} : { 'X-Forwarded-For': from })).status;
   const ten = async (from: (nth: number) => string | undefined) => { for (let i = 0; i < 10; i++) assert.equal(await guess(from(i)), 401); };
   await ten(() => '203.0.113.7');
@@ -118,7 +125,7 @@ test('behind the front, each player is counted at the address the front gives', 
   assert.deepEqual([await guess('2001:db8:1:2::ff'), await guess('2001:db8:1:3::1')], [429, 401]);
 });
 test('a front that gives no readable address: everybody shares one count, nobody chooses his own', async () => {
-  const log = mock.method(console, 'error', () => {}), { call } = await setup(':memory:', { front: '127.0.0.1' });
+  const log = mock.method(console, 'error', () => {}), { call } = await setup({ front: '127.0.0.1' });
   const guess = async (headers: Record<string, string>) => (await call('POST /api/session', wrong(1), headers)).status;
   const unreadable = [undefined, '', ' ', 'unknown', '203.0.113.7,', '203.0.113.7, x', '203.0.113.7:4711', '[2001:db8::1]', '999.1.1.1', '203.0.113.7 203.0.113.8'];
   for (const value of unreadable) assert.equal(await guess(value === undefined ? {} : { 'X-Forwarded-For': value }), 401, value);
@@ -130,7 +137,7 @@ test('a front that gives no readable address: everybody shares one count, nobody
 test('the header is ignored without a trusted front, or from anybody else', async () => {
   const log = mock.method(console, 'error', () => {});
   for (const front of [undefined, '127.0.0.9']) {
-    const { call } = await setup(':memory:', { front });
+    const { call } = await setup({ front });
     await call('GET /api/state');
     assert.equal(log.mock.callCount(), front ? 1 : 0); // from the first request on, once
     for (let i = 0; i < 10; i++) assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': `203.0.113.${i}` })).status, 401);
@@ -140,11 +147,12 @@ test('the header is ignored without a trusted front, or from anybody else', asyn
   assert.match(String(log.mock.calls[0].arguments), /^front: a connection that is not the front[^\d]*$/); // without its address
   log.mock.restore();
 });
-test('a front is one address, or a range; anything else is nobody', () => {
+test('a front is one address, a range, or a list of them; anything else is nobody', () => {
   const trusted = (front: string, address: string) => frontOf(front)!(address);
   for (const [front, inside, outside] of [
     ['192.0.2.7', ['192.0.2.7'], ['192.0.2.8', '::ffff:192.0.2.7', '']],
     ['192.0.2.64/26', ['192.0.2.64', '192.0.2.127'], ['192.0.2.63', '192.0.2.128', '2001:db8::1', '', 'x']],
+    ['192.0.2.0/24,198.51.100.7,2001:db8::/64', ['192.0.2.9', '198.51.100.7', '2001:db8::1'], ['198.51.100.8', '203.0.113.7', '2001:db8:0:1::1', '::ffff:192.0.2.9', '']],
     ['192.0.2.7/32', ['192.0.2.7'], ['192.0.2.6', '192.0.2.8']],
     ['2001:db8:0:8::/61', ['2001:db8:0:8::1', '2001:DB8:0:f:ffff::'], ['2001:db8:0:7:ffff::', '2001:db8:0:10::', '192.0.2.7', '::ffff:192.0.2.7', '']],
     ['2000::/3', ['2001:db8::1'], ['192.0.2.7', '32.1.13.184', '']], // its first bits are those of 32.1.13.184
@@ -154,8 +162,8 @@ test('a front is one address, or a range; anything else is nobody', () => {
   }
   for (const front of [...MALFORMED, ...HOLDS_IPV4]) assert.equal(frontOf(front), null, front);
 });
-test('behind a range, the header is read from inside it, and ignored from outside', async () => {
-  const log = mock.method(console, 'error', () => {}), { call, port } = await setup(':memory:', { front: '127.0.0.2/31' });
+test('behind a range, the header is read from inside it, and ignored from outside', NEEDS_LOOPBACK, async () => {
+  const log = mock.method(console, 'error', () => {}), { call, port } = await setup({ front: '127.0.0.2/31' });
   const guess = async (localAddress: string, from: string) => {
     const [response] = await once(open({ port, host: '127.0.0.1', localAddress, method: 'POST', path: '/api/session', headers: { ...JSON_TYPE, 'X-Forwarded-For': from } }).end(JSON.stringify(wrong(1))), 'response');
     response.resume();
@@ -174,7 +182,7 @@ test('behind a range, the header is read from inside it, and ignored from outsid
   log.mock.restore();
 });
 test('behind a range, only a health check from 127.0.0.1 goes without a word: it sends no X-Forwarded-For', async () => {
-  const log = mock.method(console, 'error', () => {}), { call } = await setup(':memory:', { front: '2001:db8::/32' }); // an IPv6 range, and a caller in IPv4
+  const log = mock.method(console, 'error', () => {}), { call } = await setup({ front: '2001:db8::/32' }); // an IPv6 range, and a caller in IPv4
   await call('GET /api/state');
   assert.equal(log.mock.callCount(), 0);
   for (let i = 0; i < 10; i++) assert.equal((await call('POST /api/session', wrong(1), { 'X-Forwarded-For': `203.0.113.${i}` })).status, 401);
@@ -207,20 +215,26 @@ test('a connection is kept longer than any front keeps it: it never closes under
   assert.ok(server.keepAliveTimeout > 120_000); // Caddy's, the longest
   assert.ok(server.headersTimeout > server.keepAliveTimeout);
 });
+test('anybody can read which commit is served, and no cache keeps it', async () => {
+  for (const commit of [undefined, 'a'.repeat(40)]) {
+    const { status, headers, body } = await (await setup({ commit })).call('GET /api/version');
+    assert.deepEqual([status, headers.get('cache-control'), body], [200, 'no-store', { commit: commit ?? '' }]);
+  }
+});
 test('what does not exist is a 404', async () => {
   const { call } = await setup();
   for (const route of ['GET /', 'GET /api/hive', 'POST /api/state', 'GET /api/constructor', 'GET //']) assert.equal((await call(route)).status, 404, route);
 });
-test('the secret is not in the database file, nor in a log, nor in an error', async () => {
-  const log = mock.method(console, 'error', () => {}), db = join(folder, 'secret.sqlite'), pseudo = 'Miellette', { call, store, world } = await setup(db);
+test('the secret is not in the database, nor in a log, nor in an error', async () => {
+  const log = mock.method(console, 'error', () => {}), pseudo = 'Miellette', { call, db, world } = await setup();
   const { body: { secret }, cookie } = await call('POST /api/hive', { pseudo });
   await call('POST /api/session', { secret }); await call('GET /api/secret', undefined, cookie); await call('POST /api/wake', undefined, cookie);
   await call(`GET /api/${secret}`); await call('POST /api/session', `{"secret":"${secret}"`);
   world.state = async () => { throw new Error('broken'); };
   const failed = await call('GET /api/state', undefined, cookie);
   assert.deepEqual([failed.status, failed.body], [500, { error: 'server' }]);
-  store.close(); // empties the WAL into the file
-  assert.ok(readFileSync(db).includes(pseudo)); assert.ok(!readFileSync(db).includes(secret));
+  const tables = await db.query<{ name: string }>('SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema()'), kept = JSON.stringify(await Promise.all(tables.map(({ name }) => db.query(`SELECT * FROM ${name}`))));
+  assert.ok(kept.includes(pseudo)); assert.ok(!kept.includes(secret));
   assert.equal(log.mock.callCount(), 1);
   const written = JSON.stringify(log.mock.calls[0].arguments);
   assert.match(written, /GET \/api\/state.*broken/);
@@ -246,71 +260,78 @@ test('a failure is logged even when the player has left, his leaving is not', as
   log.mock.restore();
 });
 
-test('the server refuses to start without a pepper, or with the settings of a trial in production', () => {
+const MAIN = join(import.meta.dirname, 'main.ts');
+/** A folder for a server to start in: it has its database there, `base-locale`. */
+const place = (name: string) => { const cwd = join(folder, name); mkdirSync(cwd); return cwd; };
+/** Starts the server, and gives what it said once it listens, then the way to kill it. */
+async function run(cwd: string, env: Record<string, string> = {}) {
+  const server = spawn(process.execPath, [MAIN], { cwd, env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', ...env } });
+  after(() => server.kill('SIGKILL')); // a failure must not leave it behind
+  let said = '';
+  for await (const chunk of server.stdout) { said += chunk; if (said.includes('listens on')) break; }
+  assert.match(said, /listens on/);
+  return { said, kill: async () => { server.kill('SIGKILL'); if (server.exitCode === null && server.signalCode === null) await once(server, 'exit'); } };
+}
+test('the server refuses to start without a pepper, without a database in production, or with the settings of a trial there', async () => {
   const start = (env: Record<string, string>) => {
-    const { status, stderr } = spawnSync(process.execPath, [join(import.meta.dirname, 'main.ts')], { env: { HYPERBZZ_DB: ':memory:', HYPERBZZ_PORT: '0', ...env }, encoding: 'utf8', timeout: 5000 });
-    assert.equal(status, 1, stderr);
+    const { status, stdout, stderr } = spawnSync(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PORT: '0', ...env }, encoding: 'utf8', timeout: 30_000 });
+    assert.equal(status, 1, stdout + stderr); assert.ok(!stdout.includes('listens on'));
     return stderr;
   };
-  const HYPERBZZ_PEPPER = PEPPER, NODE_ENV = 'production', HYPERBZZ_SCENARIO = 'vent-de-face';
+  const HYPERBZZ_PEPPER = PEPPER, NODE_ENV = 'production', HYPERBZZ_SCENARIO = 'vent-de-face', HYPERBZZ_DATABASE_URL = 'postgres://a-user:a-password@127.0.0.1:1/game';
   assert.match(start({}), /HYPERBZZ_PEPPER/);
   assert.match(start({ HYPERBZZ_PEPPER: 'short' }), /HYPERBZZ_PEPPER/);
-  assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
-  assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
+  assert.match(start({ HYPERBZZ_PEPPER, NODE_ENV }), /^HYPERBZZ_DATABASE_URL/); // never a database of its own, that nobody saves
+  for (const url of ['hyperbzz.sqlite', 'mysql://player:a-password@base/game', 'postgres://base/game', 'postgres://a-user:a-password@base', 'postgres://a-user:12/a-password@base/game', 'postgres://a-user:12#a-password@base/game', 'postgres://a-user:a/password@base/game']) {
+    const said = start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL: url });
+    assert.match(said, /^HYPERBZZ_DATABASE_URL/, url); assert.doesNotMatch(said, /a-password|a-user/);
+  }
+  const nobody = start({ HYPERBZZ_PEPPER, NODE_ENV, HYPERBZZ_DATABASE_URL });
+  assert.match(nobody, /the database 127\.0\.0\.1:1\/game does not open: .*ECONNREFUSED/); assert.doesNotMatch(nobody, /a-password|a-user/);
+  assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
+  assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
   for (const OPEN_METEO_URL of ['https://user:a-key@meteo.example/v1/forecast', 'https://a-key@meteo.example/v1', 'a-key']) {
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const database = join(folder, 'other-line.sqlite'), store = openStore(database), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
-  store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
-  store.addHive('resting', 'Miellette', 99, flight);
-  store.close();
-  const other = start({ HYPERBZZ_PEPPER, HYPERBZZ_DB: database });
+  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
+  await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
+  await store.addHive('resting', 'Miellette', 99, flight);
+  await store.close();
+  const other = await new Promise<string>(done => { execFile(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DATABASE_URL: base.url } }, (error, stdout, stderr) => { assert.equal(error?.code, 1); done(stderr); }); }); // not `start`: the database answers from this process
+  await base.close();
   assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_FRONT of HOLDS_IPV4.slice(0, 4)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT.*write the IPv4 range/);
   for (const HYPERBZZ_HOST of ['jeu.example', 'localhost', '0.0.0.0:8787', '0.0.0.0/0']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_HOST }), /HYPERBZZ_HOST/);
   for (const HYPERBZZ_SPEED of ['fast', '0', '-1']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SCENARIO, HYPERBZZ_SPEED }), /HYPERBZZ_SPEED/);
 });
-test('the server listens on this machine alone, unless HYPERBZZ_HOST says otherwise', async () => {
-  for (const [HYPERBZZ_HOST, address] of [['', '127.0.0.1'], ['0.0.0.0', '0.0.0.0']]) {
-    const server = spawn(process.execPath, [join(import.meta.dirname, 'main.ts')], { env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_DB: join(folder, 'listens.sqlite'), HYPERBZZ_PORT: '0', HYPERBZZ_FRONT: '192.0.2.0/24', HYPERBZZ_HOST } });
-    let said = '';
-    for await (const chunk of server.stdout) { said += chunk; if (said.includes('listens on')) break; }
-    server.kill();
-    if (server.exitCode === null && server.signalCode === null) await once(server, 'exit');
-    assert.match(said, /those that 192\.0\.2\.0\/24 gives/);
-    assert.ok(said.includes(`"address":"${address}"`), said);
-  }
-});
-test('one server for each data folder: the second leaves before it touches anything, and SIGKILL frees the place', async () => {
-  const data = join(folder, 'one-server'), old = join(data, 'old.sqlite'), main = join(import.meta.dirname, 'main.ts');
-  const env = (name: string) => ({ HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DB: join(data, name) });
-  mkdirSync(data);
-  const before = new DatabaseSync(old);
-  before.exec(`${VERSIONS[0]}; PRAGMA user_version = 1`);
-  const version = () => (before.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-  const run = async () => {
-    const server = spawn(process.execPath, [main], { env: env('game.sqlite') });
-    after(() => server.kill('SIGKILL')); // a failure must not leave it behind
-    let said = '';
-    for await (const chunk of server.stdout) { said += chunk; if (said.includes('listens on')) break; }
-    assert.match(said, /listens on/);
-    return async () => { server.kill('SIGKILL'); await once(server, 'exit'); };
-  };
-  const kill = await run();
-  for (const name of ['game.sqlite', 'old.sqlite']) { // the copies are in the same place, whatever the name of the database
-    const { status, stdout, stderr } = spawnSync(process.execPath, [main], { env: env(name), encoding: 'utf8', timeout: 5000 });
-    assert.equal(status, 1); assert.doesNotMatch(stdout, /listens on|goes from version/);
-    assert.match(stderr, /^another server .*one-server/);
-  }
-  assert.equal(version(), 1);
-  assert.ok(!readdirSync(data, { recursive: true }).some(name => String(name).includes('avant-migration')));
-  before.close();
-  const reader = openStore(join(data, 'game.sqlite')); // the database itself stays open to others
-  assert.deepEqual(reader.flying(), []);
-  reader.close();
+test('the server listens on this machine alone, unless HYPERBZZ_HOST says otherwise; a second one on the same database leaves, and SIGKILL frees the place', async () => {
+  const cwd = place('one-server'), HYPERBZZ_FRONT = '192.0.2.0/24', { said, kill } = await run(cwd, { HYPERBZZ_FRONT, HYPERBZZ_HOST: '' });
+  assert.match(said, /those that 192\.0\.2\.0\/24 gives/);
+  assert.match(said, /the database: .*one-server\/base-locale, PostgreSQL 17\./);
+  assert.ok(said.includes('"address":"127.0.0.1"'), said);
+  const second = spawnSync(process.execPath, [MAIN], { cwd, env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0' }, encoding: 'utf8', timeout: 30_000 });
+  assert.equal(second.status, 1); assert.match(second.stderr, /^another server .*one-server/);
   await kill();
-  await (await run())();
+  const again = await run(cwd, { HYPERBZZ_HOST: '0.0.0.0' });
+  assert.ok(again.said.includes('"address":"0.0.0.0"'), again.said);
+  await again.kill();
+});
+test('on a PostgreSQL server, the game plays; when the session of its lock falls, it stops and says why, without the password', async () => {
+  const base = await wire(), cwd = place('server'), server = spawn(process.execPath, [MAIN], { cwd, env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', NODE_ENV: 'production', HYPERBZZ_DATABASE_URL: base.url } });
+  after(() => server.kill('SIGKILL'));
+  let said = '', port = '';
+  server.stderr.on('data', chunk => { said += chunk; });
+  for await (const chunk of server.stdout.iterator({ destroyOnReturn: false })) { said += chunk; port = /"port":(\d+)/.exec(said)?.[1] ?? ''; if (port) break; }
+  const made = await fetch(`http://127.0.0.1:${port}/api/hive`, { method: 'POST', headers: JSON_TYPE, body: '{"pseudo":"Miellette"}' });
+  assert.equal(made.status, 201, said);
+  const state = await fetch(`http://127.0.0.1:${port}/api/finds`, { headers: { Cookie: made.headers.get('set-cookie')!.split(';')[0] } }); // no route that would call the weather service
+  assert.deepEqual([state.status, await state.json()], [200, []]);
+  base.cut();
+  const [status] = await once(server, 'exit');
+  await base.close();
+  assert.equal(status, 1);
+  assert.match(said, /the database 127\.0\.0\.1:\d+\/postgres: the session that keeps other servers away is lost/); assert.doesNotMatch(said, /a-password/);
 });

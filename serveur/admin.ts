@@ -4,7 +4,6 @@ import type { AdminReport, BeeStatus } from '../commun/api.ts';
 import { wake } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
-import { copiesIn, saveNow } from './backup.ts';
 import { lastLines, note } from './log.ts';
 import type { Store } from './store.ts';
 import { waitsSince, type World } from './world.ts';
@@ -12,7 +11,6 @@ import { waitsSince, type World } from './world.ts';
 const SHORTEST = 24; // characters of the key
 export const SESSION = 12 * HOUR;
 const RECENT = 20, TEN_KM = 10_000;
-const PAUSE = MINUTE; // between two copies on demand: the server answers nobody while it makes one
 
 /** How many bees in each ten kilometres of the line; its end belongs to the last ones. */
 export function perTenKm(places: number[], length: number): number[] {
@@ -33,18 +31,17 @@ const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
 const digest = (key: string): Buffer => createHash('sha256').update(key).digest();
 
 export type Admin = NonNullable<ReturnType<typeof createAdmin>>;
-/** Null, so no panel at all, without a key of 24 characters. `copies`: the folder of the backups. `build`: the version in service, null when the deploy tool did not put it there. */
-export function createAdmin({ key, now, store, world, line, copies, build }: { key: string; now: () => number; store: Store; world: World; line: Line; copies: string; build: string | null }) {
+/** Null, so no panel at all, without a key of 24 characters. `build`: the version in service, null when the deploy tool did not put it there. */
+export function createAdmin({ key, now, store, world, line, build }: { key: string; now: () => number; store: Store; world: World; line: Line; build: string | null }) {
   if (key.length < SHORTEST) return null;
   const expected = digest(key), startedAt = now();
   const sessions = new Map<string, number>(); // token → its end. shortcut: in memory, a restart closes them all; move them to the store if that becomes a nuisance
 
   const wrongKeys = new Map<number, number>();
-  let notBefore = 0; // when the next copy may be asked for
 
   // shortcut: reads every hive at each report, once a minute for each open panel; count in SQL past ten thousand hives or so.
-  function hives(t: number) {
-    const all = store.hives().map(({ flight, seenAt, pseudo, sister }) => {
+  async function hives(t: number) {
+    const all = (await store.hives()).map(({ flight, seenAt, pseudo, sister }) => {
       const woken = wake(line, flight, t), status: BeeStatus = 'flight' in woken ? 'waiting' : woken.refused;
       return { pseudo, sister, status, s: flight.s, seenAt, flown: sister > 1 || flight.stage > 0, waitsSince: status === 'waiting' ? waitsSince(line, flight, flight.t, t) : null, lastAt: flight.phase === 'flying' ? flight.wokenAt! : flight.t };
     });
@@ -76,18 +73,12 @@ export function createAdmin({ key, now, store, world, line, copies, build }: { k
     },
     knows: (token: string): boolean => (sessions.get(token) ?? 0) > now(),
     signOut(token: string): void { sessions.delete(token); },
-    /** Null when the last one, made or failed, ended less than a minute ago. */
-    backup(): AdminReport['server']['backup'] | null {
-      if (now() < notBefore) return null;
-      try { saveNow(store, copies); } finally { notBefore = now() + PAUSE; }
-      return copiesIn(copies);
-    },
-    report(): AdminReport {
-      const t = now(), { places, told } = hives(t);
+    async report(): Promise<AdminReport> {
+      const t = now(), { places, told } = await hives(t), size = await store.size();
       return {
         now: t, hives: told, line: { length: line.length, counts: perTenKm(places, line.length) },
         server: {
-          build, lineVersion: line.version, startedAt, size: store.size(), backup: copiesIn(copies), weather: world.weather(),
+          build, lineVersion: line.version, startedAt, size, weather: world.weather(),
           wrongKeys: countInHour(wrongKeys, t), log: [...lastLines()],
         },
       };

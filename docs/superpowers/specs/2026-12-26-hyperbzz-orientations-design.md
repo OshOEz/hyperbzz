@@ -70,7 +70,7 @@ Hors périmètre pour l'instant :
 - un système d'auberges ou de haltes élaboré ;
 - le photoréalisme ;
 - le mode bêta semi-réaliste (textures détaillées de roche, d'herbe et de bois), voulu par
-  OshOEz pour une étape ultérieure.
+  OshOEz pour une étape ultérieure. Une première version est commencée depuis le 2026-12-27.
 
 Échecs à éviter (choix de Claude, tirés de ce qu'OshOEz a dit) :
 
@@ -86,6 +86,8 @@ Hors périmètre pour l'instant :
 | Pays | France d'abord | États-Unis (plus tard) |
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
+| Rendu par défaut (2026-12-27) | « Texture » (herbe, tuiles et feuillages dessinés) pour tous ; « Poly », les facettes, dans « Paramètres », et proposé quand les images sont basses ou instables (OshOEz). Choix de l'agent : les seuils de cette veille, et le retour automatique en Poly quand Texture ne s'ouvre pas | Les facettes par défaut, avec un interrupteur « Réaliste (bêta) » sur la page |
+| Boutons et zoom (2026-12-27) | Le bouton de la vue et le sac au même endroit dans les deux vues ; « Sac à dos », avec son icône, au lieu de « Malle » ; zoom, défait par « Recentrer » (OshOEz). Choix de l'agent : la place de l'engrenage et les bornes du zoom | Des boutons à une place propre à chaque vue |
 | Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
 | Première ligne | Paris → Lyon → Valensole. Le premier chantier est la ligne depuis Lyon (OshOEz, 2026-12-26 ; section 10) | Lyon → Valensole seul. Jusqu'au 2026-12-26 : une ligne « construite depuis l'arrivée », en commençant par les derniers kilomètres avant Valensole |
 | Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
@@ -346,7 +348,8 @@ Validés par OshOEz :
 - TypeScript pour le moteur 3D et le serveur de jeu ;
 - Python pour la fabrique, pour ses outils de données géographiques ;
 - three.js avec son moteur de rendu WebGPU, repli sur WebGL quand l'appareil ne suit pas ;
-- SQLite pour la base du serveur de jeu.
+- PostgreSQL pour la base du serveur de jeu. SQLite avait été validé d'abord ; le 2026-12-27, OshOEz a demandé une base persistante, à part
+  de l'application (PostgreSQL : choix de l'agent).
 
 Décidés par OshOEz sur la page de validation :
 
@@ -457,14 +460,27 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
 
-Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
+Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Procedural textures, tiling texture à canaux regroupés (channel packing) | Herbe, terre, feuilles et fleurs : quatre gris dans une seule texture, calculée à l'ouverture |
+| Detail texturing à deux échelles, macro variation | Le grain du sol se répète tous les 2,5 et 10 m, et des taches de 50 et 500 m cassent la répétition |
+| Emboss bump mapping | Le relief du grain : la même texture relue un peu plus loin, du côté du soleil |
+| Normal transfer | Les rangs et les couronnes sont éclairés comme des volumes ronds, sans changer de forme |
+| Normal mapping procédural | Le galbe des tuiles canal |
+| Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
+| Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |
+
+Techniques des objets au bord du chemin et du Sac à dos, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
 | Emissive | L'objet posé au bord du chemin luit ; sans bloom, d'après le plan |
 | Particle system sur la carte graphique | Son anneau : vingt-huit étincelles et un halo, tournés vers l'œil (billboard), visibles à travers les feuilles |
 | Screen-space constant size | L'anneau s'élargit avec la distance : jamais moins de 56 pixels à l'écran, pour un doigt |
-| Orbit camera | La vue tourne autour d'elle et se penche pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
+| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Sac à dos ouvert, elle montre son visage |
+| Dolly (distance de l'orbit camera), sans changer le champ (field of view) | Le zoom : deux doigts, la molette, `+` et `-` rapprochent ou éloignent l'œil le long de son axe, de la moitié de l'écran pour elle jusqu'à 9 m (OshOEz pour le zoom, choix de l'agent pour les bornes) |
 | Bone attachment | Chaque accessoire est accroché à un os : il suit la tête, la main ou le pied sans skinning |
 | Raycasting | Les points d'accroche se trouvent sur la surface du modèle, au chargement, par les règles de l'atelier E6 |
 
@@ -614,9 +630,11 @@ son propre plan.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Paris.
 6. Ajouter le premier lot du combat et le vol libre, après l'exploration E9, puis la course au souffle,
    après E10, et enfin le combat complet (place dans l'ordre : choix de l'agent).
-7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. Un premier essai jetable, demandé en
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. **Commencé le 2026-12-27**, à la demande d'OshOEz : d'abord
+   un interrupteur « Réaliste (bêta) », puis, le même jour, le mode « Texture », **par défaut** ; les facettes, « Poly », se choisissent dans « Paramètres »,
+   et le jeu les propose quand les images sont basses ou instables ([passation](../../passation.md)). Un premier essai jetable, demandé en
    avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
    iPhone ; une troisième passe, demandée par lui, est faite et reste à mesurer sur téléphone. Il
    affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
    l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
-   L'ordre des étapes et le style du jeu ne changent pas.
+   L'ordre des étapes ne change pas.

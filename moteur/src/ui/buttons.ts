@@ -1,15 +1,19 @@
 // The buttons of the game, and the view they choose. Later lots add theirs here.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { View } from '../scene/scene.ts';
-import { weatherLink } from './credits.ts';
+import { settingsButton } from './settings.ts';
 
 const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the landscape? (choix de l'agent)
 // A private window, or an isolated frame, may refuse the storage: the tube is then hidden at each opening.
 const remembered = (): boolean => { try { return localStorage.getItem(TUBE) === '1'; } catch { return false; } };
 const remember = (shown: boolean): void => { try { localStorage.setItem(TUBE, shown ? '1' : '0'); } catch { /* it lasts as long as the page */ } };
 
+// An original drawing: the handle, the bag, its flap and its pocket.
+const BAG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.500 6V5a3.500 3.500 0 0 1 7 0v1" /><path class="cloth" d="M6 15c0-6 4-9 10-9s10 3 10 9v10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" /><path d="M6 14.500c6 3 14 3 20 0M3.500 18v6M28.500 18v6" /><path class="pocket" d="M10.500 20.500h11V28h-11zM16 20.500v3" /></svg>';
+
 /**
  * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`: absent where there is no server to ask. `plateau` shows or hides the last one.
+ * The row reads from the right: the button of the view, then the bag, at the same place in both views; what is proper to one view comes before them (OshOEz, 2026-12-27).
  * style.css reads `data-view` on the body to show what goes with each view.
  */
 export function createButtons(texts: Texts, openCredits: () => void, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void): { readonly view: View; toggle(): void; plateau(open: boolean): void } {
@@ -21,17 +25,22 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
   };
   let outside = false, tube = remembered(), landed = false;
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
-  // The sky, the clouds and the wind of the landscape are weather too: the licence wants the link beside them. In the tunnel view the deck has its own.
-  nav.append(weatherLink(texts));
-  add('credits', openCredits);
-  const tunnelOnly = [openLogbook && add('logbook', openLogbook), openTrunk && add('trunk', openTrunk)], ground = openPlateau && add('plateau', openPlateau);
-  const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
+  const credits = add('credits', openCredits), ground = openPlateau && add('plateau', openPlateau);
+  const tunnelOnly = [credits, openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts), { id: 'settings' }))];
+  const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); };
+  if (openTrunk) { // in both views (OshOEz, 2026-12-27)
+    const bag = add('trunk', openTrunk);
+    bag.ariaLabel = bag.textContent;
+    bag.innerHTML = `${BAG}<span>${bag.textContent}</span>`; // the word goes where the row has no room for it: see style.css
+  }
+  const look = add('vision', toggle);
+  look.replaceChildren();
+  for (const name of ['vision', 'deck']) look.appendChild(document.createElement('span')).textContent = t(texts, `buttons.${name}`); // one over the other, one of them unseen: the button is as wide as the longer name in both views
   wall.setAttribute('role', 'switch');
   wall.append(document.createElement('i'));
   const draw = () => {
     document.body.dataset.view = outside ? 'vision' : 'tunnel';
-    look.textContent = t(texts, outside ? 'buttons.deck' : 'buttons.vision');
-    wall.hidden = !outside;
+    wall.hidden = !outside; // it is about the landscape
     for (const button of tunnelOnly) if (button) button.hidden = outside; // buttons of the tunnel view (rules, section 5.4)
     if (ground) ground.hidden = outside || !landed;
     wall.setAttribute('aria-checked', String(tube));

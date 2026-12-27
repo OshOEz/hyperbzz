@@ -57,7 +57,7 @@ moitié « vol libre » de l'essai 4, qu'OshOEz a demandée « dès le premier l
 | Accessoires au-delà des 20 de départ | Meshy débranché | La Malle lit un catalogue. Exception demandée : question 3 |
 | Le chalet du café et sa nuit | Meshy débranché | Un remplaçant par le code, lot 9 : terrasse, table et tasse en primitives |
 | Départ depuis la commune du joueur, carte | Étape 5 du cadrage | Tout le monde part de Lyon |
-| Mode bêta semi-réaliste | Toujours en dernier (cadrage §10) | Les carreaux ne disent rien du dessin |
+| Mode bêta semi-réaliste | Toujours en dernier (cadrage §10) ; une première version, sans rien changer aux carreaux, est commencée depuis le 2026-12-27 | Les carreaux ne disent rien du dessin |
 | Balade dans un tronçon, suivi d'une autre abeille | Étape 5 du cadrage | La caméra du lot 4 suit une position, pas un kilomètre |
 | Déplacer les objets, oiseaux, pause en diorama, carte postale, pronostic, série de matins, rappels, Entraînement, Livrée | Aucun des essais n'en dépend | Le rejeu d'un instant servira à la carte postale |
 
@@ -113,8 +113,8 @@ Elles s'appliquent à chaque lot.
 - Dépôt public : aucun nom de personne ; aucun nom de jeu, de personnage ou de franchise.
 - Toute donnée ajoutée est citée dans `LICENSE-CONTENU.md` et dans le `SOURCES.md` de son dossier, dans le
   même commit.
-- Le lien « Météo : Open-Meteo.com » accompagne tout affichage de météo ; la page de crédits porte la
-  mention complète d'E4, section 10.
+- La page de crédits porte la mention complète d'E4, section 10. Aucun autre écran n'a de lien vers
+  Open-Meteo (OshOEz, 2026-12-27).
 - Aucune dépendance à l'exécution hors three.js. Pour construire et vérifier : Vite, TypeScript, les types,
   `playwright-core` pour les captures.
 - Aucun fichier au-dessus de 2 Mo (`outils/check.mjs`) ; `bruts/` et `node_modules/` hors du dépôt.

@@ -44,19 +44,19 @@ export function recorded(file: string, now: () => number): WeatherSource {
 const FRESH = 3 * HOUR, RETRY = 5 * MINUTE, AT_ONCE = 5; // E4, section 7; the last two: choix de l'agent
 
 /** The last forecast of each cell. Kept in the database, so a restart asks for nothing twice. */
-export function weatherCache({ store, source, now }: { store: Store; source: WeatherSource; now: () => number }) {
-  const known = new Map<string, WeatherSeries>(), notBefore = new Map<string, number>(), log = createLog();
-  for (const { series, fetchedAt } of store.weather()) { known.set(series.cell, series); notBefore.set(series.cell, fetchedAt + FRESH); }
+export async function weatherCache({ store, source, now }: { store: Store; source: WeatherSource; now: () => number }) {
+  const known = new Map<string, WeatherSeries>(), notBefore = new Map<string, number>(), log = createLog(), kept = await store.weather();
+  for (const { series, fetchedAt } of kept) { known.set(series.cell, series); notBefore.set(series.cell, fetchedAt + FRESH); }
   const due = (cells: string[]) => cells.filter(cell => now() >= (notBefore.get(cell) ?? 0));
-  let readAt = store.weather().reduce<number | null>((last, { fetchedAt }) => Math.max(last ?? 0, fetchedAt), null), failingSince: number | null = null;
+  let readAt = kept.reduce<number | null>((last, { fetchedAt }) => Math.max(last ?? 0, fetchedAt), null), failingSince: number | null = null;
   let queue = Promise.resolve(); // one caller at a time: the second finds the cells of the first
 
   async function ask(cell: string): Promise<boolean> {
     try {
       const series = await source(cell), t = now();
       known.set(cell, series); notBefore.set(cell, t + FRESH);
-      store.saveWeather(series, t);
       readAt = t;
+      await store.saveWeather(series, t);
       return true;
     } catch (error) {
       const { message, cause } = error as Error & { cause?: { code?: string } };

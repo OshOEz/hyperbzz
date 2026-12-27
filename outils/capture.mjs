@@ -1,10 +1,16 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
+//   npm run build && node outils/capture.mjs --page rangee
+//   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
 //   npm run build && node outils/capture.mjs --parcours plateau
+//   npm run build && node outils/capture.mjs --rendu paires
+//   npm run build && node outils/capture.mjs --parcours vue
+//   npm run build && node outils/capture.mjs --parcours reglages
+//   npm run build && node outils/capture.mjs --parcours carte
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -15,12 +21,22 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
+// --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
+// at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
+// --rendu texture, or poly, with any of the others: every page opens with that look of the landscape; Texture when it is absent. The address says it, so a slow machine is offered nothing.
+// --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
+// --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
+// an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
-// --parcours objet stops the clock around the first object: far, then near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
+// --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
+// --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
+// frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
+// --parcours carte puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -28,14 +44,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import { lineAsked } from '../commun/line.ts';
 import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'plateau'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' } } });
+const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue', 'carte', 'reglages'];
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -44,15 +60,21 @@ const line = lineAsked(options.ligne ?? null);
 if (options.ligne !== undefined && options.ligne !== line) throw new Error('--ligne wants the name of a line such as chartres-paris');
 if (options.ligne !== undefined && (options.page === 'demo' || options.parcours)) throw new Error('--page demo and --parcours only know lyon-valensole: not with --ligne');
 if (options.page === 'mesure' && line !== 'lyon-valensole' && !every && !asked && !options['perte-gpu'] && !options.veille && !options.webgpu) throw new Error('--page mesure measures the end of lyon-valensole: --ligne wants --km or --tous-les with it');
+if (options.rendu && !['texture', 'poly', 'paires'].includes(options.rendu)) throw new Error('--rendu wants texture, poly or paires');
+if (options.parcours !== 'reglages') options.rendu ??= 'texture';
+if (options.rendu === 'paires') options.page = 'ciels'; // a place, and time that stands still
+const PAIRS = { lavande: 4850, village: -63605, foret: -36105, vallee: -236005 }; // metres from the start of the last six kilometres
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
+if (options.parcours === 'reglages') SCREENS.telephone.viewport = { width: 360, height: 740 };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
 const game = options.parcours && await startGame();
-const server = !options.url && !game && await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
+const bench = options.page === 'tenues', configFile = path('../moteur/vite.config.ts');
+const server = !options.url && !game && await (bench ? createServer({ configFile, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } }).then((s) => s.listen()) : preview({ configFile, preview: { port: 0, host: '127.0.0.1' } }));
 const site = options.url ?? (game ? `http://127.0.0.1:${game.port}/` : server.resolvedUrls.local[0]);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [...(options.webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--disable-dev-shm-usage'] });
 const problems = new Set();
@@ -89,6 +111,7 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
         if (globalThis.asleep) return next(serve);
         if (!waiting.delete(id)) return;
         if (globalThis.paused) stood += time - before;
+        else if (globalThis.step && before) stood += time - before - globalThis.step; // milliseconds from one picture to the next, whatever the machine takes
         before = time;
         draw(time - stood); globalThis.drawn++;
         const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
@@ -107,11 +130,21 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (options.webgpu) await page.addInitScript(watchWebGPU);
   if (held) await page.addInitScript(() => { globalThis.paused = true; });
   const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
-  await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(trial && { page: trial }), ...(options.ligne && { ligne: options.ligne }), ...at })}`, site).href);
+  const look = options.rendu && options.rendu !== 'paires' && { rendu: options.rendu }, query = new URLSearchParams({ ...(!whole && options.page !== 'demo' && { ...(trial && { page: trial }), ...(options.ligne && { ligne: options.ligne }), ...at }), ...look });
+  await page.goto(new URL(`${query.size ? `?${query}` : ''}${options.page === 'demo' ? '#demo' : ''}`, site).href);
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
   return page;
+}
+/** Pictures of a phone on one sheet, read from left to right. */
+async function contactSheet(page, pictures, columns, name) {
+  const sheet = await page.evaluate(async ([pictures, columns]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: columns * 390, height: Math.ceil(pictures.length / columns) * 844 }), context = canvas.getContext('2d');
+    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % columns) * 390, Math.floor(i / columns) * 844, 390, 844); }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, [pictures, columns]);
+  writeFileSync(`${folder}${name}.png`, Buffer.from(sheet, 'base64'));
 }
 /** Runs in the page, before it. Every picture is half a second after the last one: a flight then has the same pictures on any machine. */
 function watchWebGPU() {
@@ -171,19 +204,19 @@ function watchWebGPU() {
 }
 /** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the others it stands where `clock.t` puts it. */
 async function startGame() {
-  const [{ createHttp }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
+  const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
   const still = options.parcours !== 'matin', cold = options.parcours === 'plateau', clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
-  const [line, places, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = openStore(':memory:');
+  const [line, places, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
-  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: options.parcours === 'objet' ? () => 0.5 : Math.random, line, places, spots, accessories }); // 0.5: the draw after the first is an object too
-  const world = open(store);
+  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: ['objet', 'reglages'].includes(options.parcours) ? () => 0.5 : Math.random, line, places, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.5: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
+  const world = await open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
   const heard = []; // all that reaches the server, whatever the page used to send it
   http.on('request', ({ method, url }) => heard.push(`${method} ${url.split('?')[0]}`));
-  return { heard, port: http.address().port, now, clock, sky, store, line, twin: () => open(openStore(':memory:')) };
+  return { heard, port: http.address().port, now, clock, sky, store, line, twin: async () => open(await openStore(await openLocal())) };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -200,7 +233,52 @@ const colours = async (page, png) => {
   }, png);
 };
 
-if (options['perte-gpu']) {
+if (options.page === 'rangee') {
+  const ROOM = { '320 × 568': {}, '360 × 740': {}, '390 × 844': { top: 47, bottom: 34 }, '402 × 874': {}, '430 × 932': {}, '768 × 1024': {}, '667 × 375': {}, '740 × 360': {}, '844 × 390': { left: 47, right: 47, bottom: 21 }, '1280 × 800': {} }; // what the phone keeps for itself
+  for (const locale of ['fr-FR', 'en-GB']) for (const [size, insets] of Object.entries(ROOM)) {
+    const [width, height] = size.split(' × ').map(Number), page = await (await browser.newContext({ viewport: { width, height }, locale })).newPage(), texts = JSON.parse(readFileSync(path(`../traductions/${locale.slice(0, 2)}.json`), 'utf8'));
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; Object.defineProperty(navigator, 'gpu', { value: undefined }); }); // no engine: the page stays as it is put
+    await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
+    await page.goto(site);
+    await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
+    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
+      const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
+        await document.fonts.ready;
+        document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
+        const [moment, notice] = ['#moment', '#notice'].map((id) => document.querySelector(id)), write = (parent, tag, text) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
+        document.querySelector('#recentre').hidden = false; moment.hidden = notice.hidden = !told;
+        if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i).filter(Boolean)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
+        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #moment, #notice, .band')].map((node) => [node.id || 'band', node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        document.querySelector('#plateau').hidden = !plateau;
+        const card = read(); document.querySelector('#vision').click();
+        const landscape = read(); document.querySelector('#vision').click();
+        document.querySelector('#plateau').hidden = !plateau;
+        return [card, landscape];
+      }, [game, plateau, told?.map((key) => texts[key])]);
+      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
+      console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
+      for (const id of ['vision', 'trunk']) {
+        const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
+        if (!here || !there || here.slice(1).some((v, i) => Math.abs(v - there[i + 1]) > 1)) report(`${name}: « ${id} » is not at the same place in both views`);
+      }
+      const [strip, above] = ['notice', 'band'].map((id) => card.find(([name]) => name === id));
+      if (strip && Math.abs(strip[3] - above[3]) > 1) report(`${name}: the strip of the notice ends at ${strip[3]} px, and the band above it at ${above[3]} px`);
+      const paper = [strip, above]; // they go to the edge of the screen, under a notch: their padding keeps the words clear of it
+      for (const row of [card, landscape]) for (const [i, [id, left, top, right, bottom]] of row.entries()) {
+        if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
+        const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
+        if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
+        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom) report(`${name}: « ${id} » and « ${other} » overlap`);
+      }
+      if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
+        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1]}` : ''}-${view}.png` });
+        await page.evaluate(() => document.querySelector('#vision').click());
+      }
+    }
+    await page.context().close();
+  }
+} else if (options['perte-gpu']) {
   const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
     await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });
@@ -276,14 +354,15 @@ if (options['perte-gpu']) {
     if (await colours(page) < 8) report(`${file}: the picture is empty`);
     await page.screenshot({ path: `${folder}${file}.png`, timeout: 120_000 });
     const badly = await page.evaluate((file) => {
-      const wide = document.documentElement.scrollWidth - innerWidth, seen = [...document.querySelectorAll('button, a, input')].map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width);
-      return [...(wide > 0 ? [`${file}: the page is ${wide} px too wide`] : []), ...seen.filter(([, box]) => Math.min(box.width, box.height) < 44).map(([node, box]) => `${file}: « ${node.textContent} » is ${Math.round(box.width)} × ${Math.round(box.height)} px`)];
+      const wide = document.documentElement.scrollWidth - innerWidth, seen = [...document.querySelectorAll('button, a:not(p a), input')].map((node) => (node.matches('[type=radio], [type=checkbox]') ? node.closest('label') ?? node : node)).map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width); // the whole line of a choice takes the finger
+      const link = /credits/.test(file) || ![...document.querySelectorAll('a[href*="open-meteo.com"]')].some((node) => node.getBoundingClientRect().width) ? [] : [`${file}: the weather link is on the screen, and its place is in the credits`];
+      return [...link, ...(wide > 0 ? [`${file}: the page is ${wide} px too wide`] : []), ...seen.filter(([, box]) => Math.min(box.width, box.height) < 44).map(([node, box]) => `${file}: « ${node.textContent} » is ${Math.round(box.width)} × ${Math.round(box.height)} px`)];
     }, file);
     badly.forEach(report);
     await page.evaluate(() => { globalThis.asleep = false; document.dispatchEvent(new Event('visibilitychange')); });
   };
   const birth = async (pseudo) => {
-    await page.waitForSelector('.birth input');
+    await page.waitForSelector('.birth input', { timeout: 120_000 });
     await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth form').requestSubmit(); }, pseudo);
   };
   /** Puts both clocks at an instant, and has the page read the state. */
@@ -303,6 +382,45 @@ if (options['perte-gpu']) {
     await click('#moment button');
     await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
   };
+  /** A finger of the phone, from the browser's own door: `type` is touchStart, touchMove, touchEnd or touchCancel. */
+  const fingers = async (page) => { const door = await page.context().newCDPSession(page); return (type, x, y) => door.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x, y, id: 1 }] }); };
+  /** The upper part of the picture, where nothing is written. */
+  const landscape = async () => (await page.screenshot({ clip: { x: 0, y: 0, width: page.viewportSize().width, height: 520 }, timeout: 120_000 })).toString('base64');
+  /** How far two of them are: levels out of 255 on average, and the share of the points over 24. */
+  const apart = (...pictures) => page.evaluate(async (pictures) => {
+    const [a, b] = await Promise.all(pictures.map(async (data) => {
+      const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+      const context = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+    let sum = 0, over = 0;
+    for (let i = 0; i < a.length; i += 4) { const gap = Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))); sum += gap; if (gap > 24) over++; }
+    return [sum / (a.length / 4), over / (a.length / 4)];
+  }, pictures);
+  /** One drag of a finger, or of a mouse, across the picture, from its middle or from `high` of its height. */
+  const drag = async (touch, across, down, high = 0.5) => {
+    const { width, height } = page.viewportSize(), x = width / 2, y = height * high, under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [x, y]);
+    if (under !== 'stage') report(`${options.parcours}: « ${under} » lies where the drag starts`);
+    const steps = [0.1, 0.4, 0.7, 1].map((k) => [x + across * k, y + down * k]);
+    if (touch) { await touch('touchStart', x, y); for (const at of steps) await touch('touchMove', ...at); await touch('touchEnd'); }
+    else { await page.mouse.move(x, y); await page.mouse.down(); for (const at of steps) await page.mouse.move(...at); await page.mouse.up(); }
+  };
+  /** On the narrowest phone, the row of the buttons holds in the page, and none covers another. */
+  const rowFits = async (name) => {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 360, height: 740 }); await page.waitForTimeout(500);
+    const row = await page.evaluate(() => [...document.querySelectorAll('nav button')].map((button) => [button.id, button.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map(Math.round)]));
+    console.log(`${name}: 360 px wide, the row is ${row.map((one) => one.join(' ')).join(', ')}`);
+    if (row.some(([, left, top, right, bottom], i) => left < 8 || right > page.viewportSize().width - 8 || row.slice(i + 1).some(([, l, t, r, b]) => left < r && l < right && top < b && t < bottom))) report(`${name}: the row does not hold on a screen 360 px wide`);
+    await page.setViewportSize(size); await page.waitForTimeout(500);
+  };
+  /** Changes the look by the settings, open on the card: 0 for Texture, 1 for Poly. The engine closes, and comes back. */
+  const reopened = async (choice) => {
+    await page.evaluate((choice) => { const radio = document.querySelectorAll('.settings input')[choice]; globalThis.old = document.querySelector('#stage'); radio.focus(); radio.click(); }, choice);
+    await page.waitForFunction(() => document.querySelector('#stage') !== globalThis.old && !document.querySelector('#stage').hidden, null, { timeout: 180_000 }); await ready(page);
+  };
+  const openSettings = () => page.evaluate(() => { document.querySelector('#settings').focus(); document.querySelector('#settings').click(); }), closeSheet = () => click('dialog[open] > button');
   if (options.parcours === 'objet') {
     const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
     const signal = async (t) => { const told = page.waitForResponse(/api\/presence/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
@@ -312,6 +430,23 @@ if (options['perte-gpu']) {
     await takeOff();
     const { glimmer } = await (await drawn).json();
     console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
+    // The view is turned, then the object comes in reach: the view goes back to it by itself. Turned again, it stays so and the page asks for nothing, until « Une lueur… » is pressed.
+    const touch = await fingers(page), told = () => page.evaluate(() => ({ asks: /Touche la lueur/.test(document.body.innerText), zone: !document.querySelector('#find').hidden, turned: !document.querySelector('#recentre').hidden }));
+    const isTold = async (name, asks, turned) => { const now = await told(); console.log(`${name}: ${JSON.stringify(now)}`); if (now.asks !== asks || now.zone !== asks || now.turned !== turned) report(`${name}: the page should ${asks ? '' : 'not '}ask for the glow, in a view ${turned ? '' : 'not '}turned`); };
+    await before(60);
+    await click('#vision');
+    await page.waitForTimeout(3000); await ready(page);
+    await drag(touch, 190, 40, 0.7); await page.waitForTimeout(3000);
+    await isTold('turned, nothing in reach', false, true);
+    await picture('tournee-avant', 'deck', 'Tableau de vol');
+    await before(27);
+    await picture('tournee-a-portee', 'deck', 'Touche la lueur');
+    await page.waitForTimeout(4000);
+    await isTold('in reach', true, false);
+    await drag(touch, 190, 40, 0.7); await page.waitForTimeout(3000);
+    await isTold('turned again', false, true);
+    await picture('retournee', 'deck', 'Tableau de vol');
+    await click('#vision');
     await before(27);
     await picture('signal', 'deck', 'Une lueur au bord du chemin', 1500);
     await click('#moment button');
@@ -320,6 +455,7 @@ if (options['perte-gpu']) {
       await page.waitForTimeout(4000); await ready(page); // the view turns towards it
       await picture(name, 'deck', 'Touche la lueur', 500);
       const { width, height, ...at } = await target();
+      if (name === 'loin') await isTold('after « Une lueur… »', true, false);
       console.log(`${name}: ${seconds} s before, a zone of ${width} × ${height} px around ${at.x}, ${at.y}`);
       if (Math.min(width, height) < 44) report(`${name}: the zone to touch is ${width} × ${height} px`);
       if (await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at) !== 'find') report(`${name}: something covers the object`);
@@ -332,7 +468,7 @@ if (options['perte-gpu']) {
     console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
     if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
     await page.evaluate(() => document.querySelector('dialog[open] .go').click());
-    await picture('malle', 'deck', 'À trouver : 179', 2000);
+    await picture('sac', 'deck', 'À trouver : 179', 2000);
     await page.evaluate(() => document.querySelector('.missing').scrollIntoView());
     await picture('a-trouver', 'deck', 'À trouver : 179');
     await page.evaluate(() => document.querySelector('dialog[open] h2').scrollIntoView());
@@ -344,21 +480,26 @@ if (options['perte-gpu']) {
     if (worn.length !== 4) report(`she wears ${worn.length} items, not 4`);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await picture('paysage', 'deck', 'Vision|Tableau de vol', 3000);
+    await click('#trunk'); // the row of the landscape has it too
+    await page.waitForSelector('.trunk .item', { state: 'attached', timeout: 60_000 });
+    await page.evaluate(() => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes('Béret')).click());
+    await page.waitForLoadState('networkidle');
+    await picture('sac-paysage', 'deck', 'À trouver : 179', 3000);
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await picture('paysage-sans-beret', 'deck', 'Tableau de vol', 4000);
     await click('#vision');
     await click('#trunk');
-    await picture('malle-tube', 'deck', 'À trouver : 179', 3000);
+    await picture('sac-tube', 'deck', 'À trouver : 179', 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await click('#logbook');
     await picture('carnet', 'deck', 'Elle trouve : Sac à dos de randonnée');
     await checkShaders(page, 'objet');
   } else if (options.parcours === 'soir') {
-    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = game.twin(), other = twin.create('twin', 'Jumelle');
+    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = await game.twin(), other = await twin.create('twin', 'Jumelle');
     await twin.wake(other); // the same flight, flown before: it says when she will be the fastest
     clock.t = DUSK;
     const { moments, title } = await twin.sheet(other, 1), peak = moments.find((m) => m.slot === 'peak') ?? moments[1];
     clock.t = started;
-    /** The upper part of the picture, where nothing is written. */
-    const landscape = async () => (await page.screenshot({ clip: { x: 0, y: 0, width: 390, height: 520 }, timeout: 120_000 })).toString('base64');
     const settled = () => page.evaluate(() => new Promise((done) => { // held on the very picture where the tiles are all there: a replay starts with the next one
       const stage = document.querySelector('#stage'); let gone = stage.dataset.tiles !== 'ready';
       const watch = new MutationObserver(() => { if (stage.dataset.tiles !== 'ready') gone = true; else if (gone) { globalThis.asleep = true; watch.disconnect(); done(); } });
@@ -389,17 +530,7 @@ if (options['perte-gpu']) {
     await page.evaluate((nth) => document.querySelectorAll('dialog[open] .entry')[nth].click(), await page.evaluate((words) => [...document.querySelectorAll('dialog[open] .entry')].findIndex((row) => row.textContent.includes(words)), peak.slot === 'peak' ? 'Une pointe' : 'Le point le plus haut'));
     await again;
     const replayed = await landscape();
-    const [mean, far] = await page.evaluate(async (pictures) => {
-      const [a, b] = await Promise.all(pictures.map(async (data) => {
-        const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
-        const context = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d');
-        context.drawImage(image, 0, 0);
-        return context.getImageData(0, 0, image.width, image.height).data;
-      }));
-      let sum = 0, over = 0;
-      for (let i = 0; i < a.length; i += 4) { const gap = Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))); sum += gap; if (gap > 24) over++; }
-      return [sum / (a.length / 4), over / (a.length / 4)];
-    }, [live, replayed]);
+    const [mean, far] = await apart(live, replayed);
     console.log(`rejeu: ${mean.toFixed(2)} levels out of 255 apart from the live picture on average, ${(far * 100).toFixed(2)} % of the points over 24`);
     if (far > 0.02) report('the replay does not look like the instant that was lived');
     for (const [name, data] of [['vecu', live], ['rejoue', replayed]]) writeFileSync(`${folder}soir-${name}.png`, Buffer.from(data, 'base64'));
@@ -424,6 +555,279 @@ if (options['perte-gpu']) {
     await click('#replay button');
     await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
+  } else if (options.parcours === 'vue') {
+    const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
+    /** Where the way back is. Null when it is not shown. */
+    const wayBack = () => page.evaluate(() => {
+      const button = document.querySelector('#recentre'), box = button?.getBoundingClientRect();
+      if (!box?.width) return null;
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      return { x, y, right: innerWidth - box.right, top: box.top, name: button.ariaLabel, free: button.contains(document.elementFromPoint(x, y)) };
+    });
+    /** From the usual view and back: `press` takes the way back. `soon`: in how many pictures the usual view must be there again, when it does not ease. */
+    const round = async (name, when, touch, press, soon) => {
+      await page.waitForTimeout(6000); await ready(page);
+      if (await wayBack()) report(`${name}: the way back shows before the view has moved`);
+      await picture(`${name}-defaut`, when, 'Tableau de vol');
+      const usual = await landscape();
+      await drag(touch, 190, 40); await pictures(3);
+      const [, turned] = await apart(usual, await landscape()), back = await wayBack();
+      console.log(`${name}: the drag changes ${(turned * 100).toFixed(1)} % of the points; the way back: ${JSON.stringify(back)}`);
+      if (turned < 0.2) report(`${name}: the drag does not turn the view`);
+      await picture(`${name}-tournee`, when, 'Tableau de vol');
+      if (!back) return report(`${name}: no way back to the usual view`);
+      if (back.name !== 'Recentrer' || !back.free || back.right > 40 || back.top > 80) report(`${name}: the way back is not a free button at the top right`);
+      await press(back);
+      if (soon) await pictures(soon); else await page.waitForTimeout(12_000);
+      const [, left] = await apart(usual, await landscape());
+      console.log(`${name}: ${(left * 100).toFixed(1)} % of the points still differ once it is taken`);
+      if (left > 0.05) report(`${name}: the view is not back`);
+      if (await wayBack()) report(`${name}: the way back is still there`);
+      await picture(`${name}-recentree`, when, 'Tableau de vol');
+    };
+    /** The same in the tube, where the card leaves less of the picture. */
+    const inTube = async (name, when) => {
+      await drag(touch, 190, 0); await pictures(3);
+      const back = await wayBack();
+      await picture(name, when, 'Crédits');
+      if (!back?.free) return report(`${name}: no way back to the usual view, or something covers it`);
+      await tap(back); await pictures(2);
+      if (await wayBack()) report(`${name}: the way back is still there`);
+    };
+    const waits = async () => { await birth('Miellette'); await page.waitForSelector('.number'); await click('.birth .go:last-of-type'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 }); await goTo(game.clock.t); await click('#vision'); };
+    const touch = await fingers(page), tap = async ({ x, y }) => { await touch('touchStart', x, y); await touch('touchEnd'); };
+    await waits();
+    await round('telephone-attend', 'waiting', touch, tap);
+    await click('#vision');
+    await picture('telephone-tunnel', 'waiting', 'Bulletin', 3000);
+    const upright = page.viewportSize();
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(2000);
+    await inTube('telephone-couche', 'waiting');
+    await page.setViewportSize(upright); await page.waitForTimeout(1000);
+    await click('#moment button');
+    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await goTo(game.clock.t + 60_000);
+    await picture('telephone-carte', 'deck', 'Crédits', 2000);
+    await rowFits('vue, the card');
+    await inTube('telephone-carte-tournee', 'deck');
+    await click('#credits');
+    await picture('telephone-credits', 'deck', 'Open-Meteo\\.com');
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await click('#vision');
+    await round('telephone-vole', 'deck', touch, tap);
+    await rowFits('vue, the landscape');
+    await checkShaders(page, 'vue, telephone');
+    await page.context().close();
+    SCREENS.bureau.reducedMotion = 'reduce'; // the view then comes back at once
+    page = await open('bureau');
+    await waits();
+    await round('bureau-attend', 'waiting', null, async () => {
+      await page.evaluate(() => document.querySelector('#recentre').focus()); await page.keyboard.press('Enter');
+      const focus = await page.evaluate(() => document.activeElement.id);
+      if (focus !== 'vision') report(`after the way back the focus is on ${focus || 'nothing'}, not on vision`);
+    }, 2);
+    await click('#vision'); await click('#moment button');
+    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await picture('bureau-carte', 'deck', 'Crédits', 2000);
+    await checkShaders(page, 'vue, bureau');
+  } else if (options.parcours === 'reglages') {
+    const pictures = (count, on = page) => on.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
+    /** Two fingers, `from` px apart, which end `apart` px from each other around a point of the page. */
+    const pinch = async (on, apart, x, y, from = 100) => {
+      const door = await on.context().newCDPSession(on), at = (gap) => [{ x: x - gap / 2, y, id: 1 }, { x: x + gap / 2, y, id: 2 }];
+      await door.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from).slice(0, 1) });
+      await door.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) });
+      for (const k of [0.25, 0.5, 0.75, 1]) await door.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + (apart - from) * k) });
+      await door.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await pictures(3, on);
+      const scale = await on.evaluate(() => visualViewport.scale);
+      if (scale !== 1) report(`a pinch around ${Math.round(x)}, ${Math.round(y)} enlarges the page ${scale} times`);
+    };
+    const moved = (on = page) => on.evaluate(() => document.querySelector('#recentre').getBoundingClientRect().width > 0);
+    const isMoved = async (name, wanted, on = page) => { if (await moved(on) !== wanted) report(`${name}: « Recentrer » should ${wanted ? '' : 'not '}be there`); };
+    const kept = () => page.evaluate(() => ['hyperbzz.realistic', 'hyperbzz.keepTexture'].map((key) => localStorage.getItem(key)));
+    await page.evaluate(() => { globalThis.step = 1200; });
+    await takeOff(); await goTo(game.clock.t + 60_000); await ready(page);
+    await picture('carte', 'deck', 'Vision');
+    await openSettings();
+    await picture('parametres', 'deck', 'Affichage[^]*Texture : herbe');
+    await click('#vision'); // under the panel: the look is seen behind it
+    await reopened(1); console.log(`reglages: Poly chosen, the device keeps ${await kept()}`); await picture('parametres-poly', 'deck', 'Affichage');
+    await reopened(0); console.log(`reglages: Texture chosen, the device keeps ${await kept()}`);
+    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await click('#vision'); await openSettings(); await page.keyboard.press('Escape');
+    if (await page.evaluate(() => document.querySelector('dialog[open]') || document.activeElement.id !== 'settings')) report('Escape does not close the settings, or the gear does not get the focus back');
+    await click('#vision'); await ready(page);
+    await isMoved('at first', false);
+    await picture('paysage', 'deck', 'Tableau de vol');
+    const usual = await landscape(), back = async (name) => {
+      await isMoved(name, true); await click('#recentre'); await page.waitForTimeout(500); await pictures(4); await isMoved(`${name}, back`, false);
+      const [, left] = await apart(usual, await landscape()); console.log(`${name}: ${(left * 100).toFixed(1)} % of the points differ once it is centred`); if (left > 0.05) report(`${name}: the view is not back`);
+    };
+    await pinch(page, 260, 180, 330); await picture('zoom-pres', 'deck', 'Tableau de vol'); await back('two fingers apart');
+    await page.mouse.move(180, 330); await page.mouse.wheel(0, 600); await pictures(3); await picture('zoom-loin', 'deck', 'Tableau de vol'); await back('the wheel');
+    await page.keyboard.press('+'); await pictures(3); await back('the key +');
+    for (const id of ['#trunk', '#minimap']) { // what starts on a button does nothing to the view
+      const box = await page.evaluate((id) => { const { x, y, width, height } = document.querySelector(id)?.getBoundingClientRect() ?? {}; return width && { x: x + width / 2, y: y + height / 2, width }; }, id);
+      if (!box) { report(`reglages: ${id} is not on the page`); continue; }
+      await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); await pictures(3); await isMoved(`a wheel on ${id}`, false);
+      const from = Math.min(100, box.width * 0.7); // both fingers start on it, and the browser takes no notice of a short pinch
+      for (const apart of [from * 0.4, 260]) { await pinch(page, apart, box.x, box.y, from); await isMoved(`a pinch on ${id}`, false); await page.evaluate(() => document.querySelector('dialog[open] button')?.click()); }
+    }
+    await click('#trunk'); await picture('sac-a-dos', 'deck', 'Le Sac à dos'); await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    if (await page.evaluate(() => !document.querySelector('#notice').hidden)) report('Poly is offered before any slow frame');
+    await page.evaluate(() => { globalThis.step = 900; });
+    await page.waitForSelector('#notice:not([hidden])', { timeout: 120_000 }).catch(() => report('two windows of slow frames, and Poly is not offered'));
+    await page.evaluate(() => { globalThis.step = 1200; });
+    await picture('avis', 'deck', 'Passer en Poly[^]*Garder Texture');
+    await page.evaluate(() => document.querySelectorAll('#notice button')[1].click());
+    console.log(`reglages: Texture kept, the device keeps ${await kept()}`);
+    if ((await kept())[1] !== '1' || await page.evaluate(() => !document.querySelector('#notice').hidden)) report('« Garder Texture » is not remembered, or the offer stays');
+    await checkShaders(page, 'reglages');
+    await page.context().close();
+
+    const noon = () => page.evaluate(() => { performance.now = () => 600_000; }); // the trial page counts its hour from it, for the wings and the sun
+    page = await open('telephone', {}, 'plateau', true); // she stands still: the same pictures on any machine
+    await noon(); await pictures(3);
+    await pinch(page, 40, 180, 500); await isMoved('the free flight', true);
+    await page.screenshot({ path: `${folder}reglages-libre-loin.png`, timeout: 120_000 });
+    await click('#recentre'); await pictures(3); await isMoved('the free flight, back', false);
+    await pinch(page, 260, 180, 500); await page.screenshot({ path: `${folder}reglages-libre-pres.png`, timeout: 120_000 });
+    await click('#free .gear'); await page.screenshot({ path: `${folder}reglages-libre-parametres.png`, timeout: 120_000 });
+    await page.context().close();
+
+    // The card refuses every program of the first engine, which wears Texture.
+    expected = true;
+    page = await (await browser.newContext({ ...SCREENS.telephone, locale: 'fr-FR' })).newPage();
+    await page.addInitScript(() => {
+      const next = globalThis.requestAnimationFrame.bind(globalThis); let first;
+      globalThis.requestAnimationFrame = (draw) => next((time) => draw(first ??= time)); // she stands still here too
+      const read = WebGL2RenderingContext.prototype.getProgramParameter; let broken;
+      WebGL2RenderingContext.prototype.getProgramParameter = function (program, what) { broken ??= this; return what === this.LINK_STATUS && this === broken ? false : read.call(this, program, what); };
+    });
+    await page.goto(new URL('?page=plateau', site).href);
+    const told = await page.waitForSelector('#notice:not([hidden])', { timeout: 180_000 }).then((box) => box.innerText(), () => 'nothing');
+    await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report('Texture breaks, and Poly never opens'));
+    await noon(); await page.waitForTimeout(3000);
+    expected = false;
+    const [remembered, seen] = [await page.evaluate(() => localStorage.getItem('hyperbzz.realistic')), await colours(page)];
+    console.log(`reglages: the card refuses Texture, the page says « ${told.replace(/\s+/g, ' ')} », shows ${seen} colours and keeps ${remembered}`);
+    if (told === 'nothing' || remembered !== null || seen < 8) report('the safety net under Texture does not hold');
+    await page.screenshot({ path: `${folder}reglages-filet.png`, timeout: 120_000 });
+  } else if (options.parcours === 'carte') {
+    const { store, clock } = game, noon = clock.t;
+    /** Her third day, `s` metres from the start: she slept at kilometres 61 and 124. */
+    const fly = async (hive, s) => {
+      const { id, flight } = await store.bee(hive);
+      await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 3, wokenAt: noon - 8 * HOUR, landing: null }, samples: [], events: [] });
+      await goTo(clock.t + 60_000);
+      await page.waitForTimeout(6000); await ready(page);
+    };
+    const past = async (hive) => {
+      const { id, flight } = await store.bee(hive), days = [[56, 0, 61_000], [32, 61_000, 124_000]].map(([ago, from, to]) => [noon - ago * HOUR, from, to]), sample = (t, s) => ({ t, s, speed: 25, weather: CALM });
+      await store.save(id, { flight, samples: days.flatMap(([t, from, to]) => [sample(t, from), sample(t + 14 * HOUR, to)]), events: days.flatMap(([t, from, to]) => [{ t, kind: 'wake', s: from }, { t: t + 14 * HOUR, kind: 'landed', s: to }]) });
+    };
+    /** What covers the small map, or what it covers. */
+    const alone = async (name) => {
+      const met = await page.evaluate(() => {
+        const box = (node) => node.getBoundingClientRect(), map = box(document.querySelector('#minimap')), over = document.elementFromPoint(map.x + map.width / 2, map.y + map.height / 2)?.id;
+        const others = [...document.querySelectorAll('nav button, #recentre, #moment, #news, #replay')].filter((node) => { const { left, right, top, bottom, width } = box(node); return width && left < map.right && right > map.left && top < map.bottom && bottom > map.top; });
+        return [...(map.width < 96 || over !== 'minimap' ? [`the small map is under ${over}, ${map.width} px wide`] : []), ...others.map((node) => `the small map meets « ${node.textContent} »`)];
+      });
+      for (const text of met) report(`${name}: ${text}`);
+    };
+    /** The big map is over everything, the buttons included. */
+    const covers = async (name) => { if (!await page.evaluate(() => { const { x, y, width, height } = document.querySelector('nav #vision').getBoundingClientRect(); return width && document.elementFromPoint(x + width / 2, y + height / 2)?.closest('dialog.map'); })) report(`${name}: the button of the view is not under the map`); };
+    const escape = async () => { // the browser's own way out of a dialog
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog.map').open && document.activeElement.id === 'minimap', null, { polling: 50, timeout: 30_000 }).catch(() => report('Escape does not close the map, or the focus is not back on the small one'));
+    };
+    const size = (width, height) => page.setViewportSize({ width, height });
+    /** A finger that starts on the small map leaves the view as it is. One on the picture turns it: « Recentrer » comes, clear of the map, and the map does not move. */
+    const steer = async (name) => {
+      const touch = await fingers(page), look = () => page.evaluate(() => { const { x, y, right, width } = document.querySelector('#minimap').getBoundingClientRect(), back = document.querySelector('#recentre'), box = back.getBoundingClientRect(); return { map: { x, y, right, width }, open: document.querySelector('dialog.map').open, turned: back.checkVisibility(), back: { x: box.x, y: box.y } }; });
+      const before = await look(), x = before.map.x + before.map.width / 2, y = before.map.y + before.map.width / 2;
+      await touch('touchStart', x, y); for (const k of [40, 90, 140]) await touch('touchMove', x + k, y + k / 4); await touch('touchEnd');
+      await page.waitForTimeout(3000);
+      const slid = await look();
+      if (slid.turned || slid.open) report(`${name}: a drag from the small map ${slid.open ? 'opened it' : 'turned the view'}`);
+      await drag(touch, 110, 20); await page.waitForTimeout(3000);
+      const after = await look();
+      console.log(`${name}: the small map ends at ${after.map.right} px, « Recentrer » starts at ${after.back.x} px, ${after.back.y} px down`);
+      if (!after.turned || after.back.x - after.map.right < 8) report(`${name}: « Recentrer » does not show, or touches the small map`);
+      if (after.map.y !== before.map.y) report(`${name}: the small map moved from ${before.map.y} to ${after.map.y} px when « Recentrer » came`);
+    };
+    await takeOff(); await past(1);
+    await click('#vision');
+    await fly(1, 131_000);
+    await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
+    await click('#minimap');
+    await picture('suivre', 'deck', 'Montélimar, dans \\d', 500); await covers('suivre');
+    const [deck, map] = await page.evaluate(() => ['.band', '.map'].map((from) => ['.over', '.commune'].map((name) => document.querySelector(`${from} ${name}`).textContent).join(' ')));
+    if (deck !== map) report(`the deck says « ${deck} », and the map « ${map} »`);
+    await click('.map .turn');
+    await picture('ligne', 'deck', 'Suivre', 500);
+    await escape();
+    await size(844, 390);
+    await picture('paysage-couche', 'deck', 'Tableau de vol', 4000); await alone('paysage-couche');
+    await click('#minimap');
+    await picture('suivre-couche', 'deck', 'Montélimar, dans \\d', 1500); await covers('suivre-couche');
+    await click('.map .turn');
+    await picture('ligne-couche', 'deck', 'Suivre', 500);
+    await escape();
+    await size(360, 640);
+    /** Where the small map is, once the page has nothing to say above it: a slow machine makes it say that the network is gone, and that strip pushes the map down. */
+    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news[hidden]', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
+    const worn = options.rendu === 'poly' ? 1 : 0;
+    /** By the card, where the settings are, and back over the landscape. */
+    const wear = async (choice) => { await click('#vision'); await openSettings(); await reopened(choice); await closeSheet(); await click('#vision'); };
+    await wear(1 - worn); // the engine opens again, and she flies on
+    await fly(1, 296_500);
+    await picture('autre-rendu', 'deck', 'Manosque[^]*Tableau de vol'); await alone('autre-rendu');
+    const stands = await spot();
+    console.log(`autre-rendu: the small map was at ${stood}, and is at ${stands}`);
+    if (stands !== stood) report('the small map moved when the look changed');
+    await wear(worn);
+    await page.waitForTimeout(6000); await ready(page);
+    await picture('paysage-petit', 'deck', 'Tableau de vol'); await alone('paysage-petit');
+    const door = await page.context().newCDPSession(page), notch = (top) => door.send('Emulation.setSafeAreaInsetsOverride', { insets: { top } });
+    await notch(47);
+    await steer('tournee-encoche');
+    await picture('tournee-encoche', 'deck', 'Tableau de vol'); await alone('tournee-encoche');
+    await click('#recentre'); await notch(0);
+    await click('#minimap');
+    await picture('suivre-virage', 'deck', 'Manosque, dans \\d', 500);
+    await escape();
+    await click('#vision');
+    await click('#logbook');
+    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await click('dialog[open] .entry'); // the last line, at kilometre 131: she is far ahead of it by now
+    await page.waitForTimeout(4000); await ready(page);
+    await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
+    await click('#minimap');
+    await picture('rejeu-suivre', 'deck', 'Montélimar, dans \\d', 500);
+    await escape();
+    await click('#replay button');
+    const { id, flight } = await store.bee(1), t = clock.t, s = game.line.length;
+    await store.save(id, { flight: { ...flight, phase: 'arrived', s, t: t + HOUR }, samples: [[t, s - 25_000], [t + HOUR, s]].map(([t, s]) => ({ t, s, speed: 25, weather: CALM })), events: [{ t, kind: 'wake', s: s - 25_000 }, { t: t + HOUR, kind: 'arrived', s }] }); // a last stage of one hour
+    await goTo(t + 2 * HOUR);
+    await click('#logbook');
+    await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /Elle arrive/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 60_000 });
+    await page.waitForTimeout(4000); await ready(page);
+    await click('#minimap');
+    await picture('arrivee-rejouee', 'arrived', 'Valensole[^]*Elle est à Valensole', 500);
+    await escape();
+    await checkShaders(page, 'carte');
+    await page.context().close();
+    page = await open('bureau');
+    await takeOff(); await past(2);
+    await click('#vision');
+    await fly(2, 236_000);
+    await picture('paysage-bureau', 'deck', 'Tableau de vol'); await alone('paysage-bureau');
+    await click('#minimap');
+    await picture('suivre-bureau', 'deck', 'Mallemort, dans \\d', 500);
+    await click('.map .turn');
+    await picture('ligne-bureau', 'deck', 'Suivre', 500);
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;
     /** Has the page read the state of the server. */
@@ -432,15 +836,13 @@ if (options['perte-gpu']) {
       const answer = page.waitForResponse(/api\/state/, { timeout: 60_000 }).then(() => { come = true; });
       while (!come) { await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await Promise.race([answer, page.waitForTimeout(1000)]); }
     };
-    /** A finger of the phone, from the browser's own door: `type` is touchStart, touchMove, touchEnd or touchCancel. */
-    const fingers = async (page) => { const door = await page.context().newCDPSession(page); return (type, x, y) => door.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x, y, id: 1 }] }); };
     const said = (page, text) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout: 180_000 }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });
     await birth('Miellette');
     await page.waitForSelector('.number');
     await click('.birth .go:last-of-type');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
-    const { id, flight } = store.bee(1);
-    store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
+    const { id, flight } = await store.bee(1);
+    await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
     await read();
     await picture('refusee', 'arrived', 'Dehors, 5 °C\\. Elle attend une éclaircie', 8000);
     await click('#moment button');
@@ -458,6 +860,7 @@ if (options['perte-gpu']) {
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 610);
     await page.waitForTimeout(8000);
     await picture('vol', 'arrived', 'Rentrer');
+    if (await page.evaluate(() => document.querySelector('#recentre').checkVisibility())) report('the way back to the usual view shows in the free flight, where the finger flies her');
     await touch('touchEnd');
     await read(); // the page goes on reading the state while she flies
     await page.evaluate(() => document.querySelector('#free .home').click());
@@ -465,6 +868,7 @@ if (options['perte-gpu']) {
     console.log(`plateau: ${asked.length} request(s) reached the server during the flight: ${[...new Set(asked.map((line) => line.replace(/\d+_\d+/, '…')))].join(', ')}`);
     if (asked.some((line) => !line.startsWith('GET ')) || !asked.length) report(`the free flight was sent something, or nothing was seen: ${asked.join(', ')}`);
     await picture('retour', 'arrived', 'Faire partir une sœur[^]*Plateau', 2000);
+    await rowFits('plateau, the four buttons');
     const focus = await page.evaluate(() => document.activeElement.id);
     if (focus !== 'plateau') report(`after the flight the focus is on ${focus || 'nothing'}, not on plateau`);
     clock.t += 9 * HOUR; await read(); // the night, and she comes out all the same
@@ -598,6 +1002,21 @@ if (options['perte-gpu']) {
     await page?.context().close();
   }
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
+} else if (options.rendu === 'paires') {
+  const pictures = [];
+  for (const [name, depart] of Object.entries(PAIRS)) for (const rendu of ['poly', 'texture']) {
+    const page = await open('telephone', { depart, rendu }, 'ciels', true);
+    await page.addStyleTag({ content: '#skies { display: none }' });
+    const picture = (await page.screenshot({ path: `${folder}rendu-${name}-${rendu}.png`, timeout: 120_000 })).toString('base64');
+    if (await colours(page, picture) < 8) report(`rendu-${name}-${rendu}: the picture is empty`);
+    await checkShaders(page, `rendu-${name}-${rendu}`);
+    console.log(`rendu-${name}-${rendu}`);
+    pictures.push(picture);
+    await page.context().close();
+  }
+  const sheet = await browser.newPage();
+  await contactSheet(sheet, pictures, 4, 'rendu');
+  await sheet.close();
 } else if (options.page === 'ciels') {
   const page = await open('telephone'), pictures = [], buttons = page.locator('#skies button'), names = await buttons.allInnerTexts();
   for (const [i, name] of names.entries()) {
@@ -613,17 +1032,30 @@ if (options['perte-gpu']) {
   const small = await page.evaluate(() => [...document.querySelectorAll('#skies button')].map((node) => node.getBoundingClientRect()).filter(({ width, height }) => Math.min(width, height) < 44).length);
   if (small) report(`ciels: ${small} button(s) under 44 px`);
   await checkShaders(page, 'ciels'); // rain, snow and lamps are compiled before the first picture
-  const sheet = await page.evaluate(async (pictures) => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 5 * 390, height: 2 * 844 }), context = canvas.getContext('2d');
-    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % 5) * 390, Math.floor(i / 5) * 844, 390, 844); }
-    return canvas.toDataURL('image/png').split(',')[1];
-  }, pictures);
-  writeFileSync(`${folder}ciels.png`, Buffer.from(sheet, 'base64'));
+  await contactSheet(page, pictures, 5, 'ciels');
   await page.context().close();
   const village = await open('telephone', { depart: 5880 }); // the windows of the night, from close by
   await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
   await village.waitForTimeout(4000);
   await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
+} else if (bench) {
+  const POSES = { croisiere: {}, 'aile-haut': { seconds: 2.025 }, 'aile-bas': { seconds: 2.075 }, virage: { roll: 0.5 }, 'virage-droite': { roll: -0.5 }, surplace: { rest: 'arrived' }, cafe: { rest: 'coffee', seconds: 0 }, 'cafe-bu': { rest: 'coffee', seconds: 9 }, sommeil: { rest: 'sleep' } };
+  const catalogue = JSON.parse(readFileSync(path('../referentiel/accessoires.json'), 'utf8')).filter((item) => item.model), poses = options.pose ?? ['croisiere'], to = path(`../fabrique/bruts/accessoires/${options.vers}/`);
+  const outfits = options.tenue ? { tenues: options.tenue.map((text) => text.split('+').filter(Boolean)) } : Object.groupBy(catalogue.map((item) => [item.id]), ([id]) => catalogue.find((item) => item.id === id).anchor);
+  mkdirSync(to, { recursive: true });
+  const page = await (await browser.newContext()).newPage();
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) report(m.text()); });
+  page.on('pageerror', (e) => report(e.stack ?? e.message));
+  await page.goto(new URL('tenues.html?moteur=webgl', site).href);
+  await page.waitForFunction(() => globalThis.sheet, null, { timeout: 180_000 });
+  for (const [name, list] of Object.entries(outfits)) {
+    const rows = list.flatMap((items) => poses.map((pose) => ({ label: [items.map((id) => id.replace('acc-', '')).join(' + '), ...(poses.length > 1 ? [pose] : [])].join(' · '), items, ...POSES[pose] })));
+    for (let i = 0; i < rows.length; i += 6) { // six rows: what a phone can still read
+      const file = `${to}${[name, ...(options.tenue || poses.length === 1 ? [] : [poses.join('-')]), ...(options.pres ? ['pres'] : []), ...(rows.length > 6 ? [i / 6 + 1] : [])].join('-')}.png`;
+      writeFileSync(file, Buffer.from(await page.evaluate(([rows, close, angles]) => globalThis.sheet(rows, angles && angles.length < 4 ? 480 : 320, close, angles), [rows.slice(i, i + 6), options.pres, options.angle]), 'base64'));
+      console.log(file);
+    }
+  }
 } else if (options.page === 'demo') {
   for (const screen of Object.keys(SCREENS)) {
     const page = await open(screen), text = () => page.locator('body').innerText();

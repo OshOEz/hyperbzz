@@ -92,3 +92,16 @@ test('the weight of all the lines together', t => {
   const bytes = ['carreaux', 'lointain'].flatMap(folder => readdirSync(join(DATA, folder)).map(file => statSync(join(DATA, folder, file)).size)).reduce((a, b) => a + b);
   t.diagnostic(`${(bytes / 1e6).toFixed(1)} MB of tiles for ${lines.length} lines: ${lines.join(', ')}`);
 });
+
+test('the contour lines of the map are light, around the line and nowhere else', () => {
+  const line = read<Line>('lignes/lyon-valensole/ligne.json'); // the only line with a map
+  const raw = text('lignes/lyon-valensole/relief.json'), reach = 48_000 + 16_000 * Math.SQRT2; // the far squares go no further
+  assert.ok(Buffer.byteLength(raw) < 60_000, `${Buffer.byteLength(raw)} bytes`);
+  for (const [level, ...steps] of JSON.parse(raw) as number[][]) {
+    assert.ok(level >= 200 && level <= 2400 && steps.length >= 4 && steps.length % 2 === 0, String(level));
+    for (let i = 0, x = 0, y = 0; i < steps.length; i += 2) {
+      x += steps[i] * 100; y += steps[i + 1] * 100;
+      assert.ok(line.points.some(p => Math.hypot(p.x - x, p.y - y) < reach), `${x}, ${y}`);
+    }
+  }
+});

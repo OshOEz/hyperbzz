@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import catalogue from '../referentiel/accessoires.json' with { type: 'json' };
 import type { Accessory, Find, Glimmer, LogLine, StageSheet, State } from '../commun/api.ts';
@@ -13,11 +10,9 @@ import { DAY, HOUR, MINUTE, sunTimes } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { createAdmin } from './admin.ts';
 import { createHttp } from './http.ts';
-import { DatabaseSync, VERSIONS, openStore } from './store.ts';
+import { freshDatabase } from './database.fake.ts';
+import { openStore } from './store.ts';
 import { createWorld } from './world.ts';
-
-const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-find-'));
-after(() => rmSync(folder, { recursive: true }));
 
 const PEPPER = 'a pepper for the tests, long enough', KEY = 'a key for the tests, long enough', MORNING = Date.parse('2026-06-21T07:52Z');
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
@@ -28,11 +23,11 @@ const PILOTS = catalogue.filter(x => x.model && !x.given).map(x => x.id);
 
 type Reply<T> = { status: number; body: T; cookie: string };
 /** `chance`: what the next draws of the server give, 0.5 for an object. `slow`: the instant when the weather answers. */
-async function setup({ t = MORNING, file = ':memory:', on = spots } = {}) {
-  const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.5 }, slow = { until: 0 }, store = openStore(file);
+async function setup({ t = MORNING, on = spots } = {}) {
+  const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.5 }, slow = { until: 0 }, store = await openStore(await freshDatabase());
   const source = async (cell: string) => (clock.t = Math.max(clock.t, slow.until), { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
-  const world = createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], spots: on, accessories: catalogue as Accessory[] });
-  const admin = createAdmin({ key: KEY, now, store, world, line, copies: folder, build: null });
+  const world = await createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], spots: on, accessories: catalogue as Accessory[] });
+  const admin = createAdmin({ key: KEY, now, store, world, line, build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -63,9 +58,9 @@ async function flying(options = {}) {
   game.clock.t += MINUTE;
   return { ...game, other, glimmer: (await game.presence()).glimmer! };
 }
-const energy = (store: Awaited<ReturnType<typeof setup>>['store'], value?: number) => {
-  const { id, flight } = store.bee(1);
-  if (value !== undefined) store.save(id, { flight: { ...flight, energy: value }, samples: [], events: [] });
+const energy = async (store: Awaited<ReturnType<typeof setup>>['store'], value?: number) => {
+  const { id, flight } = await store.bee(1);
+  if (value !== undefined) await store.save(id, { flight: { ...flight, energy: value }, samples: [], events: [] });
   return flight.energy;
 };
 
@@ -80,6 +75,21 @@ test('a late request still wins, once', async () => {
   assert.deepEqual(await touch(id), { ...given, status: 409 });
   assert.equal((await trunk()).filter(i => i === item).length, 1);
 });
+test('three touches at once: one is given, the others are told so, and she eats once', async () => {
+  const { clock, touch, trunk, store, glimmer: { id, item, passesAt } } = await flying();
+  clock.set(passesAt); await energy(store, 50);
+  const answers = await Promise.all([touch(id), touch(id), touch(id)]);
+  assert.deepEqual(answers.map(({ status }) => status).sort(), [200, 409, 409]);
+  assert.deepEqual([answers[1].body, answers[2].body], [answers[0].body, answers[0].body]);
+  assert.deepEqual([await trunk(), await energy(store)], [[item], 60]);
+});
+test('signals at once from two windows: one draw, and the same object for all', async () => {
+  const { clock, wake, presence, store } = await setup();
+  await wake(); clock.t += MINUTE;
+  const glimmers = await Promise.all(Array.from({ length: 5 }, () => presence()));
+  assert.equal(new Set(glimmers.map(({ glimmer }) => glimmer?.id)).size, 1);
+  assert.deepEqual([(await store.encounters(1)).length, (await store.bee(1)).draws.today], [1, 1]);
+});
 test('a touch counts from when it was asked, however long the weather takes', async () => {
   const { clock, slow, wake, presence, touch } = await setup();
   await wake();
@@ -92,7 +102,7 @@ test('a touch counts from when it was asked, however long the weather takes', as
 test('no draw while she rests', async () => {
   const { presence, store, clock, wake } = await setup();
   assert.equal((await presence()).glimmer, null);
-  assert.deepEqual(store.bee(1).draws, FRESH); // nor is it spent
+  assert.deepEqual((await store.bee(1)).draws, FRESH); // nor is it spent
   await wake(); clock.t += MINUTE;
   assert.notEqual((await presence()).glimmer, null);
   clock.t = Date.parse('2026-06-21T22:00Z');
@@ -100,6 +110,7 @@ test('no draw while she rests', async () => {
 });
 test('never the same object twice, then nothing left', { timeout: 60_000 }, async () => {
   const game = await setup(), found: string[] = [];
+  game.store.saveWeather = async () => {}; // read thousands of times in this month, and never asked back: half of the time of the test
   for (const until = MORNING + 30 * DAY; game.clock.t < until;) {
     const { flight: { phase, s }, sunrise } = await game.state();
     if (phase === 'arrived') await game.sister();
@@ -190,12 +201,12 @@ test('no answer and no line of the log carries a number, its hash or an address'
 });
 test('taking an object gives 10 of energy, 100 at most, once', async () => {
   const { clock, touch, store, glimmer: { id, passesAt } } = await flying();
-  clock.set(passesAt); energy(store, 85);
-  await touch(id); assert.equal(energy(store), 95);
-  await touch(id); assert.equal(energy(store), 95);
+  clock.set(passesAt); await energy(store, 85);
+  await touch(id); assert.equal(await energy(store), 95);
+  await touch(id); assert.equal(await energy(store), 95);
   const full = await flying();
-  full.clock.set(full.glimmer.passesAt); energy(full.store, 95); await full.touch(full.glimmer.id);
-  assert.equal(energy(full.store), 100);
+  full.clock.set(full.glimmer.passesAt); await energy(full.store, 95); await full.touch(full.glimmer.id);
+  assert.equal(await energy(full.store), 100);
 });
 test('the stamp says where and when, and the trunk keeps it', async () => {
   const { clock, touch, get, glimmer: { id, item, passesAt, spot } } = await flying();
@@ -222,17 +233,17 @@ test('an ambush is kept and never shown', async () => {
   const { clock, chance, presence, store, glimmer } = await flying();
   chance.is = 0.1; clock.t = glimmer.passesAt + 31 * MINUTE;
   assert.deepEqual(await presence(), { glimmer: null });
-  assert.deepEqual([store.bee(1).draws.empty, store.encounters(1).map(e => e.kind)], [1, ['object', 'ambush']]);
+  assert.deepEqual([(await store.bee(1)).draws.empty, (await store.encounters(1)).map(e => e.kind)], [1, ['object', 'ambush']]);
 });
 test('with no spot ahead nothing appears, and the first object is not lost', async () => {
   const { store, glimmer } = await flying({ on: [] });
-  const { lastDraw, today, empty } = store.bee(1).draws;
-  assert.deepEqual([glimmer, lastDraw, today, empty, store.encounters(1)], [null, null, 0, 1, []]);
+  const { lastDraw, today, empty } = (await store.bee(1)).draws;
+  assert.deepEqual([glimmer, lastDraw, today, empty, await store.encounters(1)], [null, null, 0, 1, []]);
 });
 test('what waited on a stage that is over waits no more, even further on her way', async () => {
   const { clock, chance, wake, state, presence, touch, store } = await setup({ t: Date.parse('2026-06-21T14:00Z') });
   await wake(); clock.t += MINUTE;
-  store.saveDraws(1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'object', item: PILOTS[0], spot: 'tree-400' }); // where the wind of that hour would have taken her before night
+  await store.saveDraws(1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'object', item: PILOTS[0], spot: 'tree-400' }); // where the wind of that hour would have taken her before night
   const { id } = (await presence()).glimmer!;
   clock.t = Date.parse('2026-06-22T06:00Z'); await wake(); clock.t += MINUTE; chance.is = 0.9;
   const { phase, stage, s } = (await state()).flight;
@@ -251,9 +262,9 @@ test('three objects a day for the hive: a sister does not start again', async ()
   const { clock, touch, wake, sister, state, store, glimmer } = await flying();
   clock.set(glimmer.passesAt); await touch(glimmer.id);
   while ((await state()).flight.phase !== 'arrived') { clock.t += HOUR; await wake(); }
-  const { day, today } = store.bee(1).draws;
+  const { day, today } = (await store.bee(1)).draws;
   await sister();
-  assert.deepEqual(store.bee(1).draws, { ...FRESH, day, today });
+  assert.deepEqual((await store.bee(1)).draws, { ...FRESH, day, today });
   assert.equal(today, 1);
 });
 test('an object found by one bee stays with the hive when her sister leaves', async () => {
@@ -262,26 +273,6 @@ test('an object found by one bee stays with the hive when her sister leaves', as
   while ((await state()).flight.phase !== 'arrived') { clock.t += HOUR; await wake(); }
   await sister();
   assert.deepEqual(await trunk(), [glimmer.item]);
-});
-
-test('the file of the server before this one is brought up to date, with a copy, and keeps everything', async () => {
-  const file = join(folder, 'before.sqlite'), before = new DatabaseSync(file), log = mock.method(console, 'log', () => {}), sheet = { title: { stage: 1, from: 'Lyon', to: 'Vienne' }, finds: [], moments: [] };
-  before.exec(`${VERSIONS.slice(0, 3).join(';')}; PRAGMA user_version = 3`); // as the server in place left it
-  before.exec("INSERT INTO hive VALUES (1, 'hash', 'Miellette'), (2, 'other', 'Autre'); INSERT INTO bee VALUES (1, 1, 1, 1, 'arrived', 232000, 5, 1, 1, NULL, 100, 6), (2, 1, 2, 1, 'resting', 0, 7, 0, NULL, NULL, 100, NULL), (3, 2, 1, 1, 'flying', 900, 9, 1, 8, NULL, 100, NULL)");
-  before.prepare('INSERT INTO sample VALUES (1, 1, 0, 25, ?)').run(JSON.stringify(CALM));
-  before.prepare('INSERT INTO stage VALUES (1, 1, ?)').run(JSON.stringify(sheet));
-  before.close();
-  const store = openStore(file);
-  log.mock.restore();
-  assert.ok(existsSync(join(folder, 'sauvegardes', `hyperbzz-avant-migration-3-vers-${VERSIONS.length}.sqlite`)));
-  const { id, sister, flight, outfit, draws } = store.bee(store.hiveOf('hash')!);
-  assert.deepEqual([id, sister, flight.t, outfit, draws, store.finds(1)], [2, 2, 7, [], FRESH, []]);
-  assert.deepEqual(store.arrived(1), { id: 1, sister: 1, outAt: 6 }); // the first way out of the hive
-  assert.deepEqual([store.sheet(1, 1), store.samples(1).length, store.bee(2).flight.s], [sheet, 1, 900]);
-  store.close();
-  const raw = new DatabaseSync(file);
-  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: VERSIONS.length });
-  raw.close();
 });
 
 test('whatever can be found may lie anywhere on the line', () => {

@@ -8,6 +8,7 @@
   --labels: "Sofia Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; /* labels and figures */
   --places: "Gentium Book Plus", Palatino, Georgia, serif; /* places, in italics as mapmakers do */
   --line: 1.5px solid var(--ink);
+  --row: 2.75rem; /* the height of the buttons, at the bottom of both views */
   --left: calc(1.4rem + env(safe-area-inset-left)); --right: calc(1.4rem + env(safe-area-inset-right)); --bottom: calc(0.5rem + env(safe-area-inset-bottom));
 }
 
@@ -35,11 +36,12 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 /* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
 body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
 body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
+body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
 body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-[data-view=vision] :is(.band, .sheet), [data-view=tunnel] nav a { display: none; }
+[data-view=vision] :is(.band, .sheet) { display: none; }
 
 /* A value: a touch says where it comes from. */
 .value { min-width: 2.75rem; min-height: 2.75rem; margin: 0; padding: 0; border: 0; background: none; text-align: left; font-variant-numeric: tabular-nums; }
@@ -62,19 +64,19 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 
 .sheet { display: grid; grid-template-columns: minmax(46%, auto) 1fr; column-gap: 0.6rem; margin-top: auto; padding: 0.4rem var(--right) var(--bottom) var(--left); border-top: var(--line);
   background: linear-gradient(90deg, transparent 33%, #2b1d4a12 33.3%, transparent 36%, transparent 66%, #2b1d4a12 66.3%, transparent 69%), var(--paper) url("./ui/contours.svg") center / cover; } /* folded in three */
+.sheet:not(.panel) { padding-bottom: calc(var(--bottom) + var(--row)); } /* the row of the buttons */
 .sheet .value { display: flex; align-items: center; gap: 0.5rem; }
 .sheet :is(.rest, .energy) { grid-column: 1 / -1; }
 .sheet .rest { min-height: 3.25rem; gap: 0.75rem; }
-.sheet .marker { flex: none; width: 3.25rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; }
-.sheet .marker .cap-of { fill: var(--honey); }
-.sheet .marker text { fill: var(--ink); stroke: none; font: 500 16px var(--labels); text-anchor: middle; }
-.sheet .marker .big { font: 700 29px var(--labels); }
+:is(.sheet, .map) .marker { flex: none; width: 3.25rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; }
+:is(.sheet, .map) .marker .cap-of { fill: var(--honey); }
+:is(.sheet, .map) .marker text { fill: var(--ink); stroke: none; font: 500 16px var(--labels); text-anchor: middle; }
+:is(.sheet, .map) .marker .big { font: 700 29px var(--labels); }
 .sheet .icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon .white { fill: #fff; }
 .icon .honey { fill: var(--honey); }
 .gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
 .gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
-:is(.sheet, nav) a { justify-self: start; display: flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 
 /* The edge of the map: a graduated frame, with the coordinates in its margin. */
 .margin { position: fixed; z-index: -1; top: 0; bottom: 0; display: grid; place-items: center; box-sizing: border-box; width: 0.95rem; margin: 0; border: 0 solid var(--ink); background: linear-gradient(var(--paper) 0 0) 0 / calc(100% - 4px) no-repeat, repeating-linear-gradient(var(--ink) 0 2rem, var(--paper) 2rem 4rem); }
@@ -84,16 +86,55 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .margin.east { right: 0; border-left-width: 1.5px; background-position: 100%, 0; }
 
 /* The buttons, in both views. */
-nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; }
+nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; white-space: nowrap; }
 nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
-nav a { position: absolute; right: 0; bottom: calc(100% + 0.5rem); padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); white-space: nowrap; } /* on paper, whatever the landscape behind */
-[data-view=tunnel] nav button { padding: 0 0.55rem; } /* up to four of them, beside the weather link */
-nav #vision { background: var(--honey); }
-nav #tube { display: flex; align-items: center; gap: 0.5rem; }
-nav #tube i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
-nav #tube i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
-nav #tube[aria-checked=true] i { background: var(--honey); }
-nav #tube[aria-checked=true] i::after { left: auto; right: 0.15rem; }
+[data-view=tunnel] nav { left: var(--left); justify-content: flex-end; }
+nav #credits { margin-right: auto; padding: 0; text-align: left; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } /* at the bottom left of the card, quieter than the others */
+nav #vision { display: grid; place-items: center; background: var(--honey); }
+nav #vision span { grid-area: 1 / 1; }
+[data-view=tunnel] #vision span + span, [data-view=vision] #vision span:first-child { visibility: hidden; }
+nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+#trunk svg { flex: none; width: 1.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#trunk .cloth { fill: var(--lavender); }
+#trunk .pocket { fill: var(--honey); }
+@media (max-width: 43.99rem), (max-height: 30rem) { /* a phone: closer to each other, and the bag alone, with its name for a screen reader */
+  nav { gap: 0.3rem; }
+  nav button { padding: 0 0.3rem; }
+  nav #trunk { width: 2.75rem; padding: 0; }
+  #trunk span { display: none; }
+}
+@media (max-width: 22rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* the narrowest rows: its name takes two lines */
+/* A sixth button, the plateau: where the row is full it stands above it, with the credits, and what lies on the row rises. */
+@media (max-width: 25rem), (min-width: 44rem) and (max-height: 30rem) {
+  body[data-view=tunnel]:has(nav #plateau:not([hidden])) { --row: 5.8rem; }
+  nav:has(#plateau:not([hidden])) :is(#credits, #plateau) { position: absolute; bottom: 3.05rem; }
+  nav #plateau { right: 0; }
+  nav:has(#plateau:not([hidden])) #credits { left: 0; }
+}
+:is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
+.gear svg { display: block; width: 100%; fill: var(--lavender); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.gear circle { fill: var(--paper); }
+[role=switch] { display: flex; align-items: center; gap: 0.5rem; }
+[role=switch] i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
+[role=switch] i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
+[role=switch][aria-checked=true] i { background: var(--honey); }
+[role=switch][aria-checked=true] i::after { left: auto; right: 0.15rem; }
+
+/* The way back to the usual view (main.ts), at the top right. On a phone it comes under the strips that the page has there, and moves nothing. */
+#recentre { position: fixed; z-index: 1; top: calc(0.5rem + env(safe-area-inset-top)); right: var(--right); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
+#recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
+
+/* What the page has to say about itself (ui/notice.ts): a strip on the card, and over the landscape a slip of paper above the buttons, under the bee. */
+#notice { position: relative; z-index: 1; box-sizing: border-box; padding: 0.5rem var(--right) 0.5rem var(--left); border-bottom: var(--line); color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.25 var(--labels); }
+#notice p { margin: 0; }
+#notice p + p { color: var(--ink-soft); font-size: 1rem; }
+#notice > div + div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+#notice button { min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+#notice button:first-child { background: var(--honey); }
+[data-view=tunnel]:not([data-free]) #notice:has(button + button) { display: none; } /* an offer waits for the landscape: on the card nothing stutters */
+:is([data-view=vision], [data-free]) #notice { position: fixed; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.4rem); max-width: 24rem; padding: 0.5rem 0.7rem; border: var(--line); border-radius: 4px; }
+[data-view=vision]:not([data-free]):has(#moment:not([hidden])) #notice { bottom: calc(var(--bottom) + 7.4rem); }
 
 /* A sheet over the game: the credits, the meaning of a value. */
 dialog.paper { box-sizing: border-box; width: min(30rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: var(--line); border-radius: 3px; background-image: url("./ui/contours.svg"); background-size: cover; }
@@ -104,6 +145,14 @@ dialog.paper h2 { margin: 0; font-size: 2rem; line-height: 1; }
 dialog.paper h3 { margin: 1.1rem 0 0; font-size: 1.25rem; }
 dialog.paper p { margin: 0.25rem 0 0; font-size: 1.125rem; line-height: 1.4; }
 dialog.paper button { flex: none; align-self: start; margin: 1.1rem; }
+
+/* The settings: the whole line of a choice is the finger's, and the one that holds is the colour of honey. */
+.settings fieldset { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; border: 0; }
+.settings legend { padding: 0 0 0.3rem; font-size: 1.25rem; font-weight: 700; }
+.settings label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.3rem 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-size: 1.125rem; }
+.settings label:has(:checked) { background: var(--honey); font-weight: 700; }
+.settings label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.settings input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); }
 
 /* The logbook and the sheet of a stage: one row for each instant, and a touch replays it. */
 dialog.paper ol { margin: 0.3rem 0 0; padding: 0; list-style: none; }
@@ -118,15 +167,49 @@ dialog.paper ol + button { margin: 0.5rem 0 0; }
 dialog.paper .towns { font: italic 700 1.375rem/1.15 var(--places); }
 dialog.paper dl { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; margin: 0.8rem 0 0; font-size: 1.125rem; line-height: 1.3; }
 dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
-dialog.paper div > a:last-child { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
-body[data-replay] > :not(canvas, #engine, #replay) { display: none !important; }
+body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.map) { display: none !important; }
 #replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
 #replay button { width: 100%; min-height: 3.25rem; border: var(--line); border-radius: 4px; background: var(--honey); font-size: 1.375rem; font-weight: 700; }
-#replay a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+
+/* The map of her journey (ui/map.ts): the small one in the top left corner of the landscape, under the news, and the one that guides, over the whole screen. */
+#minimap { position: relative; z-index: 1; flex: none; align-self: flex-start; box-sizing: border-box; width: 7rem; height: 7rem; margin: calc(0.7rem + env(safe-area-inset-top)) 0 0 var(--left); padding: 0; border: var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; cursor: pointer; }
+#news:not([hidden]) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
+[data-view=tunnel]:not([data-replay]) #minimap, body:is([data-game=none], [data-game=birth]) #minimap { display: none; }
+.chart { display: block; pointer-events: none; width: 100%; height: 100%; font: italic 700 16px var(--places); }
+#minimap .chart { font-size: 12px; }
+.chart path { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+.chart .fade { stroke: #fff; stroke-linecap: round; }
+.chart .relief { stroke: var(--contour); }
+.chart .behind { stroke: var(--lavender); stroke-width: 3; }
+.chart .edge { stroke-width: 8; }
+.chart .way { stroke: var(--honey); stroke-width: 5; }
+#minimap .edge { stroke-width: 6; }
+#minimap .way { stroke-width: 3.5; }
+.chart circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.chart .tonight { fill: var(--honey); }
+.chart text { fill: var(--ink); dominant-baseline: central; }
+.chart .name { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+.chart .stage { font: 700 13px var(--labels); text-anchor: middle; }
+.chart .north { fill: var(--honey); stroke-width: 1.2; }
+.chart .bee { fill: var(--honey); stroke-width: 2; }
+dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
+dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.map p { margin: 0; }
+.map .head { padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
+.map .commune { font: italic 700 1.625rem/1.1 var(--places); }
+.map .next { margin-top: 0.25rem; font-weight: 700; }
+.map .next:empty { display: none; }
+.map .foot { padding: 0.5rem var(--right) var(--bottom) var(--left); border-top: var(--line); font-size: 1.125rem; }
+.map .rest { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 0.75rem; }
+.map .marker { grid-row: 1 / 3; }
+.map .left { align-self: end; font-weight: 700; }
+.map .sun { margin: 0.4rem 0 0.5rem; }
+.map .row { display: flex; gap: 0.5rem; }
+.map button { flex: 1; min-height: 2.75rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 
 /* The page of the skies: ten buttons over one place. */
 #skies { position: fixed; z-index: 1; inset: auto 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.4rem; box-sizing: border-box; max-width: 40rem; padding: 0.5rem var(--right) var(--bottom) var(--left); }
@@ -136,11 +219,12 @@ body[data-replay] > :not(canvas, #engine, #replay) { display: none !important; }
 #skies button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
-body[data-free] > :not(canvas, #engine, #free, dialog) { display: none !important; }
+body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { display: none !important; }
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
 #free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
 #free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
 #free button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+@media (max-width: 43.99rem) { #free button { padding: 0 0.4rem; } } /* a phone: the way home, the gear and the three ways on one line */
 #free .home { background: var(--honey); }
 #free [role=group] { display: flex; margin-left: auto; }
 #free [role=group] button { border-radius: 0; }
@@ -150,12 +234,12 @@ body[data-free] > :not(canvas, #engine, #free, dialog) { display: none !importan
 #free > div:first-child > p { flex-basis: 100%; }
 #free p:empty, #free .keys { display: none; }
 @media (hover: hover) and (pointer: fine) { #free .keys { display: block; } }
-#free a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
 #free > div:has(~ .flown) { border-bottom: 0; }
 #free > .flown { padding-top: 0; border-bottom: 0; }
 #free > details { padding-top: 0; padding-bottom: 0; }
 #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
+body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bottom: var(--bottom); margin: 0; } /* the strip has the top */
 #stick { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #e6e1f166; }
 #stick i { position: absolute; inset: 0; margin: auto; width: 3rem; height: 3rem; box-sizing: border-box; border: var(--line); border-radius: 50%; background: var(--honey); }
 
@@ -177,12 +261,11 @@ body[data-free] > :not(canvas, #engine, #free, dialog) { display: none !importan
 /* The game: one screen for each thing to do, `data-game` on the body (pages/game.ts). The deck keeps its band and its frame, a panel takes the place of its sheet. */
 #news { position: relative; z-index: 1; margin: 0; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
 [data-view=vision] #news, body:is([data-game=none], [data-game=birth]) #news { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
-body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav a) { display: none; }
-body:is([data-game=none], [data-game=birth]) nav #logbook, [data-view=tunnel]:is([data-game=deck], [data-game=waiting], [data-game=arrived]) nav #credits { display: none; } /* the row holds the weather link and two buttons: the credits are one touch away, in the landscape */
+body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
 body:not([data-game=deck])[data-game] .margin { z-index: 2; } /* the sheet that holds it makes no layer any more */
-.panel { display: block; padding: 0.7rem var(--right) calc(var(--bottom) + 3.4rem) var(--left); max-height: calc(100dvh - 1rem); overflow: auto; overscroll-behavior: contain; }
+.panel { display: block; padding: 0.7rem var(--right) calc(var(--bottom) + var(--row) + 0.65rem) var(--left); max-height: calc(100dvh - 1rem); overflow: auto; overscroll-behavior: contain; }
 .panel.birth:not([hidden]) { display: block; } /* in the landscape too */
 body:not([data-game=waiting]) .bulletin, body:not([data-game=arrived]) .arrival { display: none; }
 .panel :is(h2, h3, p) { margin: 0; }
@@ -197,18 +280,11 @@ button[aria-busy=true] { opacity: 0.6; }
 #moment { position: relative; z-index: 1; align-self: center; margin: auto 0 0.7rem; }
 #moment:not([hidden]) ~ .sheet:not(.panel) { margin-top: 0; }
 body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
-[data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 6.9rem); }
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.35rem); margin: 0; }
+[data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 3.65rem); }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + var(--row) + 0.6rem); margin: 0; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment button { width: 100%; }
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + 7.2rem); }
-/* The row of the buttons takes the weather link, which was on the sheet. */
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; left: var(--left); }
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav a { position: static; display: flex; margin-right: auto; padding: 0; border: 0; background: none; }
-
-/* A fourth button in the row: the weather link stands on two lines, and the buttons closer, or they would cover it on a screen 360 px wide. */
-body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav { gap: 0.3rem; }
-body[data-view=tunnel]:has(nav #plateau:not([hidden])) nav button { padding: 0 0.3rem; }
-body[data-view=tunnel]:has(nav #plateau:not([hidden])) :is(nav, .sheet:not(.panel)) a { width: 6.3rem; white-space: normal; line-height: 1.1; }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + var(--row) + 4.45rem); }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; }
 
 .birth { margin-top: auto; }
 .birth label { display: block; margin-top: 0.6rem; font-weight: 700; }
@@ -245,7 +321,7 @@ body[data-view=tunnel]:has(nav #plateau:not([hidden])) :is(nav, .sheet:not(.pane
 /* The trunk: low, so that she is seen dressing above it. */
 dialog.trunk { margin: auto auto 0.5rem; max-height: 58dvh; }
 dialog.trunk::backdrop { background: none; }
-body:has(dialog.trunk[open]) .band { opacity: 0; } /* it would cut her hat */
+body:has(dialog.trunk[open]) :is(.band, #recentre, #minimap) { opacity: 0; } /* it would cut her hat */
 .trunk ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 dialog.trunk li { border: 0; line-height: 1.15; }
 dialog.trunk .item { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; column-gap: 0.5rem; width: 100%; height: 100%; min-height: 3.25rem; margin: 0; padding: 0.3rem 0.5rem; text-align: left; font-size: 1.0625rem; }
@@ -260,13 +336,20 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
 /* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
 @media (min-width: 44rem) {
   .band, .sheet, #demo div, #news, #replay { width: min(26rem, 40vw); border-right: var(--line); }
+  [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
-  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) :is(#moment, nav) { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
+  dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
+  .map .chart { grid-area: 1 / 2 / 3; border-left: var(--line); box-sizing: border-box; }
+  .map .foot { display: flex; flex-direction: column; border-top: 0; }
+  .map .row { margin-top: auto; }
+  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }
 /* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
 @media (min-width: 44rem) and (max-height: 30rem) {
-  .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; border-left: var(--line); }
-  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) :is(#moment, nav) { left: auto; right: var(--right); width: calc(44vw - var(--left) - var(--right)); }
+  .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
+  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
+  [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
+  [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
 }

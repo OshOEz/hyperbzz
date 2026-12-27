@@ -54,7 +54,7 @@ test('the stamp of a find opens the trunk in one touch', async () => {
   const { page, trunk, items } = setup();
   trunk.stamp(boots);
   assert.match(page.body.textContent, /Bottes de pluie.*Trouvé à Montélimar, le 3 mai, sous la pluie/s);
-  page.body.all('button').find(b => b.textContent === 'La Malle')!.click(); await settle();
+  page.body.all('button').find(b => b.textContent === 'Le Sac à dos')!.click(); await settle();
   assert.deepEqual([items().length, page.body.all('dialog').filter(d => d.open).length], [21, 1]);
 });
 test('one item for each anchor', () => {

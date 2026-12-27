@@ -184,7 +184,7 @@ La fiction, en trois phrases (Agent) :
 | 5 minutes | **La Visite** | Il ouvre le mode vision, touche le décor, ramasse un objet, combat une embuscade s'il en vient une | Du butin, un moment à lui |
 | Un jour | **L'Étape** | Le matin, il la réveille et pronostique. Le soir, il lit la feuille d'étape | Un rendez-vous réglé sur le soleil |
 | Un voyage | **L'O-BEE-SSÉE** | Des étapes, des embuscades, Valensole, la Reine | Un pot, une étiquette, une abeille de plus au Rucher |
-| Une année | **La Ruchée** | Des sœurs partent l'une après l'autre, de là où il se trouve | Une Malle qui se remplit, un Rucher qui se peuple |
+| Une année | **La Ruchée** | Des sœurs partent l'une après l'autre, de là où il se trouve | Un Sac à dos qui se remplit, un Rucher qui se peuple |
 
 ## 5. Le matin et le voyage
 
@@ -235,7 +235,7 @@ Coût : léger. Le serveur n'avance que les abeilles réveillées.
 
 ### 5.2 Trois jours d'absence
 
-- L'abeille reste où elle s'est posée. Rien ne se perd : ni position, ni butin, ni Malle.
+- L'abeille reste où elle s'est posée. Rien ne se perd : ni position, ni butin, ni Sac à dos.
 - Le carnet note « jour de repos ». Les amis la voient à l'arrêt.
 - Le voyage dure plus longtemps. C'est le seul coût. Un Lyon → Valensole fait en une journée par
   un joueur matinal peut en prendre quatre pour un joueur absent.
@@ -264,8 +264,11 @@ Aucun rappel n'annonce un combat ou un objet : ils n'apparaissent que devant le 
 ### 5.4 Le Bouton du moment (Agent)
 
 La vue tunnel (cadrage §6.3) montre l'abeille, la vitesse et les stats. Elle porte quatre boutons
-fixes : **Vision**, **Carnet**, **Carte**, **Malle**. Un cinquième, plus gros, propose toujours une
-seule chose à faire.
+fixes : **Vision**, **Carnet**, **Sac à dos** et **Paramètres**, un engrenage (sa place : choix de
+l'agent, 2026-12-27). La **Carte** s'ouvre depuis le paysage, par la petite carte. « Vision » et
+« Sac à dos » sont au même endroit dans les deux vues (OshOEz, 2026-12-27). Un cinquième bouton, plus
+gros, propose toujours une seule chose à faire. « Plateau » s'y ajoute quand le vol libre est ouvert,
+et le lien « Crédits » est en bas à gauche.
 
 | Situation | Le bouton propose |
 |---|---|
@@ -281,11 +284,13 @@ Coût : léger.
 
 | Geste | Où | Effet | Source |
 |---|---|---|---|
+| Glisser sur l'image | Mode vision ; vue tunnel : Agent | La vue tourne autour d'elle ; « Recentrer » la ramène | OshOEz, 2026-12-27 |
+| Deux doigts, molette, touches + et - | Mode vision, vol libre | La vue s'approche d'elle ou s'en éloigne ; « Recentrer » la ramène | OshOEz, 2026-12-27 ; bornes : Agent |
 | Geste rapide sur un arbre | Mode vision | Il plie et revient (damped spring) | E7 |
 | Appui maintenu, puis glisser | Mode vision | L'objet se soulève, suit le relief, se repose | E7 ; cadrage §4 : reste dans le navigateur |
 | Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |
 | Pause | Mode vision | La vue se fige en diorama, l'abeille continue, la vue la rattrape | Cadrage §6.3 |
-| Toucher un objet au bord du chemin | Mode vision | Il entre dans la Malle | OshOEz |
+| Toucher un objet au bord du chemin | Mode vision | Il entre dans le Sac à dos | OshOEz |
 | Toucher la commande « Tube » | Mode vision | Le tube se montre ou se cache : une paroi translucide et ses anneaux, qui ne cachent jamais le paysage | OshOEz ; caché par défaut, réglage gardé sur l'appareil : Agent |
 | Balayer sur son abeille | Vue tunnel | Une Figure : tonneau, vrille, looping. Facultatif | Agent |
 
@@ -342,8 +347,8 @@ Coût : moyen.
 
 ### 6.1 Le Tableau de vol
 
-Six valeurs, lisibles sans toucher. Un lien « Météo : Open-Meteo.com » les accompagne : la licence
-des données le demande (E4, section 10).
+Six valeurs, lisibles sans toucher. Sous elles, « Crédits » nomme la source de la météo et sa licence. Le lien
+« Météo : Open-Meteo.com » qui les accompagnait a été enlevé par OshOEz le 2026-12-27.
 
 | Valeur | Exemple | Source |
 |---|---|---|
@@ -511,7 +516,7 @@ Tout se calcule à la position de l'abeille, sans service en ligne (E4, section 
 | Nuit | Au-delà | Elle dort. Le décor est immobile (cadrage §6.3) | Cadrage §4 |
 
 - **Ce qui reste de la nuit** (Agent) : la feuille d'étape et ses cinq moments,
-  l'entraînement, la course au souffle avec un ami en ligne, la Malle. Pas d'embuscade : elle ne
+  l'entraînement, la course au souffle avec un ami en ligne, le Sac à dos. Pas d'embuscade : elle ne
   vole pas (section 8.3). Dans le décor : les fenêtres allumées, les lucioles (E7).
 - **Comment elle dort** (Agent) : assise, jambes devant, tête baissée, antennes tombantes. C'est la
   pose `sommeil` du squelette maison, la seule écrite ; ses yeux sont peints et ne se ferment pas.
@@ -751,7 +756,7 @@ côté » (OshOEz). Le détail est un choix de l'agent.
 2. **Où** : posé sur un vrai élément du tronçon, un toit, un arbre isolé, une berge. Il se signale
    par sa lueur (emissive + bloom).
 3. **Comment** : le bouton du moment signale « une lueur au bord du chemin ». En mode vision, le
-   joueur touche l'objet quand l'abeille passe à côté. Il entre dans la Malle, et rend 10 points
+   joueur touche l'objet quand l'abeille passe à côté. Il entre dans le Sac à dos, et rend 10 points
    d'énergie (section 8.3).
 4. **Combien** : trois par jour au plus (à régler). Le tout premier tirage d'une abeille donne
    toujours un objet.
@@ -796,7 +801,7 @@ du combat (Agent).
   Scarabée retire un point à chaque coup reçu. À régler après E9.
 - Aucune armure ne change la vitesse du voyage (Agent).
 
-### 9.4 La Malle à l'ouverture du jeu
+### 9.4 Le Sac à dos à l'ouverture du jeu
 
 - **Les 200 accessoires sont annoncés** dès l'ouverture, par leur silhouette (OshOEz).
 - **Au départ**, l'abeille reçoit les 20 accessoires du lot 1, validés par OshOEz.
@@ -817,7 +822,7 @@ par **un sceau à usage unique**.
 
 1. Le serveur officiel fabrique des sceaux : des codes à usage unique, tirés au hasard.
 2. La liste est remise à l'entreprise, qui les distribue par ses propres moyens.
-3. Le joueur saisit son sceau : la Livrée entre dans la Malle de sa ruchée. Le sceau est brûlé.
+3. Le joueur saisit son sceau : la Livrée entre dans le Sac à dos de sa ruchée. Le sceau est brûlé.
 4. Le serveur ne garde que « ce sceau a servi » et « cette ruchée a la Livrée », sans lien entre
    les deux (Agent).
 5. La liste des sceaux ne va jamais dans le dépôt.
@@ -856,7 +861,7 @@ Coût : lourd. Des commandes de vol au pouce, à éprouver sur téléphone avec 
 |---|---|
 | L'abeille arrivée reste à Valensole, dans la tenue de son arrivée | OshOEz |
 | Une sœur peut partir, de la commune où se trouve le joueur | OshOEz |
-| Le numéro secret garde la ruchée : les sœurs, la Malle, les pots. Cela remplace « un numéro secret vaut une seule abeille » (cadrage §6.4, choix de Claude) | OshOEz |
+| Le numéro secret garde la ruchée : les sœurs, le Sac à dos, les pots. Cela remplace « un numéro secret vaut une seule abeille » (cadrage §6.4, choix de Claude) | OshOEz |
 | Aucune règle ne limite les petits voyages : ni distance minimale, ni délai entre deux sœurs | OshOEz |
 | Une seule abeille de la ruchée voyage à la fois | Agent |
 | Le Rucher est commun : on y voit ses sœurs, celles de ses amis et les dernières arrivées | Cadrage §4 |
@@ -939,7 +944,7 @@ Petit essai jetable, sur deux téléphones, dont un iPhone :
 | Les boosts se gagnent en mini-jeu | OshOEz |
 | Il y en a trois : le Réveil d'avance, le Souffle, la Veilleuse | OshOEz (il a coché « les trois ») |
 | Le gagnant n'en choisit pas : il en reçoit un, tiré au hasard | OshOEz |
-| Une chance sur trois pour chacun. Le boost se garde dans la Malle jusqu'à ce qu'il serve ; un seul sert à la fois | Agent |
+| Une chance sur trois pour chacun. Le boost se garde dans le Sac à dos jusqu'à ce qu'il serve ; un seul sert à la fois | Agent |
 
 - **Un bouton pour accélérer** ne lui plaît pas pour l'instant ; il n'est pas écarté.
 - **Le paiement** reste une question ouverte : c'est la question 4 de la passation.
@@ -991,7 +996,7 @@ Un samedi de mai, 10 heures. Le joueur a reçu un lien.
 | Minute | Ce qui se passe |
 |---|---|
 | 0 | Le lien s'ouvre sur Valensole, violet, sous son vrai ciel. Des abeilles au Rucher. Un bouton : « Faire naître une abeille ». Aucune inscription |
-| 1 | L'athlète apparaît. La Malle s'ouvre : 20 accessoires, et 180 silhouettes à trouver. Trois touchers l'habillent |
+| 1 | L'athlète apparaît. Le Sac à dos s'ouvre : 20 accessoires, et 180 silhouettes à trouver. Trois touchers l'habillent |
 | 2 | Le pseudo : il tape « Miellette » |
 | 3 | La commune : « Où es-tu ? » Il tape trois lettres, ou touche « Me localiser » et choisit parmi cinq |
 | 4 | Le numéro secret s'affiche : « C'est ta seule clé. Perdue, ta ruchée est perdue. » Il le copie |
@@ -1035,7 +1040,7 @@ du cadrage.
 
 | Français | Anglais | Ce que c'est |
 |---|---|---|
-| La Ruchée | The Hive | Tout ce que garde un numéro secret : les sœurs, la Malle, les pots |
+| La Ruchée | The Hive | Tout ce que garde un numéro secret : les sœurs, le Sac à dos, les pots |
 | Les Sœurs | Sisters | Les abeilles successives d'une ruchée |
 | L'Envol | Take-off | Le premier départ d'une sœur |
 | Le Réveil | Wake-up | Le geste du matin qui la fait repartir |
@@ -1070,7 +1075,7 @@ du cadrage.
 | L'Entraînement | Training | Le combat toujours ouvert, au-dessus de Valensole |
 | Le Butin | Loot | Ce qu'on trouve en combat et au bord du chemin |
 | Le Tampon | Stamp | Le lieu et la date d'un objet trouvé |
-| La Malle | The Trunk | Les accessoires et les armures de la ruchée |
+| Le Sac à dos | The Backpack | Les accessoires et les armures de la ruchée |
 | La Panoplie | Panoply | Les pièces d'une armure |
 | La Livrée, le Sceau | Livery, Seal | Un pack aux couleurs d'une maison ; son code à usage unique |
 
@@ -1094,7 +1099,7 @@ du cadrage.
 |---|---|---|---|
 | Réveil, Bulletin, Tableau de vol, Bouton du moment | Serveur, moteur | Léger | OshOEz ; Agent |
 | Carnet qui se rejoue, Feuille d'étape, Cinq moments | Serveur, moteur | Moyen | OshOEz ; Agent |
-| Objets au bord du chemin, Malle, tampon | Serveur, moteur | Moyen | OshOEz |
+| Objets au bord du chemin, Sac à dos, tampon | Serveur, moteur | Moyen | OshOEz |
 | Les 175 accessoires à fabriquer | Meshy, code | Lourd | OshOEz (les 200 annoncés) |
 | Combat, premier lot : cercles, combos, embuscades | Moteur, serveur, E9 | Lourd | OshOEz |
 | Jauge d'énergie | Serveur, moteur | Léger ; les coups reçus sont comptés par le téléphone | OshOEz |

@@ -9,15 +9,18 @@
   "scripts": {
     "dev": "vite --config moteur/vite.config.ts",
     "build": "vite build --config moteur/vite.config.ts",
-    "test": "node --test --test-reporter=spec \"commun/**/*.test.ts\" \"serveur/**/*.test.ts\" \"moteur/**/*.test.ts\" outils/capture.test.mjs outils/deployer.test.mjs"
+    "test": "node --test --test-reporter=spec \"commun/**/*.test.ts\" \"serveur/**/*.test.ts\" \"moteur/**/*.test.ts\" outils/capture.test.mjs outils/deployer.test.mjs outils/deploiement.test.mjs"
   },
   "dependencies": {
-    "three": "0.188.0"
+    "pg": "8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.4.6",
     "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
     "@types/three": "0.188.0",
     "playwright-core": "1.64.1",
+    "three": "0.188.0",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }

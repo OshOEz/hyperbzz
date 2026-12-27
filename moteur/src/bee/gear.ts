@@ -42,10 +42,11 @@ export function addWings(rig: Rig): Mesh[] {
   });
 }
 
-/** 10 beats per second: six images per beat at 60 Hz, so no temporal aliasing. */
-export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }): void {
+/** 10 beats per second: six images per beat at 60 Hz, so no temporal aliasing. `room`: how far each hinge stands aside, ahead and up from its place, for what she wears. */
+export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }, [aside, ahead, up = 0]: number[]): void {
   for (const wing of wings) {
     const side: number = wing.userData.side, sweep = 0.45 + 0.7 * fold + flap * 0.6 * Math.sin(2 * Math.PI * 10 * t);
+    wing.position.set(side * aside, up, ahead);
     wing.rotation.set(0.25 * flap * Math.cos(2 * Math.PI * 10 * t), side * sweep, side * (0.12 - 0.75 * fold), 'YXZ');
   }
 }
@@ -54,13 +55,14 @@ export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: numb
 export type Anchor = keyof typeof settings.anchors;
 /** `middle`: a height where the depth is halfway through her body. `ray`: onto her surface. `tip`: the end of a limb, along an axis. From the centre of a bee one unit tall. */
 type Rule = { bone: string; middle?: number; ray?: { from: number[]; to: number[] }; tip?: { axis: number; way: number; side?: number }; rotation?: number[]; mirror?: boolean };
-type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[] };
+/** `wings`: how far this one pushes her wings aside, ahead and up, in heights of a bee. */
+type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
 const RULES: Record<string, Rule> = settings.anchors, MOUNTS: Record<string, Mounted> = settings.items, SIZE = 0.35; // of an anchor's unit, in heights of a bee
-const CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
+const NO_ROOM = [0, 0, 0], CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
 
 /** Finds the anchors by the rules of anchors.json, on the bee in her rest pose. In world axes. */
 function resolveAnchors(model: Object3D): Record<string, Vector3> {
-  model.updateWorldMatrix(true, true);
+  model.updateWorldMatrix(true, false); model.updateMatrixWorld(true); // the second alone tells a SkinnedMesh that it moved: without it every anchor is behind her by 7 % of her height
   const centre = model.getWorldPosition(new Vector3()).add(new Vector3(0, 0.5, 0)), ray = new Raycaster(), points: Vector3[] = [], place = ([x, y, z]: number[]) => new Vector3(x, y, z);
   model.traverse(o => { if (o instanceof SkinnedMesh) for (let i = 0; i < o.geometry.attributes.position.count; i++) points.push(o.localToWorld(o.getVertexPosition(i, new Vector3())).sub(centre)); });
   const cast = (from: number[], to: number[]): Vector3 | undefined => { ray.set(place(from).add(centre), place(to)); return ray.intersectObject(model)[0]?.point.sub(centre); };
@@ -116,7 +118,24 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
     hang(rig, bone as Role, anchor, rig.model.worldToLocal(places[name].clone()).toArray());
     return [name, anchor];
   })) as Record<Anchor, Group>;
-  const takeOff = (id: string) => { const mounts = worn.get(id)!; worn.delete(id); mounts.forEach(disposeItem); };
+  // Each antenna, in the axes of her head: its bone, where it grows, and which way it points.
+  const head = rig.bone('head'), ray = new Raycaster(), antennae = (['antennaL', 'antennaR'] as const).map(role => {
+    const bone = rig.bone(role), tip = head.worldToLocal(rig.model.localToWorld(new Vector3(...rig.info.ends[role]!)));
+    return { bone, root: bone.position.clone(), tip };
+  });
+  /** After each change, fits what is worn together. An antenna grows from the outside of what covers her head, as through a hole made for it; a board goes down by the thickness of the soles. */
+  function settle(): void {
+    const shoes = [...worn].find(([id, mounts]) => mounts.length && CATALOGUE.get(id)!.anchor === 'feet');
+    for (const [id, [mount]] of worn) if (mount && CATALOGUE.get(id)!.anchor === 'underfoot') mount.position.fromArray(MOUNTS[id].position).addScaledVector(mount.up.clone().applyQuaternion(mount.quaternion), shoes ? MOUNTS[shoes[0]].position[1] : 0);
+    anchors.head.updateWorldMatrix(true, true);
+    for (const { bone, root, tip } of antennae) {
+      const from = head.localToWorld(root.clone()), way = head.localToWorld(tip.clone()).sub(from).normalize();
+      ray.set(from.clone().addScaledVector(way, 2), way.clone().negate()); ray.far = 2;
+      const out = ray.intersectObject(anchors.head)[0];
+      bone.position.copy(out ? head.worldToLocal(out.point.addScaledVector(way, -0.015)) : root);
+    }
+  }
+  const takeOff = (id: string) => { const mounts = worn.get(id)!; worn.delete(id); mounts.forEach(disposeItem); settle(); };
   async function putOn(id: string): Promise<void> {
     const mounts: Object3D[] = [], { position, rotation, scale, centred = false } = MOUNTS[id], { anchor } = CATALOGUE.get(id)!;
     worn.set(id, mounts);
@@ -129,11 +148,18 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
       await prepare(pair[0][1]);
       if (worn.get(id) !== mounts) { disposeItem(item); return; } // taken off meanwhile
       for (const [name, mount] of pair) { anchors[name].add(mount); mounts.push(mount); }
+      settle();
     } catch (error) { console.warn(`${id} does not open`, error); } // shortcut: she goes without it until it is put on again, or the page opens again
   }
   let last: string[] = [];
   return {
     anchors,
+    /** The room that her wings leave to what she wears, for `beatWings`: what the widest item asks for clears the others too. */
+    get room(): number[] {
+      let most = NO_ROOM;
+      for (const [id, mounts] of worn) { const { wings } = MOUNTS[id]; if (mounts.length && wings && wings[0] > most[0]) most = wings; }
+      return most;
+    },
     /** `items`: ids of the catalogue. Those without a model stay in the trunk. */
     wear(items: string[]): void {
       if (items === last) return;

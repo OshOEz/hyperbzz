@@ -11,10 +11,10 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et la Malle) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et la Malle », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, et le jeu tourne en production avec Coolify. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et le Sac à dos) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et le Sac à dos », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
-| 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
+| 8. Mode bêta semi-réaliste | **Commencé le 2026-12-27**, à la demande d'OshOEz : une première version derrière un interrupteur, sur `feat/realiste`, renommée « Texture » le même jour et devenue le rendu par défaut, Poly restant dans « Paramètres » (« Les modes Texture et Poly », plus bas). Le reste vient toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
 
 L'état de chaque exploration et le lien vers son résultat sont dans le tableau de la section 8
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
@@ -178,9 +178,11 @@ part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent)
 ### Les deux vues et le tableau de vol
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
-carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, « Tube » y montre la paroi
-translucide et ses anneaux, « Crédits » ouvre les sources et les licences. Le lien « Météo : Open-Meteo.com » reste visible dans les
-deux vues, sur la carte ou au-dessus des boutons : la licence le veut à côté de tout affichage de météo, et le ciel en est un.
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube » y montre la paroi
+translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
+disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Sac à dos » est dans les deux vues. La
+mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
+lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
 |---|---|
@@ -203,24 +205,97 @@ Choix de l'agent, à corriger au besoin :
 - Gentium Book Plus n'est là qu'en italique gras (367 Ko) : son nom est réservé, donc on ne peut pas l'alléger sans le renommer ;
 - si le système demande moins d'animations, les anneaux ne défilent pas.
 
+**La rangée des boutons.** OshOEz, le 2026-12-27 : « il faut une cohérence entre la position du bouton vision et mode tableau de vol (malle aussi) », « Au lieu
+de malle on met un sac a dos (icone ou image) et on renomme ». De droite à gauche : le bouton de la vue, puis le sac, au même rectangle dans les deux vues ;
+puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, « Tube » sur le paysage. `node outils/capture.mjs --page rangee` lit les
+rectangles sur dix tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
+recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
+
+- le bouton de la vue a la largeur de « Tableau de vol » dans les deux vues ; sur un téléphone, le sac est une icône seule, avec son nom pour un lecteur d'écran ;
+- **un écart à « une seule rangée »** : jusqu'à 400 px de large, et sur un téléphone couché, « Plateau », une fois ouvert, monte d'une ligne avec « Crédits ». À
+  390 px il manque 8 px pour six boutons de 44 px. La rangée du bas ne bouge pas ;
+- sur un ordinateur, la rangée est en bas à droite de l'écran, sur l'image, et non plus sur la carte : c'est le prix du même endroit dans les deux vues ;
+- « Sac à dos » et l'accessoire « Sac à dos de randonnée » se rencontrent sur le tampon et dans le panneau du sac. Le code dit toujours `trunk`.
+
 À l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
 tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
 (`department.<code>`), et un test le vérifie.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
 
+### Tourner autour d'elle
+
+Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en haut à droite, la ramène.
+
+- **Pourquoi le geste manquait** : il n'a jamais été dans le jeu. Les essais (rendu E1, assemblage, bêta semi-réaliste) l'avaient. Le lot 4 a
+  réécrit leur `bindTouch` dans `moteur/src/touch.ts` (commit `713fe01`) avec le seul toucher sur un arbre, que le plan demandait ; ni le
+  plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
+- **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
+  bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
+- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Le Sac à dos ouvert ne la suit pas,
+  puis la rend.
+- **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
+  coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
+  lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
+- **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
+  règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
+- **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
+  vient alors en bas à droite, parce que le bandeau occupe le haut.
+- **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
+  même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
+- **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
+  jamais sous 4,4 m quand elle se repose sur la terrasse, même un instant, et la vue y reste quand elle repart. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
+- **Le budget aux bornes**, compté le 2026-12-27 sur toute la ligne, avant l'arrivée du lot « villes » et donc à refaire après lui : il était déjà dépassé sans zoom. À 9 m,
+  le pire cas passe de 713 102 à 692 792 triangles debout et de 997 689 à 1 009 039 sur ordinateur ; à 2,6 m, rien ne change.
+- **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
+  montre l'attente à Lyon, avant le premier départ.
+- **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
+- **Le budget** (450 000 triangles, 150 appels), calculé sans rien dessiner par `node outils/budget-tour.mjs`, un lieu tous les 250 m sur toute la ligne,
+  48 vues tournées par lieu, carreaux posés. Tourner ne fait guère monter le pire, déjà atteint devant elle, mais dépasse en bien plus
+  de lieux ; rien n'est changé pour l'instant. Les tests du budget ne regardent que la vue habituelle.
+
+  | Sur 1 272 lieux | Au-dessus, vue habituelle | Au-dessus, une vue tournée au moins | Au pire, habituelle | Au pire, tournée |
+  | --- | --- | --- | --- | --- |
+  | Téléphone droit | 54 | 212 | 713 102 et 148 | 713 502 et 155 |
+  | Téléphone couché | 401 | 990 | 997 689 et 203 | 998 009 et 206 |
+  | Ordinateur | 399 | 991 | 997 689 et 203 | 997 689 et 206 |
+
+- **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
+
 ### Le serveur
 
-Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
+Depuis le lot 8, `serveur/` garde chaque ruchée dans une base PostgreSQL, rattrape l'abeille d'après la vraie météo et répond
 au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller, faire partir une sœur. Un arrêt ne fait
 rien perdre : au redémarrage, elle est là où elle aurait été.
 
 - **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
   que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
-- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
+- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DATABASE_URL`
+  (obligatoire en production ; sans elle ailleurs, une base locale dans `base-locale`),
   `HYPERBZZ_PORT`, `HYPERBZZ_ADMIN`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
-  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
-- **Un seul processus par fichier** de base.
+  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, dans un autre dossier.
+- **Un seul serveur par base** : un verrou, pris au démarrage et gardé jusqu'à la fin. Si sa connexion tombe, le serveur s'arrête et la
+  plateforme le relance (choix de l'agent).
+
+**La base** (OshOEz, le 2026-12-27 : « est ce qu'on peut pas faire le stockage des data dans une bdd persistante ? » ; le reste est un
+choix de l'agent). PostgreSQL 17 par `pg` en production ; PGlite 0.4.6, le même PostgreSQL (17.5) dans Node, pour les tests et sur sa
+propre machine. **Un seul SQL**, dans `serveur/store.ts`. PGlite 0.5 et 0.6 embarquent PostgreSQL 18 et 19 : ne pas monter avant la
+production.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `serveur/database.ts` | Ouvre la base, l'une ou l'autre, prend le verrou, fait les transactions |
+| `serveur/store.ts` | La forme de la base (`VERSIONS`) et tout le SQL |
+| `serveur/database.fake.ts` | Pour les tests : un PGlite par fichier de tests, une base vide par test, et PGlite derrière un port pour essayer `pg` |
+| `serveur/importer.ts` | Reprend une fois l'ancien fichier SQLite. **À retirer quand la production est passée**, avec son test et son réglage |
+
+- **Lire puis écrire une ruchée passe par `store.withHive`** : une transaction qui tient la ligne de la ruchée. Deux demandes sur la
+  même ruchée attendent leur tour ; sans elle, deux touchers rapides donneraient deux fois le même objet. Lire l'heure **dedans**, et
+  n'y attendre rien d'autre que la base : jamais la météo.
+- **Une écriture qui peut échouer sans arrêter le reste** passe par `held.attempt` : PostgreSQL refuse sinon tout ce qui suit.
+- **Essayé sur un vrai PostgreSQL 17.10**, le 2026-12-27, hors dépôt : le second serveur refusé, les courses de `find`, `world` et `sister`, la
+  session du verrou coupée, la reprise d'un fichier SQLite, une sauvegarde restaurée. PGlite n'a qu'une session : `npm test` seul ne le montre pas.
+- `npm test` garde une base déjà installée dans `node_modules/.cache` : la première fois est plus lente.
 
 Ce que les lots suivants doivent savoir :
 
@@ -238,40 +313,50 @@ Pas vérifié : beaucoup d'abeilles à la fois, Open-Meteo au-delà d'un seul vr
 
 ### La mise en ligne
 
-Le code du lot 10 est prêt, **rien n'est installé**. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
+Le jeu tourne en production avec Coolify, sur la branche `main`. Tout est dans [exploitation.md](exploitation.md) : installer, mettre à jour,
 restaurer, lire les journaux, désinstaller. OshOEz a décidé le 2026-12-26 que le jeu va sur une machine qu'il a déjà, à côté d'un
 autre projet : le jeu y est un invité, derrière le frontal en place.
 
 - **Le serveur sert aussi le jeu** : `npm run build`, puis `node --env-file=.env serveur/main.ts`, et `http://localhost:8787`. La
   page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
-- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, ou la plage de son réseau. Sans
+- **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, la plage de son réseau, ou plusieurs entre virgules. Sans
   lui, l'en-tête est ignoré.
-- **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
+- **Les sauvegardes** sont le rôle de la plateforme qui tient la base ; le jeu n'en fait plus ([exploitation](exploitation.md), «
+  Sauvegarder »). Aucune de celles de la plateforme n'a encore été restaurée.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
   celle d'avant. Ses tests n'utilisent que des dossiers locaux.
-- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
-  changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
+- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. La version d'avant ne sait plus ouvrir la
+  base, et le serveur n'en garde pas de copie : une sauvegarde d'abord ([exploitation](exploitation.md), « Revenir en arrière après une
+  migration »).
 - **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
-- **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` construit
-  l'image, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
-  systemd reste, au choix.
+- **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` décrit
+  l'image, `docker-compose.yml` dit à la plateforme comment la lancer, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
+  systemd reste, au choix ; il lui faut maintenant une base PostgreSQL joignable.
+- **Le déploiement par GitHub Actions** : demandé par OshOEz le 2026-12-27. Fusionner `dev` dans `main` lance
+  `.github/workflows/deploiement.yml`, seul workflow du dépôt : GitHub construit l'image et la pousse dans GHCR, Coolify la tire, et
+  l'exécution n'est verte qu'une fois que le site sert ce commit (`GET /api/version`). Il lui faut les quatre secrets de l'environnement
+  `production`, que GitHub ne donne qu'à `main` ([exploitation](exploitation.md), « Mettre à jour avec
+  GitHub Actions »). **Jamais lancé pour de vrai** : le script n'a été essayé qu'avec de fausses réponses. Il ne lance pas les tests : la
+  question P4 reste ouverte.
 
-**Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
-dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
-du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse un dossier de données
-déjà pris ; le domaine et son entrée DNS.
+**Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
+([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), puis à PostgreSQL : la base 17 et ses sauvegardes,
+`HYPERBZZ_DATABASE_URL`, et la reprise de l'ancien fichier (« Reprendre les données de SQLite »). Le volume `donnees` ne sert plus qu'à cette
+reprise : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
+copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
+dont les plages changent avec les réseaux.
 
-**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
+**Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit
 compte par adresse IP.
 
-Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par Docker (ses commandes ont été rejouées à la main),
-Coolify, `X-RateLimit-Cost` additionné sur une vraie journée.
+Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par GitHub, `docker-compose.yml` dans
+Coolify, la ressource PostgreSQL de la plateforme et ses sauvegardes, `X-RateLimit-Cost` additionné sur une vraie journée.
 
 ### Le panneau du mainteneur
 
 OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
-pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal, et fait une sauvegarde. Elle est éteinte
+pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal. Elle ne change rien. Elle est éteinte
 sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
 
 | Fichier | Ce qu'il fait |
@@ -291,7 +376,6 @@ Choix de l'agent, à corriger au besoin :
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
   pourrait en chasser toutes les autres lignes ;
-- une sauvegarde à la demande par minute au plus : le serveur ne répond à personne pendant la copie ;
 - le schéma de `Origin` n'est pas comparé, seulement l'hôte : `http://` et `https://` du même hôte passent. Accepté : le cookie est
   `Secure`, et le serveur, derrière son frontal, ne voit que du `http` ;
 - des chemins absolus de la machine figurent dans le journal du panneau. Accepté : il faut une session pour les voir.
@@ -309,11 +393,10 @@ Choix de l'agent, à corriger au besoin :
 | Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
 | Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
 | Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
-| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec sa copie ; les ruchées déjà parties n'auront pas leur vraie date |
+| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
 | Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
-| Télécharger une sauvegarde | Deux à trois heures | Les pseudos et les empreintes des numéros sortent de la machine, vers un téléphone |
 
 Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal, plus de quelques dizaines de ruchées.
 
@@ -384,7 +467,6 @@ Choix de l'agent, à corriger au besoin :
 - le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
   de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
 - la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
-- faute de place sur 390 px, « Crédits » n'est plus dans la vue tunnel pendant le jeu : il est dans celle du paysage.
 
 **Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
 Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :
@@ -550,11 +632,11 @@ Choix de l'agent, à corriger au besoin :
 Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
 compte de la vitesse de l'abeille.
 
-### Les objets au bord du chemin et la Malle
+### Les objets au bord du chemin et le Sac à dos
 
 Depuis le lot 13, quand le joueur regarde et qu'elle vole, un objet luit parfois au bord du chemin. Le bouton du moment le signale ; dans le
 paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'affiche (« Trouvé à Montélimar, le 3 mai, sous la pluie »), et
-« La Malle » l'habille.
+« Le Sac à dos » l'habille.
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours objet`. En vrai, le premier objet arrive une vingtaine de secondes à
   trois minutes après le premier départ, puis le temps d'atteindre un emplacement.
@@ -571,7 +653,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 | `moteur/src/presence.ts` | Le signal du joueur, une fois par minute |
 | `moteur/src/scene/find.ts` | L'objet, sa lueur et son anneau |
 | `moteur/src/bee/gear.ts`, `anchors.json` | Ce qu'elle porte : points d'accroche et réglages repris de l'atelier E6 |
-| `moteur/src/ui/trunk.ts` | La Malle, les silhouettes, le tampon |
+| `moteur/src/ui/trunk.ts` | Le Sac à dos, les silhouettes, le tampon |
 
 **P3, choix de l'agent, à confirmer par OshOEz** : les 20 accessoires du lot 1 sont donnés, et les 5 pilotes du lot 0 sont à trouver
 (canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
@@ -591,8 +673,9 @@ Les autres moments, et les combats à venir, gardent leurs distances, y compris 
 
 - **le bloom** : les règles, section 9.2, disent « emissive + bloom » ; le plan et le lexique le gardent éteint. Il est éteint : l'objet a une émission et un
   halo dessiné ;
-- **cinq accessoires traversent nettement l'abeille**, et dix un peu (« Limites connues », plus bas). Trois des cinq sont parmi les cinq à trouver : le masque
-  aux concombres, les bottes, l'ordinateur.
+- **la place des 25 accessoires sur l'abeille** : tous ont été repris un par un, pour l'allure autant que pour ce qui la traversait (« Voir ce qu'elle porte »,
+  plus bas). À regarder surtout : les antennes qui sortent par le dessus des chapeaux, les chapeaux penchés, l'ordinateur et la manette tournés vers la vue du
+  jeu, et sa façon de se tenir de trois quarts sur les planches.
 
 Autres choix de l'agent, à corriger au besoin :
 
@@ -605,9 +688,10 @@ Autres choix de l'agent, à corriger au besoin :
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
   tous les emplacements de la ligne, de 5 à 60 km/h ;
 - la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
-- le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, la planche quand elle se repose ;
+- le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, celui de la main gauche sur la terrasse, où la table est de
+  ce côté, et la planche quand elle se repose ;
 - une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
-- Malle ouverte, elle montre son visage au-dessus de la feuille ;
+- Sac à dos ouvert, elle montre son visage au-dessus de la feuille ;
 - au plateau, elle garde sa tenue ; pendant ce vol, le signal du joueur s'arrête, et rien n'apparaît sur le chemin de la sœur qui voyage : il ne le verrait
   pas ;
 - les 175 objets sans modèle ont une silhouette par famille, sans nom ; les 5 pilotes aussi, tant qu'ils ne sont pas trouvés.
@@ -617,12 +701,50 @@ Limites connues :
 - les règles réservent certaines familles à un lieu, une saison ou une heure. Les 5 pilotes sont tous dans les familles qui sortent
   partout ; un test échouera le jour où un objet d'une autre famille aura un modèle sans être donné ;
 - à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
-- **ce qui traverse l'abeille**, vu de face et de dos, en WebGL 2, sur 23 accessoires dans trois poses (croisière, virage, surplace), et sur la
-  planche à roulettes et le surf dans deux, car elle les quitte en surplace :
-  - nettement : le masque aux concombres (le visage en couvre la plus grande partie), les bottes, les baskets montantes et les chaussures de course (les jambes
-    sortent par l'avant, les pieds par la semelle et le bout), l'ordinateur (la main passe à travers le clavier) ;
-  - un peu : les neuf couvre-chefs, dont les antennes sortent par l'avant, et les lunettes d'aviateur, dont les verres rentrent dans le visage ;
-  - rien de gênant pour les dix autres. À corriger dans l'atelier E6, d'où viennent les réglages de `anchors.json`.
+- **ce qui traverse encore** : son abdomen sort par le dos de la doudoune, qui n'a pas d'ouverture pour lui ; les bottes mordent un peu sur le bas de la
+  doudoune, debout sur une planche, en surplace et au café ; la sangle des lunettes d'aviateur passe par-dessus le casque de scooter puis s'y enfonce ;
+- **les ailes entrent encore dans trois objets**, sur dix instants d'un battement, à 600 points par aile. En croisière : l'écharpe, huit instants, 4,9 cm au plus ;
+  le casque de scooter, neuf instants, 2 cm ; le bob, un instant, 0,4 cm. En virage, le casque de scooter va jusqu'à 4,7 cm, le bob jusqu'à 2,1 cm, et la casquette
+  et le casque de vélo sont touchés aussi, de 0,8 à 1,6 cm. Dans son corps nu, elles entrent de 6,4 cm en croisière, 9,2 cm en virage ;
+- les ailes et deux objets ensemble : dans la doudoune, leur racine entre de 1,7 cm au plus dès qu'un chapeau, l'écharpe ou un sac les descend ; dans la baguette,
+  l'aile droite entre deux à quatre instants, 4,2 cm au plus, avec un chapeau, les lunettes ou un sac. Sur une planche, la baguette n'est pas touchée ;
+- la baguette sur une planche : jusqu'à 0,7 rad de virage, 13,8 % du pain au plus est sous sa peau. À 0,8 rad à droite, le virage le plus serré, 16,8 % en moyenne et
+  18,7 % au pire, contre 14,3 % avant cette pose par la même mesure : le bout du pain entre dans sa tête. La ligne Lyon → Valensole ne dépasse pas 0,23 rad, seul le
+  vol libre atteint ce virage ;
+- **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
+  accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
+
+**Voir ce qu'elle porte.** `node outils/capture.mjs --page tenues` habille l'abeille du jeu, avec le code du jeu, et range les images en planches dans
+`fabrique/bruts/accessoires/` : un accessoire par ligne, un angle par colonne, une planche par point d'accroche. Rien à construire avant : la page
+`moteur/tenues.html` n'est pas dans le site publié.
+
+| Option | Ce qu'elle fait |
+|---|---|
+| `--pres` | Cadre sur ce qu'elle porte |
+| `--tenue acc-bob+acc-echarpe` | Une tenue au choix, à répéter pour en avoir plusieurs |
+| `--pose virage` | `croisiere`, `aile-haut`, `aile-bas`, `virage`, `virage-droite`, `surplace`, `cafe`, `cafe-bu`, `sommeil` |
+| `--angle face` | `jeu`, `sac`, `face`, `dos`, `gauche`, `droite`, `dessus` |
+| `--vers apres` | Un sous-dossier, pour comparer avant et après |
+
+`moteur/src/bee/fit.test.ts` garde le résultat sans navigateur : chaque accessoire la touche sans s'y enfoncer, les chaussures cachent les pieds, la doudoune
+cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, son bras
+n'y entre pas dans ce qu'elle tient, les ailes n'entrent pas dans un objet plus qu'on ne l'a mesuré, sur dix instants d'un battement, ce qu'elle tient reste droit. **Un nouvel accessoire** :
+son modèle dans le catalogue, sa ligne dans `anchors.json`, une planche regardée, puis ce test.
+
+Choix de l'agent, à corriger au besoin :
+
+- les points d'accroche étaient tous 10 cm trop en arrière (elle mesure 1,50 m) : c'était la cause commune de presque tout ce qui la traversait ;
+- une antenne part de l'extérieur du chapeau, comme par un trou fait pour elle, et reprend sa place quand il s'enlève ;
+- la charnière des ailes descend de 9 cm et s'écarte de 7,5 cm avec un chapeau ou un casque (sauf la couronne), les lunettes d'aviateur ou l'écharpe, de 13 à 15 cm
+  avec un sac ou un jetpack (`wings` dans `anchors.json`) ; de tout ce qu'elle porte, le plus large décide. La racine est alors à 1,4 cm de la peau, à 3,3 cm
+  avec un sac ;
+- sur une planche, elle se tient de trois quarts, le pied gauche devant, et regarde où elle va ; la planche pointe 23° à gauche du vol, le nez un peu bas, et descend
+  de l'épaisseur des chaussures. Son bras droit reste ouvert sur le côté, à la même hauteur dans tous les virages, comme pour l'équilibre : sinon il passait à travers ce
+  qu'il tient ;
+- le canotier, la casquette, le bob, le bonnet à pompon, la couronne et le béret penchent vers sa droite, du côté de la vue du jeu ; le pompon du bonnet de
+  nuit tombe du même côté ;
+- ce qu'elle tient reste droit, quoi que fassent ses bras, comme sa tasse : le miel ne coule pas, l'écran de l'ordinateur regarde le joueur ;
+- le canotier passe de 1,05 à 1,35, le jetpack de 1,1 à 0,8.
 
 **Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
 son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
@@ -640,6 +762,42 @@ accessoire, aucune. Au village du plateau, sur ordinateur, 149 appels deviennent
 mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
+
+### La carte du voyage
+
+OshOEz a demandé une « mini map sur l'écran de vision », et « quand on clique dessus on a la map en mode gps ». Une petite carte se tient en haut à
+gauche du paysage. Touchée, elle ouvre en plein écran la carte qui guide : l'abeille au tiers bas, son cap vers le haut, la commune survolée, la prochaine ville et sa
+distance, ce qui reste jusqu'à Valensole, l'heure où elle se pose. Un bouton passe de « Suivre » à « Toute la ligne », avec les étapes.
+
+- **La voir** : `npm run build && node outils/capture.mjs --parcours carte`.
+- **Le poids** : aucune dépendance, aucun objet 3D, aucun service extérieur. Du SVG, regardé une fois par seconde quand le paysage est visible, et redessiné
+  seulement si elle a bougé d'un pixel. `relief.json` (33 Ko, 10 Ko compressé) n'est lu qu'au premier paysage.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `moteur/src/ui/chart.ts` | La géométrie, sans page : ce que chaque carte montre, la prochaine ville, la place des noms |
+| `moteur/src/ui/map.ts` | La petite carte, la grande, et ce qu'elles écrivent. Les mots viennent de `journeyWords`, comme au tableau de vol |
+| `fabrique/far.py`, `make.py relief` | Les courbes de niveau, tirées des carrés lointains déjà au dépôt. À relancer pour chaque nouvelle ligne |
+
+Choix de l'agent, à corriger au besoin :
+
+- **le titre de la grande est celui du tableau de vol** (`placeWords`) : la commune qu'elle survole, comptée depuis le bord où elle entre. La distance de la
+  prochaine ville va jusqu'à ce bord aussi. Il n'y a donc plus de prochaine ville au-dessus de Valensole, soit les dix derniers kilomètres ;
+- la petite carte montre 36 km de côté, le nord en haut : la ligne entière n'y dirait rien. La grande montre 25 km devant elle ;
+- **« prochaine ville »** : une commune qui n'en a pas de plus grande à moins de 10 km le long de la ligne. Il y en a 19 de Lyon à Valensole, et la règle
+  marche aussi sur une ligne de hameaux ;
+- « Toute la ligne » ne nomme que ces villes ; les courbes de niveau s'y effacent vers 40 km de la ligne, là où le relief connu s'arrête ;
+- une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
+- les étapes sont les lieux où elle a dormi, d'après le carnet, et celui de ce soir, en jaune. Les suivantes ne sont pas connues de la page ;
+- la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
+  d'animations » n'a donc rien à changer ;
+- arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
+- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand le Sac à dos
+  s'ouvre, comme lui : elle couperait le chapeau ;
+- un changement de rendu dans « Paramètres » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
+- ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
+
+Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
 ### Le vol libre au plateau
 
@@ -706,6 +864,74 @@ recommandation :
   de mistral, l'attente s'allonge.
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
+
+### Les modes Texture et Poly
+
+Deux demandes d'OshOEz, le 2026-12-27. D'abord : « Tu me met un toggle pour activer le bêta mode réaliste ? » Puis, une fois vu : « Le mode réaliste est
+par défaut et si le frame rate est instable ou trop bas ca propose de passer en mode Poly », « On renome realiste en mode Texture », « le switch est
+dans les paramètres et pas sur la page ». Le jeu s'ouvre donc en **Texture** ; **Poly**, les facettes, est le mode léger. En Poly, le jeu ne charge, ne
+compile et ne calcule rien de Texture.
+
+- **Changer de mode** : « Paramètres », puis « Affichage ». Le choix est retenu sur l'appareil. Qui avait allumé la bêta reste en Texture ; qui l'avait
+  allumée puis éteinte reste en Poly (choix de l'agent : la clé de stockage garde son ancien nom, `hyperbzz.realistic`, pour lire ces choix).
+- **« Paramètres »** s'ouvre par un engrenage, sur le tableau de vol et dans le panneau du vol libre. La place de l'engrenage est un choix de l'agent :
+  jamais sur la vue paysage, à la suite de « pas sur la page » ; dans le vol libre, juste après « Rentrer », où rien ne le déplace.
+- **Le filet vers Poly** (choix de l'agent) : si le décor ne s'ouvre pas en Texture (une erreur, un programme que la carte graphique refuse, la carte perdue
+  avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly, et le dit quand Poly est là ; si Poly échoue aussi, il ne dit que l'échec. Rien n'est retenu : la visite suivante
+  réessaie Texture. L'avis attend qu'un panneau ouvert se ferme, comme la proposition de Poly : dessous, personne ne l'entendrait. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
+- **La veille des images** : elle propose Poly, elle ne bascule jamais seule. La demande est d'OshOEz, les seuils sont un choix de l'agent : des fenêtres de
+  5 s ; trop bas, la médiane sous 24 images par seconde ; instable, plus de 20 % des images au-delà de 50 ms ; deux fenêtres de suite font une proposition,
+  une seule par visite. « Garder Texture » est retenu : plus jamais proposé sur cet appareil. Elle se tait hors du paysage, quand la page est cachée et
+  pendant qu'un carreau charge : un appareil qui charge sans cesse pourrait ne jamais recevoir la proposition.
+- **Forcer un rendu, le temps d'une visite** : `?rendu=texture` ou `?rendu=poly`, avec toutes les adresses. Ni filet minuté, ni proposition dans ce cas.
+  Le choix retenu ne change pas ; choisir dans « Paramètres » l'emporte sur l'adresse.
+- **La bascule rouvre le moteur**, comme après la perte de la carte graphique : même moment du vol, avis « Le décor se charge… », et un seul des
+  deux rendus est compilé. Le panneau reste ouvert pendant ce temps.
+- **En images** : `npm run build && node outils/capture.mjs --parcours reglages` joue Paramètres, les deux rendus, le sac, le zoom, la proposition et le
+  filet. `--rendu paires` prend quatre lieux dans les deux rendus. `--rendu poly` ouvre n'importe quelle autre capture en Poly.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `moteur/src/look.ts` | Le choix, ce qui est retenu, ce que l'adresse force |
+| `moteur/src/ui/settings.ts`, `ui/notice.ts` | L'engrenage et son panneau ; l'avis d'une ligne ou deux |
+| `moteur/src/opening.ts`, `frames.ts` | Le filet ; la veille des images et ses seuils |
+| `moteur/src/scene/surfaces.ts` | Les surfaces de Texture, toutes calculées par le code : ni image, ni modèle, rien à ajouter à `SOURCES.md` |
+| `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en Texture, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
+
+**Ce que fait cette version** : herbe et terre sur le sol, fleurs sur les rangs, feuillage sur les couronnes, tuiles, enduit, volets et croisées
+sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
+
+**Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
+triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
+
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (447 527 triangles sur 450 000 et 147 appels sur
+150 au pire des six derniers kilomètres) :
+
+| Étape | Ce qu'elle change | Ce qu'elle coûte |
+|---|---|---|
+| Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
+| Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
+| Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
+
+**À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
+(`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
+
+**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il les touffes et les arbres à feuilles ? Ils demandent un budget de triangles et
+d'appels plus haut pour ce mode.
+
+**Vu sur ordinateur**, dans un Chromium en rendu logiciel, WebGL 2, donc pas la cadence d'un téléphone :
+
+- en Poly, l'image est identique à celle d'avant Texture, octet pour octet, à trois lieux sur trois (lavande, forêt, vallée) ;
+- en Texture, les dix ciels se lisent bien : la lavande reste violette sous la neige, les fenêtres s'allument la nuit ;
+- une bascule rend l'image en 5 à 8 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
+  reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
+- un moment rejoué rend l'image du direct dans les deux rendus (`--parcours soir`) ; le filet a été vu avec une carte qui refuse tout programme ;
+- **pas vérifiés** : le temps d'image des deux rendus et les seuils de la veille sur un vrai appareil, le filet en WebGPU, et Texture sur une vraie carte en WebGPU.
+
+Choix de l'agent, à corriger au besoin :
+
+- les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
+- le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
 ### Les essais
 
@@ -904,7 +1130,7 @@ Les numéros ne changent pas : d'autres documents les citent. Tranchées par les
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
 
 La question **19**, l'hébergement du serveur, devenue P2, est tranchée : une machine qu'OshOEz a déjà, à côté d'un autre projet
-(OshOEz, 2026-12-26). Rien n'y est encore installé.
+(OshOEz, 2026-12-26). Le jeu y tourne avec Coolify.
 
 Les règles proposent une réponse aux questions 9, 12, 13 et 16 : ce sont des choix de l'agent, OshOEz
 ne les a pas tranchées.
