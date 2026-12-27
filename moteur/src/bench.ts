@@ -23,12 +23,18 @@ const LONG = 50; // milliseconds: the threshold of the measure
 export class FrameTimes {
   private readonly bins = new Uint32Array(10_000); // 0.1 ms each
   count = 0; longest = 0; slow = 0;
-  push(ms: number): void {
+  private total = 0; private waited = 0;
+  /** `waiting`: tiles were still missing in this picture. */
+  push(ms: number, waiting = false): void {
     this.bins[Math.min(this.bins.length - 1, Math.round(ms * 10))]++;
     this.count++;
     this.longest = Math.max(this.longest, ms);
     if (ms > LONG) this.slow++;
+    this.total += ms;
+    if (waiting) this.waited += ms;
   }
+  /** The share of the time during which tiles were missing. */
+  get missing(): number { return this.total && this.waited / this.total; }
   quantile(q: number): number {
     let left = q * this.count;
     for (let i = 0; i < this.bins.length; i++) { left -= this.bins[i]; if (left <= 0 && this.bins[i]) return i / 10; }
@@ -36,12 +42,15 @@ export class FrameTimes {
   }
 }
 
-/** `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background. */
-type Frame = { at: number; speed: number; km: number; ms: number; back: boolean };
+/**
+ * `at`: seconds since the start of the measure. `km`: on the whole line. `back`: the page had just come back from the background.
+ * `pipelines` and `bytes` of buffers: what the page asked of the graphics card since the last picture.
+ */
+type Frame = { at: number; speed: number; km: number; ms: number; back: boolean; pipelines: number; bytes: number };
 /** The longest frames of a measure, longest first, each with what appeared then, and what was being prepared. */
 export class LongFrames {
   private static readonly ROWS = 30;
-  private before: News = { tiles: [], preparing: [], kinds: [] };
+  private before: News = { tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 };
   private count = 0;
   longest: (Frame & News)[] = [];
   /** `news`: what is new in this picture. `frame`: the time since the last picture, when it is measured. */
@@ -51,7 +60,10 @@ export class LongFrames {
       const { before } = this, tiles = [...before.tiles, ...news.tiles]; // the time since the last picture holds the work of the last picture
       // What this picture orders was not at work yet, and a tile that it shows is not named twice.
       const preparing = before.preparing.filter(({ key, level }) => !tiles.some(tile => tile.key === key && tile.level === level));
-      this.longest.push({ ...frame, tiles, preparing, kinds: [...before.kinds, ...news.kinds] });
+      this.longest.push({
+        ...frame, tiles, preparing, gone: [...before.gone, ...news.gone], kinds: [...before.kinds, ...news.kinds], size: news.size ?? before.size,
+        update: before.update, render: before.render, // those of this picture fall into the next interval
+      });
       this.longest = this.longest.sort((a, b) => b.ms - a.ms).slice(0, LongFrames.ROWS);
     }
     this.before = news;
@@ -60,7 +72,33 @@ export class LongFrames {
   get more(): number { return this.count - this.longest.length; }
 }
 
-type Run = { speed: number; times: FrameTimes; triangles: number; drawCalls: number };
+/** Counts what the page asks of the graphics card, whichever way it draws. On this page only: the game does without. */
+function countAsked(): { pipelines: number; bytes: number } {
+  const asked = { pipelines: 0, bytes: 0 };
+  const count = (type: { prototype: object } | undefined, name: string, note: (...given: any[]) => void) => {
+    const card = type?.prototype as Record<string, (...given: unknown[]) => unknown> | undefined, ask = card?.[name];
+    if (ask) card[name] = function (...given) { note(...given); return ask.apply(this, given); };
+  };
+  const pipeline = () => { asked.pipelines++; }, { GPUDevice, WebGL2RenderingContext } = globalThis as Record<string, any>;
+  for (const name of ['createRenderPipeline', 'createRenderPipelineAsync', 'createComputePipeline', 'createComputePipelineAsync']) count(GPUDevice, name, pipeline);
+  count(GPUDevice, 'createBuffer', ({ size }) => { asked.bytes += size; });
+  count(WebGL2RenderingContext, 'linkProgram', pipeline);
+  count(WebGL2RenderingContext, 'bufferData', (_target, data) => { asked.bytes += data?.byteLength ?? data; });
+  return asked;
+}
+
+/** How long the tiles took to be all there, each time the engine opened: at first, and when a phone had taken the graphics card back. In milliseconds. */
+export class Arrivals {
+  readonly seconds: number[] = [];
+  private since: number | null = null;
+  opened(now: number): void { this.since = now; }
+  slept(ms: number): void { if (this.since !== null) this.since += ms; }
+  drawn(now: number, waiting: boolean): void { if (this.since !== null && !waiting) { this.seconds.push((now - this.since) / 1000); this.since = null; } }
+}
+
+/** The highest count of a flight, with the place and the size of the picture that had it. */
+type Peak = { count: number; km: number; size: string };
+type Run = { speed: number; times: FrameTimes; triangles: Peak; drawCalls: Peak };
 const SETTLE = 2; // seconds after the tiles are there, before counting (choix de l'agent): the first pictures are not the flight
 const BACK = 2000; // milliseconds after a return from the background during which a long frame is marked as such (choix de l'agent)
 
@@ -73,9 +111,11 @@ export function stretchAt(line: Line, km: string | null): { start: number; lengt
 /** `from`: metres to skip at the start, for the captures. `km`: see `stretchAt`; the slider changes it. */
 export function createBench(texts: Texts, line: Line, from: number, km: string | null): Director {
   const language = document.documentElement.lang, number = (v: number, digits = 0) => v.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const fresh = (): Run[] => [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: 0, drawCalls: 0 }));
+  const noPeak = (): Peak => ({ count: 0, km: 0, size: '' }), fresh = (): Run[] => [1, 20].map(speed => ({ speed, times: new FrameTimes(), triangles: noPeak(), drawCalls: noPeak() }));
   let runs = fresh(), log = new LongFrames(), stretch = stretchAt(line, km);
   let now = 0, flown = from, settled = 0, engine = '', openings = 0, opened = Date.now(), hiddenAt = opened, sleeps = 0, slept = false, alone = false, written = 0, began = 0, returned = -Infinity;
+  const asked = countAsked(), arrivals = new Arrivals();
+  let made = { ...asked };
 
   const panel = document.body.appendChild(document.createElement('section')), add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = panel) => parent.appendChild(document.createElement(tag));
   panel.id = 'bench';
@@ -90,32 +130,37 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
   const letSleep = keepAwake(held => { awake.hidden = held; }); // a locked phone stops the flight
   document.addEventListener('visibilitychange', () => {
     slept = true;
-    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else { opened += Date.now() - hiddenAt; returned = performance.now(); }
+    if (document.hidden) { sleeps++; hiddenAt = Date.now(); } else { opened += Date.now() - hiddenAt; arrivals.slept(Date.now() - hiddenAt); returned = performance.now(); }
   });
 
   const ms = (v: number) => t(texts, 'bench.ms', { value: number(v, 1) });
+  const peak = ({ count, km, size }: Peak) => (count ? t(texts, 'bench.peak', { count: number(count), km: number(km, 2), size }) : '–');
   const rows = (): string[][] => [
     ['', ...runs.map(r => t(texts, r.speed === 1 ? 'bench.slow' : 'bench.fast'))],
     [t(texts, 'bench.median'), ...runs.map(({ times }) => (times.count ? t(texts, 'bench.rate', { value: number(times.quantile(0.5), 1), rate: number(1000 / times.quantile(0.5)) }) : '–'))],
     [t(texts, 'bench.p95'), ...runs.map(({ times }) => (times.count ? ms(times.quantile(0.95)) : '–'))],
     [t(texts, 'bench.longest'), ...runs.map(({ times }) => (times.count ? ms(times.longest) : '–'))],
     [t(texts, 'bench.over'), ...runs.map(({ times }) => (times.count ? `${number(times.slow)} / ${number(times.count)}` : '–'))],
-    [t(texts, 'bench.triangles'), ...runs.map(r => (r.triangles ? number(r.triangles) : '–'))],
-    [t(texts, 'bench.calls'), ...runs.map(r => (r.drawCalls ? number(r.drawCalls) : '–'))],
+    [t(texts, 'bench.triangles'), ...runs.map(r => peak(r.triangles))],
+    [t(texts, 'bench.calls'), ...runs.map(r => peak(r.drawCalls))],
+    [t(texts, 'bench.missing'), ...runs.map(({ times }) => (times.count ? t(texts, 'bench.share', { value: number(times.missing * 100, 1) }) : '–'))],
   ];
   const progress = () => (now === runs.length ? t(texts, 'bench.done') : t(texts, settled < SETTLE ? 'bench.loading' : now ? 'bench.flyingFast' : 'bench.flying', { km: number(flown / 1000, 1), total: (Math.round(stretch.length / 100) / 10).toLocaleString(language) }));
   const facts = () => {
     const seconds = Math.round((Date.now() - opened) / 1000);
-    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && (openings === 2 ? t(texts, 'bench.reopenedOnce') : t(texts, 'bench.reopened', { count: openings - 1 })), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
+    return [engine && t(texts, `engine.${engine}`), t(texts, 'bench.open', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }), arrivals.seconds.length && t(texts, 'bench.arrivals', { seconds: arrivals.seconds.map(s => number(s, 1)).join(' / ') }), sleeps && t(texts, 'bench.slept', { count: sleeps }), openings > 1 && (openings === 2 ? t(texts, 'bench.reopenedOnce') : t(texts, 'bench.reopened', { count: openings - 1 })), alone && t(texts, 'bench.alone')].filter(Boolean) as string[];
   };
   const frames = (): string[] => [
     t(texts, log.longest.length ? 'bench.frames' : 'bench.noFrame'),
-    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, preparing, kinds }) => [
+    ...log.longest.map(({ at, speed, km, ms: long, back, tiles, gone, preparing, kinds, size, update, render, pipelines, bytes }) => [
       t(texts, 'bench.frame', { ms: ms(long), at: number(at, 1), speed: t(texts, speed === 1 ? 'bench.slow' : 'bench.fast'), km: number(km, 2) }),
+      t(texts, 'bench.frameWork', { update: ms(update), render: ms(render), pipelines: number(pipelines), megabytes: number(bytes / 1e6, 1) }),
       back && t(texts, 'bench.frameBack'),
-      ...tiles.map(({ key, level }) => t(texts, 'bench.frameTile', { key, level })),
+      size && t(texts, 'bench.frameSize', { size }),
+      ...tiles.map(({ key, level, from }) => (from === undefined ? t(texts, 'bench.frameTile', { key, level }) : t(texts, 'bench.frameSwap', { key, from, level }))),
+      ...gone.map(({ key }) => t(texts, 'bench.frameGone', { key })),
       ...preparing.map(({ key, level }) => t(texts, 'bench.framePreparing', { key, level })),
-      !tiles.length && !preparing.length && t(texts, 'bench.frameNoTile'),
+      !tiles.length && !gone.length && !preparing.length && t(texts, 'bench.frameNoTile'),
       kinds.length && t(texts, 'bench.frameKinds', { kinds: [...new Set(kinds)].map(kind => t(texts, `kind.${kind}`)).join(', ') }),
     ].filter(Boolean).join(' · ')),
     ...(log.more ? [t(texts, 'bench.moreFrames', { count: number(log.more) })] : []),
@@ -145,8 +190,10 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
   write();
 
   return {
-    engine(backend) { engine = backend; openings++; settled = 0; write(); }, // after a loss too, the first pictures are not the flight
+    engine(backend) { engine = backend; openings++; arrivals.opened(performance.now()); settled = 0; write(); }, // after a loss too, the first pictures are not the flight
     next(seconds) {
+      made = { ...asked };
+      asked.pipelines = asked.bytes = 0;
       if (now < runs.length && settled >= SETTLE && !slept) {
         flown += BEE_SPEED * runs[now].speed * seconds;
         if (flown >= stretch.length) { if (now + 1 < runs.length) start(now + 1); else finish(); }
@@ -158,14 +205,15 @@ export function createBench(texts: Texts, line: Line, from: number, km: string |
       const counts = seconds > 0 && !slept, measured = settled >= SETTLE && now < runs.length; // a page that slept drew nothing
       const time = performance.now(), back = slept || time - returned < BACK;
       slept = false;
+      arrivals.drawn(time, scene.pending > 0);
       if (measured) began ||= time;
       const km = (stretch.start + flown) / 1000;
-      log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back } : undefined);
+      log.push(scene.news, measured ? { at: (time - began) / 1000, speed: runs[now].speed, km, ms: seconds * 1000, back, ...made } : undefined);
       if (settled < SETTLE) { if (!scene.pending && counts) settled += seconds; }
       else if (measured && counts) {
         const run = runs[now];
-        run.times.push(seconds * 1000);
-        run.triangles = Math.max(run.triangles, info.triangles); run.drawCalls = Math.max(run.drawCalls, info.drawCalls);
+        run.times.push(seconds * 1000, scene.pending > 0);
+        for (const count of ['triangles', 'drawCalls'] as const) if (info[count] > run[count].count) run[count] = { count: info[count], km, size: `${innerWidth}\u00a0×\u00a0${innerHeight}` };
       }
       if (now < runs.length && time - written > 1000) { written = time; write(); } // once finished the page stays still, or it could not be selected
     },

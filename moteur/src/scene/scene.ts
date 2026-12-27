@@ -15,11 +15,11 @@ import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, 
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { FREELY, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
-import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
+import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
-import { createSky } from './sky.ts';
+import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
 import { createTunnel } from './tunnel.ts';
 
@@ -35,8 +35,13 @@ export type Moment = { s: number; t: number; weather: Weather; air?: number; spe
 export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'cut'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
-/** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */
-export type News = { tiles: Wanted[]; preparing: Wanted[]; kinds: Kind[] };
+/**
+ * What changes with a picture. `tiles`: shown from now on, in the place of level `from` if there is one. `gone`: shown no more. `preparing`: on their way
+ * to a later picture. `kinds`: drawn for the first time since the scene opened. `size`: the new size of the picture, when it changes.
+ * `update` and `render`: milliseconds spent placing things, then in the render call.
+ */
+export type News = { tiles: (Wanted & { from?: Wanted['level'] })[]; gone: Wanted[]; preparing: Wanted[]; kinds: Kind[]; size?: string; update: number; render: number };
+const noNews = (): News => ({ tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 });
 type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
 const KINDS: Record<keyof Materials, Kind> = {
   ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
@@ -170,7 +175,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   let wanted: Wanted[] = [], size = '', outside = true, facing = Math.PI, lift = 0, top: Grid | null = null;
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
-  let news: News = { tiles: [], preparing: [], kinds: [] };
+  let news = noNews();
   /** Notes the first time each kind of thing is really drawn: in the picture or in its shadow map, not only in the scene. */
   const watch = (root: Object3D) => root.traverse(object => {
     const { material } = object as Mesh;
@@ -187,13 +192,30 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     for (const object of culled) object.frustumCulled = true;
     return compiled;
   };
+  // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
+  // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
+  const backstage = new Group();
+  let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0, interval = 0; // milliseconds
+  scene.add(backstage);
+  const cast = (root: Object3D) => new Promise<void>(done => {
+    const meshes = (root.children as Mesh[]).filter(mesh => mesh.castShadow);
+    if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
+  });
+  const draw = (now: number) => {
+    const batch = (casting?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
+    interval = now - drawnAt; drawnAt = now;
+    renderer.render(scene, camera);
+    for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
+    if (casting && !casting.meshes.length) { casting.done(); casting = null; }
+  };
   const available = new Set(Object.keys(index.tiles));
   const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
     order: w => workshop.order({ ...w, url: urlOf(w.key) }),
     raise: built => raise(built, materials, shapes),
-    compile: tile => compile(tile.group),
-    show(tile) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push(tile.wanted); },
+    compile: tile => compile(tile.group).then(() => cast(tile.group)),
+    show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
     free,
   }), { held } = stream;
 
@@ -211,8 +233,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     const s = free ? line.length : moment.s, pose = free ? moment.pose : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
-    const resized = size !== `${innerWidth}×${innerHeight}` && innerWidth > 0 && innerHeight > 0;
-    if (resized) { size = `${innerWidth}×${innerHeight}`; frame(camera, innerWidth, innerHeight); }
+    const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
+    if (resized) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
     setAir(air, weather, convergence);
     sky.setSun(sun.elevation, sun.azimuth, convergence);
     U.clock.value += dt;
@@ -241,6 +263,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   await compile(scene);
   renderer.render(scene, camera);
   warm.group.visible = false; // kept: freeing it would free the shaders
+  // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
+  backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
   for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
   const tops = new Map<string, { resolve(top: Grid): void; reject(error: Error): void }>();
@@ -254,7 +278,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
 
   return {
     show(moment, view, dt) {
-      news = { tiles: [], preparing: [], kinds: [] };
+      const began = performance.now();
+      news = noNews();
       const free = 'pose' in moment, pose = set(moment, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(free ? 'vision' : view, pose, free ? 0 : moment.speed ?? 0, dt);
@@ -262,7 +287,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
       const changed = stream.update(wanted, performance.now());
-      news.preparing = stream.preparing;
+      Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);
         for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
@@ -273,7 +298,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
         for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye);
         for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
       }
-      renderer.render(scene, camera);
+      const placed = performance.now();
+      draw(began);
+      Object.assign(news, { update: placed - began, render: performance.now() - placed });
     },
     touch(x, y) {
       if (!outside) return false;

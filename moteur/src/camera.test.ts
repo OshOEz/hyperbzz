@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { FREELY, follow, origin, rebase, yawOf, type Pose } from './camera.ts';
+import { FREELY, follow, frame, origin, rebase, yawOf, type Pose } from './camera.ts';
 import { U, setAir } from './scene/materials.ts';
 import { JULY } from './bench.ts';
 
@@ -44,6 +44,15 @@ test('in the free flight the view stands straight behind her, and rises smoothly
   assert.ok(Math.abs(level() - 605) < 0.01);
   follow(camera, at, 0);
   assert.ok(level() < 602, 'back on the line, nothing is left of it');
+});
+
+test('no screen sees wider than a desktop, and the desktop and the upright phone keep their angle', () => {
+  const camera = new PerspectiveCamera(), angle = (w: number, h: number) => { frame(camera, w, h); return camera.fov; };
+  assert.deepEqual([angle(1280, 800), angle(390, 651)], [46, 60]);
+  for (const [w, h] of [[844, 390], [844, 340], [1920, 1080]]) {
+    const across = 2 * Math.atan(Math.tan(angle(w, h) * Math.PI / 360) * w / h) * 180 / Math.PI;
+    assert.ok(across > 68 && across < 69, `${w} × ${h}: ${across}`);
+  }
 });
 
 test('the air of an instant is always the same, and its waves fit the lattice of the origin', () => {

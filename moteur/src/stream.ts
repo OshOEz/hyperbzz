@@ -21,6 +21,15 @@ const RETRY = 5000; // milliseconds before a tile that failed is asked for again
 const TRIES = 3; // failures in a row before a tile is given up until the page opens the scene again: the far relief stays there
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
+const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
+const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 374 casters, would make that picture long too
+const ASLEEP = 2000; // milliseconds: a longer interval is a sleep, not a slow machine (choix de l'agent)
+
+/** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
+ * milliseconds. A long interval after a short one, or after a sleep, is a stop, and capped. Two long ones are taken for a slow machine, whose
+ * tiles the cap would starve: two stops in a row raise it too, to half their milliseconds. */
+export const castersAt = (since: number, before: number): number => Math.ceil(Math.min(CASTERS * since, Math.max(CAP, before < ASLEEP ? CASTERS * before : 0)));
+
 /** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
 type Steps<Built, Tile> = {
   /** Answered later through `answer`. */
@@ -28,7 +37,8 @@ type Steps<Built, Tile> = {
   raise(built: Built): Tile;
   /** Resolves when `tile` can be drawn without compiling anything. */
   compile(tile: Tile): Promise<unknown>;
-  show(tile: Tile): void;
+  /** `old`: the other level of the same tile, which leaves its place. */
+  show(tile: Tile, old?: Tile): void;
   free(tile: Tile): void;
 };
 
@@ -36,6 +46,8 @@ type Steps<Built, Tile> = {
 export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   /** What the picture shows. */
   readonly held = new Map<string, Tile>();
+  /** What the last update took out of the picture. A tile that changes level is not there. */
+  gone: Wanted[] = [];
   private readonly steps: Steps<Built, Tile>;
   private wanted: Wanted[] = [];
   private readonly asked = new Map<string, Wanted>(); // from the order until the tile is shown or dropped
@@ -49,8 +61,9 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   /** Once a picture. `now` in milliseconds. True when the tiles on show have changed. */
   update(wanted: Wanted[], now: number): boolean {
     this.wanted = wanted;
-    let changed = false;
-    for (const [key, tile] of this.held) if (!wanted.some(w => w.key === key)) { this.steps.free(tile); this.held.delete(key); changed = true; }
+    this.gone = [];
+    for (const [key, tile] of this.held) if (!wanted.some(w => w.key === key)) { this.steps.free(tile); this.held.delete(key); this.gone.push(tile.wanted); }
+    let changed = this.gone.length > 0;
     if (this.coming?.compiled) {
       const { tile } = this.coming, { key } = tile.wanted, old = this.held.get(key);
       this.coming = null;
@@ -58,7 +71,7 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
       if (this.isWanted(tile.wanted)) {
         if (old) this.steps.free(old);
         this.held.set(key, tile);
-        this.steps.show(tile);
+        this.steps.show(tile, old);
         this.failed.delete(key);
         changed = true;
       } else this.steps.free(tile);
