@@ -5,7 +5,7 @@ import type { State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
 import { DAY, HOUR, MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { emptyCups, momentAction, nextSunrise, restOf } from './moment.ts';
+import { emptyCups, momentAction, nextSunrise, phaseOf, restOf } from './moment.ts';
 
 const { sunrise, sunset } = sunTimes(line.points[0].lon, line.points[0].lat, Date.parse('2026-06-21T12:00Z'));
 const at = (now: number, flight: Partial<Flight> = {}): State => ({
@@ -54,4 +54,5 @@ test('how she rests, and the cups on her table: the first morning is a morning l
   assert.deepEqual(restOf(at(elevenish)), { rest: 'coffee', cups: 5 });
   assert.deepEqual(restOf(at(elevenish, { phase: 'flying' })), { rest: undefined, cups: 0 });
   assert.deepEqual(restOf(at(elevenish, { phase: 'arrived' })), { rest: 'arrived', cups: 0 });
+  for (const phase of ['resting', 'flying', 'arrived'] as const) assert.equal(phaseOf(restOf(at(elevenish, { phase })).rest), phase);
 });

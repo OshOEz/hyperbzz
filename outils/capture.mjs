@@ -8,6 +8,7 @@
 //   npm run build && node outils/capture.mjs --parcours plateau
 //   npm run build && node outils/capture.mjs --rendu paires
 //   npm run build && node outils/capture.mjs --parcours vue
+//   npm run build && node outils/capture.mjs --parcours carte
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -28,6 +29,7 @@
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
+// --parcours carte puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -40,7 +42,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue', 'carte'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -560,6 +562,117 @@ if (options['perte-gpu']) {
     await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
     await picture('bureau-carte', 'deck', 'Crédits', 2000);
     await checkShaders(page, 'vue, bureau');
+  } else if (options.parcours === 'carte') {
+    const { store, clock } = game, noon = clock.t;
+    /** Her third day, `s` metres from the start: she slept at kilometres 61 and 124. */
+    const fly = async (hive, s) => {
+      const { id, flight } = await store.bee(hive);
+      await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 3, wokenAt: noon - 8 * HOUR, landing: null }, samples: [], events: [] });
+      await goTo(clock.t + 60_000);
+      await page.waitForTimeout(6000); await ready(page);
+    };
+    const past = async (hive) => {
+      const { id, flight } = await store.bee(hive), days = [[56, 0, 61_000], [32, 61_000, 124_000]].map(([ago, from, to]) => [noon - ago * HOUR, from, to]), sample = (t, s) => ({ t, s, speed: 25, weather: CALM });
+      await store.save(id, { flight, samples: days.flatMap(([t, from, to]) => [sample(t, from), sample(t + 14 * HOUR, to)]), events: days.flatMap(([t, from, to]) => [{ t, kind: 'wake', s: from }, { t: t + 14 * HOUR, kind: 'landed', s: to }]) });
+    };
+    /** What covers the small map, or what it covers. */
+    const alone = async (name) => {
+      const met = await page.evaluate(() => {
+        const box = (node) => node.getBoundingClientRect(), map = box(document.querySelector('#minimap')), over = document.elementFromPoint(map.x + map.width / 2, map.y + map.height / 2)?.id;
+        const others = [...document.querySelectorAll('nav button, #recentre, #moment, #news, #replay')].filter((node) => { const { left, right, top, bottom, width } = box(node); return width && left < map.right && right > map.left && top < map.bottom && bottom > map.top; });
+        return [...(map.width < 96 || over !== 'minimap' ? [`the small map is under ${over}, ${map.width} px wide`] : []), ...others.map((node) => `the small map meets « ${node.textContent} »`)];
+      });
+      for (const text of met) report(`${name}: ${text}`);
+    };
+    /** The big map is over everything, the switch of the look included. */
+    const covers = async (name) => { if (!await page.evaluate(() => { const { x, y, width, height } = document.querySelector('nav .look').getBoundingClientRect(); return width && document.elementFromPoint(x + width / 2, y + height / 2)?.closest('dialog.map'); })) report(`${name}: the switch of the look is not under the map`); };
+    const escape = async () => { // the browser's own way out of a dialog
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog.map').open && document.activeElement.id === 'minimap', null, { polling: 50, timeout: 30_000 }).catch(() => report('Escape does not close the map, or the focus is not back on the small one'));
+    };
+    const size = (width, height) => page.setViewportSize({ width, height });
+    /** A finger that starts on the small map leaves the view as it is. One on the picture turns it: « Recentrer » comes, clear of the map, and the map does not move. */
+    const steer = async (name) => {
+      const touch = await fingers(page), look = () => page.evaluate(() => { const { x, y, right, width } = document.querySelector('#minimap').getBoundingClientRect(), back = document.querySelector('#recentre'), box = back.getBoundingClientRect(); return { map: { x, y, right, width }, open: document.querySelector('dialog.map').open, turned: back.checkVisibility(), back: { x: box.x, y: box.y } }; });
+      const before = await look(), x = before.map.x + before.map.width / 2, y = before.map.y + before.map.width / 2;
+      await touch('touchStart', x, y); for (const k of [40, 90, 140]) await touch('touchMove', x + k, y + k / 4); await touch('touchEnd');
+      await page.waitForTimeout(3000);
+      const slid = await look();
+      if (slid.turned || slid.open) report(`${name}: a drag from the small map ${slid.open ? 'opened it' : 'turned the view'}`);
+      await drag(touch, 110, 20); await page.waitForTimeout(3000);
+      const after = await look();
+      console.log(`${name}: the small map ends at ${after.map.right} px, « Recentrer » starts at ${after.back.x} px, ${after.back.y} px down`);
+      if (!after.turned || after.back.x - after.map.right < 8) report(`${name}: « Recentrer » does not show, or touches the small map`);
+      if (after.map.y !== before.map.y) report(`${name}: the small map moved from ${before.map.y} to ${after.map.y} px when « Recentrer » came`);
+    };
+    await takeOff(); await past(1);
+    await click('#vision');
+    await fly(1, 131_000);
+    await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
+    await click('#minimap');
+    await picture('suivre', 'deck', 'Montélimar, dans \\d', 500); await covers('suivre');
+    const [deck, map] = await page.evaluate(() => ['.band', '.map'].map((from) => ['.over', '.commune'].map((name) => document.querySelector(`${from} ${name}`).textContent).join(' ')));
+    if (deck !== map) report(`the deck says « ${deck} », and the map « ${map} »`);
+    await click('.map .turn');
+    await picture('ligne', 'deck', 'Suivre', 500);
+    await escape();
+    await size(844, 390);
+    await picture('paysage-couche', 'deck', 'Tableau de vol', 4000); await alone('paysage-couche');
+    await click('#minimap');
+    await picture('suivre-couche', 'deck', 'Montélimar, dans \\d', 1500); await covers('suivre-couche');
+    await click('.map .turn');
+    await picture('ligne-couche', 'deck', 'Suivre', 500);
+    await escape();
+    await size(360, 640);
+    /** Where the small map is, once the page has nothing to say above it: a slow machine makes it say that the network is gone, and that strip pushes the map down. */
+    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news[hidden]', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
+    await click('nav .look'); // the engine opens again, and she flies on
+    await fly(1, 296_500);
+    await picture('realiste', 'deck', 'Manosque[^]*Tableau de vol'); await alone('realiste');
+    const stands = await spot();
+    console.log(`realiste: the small map was at ${stood}, and is at ${stands}`);
+    if (stands !== stood) report('the small map moved when the look changed');
+    await click('nav .look');
+    await page.waitForTimeout(6000); await ready(page);
+    await picture('paysage-petit', 'deck', 'Tableau de vol'); await alone('paysage-petit');
+    const door = await page.context().newCDPSession(page), notch = (top) => door.send('Emulation.setSafeAreaInsetsOverride', { insets: { top } });
+    await notch(47);
+    await steer('tournee-encoche');
+    await picture('tournee-encoche', 'deck', 'Tableau de vol'); await alone('tournee-encoche');
+    await click('#recentre'); await notch(0);
+    await click('#minimap');
+    await picture('suivre-virage', 'deck', 'Manosque, dans \\d', 500);
+    await escape();
+    await click('#vision');
+    await click('#logbook');
+    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await click('dialog[open] .entry'); // the last line, at kilometre 131: she is far ahead of it by now
+    await page.waitForTimeout(4000); await ready(page);
+    await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
+    await click('#minimap');
+    await picture('rejeu-suivre', 'deck', 'Montélimar, dans \\d', 500);
+    await escape();
+    await click('#replay button');
+    const { id, flight } = await store.bee(1), t = clock.t, s = game.line.length;
+    await store.save(id, { flight: { ...flight, phase: 'arrived', s, t: t + HOUR }, samples: [[t, s - 25_000], [t + HOUR, s]].map(([t, s]) => ({ t, s, speed: 25, weather: CALM })), events: [{ t, kind: 'wake', s: s - 25_000 }, { t: t + HOUR, kind: 'arrived', s }] }); // a last stage of one hour
+    await goTo(t + 2 * HOUR);
+    await click('#logbook');
+    await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /Elle arrive/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 60_000 });
+    await page.waitForTimeout(4000); await ready(page);
+    await click('#minimap');
+    await picture('arrivee-rejouee', 'arrived', 'Valensole[^]*Elle est à Valensole', 500);
+    await escape();
+    await checkShaders(page, 'carte');
+    await page.context().close();
+    page = await open('bureau');
+    await takeOff(); await past(2);
+    await click('#vision');
+    await fly(2, 236_000);
+    await picture('paysage-bureau', 'deck', 'Tableau de vol'); await alone('paysage-bureau');
+    await click('#minimap');
+    await picture('suivre-bureau', 'deck', 'Mallemort, dans \\d', 500);
+    await click('.map .turn');
+    await picture('ligne-bureau', 'deck', 'Suivre', 500);
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;
     /** Has the page read the state of the server. */
