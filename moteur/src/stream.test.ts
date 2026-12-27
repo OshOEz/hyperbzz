@@ -206,3 +206,21 @@ test('every tile on its way is in preparation, from the order until it is shown 
   stream.answer({ ...wanted[1], error: 'offline' }); stream.update(wanted, 0);
   assert.deepEqual(stream.preparing, wanted.slice(2));
 });
+test('a full tile is ordered once the one it takes the place of has left: the picture never holds four', async () => {
+  const { stream, ordered, compiling } = fakeStream(), full = (...keys: string[]): Wanted[] => [...keys].map(key => ({ key, level: 0 })), asked: string[] = [];
+  let most = 0, fails = 0;
+  const settle = async (wanted: Wanted[]) => {
+    for (let i = 0; i < 20; i++) {
+      stream.update(wanted, clock += 1000);
+      most = Math.max(most, [...stream.held.values()].filter(tile => tile.wanted.level === 0).length);
+      for (const w of ordered.splice(0)) { asked.push(`${w.key}${w.level}`); stream.answer(fails-- > 0 ? { ...w, error: 'no network' } : w); }
+      for (const { done } of compiling.splice(0)) done();
+      await settled();
+    }
+  };
+  let clock = 0;
+  await settle([...full('a', 'b', 'c'), { key: 'd', level: 1 }]);
+  asked.length = 0; fails = 1; // the level 1 that lets the old one leave comes at the second try only
+  await settle([...full('b', 'c', 'd'), { key: 'a', level: 1 }]);
+  assert.deepEqual([asked, most, stream.complete], [['a1', 'a1', 'd0'], 3, true]);
+});

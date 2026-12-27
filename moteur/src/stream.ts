@@ -85,8 +85,10 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
       this.asked.delete(answer.key);
       if ('error' in answer) this.fail(answer.key, answer.error, now);
     }
-    for (const w of wanted) {
+    const leaving = wanted.some(w => w.level === 1 && this.held.get(w.key)?.wanted.level === 0 && this.failed.get(w.key)?.until !== Infinity); // full, and no longer wanted so
+    for (const w of leaving ? [...wanted].sort((a, b) => b.level - a.level) : wanted) {
       if (this.asked.size >= ON_THEIR_WAY) break;
+      if (leaving && w.level === 0 && this.held.has(w.key)) continue; // its level 1 is on show: it waits for the other to leave, so that the picture never holds one full tile too many
       if (this.asked.has(w.key) || this.has(w) || now < (this.failed.get(w.key)?.until ?? 0)) continue;
       this.asked.set(w.key, w);
       this.steps.order(w);

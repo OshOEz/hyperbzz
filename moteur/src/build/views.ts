@@ -78,10 +78,10 @@ export function openViews(id: string) {
     return { triangles: sum.triangles + Math.max(...lights.map(light => light.triangles)), calls: sum.calls + longest.calls, sun: longest.sun };
   }
   const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnFrom(poseAt(line, s), screen, { held });
-  /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there. Null when none changes. */
+  /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there, and the next one waits for that. Null when none changes. */
   function swapping(s: number, step: number): Wanted[] | null {
     const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
-    return left ? now.map((w): Wanted => (before.has(w.key) ? { key: w.key, level: 0 } : w)) : null;
+    return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
   return { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping };
 }

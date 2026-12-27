@@ -272,7 +272,7 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
       most[i].triangles = Math.max(most[i].triangles, triangles); most[i].calls = Math.max(most[i].calls, calls);
     });
   }
-  assert.equal(full, BUDGET.fullTiles + 1); // an old level leaves after the new one came: the case this test is for
+  assert.equal(full, BUDGET.fullTiles); // a full tile leaves before another comes
   assert.deepEqual(most.filter(({ triangles, calls }) => !(triangles > 200_000 && triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)), []);
 });
 
