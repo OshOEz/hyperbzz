@@ -258,8 +258,8 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 
 **Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
 dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
-du réseau du proxy ; le nom de conteneur fixe, sans quoi deux serveurs ouvrent la même base à chaque mise à jour ; le domaine et son
-entrée DNS.
+du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse un dossier de données
+déjà pris ; le domaine et son entrée DNS.
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit

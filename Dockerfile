@@ -29,6 +29,7 @@ EXPOSE 8787
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.HYPERBZZ_PORT).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 # The server has no handler for SIGTERM, and the first process of a container ignores a signal that it does not handle: each stop would
-# wait for the platform's delay. Killed at any moment, it loses nothing: SQLite writes each transaction whole, or not at all.
+# wait for the platform's delay. Killed at any moment, the database stays sound: SQLite writes each transaction whole, or not at all. The
+# answer on its way is lost, though: a hive may have been written whose number nobody received.
 STOPSIGNAL SIGKILL
 CMD ["node", "/jeu/serveur/main.ts"]
