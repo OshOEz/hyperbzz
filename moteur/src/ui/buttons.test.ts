@@ -4,18 +4,30 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { createButtons } from './buttons.ts';
 import { fakePage } from './dom.fake.ts';
 import { createFreePanel } from './free.ts';
-import { visitLook } from '../look.ts';
 
 test('the logbook has its button in the tunnel view, the trunk in both, and neither where there is no server', () => {
   const { page } = fakePage(), called: string[] = [], { toggle } = createButtons(fr, () => {}, () => { called.push('logbook'); }, () => { called.push('trunk'); });
-  const both = ['Carnet', 'Malle'].map(name => page.body.all('button').find(b => b.textContent === name)!), hidden = () => both.map(b => b.hidden);
+  const both = ['Carnet', 'Sac à dos'].map(name => page.body.all('button').find(b => b.textContent === name)!), hidden = () => both.map(b => b.hidden);
   both.forEach(b => b.click());
   assert.deepEqual([called, hidden()], [['logbook', 'trunk'], [false, false]]);
   toggle(); assert.deepEqual(hidden(), [true, false]); // the landscape
   toggle(); assert.deepEqual(hidden(), [false, false]);
   const { page: demo } = fakePage();
   createButtons(fr, () => {});
-  assert.doesNotMatch(demo.body.textContent, /Carnet|Malle/);
+  assert.doesNotMatch(demo.body.textContent, /Carnet|Sac/);
+});
+test('the row ends with the bag and the button of the view, in both views, and that button holds both its names', () => {
+  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}, () => {}, () => {}, () => {}), nav = page.body.all('nav')[0];
+  const row = () => nav.all('button').filter(b => !b.hidden).map(b => b.id);
+  assert.deepEqual(row(), ['credits', 'logbook', 'settings', 'trunk', 'vision']);
+  toggle(); assert.deepEqual(row(), ['tube', 'trunk', 'vision']);
+  assert.deepEqual(nav.all('button').at(-1)!.all('span').map(name => name.textContent), ['Vision', 'Tableau de vol']);
+});
+test('the bag is drawn, and keeps its name where the row has no room for the word', () => {
+  const { page } = fakePage(); createButtons(fr, () => {}, () => {}, () => {});
+  const bag = page.body.all('button').find(b => b.id === 'trunk')!;
+  assert.match(bag.innerHTML, /^<svg [^>]*aria-hidden="true"/);
+  assert.equal(bag.ariaLabel, 'Sac à dos');
 });
 test('the credits open from the card, in the game and in the demonstration, and are not over the landscape', () => {
   const { page } = fakePage(); let opened = 0;
@@ -35,13 +47,17 @@ test('the plateau has its button in the tunnel view, once the game says that it 
   toggle(); assert.equal(button.hidden, false);
   plateau(false); assert.equal(button.hidden, true);
 });
-test('the look has its switch over the landscape and in the free flight, and both say the same', () => {
-  const { page } = fakePage(); visitLook(null);
-  const { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
-  const [flight, free] = page.body.all('button').filter(b => b.textContent === 'Réaliste (bêta)'), said = () => [flight, free].map(b => b.attributes['aria-checked']);
-  assert.equal(flight.hidden, true); // the tunnel view shows no landscape
-  toggle(); assert.equal(flight.hidden, false);
-  assert.deepEqual([flight.attributes.role, free.attributes.role, ...said()], ['switch', 'switch', 'false', 'false']);
-  free.click(); assert.deepEqual(said(), ['true', 'true']);
-  flight.click(); assert.deepEqual(said(), ['false', 'false']);
+test('the settings have their gear on the card and in the free flight, not over the landscape', () => {
+  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
+  const [card, free] = page.body.all('button').filter(b => b.ariaLabel === 'Paramètres'), opened = () => page.body.all('dialog').filter(d => d.open).length;
+  assert.equal(card.hidden, false);
+  card.click(); assert.equal(opened(), 1);
+  toggle(); assert.equal(card.hidden, true); // the landscape
+  assert.equal(free.hidden, false); // its own panel shows and hides it
+  free.click(); assert.equal(opened(), 2);
+  assert.doesNotMatch(page.body.all('nav')[0].textContent, /Mode|Texture|Poly/);
+});
+test('in the free flight the gear comes right after the way home, before anything whose width changes', () => {
+  const { page } = fakePage(); createFreePanel(fr, () => {});
+  assert.deepEqual(page.body.all('button').slice(0, 2).map(b => b.ariaLabel ?? b.textContent), ['Rentrer', 'Paramètres']);
 });
