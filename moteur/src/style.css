@@ -104,6 +104,29 @@ dialog.paper h3 { margin: 1.1rem 0 0; font-size: 1.25rem; }
 dialog.paper p { margin: 0.25rem 0 0; font-size: 1.125rem; line-height: 1.4; }
 dialog.paper button { flex: none; align-self: start; margin: 1.1rem; }
 
+/* The logbook and the sheet of a stage: one row for each instant, and a touch replays it. */
+dialog.paper ol { margin: 0.3rem 0 0; padding: 0; list-style: none; }
+dialog.paper li { border-top: 1px solid var(--lavender); font-size: 1.125rem; line-height: 2.75rem; }
+dialog.paper .entry { display: grid; grid-template-columns: 4.2rem 1fr auto; align-items: center; column-gap: 0.4rem; width: 100%; margin: 0; padding: 0.3rem 0; border: 0; background: none; font-size: 1.125rem; font-weight: 500; line-height: 1.2; text-align: left; }
+.entry::after { content: ""; grid-area: 1 / 3; border: solid transparent; border-width: 0.4rem 0 0.4rem 0.65rem; border-left-color: var(--ink-soft); }
+.entry time { font-variant-numeric: tabular-nums; }
+.entry :is(i, small) { grid-column: 2; }
+.entry i { font: italic 700 1.1875rem/1.15 var(--places); }
+.entry small { color: var(--ink-soft); font-size: 1rem; }
+dialog.paper ol + button { margin: 0.5rem 0 0; }
+dialog.paper .towns { font: italic 700 1.375rem/1.15 var(--places); }
+dialog.paper dl { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; margin: 0.8rem 0 0; font-size: 1.125rem; line-height: 1.3; }
+dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
+dialog.paper div > a:last-child { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+
+/* An instant drawn again: the picture, and the way back to the present. */
+body[data-replay] > :not(canvas, #engine, #replay) { display: none !important; }
+#replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
+#replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
+#replay p:empty { display: none; }
+#replay button { width: 100%; min-height: 3.25rem; border: var(--line); border-radius: 4px; background: var(--honey); font-size: 1.375rem; font-weight: 700; }
+#replay a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; text-underline-offset: 3px; }
+
 /* The strip of the demonstration, under the band: an hour that runs too fast has no place on the deck. */
 #demo div { box-sizing: border-box; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 0.6rem; padding: 0.35rem var(--right) 0.35rem var(--left); border-bottom: var(--line); font-variant-numeric: tabular-nums; }
 #demo time { font-size: 1.5rem; font-weight: 700; }
@@ -123,6 +146,7 @@ dialog.paper button { flex: none; align-self: start; margin: 1.1rem; }
 #news { position: relative; z-index: 1; margin: 0; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
 [data-view=vision] #news, body:is([data-game=none], [data-game=birth]) #news { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
 body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav a) { display: none; }
+body:is([data-game=none], [data-game=birth]) nav #logbook, [data-view=tunnel]:is([data-game=deck], [data-game=waiting], [data-game=arrived]) nav #credits { display: none; } /* the row holds the weather link and two buttons: the credits are one touch away, in the landscape */
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
 body:not([data-game=deck])[data-game] .margin { z-index: 2; } /* the sheet that holds it makes no layer any more */
@@ -180,7 +204,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 
 /* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
 @media (min-width: 44rem) {
-  .band, .sheet, #demo div, #news { width: min(26rem, 40vw); border-right: var(--line); }
+  .band, .sheet, #demo div, #news, #replay { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) :is(#moment, nav) { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }

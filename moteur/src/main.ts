@@ -60,7 +60,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment }): Pr
       const seconds = before ? (time - before) / 1000 : 0;
       before = time;
       last.moment = director.next(seconds);
-      scene.show(last.moment, viewOf(director), seconds > 1 ? 0 : seconds);
+      scene.show(last.moment, viewOf(director), seconds > 1 || last.moment.cut ? 0 : seconds);
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
       const tiles = scene.pending ? 'loading' : 'ready';

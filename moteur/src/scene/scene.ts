@@ -26,8 +26,9 @@ import { createTunnel } from './tunnel.ts';
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  * `rest`: how she waits when she does not fly, and `cups`: the empty ones on the table of the terrace.
+ * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; cut?: boolean };
 /** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /** What a picture shows for the first time since the scene opened: `tiles`, by level, and `kinds` of things drawn. `preparing`: the tiles on their way to a later one. */

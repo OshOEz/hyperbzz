@@ -1,6 +1,9 @@
 // Sheets of paper over the game: the credits, and what a value of the flight deck means.
 import { t, type Texts } from '../../../commun/i18n.ts';
 
+/** The licence wants it beside any weather that is shown. */
+export const weatherLink = (texts: Texts): HTMLAnchorElement => Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') });
+
 type Sheet = { body: HTMLElement; open(): void; close(): void; read(write: (body: HTMLElement) => void): void };
 /** A sheet that covers the page until it is closed: by its button, by Escape, or by a tap beside it. */
 export function createSheet(texts: Texts): Sheet {
@@ -16,7 +19,7 @@ export function createSheet(texts: Texts): Sheet {
     close: () => sheet.close(),
     /** Opens on what `write` puts there, and forgets it once closed: it can be the secret number. */
     read(write) {
-      body.replaceChildren(); write(body); sheet.showModal();
+      body.replaceChildren(); write(body); if (!sheet.open) sheet.showModal();
       sheet.onclose = () => { if (!sheet.open) body.replaceChildren(); }; // the event comes later: it may be open again
     },
   };

@@ -12,6 +12,9 @@ export function clock(t: number, lang: Language): string {
   return lang === 'fr' ? `${hour} h ${minute}` : `${two(hour)}:${minute}`;
 }
 
+/** "21 juin", in France. */
+export const calendarDay = (t: number, lang: Language): string => new Intl.DateTimeFormat(lang === 'fr' ? 'fr' : 'en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' }).format(t);
+
 /** Milliseconds as "3 h 12" or "12 min", the same in both languages. */
 export function duration(ms: number): string {
   const minutes = Math.max(0, Math.floor(ms / MINUTE)), perHour = HOUR / MINUTE;
