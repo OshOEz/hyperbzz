@@ -2,7 +2,8 @@
 import { gridConvergence, pointAt, type Line, type Place } from '../../../commun/line.ts';
 
 type Point = { x: number; y: number };
-export type Town = Point & { name: string; at: number; population: number };
+/** `s`: where she comes over it, as `communeAt` counts; `at`: where she passes closest, and where it is drawn. */
+export type Town = Point & { name: string; s: number; at: number; population: number };
 /** Prepared once for a line: `points` one every 500 m, in Lambert-93 metres. `towns`: each commune once, where she first passes closest, the ends of the line first and then the biggest. `landmarks`: the ones worth announcing, along the line. */
 export type Chart = { points: (Point & { s: number })[]; towns: Town[]; landmarks: Town[] };
 /** What a map shows: the point of the ground at (cx, cy) in its picture, the direction of its top, in degrees from the north of the grid, and the metres in a pixel. */
@@ -17,7 +18,7 @@ const MARGIN = 30; // pixels, around the whole line
 export function prepare(line: Line, places: Place[]): Chart {
   const communes = places.filter(p => p.kind === 'commune').sort((a, b) => a.at - b.at), first = communes[0], last = communes.at(-1);
   const once = communes.filter((p, i) => p === last || communes.findIndex(q => q.name === p.name && q.department === p.department) === i);
-  const towns = once.map(({ name, at, population = 0 }) => { const { x, y } = pointAt(line, at); return { name: name!, at, population, x, y }; });
+  const towns = once.map(({ name, s, at, population = 0 }) => { const { x, y } = pointAt(line, at); return { name: name!, s, at, population, x, y }; });
   const end = ({ at }: Town) => at === first?.at || at === last?.at;
   return {
     points: line.points.filter((_, i, { length }) => i % THIN === 0 || i === length - 1).map(({ s, x, y }) => ({ s, x, y })),
@@ -26,10 +27,10 @@ export function prepare(line: Line, places: Place[]): Chart {
   };
 }
 
-/** The next landmark, and the metres to it along the line; null once she is there. */
+/** The next landmark, and the metres to its edge along the line; null once she is over the last one. */
 export function nextTown({ landmarks }: Chart, s: number): { name: string; metres: number } | null {
-  const town = landmarks.find(({ at }) => at > s);
-  return town ? { name: town.name, metres: town.at - s } : null;
+  const town = landmarks.find(town => town.s > s);
+  return town ? { name: town.name, metres: town.s - s } : null;
 }
 
 /** Her heading on the map: the one of the line where she is, so it holds while she rests. */

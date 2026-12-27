@@ -589,6 +589,8 @@ if (options['perte-gpu']) {
     await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
     await click('#minimap');
     await picture('suivre', 'deck', 'Montélimar, dans \\d', 500);
+    const [deck, map] = await page.evaluate(() => ['.band', '.map'].map((from) => ['.over', '.commune'].map((name) => document.querySelector(`${from} ${name}`).textContent).join(' ')));
+    if (deck !== map) report(`the deck says « ${deck} », and the map « ${map} »`);
     await click('.map .turn');
     await picture('ligne', 'deck', 'Suivre', 500);
     await escape();
@@ -618,6 +620,16 @@ if (options['perte-gpu']) {
     await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
     await click('#minimap');
     await picture('rejeu-suivre', 'deck', 'Montélimar, dans \\d', 500);
+    await escape();
+    await click('#replay button');
+    const { id, flight } = store.bee(1), t = clock.t, s = game.line.length;
+    store.save(id, { flight: { ...flight, phase: 'arrived', s, t }, samples: [{ t, s, speed: 25, weather: CALM }], events: [{ t, kind: 'arrived', s }] });
+    await goTo(t + 60_000);
+    await click('#logbook');
+    await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /Elle arrive/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 60_000 });
+    await page.waitForTimeout(4000); await ready(page);
+    await click('#minimap');
+    await picture('arrivee-rejouee', 'arrived', 'Valensole[^]*Elle est à Valensole', 500);
     await escape();
     await checkShaders(page, 'carte');
     await page.context().close();

@@ -9,13 +9,14 @@ const places = found as Place[], chart = prepare(line, places), { length } = lin
 const near = (a: number, b: number, by = 0.01) => assert.ok(Math.abs(a - b) < by, `${a}, not ${b}`);
 const seen = (mode: Mode, s: number, at: { x: number; y: number }, w = 390, h = 600) => toPicture(matrixOf(frameOf(mode, line, chart, s, w, h)), at);
 
-test('the next town and what is left to it: at the start, on the way, in the last kilometre, and none once there', () => {
+test('the next town and what is left to it: at the start, on the way, just before the last one, and none once over it', () => {
   assert.equal(nextTown(chart, 0)!.name, 'Vienne');
   const { name, metres } = nextTown(chart, 82_000)!;
   assert.equal(name, 'Valence');
-  near(metres, places.find(p => p.name === 'Valence')!.at - 82_000);
-  assert.deepEqual([nextTown(chart, length - 800)!.name, Math.round(nextTown(chart, length - 800)!.metres)], ['Valensole', 800]);
-  assert.equal(nextTown(chart, length), null);
+  near(metres, places.find(p => p.name === 'Valence')!.s - 82_000); // the edge, as the deck counts
+  const edge = places.find(p => p.name === 'Valensole')!.s;
+  assert.deepEqual([nextTown(chart, edge - 800)!.name, Math.round(nextTown(chart, edge - 800)!.metres)], ['Valensole', 800]);
+  assert.equal(nextTown(chart, edge), null);
 });
 test('the landmarks are far enough apart to be announced, on a line of hamlets too', () => {
   const at = chart.landmarks.map(p => p.at);

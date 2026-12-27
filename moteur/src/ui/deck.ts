@@ -28,6 +28,12 @@ const value = (name: string, inside: string) => `<button type="button" class="va
 /** `weather`: where she is. `stagesLeft`: as `forecast` gives it, so for a resting bee the stages after the one she would start now. */
 export type Outlook = { weather: Weather; stagesLeft: number };
 
+/** What the deck writes of the commune she is over, counted from the edge where she enters it. The map has the same title. */
+export function placeWords(texts: Texts, lang: Language, places: Place[], s: number): Record<'over' | 'commune' | 'department', string> {
+  const { name, department } = communeAt(places, s), above = over(name!, lang);
+  return { over: t(texts, above.key), commune: above.name, department: t(texts, 'deck.department', { name: t(texts, `department.${department}`) }) };
+}
+
 /** What the deck writes of her journey: her speed, taken apart, what is left in kilometres and in stages, and the sun. */
 export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, stagesLeft: number, localNow: number): Record<'sum' | 'total' | 'left' | 'stages' | 'sun', string> {
   const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
@@ -70,8 +76,8 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
     band, sheet: why,
     show(reading, { weather, stagesLeft }, localNow) {
       const { flight } = reading, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
-      const { name, department } = communeAt(communes, s), above = over(name!, lang), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);
-      setOver(say(above.key)); setCommune(above.name); setDepartment(say('deck.department', { name: say(`department.${department}`) }));
+      const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);
+      setOver(where.over); setCommune(where.commune); setDepartment(where.department);
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
 
       const side = windSide(weather, heading);

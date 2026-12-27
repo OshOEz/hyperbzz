@@ -4,7 +4,7 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import { pointAt, type Line, type Place } from '../../../commun/line.ts';
 import { liveS, type Reading } from '../live.ts';
 import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, toPicture, type Mode } from './chart.ts';
-import { MARKER, journeyWords } from './deck.ts';
+import { MARKER, journeyWords, placeWords } from './deck.ts';
 import type { Language } from './format.ts';
 
 const PACE = 1000; // milliseconds between two looks at where she is: a pixel is 7 seconds of flight on the big map, and 50 on the small one
@@ -77,7 +77,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
 
   Object.assign(button, { id: 'minimap', type: 'button', ariaLabel: say('map.open') });
   dialog.className = 'map'; dialog.ariaLabel = say('map.label');
-  const small = picture(button, 12), next = add('p', 'next'), big = picture(dialog, 16), foot = add('div', 'foot');
+  const small = picture(button, 12), head = add('div', 'head'), above = add('p', 'over', head), commune = add('p', 'commune', head), next = add('p', 'next', head), big = picture(dialog, 16), foot = add('div', 'foot');
   const rest = add('div', 'rest', foot);
   rest.innerHTML = MARKER;
   const left = add('p', 'left', rest), stages = add('p', 'stages', rest), sun = add('p', 'sun', foot), row = add('div', 'row', foot), turn = add('button', 'turn', row), close = add('button', 'close', row);
@@ -87,12 +87,13 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   const draw = () => {
     if (!told) return;
     if (!dialog.open) return small('near');
-    const [reading, ahead, localNow] = told, town = nextTown(chart, liveS(reading, localNow, line)), words = journeyWords(texts, lang, line, reading, ahead?.stagesLeft ?? 0, localNow);
+    const [reading, ahead, localNow] = told, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), words = journeyWords(texts, lang, line, reading, ahead?.stagesLeft ?? 0, localNow);
     const write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
     const km = town && town.metres / 1000;
-    write(next, km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : words.stages);
+    write(above, where.over); write(commune, where.commune);
+    write(next, km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, words.left); write(left, say('deck.left', { km: words.left }));
-    write(stages, ahead && town ? words.stages : ''); write(sun, ahead ? words.sun : '');
+    write(stages, ahead || reading.flight.phase === 'arrived' ? words.stages : ''); write(sun, ahead ? words.sun : '');
     write(turn, say(whole ? 'map.follow' : 'map.whole'));
     big(whole ? 'whole' : 'follow'); // last: the words have changed the room it has
   };

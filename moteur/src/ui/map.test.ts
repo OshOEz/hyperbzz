@@ -10,6 +10,7 @@ import type { Place } from '../../../commun/line.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Reading } from '../live.ts';
 import { fakePage } from './dom.fake.ts';
+import { placeWords } from './deck.ts';
 import { createMap, type Ahead } from './map.ts';
 
 const T = Date.parse('2026-06-21T12:00Z');
@@ -40,8 +41,16 @@ test('a touch opens the map that guides: the next town, what is left, when she l
   button.click(); assert.equal(dialog.open, false); // nobody knows yet where she is
   show(); button.click();
   assert.equal(dialog.open, true);
-  assert.deepEqual(say(), ['Valence, dans 12 km', '236 km.', 'Valensole dans 1 étape, si tu la réveilles au lever', 'Elle se pose dans 3 h 00']);
+  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '236 km.', 'Valensole dans 1 étape, si tu la réveilles au lever', 'Elle se pose dans 3 h 00']);
   assert.ok(names().includes('Valence') && names().includes('N') && !names().includes('Lyon'));
+});
+test('its title is the one of the flight deck, over a town that it announces and between two of them', () => {
+  for (const [s, commune, next] of [[95_000, 'Valence', 'Livron-sur-Drôme, dans 15 km'], [134_600, 'Montélimar', 'Donzère, dans 15 km'], [131_000, 'La Coucourde', 'Montélimar, dans 3,6 km'], [line.length - 9_000, 'Valensole', '']] as const) {
+    const { show, button, say } = shown({ s }), deck = placeWords(fr, 'fr', places as Place[], s);
+    show(); button.click();
+    assert.deepEqual(say().slice(0, 3), [deck.over, deck.commune, next]);
+    assert.equal(deck.commune, commune);
+  }
 });
 test('one button goes from her to the whole line and back, with the places where she slept and where she sleeps tonight', async () => {
   const { button, turn, show, names } = shown();
@@ -74,12 +83,12 @@ test('closed, the focus is back on the small map; the next time it follows her a
   assert.equal(dialog.open, false);
 });
 test('at rest, arrived, in the last kilometre and in an instant drawn again, it says what is true', () => {
-  const said = (facts: Partial<Flight>, ahead?: Ahead) => { const { show, button, say, turn } = shown(facts, ahead); show(); button.click(); return [...say(), turn.textContent]; };
-  assert.deepEqual(said({ phase: 'resting' }), ['Valence, dans 12 km', '236 km.', 'Valensole dans 2 étapes, si tu la réveilles au lever', 'Elle se repose', 'Toute la ligne']);
-  assert.deepEqual(said({ phase: 'arrived', s: line.length }, { stagesLeft: 0, landsS: line.length }), ['Elle est à Valensole', '0 km.', '', 'Arrivée à 14 h 00', 'Suivre']);
-  assert.deepEqual(said({ s: line.length - 420 }, { stagesLeft: 0, landsS: line.length }).slice(0, 2), ['Valensole, dans 0,4 km', '0 km.']);
-  assert.deepEqual(said({}, null), ['Valence, dans 12 km', '236 km.', '', '', 'Toute la ligne']);
-  assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), ['Elle est à Valensole', '0 km.', '', '', 'Suivre']); // her arrival, drawn again
+  const said = (facts: Partial<Flight>, ahead?: Ahead) => { const { show, button, say, turn } = shown(facts, ahead); show(); button.click(); return [...say(), turn.textContent]; }, glun = ['Au-dessus de', 'La Roche-de-Glun'], there = ['Au-dessus de', 'Valensole'];
+  assert.deepEqual(said({ phase: 'resting' }), [...glun, 'Valence, dans 12 km', '236 km.', 'Valensole dans 2 étapes, si tu la réveilles au lever', 'Elle se repose', 'Toute la ligne']);
+  assert.deepEqual(said({ phase: 'arrived', s: line.length }, { stagesLeft: 0, landsS: line.length }), [...there, '', '0 km.', 'Elle est à Valensole', 'Arrivée à 14 h 00', 'Suivre']);
+  assert.deepEqual(said({ s: line.length - 420 }, { stagesLeft: 0, landsS: line.length }), [...there, '', '0 km.', 'Valensole aujourd’hui', 'Elle arrive dans 3 h 00', 'Toute la ligne']);
+  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '236 km.', '', '', 'Toute la ligne']);
+  assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), [...there, '', '0 km.', 'Elle est à Valensole', '', 'Suivre']); // her arrival, drawn again
 });
 test('without its relief or its logbook the map still opens', async () => {
   const { show, button, turn, names } = shown({}, undefined, { relief: async () => { throw new Error('404'); }, log: async () => 'offline' });
