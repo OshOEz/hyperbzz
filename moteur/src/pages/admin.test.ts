@@ -99,3 +99,9 @@ test('a session that ends while a card opens: the key is asked for', async () =>
   node.all('button').find(({ className }) => className === 'row')!.click(); await settle();
   assert.deepEqual([asked.at(-1), node.all('form').length, node.all('a').length], ['GET admin/bees/1', 1, 0]);
 });
+test('what is wrong with the server is seen from the other tabs', async () => {
+  const { node } = setup(ok);
+  await settle();
+  const [, , tab] = node.all('a'), [badge] = tab.all('b');
+  assert.deepEqual([badge.textContent, badge.ariaLabel], ['2', fr['admin.alerts'].replace('{count}', '2')]); // no version, and refused keys
+});

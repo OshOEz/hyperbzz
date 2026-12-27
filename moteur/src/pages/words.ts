@@ -12,7 +12,7 @@ export function createWords(texts: Texts, lang: Language) {
   return {
     texts, lang, say, lasted,
     day: (at: number) => day.format(at),
-    when: (at: number) => `${day.format(at)}, ${clock(at, lang)}`,
+    when: (at: number) => `${day.format(at)}, ${clock(at, lang).replaceAll(' ', '\u00a0')}`,
     ago: (ms: number) => say('ago', { time: lasted(ms) }),
     figure: (n: number) => whole.format(n),
     weight(bytes: number): string { const small = bytes < 1e6; return new Intl.NumberFormat(lang, { style: 'unit', unit: small ? 'kilobyte' : 'megabyte', maximumFractionDigits: small || bytes >= 1e7 ? 0 : 1 }).format(bytes / (small ? 1e3 : 1e6)); },

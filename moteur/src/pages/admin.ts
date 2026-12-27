@@ -7,6 +7,7 @@ import { wrong } from '../ui/birth.ts';
 import type { Language } from '../ui/format.ts';
 import { createBees, type Ground } from './bees.ts';
 import { make } from './draw.ts';
+import { createHealth, signsOf } from './health.ts';
 import { createCoverage } from './network.ts';
 import { createWords } from './words.ts';
 
@@ -81,7 +82,7 @@ export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: A
     const nav = tabsOf = make(top, 'div', '', 'tabs'), views: Record<(typeof VIEWS)[number][1], View> = {
       bees: createBees(words, ground, id => read<BeeDetail>(`admin/bees/${id}`)),
       coverage: createCoverage(words, ground, () => read<Coverage>('admin/coverage')),
-      server: health(),
+      server: createHealth(words, button => once(button, signOut)),
     };
     nav.setAttribute('role', 'navigation'); nav.ariaLabel = say('tabs');
     const tabs = VIEWS.map(([address, name]) => {
@@ -96,23 +97,14 @@ export function createPanel(texts: Texts, lang: Language, ground: Ground, ask: A
       now.opened?.();
     };
     turnTo();
-    return report => { for (const { show } of Object.values(views)) show(report); };
+    const badge = make(tabs[2].link, 'b');
+    return report => {
+      for (const { show } of Object.values(views)) show(report);
+      const count = signsOf(words, report).filter(({ alert }) => alert).length;
+      badge.hidden = !count; badge.textContent = String(count); badge.ariaLabel = say('alerts', { count });
+    };
   }
 
-  function health(): View {
-    const view = document.createElement('div'), facts = make(view, 'dl'), entries = make(view, 'ol'), leave = make(view, 'button', say('signOut'));
-    leave.onclick = () => once(leave, signOut);
-    return { view, show({ now, server: s }) {
-      const ago = (at: number) => words.ago(now - at);
-      words.facts(facts, [
-        [say('started'), `${words.when(s.startedAt)} (${ago(s.startedAt)})`], [say('build'), s.build ?? say('noBuild')], [say('lineVersion'), String(s.lineVersion)], [say('size'), words.weight(s.size)],
-        [say('weather'), s.weather.failingSince !== null ? say('weatherFails', { at: words.when(s.weather.failingSince) }) : s.weather.readAt === null ? say('weatherNever') : say('weatherRead', { ago: ago(s.weather.readAt) })],
-        [say('wrongKeys'), String(s.wrongKeys)],
-      ]);
-      entries.replaceChildren();
-      for (const { t: at, text } of [...s.log].reverse()) { const row = make(entries, 'li'); make(row, 'time', words.when(at)); make(row, 'span', text); }
-    } };
-  }
   async function signOut(): Promise<void> {
     const answer = await call('POST', 'admin/logout');
     if (answer?.status === 204 || answer?.status === 401) askKey(); else news.textContent = wrong(texts, codeOf(answer)); // the session is still open: never say otherwise
