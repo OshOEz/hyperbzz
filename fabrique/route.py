@@ -3,7 +3,7 @@
 Next to trace.json, `fils.json` says what the route follows and what it passes, by their keys in the BD TOPO:
 
     {"threads":   [{"name": "l'Eure", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU…"}, …],    kinds: see THREADS
-     "landmarks": [{"name": "Château de Maintenon", "layer": "…", "key": "…"}, …],    named by the IGN, or of a remarkable nature
+     "landmarks": [{"name": "Château de Maintenon", "layer": "…", "key": "…"}, …],    natures: see LANDMARKS
      "towns":     [["first landmark", "last landmark"], …]}    crossed from monument to monument, where no thread is asked
 
 The thresholds are game design, the same for every route: a route that cannot hold one is reported, the threshold stays.
@@ -14,7 +14,7 @@ import re
 
 from fabrique.geometry import lambert93, simplify
 from fabrique.ign import features
-from fabrique.line import KM, ORDINARY, cells, closest, middle, paths, position, resample
+from fabrique.line import KM, cells, closest, middle, paths, position, resample
 
 STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many metres of the line through its two ends
 ALONG, HUG = 4 * KM, 100  # the same, when a thread is at most this many metres away from end to end: then the thread is straight, not the drawing
@@ -34,6 +34,24 @@ THREADS = {
     "avenue": {"troncon_de_route": {"nature": "Chemin|Sentier|Route empierrée", "nom_collaboratif_gauche": "(ALL|[Aa]llée) .*"}},
     "aqueduct": {"construction_lineaire": {"nature_detaillee": "Aqueduc"}},
 }
+# What counts as a landmark: a layer of the BD TOPO and what its attributes must say. A name alone is not enough,
+# and a bridge, water or a relief needs one too. The IGN gives no name to a confluence: none can be declared.
+NAMED, SITE = {"toponyme": ".+"}, "zone_d_activite_ou_d_interet"
+LANDMARKS = [
+    ("batiment", {"nature": "Eglise|Chapelle|Château|Tour, donjon|Fort, blockhaus, casemate|Monument|Arc de triomphe|Moulin à vent|Arène ou théâtre antique"}),
+    ("zone_d_habitation", {"nature": "Château|Moulin"}),
+    ("construction_ponctuelle", {"nature": "Phare"}),
+    (SITE, {"nature": "Culte .*|Monument|Mégalithe|Vestige archéologique|Musée|Ecomusée|Parc zoologique"}),
+    (SITE, {"nature": "Construction", "nature_detaillee": "Ancienne abbaye|Ancien (couvent|monastère|prieuré)|Donjon|Beffroi|Moulin à vent"}),
+    (SITE, {"nature": "Ouvrage militaire", "nature_detaillee": "Fort|Citadelle"}),
+    (SITE, {"nature": "Espace public", "nature_detaillee": "Parc|Jardin public|Jardin botanique|Arboretum"}),
+    (SITE, {"nature": "Point de vue", "nature_detaillee": "(Belvédère|Table d'orientation)?"} | NAMED),
+    ("construction_lineaire", {"nature": "Pont|Barrage"} | NAMED),
+    ("construction_surfacique", {"nature": "Pont|Barrage"} | NAMED),
+    ("plan_d_eau", {"nature": "Lac|Retenue|Retenue-barrage"} | NAMED),
+    ("detail_hydrographique", {"nature": "Cascade|Source|Résurgence"} | NAMED),
+    ("detail_orographique", {"nature": "Col|Gorge|Sommet|Pic|Cirque|Escarpement"} | NAMED),
+]
 # The lines that make.py builds although they do not keep these rules, each with its reason.
 OLDER = {"lyon-valensole": "drawn before the network and its rules; it breaks them, with 27.5 km straight ahead from km 142"}
 
@@ -196,15 +214,17 @@ def judged(things, accepts):
     return kept, words, wrong
 
 
+def says(properties, asked):
+    return all(re.fullmatch(words, properties.get(name) or "") for name, words in asked.items())
+
+
 def is_thread(thing, properties):
     asked = THREADS.get(thing.get("kind"), {}).get(thing["layer"])
-    return asked is not None and all(re.fullmatch(words, properties.get(name) or "") for name, words in asked.items())
+    return asked is not None and says(properties, asked)
 
 
 def is_landmark(thing, properties):
-    """Named by the IGN, a bridge, or a building of a nature that the places of a line tell too."""
-    return bool(properties.get("toponyme") or properties.get("nature") == "Pont"
-                or thing["layer"] == "batiment" and properties["nature"] not in ORDINARY)
+    return any(layer == thing["layer"] and says(properties, asked) for layer, asked in LANDMARKS)
 
 
 def control_folder(folder):

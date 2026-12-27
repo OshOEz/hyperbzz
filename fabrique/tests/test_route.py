@@ -242,7 +242,20 @@ class Things(unittest.TestCase):
         "oaks": {"nature": "Forêt fermée de feuillus"}, "vines": {"nature": "Vigne"}, "public": {"toponyme": "Forêt de Rambouillet", "nature": "Forêt domaniale"},
         "arches": {"toponyme": None, "nature": "Pont", "nature_detaillee": "Aqueduc"}, "bridge": {"toponyme": None, "nature": "Pont", "nature_detaillee": None},
         "house": {"nature": "Indifférenciée"}, "church": {"nature": "Eglise"}, "mast": {"toponyme": None, "nature": "Antenne"},
-        "castle": {"toponyme": "Château de Maintenon", "nature": "Château"},
+        "castle": {"toponyme": "Château de Maintenon", "nature": "Château"}, "hamlet": {"toponyme": "la Petite Venise", "nature": "Lieu-dit habité"},
+        "horseshoe": {"toponyme": "le Fer à Cheval", "nature": "Lieu-dit non habité"}, "island": {"toponyme": "Île Seguin", "nature": "Ile"},
+        "school": {"toponyme": "École Saint-Pierre", "nature": "Enseignement primaire", "nature_detaillee": "Ecole élémentaire"},
+        "camp": {"toponyme": "Camping de la Plage", "nature": "Camping"}, "chalet": {"toponyme": "Chalet du Varchet", "nature": "Construction"},
+        "abbey": {"toponyme": "Ancienne Abbaye de Josaphat", "nature": "Construction", "nature_detaillee": "Ancienne abbaye"},
+        "chapel": {"toponyme": None, "nature": "Culte chrétien", "nature_detaillee": "Chapelle"}, "tower": {"toponyme": "Tour Eiffel", "nature": "Monument"},
+        "ruins": {"toponyme": "Aqueduc Ruiné de Maintenon", "nature": "Vestige archéologique"}, "fort": {"nature": "Ouvrage militaire", "nature_detaillee": "Fort"},
+        "bunker": {"nature": "Ouvrage militaire", "nature_detaillee": "Blockhaus"}, "park": {"nature": "Espace public", "nature_detaillee": "Parc"},
+        "square": {"toponyme": "Place d'Armes", "nature": "Espace public", "nature_detaillee": "Place"}, "view": {"toponyme": "Belvédère du Rancy", "nature": "Point de vue"},
+        "warehouse": {"toponyme": "Entrepôt du Sud", "nature": "Industriel, agricole ou commercial"}, "stand": {"nature": "Tribune"}, "arch": {"nature": "Arc de triomphe"},
+        "pont neuf": {"toponyme": "Pont Neuf", "nature": "Pont"}, "dam": {"toponyme": "Barrage de Génissiat", "nature": "Barrage"}, "wall": {"toponyme": "Mur d'Hadrien", "nature": "Mur"},
+        "lighthouse": {"nature": "Phare"}, "pond": {"toponyme": None, "nature": "Retenue"}, "basin": {"toponyme": "Bassin de Décantation", "nature": "Réservoir-bassin"},
+        "lake": {"toponyme": "Lac d'Annecy", "nature": "Lac"}, "falls": {"toponyme": "Saut du Doubs", "nature": "Cascade"}, "fountain": {"toponyme": "Bassin d'Apollon", "nature": "Fontaine"},
+        "pass": {"toponyme": "Col du Galibier", "nature": "Col"}, "mill": {"toponyme": "Moulin de Pierre", "nature": "Moulin"},
     }
 
     def judged(self, things, accepts):
@@ -264,11 +277,25 @@ class Things(unittest.TestCase):
             self.assertEqual((len(kept), len(wrong)), (good, not good), (key, kind))
         self.assertEqual(self.judged([thing("eure", "cours_d_eau")], route.is_thread)[0], [])  # no kind
 
-    def test_a_landmark_has_a_name_or_a_remarkable_nature(self):
-        for key, layer, good in (("castle", "zone_d_habitation", True), ("church", "batiment", True), ("arches", "construction_lineaire", True),
-                                 ("house", "batiment", False), ("mast", "construction_ponctuelle", False), ("a11", "troncon_de_route", False)):
-            kept, _, wrong = self.judged([thing(key, layer)], route.is_landmark)
-            self.assertEqual((len(kept), len(wrong)), (good, not good), key)
+    def test_a_landmark_is_of_a_remarkable_nature_and_a_name_is_not_enough(self):
+        site, linear, relief = "zone_d_activite_ou_d_interet", "construction_lineaire", "detail_orographique"
+        for layer, good, bad in (
+            ("batiment", ("church", "arch"), ("house", "warehouse", "stand")), ("zone_d_habitation", ("castle", "mill"), ("hamlet",)),
+            (site, ("chapel", "tower", "abbey", "ruins", "fort", "park", "view"), ("school", "camp", "chalet", "bunker", "square")),
+            (linear, ("pont neuf", "dam"), ("bridge", "arches", "wall")), ("construction_surfacique", ("pont neuf",), ("bridge",)),
+            ("construction_ponctuelle", ("lighthouse",), ("mast",)), ("plan_d_eau", ("lake", "tour"), ("pond", "basin")),
+            ("detail_hydrographique", ("falls",), ("fountain",)), (relief, ("pass",), ("island",)),
+            ("lieu_dit_non_habite", (), ("horseshoe", "castle")), ("troncon_de_route", (), ("a11",)), ("cours_d_eau", (), ("eure",)),
+        ):
+            for key in good + bad:
+                kept, _, wrong = self.judged([thing(key, layer)], route.is_landmark)
+                self.assertEqual((len(kept), len(wrong)), (key in good, key in bad), (key, layer))
+
+    def test_a_view_a_bridge_water_and_a_relief_need_a_name(self):
+        for key, layer in (("view", "zone_d_activite_ou_d_interet"), ("pont neuf", "construction_lineaire"), ("dam", "construction_surfacique"),
+                           ("lake", "plan_d_eau"), ("falls", "detail_hydrographique"), ("pass", "detail_orographique")):
+            words = self.IGN[key]
+            self.assertEqual([route.is_landmark(thing(key, layer), words | {"toponyme": name}) for name in (words["toponyme"], None, "")], [True, False, False], key)
 
     def test_a_key_counts_once(self):
         kept, _, wrong = self.judged([thing("castle", "zone_d_habitation"), thing("castle", "zone_d_habitation", name="another")], route.is_landmark)
