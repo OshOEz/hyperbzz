@@ -8,6 +8,8 @@ export type Place = {
 };
 /** Where an object may wait, 15 to 60 m from the line and in sight of it. s: where she passes closest; z: the eave of the roof, the top of the tree, the ground of the bank. */
 export type Spot = { id: string; s: number; x: number; y: number; z: number; kind: 'roof' | 'tree' | 'bank' };
+/** A halt of the line, with its inn; the last one of a line is its end, which has none. `name`: made up. `place`: the real commune it stands on. Both are proper names: never translated. */
+export type Village = { id: string; s: number; name: string; place: string };
 
 export function pointAt({ points }: Line, s: number): LinePoint {
   let low = 0, high = points.length - 1;

@@ -1,0 +1,19 @@
+[
+  { "id": "lyon", "s": 0, "name": "Traboule-Miel", "place": "Lyon" },
+  { "id": "vienne", "s": 25000, "name": "Gradins-Dorés", "place": "Vienne" },
+  { "id": "roussillon", "s": 44100, "name": "Tuile-Rousse", "place": "Roussillon" },
+  { "id": "sarras", "s": 63300, "name": "Boucle-d’Ambre", "place": "Sarras" },
+  { "id": "tain", "s": 78300, "name": "Vigne-Bourdonne", "place": "Tain-l'Hermitage" },
+  { "id": "valence", "s": 96100, "name": "Essaim-du-Midi", "place": "Valence" },
+  { "id": "loriol", "s": 114100, "name": "Gué-des-Butineuses", "place": "Loriol-sur-Drôme" },
+  { "id": "montelimar", "s": 137900, "name": "Nougat-la-Ruche", "place": "Montélimar" },
+  { "id": "trois-chateaux", "s": 162200, "name": "Trois-Alvéoles", "place": "Saint-Paul-Trois-Châteaux" },
+  { "id": "orange", "s": 186000, "name": "Arc-en-Cire", "place": "Orange" },
+  { "id": "entraigues", "s": 203600, "name": "Entre-deux-Nectars", "place": "Entraigues-sur-la-Sorgue" },
+  { "id": "cavaillon", "s": 224000, "name": "Pollen-les-Melons", "place": "Cavaillon" },
+  { "id": "merindol", "s": 242000, "name": "Rive-Bourdonnante", "place": "Mérindol" },
+  { "id": "villelaure", "s": 262300, "name": "Château-Propolis", "place": "Villelaure" },
+  { "id": "mirabeau", "s": 281000, "name": "Passe-du-Dard", "place": "Mirabeau" },
+  { "id": "manosque", "s": 301600, "name": "Mont-Nectar", "place": "Manosque" },
+  { "id": "valensole", "s": 317804.8, "name": "Valensole", "place": "Valensole" }
+]
