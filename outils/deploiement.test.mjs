@@ -94,15 +94,17 @@ test('the platform pulls the image of the commit, and finds the data under a nam
   assert.equal(game.image, 'ghcr.io/oshoez/hyperbzz:sha-${SOURCE_COMMIT:?}');
   assert.ok(!('build' in game) && !('ports' in game));
   assert.deepEqual(game.volumes, ['donnees:/donnees']);
-  assert.deepEqual(volumes.donnees, { external: true, name: '${HYPERBZZ_VOLUME:?}' });
-  assert.equal(game.environment.HYPERBZZ_PEPPER, '${HYPERBZZ_PEPPER:?}'); // a text after « :? » may become the pepper
+  assert.deepEqual(volumes.donnees, { external: true, name: '${HYPERBZZ_VOLUME}' }); // Coolify refuses « :? » in the name of a volume
+  assert.equal(game.environment.HYPERBZZ_VOLUME, '${HYPERBZZ_VOLUME:?}'); // what stops a deployment without a name, before the old container
+  assert.equal(game.environment.HYPERBZZ_PEPPER, '${HYPERBZZ_PEPPER:?}'); // no default for the pepper
+  assert.ok(!('SOURCE_COMMIT' in game.environment)); // Coolify would create it empty, and stop giving its own
   assert.doesNotMatch(text, /\b[a-z0-9]{20,}\b/); // what a platform's identifier looks like
 });
 
 test('the workflow: never on a pull request, one job writes the image, the deployment waits for it', () => {
   const { on, permissions, concurrency, jobs } = yaml.parse(read('.github/workflows/deploiement.yml'));
   assert.deepEqual(on, { push: { branches: ['main'] }, workflow_dispatch: null });
-  assert.equal(concurrency['cancel-in-progress'], false);
+  assert.deepEqual(concurrency, { group: 'deploiement-${{ github.ref }}', 'cancel-in-progress': false });
   assert.deepEqual([permissions, jobs.image.permissions, jobs.deploiement.permissions], [{ contents: 'read' }, { contents: 'read', packages: 'write' }, undefined]);
   assert.deepEqual([Object.keys(jobs), jobs.deploiement.needs], [['image', 'deploiement'], 'image']);
   const { tags, 'build-args': args } = jobs.image.steps.find(({ uses }) => uses?.startsWith('docker/build-push-action@')).with;

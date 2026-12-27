@@ -3,15 +3,17 @@
 # Never on a pull request: the repository is public, and the jobs hold the keys of the registry and of the deployment.
 name: deploiement
 
-# No paths-ignore: Coolify deploys the head of main and asks for the image of that very commit, so each one needs its own.
+# No paths-ignore: Coolify deploys the head of main and asks for the image of that very commit, documents or not.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# One release at a time, and a running one is never cut: Coolify ignores a start while another is queued.
+# One release at a time, and a running one is never cut: Coolify ignores a start while another is queued. GitHub keeps one waiting run for
+# each group: a newer merge takes the place of the waiting one, and contains it. By ref, so that a manual run on another branch, which does
+# nothing, never takes that place.
 concurrency:
-  group: deploiement
+  group: deploiement-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
