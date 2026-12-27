@@ -141,6 +141,7 @@
   "buttons.plateau": "Plateau",
   "buttons.tube": "Tube",
   "buttons.look": "Texture mode",
+  "look.fell": "Texture mode could not open here. This is Poly mode.",
   "buttons.credits": "Credits",
   "buttons.close": "Close",
   "buttons.recentre": "Recentre",

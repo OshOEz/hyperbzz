@@ -41,7 +41,7 @@ test('the look has its switch over the landscape and in the free flight, and bot
   const [flight, free] = page.body.all('button').filter(b => b.textContent === 'Mode Texture'), said = () => [flight, free].map(b => b.attributes['aria-checked']);
   assert.equal(flight.hidden, true); // the tunnel view shows no landscape
   toggle(); assert.equal(flight.hidden, false);
-  assert.deepEqual([flight.attributes.role, free.attributes.role, ...said()], ['switch', 'switch', 'false', 'false']);
-  free.click(); assert.deepEqual(said(), ['true', 'true']);
-  flight.click(); assert.deepEqual(said(), ['false', 'false']);
+  assert.deepEqual([flight.attributes.role, free.attributes.role, ...said()], ['switch', 'switch', 'true', 'true']);
+  free.click(); assert.deepEqual(said(), ['false', 'false']);
+  flight.click(); assert.deepEqual(said(), ['true', 'true']);
 });

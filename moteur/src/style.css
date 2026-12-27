@@ -103,6 +103,16 @@ nav #vision { background: var(--honey); }
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 @media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
 
+/* What the page has to say about itself (ui/notice.ts): a strip on the card, and over the landscape a slip of paper above the buttons, under the bee. */
+#notice { position: relative; z-index: 1; box-sizing: border-box; padding: 0.5rem var(--right) 0.5rem var(--left); border-bottom: var(--line); color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.25 var(--labels); }
+#notice p { margin: 0; }
+#notice p + p { color: var(--ink-soft); font-size: 1rem; }
+#notice > div + div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+#notice button { min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+#notice button:first-child { background: var(--honey); }
+:is([data-view=vision], [data-free]) #notice { position: fixed; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 3.4rem); max-width: 24rem; padding: 0.5rem 0.7rem; border: var(--line); border-radius: 4px; }
+[data-view=vision]:not([data-free]):has(#moment:not([hidden])) #notice { bottom: calc(var(--bottom) + 7.4rem); }
+
 /* A sheet over the game: the credits, the meaning of a value. */
 dialog.paper { box-sizing: border-box; width: min(30rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: var(--line); border-radius: 3px; background-image: url("./ui/contours.svg"); background-size: cover; }
 dialog.paper[open] { display: flex; flex-direction: column; }
@@ -142,7 +152,7 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre) { display: none !i
 #skies button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
-body[data-free] > :not(canvas, #engine, #free, dialog) { display: none !important; }
+body[data-free] > :not(canvas, #engine, #free, #notice, dialog) { display: none !important; }
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
 #free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
 #free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
