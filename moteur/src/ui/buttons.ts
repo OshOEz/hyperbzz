@@ -1,14 +1,15 @@
 // The buttons of the game, and the view they choose. Later lots add theirs here.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { View } from '../scene/scene.ts';
+import { weatherLink } from './credits.ts';
 
 const TUBE = 'hyperbzz.tube'; // on this device: is the tube shown over the landscape? (choix de l'agent)
 // A private window, or an isolated frame, may refuse the storage: the tube is then hidden at each opening.
 const remembered = (): boolean => { try { return localStorage.getItem(TUBE) === '1'; } catch { return false; } };
 const remember = (shown: boolean): void => { try { localStorage.setItem(TUBE, shown ? '1' : '0'); } catch { /* it lasts as long as the page */ } };
 
-/** The game opens on the tunnel view. style.css reads `data-view` on the body to show what goes with each view. */
-export function createButtons(texts: Texts, openCredits: () => void): { readonly view: View; toggle(): void } {
+/** The game opens on the tunnel view. `openLogbook`: absent where there is no server to ask. style.css reads `data-view` on the body to show what goes with each view. */
+export function createButtons(texts: Texts, openCredits: () => void, openLogbook?: () => void): { readonly view: View; toggle(): void } {
   const nav = document.body.appendChild(document.createElement('nav'));
   const add = (id: string, act: () => void) => {
     const button = nav.appendChild(document.createElement('button'));
@@ -18,8 +19,9 @@ export function createButtons(texts: Texts, openCredits: () => void): { readonly
   let outside = false, tube = remembered();
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
   // The sky, the clouds and the wind of the landscape are weather too: the licence wants the link beside them. In the tunnel view the deck has its own.
-  nav.append(Object.assign(document.createElement('a'), { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: t(texts, 'weather.source') }));
+  nav.append(weatherLink(texts));
   add('credits', openCredits);
+  const book = openLogbook && add('logbook', openLogbook);
   const wall = add('tube', () => { tube = !tube; remember(tube); }), toggle = () => { outside = !outside; draw(); }, look = add('vision', toggle);
   wall.setAttribute('role', 'switch');
   wall.append(document.createElement('i'));
@@ -27,6 +29,7 @@ export function createButtons(texts: Texts, openCredits: () => void): { readonly
     document.body.dataset.view = outside ? 'vision' : 'tunnel';
     look.textContent = t(texts, outside ? 'buttons.deck' : 'buttons.vision');
     wall.hidden = !outside;
+    if (book) book.hidden = outside; // a button of the tunnel view (rules, section 5.4)
     wall.setAttribute('aria-checked', String(tube));
   };
   draw();

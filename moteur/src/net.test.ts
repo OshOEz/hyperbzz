@@ -171,3 +171,14 @@ test('a cookie lost while the line changes: no hive, and nothing about the line 
   await tick(MINUTE); await last().answer({ status: 401, body: { error: 'no-hive' } });
   assert.deepEqual([net.hive, net.state, net.outdated], ['none', null, null]);
 });
+test('the logbook and a sheet are read when asked for; a sheet that is not there yet is not a dead network', async () => {
+  const { net, asked, last } = setup();
+  net.refresh(); await last().answer(ok(flying));
+  const log = net.log(); assert.equal(last().route, 'GET log');
+  await last().answer(ok([{ kind: 'wake' }])); assert.deepEqual(await log, [{ kind: 'wake' }]);
+  const sheet = net.sheet(2); assert.equal(last().route, 'GET stages/2');
+  await last().answer({ status: 404, body: { error: 'no-sheet' } });
+  assert.deepEqual([await sheet, net.offline, asked.length], ['no-sheet', false, 3]);
+  const lost = net.sheet(2); await last().answer({ status: 404, body: { error: 'not-found' } }); // a site without its server
+  assert.deepEqual([await lost, net.offline], ['offline', true]);
+});

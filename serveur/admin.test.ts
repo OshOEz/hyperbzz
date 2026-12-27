@@ -37,7 +37,7 @@ let nth = 0;
 async function setup({ key = KEY, front = '' } = {}) {
   const folder = join(root, String(nth++)), clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
   const store = openStore(':memory:'), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const world = createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line });
+  const world = createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [] });
   const admin = createAdmin({ key, now, store, world, line, copies: folder, build: '20260621-075200-abc1234' });
   const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');

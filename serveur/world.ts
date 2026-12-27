@@ -1,10 +1,11 @@
 // The journeys: brings a bee up to the present from the weather of her cells, and wakes her.
-import type { State } from '../commun/api.ts';
+import type { LogLine, StageSheet, State } from '../commun/api.ts';
 import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
-import { pointAt, type Line } from '../commun/line.ts';
+import { pointAt, type Line, type Place } from '../commun/line.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
 import { createLog } from './log.ts';
+import { stagesOf, writeLog, writeSheet } from './stage.ts';
 import type { Bee, Store } from './store.ts';
 import { weatherCache, type WeatherSource } from './weather.ts';
 
@@ -18,6 +19,10 @@ export interface World {
   wake(hiveId: number): Promise<State>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
+  /** The logbook of the bee that travels, or of the last one that did, the first line first. */
+  log(hiveId: number): Promise<LogLine[]>;
+  /** The sheet of one of her stages, null when there is none, or when she has not landed yet. */
+  sheet(hiveId: number, stage: number): Promise<StageSheet | null>;
   /** When the weather was last read, and since when it cannot be. */
   weather(): { readAt: number | null; failingSince: number | null };
 }
@@ -34,7 +39,7 @@ export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: 
 }
 
 /** `random` serves the draws of the next lots. `pace`: how many times faster than real `now` runs. */
-export function createWorld({ store, source, now, pace = 1, line }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line }): World {
+export function createWorld({ store, source, now, pace = 1, line, places }: { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[] }): World {
   const weather = weatherCache({ store, source, now }), log = createLog();
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
@@ -56,8 +61,22 @@ export function createWorld({ store, source, now, pace = 1, line }: { store: Sto
   // Below, nothing waits: two requests on the same hive never mix.
   function catchUp(hive: number, t: number): Bee {
     const bee = store.bee(hive), step = advance(line, bee.flight, t, lookup);
-    if (bee.flight.phase === 'flying') store.save(bee.id, step);
+    if (bee.flight.phase !== 'flying') return { ...bee, flight: step.flight };
+    store.save(bee.id, step);
+    if (step.flight.phase !== 'flying') {
+      try { sheetOf(bee, bee.flight.stage); } catch (error) { log(`sheet: ${(error as Error).message}`, `sheet, hive ${hive}: ${(error as Error).stack}`); } // she has landed all the same, and it is written when someone asks for it
+    }
     return { ...bee, flight: step.flight };
+  }
+  /** The sheet of a stage that is over. Written at the landing, while the ten days before it are known; or here, for one flown before the server knew sheets. */
+  function sheetOf({ id, lineVersion }: Bee, n: number): StageSheet | null {
+    const written = store.sheet(id, n);
+    if (written || lineVersion !== line.version) return written; // her metres are those of another line
+    const stage = stagesOf(store.journey(id))[n - 1];
+    if (!stage?.end) return null;
+    const { t } = stage.end, sheet = writeSheet(line, places, n, stage.samples, cell => weather.before(cell, t));
+    store.saveSheet(id, sheet);
+    return sheet;
   }
   function describe(hive: number, t: number): State {
     const { flight: { t: bornAt } } = store.bee(hive), { id, pseudo, sister, flight } = catchUp(hive, t), { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
@@ -98,6 +117,15 @@ export function createWorld({ store, source, now, pace = 1, line }: { store: Sto
       if (sent) store.addBee(hive, sister + 1, line.version, newborn(t));
       await ready(hive); // the new one is back at the start: the cells of the whole line
       return { sent, state: describe(hive, now()) };
+    },
+    async log(hive) {
+      await ready(hive);
+      const t = now();
+      return writeLog(places, stagesOf(store.journey(catchUp(hive, t).id)), t); // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+    },
+    async sheet(hive, stage) {
+      await ready(hive);
+      return sheetOf(catchUp(hive, now()), stage);
     },
     weather: weather.health,
   };

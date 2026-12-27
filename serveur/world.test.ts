@@ -33,7 +33,7 @@ function setup({ t = MORNING, weather = changing as (cell: string, hour: number)
   const source = Object.assign(async (cell: string) => { asked.push(cell); if (down) throw new Error('down'); return series(cell); }, {
     calls: (cell: string) => asked.filter(c => c === cell).length, asked, series, fail: () => { down = true; },
   });
-  const open = (store: Store) => createWorld({ store, source, now: () => clock.t, random: Math.random, line });
+  const open = (store: Store) => createWorld({ store, source, now: () => clock.t, random: Math.random, line, places: [] });
   const store = openStore(file), world = open(store), hive = world.create('hash', 'Miellette');
   return { clock, source, store, world, hive, open };
 }
@@ -114,7 +114,7 @@ function slow() {
 const pending = (promise: Promise<unknown>) => Promise.race([promise.then(() => false), new Promise(done => { setImmediate(() => setImmediate(done, true)); })]);
 
 test('a slow weather service holds back nobody who has a forecast', async () => {
-  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), world = createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line });
+  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), world = createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line, places: [] });
   const [resting, flying] = [world.create('a', 'Miellette'), world.create('b', 'Butineuse')];
   await world.wake(flying);
   for (let i = 0; i < 179; i++) { clock.t += MINUTE; await world.tick(); }
@@ -127,7 +127,7 @@ test('a slow weather service holds back nobody who has a forecast', async () => 
 });
 test('the first weather of all: a player waits six seconds at most, and the rest comes behind', async () => {
   mock.timers.enable({ apis: ['setTimeout'] });
-  const weather = slow(), world = createWorld({ store: openStore(':memory:'), source: weather.ask, now: () => MORNING, random: Math.random, line }), hive = world.create('hash', 'Miellette');
+  const weather = slow(), world = createWorld({ store: openStore(':memory:'), source: weather.ask, now: () => MORNING, random: Math.random, line, places: [] }), hive = world.create('hash', 'Miellette');
   weather.fast = false; weather.wind = 20;
   const first = world.state(hive);
   assert.equal(await pending(first), true);
@@ -140,7 +140,7 @@ test('the first weather of all: a player waits six seconds at most, and the rest
   assert.equal(Math.round((await world.state(hive)).weather.windSpeed), 20);
 });
 test('a journey is never written from a weather that is on its way', async () => {
-  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), open = () => createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line });
+  const clock = { t: MORNING }, weather = slow(), store = openStore(':memory:'), open = () => createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line, places: [] });
   const world = open(), hive = world.create('hash', 'Miellette');
   await world.wake(hive);
   clock.t += 5 * HOUR; weather.fast = false; weather.wind = 20; // the server stopped for five hours: the forecast it kept still covers them

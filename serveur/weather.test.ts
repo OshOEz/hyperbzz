@@ -100,6 +100,12 @@ test('outside its hours a cell says nothing', async () => {
   assert.ok(cache.at('45.8,4.8', TOP - 10 * DAY) && cache.at('45.8,4.8', TOP + 48 * HOUR - 1));
   assert.deepEqual([cache.at('45.8,4.8', TOP - 10 * DAY - 1), cache.at('45.8,4.8', TOP + 48 * HOUR)], [null, null]);
 });
+test('the hours before an instant: ten days at most, the one that runs included, and nothing of the forecast', async () => {
+  const now = () => T0, cache = weatherCache({ store: openStore(':memory:'), source: counting(now).source, now }), before = (t: number) => cache.before('45.8,4.8', t).length;
+  await cache.load(['45.8,4.8']);
+  assert.deepEqual([before(TOP), before(TOP + 1), before(TOP + 10 * HOUR), before(TOP - 230 * HOUR), before(TOP - 11 * DAY)], [240, 240, 240, 10, 0]);
+  assert.deepEqual([cache.before('45.8,4.8', TOP + 1).at(-1), cache.before('45.7,4.8', TOP)], [cache.at('45.8,4.8', TOP), []]);
+});
 test('many cells: five calls at a time', async () => {
   const now = () => T0, { source, calls, most } = counting(now), cache = weatherCache({ store: openStore(':memory:'), source, now });
   const cells = Array.from({ length: 41 }, (_, i) => `45.0,${i}`);

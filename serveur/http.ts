@@ -121,6 +121,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     }],
     ['GET /api/secret', request => ({ status: 200, body: { secret: player(request).secret } })],
     ['GET /api/state', async request => ({ status: 200, body: await world.state(player(request).hive) })],
+    ['GET /api/log', async request => ({ status: 200, body: await world.log(player(request).hive) })],
     ['POST /api/wake', async request => {
       const state = await world.wake(player(request).hive);
       return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
@@ -153,9 +154,19 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
+  /** `GET /api/stages/2`: the only address with a number in it. */
+  function stageRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
+    const n = /^GET \/api\/stages\/([1-9]\d{0,3})$/.exec(route)?.[1];
+    return n === undefined ? undefined : async request => {
+      const sheet = await world.sheet(player(request).hive, Number(n));
+      if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
+      return { status: 200, body: sheet };
+    };
+  }
+
   const server = createServer(async (request, response) => {
     if (front && callerOf(request) !== front) log('front: a connection that is not the front', 'front: a connection that is not the front. If the players come this way, HYPERBZZ_FRONT is wrong and they all share the same limits');
-    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route);
+    const path = request.url?.split('?')[0], route = `${request.method} ${path}`, handle = routes.get(route) ?? stageRoute(route);
     let answer: Answer;
     response.setHeader('X-Content-Type-Options', 'nosniff');
     try {

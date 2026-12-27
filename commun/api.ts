@@ -1,5 +1,6 @@
 // What the server answers and the phone reads.
-import type { Flight } from './flight.ts';
+import type { Flight, Sample } from './flight.ts';
+import type { ChosenMoment } from './moments.ts';
 import type { Weather } from './weather.ts';
 
 /** Instants in milliseconds since 1970, by the server's clock: `now` tells the phone what time it is. */
@@ -19,6 +20,23 @@ export type State = {
   lostKm: number;                                       // not flown since then, by day
   forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
+};
+
+/** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
+export type StageSheet = {
+  title: { stage: number; from: string | null; to: string | null }; // the communes where she took off and landed
+  km: number; hours: number; wokenAt: number; average: number; max: number; wind: number;
+  finds: Sample[];                                      // empty until the game has objects to find
+  moments: ChosenMoment[];                              // in flight order, five at most
+};
+
+/**
+ * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, or the code of the department entered.
+ * `sample`: what she noted there, enough to draw it again; null for `rest`, the days without a flight, which are `days` in a row from `t`.
+ */
+export type LogLine = {
+  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'landed' | 'arrived' | 'rest';
+  t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
 
 /** `waiting`: by day, for her player to wake her. `night`: until the sun rises. */

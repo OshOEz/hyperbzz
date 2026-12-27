@@ -57,7 +57,7 @@ test('everything is there when the file is opened again, the last weather of eac
   assert.deepEqual(again.weather(), [{ fetchedAt: T + 1, series: { cell: '45.8,4.8', start: T, hours: [CALM, sample.weather] } }]);
   again.close();
   const raw = new DatabaseSync(file);
-  assert.deepEqual([{ ...raw.prepare('PRAGMA journal_mode').get() }, { ...raw.prepare('PRAGMA user_version').get() }], [{ journal_mode: 'wal' }, { user_version: 1 }]);
+  assert.deepEqual([{ ...raw.prepare('PRAGMA journal_mode').get() }, { ...raw.prepare('PRAGMA user_version').get() }], [{ journal_mode: 'wal' }, { user_version: VERSIONS.length }]);
   raw.close();
 });
 test('before a new version changes the file, a copy that the old one can open', () => {

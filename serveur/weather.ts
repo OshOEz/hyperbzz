@@ -80,6 +80,11 @@ export function weatherCache({ store, source, now }: { store: Store; source: Wea
     async load(cells: string[]): Promise<void> {
       if (due(cells).length) await (queue = queue.then(() => askAll(due(cells))));
     },
+    /** The hours known of the cell before `t`, ten days at most, and none of the forecast behind it. */
+    before(cell: string, t: number): Weather[] {
+      const series = known.get(cell);
+      return series ? series.hours.slice(0, Math.max(0, Math.ceil((t - series.start) / HOUR))).slice(-BACK) : [];
+    },
     /** When a cell was last read, and since when no question has had an answer: null when the last ones had one. */
     health: () => ({ readAt, failingSince }),
     /** Null outside the hours known of the cell. */
