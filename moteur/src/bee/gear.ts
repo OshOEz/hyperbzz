@@ -60,7 +60,7 @@ const CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, ite
 
 /** Finds the anchors by the rules of anchors.json, on the bee in her rest pose. In world axes. */
 function resolveAnchors(model: Object3D): Record<string, Vector3> {
-  model.updateWorldMatrix(true, true);
+  model.updateWorldMatrix(true, false); model.updateMatrixWorld(true); // the second alone tells a SkinnedMesh that it moved: without it every anchor is behind her by 7 % of her height
   const centre = model.getWorldPosition(new Vector3()).add(new Vector3(0, 0.5, 0)), ray = new Raycaster(), points: Vector3[] = [], place = ([x, y, z]: number[]) => new Vector3(x, y, z);
   model.traverse(o => { if (o instanceof SkinnedMesh) for (let i = 0; i < o.geometry.attributes.position.count; i++) points.push(o.localToWorld(o.getVertexPosition(i, new Vector3())).sub(centre)); });
   const cast = (from: number[], to: number[]): Vector3 | undefined => { ray.set(place(from).add(centre), place(to)); return ray.intersectObject(model)[0]?.point.sub(centre); };
