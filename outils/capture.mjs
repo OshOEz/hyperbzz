@@ -675,7 +675,9 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'reglages');
     await page.context().close();
 
+    const noon = () => page.evaluate(() => { performance.now = () => 600_000; }); // the trial page counts its hour from it, for the wings and the sun
     page = await open('telephone', {}, 'plateau', true); // she stands still: the same pictures on any machine
+    await noon(); await pictures(3);
     await pinch(page, 40, 180, 500); await isMoved('the free flight', true);
     await page.screenshot({ path: `${folder}reglages-libre-loin.png`, timeout: 120_000 });
     await click('#recentre'); await pictures(3); await isMoved('the free flight, back', false);
@@ -695,6 +697,7 @@ if (options.page === 'rangee') {
     await page.goto(new URL('?page=plateau', site).href);
     const told = await page.waitForSelector('#notice:not([hidden])', { timeout: 180_000 }).then((box) => box.innerText(), () => 'nothing');
     await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report('Texture breaks, and Poly never opens'));
+    await noon(); await page.waitForTimeout(3000);
     expected = false;
     const [remembered, seen] = [await page.evaluate(() => localStorage.getItem('hyperbzz.realistic')), await colours(page)];
     console.log(`reglages: the card refuses Texture, the page says « ${told.replace(/\s+/g, ' ')} », shows ${seen} colours and keeps ${remembered}`);
