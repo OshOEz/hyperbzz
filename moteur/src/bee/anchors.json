@@ -32,8 +32,8 @@
     "acc-basket-montante": {"position": [0, -0.05, 0.01], "rotation": [0, 90, 0], "scale": [0.92, 1.06, 1.17]},
     "acc-chaussure-course": {"position": [0, -0.06, 0], "rotation": [0, 90, 0], "scale": [0.95, 1.12, 1.425]},
     "acc-doudoune": {"centred": true, "position": [0, -0.29, 0.03], "scale": [1.2, 1.14, 1.56]},
-    "acc-skateboard": {"position": [0, -0.58, 0], "scale": [1.95, 1.95, 1.95]},
-    "acc-surf": {"position": [0, -0.39, 0], "scale": [2.7, 2.7, 2.7]},
+    "acc-skateboard": {"position": [0, -0.496, 0.334], "rotation": [-19.2, 0, 0], "scale": [1.95, 1.95, 1.95]},
+    "acc-surf": {"position": [0, -0.316, 0.271], "rotation": [-19.2, 0, 0], "scale": [2.7, 2.7, 2.7]},
     "acc-beret": {"position": [0, -0.25, 0], "rotation": [-10, 0, 0], "scale": [1.35, 1.35, 1.35]},
     "acc-baguette": {"centred": true, "position": [0.097, 0.265, 0.289], "rotation": [44.4, 10.1, 95.8], "scale": [1.5, 1.5, 1.5]},
     "acc-bonnet-nuit": {"position": [0, -0.33, 0], "rotation": [-10, 60, 0], "scale": [1.4, 1.4, 1.4]}

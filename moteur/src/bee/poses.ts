@@ -5,8 +5,8 @@
 import { Quaternion, Vector3 } from 'three';
 import type { BodyPose, RigInfo, Triple } from './rig.ts';
 
-/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. */
-type Wish = { speed: number; wind: number; roll: number; info: RigInfo };
+/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. `board`: she stands on one. */
+type Wish = { speed: number; wind: number; roll: number; info: RigInfo; board?: boolean };
 
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
 const turn = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
@@ -25,7 +25,7 @@ type Standing = BodyPose & { torso: Triple; head: Triple };
 /** Uneven gusts from three sines whose periods never line up. Range about -1..1. */
 const gust = (t: number, seed = 0) => (Math.sin(1.3 * t + seed) + Math.sin(2.9 * t + 2 * seed) * 0.6 + Math.sin(5.3 * t + 3 * seed) * 0.4) / 2;
 
-function flight(t: number, { speed, wind, roll }: Wish): Flying {
+function flight(t: number, { speed, wind, roll, board }: Wish): Flying {
   const pitch = mix(0.3, 1.15, speed) + 0.05 * Math.sin(1.7 * t);
   const shake = mix(0.05, 0.13, speed) + 0.08 * wind, rate = mix(4, 11, speed);
   // Drag pulls backwards, weight pulls down; both are brought into the leaning body's axes.
@@ -36,8 +36,8 @@ function flight(t: number, { speed, wind, roll }: Wish): Flying {
     [side * (0.62 - 0.12 * speed) + 0.4 * wave(phase), down * 0.8 + wave(phase), back * 0.8 - 0.15],
     [side * (0.35 - 0.1 * speed) + 0.6 * wave(phase + 0.9), down + 1.3 * wave(phase + 0.9), back - 0.2],
   ];
-  // The thighs stop before they reach the abdomen, the shins trail further.
-  const leg = (side: number, phase: number): Triple[] => [
+  // On a board, her legs hold still under her and her soles stay flat on it. Otherwise the thighs stop before they reach the abdomen, the shins trail further.
+  const leg = (side: number, phase: number): Triple[] => board ? [[side * 0.22, -1, 0.3], [side * 0.14, -1, 0.26], [side * 0.1, 0.35, 1]] : [
     [side * 0.2, -1, Math.max(back * 0.5, -0.45) + wave(phase)],
     [side * 0.12, -1, Math.max(back, -0.6) - 0.35 + 1.4 * wave(phase + 0.9)],
     [side * 0.1, -0.75, 0.55 + 1.2 * wave(phase + 1.7)],
@@ -97,7 +97,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       const { roll } = wish, pose = flight(t, wish);
       // The arm outside the turn opens, the legs swing outwards.
       for (const [arm, side] of [[pose.armL, 1], [pose.armR, -1]] as const) { arm[0][0] += side * 0.5 * Math.abs(roll) + 0.2 * roll; arm[1][0] += side * 0.4 * Math.abs(roll) + 0.3 * roll; }
-      for (const leg of [pose.legL, pose.legR]) { leg[0][0] += 0.2 * roll; leg[1][0] += 0.45 * roll; }
+      if (!wish.board) for (const leg of [pose.legL, pose.legR]) { leg[0][0] += 0.2 * roll; leg[1][0] += 0.45 * roll; }
       return pose;
     },
   },

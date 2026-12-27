@@ -123,8 +123,10 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
     const bone = rig.bone(role), tip = head.worldToLocal(rig.model.localToWorld(new Vector3(...rig.info.ends[role]!)));
     return { bone, root: bone.position.clone(), tip };
   });
-  /** After each change, fits what is worn together. An antenna grows from the outside of what covers her head, as through a hole made for it. */
+  /** After each change, fits what is worn together. An antenna grows from the outside of what covers her head, as through a hole made for it; a board goes down by the thickness of the soles. */
   function settle(): void {
+    const shoes = [...worn].find(([id, mounts]) => mounts.length && CATALOGUE.get(id)!.anchor === 'feet');
+    for (const [id, [mount]] of worn) if (mount && CATALOGUE.get(id)!.anchor === 'underfoot') mount.position.fromArray(MOUNTS[id].position).addScaledVector(mount.up.clone().applyQuaternion(mount.quaternion), shoes ? MOUNTS[shoes[0]].position[1] : 0);
     anchors.head.updateWorldMatrix(true, true);
     for (const { bone, root, tip } of antennae) {
       const from = head.localToWorld(root.clone()), way = head.localToWorld(tip.clone()).sub(from).normalize();

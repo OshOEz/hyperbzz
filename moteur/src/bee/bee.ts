@@ -24,7 +24,7 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
   holder.position.y = -info.joints.pelvis[1] - 0.2; // the path goes through the bee, not under her feet
   holder.add(rig.object); group.add(holder); group.scale.setScalar(SCALE);
 
-  let pose: keyof typeof POSES = 'cruise', cup: Object3D | null = null;
+  let pose: keyof typeof POSES = 'cruise', board = false, cup: Object3D | null = null;
   const level = new Quaternion();
   return {
     group,
@@ -39,9 +39,9 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
     wear: wardrobe.wear,
     /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. `rest`: absent when she flies. */
     update(seconds, dt, roll, wind, rest) {
-      const next = rest ? RESTING[rest] : inFlight(pose, roll, dt);
-      if (next !== pose || !dt) { pose = next; rig.fade(dt ? POSES[pose].fade : 0); }
-      rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : seconds, { speed: 0.45, wind, roll, info }), dt);
+      const next = rest ? RESTING[rest] : inFlight(pose, roll, dt), riding = wardrobe.anchors.underfoot.children.length > 0;
+      if (next !== pose || riding !== board || !dt) { pose = next; board = riding; rig.fade(dt ? POSES[pose].fade : 0); }
+      rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : seconds, { speed: 0.45, wind, roll, info, board }), dt);
       beatWings(wings, seconds, rig.now, wardrobe.room);
       wardrobe.anchors.underfoot.visible = !rest; // she sits, sleeps and waits without her board
       if (cup) {
