@@ -2,7 +2,7 @@
 import type { Color } from 'three';
 import { tileKey, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
-import { fields, floorOf, rows, type InstanceData } from './crops.ts';
+import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
 import { Cover, Ground, Sheet, cellAt, localise, mulberry32, relief, roads, waters, SIDE, type Cell, type MeshData } from './ground.ts';
 import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
 
@@ -62,6 +62,10 @@ export function detailOf({ shape, cell }: InstanceData, eye: Eye): 0 | 1 | -1 {
   if (away({ ...cellAt(cell.x, cell.z, CELL), top: Infinity }, eye) >= LOD.canopy) return -1;
   return d < LOD.nearTree ? 0 : 1;
 }
+
+/** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. */
+export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
+export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape !== 'row' && (shape !== 'shrub' || detail === 0);
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>

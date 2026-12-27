@@ -6,7 +6,8 @@ import { farIndex } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
-import { buildTile, meshShown, type BuiltTile } from './index.ts';
+import { buildTile, meshShown, plantCasts, type BuiltTile } from './index.ts';
+import { treeShapes } from './trees.ts';
 import { VIEWS, openViews } from './views.ts';
 
 const { line, available, tileOf, builtOf, drawn } = openViews('lyon-valensole');
@@ -111,6 +112,11 @@ test('a single tree is four triangles at level 1, as high as the tree', () => {
   assert.equal(weight(planted) - weight(bare), 4 * alone.trees.length);
   const { ground, trees: [{ x, y, height }] } = alone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
   assert.ok(tops.some(([a, b, c]) => Math.hypot(a - x + ground.x, c - ground.y + y) < 0.01 && Math.abs(b - ground.height(x, y) - height) < 0.5));
+});
+
+test('a near tree is 130 triangles at most, and a shrub casts a shadow only when it is near', () => {
+  for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 130, shape);
+  assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
 });
 
 test('the far relief leaves its place to the tiles, and walls the hole', () => {

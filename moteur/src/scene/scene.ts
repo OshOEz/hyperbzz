@@ -10,7 +10,7 @@ import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
 import { rowShapes } from '../build/crops.ts';
-import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { detailOf, meshCasts, meshShown, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
 import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
@@ -105,15 +105,15 @@ function raise({ key, level, meshes, instances }: BuiltTile, materials: Material
       if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
       if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
       geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
-      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building' && data.from === 0)]; // what is far away is out of the shadow map
+      return [data, still(new Mesh(geometry, materials[data.layer]), meshCasts(data))];
     }),
     plants: instances.map(data => {
       const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
-      const pair = shapes[data.shape].map(shape => {
+      const pair = shapes[data.shape].map((shape, detail) => {
         const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
           instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
         });
-        return still(mesh, !row);
+        return still(mesh, plantCasts(data.shape, detail as 0 | 1));
       });
       return [data, pair as [Planted, Planted]];
     }),

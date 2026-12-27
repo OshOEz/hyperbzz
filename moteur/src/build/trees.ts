@@ -56,7 +56,7 @@ function fractalTree(o: {
   const rnd = mulberry32(o.seed), wood: BufferGeometry[] = [], leaves: BufferGeometry[] = [];
   const grow = (base: Vector3, way: Vector3, length: number, r: number, depth: number) => {
     const tip = base.clone().addScaledVector(way, length);
-    wood.push(stick(base, tip, r, r * 0.6, 4));
+    wood.push(stick(base, tip, r, r * 0.6, 3));
     if (depth === 0) { leaves.push(blob(o.leaf * lerp(0.85, 1.15, rnd()), 0, 0.16, o.seed + leaves.length, [tip.x, tip.y, tip.z], o.squash)); return; }
     const turn = rnd() * 6.28;
     for (let i = 0; i < o.kids; i++) {
@@ -65,7 +65,7 @@ function fractalTree(o: {
     }
   };
   grow(new Vector3(0, -0.05, 0), new Vector3(0, 1, 0), o.length, 0.045, o.depth);
-  if (o.crown) leaves.push(blob(o.crown.r, 1, 0.13, o.seed + 40, [0, o.crown.y, 0], o.squash));
+  if (o.crown) leaves.push(blob(o.crown.r, 0, 0.13, o.seed + 40, [0, o.crown.y, 0], o.squash));
   const crown = merge(leaves);
   crown.computeBoundingBox();
   const { min, max } = crown.boundingBox!;
