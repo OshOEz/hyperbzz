@@ -1,8 +1,17 @@
 // What the server answers and the phone reads.
 import type { Flight, Sample } from './flight.ts';
-import type { Spot } from './line.ts';
+import type { Spot, Village } from './line.ts';
 import type { ChosenMoment } from './moments.ts';
 import type { Weather } from './weather.ts';
+
+/** A halt ahead of a bee at rest, as things stand at `State.now`. */
+export type Stop = Village & {
+  km: number; cost: number;                             // kilometres along the line, and points, neither rounded
+  lasts: number;                                        // milliseconds of flight if she leaves now, with the wind that is forecast
+  inReach: boolean;                                     // the coffee of the morning included
+  readyAt: number | null;                               // when the rest will bring it in reach; null when it is, or when even a full gauge would not do
+  visited: boolean;                                     // a bee of the hive has landed there
+};
 
 /** Instants in milliseconds since 1970, by the server's clock: `now` tells the phone what time it is. */
 export type State = {
@@ -13,6 +22,9 @@ export type State = {
   pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
   tookOffAt: number | null;                             // her first take-off, null before it
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
+  halt: Village | null;                                 // where she rests or where she flies to; null at an inn of fortune, away from any village
+  stops: Stop[];                                        // all the halts ahead, in order; empty unless she rests
+  coffee: boolean;                                      // her next departure, if it is now, has the coffee of the morning
   speed: number;                                        // km/h over the ground, 0 when she does not fly
   weather: Weather;                                     // where she is: the one that gives `speed`
   sunrise: number;                                      // where she is, the solar day of `now`: past in the evening

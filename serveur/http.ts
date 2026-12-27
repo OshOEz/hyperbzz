@@ -146,6 +146,11 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     ['GET /api/secret', async request => ({ status: 200, body: { secret: (await player(request)).secret } })],
     ['GET /api/state', async request => ({ status: 200, body: await world.state((await player(request)).hive) })],
     ['GET /api/log', async request => ({ status: 200, body: await world.log((await player(request)).hive) })],
+    ['POST /api/depart', async request => {
+      const { hive } = await player(request), { village } = await readJson(request), sent = await world.depart(hive, village);
+      if (!sent) throw new Refused(400, 'bad-village');
+      return { status: sent.left ? 200 : 409, body: sent.state }; // 409: too far, behind her, or she already flies elsewhere
+    }],
     ['POST /api/wake', async request => {
       const state = await world.wake((await player(request)).hive);
       return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived

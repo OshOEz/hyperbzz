@@ -5,6 +5,7 @@ import test, { after, mock } from 'node:test';
 import type { State } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, sunAt } from '../commun/sun.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import { createAdmin } from './admin.ts';
 import { createHttp } from './http.ts';
@@ -21,7 +22,7 @@ const FINE: Weather = { ...CALM, temperature: 10, windSpeed: 23.9 };
 async function setup() {
   const clock = { t: MORNING }, now = () => clock.t, store = await openStore(await freshDatabase()), sky = { now: FINE as Weather | null }; // null: the weather service is down
   const source = async (cell: string) => { const { now } = sky; if (!now) throw new Error('HTTP 503'); return { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => now) }; };
-  const world = await createWorld({ store, source, now, random: Math.random, line, places: [] }), admin = createAdmin({ key: KEY, now, store, world, line, build: null });
+  const world = await createWorld({ store, source, now, random: Math.random, line, places: [], villages: villagesEvery(line, 25_000) }), admin = createAdmin({ key: KEY, now, store, world, line, build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -30,15 +31,15 @@ async function setup() {
     const response = await fetch(`${origin}/api/${path}`, { method, headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     return { status: response.status, body: (response.status === 204 ? null : await response.json()) as State, cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' };
   };
-  const { cookie } = await call('POST', 'hive', { body: { pseudo: 'Miellette' } }), post = (path: string) => () => call('POST', path, { cookie });
+  const { cookie } = await call('POST', 'hive', { body: { pseudo: 'Miellette' } }), post = (path: string, body?: unknown) => () => call('POST', path, { cookie, body });
   const state = () => call('GET', 'state', { cookie });
   /** Another sky: the weather is read again after three hours, behind the first answer. */
   const under = async (weather: Weather) => { sky.now = weather; clock.t += 3 * HOUR; await state(); };
-  return { clock, store, call, sky, under, out: post('out'), wake: post('wake'), sister: post('sister'), state };
+  return { clock, store, call, sky, under, out: post('out'), leave: post('depart', { village: 'end' }), sister: post('sister'), state };
 }
 type Game = Awaited<ReturnType<typeof setup>>;
-const flying = async (game: Game) => { await game.wake(); game.clock.t += HOUR / 2; return game; };
-const arrived = async (game: Game) => { await game.wake(); game.clock.t += 3 * HOUR; return game; };
+const flying = async (game: Game) => { await game.leave(); game.clock.t += HOUR / 2; return game; };
+const arrived = async (game: Game) => { await game.leave(); game.clock.t += 3 * HOUR; return game; };
 
 test('the way out is recorded once, and refused in the rain', async () => {
   const early = await flying(await setup()), before = await early.out();
@@ -98,7 +99,7 @@ test('the way out of one hive opens nothing for another: the bee of the second w
   const game = await arrived(await setup()), wet = { ...FINE, precipitation: 0.1 };
   assert.equal((await game.out()).status, 200);
   const { cookie } = await game.call('POST', 'hive', { body: { pseudo: 'Butineuse' } });
-  await game.call('POST', 'wake', { cookie }); game.clock.t += 3 * HOUR;
+  await game.call('POST', 'depart', { cookie, body: { village: 'end' } }); game.clock.t += 3 * HOUR;
   await game.under(wet);
   const { status, body } = await game.call('POST', 'out', { cookie });
   assert.deepEqual([status, body.flight.phase, body.plateau!.outAt, body.plateau!.weather.precipitation], [409, 'arrived', null, 0.1]);

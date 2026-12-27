@@ -182,7 +182,11 @@ test('she never leaves at the very instant she landed: two samples would have on
   assert.deepEqual([left(landed, 60_000, T1).wokenAt, left(landed, 60_000, T1 + 5).wokenAt, left({ ...newborn, t: T1 }, 60_000, T1).wokenAt], [T1 + 1, T1 + 5, T1]);
 });
 test('the hours of arrival are those of the flight', () => {
-  const real = advance(line, left(inn(), 90_000, T1), T1 + DAY, storm).flight.t, [near, far] = arrivals(line, inn(), [70_000, 90_000], T1, storm, Infinity);
-  assert.ok(near < far && Math.abs(far - real) < MINUTE);
+  const real = (to: number) => advance(line, left(inn(), to, T1), T1 + DAY, storm).flight.t, [near, far] = arrivals(line, inn(), [70_000, 90_000], T1, storm, Infinity);
+  assert.ok(near < far && Math.abs(near - real(70_000)) < MINUTE && Math.abs(far - real(90_000)) < MINUTE);
   assert.deepEqual(arrivals(line, inn(), [], T1, storm, Infinity), []);
+});
+test('past the horizon the hours of arrival are those of a calm air', () => {
+  const against: WeatherLookup = () => ({ ...CALM, windSpeed: 20, windFrom: 157 }), hours = (horizon: number) => arrivals(line, inn(), [60_000, 85_000], T1, against, horizon).map(t => Math.round((t - T1) / MINUTE));
+  assert.deepEqual([hours(Infinity), hours(T1 + 2 * HOUR), hours(T1)], [[120, 420], [120, 180], [24, 84]]); // 5 km/h, then 25
 });

@@ -33,7 +33,7 @@ test('she stops at the end of the line, does not move at rest, and never flies b
 const landsAt = serverNow + 2 * HOUR, receivedAt = serverNow - 5 * HOUR; // the phone is five hours late
 const state: State = {
   now: serverNow, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: serverNow - 4 * HOUR, flight, speed: 36, weather: CALM,
-  sunrise: serverNow - 8 * HOUR, sunset: landsAt, waitsSince: serverNow - 8 * HOUR, lostKm: 0, outfit: [], forecast: { landsAt, landsS: 170_000, stagesLeft: 1 }, plateau: null, wind48: [],
+  sunrise: serverNow - 8 * HOUR, sunset: landsAt, waitsSince: serverNow - 8 * HOUR, lostKm: 0, outfit: [], halt: null, stops: [], coffee: false, forecast: { landsAt, landsS: 170_000, stagesLeft: 1 }, plateau: null, wind48: [],
 };
 test('between two answers the state only grows older, by the time the phone has measured', () => {
   assert.deepEqual(stateAt(state, receivedAt, receivedAt + HOUR, line), { ...state, now: serverNow + HOUR });

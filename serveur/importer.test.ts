@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test, { after } from 'node:test';
 import { FRESH } from '../commun/draws.ts';
 import type { Flight } from '../commun/flight.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { freshDatabase, wire } from './database.fake.ts';
 import { createHttp } from './http.ts';
@@ -83,7 +84,7 @@ test('every row comes over as it was, the hashes to the letter, and the numbers 
   const JSONS = ['outfit', 'draws', 'weather', 'sheet', 'hours'], from = new DatabaseSync(file, { readOnly: true });
   for (const table of Object.keys(COUNTS)) {
     const order = { hive: 'id', bee: 'id', encounter: 'id', weather: 'cell', find: 'item' }[table] ?? 'bee, 2';
-    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value])));
+    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value]))).map(row => (table === 'bee' ? { ...row, destination: null, free: false } : row)); // the villages came after SQLite
     assert.deepEqual(await db.query(`SELECT * FROM ${table} ORDER BY ${order}`), was, table);
   }
   from.close();
@@ -97,7 +98,7 @@ test('a player of before comes back with the secret, and with the cookie the bro
   old.close();
   await importSqlite(db, file);
   const now = () => T, line = { id: 'straight', version: 1, length: 232_000, points: [{ s: 0, x: 0, y: 0, z: 0, lon: 4.832, lat: 45.7578, heading: 157 }, { s: 232_000, x: 0, y: 0, z: 0, lon: 5.98, lat: 43.84, heading: 157 }] };
-  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now, random: Math.random, line, places: [] });
+  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
   const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await new Promise(done => server.once('listening', done));
   after(() => { server.close(); server.closeAllConnections(); });

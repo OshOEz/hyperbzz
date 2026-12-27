@@ -5,7 +5,8 @@ import test, { after, mock } from 'node:test';
 import type { LogLine, StageSheet, State } from '../commun/api.ts';
 import type { FlightEvent, Sample } from '../commun/flight.ts';
 import type { Line, Place } from '../commun/line.ts';
-import { DAY, HOUR, MINUTE, sunTimes } from '../commun/sun.ts';
+import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import realLine from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realPlaces from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
@@ -24,7 +25,7 @@ const places = [town('Lyon', 0, 500_000), town('Vienne', 25_000, 31_000, '38'), 
 async function setup() {
   const clock = { t: NOON }, now = () => clock.t, db = await freshDatabase(), store = await openStore(db), sky = { of: (_: number): Partial<Weather> => ({}) };
   const source = async (cell: string) => { const from = Math.floor(clock.t / HOUR - 240); return { cell, start: from * HOUR, hours: Array.from({ length: 288 }, (_, i) => ({ ...CALM, ...sky.of((from + i) * HOUR) })) }; };
-  const world = await createWorld({ store, source, now, random: Math.random, line, places });
+  const world = await createWorld({ store, source, now, random: Math.random, line, places, villages: villagesEvery(line, 100_000) });
   const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -33,18 +34,18 @@ async function setup() {
     const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, { method, headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }), text = await response.text();
     return { status: response.status, text, body: JSON.parse(text) as T, cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' };
   };
-  /** A hive of its own: `get` and `wake` are asked with its cookie. */
+  /** A hive of its own: `get` and `leave` are asked with its cookie. */
   const hive = async (pseudo: string) => {
     const { cookie, body: { secret } } = await call<{ secret: string }>('POST', 'hive', '', { pseudo });
-    return { secret, cookie, get: <T = { error: string }>(path: string) => call<T>('GET', path, cookie), wake: () => call<State>('POST', 'wake', cookie), sister: () => call<State>('POST', 'sister', cookie) };
+    return { secret, cookie, get: <T = { error: string }>(path: string) => call<T>('GET', path, cookie), leave: (village = 'v1') => call<State>('POST', 'depart', cookie, { village }), sister: () => call<State>('POST', 'sister', cookie) };
   };
   return { clock, db, store, world, sky, call, hive };
 }
 
 test('a sheet comes when she lands, and says what the stage was', async () => {
-  const { clock, hive } = await setup(), { get, wake } = await hive('Miellette');
+  const { clock, hive } = await setup(), { get, leave } = await hive('Miellette');
   assert.deepEqual([(await get('stages/1')).status, (await get('stages/1')).body], [404, { error: 'no-sheet' }]); // never flown
-  await wake(); clock.t += HOUR;
+  await leave(); clock.t += HOUR;
   assert.equal((await get('stages/1')).status, 404); // she flies
   clock.t += 12 * HOUR;
   const { status, body } = await get<StageSheet>('stages/1'), { flight } = (await get<State>('state')).body;
@@ -52,22 +53,22 @@ test('a sheet comes when she lands, and says what the stage was', async () => {
   assert.ok(Math.abs(body.km - flight.s / 1000) < 1e-6 && Math.abs(body.hours - body.km / 25) < 0.01);
   assert.deepEqual([+body.average.toFixed(1), body.max, body.wind], [25, 25, 0]);
   assert.deepEqual([body.moments.at(-1)!.slot, body.moments.at(-1)!.s, body.moments[0].slot, body.moments[0].t], ['landing', flight.s, 'wake', NOON]);
-  assert.equal(body.moments.find(m => m.slot === 'place')!.place, 'Valence');
+  assert.equal(body.moments.find(m => m.slot === 'place')!.place, 'Vienne'); // she lands short of the middle of Valence
 });
 test('a rest day has no sheet, and neither has a number that is not a stage', async () => {
-  const { clock, hive } = await setup(), { get, wake } = await hive('Miellette');
-  await wake(); clock.t += 2 * DAY;
+  const { clock, hive } = await setup(), { get, leave } = await hive('Miellette');
+  await leave(); clock.t += 2 * DAY;
   assert.equal((await get('stages/1')).status, 200);
   for (const n of ['2', '0', '-1', '1.5', 'x', '', '1/2', '99999999999']) assert.equal((await get(`stages/${n}`)).status, 404, n);
-  await wake(); clock.t += 12 * HOUR;
+  await leave('v2'); clock.t += 12 * HOUR;
   const { body } = await get<StageSheet>('stages/2');
   assert.deepEqual([body.title.stage, body.title.from], [2, 'Valence']);
   assert.ok(body.moments[0].t >= NOON + 2 * DAY); // nothing of the first stage
 });
 test('a sheet never changes, whatever the server learns later', async () => {
-  const { clock, db, sky, hive } = await setup(), { get, wake } = await hive('Miellette');
+  const { clock, db, sky, hive } = await setup(), { get, leave } = await hive('Miellette');
   sky.of = t => ({ code: t >= NOON + 3 * HOUR && t < NOON + 5 * HOUR ? 61 : 1 });
-  await wake(); clock.t += 12 * HOUR;
+  await leave(); clock.t += 12 * HOUR;
   const first = await get<StageSheet>('stages/1');
   assert.ok(first.body.moments.some(m => m.slot === 'sky' && m.weather.code === 61));
   sky.of = () => ({ code: 61 }); clock.t += 3 * DAY; // rain is the usual sky now
@@ -77,17 +78,16 @@ test('a sheet never changes, whatever the server learns later', async () => {
   assert.notEqual((await get('stages/1')).text, first.text); // written again today, it would be another one
 });
 test('the sheet is written by the tick that lands her, with the hours known then, and no hour after her landing', async () => {
-  const { clock, store, world, sky, hive } = await setup(), { wake } = await hive('Miellette');
-  const { sunset } = sunTimes(5, 45, NOON);
-  sky.of = t => ({ code: t > sunset + HOUR || (t > NOON + 3 * HOUR && t < NOON + 5 * HOUR) ? 61 : 1 }); // forty hours of rain are forecast behind the sunset
-  await wake(); clock.t += 12 * HOUR; await world.tick();
+  const { clock, store, world, sky, hive } = await setup(), { leave } = await hive('Miellette');
+  sky.of = t => ({ code: t > NOON + 5 * HOUR || (t > NOON + HOUR && t < NOON + 3 * HOUR) ? 61 : 1 }); // forty hours of rain are forecast behind her landing, at four
+  await leave(); clock.t += 12 * HOUR; await world.tick();
   const sheet = (await store.sheet((await store.bee(1)).id, 1))!, rain = sheet.moments.find(m => m.slot === 'sky')!;
   assert.ok(rain.note > 9.8, String(rain.note)); // two hours out of the 240 before
 });
 test('a sheet that fails does not hold back her flight, and is written when it is asked for', async () => {
-  const log = mock.method(console, 'error', () => {}), { clock, db, store, world, hive } = await setup(), { get, wake } = await hive('Miellette'), { id } = await store.bee(1);
+  const log = mock.method(console, 'error', () => {}), { clock, db, store, world, hive } = await setup(), { get, leave } = await hive('Miellette'), { id } = await store.bee(1);
   await db.query('ALTER TABLE stage ADD CONSTRAINT broken CHECK (false)');
-  await wake(); clock.t += 12 * HOUR; await world.tick();
+  await leave(); clock.t += 12 * HOUR; await world.tick();
   assert.deepEqual([(await store.bee(1)).flight.phase, await store.sheet(id, 1)], ['resting', null]);
   assert.match(String(log.mock.calls[0].arguments), /sheet, hive 1.*broken/);
   log.mock.restore();
@@ -98,7 +98,7 @@ test('a sheet that fails does not hold back her flight, and is written when it i
 
 test('a hive reads its own stages and its own logbook, never those of another', async () => {
   const { clock, call, hive } = await setup(), mine = await hive('Miellette'), other = await hive('Butineuse');
-  await mine.wake(); clock.t += 3 * HOUR; await other.wake(); clock.t += 12 * HOUR;
+  await mine.leave(); clock.t += 3 * HOUR; await other.leave(); clock.t += 12 * HOUR;
   const [a, b] = [await mine.get<StageSheet>('stages/1'), await other.get<StageSheet>('stages/1')];
   assert.deepEqual([a.body.wokenAt, b.body.wokenAt], [NOON, NOON + 3 * HOUR]);
   assert.deepEqual([(await mine.get<LogLine[]>('log')).body[0].t, (await other.get<LogLine[]>('log')).body[0].t], [NOON, NOON + 3 * HOUR]);
@@ -108,8 +108,8 @@ test('a hive reads its own stages and its own logbook, never those of another', 
   for (const { text } of [a, b, await mine.get('log')]) for (const hidden of [mine.secret, other.secret, 'Miellette', 'Butineuse', '127.0.0.1', 'secret', 'hash', 'hive']) assert.ok(!text.includes(hidden), hidden);
 });
 test('a sister begins with an empty logbook', async () => {
-  const { clock, hive } = await setup(), { get, wake, sister } = await hive('Miellette');
-  for (let day = 0; day < 4; day++) { await wake(); clock.t += DAY; }
+  const { clock, hive } = await setup(), { get, leave, sister } = await hive('Miellette');
+  for (const village of ['v1', 'v2', 'v3', 'v4', 'end']) { await leave(village); clock.t += DAY; }
   assert.equal((await get<LogLine[]>('log')).body.at(-1)!.kind, 'arrived');
   assert.equal((await sister()).body.sister, 2);
   assert.deepEqual([(await get('log')).body, (await get('stages/1')).status], [[], 404]);

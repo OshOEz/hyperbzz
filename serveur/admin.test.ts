@@ -9,6 +9,7 @@ import test, { after, afterEach, beforeEach, mock } from 'node:test';
 import type { AdminReport } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { countInHour, createAdmin, perTenKm } from './admin.ts';
 import { createHttp } from './http.ts';
 import { lastLines, maskAddresses, note } from './log.ts';
@@ -37,7 +38,7 @@ afterEach(() => mock.restoreAll());
 async function setup({ key = KEY, front = '' } = {}) {
   const clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
   const store = await openStore(await freshDatabase()), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [] });
+  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
   const admin = createAdmin({ key, now, store, world, line, build: '20260621-075200-abc1234' });
   const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -142,7 +143,7 @@ test('the report: every hive once, in the state she is in', async () => {
   await store.addBee(old, 2, 1, { ...flight, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age
   await store.addHive('b', 'Butineuse', 1, { ...flight, t: day(3) });
   const flying = await world.create('c', 'Miellette');
-  await world.wake(flying);
+  await world.depart(flying, 'v1');
   clock.t += 30 * MINUTE; await world.tick();
   await store.addHive('d', '<b>Zoé</b>', 1, { ...flight, phase: 'arrived', s: line.length, t: day(1), stage: 2, wokenAt: day(1) });
   const { now, server, hives, line: strip } = await report(cookie);
@@ -168,7 +169,7 @@ test('twenty hives at most are told one by one', async () => {
 test('neither a number, nor its hash, nor the key, nor an address of a player is in an answer', async () => {
   const { call, signIn, clock } = await setup({ front: '127.0.0.1' }), from = { 'X-Forwarded-For': '203.0.113.7' };
   const made = await call('POST /api/hive', { pseudo: 'Miellette' }, from), { secret } = JSON.parse(made.text);
-  await call('POST /api/wake', undefined, { ...from, Cookie: made.set!.split(';')[0] });
+  await call('POST /api/depart', { village: 'v1' }, { ...from, Cookie: made.set!.split(';')[0] });
   await call('POST /api/admin/session', { key: 'wrong' }, from);
   note('a fault for 203.0.113.7 and for [2001:db8:1:2::9]:4711');
   clock.t += MINUTE;
@@ -192,7 +193,7 @@ test('the weather: when it was last read, and since when it fails', async () => 
   const { signIn, report, world, clock, sky } = await setup(), weather = async () => (await report(await signIn())).server.weather;
   assert.deepEqual(await weather(), { readAt: null, failingSince: null });
   const hive = await world.create('hash', 'Miellette');
-  await world.wake(hive);
+  await world.depart(hive, 'v5');
   assert.deepEqual(await weather(), { readAt: MORNING, failingSince: null });
   sky.down = true; clock.t += 4 * HOUR; await world.tick();
   const broken = clock.t;

@@ -1,12 +1,13 @@
-// The journeys: brings a bee up to the present from the weather of her cells, and wakes her.
+// The journeys: brings a bee up to the present from the weather of her cells, and sends her from village to village.
 import type { Accessory, Find, Glimmer, LogLine, StageSheet, State } from '../commun/api.ts';
 import { FIND, GAUGE } from '../commun/dosage.ts';
 import { FRESH, LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws.ts';
-import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
-import { pointAt, type Line, type Place, type Spot } from '../commun/line.ts';
+import { advance, depart, forecast, hasCoffee, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
+import { pointAt, type Line, type Place, type Spot, type Village } from '../commun/line.ts';
 import { communeOver } from '../commun/moments.ts';
 import { canGoOut } from '../commun/plateau.ts';
 import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
+import { stopsFrom, villageAt, villagesAhead } from '../commun/villages.ts';
 import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
@@ -16,10 +17,12 @@ import { weatherCache, type WeatherSource } from './weather.ts';
 export interface World {
   /** A new hive, and its first bee at the start of the line. Gives the number of the hive. */
   create(secretHash: string, pseudo: string): Promise<number>;
-  /** Brings every flying bee up to the present. Nothing depends on how often: `state` and `wake` catch up too. */
+  /** Brings every flying bee up to the present. Nothing depends on how often: `state` and `depart` catch up too. */
   tick(): Promise<void>;
   state(hiveId: number): Promise<State>;
-  /** She takes off, unless she already flies, has arrived, or it is night: then nothing changes, and the state says why. */
+  /** Sends her to a village. Anything can come in `village`: null when none has this id. `left`: she flies there, sent now or before; otherwise nothing changes, and the state says why. */
+  depart(hiveId: number, village: unknown): Promise<{ left: boolean; state: State } | null>;
+  /** shortcut: for the page of before, until it calls `depart`. She takes off for the next village, for free, unless she already flies, has arrived, or it is night. */
   wake(hiveId: number): Promise<State>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
@@ -42,6 +45,7 @@ export interface World {
 }
 
 const STEP = 10; // metres between two looks at the cell
+const NEAR = 1000; // metres: she landed at this village, even if it has moved a little since
 const WIND_HOURS = 48;
 const PATIENCE = 6000, STOPPED = HOUR; // milliseconds, choix de l'agent: one group of calls that gives no answer, and a little more; a bee this late: the server was stopped
 const newborn = (t: number): Flight => ({ phase: 'resting', s: 0, t, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: GAUGE });
@@ -52,9 +56,9 @@ export function waitsSince(line: Line, { s, stage }: Flight, bornAt: number, t: 
   return stage ? sunrise : Math.max(sunrise, bornAt);
 }
 
-type Parts = { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[]; spots?: Spot[]; accessories?: Accessory[] };
+type Parts = { store: Store; source: WeatherSource; now: () => number; pace?: number; random: () => number; line: Line; places: Place[]; villages: Village[]; spots?: Spot[]; accessories?: Accessory[] };
 /** `random` serves the draws. `pace`: how many times faster than real `now` runs. Without `spots` or `accessories`, nothing ever waits by the road. */
-export async function createWorld({ store, source, now, pace = 1, random, line, places, spots = [], accessories = [] }: Parts): Promise<World> {
+export async function createWorld({ store, source, now, pace = 1, random, line, places, villages, spots = [], accessories = [] }: Parts): Promise<World> {
   const weather = await weatherCache({ store, source, now }), log = createLog();
   const lookup: WeatherLookup = (cell, t) => weather.at(cell, t) ?? CALM; // the last forecast, then calm: never a stop
 
@@ -75,7 +79,11 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
 
   // Below, everything takes the hive that `withHive` holds, and nothing waits for the weather: two requests on the same hive never mix.
   async function catchUp(held: Held, hive: number, t: number): Promise<Bee & { bornAt: number }> {
-    const bee = await held.bee(hive), step = advance(line, bee.flight, t, lookup);
+    const bee = await held.bee(hive);
+    if (bee.flight.phase === 'flying' && bee.flight.destination === null) { // from before the villages, or sent by `wake`
+      bee.flight = { ...bee.flight, destination: villagesAhead(villages, bee.flight.s)[0]?.s ?? line.length, free: true, energy: GAUGE };
+    }
+    const step = advance(line, bee.flight, t, lookup);
     const caught = { ...bee, bornAt: bee.flight.t, flight: step.flight }; // before her first take-off, the row still has the instant of her birth
     if (bee.flight.phase !== 'flying') return caught;
     await held.save(bee.id, step);
@@ -105,12 +113,14 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     const { id, pseudo, outfit, sister, bornAt, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);
     const { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
     const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
-    const since = waitsSince(line, flight, bornAt, t);
+    const since = waitsSince(line, flight, bornAt, t), horizon = t + WIND_HOURS * HOUR, landings = (await held.events(hive)).filter(e => e.kind !== 'wake');
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: tookOffAt ?? flight.wokenAt, // the first step has yet to write the event
-      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
-      forecast: forecast(line, flight.phase === 'resting' ? { ...flight, t } : flight, lookup, t + WIND_HOURS * HOUR), // at rest it counts from `flight.t`
+      flight, halt: villageAt(villages, flight.destination ?? flight.s), coffee: flight.phase === 'resting' && hasCoffee(line, flight, t),
+      stops: stopsFrom(line, villages, flight, t, lookup, horizon).map(stop => ({ ...stop, visited: landings.some(({ s }) => Math.abs(s - stop.s) < NEAR) })),
+      speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
+      forecast: forecast(line, flight.phase === 'resting' ? { ...flight, t } : flight, lookup, horizon), // at rest it counts from `flight.t`
       plateau,
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
     };
@@ -138,6 +148,17 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     async state(hive) {
       await ready(hive);
       return store.withHive(hive, held => describe(held, hive, now()));
+    },
+    async depart(hive, id) {
+      const village = villages.find(v => v.id === id);
+      if (!village) return null;
+      await ready(hive);
+      return store.withHive(hive, async held => {
+        const t = now(), bee = await catchUp(held, hive, t), sent = depart(line, bee.flight, village.s, t);
+        if ('flight' in sent) await held.save(bee.id, { flight: sent.flight, samples: [], events: [] });
+        const state = await describe(held, hive, t);
+        return { left: state.flight.destination === village.s, state };
+      });
     },
     async wake(hive) {
       await ready(hive);
