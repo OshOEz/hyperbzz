@@ -620,11 +620,14 @@ if (options['perte-gpu']) {
     await picture('ligne-couche', 'deck', 'Suivre', 500);
     await escape();
     await size(360, 640);
-    const spot = () => page.evaluate(() => JSON.stringify(document.querySelector('#minimap').getBoundingClientRect())), stood = await spot();
+    /** Where the small map is, once the page has nothing to say above it: a slow machine makes it say that the network is gone, and that strip pushes the map down. */
+    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news[hidden]', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
     await click('nav .look'); // the engine opens again, and she flies on
     await fly(1, 296_500);
     await picture('realiste', 'deck', 'Manosque[^]*Tableau de vol'); await alone('realiste');
-    if (await spot() !== stood) report('the small map moved when the look changed');
+    const stands = await spot();
+    console.log(`realiste: the small map was at ${stood}, and is at ${stands}`);
+    if (stands !== stood) report('the small map moved when the look changed');
     await click('nav .look');
     await page.waitForTimeout(6000); await ready(page);
     await picture('paysage-petit', 'deck', 'Tableau de vol'); await alone('paysage-petit');
