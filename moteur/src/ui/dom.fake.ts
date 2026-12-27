@@ -1,9 +1,10 @@
 // For the tests: the few pieces of a page that the sheets and the birth use. It draws nothing.
 class FakeNode {
   readonly tag: string; children: (FakeNode | string)[] = []; parent: FakeNode | null = null;
-  id = ''; hidden = false; open = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
+  id = ''; hidden = false; open = false; checked = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; ariaLabel: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
   onclick: ((event: { target: FakeNode }) => void) | null = null;
   onclose: (() => void) | null = null;
+  onchange: (() => void) | null = null;
   onsubmit: ((event: { preventDefault(): void }) => void) | null = null;
   constructor(tag: string) { this.tag = tag; }
   get textContent(): string { return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join(''); }

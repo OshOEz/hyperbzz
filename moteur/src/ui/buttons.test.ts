@@ -4,7 +4,6 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { createButtons } from './buttons.ts';
 import { fakePage } from './dom.fake.ts';
 import { createFreePanel } from './free.ts';
-import { visitLook } from '../look.ts';
 
 test('the logbook has its button in the tunnel view, the trunk in both, and neither where there is no server', () => {
   const { page } = fakePage(), called: string[] = [], { toggle } = createButtons(fr, () => {}, () => { called.push('logbook'); }, () => { called.push('trunk'); });
@@ -35,13 +34,13 @@ test('the plateau has its button in the tunnel view, once the game says that it 
   toggle(); assert.equal(button.hidden, false);
   plateau(false); assert.equal(button.hidden, true);
 });
-test('the look has its switch over the landscape and in the free flight, and both say the same', () => {
-  const { page } = fakePage(); visitLook(null);
-  const { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
-  const [flight, free] = page.body.all('button').filter(b => b.textContent === 'Mode Texture'), said = () => [flight, free].map(b => b.attributes['aria-checked']);
-  assert.equal(flight.hidden, true); // the tunnel view shows no landscape
-  toggle(); assert.equal(flight.hidden, false);
-  assert.deepEqual([flight.attributes.role, free.attributes.role, ...said()], ['switch', 'switch', 'true', 'true']);
-  free.click(); assert.deepEqual(said(), ['false', 'false']);
-  flight.click(); assert.deepEqual(said(), ['true', 'true']);
+test('the settings have their gear on the card and in the free flight, not over the landscape', () => {
+  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
+  const [card, free] = page.body.all('button').filter(b => b.ariaLabel === 'Paramètres'), opened = () => page.body.all('dialog').filter(d => d.open).length;
+  assert.equal(card.hidden, false);
+  card.click(); assert.equal(opened(), 1);
+  toggle(); assert.equal(card.hidden, true); // the landscape
+  assert.equal(free.hidden, false); // its own panel shows and hides it
+  free.click(); assert.equal(opened(), 2);
+  assert.doesNotMatch(page.body.all('nav')[0].textContent, /Mode|Texture|Poly/);
 });
