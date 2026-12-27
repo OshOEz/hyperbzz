@@ -355,7 +355,7 @@ if (options['perte-gpu']) {
   await picture('matin', 'waiting', 'levé depuis [2-9] h');
   await click('#moment button');
   await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
-  await picture('arrivee', 'arrived', 'Elle est arrivée à');
+  await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
   await click('.arrival .plain'); await click('.arrival .plain');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   await checkShaders(page, 'matin');

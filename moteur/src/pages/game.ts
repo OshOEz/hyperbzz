@@ -9,7 +9,7 @@ import { createFree } from '../free/free.ts';
 import { liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
 import { readData, type View } from '../scene/scene.ts';
-import { createArrival, heldBack } from '../ui/arrival.ts';
+import { createArrival, wayOut } from '../ui/arrival.ts';
 import { createBirth, writeNumber, wrong } from '../ui/birth.ts';
 import { createBulletin } from '../ui/bulletin.ts';
 import { createButtons } from '../ui/buttons.ts';
@@ -60,12 +60,12 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
-  /** What the sky says to the bee that wants to come out, null when it lets her, or when the server has yet to say that she is there. */
-  const refusal = () => { const { sister, flight, plateau } = net.state!; return plateau && plateau.outAt === null && (flight.phase !== 'arrived' || plateau.sister === sister) ? heldBack(texts, lang, plateau.weather, plateau.elevation) : null; };
+  /** Why the sky keeps her in, null when it does not. */
+  const refusal = () => { const way = net.state && wayOut(texts, lang, net.state); return way && !way.open ? way.words : null; };
   const explain = () => sheet.read(body => { for (const text of [refusal()!, say('out.rule')]) body.appendChild(document.createElement('p')).textContent = text; });
   const goOut = () => {
     if (refusal()) return explain();
-    send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); else if (!wrong && net.state && refusal()) explain(); return wrong; });
+    send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); else if (!wrong && refusal()) explain(); return wrong; });
   };
   const moment = createMoment(() => {
     if (action === 'wake') send(net.wake);
@@ -123,7 +123,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         deck.show(reading, { weather, stagesLeft: forecast.stagesLeft }, localNow);
         if (action === 'wake') bulletin.show(state);
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
-        const label = action === 'out' ? refusal() ?? say('out.go') : null;
+        const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : null;
         moment.show(label ?? (!action || (action === 'vision' && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {})), busy);
         return replay.next(seconds) ?? {
           s: liveS(reading, localNow, line), t: state.now, weather, speed,
