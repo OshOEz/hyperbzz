@@ -42,7 +42,7 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
       const next = rest ? RESTING[rest] : inFlight(pose, roll, dt);
       if (next !== pose || !dt) { pose = next; rig.fade(dt ? POSES[pose].fade : 0); }
       rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : seconds, { speed: 0.45, wind, roll, info }), dt);
-      beatWings(wings, seconds, rig.now);
+      beatWings(wings, seconds, rig.now, wardrobe.room);
       wardrobe.anchors.underfoot.visible = !rest; // she sits, sleeps and waits without her board
       if (cup) {
         wardrobe.anchors.handR.visible = pose !== 'coffee';

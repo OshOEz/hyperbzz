@@ -42,10 +42,11 @@ export function addWings(rig: Rig): Mesh[] {
   });
 }
 
-/** 10 beats per second: six images per beat at 60 Hz, so no temporal aliasing. */
-export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }): void {
+/** 10 beats per second: six images per beat at 60 Hz, so no temporal aliasing. `room`: how far each hinge stands aside and ahead of its place, for what she carries on her back. */
+export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: number; fold: number }, [aside, ahead]: number[]): void {
   for (const wing of wings) {
     const side: number = wing.userData.side, sweep = 0.45 + 0.7 * fold + flap * 0.6 * Math.sin(2 * Math.PI * 10 * t);
+    wing.position.set(side * aside, 0, ahead);
     wing.rotation.set(0.25 * flap * Math.cos(2 * Math.PI * 10 * t), side * sweep, side * (0.12 - 0.75 * fold), 'YXZ');
   }
 }
@@ -54,9 +55,10 @@ export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: numb
 export type Anchor = keyof typeof settings.anchors;
 /** `middle`: a height where the depth is halfway through her body. `ray`: onto her surface. `tip`: the end of a limb, along an axis. From the centre of a bee one unit tall. */
 type Rule = { bone: string; middle?: number; ray?: { from: number[]; to: number[] }; tip?: { axis: number; way: number; side?: number }; rotation?: number[]; mirror?: boolean };
-type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[] };
+/** `wings`: how far this one pushes her wings aside and ahead, in heights of a bee. */
+type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
 const RULES: Record<string, Rule> = settings.anchors, MOUNTS: Record<string, Mounted> = settings.items, SIZE = 0.35; // of an anchor's unit, in heights of a bee
-const CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
+const NO_ROOM = [0, 0], CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
 
 /** Finds the anchors by the rules of anchors.json, on the bee in her rest pose. In world axes. */
 function resolveAnchors(model: Object3D): Record<string, Vector3> {
@@ -150,6 +152,8 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
   let last: string[] = [];
   return {
     anchors,
+    /** The room that her wings leave to what is on her back, for `beatWings`. */
+    get room(): number[] { for (const [id, mounts] of worn) if (mounts.length && MOUNTS[id].wings) return MOUNTS[id].wings; return NO_ROOM; },
     /** `items`: ids of the catalogue. Those without a model stay in the trunk. */
     wear(items: string[]): void {
       if (items === last) return;
