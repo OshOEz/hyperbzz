@@ -136,7 +136,7 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   en a besoin.
 - **Le budget du moteur tient partout, par le calcul.** `node outils/budget.mjs` compte, sans navigateur, ce que dessine une vue tous les 100 m, au
   téléphone et à l'ordinateur, posée ou pendant qu'un niveau de détail en remplace un autre ; il échoue en disant à quels kilomètres le budget est
-  dépassé (`--de 85 --a 100` pour un tronçon ; une demi-heure pour toute la ligne ; `--pas 20` pour regarder tous les 20 m, car entre deux centaines de mètres une vue peut être plus lourde). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
+  dépassé (`--de 85 --a 100` pour un tronçon ; une dizaine de minutes pour toute la ligne ; `--pas 20` pour regarder tous les 20 m, car entre deux centaines de mètres une vue peut être plus lourde). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
 
   | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, tous les 20 m, sous la pluie, aucune au-dessus |
   |---|---|---|
@@ -156,6 +156,9 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   téléphone, après garbage collection, en vol sans saut du kilomètre 80 au kilomètre 100, Valence comprise : avant, de 79 à 486 Mo, soit 20 Mo de plus
   par kilomètre ; maintenant, **entre 75 et 102 Mo, et 77 Mo à l'arrivée**, plus 54 à 82 Mo de tampons de la carte graphique. En repassant quatre fois par les trois
   lieux les plus lourds, la page retombe chaque fois au même chiffre. `--tous-les` échoue si elle garde plus de 200 Mo (choix de l'agent).
+- **La ligne entière a été vue dans un navigateur** le 2026-12-27, format téléphone, un arrêt tous les 5 km, sur une seule page qui n'est jamais tombée
+  (`node outils/capture.mjs --page mesure --tous-les 5km --ecran telephone`, 40 minutes) : 286 733 triangles et 105 appels au plus, 70 à 99 Mo gardés, sans hausse. La page
+  passe d'un arrêt au suivant : elle ne vole pas les 318 km. Une alerte au kilomètre 15, « the slider moves nothing », sur une machine alors à court de mémoire ; refait seul, ce passage est bon.
 - **Les dix-sept carreaux les plus lourds, comparés à la photo aérienne** : bâtiments, routes, bois et cultures sont au bon endroit partout. Rien
   n'est corrigé dans les données. Ce qui est faux, à reprendre dans la fabrique :
   - des ponts et des bateaux à quai pris pour des arbres au-dessus de l'eau : `846_6493` (90 arbres, jusqu'à 24,5 m), `844_6442` (82),
@@ -246,14 +249,14 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seul « Recentrer » s'y atteint.
 - **Le budget** (450 000 triangles, 150 appels), calculé sans rien dessiner par `node outils/budget-tour.mjs`, un lieu tous les 250 m sur toute la ligne,
-  48 vues tournées par lieu, carreaux posés. Tourner ne fait guère monter le pire, déjà atteint devant elle, mais dépasse en bien plus
-  de lieux ; rien n'est changé pour l'instant. Les tests du budget ne regardent que la vue habituelle.
+  48 vues tournées par lieu, carreaux posés. Depuis l'allègement des villes, il tient partout au téléphone droit ; en large, une seule vue tournée sur
+  61 056 le dépasse, de 3 appels, au kilomètre 169,25. Rien n'est fait pour elle, et un pas plus fin en trouverait sans doute quelques autres. Les tests du budget ne regardent que la
+  vue habituelle.
 
   | Sur 1 272 lieux | Au-dessus, vue habituelle | Au-dessus, une vue tournée au moins | Au pire, habituelle | Au pire, tournée |
   | --- | --- | --- | --- | --- |
-  | Téléphone droit | 54 | 212 | 713 102 et 148 | 713 502 et 155 |
-  | Téléphone couché | 401 | 990 | 997 689 et 203 | 998 009 et 206 |
-  | Ordinateur | 399 | 991 | 997 689 et 203 | 997 689 et 206 |
+  | Téléphone droit | 0 (54 avant) | 0 (212 avant) | 351 505 et 117 | 351 505 et 124 |
+  | Téléphone couché, ordinateur | 0 (401 avant) | 1 (991 avant) | 416 671 et 141 | 436 873 et 153 |
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
 
@@ -578,17 +581,18 @@ Limites connues :
 
 **Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
 son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
-chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Au pire des six derniers kilomètres, sous la pluie, pour 150 appels et 450 000 triangles :
+chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Au pire de toute la ligne, sous la pluie, pour 150 appels et 450 000 triangles
+(l'objet se regarde en tournant la vue : ses lignes partent de la pire vue tournée, et sont donc des plafonds) :
 
 | Ce qu'on voit | Téléphone droit | Téléphone couché, ordinateur |
 |---|---|---|
-| Sans objet ni tenue | 124 et 396 149 | 147 et 447 527 |
-| Un objet au bord du chemin, sans tenue | 113 et 353 686 | 148 et 397 799 |
-| Une tenue complète, sans objet | 144 et 420 949 | **167 et 472 327** |
-| Les deux | 133 et 378 486 | **168** et 422 599 |
+| Sans objet ni tenue | 125 et 364 460 | 150 et 427 578 |
+| Un objet au bord du chemin, sans tenue | 127 et 354 699 | **156** et 440 067 |
+| Une tenue complète, sans objet | 145 et 389 260 | **170** et **452 378** |
+| Les deux | 147 et 379 499 | **176** et **464 867** |
 
-Un téléphone droit reste donc toujours dans le budget. En large, une tenue complète le dépasse sur 20 vues sur 121, une tous les 50 m ; avec un seul
-accessoire, aucune. Au village du plateau, sur ordinateur, 149 appels deviennent 169. **À décider par OshOEz** : rien n'a été relevé ni enlevé. La page de
+Un téléphone droit reste donc toujours dans le budget. En large, une tenue complète le dépasse sur 75 vues sur 15 894, une tous les 20 m, dont deux sur trois entre les kilomètres 207
+et 236 ; un seul accessoire, sur une. Au village du plateau, sur ordinateur, 104 appels deviennent 124. **À décider par OshOEz** : rien n'a été relevé ni enlevé. La page de
 mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
