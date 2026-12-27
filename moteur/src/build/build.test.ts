@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Vector3 } from 'three';
+import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Triangle, Vector3 } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
@@ -12,7 +12,9 @@ import { createTerrace } from '../scene/terrace.ts';
 import { createTunnel } from '../scene/tunnel.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
-import { Ground, SIDE, area } from './ground.ts';
+import { Grid, type Point } from '../../../commun/tile.ts';
+import { buildings } from './buildings.ts';
+import { Ground, SIDE, Sheet, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
@@ -103,16 +105,34 @@ test('a town at level 1 keeps its large buildings and its tall ones, for less th
   }
 });
 
-test('400 m away a quarter of a town draws its buildings once, plainer and without a window, and its bridges whole', () => {
+test('400 m away a quarter of a town draws its buildings once, plainer, and its bridges whole', () => {
   for (const key of TOWNS) {
     const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), shownAt = (far: number) => solid.filter(m => meshShown(m, { x: m.cell.x + m.cell.half + far, y: 100, z: m.cell.z }));
     const [near, far] = [shownAt(399), shownAt(400)], quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
     assert.deepEqual([[...quarters(near)].sort(), far.length], [[...quarters(far)].sort(), quarters(far).size], key); // far away, one draw call a quarter
-    assert.ok(weight(far) < 0.55 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
+    assert.ok(weight(far) < 0.62 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
     assert.equal(weight(bridges.filter(m => m.from)), weight(bridges.filter(m => !m.from)), key);
-    assert.ok(near.some(m => m.uv!.some((v, i) => i % 2 && v >= 0)) && far.every(m => m.uv!.every((v, i) => i % 2 === 0 || v <= 0)), key);
   }
+});
+test('from afar every building has a sloping roof, whatever its footprint: a flat one does not show from her height, and only its grey walls would', () => {
+  for (const plain of [undefined, { off: 1.5, full: 0.85 }, { off: 3, full: 0.65 }]) {
+    const { ground: grid, ...rest } = tileOf('849_6428'), ground = new Ground(grid), local = localise({ ground: grid, ...rest });
+    for (const building of local.buildings.filter(({ kind, rings: [ring] }) => ring.length > 4 && area(ring) > 200 && !/^(Serre|Silo|Industriel)/.test(kind)).slice(0, 80)) {
+      const sheet = new Sheet('building', SIDE), flat: number[] = [];
+      buildings(ground, [building], sheet, plain);
+      const [{ position: p, uv }] = sheet.meshes();
+      for (let i = 0; i < p.length; i += 9) if (uv![(i / 9) * 6 + 1] <= -75) flat.push(new Triangle(...[0, 3, 6].map(k => new Vector3().fromArray(p, i + k)) as [Vector3, Vector3, Vector3]).getNormal(new Vector3()).y);
+      assert.ok(flat.length > 1 && flat.every(up => up >= 0 && up < 0.99), `${plain?.off ?? 'near'}: ${flat}`);
+    }
+  }
+});
+test('a wall that a neighbour hides is not drawn, one that shows is', () => {
+  const ground = new Ground(new Grid(0, 0, 20, 51, new Float32Array(51 * 51))), house = (x: number, height: number) => ({ kind: 'Indifférenciée/Résidentiel', height, rings: [[[x, -110], [x + 10, -110], [x + 10, -100], [x, -100]] as Point[]] });
+  const count = (...list: ReturnType<typeof house>[]) => { const sheet = new Sheet('building', SIDE); buildings(ground, list, sheet); return sheet.triangles; };
+  const alone = count(house(100, 6)), apart = count(house(100, 6), house(120, 6)), row = count(house(100, 6), house(110, 6)), step = count(house(100, 6), house(110, 12));
+  assert.equal(apart, 2 * alone);
+  assert.ok(row < apart - 3 && step < apart && step > row, `${alone} alone, ${row} in a row, ${step} beside a taller one`);
 });
 test('400 m away the roads of a town are a sixth of the triangles, and lie on the ground', () => {
   for (const key of TOWNS) {

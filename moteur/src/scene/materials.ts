@@ -147,10 +147,10 @@ export function createMaterials(realistic = false): Materials {
   const floored = real ? real.floor(crop) : crop, soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
   sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, uv().y)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
-  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too, and gone where the plain massing comes.
+  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
   const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
     high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
-    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y))).mul(smoothstep(LOD.building, LOD.building * 0.7, afar));
+    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
   const pane = step(wide, 0.13).mul(high);
   const shuttered = mix(real ? real.wall(paint) : paint, real ? real.shutter : color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur));
   if (real) {

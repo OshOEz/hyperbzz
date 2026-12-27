@@ -15,7 +15,7 @@ export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instanc
 /** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
 export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 400 };
 const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
-const OFF = { far: 1.5, beyond: 3 }; // metres: a corner of a building nearer than that to its wall is left out, in a full tile from LOD.building on, and at level 1 (choix de l'agent)
+const PLAIN = { far: { off: 1.5, full: 0.85 }, beyond: { off: 3, full: 0.65 } }; // the buildings of a full tile from LOD.building on, and those of level 1: see `Plain` (choix de l'agent)
 const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
 const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
 const LIGHT = 2500; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
@@ -45,15 +45,15 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
     canopy(ground, local, trees, all, true);
-    buildings(ground, local.buildings, all, OFF.beyond);
+    buildings(ground, local.buildings, all, PLAIN.beyond);
     return { key, level, meshes: (all.triangles > WHOLE ? all.recut(FAR_CELL) : all).meshes(), instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near);
   fields(ground, local.crops, sheet);
   waters(ground, local, sheet, water);
-  buildings(ground, local.buildings, solids, 0);
-  buildings(ground, local.buildings, massing, OFF.far);
+  buildings(ground, local.buildings, solids);
+  buildings(ground, local.buildings, massing, PLAIN.far);
   const town = solids.triangles + paved > TOWN, farSheet = new Sheet('sheet', FAR_CELL);
   if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
   canopy(ground, local, trees, distant, false);
