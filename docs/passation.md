@@ -243,8 +243,8 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   vient alors en bas à droite, parce que le bandeau occupe le haut.
 - **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
   même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
-- **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
-  jamais sous 4,4 m quand elle se repose sur la terrasse. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
+- **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
+  jamais sous 4,4 m quand elle se repose sur la terrasse, même un instant, et la vue y reste quand elle repart. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
 - **Le budget aux bornes**, compté le 2026-12-27 sur toute la ligne, avant l'arrivée du lot « villes » et donc à refaire après lui : il était déjà dépassé sans zoom. À 9 m,
   le pire cas passe de 713 102 à 692 792 triangles debout et de 997 689 à 1 009 039 sur ordinateur ; à 2,6 m, rien ne change.
 - **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
@@ -780,8 +780,8 @@ compile et ne calcule rien de Texture.
 - **« Paramètres »** s'ouvre par un engrenage, sur le tableau de vol et dans le panneau du vol libre. La place de l'engrenage est un choix de l'agent :
   jamais sur la vue paysage, à la suite de « pas sur la page » ; dans le vol libre, juste après « Rentrer », où rien ne le déplace.
 - **Le filet vers Poly** (choix de l'agent) : si le décor ne s'ouvre pas en Texture (une erreur, un programme que la carte graphique refuse, la carte perdue
-  avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly et le dit. Rien n'est retenu : la visite suivante
-  réessaie Texture. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
+  avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly, et le dit quand Poly est là ; si Poly échoue aussi, il ne dit que l'échec. Rien n'est retenu : la visite suivante
+  réessaie Texture. L'avis attend qu'un panneau ouvert se ferme, comme la proposition de Poly : dessous, personne ne l'entendrait. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
 - **La veille des images** : elle propose Poly, elle ne bascule jamais seule. La demande est d'OshOEz, les seuils sont un choix de l'agent : des fenêtres de
   5 s ; trop bas, la médiane sous 24 images par seconde ; instable, plus de 20 % des images au-delà de 50 ms ; deux fenêtres de suite font une proposition,
   une seule par visite. « Garder Texture » est retenu : plus jamais proposé sur cet appareil. Elle se tait hors du paysage, quand la page est cachée et
