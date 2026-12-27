@@ -40,7 +40,7 @@ export function createReplay(texts: Texts, line: Pick<Line, 'length'>): Replay {
     if (!shown) return;
     shown = null; cut = true; bar.hidden = true;
     delete document.body.dataset.replay;
-    document.querySelector<HTMLElement>('#logbook')?.focus(); // the button that had it is gone
+    document.querySelector<HTMLElement>('#logbook:not([hidden]), #vision')?.focus(); // the button that had it is gone; the logbook has none over the landscape
   };
   leave.onclick = stop;
   return {

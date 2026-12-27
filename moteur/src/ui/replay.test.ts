@@ -5,6 +5,7 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Sample } from '../../../commun/flight.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { liveS } from '../live.ts';
+import { createButtons } from './buttons.ts';
 import { fakePage } from './dom.fake.ts';
 import { createReplay, replayAt } from './replay.ts';
 
@@ -58,6 +59,12 @@ test('the view jumps to the instant, and back to the present, without gliding ov
   replay.play(sample, false, 'Orage'); replay.next(1); replay.drawn(0); replay.next(1);
   replay.play({ ...sample, t: T + 9 }, false, 'Autre'); // another one starts from its own beginning
   assert.deepEqual([replay.next(1)!.t, replay.on], [T + 9, true]);
+});
+test('on the way out the focus goes to a button that can be seen, in both views', () => {
+  const { replay, page, back } = open(), { toggle } = createButtons(fr, () => {}, () => {});
+  const leave = () => { replay.play(sample, false, 'Orage'); back.click(); return page.activeElement!.textContent; };
+  assert.equal(leave(), 'Carnet');
+  toggle(); assert.equal(leave(), 'Tableau de vol'); // over the landscape the logbook has no button
 });
 test('a page that slept does not come back at the end of the replay', () => {
   const { replay } = open();
