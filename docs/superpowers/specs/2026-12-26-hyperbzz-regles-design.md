@@ -264,8 +264,11 @@ Aucun rappel n'annonce un combat ou un objet : ils n'apparaissent que devant le 
 ### 5.4 Le Bouton du moment (Agent)
 
 La vue tunnel (cadrage §6.3) montre l'abeille, la vitesse et les stats. Elle porte quatre boutons
-fixes : **Vision**, **Carnet**, **Carte**, **Sac à dos**. Un cinquième, plus gros, propose toujours une
-seule chose à faire.
+fixes : **Vision**, **Carnet**, **Sac à dos** et **Paramètres**, un engrenage (sa place : choix de
+l'agent, 2026-12-27). La **Carte** s'ouvre depuis le paysage, par la petite carte. « Vision » et
+« Sac à dos » sont au même endroit dans les deux vues (OshOEz, 2026-12-27). Un cinquième bouton, plus
+gros, propose toujours une seule chose à faire. « Plateau » s'y ajoute quand le vol libre est ouvert,
+et le lien « Crédits » est en bas à gauche.
 
 | Situation | Le bouton propose |
 |---|---|
@@ -282,6 +285,7 @@ Coût : léger.
 | Geste | Où | Effet | Source |
 |---|---|---|---|
 | Glisser sur l'image | Mode vision ; vue tunnel : Agent | La vue tourne autour d'elle ; « Recentrer » la ramène | OshOEz, 2026-12-27 |
+| Deux doigts, molette, touches + et - | Mode vision, vol libre | La vue s'approche d'elle ou s'en éloigne ; « Recentrer » la ramène | OshOEz, 2026-12-27 ; bornes : Agent |
 | Geste rapide sur un arbre | Mode vision | Il plie et revient (damped spring) | E7 |
 | Appui maintenu, puis glisser | Mode vision | L'objet se soulève, suit le relief, se repose | E7 ; cadrage §4 : reste dans le navigateur |
 | Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |
