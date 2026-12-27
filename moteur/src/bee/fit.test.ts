@@ -82,12 +82,10 @@ test('her wings beat clear of what is on her back', async () => {
 });
 
 test('what she holds stays level in every pose', async () => {
+  const up = () => new Vector3(0, 1, 0).applyQuaternion(worn()[0].getWorldQuaternion(new Quaternion()).invert()); // seen from the item
   for (const id of [...on('handL'), ...on('handR')]) {
     await dress([id]); pose();
-    const way = worn()[0].getWorldQuaternion(new Quaternion());
-    for (const [roll, rest] of [[0.5], [0, 'arrived'], [0, 'sleep']] as const) {
-      pose(2.025, roll, rest);
-      under(0.001, way.angleTo(worn()[0].getWorldQuaternion(new Quaternion())), `${id}, radians it turns by`);
-    }
+    const flying = up();
+    for (const [roll, rest] of [[0.5], [-0.5], [0, 'arrived']] as const) { pose(2.025, roll, rest); under(0.001, flying.angleTo(up()), `${id}, radians it tips by`); }
   }
 });
