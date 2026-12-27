@@ -78,9 +78,35 @@ export function along(line: P[], gap: number): P[] {
 }
 
 /* ---------- the relief, in local axes ---------- */
+const USUAL = 10, FLAT = 0.5; // metres: the step of most tiles, and how far a joined square may be from the finer relief (choix de l'agent)
+/** A square of the relief, of two facets, from its north-west cell. `size`: in cells. */
+type Square = { i: number; j: number; size: 1 | 2 };
 export class Ground {
   readonly grid: Grid; readonly step: number; readonly cells: number;
-  constructor(grid: Grid) { this.grid = grid; this.step = grid.step; this.cells = grid.cols - 1; }
+  /**
+   * A tile finer than usual is so for a few cliffs and banks. Elsewhere its cells are joined two by two, down to the usual step (vertex decimation), 1 for
+   * each square joined. The points between are moved onto its two facets: the heights, and all that is draped, follow the facets drawn.
+   */
+  private readonly joined: Uint8Array | null = null;
+  constructor(grid: Grid) {
+    this.step = grid.step; this.cells = grid.cols - 1;
+    if (this.step < USUAL) { this.joined = new Uint8Array((this.cells / 2) ** 2); grid = this.join(grid, this.joined); }
+    this.grid = grid;
+  }
+  private join({ x, y, step, cols, z: fine }: Grid, joined: Uint8Array): Grid {
+    const z = fine.slice();
+    for (let j = 0; j + 1 < cols; j += 2) for (let i = 0; i + 1 < cols; i += 2) {
+      const k = j * cols + i, [nw, ne, sw, se] = [k, k + 2, k + 2 * cols, k + 2 * cols + 2], between = [[k + 1, nw, ne], [k + cols, nw, sw], [k + cols + 1, nw, se], [k + cols + 2, ne, se], [k + 2 * cols + 1, sw, se]];
+      if (between.some(([middle, a, b]) => Math.abs(fine[middle] - (fine[a] + fine[b]) / 2) >= FLAT)) continue;
+      joined[(j >> 1) * (this.cells / 2) + (i >> 1)] = 1;
+      for (const [middle, a, b] of between) z[middle] = (fine[a] + fine[b]) / 2;
+    }
+    return new Grid(x, y, step, cols, z);
+  }
+  /** The square that holds a cell. */
+  square(i: number, j: number): Square { return this.isJoined(i, j) ? { i: i & ~1, j: j & ~1, size: 2 } : { i, j, size: 1 }; }
+  /** False outside the tile. */
+  isJoined(i: number, j: number): boolean { return !!this.joined && i >= 0 && j >= 0 && i < this.cells && j < this.cells && this.joined[(j >> 1) * (this.cells / 2) + (i >> 1)] === 1; }
   height(x: number, z: number): number { return this.grid.height(this.grid.x + x, this.grid.y - z); }
   /** The same relief with fewer points. */
   coarser(step: number): Ground {
@@ -91,7 +117,14 @@ export class Ground {
 
 /** Cuts a triangle along the facets of the relief, so that a flat drawing lies exactly on them (draping by clipping). */
 function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => void): void {
-  const { step: s, cells: n } = ground, cell = (v: number) => clamp(Math.floor(v / s), 0, n - 1);
+  const { step: s, cells: n } = ground, cell = (v: number) => clamp(Math.floor(v / s), 0, n - 1), joined = new Set<number>();
+  /** Cuts what lies in the square of north-west cell (i, j) along its diagonal. */
+  const halve = (quad: P[], i: number, j: number) => {
+    if (quad.length > 2) for (const half of [0, 1]) {
+      const part = clip(quad, p => (half ? -1 : 1) * (p[0] - i * s - p[1] + j * s - SIDE));
+      if (part.length > 2 && area(part) > 1e-3) emit(part, 2 * (j * n + i) + half);
+    }
+  };
   const range = (poly: P[], k: number) => { let low = Infinity, high = -Infinity; for (const p of poly) { low = Math.min(low, p[k]); high = Math.max(high, p[k]); } return [low, high]; };
   const [north, south] = range(tri, 1);
   for (let j = cell(north + SIDE); j <= cell(south + SIDE); j++) {
@@ -99,13 +132,14 @@ function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => voi
     if (row.length < 3) continue;
     const [west, east] = range(row, 0);
     for (let i = cell(west); i <= cell(east); i++) {
-      const x0 = i * s, quad = clip(clip(row, p => p[0] - x0), p => x0 + s - p[0]);
-      if (quad.length < 3) continue;
-      for (const half of [0, 1]) {
-        const part = clip(quad, p => (half ? -1 : 1) * (p[0] - x0 - p[1] + z0));
-        if (part.length > 2 && area(part) > 1e-3) emit(part, 2 * (j * n + i) + half);
-      }
+      if (ground.isJoined(i, j)) { joined.add((j >> 1) * n + (i >> 1)); continue; }
+      const x0 = i * s;
+      halve(clip(clip(row, p => p[0] - x0), p => x0 + s - p[0]), i, j);
     }
+  }
+  for (const k of joined) {
+    const i = (k % n) * 2, j = Math.floor(k / n) * 2, x0 = i * s, z0 = j * s - SIDE;
+    halve(clip(clip(clip(clip(tri, p => p[0] - x0), p => x0 + 2 * s - p[0]), p => p[1] - z0), p => z0 + 2 * s - p[1]), i, j);
   }
 }
 
@@ -185,13 +219,23 @@ export class Cover {
 // Deep enough for the seam between a 20 m relief and the 250 m relief beyond it; between two tiles the worst crack is 1.8 m.
 const SKIRT = 40;
 
+/** The triangle abd in one, two or three, with one more corner in the middle of ab, of da, or of both. */
+function cut(a: P, b: P, d: P, ab: P | false, da: P | false): P[][] {
+  if (ab && da) return [[a, ab, da], [ab, b, da], [b, d, da]];
+  return ab ? [[a, ab, d], [ab, b, d]] : da ? [[a, b, da], [b, d, da]] : [[a, b, d]];
+}
+
 /** The relief, one colour per facet, with a wall going down along the four edges (skirts). `floors[cover]` paints what covers the ground. */
 export function relief(ground: Ground, streams: Local['streams'], cover: Cover, floors: (Color | undefined)[], sheet: Sheet): void {
   const { step: s, cells: n, grid: { z: h, cols } } = ground, c = new Color(), wet = streams.filter(w => w.permanent).flatMap(w => along(w.line, 8));
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = j * cols + i, x = i * s, z = j * s - SIDE, heap = sheet.at(x + s / 2, z + s / 2);
-    const nw = [x, h[k], z], ne = [x + s, h[k + 1], z], sw = [x, h[k + cols], z + s], se = [x + s, h[k + cols + 1], z + s];
-    const slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * s);
+    const square = ground.square(i, j), { size } = square, side = size * s;
+    if (square.i !== i || square.j !== j) continue;
+    const corner = (a: number, b: number) => [(i + a) * s, h[(j + b) * cols + i + a], (j + b) * s - SIDE], heap = sheet.at((i + 0.5) * s, (j + 0.5) * s - SIDE);
+    const nw = corner(0, 0), ne = corner(size, 0), sw = corner(0, size), se = corner(size, size);
+    const slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * side);
+    // Beside a joined square, a finer one has a corner in the middle of the shared edge: the facet is cut there, or pixels would show through.
+    const finer = (a: number, b: number) => size === 2 && i + a >= 0 && j + b >= 0 && i + a < n && j + b < n && !ground.isJoined(i + a, j + b);
     const wall = (p: number[], q: number[]) => { for (const [v, down] of [[p, 0], [p, 1], [q, 0], [q, 0], [p, 1], [q, 1]] as const) put(heap, v[0], v[1] - down * SKIRT, v[2], c); };
     [[nw, se, ne], [nw, sw, se]].forEach((tri, half) => {
       const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, mz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3, floor = floors[cover.at(mx, mz)];
@@ -203,9 +247,11 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
         c.lerp(LUSH, smoothstep(26, 8, Math.sqrt(d)) * 0.8);
       }
       c.multiplyScalar(shade(2 * (j * n + i) + half));
-      for (const v of tri) put(heap, v[0], v[1], v[2], c);
-      if (half ? i === 0 : i === n - 1) half ? wall(nw, sw) : wall(se, ne);
-      if (half ? j === n - 1 : j === 0) half ? wall(sw, se) : wall(ne, nw);
+      const across = finer(half ? -1 : 2, 0) && corner(half ? 0 : 2, 1), along = finer(0, half ? 2 : -1) && corner(1, half ? 2 : 0), [a, b, d] = tri; // the middles of the two edges that are not the diagonal
+      const facets = half ? cut(b, d, a, along, across) : cut(d, a, b, along, across);
+      for (const facet of facets) for (const v of facet) put(heap, v[0], v[1], v[2], c);
+      if (half ? i === 0 : i + size === n) half ? wall(nw, sw) : wall(se, ne);
+      if (half ? j + size === n : j === 0) half ? wall(sw, se) : wall(ne, nw);
     });
   }
 }
@@ -228,8 +274,8 @@ export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry
   const facets = new Map<number, P[][]>(), { step: s, cells: n } = ground;
   for (const t of triangles(rings)) drape(ground, t, (part, k) => { const parts = facets.get(k); if (parts) parts.push(part); else facets.set(k, [part]); });
   for (const [k, parts] of facets) {
-    const x = ((k >> 1) % n) * s, z = Math.floor((k >> 1) / n) * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (s * s) / 2 - 0.1;
-    for (const part of whole ? [[[x, z], [x + s, z + s], k & 1 ? [x, z + s] : [x + s, z]]] : parts) draw(ground, part.map(p => [...p, ...carry(p)]), k, lift, use);
+    const i = (k >> 1) % n, j = Math.floor((k >> 1) / n), side = ground.square(i, j).size * s, x = i * s, z = j * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (side * side) / 2 - 0.1;
+    for (const part of whole ? [[[x, z], [x + side, z + side], k & 1 ? [x, z + side] : [x + side, z]]] : parts) draw(ground, part.map(p => [...p, ...carry(p)]), k, lift, use);
   }
 }
 

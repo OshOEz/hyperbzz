@@ -28,6 +28,23 @@ test('the ground is the relief of the tile, with its two triangles per cell', ()
   assert.equal(above, 2 * (SIDE / tile.ground.step) ** 2);
 });
 
+test('in a 5 m tile, flat squares are joined two by two: the relief stays within half a metre, without a crack, for half the triangles', () => {
+  for (const key of TOWNS.filter(key => tileOf(key).ground.step === 5)) {
+    const { ground } = tileOf(key), edges = new Map<string, number>(), meshes = builtOf(key, 0).meshes.filter(m => m.layer === 'ground' && m.from === 0);
+    assert.ok(weight(meshes) < 40_000, `${key}: ${weight(meshes)}`);
+    let worst = 0;
+    for (const { position: p } of meshes) for (let i = 0; i < p.length; i += 9) {
+      const corners = [0, 3, 6].map(k => [p[i + k], p[i + k + 1], p[i + k + 2]]);
+      if (new Set(corners.map(([x, , z]) => `${x} ${z}`)).size < 3) continue; // a skirt
+      const [x, y, z] = [0, 1, 2].map(k => corners.reduce((sum, c) => sum + c[k], 0) / 3);
+      worst = Math.max(worst, Math.abs(ground.height(ground.x + x, ground.y - z) - y));
+      corners.forEach((a, k) => { const b = corners[(k + 1) % 3], name = [a, b].map(c => c.join(' ')).sort().join(' | '); if (!(a[0] === b[0] && a[0] % SIDE === 0) && !(a[2] === b[2] && a[2] % SIDE === 0)) edges.set(name, (edges.get(name) ?? 0) + 1); });
+    }
+    assert.ok(worst < 0.5, `${key}: ${worst} m`);
+    assert.equal([...edges.values()].filter(n => n === 1).length, 0, `${key}: an edge without its second triangle`);
+  }
+});
+
 /** Sideways distance between the rows that reach the shared edge from the west, and the nearest ones that leave it to the east: the worst one. */
 function rowGapAcross(west: BuiltTile, east: BuiltTile): number {
   const ends = (b: BuiltTile, edge: number) => b.instances.filter(i => i.shape === 'row').flatMap(({ matrices: m }) => {
