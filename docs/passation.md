@@ -101,11 +101,11 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 - à côté d'un carreau en préparation ou d'une nouvelle taille, peut donc venir de nous ;
 - sans l'un ni l'autre, désigne plutôt la carte graphique, le navigateur ou le système.
 
-**Le budget** (450 000 triangles, 150 appels de dessin) tient sur toute la ligne, sur tous les écrans essayés, même pendant un changement de
-niveau (« La ligne entière », plus bas). Avant, un téléphone couché le dépassait dès les six derniers kilomètres : il voyait jusqu'à 99° de large, et le
+**Le budget** (450 000 triangles, 150 appels de dessin) tient dans toutes les vues comptées de la ligne, par le calcul (« La ligne entière », plus bas, dit
+ce qui est compté). Avant, un téléphone couché le dépassait dès les six derniers kilomètres : il voyait jusqu'à 99° de large, et le
 test ne regardait pas cette vue. Deux changements (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont
 découpés en cellules de 62,5 m au lieu de 125 m. L'allègement des villes a ensuite tout fait baisser. Valeurs les plus hautes sur ces six kilomètres,
-calculées, la dernière colonne avec la pluie et les carreaux du plateau :
+calculées comme à l'époque, à midi et sans tenue ; la dernière colonne est celle d'une étape de l'allègement, pas de l'état actuel :
 
 | Écran | À la mesure | Vue bornée | Après les villes |
 |---|---|---|---|
@@ -114,15 +114,15 @@ calculées, la dernière colonne avec la pluie et les carreaux du plateau :
 | Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 319 571 et 113 |
 | Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 315 151 et 113 |
 
-**À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un
-carreau en a en moyenne 379 (291 avant ces cellules) ; le plus chargé, `938_6308`, 570 (422 avant). Ils sont créés d'un coup, dans une seule image.
+**À surveiller au téléphone** : les objets d'un carreau sont créés d'un coup, dans une seule image. Le plus chargé de toute la ligne, `938_6309`, en a 470 ; avant
+l'allègement des villes, le plus chargé des six derniers kilomètres en avait 570. Il en passe 80 au plus par la shadow map, contre 149.
 
 La vue bornée se remet en cause, si OshOEz le veut :
 
 | Issue | Ce que ça coûte |
 |---|---|
 | Borner la vue à 68° de large (état actuel, choix de l'agent) | Couché, l'image est plus serrée et l'abeille 1,4 à 1,5 fois plus grande ; sur un écran d'ordinateur 16:9, 1,1 fois |
-| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car il ne reste aucun appel de dessin de marge |
+| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs` et `node outils/budget-tour.mjs`, car il reste peu de marge |
 
 ### La ligne entière
 
@@ -134,31 +134,50 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
   écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
   en a besoin.
-- **Le budget du moteur tient partout, par le calcul.** `node outils/budget.mjs` compte, sans navigateur, ce que dessine une vue tous les 100 m, au
-  téléphone et à l'ordinateur, posée ou pendant qu'un niveau de détail en remplace un autre ; il échoue en disant à quels kilomètres le budget est
-  dépassé (`--de 85 --a 100` pour un tronçon ; une dizaine de minutes pour toute la ligne ; `--pas 20` pour regarder tous les 20 m, car entre deux centaines de mètres une vue peut être plus lourde). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
+- **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », `feat/villes`). Deux commandes comptent sans navigateur ce que dessine une vue,
+  sur tous les cœurs de la machine, et **sortent en erreur avec les kilomètres** dès qu'une vue dépasse : `node outils/budget.mjs`, la vue habituelle tous les 20 m
+  sur cinq écrans, et `node outils/budget-tour.mjs`, 48 vues tournées par lieu tous les 100 m sur trois écrans. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
+  Là où il reste moins de 9 000 triangles ou de 4 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
+  - **Ce que le compte contient** : les ombres de l'heure la plus lourde (le vrai volume de la shadow map, toutes les demi-heures des deux solstices et d'un équinoxe,
+    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, un objet au bord du chemin et la tenue la plus lourde (30 appels et 34 710 triangles à eux
+    tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
+  - **Ce qu'il ne contient pas** : les images par seconde, et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
+  - **Recoupé dans un navigateur** : à onze lieux et six ciels, la carte graphique reçoit 2 à 4 appels et 9 000 à 13 000 triangles de moins que le compte, qui garde de la place pour la
+    pluie et pour seize nuages.
 
-  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, tous les 20 m, sous la pluie, aucune au-dessus |
-  |---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 364 460 et 125 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 381 120 et 129 |
-  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 427 578 et 150 |
+  Au pire de toute la ligne, tout compris :
 
-  Couché et sur ordinateur, il reste 5 % de triangles et **plus un seul appel de dessin** de marge (150 le temps d'un changement de niveau au kilomètre 234,2, 149 au
-  kilomètre 232,76, posé) : tout ajout au décor doit repasser par cette commande. Elle ne compte ni le tube montré au-dessus du paysage (2 appels, 4 032 triangles),
-  ni la terrasse, ni l'objet, ni la tenue : chacun suffit à passer au-dessus de 150 là, sur un ordinateur.
-- **Comment** (choix de l'agent, dans `moteur/src/build/` et `scene/far.ts`) : à partir de 400 m, les bâtiments n'ont plus ni fenêtre ni petit
-  décrochement, et les cabanons disparaissent ; les routes d'une ville y sont de simples rubans ; les carrés de relief presque plats se joignent deux à deux ; un arbre
-  proche a 86 triangles au lieu de 200, et son ombre est celle de sa forme lointaine (shadow proxy) ; un carreau de niveau 1 trop lourd est coupé en quatre ; ce que sa boîte dit hors du champ n'est
-  pas dessiné ; les cellules presque vides et le relief de l'horizon sont regroupés. `fullTiles` reste à 3.
+  | Écran | Avant le lot, compté de la même façon à midi et sans rien de plus | Vue habituelle | Vue tournée |
+  |---|---|---|---|
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 378 507 et 127 | 366 000 et 128 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 | 387 737 et 129 | pas compté |
+  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 428 007 et 145 | 443 939 et 146 |
+  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 434 598 et 145 | 443 939 et 146 |
+
+  Le 434 598 est au kilomètre 217,775, vu au pas de 5 m ; le pas de 20 m donne 428 007. Rien n'a changé dans `referentiel/`, ni le budget. En large, la marge est de 4 appels et d'environ 6 000 triangles : **tout ajout au décor doit repasser par ces commandes.**
+- **Comment** (choix de l'agent, dans `moteur/src/build/`, `scene/` et `stream.ts` ; les techniques sont dans le lexique 7.1) :
+  - le sol et la canopée d'une cellule se dessinent d'un seul appel, et les cellules d'un carré de 500 m aussi, dès qu'il est à 250 m. Rien ne change à l'image ;
+  - l'ombre des arbres est faite par une forme à part, commune à toutes les espèces, en 15 triangles. Un objet dont l'ombre ne peut pas tomber dans la vue n'en fait pas ;
+  - un mur collé à la maison voisine n'est pas dessiné ; les nuages hors du champ non plus ;
+  - dans un carreau complet, à partir de 400 m, un bâtiment perd ses petits décrochements et les cabanons disparaissent, mais **il garde son toit en pente et ses fenêtres** ; à partir de 250 m, les routes
+    d'un carreau qui en a beaucoup sont de simples rubans. **Un carreau de niveau 1 est toujours simplifié, même de près** : l'abeille en a un à moins de 100 m sur 3,2 % de la ligne ;
+  - un relief au pas de 5 m se joint deux à deux là où il s'écarte de moins de 1 m, ce qui le ramène au pas habituel ; au niveau 1, c'est 1,5 m ;
+  - un quatrième carreau complet n'arrive qu'une fois l'ancien parti. `fullTiles` reste à 3.
+- **Ce qui se voit encore, à juger par OshOEz** (choix de l'agent, faute de budget ; les paires d'images avant / après sont jointes au rapport du lot) :
+  - **les arbres proches**, dans les carreaux lourds et les cellules de 75 arbres et plus : une seule couronne ronde, sans la collerette de feuilles du dessous, et des pins sans fourche. Ailleurs, soit 48 % des arbres proches, ils ont
+    toutes leurs branches. Les rendre à tous ferait passer au moins cinq lieux au-dessus du budget en large, vue tournée, jusqu'à 477 921 triangles (kilomètre 231,4) ; un téléphone droit aurait la place (386 838 au pire) ;
+  - **leur ombre** est un hexagone aux bords droits ;
+  - **le sol des carreaux au pas de 5 m** a de plus grandes facettes, comme les autres carreaux.
+- **Un carreau de village se prépare plus lentement** : 128 ms au lieu de 79 pour `939_6308`, sous Node, parce que ses bâtiments sont construits deux fois, de près et de loin. Une ville au niveau 1
+  gagne un peu. C'est dans le Web Worker : aucune image n'attend.
 - **La page gardait en mémoire les carreaux qu'elle avait quittés : c'était une fuite, elle est corrigée.** three.js garde un objet, et tous ses
   tableaux, tant que l'objet lui-même n'a pas dit qu'il s'en va (`dispose()`) ; seule sa géométrie le disait. Mesuré sous Chromium, format
   téléphone, après garbage collection, en vol sans saut du kilomètre 80 au kilomètre 100, Valence comprise : avant, de 79 à 486 Mo, soit 20 Mo de plus
   par kilomètre ; maintenant, **entre 75 et 102 Mo, et 77 Mo à l'arrivée**, plus 54 à 82 Mo de tampons de la carte graphique. En repassant quatre fois par les trois
   lieux les plus lourds, la page retombe chaque fois au même chiffre. `--tous-les` échoue si elle garde plus de 200 Mo (choix de l'agent).
 - **La ligne entière a été vue dans un navigateur** le 2026-12-27, format téléphone, un arrêt tous les 5 km, sur une seule page qui n'est jamais tombée
-  (`node outils/capture.mjs --page mesure --tous-les 5km --ecran telephone`, 40 minutes) : 286 733 triangles et 105 appels au plus, 70 à 99 Mo gardés, sans hausse. La page
-  passe d'un arrêt au suivant : elle ne vole pas les 318 km. Une alerte au kilomètre 15, « the slider moves nothing », sur une machine alors à court de mémoire ; refait seul, ce passage est bon.
+  (`node outils/capture.mjs --page mesure --tous-les 5km --ecran telephone`, 18 minutes) : 64 arrêts, 248 521 triangles et 77 appels au plus à midi, sans hausse de mémoire, aucune erreur. La page
+  passe d'un arrêt au suivant : elle ne vole pas les 318 km.
 - **Les dix-sept carreaux les plus lourds, comparés à la photo aérienne** : bâtiments, routes, bois et cultures sont au bon endroit partout. Rien
   n'est corrigé dans les données. Ce qui est faux, à reprendre dans la fabrique :
   - des ponts et des bateaux à quai pris pour des arbres au-dessus de l'eau : `846_6493` (90 arbres, jusqu'à 24,5 m), `844_6442` (82),
@@ -248,15 +267,9 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
 - **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seul « Recentrer » s'y atteint.
-- **Le budget** (450 000 triangles, 150 appels), calculé sans rien dessiner par `node outils/budget-tour.mjs`, un lieu tous les 250 m sur toute la ligne,
-  48 vues tournées par lieu, carreaux posés. Depuis l'allègement des villes, il tient partout au téléphone droit ; en large, une seule vue tournée sur
-  61 056 le dépasse, de 3 appels, au kilomètre 169,25. Rien n'est fait pour elle, et un pas plus fin en trouverait sans doute quelques autres. Les tests du budget ne regardent que la
-  vue habituelle.
-
-  | Sur 1 272 lieux | Au-dessus, vue habituelle | Au-dessus, une vue tournée au moins | Au pire, habituelle | Au pire, tournée |
-  | --- | --- | --- | --- | --- |
-  | Téléphone droit | 0 (54 avant) | 0 (212 avant) | 351 505 et 117 | 351 505 et 124 |
-  | Téléphone couché, ordinateur | 0 (401 avant) | 1 (991 avant) | 416 671 et 141 | 436 873 et 153 |
+- **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 100 m et 48 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
+  l'heure la plus lourde : au pire 443 939 et 146 sur ordinateur, 366 000 et 128 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
+  `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde les lieux les plus serrés.
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
 
@@ -415,9 +428,8 @@ faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape, So
 | `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
 
 La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
-alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 427 578 triangles et 149 appels sur
-la ligne (« La ligne entière », plus haut) : sur un ordinateur, une terrasse posée au mauvais endroit dépasserait donc 150 appels. Sur 15 894 vues, une tous les 20 m,
-cela arrive sur 5, vers le kilomètre 233. Sur un téléphone droit (125 appels au plus), elle tient partout.
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le compte du
+budget contient la terrasse, où qu'elle se pose (« La ligne entière », plus haut).
 
 Choix de l'agent, à corriger au besoin :
 
@@ -643,21 +655,9 @@ Choix de l'agent, à corriger au besoin :
 - ce qu'elle tient reste droit, quoi que fassent ses bras, comme sa tasse : le miel ne coule pas, l'écran de l'ordinateur regarde le joueur ;
 - le canotier passe de 1,05 à 1,35, le jetpack de 1,1 à 0,8.
 
-**Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
-son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
-chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Au pire de toute la ligne, sous la pluie, pour 150 appels et 450 000 triangles
-(l'objet se regarde en tournant la vue : ses lignes partent de la pire vue tournée, et sont donc des plafonds) :
-
-| Ce qu'on voit | Téléphone droit | Téléphone couché, ordinateur |
-|---|---|---|
-| Sans objet ni tenue | 125 et 364 460 | 150 et 427 578 |
-| Un objet au bord du chemin, sans tenue | 127 et 354 699 | **156** et 440 067 |
-| Une tenue complète, sans objet | 145 et 389 260 | **170** et **452 378** |
-| Les deux | 147 et 379 499 | **176** et **464 867** |
-
-Un téléphone droit reste donc toujours dans le budget. En large, une tenue complète le dépasse sur 75 vues sur 15 894, une tous les 20 m, dont deux sur trois entre les kilomètres 207
-et 236 ; un seul accessoire, sur une. Au village du plateau, sur ordinateur, 104 appels deviennent 124. **À décider par OshOEz** : rien n'a été relevé ni enlevé. La page de
-mesure et `node outils/capture.mjs --webgpu` ne voient ni objet ni tenue.
+**Le budget, avec la tenue et l'objet.** Le compte du budget les contient depuis le lot « villes », ombres comprises : l'objet et son anneau, 3 appels de dessin et
+3 206 triangles au plus ; une tenue complète, 20 appels et 24 800 triangles. Il tient partout sur la ligne et au plateau (« La ligne entière », plus haut) : il n'y a plus rien à décider. La page de
+mesure et `node outils/capture.mjs --webgpu` ne voient toujours ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
 
@@ -736,9 +736,8 @@ Choix de l'agent, à corriger au besoin :
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
-village, la pluie comprise) : 269 923 triangles et 83 appels de dessin au plus au format téléphone, 322 098 et 104 sur ordinateur, pour un
-budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, le format téléphone tient partout (333 680 et 124 au pire) ; sur ordinateur,
-aucune ne dépasse les triangles et 6 dépassent les appels (426 892 et 165 au pire, à l'est). Avant l'allègement des villes, 20 vues dépassaient les triangles au téléphone, et 187 les appels sur ordinateur. Les images par seconde d'un vrai téléphone ne sont pas connues.
+village, la pluie et une tenue complète comprises, à l'heure la plus lourde) : 274 977 triangles et 103 appels de dessin au plus au format téléphone, 328 000 et 113 sur ordinateur, pour un
+budget de 450 000 et 150. Sur 1 600 vues réparties sur tout le plateau, aucune ne dépasse : 352 015 et 102 au pire au téléphone, 444 716 et 137 sur ordinateur. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
@@ -788,8 +787,8 @@ sur les maisons, lit de rivière. Les maillages sont ceux des facettes : **ni tr
 **Ce qu'elle ne fait pas** : les formes restent celles des facettes. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 427 578 triangles sur 450 000 et 150 appels sur
-150, le même dans les deux rendus) :
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 443 939 triangles sur 450 000 et 146 appels sur
+150, tenue comprise, les mêmes dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
@@ -839,6 +838,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
+- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu deux fois, « à corriger » ; les corrections sont faites, pas encore relues.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -978,13 +978,15 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-5. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
+5. juger les arbres proches allégés, sur les paires d'images du lot « villes » (« La ligne entière », « Ce qui se voit encore ») ;
+6. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
 La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, les lots 11, 12 et 14 aussi, réunis à `dev`, et le lot 13 sur `feat/objets`, relu : ouvrir sa PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après deux relectures : le faire relire une dernière fois, puis
+ouvrir sa PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 

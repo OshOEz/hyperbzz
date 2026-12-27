@@ -433,12 +433,15 @@ téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
-| Massing LOD | À partir de 400 m, un bâtiment n'est plus qu'un volume simple : des murs sans fenêtre, sans leurs petits décrochements, et un toit à deux pentes s'il a quatre coins, plat sinon ; les cabanons disparaissent |
-| Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et un arbre isolé une pyramide à trois faces |
-| Low-poly foliage | Un arbre proche tient en 86 triangles au plus au lieu de 200 : trois branches au lieu de quatre, sans ce qu'une couronne cache |
-| Shadow proxy | L'ombre d'un arbre proche est faite par sa forme lointaine, en 26 triangles au lieu de 86 |
-| Spatial partitioning (cells) | Un carreau de niveau 1 est découpé en quatre, pour ne pas dessiner ce qui est hors du champ |
-| Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère ; ce qui porte une ombre dans l'image reste dessiné |
+| Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
+| Low-poly foliage | Dans un carreau lourd ou une cellule de 75 arbres et plus, un arbre proche tient en 86 triangles : une seule couronne ronde. Ailleurs, il garde ses branches, en 136 à 200 triangles |
+| Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
+| Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
+| Hierarchical culling | Les cellules de 250 m d'un carré de 500 m se dessinent d'un seul appel dès qu'il est à 250 m, sur les mêmes tableaux de la carte graphique ; un carreau de niveau 1 lourd est coupé en quatre jusqu'à 1 300 m |
+| Draw range | Le sol d'une cellule et la canopée qui remplace ses arbres au loin sont dans une même géométrie : de près, seul le début est dessiné |
+| Hidden surface removal | Un mur entièrement caché par la maison voisine n'est pas construit |
+| Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère, dans l'image comme dans la shadow map ; un nuage hors du champ n'est pas dessiné |
 | Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |
 
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
