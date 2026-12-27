@@ -1,5 +1,6 @@
 // Counts what the pictures draw all around the bee, wherever a drag may take the view, against the budget: calculated, nothing is drawn.
-//   node outils/budget-tour.mjs [--de 0] [--a 6] [--pas 250]     from one kilometre to another, a place every so many metres
+//   node outils/budget-tour.mjs [--de 0] [--a 6] [--pas 250] [--recul 9]     from one kilometre to another, a place every so many metres
+// --recul: metres from her, as a zoom puts the view; its usual distance when absent.
 // For each kilometre and each screen: the worst of the usual view, then the worst of the 48 turned ones, in triangles / draw calls. It fails on nothing: see docs/passation.md.
 // shortcut: `drawn` is the count of moteur/src/build/build.test.ts for a turned view, settled tiles only; once that count can be imported, give it the turn and keep only the loop below.
 import { readFileSync } from 'node:fs';
@@ -16,7 +17,7 @@ import { DROPS } from '../moteur/src/scene/materials.ts';
 import { SHADOW } from '../moteur/src/scene/sky.ts';
 import { wantedTiles } from '../moteur/src/stream.ts';
 
-const { values } = parseArgs({ options: { de: { type: 'string', default: '0' }, a: { type: 'string', default: 'Infinity' }, pas: { type: 'string', default: '250' } } });
+const { values } = parseArgs({ options: { de: { type: 'string', default: '0' }, a: { type: 'string', default: 'Infinity' }, pas: { type: 'string', default: '250' }, recul: { type: 'string' } } });
 const SCREENS = { upright: [390, 844], 'on its side': [844, 390], desktop: [1280, 800] };
 const TURNS = 12, HIGH = [-9e3, 0, 126, 9e3]; // directions; pixels of a drag upwards: as low as it goes, the usual height, half way up, as high as it goes
 const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS, KEPT = 60; // drawn in every view; tiles kept in memory
@@ -45,7 +46,9 @@ function drawn(s) {
   for (const [screen, [width, height]] of Object.entries(SCREENS)) for (let turn = -1; turn < TURNS * HIGH.length; turn++) {
     const camera = new PerspectiveCamera(60, 1, 1, 90_000), orbit = createOrbit(camera, true), frustum = new Frustum();
     if (turn >= 0) { orbit.drag((turn % TURNS) * 2 * Math.PI / TURNS / 0.0065, HIGH[Math.floor(turn / TURNS)]); delete camera.userData.aim; }
-    frame(camera, width, height); follow(camera, pose, 0, ALONG, undefined, orbit.aim); camera.updateMatrixWorld();
+    frame(camera, width, height);
+    if (values.recul) { orbit.zoom(Number(values.recul) / 5.2); delete camera.userData.back; }
+    follow(camera, pose, 0, ALONG, undefined, orbit.aim, orbit.back); camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
     const sum = { screen, turned: turn >= 0, triangles: 2 * BEE + SKY, calls: 10 };

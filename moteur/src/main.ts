@@ -71,7 +71,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured), opening.failed]), unbind = bindTouch(canvas, scene.touch, scene.turn);
+    const scene = await Promise.race([made = createScene(renderer, line, textured), opening.failed]), unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);
