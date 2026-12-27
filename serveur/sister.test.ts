@@ -7,6 +7,7 @@ import type { Line } from '../commun/line.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { createHttp } from './http.ts';
+import { freshDatabase } from './database.fake.ts';
 import { openStore } from './store.ts';
 import { createWorld } from './world.ts';
 
@@ -15,9 +16,9 @@ const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon
 const line: Line = { id: 'short', version: 3, length: 50_000, points: [end(0, 4.832, 45.7578), end(50_000, 5.1, 45.35)] }; // two hours of flight
 
 async function setup(t = MORNING) {
-  const clock = { t }, now = () => clock.t, store = openStore(':memory:');
+  const clock = { t }, now = () => clock.t, store = await openStore(await freshDatabase());
   const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
-  const server = createHttp({ store, world: createWorld({ store, source, now, random: Math.random, line, places: [] }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
+  const server = createHttp({ store, world: await createWorld({ store, source, now, random: Math.random, line, places: [] }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   const { port } = server.address() as AddressInfo;
@@ -44,7 +45,7 @@ test('a sister leaves from Lyon, keeps the hive and takes the next rank', async 
   assert.deepEqual([status, body.sister, body.pseudo, body.speed, body.lostKm, body.tookOffAt], [200, 2, 'Miellette', 0, 0, null]);
   assert.deepEqual(body.flight, { phase: 'resting', s: 0, t: clock.t, stage: 0, wokenAt: null, landing: null, energy: 100 });
   assert.equal((await call('GET', 'secret', { cookie })).body.secret, secret);
-  assert.deepEqual(store.events(1).map(e => e.kind), ['wake', 'arrived']); // the first one's journey is kept
+  assert.deepEqual((await store.events(1)).map(e => e.kind), ['wake', 'arrived']); // the first one's journey is kept
   clock.t += HOUR;
   const woken = (await wake()).body;
   assert.deepEqual([woken.sister, woken.flight.phase, woken.flight.stage], [2, 'flying', 1]);

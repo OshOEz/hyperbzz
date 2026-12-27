@@ -7,6 +7,7 @@ import test, { after, mock } from 'node:test';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import { CALM, parseOpenMeteo, type WeatherSeries } from '../commun/weather.ts';
 import answer from './scenarios/vent-de-face.json' with { type: 'json' };
+import { freshDatabase } from './database.fake.ts';
 import { openStore } from './store.ts';
 import { openMeteo, recorded, takeSpent, weatherCache } from './weather.ts';
 
@@ -79,13 +80,13 @@ const log = mock.method(console, 'error', () => {});
 
 test('a cell is asked once every three hours, even by two at once, even after a restart', async () => {
   let t = T0;
-  const store = openStore(':memory:'), now = () => t, { source, calls } = counting(now), cache = weatherCache({ store, source, now });
+  const store = await openStore(await freshDatabase()), now = () => t, { source, calls } = counting(now), cache = await weatherCache({ store, source, now });
   assert.equal(cache.at('45.8,4.8', T0), null);
   await Promise.all([cache.load(['45.8,4.8']), cache.load(['45.8,4.8', '45.7,4.8'])]);
   assert.deepEqual(calls, ['45.8,4.8', '45.7,4.8']);
   t += 179 * MINUTE;
   await cache.load(['45.8,4.8']);
-  const reopened = weatherCache({ store, source, now });
+  const reopened = await weatherCache({ store, source, now });
   await reopened.load(['45.8,4.8']);
   assert.equal(calls.length, 2);
   assert.equal(reopened.at('45.8,4.8', t)?.windSpeed.toFixed(6), '1.000000');
@@ -95,26 +96,26 @@ test('a cell is asked once every three hours, even by two at once, even after a 
   assert.equal(reopened.at('45.8,4.8', t)?.windSpeed.toFixed(6), '3.000000');
 });
 test('outside its hours a cell says nothing', async () => {
-  const now = () => T0, cache = weatherCache({ store: openStore(':memory:'), source: counting(now).source, now });
+  const now = () => T0, cache = await weatherCache({ store: await openStore(await freshDatabase()), source: counting(now).source, now });
   await cache.load(['45.8,4.8']);
   assert.ok(cache.at('45.8,4.8', TOP - 10 * DAY) && cache.at('45.8,4.8', TOP + 48 * HOUR - 1));
   assert.deepEqual([cache.at('45.8,4.8', TOP - 10 * DAY - 1), cache.at('45.8,4.8', TOP + 48 * HOUR)], [null, null]);
 });
 test('the hours before an instant: ten days at most, the one that runs included, and nothing of the forecast', async () => {
-  const now = () => T0, cache = weatherCache({ store: openStore(':memory:'), source: counting(now).source, now }), before = (t: number) => cache.before('45.8,4.8', t).length;
+  const now = () => T0, cache = await weatherCache({ store: await openStore(await freshDatabase()), source: counting(now).source, now }), before = (t: number) => cache.before('45.8,4.8', t).length;
   await cache.load(['45.8,4.8']);
   assert.deepEqual([before(TOP), before(TOP + 1), before(TOP + 10 * HOUR), before(TOP - 230 * HOUR), before(TOP - 11 * DAY)], [240, 240, 240, 10, 0]);
   assert.deepEqual([cache.before('45.8,4.8', TOP + 1).at(-1), cache.before('45.7,4.8', TOP)], [cache.at('45.8,4.8', TOP), []]);
 });
 test('many cells: five calls at a time', async () => {
-  const now = () => T0, { source, calls, most } = counting(now), cache = weatherCache({ store: openStore(':memory:'), source, now });
+  const now = () => T0, { source, calls, most } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 41 }, (_, i) => `45.0,${i}`);
   await Promise.all([cache.load(cells), cache.load(cells.slice(20))]);
   assert.deepEqual([calls.length, most()], [41, 5]);
 });
 test('service down: it is left alone for five minutes, and the last forecast stays', async () => {
   let t = T0;
-  const now = () => t, { source, calls, down } = counting(now), cache = weatherCache({ store: openStore(':memory:'), source, now });
+  const now = () => t, { source, calls, down } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 12 }, (_, i) => `45.0,${i}`);
   await cache.load(cells);
   t += 3 * HOUR; down.add('all'); calls.length = 0; log.mock.resetCalls();
@@ -132,12 +133,12 @@ test('the log says why the network failed, never the address called', async () =
   process.env.OPEN_METEO_URL = `http://127.0.0.1:${(gone.address() as AddressInfo).port}/v1/forecast`; process.env.OPEN_METEO_KEY = 'a-key';
   gone.close(); await once(gone, 'close');
   log.mock.resetCalls();
-  await weatherCache({ store: openStore(':memory:'), source: openMeteo, now: () => T0 }).load(['45.8,4.8']);
+  await (await weatherCache({ store: await openStore(await freshDatabase()), source: openMeteo, now: () => T0 })).load(['45.8,4.8']);
   process.env.OPEN_METEO_URL = before; delete process.env.OPEN_METEO_KEY;
   assert.deepEqual(log.mock.calls.map(call => call.arguments), [['weather 45.8,4.8: fetch failed (ECONNREFUSED)']]);
 });
 test('one bad cell does not hold the others back', async () => {
-  const now = () => T0, { source, calls, down } = counting(now), cache = weatherCache({ store: openStore(':memory:'), source, now });
+  const now = () => T0, { source, calls, down } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 12 }, (_, i) => `45.0,${i}`);
   down.add('45.0,0');
   await cache.load(cells); await cache.load(cells);
