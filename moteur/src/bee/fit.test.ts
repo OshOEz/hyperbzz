@@ -73,6 +73,17 @@ test('she stands on her board, barefoot or with shoes', async () => {
   }
 });
 
+test('on her board, her arm stays out of what she holds', async () => {
+  for (const id of on('handR')) {
+    await dress([id, on('underfoot')[0]]); // she stands the same way on each
+    for (const roll of [-0.8, -0.5, 0, 0.5, 0.8]) for (const seconds of [2.025, 2.4, 2.8]) { // the steepest turns of the path, and her arm as it swings
+      pose(seconds, roll);
+      const flesh = triangles(body), depths = samples(triangles(worn()[0]), 200).map(p => depth(flesh, p));
+      under(id === 'acc-baguette' ? 0.14 : UNDER_SKIN.handR, depths.filter(d => d < 0).length / depths.length, `${id}, roll ${roll} at ${seconds} s, share under her skin`);
+    }
+  }
+});
+
 /** What her wings still cut as they beat: at how many of ten instants, and how deep in metres. Nothing for the others. They enter her own body by 4.6 cm. */
 const CUT: Record<string, [number, number]> = { 'acc-casque-scooter': [1, 0.01], 'acc-echarpe': [3, 0.03] };
 test('her wings beat clear of what she wears', async () => {
