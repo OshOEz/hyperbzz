@@ -17,6 +17,8 @@ import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { createPrecipitation } from './precipitation.ts';
+import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
 import { createTunnel } from './tunnel.ts';
@@ -95,6 +97,7 @@ function raise({ key, level, meshes, instances }: BuiltTile, materials: Material
     group.add(mesh);
     return mesh;
   };
+  for (const { shape, data } of instances) if (shape === 'conifer') for (let i = 3; i < data.length; i += 4) data[i] = 1; // the number the build leaves unused: an evergreen keeps its colours
   return {
     wanted: { key, level }, group,
     meshes: meshes.map(data => {
@@ -155,8 +158,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
   scene.fogNode = aerialPerspective();
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
+  const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -217,7 +221,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
     if (resized) { size = `${innerWidth} × ${innerHeight}`; news.size = size; frame(camera, innerWidth, innerHeight); }
-    setAir(air, weather, convergence);
+    setAir(air, weather, convergence, dt);
+    const { leaves, green } = seasonOf(t, pose.z);
+    U.season.value.set(leaves, green);
     sky.setSun(sun.elevation, sun.azimuth, convergence);
     U.clock.value += dt;
 
@@ -236,10 +242,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
     return pose;
   }
 
-  // The warm-up: any moment will do. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
+  // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const warm = raise(specks(), materials, shapes);
-  set({ s: 0, t: 0, weather: CALM, rest: 'coffee', cups: 1 }, 0);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', cups: 1 }, 0);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -258,6 +264,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       const pose = set(moment, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, pose, moment.speed ?? 0, dt);
+      precipitation.show(view, pose, moment.air ?? moment.t, moment.weather.windSpeed);
       outside = view !== 'tunnel';
       for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
@@ -298,7 +305,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line): Promise
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose();
     },
   };
 }

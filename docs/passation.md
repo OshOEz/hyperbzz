@@ -11,7 +11,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
 | 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
-| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
+| 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, **rien n'est installé**. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, pas encore relu ni montré (« La météo et la saison dans le décor », plus bas) ; le budget du moteur est dépassé dans les villes (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
 | 8. Mode bêta semi-réaliste | À faire, toujours en dernier. Un premier [essai jetable](explorations/beta-semi-realiste.md), demandé en avance par OshOEz le 2026-12-26, tient environ 60 i/s sur son iPhone. OshOEz en retient le semi-réaliste seul ; la passe 3 est faite (commit `5cbe22f`), pas encore mesurée sur téléphone |
@@ -391,10 +391,47 @@ Limites connues :
 - les objets trouvés (lot 13) et les combats ont leur place dans les moments, mais rien ne les remplit encore ;
 - une étape volée avant ce lot n'a que les heures de météo encore gardées (10 jours) : son « ciel rare » se juge sur moins d'heures ;
 - **tout premier jour rapide depuis Lyon montre le même relief**, à Crozes-Hermitage (km 76,6) : c'est le seul noté 10 dans ces
-  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2 ;
-- un ciel « couvert » garde un fond bleu : la scène n'en fait que des nuages en plus, en direct comme au rejeu.
+  étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2.
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
+
+### La météo et la saison dans le décor
+
+Depuis le lot 11, le ciel, les arbres et le sol suivent la vraie météo et la vraie date : pluie, neige qui tombe, neige au sol, ciel
+couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La lavande reste violette, sous la neige aussi.
+
+- **Le voir** : `npm run dev`, puis `?page=ciels`, ou `#ciels` sur la page privée : un même lieu sous dix ciels, par boutons ;
+  `&depart=5880` le montre au bord du village. `npm run build && node outils/capture.mjs --page ciels` en fait une planche. Ces ciels
+  sont inventés, pas relevés.
+- **Mesurer sous la pluie** : `?page=mesure&ciel=pluie`, ou `orage`, `neige`, et les autres noms de `moteur/src/pages/ciels.ts`.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `commun/snow.ts` | La neige au sol, heure par heure : ce qui tombe s'ajoute, la chaleur et la pluie l'enlèvent |
+| `moteur/src/scene/season.ts` | La table des feuillages, par jour et par altitude |
+| `moteur/src/scene/precipitation.ts` | Pluie et neige, en particle system |
+| `moteur/src/scene/materials.ts`, `sky.ts` | Le reste : `setAir` lit la météo d'un instant, les matériaux et le ciel s'en servent |
+
+- **La neige au sol voyage avec la météo**, donc avec chaque relevé : un moment rejoué montre la sienne. **La base ne change pas** :
+  `snowDepth` y était déjà, à 0. Les relevés d'avant ce lot se lisent donc sans neige. Après la mise à jour, une prévision déjà gardée
+  reste sans neige jusqu'à sa relecture, trois heures au plus.
+- **Le budget** compte la pluie : 1 500 gouttes et flocons au plus, soit 3 000 triangles. Le pollen, qu'ils remplacent, en
+  faisait 1 000. Il reste donc 0,5 % de marge en triangles dans les vues larges des six derniers kilomètres, au lieu de 1 %.
+  Sous un ciel clair, rien de plus n'est dessiné.
+
+Choix de l'agent, à corriger au besoin :
+
+- la fonte est celle du plan, sans réglage sur un vrai hiver : 0,1 cm par degré et par heure, 0,1 cm par millimètre de pluie ;
+- la neige est celle de la maille de l'abeille, sur tout ce qu'on voit : les montagnes au loin ne blanchissent pas d'elles-mêmes ;
+- le brouillard et l'orage d'une nouvelle heure arrivent en une vingtaine de secondes ; après une coupure ou au rejeu, tout de suite ;
+- un éclair est une lueur lente (0,8 s de montée, 2,4 s de descente), toutes les 8 à 20 secondes, et jamais si le système demande
+  moins d'animations ; la pluie et la neige, elles, tombent quand même ;
+- dans la vue tunnel, rien ne tombe : le tube l'abrite. Dans le paysage vu à travers le tube, il pleut dehors seulement ;
+- la saison reconnaît les plantes à leur couleur peinte ; les arbres dénudés gardent leur volume, couleur de branches ;
+- deux fenêtres sur cinq s'allument au coucher du soleil, dans les trois carreaux complets seulement.
+
+Limites connues : le blé reste doré toute l'année ; la pluie traverse l'avant-toit de la terrasse ; un trait de pluie ne tient pas
+compte de la vitesse de l'abeille.
 
 ### Les essais
 
@@ -560,7 +597,7 @@ La fusion de la PR #4 attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, le lot 12 aussi, sur `feat/carnet` : relire ses corrections, puis ouvrir la PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, le lot 12 aussi, sur `feat/carnet`, et le lot 11 sur `feat/meteo` : le relire, puis ouvrir sa PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). À faire aussi : alléger les
 villes (« La ligne entière »), puis finir le parcours de la ligne. Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
