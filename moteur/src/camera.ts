@@ -40,6 +40,28 @@ export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number
   return { turn: within(left - Math.sign(left) * ASIDE, -FURTHEST, FURTHEST) - ALONG.side, tilt: within(down - UNDER, ALONG.tilt, STEEPEST) - ALONG.tilt };
 }
 
+// Radians above her, and radians for a pixel of the drag: those of the first trials (E1). At 5.2 m from her the view touches nothing: the line passes 5.5 m over the highest thing within 10 m of it.
+const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
+/** The view that the player turns around her with a drag. It stays as he left it until it is centred, or until something new has to be seen. `calm`: he asked for less motion, so it comes back at once. */
+export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
+  let held: Aim | undefined, shown: string | undefined;
+  const centre = (cut = calm): void => { if (held && cut) delete camera.userData.aim; held = undefined; };
+  return {
+    /** Undefined as long as he has not moved the view, for `follow`. */
+    get aim(): Aim | undefined { return held; },
+    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. */
+    drag(dx: number, dy: number): void {
+      const at: Aim = (camera.userData.aim ??= { ...STRAIGHT }), turn = at.turn + dx * SLIDE.turn, tilt = at.tilt + dy * SLIDE.tilt;
+      at.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
+      at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(LOWEST - ALONG.tilt, tilt));
+      held = { ...at };
+    },
+    centre,
+    /** At each picture, what the view has to show now, if anything: his view gives way when it changes, once, and he may turn it again. */
+    shows(what?: string): void { if (what && what !== shown) centre(); shown = what; },
+  };
+}
+
 /**
  * Eases the view towards the pose; `dt` in seconds. A `dt` of 0 is a cut: the view is there at once.
  * `over`: metres that the view must rise to stay above what stands under it, from the place it takes.

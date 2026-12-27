@@ -25,6 +25,9 @@ USER node
 
 # HYPERBZZ_PEPPER, HYPERBZZ_FRONT and HYPERBZZ_ADMIN come from the platform, never from here.
 ENV NODE_ENV=production HYPERBZZ_DB=/donnees/hyperbzz.sqlite HYPERBZZ_HOST=0.0.0.0 HYPERBZZ_PORT=8787
+# The commit of the image, which GET /api/version gives: the release waits for it (.github/scripts/coolify-deploy.sh).
+ARG HYPERBZZ_COMMIT=""
+ENV HYPERBZZ_COMMIT=$HYPERBZZ_COMMIT
 EXPOSE 8787
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.HYPERBZZ_PORT).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
