@@ -593,6 +593,9 @@ Limites connues :
   et le casque de vélo sont touchés aussi, de 0,8 à 1,6 cm. Dans son corps nu, elles entrent de 6,4 cm en croisière, 9,2 cm en virage ;
 - les ailes et deux objets ensemble : dans la doudoune, leur racine entre de 1,7 cm au plus dès qu'un chapeau, l'écharpe ou un sac les descend ; dans la baguette,
   l'aile droite entre deux à quatre instants, 4,2 cm au plus, avec un chapeau, les lunettes ou un sac. Sur une planche, la baguette n'est pas touchée ;
+- la baguette sur une planche : jusqu'à 0,7 rad de virage, 13,8 % du pain au plus est sous sa peau. À 0,8 rad à droite, le virage le plus serré, 16,8 % en moyenne et
+  18,7 % au pire, contre 14,3 % avant cette pose par la même mesure : le bout du pain entre dans sa tête. La ligne Lyon → Valensole ne dépasse pas 0,23 rad, seul le
+  vol libre atteint ce virage ;
 - **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
   accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
 
