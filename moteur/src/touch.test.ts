@@ -41,6 +41,12 @@ test('two fingers zoom by how far apart they are, and turn nothing, nor does the
   assert.deepEqual([turns, taps], [[[30, 0]], []]);
   finger('down', 200, 400); finger('move', 200, 440); assert.equal(turns.length, 2); // a new gesture turns again
 });
+test('a second finger that lands on the picture zooms nothing when the first is elsewhere, on the small map for one', () => {
+  const { finger, taps, turns, zooms } = touched(), second = { isPrimary: false, pointerId: 2 };
+  finger('down', 200, 60, second); finger('move', 300, 60, second); finger('move', 380, 60, second); finger('up', 380, 60, second);
+  assert.deepEqual([zooms, turns, taps], [[], [], []]);
+  finger('down', 200, 400); finger('move', 240, 400); assert.deepEqual([zooms.length, turns.length], [0, 1]); // nothing is left of it for the next finger
+});
 test('two quick fingers shake no tree, and a third one changes nothing', () => {
   const { finger, taps, zooms } = touched(), second = { isPrimary: false, pointerId: 2 }, third = { isPrimary: false, pointerId: 3 };
   finger('down', 200, 400); finger('down', 300, 400, second); finger('down', 300, 700, third); finger('move', 300, 800, third);
@@ -57,5 +63,6 @@ test('the keys + and - zoom, but not in a field, nor with Ctrl, which is the bro
   const { zooms, undo } = touched(), key = (name: string, more = {}) => document.dispatchEvent(Object.assign(new Event('keydown'), { key: name, ctrlKey: false, metaKey: false, altKey: false, ...more }));
   key('+'); key('-'); key('a'); key('+', { ctrlKey: true });
   assert.ok(zooms.length === 2 && zooms[0] < 1 && Math.abs(zooms[0] * zooms[1] - 1) < 1e-9, `${zooms}`);
-  undo(); key('+'); assert.equal(zooms.length, 2);
+  key('='); key('=', { ctrlKey: true }); assert.deepEqual(zooms.slice(2), [zooms[0]]); // the + of a keyboard that wants a capital for it
+  undo(); key('+'); assert.equal(zooms.length, 3);
 });

@@ -40,8 +40,8 @@ export function bindTouch(canvas: HTMLCanvasElement, hit: (x: number, y: number)
   const wheel = (e: WheelEvent) => { e.preventDefault(); zoom(wheeled(e)); };
   const pinch = (e: Event) => e.preventDefault(); // Safari zooms the whole page otherwise
   const key = (e: KeyboardEvent) => { // the picture has no focus of its own
-    if ((e.key !== '+' && e.key !== '-') || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (e.target as Element).matches?.('input, textarea')) return;
-    zoom(e.key === '+' ? 1 / STEP : STEP);
+    if (!['+', '=', '-'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (e.target as Element).matches?.('input, textarea')) return;
+    zoom(e.key === '-' ? STEP : 1 / STEP); // `=` is the + of a keyboard that wants a capital for it
   };
   const cancel = (e: PointerEvent) => { fingers.delete(e.pointerId); if (e.isPrimary) start = null; };
   const heard = Object.entries({ pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, wheel, gesturestart: pinch }) as [string, EventListener][];
