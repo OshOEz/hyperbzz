@@ -90,7 +90,7 @@ Saint-Cloud (km 100,5).
   avec une hauteur connue ;
 - un monument bâti a son vrai plan et sa hauteur moyenne, mais il est dessiné comme un immeuble, avec des fenêtres et un toit
   orange. La tour Eiffel est un gradin de trois blocs (62, 116 et 286 m) ; la cathédrale de Chartres n'a pas de flèches ;
-- de Chartres à Maintenon, il n'y a aucun arbre : le LiDAR HD y manque.
+- de Chartres à Maintenon, le LiDAR HD manque : les arbres y viennent du MNS corrélé de l'IGN, tiré de photos aériennes, moins fin.
 
 ## Ce qui a été écarté
 

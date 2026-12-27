@@ -430,8 +430,10 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
     que `lyon-valensole` : aucune abeille ne vole sur l'autre ligne ;
   - `?ligne=chartres-paris` et `?page=mesure&ligne=chartres-paris` y ouvrent pourtant le décor de cette ligne, sans ruchée ;
   - la base ne garde que le numéro de version de la ligne, pas son nom, et les deux lignes sont en version 1 : elle ne les distinguerait pas.
-- **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,3 : aucun arbre n'y est connu, et le vol y suppose 20 m
-  d'arbres et de toits. Le modèle de surface de l'IGN (MNS) y existe ; s'en servir reste à décider.
+- **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,4. Les arbres et l'altitude de vol y viennent du MNS corrélé de
+  l'IGN, dont le service ne donne pas l'édition : un choix de l'agent, à confirmer par OshOEz. Sans lui, le vol passait sous des cimes sur
+  1,9 km. Quand l'IGN publiera le LiDAR : supprimer les carreaux que `make.py carreaux` annonce, puis relancer `ligne` et `carreaux`,
+  jamais `--refaire`. Lyon → Valensole n'est pas refaite avec le MNS.
 - **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
 - **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic dépend du pas du calcul, et 100 m est le plus fin essayé :
 
@@ -757,7 +759,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   Valensole, 232 km depuis Lyon. Le lot 2 l'a dessiné par le Rhône puis la Durance : 318 km, sol au plus
   haut à 592 m. C'est une hypothèse, à confirmer par OshOEz (question P1). Pour en changer : modifier
   `referentiel/lignes/lyon-valensole/trace.json`, puis `python3 fabrique/make.py ligne lyon-valensole`.
-- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR. Les lignes
+- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR, ou du MNS là où il manque. Les lignes
   électriques et les grues n'ont pas été regardées.
 - **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
 - **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui

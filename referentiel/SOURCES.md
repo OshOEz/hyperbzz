@@ -24,6 +24,7 @@ surface vue par les photos aériennes de la BD ORTHO, moins le sol du RGE ALTI a
   pas laquelle il donne ; les arbres peuvent donc dater de l'une ou l'autre.
 - Il sert à l'altitude de vol (`ligne.json`), aux arbres des carreaux et aux emplacements d'objets. Un carreau qui s'en sert le cite
   dans ses `sources`. `make.py ligne` et `make.py carreaux` disent où, et où rien ne donne la hauteur.
+- Une surface à plus de 10 m sous le sol n'est pas crue (choix de l'agent) : au bord de ses trous, le service mêle les altitudes à sa valeur vide.
 - Il est moins fin que le LiDAR HD : sur cinq carreaux qui ont les deux, la hauteur médiane des bois diffère de 0 à 2 m. Il peut se
   tromper sur l'eau, les vignes et les labours.
 
@@ -77,8 +78,8 @@ Transformations :
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
 
 - **RGE ALTI**, par département : 78, le 2019-12-09 ; 75 et 92, le 2020-07-30 ; 28, le 2021-01-13.
-- **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,3 : l'altitude de vol y
-  suppose 20 m d'arbres et de toits.
+- **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,4 : la hauteur des arbres et
+  des toits y vient du **MNS corrélé**, téléchargé le 2026-12-27.
 
 ## `carreaux/` et `lointain/`
 
@@ -102,7 +103,7 @@ Le long de `chartres-paris`, BD TOPO et RPG sont les mêmes ; les autres dates s
 
 | Dossier | Contenu | Sources |
 |---|---|---|
-| `carreaux/<x>_<y>.json` | 1 km × 1 km : relief, bâti, eau, cultures, bois, haies, routes, arbres isolés | RGE ALTI, BD TOPO, RPG, MNH LiDAR HD |
+| `carreaux/<x>_<y>.json` | 1 km × 1 km : relief, bâti, eau, cultures, bois, haies, routes, arbres isolés | RGE ALTI, BD TOPO, RPG, MNH LiDAR HD, MNS corrélé |
 | `lointain/<x>_<y>.json` | 16 km × 16 km : relief seul, une altitude tous les 250 m | RGE ALTI |
 
 `x` et `y` sont les kilomètres Lambert-93 du coin sud-ouest.
@@ -121,7 +122,8 @@ Transformations :
 **Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
 zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
 à 27 % dans douze autres : `837_6359`, `838_6360` à `838_6362`, `838_6393`, `838_6394`, `839_6393`, `839_6394`, `847_6338`,
-`920_6293`, `920_6294` et `921_6294`. Sur `chartres-paris`, 68 carreaux sont vides en entier : tous ceux de Chartres à Maintenon.
+`920_6293`, `920_6294` et `921_6294`. Le MNS corrélé ne les comble pas encore : il est vide aux mêmes endroits dans onze de ces quinze carreaux.
+Sur `chartres-paris`, le LiDAR HD est vide en entier dans 68 carreaux, tous ceux de Chartres à Maintenon : leurs arbres viennent du MNS corrélé.
 
 **Une correction faite à la main est gardée** : `make.py` ne refait jamais un carreau présent, sauf avec
 `--refaire`. Après une correction, relance-le : il contrôle les carreaux et met à jour `carreaux.json`.
