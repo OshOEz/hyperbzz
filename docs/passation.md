@@ -563,7 +563,11 @@ Limites connues :
   partout ; un test échouera le jour où un objet d'une autre famille aura un modèle sans être donné ;
 - à 5 km/h, au fond de la gorge la plus profonde, un objet n'est à l'image que trois secondes environ ;
 - **ce qui traverse encore** : son abdomen sort par le dos de la doudoune, qui n'a pas d'ouverture pour lui ; les bottes mordent un peu sur le bas de la
-  doudoune quand elle est debout sur une planche ; la sangle des lunettes d'aviateur passe par-dessus le casque de scooter puis s'y enfonce ;
+  doudoune, debout sur une planche, en surplace et au café ; la sangle des lunettes d'aviateur passe par-dessus le casque de scooter puis s'y enfonce ;
+- **les ailes entrent encore dans deux objets**, sur dix instants d'un battement en croisière : l'écharpe, trois instants, 2,5 cm au plus, et le casque de
+  scooter, un instant, 0,5 cm. Avec la doudoune, leur racine y entre dès qu'un chapeau ou un sac les descend, jusqu'à 1,7 cm (2,5 cm avec l'écharpe).
+  La baguette, seule, n'est pas touchée ; avec un chapeau, l'écharpe ou un sac, l'aile droite la frôle deux ou trois instants, jusqu'à 3,7 cm.
+  Dans son corps nu, elles entrent déjà de 4,6 cm. Les 23 autres objets, portés seuls, ne sont jamais touchés ;
 - **un modèle à refaire, les bottes** : le pied est dedans, mais leur tige est trop haute et trop large pour ses jambes courtes, et bâille de face. Un
   accessoire neuf aurait une tige à la cheville, resserrée, et un cou-de-pied plus haut.
 
@@ -580,16 +584,19 @@ Limites connues :
 | `--vers apres` | Un sous-dossier, pour comparer avant et après |
 
 `moteur/src/bee/fit.test.ts` garde le résultat sans navigateur : chaque accessoire la touche sans s'y enfoncer, les chaussures cachent les pieds, la doudoune
-cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, les ailes évitent ce qu'elle a sur le dos, ce qu'elle tient reste droit. **Un nouvel accessoire** :
+cache la poitrine, les antennes sortent des chapeaux, les semelles portent sur la planche, les ailes évitent chaque objet
+sur dix instants d'un battement, et chaque chapeau porté avec un sac, ce qu'elle tient reste droit. **Un nouvel accessoire** :
 son modèle dans le catalogue, sa ligne dans `anchors.json`, une planche regardée, puis ce test.
 
 Choix de l'agent, à corriger au besoin :
 
 - les points d'accroche étaient tous 10 cm trop en arrière (elle mesure 1,50 m) : c'était la cause commune de presque tout ce qui la traversait ;
 - une antenne part de l'extérieur du chapeau, comme par un trou fait pour elle, et reprend sa place quand il s'enlève ;
-- la charnière des ailes s'écarte de 13 à 15 cm avec un sac ou un jetpack (`wings` dans `anchors.json`) ;
-- sur une planche, elle se tient de trois quarts, le pied gauche devant, et regarde où elle va ; la planche file dans le sens du vol, et descend de
-  l'épaisseur des chaussures ;
+- la charnière des ailes descend de 9 cm et s'écarte de 7,5 cm avec la casquette, le bob, les trois casques, les lunettes d'aviateur ou l'écharpe, de 13 à 15 cm
+  avec un sac ou un jetpack (`wings` dans `anchors.json`) ; de tout ce qu'elle porte, le plus large décide. La racine est alors à 1,4 cm de la peau, à 3,3 cm
+  avec un sac ;
+- sur une planche, elle se tient de trois quarts, le pied gauche devant, et regarde où elle va ; la planche pointe 23° à gauche du vol, le nez un peu bas, et descend
+  de l'épaisseur des chaussures ;
 - le canotier, la casquette, le bob, le bonnet à pompon, la couronne et le béret penchent vers sa droite, du côté de la vue du jeu ; le pompon du bonnet de
   nuit tombe du même côté ;
 - ce qu'elle tient reste droit, quoi que fassent ses bras, comme sa tasse : le miel ne coule pas, l'écran de l'ordinateur regarde le joueur ;
