@@ -105,14 +105,14 @@ le changement de taille se passent entre deux images, et c'est aussi notre code.
 niveau (« La ligne entière », plus bas). Avant, un téléphone couché le dépassait dès les six derniers kilomètres : il voyait jusqu'à 99° de large, et le
 test ne regardait pas cette vue. Deux changements (choix de l'agent) : la vue ne dépasse plus 68° de large, comme sur un ordinateur, et les rangs sont
 découpés en cellules de 62,5 m au lieu de 125 m. L'allègement des villes a ensuite tout fait baisser. Valeurs les plus hautes sur ces six kilomètres,
-calculées :
+calculées, la dernière colonne avec la pluie et les carreaux du plateau :
 
 | Écran | À la mesure | Vue bornée | Après les villes |
 |---|---|---|---|
-| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120 | 260 795 et 84 |
-| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 | 329 091 et 111 |
-| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 329 091 et 111 |
-| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 324 671 et 111 |
+| Téléphone droit, 390 × 651 | 409 693 triangles, 121 appels | 394 149 et 120 | 262 795 et 85 |
+| Téléphone couché, 844 × 390 | 494 719 et 156 | 445 840 et 144 | 331 091 et 113 |
+| Téléphone couché, 844 × 340 | 520 180 et 159 | 445 840 et 144 | 331 091 et 113 |
+| Ordinateur, 1280 × 800 | 453 421 et 145 | 445 840 et 144 | 326 671 et 113 |
 
 **À surveiller au téléphone** : les cellules de 62,5 m font plus d'objets à créer. Sur les 16 carreaux que l'abeille voit en détail dans ces six kilomètres, un
 carreau en a en moyenne 379 (291 avant ces cellules) ; le plus chargé, `938_6308`, 570 (422 avant). Ils sont créés d'un coup, dans une seule image.
@@ -122,7 +122,7 @@ La vue bornée se remet en cause, si OshOEz le veut :
 | Issue | Ce que ça coûte |
 |---|---|
 | Borner la vue à 68° de large (état actuel, choix de l'agent) | Couché, l'image est plus serrée et l'abeille 1,4 à 1,5 fois plus grande ; sur un écran d'ordinateur 16:9, 1,1 fois |
-| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car les villes n'ont que 2 % de marge |
+| Enlever la borne : `WIDEST = 180` dans `moteur/src/camera.ts`, une seule ligne | Un téléphone couché voit plus large, donc dessine plus : à recalculer avec `node outils/budget.mjs`, car les villes n'ont que 1 % de marge |
 
 ### La ligne entière
 
@@ -138,14 +138,14 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   téléphone et à l'ordinateur, posée ou pendant qu'un niveau de détail en remplace un autre ; il échoue en disant à quels kilomètres le budget est
   dépassé (`--de 85 --a 100` pour un tronçon ; une demi-heure pour toute la ligne). Rien n'a changé dans `referentiel/`, ni le budget. Vues les plus lourdes de la ligne :
 
-  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, aucune au-dessus |
+  | Écran | Avant : au pire, et vues au-dessus sur 3 179 | Maintenant, sous la pluie, aucune au-dessus |
   |---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 384 810 et 117 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 399 774 et 122 |
-  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 442 711 et 149 |
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels ; 134 vues | 386 810 et 118 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 ; 217 vues | 401 774 et 123 |
+  | Téléphone couché et ordinateur | 1 040 917 et 202 ; 963 vues | 444 711 et 150 |
 
-  Couché et sur ordinateur, il reste 2 % de triangles et un seul appel de dessin de marge : tout ajout au décor doit repasser par cette commande. Elle ne compte pas le tube montré
-  au-dessus du paysage (2 appels, 4 032 triangles) : un ordinateur ferait alors 151 appels, un de trop, le temps d'un changement de niveau au kilomètre 234,2.
+  Couché et sur ordinateur, il reste 1 % de triangles et plus un seul appel de dessin de marge (150 le temps d'un changement de niveau au kilomètre 234,2, 144 ailleurs) : tout ajout au décor doit repasser par cette commande. Elle ne compte pas le tube montré
+  au-dessus du paysage (2 appels, 4 032 triangles) : un ordinateur ferait alors 152 appels au kilomètre 234,2, sous la pluie, le temps du changement.
 - **Comment** (choix de l'agent, dans `moteur/src/build/` et `scene/far.ts`) : à partir de 400 m, les bâtiments n'ont plus ni fenêtre ni petit
   décrochement, et les cabanons disparaissent ; les routes d'une ville y sont de simples rubans ; les carrés de relief presque plats se joignent deux à deux ; un arbre
   proche a 86 triangles au lieu de 200 ; un carreau de niveau 1 trop lourd est coupé en quatre ; ce que sa boîte dit hors du champ n'est
@@ -346,9 +346,9 @@ faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape, So
 | `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
 
 La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
-alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 442 711 et 143 dans la
-vue la plus lourde de la ligne (« La ligne entière », plus haut) : une terrasse posée là, au kilomètre 233,1, ferait 151 appels sur un ordinateur, un de trop, et partout
-ailleurs elle tient. Sur un téléphone droit (117 appels au plus), elle tient partout.
+alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le décor seul monte à 444 711 et 144 dans la
+vue la plus lourde de la ligne (« La ligne entière », plus haut) : une terrasse posée là, au kilomètre 233,1, ferait 152 appels sur un ordinateur, deux de trop, et partout
+ailleurs elle tient. Sur un téléphone droit (118 appels au plus), elle tient partout.
 
 Choix de l'agent, à corriger au besoin :
 
@@ -440,12 +440,7 @@ couvert, brouillard, orage, feuillages, rafales, fenêtres allumées la nuit. La
   `snowDepth` y était déjà, à 0. Les relevés d'avant ce lot se lisent donc sans neige. Après la mise à jour, une prévision déjà gardée
   reste sans neige jusqu'à sa relecture, trois heures au plus.
 - **Le budget** compte la pluie : 1 500 gouttes et flocons au plus, soit 3 000 triangles. Le pollen, qu'ils remplacent, en
-  faisait 1 000 ; et un appel de dessin de plus. Au pire des six derniers kilomètres : 447 527 triangles sur 450 000 et 147 appels sur
-  150. Sous un ciel clair, rien de plus n'est dessiné.
-- **En réunissant cette branche et l'allègement des villes** (`feat/villes`), la seconde arrivée doit compter la pluie dans
-  `moteur/src/build/views.ts` : `2 * DROPS` à la place des 1 000 du pollen, et 10 appels fixes au lieu de 9. Les vues les plus chargées des
-  villes arrivent alors à 150 appels sur 150 : plus aucune marge. Près de Valensole, les carreaux du plateau en ajoutent trois : à recompter
-  avec `node outils/budget.mjs`.
+  faisait 1 000 ; et un appel de dessin de plus. Le calcul de « La ligne entière » les compte. Sous un ciel clair, rien de plus n'est dessiné.
 - **La mesure, avant et après**, au même endroit (`?page=mesure&depart=4500`, 390 × 844, deux passages) : image médiane de 300 ms avant,
   300 ms après sous un ciel clair, 317 ms sous l'orage ou la neige ; la plus longue passe de 450 à 467 ms. C'est un rendu logiciel, en
   WebGL 2, où l'écart vaut un seul pas de 16,7 ms : un ordre de grandeur, pas une mesure, et pas la cadence d'un téléphone. **Les
@@ -505,9 +500,9 @@ Choix de l'agent, à corriger au besoin :
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
-village, la pluie comprise) : 299 120 triangles et 110 appels de dessin au plus au format téléphone, 359 658 et 149 sur ordinateur, pour un
-budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, 20 dépassent les triangles au format téléphone (531 868 au
-pire, à l'est) et 2 les appels (169 au pire) ; sur ordinateur, 81 et 187 (646 316 et 228 au pire). Les images par seconde d'un vrai téléphone ne sont pas connues.
+village, la pluie comprise) : 275 743 triangles et 83 appels de dessin au plus au format téléphone, 325 758 et 104 sur ordinateur, pour un
+budget de 450 000 et 150. Ailleurs, sur 1 600 vues réparties sur tout le plateau, le format téléphone tient partout (358 683 et 124 au pire) ; sur ordinateur,
+3 dépassent les triangles et 6 les appels (464 077 et 165 au pire, à l'est). Avant l'allègement des villes, 20 vues dépassaient les triangles au téléphone, et 187 les appels sur ordinateur. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
