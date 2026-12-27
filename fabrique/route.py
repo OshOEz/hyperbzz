@@ -11,15 +11,16 @@ The thresholds are game design, the same for every route: a route that cannot ho
 import json
 import math
 import re
+from itertools import groupby
 
 from fabrique.geometry import lambert93, simplify
 from fabrique.ign import features
 from fabrique.line import KM, cells, closest, middle, paths, position, resample
 
 STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many metres of the line through its two ends
-ALONG, HUG = 4 * KM, 100  # the same, when a thread is at most this many metres away from end to end: then the thread is straight, not the drawing
+ALONG, HUG = 4 * KM, 100  # the same along one thread, at most this many metres away from end to end and as straight as her
 DETOUR = 1.15, 1.6  # length over distance as the crow flies
-FOLLOWED, BESIDE = 0.6, 400  # share of the route at most this many metres from a thread
+FOLLOWED, BESIDE, STRETCH = 0.6, 400, 2 * KM  # share of the route that follows a thread: at most this many metres away, for this long at a stretch
 PASSED = 300  # metres from a landmark
 SILENCE, RHYTHM = 30 * KM, 15 * KM  # between two landmarks, at most and on average
 TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two landmarks in it, share of the route for all of them
@@ -56,9 +57,9 @@ LANDMARKS = [
 OLDER = {"lyon-valensole": "drawn before the network and its rules; it breaks them, with 27.5 km straight ahead from km 142"}
 
 
-def drawn(name, points, nodes, index=None):
+def drawn(name, points, nodes, allowed=lambda stretch: False):
     """The line, its measures and what is wrong in it, as far as the drawing alone tells: nothing is asked to the IGN.
-    `index`: the segments of the threads. Without them, only a straight flight that no thread could excuse is wrong."""
+    `allowed`: whether a stretch of the line may be straight for more than 2 km."""
     line, wrong = resample(points, 100), []
     length = line[-1]["s"]
     ends = [(nodes[a]["point"], nodes[b]["point"]) for a in nodes for b in nodes if f"{a}-{b}" == name]
@@ -69,13 +70,10 @@ def drawn(name, points, nodes, index=None):
         wrong.append(f"noeuds.json does not have both ends of {name}")
 
     fine = resample(points, 50)
-    beside = {p["s"] for p in fine if index is None or thread_at(index, p["x"], p["y"], HUG)}
-    straight, start = longest_straight(fine)
-    alone, alone_start = longest_straight(fine, beside)
+    straight, _ = longest_straight(fine)
+    alone, start = longest_straight(fine, allowed)
     if alone > STRAIGHT:
-        wrong.append(f"{alone:.0f} m straight ahead from {alone_start:.0f} m, over {STRAIGHT} without a thread from end to end")
-    if straight > ALONG:
-        wrong.append(f"{straight:.0f} m straight ahead from {start:.0f} m, over {ALONG}")
+        wrong.append(f"{alone:.0f} m straight ahead from {start:.0f} m, over {STRAIGHT}, or {ALONG} along one straight thread")
     ratio = length / math.dist(*((line[i]["x"], line[i]["y"]) for i in (0, -1)))
     if not DETOUR[0] <= ratio <= DETOUR[1]:
         wrong.append(f"{ratio:.2f} times the distance as the crow flies, out of {DETOUR[0]} to {DETOUR[1]}")
@@ -83,9 +81,10 @@ def drawn(name, points, nodes, index=None):
 
 
 def control(name, points, nodes, threads, landmarks, towns):
-    """The measures of a route, and what is wrong in it. `threads` and `landmarks`: (name, geometry in Lambert-93)."""
+    """The measures of a route, and what is wrong in it. `threads` and `landmarks`: (name, geometry in Lambert-93).
+    The threads of one name are one thread."""
     index = segments(threads)
-    line, facts, wrong = drawn(name, points, nodes, index)
+    line, facts, wrong = drawn(name, points, nodes, lambda stretch: along_a_thread(index, stretch))
     length = facts["length"]
     marks = []
     for title, shape in landmarks:
@@ -121,24 +120,24 @@ def control(name, points, nodes, threads, landmarks, towns):
     if in_towns > TOWNS * length:
         wrong.append(f"{in_towns / length:.1%} of the route in towns, over {TOWNS:.0%}")
     counted = [p for p in line if not any(a <= p["s"] <= b for a, b in crossed)]
-    beside = {p["s"]: found for p in line if (found := thread_at(index, p["x"], p["y"]))}
-    followed = sum(p["s"] in beside for p in counted) / max(1, len(counted))
+    beside = followed_along(line, index)
+    anywhere = set().union(*beside.values())
+    followed = sum(p["s"] in anywhere for p in counted) / max(1, len(counted))
     if followed < FOLLOWED:
-        wrong.append(f"{followed:.0%} of the route is less than {BESIDE} m from its threads, under {FOLLOWED:.0%}")
+        wrong.append(f"{followed:.0%} of the route follows its threads, under {FOLLOWED:.0%}: less than {BESIDE} m away for {STRETCH // KM} km at a stretch")
     return facts | {
-            "gap": gap, "followed": followed, "followed_with_towns": len(beside) / len(line), "towns": crossed,
-            "threads": {title: sum(found == title for found in beside.values()) / len(line) for title, _ in threads}, "landmarks": marks}, wrong
+            "gap": gap, "followed": followed, "followed_with_towns": len(anywhere) / len(line), "towns": crossed,
+            "threads": {title: len(beside.get(title, ())) / len(line) for title, _ in threads}, "landmarks": marks}, wrong
 
 
-def longest_straight(line, beside=()):
+def longest_straight(line, allowed=lambda stretch: False):
     """(length, start) of the longest stretch that stays within CORRIDOR metres of the line through its two ends.
-    `beside`: the places near a thread, by their metre. A stretch that never leaves them is not counted."""
+    One that is allowed is not counted, nor its parts."""
     best = 0, 0
     for i, a in enumerate(line):
-        followed = a["s"] in beside
+        end = i
         low, high = -math.inf, math.inf  # the directions from a that pass close enough to every point so far
-        for b in line[i + 1:]:
-            followed = followed and b["s"] in beside
+        for j, b in enumerate(line[i + 1:], i + 1):
             dx, dy = b["x"] - a["x"], b["y"] - a["y"]
             away = math.hypot(dx, dy)
             if not away:
@@ -146,14 +145,37 @@ def longest_straight(line, beside=()):
             aim = math.atan2(dy, dx)
             if low > -math.inf:  # a line has two opposite directions: the one that is nearest to the others
                 aim = (low + high) / 2 + math.remainder(aim - (low + high) / 2, math.pi)
-            if not followed and low <= aim <= high and b["s"] - a["s"] > best[0]:
-                best = b["s"] - a["s"], a["s"]
+            if low <= aim <= high:
+                end = j
             if away > CORRIDOR:
                 spread = math.asin(CORRIDOR / away)
                 low, high = max(low, aim - spread), min(high, aim + spread)
                 if low > high:
                     break
+        if line[end]["s"] - a["s"] > best[0] and not allowed(line[i:end + 1]):
+            best = line[end]["s"] - a["s"], a["s"]
     return best
+
+
+def along_a_thread(index, stretch):
+    """Whether one thread goes with her from end to end of a straight stretch, and is as straight as her."""
+    a, b = stretch[0], stretch[-1]
+    if not STRAIGHT < b["s"] - a["s"] <= ALONG:
+        return False
+    names = set.intersection(*({name for name, _ in near(index, p["x"], p["y"], HUG)} for p in stretch))
+    length = math.dist((a["x"], a["y"]), (b["x"], b["y"]))
+    ux, uy = (b["x"] - a["x"]) / length, (b["y"] - a["y"]) / length
+    steps = int(length / 10)
+    for name in names:
+        sides = [set() for _ in range(steps)]  # every 10 m along her way, how far aside the thread is
+        for edge in {edge for p in stretch for found, edge in near(index, p["x"], p["y"], KM) if found == name}:
+            (s, side), (t, other) = sorted(((x - a["x"]) * ux + (y - a["y"]) * uy, (y - a["y"]) * ux - (x - a["x"]) * uy) for x, y in edge)
+            for k in range(max(0, math.ceil(s / 10 - 0.5)), min(steps, math.floor(t / 10 + 0.5))):
+                sides[k].add(side + (other - side) * (10 * k + 5 - s) / (t - s or 1))
+        if any(all(any(abs(side) <= HUG and abs(side - first - (last - first) * k / (steps - 1)) <= CORRIDOR for side in there) for k, there in enumerate(sides))
+               for first in sides[0] for last in sides[-1]):
+            return True
+    return False
 
 
 def center(shape):
@@ -175,26 +197,58 @@ def segments(threads):
     return index
 
 
-def thread_at(index, x, y, within=BESIDE):
-    """The nearest thread less than `within` metres from a point, or None."""
-    i, j, best = int(x // KM), int(y // KM), (within, None)
+def near(index, x, y, within):
+    """The segments at most `within` metres from a point, 1 km at most, each with the name of its thread."""
+    i, j = int(x // KM), int(y // KM)
     for cell in ((i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)):
         for name, ((ax, ay), (bx, by)) in index.get(cell, ()):
             dx, dy = bx - ax, by - ay
             t = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
-            best = min(best, (math.hypot(x - ax - t * dx, y - ay - t * dy), name), key=lambda b: b[0])
-    return best[1]
+            if math.hypot(x - ax - t * dx, y - ay - t * dy) <= within:
+                yield name, ((ax, ay), (bx, by))
+
+
+def followed_along(line, index):
+    """For each thread, the metres of the line where she follows it: beside it for STRETCH metres without a break."""
+    beside = [{name for name, _ in near(index, p["x"], p["y"], BESIDE)} for p in line]
+    out = {}
+    for name in set().union(*beside):
+        for there, run in groupby(range(len(line)), lambda i: name in beside[i]):
+            run = [line[i]["s"] for i in run]
+            if there and run[-1] - run[0] >= STRETCH:
+                out.setdefault(name, set()).update(run)
+    return out
 
 
 def declared(thing):
     """A declared thing in the BD TOPO. An unknown key stops here: nothing is drawn from memory."""
-    shapes = features(f"BDTOPO_V3:{thing['layer']}", f"cleabs='{thing['key']}'", f"route-{thing['key']}")
+    try:
+        shapes = features(f"BDTOPO_V3:{thing['layer']}", f"cleabs='{thing['key']}'", f"route-{thing['key']}")
+    except OSError as error:
+        raise SystemExit(f"{thing['name']}: {thing['key']} of {thing['layer']} is not in the cache (fabrique/bruts/) and the IGN does not answer: {error}\n"
+                         "Run the same command again with the network: each object is downloaded once, then read from the cache")
     assert len(shapes) == 1, f"{thing['name']}: {len(shapes)} objects {thing['key']} in {thing['layer']}"
     return shapes[0]
 
 
 def found(things):
     return [(thing["name"], declared(thing)["geometry"]) for thing in things]
+
+
+def threads_of(things):
+    """{key: (thread, geometry)}. The objects of the IGN that make one thread, such as the pieces of a river, are given
+    the key of one of them: same layer, same name for the IGN and a point in common. Two brooks of the same name do not touch."""
+    groups = []
+    for thing in things:
+        said = declared(thing)
+        name = said["properties"].get("toponyme") or said["properties"].get("nom_collaboratif_gauche")
+        places = {tuple(c[:2]) for path in paths(said["geometry"]) for c in path}
+        same = [i for i, (kind, others, _) in enumerate(groups) if name and kind == (thing["layer"], name) and places & others]
+        joined = [groups[i] for i in same]
+        groups = [group for i, group in enumerate(groups) if i not in same]
+        groups.append(((thing["layer"], name), places.union(*(others for _, others, _ in joined)),
+                       [(thing["key"], said["geometry"]), *(piece for _, _, pieces in joined for piece in pieces)]))
+    return {key: (pieces[0][0], shape) for _, _, pieces in groups for key, shape in pieces}
 
 
 def judged(things, accepts):
@@ -232,5 +286,7 @@ def control_folder(folder):
     told = json.loads((folder / "fils.json").read_text())
     threads, thread_words, no_threads = judged(told["threads"], is_thread)
     landmarks, landmark_words, no_landmarks = judged(told["landmarks"], is_landmark)
-    facts, wrong = control(folder.name, trace["points"], nodes, found(threads), found(landmarks), told["towns"])
-    return facts | {"thread_words": thread_words, "landmark_words": landmark_words}, no_threads + no_landmarks + wrong
+    one = threads_of(threads)
+    facts, wrong = control(folder.name, trace["points"], nodes, list(one.values()), found(landmarks), told["towns"])
+    shares = {thing["name"]: facts["threads"][one[thing["key"]][0]] for thing in threads}
+    return facts | {"threads": shares, "thread_words": thread_words, "landmark_words": landmark_words}, no_threads + no_landmarks + wrong

@@ -2,6 +2,7 @@ import json
 import math
 import tempfile
 import unittest
+import urllib.error
 from functools import lru_cache
 from pathlib import Path
 from unittest.mock import patch
@@ -9,13 +10,16 @@ from unittest.mock import patch
 from fabrique import make, route
 from fabrique.geometry import lambert93
 from fabrique.line import KM, position, resample
-from fabrique.route import control, drawn, longest_straight, segments, thread_at
+from fabrique.route import control, control_folder, drawn, longest_straight
 
 LINES = Path(__file__).parents[2] / "referentiel/lignes"
 WEST, EAST = [2.0, 48.0], [2.4, 48.0]  # 29.8 km apart
 CROW = math.dist(lambert93(*WEST), lambert93(*EAST))
 NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "point": EAST}}
 LINE = {"type": "LineString"}
+# The straight flights over 2 km of the published routes that control() allows along a thread, which this file cannot see:
+# {route: [(from this metre, to this one, the name of the thread)]}. None today.
+ALLOWED = {}
 
 
 def wave(height=0.007, points=161):
@@ -36,6 +40,11 @@ def wave_of(length):
 
 def flat(points):
     return [lambert93(lon, lat) for lon, lat, _ in points]
+
+
+def shares(points, threads):
+    """The share of the route that follows each thread."""
+    return control("west-east", points, NODES, threads, [], [])[0]["threads"]
 
 
 def spot(x, y):
@@ -94,12 +103,23 @@ class Route(Checked):
         self.assertTrue(0.59 < max(refused) < 0.6 <= min(accepted) < 0.61, (max(refused), min(accepted)))
 
     def test_beside_a_thread_is_400_metres(self):
-        index = segments([("the river", {**LINE, "coordinates": [(0, 500), (5000, 500)]})])
-        self.assertEqual([thread_at(index, 2500, 500 + away) for away in (398, 402)], ["the river", None])
         aside = lambda away: [("the river", {**LINE, "coordinates": [(x, y + away) for x, y in flat(self.points)]})]
         self.assertEqual(self.wrong(threads=aside(398)), "")
         for threads in ([], aside(5000)):
             self.assertIn("threads", self.wrong(threads=threads))
+        for away, share in ((398, 1), (402, 0)):
+            self.assertEqual(shares(ground((0, 0), (5000, 0)), [("the river", {**LINE, "coordinates": flat(ground((-900, away), (5900, away)))})]), {"the river": share})
+
+    def test_a_thread_counts_where_it_is_followed_2_km_at_a_stretch(self):
+        for end, share in ((2250, 0), (2350, 21 / 61), (2450, 22 / 61)):  # beside her for 1.9 km, 2 km and 2.1 km
+            self.assertEqual(shares(ground((0, 0), (6000, 0)), [("the river", {**LINE, "coordinates": flat(ground((1050, 0), (end, 0)))})]), {"the river": share}, end)
+        twice = [("the river", {"type": "MultiLineString", "coordinates": [flat(ground((x, 0), (x + 1100, 0))) for x in (450, 3450)]})]
+        self.assertEqual(shares(ground((0, 0), (6000, 0)), twice), {"the river": 0})  # 3.6 km of it, in two times
+
+    def test_a_hundred_brooks_that_she_crosses_are_not_a_thread(self):
+        line = resample(self.points, 100)
+        brooks = [(f"brook {p['s']}", {**LINE, "coordinates": [(p["x"], p["y"] - 2000), (p["x"], p["y"] + 2000)]}) for p in line[::4]]
+        self.assertIn("0% of the route follows its threads", self.wrong(threads=brooks))
 
     def test_a_landmark_is_at_most_300_metres_away(self):
         (x, y), cases = flat(self.points)[65], {}  # the top of an arch: further and further above it, nothing of the route is closer
@@ -193,35 +213,46 @@ class Straight(unittest.TestCase):
         for aside, refused in ((29.7, True), (30.3, False)):  # in the middle of 2,050 m, the first stretch over 2 km
             self.assertEqual(self.longest(arc(2050 ** 2 / 8 / aside, 6000)) > 2000, refused, aside)
 
+    def refused(self, points, *threads):
+        """Whether the route is too straight, along these threads: a name and its points."""
+        shapes = [(name, {**LINE, "coordinates": flat(ground(*thread))}) for name, thread in threads]
+        return "straight ahead" in " / ".join(control("west-east", points, NODES, shapes, [], [])[1])
+
     def test_2_km_long(self):
         for length, refused in ((1998, False), (2002, True)):
-            self.assertEqual(self.refused(ground((0, 0), (length, 0)), {}), refused, length)
+            self.assertEqual(self.refused(ground((0, 0), (length, 0))), refused, length)
 
-    def refused(self, points, index):
-        return "straight ahead" in " / ".join(drawn("west-east", points, NODES, index)[2])
+    def test_it_is_measured_every_50_metres(self):
+        for width, refused in ((2000, True), (1980, False)):  # between two corners: what 100 m would miss, and what 25 m would find
+            self.assertEqual(self.refused(ground((0, 0), (0, 1030), (width, 1030), (width, 0))), refused, width)
 
     def test_beside_a_straight_thread_she_may_go_4_km(self):
-        canal = segments([("the canal", {**LINE, "coordinates": flat(ground((0, 0), (9000, 0)))})])
         for length, aside, refused in ((3000, 0, False), (3000, 97, False), (3000, 103, True), (3000, 150, True), (3995, 0, False), (4005, 0, True), (4100, 0, True)):
-            self.assertEqual(self.refused(ground((0, aside), (length, aside)), canal), refused, (length, aside))
+            self.assertEqual(self.refused(ground((0, aside), (length, aside)), ("the canal", [(0, 0), (9000, 0)])), refused, (length, aside))
 
-    def test_the_thread_goes_from_end_to_end_of_the_straight_flight(self):
-        run, bent, alley = ground((0, 0), (3000, 0)), ground((0, 0), (2700, 0), (2700, 2000)), ground((2700, 50), (3000, 50))
-        threads = [("the canal", {**LINE, "coordinates": flat(bent)}), ("the alley", {**LINE, "coordinates": flat(alley)})]
-        self.assertTrue(self.refused(run, segments(threads[:1])))  # the canal leaves her for the last 300 m
-        self.assertFalse(self.refused(run, segments(threads)))  # the alley takes over
-        banks = [("the canal", {**LINE, "coordinates": flat(ground(*part))}) for part in (((0, 0), (1200, 0)), ((1800, 0), (3000, 0)))]
-        self.assertTrue(self.refused(run, segments(banks)))  # nothing for 600 m in the middle
-        late = [("the canal", {**LINE, "coordinates": flat(ground((140, 0), (3000, 0)))})]
-        self.assertTrue(self.refused(run, segments(late)))  # only the very start is too far
+    def test_one_thread_goes_from_end_to_end_of_the_straight_flight(self):
+        run = ground((0, 0), (3000, 0))
+        for why, threads in {
+            "the canal leaves her for the last 300 m": [[(0, 0), (2700, 0), (2700, 2000)]],
+            "an alley takes over": [[(0, 0), (2700, 0), (2700, 2000)], [(2700, 0), (3000, 0)]],
+            "only the very start is too far": [[(140, 0), (3000, 0)]],
+        }.items():
+            self.assertTrue(self.refused(run, *((f"thread {i}", thread) for i, thread in enumerate(threads))), why)
+        two = {"type": "MultiLineString", "coordinates": [flat(ground(*part)) for part in (((0, 0), (1200, 0)), ((1800, 0), (3000, 0)))]}
+        self.assertIn("straight ahead", " / ".join(control("west-east", run, NODES, [("the canal", two)], [], [])[1]))  # nothing for 600 m in the middle
+
+    def test_the_thread_is_straight_too(self):
+        run = ground((0, 0), (3900, 0))
+        meander = lambda aside, length: [(x, aside * math.cos(2 * math.pi * x / length)) for x in range(0, 3901, 5)]
+        for length in (200, 400, 1300):
+            self.assertTrue(self.refused(run, ("the river", meander(90, length))), length)
+        for aside, refused in ((29, False), (31, True)):
+            self.assertEqual(self.refused(run, ("the canal", [(0, 0), (1950, aside), (3900, 0)])), refused, aside)
+        self.assertFalse(self.refused(run, ("the canal", [(0, -60), (3900, 60)])))  # straight, across her way
+        self.assertTrue(self.refused(run, *((f"brook {x}", [(x, -500), (x, 500)]) for x in range(0, 3901, 190))))
 
     def test_a_long_flight_beside_a_thread_does_not_hide_a_shorter_one_without(self):
-        canal = segments([("the canal", {**LINE, "coordinates": flat(ground((0, 0), (3500, 0)))})])
-        self.assertTrue(self.refused(ground((0, 0), (3500, 0), (3500, 2500)), canal))
-
-    def test_without_the_threads_only_4_km_is_sure(self):
-        for length, refused in ((3995, False), (4005, True)):
-            self.assertEqual(self.refused(ground((0, 0), (length, 0)), None), refused, length)
+        self.assertTrue(self.refused(ground((0, 0), (3500, 0), (3500, 2500)), ("the canal", [(0, 0), (3500, 0)])))
 
     def test_it_is_found_between_two_curves_and_over_a_hairpin(self):
         long, start = longest_straight(resample(ground((0, 0), (0, 1000), (3000, 1000), (3000, 0)), 50))
@@ -309,6 +340,45 @@ class Things(unittest.TestCase):
         self.assertEqual(self.judged([thing("house", "batiment")], route.is_landmark)[2], ["my house: no name, Indifférenciée in batiment does not count as a landmark"])
 
 
+class Folder(Checked):
+    """The check of a whole folder: what the IGN says of every declared thing decides what is measured."""
+
+    def told(self, threads, landmarks, ign):
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home) / "west-east"
+            folder.mkdir()
+            for path, value in {Path(home) / "noeuds.json": NODES, folder / "trace.json": {"points": self.points},
+                                folder / "fils.json": {"threads": threads, "landmarks": landmarks, "towns": []}}.items():
+                path.write_text(json.dumps(value))
+            with patch.object(route, "features", lambda layer, where, name: [ign[where.split("'")[1]]]):
+                return control_folder(folder)
+
+    def river(self, start, end, name):
+        return {"properties": {"toponyme": name}, "geometry": {**LINE, "coordinates": flat(self.points)[start:end]}}
+
+    def test_a_refused_thing_is_told_and_not_measured(self):
+        church = lambda x, y: {"properties": {"nature": "Eglise"}, "geometry": spot(x, y)}
+        ign = {f"church {i}": church(*flat(self.points)[i]) for i in (40, 80, 120)} | {
+            "eure": self.river(0, 61, "l'Eure"), "rails": self.river(0, 161, None), "house": {"properties": {"nature": "Indifférenciée"}, "geometry": spot(0, 0)}}
+        landmarks = [thing(f"church {i}", "batiment") for i in (40, 80, 120)]
+        _, wrong = self.told([thing("eure", "cours_d_eau", kind="watercourse"), thing("rails", "troncon_de_voie_ferree", kind="railway")], [*landmarks, thing("house", "batiment")], ign)
+        self.assertEqual([w.partition("%")[2] or w for w in wrong], ["my rails: no name, troncon_de_voie_ferree in troncon_de_voie_ferree does not count as a railway",
+                         "my house: no name, Indifférenciée in batiment does not count as a landmark", " of the route follows its threads, under 60%: less than 400 m away for 2 km at a stretch"])
+
+    def test_one_river_in_several_objects_is_one_thread(self):
+        pieces = [thing(key, "cours_d_eau", kind="watercourse") for key in ("a", "b")]
+        for why, start, name, one in (("the same river", 4, "la Seine", True), ("another name", 4, "la Marne", False), ("no name", 4, None, False), ("the same name elsewhere", 5, "la Seine", False)):
+            first = "la Seine" if name else None  # 1 km each, beside her for less than 2 km, but not together
+            facts, _ = self.told(pieces, [], {"a": self.river(0, 5, first), "b": self.river(start, 9, name)})
+            self.assertEqual([share > 0 for share in facts["threads"].values()], [one, one], why)
+
+    def test_a_declared_thing_that_cannot_be_read_is_said(self):
+        with patch.object(route, "features", side_effect=urllib.error.URLError("no route to host")), self.assertRaises(SystemExit) as stop:
+            route.declared(thing("eure", "cours_d_eau"))
+        for word in ("my eure", "cours_d_eau", "eure", "fabrique/bruts", "network"):
+            self.assertIn(word, str(stop.exception))
+
+
 class Building(unittest.TestCase):
     """make.py builds nothing of a route whose drawing does not pass."""
 
@@ -351,7 +421,8 @@ class Published(unittest.TestCase):
         nodes, folders = json.loads((LINES / "noeuds.json").read_text()), [path.parent for path in LINES.glob("*/fils.json")]
         self.assertTrue(folders)
         for folder in folders:
-            line, _, wrong = drawn(folder.name, json.loads((folder / "trace.json").read_text())["points"], nodes)
+            allowed = lambda stretch: any(start <= stretch[0]["s"] and stretch[-1]["s"] <= end for start, end, _ in ALLOWED.get(folder.name, []))
+            line, _, wrong = drawn(folder.name, json.loads((folder / "trace.json").read_text())["points"], nodes, allowed)
             self.assertEqual(wrong, [], folder.name)
             told, built = json.loads((folder / "fils.json").read_text()), json.loads((folder / "ligne.json").read_text())
             self.assertEqual([[p[k] for k in ("s", "x", "y")] for p in built["points"]], [[p[k] for k in ("s", "x", "y")] for p in line], "ligne.json is not built from trace.json")
@@ -360,7 +431,7 @@ class Published(unittest.TestCase):
 
     def test_a_line_older_than_the_network_is_excused_with_a_reason(self):
         self.assertEqual({path.parent.name for path in LINES.glob("*/trace.json")} - {path.parent.name for path in LINES.glob("*/fils.json")}, set(route.OLDER))
-        self.assertTrue(all(route.OLDER.values()))
+        self.assertEqual([name for name, reason in route.OLDER.items() if reason], ["lyon-valensole"])  # closed: a route of the network has no excuse
 
 
 if __name__ == "__main__":
