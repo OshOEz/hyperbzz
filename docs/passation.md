@@ -494,16 +494,23 @@ Des routes vont relier les grandes villes à Valensole, fabriquées une à une s
 est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
 
 **La deuxième est Paris → Sens** : 156,5 km par la Seine, Vaux-le-Vicomte, Fontainebleau, le Loing et l'Yonne
-([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle ; sa ligne, ses 511 carreaux (8 sont
-aussi ceux de `chartres-paris`) et 92 de ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
+([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle ; sa ligne, ses 511 carreaux (503 faits pour
+elle, 8 sont ceux de `chartres-paris`) et ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
 
-- **Un carré lointain manque, `704_6800`**, celui de Montereau à Sens : le relief de l'IGN y a des trous, et le contrôle de la fabrique refuse
-  le carré. D'autres carrés ont les mêmes trous sans être refusés : 12 sont publiés avec de faux creux. La règle est à décider ; l'état et le
-  relevé sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ». Tant qu'il manque, `make.py carreaux paris-sens`
-  le refabrique et s'arrête sur ce refus.
+- **Le relief lointain avait des trous** : là où l'IGN n'a pas de donnée, le service rend une altitude très basse, et la fabrique en faisait de
+  faux creux, ou la mer. Règle décidée le 2026-12-27 : au lointain, un point sous -10 m est un point manquant, lu entre ses voisins connus ;
+  sans voisin, il est à 0 m, comme la pleine mer. Neuf carrés sont refaits, dont quatre de `chartres-paris` : le détail est dans
+  [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ». **La règle efface un vrai étang sous le niveau de la mer**, près de
+  Fos, dans le carré `848_6256` de `lyon-valensole` : ce carré n'est pas refait, et la règle reste à ajuster avant de l'être.
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
-  pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont.
-- **Elle dépasse le budget plus que Chartres**, calcul tous les 100 m, pour 450 000 triangles et 150 appels de dessin :
+  pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
+  contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau
+  `696_6808` (km 119,5 à 120,1) : aucun arbre n'y est connu.
+- **Vu aux six images du moteur** (km 0,5, 26, 62, 84,5, 118,5 et 147, sur ordinateur, aucune erreur de console) : aucun trou ni marche du sol.
+  Vaux-le-Vicomte (km 62) est dessiné comme des immeubles ordinaires, et l'abeille y vole dans les cimes : un houppier remplit le bas de l'image.
+  Au Grand Canal (km 84,5), un arbre passe entre elle et la caméra. Les arcades de l'aqueduc de la Vanne (km 147) ne sont pas dessinées.
+- **Elle dépasse le budget plus que Chartres**, calcul tous les 100 m, pour 450 000 triangles et 150 appels de dessin. Comme à Chartres, le
+  dépassement revient à l'allègement des villes (`feat/villes`) :
 
   | Vue | Pire | Vues au-dessus, sur 1 565 |
   |---|---|---|
@@ -513,7 +520,8 @@ aussi ceux de `chartres-paris`) et 92 de ses 93 carrés lointains sont faits. `?
   | Téléphone droit, appels | 142 au km 30,8 | 0 |
 
   Les vues au-dessus sont surtout de Paris à Melun (km 0 à 60 : 298 des 387), puis de Moret à La Grande-Paroisse (km 100 à 110) et à Sens. Le
-  carreau le plus lourd, tout au plus fin, est `682_6818` : 1 920 212 triangles. Calcul fait sans le carré lointain qui manque.
+  carreau le plus lourd, tout au plus fin, est `682_6818` : 1 920 212 triangles. Calcul fait avant le carré lointain `704_6800`, et sans la reprise du tronc : à refaire après le lot « villes ».
+  Dans le moteur, l'image du km 0,5 compte 711 151 triangles et 172 appels ; les cinq autres lieux sont sous le budget.
 - Au nœud de Paris, `chartres-paris` arrive à 72,2 m et cette route part à 58,9 m : une marche de 13 m si l'on enchaîne les deux.
 
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.

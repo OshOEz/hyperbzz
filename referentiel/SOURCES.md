@@ -90,16 +90,16 @@ cathédrale et la place de la République (BD TOPO).
 - **MNH LiDAR HD** : les 2025-01-21 et 2025-06-06. **Il manque de Moret à Sens**, du km 99,9 au km 103,9 et du km 105,4 au
   km 156,5 : la hauteur des arbres et des toits y vient du **MNS corrélé**, dans 175 carreaux. Lui-même manque sur 9,7 % du carreau `696_6808`,
   du km 119,5 au km 120,1 : aucun arbre n'y est connu.
-- **Un carré lointain manque, `704_6800`** : 92 sont publiés sur les 93 à moins de 48 km. Le relief de l'IGN n'a pas de donnée en 14 de ses
-  points, et le contrôle de la fabrique le refuse (« relief: impossible height », un point à -84 m). Voir « Les trous du relief lointain », plus bas.
+- **Relief lointain** : les 93 carrés à moins de 48 km sont publiés. Cinq avaient des points sans donnée, lus depuis entre leurs voisins : voir
+  « Les trous du relief lointain », plus bas.
 - **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
 
 ## `carreaux/` et `lointain/`
 
 Données téléchargées les 2026-12-26 et 2026-12-27 par `python3 fabrique/make.py carreaux <ligne>` : tous les carreaux à moins de
 1 km d'une ligne, et les carrés lointains à moins de 48 km. Il y en a 1 028 et 179 pour `lyon-valensole`, 358 et 79 pour
-`chartres-paris`, 511 et 92 pour `paris-sens`. Les deux premières lignes n'ont aucun carreau commun ; `paris-sens` partage 8 carreaux et
-46 carrés lointains avec `chartres-paris`, autour de Paris. En tout : 1 902 carreaux et 304 carrés lointains.
+`chartres-paris`, 511 et 93 pour `paris-sens`. Les deux premières lignes n'ont aucun carreau commun ; `paris-sens` partage 8 carreaux et
+46 carrés lointains avec `chartres-paris`, autour de Paris. En tout : 1 902 carreaux et 305 carrés lointains.
 
 Le plateau, où elle vole librement, fait 5 × 5 carreaux autour du bout de la ligne : 12 existaient, 13 ont été ajoutés le
 2026-12-27 par `python3 fabrique/make.py plateau lyon-valensole` (0,6 Mo). Aucun trou de LiDAR dans les 25. Pour ces 13 :
@@ -124,11 +124,22 @@ Le long de `paris-sens`, de même. RGE ALTI du lointain seul : 60, le 2019-07-22
 2020-02-24 ; 92, le 2020-07-30 ; 02, le 2020-09-04 ; 28, le 2021-01-13 ; 10, le 2021-11-04 ; 27, le 2022-12-21 ; 45, le 2023-01-03.
 
 **Les trous du relief lointain.** Là où le relief de l'IGN n'a pas de donnée (une fissure entre deux levés), le service rend, au pas de 250 m,
-une altitude très basse, ou un mélange de ce vide et du sol voisin. `fabrique/far.py` met à 0 m ce qui est sous -100 m, règle écrite pour la mer,
-et garde le reste : il en sort de faux creux dans la plaine, que le contrôle n'arrête qu'en dessous de -50 m. Relevé le 2026-12-27, par une lecture
-de tous les carrés : 12 carrés publiés ont un point au moins à 0 m ou en dessous dans un sol à plus de 20 m, dont 4 faits pour `paris-sens`
-(`672_6768`, `672_6800`, `688_6800`, `704_6736`) et 8 plus anciens (`528_6800`, `688_6816`, `688_6864`, `688_6880`, `816_6288`, `848_6256`,
-`864_6272`, `880_6240` ; ceux du sud peuvent être de vrais bords de mer ou d'étang, non regardés). Rien n'est corrigé : la règle est à décider.
+une altitude très basse, ou un mélange de ce vide et du sol voisin. Règle décidée le 2026-12-27 (`MISSING`, dans `fabrique/far.py`) : un point
+sous -10 m est un point manquant. Il est lu entre ses voisins connus, comme une fissure du relief proche (`mend`, dans `fabrique/line.py` : deux
+points manquants de suite au plus, un voisin connu de chaque côté) ; sans cela il est à 0 m, ce qui est le cas de la pleine mer.
+
+Neuf carrés ont été refaits ainsi le 2026-12-27. Plus basse altitude avant, puis après : `528_6800`, 0 puis 95 m ; `688_6816`, 0 puis 81 m ;
+`688_6864`, 0 puis 42 m ; `688_6880`, -24 puis 50 m ; `672_6768`, 0 puis 67 m ; `672_6800`, 0 puis 43 m ; `688_6800`, -40 puis -5 m ;
+`704_6736`, 0 puis 12 m ; `704_6800`, -84 puis 42 m. Les quatre premiers sont des carrés de `chartres-paris`.
+
+Deux limites, relevées et laissées telles quelles :
+
+- un point que le service a mélangé au vide sans descendre sous -10 m reste : deux points de `688_6800`, à -5 et -4 m dans une plaine à 90 m, et
+  sans doute quatre de `704_6736`, à 12 et 51 m, 40 m sous leurs voisins ;
+- **la règle efface un vrai creux** : dans `848_6256`, sur `lyon-valensole`, 54 points de 250 m sont à -10 et -11 m dans le RGE ALTI, d'un seul
+  tenant sur 1,75 km par 2,5 km, près de Fos (un étang sous le niveau de la mer, probablement celui de Lavalduc : nom non vérifié dans la BD TOPO).
+  Refait, le carré les mettait à 0 m. **Il n'est pas refait** : le carré publié garde ses -11 m, et `lyon-valensole` n'a pas changé. Tant que la
+  règle est celle-ci, ne pas supprimer ce carré. Les trois autres carrés du sud relevés (`816_6288`, `864_6272`, `880_6240`) sortent identiques.
 
 | Dossier | Contenu | Sources |
 |---|---|---|
@@ -146,7 +157,7 @@ Transformations :
   entière. Il vient de son contour, pas de la photo : les vrais rangs n'ont pas été mesurés ;
 - arbres repérés dans le modèle de hauteur (plus de 3 m) : listés un par un hors des bois et des haies,
   comptés dedans ;
-- en mer, le relief lointain est à 0 m.
+- en mer, le relief lointain est à 0 m ; un point sans donnée parmi les terres est lu entre ses voisins (plus haut).
 
 **Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
 zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
