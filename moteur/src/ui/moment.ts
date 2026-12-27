@@ -25,14 +25,14 @@ export function nextSunrise(line: Line, { now, sunrise, flight }: State): number
   return sunTimes(lon, lat, now + DAY).sunrise;
 }
 
-/** On the table of the terrace: one for each hour of waiting, five at most. */
+/** One for each hour of waiting, five at most. */
 export const emptyCups = (since: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - since) / HOUR)));
 
-/** How she rests, undefined in flight, and the empty cups on her table. */
-export function restOf(state: State): { rest: Rest | undefined; cups: number } {
-  const { now, waitsSince, flight: { phase } } = state;
-  if (phase !== 'resting') return { rest: phase === 'arrived' ? 'arrived' : undefined, cups: 0 };
-  return momentAction(state) === 'wake' ? { rest: 'coffee', cups: emptyCups(waitsSince, now) } : { rest: 'sleep', cups: 0 };
+/** How she rests, undefined in flight. */
+export function restOf(state: State): Rest | undefined {
+  const { phase } = state.flight;
+  if (phase !== 'resting') return phase === 'arrived' ? 'arrived' : undefined;
+  return asleep(state) ? 'sleep' : 'coffee';
 }
 
 /** The phase that a picture shows, from how she rests in it: `restOf` read backwards, for an instant drawn again. */

@@ -1,6 +1,6 @@
 // Where she is between two answers of the server.
 import type { State } from '../../commun/api.ts';
-import type { Flight } from '../../commun/flight.ts';
+import { energyAt, type Flight } from '../../commun/flight.ts';
 import type { Line } from '../../commun/line.ts';
 
 /**
@@ -25,11 +25,7 @@ export function liveS(r: Reading, localNow: number, line: Line): number {
  * without a network, this is all the player gets.
  */
 export function stateAt(state: State, receivedAt: number, localNow: number, line: Line): State {
-  const now = state.now + Math.max(0, localNow - receivedAt) * state.pace, { flight, forecast: { landsAt, landsS, stagesLeft } } = state;
+  const now = state.now + Math.max(0, localNow - receivedAt) * state.pace, { flight, forecast: { landsAt, landsS } } = state;
   if (flight.phase !== 'flying' || now < landsAt) return { ...state, now };
-  const there = landsS >= line.length;
-  return {
-    ...state, now, speed: 0, flight: { ...flight, phase: there ? 'arrived' : 'resting', s: landsS, t: landsAt, landing: there ? null : 'sunset', destination: null, free: false },
-    forecast: { landsAt, landsS, stagesLeft: Math.max(0, stagesLeft - 1) }, // at rest, the stage she would start now is not counted
-  };
+  return { ...state, now, speed: 0, flight: { ...flight, phase: landsS >= line.length ? 'arrived' : 'resting', s: landsS, t: landsAt, destination: null, free: false, energy: energyAt(flight, landsAt, landsS) } };
 }

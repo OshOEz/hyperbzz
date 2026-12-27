@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
-import type { State } from '../../../commun/api.ts';
+import type { State, Stop } from '../../../commun/api.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
-import { waitWords, windRuns } from './bulletin.ts';
+import { innWords, windRuns } from './bulletin.ts';
 
 const from = Date.parse('2026-06-21T07:00Z'), hours = (...along: number[]) => along.map((v, i) => ({ t: from + i * HOUR, along: v }));
 
@@ -15,11 +14,30 @@ test('the hours that push and those that brake, in runs', () => {
   ]);
   assert.deepEqual(windRuns([]), []);
 });
-test('what the wait has cost, since sunrise or since her birth', () => {
-  const now = Date.parse('2026-06-21T09:00Z'), sunrise = now - 5 * HOUR, sunset = Date.parse('2026-06-21T19:34Z');
-  const said = (stage: number, waitsSince: number) => waitWords(fr, 'fr', line, { now, sunrise, sunset, waitsSince, flight: { phase: 'resting', s: 0, t: now, stage } } as State).replaceAll('\u00a0', ' ');
-  assert.equal(said(1, sunrise), 'Le soleil est levé depuis 5 h 00. 125 km de vol perdus.');
-  assert.equal(said(0, sunrise), 'Le soleil est levé depuis 5 h 00. 125 km de vol perdus.');
-  assert.equal(said(0, now - 2 * HOUR), 'Elle attend depuis 2 h 00. 50 km de vol perdus.');
-  assert.equal(said(0, now - 59 * MINUTE), 'Son premier départ. Le soleil se couche à 21 h 34.'); // no reproach for the first hour
+
+const now = Date.parse('2026-06-21T09:00Z');
+const stop = (name: string, facts: Partial<Stop> = {}) => ({ name, inReach: true, readyAt: null, ...facts }) as Stop;
+const state = {
+  now, halt: { id: 'orange', s: 186_000, name: 'Arc-en-Cire', place: 'Orange' }, coffee: false, stops: [stop('Entre-deux-Nectars'), stop('Pollen-les-Melons'), stop('Rive-Bourdonnante'), stop('Château-Propolis', { inReach: false, readyAt: now + 2 * HOUR })],
+  flight: { phase: 'resting', s: 186_000, t: now - 2 * HOUR, stage: 2, energy: 44 },
+} as State;
+test('what the inn says: where she is, her gauge as it climbs, how far it goes', () => {
+  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : Arc-en-Cire, Orange.', gauge: 'Énergie 64. Pleine dans 3 h 36.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à Rive-Bourdonnante.' });
+  assert.equal(innWords(fr, { ...state, halt: null }).where, 'Auberge de fortune, au bord de la ligne.');
+  assert.equal(innWords(fr, { ...state, coffee: true }).coffee, 'Le café du matin est offert : 10 points de plus au départ.');
+});
+test('the gauge never promises a point she has not, nor an hour too soon', () => {
+  const gauge = (later: number) => innWords(fr, { ...state, now: now + later }).gauge;
+  assert.equal(gauge(-MINUTE), 'Énergie 63. Pleine dans 3 h 37.');
+  assert.equal(gauge(1), 'Énergie 64. Pleine dans 3 h 36.'); // a millisecond less than 3 h 36
+  assert.equal(gauge(216 * MINUTE - 1), 'Énergie 99. Pleine dans 1 min.');
+  for (const later of [216 * MINUTE, 40 * HOUR]) assert.equal(gauge(later), 'Énergie 100. La jauge est pleine.');
+});
+test('one halt in reach, none, or none that is known', () => {
+  const reach = (stops: Stop[], later = 0) => innWords(fr, { ...state, now: now + later, stops }).reach, far = [stop('Entre-deux-Nectars', { inReach: false, readyAt: now + 72 * MINUTE }), stop('Pollen-les-Melons', { inReach: false, readyAt: now + 5 * HOUR })];
+  assert.equal(reach([stop('Entre-deux-Nectars'), far[1]]), 'À portée : une halte, Entre-deux-Nectars.');
+  assert.equal(reach(far), 'Aucune halte à portée. Entre-deux-Nectars dans 1 h 12 de repos.');
+  assert.equal(reach(far, 72 * MINUTE - 1), 'Aucune halte à portée. Entre-deux-Nectars dans 1 min de repos.');
+  assert.equal(reach(far, 72 * MINUTE), 'À portée : une halte, Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
+  assert.equal(reach([]), ''); // landed without the server
 });

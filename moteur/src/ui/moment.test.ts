@@ -45,14 +45,9 @@ test('the hour of the next sunrise, before and after midnight', () => {
 test('an empty cup for each hour of waiting, five at most', () => {
   assert.deepEqual([-HOUR, 0, 59 * MINUTE, 60 * MINUTE, 119 * MINUTE, 5 * HOUR, 9 * HOUR].map(late => emptyCups(sunrise, sunrise + late)), [0, 0, 0, 1, 1, 5, 5]);
 });
-test('how she rests, and the cups on her table: the first morning is a morning like the others', () => {
+test('how she rests: with a coffee by day, the first one too, asleep by night', () => {
   const born = { stage: 0, wokenAt: null, landing: null }, elevenish = sunrise + 5 * HOUR + 5 * MINUTE;
-  assert.deepEqual(restOf(at(elevenish, born)), { rest: 'coffee', cups: 5 }); // born in the night
-  assert.deepEqual(restOf({ ...at(elevenish, born), waitsSince: elevenish - 2 * HOUR }), { rest: 'coffee', cups: 2 }); // born in daylight, two hours ago
-  assert.deepEqual(restOf({ ...at(elevenish, born), waitsSince: elevenish - 5 * MINUTE }), { rest: 'coffee', cups: 0 });
-  assert.deepEqual(restOf(at(sunset + HOUR, born)), { rest: 'sleep', cups: 0 });
-  assert.deepEqual(restOf(at(elevenish)), { rest: 'coffee', cups: 5 });
-  assert.deepEqual(restOf(at(elevenish, { phase: 'flying' })), { rest: undefined, cups: 0 });
-  assert.deepEqual(restOf(at(elevenish, { phase: 'arrived' })), { rest: 'arrived', cups: 0 });
-  for (const phase of ['resting', 'flying', 'arrived'] as const) assert.equal(phaseOf(restOf(at(elevenish, { phase })).rest), phase);
+  for (const flight of [born, {}]) assert.deepEqual([elevenish, sunset + HOUR].map(now => restOf(at(now, flight))), ['coffee', 'sleep']);
+  assert.deepEqual([restOf(at(elevenish, { phase: 'flying' })), restOf(at(elevenish, { phase: 'arrived' }))], [undefined, 'arrived']);
+  for (const phase of ['resting', 'flying', 'arrived'] as const) assert.equal(phaseOf(restOf(at(elevenish, { phase }))), phase);
 });

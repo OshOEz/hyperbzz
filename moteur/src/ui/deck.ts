@@ -1,4 +1,6 @@
 // The flight deck: six values read without touching, drawn as a travel map (rules, sections 6.1 and 6.7).
+import { GAUGE, PER_KM, REST_PER_HOUR } from '../../../commun/dosage.ts';
+import { energyAt } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { communeAt, pointAt, type Line, type Place } from '../../../commun/line.ts';
 import type { Weather } from '../../../commun/weather.ts';
@@ -25,8 +27,8 @@ const SUN = '<path class="honey" d="M7 21a8 8 0 0 1 16 0Z" /><path d="M2 21H28M7
 const icon = (name: string, drawing = '') => `<svg class="icon ${name}" viewBox="0 0 30 30" aria-hidden="true">${drawing}</svg>`;
 const value = (name: string, inside: string) => `<button type="button" class="value ${name}" data-why="${name}">${inside}</button>`;
 
-/** `weather`: where she is. `stagesLeft`: as `forecast` gives it, so for a resting bee the stages after the one she would start now. */
-export type Outlook = { weather: Weather; stagesLeft: number };
+/** `weather`: where she is. `halt`: the name of the village where she rests or where she flies to, null when there is none. */
+export type Outlook = { weather: Weather; halt: string | null };
 
 /** What the deck writes of the commune she is over, counted from the edge where she enters it. The map has the same title. */
 export function placeWords(texts: Texts, lang: Language, places: Place[], s: number): Record<'over' | 'commune' | 'department', string> {
@@ -34,16 +36,20 @@ export function placeWords(texts: Texts, lang: Language, places: Place[], s: num
   return { over: t(texts, above.key), commune: above.name, department: t(texts, 'deck.department', { name: t(texts, `department.${department}`) }) };
 }
 
-/** What the deck writes of her journey: her speed, taken apart, what is left in kilometres and in stages, and the sun. */
-export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, stagesLeft: number, localNow: number): Record<'sum' | 'total' | 'left' | 'stages' | 'sun', string> {
+/** Her gauge at this very instant. */
+const gaugeOf = (reading: Reading, line: Line, localNow: number): number => energyAt(reading.flight, serverTime(reading, localNow), liveS(reading, localNow, line));
+
+/** What the deck writes of her journey: her speed, taken apart, what is left in kilometres, her halt, the sun, and her gauge. */
+export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, halt: string | null, localNow: number): Record<'sum' | 'total' | 'left' | 'halt' | 'sun' | 'energy', string> {
   const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
-  const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0'), stages = stagesLeft + (flight.phase === 'resting' ? 1 : 0);
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0');
   return {
     sum: flying ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
     total: say('deck.speed', { speed: flying ? total : 0 }),
     left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
-    stages: there ? say('deck.there') : stages === 0 ? say('deck.today') : stages === 1 ? say('deck.stage') : say('deck.stages', { count: stages }),
-    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(stagesLeft ? 'deck.lands' : 'deck.arrives', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
+    halt: there ? say('deck.there') : halt !== null ? say(flying ? 'deck.bound' : 'deck.inn', { name: halt }) : flying ? '' : say('deck.camp'),
+    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(flight.destination === line.length ? 'deck.arrives' : 'deck.lands', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
+    energy: say('deck.energy', { energy: Math.floor(gaugeOf(reading, line, localNow)) }), // never a point she has not
   };
 }
 
@@ -53,7 +59,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   const band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
-  sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="stages"></span></span>`)}
+  sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="halt"></span></span>`)}
     ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', SUN)}<b class="sun-now"></b>`)}
     ${value('energy', '<b class="energy-now"></b><i class="gauge"><i></i></i>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
   document.body.append(band, sheet);
@@ -62,21 +68,21 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   const draw = (selector: string, name: string) => { const node = find(selector); return (drawn: string) => { if (node.getAttribute(name) !== drawn) node.setAttribute(name, drawn); }; };
 
   const why = createSheet(texts), reason = why.body.appendChild(document.createElement('p'));
-  for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { reason.textContent = say(`why.${button.dataset.why}`); why.open(); };
+  for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { reason.textContent = say(`why.${button.dataset.why}`, { perKm: PER_KM, perHour: REST_PER_HOUR }); why.open(); };
   write('.marker text')(say('deck.marker'));
 
   const points = [...band.querySelectorAll('.card text')];
   ['deck.north', 'deck.east', 'deck.south', 'deck.west'].forEach((key, i) => { points[i].textContent = say(key); });
-  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setStages, setSky, setSun, setEnergy, setWest, setEast] =
-    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.stages', '.sky-now', '.sun-now', '.energy-now', '.west span', '.east span'].map(write);
+  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setHalt, setSky, setSun, setEnergy, setWest, setEast] =
+    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.halt', '.sky-now', '.sun-now', '.energy-now', '.west span', '.east span'].map(write);
   const turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility'), spent = find<HTMLElement>('.gauge i').style;
   let icons = '', turned = NaN;
 
   return {
     band, sheet: why,
-    show(reading, { weather, stagesLeft }, localNow) {
-      const { flight } = reading, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
-      const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, stagesLeft, localNow);
+    show(reading, { weather, halt }, localNow) {
+      const s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
+      const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
       setOver(where.over); setCommune(where.commune); setDepartment(where.department);
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
 
@@ -91,13 +97,13 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       }
       turnWind(`rotate(${Math.round(weather.windFrom + 180 - heading)})`); hideWind(side === 'none' ? 'hidden' : 'visible');
 
-      setMarker(words.left); setLeft(say('deck.left', { km: words.left })); setStages(words.stages);
+      setMarker(words.left); setLeft(say('deck.left', { km: words.left })); setHalt(words.halt);
 
       const sky = skyOf(weather.code);
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
       setSun(words.sun);
-      setEnergy(say('deck.energy', { energy: whole(flight.energy) })); spent.width = `${100 - flight.energy}%`; // the attribute would break the content security policy
+      setEnergy(words.energy); spent.width = `${(1 - gaugeOf(reading, line, localNow) / GAUGE) * 100}%`; // the attribute would break the content security policy
     },
   };
 }

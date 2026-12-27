@@ -15,7 +15,7 @@ type Box = [x: number, y: number, z: number, width: number, height: number, dept
 const FLOOR = -1.25, SEAT = -0.78; // metres from her path: what she sits on is where her poses put the ground
 const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236', WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
 const LEFT = -1.95, RIGHT = 1.65, AHEAD = -3.3, BACK = 1.5; // the edges of the floor
-const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 }, CUPS = 5;
+const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
 
 function* boards(): Generator<Box> {
   const planks = 16, step = (BACK - AHEAD) / planks;
@@ -43,14 +43,14 @@ function* boards(): Generator<Box> {
   yield [TABLE.x, (FLOOR + TABLE.y) / 2 - 0.03, TABLE.z, 0.09, TABLE.y - FLOOR - 0.05, 0.09, DARK];
 }
 
-/** A cup with its handle, full or empty. Its bottom is at the origin. */
-function cupShape(full: boolean): BufferGeometry {
+/** A full cup with its handle. Its bottom is at the origin. */
+function cupShape(): BufferGeometry {
   const paint = (geometry: BufferGeometry, colour: string) => {
     const { r, g, b } = new Color(colour), { count } = geometry.attributes.position;
     return geometry.setAttribute('color', new InstancedBufferAttribute(Float32Array.from({ length: count * 3 }, (_, i) => [r, g, b][i % 3]), 3)).toNonIndexed();
   };
   const side = new CylinderGeometry(0.095, 0.07, 0.13, 12, 1, true).translate(0, 0.065, 0), disc = (height: number, radius: number) => new CircleGeometry(radius, 12).rotateX(-Math.PI / 2).translate(0, height, 0);
-  return mergeGeometries([paint(side, '#fff6e2'), paint(new TorusGeometry(0.04, 0.012, 5, 8).translate(0.115, 0.07, 0), '#fff6e2'), paint(disc(0.004, 0.07), '#fff6e2'), paint(full ? disc(0.11, 0.09) : disc(0.012, 0.055), '#5a3620')]);
+  return mergeGeometries([paint(side, '#fff6e2'), paint(new TorusGeometry(0.04, 0.012, 5, 8).translate(0.115, 0.07, 0), '#fff6e2'), paint(disc(0.004, 0.07), '#fff6e2'), paint(disc(0.11, 0.09), '#5a3620')]);
 }
 
 const WISPS = 14; // of steam
@@ -68,12 +68,10 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   pane.colorNode = mix(color('#ffd76a'), color('#9fb6d6').mul(U.light), smoothstep(0.35, 0.7, U.light));
   const window = new Mesh(mergeGeometries([-2.37, -1.83].flatMap(z => [1.19, 1.71].map(y => new BoxGeometry(0.02, 0.46, 0.48).translate(LEFT + 0.1, FLOOR + y, z)))), pane);
 
-  const empties = new InstancedMesh(cupShape(false), china, CUPS);
-  [[-0.17, 0.16], [0.03, 0.2], [0.18, 0.05], [-0.02, 0], [0.17, -0.18]].forEach(([x, z], i) => empties.setMatrixAt(i, at.makeRotationY(i * 1.9).setPosition(TABLE.x + x, TABLE.y, TABLE.z + z)));
-  for (const mesh of [boxes, window, empties]) { mesh.castShadow = mesh !== window; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh); }
+  for (const mesh of [boxes, window]) { mesh.castShadow = mesh !== window; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh); }
 
   /** The cup she holds. The bee carries it, and shows it when she drinks. */
-  const cup = new Mesh(cupShape(true).rotateY(Math.PI), china); // the handle on the side of her hand, clear of her face
+  const cup = new Mesh(cupShape().rotateY(Math.PI), china); // the handle on the side of her hand, clear of her face
   cup.castShadow = true; cup.frustumCulled = false;
 
   // Steam: a particle system without any work for the processor. Each wisp rises from the cup, spreads and fades, then starts again.
@@ -91,7 +89,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   return {
     group, cup, steam,
     /** After the bee: the steam follows her cup. The terrace stays where it is when she leaves, until the view has gone past it; a cut (`dt` 0) takes it away. */
-    show(pose: Pose, rest: Rest | undefined, cups: number, dt: number): void {
+    show(pose: Pose, rest: Rest | undefined, dt: number): void {
       if (rest === 'coffee' || rest === 'sleep') Object.assign(place, { x: pose.x, y: pose.y, z: pose.z, yaw: yawOf(pose) });
       else if (!dt || !(Math.hypot(pose.x - place.x, pose.y - place.y) < 60)) place.x = NaN;
       group.visible = !Number.isNaN(place.x);
@@ -99,12 +97,11 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
       if (!group.visible) return;
       group.position.set(place.x - origin.x, place.z, origin.y - place.y);
       group.rotation.y = place.yaw;
-      if (rest) { empties.count = cups; empties.visible = cups > 0; }
       if (steam.visible) cup.localToWorld(mouth.value.set(0, 0.12, 0));
     },
     dispose(): void {
-      for (const mesh of [boxes, window, empties, cup]) mesh.geometry.dispose();
-      boxes.dispose(); empties.dispose(); steam.geometry.dispose();
+      for (const mesh of [boxes, window, cup]) mesh.geometry.dispose();
+      boxes.dispose(); steam.geometry.dispose();
       for (const material of [wood, china, pane, vapour]) material.dispose();
     },
   };

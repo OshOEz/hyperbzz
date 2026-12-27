@@ -22,8 +22,10 @@ test('a replay starts on what she noted, and goes on for thirty seconds as she d
 test('after thirty seconds she hovers there, in air that still moves', () => {
   assert.deepEqual(replayAt(line, sample, false, 100), { s: 120_300, t: T + 30_000, air: T + 100_000, weather: sample.weather, speed: 0 });
 });
-test('the end of a flight is replayed at rest: asleep, or arrived at the end of the line, which she never flies past', () => {
-  assert.deepEqual(replayAt(line, sample, true, 5), { s: 120_000, t: T + 5_000, weather: sample.weather, rest: 'sleep' });
+test('the end of a flight is drawn again at rest: with a coffee by day, asleep by night, or arrived at the end of the line, which she never flies past', () => {
+  assert.deepEqual(replayAt(line, sample, true, 5), { s: 120_000, t: T + 5_000, weather: sample.weather, rest: 'coffee' });
+  const dusk = Date.parse('2026-06-21T19:30Z'), rest = (t: number, seconds = 5) => replayAt(line, { ...sample, t }, true, seconds).rest; // the sun sets there at 19:33
+  assert.deepEqual([rest(dusk), rest(dusk + 10 * 60_000), rest(dusk, 3600)], ['coffee', 'sleep', 'coffee']); // as she landed, however long the player looks
   assert.equal(replayAt(line, { ...sample, s: line.length }, true, 5).rest, 'arrived');
   assert.equal(replayAt(line, { ...sample, s: line.length - 20 }, false, 5).s, line.length);
 });

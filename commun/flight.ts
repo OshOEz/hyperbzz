@@ -23,7 +23,7 @@ export type WeatherLookup = (cell: string, t: number) => Weather;
 
 const SAMPLE = 5 * MINUTE;
 
-function isDay(line: Line, s: number, t: number): boolean {
+export function isDay(line: Line, s: number, t: number): boolean {
   const { lon, lat } = pointAt(line, s);
   return sunAt(lon, lat, t).elevation >= HORIZON;
 }

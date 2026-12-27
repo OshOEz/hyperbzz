@@ -12,8 +12,8 @@ const BEE = 'M0-12L9 10L0 5L-9 10Z', NORTH = 'M0-17L7-2H-7Z';
 const FADE = [[80_000, 0.3], [60_000, 0.4], [40_000, 1]] as const; // metres across, and how much shows: the relief is known 48 km around the line, and ends in squares
 let nth = 0; // a mask is found by its name
 
-/** What is said of the time to come: as `State.forecast` gives it. Null when the map shows an instant drawn again. */
-export type Ahead = { stagesLeft: number; landsS: number } | null;
+/** What is said of the time to come: the name of her halt, as `Outlook` has it, and where she lands. Null when the map shows an instant drawn again. */
+export type Ahead = { halt: string | null; landsS: number } | null;
 /** `relief`: the contour lines, as fabrique/far.py writes them. `log`: the logbook, for where she has slept. */
 type Sources = { relief(): Promise<number[][]>; log(): Promise<LogLine[] | string> };
 
@@ -80,20 +80,20 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   const small = picture(button, 12), head = add('div', 'head'), above = add('p', 'over', head), commune = add('p', 'commune', head), next = add('p', 'next', head), big = picture(dialog, 16), foot = add('div', 'foot');
   const rest = add('div', 'rest', foot);
   rest.innerHTML = MARKER;
-  const left = add('p', 'left', rest), stages = add('p', 'stages', rest), sun = add('p', 'sun', foot), row = add('div', 'row', foot), turn = add('button', 'turn', row), close = add('button', 'close', row);
+  const left = add('p', 'left', rest), halt = add('p', 'halt', rest), sun = add('p', 'sun', foot), row = add('div', 'row', foot), turn = add('button', 'turn', row), close = add('button', 'close', row);
   const [over, figure] = rest.querySelectorAll('.marker text');
   over.textContent = say('deck.marker'); close.textContent = say('buttons.close');
 
   const draw = () => {
     if (!told) return;
     if (!dialog.open) return small('near');
-    const [reading, ahead, localNow] = told, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), words = journeyWords(texts, lang, line, reading, ahead?.stagesLeft ?? 0, localNow);
+    const [reading, ahead, localNow] = told, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), words = journeyWords(texts, lang, line, reading, ahead?.halt ?? null, localNow);
     const write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
     const km = town && town.metres / 1000;
     write(above, where.over); write(commune, where.commune);
     write(next, km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, words.left); write(left, say('deck.left', { km: words.left }));
-    write(stages, ahead || reading.flight.phase === 'arrived' ? words.stages : ''); write(sun, ahead ? words.sun : '');
+    write(halt, ahead || reading.flight.phase === 'arrived' ? words.halt : ''); write(sun, ahead ? words.sun : '');
     write(turn, say(whole ? 'map.follow' : 'map.whole'));
     big(whole ? 'whole' : 'follow'); // last: the words have changed the room it has
   };

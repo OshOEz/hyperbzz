@@ -57,7 +57,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
   const buttons = createButtons(texts, createCredits(texts), openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, net, () => { const { state } = net; return state && momentAction(state) === 'sleep' ? hour(nextSunrise(line, state)) : null; });
-  const bulletin = createBulletin(texts, lang, line, async () => {
+  const bulletin = createBulletin(texts, lang, async () => {
     const secret = await net.secret();
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
@@ -151,21 +151,21 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
           moment.show('', false);
           return { s: 0, t: localNow, weather: CALM, rest: sleepsUntil() ? 'sleep' : 'coffee' };
         }
-        const { flight, weather, speed, forecast, outfit } = state, air = state.pace === 1 ? undefined : localNow; // in a trial the clouds would race
+        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, air = state.pace === 1 ? undefined : localNow; // in a trial the clouds would race
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
         if (flown) return Object.assign(flown, { outfit });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
-        deck.show(reading, { weather, stagesLeft: forecast.stagesLeft }, localNow);
+        deck.show(reading, { weather, halt }, localNow);
         if (action === 'wake') bulletin.show(state);
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
         const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : null;
         moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {})), busy);
         const past = replay.next(seconds), drawn: Moment = past ?? {
-          s, t: state.now, weather, speed, air, ...restOf(state),
+          s, t: state.now, weather, speed, air, rest: restOf(state),
           cut: replay.back() || free.back(), waiting: glimmer ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow); // where that was, and nothing of what came next
-        else if (action && buttons.view !== 'tunnel') map.show(reading, forecast, localNow);
+        else if (action && buttons.view !== 'tunnel') map.show(reading, { halt, landsS: forecast.landsS }, localNow);
         return Object.assign(drawn, { outfit, dressing: trunk.on }); // in a replay too: what she wears is not kept (choix de l'agent)
       },
     },

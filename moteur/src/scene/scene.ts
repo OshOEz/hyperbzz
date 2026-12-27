@@ -35,7 +35,7 @@ import { createTunnel } from './tunnel.ts';
  * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; cups?: number; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
 /** The same, off the line: her pose is given, and there is neither tube nor terrace, nor anything by a road. `hovers`: she is nearly still. */
 export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
@@ -252,7 +252,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   /** Puts her, the view, the sun and the air where they are at one moment. */
   function set(moment: Moment | FreeMoment, dt: number, looks = false): Pose {
-    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, cups = 0, dressing, waiting } = free ? {} as Partial<Moment> : moment;
+    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting } = free ? {} as Partial<Moment> : moment;
     const s = free ? line.length : moment.s, pose = free ? moment.pose : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
@@ -269,7 +269,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
-    terrace.show(pose, rest, cups, dt);
+    terrace.show(pose, rest, dt);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
@@ -291,7 +291,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   // nobody sees compiles them.
   const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
   warm.group.add(swatch);
-  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', cups: 1 }, 0);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee' }, 0);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);

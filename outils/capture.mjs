@@ -6,6 +6,7 @@
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
+//   npm run build && node outils/capture.mjs --parcours auberge
 //   npm run build && node outils/capture.mjs --parcours plateau
 //   npm run build && node outils/capture.mjs --rendu paires
 //   npm run build && node outils/capture.mjs --parcours vue
@@ -32,6 +33,7 @@
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and the card by night, then at an inn of fortune with the coffee of the morning, then on a desktop.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
@@ -48,7 +50,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue', 'carte', 'reglages'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -519,7 +521,7 @@ if (options.page === 'rangee') {
     await page.evaluate(() => document.querySelector('dialog[open] ol + button').click()); // the sheet, over the logbook
     await page.waitForFunction(() => document.querySelectorAll('dialog[open]').length === 2, null, { polling: 100, timeout: 30_000 });
     const again = settled();
-    await page.evaluate((nth) => document.querySelectorAll('dialog[open] .entry')[nth].click(), await page.evaluate((words) => [...document.querySelectorAll('dialog[open] .entry')].findIndex((row) => row.textContent.includes(words)), peak.slot === 'peak' ? 'Une pointe' : 'Le point le plus haut'));
+    await page.evaluate((nth) => [...document.querySelectorAll('dialog[open]')].at(-1).querySelectorAll('.entry')[nth].click(), moments.indexOf(peak)); // the sheet has a row for each moment, in the same order
     await again;
     const replayed = await landscape();
     const [mean, far] = await apart(live, replayed);
@@ -547,6 +549,31 @@ if (options.page === 'rangee') {
     await click('#replay button');
     await focusOn('vision'); // over the landscape the logbook has no button
     await checkShaders(page, 'soir');
+  } else if (options.parcours === 'auberge') {
+    const { store, clock } = game, started = clock.t;
+    const arrives = async (pseudo) => { await birth(pseudo); await page.waitForSelector('.number'); await click('.birth .go:last-of-type'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 }); };
+    const seated = async () => { await page.waitForTimeout(6000); await ready(page); };
+    /** Two hours after she landed at `s` metres with 44 points. `left`: hours since she took off; the day before, the coffee is offered. */
+    const rests = async (hive, s, left) => {
+      clock.t = started;
+      const { id, flight } = await store.bee(hive);
+      await store.save(id, { flight: { ...flight, s, t: started - 2 * HOUR, stage: 2, wokenAt: started - left * HOUR, energy: 44 }, samples: [], events: [] });
+      await goTo(started); await seated();
+    };
+    await arrives('Miellette');
+    await rests(1, 186_000, 5);
+    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire, Orange\\.[^]*Énergie 64\\. Pleine dans 3 h 36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
+    await goTo(started + 8 * HOUR); await seated(); // 23 h in France
+    await picture('telephone-nuit', 'deck', 'À l’auberge : Arc-en-Cire[^]*Énergie 100');
+    await rests(1, 190_000, 26);
+    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Le café du matin est offert[^]*À portée : ');
+    await checkShaders(page, 'auberge, telephone');
+    await page.context().close();
+    page = await open('bureau');
+    await arrives('Butineuse');
+    await rests(2, 186_000, 5);
+    await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire, Orange\\.[^]*Énergie 64');
+    await checkShaders(page, 'auberge, bureau');
   } else if (options.parcours === 'vue') {
     const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
     /** Where the way back is. Null when it is not shown. */
@@ -914,7 +941,7 @@ if (options.page === 'rangee') {
   await click('#moment button'); await click('#moment button'); // two touches, one take-off
   await picture('vol', 'deck', '(30|29|28)\\d km\\.');
   await picture('coucher', 'deck', 'La Feuille d’étape', 8000); // she settles down to sleep
-  await picture('matin', 'waiting', 'levé depuis [2-9] h');
+  await picture('matin', 'waiting', 'Bulletin de vol[^]*Énergie \\d');
   await click('#moment button');
   await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
   await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
@@ -927,7 +954,7 @@ if (options.page === 'rangee') {
   await birth('Butineuse');
   await page.waitForFunction(() => /ta seule clé/.test(document.body.innerText) && /Elle dort. Le soleil se lève à/.test(document.body.innerText), null, { polling: 100, timeout: 60_000 }).catch(() => report('born at night: the hour of the sunrise never came'));
   await click('.birth .go:last-of-type');
-  await picture('premier-matin', 'waiting', 'levé depuis 5 h');
+  await picture('premier-matin', 'waiting', 'Le café du matin est offert');
   }
 } else if (options.page === 'demo' && options.vue) {
   const page = await open('telephone');

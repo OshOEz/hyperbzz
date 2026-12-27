@@ -115,7 +115,7 @@ export function createDemo(texts: Texts, line: Line, places: Place[]): Director 
     const { flight } = day, { lon, lat, heading } = pointAt(line, flight.s), weather = day.weather(cellOf(lon, lat), flight.phase === 'flying' ? flight.t : now);
     const reading: Reading = { serverNow: now, receivedAt: now, flight, speed: flight.phase === 'flying' ? groundSpeed(weather, heading) : 0, landsAt: ahead.landsAt };
     const s = liveS(reading, now, line);
-    deck.show(reading, { weather, stagesLeft: ahead.stagesLeft }, now);
+    deck.show(reading, { weather, halt: flight.phase === 'flying' ? t(texts, 'demo.to') : null }, now);
     const news = t(texts, flight.phase === 'flying' ? 'demo.flying' : flight.phase === 'arrived' ? 'demo.arrived' : 'demo.landed', flight.phase === 'resting' ? { km: whole((line.length - s) / 1000) } : {});
     if (state.textContent !== news) state.textContent = news; // a screen reader says it once
     hour.textContent = clock(now, language);
