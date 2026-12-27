@@ -145,6 +145,14 @@ class Route(Checked):
             self.assertEqual("a landmark every" in self.wrong(points=points, landmarks=marks(points, 10, 20, 30)), refused, length)
 
 
+    def test_landmarks_less_than_300_metres_apart_are_one_place(self):
+        for length, kilometres, said, refused in ((44.9, (10, 20, 20.31), "a landmark every", False), (44.9, (10, 20, 20.29), "a landmark every", True),
+                                                  (44.9, (10, 20, 20.2, 20.4), "a landmark every", False),  # the third is 400 m from the first
+                                                  (45, (7, 7.2, 36.9), "nothing for", False), (45, (14.9, 15.1), "nothing for", True), (45, (14.9, 15.3), "nothing for", False)):
+            points = wave_of(length * KM)
+            self.assertEqual(said in self.wrong(points=points, landmarks=marks(points, *kilometres)), refused, kilometres)
+
+
 class Towns(Checked):
     """A town is crossed from landmark to landmark, where no thread is asked. It may not swallow the route."""
 
@@ -174,6 +182,10 @@ class Towns(Checked):
     def test_a_town_has_a_landmark_every_3_km(self):
         for middle, refused in ((12.95, False), (13.05, True)):
             self.assertEqual("in a town" in self.crossing(10, middle, 15.9), refused, middle)
+
+    def test_two_landmarks_in_one_place_do_not_shorten_a_town(self):
+        for second, refused in ((13.1, True), (13.21, False)):  # 12.9, then 3.1 km to the end of the town
+            self.assertEqual("in a town" in self.crossing(10, 12.9, second, 16), refused, second)
 
     def test_towns_are_20_percent_of_the_route_at_most(self):
         for end, refused in ((33.9, False), (34.1, True)):  # 9 km out of 45, in two towns
@@ -277,6 +289,11 @@ class Things(unittest.TestCase):
         "house": {"nature": "Indifférenciée"}, "church": {"nature": "Eglise"}, "mast": {"toponyme": None, "nature": "Antenne"},
         "castle": {"toponyme": "Château de Maintenon", "nature": "Château"}, "hamlet": {"toponyme": "la Petite Venise", "nature": "Lieu-dit habité"},
         "horseshoe": {"toponyme": "le Fer à Cheval", "nature": "Lieu-dit non habité"}, "island": {"toponyme": "Île Seguin", "nature": "Ile"},
+        "dead": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Monument aux morts"}, "stele": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Stèle"},
+        "dead too": {"toponyme": "Monument aux Morts du Maquis", "nature": "Monument"}, "stele too": {"toponyme": "Stèles Gauloises", "nature": "Mégalithe"},
+        "cross": {"toponyme": "Croix des Martyrs", "nature": "Monument"}, "calvary": {"toponyme": "le Calvaire", "nature": "Culte chrétien"},
+        "iron cross": {"toponyme": None, "nature": "Monument", "nature_detaillee": "Croix de Lorraine"}, "monument": {"nature": "Monument"},
+        "calvary church": {"toponyme": "Église Notre-Dame du Calvaire", "nature": "Culte chrétien", "nature_detaillee": "Eglise"},
         "school": {"toponyme": "École Saint-Pierre", "nature": "Enseignement primaire", "nature_detaillee": "Ecole élémentaire"},
         "camp": {"toponyme": "Camping de la Plage", "nature": "Camping"}, "chalet": {"toponyme": "Chalet du Varchet", "nature": "Construction"},
         "abbey": {"toponyme": "Ancienne Abbaye de Josaphat", "nature": "Construction", "nature_detaillee": "Ancienne abbaye"},
@@ -313,11 +330,12 @@ class Things(unittest.TestCase):
     def test_a_landmark_is_of_a_remarkable_nature_and_a_name_is_not_enough(self):
         site, linear, relief = "zone_d_activite_ou_d_interet", "construction_lineaire", "detail_orographique"
         for layer, good, bad in (
-            ("batiment", ("church", "arch"), ("house", "warehouse", "stand")), ("zone_d_habitation", ("castle", "mill"), ("hamlet",)),
-            (site, ("chapel", "tower", "abbey", "ruins", "fort", "park", "view"), ("school", "camp", "chalet", "bunker", "square")),
+            ("batiment", ("church", "arch"), ("house", "warehouse", "stand", "monument")), ("zone_d_habitation", ("castle", "mill"), ("hamlet",)),
+            (site, ("chapel", "tower", "abbey", "ruins", "fort", "park", "view", "calvary church"),
+             ("school", "camp", "chalet", "bunker", "square", "dead", "dead too", "stele", "stele too", "cross", "iron cross", "calvary")),
             (linear, ("pont neuf", "dam"), ("bridge", "arches", "wall")), ("construction_surfacique", ("pont neuf",), ("bridge",)),
             ("construction_ponctuelle", ("lighthouse",), ("mast",)), ("plan_d_eau", ("lake", "tour"), ("pond", "basin")),
-            ("detail_hydrographique", ("falls",), ("fountain",)), (relief, ("pass",), ("island",)),
+            ("detail_hydrographique", ("falls",), ("fountain",)), (relief, ("pass", "island"), ()),
             ("lieu_dit_non_habite", (), ("horseshoe", "castle")), ("troncon_de_route", (), ("a11",)), ("cours_d_eau", (), ("eure",)),
         ):
             for key in good + bad:
@@ -326,7 +344,7 @@ class Things(unittest.TestCase):
 
     def test_a_view_a_bridge_water_and_a_relief_need_a_name(self):
         for key, layer in (("view", "zone_d_activite_ou_d_interet"), ("pont neuf", "construction_lineaire"), ("dam", "construction_surfacique"),
-                           ("lake", "plan_d_eau"), ("falls", "detail_hydrographique"), ("pass", "detail_orographique")):
+                           ("lake", "plan_d_eau"), ("falls", "detail_hydrographique"), ("pass", "detail_orographique"), ("island", "detail_orographique")):
             words = self.IGN[key]
             self.assertEqual([route.is_landmark(thing(key, layer), words | {"toponyme": name}) for name in (words["toponyme"], None, "")], [True, False, False], key)
 

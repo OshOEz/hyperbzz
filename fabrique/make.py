@@ -46,7 +46,7 @@ def check_trace(name):
           f"longest straight flight: {facts['straight']:.0f} m, or {facts['alone']:.0f} m where no straight thread goes with her from end to end\n"
           f"follows its threads: {facts['followed']:.0%}, or {facts['followed_with_towns']:.0%} with the towns\n"
           f"towns: {towns / KM:.1f} km, {towns / facts['length']:.1%} of the route: " + (", ".join(f"km {a / KM:.1f} to {b / KM:.1f}" for a, b in facts["towns"]) or "none") + "\n"
-          f"{len(facts['landmarks'])} landmarks, one every {facts['length'] / KM / max(1, len(facts['landmarks'])):.1f} km, at most {facts['gap'] / KM:.1f} km apart")
+          f"{len(facts['landmarks'])} landmarks in {len(facts['places'])} places, one every {facts['length'] / KM / max(1, len(facts['places'])):.1f} km, at most {facts['gap'] / KM:.1f} km apart")
     for title, share in facts["threads"].items():
         print(f"  thread {title} (IGN: {facts['thread_words'][title]}): " + (f"{share:.0%}" if share else f"does not count, never followed for {route.STRETCH // KM} km at a stretch"))
     for title, s, away in facts["landmarks"]:

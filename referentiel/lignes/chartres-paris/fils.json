@@ -15,6 +15,7 @@
 ],
 "landmarks": [
 {"name": "Cathédrale Notre-Dame de Chartres", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000015532081"},
+{"name": "Collégiale Saint-André", "layer": "batiment", "key": "BATIMENT0000000335553498"},
 {"name": "Ancienne abbaye de Josaphat", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000321764576"},
 {"name": "Église de Saint-Prest", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000230762404"},
 {"name": "Église de Saint-Piat", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000228189854"},
@@ -36,6 +37,7 @@
 {"name": "Château de Versailles", "layer": "zone_d_habitation", "key": "PAIHABIT0000000314650552"},
 {"name": "Étangs de Corot, à Ville-d'Avray", "layer": "plan_d_eau", "key": "PLANDEAU0000002004122507"},
 {"name": "Pont de Sèvres", "layer": "construction_surfacique", "key": "CONSSURF0000000000419283"},
+{"name": "Île Seguin", "layer": "detail_orographique", "key": "PAIOROGR0000000000388897"},
 {"name": "Pont Mirabeau", "layer": "construction_lineaire", "key": "CONSLINE0000000000147310"},
 {"name": "Statue de la Liberté de l'île aux Cygnes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000000142534"},
 {"name": "Tour Eiffel", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000000142427"},

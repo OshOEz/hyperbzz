@@ -21,7 +21,7 @@ STRAIGHT, CORRIDOR = 2 * KM, 30  # longest stretch that stays within this many m
 ALONG, HUG = 4 * KM, 100  # the same along one thread, at most this many metres away from end to end and as straight as her
 DETOUR = 1.15, 1.6  # length over distance as the crow flies
 FOLLOWED, BESIDE, STRETCH = 0.6, 400, 2 * KM  # share of the route that follows a thread: at most this many metres away, for this long at a stretch
-PASSED = 300  # metres from a landmark
+PASSED, TOGETHER = 300, 300  # metres from a landmark, and between two of them along the route: any closer, they are one place
 SILENCE, RHYTHM = 30 * KM, 15 * KM  # between two landmarks, at most and on average
 TOWN, PACE, TOWNS = 15 * KM, 3 * KM, 0.2  # length of a town, metres between two landmarks in it, share of the route for all of them
 
@@ -37,12 +37,14 @@ THREADS = {
 }
 # What counts as a landmark: a layer of the BD TOPO and what its attributes must say. A name alone is not enough,
 # and a bridge, water or a relief needs one too. The IGN gives no name to a confluence: none can be declared.
+# It calls a stele or a war memorial a monument: its detail tells, or its name. A `batiment` has neither, so none is a monument.
 NAMED, SITE = {"toponyme": ".+"}, "zone_d_activite_ou_d_interet"
 LANDMARKS = [
-    ("batiment", {"nature": "Eglise|Chapelle|Château|Tour, donjon|Fort, blockhaus, casemate|Monument|Arc de triomphe|Moulin à vent|Arène ou théâtre antique"}),
+    ("batiment", {"nature": "Eglise|Chapelle|Château|Tour, donjon|Fort, blockhaus, casemate|Arc de triomphe|Moulin à vent|Arène ou théâtre antique"}),
     ("zone_d_habitation", {"nature": "Château|Moulin"}),
     ("construction_ponctuelle", {"nature": "Phare"}),
-    (SITE, {"nature": "Culte .*|Monument|Mégalithe|Vestige archéologique|Musée|Ecomusée|Parc zoologique"}),
+    (SITE, {"nature": "Culte .*|Monument|Mégalithe|Vestige archéologique|Musée|Ecomusée|Parc zoologique",
+            "nature_detaillee": "(?!Monument aux morts|Stèle|Croix).*", "toponyme": r"(?!(?i:((ancien|le|la|les) )?(monuments? aux morts|stèles?|croix|calvaires?))\b).*"}),
     (SITE, {"nature": "Construction", "nature_detaillee": "Ancienne abbaye|Ancien (couvent|monastère|prieuré)|Donjon|Beffroi|Moulin à vent"}),
     (SITE, {"nature": "Ouvrage militaire", "nature_detaillee": "Fort|Citadelle"}),
     (SITE, {"nature": "Espace public", "nature_detaillee": "Parc|Jardin public|Jardin botanique|Arboretum"}),
@@ -51,7 +53,7 @@ LANDMARKS = [
     ("construction_surfacique", {"nature": "Pont|Barrage"} | NAMED),
     ("plan_d_eau", {"nature": "Lac|Retenue|Retenue-barrage"} | NAMED),
     ("detail_hydrographique", {"nature": "Cascade|Source|Résurgence"} | NAMED),
-    ("detail_orographique", {"nature": "Col|Gorge|Sommet|Pic|Cirque|Escarpement"} | NAMED),
+    ("detail_orographique", {"nature": "Col|Gorge|Sommet|Pic|Cirque|Escarpement|Ile"} | NAMED),
 ]
 # The lines that make.py builds although they do not keep these rules, each with its reason.
 OLDER = {"lyon-valensole": "drawn before the network and its rules; it breaks them, with 27.5 km straight ahead from km 142"}
@@ -95,12 +97,16 @@ def control(name, points, nodes, threads, landmarks, towns):
         if away > PASSED:
             wrong.append(f"{title}: {away:.0f} m away, over {PASSED}")
     marks.sort(key=lambda m: m[1])
-    stops = [0, *(s for _, s, _ in marks), length]
+    places = []  # where the first landmark of each one is
+    for _, s, _ in marks:
+        if not places or s - places[-1] >= TOGETHER:
+            places.append(s)
+    stops = [0, *places, length]
     gap, start = max((b - a, a) for a, b in zip(stops, stops[1:]))
     if gap > SILENCE:
         wrong.append(f"nothing for {gap / KM:.1f} km from {start / KM:.1f} km, over {SILENCE // KM}")
-    if length > RHYTHM * len(marks):
-        wrong.append(f"{len(marks)} landmarks for {length / KM:.1f} km, less than a landmark every {RHYTHM // KM} km")
+    if length > RHYTHM * len(places):
+        wrong.append(f"{len(places)} places for {length / KM:.1f} km, less than a landmark every {RHYTHM // KM} km")
 
     along = {title: s for title, s, _ in marks}
     wrong += [f"town: no landmark named {end}" for town in towns for end in town if end not in along]
@@ -112,8 +118,8 @@ def control(name, points, nodes, threads, landmarks, towns):
     for a, b in crossed:
         if b - a > TOWN:
             wrong.append(f"a town of {(b - a) / KM:.1f} km from km {a / KM:.1f}, over {TOWN // KM}")
-        stops = [s for _, s, _ in marks if a <= s <= b]
-        gap_there, start = max(((d - c, c) for c, d in zip(stops, stops[1:])), default=(0, a))
+        stops = [a, *(s for s in places if a < s < b), b]
+        gap_there, start = max((d - c, c) for c, d in zip(stops, stops[1:]))
         if gap_there > PACE:
             wrong.append(f"{gap_there / KM:.1f} km without a landmark in a town, from km {start / KM:.1f}, over {PACE // KM}")
     in_towns = sum(b - a for a, b in crossed)
@@ -127,7 +133,7 @@ def control(name, points, nodes, threads, landmarks, towns):
         wrong.append(f"{followed:.0%} of the route follows its threads, under {FOLLOWED:.0%}: less than {BESIDE} m away for {STRETCH // KM} km at a stretch")
     return facts | {
             "gap": gap, "followed": followed, "followed_with_towns": len(anywhere) / len(line), "towns": crossed,
-            "threads": {title: len(beside.get(title, ())) / len(line) for title, _ in threads}, "landmarks": marks}, wrong
+            "threads": {title: len(beside.get(title, ())) / len(line) for title, _ in threads}, "landmarks": marks, "places": places}, wrong
 
 
 def longest_straight(line, allowed=lambda stretch: False):

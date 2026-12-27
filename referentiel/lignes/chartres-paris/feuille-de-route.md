@@ -35,15 +35,19 @@ point zéro des routes de France.
 | 108,6 | 110,8 | Le Champ-de-Mars et les Invalides |
 | 110,8 | 114,2 | **La Seine** de nouveau, un pas sur la rive droite par les Tuileries et le Louvre, puis le petit bras jusqu'à la Cité |
 
+Le contrôle compte comme suivis les 74 % de la route où un même fil reste à moins de 400 m pendant 2 km au moins. L'étang de la Tour, la
+Mérantaise, la pièce d'eau des Suisses et les étangs de Corot sont longés moins longtemps : ils sont de vrais passages, mais ne comptent pas.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La
-route passe aussi, sans qu'ils comptent, la collégiale Saint-André (km 0,5), les arcades de Buc (km 85,2), le Fer à Cheval du parc
-de Saint-Cloud (km 100,5) et l'île Seguin (km 102,3).
+route passe aussi, sans qu'ils comptent, les arcades de Buc (km 85,2) et le Fer à Cheval du parc de
+Saint-Cloud (km 100,5).
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
 | 0,1 | Cathédrale Notre-Dame de Chartres | 70 m | Les deux clochers et le toit de cuivre vert, longés par le sud |
+| 0,5 | Collégiale Saint-André | 20 m | L'église au bord de l'Eure, au pied de la colline |
 | 2,8 | Ancienne abbaye de Josaphat | 99 m | L'abbaye et son plan d'eau, à la sortie de la ville |
 | 7,5 | Église de Saint-Prest | 150 m | Le village au flanc de la vallée |
 | 15,4 | Église de Saint-Piat | 44 m | Le clocher au bord de l'Eure |
@@ -65,6 +69,7 @@ de Saint-Cloud (km 100,5) et l'île Seguin (km 102,3).
 | 92,4 | Château de Versailles | 34 m | Le château dans l'axe, après le bassin et les parterres |
 | 97,3 | Étangs de Corot, à Ville-d'Avray | 14 m | Deux étangs dans la forêt |
 | 101,7 | Pont de Sèvres | 16 m | L'entrée sur le fleuve |
+| 102,3 | Île Seguin | 119 m | L'île au milieu du méandre |
 | 106,7 | Pont Mirabeau | 65 m | Le premier grand pont de Paris |
 | 107,2 | Statue de la Liberté de l'île aux Cygnes | 16 m | La statue, à la pointe de l'île |
 | 108,5 | Tour Eiffel | 193 m | La tour, contournée par le sud-ouest : la survoler ferait monter le vol à plus de 300 m |
