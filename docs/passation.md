@@ -355,30 +355,58 @@ Coolify, la ressource PostgreSQL de la plateforme et ses sauvegardes, `X-RateLim
 
 ### Le panneau du mainteneur
 
-OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
-pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne, le réseau de France et le journal. Elle ne change rien. Elle est éteinte
-sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
+OshOEz a demandé le 2026-12-26 un panneau d'administration, puis, le 2026-12-27, de le refaire en entier sans le consulter : une grande
+carte de ses abeilles, le détail au toucher, une page de couverture de la cartographie. La
+[conception](superpowers/specs/2026-12-27-panneau-design.md) est écrite et **construite sur `feat/admin-reseau`, pas encore vue par
+OshOEz**. La page `/admin.html` lit, et ne change rien. Elle est éteinte sans la clé `HYPERBZZ_ADMIN`
+([exploitation](exploitation.md), « Le panneau du mainteneur »). Trois vues, par leur adresse :
+
+- **`#abeilles`** : les compteurs, qui filtrent ; la carte, qui se déplace et s'agrandit ; la fiche d'une abeille et sa trace de 48 h ;
+  la liste, avec sa recherche ;
+- **`#cartographie`** : le réseau tronçon par tronçon, les carreaux fabriqués de chaque ligne de `referentiel/lignes/`, les kilomètres
+  par état, le poids publié ;
+- **`#serveur`** : la santé et ses alertes, dont le nombre se voit depuis les autres vues ; les nouvelles ruchées et les arrivées des trente
+  derniers jours ; le journal, qui se filtre ; « Fermer ma session ».
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `serveur/admin.ts` | La clé, les sessions, le rapport. Les routes `/api/admin/*` sont dans `http.ts` |
+| `serveur/admin.ts`, `serveur/coverage.ts` | La clé, les sessions, le rapport de chaque minute, le détail d'une abeille ; les carreaux et leur poids. Les routes `/api/admin/*` sont dans `http.ts` |
+| `commun/bees.ts` | Les sept façons de compter : le serveur compte et la page filtre avec les mêmes |
 | `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
-| `moteur/src/pages/admin.ts` | Ce qu'elle montre, relu chaque minute tant qu'on la regarde |
-| `moteur/src/pages/network.ts` | La carte du réseau, sa légende et sa liste ; `spot` y place une longitude et une latitude |
+| `moteur/src/pages/admin.ts` | La clé, les onglets, la lecture chaque minute tant qu'on regarde |
+| `moteur/src/pages/atlas.ts` | La carte des deux premières vues : projection Lambert-93, gestes, regroupement des points, place des noms, fiche |
+| `moteur/src/pages/bees.ts`, `network.ts`, `health.ts` | Les trois vues |
 
 **`referentiel/reseau.json` est la seule source de l'avancement du réseau**, à tenir à jour dans la PR qui fait changer un tronçon d'état
 (`todo`, `traced`, `built`, `reviewed`, `online`). Le script de l'ancienne page « Réseau des abeilles » n'a pas été retrouvé. Une route dont
-les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'agent). OshOEz a demandé le 2026-12-27 de refaire le panneau en
-entier, avec une grande carte des abeilles et une page de couverture : c'est la suite.
+les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'agent). Une ligne de plus dans `referentiel/lignes/`, avec son
+`carreaux.json`, apparaît d'elle-même sur la carte de couverture.
+
+**Pour le lot des villages** : la carte et les compteurs vont par `phase` (en vol, posée, arrivée), les mots par `status`. Un état sans mot
+`admin.one.…` se dit par sa phase. L'énergie affichée est celle de la base : une fois la jauge qui remonte au repos en place, passer par
+`energyAt` dans `serveur/admin.ts`.
+
+**Écarts à la conception, faute de donnée :**
+
+- **la dernière visite d'un joueur** n'est dans la base que par les signaux d'un vol. Le serveur retient donc en mémoire la dernière demande
+  de chaque joueur ; après un redémarrage, « ici maintenant » se refait en une minute, mais la visite d'un joueur dont l'abeille est posée
+  redevient « pas connue » ;
+- **les joueurs actifs par jour** ne sont pas dessinés : la base ne garde que le dernier signal. Les arrivées par jour le sont ;
+- **« depuis quand » la version est en ligne** est l'heure du démarrage : rien ne garde celle de la mise en ligne ;
+- **la météo de plus de deux heures passe en alerte**, comme la conception le demande, alors que le serveur ne la relit que toutes les trois
+  heures, et seulement pour les abeilles en vol. L'alerte viendra donc souvent sans panne ; la carte le dit. À remonter à quatre heures, ou à
+  limiter aux heures où une abeille vole, si OshOEz la trouve bruyante (`OLD`, dans `health.ts`).
 
 Choix de l'agent, à corriger au besoin :
 
 - une page à part, et non `?page=…` : seule une adresse à elle peut répondre 404 quand le panneau est éteint ;
 - **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
   et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
-- le temps perdu et les tasses de café sont ceux de l'attente en cours : la base ne garde pas le total du voyage ;
-- une seule abeille par ruchée, la dernière née ; les villes de la bande sont les communes de 20 000 habitants, à 15 km au moins l'une
-  de l'autre, et Valensole ;
+- une seule abeille par ruchée, la dernière née, désignée par le rang de sa ruchée dans la base, le même que dans le journal ;
+- la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
+- des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo que tient le test du référentiel ;
+- la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
   pourrait en chasser toutes les autres lignes ;
@@ -404,7 +432,9 @@ Choix de l'agent, à corriger au besoin :
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
 
-Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal, plus de quelques dizaines de ruchées.
+Vérifié dans Chrome, en 1 280 et en 390 px, sur trente-trois ruchées d'essai ; la page seule avec 2 000 abeilles (3 ms au plus pour redessiner la
+carte sur un Mac). Pas vérifiés : un vrai téléphone et le pincement au doigt, Safari, un lecteur d'écran, le panneau derrière un vrai frontal,
+le serveur avec des milliers de vraies ruchées.
 
 ### Le matin et l'arrivée
 

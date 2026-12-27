@@ -1,6 +1,6 @@
 # Le panneau du jeu, refait : conception (2026-12-27)
 
-**État : à construire. OshOEz a demandé de le construire sans le consulter ; il jugera sur pièce.** Tout ce qui suit est donc un
+**État : construit sur `feat/admin-reseau`, pas encore vu par OshOEz ; les écarts sont dans la [passation](../../passation.md), « Le panneau du mainteneur ». OshOEz a demandé de le construire sans le consulter ; il jugera sur pièce.** Tout ce qui suit est donc un
 **choix de l'agent**, sauf les lignes marquées OshOEz.
 
 ## 1. Pourquoi

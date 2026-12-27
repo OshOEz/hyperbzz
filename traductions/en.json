@@ -380,7 +380,6 @@
   "admin.ago": "{time} ago",
   "admin.days": "{days} d {hours} h",
   "admin.line": "The line",
-  "admin.network": "The network",
   "admin.networkMap": "Map of the network in France. Routes: {count}, of which {states}.",
   "admin.networkMissing": "The map of the network could not be read.",
   "admin.route": "{number}. {name}",

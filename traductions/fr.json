@@ -380,7 +380,6 @@
   "admin.ago": "il y a {time}",
   "admin.days": "{days} j {hours} h",
   "admin.line": "La ligne",
-  "admin.network": "Le réseau",
   "admin.networkMap": "Carte de France du réseau. Routes : {count}, dont {states}.",
   "admin.networkMissing": "La carte du réseau n’a pas pu être lue.",
   "admin.route": "{number}. {name}",
