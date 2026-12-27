@@ -623,8 +623,8 @@ if (options['perte-gpu']) {
     await escape();
     await click('#replay button');
     const { id, flight } = store.bee(1), t = clock.t, s = game.line.length;
-    store.save(id, { flight: { ...flight, phase: 'arrived', s, t }, samples: [{ t, s, speed: 25, weather: CALM }], events: [{ t, kind: 'arrived', s }] });
-    await goTo(t + 60_000);
+    store.save(id, { flight: { ...flight, phase: 'arrived', s, t: t + HOUR }, samples: [[t, s - 25_000], [t + HOUR, s]].map(([t, s]) => ({ t, s, speed: 25, weather: CALM })), events: [{ t, kind: 'wake', s: s - 25_000 }, { t: t + HOUR, kind: 'arrived', s }] }); // a last stage of one hour
+    await goTo(t + 2 * HOUR);
     await click('#logbook');
     await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /Elle arrive/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 60_000 });
     await page.waitForTimeout(4000); await ready(page);
