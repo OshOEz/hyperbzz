@@ -11,7 +11,9 @@ class FakeNode extends EventTarget {
   set textContent(text: string) { this.children = text ? [text] : []; }
   append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
   appendChild(node: FakeNode) { this.append(node); return node; }
-  replaceChildren() { this.children = []; }
+  replaceChildren(...nodes: (FakeNode | string)[]) { this.children = []; this.append(...nodes); }
+  remove() { this.parent?.children.splice(this.parent.children.indexOf(this), 1); }
+  setPointerCapture() {} scrollIntoView() {}
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
   getBoundingClientRect() { return { width: 390, height: 600 }; }
   /** `innerHTML` is not read: two nodes stand for what a drawing holds. */
@@ -35,7 +37,7 @@ const page = Object.assign(new EventTarget(), { createElement: (tag: string) => 
 export function fakePage() {
   const kept = new Map<string, string>(), storage = { writes: 0, getItem: (key: string) => kept.get(key) ?? null, setItem(key: string, value: string) { storage.writes++; kept.set(key, value); } };
   page.body = new FakeNode('body'); page.activeElement = null;
-  Object.assign(globalThis, { addEventListener: page.addEventListener.bind(page) }); // the window hears what the page hears
+  Object.assign(globalThis, { addEventListener: page.addEventListener.bind(page), matchMedia: () => ({ matches: true }), location: { hash: '' }, ResizeObserver: class { observe() {} } }); // the window hears what the page hears; what moves jumps
   Object.defineProperty(globalThis, 'document', { value: page, configurable: true });
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
   return { page, storage };

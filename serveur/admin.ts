@@ -1,22 +1,26 @@
 // The maintainer's panel: its key, its sessions, and what it reads. Nothing here answers unless HYPERBZZ_ADMIN holds a key.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { AdminReport, BeeStatus } from '../commun/api.ts';
+import type { AdminReport, BeeDetail, Coverage, DayCount, PanelBee } from '../commun/api.ts';
+import { FILTERS, type Filter } from '../commun/bees.ts';
 import { wake } from '../commun/flight.ts';
-import type { Line } from '../commun/line.ts';
-import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import { pointAt, type Line } from '../commun/line.ts';
+import { DAY, HOUR, MINUTE, dayOf } from '../commun/sun.ts';
+import { CALM, groundSpeed } from '../commun/weather.ts';
+import { coverageOf } from './coverage.ts';
 import { lastLines, note } from './log.ts';
 import type { Store } from './store.ts';
-import { waitsSince, type World } from './world.ts';
+import type { World } from './world.ts';
 
 const SHORTEST = 24; // characters of the key
 export const SESSION = 12 * HOUR;
-const RECENT = 20, TEN_KM = 10_000;
+export const BEES = 2000;
+const DAYS = 30, TRACE = 2 * DAY;
 
-/** How many bees in each ten kilometres of the line; its end belongs to the last ones. */
-export function perTenKm(places: number[], length: number): number[] {
-  const counts: number[] = Array(Math.ceil(length / TEN_KM)).fill(0);
-  for (const s of places) counts[Math.min(counts.length - 1, Math.floor(s / TEN_KM))]++;
-  return counts;
+/** How many of `times` fall on each of the last days in France, today the last. */
+export function perDay(times: number[], t: number): DayCount[] {
+  const today = Date.parse(dayOf(t)), days = Array.from({ length: DAYS }, (_, i) => ({ day: new Date(today - (DAYS - 1 - i) * DAY).toISOString().slice(0, 10), count: 0 })), of = new Map(days.map(one => [one.day, one])); // dates alone: a day here can have 23 or 25 hours
+  for (const time of times) { const one = of.get(dayOf(time)); if (one) one.count++; }
+  return days;
 }
 
 /** Adds `more`, and gives the count of the last sixty minutes. `minutes`: how many in each one; the old ones go at each call, so a flood takes no room. */
@@ -27,11 +31,10 @@ export function countInHour(minutes: Map<number, number>, t: number, more = 0): 
   return [...minutes.values()].reduce((sum, count) => sum + count, 0);
 }
 
-const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
 const digest = (key: string): Buffer => createHash('sha256').update(key).digest();
 
 export type Admin = NonNullable<ReturnType<typeof createAdmin>>;
-/** Null, so no panel at all, without a key of 24 characters. `build`: the version in service, null when the deploy tool did not put it there. */
+/** Null, so no panel at all, without a key of 24 characters. `build`: the version in service, null when nobody told it. */
 export function createAdmin({ key, now, store, world, line, build }: { key: string; now: () => number; store: Store; world: World; line: Line; build: string | null }) {
   if (key.length < SHORTEST) return null;
   const expected = digest(key), startedAt = now();
@@ -39,23 +42,15 @@ export function createAdmin({ key, now, store, world, line, build }: { key: stri
 
   const wrongKeys = new Map<number, number>();
 
+  const visits = new Map<number, number>(); // hive → the last request of its player. shortcut: in memory, a restart forgets all but the signals of a flight; keep them in the database if that is missed
+  let coverage: Coverage | undefined; // the files only change with the version
+
   // shortcut: reads every hive at each report, once a minute for each open panel; count in SQL past ten thousand hives or so.
-  async function hives(t: number) {
-    const all = (await store.hives()).map(({ flight, seenAt, pseudo, sister }) => {
-      const woken = wake(line, flight, t), status: BeeStatus = 'flight' in woken ? 'waiting' : woken.refused;
-      return { pseudo, sister, status, s: flight.s, seenAt, flown: sister > 1 || flight.stage > 0, waitsSince: status === 'waiting' ? waitsSince(line, flight, flight.t, t) : null, lastAt: flight.phase === 'flying' ? flight.wokenAt! : flight.t };
-    });
-    const count = (test: (hive: (typeof all)[number]) => boolean) => all.filter(test).length, status = (which: BeeStatus) => count(hive => hive.status === which), today = calendar.format(t);
-    return {
-      places: all.map(({ s }) => s),
-      told: {
-        total: all.length, today: count(({ seenAt }) => t - seenAt < DAY + HOUR && calendar.format(seenAt) === today), week: count(({ seenAt }) => t - seenAt < 7 * DAY), // an autumn day has 25 hours
-        lastActivity: all.reduce<number | null>((last, { lastAt }) => Math.max(last ?? 0, lastAt), null),
-        phases: { waiting: status('waiting'), flying: status('flying'), night: status('night'), arrived: status('arrived') },
-        recent: all.slice(0, RECENT).map(({ lastAt, ...hive }) => hive),
-      },
-    };
-  }
+  const read = async (t: number, only?: number): Promise<PanelBee[]> => (await store.hives(only)).map(({ id, pseudo, sister, seenAt, lastSeen, flight }) => {
+    const woken = wake(line, flight, t), visit = Math.max(visits.get(id) ?? 0, lastSeen ?? 0);
+    return { id, pseudo, sister, phase: flight.phase, status: 'flight' in woken ? 'waiting' : woken.refused, s: flight.s, since: flight.phase === 'flying' ? flight.wokenAt! : flight.t, seenAt, flown: sister > 1 || flight.stage > 0, visitAt: visit || null };
+  });
+  const activity = ({ since, visitAt }: PanelBee) => Math.max(since, visitAt ?? 0);
 
   return {
     /** The token of a new session, null when the key is wrong. */
@@ -73,14 +68,30 @@ export function createAdmin({ key, now, store, world, line, build }: { key: stri
     },
     knows: (token: string): boolean => (sessions.get(token) ?? 0) > now(),
     signOut(token: string): void { sessions.delete(token); },
+    /** Her player has just asked for something. */
+    saw(hive: number): void { visits.set(hive, now()); },
+    coverage: (): Coverage => (coverage ??= coverageOf()),
     async report(): Promise<AdminReport> {
-      const t = now(), { places, told } = await hives(t), size = await store.size();
+      const t = now(), all = await read(t), size = await store.size(), arrivals = await store.arrivals(t - (DAYS + 1) * DAY);
       return {
-        now: t, hives: told, line: { length: line.length, counts: perTenKm(places, line.length) },
+        now: t, bees: all.sort((a, b) => activity(b) - activity(a)).slice(0, BEES),
+        counts: Object.fromEntries(Object.entries(FILTERS).map(([name, test]) => [name, all.filter(bee => test(bee, t)).length])) as Record<Filter, number>,
+        births: perDay(all.map(({ seenAt }) => seenAt), t), arrivals: perDay(arrivals, t),
         server: {
           build, lineVersion: line.version, startedAt, size, weather: world.weather(),
           wrongKeys: countInHour(wrongKeys, t), log: [...lastLines()],
         },
+      };
+    },
+    /** The last bee of a hive, null when there is no such hive. Read as the database has her, up to a minute late in flight. */
+    async bee(hive: number): Promise<BeeDetail | null> {
+      const t = now(), [told] = await read(t, hive);
+      if (!told) return null;
+      const { id, flight: { stage, energy }, outfit } = await store.bee(hive), weather = world.sky(told.s, t);
+      return {
+        ...told, now: t, stage, energy, outfit, weather, speed: told.phase === 'flying' ? groundSpeed(weather ?? CALM, pointAt(line, told.s).heading) : 0,
+        finds: (await store.finds(hive)).map(find => ({ t: find.t, item: find.item, place: find.place })),
+        trace: (await store.samples(id)).filter(sample => sample.t >= t - TRACE).map(sample => ({ t: sample.t, s: sample.s, speed: sample.speed })),
       };
     },
   };
