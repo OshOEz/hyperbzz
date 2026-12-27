@@ -1,6 +1,7 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
+//   npm run build && node outils/capture.mjs --page rangee
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
@@ -16,6 +17,8 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
+// --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
+// at the same place on the card and over the landscape, to a pixel. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
 // --rendu texture, or poly, with any of the others: every page opens with that look of the landscape.
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
@@ -210,7 +213,46 @@ const colours = async (page, png) => {
   }, png);
 };
 
-if (options['perte-gpu']) {
+if (options.page === 'rangee') {
+  const ROOM = { '320 × 568': {}, '360 × 740': {}, '390 × 844': { top: 47, bottom: 34 }, '768 × 1024': {}, '667 × 375': {}, '740 × 360': {}, '844 × 390': { left: 47, right: 47, bottom: 21 }, '1280 × 800': {} }; // what the phone keeps for itself
+  for (const locale of ['fr-FR', 'en-GB']) for (const [size, insets] of Object.entries(ROOM)) {
+    const [width, height] = size.split(' × ').map(Number), page = await (await browser.newContext({ viewport: { width, height }, locale })).newPage();
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; Object.defineProperty(navigator, 'gpu', { value: undefined }); }); // no engine: the page stays as it is put
+    await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
+    await page.goto(site);
+    await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
+    for (const [game, plateau] of [['deck'], ['deck', true], ['waiting'], ['arrived', true]]) {
+      const [card, landscape] = await page.evaluate(async ([game, plateau]) => {
+        await document.fonts.ready;
+        document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
+        const read = () => [...document.querySelectorAll('nav > *')].map((node) => [node.id, node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        document.querySelector('#plateau').hidden = !plateau;
+        const card = read(); document.querySelector('#vision').click();
+        const landscape = read(); document.querySelector('#vision').click();
+        document.querySelector('#plateau').hidden = !plateau;
+        return [card, landscape];
+      }, [game, plateau]);
+      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
+      console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
+      for (const id of ['vision', 'trunk']) {
+        const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
+        if (!here || !there || here.slice(1).some((v, i) => Math.abs(v - there[i + 1]) > 1)) report(`${name}: « ${id} » is not at the same place in both views`);
+      }
+      for (const row of [card, landscape]) for (const [i, [id, left, top, right, bottom]] of row.entries()) {
+        if (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0)) report(`${name}: « ${id} » goes out of the screen`);
+        if (right - left < 44 || bottom - top < 44) report(`${name}: « ${id} » is ${right - left} × ${bottom - top} px`);
+        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom) report(`${name}: « ${id} » and « ${other} » overlap`);
+      }
+      if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
+        await page.evaluate((plateau) => { document.querySelector('#plateau').hidden = !plateau; }, plateau);
+        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}-${view}.png` });
+        await page.evaluate(() => document.querySelector('#vision').click());
+      }
+    }
+    await page.context().close();
+  }
+} else if (options['perte-gpu']) {
   const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
     await page.evaluate(() => { globalThis.lost = globalThis.card; globalThis.lost.getExtension('WEBGL_lose_context').loseContext(); });

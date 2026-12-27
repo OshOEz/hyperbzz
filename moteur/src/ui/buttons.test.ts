@@ -16,6 +16,13 @@ test('the logbook has its button in the tunnel view, the trunk in both, and neit
   createButtons(fr, () => {});
   assert.doesNotMatch(demo.body.textContent, /Carnet|Sac/);
 });
+test('the row ends with the bag and the button of the view, in both views, and that button holds both its names', () => {
+  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}, () => {}, () => {}, () => {}), nav = page.body.all('nav')[0];
+  const row = () => nav.all('button').filter(b => !b.hidden).map(b => b.id);
+  assert.deepEqual(row(), ['credits', 'logbook', 'settings', 'trunk', 'vision']);
+  toggle(); assert.deepEqual(row(), ['tube', 'trunk', 'vision']);
+  assert.deepEqual(nav.all('button').at(-1)!.all('span').map(name => name.textContent), ['Vision', 'Tableau de vol']);
+});
 test('the bag is drawn, and keeps its name where the row has no room for the word', () => {
   const { page } = fakePage(); createButtons(fr, () => {}, () => {}, () => {});
   const bag = page.body.all('button').find(b => b.id === 'trunk')!;
