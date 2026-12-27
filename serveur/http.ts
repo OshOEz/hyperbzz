@@ -73,7 +73,7 @@ function limiter(now: () => number, front: string, log: Log): (request: Incoming
   };
 }
 
-const cookieOf = (request: IncomingMessage, name: string): string => request.headers.cookie?.split(/; */).find(pair => pair.startsWith(`${name}=`))?.slice(name.length + 1) ?? '';
+const cookiesOf = (request: IncomingMessage, name: string): string[] => (request.headers.cookie ?? '').split(/; */).filter(pair => pair.startsWith(`${name}=`)).map(pair => pair.slice(name.length + 1));
 const cookieLine = (name: string, value: string, path: string, age: number): string => `${name}=${value}; Path=${path}; Max-Age=${age / 1000}; HttpOnly; Secure; SameSite=Strict`;
 
 /** Written by the browser, out of reach of any page. The front must pass `Host` as it came. */
@@ -95,7 +95,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
 
   /** The player behind the cookie, null without one. */
   function known(request: IncomingMessage): { secret: string; hive: number } | null {
-    const secret = readCookie(cookieOf(request, 'hive'), pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
+    const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : store.hiveOf(secretHash(secret, pepper));
     return secret === null || hive === undefined ? null : { secret, hive };
   }
   function player(request: IncomingMessage): { secret: string; hive: number } {
@@ -133,8 +133,8 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     }],
   ]);
   if (admin) {
-    const token = (request: IncomingMessage) => cookieOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
-    const signedIn = (request: IncomingMessage) => { if (!admin.knows(token(request))) throw new Refused(401, 'no-session'); };
+    const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
+    const signedIn = (request: IncomingMessage) => { if (!tokens(request).some(admin.knows)) throw new Refused(401, 'no-session'); };
     routes.set('POST /api/admin/session', async request => {
       fromHere(request);
       const { key } = await readJson(request);
@@ -145,7 +145,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin 
     });
     routes.set('GET /api/admin/report', request => { signedIn(request); return { status: 200, body: admin.report() }; });
     routes.set('POST /api/admin/backup', request => { signedIn(request); fromHere(request); return { status: 200, body: admin.backup() }; });
-    routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); admin.signOut(token(request)); return { status: 204, cookie: cookie('', 0) }; });
+    routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
   const server = createServer(async (request, response) => {

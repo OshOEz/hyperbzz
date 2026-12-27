@@ -112,6 +112,12 @@ test('a POST that does not come from the page is refused, and does nothing', asy
   assert.throws(() => readdirSync(folder));
   assert.equal((await call('GET /api/admin/report', undefined, cookie)).status, 200); // still open
 });
+test('the session is found among several cookies of the same name, and closing it closes them all', async () => {
+  const { call, signIn } = await setup(), [first, second] = [(await signIn()).Cookie, (await signIn()).Cookie], read = async (Cookie: string) => (await call('GET /api/admin/report', undefined, { Cookie })).status;
+  assert.deepEqual([await read(`admin=x; ${first}`), await read(`${first}; admin=x`), await read('admin=x; admin=y')], [200, 200, 401]);
+  assert.equal((await call('POST /api/admin/logout', undefined, { Cookie: `admin=x; ${first}; ${second}` })).status, 204);
+  assert.deepEqual([await read(first), await read(second)], [401, 401]);
+});
 test('a session that is closed is closed on the server too, and the others stay', async () => {
   const { call, signIn } = await setup(), cookie = await signIn(), other = await signIn(), { status, set } = await call('POST /api/admin/logout', undefined, cookie);
   assert.deepEqual([status, set], [204, 'admin=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict']);
