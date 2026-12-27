@@ -66,8 +66,9 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
     const rnd = mulberry32(Math.round(cx * 2) * 7919 + Math.round(cz * 2)), pick = (colours: string[]) => new Color(colours[Math.floor(rnd() * colours.length)]).multiplyScalar(0.94 + rnd() * 0.12); // from the true outline: the same colours near and far
     const wall = pick(style.walls), tiles = pick(style.roof);
     const point = ([x, z]: P, y: number, c: Color, u = 0, v = -1) => { put(heap, x, y, z, c); if (sheet.layer === 'building') heap.uv.push(u, v); };
+    const lit = !near && style.windows ? 0 : -1; // from afar no window shows, but at night the material gives such a wall their mean light
     /** A convex face standing on a wall, from its corners [point, altitude]. */
-    const face = (corners: [P, number][]) => { for (let k = 1; k + 1 < corners.length; k++) for (const [p, y] of [corners[0], corners[k], corners[k + 1]]) point(p, y, wall); };
+    const face = (corners: [P, number][]) => { for (let k = 1; k + 1 < corners.length; k++) for (const [p, y] of [corners[0], corners[k], corners[k + 1]]) point(p, y, wall, 0, lit); };
     const storeys = Math.max(1, Math.round((eave - mean) / 2.9)), level = (y: number) => ((y - mean) / (eave - mean)) * storeys;
     for (const r of rings) {
       const turn = r.reduce((sum, [x, z], i) => { const [a, b] = r[(i + 1) % r.length]; return sum + x * b - z * a; }, 0), way = turn > 0 === (r === ring) ? r : [...r].reverse();

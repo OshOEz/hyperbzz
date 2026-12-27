@@ -7,7 +7,7 @@ import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Ground, SIDE, area } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
-import { buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
+import { LOD, buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
 import { treeShapes } from './trees.ts';
 import { VIEWS, openViews } from './views.ts';
 
@@ -104,7 +104,7 @@ test('400 m away a quarter of a town draws its buildings once, plainer and witho
     assert.ok(weight(far) < 0.55 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
     assert.equal(weight(bridges.filter(m => m.from)), weight(bridges.filter(m => !m.from)), key);
-    assert.ok(near.some(m => m.uv!.some((v, i) => i % 2 && v >= 0)) && far.every(m => m.uv!.every((v, i) => i % 2 === 0 || v === -1)), key);
+    assert.ok(near.some(m => m.uv!.some((v, i) => i % 2 && v >= 0)) && far.every(m => m.uv!.every((v, i) => i % 2 === 0 || v <= 0)), key);
   }
 });
 test('400 m away the roads of a town are a sixth of the triangles, and lie on the ground', () => {
@@ -133,6 +133,11 @@ test('a single tree is three triangles at level 1, as high as the tree', () => {
 test('a near tree is 90 triangles at most, and a shrub casts a shadow only when it is near', () => {
   for (const [shape, [near]] of Object.entries(treeShapes())) assert.ok(near.getAttribute('position').count / 3 <= 90, shape);
   assert.deepEqual((['broadleaf', 'shrub', 'row'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[true, true], [true, false], [false, false]]);
+});
+
+test('from afar the walls that had windows still say so: at night the material gives them their mean light', () => {
+  const lit = (from: number) => builtOf('849_6428', 0).meshes.filter(m => m.layer === 'building' && m.from === from).reduce((sum, { uv }) => sum + uv!.filter((v, i) => i % 2 === 1 && v >= 0).length, 0);
+  assert.ok(lit(0) > 1000 && lit(LOD.building) > 1000, `${lit(0)} near, ${lit(LOD.building)} from afar`);
 });
 
 test('the trunk of a near tree goes into its crown', () => {
