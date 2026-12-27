@@ -34,3 +34,9 @@ test('a tree, a row and a shrub are drawn by one shape at a time; a shade casts 
   assert.deepEqual(looks('shrub', NONE)[0], [[false, false], [false, false]]); // no light from above can bring its shadow into a view that holds nothing
   assert.deepEqual(looks('shrub', ALL, NONE)[0], [[true, false], [false, false]]);
 });
+test('the meshes of a square share its arrays on the graphics card, and each draws its own part', () => {
+  const material = new MeshBasicMaterial(), materials = new Proxy({}, { get: () => material }) as Materials, { meshes } = raise(buildTile(openViews('lyon-valensole').tileOf('939_6309'), 0), materials, { ...treeShapes(), row: rowShapes() });
+  const ground = meshes.filter(([{ layer }]) => layer === 'ground'), buffers = new Set(ground.map(([, mesh]) => mesh.geometry.getAttribute('position')));
+  assert.ok(ground.length > 10 && buffers.size === 4, `${ground.length} meshes, ${buffers.size} buffers`);
+  for (const [{ first, count }, { geometry }] of meshes) assert.deepEqual([geometry.drawRange.start, geometry.drawRange.count], [first, count]);
+});

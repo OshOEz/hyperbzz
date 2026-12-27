@@ -12,14 +12,17 @@ export type { Layer, MeshData } from './ground.ts';
 /** Positions are in the local axes of the tile: x east, z south, y altitude, from its south-west corner. */
 export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
 
-/** Levels of detail, in metres from the eye to the cell (choix de l'agent). `building`: a window is two pixels high there, and it fades out on the way. */
-export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, building: 400 };
+/** Levels of detail, in metres from the eye to the cell (choix de l'agent). `road` and `building`: where plainer ones take their place. */
+export const LOD = { nearTree: 40, canopy: 250, nearRow: 18, rowEnd: 310, road: 250, building: 400 };
 const CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
 const PLAIN = { far: { off: 1.5, full: 0.85 }, beyond: { off: 3, full: 0.65 } }; // the buildings of a full tile from LOD.building on, and those of level 1: see `Plain` (choix de l'agent)
-const WHOLE = 20_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see (choix de l'agent)
-const TOWN = 50_000; // triangles of buildings and roads: a full tile with more has plainer roads from LOD.building on (choix de l'agent)
-const LIGHT = 2500; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
+const WHOLE = 14_000; // triangles: a tile of level 1 with fewer is one mesh, one draw call; a town is cut in four, to leave out what the view does not see, until it is AS_ONE away (choix de l'agent)
+const AS_ONE = 1300; // metres
+const PAVED = 8000; // triangles of roads: a full tile with more has plainer ones from LOD.road on (choix de l'agent)
+const CROWDED = 2500; // triangles: a cell of near buildings with more casts its shadows by quarters (choix de l'agent)
 const HEAVY = 90_000; // triangles: a full tile with fewer has room for whole trees near her (choix de l'agent)
+const WET = 6000; // triangles: a tile with less water draws it in one mesh (choix de l'agent)
+const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
 /** What stands on a tile: the same trees every time, in the picture and in its tops. */
 function standing(tile: Tile) {
@@ -44,23 +47,25 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   if (level === 1) {
     const all = new Sheet('ground', SIDE);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
-    relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
+    relief(ground.coarser(FAR_STEP, cover), local.streams, cover, floors, all);
     canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, PLAIN.beyond);
-    return { key, level, meshes: (all.triangles > WHOLE ? all.recut(FAR_CELL) : all).meshes(), instances: [] };
+    return { key, level, meshes: all.triangles > WHOLE ? all.recut(FAR_CELL).nested(SIDE, AS_ONE) : all.meshes(), instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near);
-  fields(ground, local.crops, sheet);
-  waters(ground, local, sheet, water);
+  const land = new Sheet('sheet', CELL, FAR_CELL); // what lies on the ground beside the roads: the same near and far
+  fields(ground, local.crops, land);
+  waters(ground, local, land, water);
+  sheet.add(land);
   buildings(ground, local.buildings, solids);
   buildings(ground, local.buildings, massing, PLAIN.far);
-  const town = solids.triangles + paved > TOWN, farSheet = new Sheet('sheet', FAR_CELL);
-  if (town) { fields(ground, local.crops, farSheet); waters(ground, local, farSheet); plainRoads(ground, local.roads, farSheet); }
+  const plain = paved > PAVED, farSheet = plain ? land.recut(FAR_CELL) : new Sheet('sheet', FAR_CELL);
+  if (plain) plainRoads(ground, local.roads, farSheet);
   canopy(ground, local, trees, distant, false);
   const weight = [near, sheet, water, solids, distant].reduce((sum, { triangles }) => sum + triangles, 0);
   return {
-    key, level, meshes: [...near.recut(FAR_CELL, LIGHT).meshes(), ...sheet.recut(FAR_CELL, LIGHT).meshes(0, town ? LOD.building : Infinity), ...farSheet.meshes(LOD.building), ...water.meshes(), ...solids.recut(FAR_CELL, LIGHT).meshes(0, LOD.building), ...massing.meshes(LOD.building), ...distant.meshes(LOD.canopy)],
+    key, level, meshes: [...near.nested(FAR_CELL, LOD.canopy, Infinity, distant), ...sheet.recut(FAR_CELL, LIGHT).nested(FAR_CELL, LOD.canopy, plain ? LOD.road : Infinity), ...farSheet.meshes(LOD.road), ...(water.triangles < WET ? water.recut(SIDE) : water).meshes(), ...solids.recut(FAR_CELL, LIGHT).quartered(CROWDED, LOD.building), ...massing.meshes(LOD.building)],
     instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd, weight < HEAVY)],
   };
 }
@@ -70,9 +75,9 @@ type Eye = { x: number; y: number; z: number };
 const away = ({ x, z, half, top }: Cell, eye: Eye) => Math.hypot(Math.max(0, Math.abs(eye.x - x) - half), Math.max(0, Math.abs(eye.z - z) - half), Math.max(0, eye.y - top));
 
 // The trees of a culling cell leave together, when its canopy comes: both ignore the height of the eye.
-export function meshShown({ cell, from, until }: MeshData, eye: Eye): boolean {
+export function meshShown({ cell, joined, from, until }: MeshData, eye: Eye): boolean {
   const d = away({ ...cell, top: Infinity }, eye);
-  return d >= from && d < until;
+  return d >= from && d < until && !(joined && away({ ...joined.cell, top: Infinity }, eye) >= joined.from);
 }
 /** 0: the near shape, 1: the far one, -1: nothing. */
 export function detailOf({ shape, cell }: InstanceData, eye: Eye): 0 | 1 | -1 {
@@ -90,7 +95,7 @@ export function inView(frustum: Frustum, { sphere: [x, y, z], box: [a, b, c] }: 
 }
 
 /** What goes through the shadow map: nothing from afar, where it does not reach, nor the shrubs that are not near. The shades cast for the trees, near and far (choix de l'agent). */
-export const meshCasts = ({ layer, from }: MeshData): boolean => layer === 'building' && from === 0;
+export const meshCasts = ({ layer, from, only }: MeshData): boolean => layer === 'building' && from === 0 && only !== 'picture';
 export const plantCasts = (shape: Shape, detail: 0 | 1): boolean => shape === 'shade' || (shape === 'shrub' && detail === 0);
 
 /** What the shadow map takes: a box, the unit vector towards the light, and how far along it the box ends, away from the light. */
@@ -109,7 +114,7 @@ export type Look = { seen: boolean; casts: boolean };
 export type Sight = { eye: Eye; view: Frustum; shadows?: Shadows; dx: number; dz: number };
 export function meshLook(data: MeshData, { eye, view, shadows, dx, dz }: Sight): Look {
   const shown = meshShown(data, eye);
-  return { seen: shown && inView(view, data, dx, dz), casts: shown && meshCasts(data) && (!shadows || shadowInView(view, shadows, data, dx, dz)) };
+  return { seen: shown && data.only !== 'shadow' && inView(view, data, dx, dz), casts: shown && meshCasts(data) && (!shadows || shadowInView(view, shadows, data, dx, dz)) };
 }
 /** Of its near shape, then of its far one. A shade only casts, by its one shape. */
 export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Sight): Look[] {
@@ -123,4 +128,4 @@ export const shapesOf = <T>({ shape, whole }: InstanceData, shapes: Record<Shape
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>
-  [...meshes.flatMap(m => [m.position, m.color, m.uv, m.flow]), ...instances.flatMap(i => [i.matrices, i.data])].flatMap(a => (a ? [a.buffer as ArrayBuffer] : []));
+  [...new Set([...meshes.flatMap(m => [m.position, m.color, m.uv, m.flow]), ...instances.flatMap(i => [i.matrices, i.data])].flatMap(a => (a ? [a.buffer as ArrayBuffer] : [])))];

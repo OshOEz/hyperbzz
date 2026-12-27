@@ -10,7 +10,8 @@ export type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }
 export type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, Planted[]][] };
 
 export function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
-  const group = new Group();
+  const group = new Group(), buffers = new Map<ArrayLike<number>, BufferAttribute>(); // the meshes of one square share theirs
+  const bufferOf = (list: Float32Array | Uint8Array, size: number, normalized: boolean) => { const buffer = buffers.get(list) ?? new BufferAttribute(list, size, normalized); buffers.set(list, buffer); return buffer; };
   const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
     Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true });
     group.add(mesh);
@@ -19,12 +20,9 @@ export function raise({ key, level, meshes, instances }: BuiltTile, materials: M
   return {
     wanted: { key, level }, group,
     meshes: meshes.map(data => {
-      const geometry = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(data.position, 3))
-        .setAttribute('color', new BufferAttribute(data.color, 4, true));
-      const [x, y, z, r] = data.sphere;
-      if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
-      if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
+      const geometry = new BufferGeometry(), [x, y, z, r] = data.sphere;
+      for (const [name, list, size] of [['position', data.position, 3], ['color', data.color, 4], ['uv', data.uv, 2], ['flow', data.flow, 4]] as const) if (list) geometry.setAttribute(name, bufferOf(list, size, name === 'color'));
+      geometry.setDrawRange(data.first, data.count);
       geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
       return [data, still(new Mesh(geometry, materials[data.layer]), meshCasts(data))];
     }),

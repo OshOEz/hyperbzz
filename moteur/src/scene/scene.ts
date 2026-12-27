@@ -115,10 +115,10 @@ function specks(): BuiltTile {
   return {
     key: '', level: 0,
     meshes: [
-      { layer: 'ground', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color() },
-      { layer: 'sheet', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'building', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, position: position(), color: color(), flow: new Float32Array(12) },
+      { layer: 'ground', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), flow: new Float32Array(12) },
     ],
     instances: (['row', 'broadleaf', 'shade'] as const).map(shape => ({
       shape, cell: cell(), sphere: sphere(), box: box(),

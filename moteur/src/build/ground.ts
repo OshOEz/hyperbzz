@@ -78,7 +78,7 @@ export function along(line: P[], gap: number): P[] {
 }
 
 /* ---------- the relief, in local axes ---------- */
-const USUAL = 10, FLAT = 0.5; // metres: the step of most tiles, and how far a joined square may be from the finer relief (choix de l'agent)
+const USUAL = 10, FLAT = 1, FLAT_AFAR = 1.5; // metres: the step of most tiles, and how far a joined square may be from the finer relief (choix de l'agent)
 /** A square of the relief, of two facets, from its north-west cell. `size`: in cells. */
 type Square = { i: number; j: number; size: 1 | 2 };
 export class Ground {
@@ -88,16 +88,17 @@ export class Ground {
    * each square joined. The points between are moved onto its two facets: the heights, and all that is draped, follow the facets drawn.
    */
   private readonly joined: Uint8Array | null = null;
-  constructor(grid: Grid) {
+  /** `alike`: joins the squares of any relief, where the four cells from this one, the north-west one, look the same. */
+  constructor(grid: Grid, alike?: (i: number, j: number) => boolean) {
     this.step = grid.step; this.cells = grid.cols - 1;
-    if (this.step < USUAL) { this.joined = new Uint8Array((this.cells / 2) ** 2); grid = this.join(grid, this.joined); }
+    if (this.step < USUAL || alike) { this.joined = new Uint8Array((this.cells / 2) ** 2); grid = this.join(grid, this.joined, alike); }
     this.grid = grid;
   }
-  private join({ x, y, step, cols, z: fine }: Grid, joined: Uint8Array): Grid {
+  private join({ x, y, step, cols, z: fine }: Grid, joined: Uint8Array, alike = (_i: number, _j: number) => true): Grid {
     const z = fine.slice();
     for (let j = 0; j + 1 < cols; j += 2) for (let i = 0; i + 1 < cols; i += 2) {
       const k = j * cols + i, [nw, ne, sw, se] = [k, k + 2, k + 2 * cols, k + 2 * cols + 2], between = [[k + 1, nw, ne], [k + cols, nw, sw], [k + cols + 1, nw, se], [k + cols + 2, ne, se], [k + 2 * cols + 1, sw, se]];
-      if (between.some(([middle, a, b]) => Math.abs(fine[middle] - (fine[a] + fine[b]) / 2) >= FLAT)) continue;
+      if (!alike(i, j) || between.some(([middle, a, b]) => Math.abs(fine[middle] - (fine[a] + fine[b]) / 2) >= (step < USUAL ? FLAT : FLAT_AFAR))) continue;
       joined[(j >> 1) * (this.cells / 2) + (i >> 1)] = 1;
       for (const [middle, a, b] of between) z[middle] = (fine[a] + fine[b]) / 2;
     }
@@ -108,10 +109,13 @@ export class Ground {
   /** False outside the tile. */
   isJoined(i: number, j: number): boolean { return !!this.joined && i >= 0 && j >= 0 && i < this.cells && j < this.cells && this.joined[(j >> 1) * (this.cells / 2) + (i >> 1)] === 1; }
   height(x: number, z: number): number { return this.grid.height(this.grid.x + x, this.grid.y - z); }
-  /** The same relief with fewer points. */
-  coarser(step: number): Ground {
+  /** The same relief with fewer points, and fewer still where it is nearly flat under one `cover`. */
+  coarser(step: number, cover: Cover): Ground {
     const { grid } = this, k = step / grid.step, cols = this.cells / k + 1;
-    return new Ground(new Grid(grid.x, grid.y, step, cols, Float32Array.from({ length: cols * cols }, (_, i) => grid.z[Math.floor(i / cols) * k * grid.cols + (i % cols) * k])));
+    return new Ground(new Grid(grid.x, grid.y, step, cols, Float32Array.from({ length: cols * cols }, (_, i) => grid.z[Math.floor(i / cols) * k * grid.cols + (i % cols) * k])), (i, j) => {
+      const under = (a: number, b: number) => cover.at((i + a) * step, (j + b) * step - SIDE), thirds = [1 / 3, 2 / 3, 4 / 3, 5 / 3]; // the middles of the facets
+      return thirds.every(a => thirds.every(b => under(a, b) === under(1 / 3, 1 / 3)));
+    });
   }
 }
 
@@ -151,12 +155,18 @@ export type Triple = [number, number, number];
 export type Cell = { x: number; z: number; half: number; top: number };
 export type Layer = 'ground' | 'sheet' | 'water' | 'building';
 /** Non-indexed triangles. `from` and `until`: drawn only when the cell is at least that far, and nearer than that, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
-/** `box`: its half sides, around the middle of the sphere. */
-export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; box: Triple; from: number; until: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
+/**
+ * `box`: its half sides, around the middle of the sphere. `first` and `count`: its vertices, in arrays that other meshes of the tile may share. `joined`: a larger cell
+ * around this one, and how far it is from there on drawn as one mesh, in the place of this one. `only`: a mesh that the shadow map leaves out, or that only it takes.
+ */
+export type MeshData = {
+  layer: Layer; cell: Cell; joined?: { cell: Cell; from: number }; only?: 'picture' | 'shadow'; sphere: Sphere; box: Triple; from: number; until: number; first: number; count: number;
+  position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array;
+};
 
-export function boxAround(position: ArrayLike<number>, stride = 3, first = 0): { middle: Triple; half: Triple } {
+export function boxAround(position: ArrayLike<number>, stride = 3, first = 0, end = position.length): { middle: Triple; half: Triple } {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-  for (let i = first; i < position.length; i += stride) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], position[i + k]); high[k] = Math.max(high[k], position[i + k]); }
+  for (let i = first; i < end; i += stride) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], position[i + k]); high[k] = Math.max(high[k], position[i + k]); }
   const middle = low.map((v, k) => (v + high[k]) / 2) as Triple;
   return { middle, half: middle.map((v, k) => high[k] - v) as Triple };
 }
@@ -182,30 +192,92 @@ export class Sheet {
     if (!heap) this.heaps.set(key, heap = { cell, position: [], color: [], uv: [], flow: [] });
     return heap;
   }
+  /** Takes in the triangles of a sheet of the same cells. */
+  add({ heaps }: Sheet): void { for (const [key, from] of heaps) { const [x, z] = key.split('|').map(Number); pour(from, this.at(x, z)); } }
   /** The same triangles in larger or smaller cells; the cells with `kept` triangles or more stay as they are. */
   recut(side: number, kept = Infinity): Sheet {
     const out = new Sheet(this.layer, side, Math.max(side, this.leaving));
     for (const [key, from] of this.heaps) {
       const { position: p } = from;
       if (p.length / 9 >= kept) { out.heaps.set(key, from); continue; }
-      for (let i = 0; i < p.length; i += 9) {
-        const to = out.at((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3);
-        for (const [list, size] of [['position', 3], ['color', 4], ['uv', 2], ['flow', 4]] as const) if (from[list].length) for (let k = i / 3 * size; k < (i / 3 + 3) * size; k++) to[list].push(from[list][k]);
+      if (side > this.side) { // whole cells
+        const [x, z] = key.split('|').map(Number);
+        pour(from, out.at(x, z));
+      } else for (let i = 0; i < p.length; i += 9) {
+        carry(from, i / 3, out.at((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3));
       }
     }
     return out;
   }
-  get triangles(): number { let sum = 0; for (const { position } of this.heaps.values()) sum += position.length / 9; return sum; }
-  meshes(from = 0, until = Infinity): MeshData[] {
-    return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
-      const { middle, half: box } = boxAround(position);
-      for (let i = 1; i < position.length; i += 3) cell.top = Math.max(cell.top, position[i]);
-      return {
-        layer: this.layer, cell, sphere: [...middle, Math.hypot(...box)], box, from, until, position: Float32Array.from(position), color: Uint8Array.from(color),
-        ...(uv.length && { uv: Float32Array.from(uv) }), ...(flow.length && { flow: Float32Array.from(flow) }),
-      };
+  /**
+   * The same meshes, where each one with `few` triangles or more casts its shadow by quarters: the shadow map covers less than the picture. The quarters share the arrays of the
+   * mesh that the picture draws.
+   */
+  quartered(few: number, until: number): MeshData[] {
+    return [...this.heaps].flatMap(([key, heap]) => {
+      const [x, z] = key.split('|').map(Number), { position: p, cell } = heap, whole = new Sheet(this.layer, this.side);
+      if (p.length / 9 < few) { whole.heaps.set(key, heap); return whole.meshes(0, until); }
+      for (let i = 0; i < p.length; i += 9) {
+        const name = `${p[i] + p[i + 3] + p[i + 6] > 3 * x}|${p[i + 2] + p[i + 5] + p[i + 8] > 3 * z}`, quarter = whole.heaps.get(name) ?? { cell, position: [], color: [], uv: [], flow: [] };
+        whole.heaps.set(name, quarter); carry(heap, i / 3, quarter);
+      }
+      const parts = whole.nested(2 * cell.half, 0, until), picture = parts.pop()!;
+      return parts.length ? [{ ...picture, only: 'picture' as const }, ...parts.map(({ joined: _, ...part }) => ({ ...part, only: 'shadow' as const }))] : [picture];
     });
   }
+  get triangles(): number { let sum = 0; for (const { position } of this.heaps.values()) sum += position.length / 9; return sum; }
+  meshes(from = 0, until = Infinity): MeshData[] {
+    return [...this.heaps.values()].map(({ cell, ...lists }) => {
+      for (let i = 1; i < lists.position.length; i += 3) cell.top = Math.max(cell.top, lists.position[i]);
+      return { layer: this.layer, cell, from, until, first: 0, count: lists.position.length / 3, ...boundsAt(lists.position), ...packed(lists) };
+    });
+  }
+  /**
+   * The same where the cells of each square of `side` metres become one mesh, and one draw call, when that square is `from` metres away: hierarchical culling over the same
+   * arrays. `distant`: what each cell shows with its own triangles once it is that far itself, in the same draw call.
+   */
+  nested(side: number, from: number, until = Infinity, distant?: Sheet): MeshData[] {
+    const squares = new Map<string, { cell: Cell; heaps: [Heap, Heap?][] }>();
+    for (const [key, heap] of this.heaps) {
+      const cell = cellAt(heap.cell.x, heap.cell.z, side), name = `${cell.x}|${cell.z}`, square = squares.get(name) ?? { cell, heaps: [] };
+      squares.set(name, square); square.heaps.push([heap, distant?.heaps.get(key)]);
+    }
+    return [...squares.values()].flatMap(({ cell: square, heaps }) => {
+      const parts: Pick<MeshData, 'cell' | 'from' | 'until' | 'first' | 'count'>[] = [];
+      let end = 0;
+      for (const [own, far] of heaps) {
+        const { cell } = own, first = end, middle = first + own.position.length / 3;
+        end = middle + (far?.position.length ?? 0) / 3;
+        if (far) parts.push({ cell, from: 0, until: from, first, count: middle - first });
+        parts.push({ cell, from: far ? from : 0, until, first, count: end - first });
+      }
+      const arrays = packed(...heaps.flatMap(([own, far]) => (far ? [own, far] : [own]))), joined = { cell: square, from }, mesh = (part: (typeof parts)[number], more?: object): MeshData => ({ layer: this.layer, ...part, ...more, ...boundsAt(arrays.position, part.first, part.count), ...arrays });
+      return heaps.length === 1 ? parts.map(part => mesh(part)) : [...parts.map(part => mesh(part, { joined })), mesh({ cell: square, from, until, first: 0, count: end })];
+    });
+  }
+}
+/** Adds to a heap the triangle of another one that starts at vertex `v`. */
+function carry(from: Heap, v: number, to: Heap): void {
+  for (const [list, size] of [['position', 3], ['color', 4], ['uv', 2], ['flow', 4]] as const) if (from[list].length) for (let k = v * size; k < (v + 3) * size; k++) to[list].push(from[list][k]);
+}
+const LISTS = ['position', 'color', 'uv', 'flow'] as const;
+type Lists = Omit<Heap, 'cell'>;
+const pour = (from: Lists, to: Lists): void => { for (const name of LISTS) for (const v of from[name]) to[name].push(v); };
+/** The arrays of the graphics card, from the lists of one heap or of several, one after the other. */
+function packed(...heaps: Lists[]): Pick<MeshData, 'position' | 'color' | 'uv' | 'flow'> {
+  const pack = <T extends Float32Array | Uint8Array>(name: keyof Lists, make: (length: number) => T): T => {
+    const out = make(heaps.reduce((sum, heap) => sum + heap[name].length, 0));
+    let at = 0;
+    for (const heap of heaps) { out.set(heap[name], at); at += heap[name].length; }
+    return out;
+  };
+  const floats = (length: number) => new Float32Array(length), uv = pack('uv', floats), flow = pack('flow', floats);
+  return { position: pack('position', floats), color: pack('color', length => new Uint8Array(length)), ...(uv.length && { uv }), ...(flow.length && { flow }) };
+}
+/** Around some vertices of a list. */
+function boundsAt(position: ArrayLike<number>, first = 0, count = position.length / 3): { sphere: Sphere; box: Triple } {
+  const { middle, half: box } = boxAround(position, 3, first * 3, (first + count) * 3);
+  return { sphere: [...middle, Math.hypot(...box)], box };
 }
 /** `habit`: what the season does to it, see trees.ts. 1 for all that is not a crown. */
 export function put(heap: Heap, x: number, y: number, z: number, c: Color, habit = 1): void {
@@ -345,17 +417,17 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
 }
 
 const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
-/** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. Without `water`, the beds alone. */
-export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water?: Sheet): void {
-  const half = STREAM_WIDTH / 2, wet = water && waterPen(water);
+/** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
+export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
+  const half = STREAM_WIDTH / 2, wet = waterPen(water);
   for (const { permanent, line } of streams) {
     const edge = permanent ? half + 1.6 : 1.6;
     strip(ground, line, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
-    if (!permanent || !wet) continue;
+    if (!permanent) continue;
     const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
     strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
   }
-  if (wet) for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+  for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
 }
 
 /* ---------- a tile in local axes ---------- */

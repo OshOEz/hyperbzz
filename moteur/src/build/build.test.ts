@@ -24,12 +24,15 @@ const { line, available, far, tileOf, builtOf, drawn, drawnFrom, swapping } = op
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
-const weight = (meshes: BuiltTile['meshes']) => meshes.reduce((sum, m) => sum + m.position.length / 9, 0); // triangles
+const weight = (meshes: BuiltTile['meshes']) => meshes.reduce((sum, m) => sum + m.count / 3, 0); // triangles
+const cornersOf = ({ position, first, count }: BuiltTile['meshes'][number]) => position.subarray(3 * first, 3 * (first + count));
+const nearest = (meshes: BuiltTile['meshes']) => meshes.filter(m => m.from === 0 && m.only !== 'shadow'); // each thing once, as she sees it from close by
+const seenFrom = (meshes: BuiltTile['meshes'], x: number) => meshes.filter(m => m.only !== 'shadow' && meshShown(m, { x, y: 100, z: -500 })); // from west of the tile, x below 0
 
 test('same tile, same scene', () => assert.deepEqual(buildTile(tile, 0), buildTile(tile, 0)));
 
 test('the ground is the relief of the tile, with its two triangles per cell', () => {
-  const ground = new Ground(tile.ground), corners = buildTile(tile, 0).meshes.filter(m => m.layer === 'ground' && m.from === 0).flatMap(m => [...m.position]);
+  const ground = new Ground(tile.ground), corners = nearest(buildTile(tile, 0).meshes).filter(m => m.layer === 'ground').flatMap(m => [...cornersOf(m)]);
   let above = 0;
   for (let i = 0; i < corners.length; i += 9) {
     const [x, y, z] = [0, 1, 2].map(k => (corners[i + k] + corners[i + 3 + k] + corners[i + 6 + k]) / 3), gap = ground.height(x, z) - y;
@@ -39,19 +42,19 @@ test('the ground is the relief of the tile, with its two triangles per cell', ()
   assert.equal(above, 2 * (SIDE / tile.ground.step) ** 2);
 });
 
-test('in a 5 m tile, flat squares are joined two by two: the relief stays within half a metre, without a crack, for half the triangles', () => {
+test('in a 5 m tile, flat squares are joined two by two: the relief stays within a metre, without a crack, for half the triangles', () => {
   for (const key of TOWNS.filter(key => tileOf(key).ground.step === 5)) {
-    const { ground } = tileOf(key), edges = new Map<string, number>(), meshes = builtOf(key, 0).meshes.filter(m => m.layer === 'ground' && m.from === 0);
+    const { ground } = tileOf(key), edges = new Map<string, number>(), meshes = nearest(builtOf(key, 0).meshes).filter(m => m.layer === 'ground');
     assert.ok(weight(meshes) < 40_000, `${key}: ${weight(meshes)}`);
     let worst = 0;
-    for (const { position: p } of meshes) for (let i = 0; i < p.length; i += 9) {
+    for (const p of meshes.map(cornersOf)) for (let i = 0; i < p.length; i += 9) {
       const corners = [0, 3, 6].map(k => [p[i + k], p[i + k + 1], p[i + k + 2]]);
       if (new Set(corners.map(([x, , z]) => `${x} ${z}`)).size < 3) continue; // a skirt
       const [x, y, z] = [0, 1, 2].map(k => corners.reduce((sum, c) => sum + c[k], 0) / 3);
       worst = Math.max(worst, Math.abs(ground.height(ground.x + x, ground.y - z) - y));
       corners.forEach((a, k) => { const b = corners[(k + 1) % 3], name = [a, b].map(c => c.join(' ')).sort().join(' | '); if (!(a[0] === b[0] && a[0] % SIDE === 0) && !(a[2] === b[2] && a[2] % SIDE === 0)) edges.set(name, (edges.get(name) ?? 0) + 1); });
     }
-    assert.ok(worst < 0.5, `${key}: ${worst} m`);
+    assert.ok(worst < 1, `${key}: ${worst} m`);
     assert.equal([...edges.values()].filter(n => n === 1).length, 0, `${key}: an edge without its second triangle`);
   }
 });
@@ -85,34 +88,38 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is a small share of the triangles, without rows: one mesh, and four in a town, to leave out what is beside the view', () => {
+test('level 1 is a small share of the triangles, without rows: one mesh, and four in a town that is not far, to leave out what is beside the view', () => {
   for (const key of ['939_6308', '938_6309', '935_6310']) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([far.meshes.length, far.instances.length], [key === '939_6308' ? 4 : 1, 0]);
-    assert.ok(weight(far.meshes) < 0.7 * weight(near.meshes), key);
+    assert.deepEqual([seenFrom(far.meshes, -10).length, far.instances.length], [key === '939_6308' ? 4 : 1, 0]);
+    assert.ok(weight(seenFrom(far.meshes, -10)) < 0.7 * weight(nearest(near.meshes)), key);
   }
-  for (const key of TOWNS) assert.equal(builtOf(key, 1).meshes.length, 4);
+  for (const key of TOWNS) {
+    const { meshes } = builtOf(key, 1), [close, away] = [-10, -5000].map(x => seenFrom(meshes, x));
+    assert.deepEqual([close.length, away.length, weight(close)], [4, 1, weight(away)]);
+  }
 });
 
 test('a town at level 1 keeps its large buildings and its tall ones, for less than 60,000 triangles', () => {
   for (const key of TOWNS) {
-    const far = builtOf(key, 1).meshes;
+    const far = seenFrom(builtOf(key, 1).meshes, -5000);
     assert.ok(weight(far) < 60_000, `${key}: ${weight(far)}`);
-    const { buildings, ground } = tileOf(key), tops = new Set<number>(), p = far.flatMap(m => [...m.position]); // a 10 m square of the tile where something stands above the ground
+    const { buildings, ground } = tileOf(key), tops = new Set<number>(), p = far.flatMap(m => [...cornersOf(m)]); // a 10 m square of the tile where something stands above the ground
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] > ground.height(ground.x + p[i], ground.y - p[i + 2]) + 2.4) tops.add(Math.floor(p[i] / 10) * 1000 + Math.floor(-p[i + 2] / 10));
     const lost = buildings.filter(({ height, rings: [ring] }) => (area(ring) >= 100 || height >= 12) && !ring.some(([x, y]) => [-1, 0, 1].some(i => [-1, 0, 1].some(j => tops.has((Math.floor((x - ground.x) / 10) + i) * 1000 + Math.floor((y - ground.y) / 10) + j)))));
     assert.equal(lost.length, 0, `${key}: ${lost.length} large buildings are not drawn`);
   }
 });
 
-test('400 m away a quarter of a town draws its buildings once, plainer, and its bridges whole', () => {
+test('400 m away a quarter of a town draws its buildings once, plainer, with their windows and their sloping roofs, and its bridges whole', () => {
   for (const key of TOWNS) {
-    const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), shownAt = (far: number) => solid.filter(m => meshShown(m, { x: m.cell.x + m.cell.half + far, y: 100, z: m.cell.z }));
-    const [near, far] = [shownAt(399), shownAt(400)], quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
+    const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), near = nearest(solid), far = seenFrom(solid, -LOD.building), quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
     assert.deepEqual([[...quarters(near)].sort(), far.length], [[...quarters(far)].sort(), quarters(far).size], key); // far away, one draw call a quarter
     assert.ok(weight(far) < 0.62 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
-    assert.equal(weight(bridges.filter(m => m.from)), weight(bridges.filter(m => !m.from)), key);
+    assert.equal(weight(seenFrom(bridges, -LOD.building)), weight(nearest(bridges)), key);
+    const uv = (list: typeof near) => list.flatMap(m => [...m.uv!.subarray(2 * m.first, 2 * (m.first + m.count))]), openings = (list: typeof near) => uv(list).filter((v, i) => i % 2 === 0 && v > 0).length;
+    assert.ok(openings(far) > 0.4 * openings(near) && uv(far).some((v, i) => i % 2 && v > 1), `${key}: ${openings(far)} corners of windowed walls for ${openings(near)}`);
   }
 });
 test('from afar every building has a sloping roof, whatever its footprint: a flat one does not show from her height, and only its grey walls would', () => {
@@ -134,25 +141,37 @@ test('a wall that a neighbour hides is not drawn, one that shows is', () => {
   assert.equal(apart, 2 * alone);
   assert.ok(row < apart - 3 && step < apart && step > row, `${alone} alone, ${row} in a row, ${step} beside a taller one`);
 });
-test('400 m away the roads of a town are a sixth of the triangles, and lie on the ground', () => {
+test('250 m away the roads of a tile full of them are a sixth of the triangles, and lie on the ground', () => {
   for (const key of TOWNS) {
-    const { ground: grid, ...tile } = tileOf(key), ground = new Ground(grid), sheets = buildTile({ ...tile, ground: grid, crops: [], streams: [] }, 0).meshes.filter(m => m.layer === 'sheet'), [near, far] = [sheets.filter(m => m.until === 400), sheets.filter(m => m.from === 400)];
+    const { ground: grid, ...tile } = tileOf(key), ground = new Ground(grid), sheets = buildTile({ ...tile, ground: grid, crops: [], streams: [] }, 0).meshes.filter(m => m.layer === 'sheet'), [near, far] = [nearest(sheets), seenFrom(sheets, -250)];
     assert.ok(near.length && far.length && weight(far) < weight(near) / 6, `${key}: ${weight(far)} for ${weight(near)}`);
     let off = 0;
-    for (const { position: p } of far) for (let i = 0; i < p.length; i += 9) {
+    for (const p of far.map(cornersOf)) for (let i = 0; i < p.length; i += 9) {
       const [x, y, z] = [0, 1, 2].map(k => (p[i + k] + p[i + 3 + k] + p[i + 6 + k]) / 3), above = y - ground.height(x, z);
       if (above < 0 || above > 2) off++; // a quay, an underpass
     }
     assert.ok(off / weight(far) < 0.03, `${key}: ${off} of ${weight(far)} under the ground, or over 2 m above`);
   }
 });
-test('a tile out of town keeps its roads whole from near to far, in one piece with its fields', () => {
-  assert.ok(buildTile(tile, 0).meshes.filter(m => m.layer === 'sheet').every(m => m.from === 0 && m.until === Infinity));
+test('a tile with few roads keeps them whole from near to far, in one piece with its fields', () => {
+  const sheets = builtOf('870_6298', 0).meshes.filter(m => m.layer === 'sheet');
+  assert.equal(weight(seenFrom(sheets, -5000)), weight(nearest(sheets)));
 });
 
+test('from afar a square metre of the ground is drawn once, whatever the distance: large meshes take the place of small ones, on the same arrays', () => {
+  for (const key of [...TOWNS, '939_6309']) {
+    const { meshes } = builtOf(key, 0), ground = meshes.filter(m => m.layer === 'ground'), calls = [-1, -260, -600, -2000].map(x => seenFrom(ground, x));
+    const flat = (list: typeof ground) => list.reduce((sum, m) => { const p = cornersOf(m); let up = 0; for (let i = 0; i < p.length; i += 9) up += Math.max(0, (p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2])) / 2; return sum + up; }, 0);
+    const bare = flat(nearest(ground));
+    assert.ok(Math.abs(bare - SIDE ** 2) < 1, `${key}: ${bare}`);
+    for (const list of calls) assert.ok(flat(list) > SIDE ** 2 - 1, key);
+    assert.ok(calls[3].length === 4 && calls[0].length > 6, `${key}: ${calls.map(list => list.length)}`);
+    assert.ok(new Set(ground.map(m => m.position)).size <= 4);
+  }
+});
 test('a single tree is three triangles at level 1, as high as the tree, and trees that touch are one crown', () => {
   const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
-  const [more, squares] = [weight(planted) - weight(bare), new Set(alone.trees.map(({ x, y }) => `${Math.floor((x - alone.ground.x) / 12)}|${Math.floor((alone.ground.y - y) / 12)}`)).size];
+  const [more, squares] = [weight(seenFrom(planted, -5000)) - weight(seenFrom(bare, -5000)), new Set(alone.trees.map(({ x, y }) => `${Math.floor((x - alone.ground.x) / 12)}|${Math.floor((alone.ground.y - y) / 12)}`)).size];
   assert.equal(more, 3 * squares);
   assert.ok(squares < alone.trees.length);
   const { ground, trees } = alone, lone = trees.find(a => trees.every(b => a === b || Math.hypot(a.x - b.x, a.y - b.y) > 20))!, { x, y, height } = lone, tops = planted.flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(3 * i, 3 * i + 3)));
@@ -165,15 +184,14 @@ test('a near tree is 90 triangles at most, but where a tile is light: it has its
   const trees = (key: string) => builtOf(key, 0).instances.filter(i => !['row', 'shrub', 'shade'].includes(i.shape));
   assert.ok(trees('844_6339').every(i => !i.whole) && trees('939_6309').some(i => i.whole));
 });
-
 test('a shade casts for the trees, wherever they are drawn one by one, and a shrub for itself, when it is near', () => {
   assert.deepEqual((['broadleaf', 'shrub', 'row', 'shade'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[false, false], [true, false], [false, false], [true, true]]);
   const { instances } = builtOf('862_6309', 0), of = (test: (shape: string) => boolean) => instances.filter(({ shape }) => test(shape)).flatMap(({ matrices: m }) => Array.from({ length: m.length / 16 }, (_, k) => `${m[16 * k + 12].toFixed(2)} ${m[16 * k + 14].toFixed(2)}`)).sort();
   assert.deepEqual(of(shape => shape === 'shade'), of(shape => !['row', 'shrub', 'shade'].includes(shape)));
 });
 
-test('from afar the walls that had windows still say so: at night the material gives them their mean light', () => {
-  const lit = (from: number) => builtOf('849_6428', 0).meshes.filter(m => m.layer === 'building' && m.from === from).reduce((sum, { uv }) => sum + uv!.filter((v, i) => i % 2 === 1 && v >= 0).length, 0);
+test('from afar the walls keep their windows: at night they are lit one by one, as near', () => {
+  const lit = (from: number) => builtOf('849_6428', 0).meshes.filter(m => m.layer === 'building' && m.from === from && m.only !== 'shadow').reduce((sum, { uv }) => sum + uv!.filter((v, i) => i % 2 === 1 && v > 0).length, 0);
   assert.ok(lit(0) > 1000 && lit(LOD.building) > 1000, `${lit(0)} near, ${lit(LOD.building)} from afar`);
 });
 
@@ -226,7 +244,7 @@ test('a mesh is left out by its box, more often than by its sphere, and never wh
     camera.position.set(500, 90, -500); camera.rotation.set(-0.2, turn * Math.PI / 6, 0, 'YXZ'); camera.updateMatrixWorld();
     view.setFromProjectionMatrix(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse));
     for (const mesh of meshes) {
-      const [x, y, z, r] = mesh.sphere, { position: p } = mesh, kept = inView(view, mesh, 0, 0);
+      const [x, y, z, r] = mesh.sphere, p = cornersOf(mesh), kept = inView(view, mesh, 0, 0);
       boxes += +kept; spheres += +view.intersectsSphere(ball.set(point.set(x, y, z), r));
       if (!kept) for (let i = 0; i < p.length; i += 3) if (view.containsPoint(point.set(p[i], p[i + 1], p[i + 2]))) assert.fail(`turn ${turn}: a ${mesh.layer} mesh is in view and left out`);
     }
@@ -308,7 +326,7 @@ test('every view stays in budget at 25 km/h with the tiles really on show, while
 
 test('a roof carries its own metres: along its ridge and down its slope, as long as the edges of its triangles, and never far from zero', () => {
   let roofs = 0, down = 0, afar = 0;
-  for (const { position, uv, from } of buildTile(tileOf('940_6308'), 0).meshes.filter(m => m.layer === 'building')) for (let i = 0; i < position.length / 3; i += 3) {
+  for (const { position, uv, from } of buildTile(tileOf('940_6308'), 0).meshes.filter(m => m.layer === 'building' && m.only !== 'shadow')) for (let i = 0; i < position.length / 3; i += 3) {
     const corner = [i, i + 1, i + 2].map(k => ({ at: new Vector3().fromArray(position, 3 * k), u: uv![2 * k], v: uv![2 * k + 1] }));
     if (Math.max(...corner.map(({ v }) => v)) > -75) continue;
     if (from) afar++; else roofs++;

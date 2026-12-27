@@ -58,7 +58,7 @@ export function openViews(id: string) {
     for (const { key, level } of tilesThere) {
       const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
       for (const m of tile.meshes) {
-        const { seen, casts } = meshLook(m, { eye, view, dx, dz }), count = m.position.length / 9;
+        const { seen, casts } = meshLook(m, { eye, view, dx, dz }), count = m.count / 3;
         if (seen) add(sum, count);
         if (casts) for (const light of lights) if (shadowInView(view, light.shadows, m, dx, dz)) add(light, count);
       }

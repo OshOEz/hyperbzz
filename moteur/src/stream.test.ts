@@ -41,18 +41,18 @@ test('a picture after a stop or a sleep prepares few shadows', () => {
   assert.deepEqual([castersAt(187, 20_000), castersAt(500, 20_000)], [64, 64]); // the second picture after a sleep
   assert.equal(castersAt(180, 187), 90); // two stops in a row look like a slow machine
 });
-/** Pictures that the heaviest tile of the line, 149 casters, waits for. The intervals come round again and again. */
-const pictures = (...intervals: number[]) => { let left = 149, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
-test('a machine slow at every picture gets its tiles in two pictures at most', () => {
-  assert.deepEqual([250, 330, 500, 1500].map(interval => pictures(interval)), [2, 1, 1, 1]);
+/** Pictures that the heaviest tile of the line, 80 casters, waits for. The intervals come round again and again. */
+const pictures = (...intervals: number[]) => { let left = 80, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
+test('a machine slow at every picture gets its tiles in one', () => {
+  assert.deepEqual([250, 330, 500, 1500].map(interval => pictures(interval)), [1, 1, 1, 1]);
 });
-test('long and short intervals in turn wait for five pictures when the long one reaches the cap, one more when it does not', () => {
-  for (const long of [130, 500, 2000]) assert.ok(Math.max(pictures(long, 17), pictures(17, long)) <= 5, String(long)); // there the cap holds, as if it never rose
-  assert.deepEqual([pictures(100, 17), pictures(130, 8)], [6, 6]); // nothing is capped below 128 ms, and a shorter picture prepares less
+test('long and short intervals in turn wait for three pictures when the long one reaches the cap, one more when it does not', () => {
+  for (const long of [130, 500, 2000]) assert.ok(Math.max(pictures(long, 17), pictures(17, long)) <= 3, String(long)); // there the cap holds, as if it never rose
+  assert.deepEqual([pictures(100, 17), pictures(130, 8)], [4, 4]); // nothing is capped below 128 ms, and a shorter picture prepares less
 });
 test('two seconds are still a slow machine, or already a sleep', () => {
   assert.deepEqual([castersAt(1999, 1999), castersAt(2000, 2000)], [1000, 64]);
-  assert.deepEqual([pictures(1999), pictures(2000)], [1, 3]);
+  assert.deepEqual([pictures(1999), pictures(2000)], [1, 2]);
 });
 
 /** A stream whose worker and compiler answer when the test says so. */

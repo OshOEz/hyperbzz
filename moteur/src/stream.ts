@@ -22,9 +22,9 @@ const TRIES = 3; // failures in a row before a tile is given up until the page o
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
 const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
-const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 149 casters, would make that picture long too
-// Milliseconds: from there on an interval is a sleep, not a slow machine (choix de l'agent). The step is sharp: the heaviest tile, 149 casters, takes
-// one picture at 1999 ms a picture, and three at 2000.
+const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 80 casters, would make that picture long too
+// Milliseconds: from there on an interval is a sleep, not a slow machine (choix de l'agent). The step is sharp: the heaviest tile, 80 casters, takes
+// one picture at 1999 ms a picture, and two at 2000.
 const ASLEEP = 2000;
 
 /** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
