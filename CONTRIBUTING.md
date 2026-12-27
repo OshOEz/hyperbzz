@@ -52,6 +52,11 @@ Ces portes s'ouvriront au fur et à mesure que les pièces existent :
   d'orientations, section 7.1.
 - N'ajoute aucune donnée ni aucun modèle dont la licence interdit la republication.
 
+## La base de données
+
+Les tests et `npm run dev` n'ont rien à installer : PGlite, le même PostgreSQL compilé pour Node, vient avec `npm ci`. Écris donc un
+seul SQL, celui de PostgreSQL 17, dans `serveur/store.ts`. Une version publiée de `VERSIONS` ne se modifie plus : ajoute la suivante.
+
 ## La mise en ligne
 
 Le mainteneur met le jeu en ligne lui-même, avec `outils/deployer.mjs`. [docs/exploitation.md](docs/exploitation.md) dit comment

@@ -6,6 +6,7 @@
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
 //   npm run build && node outils/capture.mjs --parcours plateau
+//   npm run build && node outils/capture.mjs --rendu paires
 //   npm run build && node outils/capture.mjs --parcours vue
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
@@ -16,6 +17,8 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
+// --rendu realiste, or facettes, with any of the others: every page opens with that look of the landscape.
+// --rendu paires takes a few places of the line at one instant, in facets then in the realistic look, and puts them on one contact sheet, rendu.png.
 // --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
 // an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
@@ -38,9 +41,12 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
+if (options.rendu && !['realiste', 'facettes', 'paires'].includes(options.rendu)) throw new Error('--rendu wants realiste, facettes or paires');
+if (options.rendu === 'paires') options.page = 'ciels'; // a place, and time that stands still
+const PAIRS = { lavande: 4850, village: -63605, foret: -36105, vallee: -236005 }; // metres from the start of the last six kilometres
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
@@ -105,11 +111,21 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (options.webgpu) await page.addInitScript(watchWebGPU);
   if (held) await page.addInitScript(() => { globalThis.paused = true; });
   const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
-  await page.goto(new URL(options.page === 'demo' ? '#demo' : whole ? '' : `?${new URLSearchParams({ ...(trial && { page: trial }), ...at })}`, site).href);
+  const look = options.rendu && options.rendu !== 'paires' && { rendu: options.rendu }, asked = new URLSearchParams({ ...(!whole && options.page !== 'demo' && { ...(trial && { page: trial }), ...at }), ...look });
+  await page.goto(new URL(`${asked.size ? `?${asked}` : ''}${options.page === 'demo' ? '#demo' : ''}`, site).href);
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
   return page;
+}
+/** Pictures of a phone on one sheet, read from left to right. */
+async function contactSheet(page, pictures, columns, name) {
+  const sheet = await page.evaluate(async ([pictures, columns]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: columns * 390, height: Math.ceil(pictures.length / columns) * 844 }), context = canvas.getContext('2d');
+    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % columns) * 390, Math.floor(i / columns) * 844, 390, 844); }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, [pictures, columns]);
+  writeFileSync(`${folder}${name}.png`, Buffer.from(sheet, 'base64'));
 }
 /** Runs in the page, before it. Every picture is half a second after the last one: a flight then has the same pictures on any machine. */
 function watchWebGPU() {
@@ -169,19 +185,19 @@ function watchWebGPU() {
 }
 /** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the others it stands where `clock.t` puts it. */
 async function startGame() {
-  const [{ createHttp }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
+  const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
   const still = options.parcours !== 'matin', cold = options.parcours === 'plateau', clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
-  const [line, places, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = openStore(':memory:');
+  const [line, places, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
   const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: options.parcours === 'objet' ? () => 0.5 : Math.random, line, places, spots, accessories }); // 0.5: the draw after the first is an object too
-  const world = open(store);
+  const world = await open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
   const heard = []; // all that reaches the server, whatever the page used to send it
   http.on('request', ({ method, url }) => heard.push(`${method} ${url.split('?')[0]}`));
-  return { heard, port: http.address().port, now, clock, sky, store, line, twin: () => open(openStore(':memory:')) };
+  return { heard, port: http.address().port, now, clock, sky, store, line, twin: async () => open(await openStore(await openLocal())) };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -409,7 +425,7 @@ if (options['perte-gpu']) {
     await picture('carnet', 'deck', 'Elle trouve : Sac à dos de randonnée');
     await checkShaders(page, 'objet');
   } else if (options.parcours === 'soir') {
-    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = game.twin(), other = twin.create('twin', 'Jumelle');
+    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, started = clock.t, twin = await game.twin(), other = await twin.create('twin', 'Jumelle');
     await twin.wake(other); // the same flight, flown before: it says when she will be the fastest
     clock.t = DUSK;
     const { moments, title } = await twin.sheet(other, 1), peak = moments.find((m) => m.slot === 'peak') ?? moments[1];
@@ -557,8 +573,8 @@ if (options['perte-gpu']) {
     await page.waitForSelector('.number');
     await click('.birth .go:last-of-type');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
-    const { id, flight } = store.bee(1);
-    store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
+    const { id, flight } = await store.bee(1);
+    await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
     await read();
     await picture('refusee', 'arrived', 'Dehors, 5 °C\\. Elle attend une éclaircie', 8000);
     await click('#moment button');
@@ -717,6 +733,21 @@ if (options['perte-gpu']) {
     await page?.context().close();
   }
   console.log(`ligne: at most ${heaviest.triangles} triangles and ${heaviest.drawCalls} draw calls`);
+} else if (options.rendu === 'paires') {
+  const pictures = [];
+  for (const [name, depart] of Object.entries(PAIRS)) for (const rendu of ['facettes', 'realiste']) {
+    const page = await open('telephone', { depart, rendu }, 'ciels', true);
+    await page.addStyleTag({ content: '#skies { display: none }' });
+    const picture = (await page.screenshot({ path: `${folder}rendu-${name}-${rendu}.png`, timeout: 120_000 })).toString('base64');
+    if (await colours(page, picture) < 8) report(`rendu-${name}-${rendu}: the picture is empty`);
+    await checkShaders(page, `rendu-${name}-${rendu}`);
+    console.log(`rendu-${name}-${rendu}`);
+    pictures.push(picture);
+    await page.context().close();
+  }
+  const sheet = await browser.newPage();
+  await contactSheet(sheet, pictures, 4, 'rendu');
+  await sheet.close();
 } else if (options.page === 'ciels') {
   const page = await open('telephone'), pictures = [], buttons = page.locator('#skies button'), names = await buttons.allInnerTexts();
   for (const [i, name] of names.entries()) {
@@ -732,12 +763,7 @@ if (options['perte-gpu']) {
   const small = await page.evaluate(() => [...document.querySelectorAll('#skies button')].map((node) => node.getBoundingClientRect()).filter(({ width, height }) => Math.min(width, height) < 44).length);
   if (small) report(`ciels: ${small} button(s) under 44 px`);
   await checkShaders(page, 'ciels'); // rain, snow and lamps are compiled before the first picture
-  const sheet = await page.evaluate(async (pictures) => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 5 * 390, height: 2 * 844 }), context = canvas.getContext('2d');
-    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % 5) * 390, Math.floor(i / 5) * 844, 390, 844); }
-    return canvas.toDataURL('image/png').split(',')[1];
-  }, pictures);
-  writeFileSync(`${folder}ciels.png`, Buffer.from(sheet, 'base64'));
+  await contactSheet(page, pictures, 5, 'ciels');
   await page.context().close();
   const village = await open('telephone', { depart: 5880 }); // the windows of the night, from close by
   await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());

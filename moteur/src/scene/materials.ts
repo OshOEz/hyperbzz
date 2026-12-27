@@ -4,13 +4,14 @@ import {
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, max, mix, modelPosition, normalWorld, normalize, output, positionGeometry,
+  Fn, attribute, cameraPosition, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, max, mix, modelPosition, normalWorldGeometry, normalize, output, positionGeometry,
   positionLocal, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, uniform, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
+import { createSurfaces } from './surfaces.ts';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>;
 
@@ -91,24 +92,25 @@ const skyColour = (dir: Vec3): Vec3 => {
 };
 /**
  * Aerial perspective, in place of Rayleigh scattering: exponential height fog with one extinction coefficient per colour
- * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene.
+ * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene. A little thicker in the realistic look.
  */
-export const aerialPerspective = Fn(() => {
+export const aerialPerspective = (realistic = false) => Fn(() => {
   const ray = positionWorld.sub(cameraPosition), d = ray.length(), dir = ray.div(d), mean = max(positionWorld.y.add(cameraPosition.y).mul(0.5).sub(560), 0); // thins out above the plateau
-  const depth = d.div(7500).mul(exp(mean.div(-900))), keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()); // fog takes every colour alike
+  const depth = d.div(realistic ? 7500 / 1.3 : 7500).mul(exp(mean.div(-900))), keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()); // fog takes every colour alike
   const airlight = mix(U.haze, U.horizon, smoothstep(0.6, 3, depth)).add(U.sunGlow.mul(pow(max(dot(dir, U.sunDir), 0), 6)).mul(0.3));
   return vec4(mix(airlight, output.rgb, keep), output.a);
-});
+})();
 
 /** Travelling waves of wind, 0 to 1, over the crops and the crowns. */
 const gust = (p: Vec2) => sin(dot(p, U.waves.xy).sub(U.beat.x).add(sin(dot(p, U.waves.zw).add(U.beat.y)).mul(1.4))).mul(0.5).add(0.5);
 
 /** Lavender is what is violet: how many times more blue than green, in linear colours. It stays so under the snow and all year long (rules, section 7.4). */
 export const VIOLET = 1.3;
-/** Snow accumulation mask: what faces up whitens, the flattest first. */
+const isViolet = (c: Vec3) => step(c.g.mul(VIOLET), c.b);
+/** Snow accumulation mask: what faces up whitens, the flattest first. The shape says what faces up, not the grain laid over it. */
 const snowed = (c: Vec3): Vec3 => {
-  const edge = mix(float(0.87), float(0.45), U.snow), violet = step(c.g.mul(VIOLET), c.b);
-  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), normalWorld.y).mul(U.snow).mul(violet.oneMinus()));
+  const edge = mix(float(0.87), float(0.45), U.snow), violet = isViolet(c);
+  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), normalWorldGeometry.y).mul(U.snow).mul(violet.oneMinus()));
 };
 /** 1 for a green thing: leaves, meadows. */
 const leafy = (c: Vec3) => smoothstep(1, 1.25, c.g.div(max(c.r, c.b).add(1e-4)));
@@ -123,42 +125,50 @@ const grown = (c: Vec3, habit: Node<'float'>): Vec3 => {
 };
 
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
-export function createMaterials(): Materials {
+/** `realistic`: the same materials and meshes with other surfaces, see surfaces.ts. The facets hold nothing of them. */
+export function createMaterials(realistic = false): Materials {
   const noise = noiseTexture(), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
+  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = realistic ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null;
   // Scrolling noise, cut into patches, multiplied into the albedo.
   const cloudShadow = (c: Vec3): Vec3 => {
     const edge = mix(float(0.8), float(0.42), U.cover);
     return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z)));
   };
 
-  const ground = lambert();
-  ground.colorNode = cloudShadow(snowed(grown(paint, habit)));
+  const ground = lambert(), crop = grown(paint, habit);
+  ground.colorNode = cloudShadow(snowed(real ? real.ground(crop, habit) : crop));
 
   const far = lambert(), worldXZ = positionLocal.xz.add(modelPosition.xz), afar = distance(U.eye.xz, worldXZ);
-  far.colorNode = cloudShadow(snowed(grown(paint, habit)));
+  far.colorNode = cloudShadow(snowed(real ? real.far(crop) : crop));
   far.positionNode = positionLocal.sub(vec3(0, afar.mul(afar).div(14.8e6), 0)); // curve of the Earth, refraction included; 60 cm at 3 km, so the tiles do without
 
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
-  const sheet = lambert(), v = uv().x, w = fwidth(v), stripe = smoothstep(0.12, 0.24, fract(v).sub(0.5).abs());
-  const crop = grown(paint, habit);
-  sheet.colorNode = cloudShadow(mix(snowed(mix(crop, color('#c98d5a'), uv().y)), snowed(crop), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
+  const sheet = lambert(), v = uv().x, w = fwidth(v), from = fract(v).sub(0.5).abs(), stripe = smoothstep(0.12, 0.24, from);
+  const floored = real ? real.floor(crop) : crop, soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
+  sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, uv().y)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
   const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
     high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
     blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
   const pane = step(wide, 0.13).mul(high);
-  building.colorNode = cloudShadow(snowed(mix(mix(paint, color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur)), color('#3d4258'), pane.mul(blur))));
+  const shuttered = mix(real ? real.wall(paint) : paint, real ? real.shutter : color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur));
+  if (real) {
+    const bars = max(step(wide, 0.008), step(hole.y.sub(0.53).abs(), 0.01)), framed = mix(shuttered, color('#d9d2c2'), step(wide, 0.155).mul(high).mul(blur));
+    building.colorNode = cloudShadow(snowed(mix(framed, mix(color('#2f3843'), color('#c9c2b2'), bars), pane.mul(blur))));
+    building.normalNode = real.wallNormal;
+  } else building.colorNode = cloudShadow(snowed(mix(shuttered, color('#3d4258'), pane.mul(blur))));
   // Emissive windows, without bloom: at night a lamp behind two panes out of five, drawn from the wall and the place of the window. Far away they melt into their mean.
   const lamp = floor(uv().x).add(floor(uv().y).mul(37)).add(round(paint.r.mul(255)).mul(91)).add(round(paint.b.mul(255)).mul(53)).add(100);
   building.emissiveNode = color('#ffb347').mul(U.night).mul(mix(step(0, uv().y).mul(0.05), pane.mul(step(0.6, scatter(lamp))), blur)).mul(1.5);
 
   // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts.
-  const row = lambert(), planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>,
+  const row = lambert(),
     h = positionGeometry.y.mul(planted.w), sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar),
     breeze = gust(worldXZ);
   row.positionNode = positionLocal.sub(vec3(0, h.mul(sink).mul(1.15), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.75).add(U.windForce.mul(0.1)))));
-  row.colorNode = cloudShadow(snowed(paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.gustForce).mul(0.55).add(0.88))));
+  const leaning = paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.gustForce).mul(0.55).add(0.88));
+  row.colorNode = cloudShadow(snowed(real ? real.row(leaning) : leaning));
 
   // Trees: data = (size, phase, moment of the last touch, what the season does to it). The mean wind leans them, the gusts wave them. A touched tree bends and comes back (damped spring).
   const tree = lambert(), th = positionGeometry.y, age = U.clock.sub(planted.z), shake = exp(age.mul(-1.9)).mul(sin(age.mul(13))).mul(step(0, age)).mul(step(age, 5)).mul(0.34);
@@ -166,7 +176,9 @@ export function createMaterials(): Materials {
     lean = th.mul(th).mul(planted.x);
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
-  tree.colorNode = cloudShadow(snowed(grown(paint, varying(planted.w)).mul(varying(shake).abs().mul(2).add(1))));
+  const crown = grown(paint, varying(planted.w));
+  tree.colorNode = cloudShadow(snowed((real ? real.tree(crown) : crown).mul(varying(shake).abs().mul(2).add(1))));
+  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');
@@ -177,8 +189,8 @@ export function createMaterials(): Materials {
   const n = mix(layer(U.flow, 0), layer(U.flow.add(0.5), 37.3), fract(U.flow).sub(0.5).abs().mul(2)), slope = n.yz.sub(0.5).mul(1.5), normal = normalize(vec3(slope.x.negate(), 1, slope.y.negate()));
   const view = normalize(cameraPosition.sub(positionWorld)), fresnel = pow(float(1).sub(max(dot(view, normal), 0)), 4).mul(0.75).add(0.06), mirrored = view.negate().reflect(normal);
   const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
-    tint = mix(color('#5fe0cc'), color('#1382b4'), smoothstep(0.05, 0.8, flow.z)).mul(n.x.mul(0.7).add(0.65));
-  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), foam).mul(U.light))
+    deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65));
+  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
     .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 

@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { LogLine, StageSheet, State } from '../commun/api.ts';
 import type { FlightEvent, Sample } from '../commun/flight.ts';
@@ -14,11 +11,9 @@ import realLine from '../referentiel/lignes/lyon-valensole/ligne.json' with { ty
 import realPlaces from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import { createHttp } from './http.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
-import { DatabaseSync, VERSIONS, openStore } from './store.ts';
+import { freshDatabase } from './database.fake.ts';
+import { openStore } from './store.ts';
 import { createWorld } from './world.ts';
-
-const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-stage-'));
-after(() => rmSync(folder, { recursive: true }));
 
 const PEPPER = 'a pepper for the tests, long enough', NOON = Date.parse('2026-06-21T12:00Z');
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 100, lon, lat, heading: 157 });
@@ -26,10 +21,10 @@ const line: Line = { id: 'straight', version: 1, length: 500_000, points: [end(0
 const town = (name: string, s: number, population: number, department = '69'): Place => ({ s, at: s + 500, kind: 'commune', name, population, department });
 const places = [town('Lyon', 0, 500_000), town('Vienne', 25_000, 31_000, '38'), town('Hameau', 60_000, 400, '38'), town('Valence', 100_000, 64_000, '26')];
 
-async function setup(file = ':memory:', t = NOON) {
-  const clock = { t }, now = () => clock.t, store = openStore(file), sky = { of: (_: number): Partial<Weather> => ({}) };
+async function setup() {
+  const clock = { t: NOON }, now = () => clock.t, db = await freshDatabase(), store = await openStore(db), sky = { of: (_: number): Partial<Weather> => ({}) };
   const source = async (cell: string) => { const from = Math.floor(clock.t / HOUR - 240); return { cell, start: from * HOUR, hours: Array.from({ length: 288 }, (_, i) => ({ ...CALM, ...sky.of((from + i) * HOUR) })) }; };
-  const world = createWorld({ store, source, now, random: Math.random, line, places });
+  const world = await createWorld({ store, source, now, random: Math.random, line, places });
   const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -43,7 +38,7 @@ async function setup(file = ':memory:', t = NOON) {
     const { cookie, body: { secret } } = await call<{ secret: string }>('POST', 'hive', '', { pseudo });
     return { secret, cookie, get: <T = { error: string }>(path: string) => call<T>('GET', path, cookie), wake: () => call<State>('POST', 'wake', cookie), sister: () => call<State>('POST', 'sister', cookie) };
   };
-  return { clock, store, world, sky, call, hive };
+  return { clock, db, store, world, sky, call, hive };
 }
 
 test('a sheet comes when she lands, and says what the stage was', async () => {
@@ -70,7 +65,7 @@ test('a rest day has no sheet, and neither has a number that is not a stage', as
   assert.ok(body.moments[0].t >= NOON + 2 * DAY); // nothing of the first stage
 });
 test('a sheet never changes, whatever the server learns later', async () => {
-  const { clock, store, sky, hive } = await setup(), { get, wake } = await hive('Miellette');
+  const { clock, db, sky, hive } = await setup(), { get, wake } = await hive('Miellette');
   sky.of = t => ({ code: t >= NOON + 3 * HOUR && t < NOON + 5 * HOUR ? 61 : 1 });
   await wake(); clock.t += 12 * HOUR;
   const first = await get<StageSheet>('stages/1');
@@ -78,7 +73,7 @@ test('a sheet never changes, whatever the server learns later', async () => {
   sky.of = () => ({ code: 61 }); clock.t += 3 * DAY; // rain is the usual sky now
   await (await hive('Butineuse')).get('state'); // born at the start of the line: the cells flown over are read again
   assert.equal((await get('stages/1')).text, first.text);
-  Object.assign(store, { sheet: () => null, saveSheet: () => {} });
+  await db.query('DELETE FROM stage');
   assert.notEqual((await get('stages/1')).text, first.text); // written again today, it would be another one
 });
 test('the sheet is written by the tick that lands her, with the hours known then, and no hour after her landing', async () => {
@@ -86,20 +81,19 @@ test('the sheet is written by the tick that lands her, with the hours known then
   const { sunset } = sunTimes(5, 45, NOON);
   sky.of = t => ({ code: t > sunset + HOUR || (t > NOON + 3 * HOUR && t < NOON + 5 * HOUR) ? 61 : 1 }); // forty hours of rain are forecast behind the sunset
   await wake(); clock.t += 12 * HOUR; await world.tick();
-  const sheet = store.sheet(store.bee(1).id, 1)!, rain = sheet.moments.find(m => m.slot === 'sky')!;
+  const sheet = (await store.sheet((await store.bee(1)).id, 1))!, rain = sheet.moments.find(m => m.slot === 'sky')!;
   assert.ok(rain.note > 9.8, String(rain.note)); // two hours out of the 240 before
 });
 test('a sheet that fails does not hold back her flight, and is written when it is asked for', async () => {
-  const log = mock.method(console, 'error', () => {}), { clock, store, world, hive } = await setup(), { get, wake } = await hive('Miellette'), { id } = store.bee(1);
-  const { saveSheet } = store;
-  store.saveSheet = () => { throw new Error('disk full'); };
+  const log = mock.method(console, 'error', () => {}), { clock, db, store, world, hive } = await setup(), { get, wake } = await hive('Miellette'), { id } = await store.bee(1);
+  await db.query('ALTER TABLE stage ADD CONSTRAINT broken CHECK (false)');
   await wake(); clock.t += 12 * HOUR; await world.tick();
-  assert.deepEqual([store.bee(1).flight.phase, store.sheet(id, 1)], ['resting', null]);
-  assert.match(String(log.mock.calls[0].arguments), /disk full/);
+  assert.deepEqual([(await store.bee(1)).flight.phase, await store.sheet(id, 1)], ['resting', null]);
+  assert.match(String(log.mock.calls[0].arguments), /sheet, hive 1.*broken/);
   log.mock.restore();
-  store.saveSheet = saveSheet;
+  await db.query('ALTER TABLE stage DROP CONSTRAINT broken');
   assert.equal((await get('stages/1')).status, 200);
-  assert.ok(store.sheet(id, 1));
+  assert.ok(await store.sheet(id, 1));
 });
 
 test('a hive reads its own stages and its own logbook, never those of another', async () => {
@@ -121,32 +115,19 @@ test('a sister begins with an empty logbook', async () => {
   assert.deepEqual([(await get('log')).body, (await get('stages/1')).status], [[], 404]);
 });
 
-test('a stage flown before the server knew sheets gets one, and the file keeps everything else', async () => {
-  const file = join(folder, 'before.sqlite'), before = new DatabaseSync(file), log = mock.method(console, 'log', () => {});
-  const samples: Sample[] = Array.from({ length: 25 }, (_, i) => ({ t: NOON + i * 5 * MINUTE, s: i * 25_000 / 12, speed: 25, weather: CALM })), last = samples.at(-1)!;
-  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, landing: 'sunset', energy: 100 } as const, events: FlightEvent[] = [{ kind: 'wake', t: NOON, s: 0 }, { kind: 'landed', t: last.t, s: last.s }];
-  const hive = 1, id = 1;
-  before.exec(`${VERSIONS[0]}; PRAGMA user_version = 1`); // as the server in place left it
-  before.exec("INSERT INTO hive VALUES (1, 'hash', 'Miellette')");
-  before.prepare('INSERT INTO bee VALUES (1, 1, 1, 1, ?, ?, ?, ?, ?, ?, ?)').run(flight.phase, flight.s, flight.t, flight.stage, flight.wokenAt, flight.landing, flight.energy);
-  for (const { t, s, speed, weather } of samples) before.prepare('INSERT INTO sample VALUES (1, ?, ?, ?, ?)').run(t, s, speed, JSON.stringify(weather));
-  for (const { t, kind, s } of events) before.prepare('INSERT INTO event VALUES (1, ?, ?, ?)').run(t, kind, s);
-  before.close();
-  const { world, store } = await setup(file, NOON + 10 * HOUR);
-  log.mock.restore();
-  assert.ok(existsSync(join(folder, 'sauvegardes', `hyperbzz-avant-migration-1-vers-${VERSIONS.length}.sqlite`)));
-  assert.deepEqual([store.hiveOf('hash'), store.bee(hive).flight, store.samples(id), store.events(hive)], [hive, flight, samples, events]);
+test('a stage that has no sheet gets one, from what was noted in flight', async () => {
+  const { world, store, clock } = await setup(), samples: Sample[] = Array.from({ length: 25 }, (_, i) => ({ t: NOON + i * 5 * MINUTE, s: i * 25_000 / 12, speed: 25, weather: CALM })), last = samples.at(-1)!;
+  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, landing: 'sunset', energy: 100 } as const, hive = await store.addHive('hash', 'Miellette', 1, flight);
+  await store.save((await store.bee(hive)).id, { flight, samples, events: [{ kind: 'wake', t: NOON, s: 0 }, { kind: 'landed', t: last.t, s: last.s }] });
+  clock.t += 10 * HOUR;
   const sheet = (await world.sheet(hive, 1))!;
   assert.deepEqual([sheet.title, sheet.km, sheet.hours, sheet.moments.map(m => m.slot)], [{ stage: 1, from: 'Lyon', to: 'Vienne' }, 50, 2, ['wake', 'highest', 'place', 'middle', 'landing']]);
-  const raw = new DatabaseSync(file);
-  assert.deepEqual({ ...raw.prepare('PRAGMA user_version').get() }, { user_version: VERSIONS.length });
-  raw.close();
 });
 
 test('no sheet is made up for a journey flown on another line', async () => {
   const { store, world } = await setup(), flight = { phase: 'arrived', s: 50_000, t: NOON - HOUR, stage: 1, wokenAt: NOON - 3 * HOUR, landing: null, energy: 100 } as const;
-  const hive = store.addHive('old', 'Ancienne', 99, flight), { id } = store.bee(hive);
-  store.save(id, { flight, ...flown({ t: NOON - 3 * HOUR, hours: 2 }) });
+  const hive = await store.addHive('old', 'Ancienne', 99, flight), { id } = await store.bee(hive);
+  await store.save(id, { flight, ...flown({ t: NOON - 3 * HOUR, hours: 2 }) });
   assert.equal(await world.sheet(hive, 1), null);
 });
 

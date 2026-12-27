@@ -5,7 +5,7 @@
 // --relance: the command that restarts the server there. Without it the new version is in place, and waits for the next start.
 // --verifie: the command that succeeds, there, once the server answers. When it never does, the version before comes back.
 // --essai: builds, says what would leave, sends nothing.
-// Needs git, npm and tar here, a POSIX shell and GNU tools there. It reads no .env and sends no file that git does not know, but the built site.
+// Needs git, npm, its registry and tar here, a POSIX shell and GNU tools there. It reads no .env and sends no file that git does not know, but the built site and the production dependencies.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, openSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const KEPT = 3, SECONDS = 15; // versions there, and the time a server has to answer (choix de l'agent)
-const SENT = ['package.json', 'commun', 'serveur', 'referentiel', 'outils/hyperbzz.service', ':!*.test.ts', ':!serveur/scenarios'];
-const BUILT = [...SENT, 'moteur', 'traductions', 'package-lock.json'];
+const SENT = ['package.json', 'package-lock.json', 'commun', 'serveur', 'referentiel', 'outils/hyperbzz.service', ':!*.test.ts', ':!*.fake.ts', ':!serveur/scenarios'];
+const BUILT = [...SENT, 'moteur', 'traductions'];
 
 function refuse(reason) { console.error(reason); process.exit(1); }
 
@@ -35,6 +35,7 @@ const work = mkdtempSync(join(tmpdir(), 'hyperbzz-deployer-')), stage = join(wor
 process.on('exit', () => rmSync(work, { recursive: true, force: true }));
 execFileSync('git', ['-C', root, 'archive', '--prefix=jeu/', '-o', join(work, 'jeu.tar'), 'HEAD', '--', ...SENT]);
 execFileSync('tar', ['-xf', join(work, 'jeu.tar'), '-C', work]);
+attempt('the dependencies did not come: nothing was sent', () => execFileSync('npm', ['ci', '--omit=dev', '--silent', '--no-audit', '--no-fund'], { cwd: stage, stdio: ['ignore', 'ignore', 'inherit'] })); // here: nothing in them depends on the machine
 attempt('the build failed: nothing was sent', () => execFileSync('npm', ['run', '--silent', 'build'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] }));
 cpSync(join(root, 'moteur/dist'), join(stage, 'moteur/dist'), { recursive: true });
 
@@ -63,7 +64,7 @@ if ! marche; then
   place "$avant"
   if marche; then echo "the new version does not answer: back to $avant, which answers" >&2; exit 1; fi
   echo "THE GAME IS DOWN. The new version does not answer, and $avant, back in place, does not either." >&2
-  echo "If the new version has changed the database, put back its copy, donnees/sauvegardes/hyperbzz-avant-migration-*.sqlite: docs/exploitation.md, « Revenir en arrière après une migration »" >&2
+  echo "If the new version has changed the database, put back the backup made before the update: docs/exploitation.md, « Revenir en arrière après une migration »" >&2
   exit 1
 fi` : 'echo "in place, and not started: restart the server"'}
 ls versions | grep -E '^[0-9]{8}-[0-9]{6}-[0-9a-f]+$' | sort | head -n -${KEPT} | while read -r v; do

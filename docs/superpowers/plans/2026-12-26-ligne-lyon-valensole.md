@@ -57,7 +57,7 @@ moitié « vol libre » de l'essai 4, qu'OshOEz a demandée « dès le premier l
 | Accessoires au-delà des 20 de départ | Meshy débranché | La Malle lit un catalogue. Exception demandée : question 3 |
 | Le chalet du café et sa nuit | Meshy débranché | Un remplaçant par le code, lot 9 : terrasse, table et tasse en primitives |
 | Départ depuis la commune du joueur, carte | Étape 5 du cadrage | Tout le monde part de Lyon |
-| Mode bêta semi-réaliste | Toujours en dernier (cadrage §10) | Les carreaux ne disent rien du dessin |
+| Mode bêta semi-réaliste | Toujours en dernier (cadrage §10) ; une première version, sans rien changer aux carreaux, est commencée depuis le 2026-12-27 | Les carreaux ne disent rien du dessin |
 | Balade dans un tronçon, suivi d'une autre abeille | Étape 5 du cadrage | La caméra du lot 4 suit une position, pas un kilomètre |
 | Déplacer les objets, oiseaux, pause en diorama, carte postale, pronostic, série de matins, rappels, Entraînement, Livrée | Aucun des essais n'en dépend | Le rejeu d'un instant servira à la carte postale |
 
