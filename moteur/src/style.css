@@ -105,7 +105,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 }
 @media (max-width: 22rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* the narrowest rows: its name takes two lines */
 /* A sixth button, the plateau: where the row is full it stands above it, with the credits, and what lies on the row rises. */
-@media (max-width: 28rem), (min-width: 44rem) and (max-height: 30rem) {
+@media (max-width: 25rem), (min-width: 44rem) and (max-height: 30rem) {
   body[data-view=tunnel]:has(nav #plateau:not([hidden])) { --row: 5.8rem; }
   nav:has(#plateau:not([hidden])) :is(#credits, #plateau) { position: absolute; bottom: 3.05rem; }
   nav #plateau { right: 0; }
@@ -348,6 +348,7 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
   [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
+  [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
 }
