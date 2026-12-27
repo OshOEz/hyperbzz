@@ -120,7 +120,7 @@ rien perdre : au redémarrage, elle est là où elle aurait été.
 - **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
   que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
 - **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
-  `HYPERBZZ_PORT`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
+  `HYPERBZZ_PORT`, `HYPERBZZ_ADMIN`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
   `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
 - **Un seul processus par fichier** de base.
 
@@ -159,6 +159,43 @@ entier. Il faut savoir : quel frontal tourne et qui le modifie, le sous-domaine,
 conteneur, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit compte par adresse IP.
 
 Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, le conteneur, `X-RateLimit-Cost` additionné sur une vraie journée.
+
+### Le panneau du mainteneur
+
+OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
+pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal, et fait une sauvegarde. Elle est éteinte
+sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `serveur/admin.ts` | La clé, les sessions, le rapport. Les routes `/api/admin/*` sont dans `http.ts` |
+| `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
+| `moteur/src/pages/admin.ts` | Ce qu'elle montre, relu chaque minute tant qu'on la regarde |
+
+Choix de l'agent, à corriger au besoin :
+
+- une page à part, et non `?page=…` : seule une adresse à elle peut répondre 404 quand le panneau est éteint ;
+- **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
+  et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
+- le temps perdu et les tasses de café sont ceux de l'attente en cours : la base ne garde pas le total du voyage ;
+- une seule abeille par ruchée, la dernière née ; les villes de la bande sont les communes de 20 000 habitants, à 15 km au moins l'une
+  de l'autre, et Valensole ;
+- aucune adresse dans les lignes de connexion, comme dans le reste du journal.
+
+**Pour une version 2, à choisir par OshOEz** (ordre alphabétique, sans recommandation ; durées estimées par l'agent, tests compris) :
+
+| Action possible | Coût | Risque |
+|---|---|---|
+| Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
+| Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
+| Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
+| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec sa copie ; les ruchées déjà parties n'auront pas leur vraie date |
+| Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
+| Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
+| Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
+| Télécharger une sauvegarde | Deux à trois heures | Les pseudos et les empreintes des numéros sortent de la machine, vers un téléphone |
+
+Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal, plus de quelques dizaines de ruchées.
 
 ### Le matin et l'arrivée
 
