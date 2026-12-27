@@ -9,6 +9,7 @@ AGENT = {"User-Agent": "ign-client/1.0"}  # Python's default agent is refused by
 EXPECTED = {".json": ("application/json", b'"FeatureCollection"'), ".xml": ("application/atom+xml", b"<feed"),
             ".bil": ("image/x-bil", b""), ".jpg": ("image/jpeg", b"\xff\xd8")}
 NO_DATA = -100  # a raster says -9999 or -99999 where it has nothing; no place in France is that low
+PAUSE = 5  # choice of the agent: seconds before an empty raster is asked again, a failure of the service looks like a hole
 
 last_call = 0.0
 
@@ -19,12 +20,26 @@ def empty(data, name):
     return max(array("f", data)) < NO_DATA if name.endswith(".bil") else b'"features":[]' in data
 
 
-def get(url, name):
-    """Cached GET, at most one request per second. The cache follows the address: another line never reads old answers."""
-    global last_call
+def get(url, name, size=None):
+    """Cached GET, at most one request per second. The cache follows the address: another line never reads old answers.
+    `size`: the bytes expected, where they are known."""
     path = RAW / f"{name}-{hashlib.sha1(url.encode()).hexdigest()[:10]}"
     if path.exists() and not empty(data := path.read_bytes(), name):
         return data
+    data = ask(url, name, size)
+    if name.endswith(".bil") and empty(data, name):
+        time.sleep(PAUSE)
+        data = ask(url, name, size)
+    if not empty(data, name):
+        path.parent.mkdir(exist_ok=True)
+        partial = path.with_name(path.name + ".partial")
+        partial.write_bytes(data)
+        partial.rename(path)
+    return data
+
+
+def ask(url, name, size):
+    global last_call
     time.sleep(max(0, last_call + 1.1 - time.time()))
     last_call = time.time()
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as r:
@@ -32,11 +47,8 @@ def get(url, name):
     expected, mark = EXPECTED[Path(name).suffix]
     if kind != expected or not data or mark not in data[:1000]:  # some errors come with status 200
         raise RuntimeError(f"{name}, {url}: {data[:500]!r}")
-    if not empty(data, name):
-        path.parent.mkdir(exist_ok=True)
-        partial = path.with_name(path.name + ".partial")
-        partial.write_bytes(data)
-        partial.rename(path)
+    if size and len(data) != size:  # cut short, and nothing else says it
+        raise RuntimeError(f"{name}, {url}: {len(data)} bytes instead of {size}")
     return data
 
 
@@ -46,7 +58,7 @@ def grid(layer, x0, y0, w, h, step, half, name):
     values = array("f", get(
         "https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&STYLES=&CRS=EPSG:2154"
         f"&BBOX={x0 - half},{y0 - half},{x0 + w + half},{y0 + h + half}&LAYERS={layer}"
-        f"&FORMAT=image/x-bil;bits=32&WIDTH={cols}&HEIGHT={rows}", name))
+        f"&FORMAT=image/x-bil;bits=32&WIDTH={cols}&HEIGHT={rows}", name, cols * rows * 4))
     assert len(values) == cols * rows, f"{name}: {len(values)} values instead of {cols * rows}"
     return values
 

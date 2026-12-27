@@ -71,6 +71,22 @@ class Get(unittest.TestCase):
                 with patch("urllib.request.urlopen", side_effect=AssertionError("asked again")):
                     self.assertEqual(ign.get("https://ign.test/a", name), fresh)
 
+    def test_an_empty_raster_is_asked_twice_before_it_is_believed(self):
+        nothing, full = array("f", [-9999] * 4).tobytes(), array("f", [1, 2, 3, 4]).tobytes()  # a failure of the service looks like a hole
+        for answers, given, files in (([nothing, full], full, 1), ([nothing, nothing], nothing, 0), ([full], full, 1)):
+            with tempfile.TemporaryDirectory() as folder, patch.object(ign, "RAW", Path(folder)), patch("time.sleep"), \
+                    patch("urllib.request.urlopen", side_effect=[answer(data, "image/x-bil") for data in answers]) as asked:
+                self.assertEqual(ign.get("https://ign.test/a", "canopy.bil"), given)
+                self.assertEqual((asked.call_count, len(list(Path(folder).iterdir()))), (len(answers), files))
+
+    def test_a_raster_cut_short_is_an_error_and_is_never_cached(self):
+        whole = array("f", [1, 2, 3, 4]).tobytes()
+        with tempfile.TemporaryDirectory() as folder, patch.object(ign, "RAW", Path(folder)), patch("time.sleep"), \
+                patch("urllib.request.urlopen", side_effect=[answer(whole[:8], "image/x-bil"), answer(whole, "image/x-bil")]):
+            with self.assertRaisesRegex(RuntimeError, "8 bytes instead of 16"):
+                ign.grid("RELIEF", 0, 0, 2, 2, 1, 0, "relief.bil")
+            self.assertEqual(list(ign.grid("RELIEF", 0, 0, 2, 2, 1, 0, "relief.bil")), [1, 2, 3, 4])  # the next run is not blocked
+
 
 if __name__ == "__main__":
     unittest.main()
