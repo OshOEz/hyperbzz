@@ -1,8 +1,7 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  BufferAttribute, BufferGeometry, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, NeutralToneMapping,
-  PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
+  Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import { sunAt } from '../../../commun/sun.ts';
@@ -10,7 +9,7 @@ import { decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { loadBee, type Rest } from '../bee/bee.ts';
 import { rowShapes } from '../build/crops.ts';
-import { detailOf, inView, meshCasts, meshShown, plantCasts, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { detailOf, inView, meshCasts, meshShown, type BuiltTile, type MeshData } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
 import { follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
@@ -19,6 +18,7 @@ import { farBlock, farBlocks } from './far.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
+import { free, raise, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel } from './tunnel.ts';
 
 /**
@@ -83,47 +83,7 @@ function openWorkshop(deliver: (answer: Answer) => void) {
   };
 }
 
-/* ---------- a tile on the graphics card ---------- */
-type Shapes = Record<Shape, [BufferGeometry, BufferGeometry]>;
-type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
-type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, [Planted, Planted]][] };
-
-function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
-  const group = new Group();
-  const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
-    Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true });
-    group.add(mesh);
-    return mesh;
-  };
-  return {
-    wanted: { key, level }, group,
-    meshes: meshes.map(data => {
-      const geometry = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(data.position, 3))
-        .setAttribute('color', new BufferAttribute(data.color, 4, true));
-      const [x, y, z, r] = data.sphere;
-      if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
-      if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
-      geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
-      return [data, still(new Mesh(geometry, materials[data.layer]), meshCasts(data))];
-    }),
-    plants: instances.map(data => {
-      const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
-      const pair = shapes[data.shape].map((shape, detail) => {
-        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
-          instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
-        });
-        return still(mesh, plantCasts(data.shape, detail as 0 | 1));
-      });
-      return [data, pair as [Planted, Planted]];
-    }),
-  };
-}
-function free({ group, meshes, plants }: Shown): void {
-  group.removeFromParent();
-  for (const [, mesh] of meshes) mesh.geometry.dispose();
-  for (const [, pair] of plants) { for (const mesh of pair) mesh.dispose(); pair[0].instanceData.dispose(); } // the shapes are shared
-}
+/* ---------- the warm-up ---------- */
 /** One speck of every kind, so that every shader is compiled before the first picture and not when the first river comes. */
 function specks(): BuiltTile {
   const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }),
