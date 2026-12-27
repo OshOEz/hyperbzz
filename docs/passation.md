@@ -246,16 +246,36 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
 
 ### Le serveur
 
-Depuis le lot 8, `serveur/` garde chaque ruchée dans un fichier SQLite, rattrape l'abeille d'après la vraie météo et répond
+Depuis le lot 8, `serveur/` garde chaque ruchée dans une base PostgreSQL, rattrape l'abeille d'après la vraie météo et répond
 au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller, faire partir une sœur. Un arrêt ne fait
 rien perdre : au redémarrage, elle est là où elle aurait été.
 
 - **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
   que sa machine, port 8787 ; `npm run dev` lui relaie `/api`.
-- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DB`,
+- **Les réglages** : `HYPERBZZ_PEPPER` (obligatoire ; le perdre, c'est perdre toutes les ruchées), `HYPERBZZ_DATABASE_URL`
+  (obligatoire en production ; sans elle ailleurs, une base locale dans `base-locale`),
   `HYPERBZZ_PORT`, `HYPERBZZ_ADMIN`, `OPEN_METEO_URL`, `OPEN_METEO_KEY`. Pour un essai accéléré, refusé en production :
-  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, avec un fichier de base à part.
-- **Un seul processus par fichier** de base.
+  `HYPERBZZ_SPEED=600 HYPERBZZ_SCENARIO=vent-de-face`, dans un autre dossier.
+- **Un seul serveur par base** : un verrou, pris au démarrage et gardé jusqu'à la fin. Si sa connexion tombe, le serveur s'arrête et la
+  plateforme le relance (choix de l'agent).
+
+**La base** (OshOEz, le 2026-12-27 : « est ce qu'on peut pas faire le stockage des data dans une bdd persistante ? » ; le reste est un
+choix de l'agent). PostgreSQL 17 par `pg` en production ; PGlite 0.4.6, le même PostgreSQL (17.5) dans Node, pour les tests et sur sa
+propre machine. **Un seul SQL**, dans `serveur/store.ts`. PGlite 0.5 et 0.6 embarquent PostgreSQL 18 et 19 : ne pas monter avant la
+production.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `serveur/database.ts` | Ouvre la base, l'une ou l'autre, prend le verrou, fait les transactions |
+| `serveur/store.ts` | La forme de la base (`VERSIONS`) et tout le SQL |
+| `serveur/database.fake.ts` | Pour les tests : un PGlite par fichier de tests, une base vide par test, et PGlite derrière un port pour essayer `pg` |
+| `serveur/importer.ts` | Reprend une fois l'ancien fichier SQLite. **À retirer quand la production est passée**, avec son test et son réglage |
+
+- **Lire puis écrire une ruchée passe par `store.withHive`** : une transaction qui tient la ligne de la ruchée. Deux demandes sur la
+  même ruchée attendent leur tour ; sans elle, deux touchers rapides donneraient deux fois le même objet. Lire l'heure **dedans**, et
+  n'y attendre rien d'autre que la base : jamais la météo.
+- **Une écriture qui peut échouer sans arrêter le reste** passe par `held.attempt` : PostgreSQL refuse sinon tout ce qui suit.
+- `npm test` garde une base déjà installée dans `node_modules/.cache` : la première fois est plus lente.
 
 Ce que les lots suivants doivent savoir :
 
@@ -281,32 +301,35 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   page passe sous une content security policy stricte : ni style ni script écrit dans `moteur/index.html`, un test y veille.
 - **Les adresses** : `HYPERBZZ_FRONT` nomme le frontal, seul cru sur l'adresse des joueurs : une adresse IP, ou la plage de son réseau. Sans
   lui, l'en-tête est ignoré.
-- **Les sauvegardes** : une par jour, sept gardées, dans `sauvegardes/`, à côté de la base.
+- **Les sauvegardes** sont le rôle de la plateforme qui tient la base ; le jeu n'en fait plus ([exploitation](exploitation.md), «
+  Sauvegarder »). Aucune n'a encore été restaurée pour de vrai.
 - **L'envoi** : `outils/deployer.mjs --vers <cible>`, avec `--essai` pour voir sans envoyer. Si la nouvelle version ne répond pas, il remet
   celle d'avant. Ses tests n'utilisent que des dossiers locaux.
-- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. Le serveur copie la base avant de la
-  changer ; la version d'avant ne sait plus l'ouvrir ([exploitation](exploitation.md), « Revenir en arrière après une migration »).
+- **Changer la forme de la base** : ajouter une entrée à `VERSIONS`, dans `serveur/store.ts`. La version d'avant ne sait plus ouvrir la
+  base, et le serveur n'en garde pas de copie : une sauvegarde d'abord ([exploitation](exploitation.md), « Revenir en arrière après une
+  migration »).
 - **Voir le jeu en place** : `node outils/capture.mjs --url <adresse>`.
 - **Le chemin à conteneurs** : OshOEz a demandé de mettre le jeu dans Coolify, comme le reste de sa machine. Le `Dockerfile` construit
   l'image, et [exploitation](exploitation.md), « Avec une plateforme à conteneurs (Coolify) », dit quoi remplir. Le chemin
-  systemd reste, au choix.
+  systemd reste, au choix ; il lui faut maintenant une base PostgreSQL joignable.
 
 **Reste à faire à la main sur la plateforme**, une fois le `Dockerfile` arrivé sur la branche à servir : créer l'application depuis le
-dépôt public ; le volume sur `/donnees` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`, la plage
-du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse un dossier de données
-déjà pris ; le domaine et son entrée DNS.
+dépôt public ; la base PostgreSQL 17, ses sauvegardes et `HYPERBZZ_DATABASE_URL` ; le poivre, à copier ailleurs aussitôt ; `HYPERBZZ_FRONT`,
+la plage du réseau du proxy ; le nom de conteneur fixe, sans quoi aucune mise à jour n'arrive, car le serveur refuse une base déjà prise ;
+le domaine et son entrée DNS. Si un fichier SQLite existe déjà : [exploitation](exploitation.md), « Reprendre les données de SQLite ».
 
 **Reste à faire avec OshOEz** (étapes 4 et 5 du plan) : installer, restaurer une sauvegarde pour de vrai, surveiller un voyage
 entier. Il faut savoir : le sous-domaine, qui garde le poivre, et si l'autre projet appelle aussi Open-Meteo, dont le quota gratuit
 compte par adresse IP.
 
-Pas vérifiés : systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par Docker (ses commandes ont été rejouées à la main),
-Coolify, `X-RateLimit-Cost` additionné sur une vraie journée.
+Pas vérifiés : un vrai serveur PostgreSQL (deux serveurs qui se disputent la base, une coupure du réseau, une sauvegarde restaurée),
+systemd, nginx, Caddy, Traefik, ssh, la construction de l'image par Docker (ses commandes ont été rejouées à la main), Coolify,
+`X-RateLimit-Cost` additionné sur une vraie journée.
 
 ### Le panneau du mainteneur
 
 OshOEz a demandé le 2026-12-26 une première version du panneau d'administration. **Tout le reste, ci-dessous, est un choix de l'agent**,
-pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal, et fait une sauvegarde. Elle est éteinte
+pas encore montré. La page `/admin.html` montre le serveur, les ruchées, la ligne et le journal. Elle ne change rien. Elle est éteinte
 sans la clé `HYPERBZZ_ADMIN` ([exploitation](exploitation.md), « Le panneau du mainteneur »).
 
 | Fichier | Ce qu'il fait |
@@ -326,7 +349,6 @@ Choix de l'agent, à corriger au besoin :
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
   pourrait en chasser toutes les autres lignes ;
-- une sauvegarde à la demande par minute au plus : le serveur ne répond à personne pendant la copie ;
 - le schéma de `Origin` n'est pas comparé, seulement l'hôte : `http://` et `https://` du même hôte passent. Accepté : le cookie est
   `Secure`, et le serveur, derrière son frontal, ne voit que du `http` ;
 - des chemins absolus de la machine figurent dans le journal du panneau. Accepté : il faut une session pour les voir.
@@ -344,11 +366,10 @@ Choix de l'agent, à corriger au besoin :
 | Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
 | Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
 | Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
-| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec sa copie ; les ruchées déjà parties n'auront pas leur vraie date |
+| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
 | Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
-| Télécharger une sauvegarde | Deux à trois heures | Les pseudos et les empreintes des numéros sortent de la machine, vers un téléphone |
 
 Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal, plus de quelques dizaines de ruchées.
 

@@ -346,7 +346,8 @@ Validés par OshOEz :
 - TypeScript pour le moteur 3D et le serveur de jeu ;
 - Python pour la fabrique, pour ses outils de données géographiques ;
 - three.js avec son moteur de rendu WebGPU, repli sur WebGL quand l'appareil ne suit pas ;
-- SQLite pour la base du serveur de jeu.
+- PostgreSQL pour la base du serveur de jeu. SQLite avait été validé d'abord ; le 2026-12-27, OshOEz a demandé une base persistante, à part
+  de l'application (PostgreSQL : choix de l'agent).
 
 Décidés par OshOEz sur la page de validation :
 
