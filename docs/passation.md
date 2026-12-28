@@ -1023,13 +1023,14 @@ Choix de l'agent, à corriger au besoin :
 ### L'écran de chargement
 
 Demandé par OshOEz, qui a choisi « Le rayon précis » (« Ok c bis 1 ») : dix-neuf alvéoles se remplissent en spirale, « Hyperbzz » au-dessus, un
-mot court dessous. Fait sur `feat/chargement`, **pas encore relu, jamais vu sur un téléphone**. Tout est dans la
+mot court dessous. Fait sur `feat/chargement`, relu, corrections faites, **jamais vu sur un téléphone**. Tout est dans la
 [conception](superpowers/specs/2026-12-28-chargement-design.md) : ce que vaut chaque alvéole, ce qui n'a pas de mesure, les choix de l'agent.
 
 - **Une alvéole pleine est une chose arrivée**, jamais une durée. Le reste des carreaux du décor arrive ensuite, comme avant : le rayon ne les compte pas.
 - **Pour ajouter une étape** : une ligne dans `CELLS` (`moteur/src/ui/loading.ts`), le total reste 19, et `arrived('…')` là où elle finit.
 - **« Panne de miel. »** et « Recharger » remplacent le message d'échec sur fond violet, au premier chargement comme plus tard. « Aucun moteur 3D » reste
   tel quel : recharger n'y changerait rien. La bascule Texture / Poly et le retour de la carte graphique gardent « Le décor se charge… ».
+- **En images** : `npm run build && node outils/capture.mjs --page chargement` suit les dix-neuf alvéoles, puis trois fichiers absents et un fichier suspendu.
 - `moteur/src/start.ts` est maintenant le premier script du jeu : petit, il apporte les mots pendant que le moteur 3D arrive.
 
 ### Les essais

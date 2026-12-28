@@ -32,7 +32,10 @@ la première image, comme avant : les attendre retarderait le jeu.
 
 - Le dessin est dans `moteur/index.html`, sa feuille de style est `moteur/src/loading.css` : il s'affiche sans aucun script. La politique de
   sécurité refuse tout style écrit dans la page : l'avancement est l'attribut `data-done`, de 0 à 19, que la feuille de style lit.
-- `moteur/src/start.ts`, premier script et petit, donne la langue et les mots, puis va chercher le jeu. `ui/loading.ts` tient le compte.
+- `moteur/src/start.ts`, premier script et petit, donne la langue et les mots, puis lance le jeu. `ui/loading.ts` tient le compte.
+- Le script du jeu est demandé dès la lecture de la page (module preload, posé par `vite.config.ts`), et « Hyperbzz » est un tracé tiré de Gentium Book
+  Plus : sa police pèse 368 ko et passait avant le moteur. Première image du jeu, médiane de cinq ouvertures, par rapport au jeu sans cet écran :
+  +46 ms à 10 Mbit/s et +6 ms à 2 Mbit/s ; sans ces deux choix, +247 et +336 ms.
 - **Il paraît** après 0,3 s. Avant, la page est couleur papier, vide. **Il part** à la première image : le rayon est plein, puis un fondu, 0,4 s
   en tout, pendant que le jeu tourne déjà dessous et répond au doigt.
 - **Les pages** : le jeu et toutes les pages d'essai `?page=…`, qui partagent la même page. Elles demandent moins de choses : les alvéoles qui manquent
@@ -49,9 +52,8 @@ la première image, comme avant : les attendre retarderait le jeu.
 | Un fichier manque | « Panne de miel. », la phrase d'échec du jeu, et « Recharger », au clavier aussi |
 | Le serveur du jeu ne répond pas | Pas une panne : le jeu s'ouvre quand même, comme avant, et le dit lui-même ; un serveur muet le retarde de 15 s |
 | Aucun moteur 3D | Le message d'avant reste : recharger n'y changerait rien |
-| Le script n'arrive jamais | Après 20 s, une phrase et un lien « Recharger » dans les deux langues, par une animation CSS retardée. Leurs mots viennent des traductions, copiés dans la page à la construction. Elle paraît aussi si seul le script du jeu manque à l'appel |
-
-Un fichier de données qui reste suspendu sans jamais échouer ne déclenche rien après la deuxième alvéole : l'attente dure, comme avant.
+| Le script n'arrive jamais | Après 20 s, une phrase et un lien « Recharger » dans les deux langues, par une animation CSS retardée. Leurs mots viennent des traductions, copiés dans la page à la construction |
+| Un fichier reste suspendu | Après 20 s sans rien de neuf, la même phrase et le même lien, dans la langue du joueur. Le chargement continue : si le fichier arrive, la phrase repart et le jeu s'ouvre |
 
 ## Fluidité, mesurée
 
