@@ -112,6 +112,21 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
+## Les gares
+
+Cinq villages d'abeilles et l'arrivée à Narbonne, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans la feuille de route.
+`node outils/villages.mjs carcassonne-narbonne --controle` : « 5 villages, every check holds ».
+
+- **Répartition** : deux en bas (40 %), deux entre deux (40 %), un en l'air (20 %), cinq sortes différentes, celles que l'outil propose. La règle est tenue.
+- **Écarts** : de 15,2 à 20,4 km. Quatre villages suffisaient ; le cinquième est pour Fontfroide.
+- **Ce qui n'a pas tenu** : la gare de Lagrasse est dans la vallée du Sou, 3,6 km avant l'abbaye. À Fontfroide, la relecture a trouvé des planchers dans les arbres, au
+  km 66,58 : la gare a reculé au km 66,34.
+- **À Carcassonne**, la maison 7 est seule sur l'autre rive de l'Aude, 5 m plus haut que les autres.
+- **Pour les routes voisines** : `toulouse-carcassonne` ne doit pas finir par `canopy` ; le premier village de `narbonne-montpellier` ne doit être ni `ledge`, ni `barge`.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, seulement de dessus.
+- **À reporter dans `referentiel/SOURCES.md`** : « `lignes/carcassonne-narbonne/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les
+  carreaux par `outils/villages.mjs` ».
+
 ## Doutes
 
 - La longueur, 1,56 fois le vol d'oiseau, est près de la limite de 1,6.

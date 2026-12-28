@@ -3,6 +3,6 @@
   { "id": "monze", "s": 20400, "name": "Défilé-des-Essaims", "place": "Monze", "kind": "clearing" },
   { "id": "lagrasse", "s": 35620, "name": "Dard-du-Diable", "place": "Lagrasse", "kind": "air" },
   { "id": "ferrals-les-corbieres", "s": 51080, "name": "Alvéoles-d’Orbieu", "place": "Ferrals-les-Corbières", "kind": "stilts" },
-  { "id": "fontfroide", "s": 66580, "name": "Source-au-Nectar", "place": "Narbonne", "kind": "ledge" },
+  { "id": "fontfroide", "s": 66340, "name": "Source-au-Nectar", "place": "Narbonne", "kind": "ledge" },
   { "id": "narbonne", "s": 81867.1, "name": "Miel-de-Robine", "place": "Narbonne", "end": true }
 ]
