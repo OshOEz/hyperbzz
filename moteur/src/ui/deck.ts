@@ -87,6 +87,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       const s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
       const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
       setOver(where.over); setCommune(where.commune); setDepartment(where.department);
+      band.dataset.name = where.commune.length > 17 ? 'long' : 'short'; // a long one takes two lines, and at the inn a small phone has no room for them
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
 
       const side = windSide(weather, heading);

@@ -1,0 +1,7 @@
+[
+  { "id": "saint-etienne", "s": 0, "name": "Puits-de-Propolis", "place": "Saint-Étienne", "kind": "clearing" },
+  { "id": "le-bessat", "s": 16040, "name": "Cire-des-Neiges", "place": "Le Bessat", "kind": "roofs" },
+  { "id": "la-terrasse-sur-dorlay", "s": 31400, "name": "Lacets-de-Miel", "place": "La Terrasse-sur-Dorlay", "kind": "barge" },
+  { "id": "longes", "s": 47120, "name": "Crêt-du-Pollen", "place": "Longes", "kind": "ledge" },
+  { "id": "vienne", "s": 62219.4, "name": "Gradins-Dorés", "place": "Vienne", "end": true }
+]
