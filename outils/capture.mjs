@@ -300,8 +300,8 @@ if (options.page === 'rangee') {
         if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
         const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
         if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
-        // On purpose, see style.css: the player of the radio is over the band of the smallest phones, and the room of its line for the finger is over the top of every band.
-        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom && !(id === 'band' && (other === 'radio' || (other === 'player' && height <= 576)))) report(`${name}: « ${id} » and « ${other} » overlap`);
+        // On purpose, see style.css: the player of the radio is over the band of the smallest phones, and of small ones at the inn, where the bulletin would be under it, and the room of its line for the finger is over the top of every band.
+        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom && !(id === 'band' && (other === 'radio' || (other === 'player' && height <= (game === 'waiting' ? 752 : 576))))) report(`${name}: « ${id} » and « ${other} » overlap`);
       }
       if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
         await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1] ?? told[0]}` : ''}-${view}.png` });
