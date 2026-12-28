@@ -48,7 +48,7 @@ const store = await openStore(database);
 note(`the database: ${where}, PostgreSQL ${(await database.query<{ server_version: string }>('SHOW server_version'))[0].server_version}`);
 const world = await createWorld({ store, source, now, pace, random: Math.random, journeys, towns, accessories }).catch((error: Error) => refuse(error.message)); // a bee flies on a journey that is no longer there
 const build = /^\d{8}-\d{6}-[\da-f]+$/.exec(basename(join(import.meta.dirname, '..')))?.[0] ?? (commit || null); // the folder that outils/deployer.mjs names, or what the image was built from
-const admin = createAdmin({ key, now, store, world, ...journeys.get('lyon')!, build }); // shortcut: names the halts of Lyon's journey for every bee; give it the journeys once the panel counts the bees by town
+const admin = createAdmin({ key, now, store, world, journeys, build });
 if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');
 else if (key) note('HYPERBZZ_ADMIN: under 24 characters, so the panel stays off', console.error);
 

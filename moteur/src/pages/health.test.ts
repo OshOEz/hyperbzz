@@ -8,15 +8,15 @@ import { createHealth, signsOf } from './health.ts';
 import { createWords } from './words.ts';
 
 const NOW = Date.parse('2026-06-21T12:00Z'), words = createWords(fr, 'fr');
-const well: AdminReport['server'] = { build: '20260620-221500-1444ad9', lineVersion: 3, startedAt: NOW - 26 * HOUR, size: 48_000_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 0, log: [] };
+const well: AdminReport['server'] = { build: '20260620-221500-1444ad9', startedAt: NOW - 26 * HOUR, size: 48_000_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 0, log: [] };
 const days = (counts: Record<string, number>) => Array.from({ length: 30 }, (_, i) => new Date(NOW - (29 - i) * DAY).toISOString().slice(0, 10)).map(day => ({ day, count: counts[day] ?? 0 }));
 const report = (server: Partial<AdminReport['server']> = {}, births = days({}), arrivals = days({}), flying = 1) => ({ now: NOW, server: { ...well, ...server }, counts: { flying }, births, arrivals }) as AdminReport;
 const alerts = (server: Partial<AdminReport['server']>, flying = 1) => signsOf(words, report(server, undefined, undefined, flying)).filter(({ alert }) => alert).map(({ name }) => name);
 
-test('all is well: six cards, and none in alert', () => {
+test('all is well: five cards, and none in alert', () => {
   const signs = signsOf(words, report());
   assert.deepEqual(alerts({}), []);
-  assert.deepEqual(signs.map(({ value }) => value.replace(/[\u202f\u00a0]/g, ' ')), ['1444ad9', '1 j 2 h', '48 Mo', 'il y a 5 min', '0', '3']);
+  assert.deepEqual(signs.map(({ value }) => value.replace(/[\u202f\u00a0]/g, ' ')), ['1444ad9', '1 j 2 h', '48 Mo', 'il y a 5 min', '0']);
   assert.match(signs[0].note, /20 juin/); // since when
 });
 test('the weather is in alert when a bee flies on one that was not read for four hours, and never when none flies', () => {

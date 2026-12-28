@@ -24,7 +24,7 @@ const FINE: Weather = { ...CALM, temperature: 10, windSpeed: 23.9 };
 async function setup() {
   const clock = { t: MORNING }, now = () => clock.t, store = await openStore(await freshDatabase()), sky = { now: FINE as Weather | null }; // null: the weather service is down
   const source = async (cell: string) => { const { now } = sky; if (!now) throw new Error('HTTP 503'); return { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => now) }; };
-  const world = await createWorld({ store, source, now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 25_000)), towns }), admin = createAdmin({ key: KEY, now, store, world, line, villages: [], build: null });
+  const world = await createWorld({ store, source, now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 25_000)), towns }), admin = createAdmin({ key: KEY, now, store, world, journeys: new Map(), build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });

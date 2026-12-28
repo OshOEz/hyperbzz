@@ -29,7 +29,7 @@ export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point
 }
 
 /** `read`: what the server knows of the tiles, or the code of what went wrong. */
-export function createCoverage(words: Words, { network, france }: Ground, read: () => Promise<Coverage | string>) {
+export function createCoverage(words: Words, { journeys, towns, network, france }: Ground, read: () => Promise<Coverage | string>) {
   const { texts, say, figure, weight } = words, routes = network?.routes ?? [], legs = routes.flatMap(route => route.legs), label = (state: State | 'underway') => say(`state.${state}`), sum = (some: Leg[]) => some.reduce((all, { km }) => all + km, 0), long = (km: number) => say('km', { km: figure(km) });
   const view = document.createElement('div'), figures = make(view, 'div', '', 'figures'), error = make(view, 'p', '', 'error'), body = make(view, 'div', '', 'body');
   view.className = 'view';
@@ -57,7 +57,10 @@ export function createCoverage(words: Words, { network, france }: Ground, read: 
   function titleOf({ number, name }: Route): string { return say('route', { number, name }); }
   function toldOf({ from, to, km, state }: Leg): string { return say('leg', { from, to, state: label(state), km: figure(km) }); }
 
-  const side = make(body, 'section', '', 'side'), list = make(side, 'ul', '', 'rows'), made = make(list, 'li', '', 'made');
+  const side = make(body, 'section', '', 'side'), list = make(side, 'ul', '', 'rows'), opened = make(list, 'li', '', 'made'), made = make(list, 'li', '', 'made');
+  const open = towns.filter(town => town.open);
+  make(opened, 'h3', say('openTowns', { count: open.length, total: towns.length })); const openList = make(opened, 'ul');
+  for (const { id, name } of open) { const row = make(openList, 'li', '', 'town'), line = journeys.get(id)?.line; make(row, 'strong', name); make(row, 'span', line ? say('journey', { km: figure(line.length / 1000), version: line.version }) : say('journeyMissing')); }
   make(made, 'h3', say('made')); const corridorsList = make(made, 'ul');
   const items = new Map(routes.map(route => {
     const item = make(list, 'li', '', 'road'), button = make(item, 'button', '', 'route');

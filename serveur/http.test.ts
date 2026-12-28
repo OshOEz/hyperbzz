@@ -156,7 +156,7 @@ test('a number too large for the database is a number that nobody has, and nothi
 test('a hive is born in an open town only', async () => {
   const { call, store } = await setup();
   for (const town of ['nowhere', 'shut', '__proto__', 7, null, undefined]) { const { status, body, set } = await call('POST /api/hive', { pseudo: 'Miellette', town }); assert.deepEqual([status, body, set], [400, { error: 'bad-town' }, null]); }
-  assert.deepEqual(await store.hives(), []);
+  assert.deepEqual(await store.flock(), []);
 });
 test('a birth refused for its town is none of the ten of the hour: a page opened before the towns does not close the door to its whole network', async () => {
   const { call } = await setup(), born = async (town?: string) => (await call('POST /api/hive', { pseudo: 'Miellette', town })).status;

@@ -170,7 +170,7 @@ test('a hive of before the collection keeps everything', async () => {
   assert.deepEqual([found.length, given.length, given.filter(item => !CATALOGUE.has(item)), found.filter(item => !given.includes(item)), given.includes('acc-beret')], [21, 20, [], ['acc-botte'], true]);
   assert.deepEqual([await store.cards(1), await store.cards(2)], [[{ town: 'lyon', source: 'first', t: T - 5 }], [{ town: 'lyon', source: 'first', t: T }]]);
   assert.deepEqual([await store.landedMetres(1), await store.landedMetres(2)], [317_984 + 20_000, 0]);
-  assert.deepEqual((await store.hives()).map(x => [x.id, x.sister, x.lastSeen]), [[2, 1, null], [1, 2, T]]);
+  assert.deepEqual((await store.flock()).map(x => [x.hive, x.sister, x.lastSeen]), [[2, 1, null], [1, 2, T], [1, 1, T]]);
   assert.deepEqual([await store.scenes(1), await store.talks(1), await store.tallies(1)], [[], 0, []]);
   await assert.rejects(store.addBee(1, lyon, 3, newborn), /duplicate key/); // her sister still flies
   await store.addHive('c', 'Nouvelle', lyon, 3, newborn);
