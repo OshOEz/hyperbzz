@@ -46,7 +46,7 @@ Ouvre `overlay.png` : les pieds (cyan), les bords de toit (magenta) et les faît
 | Un repère à plus de 15 px, les autres bons | Rouvre l'agrandissement. Mal lu ou mal nommé : corrige. Bien lu : laisse-le, le modèle n'a pas cette forme-là |
 | Tout un bâtiment de travers | La face avant est mal choisie : reprends l'étape 2.1 |
 | Deux côtés opposés du même bâtiment visibles à la fois | Aucune boîte ne fait cela. Garde la façade et le côté qui touche le sol le plus près de l'appareil, et dis-le |
-| Repères à plus de 8 px, échelles hors de 0,5 à 2, alors que tout est bien lu | Photo au téléobjectif : essaie `fov` 30, puis 20. Garde le plus grand qui passe sous 8 px, et écris dans la fiche quelle part de l'image du jeu couvre alors la photo |
+| Repères à plus de 8 px, échelles hors de 0,5 à 2, alors que tout est bien lu | Photo au téléobjectif : essaie `fov` 30, 25, puis 20. Garde le plus grand qui passe sous 8 px avec l'horizon à moins de 40 px du tien, et écris dans la fiche quelle part de l'image du jeu couvre alors la photo |
 | L'outil signale l'horizon, les repères sont bons | Laisse `fov` : le plan se fait par l'objectif du jeu. Écris dans la fiche que la profondeur est serrée ou étirée |
 | Repères à moins de 8 px d'erreur moyenne, contrôles à moins de 20 en médiane | C'est fini. Une image dessinée n'a pas une perspective exacte : ne cherche pas mieux |
 
