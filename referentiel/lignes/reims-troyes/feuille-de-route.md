@@ -8,7 +8,7 @@ aller d'étang en lac jusqu'aux réservoirs de l'Aube et de la Seine, aux portes
 comptent le long de la ligne.
 
 - **Départ** : la place du Cardinal-Luçon à Reims, sur le parvis de la cathédrale. On en part vers le sud-est, vers la basilique Saint-Remi.
-- **Arrivée** : la place Saint-Pierre à Troyes, sur le parvis de la cathédrale, au cap 247°. `troyes-auxerre` en repart au cap 223° : **24°** de
+- **Arrivée** : la place Saint-Pierre à Troyes, sur le parvis de la cathédrale, au cap 248°. `troyes-auxerre` en repart au cap 223° : **25°** de
   virage au nœud. On vient de l'est en longeant le Melda ; la courbe se prend au-dessus des marais de Villechétif, puis on finit au-dessus de la nef,
   presque dans son axe, pour déboucher sur la place.
 
@@ -110,7 +110,7 @@ Sous 1,6 fois le vol d'oiseau, il a fallu choisir. La basilique de L'Épine dema
 
 Contrôlé dans la BD TOPO : aucun pylône, aucune antenne, aucun clocher et aucun bâtiment de plus de 40 m à moins de 30 m de la ligne, sauf à l'arrivée. La
 cathédrale de Troyes touche presque le nœud, qui ne bouge pas, et sa tour, au nord de la façade, fait 64 m : entre les caps 193° et 240°, on la survole.
-La ligne arrive donc au cap 247° et passe au-dessus de la nef, à 40 m environ ; la tour reste en dehors de la bande de 20 m que la fabrique mesure.
+La ligne arrive donc au cap 248° et passe au-dessus de la nef, à 40 m environ ; la tour reste en dehors de la bande de 20 m que la fabrique mesure.
 Les lignes électriques sont franchies, jamais longées : dix fois en 63 kV, six en 225 kV, cinq en 400 kV, la moitié entre Bouranton et Troyes, au sud du
 grand poste de Creney.
 
