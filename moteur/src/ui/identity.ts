@@ -2,15 +2,9 @@
 import type { Player, SendRefusal } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
-import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import { adder, wrong } from './birth.ts';
 import { calendarDay, type Language } from './format.ts';
-
-export const TOWNS = new Map((towns as Town[]).map(town => [town.id, town]));
-/** Her first name, with her rank among the bees of her town from the second one on. A town newer than this page has none. */
-export const nameOf = (town: string, nth = 1): string => [TOWNS.get(town)?.bee ?? '?', ...(nth > 1 ? [nth] : [])].join('\u00a0');
-/** A bee seen from the front, with an initial in place of her face. An original drawing. */
-export const medal = (name: string): string => `<svg class="medal" viewBox="0 0 44 44" aria-hidden="true"><path class="wing" d="M13 21C2 21 0 11 6 9s11 5 11 9M31 21c11 0 13-10 7-12s-11 5-11 9" /><path class="feeler" d="M18 11c0-5-2-7-5-8M26 11c0-5 2-7 5-8" /><circle class="face" cx="22" cy="25" r="15.500" /><path class="feeler" d="M9 33c8 5 18 5 26 0" /><text x="22" y="26">${[...name][0]}</text></svg>`;
+import { medal, nameOf } from './portraits.ts';
 
 const SEA = 'ajaccio'; // she waits for the jet-ski (section 5.13)
 export type Standing = 'unknown' | 'card' | 'away' | 'arrived' | 'sister';

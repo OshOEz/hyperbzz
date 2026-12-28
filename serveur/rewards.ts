@@ -3,7 +3,7 @@ import type { Source } from '../commun/api.ts';
 import { mainGift, type Gift, type Owned } from '../commun/gifts.ts';
 import { levelOf } from '../commun/levels.ts';
 import type { Town } from '../commun/towns.ts';
-import type { Held } from './store.ts';
+import type { Bee, Held } from './store.ts';
 
 export const ownedBy = async (held: Held, hive: number): Promise<Owned> => ({ cards: new Set((await held.cards(hive)).map(card => card.town)), items: new Set(await held.items(hive)) });
 /** Puts a gift with what the hive has. */
@@ -17,17 +17,19 @@ export async function settle(held: Held, hive: number, t: number, { towns, loot,
   const last = byInstant.findLast(({ flight }) => flight.phase !== 'flying' && flight.stage > 0), teller = landed ?? (last && { bee: last.id, stage: last.flight.stage });
   const due = levelOf(await held.landedMetres(hive) / 1000, arrived.length);
   let { level } = await held.hive(hive);
+  /** The bee of a scene, and the last stage she has finished. */
+  const by = ({ sister, flight: { phase, stage } }: Bee) => ({ sister, stage: phase === 'flying' ? stage - 1 : stage });
 
   async function give(source: Source): Promise<Gift | null> {
     const gift = mainGift(towns, loot, await ownedBy(held, hive), random);
     await keep(held, hive, gift, source, t);
     return gift;
   }
-  async function levelUp(): Promise<void> {
+  async function levelUp(winner: Bee): Promise<void> {
     while (level < due) {
       await held.setLevel(hive, ++level);
       const gift = await give('level');
-      await held.addScene(hive, t, { kind: 'level', level, gift });
+      await held.addScene(hive, t, { kind: 'level', ...by(winner), level, gift });
       if (teller) await held.addTalk(teller.bee, teller.stage, gift, false); // of two levels at one landing, she tells the first
     }
   }
@@ -42,9 +44,9 @@ export async function settle(held: Held, hive: number, t: number, { towns, loot,
       if (item) await held.addItem(hive, item, item === town.item ? 'pet' : 'arrival', t);
     }
     await held.addScene(hive, t, { kind: 'arrived', sister: bee.sister, town: bee.town, item, first });
-    await levelUp();
-    await held.addScene(hive, t, { kind: 'wheel', gift: await give('arrival') });
+    await levelUp(bee);
+    await held.addScene(hive, t, { kind: 'wheel', ...by(bee), gift: await give('arrival') });
     await held.reward(bee.id);
   }
-  await levelUp(); // won at an inn
+  await levelUp(bees.find(bee => bee.id === teller?.bee) ?? byInstant.at(-1)!); // won at an inn
 }

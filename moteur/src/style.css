@@ -37,7 +37,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 /* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
 body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
 body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
-body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, .radio, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
+body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, #portraits, .radio, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
 body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
@@ -457,12 +457,74 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 .wind .night { fill: #2b1d4a26; stroke: none; }
 .wind .push { fill: var(--honey); }
 .wind .brake { fill: var(--lavender); }
-.arrival { min-height: 6.5rem; }
 .postmark { float: right; width: 9rem; margin: 0 0 0 0.5rem; rotate: -8deg; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; }
 .postmark text { fill: var(--ink-soft); stroke: none; font: 700 10.5px var(--labels); letter-spacing: 0.08em; text-anchor: middle; }
 .postmark .arc { stroke: none; }
 .arrival .outside:not(:empty) { margin-top: 0.4rem; }
 .stub { display: inline-block; margin-top: 0.6rem !important; padding: 0.3rem 0.8rem; border: var(--line); border-style: dashed solid; background: var(--honey); font-weight: 700; }
+
+/* Someone wants to talk: a bubble over the button. */
+#moment.hail::before { content: "!" / ""; position: absolute; z-index: 1; top: -1.5rem; left: 50%; box-sizing: border-box; width: 2.1rem; height: 2.1rem; border: var(--line); border-radius: 50% 50% 50% 0.2rem; background: #fff; color: var(--ink); font: 700 1.5rem/1.9rem var(--labels); text-align: center; pointer-events: none; animation: hail 1.4s ease-in-out infinite alternate; }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment.hail::before { top: 0.6rem; left: 1rem; } /* the button is wide, and there are words above it */
+@keyframes hail { to { translate: 0 -0.35rem; } }
+
+/* Her bees (ui/portraits.ts), at the top of both views. The one on show has a thick line and the colour of honey, the one that waits a « ! » and its reason. */
+#portraits { position: relative; z-index: 1; flex: none; display: flex; gap: 0.3rem; box-sizing: border-box; padding: calc(0.3rem + env(safe-area-inset-top)) var(--right) 0.3rem var(--left); overflow-x: auto; scrollbar-width: none; color: var(--ink); }
+[data-view=tunnel] #portraits { border-bottom: var(--line); background: var(--paper); }
+#portraits > * { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; box-sizing: border-box; min-width: 3.5rem; max-width: 5rem; min-height: 2.75rem; padding: 0.15rem 0.1rem; border: var(--line); border-color: transparent; border-radius: 4px; background: none; font-size: 0.875rem; line-height: 1; white-space: nowrap; }
+[data-view=vision] #portraits > button { background: var(--paper); border-color: var(--ink); }
+#portraits > button[aria-current=true] { border-color: var(--ink); background: var(--honey); box-shadow: inset 0 0 0 1px var(--ink); }
+#portraits small { margin-top: 0.1rem; font-size: 0.75rem; }
+#portraits .waits::after { content: "!" / ""; position: absolute; top: 0.1rem; left: calc(50% + 0.6rem); width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 0.9375rem/1.1rem var(--labels); text-align: center; }
+#portraits .seat { align-content: center; }
+#portraits .seat::before { content: ""; width: 1.7rem; height: 1.7rem; border: 1.5px dashed var(--ink); border-radius: 50%; }
+[data-view=vision] #portraits .seat { border-color: transparent; background: #e6e1f1b3; }
+#portraits:not([hidden]) ~ :is(.band, #news:not(:empty)) { padding-top: 0.5rem !important; } /* the strip has the edge of the screen */
+#portraits:not([hidden]) ~ #minimap { margin-top: 0.4rem; }
+.medal { width: 2rem; height: 2rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.medal .face { fill: var(--honey); }
+.medal .feeler { fill: none; }
+.medal text { fill: var(--ink); stroke: none; font: 700 19px var(--labels); text-anchor: middle; dominant-baseline: central; }
+[aria-current=true] .medal .face { fill: #fff; }
+/* From one bee to another (pages/game.ts). The strip stays over it. */
+#fade { position: fixed; z-index: 4; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+[data-pass] #fade { opacity: 1; pointer-events: auto; }
+[data-pass] #portraits { z-index: 5; }
+
+/* An identity card (ui/portraits.ts), the talk at the inn, and the scenes. */
+.card { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.9rem; margin: 0.9rem 0 0.4rem; padding: 0.7rem 0.9rem; border: var(--line); border-radius: 6px; background: #fff; text-align: left; }
+.card .medal { grid-row: 1 / 4; width: 5rem; height: 5rem; }
+.card small { align-self: end; color: var(--ink-soft); font-size: 1rem; }
+.card b { font-size: 1.75rem; line-height: 1; }
+.card i { align-self: start; font: italic 700 1.25rem/1.2 var(--places); }
+.card .postmark { position: absolute; right: 0.2rem; bottom: 0.1rem; float: none; width: 8.5rem; margin: 0; }
+dialog.talk { margin: auto auto 0.5rem; }
+dialog.paper.talk p { font-size: 1.1875rem; }
+dialog.paper.talk p + p { margin-top: 0.6rem; }
+dialog.paper.talk div > button { width: 100%; min-height: 3rem; margin: 0.9rem 0 0; }
+dialog.paper.talk div > button.ask { margin-top: 0.5rem; }
+dialog.paper.scene { text-align: center; }
+dialog.scene > button { align-self: stretch !important; min-height: 3.25rem !important; background: var(--honey) !important; font-size: 1.375rem; }
+.scene .shout { font-size: min(2rem, 7.6vw); text-transform: uppercase; white-space: nowrap; }
+.scene .shout::before { content: "✦ " / ""; }
+.scene .shout::after { content: " ✦" / ""; }
+.scene .badge { display: block; width: 7.5rem; margin: 0.8rem auto 0; rotate: -6deg; overflow: visible; }
+dialog.scene h3 { margin-top: 0.5rem; font-size: 1.75rem; line-height: 1.05; }
+dialog.scene dl { grid-template-columns: auto 1fr; padding: 0.7rem 0; border: solid var(--lavender); border-width: 1px 0; text-align: left; }
+dialog.scene dd { text-align: left; }
+.reel { height: 3.5rem; margin: 0.9rem 0 0; overflow: hidden; border: var(--line); border-radius: 6px; background: #fff; }
+.reel ul { margin: 0; padding: 0; list-style: none; translate: 0 calc(3.5rem - 100%); animation: reel 2s cubic-bezier(0.1, 0.6, 0.2, 1); }
+dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.5rem var(--places); text-overflow: ellipsis; white-space: nowrap; }
+@keyframes reel { from { translate: 0 0; } }
+.reel.still ul { animation: none; }
+.reel.still { background: var(--honey); }
+.result { min-height: 10.5rem; } /* the card has its place before it comes: the button does not move under the finger */
+@media (max-width: 43.99rem) { .card { overflow: hidden; } .card .postmark { right: -2.6rem; } } /* a stamp half off the card, clear of the name */
+@media (max-width: 43.99rem) and (max-height: 47rem) { /* the line of the radio stays between « Above » and the compass, under the portraits */
+  body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]):has(#portraits:not([hidden]))::before { height: 0; }
+  body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]):has(#portraits:not([hidden])) .station { top: calc(4.75rem + env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }
 
 /* What waits by the road: the ring is in the picture, and this is the finger's side of it (pages/game.ts puts it there at each picture). */
 #find { position: fixed; z-index: 1; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -470,7 +532,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 /* The trunk: low, so that she is seen dressing above it. */
 dialog.trunk { margin: auto auto 0.5rem; max-height: 58dvh; }
 dialog.trunk::backdrop { background: none; }
-body:has(dialog.trunk[open]) :is(.band, #recentre, #minimap) { opacity: 0; } /* it would cut her hat */
+body:has(dialog.trunk[open]) :is(#portraits, .band, #recentre, #minimap) { opacity: 0; } /* it would cut her hat */
 .trunk ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 dialog.trunk li { border: 0; line-height: 1.15; }
 dialog.trunk .item { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; column-gap: 0.5rem; width: 100%; height: 100%; min-height: 3.25rem; margin: 0; padding: 0.3rem 0.5rem; text-align: left; font-size: 1.0625rem; }
@@ -563,7 +625,8 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 
 /* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
 @media (min-width: 44rem) {
-  .band, .sheet, #demo div, #news, #replay { width: min(26rem, 40vw); border-right: var(--line); }
+  .band, .sheet, #demo div, #news, #replay, #portraits { width: min(26rem, 40vw); border-right: var(--line); }
+  [data-view=vision] #portraits { border: 0; }
   [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }

@@ -1,4 +1,4 @@
-// The arrival, as simple as it can be: when, how far, how long, under the postmark of Valensole, and the weather that waits for her outside.
+// The end of the line, as simple as it can be: since when, how far, how long, and the weather that waits for her outside. Her card is stamped by the scene that tells her arrival (ui/scenes.ts).
 import type { State } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Line } from '../../../commun/line.ts';
@@ -23,11 +23,10 @@ export const outside = (texts: Texts, weather: Weather | null): string => (weath
 export function createArrival(texts: Texts, lang: Language, line: Line, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
   const panel = document.createElement('section');
   panel.className = 'sheet panel arrival';
-  panel.innerHTML = '<div></div><h2></h2><p class="stub"></p><p class="outside"></p><button class="plain"></button>';
+  panel.innerHTML = '<h2></h2><p class="stub"></p><p class="outside"></p><button class="plain"></button>';
   const write = (selector: string, text: string) => { const node = panel.querySelector(selector)!; if (node.textContent !== text) node.textContent = text; };
   const sister = panel.querySelector('button')!;
   Object.assign(sister, { textContent: t(texts, 'moment.sister') }).onclick = sendSister;
-  let stamped = NaN;
   return {
     panel,
     show({ flight, tookOffAt, weather, skyKnown }, waits) {
@@ -36,7 +35,6 @@ export function createArrival(texts: Texts, lang: Language, line: Line, sendSist
       write('h2', t(texts, 'arrival.title', { time: time.replaceAll(' ', '\u00a0') }));
       write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(line.length / 1000), days: count }));
       write('.outside', waits ? outside(texts, skyKnown ? weather : null) : '');
-      if (stamped !== flight.t) { stamped = flight.t; panel.querySelector('div')!.innerHTML = postmark('postmark-arc', t(texts, 'arrival.place').toUpperCase(), flight.t, lang); }
     },
   };
 }

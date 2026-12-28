@@ -7,7 +7,7 @@ import { postmark } from './arrival.ts';
 import { adder, wrong } from './birth.ts';
 import { createSheet } from './credits.ts';
 import { at, calendarDay, skyOf, type Language } from './format.ts';
-import { TOWNS, nameOf } from './identity.ts';
+import { TOWNS, nameOf } from './portraits.ts';
 
 const CATALOGUE: Accessory[] = accessories, ANCHORS = new Map(CATALOGUE.map(item => [item.id, item.anchor]));
 

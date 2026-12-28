@@ -1,0 +1,72 @@
+// The strip of portraits: one button for each bee of the player, what she waits for, and the seats still free (conception of the collection, section 5.6). Also her drawing and her card, for the other screens. The shapes are original drawings, made by code.
+import type { Brief, Player } from '../../../commun/api.ts';
+import { t, type Texts } from '../../../commun/i18n.ts';
+import type { Town } from '../../../commun/towns.ts';
+import towns from '../../../referentiel/villes.json' with { type: 'json' };
+import { adder } from './birth.ts';
+import { at, type Language } from './format.ts';
+
+export const TOWNS = new Map((towns as Town[]).map(town => [town.id, town]));
+/** Her first name, with her rank among the bees of her town from the second one on. A town newer than this page has none. */
+export const nameOf = (town: string, nth = 1): string => [TOWNS.get(town)?.bee ?? '?', ...(nth > 1 ? [nth] : [])].join('\u00a0');
+/** « à Marseille », « au Havre ». */
+export function whereOf(texts: Texts, lang: Language, town: string): string {
+  const { key, name } = at(TOWNS.get(town)?.name ?? '?', lang);
+  return t(texts, key === 'stamp.atLe' ? 'town.atLe' : 'town.at', { name });
+}
+
+/** A bee seen from the front, with an initial in place of her face. */
+export const medal = (name: string): string => `<svg class="medal" viewBox="0 0 44 44" aria-hidden="true"><path class="wing" d="M13 21C2 21 0 11 6 9s11 5 11 9M31 21c11 0 13-10 7-12s-11 5-11 9" /><path class="feeler" d="M18 11c0-5-2-7-5-8M26 11c0-5 2-7 5-8" /><circle class="face" cx="22" cy="25" r="15.500" /><path class="feeler" d="M9 33c8 5 18 5 26 0" /><text x="22" y="26">${[...name][0]}</text></svg>`;
+
+/** The identity card of the bee of a town. `stamp`: a drawing over its corner. */
+export function writeCard(texts: Texts, lang: Language, body: HTMLElement, town: string, name = nameOf(town), stamp = ''): void {
+  const card = adder(body)('div'), add = adder(card);
+  card.className = 'card'; card.innerHTML = medal(name) + stamp;
+  add('small', t(texts, 'card.title')); add('b', name); add('i', whereOf(texts, lang, town));
+}
+
+/** Why she needs her player, null when she does not. */
+export const waitsFor = ({ talk, canLeave }: Pick<Brief, 'talk' | 'canLeave'>): 'talk' | 'leave' | null => (talk ? 'talk' : canLeave ? 'leave' : null);
+/** The first bee that needs her player, among those that are not on show. */
+export const otherWaiting = ({ bees }: Player, shown: number | null): Brief | undefined => bees.find(bee => bee.sister !== shown && waitsFor(bee));
+/** Those on their way, and the one on show. One who has arrived stays as long as she has something to tell. */
+export const inStrip = ({ bees, scenes }: Player, shown: number | null): Brief[] =>
+  bees.filter(({ sister, phase, talk }) => phase !== 'arrived' || sister === shown || talk || scenes.some(scene => scene.sister === sister));
+
+/** `pass`: shows the bee of this rank. */
+export function createPortraits(texts: Texts, pass: (sister: number) => void): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {
+  const bar = document.createElement('div'), buttons = new Map<number, HTMLButtonElement>(), say = (key: string) => t(texts, `bees.${key}`);
+  let drawn = '';
+  bar.id = 'portraits'; bar.hidden = true;
+  bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', say('label'));
+  function portrait({ sister, town, nth, ...bee }: Brief, shown: boolean): HTMLElement {
+    const known = buttons.get(sister), button = known ?? document.createElement('button'), add = adder(button), name = nameOf(town, nth), why = waitsFor(bee), state = say(why ?? bee.phase);
+    buttons.set(sister, button);
+    button.innerHTML = medal(name);
+    add('b', name); add('small', state);
+    button.className = why ? 'waits' : '';
+    button.ariaLabel = `${name}, ${state}`;
+    button.setAttribute('aria-current', String(shown));
+    button.onclick = () => pass(sister);
+    return button;
+  }
+  function seat(): HTMLElement {
+    const free = document.createElement('span');
+    free.className = 'seat'; adder(free)('small', say('seat'));
+    return free;
+  }
+  return {
+    bar,
+    /** At each picture. A player with one bee and one seat has nowhere to go: no strip. */
+    show(player, shown) {
+      const bees = player ? inStrip(player, shown) : [], free = player ? Math.max(0, player.seats - player.bees.filter(bee => bee.phase !== 'arrived').length) : 0;
+      const wanted = JSON.stringify([shown, free, bees.map(({ sister, town, phase, talk, canLeave }) => [sister, town, phase, talk, canLeave])]);
+      if (wanted === drawn) return;
+      drawn = wanted;
+      const held = document.activeElement as HTMLElement | null, had = [...buttons.values()].some(button => button === held);
+      bar.hidden = bees.length + free < 2;
+      bar.replaceChildren(...bees.map(bee => portrait(bee, bee.sister === shown)), ...Array.from({ length: free }, seat));
+      if (had) held!.focus(); // moved in the page, it has lost it
+    },
+  };
+}

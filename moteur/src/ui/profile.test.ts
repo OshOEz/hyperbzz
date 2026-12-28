@@ -12,7 +12,7 @@ import { createProfile, progressOf } from './profile.ts';
 
 const TOWNS = (known as Town[]).map(town => ({ ...town, open: !['ajaccio', 'rennes'].includes(town.id) })), SECRET = '0123456789012345';
 const town = (id: string) => TOWNS.find(town => town.id === id)!, settle = () => new Promise(done => setImmediate(done));
-const bee = (sister: number, town: string, phase: Brief['phase'], nth = 1): Brief => ({ sister, town, nth, phase, km: 120.9, halt: null, landsAt: null, energy: 50, outfit: [], arrivedAt: phase === 'arrived' ? Date.parse('2026-05-03T12:00Z') : null, talk: false }) as Brief;
+const bee = (sister: number, town: string, phase: Brief['phase'], nth = 1): Brief => ({ sister, town, nth, phase, km: 120.9, halt: null, landsAt: null, energy: 50, outfit: [], arrivedAt: phase === 'arrived' ? Date.parse('2026-05-03T12:00Z') : null, talk: false, canLeave: false }) as Brief;
 /** Lyon is back, Paris is on her way, Marseille is back with a sister on her way, Nantes and Rennes have their card only. */
 const player = (more: Partial<Player> = {}): Player => ({
   now: 0, pace: 1, pseudo: 'Miellette', level: 2, km: 820.6, nextAt: 1500, hours: 31.5, villages: 9, seats: 3, items: ['acc-bob'], scenes: [], badges: [], canMove: false,

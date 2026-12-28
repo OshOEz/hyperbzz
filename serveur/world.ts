@@ -10,11 +10,11 @@ import { pointAt, type Line, type Place, type Spot, type Village } from '../comm
 import { communeOver } from '../commun/moments.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { stopsFrom, villageAt, villagesAhead } from '../commun/villages.ts';
+import { canLeave, stopsFrom, villageAt, villagesAhead } from '../commun/villages.ts';
 import { CALM, cellOf, groundSpeed, headwind, type Weather } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { keep, ownedBy, settle } from './rewards.ts';
-import { stagesOf, writeLog, writeSheet } from './stage.ts';
+import { gainsOf, stagesOf, writeLog, writeSheet } from './stage.ts';
 import type { Bee, Encounter, Held, Store } from './store.ts';
 import { weatherCache, type WeatherSource } from './weather.ts';
 
@@ -52,7 +52,7 @@ export interface World {
   /** All that the hive found, the first one first. */
   finds(hiveId: number): Promise<Find[]>;
   /** Dresses one bee, and takes these objects off the others on their way. Anything can come in `items`: gives the code of the refusal, and then nothing changes. */
-  wear(hiveId: number, sister: number, items: unknown): Promise<'bad-outfit' | 'not-owned' | 'arrived' | 'no-bee' | null>;
+  wear(hiveId: number, sister: number, items: unknown): Promise<'bad-outfit' | 'reserved' | 'not-owned' | 'arrived' | 'no-bee' | null>;
   /** The air at a point of the line, null when it was not read: asks for nothing. */
   sky(s: number, t: number): Weather | null;
   /** When the weather was last read, and since when it cannot be. */
@@ -206,7 +206,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     for (const { id, sister, town, outfit, flight } of bees) briefs.push({
       sister, town, nth: bees.filter(bee => bee.town === town && bee.sister <= sister).length, phase: flight.phase, km: flight.s / 1000,
       halt: villageAt(villages, flight.destination ?? flight.s)?.name ?? null, landsAt: flight.phase === 'flying' ? forecast(line, flight, lookup, t + WIND_HOURS * HOUR).landsAt : null,
-      energy: energyAt(flight, t), outfit, arrivedAt: flight.phase === 'arrived' ? flight.t : null, talk: await talkOf(held, id, flight) === 'waits',
+      energy: energyAt(flight, t), outfit, arrivedAt: flight.phase === 'arrived' ? flight.t : null, talk: await talkOf(held, id, flight) === 'waits', canLeave: canLeave(line, villages, flight, t),
     });
     return {
       now: t, pace, pseudo, level, km: bees.reduce((sum, { flight }) => sum + flight.s, 0) / 1000, nextAt: LEVEL_KM[level] ?? null, seats: seatsOf(level), bees: briefs,
@@ -297,8 +297,8 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       return { gift, first: !written?.spoken };
     }),
     sawScene: (hive, id) => store.sawScene(hive, id),
-    log: (hive, sister) => withBee(hive, sister, async (held, { id }, t) =>
-      writeLog(places, villages, stagesOf({ ...await held.journey(id), finds: await held.finds(hive, id) }), t)), // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
+    log: (hive, sister) => withBee(hive, sister, async (held, { id, flight }, t) =>
+      writeLog(places, villages, stagesOf({ ...await held.journey(id), finds: await held.finds(hive, id) }), t, gainsOf(sister, flight.stage, await held.scenes(hive, true), await held.cardsTold(id)))), // shortcut: read again from every sample, and named on the line of today; store the days once a line can change under an arrived bee
     sheet: (hive, sister, stage) => withBee(hive, sister, (held, bee) => sheetOf(held, hive, bee, stage)),
     presence: (hive, sister, gestureAgo) => withBee(hive, sister, async (held, bee, t) => {
       const { id, flight } = bee;
@@ -340,7 +340,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
         if (bee.flight.phase === 'arrived') return 'arrived';
         const wanted = worn.map(x => x.id), owned = new Set(await held.items(hive)).add(petOf(bee)!);
         // The first bee of a town keeps its object to herself until she arrives, worn or not.
-        for (const other of bees) if (other !== bee && other.flight.phase !== 'arrived' && bees.find(x => x.town === other.town) === other) owned.delete(petOf(other)!);
+        if (bees.some(other => other !== bee && other.flight.phase !== 'arrived' && bees.find(x => x.town === other.town) === other && wanted.includes(petOf(other)!))) return 'reserved';
         if (!wanted.every(id => owned.has(id))) return 'not-owned';
         await held.wear(hive, sister, wanted);
         return null;

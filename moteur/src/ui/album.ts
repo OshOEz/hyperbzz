@@ -3,7 +3,8 @@ import type { Player } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
 import { adder } from './birth.ts';
-import { medal, standingOf, standingWords } from './identity.ts';
+import { standingOf, standingWords } from './identity.ts';
+import { medal } from './portraits.ts';
 
 /** `pick`: opens the card of a town. Gives back the cell of each one, by its id. */
 export function writeAlbum(texts: Texts, body: HTMLElement, towns: Town[], player: Player, pick: (town: Town) => void): Map<string, HTMLButtonElement> {

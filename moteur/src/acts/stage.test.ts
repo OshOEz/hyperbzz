@@ -111,7 +111,7 @@ test('the act never touches the state: what is asked of the server is the same w
   const asked = async (way: 'played' | 'skipped' | 'none') => {
     const { page, stage, next, play } = open(), heard: string[] = [];
     let now = state();
-    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, phase: 'flying' }] } as Player : now }; });
+    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, phase: now.flight.phase, talk: false, landsAt: null }], scenes: [] } as unknown as Player : now }; });
     await net.refresh();
     const show = () => { if (way === 'none') return; next(net.state!); if (way === 'skipped') page.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })); play(net.state!, S + 60); };
     show();
@@ -120,7 +120,7 @@ test('the act never touches the state: what is asked of the server is the same w
     await net.refresh(); return heard;
   };
   const without = await asked('none');
-  assert.equal(without.length, 4); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
+  assert.equal(without.length, 5); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
 });
 test('after the act the focus goes to what can be done next', () => {
   const { page, play } = open(), nav = page.body.appendChild(page.createElement('button')); nav.id = 'vision';

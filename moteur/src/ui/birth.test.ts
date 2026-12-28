@@ -50,12 +50,12 @@ test('the screen of the number stays until there is a bee to show', async () => 
   const { birth, last, shown, type, button } = await setup();
   button(fr['birth.new.other']).click(); type('0123 4567');
   await last().answer({ status: 204, body: null });
-  await last().answer({ status: 200, body: { bees: [{ sister: 1 }] } as Player });
+  await last().answer({ status: 200, body: { bees: [{ sister: 1 }], scenes: [] as Player['scenes'] } as Player });
   assert.ok(birth.update() && shown().includes(fr['birth.number.title']));
   await last().answer({ status: 200, body: state });
   assert.deepEqual([birth.update(), shown()], [false, '']);
 });
-const mine = { pseudo: 'Butineuse', level: 3, bees: [{ sister: 1 }] } as Player;
+const mine = { pseudo: 'Butineuse', level: 3, bees: [{ sister: 1 }], scenes: [] as Player['scenes'] } as Player;
 /** The hive that the phone holds: its number and its player, asked for together. */
 async function showsOther(asked: Awaited<ReturnType<typeof setup>>['asked']) {
   const [secret, player] = asked.slice(-2);
@@ -88,7 +88,7 @@ test('a number typed over a hive already there: its own number is shown first, a
   assert.equal(routes().filter(route => route === 'POST session').length, 1); // nothing is sent before the yes
   button(fr['birth.kept.other']).click();
   assert.deepEqual([last().route, last().body], ['POST session', { secret: typed, replace: true }]);
-  await last().answer({ status: 204, body: null }); await last().answer({ status: 200, body: { bees: [{ sister: 1 }] } as Player }); await last().answer({ status: 200, body: state });
+  await last().answer({ status: 204, body: null }); await last().answer({ status: 200, body: { bees: [{ sister: 1 }], scenes: [] as Player['scenes'] } as Player }); await last().answer({ status: 200, body: state });
   assert.equal(shown(), '');
 });
 test('that this device has a hive is written once, not at each picture', async () => {

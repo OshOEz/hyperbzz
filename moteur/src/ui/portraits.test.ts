@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import en from '../../../traductions/en.json' with { type: 'json' };
+import fr from '../../../traductions/fr.json' with { type: 'json' };
+import type { Brief, Player, Scene } from '../../../commun/api.ts';
+import { fakePage, type FakeNode } from './dom.fake.ts';
+import { createPortraits, inStrip, nameOf, otherWaiting, whereOf } from './portraits.ts';
+
+const bee = (sister: number, facts: Partial<Brief> = {}): Brief => ({ sister, town: 'marseille', nth: 1, phase: 'flying', km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false, canLeave: false, ...facts });
+const player = (bees: Brief[], seats: number, scenes: Scene[] = []): Player => ({ now: 0, pace: 1, pseudo: 'Miellette', level: seats, km: 0, nextAt: 100, hours: 0, villages: 0, seats, bees, cards: [], items: [], scenes, badges: [], canMove: false });
+
+test('her name, with her rank from the second of her town on, and where she comes from', () => {
+  assert.deepEqual([nameOf('marseille'), nameOf('marseille', 2), nameOf('atlantis')], ['Mélissa', 'Mélissa\u00a02', '?']);
+  assert.deepEqual([whereOf(fr, 'fr', 'marseille'), whereOf(fr, 'fr', 'le-havre'), whereOf(en, 'en', 'le-havre'), whereOf(en, 'en', 'marseille')], ['à Marseille', 'au Havre', 'in Le Havre', 'in Marseille']);
+});
+test('in the strip: those on their way, the one on show, and one who has arrived until all is told', () => {
+  const scene: Scene = { id: 1, t: 0, kind: 'wheel', sister: 3, stage: 1, gift: null }, there = { phase: 'arrived' } as const, bees = [bee(1, there), bee(2), bee(3, there), bee(4, { ...there, talk: true })];
+  assert.deepEqual([inStrip(player(bees, 2, [scene]), 2), inStrip(player(bees, 2), 2), inStrip(player([bee(1, there), bee(2, there)], 2), 2)].map(all => all.map(({ sister }) => sister)), [[2, 3, 4], [2, 4], [2]]);
+  assert.deepEqual([otherWaiting(player([bee(1, { canLeave: true }), bee(2)], 2), 1), otherWaiting(player([bee(1), bee(2, { talk: true })], 2), 1)?.sister], [undefined, 2]);
+});
+test('one button for each bee, which says why she waits, and the seats left; a touch passes to her', () => {
+  const { page } = fakePage(), passed: number[] = [], { bar, show } = createPortraits(fr, sister => { passed.push(sister); }), node = bar as unknown as FakeNode;
+  const buttons = () => node.all('button').map(({ ariaLabel, className, attributes }) => [ariaLabel, className, attributes['aria-current']]);
+  show(null, null); assert.equal(node.hidden, true);
+  show(player([bee(1, { canLeave: true })], 1), 1); assert.equal(node.hidden, true); // nowhere to go
+  show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', talk: true, canLeave: true })], 3), 1);
+  assert.deepEqual([node.hidden, buttons(), node.all('span').length], [false, [['Mélissa, en vol', '', 'true'], ['Flo, on l’appelle', 'waits', 'false']], 1]);
+  const [, flo] = node.all('button');
+  flo.focus(); flo.click();
+  show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', canLeave: true })], 3), 2);
+  assert.deepEqual([passed, buttons()[1], page.activeElement === flo, node.all('button')[1] === flo], [[2], ['Flo, peut partir', 'waits', 'true'], true, true]);
+});

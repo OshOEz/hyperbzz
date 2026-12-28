@@ -60,13 +60,18 @@ test('two touches send one sister, and there are never two of a town on their wa
   await leave(2); clock.t += HOUR;
   assert.deepEqual((({ status, body }) => [status, body.refused, body.player.bees.length])(await sister()), [409, 'on-her-way', 2]);
 });
-test('a sister asks for a cookie, is counted like the hives, and nothing of the player is logged', async () => {
-  const log = mock.method(console, 'error', () => {}), { call, clock, sister } = await setup();
+test('ten bees leave in an hour for each hive: a refusal does not count, nor what the neighbours do, and nothing of the player is logged', async () => {
+  const log = mock.method(console, 'error', () => {}), { call, clock, sister, store } = await setup();
   assert.equal((await call('POST', 'bees', { body: { town: 'lyon' } })).status, 401);
-  for (let i = 0; i < 10; i++) assert.equal((await sister()).status, 409);
-  assert.equal((await sister()).status, 429);
+  for (let i = 0; i < 12; i++) assert.equal((await sister()).status, 409); // one is on her way
+  const arrives = async () => { const bee = (await store.bee(1))!; await store.save(bee.id, { flight: { ...bee.flight, phase: 'arrived', s: line.length }, samples: [], events: [] }); };
+  for (let i = 0; i < 10; i++) { await arrives(); assert.equal((await sister()).status, 201, `${i}`); }
+  await arrives();
+  assert.deepEqual((({ status, body: { error } }) => [status, error])(await sister()), [429, 'too-many-sent']);
+  const { cookie: neighbour } = await call('POST', 'hive', { body: { pseudo: 'Butineuse', town: 'lyon' } }); // on the same network
+  assert.equal((await call('POST', 'bees', { cookie: neighbour, body: { town: 'lyon' } })).status, 409);
   clock.t += HOUR;
-  assert.equal((await sister()).status, 409);
+  assert.equal((await sister()).status, 201);
   assert.equal(log.mock.callCount(), 0);
   log.mock.restore();
 });
