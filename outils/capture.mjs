@@ -1061,7 +1061,7 @@ if (options.page === 'rangee') {
     if ((await game.store.bee(1)).flight.destination === game.line.length) break;
   }
   await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
-  await click('.arrival .plain'); await click('.arrival .plain');
+  await page.evaluate(() => { const sister = document.querySelector('.arrival .plain'); sister.click(); sister.click(); }); // two touches, one sister: in one go, or the answer to the first may come between them
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   if (!(await said()).startsWith('L’Envol')) report(`the sister waits for something: « ${await said()} »`);
   await checkShaders(page, 'matin');
