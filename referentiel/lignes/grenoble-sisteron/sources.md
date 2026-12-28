@@ -7,7 +7,8 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 |---|---|---|
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau et des lacs, des points de passage près des lieux remarquables, et des pentes douces cherchées sur le relief ; ses virages de plus de 30 degrés sont adoucis | BD TOPO, RGE ALTI |
 | `fils.json` | Les cours d'eau et les lacs suivis, et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
-| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `villages.json`, `sites.json` | Les gares et les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
+| `feuille-de-route.md` | Les tronçons, les villages et les lieux, pour le lecteur | Aucune |
 
 Les deux bouts sont les nœuds `grenoble` et `sisteron` de `noeuds.json`, recopiés tels quels.
 
@@ -36,7 +37,7 @@ Aucun arbre n'est inconnu : le MNS corrélé répond partout où le LiDAR HD se 
 
 ## Carreaux
 
-514 carreaux, dont 501 nouveaux et 13 communs avec `gap-sisteron`, et 100 carrés lointains, dont 19 nouveaux.
+514 carreaux, dont 493 nouveaux et 21 déjà dans `dev` : 13 communs avec `gap-sisteron`, 8 avec `annecy-grenoble`. Et 100 carrés lointains, dont un seul nouveau.
 
 ## Corrections
 

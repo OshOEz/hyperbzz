@@ -71,7 +71,7 @@ noms sont un choix de l'agent ; le premier village et le bout sont ceux que tout
 | 76,5 | Étroits-de-Propolis | Dévoluy | en l'air | dans les arbres, en corniche | Au-dessus de la fente de la Souloise : le sol tombe de 146 m autour. Les abeilles rétrécissent leur porte avec de la propolis |
 | 97,4 | Pré-au-Pollen | Montmaur | clairière | en l'air | Les prés, 200 m après le château de Montmaur |
 | 120,7 | Roche-en-Alvéoles | Serres | en corniche | dans les arbres, en l'air | Le flanc du rocher de Serres, juste avant le bourg |
-| 144,6 | Châteauneuf-l'Essaim | Val Buëch-Méouge | dans les arbres | clairière, toits, en l'air | Les maisons de Châteauneuf-de-Chabre, 1,8 km avant le pont roman de la Méouge |
+| 144,6 | Châteauneuf-l’Essaim | Val Buëch-Méouge | dans les arbres | clairière, toits, en l'air | Les maisons de Châteauneuf-de-Chabre, 1,8 km avant le pont roman de la Méouge |
 | 164,1 | Cluse-du-Dard | Sisteron | le bout : on n'y dort pas | — | Le nœud : la cluse, sous la citadelle |
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
@@ -118,7 +118,7 @@ et le pic de Bure, à l'est du Festre.
 | 46,6 | Barrage de Saint-Pierre-Cognet | 0 m | Le barrage dans sa gorge |
 | 49,7 | Retenue de Saint-Pierre-Cognet | 141 m | Le lac étroit, remonté sur plusieurs kilomètres |
 | 57,5 | Gorges du Drac | 20 m | La gorge sous le Sautet |
-| 58,8 | Barrage du Sautet | 57 m | Le grand barrage, à droite, au bout de sa gorge ; puis le lac s'ouvre devant, et l'Obiou reste à droite, au sud-ouest |
+| 58,8 | Barrage du Sautet | 57 m | Le barrage est à droite, en contrebas, derrière les arbres du versant : dans le jeu il n'a pas de forme et se voit mal ; puis le lac s'ouvre devant, et l'Obiou reste à droite, au sud-ouest |
 | 63,9 | Pont du Mas | 1 m | La queue du lac, l'entrée de la Souloise |
 | 65,9 | Passerelle la Tardivière | 12 m | La Souloise dans les bois |
 | 67,6 | Les Petites Gillardes | 59 m | Les premières sources, juste avant la grande |
