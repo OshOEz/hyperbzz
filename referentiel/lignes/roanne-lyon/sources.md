@@ -1,0 +1,40 @@
+# Sources de `roanne-lyon`
+
+Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes fichiers et les mêmes transformations que les autres lignes : voir
+`referentiel/SOURCES.md`. Toutes viennent de l'IGN, sous Licence Ouverte 2.0. Le RPG est publié par l'ASP et l'IGN, sous la même licence.
+
+| Fichier | Contenu | Sources |
+|---|---|---|
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
+| `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
+| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | BD TOPO, RGE ALTI |
+
+Les deux bouts sont les nœuds `roanne` et `lyon` de `noeuds.json`, recopiés tels quels. Celui de Lyon est le premier point de `lyon-valensole`.
+
+## Éditions et dates
+
+La route est dans la Loire (42) jusqu'à la ligne de partage des eaux, vers le km 49, puis dans le Rhône (69).
+
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 330 carreaux.
+- **RGE ALTI**, par département : 42, le 2024-01-15 (162 carreaux) ; 69, le 2023-07-28 (173 carreaux). Un carreau à cheval sur la limite cite les deux.
+- **MNH LiDAR HD** : le 2025-01-14 (80 carreaux), le 2025-02-20 (78), le 2025-08-06 (164) et le 2025-09-15 (8).
+- **MNS corrélé**, sans date donnée par le service, là où le LiDAR HD est vide : trois carreaux, tous sur le lac de Villerest. `779_6540` et `779_6541`, du
+  km 12,1 au km 13 ; `781_6535`, du km 18,8 au km 19,9. Le trou touche la bande de 20 m sous la ligne en un seul endroit, au km 12.
+- **Relief lointain**, RGE ALTI. En plus du 42 et du 69 : 63, le 2021-01-22 ; 43, le 2022-12-16 ; 01, le 2023-08-08 ; 03 et 71, le 2023-08-10 ; 07, 26 et 38,
+  le 2024-01-15.
+
+Aucun arbre inconnu n'a été annoncé. La fabrique n'a pas cherché dans les 12 carreaux déjà dans `dev`, faute de fichier brut.
+
+## Carreaux
+
+330 carreaux, dont 318 nouveaux, et 78 carrés lointains, dont 35 nouveaux. Les autres, 12 carreaux autour de Lyon et 43 carrés lointains, étaient déjà dans
+`dev`, inchangés.
+
+## Défaut connu du MNS corrélé
+
+Au km 12, il voit une surface plate à 36 m au-dessus du lac de Villerest, là où il n'y a que de l'eau. Le vol y monte de 34 m pour rien, du km 11,6 au
+km 12,5, et deux faux arbres de 37,5 m sont dans l'eau du carreau `779_6541`.
+
+## Corrections
+
+Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
