@@ -38,11 +38,14 @@ autres sont déjà dans `dev`, avec les lignes voisines.
 
 ## Corrections
 
-Une, à la main, le 2026-12-28 : pour un point partagé par deux carreaux, au nord du km 39,5, le service de l'IGN a donné deux altitudes. Le carreau de
+Une première, à la main, le 2026-12-28 : pour un point partagé par deux carreaux, au nord du km 39,5, le service de l'IGN a donné deux altitudes. Le carreau de
 l'ouest prend celle de son voisin, `893_6271`, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`.
 
 | Carreau corrigé | Point | Avant | Après |
 |---|---|---|---|
 | `892_6271` | bord est, 210 m au sud du coin nord-est | 170,5 m | 170,2 m |
+
+Une seconde, dans `ligne.json`, le même jour : au km 88,1, le cap arrondi par `fabrique/line.py` valait 360,0 degrés, que `commun/line.test.ts` refuse. Il est
+écrit 0,0, le même cap. Refaire la ligne ramènerait 360,0 tant que `line.py` arrondit après avoir ramené le cap sous 360.
 
 La fabrique n'a annoncé aucun trou du relief.

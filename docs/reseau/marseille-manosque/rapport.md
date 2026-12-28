@@ -70,7 +70,8 @@ Regardé sur `controle.jpg` et recalculé tous les 10 m. Le vol va de 12 à 772 
 - **340 m volés sous les cimes d'un bois dessiné.** Du km 93,7 au km 93,9, pendant 220 m, l'abeille est à 6 ou 7 m du sol dans une lande boisée de la Durance dont les
   arbres font 12 m : 5,4 m trop bas au pire. Une image prise au km 93,8 la montre entre des arbres debout dans l'eau. Trois autres passages sont plus courts : 30 m au
   km 18,5, 40 m au km 18,7 et 50 m au km 61. La hauteur de vol vient du LiDAR, qui voit les arbres où ils sont ; le moteur, lui, sème les
-  arbres d'un bois partout dans son contour, à leur hauteur médiane. La relecture en a compté 660 m sur `lyon-valensole`. Le carreau `922_6297` est déjà dans `dev` : il ne se corrige pas ici.
+  arbres d'un bois partout dans son contour, à leur hauteur médiane. La relecture en avait compté 350 m ici, et 660 m
+  sur `lyon-valensole`. Le carreau `922_6297` est déjà dans `dev` : il ne se corrige pas ici.
 - **Un toit rasé à 1,9 m** au km 3,8 (un bâtiment de 36 m). L'abeille ne le touche pas.
 
 ## Ce qui est fabriqué
@@ -117,8 +118,9 @@ n'a pas bougé avant le km 32,7.
 Les défauts, du plus gênant au moins gênant :
 
 1. **L'aqueduc de Roquefavour n'existe pas dans le jeu** (km 33,1 à 33,5). Les carreaux ne portent ni aqueduc ni pont, c'est connu (`docs/passation.md`).
-   Ici cela compte plus qu'ailleurs : c'est l'idée de la route, et l'abeille suit un pont
-   que personne ne voit. Pire, le canal est dessiné sur le relief : son eau dévale un versant et remonte l'autre, en dents de scie bleues (km 33,4). De même, le pont de Mirabeau (km 82,3) est une route posée sur l'eau, percée d'arbres.
+   Ici cela compte plus qu'ailleurs : c'est l'idée de la route, et l'abeille suit un pont que personne ne voit. Pire, le canal est dessiné sur le relief :
+   son eau dévale un versant et remonte l'autre, en dents de scie bleues (km 33,4). De même, le pont de Mirabeau (km 82,3) est une route posée sur l'eau, percée
+   d'arbres.
 2. **Des arbres et des bois dans l'eau** : le long de la Durance (km 78,4 à 94,5), au Réaltor (km 25,8) et au Bimont (km 60,4). 4 038 arbres isolés sur 245 843
    sont dans une surface d'eau, dont 2 738 dans une intermittente, que le moteur remplit. Des bois couvrent aussi le bord des deux lacs : vus de loin,
    ce sont des blocs verts posés sur l'eau.
@@ -138,6 +140,8 @@ Proposition : porter les ouvrages de `construction_lineaire` dans les carreaux, 
 - La route en retrait de l'eau du km 2 au km 5. Elle a été dessinée quand la mer arrêtait la fabrique ; elle pourrait passer plus au large depuis.
 - Le large virage au bout nord de l'aqueduc, pour le survoler en entier avant de descendre sur l'Arc.
 - Un carreau corrigé à la main, `892_6271` : l'IGN avait donné deux altitudes, à 0,3 m près, pour un point de son bord est. Il prend celle de son voisin.
+- Un cap corrigé à la main dans `ligne.json`, au km 88,1 : 360,0 degrés, refusé par un test, devient 0,0, le même cap. C'est un défaut d'arrondi de
+  `fabrique/line.py` (`round(… % 360, 1)`), à corriger hors de cette branche : il reviendrait si la ligne était refaite.
 - Ni un arbre ni un carreau corrigé pour cacher les défauts ci-dessus.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
@@ -170,5 +174,6 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
   `lointain/` (+ 258 et + 8).
 - `referentiel/reseau.json` : Marseille → Aix-en-Provence et Aix-en-Provence → Manosque, à passer à l'état fait ; 47,9 et 58,5 km tracés pour 28,0 et 45,4
   inscrits.
+- `fabrique/line.py` : arrondir le cap avant de le ramener sous 360 degrés.
 - `docs/passation.md` : l'état de la route, l'aqueduc absent et les grues dessinées en arbres.
 - Les traductions : les noms des lieux, si le jeu les affiche.
