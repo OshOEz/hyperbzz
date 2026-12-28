@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, Sphere, Vector3 } from 'three/webgpu';
 import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape } from '../build/index.ts';
 import type { Wanted } from '../stream.ts';
+import { CLEARED } from './cleared.ts';
 import type { Materials } from './materials.ts';
 import { SHADOW } from './sky.ts';
 
@@ -9,7 +10,15 @@ export type Shapes = Record<Shape, BufferGeometry[]>; // see treeShapes
 export type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
 export type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, Planted[]][] };
 
-export function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
+/** Makes the trees that stand on her way in a village, and what casts their shadows, too small to be seen: their number, that the draw calls are cut by, stays the same. */
+export function fell({ key, instances }: Pick<BuiltTile, 'key' | 'instances'>): void {
+  for (const [x, z] of CLEARED[key] ?? []) for (const { shape, matrices: m } of instances) if (shape !== 'row') for (let i = 0; i < m.length; i += 16) {
+    if (Math.abs(m[i + 12] - x) < 0.01 && Math.abs(m[i + 14] - z) < 0.01) for (let k = 0; k < 11; k++) m[i + k] *= 0.001;
+  }
+}
+
+export function raise(built: BuiltTile, materials: Materials, shapes: Shapes): Shown {
+  const { key, level, meshes, instances } = built; fell(built);
   const group = new Group(), buffers = new Map<ArrayLike<number>, BufferAttribute>(); // the meshes of one square share theirs
   const bufferOf = (list: Float32Array | Uint8Array, size: number, normalized: boolean) => { const buffer = buffers.get(list) ?? new BufferAttribute(list, size, normalized); buffers.set(list, buffer); return buffer; };
   const still = <T extends Mesh>(mesh: T, casts: boolean): T => {

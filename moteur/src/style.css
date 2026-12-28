@@ -192,6 +192,10 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (min-width: 44rem) and (max-height: 30rem) { [data-view=vision]:not([data-free]) .radio { top: calc(0.5rem + env(safe-area-inset-top)); } } /* clear of the button of the moment */
 @media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
 @media (max-width: 43.99rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 0; } } /* at the inn, a small phone keeps this room for her face and her cup: the line goes between « Above » and the compass (choix de l'agent) */
+@media (max-width: 43.99rem) and (max-height: 47rem) {
+  body[data-view=tunnel][data-game=waiting] .band[data-name=long] .commune { font-size: 1.2rem; white-space: nowrap; }
+  body[data-view=tunnel][data-game=waiting] .band[data-name=long] .department { display: none; }
+} /* one line: the second would cover her face over her cup */
 @media (max-width: 22.49rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 1rem; } } /* there the longest name of a station would run over « Above » */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
@@ -322,8 +326,8 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 /* The page of the animations: three rows of choices, and the two acts. On the right of a wide screen: she sits in the middle. */
 #acts { position: fixed; z-index: 1; inset: auto 0 0 auto; display: grid; gap: 0.4rem; box-sizing: border-box; width: min(100%, 28rem); padding: 0.5rem var(--right) var(--bottom) var(--left); }
 #acts h1 { margin: 0; }
-#acts div { display: flex; gap: 0.4rem; }
-#acts button { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0.2rem 0.3rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1rem/1.05 var(--labels); touch-action: manipulation; }
+#acts div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+#acts button { flex: 1; min-width: min-content; min-height: 2.75rem; padding: 0.2rem 0.3rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1rem/1.05 var(--labels); touch-action: manipulation; }
 #acts button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 #acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
 #acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
