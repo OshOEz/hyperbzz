@@ -3,14 +3,19 @@ import test from 'node:test';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Sample } from '../../../commun/flight.ts';
+import type { Sites } from '../../../commun/kinds.ts';
+import type { Village } from '../../../commun/line.ts';
+import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
+import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
 import { liveS } from '../live.ts';
 import { U, aloft, setAir } from '../scene/materials.ts';
+import { piecesOf } from '../scene/village.ts';
 import { createButtons } from './buttons.ts';
 import { fakePage } from './dom.fake.ts';
 import { createReplay, replayAt } from './replay.ts';
 
-const T = Date.parse('2026-06-21T12:05Z'), sample: Sample = { t: T, s: 120_000, speed: 36, weather: { ...CALM, code: 95 } }; // 36 km/h is 10 m/s
+const sites = known as unknown as Sites, T = Date.parse('2026-06-21T12:05Z'), sample: Sample = { t: T, s: 120_000, speed: 36, weather: { ...CALM, code: 95 } }; // 36 km/h is 10 m/s
 
 test('a replay starts on what she noted, and goes on for thirty seconds as she did then', () => {
   assert.deepEqual(replayAt(line, sample, false, 0), { s: 120_000, t: T, air: T, weather: sample.weather, speed: 36 });
@@ -20,8 +25,12 @@ test('a replay starts on what she noted, and goes on for thirty seconds as she d
   assert.equal(liveS(reading, 12_000, line), s); // the same place as live
 });
 test('landed in a village, she is at its station; elsewhere, at one without a name', () => {
-  const village = { id: 'x', s: 120_000, name: 'Gradins-Dorés', place: 'Vienne' }, at = (landed: boolean, s = 120_000) => { fakePage(); const replay = createReplay(fr, line, [village]); replay.play({ ...sample, s }, landed, ''); return replay.next(0)!.station; };
+  const village = { id: 'x', s: 120_000, name: 'Gradins-Dorés', place: 'Vienne' }, at = (landed: boolean, s = 120_000) => { fakePage(); const replay = createReplay(fr, line, [village], {}); replay.play({ ...sample, s }, landed, ''); return replay.next(0)!.station; };
   assert.deepEqual([at(true), at(true, 120_001), at(false)], [{ s: 120_000, name: 'Gradins-Dorés' }, undefined, undefined]);
+});
+test('landed at Villelaure, the village is under the station, with its homes', () => {
+  fakePage(); const replay = createReplay(fr, line, villages as Village[], sites), { s, name } = villages.find(({ id }) => id === 'villelaure')!; replay.play({ ...sample, s }, true, '');
+  const { station, rest } = replay.next(0)!; assert.deepEqual([rest, station], ['coffee', { s, name, kind: 'clearing', emblem: station!.emblem, site: sites.villelaure }]); assert.ok(piecesOf(station!).site.homes.length > 2);
 });
 test('after thirty seconds she hovers there, in air that still moves', () => {
   assert.deepEqual(replayAt(line, sample, false, 100), { s: 120_300, t: T + 30_000, air: T + 100_000, weather: sample.weather, speed: 0 });
@@ -35,7 +44,7 @@ test('the end of a flight is drawn again at rest: with a coffee by day, asleep b
 });
 
 const open = () => {
-  const { page } = fakePage(), replay = createReplay(fr, line, []);
+  const { page } = fakePage(), replay = createReplay(fr, line, [], {});
   page.body.append(replay.bar as never);
   return { page, replay, bar: replay.bar, status: page.body.all('p').at(-1)!, back: page.body.all('button')[0] };
 };

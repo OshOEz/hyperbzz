@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import places from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
-import villages from '../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+import known from '../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import { depart, type Flight } from './flight.ts';
-import type { Line } from './line.ts';
+import type { Line, Village } from './line.ts';
 import { HOUR, MINUTE, sunTimes } from './sun.ts';
 import { villagesEvery } from './villages.fake.ts';
 import { stopsFrom, villageAt, villagesAhead } from './villages.ts';
 import { CALM } from './weather.ts';
 
+const villages = known as Village[]; // JSON gives plain strings: kinds.test.ts holds them
 test('the villages of the real line: in order, from Lyon to its very end, 15 to 25 km apart', () => {
   assert.deepEqual([villages[0].s, villages[0].place, villages.at(-1)!.id, villages.at(-1)!.s], [0, 'Lyon', 'valensole', line.length]);
   villages.slice(1).forEach(({ s, id }, i) => { const gap = s - villages[i].s; assert.ok(gap >= 15_000 && gap <= 25_000, `${id}: ${gap} m`); });
