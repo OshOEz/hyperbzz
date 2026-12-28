@@ -1151,9 +1151,10 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Tout ce qui attend `dev` est sur `feat/ensemble`** depuis le 2026-12-28 : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, et `dev` jusqu'à la PR #39 (villes, réglages, panneau
-  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement). Pas poussée, sans PR. `feat/animations` et `feat/villages-abeilles` y sont entières : une correction faite sur l'une
+- **Tout ce qui attend `dev` est sur `feat/ensemble`** depuis le 2026-12-28 : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, et `dev` jusqu'à la PR #40 (villes, réglages, panneau
+  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio). Pas poussée, sans PR. `feat/animations` et `feat/villages-abeilles` y sont entières : une correction faite sur l'une
   d'elles après coup est à reprendre ici. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
+- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
 - **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits

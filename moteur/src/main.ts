@@ -17,6 +17,7 @@ import { createScene, readData, type FreeMoment, type Moment, type View } from '
 import { loading } from './start.ts';
 import { bindTouch } from './touch.ts';
 import { createNotice } from './ui/notice.ts';
+import { createRadio } from './ui/radio.ts';
 
 loading.arrived('engine'); // this file, with three.js
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
@@ -116,7 +117,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
 /** A phone takes the graphics card back when the page sleeps, and another look is another set of shaders: then everything opens again, where she is now. */
 async function play(line: Line, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
-  if (strip) strip.after(notice.box, recentre); else document.body.append(recentre); // under what the page says at the top
+  if (strip) strip.after(notice.box, recentre, createRadio(texts)); else document.body.append(recentre); // under what the page says at the top
   await keepOpen(opened => open(line, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
     failed: loading.fail,
