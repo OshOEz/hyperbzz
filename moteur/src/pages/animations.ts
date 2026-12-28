@@ -1,8 +1,8 @@
-// The page of the animations: the way out of the tube and the way back, at four villages, by day or by night, each in its five versions. A trial page: nothing of it is kept.
+// The page of the animations: the way out of the tube and the way back, at four villages, by day or by night, each in its six versions. A trial page: nothing of it is kept.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Village } from '../../../commun/line.ts';
-import type { Version } from '../acts/act.ts';
+import type { ExitVersion } from '../acts/act.ts';
 import { exitOf } from '../acts/exit.ts';
 import { PULL, joinOf } from '../acts/join.ts';
 import { createPlayer } from '../acts/play.ts';
@@ -14,14 +14,14 @@ const SHOWN = ['lyon', 'villelaure', 'sarras', 'mirabeau']; // both villages on 
 const HOURS = { day: Date.UTC(2026, 5, 21, 8), night: Date.UTC(2026, 5, 21, 22) };
 /** What the address may say, and the key of its words: `&heure=nuit&version=courte&acte=retour`. */
 const ADDRESS = {
-  hour: { jour: 'day', nuit: 'night' }, version: { longue: 'long', clin: 'wink', courte: 'short', eclair: 'quick', calme: 'calm' }, act: { sortie: 'exit', retour: 'join' },
+  hour: { jour: 'day', nuit: 'night' }, version: { longue: 'long', clin: 'wink', courte: 'short', eclair: 'quick', premiere: 'first', calme: 'calm' }, act: { sortie: 'exit', retour: 'join' },
 } as const;
 
 export function createActs(texts: Texts, line: Line, villages: Village[], sites: Sites, query: URLSearchParams): Director & { view(): View } {
   const asked = <T extends string>(name: string, known: Record<string, T>, usual: T): T => { const word = query.get(name) ?? ''; return Object.hasOwn(known, word) ? known[word] : usual; };
   const chosen = {
     village: villages.find(({ id }) => id === query.get('village')) ?? villages[0],
-    hour: asked<keyof typeof HOURS>('heure', ADDRESS.hour, 'day'), version: asked<Version>('version', ADDRESS.version, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'long'), act: asked<'exit' | 'join'>('acte', ADDRESS.act, 'exit'),
+    hour: asked<keyof typeof HOURS>('heure', ADDRESS.hour, 'day'), version: asked<ExitVersion>('version', ADDRESS.version, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'long'), act: asked<'exit' | 'join'>('acte', ADDRESS.act, 'exit'),
   };
   const speed = Number(query.get('vitesse')) || 25, player = createPlayer(texts); // km/h
   let now = 0, flown = 0, cost = [0, 0];
@@ -31,7 +31,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], sites:
   title.textContent = t(texts, 'acts.title');
   const marks: (() => void)[] = [];
   const replay = (from?: HTMLElement) => {
-    const { village, version } = chosen, { site } = haltOf(village, sites), act = chosen.act === 'exit' ? { cues: exitOf(version, site), pull: 0 } : { cues: joinOf(version, site), pull: PULL[version] };
+    const { village, version } = chosen, { site } = haltOf(village, sites), back = version === 'first' ? 'short' : version, act = chosen.act === 'exit' ? { cues: exitOf(version, site), pull: 0 } : { cues: joinOf(back, site), pull: PULL[back] };
     now = HOURS[chosen.hour]; flown = 0; cost = [0, 0];
     for (const mark of marks) mark();
     player.start({ ...act, stills: version === 'calm', dark: chosen.hour === 'night' }, village.name, () => from?.focus()); // the act hid it

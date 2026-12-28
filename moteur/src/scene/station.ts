@@ -31,7 +31,7 @@ export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose 
 }
 
 /** The words on the boards, already in the language of the player. */
-export type Signs = { station: string; platform: string; pull: string; push: string };
+export type Signs = { station: string; platform: string; pull: string; push: string; nofly: string };
 
 const PARIS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 /** The hands of the clock at an instant, in France: radians, clockwise from noon. */
@@ -93,7 +93,9 @@ const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); ret
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
 const SHEET = { width: 512, height: 512 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
-function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
+/** The board on the tower of a village: scene/village.ts hangs it. */
+export const ON_TOWER: Cut = [384, 384, 128, 128];
+export function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);
   return geometry;
@@ -121,6 +123,11 @@ function createWriting(signs: Signs) {
     for (const [word, [x, y, w, h]] of [[signs.pull, ON_PLATE], [signs.push, ON_BACK]] as const) {
       ink.fillStyle = INK; ink.fillRect(x, y, w, h); ink.fillStyle = PAPER; ink.fillRect(x + 10, y + 10, w - 20, h - 20);
       write(word.toUpperCase(), `700 *px ${LABELS}`, 118, x + w / 2, y + h / 2 + 6, w - 44, INK);
+    }
+    {
+      const [x, y, w, h] = ON_TOWER, words = signs.nofly.toUpperCase().split(' '), step = (h - 20) / words.length; // one word for each line
+      ink.fillStyle = PAPER; ink.fillRect(x, y, w, h);
+      words.forEach((word, i) => write(word, `700 *px ${LABELS}`, Math.min(56, step * 1.1), x + w / 2, y + 12 + step * (i + 0.5), w - 14, INK));
     }
     const [x, y, size] = ON_DIAL, middle = size / 2;
     ink.strokeStyle = INK;
@@ -165,7 +172,7 @@ export function createStation(signs: Signs) {
   group.traverse(object => { if (object instanceof Mesh) meshes.push(object); });
   let minute = 0;
   return {
-    group,
+    group, paper,
     /** `t`: the instant of the clock. `open`: the door, 0 shut, 1 as far as it goes. */
     show(line: Line, halt: Halt | null, t: number, open: number): void {
       group.visible = !!halt;

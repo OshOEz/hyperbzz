@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Matrix4, PerspectiveCamera, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
+import { Matrix4, MeshBasicNodeMaterial, PerspectiveCamera, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import type { Site, Sites } from '../../../commun/kinds.ts';
 import type { Village } from '../../../commun/line.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
@@ -81,14 +81,14 @@ test('the view goes through nothing', () => {
   }
 });
 test('at most 200 boxes, and one draw call with its shadow', () => {
-  const village = createVillage(), meshes: Mesh[] = []; village.group.traverse(object => { if ((object as Mesh).isMesh) meshes.push(object as Mesh); });
+  const village = createVillage(new MeshBasicNodeMaterial()), meshes: Mesh[] = []; village.group.traverse(object => { if ((object as Mesh).isMesh) meshes.push(object as Mesh); });
   for (const { s, name, site } of REAL) { village.show(line, { s, name, site }, 0); assert.deepEqual([village.group.visible, (meshes[0] as InstancedMesh).count <= 200], [true, true]); }
   assert.deepEqual([meshes.filter(mesh => (mesh as InstancedMesh).isInstancedMesh).length, meshes[0].castShadow], [1, true]);
   village.show(line, { s: 63_300, name: null }, 0); assert.equal(village.group.visible, false); village.show(line, null, 0); assert.equal(village.group.visible, false);
   village.dispose();
 });
 test('each floor is where its own place of the line puts it, however the line turns', () => {
-  const village = createVillage(), boxes = village.group.children[0] as InstancedMesh, at = new Matrix4(), spot = new Vector3();
+  const village = createVillage(new MeshBasicNodeMaterial()), boxes = village.group.children[0] as InstancedMesh, at = new Matrix4(), spot = new Vector3();
   for (const { s, name, site } of REAL) {
     village.show(line, { s, name, site }, 1); village.group.updateMatrixWorld(true);
     for (const { at: [right, up, ahead] } of site.homes.slice(0, HOMES)) {
@@ -97,5 +97,26 @@ test('each floor is where its own place of the line puts it, however the line tu
       assert.ok(least < 0.42, `${name}: ${least} m`); // the nearest plank of its floor
     }
   }
+  village.dispose();
+});
+
+test('the carrier and the pot go opposite ways, meet half way, and always hang from the pulley', () => {
+  const [{ s, name, site }] = REAL, { top, foot } = site.ride!, oblique: Site = { ...site, ride: { top, foot: [foot[0] - 6, foot[1], foot[2]] } };
+  for (const held of [site, oblique]) {
+    const village = createVillage(new MeshBasicNodeMaterial()), boxes = village.group.children[0] as InstancedMesh, { carrier, pot: jar } = piecesOf(held, name), at = new Matrix4();
+    const middle = (i: number) => { boxes.getMatrixAt(i, at); return new Vector3().setFromMatrixPosition(at); }, ends = (i: number) => { boxes.getMatrixAt(i, at); return [-0.5, 0.5].map(x => new Vector3(x, 0, 0).applyMatrix4(at)); };
+    for (const lift of [0, 0.5, 1]) {
+      village.show(line, { s, name, site: held }, lift); const first = boxes.count - 3 - jar.length - carrier.length; // then the ropes
+      const way = (k: number) => held.ride!.top.map((v, axis) => v + (held.ride!.foot[axis] - v) * k), cabin = middle(first), pot = middle(first + carrier.length);
+      assert.ok(Math.abs(cabin.y - (way(lift)[1] - 0.05)) < 0.2 && Math.abs(pot.y - (way(1 - lift)[1] + 0.32)) < 0.2, `${lift}: ${cabin.y} ${pot.y}`);
+      assert.ok(Math.abs(cabin.x - way(lift)[0]) < 0.6 && Math.abs(pot.x - (way(1 - lift)[0] - 0.95)) < 0.1, `${lift}: ${cabin.x} ${pot.x}`);
+      for (const rope of [3, 2, 1]) { const [a, b] = ends(boxes.count - rope), [low, high] = a.y < b.y ? [a, b] : [b, a]; assert.ok(Math.abs(high.y - (top[1] + 3.55)) < 0.2 && low.y < high.y - 0.5, `${lift}: a rope from ${low.y} to ${high.y}`); }
+    }
+    village.dispose();
+  }
+});
+test('nothing is written to the graphics card while the lift stands still', () => {
+  const [{ s, name, site }] = REAL, village = createVillage(new MeshBasicNodeMaterial()), { instanceMatrix } = village.group.children[0] as InstancedMesh, version = (lift: number) => { village.show(line, { s, name, site }, lift); return instanceMatrix.version; };
+  const first = version(0); assert.deepEqual([version(0), version(0)], [first, first]); assert.equal(version(0.3), first + 1); assert.equal(version(0.3), first + 1);
   village.dispose();
 });

@@ -1,19 +1,21 @@
 // The village under a station: its tower, the way to the inn, the homes. An original drawing in planks, with the woods, the honey and the violet of the terrace and of the station.
-import { Color, Group, MeshLambertNodeMaterial, type InstancedMesh } from 'three/webgpu';
+import { Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material } from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Floor, Place, Site } from '../../../commun/kinds.ts';
 import type { Line } from '../../../commun/line.ts';
 import { AXIS } from '../acts/act.ts';
 import { mulberry32 } from '../build/ground.ts';
 import { origin, yawOf } from '../camera.ts';
-import { placeAt, type Halt } from './station.ts';
+import { ON_TOWER, cutOut, placeAt, type Halt } from './station.ts';
 import { DARK, ROOF, WOOD, joinery, setBox, type Box } from './terrace.ts';
 
 const HONEY = '#ffd76a', AMBER = '#e0a63c', PAPER = '#e6e1f1', INK = '#2b1d4a', STRAW = ['#f0bd72', '#e5ab5e', '#f5cd8c'];
 /** Drawn of those of the site: the first ones, which the view at rest shows. */
 export const HOMES = 3; // shortcut: three of the seven, all of them come with lot V3
 /** Metres from the middle of the carrier: the posts of the tower, how far they go over the platform, and the pot of honey on its left. */
-const POST = 1.35, OVER = 2.6, ASIDE = -0.95, ROPES = -0.5;
-const WHEEL = (ASIDE + ROPES) / 2, HUB = 2.1; // the pulley: its middle, and metres over the platform
+const POST = 1.35, OVER = 4.05, ASIDE = -0.95, ROPES = -0.5;
+const BOARD = { up: 3.55, width: 1.15, height: 0.8 }; // metres over the platform: it hangs from the beam of the roof, above her head even while she floats, seen from behind and above
+const WHEEL = (ASIDE + ROPES) / 2, HUB = 3.55; // the pulley: its middle, and metres over the platform
 
 /** A hexagon that faces her, lying on a side: three planks across each other, each as wide as a side. */
 const cell = (x: number, y: number, z: number, side: number, depth: number, colour: string, lean = 0): Box[] => [0, 1, 2].map((i): Box => [x, y, z, side, side * Math.sqrt(3), depth, colour, lean + i * Math.PI / 3]);
@@ -33,6 +35,7 @@ function* tower([x, high, ahead]: Place, [, low]: Place): Generator<Box> {
   // Its roof, and the pulley under it: a drum as long as the carrier, between two wheels.
   for (const way of [-1, 1]) for (let i = 0; i < 3; i++) yield [x + way * (0.27 + i * 0.5), high + OVER + 0.62 - i * 0.26, z, 0.6, 0.06, 2 * POST + 0.6, ROOF[i % 2], -way * 0.48];
   for (const dz of [-POST, POST]) yield [x, high + OVER - 0.05, z + dz, 2 * POST + 0.2, 0.12, 0.12, DARK];
+  yield [x, high + BOARD.up, z + POST + 0.02, BOARD.width + 0.1, BOARD.height + 0.1, 0.05, INK]; yield [x + POST + 0.02, high + BOARD.up, z, 0.05, BOARD.height + 0.1, BOARD.width + 0.1, INK];
   yield [x + WHEEL, high + HUB, z, 0.1, 0.1, 2 * POST, DARK];
   yield* cell(x + WHEEL, high + HUB, z, (ROPES - ASIDE) / Math.sqrt(3), 1.36, WOOD[2]);
   yield* cell(x + WHEEL, high + HUB, z + 0.74, 0.42, 0.08, HONEY);
@@ -97,10 +100,13 @@ function settled(line: Line, s: number, site: Site): Site {
 }
 
 const MOST = 200; // boxes
-export function createVillage() {
+/** `paper`: what is written, that of the station. */
+export function createVillage(paper: Material) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), boxes: InstancedMesh = joinery(Array.from({ length: MOST }, (): Box => [0, 0, 0, 0, 0, 0, INK]), wood);
   boxes.castShadow = boxes.receiveShadow = true; boxes.frustumCulled = false;
-  group.add(boxes);
+  // "No flying", towards the platform, and towards the view that follows her down.
+  const plane = () => cutOut(new PlaneGeometry(BOARD.width, BOARD.height), ON_TOWER), board = Object.assign(new Mesh(mergeGeometries([plane().translate(0, 0, POST + 0.055), plane().rotateY(Math.PI / 2).translate(POST + 0.055, 0, 0)]), paper), { name: 'board', frustumCulled: false });
+  group.add(boxes, board);
   let built: Halt | null = null, moving: Box[] = [], from = 0, cabin = 0, way: NonNullable<Site['ride']> | undefined, moved = NaN; // `from`: the first box that moves. `cabin`: how many of them are the carrier's
   const build = (line: Line, halt: Halt) => {
     const site = settled(line, halt.s, halt.site!), { still, carrier, pot } = piecesOf(site, halt.name ?? ''), all = [...still, ...carrier, ...pot, ...[0, 1, 2].map((): Box => [0, 0, 0, 0.03, 0.03, 0.03, INK])];
@@ -108,6 +114,7 @@ export function createVillage() {
     all.forEach((box, i) => { setBox(boxes, i, box); boxes.setColorAt(i, new Color(box[6])); });
     boxes.count = all.length; boxes.instanceColor!.needsUpdate = boxes.instanceMatrix.needsUpdate = true;
     built = halt; moving = [...carrier, ...pot]; from = still.length; cabin = carrier.length; way = site.ride; moved = NaN;
+    board.visible = !!way; if (way) board.position.set(way.top[0], way.top[1] + BOARD.up, -way.top[2]);
   };
   /** The carrier and the pot of honey on their ropes: instanced animation, a few matrices written again. */
   const hoist = (lift: number) => {
@@ -130,6 +137,6 @@ export function createVillage() {
       group.position.set(axis.x - origin.x, axis.z, origin.y - axis.y); group.rotation.y = yawOf(axis);
       hoist(lift);
     },
-    dispose(): void { boxes.geometry.dispose(); boxes.dispose(); wood.dispose(); },
+    dispose(): void { boxes.geometry.dispose(); board.geometry.dispose(); boxes.dispose(); wood.dispose(); },
   };
 }

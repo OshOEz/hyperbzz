@@ -7,7 +7,7 @@ import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with {
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import { EXIT } from '../acts/exit.ts';
+import { EXIT, exitOf } from '../acts/exit.ts';
 import { JOIN } from '../acts/join.ts';
 import type { GameScene, Moment } from '../scene/scene.ts';
 import { fakePage } from '../ui/dom.fake.ts';
@@ -23,9 +23,9 @@ function open(address = '', calm = false) {
   return { page, director, next, end, buttons, press: (text: string) => { const button = buttons.find(b => b.textContent === text); assert.ok(button, text); button.click(); }, chosen: () => buttons.filter(b => b.attributes['aria-pressed'] === 'true').map(b => b.textContent) };
 }
 
-test('four villages, day or night, five versions, two acts: each button replays at once', () => {
+test('four villages, day or night, six versions, two acts: each button replays at once', () => {
   const { buttons, chosen, next, end, press, director } = open();
-  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Château-Propolis', 'Boucle-d’Ambre', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Calme', 'La sortie', 'Le retour']);
+  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Château-Propolis', 'Boucle-d’Ambre', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Première fois', 'Calme', 'La sortie', 'Le retour']);
   assert.deepEqual(chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
   assert.equal(director.view(), 'vision-tube');
   const first = next();
@@ -56,6 +56,12 @@ test('the address chooses', () => {
   assert.equal(end().speed, 5);
   assert.deepEqual(open('village=paris&version=rapide').chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
 });
+test('the first time of a kind: the carrier leaves without her above a village, and the short act plays where there is none', () => {
+  const lyon = open('version=premiere'), said = lyon.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(lyon.chosen(), ['Traboule-Miel', 'Jour', 'Première fois']);
+  for (let i = 0; i < 100; i++) { lyon.next(); heard.add(said.textContent); }
+  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.lyon) !== EXIT.short);
+  const sarras = open('version=premiere&village=sarras'); let last = 0; for (; sarras.next().staged; last++); assert.ok(Math.abs(last / 10 - EXIT.short.at(-1)!.at) < 0.3, `${last}`);
+});
 test('it writes the instant and the cost of the act, for the pictures', () => {
   const { page, next, end } = open(), { dataset } = page.body;
   next(); assert.equal(dataset.at, '0.00');
@@ -64,7 +70,7 @@ test('it writes the instant and the cost of the act, for the pictures', () => {
 });
 test('its words are in both languages', () => {
   const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('acts.')).sort();
-  assert.equal(keys(fr).length, 13); assert.deepEqual(keys(en), keys(fr));
+  assert.equal(keys(fr).length, 14); assert.deepEqual(keys(en), keys(fr));
 });
 test('less motion: the calm version is chosen, unless the address says another one', () => {
   assert.deepEqual([open('', true).chosen()[2], open('version=eclair', true).chosen()[2]], ['Calme', 'Éclair']);

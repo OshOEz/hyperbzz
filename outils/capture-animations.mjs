@@ -1,5 +1,5 @@
 // Takes the pictures of an act, at chosen instants, on the trial page of the animations: one sheet for each village.
-//   npm run build && node outils/capture-animations.mjs --acte sortie|retour [--version longue|clin|courte|eclair|calme] [--village sarras]... [--heure jour|nuit]
+//   npm run build && node outils/capture-animations.mjs --acte sortie|retour [--version longue|clin|courte|eclair|premiere|calme] [--village sarras]... [--heure jour|nuit]
 //     [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8]
 // --village tous: the sixteen villages with a station. Sheets go to fabrique/bruts/captures/animations/, which git ignores.
 // Every picture is 100 ms after the last one, whatever the machine takes. At an instant asked for, nothing is drawn until the picture is taken: a picture of no step would be a cut.
@@ -12,12 +12,12 @@ import { preview } from 'vite';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const { values: options } = parseArgs({ options: { acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' } } });
-const INSTANTS = { sortie: '2.4,4,4.9,5.85,7.2,8.6,9.7,10.9', retour: '1.75,2.5,5.1,5.7,6.7,7.1,7.5,8.5' }; // the beats of the long versions
+const INSTANTS = { sortie: '2.4,4.9,7.2,8,9.2,10.4,11.2,12.8', retour: '1.75,3.6,4.7,5.9,7,8.4,9.3,10.5' }; // the beats of the long versions, above a village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/animations/');
 const known = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/villages.json'), 'utf8')).map(({ id }) => id).slice(0, -1); // the end of the line has no station
 const villages = options.village.includes('tous') ? known : options.village, instants = (options.instants ?? INSTANTS[options.acte] ?? '').split(',').map(Number);
-for (const [name, values] of Object.entries({ acte: Object.keys(INSTANTS), version: ['longue', 'clin', 'courte', 'eclair', 'calme'], heure: ['jour', 'nuit'], ecran: Object.keys(SCREENS), rendu: ['texture', 'poly'], langue: ['fr', 'en'] })) if (!values.includes(options[name])) throw new Error(`--${name} wants ${values.join(', ')}`);
+for (const [name, values] of Object.entries({ acte: Object.keys(INSTANTS), version: ['longue', 'clin', 'courte', 'eclair', 'premiere', 'calme'], heure: ['jour', 'nuit'], ecran: Object.keys(SCREENS), rendu: ['texture', 'poly'], langue: ['fr', 'en'] })) if (!values.includes(options[name])) throw new Error(`--${name} wants ${values.join(', ')}`);
 if (villages.some((id) => !known.includes(id))) throw new Error(`--village wants tous, or ${known.join(', ')}`);
 if (!instants.every((at, i) => at >= 0 && (!i || at > instants[i - 1]))) throw new Error('--instants wants seconds in order, such as 2.4,4,4.8');
 mkdirSync(folder, { recursive: true });

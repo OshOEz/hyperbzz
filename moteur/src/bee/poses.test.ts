@@ -90,3 +90,9 @@ test('no hand goes into her body', () => {
   const inside = (name: PoseName, t: number) => { act(name, t); const middle = bones.torso.getWorldPosition(new Vector3()); return Math.min(...hands().map(hand => hand.distanceTo(middle))); };
   for (const [name, lasts] of [['push', 1.4], ['pull', 0.8], ['puzzled', 0.8], ['proud', 0.95], ['put', 0.5], ['stretch', 2.2], ['glance', 1], ['taken', 0.5]] as const) for (const t of during(0, lasts)) assert.ok(inside(name, t) > 0.24, `${name} at ${t}: ${inside(name, t)}`);
 });
+test('she stands still in the carrier, wings folded, and only her head follows the pot', () => {
+  const ride = (look: number) => { const { head, ...rest } = POSES.ride.at(1, { speed: 0, wind: 0, roll: 0, info: info as unknown as RigInfo, look }); return { head: head!, rest }; }, [low, level, high] = [-1, 0, 1].map(ride);
+  assert.ok(low.head[0] > level.head[0] + 0.3 && high.head[0] < level.head[0] - 0.3); // down is forward
+  assert.deepEqual([low.rest, high.rest], [level.rest, level.rest]);
+  assert.deepEqual([level.rest.standing, level.rest.height, level.rest.fold, level.rest.flap], [true, 0, 1, 0]);
+});

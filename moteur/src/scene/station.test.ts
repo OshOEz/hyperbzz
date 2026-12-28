@@ -32,9 +32,9 @@ beforeEach(() => {
   const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string) => { painted.push(text); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
   Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: (font: string) => font.startsWith('italic') && lost ? Promise.reject(new Error('no network')) : letters } }, configurable: true });
 });
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
-/** The words of the sign, without those of the plate on the door. */
-const read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ'); painted = []; return words; };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
+/** The words of the sign, without those of the plate on the door and of the board on the tower. */
+const read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ' && !['DÉFENSE', 'DE', 'VOLER'].includes(text)); painted = []; return words; };
 
 test('the clock tells the hour of France, summer and winter', () => {
   const summer = handsAt(DAY), winter = handsAt(Date.UTC(2026, 11, 21, 7, 30)), evening = handsAt(Date.UTC(2026, 5, 21, 19, 30)), midnight = handsAt(Date.UTC(2026, 5, 20, 22, 0));

@@ -41,9 +41,9 @@ export function joinOf(version: Version, site?: Site): Cue[] {
   const stands = { yaw: RIGHT, posture: 'hover' as const, view: ABOARD };
   return [
     ...all.slice(0, at).map(cue => ({ ...cue, place: innOf(site), lift: 1 })),
-    { ...low, place: byInn(site, LOW), lift: 1 },
-    { ...stands, yaw: 4, at: low.at + 0.3, place: byInn(site, BESIDE), lift: 1 },
-    { ...stands, at: lands, place: foot, posture: 'ride', lift: 1, say: 'act.join.ride' },
+    { ...low, yaw: 3.5, place: byInn(site, LOW), lift: 1 }, // she faces the view all the way up, and turns to the platform
+    { ...stands, yaw: 3.5, at: low.at + 0.3, place: byInn(site, BESIDE), lift: 1 },
+    { ...stands, yaw: 3.5, at: lands, place: foot, posture: 'ride', lift: 1, say: 'act.join.ride' },
     { ...stands, at: up, place: top, posture: all[at + 1].posture, ride: true },
     ...all.slice(at + 2).map(cue => ({ ...cue, at: cue.at + late }))];
 }
