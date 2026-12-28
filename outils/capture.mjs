@@ -1,6 +1,7 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km [--ecran telephone] | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
+//   npm run build && node outils/capture.mjs --page village [--style valensole] [--place 0,40,10,0,8 [--ciel nuit]...]... [--ecran telephone]
 //   npm run build && node outils/capture.mjs --page rangee
 //   npm run build && node outils/capture.mjs --page chargement
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
@@ -26,6 +27,8 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
+// --page village looks at a village of ours, named by its style, without the bee: framed as the picture it is made after, by day, at night and under the snow, then from behind and from its yard.
+// --place takes other places: metres to its right, to its front and over its ground, then degrees that the view turns away from its middle, and that it looks down. --ciel: under which skies, by their names in moteur/src/pages/ciels.ts.
 // --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
 // at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
 // --page chargement follows the loading screen: every cell in its turn, then a script, a line and a bee that are missing, and a file that hangs for 20 s. Each time the game must open in the end.
@@ -61,7 +64,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, ciel: { type: 'string', multiple: true }, style: { type: 'string' }, place: { type: 'string', multiple: true }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -82,7 +85,7 @@ if (options.parcours === 'animations') SCREENS.telephone.deviceScaleFactor = 1;
 if (options.parcours === 'reglages') SCREENS.telephone.viewport = { width: 360, height: 740 };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
-if (options.ecran && !(every && options.ecran in SCREENS)) throw new Error(`--ecran wants ${Object.keys(SCREENS).join(' or ')}, and --tous-les`);
+if (options.ecran && !((every || options.page === 'village') && options.ecran in SCREENS)) throw new Error(`--ecran wants ${Object.keys(SCREENS).join(' or ')}, and --tous-les or --page village`);
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
 const game = options.parcours && await startGame();
@@ -1200,8 +1203,8 @@ if (options.page === 'rangee') {
       if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
       await page.context().close();
     }
-    // The line where she turns back is 2,371 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
-    const edge = await open('telephone', { depart: 2350 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    // The line where she turns back is 2,800 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2779 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
     if (await said(edge, 'elle fait demi-tour')) {
@@ -1362,6 +1365,20 @@ if (options.page === 'rangee') {
   await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
   await village.waitForTimeout(4000);
   await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
+} else if (options.page === 'village') {
+  // From where the picture that a village is made after was taken, then from behind and from its yard: metres to its right, to its front and up, degrees turned away from its middle and looking down.
+  const PLACES = { photo: '3,33,12.5,0,14.5', arriere: '-8,-44,14,0,13', cour: '1,17,2.4,0,2' }, style = options.style ?? 'valensole';
+  if (!options.ecran) SCREENS.bureau.viewport = { width: 1536, height: 864 }; // that of the picture
+  const views = options.place?.flatMap((place) => (options.ciel ?? ['soleil']).map((ciel) => [`place-${place.replaceAll(',', '_')}`, place, ciel]))
+    ?? [['photo', 'soleil'], ['photo', 'nuit'], ['photo', 'neige-au-sol'], ['arriere', 'soleil'], ['cour', 'soleil'], ['cour', 'nuit']].map(([name, ciel]) => [name, PLACES[name], ciel]);
+  for (const [name, place, ciel] of views) {
+    const page = await open(options.ecran ?? 'bureau', { nom: style, ciel, place }), file = `village-${style}-${name}-${ciel}${options.ecran ? `-${options.ecran}` : ''}`;
+    await checkShaders(page, file); // those of its models and of what dresses it too
+    if (await colours(page) < 8) report(`${file}: the picture is empty`);
+    await page.screenshot({ path: `${folder}${file}.png`, timeout: 120_000 });
+    console.log(file);
+    await page.context().close();
+  }
 } else if (bench) {
   const POSES = { croisiere: {}, 'aile-haut': { seconds: 2.025 }, 'aile-bas': { seconds: 2.075 }, virage: { roll: 0.5 }, 'virage-droite': { roll: -0.5 }, surplace: { rest: 'arrived' }, cafe: { rest: 'coffee', seconds: 0 }, 'cafe-bu': { rest: 'coffee', seconds: 9 }, sommeil: { rest: 'sleep' } };
   const catalogue = JSON.parse(readFileSync(path('../referentiel/accessoires.json'), 'utf8')).filter((item) => item.model), poses = options.pose ?? ['croisiere'], to = path(`../fabrique/bruts/accessoires/${options.vers}/`);
