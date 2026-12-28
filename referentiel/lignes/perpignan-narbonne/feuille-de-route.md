@@ -34,7 +34,7 @@ salée ne quitte presque plus l'abeille : Leucate et sa falaise, la Palme, Bages
 | 80,8 | 82,1 | Narbonne : **la Robine** devant Narbo Via et jusqu'après le pont de l'Avenir (km 81,3), puis une longue courbe à gauche au-dessus des toits, jusqu'à la place de l'Hôtel-de-Ville |
 
 Le contrôle compte comme suivis les 69 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
-droite fait 1,85 km : aucune exception n'est demandée. Les deux Agulla Grossa portent le même nom à l'IGN et sont deux ruisseaux distincts.
+droite fait 1,9 km : aucune exception n'est demandée. Les deux Agulla Grossa portent le même nom à l'IGN et sont deux ruisseaux distincts.
 La côte du cap Leucate est un morceau, sans nom à l'IGN, de la limite entre la terre et la mer (les plus hautes eaux) ; le nom est de l'agent.
 
 Deux traversées de ville sont déclarées, 4,1 km en tout : Perpignan (km 0 à 2,8) et Narbonne (km 80,8 à 82,1).
