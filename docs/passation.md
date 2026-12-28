@@ -1053,6 +1053,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
+- **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu, qualité approuvée, bon pour la production, avec une limite connue au kilomètre 235,156 (« La ligne entière »). La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits

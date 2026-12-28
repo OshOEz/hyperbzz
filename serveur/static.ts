@@ -11,9 +11,10 @@ import { note } from './log.ts';
 /** What leaves: a file of any other kind is not served. */
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
-// `blob:` and `data:`: the picture inside the model of the bee, and the empty icon of the page.
+// `blob:`: the picture inside the model of the bee.
+// shortcut: `data:` was for the empty icon the pages had before their real one; take it away once every journey of outils/capture.mjs is seen without it.
 const POLICY = "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const YEAR = 'public, max-age=31536000, immutable', ASK = 'no-cache'; // the second: kept, never used without asking
 
@@ -38,7 +39,7 @@ export function openSite(folders: Record<string, string>): Site {
 
   async function learn(file: string): Promise<Known> {
     const content = await readFile(file);
-    const packed = extname(file) === '.woff2' ? null : await compress(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 10 } }); // 11 takes three times longer, for 1 %
+    const packed = ['.woff2', '.png'].includes(extname(file)) ? null : await compress(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 10 } }); // 11 takes three times longer, for 1 %
     return { print: createHash('sha1').update(content).digest('hex').slice(0, 10), packed }; // as fabrique/make.py names the tiles
   }
 
