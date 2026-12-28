@@ -138,3 +138,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 23:48 — mulhouse-besancon fabriquée (173,0 km). mulhouse-besancon : 1 toits traversés, 2 m ; 1 resteraient avec un faîte à 5 m.
 - 2026-12-28 23:52 — mulhouse-besancon fabriquée (173,0 km). mulhouse-besancon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-29 00:05 — rouen-paris : départ redessiné (cap 32° au lieu de 110°, 32 m du sol au lieu de 130, devant l'abbatiale Saint-Ouen ; 86 m de la flèche), 174,5 km, en refabrication. dieppe-rouen et le-havre-rouen devront arriver à Rouen entre les caps 2° et 62°. mulhouse-besancon écartée de 38 m d'un toit à Montbéliard et refabriquée. Rapport et villages de nice-valensole, puis narbonne-montpellier, lancés.
+- 2026-12-29 00:08 — rouen-paris fabriquée (174,5 km). rouen-paris : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
