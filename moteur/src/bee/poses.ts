@@ -90,8 +90,9 @@ function coffee(t: number, wish: Wish): BodyPose {
   };
 }
 
-/** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land', { fade: number; at(t: number, wish: Wish): BodyPose }> = {
+const played = { fade: 0.3, at: hover, once: true } as const; // shortcut: the poses of the acts all hover, until each one gets its own play
+/** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. `once`: played from its start, by its own clock. */
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -147,4 +148,6 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       return { ...pose, legL: leg, legR: mirror(leg), armL: arm, armR: mirror(arm) };
     },
   },
+  push: played, pull: played, puzzled: played, stretch: played, glance: played, taken: played,
 };
+export type PoseName = keyof typeof POSES;
