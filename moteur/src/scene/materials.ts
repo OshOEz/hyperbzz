@@ -1,17 +1,18 @@
 // Every material of the scenery, as TSL node materials: WebGPU and WebGL2 draw the same picture.
 import {
-  BackSide, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
+  AdditiveBlending, BackSide, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
-  positionLocal, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
+  Fn, attribute, cameraPosition, cameraWorldMatrix, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  positionLocal, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
 import type { Lamp } from '../build/styles.ts';
+import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>;
@@ -218,18 +219,18 @@ export function createMaterials(textured = false): Materials {
 
 /** Lamps of one material, at most: every piece has the same shader, compiled once. */
 export const LAMPS = 8;
-const HALO = 1.6; // of the radius of a lamp: how far the stone around it is golden
+const HALO = 1.6, BOUNCE = 0.05; // of the radius of a lamp: how far the stone around it is golden; and what all the lamps of a village give back to its walls (choix de l'agent)
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
 export function createBuilt() {
-  const noise = noiseTexture(), cloudShadow = cloudsOver(noise);
+  const noise = noiseTexture(), sprigs = sprigTexture(), cloudShadow = cloudsOver(noise);
   /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
-  const lit = (albedo: Vec3, lamps: Lamp[], normal?: Vec3): Vec3 => {
+  const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3): Vec3 => {
     const list = uniformArray(Array.from({ length: LAMPS }, (_, i) => { const [x, y, z, r] = lamps[i] ?? [0, -1e6, 0, 1]; return new Vector4(x, y, z, 1 / r); }), 'vec4');
-    let light: Node<'float'> = float(0), core: Node<'float'> = float(0);
+    let light: Node<'float'> = float(BOUNCE), core: Node<'float'> = float(0);
     for (let i = 0; i < LAMPS; i++) {
-      const lamp = list.element(i) as unknown as Node<'vec4'>, way = lamp.xyz.sub(positionGeometry), far = way.length(), faces = normal ? smoothstep(-0.35, 0.25, dot(normal, way.div(max(far, 0.05)))) : 1;
+      const lamp = list.element(i) as unknown as Node<'vec4'>, way = lamp.xyz.sub(positionGeometry), far = way.length(), faces = smoothstep(-0.35, 0.25, dot(normal, way.div(max(far, 0.05))));
       const near = max(float(1).sub(far.mul(lamp.w).div(HALO)), 0).mul(faces);
-      light = light.add(near.mul(near)); if (normal) core = core.add(smoothstep(0.35, 0.8, near)); // the wood of a lamp post does not glow
+      light = light.add(near.mul(near)); core = core.add(smoothstep(0.35, 0.8, near));
     }
     const dark = smoothstep(0.13, 0.03, dot(albedo, vec3(0.2126, 0.7152, 0.0722)));
     return color('#ffb347').mul(U.night).mul(albedo.mul(light).mul(2.4).add(min(core, 1).mul(dark).mul(0.75)));
@@ -242,13 +243,32 @@ export function createBuilt() {
       material.emissiveNode = lit(albedo, lamps, normalGeometry);
       return material;
     },
-    /** What dresses it, in painted triangles. `lifted`: it lies on the ground, and is drawn over it. */
-    painted(lamps: Lamp[], lifted: boolean): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ flatShading: true, polygonOffset: lifted, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), here = positionLocal.xz;
-      const albedo = vertexColor().rgb.mul(texture(noise, here.div(25)).r.mul(0.5).add(texture(noise, here.div(4)).r.mul(0.3)).add(0.6)); // macro variation
-      material.colorNode = cloudShadow(snowed(albedo));
-      material.emissiveNode = lit(albedo, lamps);
+    /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. */
+    earth: (() => {
+      const material = new MeshLambertNodeMaterial({ flatShading: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), here = positionLocal.xz, grain = (metres: number) => texture(noise, here.div(metres)).r;
+      const pebbles = smoothstep(0.6, 0.68, grain(1.7)).mul(0.2), worn = grain(23).mul(0.55).add(grain(4.3).mul(0.55)).add(grain(0.9).mul(0.6)).add(0.17); // macro variation, down to the gravel
+      material.colorNode = cloudShadow(snowed(vertexColor().rgb.mul(worn.add(pebbles))));
+      material.opacityNode = smoothstep(0.1, 0.45, uv().x.mul(1.6).sub(grain(3.1).mul(0.6).add(grain(0.8).mul(0.4))));
       return material;
-    },
+    })(),
+    /** Stones, planks and plants: their own normals, their sprigs cut out of one picture, and the light of the lamps carried by their corners (baked vertex lighting). */
+    dressed: (() => {
+      const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, picture = texture(sprigs), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y)).mul(SIZE);
+      const across = vec2(p.x.add(p.y.mul(0.7)), p.z.add(p.y.mul(0.9))), grit = texture(noise, across.div(0.7)), worn = texture(noise, across.div(2.3)).r.mul(0.7).add(grit.r.mul(0.7)).add(0.3), albedo = vertexColor().rgb.mul(picture.rgb).mul(worn);
+      material.colorNode = cloudShadow(snowed(albedo));
+      material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)); // the mipmaps thin the leaves out: from afar they would vanish
+      material.normalNode = transformNormalToView(normalize(normalGeometry.add(vec3(grit.g.sub(0.5), 0, grit.b.sub(0.5)).mul(0.9)))); // the same on both sides of a leaf; pitted by the slopes of the noise
+      material.emissiveNode = color('#ffb347').mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
+      material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
+      return material;
+    })(),
+    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
+    glow: (() => {
+      const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
+      material.positionNode = positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz);
+      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night);
+      return material;
+    })(),
+    dispose() { for (const thing of [noise, sprigs, this.earth, this.dressed, this.glow]) thing.dispose(); },
   };
 }

@@ -72,17 +72,16 @@ export function modelOf(file: string): Bounds & { triangles: number } {
   return { min: corner(min), max: corner(max), triangles: accessors[indices].count / 3 };
 }
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
-function hamletOf(decor: Decor, ground: Ground, shapes: Record<Shape, BufferGeometry[]>) {
+function hamletOf(decor: Decor, ground: Ground) {
   const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean }[] = [];
   const add = (points: Vector3[], margin: number, count: number, casts: boolean) => { const { center, radius } = new Box3().setFromPoints(points).getBoundingSphere(new Ball()), r = radius + margin; meshes.push({ data: { sphere: [center.x, center.y, center.z, r], box: [r, r, r] }, count, casts }); };
   for (const name of new Set(pieces.map(piece => piece.name))) {
     const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], points = mine.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]));
     for (const model of spins ? [file, spins.file] : [file]) add(points, 4, modelOf(model).triangles * mine.length, true); // the sails go 4 m past the tower
   }
-  const { earth, solid, plants } = dress(decor, ground);
-  for (const data of [earth, solid]) if (data) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: data === solid });
-  for (const { shape, matrices } of plants) add(Array.from({ length: matrices.length / 16 }, (_, i) => new Vector3().fromArray(matrices, i * 16 + 12)), 6, shapes[shape][0].getAttribute('position').count / 3 * (matrices.length / 16), shape !== 'row');
-  return { decor, ground, pieces, meshes };
+  const { meshes: dressed, crowns } = dress(decor, ground, pieces);
+  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: name === 'solid' });
+  return { decor, ground, all: [...pieces, ...crowns], meshes };
 }
 
 export function openViews(id: string) {
@@ -95,7 +94,7 @@ export function openViews(id: string) {
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
-  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, new Ground(tileOf(tileUnder(decor)).ground), shapes));
+  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, new Ground(tileOf(tileUnder(decor)).ground)));
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
   const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
   const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) });
@@ -165,6 +164,6 @@ export function openViews(id: string) {
     return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
   /** Raises the tops of a plateau over its villages, as the scene does. */
-  const raiseVillages = (top: Grid): Grid => { for (const { ground, pieces } of hamlets) raiseTops(top, ground, pieces); return top; };
+  const raiseVillages = (top: Grid): Grid => { for (const { ground, all } of hamlets) raiseTops(top, ground, all); return top; };
   return { line, available, far, hamlets, raiseVillages, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
 }

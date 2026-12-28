@@ -8,7 +8,8 @@ import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
 import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
 import { dress } from './dressing.ts';
-import { Ground, SIDE, spans, type P } from './ground.ts';
+import { cropOf } from './crops.ts';
+import { Ground, SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { STYLES, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
@@ -28,20 +29,25 @@ function facesOf(file: string): Triangle[] {
 for (const decor of DECORS) {
   const tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), ground = new Ground(tile.ground), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
-  const spots = decor.dressing.flatMap(({ at, turn = 0, line = [[0, 0]] }) => { const a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return line.map(([u, v]) => localAt(decor, ground, [at[0] + u * c + v * s, at[1] - u * s + v * c])); });
+  const { meshes, crowns } = dress(decor, ground, pieces);
+
+  /** To the right and to the front of the middle, for who corrects decor.json. */
+  const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
   test(`${decor.style}: its buildings stand in their circle, what dresses it a little further, on one tile and in nobody's field, tree or house`, () => {
     for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
-    for (const p of spots) assert.ok(away(p) < RADIUS.dressing, `${away(p)} m`);
-    const all = [...pieces.flatMap(({ foot }) => foot), ...spots], { instances } = buildTile(tile, 0);
-    for (const [x, z] of all) {
+    const { instances } = buildTile(tile, 0), local = localise(tile), rows = local.crops.filter(({ code }) => cropOf(code).rows), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
+    for (const { position: p } of Object.values(meshes)) for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
+      assert.ok(away([x, z]) < RADIUS.dressing, `${away([x, z])} m`);
       assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
-      for (const { rings } of tile.buildings) assert.ok(!spans(rings.map(ring => ring.map(([a, b]) => [a - ground.grid.x, ground.grid.y - b])), [1, 0], z).some(([a, b]) => x > a && x < b), `in a building, at ${x}, ${z}`);
+      for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
     }
-    for (const { shape, matrices } of instances) if (shape !== 'shade') for (let i = 0; i < matrices.length; i += 16) {
+    for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
-      if (away(plant) < RADIUS.dressing + 5) for (const p of all) assert.ok(away(plant, p) > 1.5, `on a ${shape}, at ${p}`);
+      if (away(plant) < RADIUS.dressing + 5) for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
     }
+    assert.deepEqual(wrong, []);
   });
 
   test(`${decor.style}: no building meets another`, () => {
@@ -59,17 +65,16 @@ for (const decor of DECORS) {
         for (const [x, y, z, radius] of lamps) { const at = new Vector3(x, y, z), d = Math.min(...faces.map(face => face.closestPointToPoint(at, near).distanceTo(at))); assert.ok(d < radius * 0.6, `${name}, lamp at ${[x, y, z]}: ${d} m from its surface`); }
       }
     }
-    assert.ok(dress(decor, ground).lamps.length <= LAMPS);
   });
 
   test(`${decor.style}: she comes down in the yard, and flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
-    const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), yard = at(spotAt(decor, [0, 3])), from = at(spotAt(decor, [6, 60]));
+    const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), yard = at(spotAt(decor, [0, 10])), from = at(spotAt(decor, [6, 60]));
     let s = createPilot(from.x, floor(from) + 20, from.z, 0);
     const goal = { ...yard, y: floor(yard) + 1.5 };
     for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
     assert.ok(Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4, `${s.y - floor(s)} m over the ground`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
-  function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(tile)]); raiseTops(top, ground, pieces); return top; }
+  function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(tile)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }

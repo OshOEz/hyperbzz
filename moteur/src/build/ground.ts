@@ -22,7 +22,7 @@ export function mulberry32(seed: number): () => number {
 /** One steady random number, 0 to 1, per pair of whole numbers. */
 export const hash = (a: number, b: number) => mulberry32(Math.imul(a, 73856093) ^ Math.imul(b, 19349663))();
 
-const signedArea = (r: P[]) => r.reduce((sum, [x, z], i) => { const [a, b] = r[(i + 1) % r.length]; return sum + x * b - a * z; }, 0) / 2;
+export const signedArea = (r: P[]) => r.reduce((sum, [x, z], i) => { const [a, b] = r[(i + 1) % r.length]; return sum + x * b - a * z; }, 0) / 2;
 export const area = (r: P[]) => Math.abs(signedArea(r));
 export const lengthOf = (line: P[]) => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
 
@@ -375,7 +375,7 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
 
 /* ---------- flat things, cut along the facets of the relief ---------- */
 /** Draws a polygon already cut to one facet. `write` adds what the material needs for each point. */
-type Pen = { sheet: Sheet; write: (heap: Heap, p: P) => void; colour: Color };
+export type Pen = { sheet: Sheet; write: (heap: Heap, p: P) => void; colour: Color };
 export const pen = (sheet: Sheet, colour: string, contrast: number): Pen => ({ sheet, colour: new Color(colour), write: (heap, p) => heap.uv.push(p[2] ?? 0, contrast) });
 const waterPen = (water: Sheet): Pen => ({ sheet: water, colour: new Color('#ffffff'), write: (heap, p) => heap.flow.push(p[2], p[3], p[4], p[5]) });
 
@@ -396,7 +396,7 @@ export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry
   }
 }
 
-function strip(ground: Ground, line: P[], offsets: number[], overlap: number, carry: (column: number, way: P) => number[], lift: number, use: Pen): void {
+export function strip(ground: Ground, line: P[], offsets: number[], overlap: number, carry: (column: number, way: P) => number[], lift: number, use: Pen): void {
   const rows = ribbon(line, offsets, overlap), at = (i: number, k: number) => [...rows[i].at[k], ...carry(k, rows[i].t)];
   for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k + 1 < offsets.length; k++) {
     for (const t of [[at(i, k), at(i, k + 1), at(i + 1, k)], [at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)]]) drape(ground, t, (part, f) => draw(ground, part, f, lift, use));

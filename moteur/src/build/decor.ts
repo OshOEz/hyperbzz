@@ -31,8 +31,8 @@ export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) =>
   });
 }
 
-/** Raises the tops of a plateau (build/top.ts) over the pieces: read between two points, they are nowhere lower than a piece. What spins does not count. */
-export function raiseTops(top: Grid, { grid }: Ground, pieces: Placed[]): void {
+/** Raises the tops of a plateau (build/top.ts) over the pieces, and the tall trees that dress them: read between two points, they are nowhere lower than a piece. What spins does not count. */
+export function raiseTops(top: Grid, { grid }: Ground, pieces: Pick<Placed, 'foot' | 'top'>[]): void {
   for (const { foot, top: y } of pieces) for (const [x, z] of foot) {
     const u = (grid.x + x - top.x) / top.step, v = top.rows - 1 - (grid.y - z - top.y) / top.step;
     for (const i of [Math.floor(u), Math.ceil(u)]) for (const j of [Math.floor(v), Math.ceil(v)]) if (i >= 0 && j >= 0 && i < top.cols && j < top.rows) top.z[j * top.cols + i] = Math.max(top.z[j * top.cols + i], y);
