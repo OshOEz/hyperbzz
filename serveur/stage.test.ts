@@ -158,7 +158,7 @@ test('a sheet and the logbook name the villages, or the communes away from them'
     const { title } = writeSheet(line, places, villages, 1, samples, [], () => []);
     return [title.from, title.to, ...told(writeLog(places, villages, stagesOf({ samples, events }), NOON + 2 * HOUR))];
   };
-  assert.deepEqual(named(0, 50_000), ['Village 0', 'Village 2', 'wake Village 0', 'department 38', 'city Vienne', 'landed Village 2']);
+  assert.deepEqual(named(0, 50_000), ['Village 0', 'Village 2', 'wake Village 0', 'city Lyon', 'department 38', 'city Vienne', 'landed Village 2']);
   assert.deepEqual(named(33_333, 83_333), ['Vienne', 'Hameau', 'wake Vienne', 'landed Hameau']);
 });
 test('the first and last moments of a sheet have the names of its title, those between keep their commune', () => {
@@ -172,9 +172,10 @@ test('the first and last moments of a sheet have the names of its title, those b
   assert.deepEqual([wild[0], wild.at(-1)], [['wake', 'Vienne'], ['landing', 'Hameau']]);
   assert.deepEqual(inn.find(([slot]) => slot === 'middle'), ['middle', 'Vienne']);
 });
-test('a town is not told at the village where she takes off above it', () => {
-  const here = [{ id: 'here', s: 25_100, name: 'Here', place: 'Here' }];
-  assert.deepEqual(told(writeLog(places, here, journey(flown({ from: 25_100, hours: 1, landed: false })), NOON)), ['wake Here']);
+test('from a village before the middle of a town, she flies over that town; from one past it, she does not', () => {
+  const leaves = (from: number) => told(writeLog(places, [{ id: 'here', s: from, name: 'Here', place: 'Vienne' }], journey(flown({ from, hours: 1, landed: false })), NOON));
+  assert.deepEqual(leaves(25_100), ['wake Here', 'city Vienne']); // its inn has its own name: nothing else tells of the town
+  assert.deepEqual(leaves(25_600), ['wake Here']);
 });
 test('while she flies the logbook stops where she is; before her first take-off it is empty', () => {
   assert.deepEqual(told(writeLog(places, [], journey(flown({ hours: 2, landed: false })), NOON + 2 * HOUR)), ['wake Lyon', 'department 38', 'city Vienne']);
