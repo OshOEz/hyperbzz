@@ -19,6 +19,7 @@ kilomètres sont estimés (la distance droite plus 5 %), un vrai tracé est plus
 - 2026-12-26 : tracé du réseau accepté ; Corse gardée ; Dieppe et Chartres ajoutées ; routes intéressantes (fleuves, vallées, monuments) ; première
   route : Chartres → Paris ; tout se fait au fur et à mesure.
 - 2026-12-28 : la cartographie en masse part sur un autre Mac mini, en parallèle.
+- 2026-12-28 : nouvel ordre, pour la collection d'abeilles : d'abord les routes qui relient une des 35 villes de départ à Valensole, la plus proche du réseau en premier. Dieppe, Poitiers, La Rochelle, Pau, Bayonne et la Corse passent après le lancement.
 
 ## L'autre machine : la route 2, La Saône
 
@@ -31,6 +32,90 @@ kilomètres sont estimés (la distance droite plus 5 %), un vrai tracé est plus
 | 3 | `chalon-lyon` | Chalon-sur-Saône → Mâcon → Lyon | 118,3 (55,8 + 62,5) | La Saône |
 
 ## Le Mac mini : tout le reste
+
+**Ordre changé par OshOEz le 2026-12-28, pour la collection d'abeilles** : le but du jeu devient de mener à Valensole des abeilles parties de 35 villes. Une
+route compte si elle ouvre une de ces villes, et la plus proche de ce qui est déjà relié à Valensole passe d'abord. La consigne entière est
+`docs/superpowers/plans/2026-12-28-ordre-des-routes.md` (PR #46).
+
+Les routes commencées avant ce changement se finissent d'abord : `gap-sisteron`, `sisteron-valensole`, `annecy-grenoble`, `grenoble-sisteron`,
+`rouen-paris`, `marseille-manosque`, `roanne-lyon`, `amiens-paris`, `toulon-valensole`, `clermont-saint-etienne`, `lille-amiens`,
+`saint-etienne-vienne`, puis `toulouse-carcassonne`, `montpellier-avignon` et `narbonne-montpellier`, dessinées depuis.
+
+Deux routes de front peuvent partager un nœud (`CHEF.md`, section 4).
+
+### Les 28 routes à faire avant le lancement
+
+Les kilomètres sont ceux de `file.md`, estimés.
+
+| N° | Route | Tronçons | Km estimés | Ville ouverte | Attend |
+|---|---|---|---|---|---|
+| 1 | `montpellier-avignon` | Montpellier → Nîmes → Avignon | 87,7 | Nîmes, Montpellier | |
+| 2 | `nice-valensole` | Nice → Grasse → Castellane → Valensole | 115,0 | Nice | l'eau de mer |
+| 3 | `narbonne-montpellier` | Narbonne → Béziers → Montpellier | 90,9 | (mène aux deux suivantes) | |
+| 4 | `perpignan-narbonne` | Perpignan → Narbonne | 57,3 | Perpignan | |
+| 5 | `carcassonne-narbonne` | Carcassonne → Narbonne | 55,5 | (mène à Toulouse) | |
+| 6 | `toulouse-carcassonne` | Toulouse → Carcassonne | 89,7 | Toulouse | |
+| 7 | `limoges-clermont` | Limoges → Clermont-Ferrand | 148,7 | Limoges | |
+| 8 | `dijon-chalon` | Dijon → Chalon-sur-Saône | 64,9 | Dijon | le nœud `chalon` |
+| 9 | `besancon-chalon` | Besançon → Chalon-sur-Saône | 107,3 | Besançon | le nœud `chalon` |
+| 10 | `mulhouse-besancon` | Mulhouse → Besançon | 119,6 | Mulhouse | |
+| 11 | `strasbourg-mulhouse` | Strasbourg → Mulhouse | 101,4 | Strasbourg | |
+| 12 | `nancy-dijon` | Nancy → Dijon | 183,2 | Nancy | |
+| 13 | `metz-nancy` | Metz → Nancy | 49,8 | Metz | |
+| 14 | `le-havre-rouen` | Le Havre → Rouen | 75,5 | Le Havre | l'eau de mer |
+| 15 | `troyes-auxerre` | Troyes → Auxerre | 70,5 | (mène à Reims) | le nœud `auxerre` |
+| 16 | `reims-troyes` | Reims → Troyes | 112,2 | Reims | |
+| 17 | `agen-toulouse` | Agen → Toulouse | 98,6 | (mène à Bordeaux) | |
+| 18 | `bordeaux-agen` | Bordeaux → Agen | 124,1 | Bordeaux | |
+| 19 | `moulins-roanne` | Moulins → Roanne | 86,1 | (mène à Orléans) | |
+| 20 | `bourges-moulins` | Bourges → Moulins | 95,8 | (mène à Orléans) | |
+| 21 | `orleans-bourges` | Orléans → Bourges | 103,5 | Orléans | |
+| 22 | `tours-bourges` | Tours → Bourges | 140,2 | Tours | |
+| 23 | `le-mans-tours` | Le Mans → Tours | 81,7 | Le Mans | |
+| 24 | `angers-tours` | Angers → Tours | 98,2 | Angers | |
+| 25 | `nantes-angers` | Nantes → Angers | 84,9 | Nantes | |
+| 26 | `rennes-angers` | Rennes → Angers | 116,0 | Rennes | |
+| 27 | `caen-le-mans` | Caen → Le Mans | 143,9 | Caen | |
+| 28 | `brest-rennes` | Brest → Rennes | 220,4 | Brest | |
+
+- **Une route qui attend se saute**, puis se reprend dès que ce qu'elle attend est dans `dev`. C'est déjà ta règle.
+- **« L'eau de mer »** : la surface d'eau de la branche `feat/eau-de-mer`. La mer à 0 m, elle, est dans `dev` (PR #42).
+
+### Les routes d'après le lancement
+
+Aucune des 35 abeilles n'y passe. Ne les commence qu'une fois la liste précédente finie, dans cet ordre :
+
+| N° | Route | Tronçons | Km estimés |
+|---|---|---|---|
+| 29 | `dieppe-rouen` | Dieppe → Rouen | 56,0 |
+| 30 | `poitiers-tours` | Poitiers → Tours | 98,6 |
+| 31 | `la-rochelle-bordeaux` | La Rochelle → Bordeaux | 161,2 |
+| 32 | `pau-toulouse` | Pau → Toulouse | 158,0 |
+| 33 | `bayonne-pau` | Bayonne → Pau | 96,5 |
+| 34 | `ajaccio-bastia` | Ajaccio → Bastia | 110,2 |
+
+`bastia-nice` attend toujours OshOEz : ne la commence pas. Garde les repérages déjà faits, celui de `dieppe-rouen` compris : ils serviront.
+
+### Celle qui attend OshOEz
+
+| Route | Tronçons | Route du réseau | Km estimés | Ce qui bloque |
+|---|---|---|---|---|
+| `bastia-nice` | Bastia → Nice | 26, La Corse | 218,8 | **La mer.** Presque tout le trajet est au large : aucun fil, aucun lieu pendant plus de 30 km, sans doute pas de relief de l'IGN. Les règles la refusent, et la fabrique s'arrêtera probablement. Ne la commence pas |
+
+## Les nœuds à poser
+
+Par la branche `feat/reseau-noeuds`, avant la première route (`CHEF.md`, section 3). Clés, à écrire exactement ainsi :
+
+- **47 nœuds à choisir**, chacun un lieu qui a du sens (parvis, pont, confluent, port) : `agen`, `ajaccio`, `amiens`, `angers`, `annecy`, `bastia`, `bayonne`, `besancon`, `bordeaux`, `bourges`, `brest`, `caen`, `carcassonne`, `clermont`, `dieppe`, `dijon`, `gap`, `grenoble`, `la-rochelle`, `le-havre`, `le-mans`, `lille`, `limoges`, `marseille`, `metz`, `montpellier`, `moulins`, `mulhouse`, `nancy`, `nantes`, `narbonne`, `nice`, `orleans`, `pau`, `perpignan`, `poitiers`, `reims`, `rennes`, `roanne`, `rouen`, `saint-etienne`, `sisteron`, `strasbourg`, `toulon`, `toulouse`, `tours`, `troyes`.
+- **3 points de `lyon-valensole`**, recopiés de son `trace.json` : `vienne`, `manosque`, et `avignon`, qui est un raccord à 11 km de la ville
+  (cahier, section 1).
+- Déjà posés : `chartres`, `paris`, `sens`, `lyon`, `valensole`. À l'autre machine : `auxerre`, `chalon`.
+
+Les villes d'étape (Grasse, Castellane, Aix-en-Provence, Brignoles, Chambéry, Nîmes, Béziers) ne sont pas des nœuds : aucune autre route n'y passe.
+
+## Archive : l'ordre d'avant, qui ne sert plus
+
+**Ne le suis pas.** Il est gardé pour ses notes sur chaque route (« Pourquoi ici ») et ses kilomètres par tronçon.
 
 46 routes à faire, 4 620,8 km estimés, plus une qui attend (Bastia → Nice). **L'ordre est un choix de l'agent**, sur trois idées : d'abord ce qui a été demandé et ce qui touche une route faite, pour
 que chaque route finie mène quelque part ; les terrains nouveaux (côte, montagne) dès les premières ; ensuite de proche en proche, vers l'amont.
@@ -85,20 +170,3 @@ Deux routes de front peuvent partager un nœud (`CHEF.md`, section 4). Une route
 | 44 | `rennes-angers` | Rennes → Angers | 15, La Bretagne | 116,0 | Rejoint la Loire faite |
 | 45 | `brest-rennes` | Brest → Rennes | 15, La Bretagne | 220,4 | La plus longue : côte, monts d'Arrée, canal de Nantes à Brest |
 | 46 | `ajaccio-bastia` | Ajaccio → Bastia | 26, La Corse | 110,2 | Haute montagne ; isolée tant que la mer n'est pas tranchée |
-
-### Celle qui attend OshOEz
-
-| Route | Tronçons | Route du réseau | Km estimés | Ce qui bloque |
-|---|---|---|---|---|
-| `bastia-nice` | Bastia → Nice | 26, La Corse | 218,8 | **La mer.** Presque tout le trajet est au large : aucun fil, aucun lieu pendant plus de 30 km, sans doute pas de relief de l'IGN. Les règles la refusent, et la fabrique s'arrêtera probablement. Ne la commence pas |
-
-## Les nœuds à poser
-
-Par la branche `feat/reseau-noeuds`, avant la première route (`CHEF.md`, section 3). Clés, à écrire exactement ainsi :
-
-- **47 nœuds à choisir**, chacun un lieu qui a du sens (parvis, pont, confluent, port) : `agen`, `ajaccio`, `amiens`, `angers`, `annecy`, `bastia`, `bayonne`, `besancon`, `bordeaux`, `bourges`, `brest`, `caen`, `carcassonne`, `clermont`, `dieppe`, `dijon`, `gap`, `grenoble`, `la-rochelle`, `le-havre`, `le-mans`, `lille`, `limoges`, `marseille`, `metz`, `montpellier`, `moulins`, `mulhouse`, `nancy`, `nantes`, `narbonne`, `nice`, `orleans`, `pau`, `perpignan`, `poitiers`, `reims`, `rennes`, `roanne`, `rouen`, `saint-etienne`, `sisteron`, `strasbourg`, `toulon`, `toulouse`, `tours`, `troyes`.
-- **3 points de `lyon-valensole`**, recopiés de son `trace.json` : `vienne`, `manosque`, et `avignon`, qui est un raccord à 11 km de la ville
-  (cahier, section 1).
-- Déjà posés : `chartres`, `paris`, `sens`, `lyon`, `valensole`. À l'autre machine : `auxerre`, `chalon`.
-
-Les villes d'étape (Grasse, Castellane, Aix-en-Provence, Brignoles, Chambéry, Nîmes, Béziers) ne sont pas des nœuds : aucune autre route n'y passe.
