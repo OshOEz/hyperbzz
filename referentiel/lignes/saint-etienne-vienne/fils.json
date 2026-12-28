@@ -5,8 +5,7 @@
 {"name": "la Mornante", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804758"},
 {"name": "le Couzon", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804743"},
 {"name": "le ruisseau de Boissieux", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804699"},
-{"name": "la Vézérance", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804354"},
-{"name": "le Rhône", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804457"}
+{"name": "la Vézérance", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804354"}
 ],
 "landmarks": [
 {"name": "Cathédrale Saint-Charles de Saint-Étienne", "layer": "batiment", "key": "BATIMENT0000000317370203"},
@@ -37,9 +36,12 @@
 {"name": "Col de Chassenoud", "layer": "detail_orographique", "key": "PAIOROGR0000000013173001"},
 {"name": "Crêt de la Magdeleine", "layer": "detail_orographique", "key": "PAIOROGR0000000013172995"},
 {"name": "La Peaume", "layer": "detail_orographique", "key": "PAIOROGR0000000013172992"},
-{"name": "Jardin du 8 Mai 1945, à Vienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007462316"},
+{"name": "Thermes romains du palais du Miroir", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200535968"},
+{"name": "Musée gallo-romain de Saint-Romain-en-Gal", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000102653500"},
+{"name": "Tour des Valois, à Sainte-Colombe", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200535969"},
+{"name": "Pont de Lattre de Tassigny", "layer": "construction_lineaire", "key": "CONSLINE0000000252291502"},
 {"name": "Église Saint-Maurice de Vienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011367"},
 {"name": "Temple d'Auguste et de Livie", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000336556757"},
 {"name": "Ancienne abbaye Saint-André-le-Bas", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011369"}
 ],
-"towns": [["Cathédrale Saint-Charles de Saint-Étienne", "Chapelle de la Mulatière"], ["Jardin du 8 Mai 1945, à Vienne", "Ancienne abbaye Saint-André-le-Bas"]]}
+"towns": [["Cathédrale Saint-Charles de Saint-Étienne", "Chapelle de la Mulatière"], ["Thermes romains du palais du Miroir", "Ancienne abbaye Saint-André-le-Bas"]]}
