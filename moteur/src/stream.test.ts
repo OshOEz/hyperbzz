@@ -4,8 +4,8 @@ import test from 'node:test';
 import { pointAt, type Line } from '../../commun/line.ts';
 import { tileKey, type TileIndex } from '../../commun/tile.ts';
 import { LongFrames } from './bench.ts';
-import { BUDGET } from './budget.ts';
-import { TileStream, castersAt, wantedTiles, type Wanted } from './stream.ts';
+import { BUDGET, LEAN } from './budget.ts';
+import { TileStream, castersAt, wantedTiles, type Wanted, leanLimits } from './stream.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../referentiel/lignes/lyon-valensole/${name}.json`, import.meta.url), 'utf8'));
 const line: Line = read('ligne'), index: TileIndex = read('carreaux');
@@ -28,6 +28,19 @@ test('nearest first, and nothing beyond 2.5 km', () => {
   ]);
   assert.equal(new Set(wanted.map(w => w.key)).size, wanted.length);
   assert.ok(!wanted.some(w => w.key === '942_6309') && wanted.some(w => w.key === '941_6309'));
+});
+
+test('lean, one full tile under the place, and none whose centre is out of its reach', () => {
+  for (let s = 0; s < line.length; s += 250) {
+    const { x, y } = pointAt(line, s), [first, ...others] = wantedTiles(x, y, all, leanLimits(true, false));
+    assert.deepEqual(first, { key: tileKey(Math.floor(x / 1000), Math.floor(y / 1000)), level: 0 });
+    assert.ok(others.every(({ key, level }) => { const [i, j] = key.split('_').map(Number); return level === 1 && Math.hypot(i * 1000 + 500 - x, j * 1000 + 500 - y) <= LEAN.reach; }));
+  }
+});
+
+test('lean on an upright screen, the tiles that begin under 60 m from the place are whole too', () => {
+  const level = (x: number, upright: boolean) => wantedTiles(x, 6_309_500, all, leanLimits(true, upright)).find(({ key }) => key === '939_6309')!.level;
+  assert.deepEqual([level(940_050, true), level(940_070, true), level(940_050, false)], [0, 1, 1]);
 });
 
 test('a missing tile is skipped, not requested', () => {
