@@ -4,6 +4,8 @@
 
 **Conception :** [2026-12-28-collection-abeilles-design.md](../specs/2026-12-28-collection-abeilles-design.md), validée par OshOEz le 2026-12-28.
 
+**Ce plan :** accepté par OshOEz le 2026-12-28. La couche 1 se construira par sous-agents, un par tâche, chacun relu par un agent neuf.
+
 **Rien ne se construit avant la section 1.** Ce document dit l'ordre, ce que chaque couche livre à la suivante, et à quoi on voit qu'elle est finie.
 
 ## 0. Comment ce plan est fait
@@ -25,10 +27,10 @@
 
 | Ce qui doit être vrai | Où ça en est le 2026-12-28 |
 |---|---|
-| Villages, lot 1 : jouer de halte en halte | PR #31 ouverte ; construit sur `feat/ensemble`, pas encore joué par OshOEz ◆ |
+| Villages, lot 1 : jouer de halte en halte | Dans `dev` (PR #45), pas en production ; pas encore joué par OshOEz ◆ |
 | Le village sous la gare (V1 à V5), avec ses deux ou trois habitantes | `feat/village-suite`, en cours ; l'abeille à qui l'on parle est l'une d'elles |
 | Villages, lot 2 : le vol libre au village et les coffres | Pas commencé |
-| La production tourne sur PostgreSQL, la reprise de SQLite est faite | À confirmer ◆ ; la couche 1 retire `serveur/importer.ts` |
+| La production tourne sur PostgreSQL, la reprise de SQLite est faite | OshOEz ne sait pas (2026-12-28) : à vérifier avec lui avant la couche 1 ◆ ; la couche 1 retire `serveur/importer.ts` |
 | La mer à 0 m et les nœuds du réseau | Dans `dev` |
 
 **Le lot 2 peut finir après le début de la couche 1**, pas après la couche 4, qui met des cartes dans les coffres.
@@ -51,7 +53,7 @@ Chaque ligne est une mission pour un agent. Il écrit `docs/explorations/<nom>.m
 | **R6** `c5-objets.md` | Les 33 objets fétiches : pour les 16 « risqués » par le code, un essai chacun, ou le passage à Meshy avec son coût | Par objet : code ou Meshy, triangles, image | Couche 5 |
 | **R8** `c5-noms.md` | Les 36 noms, métiers et phrases : marque, personne réelle connue sous ce couple nom-métier-ville, cliché blessant ? | Une ligne par abeille : bon, ou à changer avec une proposition | Couche 5 |
 
-**À lancer dès maintenant sans gêner personne :** R3, R7, R8. Elles ne touchent aucun fichier des chantiers en cours.
+**Lancées le 2026-12-28, avec l'accord d'OshOEz :** R3, R7, R8. Elles ne touchent aucun fichier des chantiers en cours.
 
 ## 3. Couche 1 : le joueur
 
@@ -121,7 +123,7 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 
 **4 223 km estimés à tracer**, sur 50 tronçons, un tiers de plus environ une fois tracés. C'est la couche la plus longue ; elle a commencé avec la cartographie.
 
-**L'ordre proposé : toujours la ville la plus proche du réseau déjà fait.** Il ouvre une ville nouvelle à chaque pas, et **sept villes avec 288 km** : assez pour la partie jouée de la couche 4.
+**L'ordre, accepté par OshOEz le 2026-12-28 : toujours la ville la plus proche du réseau déjà fait.** Il ouvre une ville nouvelle à chaque pas, et **sept villes avec 288 km** : assez pour la partie jouée de la couche 4.
 
 | Rang | Villes, dans l'ordre | Km à tracer |
 |---|---|---|
@@ -131,8 +133,9 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 | 22 à 28 | Rouen, Le Havre, Amiens, Lille, Reims, Bordeaux, Orléans | 1 180 |
 | 29 à 35 | Tours, Le Mans, Angers, Nantes, Rennes, Caen, Brest | 885 |
 
-- **La file de cartographie appartient à un autre chantier** (`docs/carto/file.md`). Elle garde deux machines, qui avancent de front : cet ordre lui est proposé ◆, il ne la remplace pas.
-- **À passer après le lancement**, aucune des 35 villes n'en a besoin : Dieppe → Rouen, Poitiers → Tours, La Rochelle → Bordeaux, Bayonne → Pau → Toulouse, Gap → Sisteron, et la Corse. Dieppe → Rouen a été demandée par OshOEz et la file l'a en premier : à lui de dire si elle passe devant.
+- **La file de cartographie appartient à un autre chantier** (`docs/carto/file.md`, sur `reprise-carto`). La consigne qui la change est [2026-12-28-ordre-des-routes.md](2026-12-28-ordre-des-routes.md) : les douze routes déjà commencées se finissent, puis 28 routes dans cet ordre. OshOEz la transmet.
+- **La route 2 (Sens → Lyon) est la plus attendue** : Paris, Rouen, Amiens, Lille, Le Havre, Reims, Dijon et tout l'est en dépendent. Elle est réservée à l'autre machine, et aucune branche n'existait le 2026-12-28 ◆.
+- **Après le lancement**, aucune des 35 villes n'en a besoin : Dieppe → Rouen, Poitiers → Tours, La Rochelle → Bordeaux, Bayonne → Pau → Toulouse, et la Corse. Gap → Sisteron est dans le même cas, mais déjà en fabrication : elle se finit.
 
 **Une ville est ouverte quand**, dans l'ordre :
 
@@ -167,9 +170,9 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 
 ## 11. Ce qui attend OshOEz, dans l'ordre
 
-1. Jouer le lot 1 des villages.
+1. Jouer le lot 1 des villages, qui est dans `dev`.
 2. Confirmer que la production est passée sur PostgreSQL.
-3. L'ordre des routes, et la place de Dieppe → Rouen.
+3. Quelle machine fait la route 2 (Sens → Lyon).
 4. Où ranger les carreaux (R7).
 5. Une copie de la base de production (couche 1).
 6. L'essai du passeport sur ses téléphones (R1).

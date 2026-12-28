@@ -17,7 +17,8 @@ export type Ground = { places: Place[]; line: Line | null; network: Network | nu
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 export const matches = (pseudo: string, query: string): boolean => plain(pseudo).includes(plain(query));
 
-const statusOf = ({ texts, say }: Words, { status, phase }: PanelBee) => texts[`admin.one.${status}`] ?? say(`one.${phase}`);
+/** The village where she flies to or rests. An arrival is always at the end of the line. */
+const boundOf = ({ say }: Words, { phase, halt }: PanelBee) => (phase === 'resting' ? (halt ? say('inn', { name: halt }) : say('camp')) : phase === 'flying' && halt ? say('bound', { name: halt }) : '');
 /** The lines of a card: [what, value]. */
 export function factsOf(words: Words, { places, line }: Ground, bee: BeeDetail): [string, string][] {
   const { texts, say, ago, when, figure } = words, { now, s, weather, visitAt, trace, finds } = bee, place = communeOver(places, s), km = Math.floor(s / 1000), item = (id: string) => texts[`item.${id}`] ?? id, nothing = say('nothing');
@@ -111,7 +112,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     sign(row, bee.phase, FILTERS.here(bee, now));
     make(row, 'strong', bee.pseudo);
     make(row, 'time', ago(now - Math.max(bee.since, bee.visitAt ?? 0)));
-    make(row, 'span', [say('row', { status: statusOf(words, bee), km: Math.floor(bee.s / 1000) }), communeOver(communes, bee.s)].filter(Boolean).join(', '));
+    make(row, 'span', [say('row', { status: say(`one.${bee.phase}`), km: Math.floor(bee.s / 1000) }), boundOf(words, bee), communeOver(communes, bee.s)].filter(Boolean).join(', '));
     if (bee.id === open) row.setAttribute('aria-current', 'true');
     row.onclick = () => choose(bee.id);
     return row;
@@ -201,7 +202,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     follow(false);
     button.onclick = () => { follow(!following); if (following) centre(); };
     let first = true;
-    const tell = (one: PanelBee, now: number) => { status.textContent = [say('statusSince', { status: statusOf(words, one), time: words.lasted(now - one.since) }), ...(one.sister > 1 ? [say('sisterNo', { sister: one.sister })] : [])].join(', '); };
+    const tell = (one: PanelBee, now: number) => { status.textContent = [say(one.phase === 'resting' ? 'rests' : 'statusSince', { status: say(`one.${one.phase}`), time: words.lasted(now - one.since) }), boundOf(words, one), one.sister > 1 ? say('sisterNo', { sister: one.sister }) : ''].filter(Boolean).join(', '); };
     tell(bee, report!.now);
     fill = detail => {
       error.textContent = typeof detail === 'string' ? wrong(texts, detail) : '';

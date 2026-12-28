@@ -3,12 +3,14 @@ import test from 'node:test';
 import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Triangle, Vector3 } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import type { Accessory } from '../../../commun/api.ts';
+import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import { openBee } from '../bee/bee.fake.ts';
 import { FARTHEST, origin, poseAt } from '../camera.ts';
 import { BUDGET } from '../budget.ts';
 import { createFind } from '../scene/find.ts';
 import { createTerrace } from '../scene/terrace.ts';
+import { BEFORE } from '../scene/station.ts';
 import { createTunnel } from '../scene/tunnel.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
@@ -19,7 +21,7 @@ import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
-import { EXTRAS, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
+import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
 const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
@@ -89,10 +91,10 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is a small share of the triangles, without rows, in one mesh', () => {
+test('level 1 is one mesh, and one more for its water, a small share of the triangles, without rows', () => {
   for (const key of ['939_6308', '938_6309', '935_6310', ...TOWNS]) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([far.meshes.length, far.instances.length], [1, 0]);
+    assert.deepEqual([far.meshes.map(m => m.layer), far.instances.length], [near.meshes.some(m => m.layer === 'water') && tileOf(key).basins.length ? ['ground', 'water'] : ['ground'], 0]);
     assert.ok(weight(far.meshes) < 0.7 * weight(nearest(near.meshes)), key);
   }
 });
@@ -237,6 +239,12 @@ test('a cell with fewer than thirty trees of one shape gives them to a cell twic
   }
 });
 
+test('from afar a river is as wide as from near, and goes as far as its tile', () => {
+  const key = '878_6296', wide = (level: 0 | 1) => builtOf(key, level).meshes.filter(m => m.layer === 'water').reduce((sum, { position: p }) => { for (let i = 0; i < p.length; i += 9) sum += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return sum; }, 0);
+  assert.ok(wide(1) > 0.95 * wide(0) && wide(1) <= wide(0), `${wide(1)} m² for ${wide(0)}`); // the streams are missing
+  const [river] = builtOf(key, 1).meshes.filter(m => m.layer === 'water');
+  assert.equal(meshShown(river, { x: -3000, y: 100, z: -500 }), true); // as far as its tile: a river that stops in a field is seen
+});
 test('the far relief leaves its place to the tiles, and walls the hole', () => {
   const area = (list: Uint16Array) => { let flat = 0, walls = 0; for (let i = 0; i < list.length; i += 3) list.slice(i, i + 3).every(v => v < 81) ? flat++ : walls++; return [flat, walls]; };
   assert.deepEqual(area(farIndex(8, 1, () => false)), [128, 64]);
@@ -286,6 +294,10 @@ const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 22
 test('the heaviest places of the line stay in budget, on a phone and on a desktop, as near and as far as a zoom goes, also while a level takes the place of another', () => {
   const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
+});
+test('and where she leaves a village, with its station still in the picture', () => {
+  const left = villages.slice(0, -1).flatMap(({ id, s }) => [BEFORE, 39, LEFT_BEHIND].flatMap(d => SCREENS.map(screen => ({ id, d, screen: screen.join(' × '), ...drawn(s + d, screen) }))));
+  assert.deepEqual(left.filter(overBudget), []);
 });
 const AROUND = [...TURNED, { turn: 175 * Math.PI / 180, tilt: 0 }];
 test('and when the view is turned around her, where it is the heaviest', () => {
