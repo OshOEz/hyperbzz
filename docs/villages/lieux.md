@@ -48,7 +48,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 | Ligne et voie | `lyon-valensole` km 314,8, 597 m | `sisteron-valensole` km 54,6, 1 295 m | `lyon-valensole` km 316,6, 1 805 m |
 | Façade, regard | 165°, 345° | 270°, 90° | 172°, 352° |
 | Altitude, dénivelé dans 17 et 45 m | 582 m ; 1,1 et 5 m | 673 m ; 0,6 et 4,6 m | 602 m ; 1 et 2,2 m |
-| Cultures dans 45 m ; dans le champ, à 600 m | blé dur, un peu de lavande ; lavande 41 %, bois 54 % | lavande ; lavande et plantes aromatiques 49 %, bois 32 % | blé dur et lavande ; blé 24 %, bois 29 % |
+| Cultures dans 45 m ; dans le champ, à 600 m | blé dur, un peu de lavande ; lavande 41 %, bois 54 % | lavande ; lavande et plantes médicinales 49 %, bois 32 % | blé dur et lavande ; blé 24 %, bois 29 %, fourrage 46 % |
 | Vallée à gauche | −149 m | −251 m | −93 m |
 | Falaise à gauche | talus raide de 31 m, à 1,3 km, dans le champ | bord raide de 38 m, à 90 m, juste hors du champ | talus de 32 m, à 1 km |
 | Collines derrière | +1 076 m à 32 km (montagne de Lure), 1,9° | +920 m à 17 km, 3° | +941 m à 30 km, 1,7° |
