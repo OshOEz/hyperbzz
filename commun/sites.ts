@@ -1,6 +1,6 @@
 // What stands under a place of a line, which kinds of village it allows, where their floors go, and which kind each station takes.
 // The trees are given, as the engine plants them: outils/villages.mjs fetches them. The game never calls this: it reads sites.json.
-import { KINDS, LEVELS, type Kind, type Place } from './kinds.ts';
+import { KINDS, LEVELS, type Floor, type Kind, type Place, type Site } from './kinds.ts';
 import { gridConvergence, pointAt, type Line } from './line.ts';
 import { tileKey, type Point, type Tile } from './tile.ts';
 
@@ -99,9 +99,9 @@ export const GROUNDS: Record<'clearing' | 'water' | 'roofs' | 'canopy' | 'ledge'
 export const REACH = { gangway: 36, ride: 60, mast: 60, barge: 60, inn: 3.6, home: 3.2, apart: 14, homes: 4 };
 const DECK = GROUNDS.water.floor - 0.6; // metres: how much lower than a floor on stilts the deck of a barge is
 
-/** Metres right and ahead of its middle. */
 type Size = [west: number, east: number, back: number, front: number];
-const LANDING: Size = [-1.4, 1.4, -1.4, 1.4], INN: Size = [-2.4, 2.1, -1.9, 3.8], HOME: Size = [-1.6, 1.6, -1.6, 1.6], EMBLEM: Size = [-1.3, 1.3, -1.3, 1.3];
+/** Metres right and ahead of the middle of each floor. */
+export const LANDING: Size = [-1.4, 1.4, -1.4, 1.4], INN: Size = [-2.4, 2.1, -1.9, 3.8], HOME: Size = [-1.6, 1.6, -1.6, 1.6], EMBLEM: Size = [-1.3, 1.3, -1.3, 1.3];
 
 /** The lowest and the highest of what holds a floor; null where it may not be. */
 function holds(t: Terrain, s: number, g: Ground, right: number, ahead: number, size: Size): { low: number; high: number } | null {
@@ -147,12 +147,14 @@ function placeOn(t: Terrain, s: number, g: Ground): Omit<Option, 'kind'> | null 
     }
     return true;
   };
+  /** Whether the inn, so far from the landing, would stand in it. */
+  const cross = (da: number, dr: number) => dr + INN[0] < LANDING[1] && dr + INN[1] > LANDING[0] && da + INN[3] > LANDING[2];
   /** Behind the landing: the nearest to 7.5 m behind and 1.5 m to the left. */
   const innOf = (right: number, ahead: number): Place | null => {
     let inn: Place | null = null, least = Infinity;
     for (let da = -10; da <= -4; da++) for (let dr = -6; dr <= 4; dr++) {
       const off = Math.abs(da + 7.5) + 0.7 * Math.abs(dr + 1.5), r = right + dr, a = ahead + da;
-      if (off >= least) continue;
+      if (off >= least || cross(da, dr)) continue;
       const floor = floorAt(r, a, INN);
       if (floor === null || quay - floor < REACH.inn) continue;
       const eye = t.under(s, r + 2.5, a - 4.6); // of the view at rest
@@ -257,7 +259,8 @@ export function choose(stations: Station[], network: Count = {}, before: Kind[] 
     const only = i + 1 < n && !kinds[i + 1] && allowed[i + 1].length === 1 ? allowed[i + 1][0].kind : null;
     const free = allowed[i].filter(o => !around(i).includes(o.kind)), good = free.filter(o => o.kind !== only && count(o.kind) < cap);
     if (!good.length) told.push(`${id}: ${free.length ? 'over the cap, or as the next one' : 'the same as its neighbour'}`);
-    const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + o.gangway / 24 + 4 * shareOf(o.kind);
+    /** The gangway in whole metres: a few centimetres decide nothing. */
+    const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + Math.round(o.gangway) / 24 + 4 * shareOf(o.kind);
     const list = good.length ? good : free.length ? free : allowed[i];
     kinds[i] = [...list].sort((a, b) => note(a) - note(b) || RARE.indexOf(a.kind) - RARE.indexOf(b.kind))[0].kind;
   });
@@ -310,4 +313,60 @@ export function balanceOfNetwork(lines: Kind[][]): Balance {
     else if (times / kinds.length > 0.25) out.told.push(`${kind}: ${times} of ${kinds.length}, a quarter at most`);
   }
   return kinds.length < SMALL ? { levels, wrong: [], told: [...out.wrong, ...out.told] } : out;
+}
+
+/* ---------- from an option to the site that the game reads ---------- */
+const GROUND_OF: Record<Exclude<Kind, 'air'>, Ground> = { clearing: GROUNDS.clearing, mast: GROUNDS.clearing, stilts: GROUNDS.water, barge: GROUNDS.water, roofs: GROUNDS.roofs, canopy: GROUNDS.canopy, ledge: GROUNDS.ledge };
+const cm = (metres: number) => Math.round(metres * 100) / 100 || 0; // no -0
+/** Degrees from the way of the line, to her right, seen from the view at rest: 2.4 m right of her chair and 4.4 m behind. */
+const bearing = ([right, , ahead]: Place, r: number, a: number) => Math.atan2(r - right - 2.4, a - ahead + 4.4) * 180 / Math.PI;
+/** 0: seen from her chair, on a phone too; 1: on a desktop, or cut by the edge; 2: not seen. The wall of the inn hides what is left of -29; a phone shows as far as -11, a desktop as far as 9. */
+const rank = (degrees: number) => (degrees >= -24 && degrees <= -13 ? 0 : degrees > -28 && degrees <= 8 ? 1 : 2);
+
+/** The places of a village on one of the kinds that hold at its station. The homes that she sees from her chair come first. */
+export function siteOf(t: Terrain, s: number, option: Option): Site {
+  const { kind, top, foot, inn } = option, g = GROUND_OF[kind as keyof typeof GROUND_OF], over = g.floor - (kind === 'barge' ? DECK : 0), quay = quayOf(t, s);
+  const local = ([right, up, ahead]: Place): Place => [cm(right), cm(up - t.map(s, 0, ahead).z), cm(ahead)];
+  const floorAt = (right: number, ahead: number, size: Size): Floor & { up: number } | null => {
+    const u = holds(t, s, g, right, ahead, size), up = u && u.high + over;
+    return u && up !== null ? { up, at: local([right, up, ahead]), air: cm(up - u.low) } : null;
+  };
+  const places: { right: number; ahead: number; away: number; rank: number }[] = [];
+  for (let away = 9; away <= 28; away++) for (let q = -26; q <= 26; q++) {
+    const right = inn[0] + away * Math.sin(q * 0.05), ahead = inn[2] + away * Math.cos(q * 0.05);
+    places.push({ right, ahead, away, rank: rank(bearing(inn, right, ahead)) });
+  }
+  places.sort((p, q) => p.rank - q.rank || p.away - q.away);
+  const homes: Floor[] = [], taken: { right: number; ahead: number; apart: number }[] = [{ right: foot[0], ahead: foot[2], apart: 4.2 }];
+  /** The first place that is free, `apart` metres from the others, and `wide` degrees from the homes: none hides another. */
+  const take = (size: Size, apart: number, wide = 0): Floor | null => {
+    for (const { right, ahead } of places) {
+      if (taken.some(p => Math.hypot(p.right - right, p.ahead - ahead) < Math.max(p.apart, apart))) continue;
+      if (wide && homes.some(({ at }) => Math.abs(bearing(inn, at[0], at[2]) - bearing(inn, right, ahead)) < wide)) continue;
+      const floor = floorAt(right, ahead, size);
+      if (!floor || quay - floor.up < REACH.home || Math.abs(floor.up - inn[1]) > REACH.apart) continue;
+      taken.push({ right, ahead, apart });
+      return { at: floor.at, air: floor.air };
+    }
+    return null;
+  };
+  const build = (home: Floor | null) => { if (home) homes.push(home); };
+  for (let i = 0; i < 3; i++) build(take(HOME, 5.5, 6) ?? take(HOME, 5.5));
+  const emblem = take(EMBLEM, 4.5, 4) ?? take(EMBLEM, 4.5), under = floorAt(inn[0], inn[2], INN);
+  while (homes.length < 7) { const home = take(HOME, 5.5); if (!home) break; homes.push(home); }
+  if (!under || !emblem || homes.length < 3) throw new Error(`${s} m: ${kind} holds, but not three homes and an emblem`);
+  return { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem };
+}
+
+/** In the air: the inn where the one of today hangs, 1.25 m under her chair, three homes and the emblem on their wires (choix de l'agent). */
+const HUNG: { inn: Place; homes: Place[]; emblem: Place } = { inn: [-7.5, -4.45, 0], homes: [[-10, -4.6, 8], [-8.5, -6, 18], [-5.2, -5.2, 11]], emblem: [-9.4, -4.2, 12.5] };
+/** The places of a village in the air: always the same. Throws when one of them would touch what is under it. */
+export function hungSite(t: Terrain, s: number): Site {
+  const floor = (at: Place, half: number): Floor => {
+    const [right, up, ahead] = at, z = t.map(s, 0, ahead).z + up, tops: number[] = [];
+    for (const r of [-half, 0, half]) for (const a of [-half, 0, half]) tops.push(t.under(s, right + r, ahead + a)?.top ?? NaN);
+    if (!(z - Math.max(...tops) >= 0.5)) throw new Error(`${s} m: a floor in the air would touch what is under it`); // nor off the tiles
+    return { at, air: cm(z - Math.min(...tops)) };
+  };
+  return { inn: floor(HUNG.inn, 2.4), homes: HUNG.homes.map(home => floor(home, 1.6)), emblem: floor(HUNG.emblem, 1.3) };
 }

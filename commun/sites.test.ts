@@ -4,7 +4,7 @@ import { placeAt } from '../moteur/src/scene/station.ts';
 import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import type { Kind } from './kinds.ts';
 import { gridConvergence, type Line } from './line.ts';
-import { balance, balanceOfNetwork, choose, dropAround, optionsAt, terrain, type Option, type Station, type Tree } from './sites.ts';
+import { balance, balanceOfNetwork, choose, dropAround, INN, LANDING, optionsAt, terrain, type Option, type Station, type Tree } from './sites.ts';
 import { Grid, type Point, type Tile } from './tile.ts';
 
 /* ---------- a ground made by hand: one tile, and a straight line over the middle of it, due north ---------- */
@@ -83,6 +83,11 @@ test('the gangway: a landing 34 m away is found, not one at 38; it goes 1.5 m ov
 });
 test('the inn is 3.6 m under the quay at least', () => {
   assert.deepEqual(kinds({ up: 104.7 }), ['clearing']); assert.deepEqual(kinds({ up: 104.6 }), []);
+});
+test('the inn never stands where the carrier lands, even with no room behind', () => {
+  for (const back of [-12, -8, -6, -5, -4, -3]) for (const { inn, foot } of optionsAt(made({ basins: [box(-400, 400, -400, back)] }), S)) {
+    assert.ok(inn[0] + INN[1] <= foot[0] + LANDING[0] || inn[0] + INN[0] >= foot[0] + LANDING[1] || inn[2] + INN[3] <= foot[2] + LANDING[2], `${back}: ${inn}, ${foot}`);
+  }
 });
 test('four homes: three places are not enough', () => {
   const places: Point[] = [[-20, 8], [-12, 8], [-4, 8], [-12, 17]]; // each one holds one home, not two
