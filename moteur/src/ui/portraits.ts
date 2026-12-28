@@ -3,6 +3,7 @@ import type { Brief, Player } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
 import towns from '../../../referentiel/villes.json' with { type: 'json' };
+import type { Net } from '../net.ts';
 import { adder } from './birth.ts';
 import { at, type Language } from './format.ts';
 
@@ -67,6 +68,29 @@ export function createPortraits(texts: Texts, pass: (sister: number) => void): {
       bar.hidden = bees.length + free < 2;
       bar.replaceChildren(...bees.map(bee => portrait(bee, bee.sister === shown)), ...Array.from({ length: free }, seat));
       if (had) held!.focus(); // moved in the page, it has lost it
+    },
+  };
+}
+
+const FADE = 200; // milliseconds, as in style.css
+/**
+ * To another bee: the picture fades out, she is asked for, and it comes back with her. `asked`: from then on the page waits for her first state,
+ * over the last picture of the bee before. `drawn`: to call after each picture. `fail`: says what went wrong.
+ */
+export function createPass(net: Pick<Net, 'state' | 'sister' | 'offline' | 'hive' | 'watch'>, fail: (code: string) => void): { pass(sister: number): void; drawn(): void; readonly step: 'fading' | 'asked' | null } {
+  let step: 'fading' | 'asked' | null = null;
+  return {
+    get step() { return step; },
+    pass(sister) {
+      if (step === 'fading' || sister === net.sister) return;
+      if (net.offline && net.state) { fail('offline'); return; } // she would leave the screen, and nobody would come
+      step = 'fading'; document.body.dataset.pass = '';
+      setTimeout(() => { step = 'asked'; net.watch(sister); }, FADE);
+    },
+    drawn() {
+      if (step !== 'asked') return;
+      if (net.state || net.hive !== 'open') step = null;
+      if (!step || net.offline) delete document.body.dataset.pass;
     },
   };
 }

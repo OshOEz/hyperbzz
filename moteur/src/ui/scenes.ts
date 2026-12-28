@@ -24,7 +24,7 @@ export function giftWords(texts: Texts, lang: Language, gift: Gift | null): stri
 
 export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'saw'>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): { next(idle: boolean): void } {
   const sheet = createSheet(texts, 'scene', 'scene.next'), say = (key: string, values?: Record<string, string | number>) => t(texts, `scene.${key}`, values), count = new Intl.NumberFormat(lang);
-  let playing = false, promised = '', settle: (() => void) | null = null; // `promised`: the landing whose gift someone will hand over. `settle`: ends the wheel that turns
+  let playing = false, turned = 0, promised = '', settle: (() => void) | null = null; // `promised`: the landing whose gift someone will hand over. `settle`: ends the wheel that turns. `turned`: the wheel that was closed before its end
 
   function arrived(body: HTMLElement, { bees }: Player, { sister, town, item, first, t: at }: Scene & { kind: 'arrived' }): void {
     const add = adder(body), name = nameOf(town, bees.find(bee => bee.sister === sister)?.nth);
@@ -70,12 +70,12 @@ export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'playe
       if (scene.kind === 'arrived') arrived(body, player!, scene); else if (scene.kind === 'level') level(body, player!, scene); else wheel(body, scene, still);
       body.onclick = () => { if (settle) { settle(); since = performance.now(); } else if (performance.now() - since > DOUBLE) sheet.close(); };
     }, () => {
-      if (settle) { settle = null; play(scene, true); return; } // closed while it turned: what it gave is still to be read
-      playing = false; net.saw(scene.id);
+      playing = false;
+      if (settle) { settle = null; turned = scene.id; } else net.saw(scene.id); // closed while it turned: what it gave is still to be read
     });
   }
   return {
     /** At each picture. `idle`: nothing else holds the screen. */
-    next(idle) { const scene = net.player?.scenes[0]; if (idle && !playing && scene) play(scene, calm); },
+    next(idle) { const scene = net.player?.scenes[0]; if (idle && !playing && scene) play(scene, calm || scene.id === turned); },
   };
 }

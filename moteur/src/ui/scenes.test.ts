@@ -50,6 +50,8 @@ test('the wheel ends by itself, or at a touch; closed while it turns, it still s
   mock.timers.tick(2000); assert.equal(two.words().match(/La carte de Marie/g)!.length, 1);
   const three = setup([WHEEL], { calm: false });
   three.next(true); three.leave();
+  three.next(false); assert.deepEqual([three.sheet.open, three.seen], [false, []]); // it does not come back over what holds the screen
+  three.next(true);
   assert.deepEqual([three.sheet.open, won.test(three.words()), three.seen], [true, true, []]);
   three.leave(); assert.deepEqual([three.sheet.open, three.seen], [false, [6]]);
   mock.timers.reset();

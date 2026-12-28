@@ -3,7 +3,7 @@ import test from 'node:test';
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
-import { outside, postmark } from './arrival.ts';
+import { outside, postmark, since } from './arrival.ts';
 
 test('the postmark writes the day before the month, as the rest of the page does', () => {
   const drawn = (lang: 'fr' | 'en') => postmark('arc', 'VALENSOLE', Date.parse('2026-06-21T12:00Z'), lang);
@@ -19,4 +19,9 @@ test('the arrival tells the weather outside, and that she can go out, whatever i
 test('a sky that nobody knows is said unknown, without a made-up value', () => {
   assert.equal(outside(fr, null), 'Dehors, le temps est inconnu pour l’instant. Elle peut sortir.');
   assert.equal(outside(en, null), 'Outside, the weather is unknown for now. She can go out.');
+});
+test('since when she is there: the hour alone on the day itself, then the day too', () => {
+  const at = Date.parse('2026-06-21T12:05Z'), night = Date.parse('2026-06-21T21:59Z'), say = (texts: typeof fr | typeof en, lang: 'fr' | 'en', now: number) => since(texts, lang, at, now).replaceAll('\u00a0', ' ');
+  assert.deepEqual([say(fr, 'fr', night), say(fr, 'fr', night + 60_000)], ['Au Terminus depuis 14 h 05', 'Au Terminus depuis le 21 juin à 14 h 05']); // midnight in Paris
+  assert.deepEqual([say(en, 'en', night), say(en, 'en', night + 60_000)], ['At the Terminus since 14:05', 'At the Terminus since 21 June, 14:05']);
 });

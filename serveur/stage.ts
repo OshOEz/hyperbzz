@@ -52,6 +52,7 @@ export function writeSheet(line: Line, places: Place[], villages: Village[], sta
 }
 
 const TOWN = 5_000, RECORD = 30, A_DAY = 12; // inhabitants, km/h, lines; the first two: choix de l'agent
+const UNCAPPED: LogLine['kind'][] = ['landed', 'arrived', 'level', 'card', 'item']; // told whatever the day held
 
 /** The whole journey so far, the first line first. */
 export function writeLog(places: Place[], villages: Village[], stages: Stage[], now: number, gains: Gain[] = []): LogLine[] {
@@ -81,7 +82,7 @@ export function writeLog(places: Place[], villages: Village[], stages: Stage[], 
     if (end.kind === 'landed' && rested > 0) lines.push({ line: { kind: 'rest', t: end.t + DAY, stage: i + 1, name: null, sample: null, days: rested }, keep: Infinity });
   });
   return Object.values(Object.groupBy(lines, ({ line }) => dayOf(line.t))).flatMap(day => {
-    const fallen = new Set(day!.toSorted((a, b) => a.keep - b.keep || b.line.t - a.line.t).slice(0, Math.max(0, day!.length - A_DAY)));
+    const capped = day!.filter(({ line }) => !UNCAPPED.includes(line.kind)), fallen = new Set(capped.toSorted((a, b) => a.keep - b.keep || b.line.t - a.line.t).slice(0, Math.max(0, capped.length - A_DAY)));
     return day!.filter(x => !fallen.has(x)).map(x => x.line);
   }).sort((a, b) => a.t - b.t);
 }

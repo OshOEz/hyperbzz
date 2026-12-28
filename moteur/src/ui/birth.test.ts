@@ -10,16 +10,16 @@ import { fakePage, type FakeNode } from './dom.fake.ts';
 const TOWNS: Town[] = [{ id: 'paris', name: 'Paris', bee: 'Flo', item: 'zinc-roof-hat', lon: 2.352, lat: 48.856, open: true }, { id: 'lyon', name: 'Lyon', bee: 'Lucie', item: 'lyon-candle', lon: 4.835, lat: 45.768, open: true }].map(town => ({ ...town, tier: 'main', region: '84' }));
 const SECRET = '0123456789012345', SPACED = '0123 4567 8901 2345', NOBODY: Answer = { status: 401, body: { error: 'no-hive' } };
 /** The birth screen on the real `net.ts`, before a server that answers only when it is told to. */
-async function setup() {
-  const { page, storage } = fakePage(), asked: { route: string; body?: object; answer(a: Answer): Promise<void> }[] = [];
-  const settle = () => new Promise<void>(done => setImmediate(done));
-  const net = createNet((method, path, body) => new Promise(give => { asked.push({ route: `${method} ${path}`, body, async answer(a) { give(a); await settle(); birth.update(); } }); }), () => false);
-  const birth = createBirth(fr, 'fr', net, TOWNS, async () => []), panel = birth.panel as unknown as FakeNode;
-  net.refresh(); await asked[0].answer(NOBODY);
+async function setup(first: Answer | null = NOBODY) {
+  const { page, storage } = fakePage(), asked: { route: string; body?: object; answer(a: Answer | null): Promise<void> }[] = [];
+  const settle = () => new Promise<void>(done => setImmediate(done)), said: (string | null)[] = [];
+  const net = createNet((method, path, body) => new Promise((give, lose) => { asked.push({ route: `${method} ${path}`, body, async answer(a) { if (a) give(a); else lose(new TypeError('no network')); await settle(); birth.update(); } }); }), () => false);
+  const birth = createBirth(fr, 'fr', net, TOWNS, async () => [], code => { said.push(code); }), panel = birth.panel as unknown as FakeNode;
+  net.refresh(); await asked[0].answer(first);
   const button = (text: string) => panel.all('button').find(node => node.textContent === text)!;
   const type = (text: string) => { panel.all('input').at(-1)!.value = text; panel.all('form')[0].submit(); };
   return {
-    net, birth, panel, asked, page, storage, button, last: () => asked.at(-1)!, routes: () => asked.map(({ route }) => route),
+    net, birth, panel, asked, said, page, storage, button, last: () => asked.at(-1)!, routes: () => asked.map(({ route }) => route),
     shown: () => (panel.hidden ? '' : panel.textContent),
     /** A pseudo, and a town of the list. */
     bear: (pseudo: string, town = 'paris') => { panel.all('select')[0].value = town; type(pseudo); },
@@ -127,4 +127,32 @@ test('a link that opens nothing: the game goes on, and a phone without a hive is
   assert.equal(await tried, null);
   assert.ok(fresh.birth.update() && fresh.shown().includes(fr['birth.number.title']) && fresh.shown().includes(fr['error.bad-secret']));
   assert.equal(fresh.panel.all('input').at(-1)!.value, '12');
+});
+test('on a weak network the yes is never asked twice: once the other hive is open, the old passport leaves the screen', async () => {
+  const { asked, last, shown, type, button, routes } = await setup();
+  button(fr['birth.new.other']).click(); type('1111 2222 3333 4444');
+  await last().answer({ status: 409, body: { error: 'has-hive' } });
+  await showsOther(asked);
+  button(fr['birth.kept.other']).click(); await last().answer({ status: 204, body: null });
+  assert.equal(shown(), ''); // the read that follows has no answer yet
+  await last().answer(null);
+  assert.deepEqual([shown(), routes().filter(route => route === 'POST session').length], ['', 2]);
+});
+test('the passport of the hive that would be lost comes over nothing: an open sheet closes', async () => {
+  const { page, opened, asked } = await linked({ status: 409, body: { error: 'has-hive' } }), sheet = page.createElement('dialog');
+  page.body.append(sheet); sheet.showModal();
+  await showsOther(asked); await opened;
+  assert.equal(sheet.open, false);
+});
+test('a link opened without network, on a phone that has a hive: when the network is back, it asks as any other', async () => {
+  for (const [answer, words] of [[{ status: 409, body: { error: 'has-hive' } }, null], [{ status: 401, body: { error: 'unknown-secret' } }, 'unknown-secret']] as [Answer, string | null][]) {
+    const { birth, asked, last, net, shown, said, settle } = await setup(null), opened = birth.open('1111222233334444');
+    await last().answer(null); assert.equal(await opened, null);
+    assert.ok(birth.update() && shown().includes(fr['error.offline']));
+    net.look(); await last().answer({ status: 200, body: mine }); await last().answer({ status: 200, body: state });
+    assert.deepEqual([last().route, last().body], ['POST session', { secret: '1111222233334444', replace: false }]);
+    await last().answer(answer);
+    if (words) assert.deepEqual([shown(), said], ['', [words]]);
+    else { await showsOther(asked); await settle(); assert.ok(shown().includes(fr['birth.kept.title'])); }
+  }
 });

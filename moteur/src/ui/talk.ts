@@ -1,4 +1,5 @@
 // The talk at the inn (conception of the collection, sections 5.4 and 7): a greeting, why she is stuck there, and the friend whose card she has, or some nonsense. The server has drawn the card; the words follow the bee and her stage, so the same talk is always told the same way.
+import type { State } from '../../../commun/api.ts';
 import type { Gift } from '../../../commun/gifts.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Net } from '../net.ts';
@@ -17,8 +18,10 @@ export function talkWords(texts: Texts, lang: Language, { level, sister, stage, 
   return [`${say(`hello.${level}`)} ${say(arrived ? 'reason.terminus' : `reason.${nth(REASONS, 2)}`)}`, news, ...(first ? [say('first')] : [])];
 }
 
-export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'talk'>): { open(): void } {
+export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'talk'>): { open(): void; readonly owed: boolean } {
   const sheet = createSheet(texts, 'talk'), say = (key: string, values?: Record<string, string>) => t(texts, `talk.${key}`, values);
+  let asked = ''; // the last talk whose words have not been shown: the server gives it again
+  const nameTalk = ({ sister, flight }: State) => `${sister}/${flight.stage}`;
   /** Both answers lead there. */
   const give = (town: string, about: string | null) => sheet.read(body => {
     const add = adder(body);
@@ -27,12 +30,16 @@ export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' 
     add('p', say('got')).className = 'stub';
   });
   return {
+    /** The answer was lost, or the sheet closed before it came: the talk is still to be heard. */
+    get owed() { return !!net.state && asked === nameTalk(net.state); },
     open() {
       const { state } = net;
       if (!state) return;
       const { sister, halt, flight: { stage, phase } } = state, arrived = phase === 'arrived';
+      asked = nameTalk(state);
       sheet.load(net.talk(), (body, told) => {
         const add = adder(body), { player } = net;
+        if (told !== 'offline') asked = '';
         if (typeof told === 'string' || !player) { add('p', wrong(texts, typeof told === 'string' ? told : 'server')); return; }
         const { gift } = told, spoken = player.badges.find(({ id }) => id === 'chatter')?.value ?? 0; // this one counts
         add('h2', arrived ? say('terminus') : say('inn', { name: halt?.name ?? '' }));
