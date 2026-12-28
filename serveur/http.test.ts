@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { openServer } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
@@ -31,7 +32,7 @@ const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0
 
 async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
-  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [] });
+  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -61,18 +62,20 @@ test('a hive is created, and its cookie opens it', async () => {
 test('without a cookie this server signed, nothing opens', async () => {
   const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
   for (const Cookie of ['', 'hive=', `hive=${secret}`, `hive=${secret}.${secretHash(secret, PEPPER)}`]) {
-    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/wake']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
+    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/depart']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
   }
 });
-test('two touches on the wake-up: one take-off; at night, 409 and the state', async () => {
-  const { call, clock } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' });
-  const touches = await Promise.all([call('POST /api/wake', undefined, cookie), call('POST /api/wake', undefined, cookie)]);
-  assert.deepEqual(touches.map(({ status, body }) => [status, body.flight.wokenAt]), Array(2).fill([200, clock.t]));
+test('two touches on the departure: one flight, two 200; too far, 409 and the state; an unknown village, 400', async () => {
+  const { call, clock } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' }), leave = (body: unknown) => call('POST /api/depart', body, cookie);
+  assert.equal((await call('POST /api/wake', undefined, cookie)).status, 404); // nobody wakes her any more
+  const far = await leave({ village: 'v6' });
+  assert.deepEqual([far.status, far.body.flight.phase, far.body.halt.id], [409, 'resting', 'v0']);
+  for (const body of [{ village: 'nowhere' }, { village: '__proto__' }, { village: ['v1'] }, {}, null]) { const { status, body: said } = await leave(body); assert.deepEqual([status, said], [400, { error: 'bad-village' }]); }
+  const touches = await Promise.all([leave({ village: 'v2' }), leave({ village: 'v2' })]);
+  assert.deepEqual(touches.map(({ status, body }) => [status, body.flight.wokenAt, body.flight.stage, body.halt.id]), Array(2).fill([200, clock.t, 1, 'v2']));
   clock.t += 10 * MINUTE;
   assert.ok((await call('GET /api/state', undefined, cookie)).body.flight.s > 500);
-  clock.t = Date.parse('2026-06-22T01:00Z');
-  const night = await call('POST /api/wake', undefined, cookie);
-  assert.deepEqual([night.status, night.body.flight.phase, night.body.flight.landing], [409, 'resting', 'sunset']);
+  assert.deepEqual([(await leave({ village: 'v2' })).status, (await leave({ village: 'v3' })).status], [200, 409]);
 });
 test('the number opens the hive again, however it is typed', async () => {
   const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
@@ -228,7 +231,7 @@ test('what does not exist is a 404', async () => {
 test('the secret is not in the database, nor in a log, nor in an error', async () => {
   const log = mock.method(console, 'error', () => {}), pseudo = 'Miellette', { call, db, world } = await setup();
   const { body: { secret }, cookie } = await call('POST /api/hive', { pseudo });
-  await call('POST /api/session', { secret }); await call('GET /api/secret', undefined, cookie); await call('POST /api/wake', undefined, cookie);
+  await call('POST /api/session', { secret }); await call('GET /api/secret', undefined, cookie); await call('POST /api/depart', { village: 'v1' }, cookie);
   await call(`GET /api/${secret}`); await call('POST /api/session', `{"secret":"${secret}"`);
   world.state = async () => { throw new Error('broken'); };
   const failed = await call('GET /api/state', undefined, cookie);
@@ -295,7 +298,7 @@ test('the server refuses to start without a pepper, without a database in produc
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', energy: 100 } as const;
+  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, destination: null, free: false, energy: 100 } as const;
   await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
   await store.addHive('resting', 'Miellette', 99, flight);
   await store.close();

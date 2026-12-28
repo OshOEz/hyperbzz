@@ -12,7 +12,7 @@ from array import array
 
 from fabrique.geometry import area, clip_line, clip_ring, long_axis, simplify, spans
 from fabrique.ign import features, get
-from fabrique.line import KM, LIDAR, SURFACE, canopy, ground_tile
+from fabrique.line import KM, LIDAR, SURFACE, canopy, ground_tile, within
 
 FORMAT = "hyperbzz-tile/1"
 TREE_MIN = 3.0  # metres: below, the canopy model is mostly crops, vines and noise
@@ -78,11 +78,6 @@ def build(x, y):
            "relief": relief(coarser(fine, step // 5), step, Z_STEP), **quantized(raw)}
     faithful(raw, doc)
     return doc
-
-
-def within(x0, y0, side, column="geometrie"):
-    x1, y1 = x0 + side, y0 + side
-    return f"INTERSECTS({column},SRID=2154;POLYGON(({x0} {y0},{x1} {y0},{x1} {y1},{x0} {y1},{x0} {y0})))"
 
 
 def rge_alti(x0, y0, side, name):
