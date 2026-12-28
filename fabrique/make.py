@@ -193,7 +193,7 @@ def plateau_tiles(line):
 
 
 def make_plateau(name):
-    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned beside the village of its decor.json, or to the nearest lavender."""
+    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned beside the village of its decor.json that is at no halt, or to the nearest lavender."""
     folder, near = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux"
     line = json.loads((folder / "ligne.json").read_text())["points"]
     keys, end = plateau_tiles(line), line[-1]
@@ -202,8 +202,9 @@ def make_plateau(name):
     if wrong:
         sys.exit("\n".join(wrong))
     decor = folder / "decor.json"
-    if decor.exists():
-        (x, y), aside = (json.loads(decor.read_text())[k] for k in "xy"), BESIDE
+    arrival = next((village for village in json.loads(decor.read_text()) if "halt" not in village), None) if decor.exists() else None
+    if arrival:
+        (x, y), aside = (arrival[k] for k in "xy"), BESIDE
     else:
         (x, y), aside = nearest_lavender(name, keys, docs, end), 0
     # from true north, like the line and the wind

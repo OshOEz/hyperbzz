@@ -8,8 +8,10 @@ export type Spot = [right: number, front: number];
  * field, in degrees. `on`: the piece it stands against, by its place in `pieces`: all the rest is then in the axes of that piece, and follows it.
  */
 export type Item = { kind: string; at?: Spot; turn?: number; size?: number; line?: Spot[]; spots?: [right: number, front: number, size: number][]; rows?: number; on?: number };
-/** decor.json: a village of ours at the end of a line. What there is and where, never how it is drawn: that is the card of its `style`, see moteur/src/build/styles.ts. */
+/** One of decor.json, the villages of ours along a line. What there is and where, never how it is drawn: that is the card of its `style`, see moteur/src/build/styles.ts. */
 export type Decor = {
+  /** The halt it stands at, by its id in villages.json. Left out: the end of the line, which has one at most. */
+  halt?: string;
   /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
   style: string; x: number; y: number; heading: number;
   /** Its buildings. `turn`: degrees, positive when its own front turns to the right. */

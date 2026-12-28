@@ -5,16 +5,16 @@ import type { Decor, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, type Placed } from './decor.ts';
 import { SIDE, Sheet, clamp, fill, hash, lengthOf, lerp, mulberry32, pen, put, signedArea, spans, strip, type Ground, type MeshData, type P } from './ground.ts';
 import { block, bush, cypress, patch, rod, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
-import { STYLES, type Lamp } from './styles.ts';
+import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `glow`: light, at night only. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
 type Heaps = { earth: Sheet; solid: Heap; low: Heap; glow: Sheet; lamps: Lamp[]; crowns: Pick<Placed, 'foot' | 'top'>[] };
-/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `height`: that of the ground, or of the bare earth laid on it. */
-type Place = { to(spot: Spot): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd };
+/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `height`: that of the ground, or of the bare earth laid on it. `palette`: the colours of the style. */
+type Place = { to(spot: Spot): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd; palette: Palette };
 type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
-const EARTH = '#cdb48b', TRACK = '#a5875f', STONE = ['#b08f5e', '#dcc592'] as const, WOOD = '#7a5636', GREY_WOOD = '#6b4a32', PLANKS = '#6a4426', TILE = '#b8693f', CLAY = '#a8562f', PANE = '#3d4258', SHUTTER = '#a398a6', BLUE = '#ada8d8';
+const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', PANE = '#3d4258';
 const LEAVES = { bush: ['#465029', '#98a060'], dusty: ['#5b6140', '#b4b388'], olive: ['#566040', '#aeb48c'], cypress: ['#1f3119', '#4d6433'], vine: ['#3a5426', '#80984a'], almond: ['#e8d2d2', '#ffffff'], pink: ['#c0557d', '#f0a9c0'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
@@ -30,7 +30,7 @@ function wear(ground: Ground, { earth }: Heaps, line: P[], half: number, soft: n
   strip(ground, line, [-half - soft, -half, half, half + soft], 0, k => [k % 3 ? most : 0], LIFT, pen(earth, colour, 0));
 }
 const smooth = (line: P[], closed: boolean): P[] => { const points = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal').getPoints(line.length * 3).map(({ x, z }) => [x, z]); return closed ? points.slice(1) : points; };
-const ruts = (ground: Ground, heaps: Heaps, line: P[]) => { for (const side of [-0.55, 0.55]) wear(ground, heaps, line.map(([x, z], i) => { const [a, b] = line[Math.max(i - 1, 0)], [c, d] = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(c - a, d - b); return [x - (d - b) / l * side, z + (c - a) / l * side]; }), 0.04, 0.34, TRACK, 0.5); };
+const ruts = ({ ground, palette }: Place, heaps: Heaps, line: P[]) => { for (const side of [-0.55, 0.55]) wear(ground, heaps, line.map(([x, z], i) => { const [a, b] = line[Math.max(i - 1, 0)], [c, d] = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(c - a, d - b); return [x - (d - b) / l * side, z + (c - a) / l * side]; }), 0.04, 0.34, palette.track, 0.5); };
 /** Walks along a line by steps of `step` metres: the middle of each one, the way it goes as a yaw, and its length. */
 function walk(line: P[], step: () => number, use: (x: number, z: number, yaw: number, long: number) => void): void {
   let i = 1, done = 0;
@@ -46,7 +46,7 @@ function walk(line: P[], step: () => number, use: (x: number, z: number, yaw: nu
 }
 /** From a point to a segment. */
 const distance = ([x, z]: P, [a, b]: P, [c, d]: P): number => { const u = c - a, v = d - b, t = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); return Math.hypot(a + u * t - x, b + v * t - z); };
-const stoneOf = (rnd: Rnd) => { const c = new Color(STONE[0]).lerp(new Color(STONE[1]), rnd()); return rnd() < 0.15 ? c.lerp(new Color('#a39c8c'), 0.6) : c; };
+const stoneOf = (rnd: Rnd, { stone }: Palette) => { const c = new Color(stone[0]).lerp(new Color(stone[1]), rnd()); return rnd() < 0.15 ? c.lerp(new Color('#a39c8c'), 0.6) : c; };
 /** Points strewn inside an outline, at least `gap` metres from one another. */
 function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
   const xs = outline.map(p => p[0]), zs = outline.map(p => p[1]), out: P[] = [];
@@ -57,13 +57,13 @@ function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
   return out;
 }
 /** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. */
-function stones({ low }: Heaps, { height, rnd }: Pick<Place, 'height' | 'rnd'>, line: P[], high: number): void {
+function stones({ low }: Heaps, { height, rnd, palette }: Place, line: P[], high: number): void {
   const courses = high < 0.4 ? 1 : Math.round(high / 0.2), each = high / courses, thick = courses > 1 ? 0.42 : 0.2 + high * 0.4, at = (x: number, z: number, up: number) => new Vector3(x, height(x, z) + up, z);
   if (courses > 1) walk(line, () => 0.45, (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
   for (let c = 0; c < courses; c++) walk(line, () => lerp(0.28, 0.78, rnd()), (x, z, yaw, long) => {
     if (c && c === courses - 1 && rnd() < 0.14) return; // the top has lost a few
     const out = (rnd() - 0.5) * (rnd() < 0.125 ? 0.22 : 0.07), tall = each * lerp(0.92, 1.22, rnd());
-    block(low, at(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, c * each - (c ? 0 : 0.12)), [long * 1.04, tall + (c ? 0 : 0.12), thick * lerp(0.85, 1.12, rnd()) * (1 - c * 0.05)], stoneOf(rnd), rnd, { yaw: yaw + (rnd() - 0.5) * 0.2, roll: (rnd() - 0.5) * 0.1, rough: 0.24, worn: c === courses - 1, foot: c ? 0.8 : 0.5 });
+    block(low, at(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, c * each - (c ? 0 : 0.12)), [long * 1.04, tall + (c ? 0 : 0.12), thick * lerp(0.85, 1.12, rnd()) * (1 - c * 0.05)], stoneOf(rnd, palette), rnd, { yaw: yaw + (rnd() - 0.5) * 0.2, roll: (rnd() - 0.5) * 0.1, rough: 0.24, worn: c === courses - 1, foot: c ? 0.8 : 0.5 });
   });
 }
 const lavender = (rnd: Rnd) => new Color(rnd() < 0.33 ? '#c3b4d6' : '#f3e6f7').multiplyScalar(lerp(0.85, 1, rnd()));
@@ -103,16 +103,16 @@ const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', 
 
 const KINDS: Record<string, Draw> = {
   /* on the ground */
-  yard(item, heaps, place) { lay(place.ground, heaps, smooth(lineOf(item, place), true), EARTH, 1.3); },
+  yard(item, heaps, place) { lay(place.ground, heaps, smooth(lineOf(item, place), true), place.palette.earth, 1.3); },
   /** `size` metres wide. */
-  path(item, heaps, place) { const line = smooth(lineOf(item, place), false), wide = item.size ?? 2.5; wear(place.ground, heaps, line, wide / 2 - 0.3, wide > 2 ? 0.8 : 0.5, EARTH); if (wide > 2) ruts(place.ground, heaps, line); },
-  ruts(item, heaps, place) { ruts(place.ground, heaps, smooth(lineOf(item, place), false)); },
+  path(item, heaps, place) { const line = smooth(lineOf(item, place), false), wide = item.size ?? 2.5; wear(place.ground, heaps, line, wide / 2 - 0.3, wide > 2 ? 0.8 : 0.5, place.palette.earth); if (wide > 2) ruts(place, heaps, line); },
+  ruts(item, heaps, place) { ruts(place, heaps, smooth(lineOf(item, place), false)); },
   /** Loose stones and low tufts, strewn along a line. */
   rubble(item, { low }, place) {
-    const { height, rnd } = place;
+    const { height, rnd, palette } = place;
     walk(lineOf(item, place), () => lerp(0.7, 2.1, rnd()), (x, z) => {
       const a = x + (rnd() - 0.5) * 1.5, b = z + (rnd() - 0.5) * 1.5, at = new Vector3(a, height(a, b) - 0.03, b);
-      if (rnd() < 0.55) { const size = lerp(0.1, 0.34, rnd() ** 2); block(low, at, [size, size * 0.6, size * 0.8], stoneOf(rnd), rnd, { yaw: rnd() * 7, rough: 0.35, foot: 0.6 }); }
+      if (rnd() < 0.55) { const size = lerp(0.1, 0.34, rnd() ** 2); block(low, at, [size, size * 0.6, size * 0.8], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.35, foot: 0.6 }); }
       else tuft(low, at, lerp(0.2, 0.42, rnd()), 0.45, new Color(LEAVES.dusty[0]).lerp(new Color(LEAVES.dusty[1]), rnd()), rnd, 'leaf', 5);
     });
   },
@@ -136,10 +136,10 @@ const KINDS: Record<string, Draw> = {
     bar(at(0.05, 0.25), at(0.95, 1.05)); for (const t of [0.05, 0.95]) bar(at(t, 0.15), at(t, 1.15), 0.05);
   },
   /** Seven stones around each spot. */
-  ring({ spots = [] }, { low: solid }, { on, rnd }) { for (const [right, front, size] of spots) for (let i = 0; i < 7; i++) { const a = (i + rnd() * 0.5) / 7 * 2 * Math.PI, wide = lerp(0.2, 0.34, rnd()); block(solid, on(right + Math.cos(a) * size, front + Math.sin(a) * size, -0.05), [wide * 1.3, wide * 0.8, wide], stoneOf(rnd), rnd, { yaw: rnd() * 7, rough: 0.3, worn: true, foot: 0.55 }); } },
+  ring({ spots = [] }, { low: solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) for (let i = 0; i < 7; i++) { const a = (i + rnd() * 0.5) / 7 * 2 * Math.PI, wide = lerp(0.2, 0.34, rnd()); block(solid, on(right + Math.cos(a) * size, front + Math.sin(a) * size, -0.05), [wide * 1.3, wide * 0.8, wide], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.3, worn: true, foot: 0.55 }); } },
   /** A stone on its end, `size` metres high. */
-  menhir({ spots = [] }, { solid }, { on, rnd }) { for (const [right, front, size] of spots) block(solid, on(right, front, -0.1), [size * 0.32, size + 0.1, size * 0.24], stoneOf(rnd), rnd, { yaw: rnd() * 7, roll: (rnd() - 0.5) * 0.12, rough: 0.35, foot: 0.65 }); },
-  cairn({ spots = [] }, { solid }, { on, rnd }) { for (const [right, front, size] of spots) for (let i = 0, up = -0.05; i < 6; i++) { const wide = size * lerp(0.62, 0.24, i / 5), tall = size * 0.19; block(solid, on(right, front, up), [wide, tall, wide * 0.85], stoneOf(rnd), rnd, { yaw: rnd() * 7, rough: 0.3, foot: 0.7 }); up += tall * 0.88; } },
+  menhir({ spots = [] }, { solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) block(solid, on(right, front, -0.1), [size * 0.32, size + 0.1, size * 0.24], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, roll: (rnd() - 0.5) * 0.12, rough: 0.35, foot: 0.65 }); },
+  cairn({ spots = [] }, { solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) for (let i = 0, up = -0.05; i < 6; i++) { const wide = size * lerp(0.62, 0.24, i / 5), tall = size * 0.19; block(solid, on(right, front, up), [wide, tall, wide * 0.85], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.3, foot: 0.7 }); up += tall * 0.88; } },
 
   /* against a building */
   pot({ spots = [] }, { low: solid }, { on, rnd }) {
@@ -180,11 +180,11 @@ const KINDS: Record<string, Draw> = {
   },
   /** 0.6 × 0.9 m, its two shutters open, lit at night. */
   window(_, heaps, place) {
-    const { low: solid, lamps } = heaps, { hung, yaw, rnd } = place, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, rough = 0) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, rough });
+    const { low: solid, lamps } = heaps, { hung, yaw, rnd, palette } = place, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, rough = 0) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, rough });
     put(0, 1.05, 0.01, 0.6, 0.9, 0.03, PANE);
-    put(0, 1.95, 0.03, 0.98, 0.19, 0.12, stoneOf(rnd), 0.12); put(0, 0.94, 0.06, 0.94, 0.11, 0.2, stoneOf(rnd), 0.12);
-    for (const side of [-1, 1]) { for (const up of [1.05, 1.5]) put(side * 0.38, up, 0.03, 0.16, 0.44, 0.1, stoneOf(rnd), 0.12); for (const k of [0, 1]) put(side * (0.55 + k * 0.16), 1.06, 0.08, 0.15, 0.88, 0.035, new Color(SHUTTER).multiplyScalar(lerp(0.85, 1.05, rnd()))); }
-    put(0, 1.05, 0.03, 0.035, 0.9, 0.02, SHUTTER); put(0, 1.5, 0.03, 0.6, 0.035, 0.02, SHUTTER);
+    put(0, 1.95, 0.03, 0.98, 0.19, 0.12, stoneOf(rnd, palette), 0.12); put(0, 0.94, 0.06, 0.94, 0.11, 0.2, stoneOf(rnd, palette), 0.12);
+    for (const side of [-1, 1]) { for (const up of [1.05, 1.5]) put(side * 0.38, up, 0.03, 0.16, 0.44, 0.1, stoneOf(rnd, palette), 0.12); for (const k of [0, 1]) put(side * (0.55 + k * 0.16), 1.06, 0.08, 0.15, 0.88, 0.035, new Color(palette.shutter).multiplyScalar(lerp(0.85, 1.05, rnd()))); }
+    put(0, 1.05, 0.03, 0.035, 0.9, 0.02, palette.shutter); put(0, 1.5, 0.03, 0.6, 0.035, 0.02, palette.shutter);
     panes(heaps, place, [0, 1.05, 0.055], 0.6, 0.9, 2);
     const { x, y, z } = hung(0, 1.5, 0.35); lamps.push([x, y, z, 1.5]);
   },
@@ -194,29 +194,29 @@ const KINDS: Record<string, Draw> = {
   pane({ spots = [] }, heaps, place) { for (const [right, front, up] of spots) panes(heaps, place, [right, up, front], 0.56, 0.5, 2); },
   /** Planks between two jambs, `size` metres tall, and the steps down to the ground. */
   door({ size = 1.7 }, heaps, place) {
-    const { solid } = heaps, { hung, on, yaw, rnd } = place, sill = 0.64, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, more = {}) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, ...more });
-    for (let i = 0; i < 4; i++) put((i - 1.5) * 0.225, sill, 0.06, 0.215, size - 0.12 * Math.abs(i - 1.5) ** 1.5, 0.06, new Color(PLANKS).multiplyScalar(lerp(0.8, 1.15, rnd())));
-    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) put(side * 0.56, sill + k * (size - 0.2) / 5, 0, 0.24 + 0.06 * rnd(), (size - 0.2) / 5, 0.32, stoneOf(rnd), { rough: 0.14 });
-    for (let k = 0; k < 5; k++) { const a = (k + 0.5) / 5 * Math.PI; put(Math.cos(a) * 0.56, sill + size - 0.28 + Math.sin(a) * 0.3, 0, 0.26, 0.26, 0.32, stoneOf(rnd), { roll: a - Math.PI / 2, rough: 0.14, under: true }); }
-    for (let k = 0; k < 4; k++) { const top = hung(0, sill - k * 0.16, 0.36 + k * 0.28), foot = on(0, 0.36 + k * 0.28, -0.3); block(solid, foot, [1.25 + k * 0.08, top.y - foot.y, 0.32], stoneOf(rnd), rnd, { yaw, rough: 0.06, foot: 0.6 }); }
+    const { solid } = heaps, { hung, on, yaw, rnd, palette } = place, sill = 0.64, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, more = {}) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, ...more });
+    for (let i = 0; i < 4; i++) put((i - 1.5) * 0.225, sill, 0.06, 0.215, size - 0.12 * Math.abs(i - 1.5) ** 1.5, 0.06, new Color(palette.planks).multiplyScalar(lerp(0.8, 1.15, rnd())));
+    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) put(side * 0.56, sill + k * (size - 0.2) / 5, 0, 0.24 + 0.06 * rnd(), (size - 0.2) / 5, 0.32, stoneOf(rnd, palette), { rough: 0.14 });
+    for (let k = 0; k < 5; k++) { const a = (k + 0.5) / 5 * Math.PI; put(Math.cos(a) * 0.56, sill + size - 0.28 + Math.sin(a) * 0.3, 0, 0.26, 0.26, 0.32, stoneOf(rnd, palette), { roll: a - Math.PI / 2, rough: 0.14, under: true }); }
+    for (let k = 0; k < 4; k++) { const top = hung(0, sill - k * 0.16, 0.36 + k * 0.28), foot = on(0, 0.36 + k * 0.28, -0.3); block(solid, foot, [1.25 + k * 0.08, top.y - foot.y, 0.32], stoneOf(rnd, palette), rnd, { yaw, rough: 0.06, foot: 0.6 }); }
     bulb(heaps, hung(0, sill + size + 0.42, 0.32), 0.09, 2.4);
   },
   /** Planks over the door of a model, `size` metres tall: painted blue, then plain. */
-  blueDoor({ size = 1.95 }, { solid }, { hung, yaw, rnd }) { for (let i = 0; i < 5; i++) block(solid, hung((i - 2) * 0.19, 0.2, 0), [0.184, size, 0.04], new Color(BLUE).multiplyScalar(lerp(0.88, 1.08, rnd())), rnd, { yaw, foot: 0.85 }); },
-  woodenDoor({ size = 1.95 }, { solid }, { hung, yaw, rnd }) { for (let i = 0; i < 5; i++) block(solid, hung((i - 2) * 0.19, 0.2, 0), [0.184, size, 0.04], new Color(PLANKS).multiplyScalar(lerp(0.85, 1.2, rnd())), rnd, { yaw, foot: 0.85 }); },
+  blueDoor({ size = 1.95 }, { solid }, { hung, yaw, rnd, palette }) { for (let i = 0; i < 5; i++) block(solid, hung((i - 2) * 0.19, 0.2, 0), [0.184, size, 0.04], new Color(palette.door).multiplyScalar(lerp(0.88, 1.08, rnd())), rnd, { yaw, foot: 0.85 }); },
+  woodenDoor({ size = 1.95 }, { solid }, { hung, yaw, rnd, palette }) { for (let i = 0; i < 5; i++) block(solid, hung((i - 2) * 0.19, 0.2, 0), [0.184, size, 0.04], new Color(palette.planks).multiplyScalar(lerp(0.85, 1.2, rnd())), rnd, { yaw, foot: 0.85 }); },
   /** A stone before a door, `size` metres wide, and the two that keep the wheels off its sides. */
-  step({ size = 2.4 }, { solid }, { on, yaw, rnd }) { for (const side of [-1, 1]) block(solid, on(side * size * 0.4, -0.68, -0.1), [0.42, 0.72, 0.9], stoneOf(rnd), rnd, { yaw, rough: 0.14, worn: true, foot: 0.7 }); for (let i = 0; i < 3; i++) block(solid, on((i - 1) * size / 3, 0, -0.2), [size / 3 * 1.01, 0.32, 0.55 + rnd() * 0.08], stoneOf(rnd), rnd, { yaw, rough: 0.07 }); },
+  step({ size = 2.4 }, { solid }, { on, yaw, rnd, palette }) { for (const side of [-1, 1]) block(solid, on(side * size * 0.4, -0.68, -0.1), [0.42, 0.72, 0.9], stoneOf(rnd, palette), rnd, { yaw, rough: 0.14, worn: true, foot: 0.7 }); for (let i = 0; i < 3; i++) block(solid, on((i - 1) * size / 3, 0, -0.2), [size / 3 * 1.01, 0.32, 0.55 + rnd() * 0.08], stoneOf(rnd, palette), rnd, { yaw, rough: 0.07 }); },
   /** A small roof of tiles on two pillars, `size` metres along the wall. */
-  awning({ size = 2 }, { solid }, { hung, on, yaw, rnd }) {
+  awning({ size = 2 }, { solid }, { hung, on, yaw, rnd, palette }) {
     const deep = 1.35, high = 2.12, low = 1.74, n = Math.round(size / 0.17);
-    for (let i = 0; i < n; i++) { const right = (i + 0.5) / n * size - size / 2; for (let k = 0; k < 2; k++) rod(solid, hung(right, lerp(high, low, k / 2) + 0.05, deep * k / 2), hung(right, lerp(high, low, (k + 1.08) / 2) + 0.03, deep * (k + 1.08) / 2), 0.085, 0.1, 5, new Color(TILE).multiplyScalar(lerp(0.78, 1.2, rnd()))); }
+    for (let i = 0; i < n; i++) { const right = (i + 0.5) / n * size - size / 2; for (let k = 0; k < 2; k++) rod(solid, hung(right, lerp(high, low, k / 2) + 0.05, deep * k / 2), hung(right, lerp(high, low, (k + 1.08) / 2) + 0.03, deep * (k + 1.08) / 2), 0.085, 0.1, 5, new Color(palette.tile).multiplyScalar(lerp(0.78, 1.2, rnd()))); }
     rod(solid, hung(-size / 2, low - 0.08, deep - 0.12), hung(size / 2, low - 0.08, deep - 0.12), 0.07, 0.07, 5, GREY_WOOD);
-    for (const side of [-1, 1]) { const right = side * (size / 2 - 0.15), foot = on(right, deep - 0.12, -0.15), tall = hung(right, low - 0.12, 0).y - foot.y; for (let k = 0; k < 6; k++) block(solid, foot.clone().add(new Vector3(0, k * tall / 6, 0)), [0.28, tall / 6 * 1.02, 0.28], stoneOf(rnd), rnd, { yaw: yaw + (rnd() - 0.5) * 0.1, rough: 0.14, foot: k ? 0.9 : 0.6 }); }
+    for (const side of [-1, 1]) { const right = side * (size / 2 - 0.15), foot = on(right, deep - 0.12, -0.15), tall = hung(right, low - 0.12, 0).y - foot.y; for (let k = 0; k < 6; k++) block(solid, foot.clone().add(new Vector3(0, k * tall / 6, 0)), [0.28, tall / 6 * 1.02, 0.28], stoneOf(rnd, palette), rnd, { yaw: yaw + (rnd() - 0.5) * 0.1, rough: 0.14, foot: k ? 0.9 : 0.6 }); }
   },
   /** Its top is `size` metres over the foot of the piece. */
-  chimney({ size = 3.9 }, { solid }, { hung, yaw, rnd }) {
-    for (let k = 0; k < 6; k++) block(solid, hung(0, lerp(size - 1.4, size, k / 6), 0), [0.46, 1.4 / 6 * 1.02, 0.46], stoneOf(rnd), rnd, { yaw, rough: 0.1 });
-    block(solid, hung(0, size, 0), [0.6, 0.07, 0.6], stoneOf(rnd), rnd, { yaw, under: true }); for (const side of [-0.13, 0.13]) rod(solid, hung(side, size + 0.17, -0.28), hung(side, size + 0.17, 0.28), 0.1, 0.1, 5, TILE);
+  chimney({ size = 3.9 }, { solid }, { hung, yaw, rnd, palette }) {
+    for (let k = 0; k < 6; k++) block(solid, hung(0, lerp(size - 1.4, size, k / 6), 0), [0.46, 1.4 / 6 * 1.02, 0.46], stoneOf(rnd, palette), rnd, { yaw, rough: 0.1 });
+    block(solid, hung(0, size, 0), [0.6, 0.07, 0.6], stoneOf(rnd, palette), rnd, { yaw, under: true }); for (const side of [-0.13, 0.13]) rod(solid, hung(side, size + 0.17, -0.28), hung(side, size + 0.17, 0.28), 0.1, 0.1, 5, palette.tile);
   },
 
   /* plants */
@@ -261,6 +261,7 @@ function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number
 
 /** All that dresses a village, at most one mesh of each sort: `flow` holds the normal and the light of the lamps, and in `glow` how far a corner is from the middle of its bulb. `pieces`: its buildings, in the order of decor.json. */
 export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes: Partial<Record<'earth' | 'solid' | 'low' | 'glow', MeshData>>; crowns: Heaps['crowns'] } {
+  const { palette, pieces: cards } = STYLES[decor.style];
   const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
   const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), low: sheets.low.at(x0, z0), lamps: [], crowns: [] };
   const items = decor.dressing.map(item => {
@@ -280,9 +281,9 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   const height = (x: number, z: number) => ground.height(x, z) + (bare.some(under => under([x, z])) ? LIFT : 0);
   items.forEach(({ item, piece, to, yaw }, n) => {
     const over = (up: number, [x, z]: P, foot = height(x, z)) => new Vector3(x, foot + up, z);
-    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up, to([u, v]), piece?.y), yaw, ground, height, rnd: mulberry32(n * 7919 + 1) });
+    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up, to([u, v]), piece?.y), yaw, ground, height, rnd: mulberry32(n * 7919 + 1), palette });
   });
-  for (const { name, x, y, z, yaw } of pieces) for (const [a, up, b, reach] of STYLES[decor.style].pieces[name].lamps) heaps.lamps.push([x + a * Math.cos(yaw) + b * Math.sin(yaw), y + up, z + b * Math.cos(yaw) - a * Math.sin(yaw), reach * 1.6]);
+  for (const { name, x, y, z, yaw } of pieces) for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * Math.cos(yaw) + b * Math.sin(yaw), y + up, z + b * Math.cos(yaw) - a * Math.sin(yaw), reach * 1.6]);
   for (const heap of [heaps.solid, heaps.low]) bake(heap, heaps.lamps);
   return { meshes: Object.fromEntries(Object.entries(sheets).filter(([, sheet]) => sheet.triangles).map(([name, sheet]) => [name, sheet.meshes()[0]])), crowns: heaps.crowns };
 }

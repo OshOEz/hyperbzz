@@ -15,9 +15,6 @@ import { STYLES, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
 
-/** Triangles of a piece, what spins on it included (conception of the villages, section 7). */
-const MOST: Record<string, number> = { auberge: 8000, moulin: 6000, maison: 4000, sechoir: 5000 };
-
 /** Every triangle of a model, in metres. */
 function facesOf(file: string): Triangle[] {
   const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), size = bytes.readUInt32LE(12), { accessors, bufferViews, meshes: [{ primitives: [{ attributes, indices }] }] } = JSON.parse(bytes.toString('utf8', 20, 20 + size));
@@ -57,7 +54,7 @@ for (const decor of DECORS) {
   test(`${decor.style}: its models are light, stand on their feet, and their lamps are on them`, () => {
     for (const { name } of decor.pieces) {
       const piece = style.pieces[name], models: Model[] = piece.spins ? [piece, piece.spins] : [piece];
-      assert.ok(models.reduce((sum, { file }) => sum + modelOf(file).triangles, 0) <= MOST[name], name);
+      assert.ok(models.reduce((sum, { file }) => sum + modelOf(file).triangles, 0) <= piece.most, name);
       assert.ok(Math.abs(modelOf(piece.file).min.y) < 0.01, name);
       for (const { file, lamps } of models) {
         const faces = facesOf(file), near = new Vector3();

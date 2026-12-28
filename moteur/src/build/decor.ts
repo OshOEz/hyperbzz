@@ -1,12 +1,12 @@
 // A village of ours, from its decor.json to what stands where. Pure: the scene, the tests and the budget share it. Local axes: those of the tile that holds it.
 import { Box3, Sphere as Ball, Vector3 } from 'three';
-import valensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
+import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
 import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import type { Ground, MeshData, P } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
-export const DECORS = [valensole] as Decor[];
+export const DECORS = [...lyonValensole] as Decor[];
 /** Metres from her to the middle of a village: its models are asked for, then drawn. */
 export const REACH = { load: 2000, draw: 900 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high. Further than `shade`, no dressing casts. */

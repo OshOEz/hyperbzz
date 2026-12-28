@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { Decor } from './decor.ts';
-import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
+import { gridConvergence, pointAt, type Line, type Spot, type Village } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
 import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
@@ -14,6 +14,8 @@ const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) 
 const read = <T>(path: string): T => JSON.parse(text(path));
 const lines = readdirSync(join(DATA, 'lignes')).filter(id => existsSync(join(DATA, 'lignes', id, 'carreaux.json')));
 const published = new Set<string>();
+/** What a file of a line lists, nothing when it has none. */
+const listed = <T>(id: string, name: string): T[] => (existsSync(join(DATA, 'lignes', id, name)) ? read(`lignes/${id}/${name}`) : []);
 
 for (const id of lines) {
   const line = read<Line>(`lignes/${id}/ligne.json`), index = read<TileIndex>(`lignes/${id}/carreaux.json`);
@@ -40,12 +42,19 @@ for (const id of lines) {
     }
   });
 
+  test(`${id}: a village of ours stands at a halt that no other line has, each at its own, or alone at the end`, () => {
+    const at = listed<Decor>(id, 'decor.json').map(({ halt }) => halt);
+    assert.equal(new Set(at).size, at.length);
+    for (const halt of at) if (halt) assert.deepEqual(lines.filter(one => listed<Village>(one, 'villages.json').some(village => village.id === halt)), [id], halt);
+  });
+
   if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned beside the village of ours, or to the nearest lavender`, () => {
     const last = line.points.at(-1)!, { start } = plateau;
     assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
     assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
-    if (existsSync(join(DATA, 'lignes', id, 'decor.json'))) {
-      const { x, y } = read<Decor>(`lignes/${id}/decor.json`), seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
+    const arrival = listed<Decor>(id, 'decor.json').find(({ halt }) => !halt);
+    if (arrival) {
+      const { x, y } = arrival, seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
       return assert.ok(Math.abs(((start.heading + 7 - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not 7 degrees to the left of ${seen}`); // BESIDE of fabrique/make.py
     }
     type Ring = [number, number][];
