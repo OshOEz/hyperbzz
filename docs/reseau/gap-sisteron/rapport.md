@@ -1,8 +1,11 @@
 # Rapport de `gap-sisteron`
 
-La route est faite : tracé, ligne, 204 carreaux, 30 carrés lointains, documents. Le contrôle du tracé ne reproche rien et aucune vue ne dépasse le
-budget du moteur. **Un défaut se voit dans le jeu, sur la Durance et sur le Sasse : des arbres au milieu de l'eau.** Il vient de la façon de dessiner
-les lits de graviers, pas du tracé : voir « Ce qui se voit dans le jeu ».
+**La route n'est pas prête : `node outils/check.mjs` est rouge.** Un seul test échoue, mais c'est une faute du tracé : 57 de ses 459 points
+tournent de plus de 30 degrés (voir « La faute à corriger »). Le reste est fait : ligne, 204 carreaux, 30 carrés lointains, documents ; `make.py trace` ne
+reproche rien, car il ne mesure pas les virages, et aucune vue ne dépasse le budget du moteur.
+
+Un second défaut se voit dans le jeu, sur la Durance et sur le Sasse : des arbres au milieu de l'eau. Il vient de la façon de dessiner les lits de
+graviers, pas du tracé : voir « Ce qui se voit dans le jeu ».
 
 L'idée : quitter la Durance et son autoroute par une porte dérobée, passer derrière la montagne, descendre la vallée du Grand Vallon puis
 du Sasse, et ne retrouver la Durance que pour l'entrée de Sisteron.
@@ -19,6 +22,24 @@ du Sasse, et ne retrouver la Durance que pour l'entrée de Sisteron.
 | Plus long passage sans lieu | 13,2 km, du parc Galleron au château de Tallard | 30 km |
 
 La route couvre un seul tronçon de `reseau.json`, Gap → Sisteron (route 25, « Le Gapençais ») : du km 0 au km 62,2.
+
+## La faute à corriger
+
+Le test « the trace never turns by more than 30 degrees » (`commun/line.test.ts`) refuse la route. Le tracé suit de près les méandres avec un point tous
+les 135 m environ : les coudes y sont des angles vifs. Les trois lignes déjà publiées n'ont aucun virage au-dessus de 30 degrés.
+
+| Où | Virages de plus de 30 degrés | Le pire |
+|---|---|---|
+| La Luye, km 0 à 11,4 | 21 | **88 degrés au km 2,5** ; 69 au km 5,1 ; 67 au km 6,1 ; 58 au km 3,9 |
+| La Durance et Tallard, km 11,4 à 28,1 | 11 | 45 degrés aux km 13,1 et 24 |
+| Melve et le Grand Vallon, km 28,1 à 42 | 2 | 66 degrés au km 37,4, en entrant dans la vallée |
+| Le Sasse et Valernes, km 42 à 54,7 | 15 | 64 degrés aux km 46 et 51,3 ; 59 au km 52,5 |
+| La Durance, km 54,7 à 62,2 | 8 | 50 degrés au km 55 |
+
+**Le tracé n'a pas été redessiné** : la consigne était de s'arrêter devant une vraie faute et de la dire. Une correction a été essayée à part, sans rien
+modifier : couper deux fois chaque coin au quart. Le plus fort virage tombe à 27,1 degrés, la ligne passe à 19,7 m au plus des anciens points, et perd
+environ 550 m (0,9 %). La route reste donc la même. Il faudra alors relancer `make.py trace` et la ligne, puis les carreaux (presque tous gardés, un ou
+deux peuvent changer), le budget et les images, et revoir les kilomètres. Les chiffres de ce rapport sont ceux du tracé actuel.
 
 ## Le profil du vol
 
@@ -101,6 +122,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## Ce qui n'est pas vérifié
 
+- La correction des virages n'est qu'un calcul : elle n'est passée ni par `make.py trace`, ni par la fabrique, ni par les tests.
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les dix images, seuls les chiffres ont été contrôlés.
 - La cathédrale de Gap n'est pas dans l'image du départ (km 0) ; je n'ai pas cherché d'où elle se voit. Les autres lieux, sauf Tallard, le
   lac de Curbans, Saignon, Valernes et la citadelle, n'ont été vus que sur la carte.
@@ -112,7 +134,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - `referentiel/SOURCES.md` : le paragraphe `gap-sisteron/`, depuis `referentiel/lignes/gap-sisteron/sources.md` ; les totaux de `carreaux/` et `lointain/`
   (+ 204 et + 30).
-- `referentiel/reseau.json` : Gap → Sisteron, à passer à l'état fait ; 62,2 km tracés pour 44,0 inscrits.
-- `docs/passation.md` : la route est faite, et le défaut des surfaces d'eau intermittentes.
+- `referentiel/reseau.json` : Gap → Sisteron, à passer à l'état fait une fois les virages corrigés ; 62,2 km tracés pour 44,0 inscrits.
+- `docs/passation.md` : l'état de la route, et le défaut des surfaces d'eau intermittentes.
 - Les traductions : les noms des lieux, si le jeu les affiche.
 - `sisteron-valensole`, en cours, demande 8 carreaux en commun avec cette route, autour de Sisteron. La seconde à fusionner doit garder ceux de la première.
