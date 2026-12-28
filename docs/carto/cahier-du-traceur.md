@@ -1,5 +1,8 @@
 # Cahier du traceur — réseau des abeilles
 
+« L'agent principal » est celui qui fusionne les PR, sur l'autre machine : on lui parle par le rapport, donc par la PR. **N'attends pas sa réponse** :
+prends la solution la plus sûre qui tient les règles, écris « choix de l'agent », continue.
+
 Règles permanentes pour tracer et fabriquer UNE route du réseau. Elles valent pour chaque route,
 la première comme la quarantième. Dans ce document, `<kit>` est la racine du clone de `reprise-carto`, et « ton arbre » est
 `<kit>/arbres/<id>`, sur la branche `feat/reseau-<id>`. Toutes tes commandes partent de ton arbre. Décidées par l'agent principal (game design), validées par OshOEz
@@ -16,7 +19,9 @@ monuments ».
   sens, pas le centre géométrique de la commune. Paris : le point zéro des routes de France, sur le
   parvis de Notre-Dame (posé dans l'axe de la nef, à 60 m des tours : il ne bouge plus). Lyon : le premier point de la ligne
   `lyon-valensole` (ne pas le bouger). Vienne, Avignon et Manosque sont au milieu de cette ligne : leur nœud est l'un des points de son
-  `trace.json`, recopié tel quel (Vienne et Manosque y portent leur nom ; pour Avignon, le point le plus proche du palais des Papes).
+  `trace.json`, recopié tel quel (Vienne et Manosque y portent leur nom ; pour Avignon, voir plus bas).
+  **Avignon est un raccord** : la ligne jouée passe à 11 km à l'est de la ville. Le nœud `avignon` est donc son point le plus proche du palais des
+  Papes, en pleine campagne ; la route qui y mène passe d'abord par le palais et le pont, en étape nommée, puis rejoint ce point (choix de l'agent).
 - Une vallée se déclare par son cours d'eau. La BD TOPO n'a pas de ligne pour les crêtes ni pour les côtes : à la
   première route qui en a besoin, dis-le dans ton rapport avec ce que l'IGN offre, l'agent principal tranchera.
   Pour une côte, l'outil accepte la couche `limite_terre_mer` (nature `coast`), en morceaux sans nom : aucune route ne l'a encore essayée.
@@ -143,6 +148,8 @@ traductions, ni `docs/passation.md` (malgré `AGENTS.md`), ni le code.
 
 ## 6. Comment travailler
 
+Chaque commande que tu lances repart d'un terminal neuf : redéfinis `TMPDIR` et les raccourcis (`D`, `jpg`) dans la même commande que ce qui s'en sert.
+
 ### Dessiner
 
 `<kit>/docs/carto/outils/dessin.py` (son en-tête dit tout) lit les données de l'IGN par `fabrique/ign.py` :
@@ -157,7 +164,7 @@ python3 <kit>/docs/carto/outils/dessin.py carte <id> 0 25          # le tracé s
 1. Choisis l'idée, les fils et les lieux ; retrouve-les par `autour` (longitude d'abord, 10 km au plus à la fois ; les coordonnées des villes sont dans
    `referentiel/reseau.json`). Le nom officiel d'une rivière est celui de l'IGN.
 2. Écris le tracé dans un petit programme à toi, `fabrique/bruts/tmp/trace.py` : une suite de points et de rivières, que `write()` adoucit et range
-   dans `trace.json`. Les deux bouts sont ceux de `noeuds.json`, au chiffre près.
+   dans `trace.json` (exemple en tête de `dessin.py`). Lance-le par `PYTHONPATH=<kit>/docs/carto/outils python3 fabrique/bruts/tmp/trace.py`. Les deux bouts sont ceux de `noeuds.json`, au chiffre près.
 3. Écris `fils.json` (format en tête de `fabrique/route.py`, exemple dans `paris-sens`) : `threads`, `landmarks`, `towns`.
 4. `python3 fabrique/make.py trace <id>` : corrige jusqu'à ce qu'il ne reproche plus rien.
 5. Regarde tout le tracé, par morceaux de 25 km. S'il a l'air d'une règle posée sur la carte, recommence.
@@ -165,16 +172,16 @@ python3 <kit>/docs/carto/outils/dessin.py carte <id> 0 25          # le tracé s
 ### Fabriquer
 
 La fabrication est longue : environ 45 s par km pour les carreaux, 12 à 20 s par km pour la ligne. Elle attend surtout l'IGN, exprès. Lance-la en
-arrière-plan ; une commande coupée se relance telle quelle, les carreaux finis sont gardés :
+arrière-plan, l'une après l'autre ; une commande coupée se relance telle quelle, les carreaux finis sont gardés :
 
 ```sh
-P=fabrique/bruts/tmp
-for t in 1 2 3 4 5; do python3 -u fabrique/make.py ligne <id> --controle > $P/ligne.log 2>&1 && break; sleep 60; done; tail -4 $P/ligne.log
-for t in 1 2 3 4 5; do python3 -u fabrique/make.py carreaux <id> >> $P/carreaux.log 2>&1 && break; sleep 60; done; tail -6 $P/carreaux.log
+sh <kit>/docs/carto/outils/fabriquer.sh <id> ligne --controle    # journal : fabrique/bruts/tmp/ligne.log
+sh <kit>/docs/carto/outils/fabriquer.sh <id> carreaux            # journal : fabrique/bruts/tmp/carreaux.log
 ```
 
 - Regarde l'image de contrôle entre les deux : un pic du vol est souvent une grue ou une antenne vue par le LiDAR. Déplace alors le tracé.
-- Une « HTTP Error 502 » est une panne passagère du service : relance. Une « 429 » : attends dix minutes et dis-le au chef.
+- Une « HTTP Error 502 » est une panne passagère du service : `fabriquer.sh` relance seul, cinq fois. Tout autre échec l'arrête : lis la fin de son
+  journal. Une « 429 » : attends dix minutes, relance, et écris-le dans ton rapport.
 - `relief: no data` : un trou du relief de l'IGN (ou la mer). Déplace le tracé, ou arrête-toi et dis-le.
 - LiDAR HD vide : la fabrique le comble seule par le MNS corrélé et l'annonce. Recopie ces kilomètres dans `sources.md`.
 - Jamais `--refaire` : il écraserait des carreaux déjà dans `dev`.

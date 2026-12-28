@@ -32,7 +32,7 @@ kilomètres sont estimés (la distance droite plus 5 %), un vrai tracé est plus
 
 ## Le Mac mini : tout le reste
 
-47 routes, 4 839,6 km estimés. **L'ordre est un choix de l'agent**, sur trois idées : d'abord ce qui a été demandé et ce qui touche une route faite, pour
+46 routes à faire, 4 620,8 km estimés, plus une qui attend (Bastia → Nice). **L'ordre est un choix de l'agent**, sur trois idées : d'abord ce qui a été demandé et ce qui touche une route faite, pour
 que chaque route finie mène quelque part ; les terrains nouveaux (côte, montagne) dès les premières ; ensuite de proche en proche, vers l'amont.
 
 Deux routes de front peuvent partager un nœud (`CHEF.md`, section 4). Une route qui attend un nœud se saute, puis se reprend dès qu'il est dans `dev`.
@@ -97,7 +97,8 @@ Deux routes de front peuvent partager un nœud (`CHEF.md`, section 4). Une route
 Par la branche `feat/reseau-noeuds`, avant la première route (`CHEF.md`, section 3). Clés, à écrire exactement ainsi :
 
 - **47 nœuds à choisir**, chacun un lieu qui a du sens (parvis, pont, confluent, port) : `agen`, `ajaccio`, `amiens`, `angers`, `annecy`, `bastia`, `bayonne`, `besancon`, `bordeaux`, `bourges`, `brest`, `caen`, `carcassonne`, `clermont`, `dieppe`, `dijon`, `gap`, `grenoble`, `la-rochelle`, `le-havre`, `le-mans`, `lille`, `limoges`, `marseille`, `metz`, `montpellier`, `moulins`, `mulhouse`, `nancy`, `nantes`, `narbonne`, `nice`, `orleans`, `pau`, `perpignan`, `poitiers`, `reims`, `rennes`, `roanne`, `rouen`, `saint-etienne`, `sisteron`, `strasbourg`, `toulon`, `toulouse`, `tours`, `troyes`.
-- **3 points de `lyon-valensole`**, recopiés de son `trace.json` : `vienne`, `avignon`, `manosque`.
+- **3 points de `lyon-valensole`**, recopiés de son `trace.json` : `vienne`, `manosque`, et `avignon`, qui est un raccord à 11 km de la ville
+  (cahier, section 1).
 - Déjà posés : `chartres`, `paris`, `sens`, `lyon`, `valensole`. À l'autre machine : `auxerre`, `chalon`.
 
 Les villes d'étape (Grasse, Castellane, Aix-en-Provence, Brignoles, Chambéry, Nîmes, Béziers) ne sont pas des nœuds : aucune autre route n'y passe.

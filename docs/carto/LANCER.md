@@ -71,7 +71,7 @@ Pour changer l'ordre des routes, modifie `docs/carto/file.md` sur `reprise-carto
 ## 5. Arrêter et reprendre
 
 - **Arrêter proprement** : écris « Arrête proprement la cartographie » dans la session, attends sa ligne « ARRÊT » dans le journal, puis quitte
-  par `/exit`. À distance : ajoute la ligne `ARRÊT` en tête de `docs/carto/file.md` ; il la voit au réveil suivant, dans l'heure.
+  par `/exit` (sans cela, un réveil resté en place ne ferait rien : il voit que l'arrêt est demandé). À distance : ajoute la ligne `ARRÊT` en tête de `docs/carto/file.md` ; il la voit au réveil suivant, dans l'heure.
 - **Arrêter d'un coup** (fenêtre fermée, coupure de courant) : rien n'est perdu, un carreau fini reste sur le disque.
 - **Reprendre** : la commande de l'étape 3, dans le même dossier. Retire d'abord la ligne `ARRÊT` si tu l'as mise.
 - **Si le journal ne bouge plus depuis trois heures**, regarde la session, puis relance la commande de l'étape 3.

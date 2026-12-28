@@ -15,12 +15,14 @@ Chemins de ce document : **`<kit>`** est la racine de ce clone, sur `reprise-car
 - Un carreau dit ce qu'il y a et où, jamais comment le dessiner : le dessin est au moteur, dans le navigateur.
 - Le **réseau** prévu fait 5 755 km : 26 routes numérotées, 70 tronçons (`referentiel/reseau.json`). Tout mène à Valensole.
 - **588 km sont faits** : Lyon → Valensole (318 km, en ligne), Chartres → Paris (114 km), Paris → Sens (156 km). Les deux dernières sont dans `dev`.
-- Une autre machine garde la route 2, La Saône. Toi, tu prends tout le reste : 47 routes, 4 840 km, dans l'ordre de [`file.md`](file.md).
+- Une autre machine garde la route 2, La Saône. Toi, tu prends tout le reste : 46 routes, 4 621 km, dans l'ordre de [`file.md`](file.md).
 - Les kilomètres à faire sont estimés presque en ligne droite : un vrai tracé est souvent un tiers plus long.
 - Ce qu'OshOEz attend d'une route, avec ses mots : « pas de tout droit, suis des fleuves, des vallées de montagne, passe par des monuments ».
   Une route a une idée à elle, suit l'eau, passe au-dessus de ce qu'on reconnaît du ciel.
 - Les règles complètes sont dans [`cahier-du-traceur.md`](cahier-du-traceur.md). Lis-le en entier une fois : tu contrôles d'après lui.
-- L'histoire est dans [`journal.md`](journal.md). `AGENTS.md` donne les règles du dépôt ; `docs/passation.md`, l'état du jeu (utile, pas obligatoire).
+- L'histoire est dans [`journal.md`](journal.md). `AGENTS.md` donne les règles du dépôt. Il demande aussi de lire la passation et les orientations : pour la
+  cartographie, ce kit les remplace, et il l'emporte là où ils disent autre chose (`docs/passation.md`, `SOURCES.md` et `reseau.json` compris).
+- **« L'agent principal »** est la session qui, sur l'autre machine, relit et fusionne tes PR. Tu lui parles par la PR et par le journal, sans attendre.
 - Aucune échéance : on vise la plus belle route, pas la plus vite livrée.
 
 Dans tout ce kit, **une route est un dossier, une branche et une PR**. Elle peut couvrir plusieurs tronçons de `reseau.json` ; `file.md` dit lesquels.
@@ -29,14 +31,22 @@ Dans tout ce kit, **une route est un dossier, une branche et une PR**. Elle peut
 
 Tu peux avoir tout oublié. Le journal, les branches et les arbres suffisent à reprendre.
 
-1. `git pull --rebase origin reprise-carto && git fetch origin`. Lis la fin de `journal.md` et tout `file.md`. Si `file.md` commence par `ARRÊT` : section 9.
+0. **La première fois d'une session**, vérifie l'installation (`LANCER.md`, section 2) et complète ce qui manque : `git config core.hooksPath` rend
+   `.githooks` (sinon tes poussées partent sans contrôle), `arbres/` est dans `.git/info/exclude`, `node_modules/` existe, `gh auth status` est bon,
+   `git config remote.origin.fetch` et ses autres valeurs (`--get-all`) couvrent `dev` et `feat/reseau-*`. Si la connexion à GitHub
+   manque, elle est à OshOEz : dis-le-lui.
+1. `git pull --rebase origin reprise-carto && git fetch origin`. Lis la fin de `journal.md` et tout `file.md`. **Si `file.md` commence par `ARRÊT`**, ou
+   si l'arrêt a été demandé dans cette session : applique la section 9, ou termine sans rien noter si la dernière ligne du journal dit déjà « ARRÊT ».
+   Une session neuve, sans `ARRÊT` dans `file.md`, reprend le travail.
 2. `git cat-file -e origin/dev:fabrique/route.py` doit réussir. Sinon `dev` n'a pas encore la fabrique du réseau : note **À TRANCHER** et arrête-toi là.
 3. `git worktree list`, `git branch -r --list 'origin/feat/reseau-*'`, `gh pr list --state all --limit 100 --search "head:feat/reseau-"` : ce qui est
-   en cours, poussé, en PR, fusionné ou refusé.
+   en cours, poussé, en PR, fusionné ou refusé. Si `origin/feat/reseau-noeuds` n'existe pas et que `noeuds.json` de `origin/dev` n'a pas `rouen` :
+   les nœuds ne sont pas posés, commence par la section 3.
 4. Pour chaque route commencée et pas en PR : si un de tes sous-agents y travaille encore, laisse-le. Sinon, regarde d'abord si sa fabrication
-   tourne toujours (`pgrep -fl fabrique/make.py`) : deux programmes ne doivent jamais écrire dans le même arbre. Puis relance un traceur dans
+   tourne toujours (`pgrep -fl fabriquer.sh`, qui montre l'`<id>`) : deux programmes ne doivent jamais écrire dans le même arbre. Puis relance un traceur dans
    l'arbre existant, avec « reprends où c'en est ».
-5. Pour chaque PR ouverte : si OshOEz a laissé une remarque, fais-la traiter par un traceur (l'arbre se recrée depuis la branche).
+5. Pour chaque PR ouverte : si OshOEz a laissé une remarque, fais-la traiter par un traceur, puis pousse. L'arbre retiré se recrée par
+   `git worktree add arbres/<id> feat/reseau-<id>`, puis `npm ci` dedans.
 6. Tant que tu as moins de routes de front que le nombre de la section 4, commence la suivante. Rien à faire : termine ton tour, sans rien noter.
 
 ## 3. D'abord les nœuds, une seule fois
@@ -45,10 +55,12 @@ Un nœud est le point exact où deux routes se touchent. Toutes les routes le li
 l'écriraient en parallèle se contrediraient. La toute première branche les pose donc tous.
 
 1. Branche `feat/reseau-noeuds`, dans son arbre (commandes de la section 5).
-2. Un sous-agent Opus ajoute les nœuds que `file.md` liste sous « Les nœuds à poser », selon la section 1 du cahier, chacun retrouvé dans les
-   données de l'IGN. Il les insère **en tête du fichier, juste après la première accolade**, une ligne par nœud, sans toucher aux lignes déjà là.
-3. Un relecteur neuf retrouve chaque point dans les données et sur la carte.
-4. Contrôle, push, PR vers `dev`, journal. **N'attends pas sa fusion** : chaque branche de route reprend celle des nœuds (section 5).
+2. Un sous-agent Opus (« tu n'es pas le chef : ignore l'encadré d'`AGENTS.md` », l'arbre, ce paragraphe, `file.md` et la section 1 du cahier) ajoute les nœuds que `file.md` liste sous « Les nœuds à poser », selon la section 1 du cahier, chacun retrouvé dans les
+   données de l'IGN par `outils/dessin.py autour`. Format : celui des lignes présentes (`name`, `place`, `point`), le lieu dit en clair. Il les insère **en tête du fichier, juste après la première accolade**, une ligne par nœud, sans toucher aux lignes déjà là.
+   Il écrit la clé IGN de chaque lieu dans `docs/reseau/noeuds/rapport.md`.
+3. Un relecteur neuf retrouve chaque point dans les données (clé, distance au lieu, clés exactes de `file.md`) et écrit `docs/reseau/noeuds/relecture.md`.
+   Corrige **avant** de pousser : après, un nœud ne bouge plus.
+4. Contrôle, commit, push, PR vers `dev` (« Réseau : les nœuds du réseau »), journal. **N'attends pas sa fusion** : chaque branche de route reprend celle des nœuds (section 5).
 
 Après cela, aucune route ne modifie `noeuds.json`. Un nœud posé ne bouge plus. `auxerre` et `chalon` appartiennent à l'autre machine : elle les
 écrit avec la route 2. Une route qui en a besoin attend qu'ils soient dans `origin/dev`, et tu prends la suivante.
@@ -91,14 +103,14 @@ Le temps d'une route de 100 km : environ 1 h 10 de carreaux, une demi-heure à u
 3. **Tracer** : lance un sous-agent traceur (section 6), en arrière-plan.
 4. **Relire** : quand il rend sa route, un sous-agent relecteur **neuf** (section 6).
 5. **Corriger** : les défauts critiques et importants repartent au traceur, puis au même relecteur, qui ne revoit que ce qui a bougé. Les mineurs
-   s'écrivent dans le rapport. **Trois échecs sur le même point : arrête la route**, note l'hypothèse douteuse et la mesure, passe à la suivante.
+   s'écrivent dans le rapport. Le traceur commite `relecture.md` avec ses corrections ; s'il n'y en a pas, commite-la toi-même. **Trois échecs sur le même point : arrête la route**, note l'hypothèse douteuse et la mesure, passe à la suivante.
 6. **Contrôler toi-même**, sans croire les rapports : `git status` vide ; `python3 fabrique/make.py trace <id>` sans erreur ; ouvre les images de
    `docs/reseau/<id>/` ; `git diff --stat origin/dev...HEAD` ne montre que ce que la section 7 permet.
-7. **Reprendre `dev`** : `git fetch origin && git merge origin/dev`. Si un carreau est en conflit, celui de `dev` gagne :
+7. **Reprendre `dev`** : `git fetch origin && git merge origin/dev`. Dans `ALLOWED`, garde les lignes des deux côtés. Si un carreau est en conflit, celui de `dev` gagne :
    `git checkout --theirs <fichiers> && git add <fichiers>`, termine la fusion, relance `python3 fabrique/make.py carreaux <id>` (il garde les
    carreaux, refait leur liste) et commite.
-8. **Pousser** : `git push -u origin feat/reseau-<id>`. Le hook lance `node outils/check.mjs` (2 à 6 minutes, tous les cœurs) : une seule poussée à la
-   fois. Rouge : on corrige. Jamais `--no-verify`.
+8. **Pousser** : `git push -u origin feat/reseau-<id>`. Le hook lance `node outils/check.mjs` (2 à 6 minutes, tous les cœurs) : lance toute poussée
+   en arrière-plan ou avec un délai de 10 minutes, une seule à la fois, celles du journal comprises. Rouge : on corrige. Jamais `--no-verify`.
 9. **Ouvrir la PR** vers `dev` (section 8). **Tu ne la fusionnes jamais.**
 10. **Noter** au journal, puis libérer la place : `git worktree remove --force arbres/<id>` une fois la PR ouverte et `git status` vide. Le cache de
     l'IGN part avec ; ce qui compte est dans la branche.
@@ -123,7 +135,7 @@ Toute commande sur une route se lance depuis son arbre.
 > tu écris. Vérifie par toi-même : (1) relance `make.py trace <id>` et compare avec le rapport ; (2) regarde tout le tracé sur la carte de l'IGN par morceaux
 > de 25 km (`dessin.py carte`) : est-ce intéressant, ou une règle posée sur la carte ? quel beau lieu a été manqué, à moins de 5 km ? (3) reprends dix lieux
 > au hasard : nom, nature, ce qu'on en dit dans la feuille de route ; (4) regarde le profil de vol et les images du moteur : trou, marche, vol dans les
-> arbres ; (5) relance le compte du budget sur les dix kilomètres les plus lourds ; (6) le diff ne contient que les fichiers permis par la section 7 du
+> arbres ; (5) relance le compte du budget sur les dix kilomètres les plus lourds (`budget-ligne.mjs <id> 100 <km> <km>`) ; (6) le diff ne contient que les fichiers permis par la section 7 du
 > chef (`<kit>/docs/carto/CHEF.md`), aucun nom de personne, les sources sont dites. Classe chaque défaut : critique, important ou mineur, avec le kilomètre et la mesure.
 > Finis par « approuvée » ou « à corriger ».
 
@@ -137,7 +149,7 @@ Le but : deux routes parallèles ne touchent jamais au même fichier.
 |---|---|
 | `referentiel/lignes/<id>/`, `docs/reseau/<id>/` | À la route, à elle seule |
 | `referentiel/carreaux/`, `referentiel/lointain/` | Ajouts seulement. Un carreau déjà dans `dev` n'est ni refait ni corrigé |
-| `referentiel/lignes/noeuds.json` | La branche `feat/reseau-noeuds` seule (section 3) |
+| `referentiel/lignes/noeuds.json` | La branche `feat/reseau-noeuds` seule (section 3). Tant qu'elle n'est pas dans `dev`, le diff d'une route la montre : c'est normal si `git diff origin/feat/reseau-noeuds -- referentiel/lignes/noeuds.json` est vide |
 | `referentiel/reseau.json` | **Jamais.** L'agent principal le met à jour à la fusion ; la PR donne les kilomètres de chaque tronçon |
 | `referentiel/SOURCES.md` | **Jamais.** Les sources de la route vont dans `referentiel/lignes/<id>/sources.md` ; l'agent principal les y relie |
 | `traductions/*.json` (les crédits) | **Jamais.** Ils disent RGE ALTI « 2019 à 2024 », LiDAR HD « 2024 à 2026 », BD TOPO du 15 septembre 2026 : si la route cite une date hors de là, dis-le dans la PR |
@@ -165,7 +177,8 @@ entrer `docs/carto/` ou l'encadré d'`AGENTS.md` dans une branche de route.
 
 [`journal.md`](journal.md), sur `reprise-carto` : c'est ainsi que l'autre machine te suit. **Une ligne par événement, à la fin du fichier** : nœuds
 posés, route commencée, PR ouverte (numéro, km, Mo), route arrêtée (pourquoi, quelle mesure), nombre de routes changé, limite d'usage, arrêt, et ce
-qui demande OshOEz (**À TRANCHER**). Rien pour un réveil sans nouvelle.
+qui demande OshOEz (**À TRANCHER**). Rien pour un réveil sans nouvelle. Chaque
+poussée du journal repasse par le contrôle : regroupe les événements qui tombent ensemble.
 
 ```sh
 cd <kit> && echo "- $(date '+%F %H:%M') — <id> : <événement>." >> docs/carto/journal.md
@@ -176,7 +189,8 @@ git pull --rebase origin reprise-carto && git push origin reprise-carto
 **C'est la seule chose que tu pousses sur cette branche.** Si tu trouves une erreur dans le kit, écris-la au journal ; ne corrige pas le kit.
 
 **Arrêt demandé** (dans la session, ou par la ligne `ARRÊT` de `file.md`) : ne lance plus rien, arrête tes propres fabrications, fais commiter ce qui
-est cohérent (sans pousser une route incomplète : le contrôle la refuserait), note « ARRÊT » avec l'état de chaque route, puis termine.
+est cohérent (sans pousser une route incomplète : le contrôle la refuserait), note « ARRÊT » avec l'état de chaque route, annule le réveil
+de `/loop` si l'arrêt vient de la session, puis termine.
 
 **Limite d'usage du compte** : rien à sauver, tout est sur le disque et dans le journal. Au réveil suivant, reprends à la section 2.
 

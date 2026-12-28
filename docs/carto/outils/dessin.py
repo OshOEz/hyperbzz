@@ -4,7 +4,9 @@
     python3 <kit>/docs/carto/outils/dessin.py lieux dieppe-rouen          landmarks less than 300 m from the drawing, ready for fils.json
     python3 <kit>/docs/carto/outils/dessin.py carte dieppe-rouen 0 25     bruts/carte-dieppe-rouen-0-25.png: the drawing over the IGN map
 
-And for the drawing itself, a file of the tracer, kept in fabrique/bruts/tmp/:
+And for the drawing itself, a file of the tracer, kept in fabrique/bruts/tmp/ and run by
+
+    PYTHONPATH=<kit>/docs/carto/outils python3 fabrique/bruts/tmp/trace.py
 
     from dessin import river, write
     write("dieppe-rouen", [(1.0784, 49.9232, "Dieppe"), river("COURDEAU…"), (1.2, 49.75), …, (1.0995, 49.4402, "Rouen")])
