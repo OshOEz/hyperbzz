@@ -82,7 +82,10 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 ### 2. Choisir le lieu
 
-- Halte d'une ligne : la place est dans `sites.json`. Arrivée : cherche un sol à moins de 1,5 m de dénivelé, sans culture en rangs, arbre ni bâtiment du référentiel.
+- **Cherche d'abord un vrai lieu qui ressemble à la photo** : fleuve, falaise, montagne, plateau, port. Le village peut bouger pour cela, halte comprise, dans sa région et le long de sa ligne (OshOEz,
+  2026-12-28). Liste ce que la photo exige (eau d'un côté, relief derrière, vue dégagée), note trois lieux au moins contre cette liste, garde le meilleur.
+- **Modèle ensuite le terrain** pour ce qui manque encore. Un lieu qui a déjà le fleuve coûte moins qu'un fleuve inventé.
+- Une halte déplacée emporte tout ce qui en dépend : `villages.json`, `sites.json`, arrêts, énergie, serveur, abeilles déjà en route. Cherche tous les lecteurs avant.
 - Mesure sur les vrais carreaux avec les fonctions du moteur : ce qu'il faut changer autour du village pour retrouver la photo (relief, eau, champs, arbres, maisons voisines), jusqu'à l'horizon.
   Le cercle de 17 m et les 45 m d'habillage sont des repères de budget : la photo les dépasse si elle en a besoin.
 - La façade principale regarde d'où elle arrive.
