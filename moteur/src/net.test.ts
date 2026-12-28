@@ -175,20 +175,31 @@ test('an answer that left before the birth or the opening closes nothing, and sh
 test('a state measured on another line is never shown', async () => {
   const { net, asked, tick, last, opens } = setup(), moved = { ...flying, lineVersion: 2 };
   await opens(flying);
-  net.ride(1);
+  net.ride(new Map([['lyon', 1]]));
   assert.deepEqual([net.state, net.outdated], [flying, null]);
   await tick(MINUTE); await last().answer(ok(moved));
-  assert.deepEqual([net.state, net.outdated], [flying, 2]);
-  net.ride(2); // the page has the new line now, and what it held was measured on the old one
-  assert.deepEqual([net.state, net.outdated], [null, 1]);
+  assert.deepEqual([net.state, net.outdated], [flying, { town: 'lyon', version: 2 }]);
+  net.ride(new Map([['lyon', 2]])); // the page has the new line now, and what it held was measured on the old one
+  assert.deepEqual([net.state, net.outdated], [null, { town: 'lyon', version: 1 }]);
   net.look(); await asked.findLast(({ route }) => route === 'GET bees/1')!.answer(ok(moved));
   assert.deepEqual([net.state, net.outdated], [moved, null]);
 });
+test('from one bee to another each journey has its own version, and only a real change of it counts', async () => {
+  const { net, last, opens } = setup(), hers = { ...flying, sister: 2, town: 'saint-etienne', lineVersion: 3 };
+  await opens(flying, [bee(1, 'flying'), { ...bee(2, 'flying'), town: 'saint-etienne' }]);
+  net.ride(new Map([['lyon', 1], ['saint-etienne', 3]]));
+  net.watch(2); await last().answer(ok(hers));
+  assert.deepEqual([net.state, net.outdated], [hers, null]);
+  net.watch(2); await last().answer(ok({ ...hers, lineVersion: 4 }));
+  assert.deepEqual([net.state, net.outdated], [null, { town: 'saint-etienne', version: 4 }]);
+  net.watch(1); await last().answer(ok(flying));
+  assert.deepEqual([net.state, net.outdated], [flying, null]);
+});
 test('a cookie lost while the line changes: no hive, and nothing about the line keeps the birth closed', async () => {
   const { net, tick, last, opens } = setup();
-  await opens(flying); net.ride(1);
+  await opens(flying); net.ride(new Map([['lyon', 1]]));
   await tick(MINUTE); await last().answer(ok({ ...flying, lineVersion: 2 }));
-  assert.equal(net.outdated, 2);
+  assert.deepEqual(net.outdated, { town: 'lyon', version: 2 });
   await tick(MINUTE); await last().answer(NOBODY);
   assert.deepEqual([net.hive, net.state, net.outdated], ['none', null, null]);
 });

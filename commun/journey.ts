@@ -1,5 +1,5 @@
 // The way of a bee, from her town to Valensole: lines joined end to end, seen as one. Pure: the server and the page run the same code.
-import { communeAt, pointAt, type Line, type LinePoint, type Place, type Spot, type Village } from './line.ts';
+import { communeAt, partsOf, pointAt, type Line, type LinePoint, type Place, type Spot, type Village } from './line.ts';
 
 /** A line with all that is told along it. */
 export type Ground = { line: Line; places: Place[]; spots: Spot[]; villages: Village[] };
@@ -34,7 +34,7 @@ function join(before: Ground, { line, places, spots, villages, from }: Part): Gr
   const under = communeAt(places, from), told = under.name === communeAt(before.places, node).name; // the one she is over at the node: the first line may have opened it
   const lastSpot = before.spots.at(-1)?.s ?? -Infinity;
   return {
-    line: { id, version: line.version, length: at(line.length), points: points.map(p => (p.s > a.s && p.s < b.s ? { ...p, heading: pointAt({ ...line, points: [a, b] }, p.s).heading } : p)) },
+    line: { id, version: line.version, length: at(line.length), parts: [...partsOf(before.line), { id: line.id, s: node, from }], points: points.map(p => (p.s > a.s && p.s < b.s ? { ...p, heading: pointAt({ ...line, points: [a, b] }, p.s).heading } : p)) },
     places: [...before.places, ...(told ? [] : [{ ...under, s: node, at: Math.max(node, at(under.at)) }]), ...places.filter(p => p.s >= from && p !== under).map(p => ({ ...p, s: at(p.s), at: at(p.at) }))],
     spots: [...before.spots, ...spots.filter(p => p.s >= from).map(p => ({ ...p, s: at(p.s) })).filter(p => p.s - lastSpot >= APART)],
     villages: [...before.villages.filter(v => v.s < node), ...villages.filter(v => v.s >= from).map(v => ({ ...v, s: at(v.s) }))], // the end of a line has no inn: here she flies on

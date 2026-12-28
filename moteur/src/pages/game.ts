@@ -2,8 +2,7 @@
 import type { Glimmer, State } from '../../../commun/api.ts';
 import { canTouch, passesAt } from '../../../commun/draws.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
-import type { Sites } from '../../../commun/kinds.ts';
-import type { Line, Place, Village } from '../../../commun/line.ts';
+import type { Journey, Route } from '../../../commun/journey.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { MINUTE, sunTimes } from '../../../commun/sun.ts';
 import type { Town } from '../../../commun/towns.ts';
@@ -12,6 +11,7 @@ import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import { createStage, stationOf } from '../acts/stage.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
+import { ROUTES, createJourneys } from '../journeys.ts';
 import { takeKey } from '../key.ts';
 import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
@@ -42,46 +42,50 @@ import { createTalk } from '../ui/talk.ts';
 import { createTrunk } from '../ui/trunk.ts';
 
 const CATCH = 1000; // milliseconds that the object takes to reach her (scene/find.ts), and a little more
-const LINE = 'lignes/lyon-valensole';
+/** Every journey ends at Valensole, on this line: it alone has the plateau, and the relief of the map. */
+const LAST = 'lignes/lyon-valensole';
+export const PLATEAU = `${LAST}/plateau.json`;
+const RETRY = 5000; // milliseconds before a journey that did not come is asked for again
 /** What the page shows for each thing to do: style.css reads it on the body. */
 const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', sheet: 'waiting', out: 'arrived', sister: 'arrived' };
 
 /** `key`: of the passport whose link opened the page. */
-export async function openGame(texts: Texts, arrived: Arrived, key: string | null): Promise<{ line: Line; director: Director & { view(): View } }> {
+export async function openGame(texts: Texts, arrived: Arrived, key: string | null): Promise<{ road: Journey; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
-  await net.refresh(); // it says which version of the line to load
+  await net.refresh(); // it says which bee to show, and so which journey to load
   if (!net.offline) arrived('state'); // a newcomer has no hive, and that is an answer
   const told = async <T>(step: Step, what: Promise<T>) => { const found = await what; arrived(step); return found; };
-  const [line, [places, villages, sites], plateau] = await Promise.all([told('line', readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined)), told('places', Promise.all([readData<Place[]>(`${LINE}/lieux.json`), readData<Village[]>(`${LINE}/villages.json`), readData<Sites>(`${LINE}/sites.json`)])), told('plateau', readData<Plateau>(`${LINE}/plateau.json`))]);
-  net.ride(line.version);
+  const journeys = createJourneys(readData), { sites } = journeys, hers = net.state?.town ?? '', [first] = ROUTES.keys(); // a newcomer sees the first one behind the birth
+  const [road, plateau] = await Promise.all([told('places', told('line', journeys.load(ROUTES.has(hers) ? hers : first))).then(journey => ({ ...journey })), told('plateau', readData<Plateau>(PLATEAU))]); // `road`: the journey in the picture. What reads it follows it, see `follow`
+  net.ride(new Map([...ROUTES.values()].map(({ id, version }) => [id, version])));
   document.addEventListener('visibilitychange', net.look);
   addEventListener('online', net.look);
   const presence = createPresence(net.presence);
   for (const gesture of ['pointerdown', 'keydown']) addEventListener(gesture, presence.gesture, { capture: true, passive: true });
 
-  const { lon, lat } = line.points[0], hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
+  const hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
 
-  const replay = createReplay(texts, line, villages, sites), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
+  const replay = createReplay(texts, road, sites), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
   const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
     const flight = net.state?.flight, answer = answered(found, stage, flight);
-    if (typeof found !== 'string') writeSheet(texts, lang, line.length, body, found, show); else sorry(body, answer.wrong!);
+    if (typeof found !== 'string') writeSheet(texts, lang, road.line.length, body, found, show); else sorry(body, answer.wrong!);
     if (answer.read) read.add(flight!.wokenAt); // from the logbook too. A stage that has no sheet must not keep her from the choice
   });
   const openLogbook = () => journal.load(net.log(), (body, lines) => {
     if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
   });
-  const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
+  const deck = createDeck(texts, lang, road), trunk = createTrunk(texts, lang, net);
   const credits = createCredits(texts), openProfile = createProfile(texts, lang, net, towns as Town[], credits);
-  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, openProfile), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
+  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, openProfile), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], () => readData<Outline>('france.json'), code => fail(code)), talk = createTalk(texts, lang, net), scenes = createScenes(texts, lang, net);
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }
     adder(body)('h2', say('passport.title')); writePassport(texts, body, { ...net.player, secret });
   }));
-  const arrival = createArrival(texts, lang, line, () => send(sendSister)), free = createFree(texts, plateau), stage = createStage(texts, sites);
-  const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
+  const arrival = createArrival(texts, lang, road, () => send(sendSister)), free = createFree(texts, plateau), stage = createStage(texts, road, sites);
+  const map = createMap(texts, lang, road, { relief: () => readData(`${LAST}/relief.json`), log: net.log }, village => send(async () => {
     const { sister } = net, before = now(), granted = before && stage.leaving(before), wrong = departed(await net.depart({ village }), net.state, village, sister);
     if (net.sister !== sister) { net.readPlayer(); return wrong; } // the player looks at another bee: her portrait alone says that she has left
     if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
@@ -103,7 +107,9 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   };
   let kept: Moment | null = null; // the last picture of the present: without it, the page would show the start of the line meanwhile
   const fade = Object.assign(document.createElement('div'), { id: 'fade' });
-  const passing = createPass(net, fail), portraits = createPortraits(texts, passing.pass);
+  const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister));
+  /** Her journey is asked for at once: it comes while the picture fades. */
+  const passTo = (sister: number) => { const bee = net.player?.bees.find(bee => bee.sister === sister); if (bee) journeys.known(bee.town); passing.pass(sister); };
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
   const goOut = () => send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); return wrong; });
@@ -114,7 +120,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     else if (action === 'vision' || action === 'glimmer') buttons.toggle();
     else if (action === 'sheet') openStage(net.state!.flight.stage);
     else if (action === 'talk') talk.open();
-    else if (action === 'other') passing.pass(otherWaiting(net.player!, net.sister)!.sister);
+    else if (action === 'other') passTo(otherWaiting(net.player!, net.sister)!.sister);
   });
   const news = createNews();
   deck.band.after(news.line, map.button, moment.bar);
@@ -144,19 +150,36 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     if (at && shown) Object.assign(lure.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.size}px`, height: `${at.size}px` });
   }
 
-  /** The last answer of the server, as it stands now. */
-  const now = () => net.state && stateAt(net.state, net.receivedAt, Date.now(), line, net.offline);
+  let landscape: GameScene | null = null, bound: string | null = null; // the scene of the last picture; the town whose journey is on its way to it
+  /** The picture can show the bee: it has her journey. Not so when an engine that opened again meanwhile still draws the one before. */
+  const isThere = () => net.state?.town === road.id && (!landscape || landscape.line === road.line);
+  /** Brings the journey of a town in the picture, all at once, while the picture before stays. */
+  async function follow(town: string): Promise<void> {
+    if (bound === town || !landscape) return;
+    bound = town;
+    try {
+      const journey = await journeys.load(town), change = await landscape.prepare(journey.line);
+      if (net.state?.town === town) { change(); Object.assign(road, journey); kept = null; } // or the player has gone back to another one meanwhile
+    } catch (error) {
+      console.error(error);
+      if (bound === town) fail('offline');
+      await new Promise(done => setTimeout(done, RETRY));
+    }
+    if (bound === town) bound = null;
+  }
+  /** The last answer of the server, as it stands now. Null too until the picture has her journey. */
+  const now = () => (net.state && isThere() ? stateAt(net.state, net.receivedAt, Date.now(), road.line, net.offline) : null);
 
-  /** The server speaks of another line: the page opens again as soon as that one can be read, and shows nothing of it before. Never over a birth: the number would go. */
-  async function renew(version: number): Promise<void> {
+  /** The server speaks of another version of a journey: the page opens again as soon as that one can be read, and shows nothing of it before. Never over a birth: the number would go. */
+  async function renew({ town, version }: NonNullable<typeof net.outdated>): Promise<void> {
     if (Date.now() - renewed < MINUTE) return;
     renewed = Date.now();
-    try { if ((await readData<Line>(`${LINE}/ligne.json`, String(version))).version === version && !born) location.reload(); } catch { /* it is being published: again in a minute */ }
+    try { if ((await readData<Route[]>('trajets.json')).find(({ id }) => id === town)?.version === version && !born) location.reload(); } catch { /* it is being published: again in a minute */ }
   }
 
   function tell(): void {
     if (trouble && (net.hive === 'none' || net.receivedAt > trouble.at)) trouble = null; // it was about a hive that is gone, or the server has answered since
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code, { name: net.state?.halt?.name ?? '' }) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code, { name: net.state?.halt?.name ?? '' }) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !isThere() && !born ? say('news.loading') : '';
     map.tell(busy ? say('news.wait') : text);
     news.tell(text);
   }
@@ -166,30 +189,33 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   await openKey(key);
 
   return {
-    line,
+    road,
     director: {
       view: () => (replay.on && buttons.view === 'tunnel' ? 'vision' : buttons.view),
-      drawn(scene, seconds) { replay.drawn(scene.pending); stage.drawn(scene.pending); free.drawn(scene, seconds); follows(scene.waitingAt); passing.drawn(); },
+      drawn(scene, seconds) { landscape = scene; replay.drawn(scene.pending); stage.drawn(scene.pending); free.drawn(scene, seconds); follows(scene.waitingAt); passing.drawn(isThere()); },
       next(seconds) {
+        if (net.state && !isThere()) follow(net.state.town);
         const state = now(), localNow = Date.now();
         born = birth.update();
         if (net.outdated !== null && !born) renew(net.outdated);
-        const reading = state && { serverNow: state.now, receivedAt: localNow, flight: state.flight, speed: state.speed, landsAt: state.forecast.landsAt }, s = reading ? liveS(reading, localNow, line) : 0;
+        const reading = state && { serverNow: state.now, receivedAt: localNow, flight: state.flight, speed: state.speed, landsAt: state.forecast.landsAt }, s = reading ? liveS(reading, localNow, road.line) : 0;
         const glimmer = taking?.glimmer ?? (state && near(state, s));
         presence.update(!born && !free.on && state?.flight.phase === 'flying'); // over the plateau, nobody looks at the road of the sister who travels: no object would be seen (choix de l'agent)
         const other = net.player && otherWaiting(net.player, net.sister);
         portraits.show(born ? null : net.player, net.sister);
         action = state && !born ? momentAction(talk.owed ? { ...state, talk: 'waits' } : state, { other: !!other, sheet: state.flight.stage > 0 && !read.has(state.flight.wokenAt), glimmer: !!glimmer }) : null;
         tell();
-        follow(action);
+        closeOld(action);
         const screen = action === 'talk' ? (state!.flight.phase === 'arrived' ? 'arrived' : 'waiting') : SCREENS[action!] ?? 'deck';
         document.body.dataset.game = born ? 'birth' : action ? screen : 'none';
         buttons.plateau(!!state?.plateau && action !== 'out'); // one way out at a time
         if (!action) { replay.stop(); free.leave(); stage.stop(); map.close(); } // the hive it was about is gone
         if (!state || !reading) { // nobody yet: she who will be born, where she will be
           moment.show('', false);
+          if (kept && !born && net.hive === 'open') passing.hide(); // she comes without a touch on her portrait: from the album, or by another screen
           if (passing.step && kept) return kept;
-          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }), station: haltOf(villages[0], sites) };
+          const [{ lon, lat }] = road.line.points;
+          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }), station: haltOf(road.villages[0], sites) };
         }
         const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow);
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
@@ -202,7 +228,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         moment.show(label ?? (!action || (['vision', 'glimmer', 'other'].includes(action) && buttons.view !== 'tunnel') ? '' : action === 'depart' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'other' ? { name: nameOf(other!.town, other!.nth) } : {})), busy, action === 'talk');
         const past = replay.next(seconds), act = stage.next(state, s, !past && !born && !document.querySelector('dialog[open]'), seconds), cuts = past ? [] : [replay.back(), free.back(), stage.back()]; // each one says it once
         const drawn: Moment = past ?? {
-          s, t: state.now, weather, speed, air, rest: restOf(state), station: flight.phase === 'resting' ? stationOf(state, sites) : undefined, ...act, cut: act?.cut || cuts.includes(true) || passing.step === 'asked',
+          s, t: state.now, weather, speed, air, rest: restOf(state), station: flight.phase === 'resting' ? stationOf(state, sites, road.line) : undefined, ...act, cut: act?.cut || cuts.includes(true) || passing.step === 'asked' || !kept, // `kept`: null too when the journey has just changed
           waiting: glimmer && !act ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next

@@ -53,7 +53,7 @@ test('the comb of the deck holds what its figure says', () => {
   const part = (selector: string) => { if (!parts.has(selector)) parts.set(selector, Object.assign(create('i'), { getAttribute: () => null })); return parts.get(selector)!; }; // the fake page does not read `innerHTML`
   page.createElement = tag => { const node = create(tag); if (tag === 'header') node.querySelector = () => null; if (tag === 'section') node.querySelector = part; if (/header|section/.test(tag)) node.querySelectorAll = selector => (selector === '.value' ? [] : ['N', 'E', 'S', 'W'].map(part)); return node; };
   try {
-    createDeck(fr, 'fr', line, places as Place[]).show({ ...reading, flight: { ...flight, energy: 64 } }, { weather: CALM, halt: null }, receivedAt);
+    createDeck(fr, 'fr', { line, places: places as Place[] }).show({ ...reading, flight: { ...flight, energy: 64 } }, { weather: CALM, halt: null }, receivedAt);
     assert.deepEqual([part('.energy-now').textContent, part('.energy').all('svg')[0].innerHTML.split('class="honey"').length - 1], ['64\u00a0', 7]);
   } finally { page.createElement = create; }
 });

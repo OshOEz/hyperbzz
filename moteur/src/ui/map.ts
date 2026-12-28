@@ -33,10 +33,11 @@ export const svg = <K extends keyof SVGElementTagNameMap>(tag: K, parent: Elemen
 
 /**
  * Returns the button that holds the small map. `show`: at each picture where the landscape is seen or the big map is `on`, and at no other: nothing is drawn or read before.
- * `open`: the big one, at the next picture. `leave`: to the halt that was chosen. `tell`: what the page has to say, which the big map would hide.
+ * `road`: read at each picture, another bee flies another one. `open`: the big one, at the next picture. `leave`: to the halt that was chosen. `tell`: what the page has to say, which the big map would hide.
  */
-export function createMap(texts: Texts, lang: Language, line: Line, places: Place[], sources: Sources, leave: (village: string) => void): { button: HTMLButtonElement; readonly on: boolean; open(): void; show(reading: Reading, ahead: Ahead, localNow: number, offer: Offer | null): void; tell(text: string): void; close(): void } {
-  const chart = prepare(line, places), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+export function createMap(texts: Texts, lang: Language, road: { line: Line; places: Place[] }, sources: Sources, leave: (village: string) => void): { button: HTMLButtonElement; readonly on: boolean; open(): void; show(reading: Reading, ahead: Ahead, localNow: number, offer: Offer | null): void; tell(text: string): void; close(): void } {
+  let { line, places } = road, chart = prepare(line, places);
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const button = document.createElement('button'), dialog = document.body.appendChild(document.createElement('dialog'));
   const add = <K extends 'p' | 'div' | 'button'>(tag: K, className: string, parent: HTMLElement = dialog) => Object.assign(parent.appendChild(document.createElement(tag)), { className });
   let told: Parameters<ReturnType<typeof createMap>['show']> | null = null, due = 0, whole = false, wanted = false, said = '', frame: Frame | null = null, contours: string | null = null, slept: { stage: number; s: number }[] = [];
@@ -53,7 +54,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
       const s = liveS(reading, localNow, line), frame = last = frameOf(mode, line, chart, s, width, height), { scale, up } = frame;
       const tonight = ahead && reading.flight.phase === 'flying' && ahead.landsS < line.length ? [{ stage: reading.flight.stage, s: ahead.landsS }] : [], stages = mode === 'near' ? [] : [...slept.filter(night => night.s <= s), ...tonight]; // the logbook knows them all, an instant drawn again only the ones before it
       const choice = mode === 'near' ? [] : offer?.stops.map(stop => ({ stop, look: `stop${isInReach(stop, serverTime(reading, localNow)) ? '' : ' far'}${stop.id === halts.picked ? ' picked' : ''}` })) ?? [];
-      const now = [mode, width, height, Math.round(s / scale), !!contours, ...stages.map(({ s }) => Math.round(s / scale)), ...choice.map(({ stop, look }) => stop.id + look)].join();
+      const now = [line.id, mode, width, height, Math.round(s / scale), !!contours, ...stages.map(({ s }) => Math.round(s / scale)), ...choice.map(({ stop, look }) => stop.id + look)].join();
       if (now === drawn) return last;
       drawn = now;
       const matrix = matrixOf(frame), here = toPicture(matrix, pointAt(line, s)), path = (points: { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
@@ -167,6 +168,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
     close() { wanted = false; dialog.close(); },
     show(...what) {
       told = what;
+      if (line !== road.line) { ({ line, places } = road); chart = prepare(line, places); }
       if (!asked) {
         asked = true;
         sources.relief().then(rows => { contours = rows.map(([, x, y, ...steps]) => `M${x} ${y}l${steps.join(' ')}`).join(''); due = 0; }, () => {}); // a map without its relief is still a map

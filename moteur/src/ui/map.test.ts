@@ -25,7 +25,7 @@ const mockLater = (act: () => void) => { const { now } = performance, later = no
 /** The map, once the page has shown it: `button` on the landscape, and the screen it opens. */
 function shown(facts: Partial<Flight> = {}, ahead: Ahead = { halt: 'Trois-Alvéoles', landsS: 162_200 }, { texts = fr as Record<string, string>, relief = async () => [[200, 8000, 65000, 10, 0, 0, 10]], log = async (): Promise<LogLine[] | string> => [landed(1, 60_000)] } = {}) {
   const { page } = fakePage(), asked = { relief: 0, log: 0 }, left: string[] = [];
-  const map = createMap(texts, texts === fr ? 'fr' : 'en', line, places as Place[], { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); });
+  const map = createMap(texts, texts === fr ? 'fr' : 'en', { line, places: places as Place[] }, { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); });
   page.body.append(map.button as never);
   const [button, dialog] = [page.body.all('button').find(b => b.id === 'minimap')!, page.body.all('dialog')[0]], [turn, close] = dialog.all('button').slice(-2);
   const say = () => dialog.all('p').filter(p => p.className !== 'said' && p.id !== 'no-return').map(p => p.textContent.replaceAll('\u00a0', ' ')), names = (node = dialog) => node.all('text').map(text => text.textContent);

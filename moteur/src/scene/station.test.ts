@@ -22,7 +22,7 @@ test('a place is counted from the line: ahead along it, right and up from there'
   }
 });
 test('no station is in a building: at least 5.5 m of air under the line, wherever the platform and the inn go', () => {
-  assert.deepEqual(villages.slice(0, -1).map(({ id, s }) => ({ id, air: airUnder(s) })).filter(({ air }) => air < 5.5), []);
+  assert.deepEqual(villages.slice(0, -1).map(({ id, s }) => ({ id, air: airUnder(line, s) })).filter(({ air }) => air < 5.5), []);
 });
 
 /** A page whose canvases note the words they are given. The letters of its fonts come when `arrive` is called. */
