@@ -29,7 +29,7 @@ Les deux bouts sont les nœuds `annecy` et `grenoble` de `noeuds.json`, recopié
 
 ## Carreaux
 
-412 carreaux, tous nouveaux, et 83 carrés lointains, dont 63 nouveaux. Les 20 autres étaient déjà dans `dev`, inchangés.
+412 carreaux, tous nouveaux, et 83 carrés lointains, dont 53 nouveaux. Les 30 autres étaient déjà dans `dev`, inchangés.
 
 ## Corrections
 

@@ -1,6 +1,6 @@
 # Rapport de `annecy-grenoble`
 
-**La route est prête à relire** : tracé, ligne, 412 carreaux, 63 carrés lointains et documents. `make.py trace` ne reproche rien, aucun virage ne dépasse
+**La route est prête à relire** : tracé, ligne, 412 carreaux, 53 carrés lointains et documents. `make.py trace` ne reproche rien, aucun virage ne dépasse
 28 degrés, et aucune vue ne dépasse le budget du moteur. Un défaut est à regarder d'abord : **à Chambéry, l'abeille traverse le toit du château des ducs
 (km 69,36 à 69,48), puis celui d'un grand bâtiment (km 69,90 à 69,97)**. Il vient des toits que le moteur dessine, pas du tracé : voir « Ce qui se voit ».
 
@@ -65,8 +65,8 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 217 à 1 350 m
 | Ligne | 129,2 km ; 232 communes, 130 reliefs, 191 bâtiments, 36 eaux |
 | Emplacements d'objets | 448 (80 berges, 45 toits, 323 arbres), au moins 101 demandés |
 | Carreaux | 412, tous faits pour cette route, aucun partagé avec une ligne de `dev` |
-| Carrés lointains | 83 : 63 faits, 20 partagés |
-| Poids ajouté | 40,4 Mo (39,6 de carreaux, 0,8 de lointain), soit **0,31 Mo par km** |
+| Carrés lointains | 83 : 53 nouveaux, 30 partagés avec les lignes de `dev`, `gap-sisteron` comprise |
+| Poids ajouté | 40,3 Mo (39,6 de carreaux, 0,7 de lointain), soit **0,31 Mo par km** |
 | Carreau le plus lourd | `927_6500`, à Chambéry : 223 Ko |
 
 **Un point du relief corrigé à la main**, au bord des carreaux `919_6475` et `919_6476`, à 500 m de la ligne vers le km 108,4 : l'IGN en avait rendu deux
@@ -90,7 +90,7 @@ Mesuré par `budget-ligne.mjs` au pas de 100 m : 1 293 lieux, sur cinq tailles d
 | Triangles | 383 660 | km 24,4, carreau `941_6519`, ordinateur et téléphone couché : les bois du ruisseau de Bellecombe |
 | Appels de dessin | 132 | km 103,8, carreau `917_6476`, ordinateur : la gorge du Guiers Mort |
 
-La mesure date d'avant la dernière reprise de `dev`, qui n'a rien changé au dessin du paysage : seulement la carte et le tableau de vol.
+Remesuré après la dernière reprise de `dev`, avec le moteur des villages : les mêmes nombres. Les images, elles, datent d'avant cette reprise.
 
 ## Ce qui se voit dans le jeu
 
@@ -157,7 +157,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `annecy-grenoble/`, depuis `referentiel/lignes/annecy-grenoble/sources.md` ; les totaux de `carreaux/` et de
-  `lointain/` (+ 412 et + 63).
+  `lointain/` (+ 412 et + 53).
 - `referentiel/reseau.json` : Annecy → Chambéry et Chambéry → Grenoble, à passer à l'état fait ; 69,0 et 60,2 km tracés.
 - `docs/passation.md` : l'état de la route, et les défauts du moteur, d'abord les toits des bâtiments larges.
 - Les traductions : les noms des lieux, si le jeu les affiche.
