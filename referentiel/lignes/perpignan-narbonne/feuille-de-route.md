@@ -95,17 +95,17 @@ Cinq villages, tous choisis par l'agent. Les noms de Perpignan et de Narbonne so
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Castillet-de-Miel | Perpignan | `clearing` | `roofs` | Au sol de la place de la Victoire, au bord de la Bassa, à côté du Castillet |
-| 15 | Salanque-au-Nectar | Torreilles | `barge` | `clearing`, `stilts` | Sur l'Agly, 500 m après la chapelle de Juhegues ; la Salanque est la plaine de vergers et de jardins qu'on vient de traverser |
+| 15 | Salanque-au-Nectar | Torreilles | `stilts` | `clearing`, `barge`, `canopy` | Sur l'Agly, 500 m après la chapelle de Juhegues ; la Salanque est la plaine de vergers et de jardins qu'on vient de traverser |
 | 30 | Moulin-à-Pollen | Salses-le-Château | `ledge` | `clearing` | Au pied des Corbières, juste avant le pont dels Molins, le « pont des moulins » en catalan ; le fort est 2,1 km plus tôt |
 | 45,1 | Cap-des-Essaims | Leucate | `air` | `clearing`, `ledge` | Suspendu entre la falaise et la mer, 1,2 km après le phare : le sol tombe de 42 m autour |
-| 61,7 | Passerelle-de-Propolis | Port-la-Nouvelle | `stilts` | `clearing`, `barge` | Sur l'eau du port, au bord du quai, à côté de la passerelle Charles le Goux de la Berchère, avant les étangs |
+| 61,7 | Passerelle-de-Propolis | Port-la-Nouvelle | `barge` | `clearing`, `stilts` | Sur l'eau, contre la rive, à côté de la passerelle Charles le Goux de la Berchère, avant les étangs |
 | 82,1 | Miel-de-Robine | Narbonne | arrivée | | La place de l'Hôtel-de-Ville ; premier village de `narbonne-montpellier` |
 
 Les écarts entre deux villages : 15 ; 15 ; 15 ; 16,6 ; 20,4 km. Cinq villages plutôt que quatre : la mer et la montagne ont ainsi chacune le leur.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|
-| En bas (`clearing`, `barge`, `stilts`) | 3 villages, 60 % | un au moins |
+| En bas (`clearing`, `stilts`, `barge`) | 3 villages, 60 % | un au moins |
 | Entre deux (`ledge`) | 1 village, 20 % | un au moins |
 | En l'air | 1 village, 20 % | un au plus |
 | Une même sorte | une fois | deux fois au plus |
