@@ -91,7 +91,7 @@
   {"from":"Bordeaux","to":"Agen","km":124.1,"state":"todo"},
   {"from":"Agen","to":"Toulouse","km":98.6,"state":"todo"},
   {"from":"Toulouse","to":"Carcassonne","km":89.7,"state":"todo"},
-  {"from":"Carcassonne","to":"Narbonne","km":55.5,"state":"todo"},
+  {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
   {"from":"Narbonne","to":"Béziers","km":25.8,"state":"todo"},
   {"from":"Béziers","to":"Montpellier","km":65.1,"state":"todo"},
   {"from":"Montpellier","to":"Nîmes","km":48.0,"state":"todo"},
