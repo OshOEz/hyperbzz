@@ -5,6 +5,7 @@ import test from 'node:test';
 import { Box3, DoubleSide, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
+import { DRESSED } from '../build/views.ts';
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
 
 /** The share of an item that may be under her skin, for each anchor: a hat holds her head, a pot only touches her hand. */
@@ -42,6 +43,16 @@ test('each item touches her, and does not sink into her', async () => {
   }
 });
 
+test('the heaviest outfit draws what the budgets count, at the inn and in an act', async () => {
+  const cost = (hidden: string[]) => ['head', 'face', 'neck', 'torso', 'back', 'handL', 'handR', 'feet', 'underfoot'].filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
+  const heaviest: Record<string, { triangles: number; calls: number }> = {};
+  for (const { id, anchor } of ITEMS) {
+    await dress([id]);
+    const drawn = worn().map(mesh => ({ each: mesh.geometry.index!.count / 3, times: mesh.castShadow ? 2 : 1 })), triangles = drawn.reduce((sum, { each, times }) => sum + each * times, 0);
+    if (triangles > (heaviest[anchor]?.triangles ?? 0)) heaviest[anchor] = { triangles, calls: drawn.reduce((sum, { times }) => sum + times, 0) };
+  }
+  assert.deepEqual({ act: cost(['handL', 'handR', 'underfoot']), rest: cost(['handL', 'underfoot']) }, DRESSED); // bee.ts hides them
+});
 test('shoes hide her feet, a jacket hides her chest', async () => {
   for (const id of on('feet')) { await dress([id]); pose(); under(0.05, bare(skin('footL', 'footR')), `${id}, share of the feet that shows`); }
   // Her neck shows over the collar, and her sides through the holes of the arms.

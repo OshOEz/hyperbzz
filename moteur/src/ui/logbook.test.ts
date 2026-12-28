@@ -14,7 +14,7 @@ const rest = (t: number, days: number) => line('rest', t, { name: null, sample: 
 
 test('each line is a sentence, in both languages', () => {
   assert.deepEqual([line('wake'), line('wake', T, { stage: 2 }), line('department', T, { name: '26' }), line('city'), line('sky'), line('record'), line('landed'), line('arrived'), rest(T, 1), rest(T, 2)].map(x => lineWords(fr, x)), [
-    'L’Envol : Orange', 'Le Réveil : Orange', 'Nouveau département : Drôme', 'Elle survole Orange', 'Le ciel change : orage', 'Record de vitesse : 52 km/h', 'Elle se pose : Orange', 'Elle arrive : Orange', 'Un jour de repos', '2 jours de repos']);
+    'L’Envol : Orange', 'Elle part : Orange', 'Nouveau département : Drôme', 'Elle survole Orange', 'Le ciel change : orage', 'Record de vitesse : 52 km/h', 'Elle arrive à l’auberge : Orange', 'Elle arrive au bout de la ligne : Orange', 'Un jour de repos', '2 jours de repos']);
   assert.deepEqual([fr, en].map(texts => lineWords(texts, line('find', T, { name: 'acc-bob' }))), ['Elle trouve : Bob', 'She finds: Bucket hat']);
   for (const kind of ['wake', 'city', 'sky', 'record', 'landed', 'arrived'] as const) assert.ok(lineWords(en, line(kind)));
   assert.equal(lineWords(fr, line('wake', T, { name: null })), 'L’Envol'); // no commune there
@@ -29,7 +29,7 @@ const twoDays = [line('wake'), line('city', T + HOUR), line('landed', T + 9 * HO
 test('the last day comes first, its lines in the order she flew them, with the way to its sheet once it is over', () => {
   const { days, buttons } = written(twoDays);
   assert.deepEqual(days, ['24 juin', '22 juin', '21 juin']);
-  assert.deepEqual(buttons, ['6 h 04Le Réveil : Orange', '7 h 04Elle se pose : Orange', 'Feuille de l’étape 2', '6 h 04L’Envol : Orange', '7 h 04Elle survole Orange', '15 h 04Elle se pose : Orange', 'Feuille de l’étape 1']);
+  assert.deepEqual(buttons, ['6 h 04Elle part : Orange', '7 h 04Elle arrive à l’auberge : Orange', 'Feuille de l’étape 2', '6 h 04L’Envol : Orange', '7 h 04Elle survole Orange', '15 h 04Elle arrive à l’auberge : Orange', 'Feuille de l’étape 1']);
 });
 test('a touch on a line replays it, and the last button opens the sheet of the day', () => {
   const { page, shown, sheets } = written(twoDays);
