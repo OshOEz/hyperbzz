@@ -30,7 +30,7 @@ export type Player = {
 const PATIENCE = 4; // seconds before it starts on a landscape that is not all there
 const DOUBLE = 0.7; // seconds: a touch as early as that is the end of the double touch that began the act, as in ui/moment.ts
 /** She goes, and the view is late, for the first share of the pull. It comes behind her at once: beside her, it would go through the door and the sign. */
-export const BEHIND: Framing = { turn: -0.3, tilt: 0, back: 16 };
+export const BEHIND: Framing = { turn: -0.3, tilt: 0, back: 12 };
 const LATE = 0.35;
 const LIGHT = 42, TUBE = 72, ASTERN = -8; // metres a second that the light of the rings runs ahead of her, metres to where it has left the tube, and from where it starts
 const TOO_FAR = 300; // metres: more than the tube can make her go through before the end
