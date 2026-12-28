@@ -2,8 +2,8 @@
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { AXIS, VEIL, WAY, pulled, stagedAt, stretched, veilAt, type Cue, type Framing, type Staged } from './act.ts';
 
-/** `stills`: the player asked for less motion, so each cue is a still picture. `pull`: seconds that the tube takes, after the last cue, to bring her to where she truly is; 0 for none. `dark`: it is night there, and so is the veil. */
-export type Act = { cues: Cue[]; stills: boolean; pull: number; dark?: boolean };
+/** `stills`: the player asked for less motion, so each cue is a still picture. `pull`: seconds that the tube takes, after the last cue, to bring her to where she truly is; 0 for none. `dark`: it is night there, and so is the veil. `cuts`: false when it goes on from the picture before. */
+export type Act = { cues: Cue[]; stills: boolean; pull: number; dark?: boolean; cuts?: boolean };
 export type Picture = { staged: Staged; cut: boolean };
 export type Player = {
   /** Covers the screen during an act, and takes the finger. */
@@ -53,14 +53,16 @@ export function createPlayer(texts: Texts): Player {
   const between = ({ cues }: Act) => Math.max(...cues.map(({ at, place }, i) => i === cues.length - 1 || (i && String(place) !== String(cues[i - 1].place)) ? veilAt(seconds - at) : 0));
   const skip = () => { if (act && Number.isNaN(left)) left = VEIL; };
   box.onclick = button.onclick = () => { if (seconds + waited >= DOUBLE) skip(); };
-  addEventListener('keydown', ({ key }) => { if (key === 'Escape') skip(); });
+  addEventListener('keydown', ({ key, repeat, target }) => { // a dialog that is open and a field that is written in have it first; the one that has just closed a dialog may still be held down
+    if (key === 'Escape' && !repeat && !document.querySelector('dialog[open]') && !(target as Element | null)?.closest?.('input, textarea, select')) skip();
+  });
   show(0);
   return {
     box, veil, skip,
     get on() { return !!act; },
     get at() { return seconds; },
     start(next, name, whenDone) {
-      act = next; done = whenDone; village = name; seconds = waited = said = 0; ready = waits = false; cut = true; takenAt = left = NaN;
+      act = next; done = whenDone; village = name; seconds = waited = said = 0; ready = waits = false; cut = next.cuts ?? true; takenAt = left = NaN;
       veil.className = next.dark ? 'dark' : '';
       show(0); button.hidden = false; document.body.dataset.act = '';
       button.focus();

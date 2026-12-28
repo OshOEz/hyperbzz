@@ -98,6 +98,25 @@ test('a touch, Escape or the button skips: the veil goes up, then the act is ove
     assert.deepEqual([veil(), ends.count, player.back()], [0, 1, false]);
   }
 });
+test('it goes on from the picture before when it is told not to cut', () => {
+  fakePage();
+  const player = createPlayer(fr);
+  player.start(act({ cuts: false }), null); assert.equal(player.next(0.1)!.cut, false);
+  player.start(act(), null); assert.equal(player.next(0.1)!.cut, true);
+});
+test('Escape is for a dialog that is open, or for a field that is written in, before it is for the act; and one that is held down skips nothing', () => {
+  const skipped = (prepare: (page: ReturnType<typeof fakePage>['page'], event: Event) => void) => {
+    const { page, player } = under(), event = Object.assign(new Event('keydown'), { key: 'Escape' });
+    player.next(1); prepare(page, event); page.dispatchEvent(event); player.next(VEIL);
+    return !player.on;
+  };
+  assert.deepEqual([
+    skipped(() => {}),
+    skipped(page => { page.body.appendChild(page.createElement('dialog')).open = true; }),
+    skipped((_, event) => { Object.defineProperty(event, 'target', { value: { closest: (asked: string) => asked.includes('input') } }); }),
+    skipped((_, event) => { Object.assign(event, { repeat: true }); }),
+  ], [true, false, false, false]);
+});
 test('skipped at its very end, it still waits for the veil', () => {
   const { player, ends } = under(), end = EXIT.quick.at(-1)!.at;
   while (player.at < end - 0.1) player.next(0.05);

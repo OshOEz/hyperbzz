@@ -61,6 +61,11 @@ test('proud: she reads it first, then her chest comes out and both antennas stan
   assert.deepEqual([end.torso, end.head, end.armL], [struts.torso, struts.head, struts.armL]); // and there she stays, for 0.3 s
   assert.ok(struts.torso![0] < -0.1 && struts.antennaL![0] < -0.2 && struts.antennaR![0] < -0.2);
 });
+test('she puts her cup down: from her chair, her right hand goes over to the table, on her left', () => {
+  const [, before] = (act('put', 0), hands()), [, after] = (act('put', 0.25), hands());
+  assert.ok(before.x < 0.05 && after.x > 0.25 && Math.abs(after.y - (-1.25 + 0.78 + 0.05)) < 0.12, `${before.x} ${after.x} ${after.y}`);
+  assert.deepEqual([at('put', 0.3).legL, at('put', 0.3).height], [at('coffee', 0).legL, at('coffee', 0).height]);
+});
 test('she stretches under the eaves, both feet on the chair, and loses her balance after 1.4 s', () => {
   for (const t of during(0, 2.2)) {
     const [lowest, highest] = heights('stretch', t);
@@ -83,5 +88,5 @@ test('the tube takes her antennas first', () => {
 });
 test('no hand goes into her body', () => {
   const inside = (name: PoseName, t: number) => { act(name, t); const middle = bones.torso.getWorldPosition(new Vector3()); return Math.min(...hands().map(hand => hand.distanceTo(middle))); };
-  for (const [name, lasts] of [['push', 1.4], ['pull', 0.8], ['puzzled', 0.8], ['proud', 0.95], ['stretch', 2.2], ['glance', 1], ['taken', 0.5]] as const) for (const t of during(0, lasts)) assert.ok(inside(name, t) > 0.24, `${name} at ${t}: ${inside(name, t)}`);
+  for (const [name, lasts] of [['push', 1.4], ['pull', 0.8], ['puzzled', 0.8], ['proud', 0.95], ['put', 0.5], ['stretch', 2.2], ['glance', 1], ['taken', 0.5]] as const) for (const t of during(0, lasts)) assert.ok(inside(name, t) > 0.24, `${name} at ${t}: ${inside(name, t)}`);
 });

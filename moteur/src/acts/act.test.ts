@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AXIS, INN, LOW, ROUND, SEATED, VEIL, WAY, exitVersion, joinVersion, pulled, stagedAt, veilAt, type Cue, type Place, type Staged } from './act.ts';
 import { EXIT } from './exit.ts';
-import { JOIN, PULL } from './join.ts';
+import { JOIN, PULL, withCup } from './join.ts';
 
 const PLAYED = ['long', 'wink', 'short', 'quick'] as const;
 const ACTS: [string, Cue[]][] = PLAYED.flatMap((version): [string, Cue[]][] => [[`exit ${version}`, EXIT[version]], [`join ${version}`, JOIN[version]]]);
@@ -40,6 +40,14 @@ test('the acts last what the conception says', () => {
   assert.deepEqual((['long', 'short', 'quick'] as const).map(version => EXIT[version].find(({ place }) => place === LOW)!.at), [9.7, 5.2, 3.6]);
   [10.9, 7.2, 6.4, 4.8, 2.4].forEach((end, i) => near(EXIT[versions[i]].at(-1)!.at, end, `exit ${versions[i]}`));
   [8.9, 5.6, 4.6, 3.4, 2.4].forEach((end, i) => near(JOIN[versions[i]].at(-1)!.at + PULL[versions[i]], end, `join ${versions[i]}`));
+});
+test('with her cup in her hand, she puts it down first: half a second from the usual view, then the act as it is', () => {
+  for (const version of PLAYED) {
+    const cues = withCup(JOIN[version]), [first] = cues;
+    assert.deepEqual([first.at, first.place, first.posture, first.view], [0, INN, 'put', WAY]);
+    for (const at of [0, 1.3, 3]) assert.deepEqual(stagedAt(cues, at + 0.5).place, stagedAt(JOIN[version], at).place);
+    near(cues.at(-1)!.at, JOIN[version].at(-1)!.at + 0.5);
+  }
 });
 test('her antennas have the time to go first, in every way back', () => {
   for (const version of PLAYED) { const cues = JOIN[version], from = cues.find(({ posture }) => posture === 'taken')!.at; assert.ok(cues.at(-1)!.at - from >= 0.38, `${version}: ${cues.at(-1)!.at - from} s`); }

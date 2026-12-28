@@ -5,7 +5,7 @@ import { Box3, Frustum, Matrix4, SkinnedMesh, Sprite, Vector3, type BufferAttrib
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { AXIS, INN, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
-import { JOIN } from '../acts/join.ts';
+import { JOIN, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { BUDGET, LEAN } from '../budget.ts';
 import { available } from '../build/cost.fake.ts';
@@ -170,6 +170,30 @@ test('her cup stays on the table until she sits', () => {
   play(EXIT.long, EXIT.long.at(-1)!.at - 0.5); assert.deepEqual(cups(), ['table']);
   show({ rest: 'coffee' }); assert.deepEqual(cups(), ['hand']);
 });
+test('from her chair to the act and from the act to her chair nothing jumps: neither the view, nor the place of the picture, nor her cup', async t => {
+  const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+  const lively = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS).finally(() => Object.assign(globalThis, { matchMedia }));
+  t.after(() => lively.dispose());
+  type Picture = { view: Vector3; look: Vector3; lift: number; cup: Vector3 };
+  let last: Picture | null = null;
+  const most = { view: 0, look: 0, lift: 0, cup: 0 }, picture = (moment: Partial<Moment>, dt = 1 / 60) => {
+    lively.show({ s: S, t: T, weather: CALM, rest: 'coffee', station: STATION, ...moment }, 'tunnel', dt);
+    const cups: Object3D[] = []; drawn.traverseVisible(o => { if (o.name === 'cup') cups.push(o); }); assert.equal(cups.length, 1);
+    const camera = view as PerspectiveCamera, now = { view: camera.position.clone(), look: camera.getWorldDirection(new Vector3()), lift: camera.view!.offsetY, cup: cups[0].getWorldPosition(new Vector3()) };
+    if (last && dt) { for (const key of ['view', 'look', 'cup'] as const) most[key] = Math.max(most[key], now[key].distanceTo(last[key])); most.lift = Math.max(most.lift, Math.abs(now.lift - last.lift)); }
+    last = now; return now;
+  };
+  const within = (what: string) => { assert.ok(most.view < 0.25 && most.look < 0.08 && most.lift < 0.012 * 844 && most.cup < 0.12, `${what}: ${JSON.stringify(most)}`); Object.assign(most, { view: 0, look: 0, lift: 0, cup: 0 }); };
+  picture({}, 0); lively.turn(200, 0); const seated = picture({}, 0); // and the player had turned the view
+  for (let i = 0; i < 90; i++) picture({});
+  for (let i = 0; i < 90; i++) picture({ staged: stagedAt(withCup(JOIN.long), i / 60) });
+  within('she leaves'); const { cup } = picture({ staged: stagedAt(withCup(JOIN.long), 1.5) });
+  assert.ok(cup.distanceTo(seated.cup) > 0.5, 'it is on the table');
+  picture({ staged: stagedAt(EXIT.long, 9.9) }, 0);
+  for (let i = 0; i < 60; i++) picture({ staged: stagedAt(EXIT.long, 9.9 + i / 60) });
+  for (let i = 0; i < 90; i++) picture({});
+  within('she sits');
+});
 test('the tube stays on the ground until it takes her, then goes with her', () => {
   const staged = stagedAt(JOIN.quick, 60), taken = (ahead: number) => { show({ station: STATION, speed: 25, staged: { ...staged, place: [0, 0, ahead] } }, 0.02, 'tunnel'); return things().tube; };
   stands(taken(0), placeAt(line, S, AXIS)); stands(taken(12), placeAt(line, S, [0, 0, 12]));
@@ -202,18 +226,19 @@ test('on a phone the plate is read above her head', () => {
   assert.ok(Math.max(...down) < head && head < 844, `the plate ends at ${Math.max(...down)} px, she begins at ${head}`);
 });
 
-test('an act holds one whole tile from its first picture on, and in a town nothing far either; the rest that follows takes all of it back', async t => {
+test('an act and the rest that follows hold one whole tile, and in a town nothing far either; the flight takes all of it back', async t => {
   published = true; t.after(() => { published = false; });
   const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
   t.after(() => other.dispose());
   for (const [s, limits] of [[281_000, { ...USUAL, fullTiles: 1 }], [224_000, LEAN]] as const) { // Mirabeau, Cavaillon
     const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place);
-    const picture = (staged?: Moment['staged']) => { other.show({ s, t: T, weather: CALM, rest: 'coffee', station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
+    const picture = (staged?: Moment['staged'], rest: Moment['rest'] = staged && 'coffee') => { other.show({ s, t: T, weather: CALM, rest, station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
     const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); picture(staged); return [...held].sort(); };
     const all = await settle(); assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
     picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');
     const wants = wantedTiles(x, y, available, limits).map(({ key, level }) => [key, level]).sort();
     assert.deepEqual(await settle(act), wants); picture(act); assert.deepEqual([...held].sort(), wants); // lighter now, and nothing comes back
+    picture(undefined, 'coffee'); assert.equal(other.pending, 0); assert.deepEqual([...held].sort(), wants); // she sits, and nothing changes
     assert.deepEqual(await settle(), all);
   }
 });

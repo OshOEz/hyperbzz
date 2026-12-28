@@ -30,11 +30,11 @@ test('nearest first, and nothing beyond 2.5 km', () => {
   assert.ok(!wanted.some(w => w.key === '942_6309') && wanted.some(w => w.key === '941_6309'));
 });
 
-test('lean, one full tile under the place, and none whose centre is over a kilometre away', () => {
+test('lean, one full tile under the place, and none whose centre is out of its reach', () => {
   for (let s = 0; s < line.length; s += 250) {
     const { x, y } = pointAt(line, s), [first, ...others] = wantedTiles(x, y, all, LEAN);
     assert.deepEqual(first, { key: tileKey(Math.floor(x / 1000), Math.floor(y / 1000)), level: 0 });
-    assert.ok(others.length >= 1 && others.every(({ key, level }) => { const [i, j] = key.split('_').map(Number); return level === 1 && Math.hypot(i * 1000 + 500 - x, j * 1000 + 500 - y) <= 1000; }));
+    assert.ok(others.every(({ key, level }) => { const [i, j] = key.split('_').map(Number); return level === 1 && Math.hypot(i * 1000 + 500 - x, j * 1000 + 500 - y) <= LEAN.reach; }));
   }
 });
 

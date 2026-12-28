@@ -286,11 +286,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long });
-    terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee' && !staged, staged?.chair);
-    if (staged) terrace.cup.visible = false; // it waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee' && !staged, staged?.chair, dt); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
-    if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(true); } // an act frames her itself
+    if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
     const mine = orbit.aim, lowest = RESTING_LOW - ALONG.tilt;
@@ -347,8 +346,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.mesh.visible = outside;
-      heavy = acting && (heavy || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until the act ends
-      wanted = wantedTiles(pose.x, pose.y, available, !acting ? undefined : heavy ? LEAN : { ...USUAL, fullTiles: LEAN.fullTiles });
+      const lean = acting || atInn(moment);
+      heavy = lean && (heavy || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until she flies
+      wanted = wantedTiles(pose.x, pose.y, available, !lean ? undefined : heavy ? LEAN : { ...USUAL, fullTiles: LEAN.fullTiles });
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {

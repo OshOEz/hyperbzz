@@ -6,6 +6,7 @@ import {
 } from 'three/webgpu';
 import { attribute, color, float, fract, mix, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SEATED } from '../acts/act.ts';
 import { mulberry32 } from '../build/ground.ts';
 import { origin, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
@@ -64,6 +65,7 @@ function cupShape(): BufferGeometry {
 }
 
 const WISPS = 14; // of steam
+const PASS = 0.5; // seconds (choix de l'agent)
 /** `calm`: the player asked for less motion, so the steam does not drift. */
 export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), china = new MeshLambertNodeMaterial({ flatShading: true, vertexColors: true, side: DoubleSide });
@@ -84,7 +86,9 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   /** The same cup, that waits on the table when her hands are empty. Without a shadow: a draw call less. */
   const stood = Object.assign(new Mesh(cup.geometry, china), { name: 'cup', frustumCulled: false });
-  stood.position.set(TABLE.x - 0.12, TABLE.y, TABLE.z + 0.1); group.add(stood);
+  const spot = new Vector3(TABLE.x - 0.12, TABLE.y, TABLE.z + 0.1), hand = new Vector3();
+  stood.position.copy(spot); group.add(stood);
+  let held = 0; // 1 in her hand, 0 on the table
 
   // Steam: a particle system without any work for the processor. Each wisp rises from the cup, spreads and fades, then starts again.
   const vapour = new SpriteNodeMaterial({ transparent: true, depthWrite: false }), seed = attribute<'vec4'>('seed', 'vec4'), mouth = uniform(new Vector3());
@@ -99,8 +103,10 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `tilt`: radians that her chair tips backwards. */
-    show(at: Pose | null, steaming: boolean, tilt = 0): void {
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. */
+    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0): void {
+      held = !at || !dt || calm ? Number(holds) : Math.min(1, Math.max(0, held + (holds ? dt : -dt) / PASS));
+      const steaming = held === 1;
       group.visible = !!at;
       steam.visible = !!at && steaming;
       stood.visible = !steaming;
@@ -114,7 +120,11 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
       }
       group.position.set(at.x - origin.x, at.z, origin.y - at.y);
       group.rotation.y = yawOf(at);
-      if (steaming) cup.localToWorld(mouth.value.set(0, 0.12, 0));
+      if (steaming) { cup.localToWorld(mouth.value.set(0, 0.12, 0)); return; }
+      cup.visible = false;
+      const near = Math.min(1, held / 0.6), k = near * near * (3 - 2 * near); // it goes with her hand, then it is in the air for 0.3 s: her arm is shorter than the way to the table
+      stood.position.lerpVectors(spot, group.worldToLocal(cup.localToWorld(hand.set(0, 0, 0))), k).y += 0.5 * k * (1 - k);
+      stood.rotation.y = (SEATED - Math.PI) * k;
     },
     dispose(): void {
       for (const mesh of [boxes, window, cup]) mesh.geometry.dispose();

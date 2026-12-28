@@ -32,5 +32,7 @@ export const JOIN: Record<Version, Cue[]> = {
     { at: 1.2, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.in' },
     { at: 2.4, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.gone' }],
 };
+/** The same when she has her cup in her hand: she flicks it on to the table first, seen as she was seen on her chair. */
+export const withCup = (cues: Cue[]): Cue[] => [{ ...seat(0, 'put'), view: WAY }, ...cues.map(cue => ({ ...cue, at: cue.at + 0.5 }))];
 /** Seconds that the tube takes to bring her to where she truly is, after the last cue. */
 export const PULL: Record<Version, number> = { long: 2.1, wink: 1.2, short: 1.2, quick: 1.2, calm: 0 };

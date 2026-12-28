@@ -126,6 +126,11 @@ function proud(t: number): BodyPose {
   const up = during(t, 0, 0.14), nod = during(t, 0.24, 0.12) - during(t, 0.38, 0.14), out = during(t, 0.46, 0.2), arm = limb([[0.75, -0.62, 0.05], [0.42, -0.8, 0.45]], [[1, -0.35, -0.25], [-0.3, -1, 0.3]], out);
   return { ...hover(0), tilt: turn(X, -0.24 * out), torso: [-0.3 * out, 0, 0], head: [-0.42 * up + 0.7 * nod + 0.5 * out, 0, 0], antennaL: [-0.35 * out, 0, -0.3 * out], antennaR: [-0.35 * out, 0, 0.3 * out], armL: arm, armR: mirror(arm) };
 }
+/** On her chair: she leans over to the table, on her left, and flicks her cup there with the hand that held it; that hand stays out a moment. */
+function put(t: number, wish: Wish): BodyPose {
+  const sits = coffee(0, wish), over = during(t, 0, 0.2);
+  return { ...sits, tilt: turn(Z, -0.3 * over).multiply(sits.tilt!), torso: [0.04, 0.5 * over, -0.3 * over], head: [0.1 * over, 0.3 * over, 0.2 * over], armR: limb(sits.armR!, [[0.6, -0.1, 1], [0.7, 0.05, 0.9]], over) };
+}
 /** Up from a curl, arms, then wings, then antennas; on her toes; too far: she goes over backwards, both arms round and round, and catches herself. */
 function stretch(t: number): BodyPose {
   const rise = during(t, 0.15, 0.7), open = during(t, 0.25, 0.8), toes = during(t, 0.95, 0.4) * (1 - during(t, 1.4, 0.12)), over = during(t, 1.42, 0.26) - during(t, 1.84, 0.28), rebound = during(t, 1.92, 0.14) - during(t, 2.06, 0.14), crouch = 1 - rise;
@@ -157,7 +162,7 @@ function taken(t: number): BodyPose {
 }
 
 /** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. `once`: played from its start, by its own clock. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'put' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -214,6 +219,6 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
     },
   },
   push: { fade: 0.25, at: push, once: true }, pull: { fade: 0.25, at: pull, once: true }, puzzled: { fade: 0.3, at: puzzled, once: true },
-  proud: { fade: 0.2, at: proud, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
+  proud: { fade: 0.2, at: proud, once: true }, put: { fade: 0.15, at: put, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
 };
 export type PoseName = keyof typeof POSES;
