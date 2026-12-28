@@ -236,7 +236,7 @@
   "bulletin.inn": "At the inn: ⌂{name}.",
   "bulletin.camp": "A makeshift inn, beside the line.",
   "bulletin.gauge": "Nectar {energy}\u00a0¤. Full in {time}.",
-  "bulletin.full": "Nectar {energy}\u00a0¤. She can carry no more.",
+  "bulletin.full": "Nectar {energy}\u00a0¤. Full to the brim.",
   "bulletin.coffee": "Free morning coffee: +{points}\u00a0¤.",
   "bulletin.reachOne": "In reach: one halt, ⌂{name}.",
   "bulletin.reachMany": "In reach: {count} halts, as far as ⌂{name}.",
