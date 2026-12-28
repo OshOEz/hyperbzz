@@ -3,12 +3,13 @@
 **L'idée** : passer d'une mer à l'autre par le toit du Pilat. On remonte le Furan, dont l'eau va à la Loire et à l'Atlantique, jusqu'aux crêts à plus
 de 1 400 m ; de l'autre côté naissent le Gier et le Dorlay, dont l'eau va au Rhône et à la Méditerranée, et on descend avec eux vers Vienne.
 
-61,6 km, soit 1,57 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne. Le sol part de 514 m,
+62,2 km, soit 1,58 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne. Le sol part de 514 m,
 monte à 1 419 m au crêt de la Perdrix (km 21,2) et finit à 168 m : ces altitudes sont celles du relief de l'IGN, dans les carreaux, sous le tracé.
 
 - **Départ** : la place Jean-Jaurès à Saint-Étienne, devant la cathédrale Saint-Charles. On en repart vers le sud, par la Grand'Église.
-- **Arrivée** : le point « Vienne » de la ligne `lyon-valensole`, à côté du temple d'Auguste et de Livie. On y arrive par le nord-ouest, en passant le Rhône au
-  pont de Lattre de Tassigny. `lyon-valensole` repart de là vers le sud-ouest : le virage au nœud est de 77 degrés, et les deux lignes ne se doublent pas.
+- **Arrivée** : le point « Vienne » de la ligne `lyon-valensole`, à côté du temple d'Auguste et de Livie. On y arrive par le nord, au cap 196 : après le musée de
+  Saint-Romain-en-Gal, la route passe le Rhône en amont du pont de Lattre de Tassigny et tourne largement à droite, au pied du château de la Bâtie. `lyon-valensole`
+  repart de là au cap 206 : le virage au nœud est de 10 degrés. Les deux lignes se rejoignent sur les 500 derniers mètres, dans le même sens.
 
 ## Les tronçons
 
@@ -31,23 +32,25 @@ monte à 1 419 m au crêt de la Perdrix (km 21,2) et finit à 168 m : ces altitu
 | 47,4 | 54,9 | Le bord du plateau, au nord des Haies, jusqu'au sommet de la Peaume. Le plus long passage sans fil |
 | 54,9 | 59,6 | **La Vézérance**, vers l'aval, au fond de son vallon boisé, presque jusqu'à son débouché sur le Rhône |
 | 59,6 | 60,8 | L'éperon au-dessus de Sainte-Colombe, d'où l'on découvre le Rhône et Vienne, puis la descente sur la rive droite |
-| 60,8 | 61,3 | La ville romaine de la rive droite : le palais du Miroir, le musée de Saint-Romain-en-Gal |
-| 61,3 | 61,6 | Le Rhône, passé au pont de Lattre de Tassigny, puis la vieille ville de Vienne : Saint-André-le-Bas, le temple en vue |
+| 60,8 | 61,4 | La ville romaine de la rive droite : le palais du Miroir, le musée de Saint-Romain-en-Gal |
+| 61,4 | 62,2 | Le Rhône, passé dans sa courbe, puis un grand virage à droite sous le château de la Bâtie ; la Gère, et la vieille ville de Vienne prise par le nord, jusqu'au temple |
 
 Le contrôle compte comme suivis les 61 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Le reste est surtout de la
 crête et du plateau (km 14,4 à 25,1 et 43,2 à 54,9) : l'IGN n'y offre pas de ligne à déclarer, seulement des sommets et des cols, pris ici comme lieux.
 La plus longue ligne droite fait 1,95 km, sur le plateau, vers le km 51.
 
-Deux traversées de ville sont déclarées, 3,6 km en tout : Saint-Étienne (km 0 à 2,9) et Vienne (km 60,8 à 61,5).
+Deux traversées de ville sont déclarées, 4,2 km en tout : Saint-Étienne (km 0 à 2,9) et Vienne (km 60,8 à 62,1).
 
 L'abeille ne descend pas à plus de 15 % : sous les crêts, le terrain tombe plus vite qu'elle. Elle plane donc haut au-dessus du haut Dorlay (plus
 de 60 m du sol du km 24,4 au km 28,9, 270 m au plus fort, au km 25,8), puis se rapproche de l'eau à la retenue du Dorlay. C'est la grande descente de la route.
 
 Le virage le plus serré est devant la chartreuse de Sainte-Croix-en-Jarez (km 41,1) : le cap de la ligne y tourne de 55 degrés en 100 m, en passant d'un vallon à
-l'autre. Il dépasse aussi 30 degrés en 100 m vers les km 11, 21,8 et 42,2.
+l'autre. Il dépasse aussi 30 degrés en 100 m vers les km 11, 21,8 et 42,2. Le grand virage
+de l'arrivée, à Vienne, ne dépasse pas 18 degrés en 100 m.
 
 Laissés de côté, faute de longueur : le crêt de l'Œillon, grand belvédère du Pilat sur le Rhône, à 800 m de la ligne (km 24,7), et le Saut du Gier, à 1,4 km
-(km 21,8). La Pyramide et le théâtre antique de Vienne sont au sud et à l'est de l'arrivée, hors de la route.
+(km 21,8). La Pyramide et le théâtre antique de Vienne sont au sud et à l'est de l'arrivée, hors de la
+route ; la tour des Valois, à Sainte-Colombe, reste à 440 m, trop loin pour compter.
 
 ## Les lieux remarquables
 
@@ -85,10 +88,12 @@ bâtiment mais pas son nom ; celui d'ici vient de la place, du quartier ou de la
 | 46,7 | Col de Chassenoud | 39 m | Le col et son hameau |
 | 47,4 | Crêt de la Magdeleine | 28 m | Le dernier crêt avant le plateau |
 | 54,4 | La Peaume | 11 m | Le bord du plateau, avant de plonger vers le Rhône |
-| 60,8 | Thermes romains du palais du Miroir | 82 m | Les bains romains, sur la rive droite du Rhône |
-| 61 | Musée gallo-romain de Saint-Romain-en-Gal | 151 m | Le musée et la ville romaine fouillée, dans la boucle du fleuve |
-| 61,1 | Tour des Valois, à Sainte-Colombe | 276 m | La tour carrée au bord du Rhône, en face de Vienne |
-| 61,4 | Pont de Lattre de Tassigny | 24 m | Le pont par où l'on passe le fleuve |
-| 61,5 | Ancienne abbaye Saint-André-le-Bas | 7 m | L'abbaye, à l'entrée de la vieille ville, survolée |
-| 61,6 | Église Saint-Maurice de Vienne | 257 m | La grande église, vue de l'arrivée, vers le sud |
-| 61,6 | Temple d'Auguste et de Livie | 112 m | Le temple romain au milieu de sa place, vu de l'arrivée |
+| 60,8 | Thermes romains du palais du Miroir | 49 m | Les bains romains, sur la rive droite du Rhône |
+| 61,1 | Musée gallo-romain de Saint-Romain-en-Gal | 82 m | Le musée et la ville romaine fouillée, dans la boucle du fleuve |
+| 61,7 | Château de la Bâtie | 96 m | Les ruines sur leur éperon, au-dessus du Rhône et de la Gère : la route tourne à leur pied |
+| 62 | Église Saint-Martin de Vienne | 224 m | L'église au bord de la Gère, à gauche |
+| 62 | Pont de Lattre de Tassigny | 232 m | Le pont sur le fleuve, à droite, là où la Gère rejoint le Rhône |
+| 62,1 | Ancienne abbaye Saint-André-le-Bas | 124 m | L'abbaye, à l'entrée de la vieille ville, à droite |
+| 62,2 | Église Saint-André-le-Haut | 151 m | L'église au pied de la colline de Pipet, à gauche |
+| 62,2 | Église Saint-Maurice de Vienne | 257 m | La grande église, vue de l'arrivée, vers le sud |
+| 62,2 | Temple d'Auguste et de Livie | 112 m | Le temple romain au milieu de sa place, vu de l'arrivée |

@@ -38,10 +38,12 @@
 {"name": "La Peaume", "layer": "detail_orographique", "key": "PAIOROGR0000000013172992"},
 {"name": "Thermes romains du palais du Miroir", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200535968"},
 {"name": "Musée gallo-romain de Saint-Romain-en-Gal", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000102653500"},
-{"name": "Tour des Valois, à Sainte-Colombe", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200535969"},
+{"name": "Château de la Bâtie", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200529353"},
 {"name": "Pont de Lattre de Tassigny", "layer": "construction_lineaire", "key": "CONSLINE0000000252291502"},
 {"name": "Église Saint-Maurice de Vienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011367"},
 {"name": "Temple d'Auguste et de Livie", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000336556757"},
-{"name": "Ancienne abbaye Saint-André-le-Bas", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011369"}
+{"name": "Ancienne abbaye Saint-André-le-Bas", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011369"},
+{"name": "Église Saint-Martin de Vienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200012664"},
+{"name": "Église Saint-André-le-Haut", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200012662"}
 ],
 "towns": [["Cathédrale Saint-Charles de Saint-Étienne", "Chapelle de la Mulatière"], ["Thermes romains du palais du Miroir", "Ancienne abbaye Saint-André-le-Bas"]]}
