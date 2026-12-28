@@ -4,9 +4,20 @@
 |---|---|---|
 | `abeille-r3a-athlete-t3.glb` | « Générés avec Meshy, puis modifiés » : allégé, squelette maison de 16 os posé par le code du projet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
 (`acc-sac-a-dos`, et non son essai `-t3quad`). Les accessoires pèsent 1 086 Ko, 857 Ko compressés ; le jeu ne télécharge
 que ceux qu'elle porte ou qu'elle trouve. La casquette et le pull aux couleurs de Nobori Partners n'y sont pas. Ni squelette ni animation de Meshy ici. L'histoire de
 chaque modèle est dans [MODELES.md](../../../explorations/MODELES.md).
+
+Les bâtiments de Valensole sortent de `explorations/e6-atelier/batiment.mjs`, depuis des bruts hors du dépôt (géométrie `latest`, texture `meshy-7`, une image de jour chacun, 2026-12-28) :
+
+```
+node batiment.mjs maison.glb  village-valensole-maison.glb  --triangles 4000 --height 3.6 --turn 90
+node batiment.mjs auberge.glb village-valensole-auberge.glb --triangles 8000 --height 4.2
+node batiment.mjs sechoir.glb village-valensole-sechoir.glb --triangles 5000 --height 3.5
+node batiment.mjs moulin.glb  village-valensole-moulin.glb  --triangles 4000 --height 15 --cut 2.14 --above 7 --keep back
+node batiment.mjs moulin.glb  village-valensole-ailes.glb   --triangles 2000 --height 15 --cut 2.14 --above 7 --keep front --size 512
+```

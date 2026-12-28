@@ -1,14 +1,17 @@
-// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> <max triangles> <height in metres> <degrees around Y>
+// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> --triangles 4000 --height 3.6 [--turn 90] [--size 1024]
+// `--cut 2.1 --above 7 --keep front` keeps what is in front of that depth and above that height, in metres, and puts the origin on the axle cut there: the sails of a mill. `--keep back`: the rest.
 // The result is in metres, stands on y = 0, is centred on x and z, and its front looks towards +Z.
 // Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file.
+import { parseArgs } from 'node:util';
 import { NodeIO, VertexLayout } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { prune, quantize, weld } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { bake } from './cuisson.mjs';
 
-const [input, output, ...numbers] = process.argv.slice(2), [triangles, height, degrees] = numbers.map(Number), SIZE = 1024;
-if (!(triangles > 0 && height > 0 && Number.isFinite(degrees))) throw new Error('usage : node batiment.mjs <brut.glb> <sortie.glb> <triangles au plus> <hauteur en mètres> <degrés autour de Y>');
+const { values, positionals: [input, output] } = parseArgs({ allowPositionals: true, options: Object.fromEntries(['triangles', 'height', 'turn', 'size', 'cut', 'above', 'keep'].map((name) => [name, { type: 'string' }])) });
+const triangles = Number(values.triangles), height = Number(values.height), degrees = Number(values.turn ?? 0), SIZE = Number(values.size ?? 1024), cut = Number(values.cut), above = Number(values.above ?? 0), { keep } = values;
+if (!output || !(triangles > 0 && height > 0 && SIZE > 0) || !Number.isFinite(degrees) || (keep && !(['front', 'back'].includes(keep) && Number.isFinite(cut + above)))) throw new Error('arguments : voir le début du fichier');
 
 /** Applies the node's own transform, then turns, scales and centres the vertices themselves: the engine reads positions as metres. */
 function place(prim, root) {
@@ -26,16 +29,32 @@ function place(prim, root) {
   console.log(`${[0, 1, 2].map((j) => ((max[j] - min[j]) * k).toFixed(2)).join(' x ')} m (largeur, hauteur, profondeur)`);
 }
 
+/** Keeps one side of the plane z = cut. The triangles across it stay on both sides: each part hides the open end of the other. */
+function split(prim) {
+  const position = prim.getAttribute('POSITION'), indices = prim.getIndices().getArray(), kept = [], z = (i) => position.getElement(i, [])[2], axle = [];
+  for (let t = 0; t < indices.length; t += 3) {
+    const ids = [...indices.subarray(t, t + 3)], high = ids.some((i) => position.getElement(i, [])[1] > above), front = high && ids.some((i) => z(i) > cut), back = !high || ids.some((i) => z(i) <= cut);
+    if (keep === 'front' ? front : back) kept.push(...ids);
+    if (front && back) axle.push(...ids.map((i) => position.getElement(i, [])));
+  }
+  if (!axle.length) throw new Error('rien à couper à cette profondeur');
+  const hub = [0, 1].map((j) => (Math.min(...axle.map((p) => p[j])) + Math.max(...axle.map((p) => p[j]))) / 2), reach = Math.max(...axle.map((p) => Math.hypot(p[0] - hub[0], p[1] - hub[1])));
+  console.log(`axe en (${hub.map((v) => v.toFixed(2)).join(' ; ')} ; ${cut}), rayon de la coupe ${reach.toFixed(2)} m`);
+  prim.getIndices().setArray(new Uint32Array(kept));
+  if (keep === 'front') position.setArray(new Float32Array(Array.from({ length: position.getCount() }, (_, i) => position.getElement(i, []).map((v, j) => v - (hub[j] ?? cut))).flat()));
+}
+
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 const doc = await io.read(input), root = doc.getRoot();
 const prims = root.listMeshes().flatMap((mesh) => mesh.listPrimitives());
 if (prims.length !== 1) throw new Error(`${prims.length} primitives, une seule attendue`);
 const [prim] = prims, material = prim.getMaterial(), color = material.getBaseColorTexture(), relief = material.getNormalTexture();
 const xmp = (await sharp(color.getImage()).metadata()).xmp?.toString('utf8');
-const before = prim.getIndices().getCount() / 3;
 
 place(prim, root);
+if (keep) split(prim);
 
+const before = prim.getIndices().getCount() / 3;
 if (before > triangles) {
   const decode = async (texture) => {
     const { data, info } = await sharp(texture.getImage()).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
