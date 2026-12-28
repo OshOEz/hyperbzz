@@ -85,7 +85,7 @@ traceur, section 1).
   voulu, à 11,15 km du palais des Papes (clé `PAIHABIT0000000037902979`) ; les deux points voisins de la ligne en sont à 11,24 et 11,26 km.
   **Dieppe** n'est dans aucune commune : le pont franchit le chenal, que l'IGN laisse hors des limites communales.
 - Les 47 lieux choisis ont été regardés, à leur point définitif, sur la carte et la photo aérienne de l'IGN.
-- Le sol et ce qui dépasse, lus au point et à 15 m autour par les fonctions de la fabrique : rien de plus haut que 27 m (Toulon : les immeubles du
+- Le sol et ce qui dépasse, lus au point et à 15 m autour par les fonctions de la fabrique, pour 45 nœuds : rien de plus haut que 27 m (Toulon : les immeubles du
   quai ; Annecy : les arbres). Aucun des nœuds choisis n'est sur un bâtiment. Vienne et Manosque, recopiés, sont sur leur mairie ; ils ne
   peuvent pas bouger.
 
@@ -107,19 +107,19 @@ des 50 nœuds (23 par le relecteur) ; seuls ceux-ci sont touchés :
 
 - Partout sauf à Montpellier, c'est la mer ou un port. Déplacer le nœud n'y changerait rien. Le mainteneur a décidé que la mer compte comme 0 m ; la
   correction de la fabrique est en cours. À savoir pour elle : à Brest, à Bastia et à Ajaccio, une partie des vides touche des quais ou des rives à
-  plus de 3 m. Les nœuds de ces quatre villes sont à refaire passer par `ground_tile` après la correction.
+  plus de 3 m. Les sept nœuds de bord de mer du tableau sont à refaire passer par `ground_tile` après la correction.
 - Montpellier : dans `770_6279`, 6 points sur 40 401, au bord est du carreau, mêlés au −9999 du service. Une fissure que `mend` ne répare pas, et non un
   vrai trou. Elle continue dans `771_6279` : 18 points y restent vides après `mend`. En tout, 3 points de large sur 6 de haut (15 m sur 30 m), près de la
   Comédie (mesures du relecteur). Le nœud reste où il est : c'est la fabrique qui sera corrigée.
 
 ## Doutes
 
-- **Ajaccio et Bastia** : la hauteur au point n'a pas pu être lue, leur propre carreau étant refusé.
+- **Ajaccio, Bastia, Le Havre, Nice et Montpellier** : le sol et la hauteur au point n'ont pas pu être lus, leur propre carreau étant refusé.
 - **Orléans** : l'IGN nomme le pont « Pont Royal » et la rue qui le franchit « Pont George V ».
 - **Bourges et Mulhouse** : le LiDAR lit 11 m et 7 m au point : des arbres, sans doute.
 - **Troyes, Reims, Strasbourg** : le point est à 26, 35 et 41 m d'une façade de cathédrale ; le vol n'y a pas été essayé.
 - **Brest** : une partie du port militaire est masquée sur la photo aérienne, au sud-ouest du nœud.
-- **Moulins** : le pont est large et sans abri ; la cathédrale est à 850 m, à rejoindre par un détour si la route la veut.
+- **Moulins** : la cathédrale est à 850 m, à rejoindre par un détour si la route la veut.
 - **Dieppe** : sur la photo aérienne, le pont Colbert est ouvert, rangé le long du quai. Le LiDAR lit 9,9 m au point : une partie du pont, sans doute.
 - **Toulon** : le quai est étroit ; le point est à 12 m d'immeubles de 26 m. La zone militaire voisine est masquée sur la photo aérienne ; le LiDAR
   répond bien au nœud, le reste de la rade n'est pas vérifié.
