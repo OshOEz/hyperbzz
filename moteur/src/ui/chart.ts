@@ -17,6 +17,7 @@ const APART = 10_000; // metres (choix de l'agent): a landmark has no bigger com
 const AROUND = 36_000, AHEAD = 25_000; // metres (choix de l'agent): the side of the small map, and what the big one shows ahead of her
 const MARGIN = 30; // pixels, around the whole line, or what she can reach
 export const HIVE_WIDE = 22; // pixels: the hive before a name, and the space after it
+const ALONE = 32; // pixels (choix de l'agent): how far from a picked halt without its name the other names stay
 const TOUCH = 28; // pixels (choix de l'agent): how far from a halt a finger still finds it
 
 export function prepare(line: Line, places: Place[]): Chart {
@@ -86,8 +87,8 @@ export function namesIn({ points, towns }: Chart, frame: Frame, size: number, ta
       { box: box(x + gap, y - tall / 2), tx: x + gap, ty: y, anchor: 'start' as const }, { box: box(x - gap - wide, y - tall / 2), tx: x - gap, ty: y, anchor: 'end' as const },
       { box: box(x - wide / 2, y + gap), tx: x, ty: y + gap + tall / 2, anchor: 'middle' as const }, { box: box(x - wide / 2, y - gap - tall), tx: x, ty: y - gap - tall / 2, anchor: 'middle' as const },
       ...[y - gap - tall, y + gap].flatMap(top => [{ box: box(x - wide, top), tx: x, ty: top + tall / 2, anchor: 'end' as const }, { box: box(x, top), tx: x, ty: top + tall / 2, anchor: 'start' as const }]), // in a corner
-    ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, misleads: others.some(mark => apart(mark, spot.box) <= apart(dot, spot.box) - 4), hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).filter(({ misleads }) => !misleads || !town.hive || !out.length).sort((a, b) => Number(a.misleads) - Number(b.misleads) || a.hidden - b.hidden)[0]; // the name of a halt beside another one would mislead: the list has it. The first is the one that was picked, or where she goes
-    if (!room) continue;
+    ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, misleads: others.some(mark => apart(mark, spot.box) <= apart(dot, spot.box) - 4), hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).filter(({ misleads }) => !misleads || !town.hive || town === towns[0]).sort((a, b) => Number(a.misleads) - Number(b.misleads) || a.hidden - b.hidden)[0]; // the name of a halt beside another one would mislead: the list has it. The first is the one that was picked, or where she goes
+    if (!room) { if (town.hive && town === towns[0]) full.push(around(at, ALONE)); continue; } // the one that was picked: a name beside it would pass for its own
     const { box: taking, tx, ty, anchor } = room;
     full.push(taking, dot); out.push({ name: town.name, x, y, tx, ty, anchor, hive: !!town.hive });
   }
