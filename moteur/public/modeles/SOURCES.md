@@ -7,7 +7,7 @@
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; celle de l'auberge refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-durance-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -46,8 +46,9 @@ node batiment.mjs orangerie.glb village-zinc-orangerie.glb --triangles 3000 --he
 Ceux des Balcons de la Durance, avec les mêmes réglages :
 
 ```
-node batiment.mjs auberge.glb  village-durance-auberge.glb  --triangles 8000 --height 5.5
+node batiment.mjs auberge.glb  village-durance-auberge.glb  --triangles 8000 --height 5.2
 node batiment.mjs tour.glb     village-durance-tour.glb     --triangles 4000 --height 15.5
-node batiment.mjs maison.glb   village-durance-maison.glb   --triangles 2000 --height 2.6
+node batiment.mjs maison.glb   village-durance-maison.glb   --triangles 2000 --height 2.8
+node batiment.mjs troglodyte.glb village-durance-troglodyte.glb --triangles 2000 --height 2.6
 node batiment.mjs escalier.glb village-durance-escalier.glb --triangles 3000 --height 4
 ```
