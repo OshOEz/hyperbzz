@@ -3,7 +3,7 @@ import { OBJECTS_A_DAY } from './dosage.ts';
 import type { Spot } from './line.ts';
 import { HOUR, MINUTE, dayOf } from './sun.ts';
 
-/** Kept for each bee. `lastSeen`: the last signal of her player. `active`: milliseconds played since the last draw. `empty`: draws in a row without an object. `today`: objects of the hive on `day`, the French one. */
+/** Kept for each hive. `lastSeen`: the last signal of her player. `active`: milliseconds played since the last draw. `empty`: draws in a row without an object. `today`: objects of the hive on `day`, the French one. */
 export type DrawState = { lastDraw: number | null; lastSeen: number | null; active: number; empty: number; today: number; day: string };
 export type Drawn = 'object' | 'nothing';
 export const FRESH: DrawState = { lastDraw: null, lastSeen: null, active: 0, empty: 0, today: 0, day: '' };

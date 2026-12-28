@@ -1,6 +1,7 @@
 // What the server answers and the phone reads.
 import type { Filter } from './bees.ts';
 import type { Flight, Sample } from './flight.ts';
+import type { Gift } from './gifts.ts';
 import type { Spot, Village } from './line.ts';
 import type { ChosenMoment } from './moments.ts';
 import type { Weather } from './weather.ts';
@@ -43,6 +44,15 @@ export type Accessory = { id: string; family: string; anchor: string; model: str
 export type Glimmer = { id: number; spot: Spot; item: string; passesAt: number };
 /** An object of the hive, and its stamp: what she noted when she took it, and the commune, null before the first one. */
 export type Find = Sample & { item: string; place: string | null };
+
+/** How a card or an object came to the player. */
+export type Source = 'first' | 'arrival' | 'level' | 'talk' | 'road' | 'given' | 'pet';
+/** What the page has to play: she has arrived, a level is reached, the wheel turns. */
+export type Told =
+  | { kind: 'arrived'; sister: number; town: string; item: string | null; first: boolean }
+  | { kind: 'level'; level: number; gift: Gift | null }
+  | { kind: 'wheel'; gift: Gift | null };
+export type Scene = { id: number; t: number } & Told;
 
 /** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
 export type StageSheet = {

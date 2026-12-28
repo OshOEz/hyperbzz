@@ -324,7 +324,6 @@ production.
 | `serveur/database.ts` | Ouvre la base, l'une ou l'autre, prend le verrou, fait les transactions |
 | `serveur/store.ts` | La forme de la base (`VERSIONS`) et tout le SQL |
 | `serveur/database.fake.ts` | Pour les tests : un PGlite par fichier de tests, une base vide par test, et PGlite derrière un port pour essayer `pg` |
-| `serveur/importer.ts` | Reprend une fois l'ancien fichier SQLite. **À retirer quand la production est passée**, avec son test et son réglage |
 
 - **Lire puis écrire une ruchée passe par `store.withHive`** : une transaction qui tient la ligne de la ruchée. Deux demandes sur la
   même ruchée attendent leur tour ; sans elle, deux touchers rapides donneraient deux fois le même objet. Lire l'heure **dedans**, et
@@ -378,8 +377,8 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
 
 **Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
 ([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), puis à PostgreSQL : la base 17 et ses sauvegardes,
-`HYPERBZZ_DATABASE_URL`, et la reprise de l'ancien fichier (« Reprendre les données de SQLite »). Le volume `donnees` ne sert plus qu'à cette
-reprise : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
+`HYPERBZZ_DATABASE_URL`. L'ancien fichier SQLite ne se reprend plus : `serveur/importer.ts` et son réglage sont retirés. Le volume `donnees` le garde
+encore : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
 copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
 dont les plages changent avec les réseaux.
 
