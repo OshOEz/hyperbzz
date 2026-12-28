@@ -864,7 +864,7 @@ if (options.page === 'rangee') {
     await escape();
     await size(360, 640);
     /** Where the small map is, once the page has nothing to say above it: a slow machine makes it say that the network is gone, and that strip pushes the map down. */
-    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news[hidden]', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
+    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news:empty', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
     const worn = options.rendu === 'poly' ? 1 : 0;
     /** By the card, where the settings are, and back over the landscape. */
     const wear = async (choice) => { await click('#vision'); await openSettings(); await reopened(choice); await closeSheet(); await click('#vision'); };

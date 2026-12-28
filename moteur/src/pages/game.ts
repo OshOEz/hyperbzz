@@ -23,6 +23,7 @@ import { writeLogbook } from '../ui/logbook.ts';
 import { departed } from '../ui/halts.ts';
 import { createMap, offerOf } from '../ui/map.ts';
 import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
+import { createNews } from '../ui/notice.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
@@ -88,9 +89,8 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     else if (action === 'vision' || action === 'glimmer') buttons.toggle();
     else if (action === 'sheet') openStage(net.state!.flight.stage);
   });
-  const news = Object.assign(document.createElement('p'), { id: 'news', hidden: true });
-  news.setAttribute('role', 'status');
-  deck.band.after(news, map.button, moment.bar);
+  const news = createNews();
+  deck.band.after(news.line, map.button, moment.bar);
   document.querySelector('nav')!.before(bulletin.panel, arrival.panel, birth.panel);
   document.body.append(replay.bar);
 
@@ -130,7 +130,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     if (trouble && (net.hive === 'none' || net.receivedAt > trouble.at)) trouble = null; // it was about a hive that is gone, or the server has answered since
     const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code, { name: net.state?.halt?.name ?? '' }) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
     map.tell(busy ? say('news.wait') : text);
-    if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
+    news.tell(text);
   }
 
   return {

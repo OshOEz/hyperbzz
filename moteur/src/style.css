@@ -177,7 +177,7 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.m
 
 /* The map of her journey (ui/map.ts): the small one in the top left corner of the landscape, under the news, and the one that guides, over the whole screen. */
 #minimap { position: relative; z-index: 1; flex: none; align-self: flex-start; box-sizing: border-box; width: 7rem; height: 7rem; margin: calc(0.7rem + env(safe-area-inset-top)) 0 0 var(--left); padding: 0; border: var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; cursor: pointer; }
-#news:not([hidden]) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
+#news:not(:empty) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
 [data-view=tunnel]:not([data-replay]) #minimap, body:is([data-game=none], [data-game=birth]) #minimap { display: none; }
 .chart { display: block; pointer-events: none; width: 100%; height: 100%; font: italic 700 16px var(--places); }
 #minimap .chart { font-size: 12px; }
@@ -285,8 +285,9 @@ body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bot
 #demo circle.bee { fill: var(--honey); stroke-width: 1.4; }
 
 /* The game: one screen for each thing to do, `data-game` on the body (pages/game.ts). The deck keeps its band and its frame, a panel takes the place of its sheet. */
-#news { position: relative; z-index: 1; margin: 0; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
-[data-view=vision] #news, body:is([data-game=none], [data-game=birth]) #news { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
+#news { margin: 0; }
+#news:not(:empty) { position: relative; z-index: 1; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
+[data-view=vision] #news:not(:empty), body:is([data-game=none], [data-game=birth]) #news:not(:empty) { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
 body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
