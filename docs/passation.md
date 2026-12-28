@@ -553,6 +553,22 @@ Limites connues :
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
 
+### Les animations de la gare, dans le jeu
+
+**Le lot A est construit et branché.** Quand elle arrive dans un village, on la voit sortir du tube par la porte de la gare et descendre à sa chaise ; quand le joueur choisit sa halte, elle pose sa tasse d'un
+geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le départ est demandé au serveur avant l'acte, qui n'y change rien : position, énergie et requêtes sont les mêmes avec, sans, ou passé.
+
+- **Quand la sortie joue** : à l'arrivée vue en direct, et au premier regard après une arrivée que personne n'a vue. Une fois par arrivée et par appareil (`hyperbzz.acts` dans le stockage). Rechargée au milieu, la
+  page la montre à l'auberge. Jamais pour une naissance, à Valensole, dans un rejeu, ni par-dessus une feuille ouverte : elle attend que l'image soit libre.
+- **Quelle version** : la longue avec le gag la première fois, puis la courte, l'éclair dès la cinquième, le clin d'œil une étape sur six. Au retour, l'étirement est pour le premier départ du jour.
+- **Poser la tasse ajoute 0,5 s** à tout départ de jour (choix de l'agent) : l'éclair passe de 3,4 à 3,9 s. Son bras est plus court que le chemin : elle la lance, et la tasse fait les derniers 50 cm en l'air.
+- **Le voir en vrai sans attendre une heure** : `npm run build`, puis
+  `HYPERBZZ_PEPPER=un-secret-local-de-trente-deux-signes HYPERBZZ_SPEED=60 HYPERBZZ_SCENARIO=vent-de-dos node serveur/main.ts`, et `http://127.0.0.1:8787/` dans Chrome : une heure de vol passe en une minute. À cette
+  vitesse le retour finit par le voile : la vraie abeille est déjà à plus de 300 m. Sans `HYPERBZZ_SPEED` et `HYPERBZZ_SCENARIO`, on voit l'aspiration entière.
+- **Les images** : `npm run build && node outils/capture.mjs --parcours animations`. Les autres parcours passent les actes par Échap.
+
+Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
+
 ### La page d'essai des animations
 
 `npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
@@ -560,69 +576,75 @@ aussi (`&village=orange&heure=nuit&version=courte&acte=retour&vitesse=5`), et `n
 en fait des planches, sans vrai téléphone. Un toucher, Échap ou « Passer » finit l'acte ; `prefers-reduced-motion` choisit la version calme. La gare
 (quai, enseigne, horloge à l'heure de France, porte « TIREZ », « POUSSEZ » au dos) est dans `moteur/src/scene/station.ts`, debout à chaque halte ; le jeu de l'abeille est dans `moteur/src/bee/poses.ts`.
 
-**Le budget pendant les actes** (450 000 triangles, 150 appels) tient aux seize gares, aux trois formats, de jour et de nuit, dans les dix versions, vue adoucie et aspiration
-comprises : `moteur/src/acts/budget.test.ts` le compte, et l'outil de planches échoue si l'image vraie le dépasse. Trois moyens (`LEAN`, `moteur/src/budget.ts`) :
+**Le budget** (450 000 triangles, 150 appels de dessin), compté par `moteur/src/acts/budget.test.ts` au pire de quatre heures, dont le soleil couchant, gare, grésil et ombres compris. « Habillée » : la tenue la
+plus lourde de chaque place.
 
-- **un seul carreau complet pendant un acte**, partout : c'est ce qui tient les appels de dessin. La première image attend déjà son décor, donc rien ne change sous les yeux du joueur ;
-- **en ville, rien de détaillé dont le centre est à plus de 1 km**, le relief lointain au-delà : quand les carreaux d'un seul mesh pèsent plus de 400 000 triangles ensemble, soit dix gares sur seize.
-  Choix de l'agent, contre le plan qui le décidait sur une image à 85 % du budget : la vue change trop vite, l'image d'après une coupe dépassait encore. Les six gares marquées * gardent leur
-  décor à 2,5 km : à Mirabeau, dans la gorge, le bord du relief lointain faisait un mur gris à 1 km. **À montrer** ;
-- **une découpe au cadre par boîte** au lieu de la sphère de three.js, en vol aussi : un carreau de niveau 1 est un seul mesh, que sa sphère faisait dessiner même derrière la vue.
-  L'image est la même. Les nombres de « La ligne entière » datent d'avant.
-
-Au soleil couchant, où les ombres sont les plus longues, le compte dépasse de peu à deux gares, hors test : Orange (451 091 triangles) et Valence (151 appels), avec le grésil, compté partout.
-
-Le pire de chaque gare, triangles et appels, objets de la gare compris :
-
-| Gare | Téléphone droit | Téléphone couché | Ordinateur |
+| Quand | Téléphone droit | Téléphone couché | Ordinateur |
 |---|---|---|---|
-| Lyon | 324 689 et 81 | 329 529 et 97 | 329 529 et 98 |
-| Vienne | 353 733 et 106 | 371 284 et 135 | 371 284 et 136 |
-| Roussillon | 405 651 et 97 | 405 404 et 119 | 420 497 et 119 |
-| Sarras * | 288 248 et 82 | 329 350 et 108 | 329 350 et 108 |
-| Tain | 303 696 et 102 | 350 837 et 126 | 350 837 et 126 |
-| Valence | 315 291 et 112 | 357 774 et 149 | 359 226 et 149 |
-| Loriol * | 268 795 et 97 | 330 695 et 129 | 330 695 et 131 |
-| Montélimar | 372 893 et 110 | 404 975 et 140 | 404 335 et 140 |
-| Saint-Paul-Trois-Châteaux * | 292 998 et 106 | 341 432 et 128 | 341 432 et 128 |
-| Orange (km 185,9) | 431 412 et 81 | 448 770 et 98 | 448 770 et 101 |
-| Entraigues | 285 075 et 112 | 311 190 et 135 | 312 830 et 135 |
-| Cavaillon | 359 250 et 89 | 380 031 et 113 | 380 031 et 113 |
-| Mérindol * | 336 206 et 106 | 447 253 et 145 | 447 253 et 144 |
-| Villelaure * | 213 656 et 87 | 264 485 et 117 | 264 485 et 117 |
-| Mirabeau * | 257 079 et 68 | 300 658 et 80 | 300 658 et 80 |
-| Manosque | 380 152 et 71 | 385 292 et 81 | 385 292 et 81 |
+| Un acte, aux seize gares | Tient, habillée aussi | Tient nue, sauf 2 appels de trop à Valence ; habillée, 12 à Valence, 1 à Montélimar, Entraigues et Mérindol | Comme couché |
+| Le repos, aux seize gares, vue habituelle | Tient, habillée aussi | Tient nue ; habillée, 10 appels de trop à Valence | Comme couché |
+| Le repos, vue tournée et reculée à 9 m | Triangles : 5 % de trop au plus | 5 % de trop au plus (Orange, Roussillon, Manosque) | Comme couché |
+| Un acte à une auberge de fortune, 105 lieux | Compté avec les autres écrans : au pire des trois, 21 lieux dépassent nue et 39 habillée, de 47 607 et 59 679 triangles, de 30 et 40 appels au plus | Idem | Idem |
+| Le repos à une auberge de fortune | Au pire des trois écrans, 9 lieux dépassent, de 17 appels au plus | Idem | Idem |
+| Le vol, un lieu par kilomètre, de jour | 11 lieux sur 318 dépassent, au pire 713 102 triangles (Valence) ; habillée, 15 | 89 sur 318, au pire 778 909 triangles et 195 appels ; habillée, 143 | 88 et 145 |
 
-**Le repos et le vol dépassent encore par endroits**, avec leurs trois carreaux complets. Au repos derrière la fiche, qui dessine le paysage depuis ce lot : sur téléphone droit, Vienne (499 568 triangles),
-Orange (499 983) et Cavaillon (457 475) ; sur ordinateur, onze gares sur seize, au pire Orange (663 559) et 191 appels à Roussillon. Leur donner aussi `LEAN` les ferait tenir, mais simplifierait
-le décor que le joueur a le temps de regarder : à décider avec OshOEz.
+**Le vol reste à décider par OshOEz** (« Le budget, avec la tenue et l'objet », plus bas, et la tâche « alléger les villes »). Une auberge de fortune ne se rencontre plus que pour un vol commencé avant les villages.
+
+Ce qui fait tenir l'acte et le repos (`LEAN`, `moteur/src/budget.ts`) :
+
+- **un seul carreau complet, pendant un acte et au repos** : rien ne change quand elle se lève, le décor de l'acte est déjà là ;
+- **rien de détaillé dont le centre est à plus de 950 m**, le relief lointain au-delà, là où les autres carreaux pèsent plus de 300 000 triangles ensemble (treize gares sur seize), et à toute auberge de fortune. Les
+  trois gares marquées * gardent leur décor à 2,5 km ; à Mirabeau, dans la gorge, le bord du relief faisait un mur gris. Regardé à 282, 273 et 93 km : pas de mur gris. À Sarras et à Villelaure, les reliefs au fond perdent leurs bois.
+  **Choix de l'agent, à montrer à OshOEz**, au repos surtout, où il a le temps de regarder ;
+- **une découpe au cadre par boîte**, en vol aussi ;
+- **l'écharpe, les lunettes et les chaussures ne font plus d'ombre à part** : elle tombait dans la sienne. Quatre appels de moins, partout.
+
+Le pire de chaque gare, **habillée**, triangles et appels :
+
+| Gare | Un acte, téléphone droit | Un acte, couché et ordinateur | Au repos, couché et ordinateur |
+|---|---|---|---|
+| Lyon | 340 704 et 96 | 345 596 et 112 | 293 055 et 111 |
+| Vienne | 365 805 et 118 | 384 636 et 147 | 359 531 et 136 |
+| Roussillon | 378 163 et 107 | 393 009 et 129 | 379 882 et 124 |
+| Sarras | 207 241 et 97 | 214 281 et 120 | 176 578 et 92 |
+| Tain | 315 768 et 113 | 368 341 et 137 | 243 069 et 98 |
+| Valence | 327 751 et 123 | 371 309 et **162** | 319 870 et **160** |
+| Loriol * | 282 817 et 108 | 342 956 et 143 | 318 498 et 128 |
+| Montélimar | 384 965 et 122 | 424 961 et **151** | 336 095 et 107 |
+| Saint-Paul-Trois-Châteaux * | 306 426 et 120 | 355 388 et 144 | 312 492 et 116 |
+| Orange (km 185,9) | 376 617 et 96 | 399 459 et 116 | 379 999 et 112 |
+| Entraigues | 249 661 et 125 | 277 416 et **151** | 271 550 et 142 |
+| Cavaillon | 371 408 et 103 | 392 813 et 125 | 379 592 et 118 |
+| Mérindol | 263 175 et 113 | 326 155 et **151** | 155 010 et 95 |
+| Villelaure | 144 389 et 102 | 163 824 et 129 | 160 240 et 114 |
+| Mirabeau * | 271 107 et 80 | 315 752 et 92 | 260 328 et 85 |
+| Manosque | 352 341 et 82 | 374 177 et 92 | 345 079 et 86 |
+
+Au repos, avant : Orange 663 559 triangles sur ordinateur, 499 983 au téléphone droit ; Roussillon 191 appels.
 
 **Orange est au kilomètre 185,9** (choix de l'agent) : à 186,0, la ligne traverse le Théâtre antique, 11,7 m sous le haut de son mur. Il y a maintenant 25,6 m de vide sous la gare, et
 `station.test.ts` refuse toute gare de village à moins de 5,5 m d'un toit ou d'un arbre. Une abeille déjà posée à 186 000 y reste, à une auberge de fortune. Aucune en production tant que le lot 1 des
-villages n'y est pas : les deux partent ensemble. **Ce que cela casse** : le parcours `auberge` de `outils/capture.mjs` (lignes 565, 576 et 583, `rests(…, 186_000, …)`) pose encore l'abeille à 186 000,
-qui n'est plus un village : ses images `telephone-jour`, `telephone-nuit` et `bureau-jour` attendent « À l'auberge : Arc-en-Cire. » et échouent. La tâche 13 du plan le répare.
+villages n'y est pas : les deux partent ensemble.
 
 **Au repos, ni l'auberge ni la vue ne touchent rien** (choix de l'agent). Dehors, elle est 7,5 m à côté de la ligne et 3,2 m plus bas, là où plus rien ne garantit le vide :
 
 - la vue au repos descend moins bas qu'en vol (`RESTING_LOW`, −0,1 rad au lieu de −0,25). Cela suffit aux seize gares, Entraigues comprise ;
 - **sur 4,2 % de la ligne, une auberge de fortune se pose un peu avant l'endroit où l'abeille s'arrête**, 205 m au plus : son plancher ou la vue y auraient touché un toit ou un arbre. Les 311 tronçons sont dans
   `moteur/src/scene/blocked.ts`, écrits par `node outils/auberges.mjs` (moins d'une minute), à relancer si la ligne, ses carreaux ou la place de l'auberge changent : `blocked.test.ts` échoue sinon. Sa vraie
-  position ne change pas. **Pour la tâche 12** : la halte sans nom que le jeu donnera doit passer par `clearAt`, et l'aspiration du départ compter la distance depuis cette gare.
-
-**Ce qui reste pour la partie 2** (tâches 11 à 13 du plan, après la fusion du lot 1 des villages) : brancher la sortie sur l'arrivée et le retour sur le départ, retenir ce que l'appareil a vu, donner
-`dark` à `player.start` la nuit, commencer sans coupe quand elle part de sa chaise, et réparer les parcours de `capture.mjs`. D'ici là, seule la page d'essai montre les deux actes ; le jeu, lui, montre déjà la gare et
-l'auberge dehors.
+  position ne change pas.
 
 **À montrer à OshOEz** :
 
 - le jeu lui-même : la porte qu'elle pousse alors qu'il est écrit « TIREZ » ; au retour, « POUSSEZ », et elle en est fière ;
-- en ville, le décor au-delà d'un kilomètre se simplifie pendant un acte ;
+- en ville, le décor au-delà d'un kilomètre se simplifie pendant un acte **et au repos** : des toits au loin deviennent du relief nu, et reviennent quand elle vole ;
+- la première image après la sortie : la fiche revient d'un coup et la cache, puis la vue remonte en une seconde ;
+- au premier regard après une longue absence, la sortie joue quand même, d'un toucher on la passe ;
 - au retour, elle pousse la porte au lieu de la tirer : elle s'ouvre vers l'intérieur du tube ;
 - au repos, l'enseigne et l'horloge sont hors du cadre : on les voit en tournant la vue, ou pendant un acte ;
 - l'arrivée finit assise, sans choix à l'écran, tant que l'exploration n'existe pas ;
 - en vue paysage, sans tube, la porte se dresse seule dans le vide.
 
-**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses.
+**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses. Une étape rejouée du carnet montre encore une gare sans nom.
 
 ### La météo et la saison dans le décor
 
@@ -788,7 +810,7 @@ Choix de l'agent, à corriger au besoin :
 
 **Le budget, avec la tenue et l'objet.** Les tests du budget ne comptent ni l'un ni l'autre, et tiennent. Comptés à part, ombres comprises : l'objet et
 son anneau ajoutent 3 appels de dessin et 3 194 triangles au plus ; chaque accessoire porté, 2 appels et 2 000 à 3 100 triangles (le double pour des
-chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Au pire des six derniers kilomètres, sous la pluie, pour 150 appels et 450 000 triangles :
+chaussures) ; une tenue complète, 20 appels et 24 800 triangles. Depuis que trois familles ne font plus d'ombre, 16 appels et 20 080 : le tableau date d'avant. Au pire des six derniers kilomètres, sous la pluie, pour 150 appels et 450 000 triangles :
 
 | Ce qu'on voit | Téléphone droit | Téléphone couché, ordinateur |
 |---|---|---|

@@ -345,7 +345,8 @@ terrasse d'un petit chalet. Le reste est un choix de l'agent.
 | La nuit | Elle dort sous l'avant-toit du chalet, dans la posture de sommeil (section 7.2) | Agent |
 | Couchée en plein jour, faute d'énergie | Le même chalet, mais elle dort : pas de café. Le café revient le lendemain, au lever du soleil | Agent |
 
-- Le chalet est un accessoire du tube, posé là où elle s'arrête. Il ne vient pas des données de
+- Le chalet est un accessoire du tube, suspendu dehors, à 8 m de là où elle s'arrête : elle y descend par la porte
+  de la gare (choix de l'agent, 2026-12-28, [conception des animations](2026-12-28-animations-design.md)). Il ne vient pas des données de
   l'IGN et n'entre pas dans les tronçons.
 - Il se voit en vue tunnel et en mode vision. Son dessin est original.
 

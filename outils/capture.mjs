@@ -13,6 +13,7 @@
 //   npm run build && node outils/capture.mjs --parcours reglages
 //   npm run build && node outils/capture.mjs --parcours carte
 //   npm run build && node outils/capture.mjs --parcours route [--langue en]
+//   npm run build && node outils/capture.mjs --parcours animations
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -40,6 +41,8 @@
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
 // --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // --parcours route tells the way from one inn to the next, on a phone, in French or in English: the inn, the choice, the departure, the flight, the arrival, the sheet, the logbook, then the night and the longest bulletins. It fails on a hole left open in a sentence, and on a line cut by its box.
+// --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped,
+// the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -52,7 +55,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -64,6 +67,7 @@ const PAIRS = { lavande: 4850, village: -63605, foret: -36105, vallee: -236005 }
 const PLACES = [600, 3600, 5700]; // metres from the start of the last six kilometres: woods, fields, the village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 
+if (options.parcours === 'animations') SCREENS.telephone.deviceScaleFactor = 1;
 if (options.parcours === 'reglages') SCREENS.telephone.viewport = { width: 360, height: 740 };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
@@ -101,7 +105,16 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does;
     // `paused` goes on drawing the same instant.
     const next = globalThis.requestAnimationFrame.bind(globalThis), pixel = new Uint8Array(4), waiting = globalThis.waiting = new Set();
-    let last = 0, before = 0, stood = 0;
+    let last = 0, before = 0, stood = 0, began = false, seconds = 0;
+    const looped = new WeakSet(); // the loop asks for the same function every time
+    globalThis.stops = [];
+    /** Counts the seconds of an act once its landscape is there, and holds the page at each of `stops`, or at its end. */
+    const watch = () => {
+      const acts = 'act' in document.body.dataset;
+      if (acts && began) seconds += globalThis.step / 1000; else if (acts) began = document.querySelector('#stage').dataset.tiles === 'ready';
+      if (globalThis.stops.length && (acts ? began && seconds >= globalThis.stops[0] - 1e-6 : began)) { globalThis.stops.shift(); globalThis.asleep = true; }
+      if (!acts) { began = false; seconds = 0; }
+    };
     globalThis.drawn = 0; // pictures: what a slow machine takes longer to reach, but not more of
     globalThis.requestAnimationFrame = (draw) => {
       const id = ++last, serve = (time) => {
@@ -110,7 +123,10 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
         if (globalThis.paused) stood += time - before;
         else if (globalThis.step && before) stood += time - before - globalThis.step; // milliseconds from one picture to the next, whatever the machine takes
         before = time;
+        if (globalThis.step && globalThis.still && looped.has(draw)) globalThis.still += globalThis.flows ?? 0;
         draw(time - stood); globalThis.drawn++;
+        if (looped.has(draw)) watch();
+        looped.add(draw);
         const gl = globalThis.card; if (gl && !gl.isContextLost()) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       };
       waiting.add(id); next(serve);
@@ -124,6 +140,7 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     const request = async () => { if (!globalThis.granted) throw new DOMException('refused', 'NotAllowedError'); return Object.assign(new EventTarget(), { released: false, release: async () => {} }); };
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
+  if (options.parcours !== 'animations') await page.addInitScript(() => { setInterval(() => { if (document.body && 'act' in document.body.dataset) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }, 50); }); // the acts are skipped, as a player would
   if (options.webgpu) await page.addInitScript(watchWebGPU);
   if (held) await page.addInitScript(() => { globalThis.paused = true; });
   const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
@@ -135,12 +152,12 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   return page;
 }
 /** Pictures of a phone on one sheet, read from left to right. */
-async function contactSheet(page, pictures, columns, name) {
-  const sheet = await page.evaluate(async ([pictures, columns]) => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: columns * 390, height: Math.ceil(pictures.length / columns) * 844 }), context = canvas.getContext('2d');
-    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % columns) * 390, Math.floor(i / columns) * 844, 390, 844); }
+async function contactSheet(page, pictures, columns, name, { width, height } = SCREENS.telephone.viewport) {
+  const sheet = await page.evaluate(async ([pictures, columns, width, height]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: columns * width, height: Math.ceil(pictures.length / columns) * height }), context = canvas.getContext('2d');
+    for (const [i, data] of pictures.entries()) { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); context.drawImage(image, (i % columns) * width, Math.floor(i / columns) * height, width, height); }
     return canvas.toDataURL('image/png').split(',')[1];
-  }, [pictures, columns]);
+  }, [pictures, columns, width, height]);
   writeFileSync(`${folder}${name}.png`, Buffer.from(sheet, 'base64'));
 }
 /** Runs in the page, before it. Every picture is half a second after the last one: a flight then has the same pictures on any machine. */
@@ -202,7 +219,7 @@ function watchWebGPU() {
 /** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the others it stands where `clock.t` puts it. */
 async function startGame() {
   const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
-  const still = options.parcours !== 'matin', cold = options.parcours === 'plateau', clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
+  const still = options.parcours !== 'matin', cold = ['plateau', 'animations'].includes(options.parcours), clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
   const [line, places, villages, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/villages', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
@@ -623,7 +640,7 @@ if (options.page === 'rangee') {
     await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
     await lines('nom-long');
     await rests(1, 185_900, 5, 0.5, 2);
-    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s04\\sde\\srepos\\.');
+    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
     await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();
@@ -632,6 +649,103 @@ if (options.page === 'rangee') {
     await rests(2, 185_900, 5);
     await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64');
     await checkShaders(page, 'auberge, bureau');
+  } else if (options.parcours === 'animations') {
+    const { clock, store, sky, line } = game, texts = JSON.parse(readFileSync(path('../traductions/fr.json'), 'utf8'));
+    let from = Infinity; // milliseconds that the clock of the page is ahead of that of the server
+    /** Both clocks go on with the pictures: the server is told what the page has counted before each question. */
+    const wind = async () => {
+      from = Infinity;
+      await page.route('**/api/**', async (route) => { const still = await page.evaluate(() => globalThis.still).catch(() => null); if (still) clock.t = Math.max(clock.t, still - from); await route.continue(); });
+    };
+    /** Holds the pictures of the act at each instant, then the first one after it. */
+    const film = async (name, instants, { shots = [] } = {}) => {
+      for (const [i, at] of [...instants, 'after'].entries()) {
+        const there = await page.waitForFunction(() => globalThis.asleep && globalThis.drawn, null, { polling: 50, timeout: 240_000 }).catch(() => null);
+        if (!there) { report(`${name}: the picture at ${at} never came`); break; }
+        const acts = await page.evaluate(() => 'act' in document.body.dataset);
+        if (acts !== (at !== 'after')) report(`${name}: at ${at} the act ${acts ? 'still plays' : 'is over'}`);
+        const shot = (await page.screenshot({ timeout: 120_000 })).toString('base64');
+        if (await colours(page, shot) < 6) report(`${name}: the picture at ${at} is empty`);
+        shots.push(shot);
+        if (i === instants.length) break;
+        await page.evaluate(() => { globalThis.asleep = false; });
+      }
+      await contactSheet(page, shots, shots.length, `animations-${name}`, page.viewportSize());
+      await page.evaluate(() => { globalThis.asleep = false; });
+      console.log(`${name}: ${shots.length} pictures`);
+      return shots;
+    };
+    const stops = (instants) => page.evaluate((instants) => { globalThis.stops = [...instants, 1e9]; }, instants), acting = () => page.evaluate(() => 'act' in document.body.dataset);
+    /** Waits for pictures, not for time. */
+    const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
+    const steps = () => page.evaluate(() => { globalThis.step = 100; globalThis.flows = 100; }), escape = async () => { await page.keyboard.press('Escape'); await page.waitForFunction(() => !('act' in document.body.dataset), null, { polling: 50, timeout: 30_000 }).catch(() => report('Escape does not end the act')); };
+    /** Puts both clocks at an instant. */
+    const jump = async (t) => { await goTo(t); from = await page.evaluate(() => globalThis.still) - t; await steps(); };
+    const chooses = async (name) => { await page.waitForTimeout(1000); await openChoice(); await page.evaluate((name) => { [...document.querySelectorAll('.halts .list button')].find((row) => row.querySelector('b').textContent === name).click(); document.querySelector('.halts .go').click(); }, name); };
+    /** Three seconds before she lands, over a landscape that is there. */
+    const arrives = async (landing) => { await jump(landing - 60_000); await ready(page); await jump(landing - 3000); };
+    const flight = async (hive) => (await store.bee(hive)).flight, lands = async () => (await page.evaluate(async () => (await (await fetch('/api/state')).json()).forecast.landsAt));
+    const focus = async (name, wanted) => { const at = await page.evaluate(() => document.activeElement.closest('[id]')?.id); console.log(`${name}: the focus is on ${at}`); if (at !== wanted) report(`${name}: the focus is on ${at}, not on ${wanted}`); };
+    /** What was asked of the server since `began`, the reads and the signals of the player apart. */
+    const asked = (began) => game.heard.slice(began).filter((line) => !/^GET |presence|\/admin/.test(line));
+    const story = [];
+    sky.now = { ...CALM, temperature: 21, cloudCover: 20 }; await wind();
+
+    await settles('Miellette'); await jump(clock.t); await ready(page);
+    await stops([0.1, 0.4, 1.7, 2.4, 3.1, 5.6, 6.7, 7.8]);
+    const began = game.heard.length; await chooses('Gradins-Dorés');
+    const away = await film('depart-telephone', [0.1, 0.4, 1.7, 2.4, 3.1, 5.6, 6.7, 7.8]); story.push(away[1], away[2], away[5], away[7]);
+    await focus('depart', 'vision');
+    if (String(asked(began)) !== 'POST /api/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
+
+    const landing = await lands(), before = game.heard.length; await stops([0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]); await arrives(landing);
+    const home = await film('arrivee-telephone', [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]); story.push(home[2], home[4], home[5]);
+    await focus('arrivee', 'moment');
+    if (asked(before).length) report(`an arrival asked ${asked(before)}`);
+    await picture('bulletin', 'waiting', `${texts['moment.sheet']}[^]*À l’auberge : Gradins-Dorés`, 2500);
+    story.push((await page.screenshot({ timeout: 120_000 })).toString('base64')); await contactSheet(page, story, 4, 'animations-histoire');
+
+    /** From the inn to the next one, the act of the departure skipped, up to three seconds before she lands. */
+    const goesTo = async (name) => {
+      await page.evaluate(() => { const button = document.querySelector('#moment button'); if (!/Choisir/.test(button.textContent)) button.click(); }); await page.waitForTimeout(2500);
+      await page.evaluate(() => document.querySelector('dialog[open] > button')?.click());
+      await chooses(name); await page.waitForSelector('body[data-act]', { state: 'attached', timeout: 60_000 }).catch(() => report(`${name}: the departure plays nothing`));
+      await escape(); await pictures(3);
+      if ((await flight(1)).phase !== 'flying') report(`${name}: she has not left`);
+      return lands();
+    };
+    await jump(clock.t + 4 * HOUR); const second = await goesTo('Tuile-Rousse'); await stops([2.1]); await arrives(second); await page.waitForFunction(() => globalThis.asleep, null, { polling: 50, timeout: 240_000 });
+    if (!await acting()) report('the second arrival plays nothing');
+    const t = clock.t = Math.max(clock.t, await page.evaluate(() => globalThis.still) - from);
+    await page.reload(); await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); await jump(t + 2000); await ready(page); await pictures(5);
+    if (await acting()) report('a page loaded again in the middle of an arrival plays it again');
+    await picture('rechargee', 'waiting', 'À l’auberge : Tuile-Rousse', 500);
+
+    await jump(clock.t + 8 * HOUR); const unseen = await goesTo('Boucle-d’Ambre') + 2 * HOUR;
+    await page.goto('about:blank'); clock.t = unseen; from = Date.now() - unseen;
+    await page.addInitScript(() => { globalThis.step = 100; globalThis.stops = [0.1, 2.6, 4, 5.2, 1e9]; });
+    await page.goto(site); await film('sans-temoin-telephone', [0.1, 2.6, 4, 5.2]);
+    await picture('sans-temoin', 'waiting', 'À l’auberge : Boucle-d’Ambre', 2500);
+    await checkShaders(page, 'animations, telephone'); await page.context().close();
+
+    // At night, on a desktop; then a headwind that leaves her at 5 km/h: she waits before the door until she is truly there.
+    clock.t = started; page = await open('bureau'); await wind();
+    await settles('Butineuse'); await jump(Date.parse('2026-06-21T22:00Z')); await ready(page);
+    const night = [0.1, 0.6, 1.8, 2.5, 5, 6.2, 7]; await stops(night); await chooses('Gradins-Dorés'); await film('depart-bureau-nuit', night);
+    await click('#vision'); const down = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]; await stops(down); await arrives(await lands()); await film('arrivee-bureau-nuit', down);
+    await click('#vision'); await picture('bureau-nuit', 'waiting', 'À l’auberge : Gradins-Dorés', 2500);
+    const heading = line.points.find(({ s }) => s >= 25_100).heading; sky.now = { ...CALM, temperature: 12, windSpeed: 45, windFrom: heading };
+    await jump(clock.t + 13 * HOUR); await jump(clock.t + 60_000); await page.evaluate(() => { document.querySelector('#moment button').click(); }); await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('dialog[open] > button')?.click());
+    const slow = [0.4, 2.2, 3, 4.5, 6, 6.8, 7.6]; await stops(slow); await chooses('Tuile-Rousse'); await film('vent-de-face-bureau', slow);
+    const speed = await page.evaluate(async () => (await (await fetch('/api/state')).json()).speed); console.log(`vent de face: ${speed} km/h`); if (speed !== 5) report(`she flies at ${speed} km/h, not at 5`);
+    await checkShaders(page, 'animations, bureau'); await page.context().close();
+
+    // Less motion: still pictures.
+    sky.now = { ...CALM, temperature: 21, cloudCover: 20 }; clock.t = started; SCREENS.telephone.reducedMotion = 'reduce'; page = await open('telephone'); await wind();
+    await settles('Calme'); await jump(clock.t); await ready(page);
+    await stops([0.3, 1.6, 2.3]); await chooses('Gradins-Dorés'); await film('depart-calme', [0.3, 1.6, 2.3]);
+    await stops([0.3, 1.6, 2.3]); await arrives(await lands()); await film('arrivee-calme', [0.3, 1.6, 2.3]);
+    await checkShaders(page, 'animations, calme');
   } else if (options.parcours === 'vue') {
     const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
     /** Where the way back is. Null when it is not shown. */

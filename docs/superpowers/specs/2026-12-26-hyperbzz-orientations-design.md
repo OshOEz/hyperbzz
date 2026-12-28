@@ -147,6 +147,9 @@ Ordres de grandeur, distances en ligne droite jusqu'à Valensole : Lyon 232 km, 
 environ 3 jours en décembre (8 h 30 de jour) et moins de 2 jours en juin. Un vent de face
 de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 40 km/h.
 
+Animations (2026-12-28, [conception](2026-12-28-animations-design.md)) : OshOEz a demandé de la voir sortir du tube par une porte, y revenir le matin, et partir le premier jour. La
+sortie et le retour jouent dans le jeu (lot A) ; la mise en scène est un choix de l'agent.
+
 ## 5. Approches pour fabriquer le monde
 
 | Approche | Principe | Limite |
@@ -462,7 +465,8 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Near-lens distance fade | Pendant un acte, un anneau du tube à moins de 9 m de l'objectif s'efface : il barrerait l'image |
 | Squash and stretch | Pendant l'aspiration, l'abeille se tasse un instant, puis s'allonge d'un tiers sur son axe avant et s'amincit d'autant ; la vue part en retard et la rattrape |
 | Frustum culling par bounding box | Un morceau de sol, d'eau ou de route, ou un carreau de niveau 1, n'est pas dessiné quand sa boîte est hors du cadre ; three.js seul prend la sphère, bien plus large. Ce qui porte une ombre garde la sphère. En vol aussi |
-| Level of detail plus court pendant un acte | Un seul carreau complet, et en ville le relief lointain dès 1 km |
+| Level of detail plus court pendant un acte et au repos | Un seul carreau complet, et là où le décor pèse, le relief lointain dès 950 m |
+| Interpolation de position le long d'un arc | La tasse, lancée de sa main à la table quand elle part, et reprise quand elle s'assied |
 | Instance matrix réécrite | La chaise qui penche : les cinq boîtes du siège tournent autour des pieds arrière, sans mesh de plus |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :

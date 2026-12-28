@@ -1,6 +1,9 @@
 # Trois animations : la sortie du tube, le retour au tube, le jour du départ — conception (2026-12-28)
 
-**État : écrite par l'agent pendant le sommeil d'OshOEz, qui a demandé de construire sans le consulter et jugera sur pièce. Ses quatre
+**État : lot A construit et branché dans le jeu (2026-12-28) ; les lots B, C et D restent à construire.** Là où ce texte et le code diffèrent, les « Décisions du
+[plan](../plans/2026-12-28-animations-lot-a.md) » disent pourquoi : la porte s'ouvre vers l'intérieur, donc du quai on la pousse ; sans exploration, la sortie finit assise ; le freinage part à la vitesse du vol.
+
+**Écrite par l'agent pendant le sommeil d'OshOEz, qui a demandé de construire sans le consulter et jugera sur pièce. Ses quatre
 questions de la section 11 prennent leur réponse recommandée, comme « choix de l'agent ».** Sa demande : « ne prends pas tout comme argent
 comptant mais réfléchis, imagine, mets un peu d'humour si possible et garde la même DA ». Tout ce qui n'est pas entre
 guillemets et attribué à OshOEz est un **choix de l'agent**, qu'il peut corriger. Les numéros de ligne sont ceux de l'arbre
@@ -255,6 +258,7 @@ Réglé à l'image après la première écriture (choix de l'agent) ; les vrais 
 
 ### 5.2 Quand elle joue
 
+- **Depuis sa chaise, sans coupe** : la tasse à la main, elle la pose d'abord (0,5 s de plus, choix de l'agent), puis l'acte commence.
 - **Juste après un départ accepté** : la carte se ferme (`pages/game.ts:65-70`), l'acte part. Le matin n'est plus un rendez-vous (conception des villages,
   5.7) : l'étirement complet est réservé au premier départ du jour, quand `state.coffee` était vrai avant l'envoi, ou quand elle dormait.
 - **Jamais** au rechargement ni sur un autre écran : ils la montrent en vol. Un départ refusé ne joue rien.
@@ -397,8 +401,8 @@ au serveur avant « Partir vers… ».
 **Le budget.** L'ensemble ajoute **6 000 triangles et 12 appels de dessin au plus** (visé, à compter par un test). Le décor n'a pas partout cette place : à
 la position d'auberge d'aujourd'hui, un calcul de `outils/budget-tour.mjs` donne, vue habituelle, téléphone droit : 415 000 triangles et 101 appels à Lyon,
 447 000 et 90 à Vienne, 220 000 et 120 à Villelaure, et **497 000 et 82 à Orange**, déjà au-dessus. Sur ordinateur, sept villages dépassent déjà
-450 000. Règle : pendant un acte, si le budget est dépassé, un seul carreau reste complet au lieu de trois (`BUDGET.fullTiles`), rétabli à la fin sous
-le voile ou en vol. Un cadrage qui dépasse encore se change, pas le budget.
+450 000. Règle construite : pendant tout acte et au repos, un seul carreau complet au lieu de trois ; là où les autres pèsent plus de 300 000 triangles, et aux auberges de fortune, rien de
+détaillé au-delà de 950 m ; les trois carreaux reviennent en vol (`LEAN`, `moteur/src/budget.ts`). Un cadrage qui dépasse encore se change, pas le budget.
 
 **Téléphone à 390 px.** À 5 m, l'écran droit ne montre que 2,7 m de large : c'est pourquoi la porte se filme de trois quarts dos, avec la plaque **au-dessus** d'elle, et
 non de profil. La flèche passe sous les deux lignes de la barre. Le bon et le billet défilent si le clavier est ouvert.
