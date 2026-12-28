@@ -51,7 +51,7 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 38 m (km 1,4, 
   au-dessus du sol au plus.
 - **Au plus bas** : 5,6 m du sol, au km 43,8, dans les champs après Crèvecœur-le-Grand.
 - **Virages serrés** : le cap tourne de 60 degrés en 100 m au km 71,8, à la sortie de Beauvais, et d'une centaine de degrés en 300 m aux km 71,7, 114,8
-  (Gouvieux) et 124 (étangs de Comelle). À 25 km/h, c'est 9 degrés par seconde au plus. Aucun virage entre deux segments du tracé ne dépasse 28 degrés.
+  (Gouvieux) et 124 (étangs de Comelle). À 25 km/h, c'est un peu plus de 4 degrés par seconde au plus. Aucun virage entre deux segments du tracé ne dépasse 28 degrés.
 - **Pylônes** : cinq à moins de 40 m, entre les km 144,3 et 155,8 ; le plus près est à 5 m, au km 155,8, haut de 41 m, quand l'abeille vole à 18 m. Une
   antenne-relais de 37 m se tient à 11 m de la ligne, au km 109. Le jeu ne dessine ni les uns ni l'autre.
 
