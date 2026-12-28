@@ -26,6 +26,7 @@
 {"name": "Viaduc de Goutte Vignole", "layer": "construction_surfacique", "key": "CONSSURF0000000315572345"},
 {"name": "Église de Pontcharra-sur-Turdine", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200120090"},
 {"name": "Tour de Pontcharra-sur-Turdine", "layer": "batiment", "key": "BATIMENT0000000239716298"},
+{"name": "Château d'Avauges", "layer": "zone_d_habitation", "key": "PAIHABIT0000000225328764"},
 {"name": "Pont Pierron", "layer": "construction_lineaire", "key": "CONSLINE0000000334722039"},
 {"name": "Église Saint-Jean-Baptiste de L'Arbresle", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200113625"},
 {"name": "Église d'Éveux", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200120318"},
