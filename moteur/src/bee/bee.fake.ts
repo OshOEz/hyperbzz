@@ -1,6 +1,7 @@
 // For the tests and the measures: the bee of the game, dressed by the game's own code, without a browser. It draws nothing.
 import { readFileSync } from 'node:fs';
 import { Mesh, SkinnedMesh, Texture, Triangle, Vector3 } from 'three';
+import info from '../../public/modeles/abeille-r3a-athlete-t3.json' with { type: 'json' };
 import { loadBee, type Played, type Rest } from './bee.ts';
 import { loader } from './gear.ts';
 
@@ -22,8 +23,16 @@ export async function openBee() {
   globalThis.fetch = fetched;
   const own = new Set<Mesh>(), body: SkinnedMesh[] = [], wings: Mesh[] = [];
   bee.group.traverse(o => { if (o instanceof Mesh) { own.add(o); if (o instanceof SkinnedMesh) body.push(o); else wings.push(o); } });
+  const bones = Object.fromEntries(body[0].skeleton.bones.map(bone => [bone.name, bone]));
+  const palms = (['L', 'R'] as const).map(side => { // before any pose: she is still in the one she was drawn in
+    const [x, y, z] = info.anchors.handR.position, { pelvis } = info.joints, bone = bones[`foreArm${side}`];
+    bone.updateWorldMatrix(true, true);
+    return { bone, at: bone.worldToLocal(new Vector3(side === 'L' ? -x : x, y - pelvis[1] - 0.2, z - pelvis[2]).multiplyScalar(1.5)) };
+  });
   return {
-    bee, body: body[0], wings,
+    bee, body: body[0], wings, bones,
+    /** The middle of each hand in the world, her left one first, as `pose` left them. */
+    hands: () => palms.map(({ bone, at }) => bone.localToWorld(at.clone())),
     async dress(items: string[]): Promise<void> {
       bee.wear([]); prepared = 0; bee.wear([...items]);
       for (const end = Date.now() + 10_000; prepared < items.length; await new Promise(done => setTimeout(done, 1))) if (Date.now() > end) throw new Error(`${items}: never hung`);

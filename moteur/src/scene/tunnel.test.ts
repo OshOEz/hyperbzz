@@ -59,6 +59,11 @@ test('its glass clears once she is outside', () => {
   assert.deepEqual([clear(1), clear(0.5), clear()], [1, 0.5, 0]);
   tunnel.dispose();
 });
+test('in an act the rings close to the lens fade, and are back before it ends', () => {
+  const tunnel = createTunnel(false), aside = (held?: { set: 0 | 1; wave: number | null }) => { tunnel.show('vision-tube', FLAT, 25, 0.1, held && { ...HELD, ...held }); return tunnel.aside; };
+  assert.deepEqual([aside(), aside({ set: 1, wave: null }), aside({ set: 0, wave: 20 }), aside({ set: 0, wave: 72 }), aside({ set: 0, wave: null })], [0, 1, 1, 0, 0]);
+  tunnel.dispose();
+});
 test('it has a hole only where a station stands', () => {
   const tunnel = createTunnel(false);
   tunnel.show('vision-tube', FLAT, 25, 0.1); assert.ok(tunnel.hole >= 1e6, `${tunnel.hole}`);

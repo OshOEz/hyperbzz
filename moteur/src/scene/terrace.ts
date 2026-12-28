@@ -80,7 +80,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   /** The cup she holds. The bee carries it, and shows it when she drinks. */
   const cup = new Mesh(cupShape().rotateY(Math.PI), china); // the handle on the side of her hand, clear of her face
-  cup.castShadow = true; cup.frustumCulled = false;
+  cup.name = 'cup'; cup.castShadow = true; cup.frustumCulled = false;
 
   /** The same cup, that waits on the table when her hands are empty. Without a shadow: a draw call less. */
   const stood = Object.assign(new Mesh(cup.geometry, china), { name: 'cup', frustumCulled: false });

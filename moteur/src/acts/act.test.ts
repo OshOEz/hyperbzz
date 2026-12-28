@@ -37,9 +37,12 @@ test('no act jumps: under 0.4 m and 0.2 rad between two pictures at 60 per secon
 });
 test('the acts last what the conception says', () => {
   const versions = [...PLAYED, 'calm'] as const;
-  assert.deepEqual((['long', 'short', 'quick'] as const).map(version => EXIT[version].find(({ place }) => place === LOW)!.at), [9.4, 5.2, 3.6]);
-  [10.6, 7.2, 6.4, 4.8, 2.4].forEach((end, i) => near(EXIT[versions[i]].at(-1)!.at, end, `exit ${versions[i]}`));
-  [8.4, 5.6, 4.6, 3.4, 2.4].forEach((end, i) => near(JOIN[versions[i]].at(-1)!.at + PULL[versions[i]], end, `join ${versions[i]}`));
+  assert.deepEqual((['long', 'short', 'quick'] as const).map(version => EXIT[version].find(({ place }) => place === LOW)!.at), [9.7, 5.2, 3.6]);
+  [10.9, 7.2, 6.4, 4.8, 2.4].forEach((end, i) => near(EXIT[versions[i]].at(-1)!.at, end, `exit ${versions[i]}`));
+  [8.9, 5.6, 4.6, 3.4, 2.4].forEach((end, i) => near(JOIN[versions[i]].at(-1)!.at + PULL[versions[i]], end, `join ${versions[i]}`));
+});
+test('her antennas have the time to go first, in every way back', () => {
+  for (const version of PLAYED) { const cues = JOIN[version], from = cues.find(({ posture }) => posture === 'taken')!.at; assert.ok(cues.at(-1)!.at - from >= 0.38, `${version}: ${cues.at(-1)!.at - from} s`); }
 });
 test('each act begins where the other ends: on the line, 9 m before the axis, or on her chair', () => {
   const turned = (a: number, b: number) => near(Math.cos(a - b), 1, 'cosine of the turn');
@@ -60,7 +63,7 @@ test('she goes through the door and not through the wall, the panel, the platfor
     const at = `${name}, ${(i / 60).toFixed(2)} s, at ${[right, up, ahead].map(v => v.toFixed(2))}`;
     const open = door * 100 * Math.PI / 180, way = [Math.sin(open), -Math.cos(open)], along = Math.min(PANEL, Math.max(0, (right - HINGE[0]) * way[0] + (ahead - HINGE[1]) * way[1]));
     const panel = Math.hypot(right - HINGE[0] - along * way[0], ahead - HINGE[1] - along * way[1]);
-    assert.ok(panel >= 0.65, `${at}: ${panel} m from the panel`);
+    assert.ok(panel >= (posture.name === 'push' || posture.name === 'pull' ? 0.45 : 0.65), `${at}: ${panel} m from the panel`); // at arm's length: touch.test.ts looks at her real body
     const beside = 0.2 < ahead && ahead < 2.6 ? Math.min(ahead - 0.2, 2.6 - ahead) : 0, wall = up > -1.5 ? Math.hypot(right - HINGE[0], beside) : Infinity;
     assert.ok(wall >= 0.65, `${at}: ${wall} m from the wall`);
     const flying = posture.name === 'rest' ? 0 : 0.3, low = [right - 0.45, up - 0.78 + flying, ahead - 0.45], high = [right + 0.45, up + 0.7 + flying, ahead + 0.45];

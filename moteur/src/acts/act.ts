@@ -33,8 +33,14 @@ export function stagedAt(cues: Cue[], seconds: number, stills = false): Staged {
   };
 }
 
+const GATHER = 0.2; // seconds that the tube squeezes her before it lets her go
 /** Metres ahead of the axis, `since` seconds after the tube took her. `real`: where she truly is, 0 or more. It ends there, whatever her speed. */
-export const pulled = (since: number, lasts: number, real: number): number => real * smooth(Math.min(1, since / lasts));
+export const pulled = (since: number, lasts: number, real: number): number => real * smooth(Math.min(1, Math.max(0, since - GATHER) / (lasts - GATHER)));
+/** How long the tube makes her: she gathers before she goes, is the longest while she shoots away, and ends as she was. */
+export function stretched(since: number, lasts: number): number {
+  const gone = (since - GATHER) / (lasts - GATHER), mix = (a: number, b: number, k: number) => a + (b - a) * smooth(Math.min(1, k));
+  return gone < 0 ? mix(1, 0.85, since / GATHER) : gone < 0.25 ? mix(0.85, 1.35, gone / 0.25) : mix(1.35, 1, (gone - 0.25) / 0.75);
+}
 
 /** Seconds that the veil takes to go up, and to come down. */
 export const VEIL = 0.25;

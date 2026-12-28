@@ -37,27 +37,31 @@ test('it ends by itself, once', () => {
 });
 test('at 5 km/h she waits for herself, then the tube takes her', () => {
   const { player, ends } = under({ cues: JOIN.quick, pull: PULL.quick }), end = JOIN.quick.at(-1)!.at;
-  let real = -9, taken = -1 / 60, before = 0, waited = false, last = 0;
+  let real = -9, taken = -1 / 60, before = 0, waited = false, lit = false, last = 0;
   for (let i = 1; i < 1200; i++) {
     real = -9 + 5 / 3.6 * i / 60;
     const picture = player.next(1 / 60, real);
     if (!picture) break;
-    const { place, view, posture } = picture.staged; taken += real >= 0 && i / 60 > end ? 1 / 60 : 0;
-    if (real < 0 && i / 60 > end) { waited = true; assert.deepEqual([place[2], posture.name], [0, 'taken']); }
+    const { place, view, posture, wave } = picture.staged; taken += real >= 0 && i / 60 > end ? 1 / 60 : 0;
+    if (real < 0 && i / 60 > end) { waited = true; assert.deepEqual([place[2], posture.name, wave], [0, 'taken', null]); } // no light hangs there meanwhile
+    if (taken > 0 && !lit) { lit = true; assert.ok(wave !== null && wave < 0, `the light starts at ${wave}`); }
     if (place[2] > 0 && i / 60 > end) assert.deepEqual([place[0], place[1], posture.name, view], [0, 0, 'cruise', taken < PULL.quick * 0.35 ? BEHIND : WAY], `${taken}`);
     assert.ok(place[2] >= before || i / 60 < end, `she goes back at ${i / 60}`);
     before = place[2]; last = Math.abs(place[2] - real);
   }
-  assert.ok(waited && last < 0.05, `${last} m from where she is`);
+  assert.ok(waited && lit && last < 0.05, `${last} m from where she is`);
   assert.deepEqual([player.on, ends.count, player.back()], [false, 1, false]);
 });
-test('the tube stretches her by a fifth half way, and gives her back as she was', () => {
-  const { player } = under({ cues: JOIN.long, pull: PULL.long }), end = JOIN.long.at(-1)!.at, seen: [number, number][] = [];
-  for (let i = 1; player.on; i++) { const picture = player.next(1 / 60, 50); if (picture) seen.push([i / 60, picture.staged.long]); }
+test('the tube squeezes her before it lets go, stretches her by a third as she shoots away, and gives her back as she was', () => {
+  const { player } = under({ cues: JOIN.long, pull: PULL.long }), end = JOIN.long.at(-1)!.at, seen: [number, number][] = [], ahead: number[] = [];
+  for (let i = 1; player.on; i++) { const picture = player.next(1 / 60, 50); if (picture) { seen.push([i / 60, picture.staged.long]); if (i / 60 > end && i / 60 < end + 0.19) ahead.push(picture.staged.place[2]); } }
   const at = (t: number) => seen.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a))[1];
   assert.ok(JOIN.quick.at(-1)!.wave! + 42 * PULL.quick > 67.5, 'the light has left the tube');
   assert.ok(seen.every(([t, long]) => t > end + 1e-6 || long === 1), 'before');
-  assert.ok(Math.abs(at(end + PULL.long / 2) - 1.2) < 0.01 && Math.abs(at(end) - 1) < 0.02 && Math.abs(at(end + PULL.long) - 1) < 0.02, `${at(end + PULL.long / 2)}`);
+  const most = seen.reduce((a, b) => (b[1] > a[1] ? b : a)), least = seen.reduce((a, b) => (b[1] < a[1] ? b : a));
+  assert.ok(Math.abs(least[1] - 0.85) < 0.01 && least[0] < end + 0.23 && ahead.every(z => z === 0), `${least}, ${ahead}`); // she gathers, and has not moved
+  assert.ok(Math.abs(most[1] - 1.35) < 0.01 && most[0] < end + PULL.long * 0.4 && most[0] > least[0], `${most}`);
+  assert.ok(Math.abs(at(end) - 1) < 0.03 && Math.abs(at(end + PULL.long) - 1) < 0.02);
 });
 test('too far for the tube: over 300 m at the moment it takes her, it cuts', () => {
   const { player, ends } = under({ cues: JOIN.quick, pull: PULL.quick }), end = JOIN.quick.at(-1)!.at;

@@ -147,9 +147,14 @@ test('a turned view does not frame an act', t => {
 });
 test('the end of the exit is the picture of the rest that follows', () => {
   const picture = () => { const { bee } = things(); return { bee: bee.position.clone(), turn: bee.quaternion.clone(), view: view.position.clone(), look: view.quaternion.clone() }; };
-  play(EXIT.long, 10.6); const end = picture();
+  play(EXIT.long, EXIT.long.at(-1)!.at); const end = picture();
   show({ rest: 'coffee' }); const rest = picture();
   assert.ok(end.bee.distanceTo(rest.bee) < 1e-3 && end.view.distanceTo(rest.view) < 1e-3 && end.turn.angleTo(rest.turn) < 1e-3 && end.look.angleTo(rest.look) < 1e-3);
+});
+test('her cup stays on the table until she sits', () => {
+  const cups = () => { const seen: string[] = []; drawn.traverseVisible(o => { if (o.name === 'cup') seen.push(o.parent === things().inn ? 'table' : 'hand'); }); return seen; };
+  play(EXIT.long, EXIT.long.at(-1)!.at - 0.5); assert.deepEqual(cups(), ['table']);
+  show({ rest: 'coffee' }); assert.deepEqual(cups(), ['hand']);
 });
 test('the tube stays on the ground until it takes her, then goes with her', () => {
   const staged = stagedAt(JOIN.quick, 60), taken = (ahead: number) => { show({ station: STATION, speed: 25, staged: { ...staged, place: [0, 0, ahead] } }, 0.02, 'tunnel'); return things().tube; };

@@ -52,9 +52,11 @@ function* boards(): Generator<Box> {
   for (let i = 0; i < SIDES; i++) { const angle = (i + 0.5) / SIDES * 2 * Math.PI; yield [DIAL.x + Math.cos(angle) * DIAL.radius, DIAL.y + Math.sin(angle) * DIAL.radius, DIAL.z, 0.06, 0.2, 0.16, INK, angle]; }
 }
 // The door, in the axes of the tube: x to the right, y up, z behind. The leaf is counted from its hinge.
-const HINGE = { x: -3.28, z: -DOOR.ahead - DOOR.width / 2 };
+export const HINGE = { x: -3.28, z: -DOOR.ahead - DOOR.width / 2 };
 /** Metres right of the axis, where the wall is at a height; `within`: how far inside it. */
-const wallAt = (y: number, within = 0): number => MIDDLE[0] - Math.sqrt((RADIUS - within) ** 2 - (y - MIDDLE[1]) ** 2);
+export const wallAt = (y: number, within = 0): number => MIDDLE[0] - Math.sqrt((RADIUS - within) ** 2 - (y - MIDDLE[1]) ** 2);
+/** The handle, near the free edge: a bar, from the hinge. */
+export const BAR = { x: wallAt(-0.05) - HINGE.x + 0.2, y: -0.05, along: DOOR.width - 0.3, height: 0.62 };
 /** A post that follows the curve of the wall, between two heights. */
 function* post(z: number, width: number, within: number, x0: number, colour: string, low: number = DOOR.low, high: number = DOOR.high): Generator<Box> {
   const parts = 6, step = (high - low) / parts;
@@ -70,10 +72,8 @@ function* frame(): Generator<Box> {
 function* leaf(): Generator<Box> {
   for (const z of [0.05, DOOR.width - 0.05]) yield* post(z, 0.08, 0.02, HINGE.x, INK, DOOR.low + 0.02, DOOR.high - 0.02);
   for (const y of [DOOR.low + 0.05, DOOR.high - 0.05]) yield [wallAt(y, 0.02) - HINGE.x, y, DOOR.width / 2, 0.07, 0.08, DOOR.width - 0.04, INK];
-  const z = DOOR.width - 0.3, x = wallAt(-0.05) - HINGE.x;
-  // The handle, near the free edge.
-  yield [x + 0.2, -0.05, z, 0.07, 0.62, 0.07, HONEY];
-  for (const y of [0.16, -0.26]) yield [x + 0.1, y, z, 0.2, 0.06, 0.06, HONEY];
+  yield [BAR.x, BAR.y, BAR.along, 0.07, BAR.height, 0.07, HONEY];
+  for (const y of [0.16, -0.26]) yield [BAR.x - 0.1, y, BAR.along, 0.2, 0.06, 0.06, HONEY];
 }
 /** Radians: how the wall leans at a height. */
 const leaning = (y: number): number => -Math.asin((y - MIDDLE[1]) / RADIUS);

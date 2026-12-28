@@ -457,8 +457,9 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Canvas texture en texture atlas | L'enseigne, le cadran et les deux côtés de la plaque de la porte, « TIREZ » dedans et « POUSSEZ » dehors : écrits une fois avec les lettres du jeu dans une seule image de 512 × 512, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
 | Alpha mask rectangulaire dans l'`opacityNode` | Le trou de la porte dans la paroi du tube, seulement là où une gare est debout |
 | Vertex displacement par un uniform, et distance fade aux deux bouts | À la gare, le tube recule de 20 m, quatre intervalles d'anneaux exactement, pour continuer derrière elle ; ses deux bouts s'effacent, et son verre s'éclaircit quand elle est dehors |
-| Emissive pulse le long d'un axe | L'aspiration : une lueur de miel court d'anneau en anneau, et sur le verre autour, de derrière elle jusqu'au bout du tube |
-| Squash and stretch | Pendant l'aspiration, l'abeille s'allonge d'un cinquième sur son axe avant et s'amincit d'autant ; la vue part en retard et la rattrape |
+| Emissive pulse le long d'un axe | L'aspiration : une lueur de miel court d'anneau en anneau, et sur le verre autour mais pas près de l'objectif, où elle ferait un voile ; de derrière elle jusqu'au bout du tube |
+| Near-lens distance fade | Pendant un acte, un anneau du tube à moins de 9 m de l'objectif s'efface : il barrerait l'image |
+| Squash and stretch | Pendant l'aspiration, l'abeille se tasse un instant, puis s'allonge d'un tiers sur son axe avant et s'amincit d'autant ; la vue part en retard et la rattrape |
 | Instance matrix réécrite | La chaise qui penche : les cinq boîtes du siège tournent autour des pieds arrière, sans mesh de plus |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :

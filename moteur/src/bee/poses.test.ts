@@ -21,15 +21,10 @@ test('she drinks from the chair she sleeps on, with her head up, and lifts the c
 });
 
 // The poses of the acts, on the real body. She faces +z, and the metres are those of her group: 0 is the path, her soles stand at -0.78.
-const { body, pose } = await openBee(), bones = Object.fromEntries(body.skeleton.bones.map(bone => [bone.name, bone]));
-const hands = (['L', 'R'] as const).map(side => { // before any pose: she is still in the one she was drawn in
-  const [x, y, z] = info.anchors.handR.position, { pelvis } = info.joints;
-  body.updateWorldMatrix(true, true);
-  return { bone: bones[`foreArm${side}`], at: bones[`foreArm${side}`].worldToLocal(new Vector3(side === 'L' ? -x : x, y - pelvis[1] - 0.2, z - pelvis[2]).multiplyScalar(1.5)) };
-});
+const { body, bones, hands, pose } = await openBee();
 const act = (name: PoseName, at: number, hour = 2) => pose(hour, 0, undefined, { name, at, long: 1 });
 /** Metres ahead of her chest, of the hand that is least so. */
-const reach = (name: PoseName, at: number): number => { act(name, at); return Math.min(...hands.map(hand => hand.bone.localToWorld(hand.at.clone()).z)) - bones.torso.getWorldPosition(new Vector3()).z; };
+const reach = (name: PoseName, at: number): number => { act(name, at); return Math.min(...hands().map(({ z }) => z)) - bones.torso.getWorldPosition(new Vector3()).z; };
 /** Radians that her chest leans forward. */
 const lean = (name: PoseName, at: number): number => { act(name, at); const up = new Vector3(0, 1, 0).applyQuaternion(chest()); return Math.atan2(up.z, up.y); };
 const upright = (() => { pose(2, 0, undefined, { name: 'glance', at: 0, long: 1 }); return bones.torso.getWorldQuaternion(new Quaternion()).invert(); })(), chest = () => bones.torso.getWorldQuaternion(new Quaternion()).multiply(upright);
@@ -49,9 +44,9 @@ test('she pushes with both hands, then with her whole body, and freezes in betwe
   for (const t of during(0.4, 0.8)) assert.ok(Math.abs(lean('push', t) - frozen) < 1e-6, `she moves at ${t}`);
   assert.ok(lean('push', 1.4) - frozen >= 0.25, `${lean('push', 1.4) - frozen}`);
 });
-test('she pulls: her hands come back to her, and she leans away', () => {
-  assert.ok(reach('pull', 0) - reach('pull', 0.6) > 0.2, `${reach('pull', 0)} then ${reach('pull', 0.6)}`);
-  assert.ok(lean('pull', 0.6) < lean('pull', 0) - 0.25);
+test('she pulls: she leans away with all her weight, and her hands do not let go', () => {
+  for (const t of during(0, 0.8)) assert.ok(reach('pull', t) > 0.3, `${reach('pull', t)} m at ${t}`);
+  assert.ok(lean('pull', 0.8) < lean('pull', 0) - 0.5);
 });
 test('puzzled: her head goes up, and one antenna falls', () => {
   const { head, antennaL, antennaR } = at('puzzled', 0.5);
@@ -61,8 +56,9 @@ test('puzzled: her head goes up, and one antenna falls', () => {
   assert.deepEqual([before.armL, before.armR, before.torso, before.head, before.legL], [after.armL, after.armR, after.torso, after.head, after.legL]); // nothing else moves
 });
 test('proud: she reads it first, then her chest comes out and both antennas stand up', () => {
-  const [reads, struts] = [at('proud', 0.13), at('proud', 0.4)];
+  const [reads, struts, end] = [at('proud', 0.18), at('proud', 0.67), at('proud', 0.95)];
   assert.ok(reads.head![0] < -0.35 && !reads.torso![0], 'her head first');
+  assert.deepEqual([end.torso, end.head, end.armL], [struts.torso, struts.head, struts.armL]); // and there she stays, for 0.3 s
   assert.ok(struts.torso![0] < -0.1 && struts.antennaL![0] < -0.2 && struts.antennaR![0] < -0.2);
 });
 test('she stretches under the eaves, both feet on the chair, and loses her balance after 1.4 s', () => {
@@ -86,6 +82,6 @@ test('the tube takes her antennas first', () => {
   assert.deepEqual([at('taken', 0.2).armL, at('taken', 0.2).head], [at('hover', 0.2).armL, at('hover', 0.2).head]);
 });
 test('no hand goes into her body', () => {
-  const inside = (name: PoseName, t: number) => { act(name, t); const middle = bones.torso.getWorldPosition(new Vector3()); return Math.min(...hands.map(hand => hand.bone.localToWorld(hand.at.clone()).distanceTo(middle))); };
-  for (const [name, lasts] of [['push', 1.4], ['pull', 0.8], ['puzzled', 0.8], ['proud', 0.45], ['stretch', 2.2], ['glance', 1], ['taken', 0.5]] as const) for (const t of during(0, lasts)) assert.ok(inside(name, t) > 0.24, `${name} at ${t}: ${inside(name, t)}`);
+  const inside = (name: PoseName, t: number) => { act(name, t); const middle = bones.torso.getWorldPosition(new Vector3()); return Math.min(...hands().map(hand => hand.distanceTo(middle))); };
+  for (const [name, lasts] of [['push', 1.4], ['pull', 0.8], ['puzzled', 0.8], ['proud', 0.95], ['stretch', 2.2], ['glance', 1], ['taken', 0.5]] as const) for (const t of during(0, lasts)) assert.ok(inside(name, t) > 0.24, `${name} at ${t}: ${inside(name, t)}`);
 });

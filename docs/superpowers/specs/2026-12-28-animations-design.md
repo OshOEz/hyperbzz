@@ -117,9 +117,11 @@ déjà ce réglage (`scene.ts:196`).
 
 ## 4. Animation 1 — La sortie
 
-### 4.1 Le déroulé, la première fois (9,4 s)
+### 4.1 Le déroulé, la première fois (9,7 s jusqu'à dehors, 10,9 s jusqu'à sa chaise)
 
-« Droite » négatif = à gauche. Les durées sont à régler à l'image.
+« Droite » négatif = à gauche. Le tableau est celui de la conception ; réglé à l'image, il a changé (choix de l'agent) : l'antenne tombée, elle reste un instant de plus devant la
+plaque et ne tire qu'à 5,5 s ; ses mains sont sur la poignée quand la porte part, et la porte résiste avant de céder ; faute d'exploration, elle finit assise. Les vrais temps sont
+dans `moteur/src/acts/exit.ts`.
 
 | Temps | Ce qu'on voit | Caméra | Pose et passage | Objets | Le joueur |
 |---|---|---|---|---|---|
@@ -230,17 +232,20 @@ zone vide reste une promenade : le texte ne promet rien à trouver.
 
 ## 5. Animation 2 — Le retour dans la loop
 
-### 5.1 Le déroulé, le premier matin (8,0 s)
+### 5.1 Le déroulé, le premier matin (8,9 s)
+
+Réglé à l'image après la première écriture (choix de l'agent) ; les vrais temps sont dans `moteur/src/acts/join.ts` et `play.ts`.
 
 | Temps | Ce qu'on voit | Caméra | Pose et passage | Objets | Le joueur |
 |---|---|---|---|---|---|
 | 0,0–1,4 | Elle se met debout **sur sa chaise** et s'étire : les bras montent, les ailes se déplient, les antennes en dernier | De face, un peu basse (`turn` 1,7 ; `back` 5), lumière du matin | `stretch` (nouvelle), depuis `sleep` ou `coffee` : `fold` 1 → 0 | Tasse posée | Passer |
-| 1,4–2,2 | Encore un peu plus haut, sur la pointe des pieds. **Trop** : elle bascule en arrière, mouline, se rattrape | Fixe | `stretch`, suite : torse à −0,35 rad, bras en moulinet, `flap` d'un coup | La chaise penche de 6° et retombe | Passer |
+| 1,4–2,2 | Encore un peu plus haut, sur la pointe des pieds. **Trop** : elle bascule en arrière, mouline, se rattrape | Passe un peu sur le côté : de face, la bascule ne se voit pas | `stretch`, suite : torse à −0,35 rad, bras en moulinet, `flap` d'un coup | La chaise penche de 10°, reste là 0,15 s, et retombe | Passer |
 | 2,2–3,0 | Immobile. Un regard à gauche, un regard à droite. Personne. Les antennes se lissent | Fixe : c'est nous, le témoin | `stand`, tête à +0,6 puis −0,6 rad | — | Passer |
 | 3,0–4,4 | Elle s'envole jusqu'au quai | Tourne derrière elle, `tilt` 0,2 | `hover` | Enseigne, horloge à l'heure du départ | Passer |
-| 4,4–5,4 | Elle tire la porte et entre dans l'axe | Suit dans le tube | `pull` → `hover` | La porte se referme derrière elle | Passer |
-| 5,4–5,9 | Les anneaux s'allument un à un, vers l'avant. Ses antennes sont tirées les premières | Fixe, basse | `hover`, antennes à l'horizontale | Onde de lumière dans l'`opacityNode` des anneaux (emissive pulse) | Passer |
-| 5,9–8,0 | **Fop.** Le tube l'aspire comme un pneumatique ; elle s'étire de 20 %, puis le vol normal reprend | La vue du vol, rattrapée en 1 s | `cruise`, squash and stretch sur l'axe avant | Les anneaux défilent à sa vitesse réelle | Passer |
+| 4,3–5,25 | Au dos de la plaque, « POUSSEZ ». Elle lit, hoche la tête, bombe le torse : cette fois, c'est juste | De trois quarts, la plaque et son torse dans l'image | `proud` (nouvelle) | La plaque dit « POUSSEZ » de ce côté | Passer |
+| 5,25–6,4 | Elle pousse la porte des deux mains, qui cède du premier coup, et entre dans l'axe | Suit dans le tube, sur sa gauche | `push` → `hover` → `taken` | La porte se referme derrière elle | Passer |
+| 6,4–6,8 | Les anneaux s'allument, couleur miel, un à un, vers l'avant. Ses antennes sont tirées les premières | De profil : on voit ses antennes | `taken`, antennes à l'horizontale | Onde de lumière dans l'`opacityNode` des anneaux (emissive pulse) | Passer |
+| 6,8–8,9 | **Fop.** Elle se tasse 0,2 s, puis le tube l'aspire comme un pneumatique ; elle s'étire d'un tiers en partant, puis le vol normal reprend | Elle reste sur place pendant qu'elle part, jusqu'à 16 m, puis la rattrape | `cruise`, squash and stretch sur l'axe avant | Les anneaux défilent à sa vitesse réelle | Passer |
 
 - **Le raccord exact.** Le serveur l'a fait partir au toucher : pendant l'acte elle a parcouru une cinquantaine de mètres. L'aspiration l'amène, en accélérant puis
   en freinant, **à sa position réelle**, qui n'est jamais modifiée. La plus petite vitesse est 5 km/h (`commun/weather.ts:64`) : si la vraie abeille

@@ -110,10 +110,10 @@ function push(t: number): BodyPose {
     armL: arm, armR: mirror(arm), legL: leg(0), legR: mirror(leg(Math.PI)), flap: 1 + 0.6 * strain,
   };
 }
-/** Both hands on the handle, on her right, then all her weight behind them, feet first. */
+/** Both hands on the handle before her, then all her weight behind them, feet first: her arms stay out, since they hold it. */
 function pull(t: number): BodyPose {
-  const back = during(t, 0.12, 0.36), lean = mix(0.34, -0.42, back);
-  const arm = (side: number) => level(lean, limb([[side * 0.4 - 0.7, -0.05, 0.8], [side * -0.1 - 0.7, 0, 0.8]], [[side * 0.85, -0.45, -0.35], [side * -0.2 - 0.3, 0.1, 1]], back)), leg = level(lean, limb([[0.2, -1, -0.1], [0.1, -1, -0.5], [0.12, -0.5, 0.86]], [[0.3, -0.75, 0.8], [0.2, -0.6, 0.9], [0.12, 0.7, 0.7]], back));
+  const back = during(t, 0.4, 0.35), lean = mix(0.32, -0.3, back);
+  const arm = (side: number) => level(lean, [[side * 0.2, -0.3, 1], [side * -0.55, -0.1, 1]]), leg = level(lean, limb([[0.2, -1, -0.1], [0.1, -1, -0.5], [0.12, -0.5, 0.86]], [[0.3, -0.75, 0.8], [0.2, -0.6, 0.9], [0.12, 0.7, 0.7]], back));
   return { ...hover(t), height: 0.24, tilt: turn(X, lean), torso: [0, 0, 0], head: [-0.6 * lean, 0, 0], antennaL: [0.5 * back, 0, 0], antennaR: [0.5 * back, 0, 0], armL: arm(1), armR: arm(-1), legL: leg, legR: mirror(leg), flap: 1 + 0.5 * back };
 }
 /** The time of the gag: her head goes up to the plate, on her right, one antenna falls 0.2 s later, and nothing else moves. */
@@ -123,8 +123,8 @@ function puzzled(t: number): BodyPose {
 }
 /** The same plate, from the other side: her head goes up to it, she nods, and her chest comes out, both antennas up and her fists on her hips. */
 function proud(t: number): BodyPose {
-  const up = during(t, 0, 0.12), nod = during(t, 0.14, 0.09) - during(t, 0.24, 0.12), out = during(t, 0.2, 0.16), arm = limb([[0.75, -0.62, 0.05], [0.42, -0.8, 0.45]], [[1, -0.35, -0.25], [-0.3, -1, 0.3]], out);
-  return { ...hover(0), tilt: turn(X, -0.12 * out), torso: [-0.22 * out, 0, 0], head: [-0.42 * up + 0.7 * nod, 0, 0], antennaL: [-0.35 * out, 0, -0.3 * out], antennaR: [-0.35 * out, 0, 0.3 * out], armL: arm, armR: mirror(arm) };
+  const up = during(t, 0, 0.14), nod = during(t, 0.24, 0.12) - during(t, 0.38, 0.14), out = during(t, 0.46, 0.2), arm = limb([[0.75, -0.62, 0.05], [0.42, -0.8, 0.45]], [[1, -0.35, -0.25], [-0.3, -1, 0.3]], out);
+  return { ...hover(0), tilt: turn(X, -0.24 * out), torso: [-0.3 * out, 0, 0], head: [-0.42 * up + 0.7 * nod + 0.5 * out, 0, 0], antennaL: [-0.35 * out, 0, -0.3 * out], antennaR: [-0.35 * out, 0, 0.3 * out], armL: arm, armR: mirror(arm) };
 }
 /** Up from a curl, arms, then wings, then antennas; on her toes; too far: she goes over backwards, both arms round and round, and catches herself. */
 function stretch(t: number): BodyPose {
@@ -137,7 +137,7 @@ function stretch(t: number): BodyPose {
   const leg = (kick: number): Triple[] => limb([[0.2, -1, 0.04 + 0.85 * crouch], [0.08, -1, -0.04 - 0.75 * crouch], [0.12, -0.28 * toes, 1]], [[0.3, -0.35, 1], [0.15, -0.2, 1], [0.12, 0.7, 0.7]], kick);
   const up = during(t, 0.95, 0.3), antenna: Triple = [mix(1.1, -0.2, up) - 0.5 * over + 0.9 * rebound, 0, 0];
   return {
-    standing: true, height: 0.03 * toes + 0.025 * over, tilt: turn(X, -0.12 * over), torso: [0.5 * crouch - 0.14 * open * (1 - during(t, 1.7, 0.4)) - 0.26 * over + 0.16 * rebound, 0, 0],
+    standing: true, height: 0.03 * toes + 0.025 * over, tilt: turn(X, -0.26 * over), torso: [0.5 * crouch - 0.14 * open * (1 - during(t, 1.7, 0.4)) - 0.26 * over + 0.16 * rebound, 0, 0],
     head: [0.45 * crouch - 0.34 * open * (1 - during(t, 1.42, 0.2)) + 0.4 * over, 0, 0.12 * over], abdomen: [0.3 * crouch, 0, 0], antennaL: antenna, antennaR: antenna,
     armL: arm(0), armR: mirror(arm(Math.PI)), legL: leg(0), legR: mirror(leg(over)), flap: 0.12 + 0.9 * reel, fold: 1 - during(t, 0.4, 0.7),
   };
