@@ -1,5 +1,6 @@
 // The way back: she gets up from her chair, flies to the door, and the tube takes her. Data, read by `stagedAt`; the durations and the places are held by act.test.ts.
-import { ASTERN, AXIS, INN, INSIDE, LOW, RIGHT, ROUND, SEATED, WAY, type Cue, type Place, type Version } from './act.ts';
+import type { Site } from '../../../commun/kinds.ts';
+import { ABOARD, ASTERN, AXIS, BESIDE, INN, INSIDE, LOW, RIDES, RIGHT, ROUND, SEATED, WAY, aboard, byInn, innOf, type Cue, type Place, type Version } from './act.ts';
 
 const DOORSTEP: Place = [-3.98, 0.1, 1.2], HANDS_ON: Place = [-3.85, 0.1, 1.2], GIVES: Place = [-3.62, 0.1, 1.2], THROUGH: Place = [-3.1, 0.08, 1.25];
 // From outside, the back of the plate is read over her shoulder; when she is proud, from her side, or her chest would be hidden. The view stays on that side until the tube takes her: from behind, her head would hide her antennas.
@@ -32,7 +33,21 @@ export const JOIN: Record<Version, Cue[]> = {
     { at: 1.2, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.in' },
     { at: 2.4, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.gone' }],
 };
+/** The way back above a village: the table of today, with the way up in the place of the climb. Without a site, that very table. */
+export function joinOf(version: Version, site?: Site): Cue[] {
+  const all = JOIN[version];
+  if (!site?.ride || version === 'calm') return all;
+  const { top, foot, high } = aboard(site), at = all.findIndex(({ place }) => place === LOW), low = all[at], lands = low.at + 1.05, up = lands + (version === 'quick' ? RIDES.rush : RIDES.ride)(high), late = up + 0.45 - all[at + 2].at;
+  const stands = { yaw: RIGHT, posture: 'hover' as const, view: ABOARD };
+  return [
+    ...all.slice(0, at).map(cue => ({ ...cue, place: innOf(site), lift: 1 })),
+    { ...low, place: byInn(site, LOW), lift: 1 },
+    { ...stands, yaw: 4, at: low.at + 0.3, place: byInn(site, BESIDE), lift: 1 },
+    { ...stands, at: lands, place: foot, posture: 'ride', lift: 1, say: 'act.join.ride' },
+    { ...stands, at: up, place: top, posture: all[at + 1].posture, ride: true },
+    ...all.slice(at + 2).map(cue => ({ ...cue, at: cue.at + late }))];
+}
 /** The same when she has her cup in her hand: she flicks it on to the table first, seen as she was seen on her chair. */
-export const withCup = (cues: Cue[]): Cue[] => [{ ...seat(0, 'put'), view: WAY }, ...cues.map(cue => ({ ...cue, at: cue.at + 0.5 }))];
+export const withCup = (cues: Cue[]): Cue[] => [{ ...seat(0, 'put'), place: cues[0].place, lift: cues[0].lift, view: WAY }, ...cues.map(cue => ({ ...cue, at: cue.at + 0.5 }))];
 /** Seconds that the tube takes to bring her to where she truly is, after the last cue. */
 export const PULL: Record<Version, number> = { long: 2.1, wink: 1.2, short: 1.2, quick: 1.2, calm: 0 };

@@ -162,7 +162,7 @@ function taken(t: number): BodyPose {
 }
 
 /** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. `once`: played from its start, by its own clock. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'put' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'put' | 'stretch' | 'glance' | 'taken' | 'ride', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -218,6 +218,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       return { ...pose, legL: leg, legR: mirror(leg), armL: arm, armR: mirror(arm) };
     },
   },
+  ride: { fade: 0.25, at: stand },
   push: { fade: 0.25, at: push, once: true }, pull: { fade: 0.25, at: pull, once: true }, puzzled: { fade: 0.3, at: puzzled, once: true },
   proud: { fade: 0.2, at: proud, once: true }, put: { fade: 0.15, at: put, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
 };

@@ -1,7 +1,7 @@
 // What this device has seen of the acts, so that a gag stays rare and an arrival plays once.
 import type { Flight } from '../../../commun/flight.ts';
 import { HOUR } from '../../../commun/sun.ts';
-import { exitVersion, joinVersion, type Version } from './act.ts';
+import { exitVersion, joinVersion, type ExitVersion, type Version } from './act.ts';
 
 const KEY = 'hyperbzz.acts', OLD = 24 * HOUR;
 /** How many ways out have played, and long ways back. `landed`: the `wokenAt` of the last flight whose arrival has played, and not its stage: a sister starts again from stage 1. */
@@ -28,10 +28,10 @@ export function createSeen() {
       return rests && kept!.landed !== wokenAt;
     },
     /** Notes the arrival and counts it: to call when the act starts, not when it ends. */
-    exit({ stage, wokenAt }: Flight, calm: boolean): Version {
+    exit({ stage, wokenAt }: Flight, calm: boolean): ExitVersion {
       const seen = kept?.exits ?? 0;
       note({ exits: seen + 1, landed: wokenAt });
-      return exitVersion({ seen, stage, calm });
+      return exitVersion({ seen, stage, calm, met: true });
     },
     /** `stage`: the one that begins. `morning`: the first departure of the day. */
     join(stage: number, morning: boolean, calm: boolean): Version {

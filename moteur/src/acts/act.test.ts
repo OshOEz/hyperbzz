@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AXIS, INN, LOW, ROUND, SEATED, VEIL, WAY, exitVersion, joinVersion, pulled, stagedAt, veilAt, type Cue, type Place, type Staged } from './act.ts';
-import { EXIT } from './exit.ts';
-import { JOIN, PULL, withCup } from './join.ts';
+import type { Site, Sites } from '../../../commun/kinds.ts';
+import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
+import { AXIS, INN, LOW, ROUND, SEATED, STANDS, VEIL, WAY, aboard, exitVersion, innOf, joinVersion, pulled, stagedAt, veilAt, type Cue, type Place, type Staged } from './act.ts';
+import { EXIT, exitOf } from './exit.ts';
+import { JOIN, PULL, joinOf, withCup } from './join.ts';
 
 const PLAYED = ['long', 'wink', 'short', 'quick'] as const;
 const ACTS: [string, Cue[]][] = PLAYED.flatMap((version): [string, Cue[]][] => [[`exit ${version}`, EXIT[version]], [`join ${version}`, JOIN[version]]]);
@@ -91,7 +93,7 @@ test('the veil covers the cut', () => {
   assert.equal(VEIL, 0.25);
 });
 test('which version of the exit', () => {
-  const version = (seen: number, stage: number, calm = false) => exitVersion({ seen, stage, calm });
+  const version = (seen: number, stage: number, calm = false) => exitVersion({ seen, stage, calm, met: true });
   assert.deepEqual([version(0, 1, true), version(5, 6, true)], ['calm', 'calm']);
   assert.deepEqual([version(0, 1), version(0, 6)], ['long', 'long']);
   assert.deepEqual([version(1, 6), version(9, 12)], ['wink', 'wink']);
@@ -102,4 +104,79 @@ test('which version of the way back', () => {
   assert.deepEqual([version(true, 0, 1, true), version(false, 3, 6, true)], ['calm', 'calm']);
   assert.deepEqual([version(true, 0, 6), version(true, 1, 6), version(true, 1, 5)], ['long', 'wink', 'short']);
   assert.deepEqual([version(false, 0, 6), version(false, 0, 1), version(false, 3, 5)], ['wink', 'quick', 'quick']);
+});
+
+/* ---------- with a village under the station ---------- */
+const { lyon, villelaure } = known as unknown as Sites, lower = ([right, up, ahead]: Place, by = 92.1): Place => [right, up - by, ahead];
+/** Both clearings, and one 122 m down: the great mast of a later lot. */
+const SITES: [string, Site][] = [['lyon', lyon], ['villelaure', villelaure], ['122 m', { ...lyon, ride: { top: lyon.ride!.top, foot: lower(lyon.ride!.foot) }, inn: { ...lyon.inn, at: lower(lyon.inn.at) }, homes: lyon.homes.map(home => ({ ...home, at: lower(home.at) })) }]];
+const OUT = [...PLAYED, 'first'] as const;
+const RODE = SITES.flatMap(([id, site]) => [...OUT.map(version => ({ name: `${id}, exit ${version}`, site, cues: exitOf(version, site) })), ...PLAYED.map(version => ({ name: `${id}, join ${version}`, site, cues: joinOf(version, site) }))]);
+/** Is the picture at `at` on the ride: does the way it is on end in a cue of the ride? */
+const rides = (cues: Cue[], at: number) => !!cues[cues.findLastIndex(cue => cue.at <= at) + 1]?.ride;
+const gap = (a: Place, b: Place) => Math.hypot(...a.map((v, axis) => v - b[axis]));
+
+test('without a site, the acts of today, the very same tables', () => {
+  for (const version of [...PLAYED, 'calm'] as const) assert.deepEqual([exitOf(version) === EXIT[version], joinOf(version) === JOIN[version]], [true, true], version);
+  assert.equal(exitOf('first'), EXIT.short);
+});
+test('with a site, each act begins and ends where the other does', () => {
+  for (const { name, site, cues } of RODE) {
+    const [first, last] = [cues[0], cues.at(-1)!], out = name.includes('exit');
+    cues.forEach((cue, i) => assert.ok(!i || cue.at > cues[i - 1].at, `${name}: the cue at ${cue.at} is out of order`));
+    assert.deepEqual([first.place, first.lift ?? 0, last.place, last.lift ?? 0], out ? [[0, 0, -9], 0, innOf(site), 1] : [innOf(site), 1, AXIS, 0], name);
+    if (out) assert.deepEqual([last.posture, last.view], ['rest', WAY], name);
+  }
+  assert.deepEqual([innOf(), innOf(lyon)], [INN, [lyon.inn.at[0], lyon.inn.at[1] + 1.25, lyon.inn.at[2]]]);
+  const cup = withCup(joinOf('quick', lyon))[0]; assert.deepEqual([cup.place, cup.lift, cup.posture], [innOf(lyon), 1, 'put']);
+});
+test('off the ride no act jumps: 0.4 m and 0.2 rad', () => {
+  for (const { name, cues } of RODE) pictures(cues).reduce((before, now, i) => {
+    if (!rides(cues, (i - 1) / 60) && !rides(cues, i / 60)) assert.ok(gap(now.place, before.place) < 0.4, `${name}: too far at ${i / 60}`);
+    assert.ok(Math.abs(now.yaw - before.yaw) < 0.2, `${name}: too quick a turn at ${i / 60}`);
+    return now;
+  });
+});
+test('on the ride the speed never jumps', () => {
+  for (const { name, cues } of RODE) {
+    let speed = 0;
+    pictures(cues).reduce((before, now, i) => {
+      const v = gap(now.place, before.place);
+      if (rides(cues, i / 60)) { assert.ok(v < 2, `${name}: ${v} m at ${i / 60}`); assert.ok(Math.abs(v - speed) < 0.15, `${name}: from ${speed} m to ${v} m at ${i / 60}`); }
+      speed = v; return now;
+    });
+  }
+});
+test('she stands in the carrier, within 2 cm', () => {
+  let ridden = 0;
+  for (const { name, site, cues } of RODE) if (!/exit (quick|first)/.test(name)) pictures(cues).forEach(({ place, lift }, i) => {
+    if (!rides(cues, i / 60)) return;
+    const { top, foot } = aboard(site); ridden++;
+    assert.ok(gap(place, top.map((v, axis) => v + (foot[axis] - v) * lift) as Place) < 0.02, `${name}, ${i / 60} s`);
+  });
+  assert.ok(ridden > 1000, `${ridden}`);
+});
+test('in the gag the carrier leaves without her, and she never goes through its floor', () => {
+  for (const [id, site] of SITES) {
+    const cues = exitOf('first', site), begins = cues.find(({ say }) => say === 'act.exit.left')!.at, late = stagedAt(cues, begins + 0.5), { top, foot } = site.ride!, floor = (lift: number) => top[1] + (foot[1] - top[1]) * lift;
+    assert.ok(top[1] - floor(late.lift) > 1.5 && late.place[1] > top[1] + STANDS, `${id}: ${late.lift}, ${late.place}`);
+    pictures(cues).forEach(({ place, lift }, i) => { if (rides(cues, i / 60)) assert.ok(place[1] >= floor(lift) + STANDS - 0.02, `${id}, ${i / 60} s: ${place[1]} under ${floor(lift)}`); });
+    const landed = cues.findLast(({ ride }) => ride)!; near(landed.place[1], foot[1] + STANDS, id); assert.equal(landed.lift, 1);
+  }
+});
+test('the acts last what the plan says', () => {
+  const lasts = (site: Site) => [OUT.map(version => exitOf(version, site).at(-1)!.at), PLAYED.map(version => joinOf(version, site).at(-1)!.at + PULL[version])];
+  for (const [site, ends] of [[lyon, [[12.85, 10.15, 9.35, 6, 10.05], [12.15, 8.75, 7.75, 5.7]]], [villelaure, [[12.3, 9.6, 8.8, 5.9, 9.5], [11.6, 8.2, 7.2, 5.55]]]] as const)
+    lasts(site).forEach((all, act) => all.forEach((end, i) => assert.ok(Math.abs(end - ends[act][i]) <= 0.1, `${act ? 'join' : 'exit'} ${OUT[i]}: ${end} s, not ${ends[act][i]}`)));
+});
+test('as stills, she is at the inn of the site at once, and the carrier with her', () => {
+  const cues = exitOf('calm', lyon), at = (seconds: number) => stagedAt(cues, seconds, true);
+  assert.deepEqual([at(1.1).lift, at(1.2).lift, at(1.1).place], [0, 1, AXIS]); assert.ok(gap(at(1.2).place, innOf(lyon)) < 4);
+  assert.deepEqual(cues.flatMap(({ say }) => say ?? []), ['act.exit.brake', 'act.exit.door', 'act.exit.at']);
+});
+test('which version of the exit, line by line, when the kind may be new', () => {
+  const version = (seen: number, stage: number, met: boolean, calm = false) => exitVersion({ seen, stage, calm, met });
+  assert.deepEqual([version(0, 1, false, true), version(0, 1, false), version(0, 1, true)], ['calm', 'long', 'long']);
+  assert.deepEqual([version(1, 1, false), version(3, 6, false), version(15, 15, false)], ['first', 'first', 'first']);
+  assert.deepEqual([version(3, 6, true), version(3, 5, true), version(4, 5, true)], ['wink', 'short', 'quick']);
 });

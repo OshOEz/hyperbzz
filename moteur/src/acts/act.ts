@@ -1,4 +1,5 @@
 // An act: a table of cues on the clock of the pictures, and what holds between two of them (keyframe interpolation). Pure: it knows neither the page nor the scene.
+import type { Site } from '../../../commun/kinds.ts';
 import type { PoseName } from '../bee/poses.ts';
 import type { Aim } from '../camera.ts';
 
@@ -8,14 +9,31 @@ export type Framing = Aim & { back: number };
 /**
  * What holds at an instant; `posture` and `say` begin there. `yaw`: radians from the line, positive to her left. `door`: 0 shut, 1 open by 100°. `chair`: radians, tipped backwards.
  * `wave`: metres ahead that the light of the rings has reached. `ease`: how she comes to this cue, both ends slow when absent.
+ * `lift`: where the carrier of the village is, 0 up and 1 down. `winch`: how it comes to this cue, as `ease` when absent. `ride`: she comes to this cue along the way of the carrier, or falls beside it: the landscape goes by, and the view with her.
  */
-export type Cue = { at: number; place: Place; yaw: number; posture: PoseName | 'rest'; view: Framing; door?: number; chair?: number; wave?: number; ease?: 'in' | 'out'; say?: string };
+export type Cue = { at: number; place: Place; yaw: number; posture: PoseName | 'rest'; view: Framing; door?: number; chair?: number; wave?: number; ease?: 'in' | 'out'; say?: string; lift?: number; winch?: 'in' | 'out'; ride?: true };
 /** `posture.at`: seconds since it began. `long`: how much the tube stretches her, 1 for none. */
-export type Staged = { place: Place; yaw: number; posture: { name: PoseName | 'rest'; at: number }; view: Framing; door: number; chair: number; wave: number | null; long: number };
+export type Staged = { place: Place; yaw: number; posture: { name: PoseName | 'rest'; at: number }; view: Framing; door: number; chair: number; wave: number | null; long: number; lift: number };
 
 export const LEFT = Math.PI / 2, SEATED = Math.PI + 0.3, RIGHT = 1.5 * Math.PI, ROUND = 2 * Math.PI; // yaws: she always turns to her left, once round in all
 export const WAY: Framing = { turn: 0, tilt: 0, back: 5.2 }; // the usual view
 export const AXIS: Place = [0, 0, 0], INSIDE: Place = [-2.1, 0, 1.4], ASTERN: Place = [-6, 0.1, -2.6], LOW: Place = [-6.6, -2.9, -3.2], INN: Place = [-7.5, -3.2, 0];
+
+/** Metres: from the floor of the inn up to her place on her chair, and from what she stands on up to her place. */
+export const CHAIR = 1.25, STANDS = 0.78;
+/** Her place on her chair: that of the inn that hangs under the tube, without a site. */
+export const innOf = (site?: Site): Place => (site ? [site.inn.at[0], site.inn.at[1] + CHAIR, site.inn.at[2]] : INN);
+/** A place of the acts around INN, around the inn of the site. */
+export const byInn = (site: Site, place: Place): Place => { const inn = innOf(site); return place.map((v, axis) => inn[axis] + v - INN[axis]) as Place; };
+export const BESIDE: Place = [INN[0] + 2.6, INN[1] + 0.3, INN[2]]; // clear of the inn, on the side of the view
+export const ABOARD: Framing = { turn: 0.1, tilt: 0.2, back: 8 }; // from behind her, a little to the right: on the left the view would brush the eaves
+/** Seconds for metres of way: in the carrier, beside it in a dive, and back up when she is in a hurry. */
+export const RIDES = { ride: (high: number) => 1.2 + high / 24, dive: (high: number) => 1 + high / 150, rush: (high: number) => 1.3 + high / 100 };
+/** Where she stands in the carrier, at both ends of its way, and metres between the two. */
+export function aboard({ ride }: Site): { top: Place; foot: Place; high: number } {
+  const { top, foot } = ride!, on = ([right, up, ahead]: Place): Place => [right, up + STANDS, ahead];
+  return { top: on(top), foot: on(foot), high: top[1] - foot[1] };
+}
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const EASE = { in: (t: number) => t * t, out: (t: number) => t * (2 - t), both: smooth };
@@ -23,13 +41,14 @@ const EASE = { in: (t: number) => t * t, out: (t: number) => t * (2 - t), both: 
 /** `stills`: the last cue begun, and nothing between two of them. */
 export function stagedAt(cues: Cue[], seconds: number, stills = false): Staged {
   const begun = Math.max(0, cues.findLastIndex(({ at }) => at <= seconds)), from = cues[begun], to = stills ? from : cues[begun + 1] ?? from;
-  const k = to === from ? 0 : EASE[to.ease ?? 'both'](Math.max(0, seconds - from.at) / (to.at - from.at)), mix = (a: number, b: number) => a + (b - a) * k;
+  const gone = to === from ? 0 : Math.max(0, seconds - from.at) / (to.at - from.at), k = EASE[to.ease ?? 'both'](gone), mix = (a: number, b: number, by = k) => a + (b - a) * by;
   let first = begun;
   while (cues[first - 1]?.posture === from.posture) first--;
   return {
     place: from.place.map((v, axis) => mix(v, to.place[axis])) as Place, yaw: mix(from.yaw, to.yaw), posture: { name: from.posture, at: Math.max(0, seconds - cues[first].at) },
     view: { turn: mix(from.view.turn, to.view.turn), tilt: mix(from.view.tilt, to.view.tilt), back: mix(from.view.back, to.view.back) },
     door: mix(from.door ?? 0, to.door ?? 0), chair: mix(from.chair ?? 0, to.chair ?? 0), wave: from.wave === undefined || to.wave === undefined ? null : mix(from.wave, to.wave), long: 1,
+    lift: mix(from.lift ?? 0, to.lift ?? 0, EASE[to.winch ?? to.ease ?? 'both'](gone)),
   };
 }
 
@@ -48,8 +67,10 @@ export const VEIL = 0.25;
 export const veilAt = (fromCut: number): number => Math.max(0, 1 - Math.abs(fromCut) / VEIL);
 
 export type Version = 'long' | 'wink' | 'short' | 'quick' | 'calm';
+/** `first`: the gag of a kind of village, the first time she meets one. */
+export type ExitVersion = Version | 'first';
 const winks = (stage: number) => stage % 6 === 0; // the same picture at each reload
-/** `seen`: exits already played on this device. */
-export const exitVersion = ({ seen, stage, calm }: { seen: number; stage: number; calm: boolean }): Version => calm ? 'calm' : !seen ? 'long' : winks(stage) ? 'wink' : seen < 4 ? 'short' : 'quick';
+/** `seen`: exits already played on this device. `met`: so is this kind of village, or it has nothing of its own to show. */
+export const exitVersion = ({ seen, stage, calm, met }: { seen: number; stage: number; calm: boolean; met: boolean }): ExitVersion => calm ? 'calm' : !seen ? 'long' : !met ? 'first' : winks(stage) ? 'wink' : seen < 4 ? 'short' : 'quick';
 /** `seen`: long ones only. */
 export const joinVersion = ({ seen, stage, morning, calm }: { seen: number; stage: number; morning: boolean; calm: boolean }): Version => calm ? 'calm' : morning && !seen ? 'long' : winks(stage) ? 'wink' : morning ? 'short' : 'quick';
