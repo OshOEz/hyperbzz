@@ -47,6 +47,12 @@ test('landed without the server: at rest where she went, the gauge down by the k
   assert.ok(Math.abs(there.flight.energy - 20) < 1e-6 && energyAt(there.flight, landsAt + HOUR) > 29.9);
   assert.equal(there.speed, 0);
 });
+test('while the server can be asked, she is about to land until it says that she has: the hour that was forecast may move', () => {
+  const there = stateAt(flying, receivedAt, receivedAt + 9 * HOUR, line, false);
+  assert.deepEqual(there, { ...flying, now: landsAt - 1 });
+  const later = stateAt({ ...flying, forecast: { landsAt: landsAt + HOUR, landsS: 170_000 } }, receivedAt, receivedAt + landsAt - serverNow, line, false);
+  assert.deepEqual([later.flight.phase, later.now], ['flying', landsAt]);
+});
 test('a flight that costs nothing still costs nothing when she lands without the server', () => {
   const there = stateAt({ ...flying, flight: { ...flying.flight, free: true } }, receivedAt, receivedAt + 9 * HOUR, line);
   assert.deepEqual([there.flight.energy, there.flight.free], [90, false]);

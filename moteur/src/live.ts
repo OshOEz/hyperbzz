@@ -22,10 +22,11 @@ export function liveS(r: Reading, localNow: number, line: Line): number {
 
 /**
  * An answer of the server as it stands now: older, and landed or arrived once the hour that was forecast is past. The server will say it again;
- * without a network, this is all the player gets.
+ * without a network, this is all the player gets. `alone`: false while the server can be asked. She is then about to land until it says that she has: a new wind may have moved the hour, and an arrival is shown once.
  */
-export function stateAt(state: State, receivedAt: number, localNow: number, line: Line): State {
+export function stateAt(state: State, receivedAt: number, localNow: number, line: Line, alone = true): State {
   const now = state.now + Math.max(0, localNow - receivedAt) * state.pace, { flight, forecast: { landsAt, landsS } } = state;
   if (flight.phase !== 'flying' || now < landsAt) return { ...state, now };
+  if (!alone) return { ...state, now: landsAt - 1 };
   return { ...state, now, speed: 0, flight: { ...flight, phase: landsS >= line.length ? 'arrived' : 'resting', s: landsS, t: landsAt, destination: null, free: false, energy: energyAt(flight, landsAt, landsS) } };
 }

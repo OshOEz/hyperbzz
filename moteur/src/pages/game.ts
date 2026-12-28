@@ -2,7 +2,7 @@
 import type { Glimmer, State } from '../../../commun/api.ts';
 import { canTouch, passesAt } from '../../../commun/draws.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
-import type { Line, Place } from '../../../commun/line.ts';
+import type { Line, Place, Village } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
@@ -37,7 +37,7 @@ const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', shee
 export async function openGame(texts: Texts): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   await net.refresh(); // it says which version of the line to load
-  const [line, places, plateau] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`)]);
+  const [line, places, plateau, villages] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`), readData<Village[]>(`${LINE}/villages.json`)]);
   net.ride(line.version);
   document.addEventListener('visibilitychange', net.look);
   addEventListener('online', net.look);
@@ -46,7 +46,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   const { lon, lat } = line.points[0], hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
 
-  const replay = createReplay(texts, line), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
+  const replay = createReplay(texts, line, villages), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
   const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
@@ -119,7 +119,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   }
 
   /** The last answer of the server, as it stands now. */
-  const now = () => net.state && stateAt(net.state, net.receivedAt, Date.now(), line);
+  const now = () => net.state && stateAt(net.state, net.receivedAt, Date.now(), line, net.offline);
 
   /** The server speaks of another line: the page opens again as soon as that one can be read, and shows nothing of it before. Never over a birth: the number would go. */
   async function renew(version: number): Promise<void> {
