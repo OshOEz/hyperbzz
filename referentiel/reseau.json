@@ -82,7 +82,7 @@
   {"from":"Cavaillon","to":"Manosque","km":62.7,"state":"online"},
   {"from":"Manosque","to":"Valensole","km":17.2,"state":"online"}]},
  {"number":2,"name":"La Saône","legs":[
-  {"from":"Paris","to":"Sens","km":156.5,"state":"built"},
+  {"from":"Paris","to":"Sens","km":156.5,"state":"reviewed"},
   {"from":"Sens","to":"Auxerre","km":52.1,"state":"todo"},
   {"from":"Auxerre","to":"Chalon-sur-Saône","km":156.1,"state":"todo"},
   {"from":"Chalon-sur-Saône","to":"Mâcon","km":55.8,"state":"todo"},
@@ -118,7 +118,7 @@
   {"from":"Grenoble","to":"Sisteron","km":117.0,"state":"todo"},
   {"from":"Sisteron","to":"Valensole","km":62.4,"state":"reviewed"}]},
  {"number":9,"name":"Le Nord","legs":[
-  {"from":"Lille","to":"Amiens","km":103.6,"state":"todo"},
+  {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
   {"from":"Amiens","to":"Paris","km":121.2,"state":"todo"}]},
  {"number":10,"name":"La Seine","legs":[
   {"from":"Le Havre","to":"Rouen","km":75.5,"state":"todo"},
