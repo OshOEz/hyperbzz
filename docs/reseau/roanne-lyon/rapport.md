@@ -156,12 +156,14 @@ Cinq villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs pla
 - **Ce qui n'a pas tenu** : au km 86,84, l'outil préférait la pente aux arbres et la canopée n'offrait que huit places ; la gare est au km 86,7, où il y en a
   seize. L'Arbresle (km 75,2) est écartée : la gare suivante aurait dû être au km 90,2 au moins, à moins de 15 km de Lyon. Tarare l'est aussi, au profit de Pontcharra.
 - **Les cinq vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. Une remarque : à Lacroix-Laval, une
-  maison est sous le tube, 23 m plus bas. À Roanne, le village en l'air n'a que trois maisons, comme ceux de `lyon-valensole`, et 9 à 11 m de vide au-dessous.
+  maison est sous le tube, 23 m plus bas. À Roanne, le village en l'air n'a que trois maisons, comme ceux de `lyon-valensole`, et 9 à 11 m de vide jusqu'à l'eau.
+  Son auberge est au-dessus du tablier du pont du Coteau : 1,1 m seulement la sépare des faux arbres du pont (278,7 m contre 277,6 m). À Lacroix-Laval, une
+  maison a 9,9 m de vide au-dessous, les autres 0,3 m, et une voie ferrée passe à 7 m.
 - **L'outil laisse passer un défaut** : quand la vue au repos est bouchée au départ (`"turn":[0,0]` dans `sites.json`), `--controle` reste vert ; seul le
   test le voit. À corriger dans l'outil, pas dans cette route.
 - **Pour les routes voisines** : une route qui arrive à Roanne ne doit pas finir par un village en l'air, puisque Port-Nectar en est un.
-- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
-  que la gare soit dans ses limites exactes n'a pas été contrôlé. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La relecture a contrôlé les communes : Futaie-de-Propolis est dans La
+  Tour-de-Salvagny, et non dans Marcy-l'Étoile, ce qui est corrigé. Elle n'a trouvé aucun lieu réel du même nom au géocodeur de l'IGN.
 - **Sorte neuve proposée** : aucune.
 
 ## Doutes

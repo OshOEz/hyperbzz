@@ -17,7 +17,7 @@ puis on descend avec la Turdine vers la Méditerranée et l'on entre dans Lyon p
 | 6,4 | 25 | **La Loire** dans ses gorges, devenue le lac de Villerest : le méandre de Saint-Maurice (km 11,4), le pont de Presle (km 16,7), la boucle du Pêt de l'Âne (km 20), le château de la Roche |
 | 25 | 30,9 | **La Loire** : un pont qu'on franchit par-dessus (km 26,8), la dernière boucle des gorges, jusqu'au pont de Pinay, où l'on quitte le fleuve |
 | 30,9 | 37,7 | Le plateau de Neulise : champs et hameaux, le château de Saint-Marcel-de-Félines. Pas de fil |
-| 37,7 | 43,1 | **Le ruisseau de Bernand**, vers l'amont. L'autoroute A89 prend le même vallon : du km 39,4 au km 43,5, quatre kilomètres de suite, elle est à moins de 200 m de la ligne, avec deux viaducs |
+| 37,7 | 43,1 | **Le ruisseau de Bernand**, vers l'amont. L'autoroute A89 prend le même vallon : du km 39,4 au km 43,5, quatre kilomètres de suite, elle est à moins de 200 m de la ligne ; un viaduc l'enjambe, un autre la porte |
 | 43,1 | 50,6 | La montagne : Sainte-Colombe-sur-Gand, Saint-Cyr-de-Valorges, puis **la ligne de partage des eaux** (km 48,7), à près de 800 m. Pas de fil |
 | 50,6 | 75 | **La Turdine**, vers l'aval : Joux et sa retenue, Tarare, Pontcharra, jusqu'à L'Arbresle. L'A89 revient à moins de 200 m par endroits, du km 60 au km 65,7, dont un kilomètre de suite à partir du km 64,7 |
 | 75 | 81,7 | Les coteaux : Éveux, le couvent de la Tourette, Lentilly. Pas de fil |
@@ -50,7 +50,7 @@ l'IGN. Le jeu ne le montre pas toujours : les vestiges de l'aqueduc romain (km 9
 | 24,9 | Château de la Roche | 35 m | Le château sur son rocher, au bord de l'eau |
 | 30,9 | Pont de Pinay | 11 m | La fin des gorges : on quitte la Loire |
 | 36 | Château de Saint-Marcel-de-Félines | 144 m | Le château et son village sur le plateau |
-| 41,9 | Viaduc de Pont Marteau | 185 m | L'autoroute au-dessus du vallon du Bernand |
+| 41,9 | Viaduc de Pont Marteau | 185 m | Un viaduc étroit en travers du vallon, qui porte une petite voie par-dessus l'autoroute ; la ligne le franchit au km 41,85, 6,4 m au-dessus de son tablier |
 | 43,3 | Viaduc du Gonon | 168 m | Le second viaduc, avant la montée |
 | 44,4 | Église de Sainte-Colombe-sur-Gand | 186 m | Le village sur le versant |
 | 47,2 | Église de Saint-Cyr-de-Valorges | 80 m | Le dernier village avant la ligne de partage des eaux |
@@ -86,7 +86,8 @@ l'IGN. Le jeu ne le montre pas toujours : les vestiges de l'aqueduc romain (km 9
 ## Les villages d'abeilles
 
 Cinq villages, tous choisis par l'agent. Les noms de Roanne et de Lyon sont ceux fixés pour tout le réseau. Un village est à côté du monument qu'il
-annonce, jamais au-dessus.
+annonce, jamais au-dessus, sauf à Roanne : le nœud ne bouge pas, et l'auberge de Port-Nectar est juste au-dessus du tablier du pont du Coteau, 1,1 m au-dessus des faux
+arbres que la fabrique y a lus. Ses trois maisons sont en amont, sur l'eau.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
@@ -94,7 +95,7 @@ annonce, jamais au-dessus.
 | 24,7 | Gorge-de-Miel | Saint-Priest-la-Roche | `stilts` | `barge`, `air` | Sur le lac, au fond des gorges, 200 m avant le château de la Roche et son rocher |
 | 41,7 | Viaduc-des-Essaims | Sainte-Colombe-sur-Gand | `clearing` | `air` | Dans un pré au fond du vallon du Bernand, 52 m sous la ligne, 200 m avant le viaduc de Pont Marteau |
 | 63,1 | Tour-d’Alvéoles | Vindry-sur-Turdine | `roofs` | `clearing`, `air` | Sur les toits de Pontcharra, au bord de la Turdine, entre l'église et la tour |
-| 86,7 | Futaie-de-Propolis | Marcy-l'Étoile | `canopy` | `clearing`, `roofs`, `ledge`, `air` | Dans les grands arbres, 200 m avant le château de Lacroix-Laval et son parc ; la propolis vient de la résine des arbres |
+| 86,7 | Futaie-de-Propolis | La Tour-de-Salvagny | `canopy` | `clearing`, `roofs`, `ledge`, `air` | Dans les grands arbres, 200 m avant le château de Lacroix-Laval et son parc ; la propolis vient de la résine des arbres. Une voie ferrée passe à 7 m du plancher le plus proche |
 | 103 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
 
 Les écarts entre deux villages : 24,7 ; 17 ; 21,4 ; 23,6 ; 16,3 km. Tarare et L'Arbresle n'ont pas de gare : un sixième village les aurait servies, mais

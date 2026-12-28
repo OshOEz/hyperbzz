@@ -102,7 +102,7 @@
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
   {"from":"Bourges","to":"Moulins","km":95.8,"state":"todo"},
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
-  {"from":"Roanne","to":"Lyon","km":69.3,"state":"todo"}]},
+  {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
   {"from":"Strasbourg","to":"Mulhouse","km":101.4,"state":"todo"},
   {"from":"Mulhouse","to":"Besançon","km":119.6,"state":"todo"},
