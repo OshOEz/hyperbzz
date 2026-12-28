@@ -6,6 +6,8 @@ description: Use when créer, construire, habiller ou reprendre un village d'abe
 # Créer un village
 
 **La photo d'ambiance est la cible, pas les quatre pièces.** Un village fini, c'est ses bâtiments, ce qui les entoure, ce qui vit au milieu et sa nuit.
+**Quand la photo et le jeu se contredisent, la photo gagne** (OshOEz, 2026-12-28) : on change le terrain, l'eau, les champs et les objets du jeu autour du village, on n'enlève rien à la photo.
+Restent seulement la voie, la gare, l'engin qui descend l'abeille et sa table ; on les place et on les habille pour qu'ils gênent le moins la vue de la photo.
 Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/villages/<NN-nom>.md`, et chaque ligne y a un sort. Rien n'est écarté en silence.
 
 Exemple complet : `docs/villages/06-valensole.md`. Règles du dépôt : `AGENTS.md`.
@@ -81,7 +83,8 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 ### 2. Choisir le lieu
 
 - Halte d'une ligne : la place est dans `sites.json`. Arrivée : cherche un sol à moins de 1,5 m de dénivelé, sans culture en rangs, arbre ni bâtiment du référentiel.
-- Mesure sur les vrais carreaux avec les fonctions du moteur. Bâtiments dans un cercle de 17 m, habillage jusqu'à 45 m.
+- Mesure sur les vrais carreaux avec les fonctions du moteur : ce qu'il faut changer autour du village pour retrouver la photo (relief, eau, champs, arbres, maisons voisines), jusqu'à l'horizon.
+  Le cercle de 17 m et les 45 m d'habillage sont des repères de budget : la photo les dépasse si elle en a besoin.
 - La façade principale regarde d'où elle arrive.
 
 ### 3. Faire les bâtiments
@@ -125,7 +128,7 @@ Prends le premier sort qui donne un résultat reconnaissable à la distance où 
 | **réutiliser** | La forme existe : genres d'habillage, arbres, rangs, objets, modèles déjà faits, même d'un autre village | Buissons, cyprès, lavande |
 | **code** | Une forme simple ou répétée, faite par le moteur sans Meshy | Muret, barrière, pot, banc, chemin |
 | **plus tard** | Une forme sculptée et unique, vue de près, que le code rendrait mal | Charrette détaillée |
-| **écarté** | La photo contredit la vraie géographie ou une décision écrite. La raison est obligatoire | Une falaise qui n'existe pas là |
+| **écarté** | OshOEz l'a dit, ou l'élément n'est qu'un effet de l'appareil photo. Le vrai terrain n'est pas une raison. La raison est obligatoire | Une fleur floue collée à l'objectif |
 
 Une ligne « code » ou « réutiliser » qui gagnerait à passer par Meshy un jour garde **« à reprendre : oui »**. Une ligne « plus tard » d'effet fort reçoit quand même une
 version simple maintenant.
