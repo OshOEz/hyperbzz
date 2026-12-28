@@ -8,6 +8,7 @@
   --labels: "Sofia Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; /* labels and figures */
   --places: "Gentium Book Plus", Palatino, Georgia, serif; /* places, in italics as mapmakers do */
   --line: 1.5px solid var(--ink);
+  --radio: 2.1rem; /* the line of the radio, at the top */
   --row: 2.75rem; /* the height of the buttons, at the bottom of both views */
   --left: calc(1.4rem + env(safe-area-inset-left)); --right: calc(1.4rem + env(safe-area-inset-right)); --bottom: calc(0.5rem + env(safe-area-inset-bottom));
 }
@@ -36,7 +37,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 /* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
 body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
 body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
-body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
+body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, .radio, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
 body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
@@ -75,8 +76,38 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .sheet .icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon .white { fill: #fff; }
 .icon .honey { fill: var(--honey); }
-.gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
-.gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
+
+/* The nectar (ui/nectar.ts). Full, empty and spent differ by their line, their size and their hatching: never by the colour alone. */
+.comb { display: block; width: 100%; stroke-linejoin: round; }
+.comb .room { fill: #fff; }
+.comb .honey { fill: var(--honey); }
+.comb .ink { fill: var(--ink); }
+.comb :is(.wall, .glint) { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.comb .glint { stroke-width: 1.6; }
+.comb .empty { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 2.6 2.2; }
+.sheet .energy { justify-content: space-between; gap: 0.7rem; min-height: 3rem; line-height: 1.15; white-space: nowrap; }
+.energy .comb { flex: none; width: 15.6rem; max-width: 72%; }
+.energy b { display: block; }
+.energy-now { font-size: 1.375rem; }
+.map .meter { margin-top: 0.45rem; padding: 0.4rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); } /* honey on honey would not be seen */
+@media (max-height: 44rem), (min-width: 44rem) { .map .meter { position: absolute; top: calc(0.35rem + env(safe-area-inset-top)); right: var(--right); box-sizing: border-box; width: 7.5rem; margin: 0; padding: 0.2rem 0.4rem; } } /* in the corner: the map of a small phone needs the room, and so does the list of a wide screen */
+.bulletin :is(.points, .meter) { grid-row: 3; }
+.bulletin .meter { justify-self: end; width: min(15.6rem, 100% - 13.2rem); } /* beside its sentence: a row of its own would hide the bee and her coffee */
+@media (max-width: 22rem) { .bulletin .meter { display: none; } } /* 11 px high, nobody would read it */
+@media (min-width: 44rem) and (max-width: 56rem) and (min-height: 30.01rem) { .bulletin .meter { grid-row: auto; justify-self: start; width: 100%; max-width: 15.6rem; } } /* a tablet: the column is narrow, and the bee is beside it, so it has its own row */
+@media (max-width: 24rem), (max-height: 30rem) { .bulletin .reach { font-size: 1.0625rem; } } /* the longest name on one line */
+.together { white-space: nowrap; }
+.sign { width: 14px; height: 16px; vertical-align: -0.2em; } /* the grid it is drawn on */
+.sign .drop { fill: var(--honey); stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.sign .full { fill: currentColor; }
+.sign .thin { fill: none; stroke: currentColor; stroke-linecap: round; }
+.sign.big { width: 23px; height: 23px; }
+.big .drop { stroke-width: 1.7; }
+.hive { fill: var(--honey); stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.together .hive { width: 1.2em; height: 1.2em; margin: -0.2em 0.2em -0.2em 0; /* the line keeps its height */ vertical-align: -0.2em; }
+.hive .door { fill: var(--ink); stroke-width: 0.6; }
+.chart .hive path { fill: var(--honey); stroke: var(--ink); }
+.chart .hive .door { fill: var(--ink); }
 
 /* The edge of the map: a graduated frame, with the coordinates in its margin. */
 .margin { position: fixed; z-index: -1; top: 0; bottom: 0; display: grid; place-items: center; box-sizing: border-box; width: 0.95rem; margin: 0; border: 0 solid var(--ink); background: linear-gradient(var(--paper) 0 0) 0 / calc(100% - 4px) no-repeat, repeating-linear-gradient(var(--ink) 0 2rem, var(--paper) 2rem 4rem); }
@@ -125,6 +156,48 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 @media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
 
+/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28), and its player beside the way back. The player is never covered nor under 200 px: YouTube asks for both. */
+.radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
+.station { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: fit-content; height: var(--radio); margin: 0 auto; color: var(--paper); font: 500 0.8125rem/1 var(--labels); text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 1px 4px var(--ink); }
+#radio { appearance: none; align-self: flex-start; box-sizing: border-box; height: 2.75rem; margin: 0 -1.5rem; padding: 0 1.5rem calc(2.75rem - var(--radio)); border: 0; field-sizing: content; color: inherit; background: none; font: inherit; line-height: var(--radio); text-shadow: inherit; text-align-last: center; white-space: nowrap; cursor: pointer; touch-action: manipulation; } /* the finger has 44 px, the eye a line */
+#radio:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.playing { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 0.7rem; pointer-events: none; }
+.playing i { width: 2px; height: 100%; background: currentColor; transform-origin: bottom; animation: playing 0.9s ease-in-out infinite alternate; }
+.playing i:nth-child(2) { animation-duration: 0.6s; }
+.playing i:nth-child(3) { animation-duration: 0.75s; }
+@keyframes playing { from { transform: scaleY(0.25); } }
+@media (prefers-reduced-motion: reduce) { .playing i { animation: none; } .playing i:nth-child(2) { height: 55%; } }
+@supports (appearance: base-select) { /* the list in the colours of the game; elsewhere, the one of the device */
+  #radio, #radio::picker(select) { appearance: base-select; }
+  #radio { display: block; min-width: 0; }
+  #radio::picker-icon { display: none; }
+  #radio::picker(select) { position-area: block-end; justify-self: anchor-center; margin: -0.6rem 0 0; padding: 0.3rem; border: var(--line); border-radius: 4px; color: var(--ink); background: var(--paper); font: 500 1rem/1.2 var(--labels); text-shadow: none; }
+  #radio option { min-height: 2.75rem; padding: 0 0.8rem; border-radius: 2px; }
+  #radio option:checked { background: var(--honey); }
+  #radio option:is(:hover, :focus-visible):not(:checked) { background: var(--contour); }
+}
+#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
+@media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
+@media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
+  body[data-view]::before { content: ""; flex: none; height: var(--radio); }
+  body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth])::before { position: relative; z-index: 1; background: var(--paper); }
+  body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth]) .station { color: var(--ink-soft); text-shadow: none; }
+  body[data-view] .radio { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) calc(var(--right) + 3.25rem) calc(-0.5rem - env(safe-area-inset-top)) 0; }
+}
+@media (max-width: 43.99rem) and (max-height: 30rem) { /* on its side, the middle is free */
+  body[data-view=vision]::before { display: none; }
+  body[data-view=vision]:not([data-free]) .radio { margin-top: calc(2.85rem + env(safe-area-inset-top)); margin-bottom: calc(-2.85rem - env(safe-area-inset-top)); }
+}
+@media (min-width: 44rem) and (max-height: 30rem) { [data-view=vision]:not([data-free]) .radio { top: calc(0.5rem + env(safe-area-inset-top)); } } /* clear of the button of the moment */
+@media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
+@media (max-width: 43.99rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 0; } } /* at the inn, a small phone keeps this room for her face and her cup: the line goes between « Above » and the compass (choix de l'agent) */
+@media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
+@media (max-width: 43.99rem) and (min-height: 30.01rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); } } /* and its player stops where the bulletin begins */
+@media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
+  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
+}
+@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay], [data-free]) #player { right: auto; left: calc(0.3rem + env(safe-area-inset-left)); } } /* clear of the button of the moment */
+
 /* What the page has to say about itself (ui/notice.ts): a strip on the card, and over the landscape a slip of paper above the buttons, under the bee. */
 #notice { position: relative; z-index: 1; box-sizing: border-box; padding: 0.5rem var(--right) 0.5rem var(--left); border-bottom: var(--line); color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.25 var(--labels); }
 #notice p { margin: 0; }
@@ -169,7 +242,7 @@ dialog.paper dl { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1
 dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
-body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.map) { display: none !important; }
+body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, #minimap, dialog.map) { display: none !important; }
 #replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
@@ -203,7 +276,7 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.m
 dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
 dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .map p { margin: 0; }
-.map .head { padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
+.map .head { position: relative; padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
 .map .commune { font: italic 700 1.625rem/1.1 var(--places); }
 .map .next { margin-top: 0.25rem; font-weight: 700; }
 .map .next:empty { display: none; }
@@ -254,8 +327,9 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 #acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
 #acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
 
-/* An act: the picture alone, and a button at the bottom. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
-body[data-act] > :not(canvas, #engine, #act, #veil) { display: none !important; }
+/* An act: the picture alone, and a button at the bottom, and the player of the radio while it is on, which is never hidden. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
+body[data-act] > :not(canvas, #engine, #act, #veil, .radio:has(#player)) { display: none !important; }
+body[data-view][data-act] .radio { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); margin: 0; } /* in the corner: she is in the middle */
 #veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
 #veil.dark { background: var(--ink); } /* a pale one would be a flash */
 #act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }
@@ -264,7 +338,7 @@ body:not([data-act]) #act { pointer-events: none; }
 #act button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
-body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { display: none !important; }
+body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .radio, dialog) { display: none !important; }
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
 #free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
 #free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
@@ -285,6 +359,11 @@ body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { dis
 #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
 body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bottom: var(--bottom); margin: 0; } /* the strip has the top */
+body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-top)); right: var(--right); margin: 0; }
+@media (max-width: 73rem) { /* the strip reaches the middle: the line of the radio is on its paper */
+  #free > div:first-child { padding-top: calc(var(--radio) + 0.2rem + env(safe-area-inset-top)); }
+  body[data-free] .station { color: var(--ink-soft); text-shadow: none; }
+}
 #stick { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #e6e1f166; }
 #stick i { position: absolute; inset: 0; margin: auto; width: 3rem; height: 3rem; box-sizing: border-box; border: var(--line); border-radius: 50%; background: var(--honey); }
 
@@ -359,6 +438,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 .postmark { float: right; width: 9rem; margin: 0 0 0 0.5rem; rotate: -8deg; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; }
 .postmark text { fill: var(--ink-soft); stroke: none; font: 700 10.5px var(--labels); letter-spacing: 0.08em; text-anchor: middle; }
 .postmark .arc { stroke: none; }
+.arrival .outside:not(:empty) { margin-top: 0.4rem; }
 .stub { display: inline-block; margin-top: 0.6rem !important; padding: 0.3rem 0.8rem; border: var(--line); border-style: dashed solid; background: var(--honey); font-weight: 700; }
 
 /* What waits by the road: the ring is in the picture, and this is the finger's side of it (pages/game.ts puts it there at each picture). */
@@ -391,11 +471,15 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
   .map .row { margin-top: auto; }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }
+/* A small phone on its side: one column still, and no height to lose. */
+@media (max-width: 43.99rem) and (max-height: 30rem) { .sheet .rest { grid-column: 1; } .sheet .energy { grid-area: 1 / 2; } }
+@media (max-height: 30rem) { .map .meter { display: none; } } /* the figures say it, and the map and the list need the room */
 /* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
-  [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
+  [data-view=tunnel]:not([data-free]) #recentre { top: calc(2.85rem + env(safe-area-inset-top)); right: calc(44vw + 0.5rem); } /* under the line of the radio */
+  [data-view=tunnel]:not([data-free]) .radio { right: calc(44vw + 3.75rem); }
   [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }

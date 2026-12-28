@@ -116,7 +116,7 @@ const offer: Offer = { stops, energy: 64, coffee: false, halt: orange };
 function choosing(what = offer) {
   const all = shown(resting, there), choose = (more = what) => all.show(resting, there, more);
   const halts = () => all.dialog.all('button').slice(0, -3), go = () => all.dialog.all('button').at(-3)!, classes = () => all.dialog.all('circle').map(c => c.attributes.class);
-  return { ...all, choose, halts, go, classes, seen: () => all.dialog.all('p').filter(p => !p.hidden && !p.parent!.hidden).map(p => p.textContent).filter(Boolean) };
+  return { ...all, choose, halts, go, classes, seen: () => all.dialog.all('p').filter(p => !p.hidden && !p.parent!.hidden).map(p => p.textContent.replaceAll('\u00a0', ' ')).filter(Boolean) };
 }
 test('at the inn the big map is the choice: the halts, lit or grey, and a departure', () => {
   const { page, map, dialog, choose, halts, go, classes, seen, names, left } = choosing();
@@ -124,7 +124,7 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
   assert.deepEqual([dialog.open, map.on], [false, true]); // it opens at the next picture, on what is true then
   choose();
   assert.deepEqual([dialog.open, page.activeElement === halts()[0]], [true, true]);
-  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', 'Énergie 64 : 64 km de portée']);
+  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', '64 de nectar : 64 km de portée']);
   assert.equal(halts().length, stops.length);
   assert.deepEqual(classes().filter(name => name.startsWith('stop')), ['stop', 'stop', 'stop', 'stop far', 'stop far', 'stop far', 'stop far']);
   assert.ok(names().includes('Rive-Bourdonnante') && !names().includes('Mallemort') && !names().includes('N'), String(names()));
@@ -134,11 +134,43 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
   go().click();
   assert.deepEqual(left, ['cavaillon']);
 });
+test('a halt that is picked says what it takes and what will be left, the coffee counted, and nothing when it is out of reach', () => {
+  const { map, choose, halts, seen, dialog } = choosing({ ...offer, coffee: true }), meter = () => dialog.all('div').find(({ className }) => className === 'meter')!;
+  map.open(); choose();
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
+  halts()[1].click(); // Cavaillon, 38.1 km
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['39 de nectar pour y aller, il en restera 35 avec le café', '74']);
+  const hatched = () => meter().all('svg')[0].innerHTML.split('url(#').length - 1;
+  assert.equal(hatched(), 5); // from 74 down to 35
+  halts()[3].click();
+  assert.equal(hatched(), 0);
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
+});
+test('the head and the list give one price, and what is left is never less than nothing', () => {
+  for (const [energy, cost, words] of [[44.2, 44.1, '45 de nectar pour y aller, il en restera 0'], [64, 0.0, '1 de nectar pour y aller, il en restera 63']] as const) {
+    const { map, choose, halts, seen } = choosing({ ...offer, energy, stops: [{ ...stops[0], km: cost, cost, inReach: true }] });
+    map.open(); choose(); halts()[0].click();
+    assert.equal(seen()[2], words); assert.ok(halts()[0].textContent.replaceAll('\u00a0', ' ').endsWith(words.split(' pour')[0]), halts()[0].textContent);
+  }
+});
+test('the halt that is picked is the first to have its name on the map', () => {
+  const { map, choose, halts, names } = choosing(); map.open(); choose();
+  for (const i of [2, 0]) { halts()[i].click(); assert.equal(names()[0], stops[i].name); }
+});
+test('a hive stands before the name of a village, and before no commune', () => {
+  const inn = choosing(); inn.map.open(); inn.choose();
+  const hives = (node: typeof inn.dialog) => node.all('g').filter(g => g.attributes.class === 'hive').length;
+  assert.equal(hives(inn.dialog), inn.names().length);
+  const drawn = (node: typeof inn.dialog) => node.all('span').filter(span => span.innerHTML.includes('class="hive"')).length;
+  assert.deepEqual([drawn(inn.dialog.all('p').find(p => p.className === 'commune')!), inn.halts().map(drawn)], [1, stops.map(() => 1)]); // the head, and each halt of the list
+  const { show, button, dialog, turn, names } = shown(); show(); button.click(); turn.click();
+  assert.deepEqual([hives(dialog), names().length > 2], [1, true]); // the halt she flies to, among the towns
+});
 test('the head of the choice says the coffee, for what it gives, and an inn of fortune by its commune', () => {
   const seen = (what: Partial<Offer>) => { const { map, choose, seen } = choosing({ ...offer, ...what }); map.open(); choose(); return seen(); };
-  assert.equal(seen({ coffee: true })[2], 'Énergie 64 : 64 km de portée, 10 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 94.6 })[2], 'Énergie 94 : 94 km de portée, 5 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 100 })[2], 'Énergie 100 : 100 km de portée');
+  assert.equal(seen({ coffee: true })[2], '64 de nectar : 64 km de portée, 10 de plus avec le café');
+  assert.equal(seen({ coffee: true, energy: 94.6 })[2], '94 de nectar : 94 km de portée, 5 de plus avec le café');
+  assert.equal(seen({ coffee: true, energy: 100 })[2], '100 de nectar : 100 km de portée');
   assert.deepEqual(seen({ halt: null }).slice(0, 2), ['Auberge de fortune', placeWords(fr, 'fr', places as Place[], orange.s).commune]);
 });
 test('the whole line shows the same halts, and the next opening forgets the pick', () => {

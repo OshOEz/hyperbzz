@@ -13,22 +13,22 @@ const near = stop('entraigues', 'Entre-deux-Nectars', 'Entraigues-sur-la-Sorgue'
 const words = (one: Stop, energy = 30, at = now, texts: Record<string, string> = fr) => stopWords(texts, one, at, energy).replaceAll('\u00a0', ' ');
 
 test('what is said of a halt: how far, how long, what it costs, and what is missing', () => {
-  assert.equal(words(near), '18 km, 43 min de vol, 18 points');
-  assert.equal(words({ ...near, visited: true }), '18 km, 43 min de vol, 18 points, déjà visité');
-  assert.equal(words(far), '38 km, 1 h 32 de vol. Il manque 8 points : à portée dans 48 min');
-  assert.equal(words(end), '132 km, 5 h 17 de vol. Trop loin d’ici : plus d’une jauge pleine');
-  assert.equal(words({ ...far, visited: true }, 30, now, en), '38 km, 1 h 32 of flight. 8 points short: in reach in 48 min, already visited');
+  assert.equal(words(near), '18 km, 43 min de vol, 18 ¤');
+  assert.equal(words({ ...near, visited: true }), '18 km, 43 min de vol, 18 ¤, déjà visité');
+  assert.equal(words(far), '38 km, 1 h 32 de vol. Il manque 8 ¤ : à portée dans 48 min');
+  assert.equal(words(end), '132 km, 5 h 17 de vol. Trop loin d’ici : plus d’un plein');
+  assert.equal(words({ ...far, visited: true }, 30, now, en), '38 km, 1 h 32 of flight. 8 ¤ short: in reach in 48 min, already visited');
 });
-test('what she needs is rounded up, what it takes to have it too, and one point is one point', () => {
-  assert.equal(words({ ...near, km: 22.4, cost: 22.4 }), '23 km, 43 min de vol, 23 points');
-  assert.match(words(far, 37.2, now + 43.2 * MINUTE), /Il manque 1 point : à portée dans 5 min$/);
-  assert.equal(words({ ...near, km: 0.4, cost: 0.4, lasts: MINUTE }), '1 km, 1 min de vol, 1 point');
+test('what she needs is rounded up, what it takes to have it too, and never less than one', () => {
+  assert.equal(words({ ...near, km: 22.4, cost: 22.4 }), '23 km, 43 min de vol, 23 ¤');
+  assert.match(words(far, 37.2, now + 43.2 * MINUTE), /Il manque 1 ¤ : à portée dans 5 min$/);
+  assert.equal(words({ ...near, km: 0.4, cost: 0.4, lasts: MINUTE }), '1 km, 1 min de vol, 1 ¤');
 });
 test('the coffee to come shortens the wait, not what is missing', () => {
-  assert.match(words({ ...far, readyAt: now + 10 * MINUTE }), /Il manque 8 points : à portée dans 10 min$/); // the sun rises in ten minutes
+  assert.match(words({ ...far, readyAt: now + 10 * MINUTE }), /Il manque 8 ¤ : à portée dans 10 min$/); // the sun rises in ten minutes
 });
 test('a halt that the rest has brought in reach since the answer is in reach', () => {
-  assert.equal(words(far, 38, far.readyAt!), '38 km, 1 h 32 de vol, 38 points');
+  assert.equal(words(far, 38, far.readyAt!), '38 km, 1 h 32 de vol, 38 ¤');
 });
 
 function list(stops = [near, far, end], energy = 30) {
@@ -40,7 +40,7 @@ function list(stops = [near, far, end], energy = 30) {
 test('each halt is a button with its name, its place and its words, and says whether it is picked', () => {
   const { buttons, row, pressed, seen, halts } = list();
   assert.equal(buttons().length, 4);
-  for (const one of [near, far, end]) for (const text of [one.name, one.place, stopWords(fr, one, now, 30)]) assert.ok(row(one.name).textContent.includes(text), text);
+  for (const one of [near, far, end]) for (const text of [one.name, one.place, stopWords(fr, one, now, 30).replaceAll('¤', 'de nectar')]) assert.ok(row(one.name).textContent.includes(text), text);
   assert.deepEqual([pressed(), halts.picked], [[], null]);
   row('Pollen').click();
   assert.deepEqual([pressed(), halts.picked, seen.picks], [['Pollen-les-Melons'], 'cavaillon', 1]);

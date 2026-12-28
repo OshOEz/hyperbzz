@@ -5,10 +5,11 @@ import { energyAt } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { pointAt, type Line, type Place, type Village } from '../../../commun/line.ts';
 import { liveS, serverTime, type Reading } from '../live.ts';
-import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Frame, type Mode } from './chart.ts';
+import { HIVE_WIDE, around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Frame, type Mode } from './chart.ts';
 import { MARKER, journeyWords, placeWords } from './deck.ts';
 import type { Language } from './format.ts';
-import { createHalts, giftOf, isInReach } from './halts.ts';
+import { createHalts, giftOf, isInReach, priceOf } from './halts.ts';
+import { HIVE, HIVE_PATHS, createMeter, writeText } from './nectar.ts';
 
 const PACE = 1000; // milliseconds between two looks at where she is: a pixel is 7 seconds of flight on the big map, and 50 on the small one
 const BEE = 'M0-12L9 10L0 5L-9 10Z', NORTH = 'M0-17L7-2H-7Z';
@@ -86,11 +87,16 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
         svg('circle', marks, { cx: at.x, cy: at.y, r, class: look });
         taken.push(around(at, r + 1));
       }
-      const bound = tonight.length && ahead?.halt && mode !== 'near' ? [{ ...pointAt(line, ahead.landsS), name: ahead.halt, s: ahead.landsS, at: ahead.landsS, population: 0 }] : []; // before the towns: it takes the place of the one it stands over
-      const names = choice.length ? { ...chart, towns: choice.map(({ stop: { name, s } }) => ({ ...pointAt(line, s), name, at: s, population: 0 })) } : null;
-      for (const { name: town, x, y, tx, ty, anchor } of namesIn(names ?? { ...chart, towns: [...bound, ...(mode === 'whole' ? chart.towns.filter(p => chart.landmarks.includes(p)) : chart.towns)] }, frame, name, taken)) {
+      const bound = tonight.length && ahead?.halt && mode !== 'near' ? [{ ...pointAt(line, ahead.landsS), name: ahead.halt, s: ahead.landsS, at: ahead.landsS, population: 0, hive: true as const }] : []; // before the towns: it takes the place of the one it stands over
+      const names = choice.length ? { ...chart, towns: choice.toSorted((a, b) => Number(b.stop.id === halts.picked) - Number(a.stop.id === halts.picked)).map(({ stop: { name, s } }) => ({ ...pointAt(line, s), name, at: s, population: 0, hive: true as const })) } : null;
+      for (const { name: town, x, y, tx, ty, anchor, hive } of namesIn(names ?? { ...chart, towns: [...bound, ...(mode === 'whole' ? chart.towns.filter(p => chart.landmarks.includes(p)) : chart.towns)] }, frame, name, taken)) {
         if (!names) svg('circle', marks, { cx: x, cy: y, r: 3, class: 'town' });
-        svg('text', marks, { x: tx, y: ty, 'text-anchor': anchor, class: 'name' }).textContent = town;
+        const label = svg('text', marks, { x: tx, y: ty, 'text-anchor': anchor, class: 'name' });
+        label.textContent = town;
+        if (!hive) continue;
+        const wide = (label.getComputedTextLength?.() ?? town.length * name * 0.5) + HIVE_WIDE, left = tx - { start: 0, middle: wide / 2, end: wide }[anchor]; // the hive, then the name, as one block where the name had its place
+        label.setAttribute('x', String(left + HIVE_WIDE)); label.setAttribute('text-anchor', 'start');
+        svg('g', marks, { class: 'hive', transform: `translate(${left} ${ty - 10}) scale(.8)` }).innerHTML = HIVE_PATHS;
       }
       svg('path', marks, { d: BEE, transform: `translate(${here.x} ${here.y}) rotate(${gridHeading(line, s) - up})${mode === 'near' ? ' scale(.8)' : ''}`, class: 'bee' });
       return last;
@@ -99,7 +105,8 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
 
   Object.assign(button, { id: 'minimap', type: 'button', ariaLabel: say('map.open') });
   dialog.className = 'map'; dialog.ariaLabel = say('map.label');
-  const halts = createHalts(texts, () => draw(), leave), small = picture(button, 12), head = add('div', 'head'), above = add('p', 'over', head), commune = add('p', 'commune', head), next = add('p', 'next', head), news = add('p', 'said', head), big = picture(dialog, 16), foot = add('div', 'foot');
+  const halts = createHalts(texts, () => draw(), leave), small = picture(button, 12), head = add('div', 'head'), above = add('p', 'over', head), commune = add('p', 'commune', head), next = add('p', 'next', head), meter = createMeter(say('nectar.name')), news = add('p', 'said', head), big = picture(dialog, 16), foot = add('div', 'foot');
+  news.before(meter.box);
   const rest = add('div', 'rest', foot);
   rest.innerHTML = MARKER;
   const left = add('p', 'left', rest), halt = add('p', 'halt', rest), sun = add('p', 'sun', foot), choice = foot.appendChild(halts.box), row = add('div', 'row', foot), turn = add('button', 'turn', row), close = add('button', 'close', row);
@@ -111,12 +118,14 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   const words = () => {
     const [reading, ahead, localNow, offer] = told!, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), journey = journeyWords(texts, lang, line, reading, ahead?.halt ?? null, localNow);
     const gift = offer ? giftOf(offer.energy, offer.coffee) : 0, reach = (points: number) => Math.floor(points / PER_KM);
-    const write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
+    const write = (node: Element, text: string) => writeText(node, text, say('nectar.said'));
+    const picked = offer?.stops.find(stop => stop.id === halts.picked && isInReach(stop, serverTime(reading, localNow))), held = offer ? Math.floor(offer.energy + (picked ? gift : 0)) : 0, cost = picked ? priceOf(picked.cost) : 0; // what she leaves with has the coffee
     const km = town && town.metres / 1000;
     dialog.className = offer ? 'map choice' : 'map'; rest.hidden = sun.hidden = !!offer; choice.hidden = !offer;
     halts.show(offer?.stops ?? [], serverTime(reading, localNow), (offer?.energy ?? 0) + gift);
-    write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt?.name ?? where.commune);
-    write(next, offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
+    write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt ? HIVE + offer.halt.name : where.commune);
+    meter.box.hidden = !offer; if (offer) meter.show(held, cost);
+    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) + (gift ? say('map.withCoffee') : '') : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
     write(turn, say(!whole ? 'map.whole' : offer ? 'map.ahead' : 'map.follow'));

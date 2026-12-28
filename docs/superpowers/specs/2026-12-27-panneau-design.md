@@ -47,7 +47,7 @@ Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l
 - **La couverture réelle** : pour chaque ligne présente dans le référentiel, l'emprise de ses carreaux fabriqués, dessinée sur la
   même carte. On voit le couloir tel qu'il existe, pas seulement le tracé prévu.
 - **Les chiffres** : kilomètres par état, en une barre et en nombres ; nombre de carreaux et de carrés lointains ; poids du
-  référentiel publié, avec sa limite (100 Mo).
+  référentiel publié, sans limite ni alerte (OshOEz, 2026-12-28).
 - **La liste des routes**, tronçon par tronçon : de, vers, kilomètres, état. Elle dit tout ce que la carte dessine.
 
 ### 2.3 « Le serveur »

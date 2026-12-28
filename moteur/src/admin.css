@@ -131,9 +131,6 @@ body { background: var(--paper); }
 .land dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .land dd { white-space: nowrap; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
 .figures ~ .body { height: clamp(34rem, calc(100svh - 12.8rem), 62rem); }
-.meter { height: 0.6rem; margin-top: 0.35rem; border: var(--line); background: #fff; }
-.meter i { display: block; height: 100%; background: var(--stamp); }
-.meter.over i { background: var(--warn); }
 .view > .error { margin: 0 0 0.7rem; padding: 0.5rem 0.7rem; border: var(--line); background: var(--honey); font-weight: 700; }
 .admin .way { fill: none; stroke-linejoin: round; }
 .admin .way.todo { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 2 4; }

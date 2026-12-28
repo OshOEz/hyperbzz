@@ -207,8 +207,8 @@ reprendre le chemin. « Rentrer » ou Échap : le voile, et elle est assise.
 - **À surveiller** : au repos, `flight.t` voulait dire « l'instant où elle s'est posée, ou sa naissance » (`flight.ts:10`). Sortir avant le premier vol
   déplacerait donc la date de naissance que lit le panneau du mainteneur (`seenAt`, `store.ts:85-88`). Il faut soit garder cette date à part, soit
   accepter et écrire l'écart ; un test doit le fixer.
-- **À toute heure et par tous les temps** : elle « vole et explore de nuit comme de jour » (OshOEz, villages, section 10). Le refus par la météo
-  (`commun/plateau.ts:12`) reste propre à la première Sortie de Valensole (choix de l'agent).
+- **À toute heure et par tous les temps** : elle « vole et explore de nuit comme de jour » (OshOEz, villages, section 10). La Sortie de
+  Valensole est libre elle aussi depuis le 2026-12-28.
 - `depart` la fait rentrer d'abord. Deux constantes dans `commun/dosage.ts` : `EXPLORE_PER_MINUTE = 1`, `SILENCE = 90` secondes.
 
 | Cas | Ce que voit le joueur |

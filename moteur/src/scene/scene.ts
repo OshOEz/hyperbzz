@@ -33,6 +33,7 @@ import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel, type Held } from './tunnel.ts';
 import { createVillage } from './village.ts';
+import type { Arrived, Step } from '../ui/loading.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -141,6 +142,7 @@ function specks(): BuiltTile {
 
 /* ---------- the scene ---------- */
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const UNDER_PAPER = { share: 0.166, more: 109 }; // of the height of the screen, and pixels: half of what the bulletin of the inn takes more than the band, and a little more where the line climbs over a village. Her face and her cup stand in what is left between the two, even where a phone shows 664 px (choix de l'agent)
 const DRESSING = 0.27; // the same, over the open trunk
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
@@ -151,11 +153,13 @@ const SWAYS = { grows: 2, stops: 0.4 }; // seconds: a boat begins to roll once s
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
-/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. */
-export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs): Promise<GameScene> {
-  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
+/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. `arrived`: told of each thing once it is there. */
+export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs, arrived: Arrived = () => {}): Promise<GameScene> {
+  const told = (step: Step) => <T>(found: T) => { arrived(step); return found; };
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`).then(told('index')), loadBee(root => compile(root)).then(told('bee'))]);
   const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
-  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version]) => decodeFar(await readData(`lointain/${key}.json`, version))))).map(grids => farBlock(grids, materials.far));
+  let come = 0;
+  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version], _, all) => { const file = await readData<Parameters<typeof decodeFar>[0]>(`lointain/${key}.json`, version); arrived('far', ++come / all.length); return decodeFar(file); }))).map(grids => farBlock(grids, materials.far));
   scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
@@ -242,8 +246,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     const by = new Quaternion().setFromAxisAngle(new Vector3(Math.sin(heading), 0, Math.cos(heading)), rolling * roll.angle * Math.sin(2 * Math.PI * U.clock.value / roll.seconds));
     return object => { object.position.sub(about).applyQuaternion(by).add(about); object.quaternion.premultiply(by); };
   };
-  /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, that of the tube, and what holds it while a station stands. */
-  function set(moment: Moment | FreeMoment, dt: number, looks = false): { pose: Pose; tube: Pose; held?: Held } {
+  /** Puts her, the view, the sun and the air where they are at one moment. `paper`: the bulletin of the inn is over the picture. Gives her pose, that of the tube, and what holds it while a station stands. */
+  function set(moment: Moment | FreeMoment, dt: number, looks = false, paper = false): { pose: Pose; tube: Pose; held?: Held } {
     const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged } = free ? {} as Partial<Moment> : moment;
     const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
     standing = stationOf(moment, dt);
@@ -283,7 +287,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? (paper && atInn(moment) ? UNDER_PAPER.share + UNDER_PAPER.more / innerHeight : LIFT) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -303,6 +307,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   scene.add(warm.group);
   await compile(scene);
   renderer.render(scene, camera);
+  arrived('warm');
   warm.group.visible = false; // kept: freeing it would free the shaders
   // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
@@ -323,7 +328,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       news = noNews();
       const free = 'pose' in moment, view = free ? 'vision' : moment.staged || (asked === 'tunnel' && atInn(moment)) ? 'vision-tube' : asked;
       outside = view !== 'tunnel';
-      const { pose, tube, held: hold } = set(moment, dt, outside);
+      const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
       bee.wear(moment.outfit ?? NAKED);
       find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).

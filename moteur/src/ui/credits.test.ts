@@ -35,6 +35,7 @@ test('the credits name Open-Meteo, with its link and its licence: nowhere else d
     assert.equal(dialog.open, true);
     assert.match(weather.textContent, /Open-Meteo\.com/); assert.equal(weather.href, 'https://open-meteo.com/');
     assert.deepEqual([licence.textContent, licence.href], ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']);
+    for (const [channel, address] of [['Lofi Girl', 'https://www.youtube.com/@LofiGirl'], ['Neoncore FM', 'https://www.youtube.com/@NeoncoreFM']]) assert.equal(links.find(link => link.textContent === channel)?.href, address); // the sources of the radio
   }
 });
 /** Asks for a text that comes when the test says so. */

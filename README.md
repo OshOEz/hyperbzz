@@ -17,7 +17,7 @@ terre promise ? Hyperbzz transpose l'idée en France : chaque voyage d'abeille e
   seule clé.
 - Elle part de ta commune, rejoint la ligne Paris → Lyon → Valensole et vole à 25 km/h, de jour
   comme de nuit, poussée ou freinée par le vent réel. Le voyage dure plusieurs jours.
-- Tu choisis chacune de ses haltes, parmi les villages abeilles que son énergie permet d'atteindre ;
+- Tu choisis chacune de ses haltes, parmi les villages abeilles que son nectar permet d'atteindre ;
   elle y vole seule, puis se repose à l'auberge.
 - Tu reviens la voir quand tu veux : ses stats, son journal de bord, et le paysage stylisé
   qu'elle survole, fabriqué à partir des vrais lieux et affiché sous la vraie météo.

@@ -140,7 +140,7 @@ Ses réponses sur la page de revue :
 | Rappels, classement | Des rappels et un classement entre tous | 12 |
 | Une occasion manquée | Elle est perdue, mais elle revient | 8.5, 9.2 |
 | Les petits voyages | Aucune règle | 10.3 |
-| La sortie du tube | Elle attend un temps volable | 10.1 |
+| La sortie du tube | Elle attendait un temps volable ; depuis le 2026-12-28, rien ne la retient | 10.1 |
 | Le lieu de départ | Là où tu es | 5.1 |
 | L'étiquette | Entière, visible de tous | 10.4 |
 | L'ouverture du jeu | Les 200 accessoires sont annoncés | 9.4 |
@@ -282,6 +282,13 @@ l'agent, 2026-12-27). La **Carte** s'ouvre depuis le paysage, par la petite cart
 « Sac à dos » sont au même endroit dans les deux vues (OshOEz, 2026-12-27). Un cinquième bouton, plus
 gros, propose toujours une seule chose à faire. « Plateau » s'y ajoute quand le vol libre est ouvert,
 et le lien « Crédits » est en bas à gauche.
+
+Un **autoradio**, un texte discret centré tout en haut de l'écran, dit « Radio off » (OshOEz, 2026-12-28). Le toucher déroule les stations :
+Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Celle qu'on choisit se lance, et son titre
+s'affiche derrière un petit égaliseur animé ; « Radio off », en tête de liste, coupe tout. La radio est toujours éteinte à
+l'ouverture, et rien n'est demandé à YouTube avant le choix. Tant qu'elle joue, le lecteur de YouTube reste visible,
+200 × 200 px au moins : ses règles interdisent un lecteur caché et un son séparé de son image. La place du
+lecteur, à côté de « Recentrer » : choix de l'agent.
 
 | Situation | Le bouton propose |
 |---|---|
@@ -871,9 +878,14 @@ Limite : un sceau donné à un tiers habille un tiers, sans retrait possible. Co
 | Règle | Source |
 |---|---|
 | Le voyage finit au Terminus, le bout du tube, au bord du plateau. C'est l'heure d'arrivée, celle que porte l'étiquette | Agent |
-| La Sortie attend un temps volable : jour, 10 °C ou plus, sans pluie, moins de 24 km/h de vent. Sinon elle attend à l'abri : « Dehors, 5 °C. Elle attend une éclaircie. » | OshOEz ; seuils : E5, section 5 |
-| Cette attente n'est pas du voyage : la météo n'arrête jamais le voyage | Cadrage §4 |
+| Rien ne retient la Sortie : une abeille arrivée sort par tous les temps. « On enlève les restrictions de température et de temps c'est contreproductif » | OshOEz, 2026-12-28 |
+| La nuit et un ciel inconnu ne la retiennent pas non plus : on vole et on explore déjà de nuit, et l'un ou l'autre la bloquerait de la même façon | Agent, 2026-12-28 |
+| L'écran d'arrivée dit le temps qu'il fait, sans rien interdire : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle peut sortir. » Quand le service météo ne répond pas, il dit que le temps est inconnu, sans chiffre | Agent, 2026-12-28 |
+| La météo n'arrête jamais le voyage | Cadrage §4 |
 | L'arrivée est enregistrée comme un moment. Le joueur absent la retrouve : « Elle est arrivée ce matin à 9 h 14. » | Agent |
+
+Règle retirée le 2026-12-28 : la première Sortie attendait un temps volable, soit le jour, 10 °C ou plus, un ciel sans pluie et
+moins de 24 km/h de vent (OshOEz ; seuils : E5, section 5).
 
 ### 10.2 Le vol libre
 
@@ -884,7 +896,7 @@ lui-même l'abeille, avec les commandes et la manière de jouer du combat.
   fait demi-tour. Le vol libre ne lance jamais la fabrique (Agent).
 - **Ce qu'on y fait** (Agent) : voler au ras des rangs, ramasser les objets du plateau, rejoindre
   le Rucher, affronter la Reine quand elle vient (section 8.4).
-- **À toute heure, sous le vrai ciel** (Agent). Seule la première Sortie attend un temps volable.
+- **À toute heure, sous le vrai ciel** (Agent). La première Sortie n'attend plus rien (section 10.1).
 - **Dès le premier lot** (OshOEz). Le combat du premier lot n'a pas de déplacement manuel : les
   commandes de vol se construisent donc en plus, pour Valensole. Le combat complet les reprendra.
 

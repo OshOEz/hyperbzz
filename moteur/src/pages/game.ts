@@ -15,13 +15,14 @@ import { createNet } from '../net.ts';
 import { createPresence } from '../presence.ts';
 import { haltOf } from '../scene/station.ts';
 import { readData, type GameScene, type Moment, type View } from '../scene/scene.ts';
-import { createArrival, wayOut } from '../ui/arrival.ts';
+import { createArrival } from '../ui/arrival.ts';
 import { createBirth, writeNumber, wrong } from '../ui/birth.ts';
 import { createBulletin } from '../ui/bulletin.ts';
 import { createButtons } from '../ui/buttons.ts';
 import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
+import type { Arrived, Step } from '../ui/loading.ts';
 import { writeLogbook } from '../ui/logbook.ts';
 import { departed } from '../ui/halts.ts';
 import { createMap, offerOf } from '../ui/map.ts';
@@ -36,10 +37,12 @@ const LINE = 'lignes/lyon-valensole';
 /** What the page shows for each thing to do: style.css reads it on the body. */
 const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', sheet: 'waiting', out: 'arrived', sister: 'arrived' };
 
-export async function openGame(texts: Texts): Promise<{ line: Line; director: Director & { view(): View } }> {
+export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   await net.refresh(); // it says which version of the line to load
-  const [line, places, plateau, villages, sites] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`), readData<Village[]>(`${LINE}/villages.json`), readData<Sites>(`${LINE}/sites.json`)]);
+  if (!net.offline) arrived('state'); // a newcomer has no hive, and that is an answer
+  const told = async <T>(step: Step, what: Promise<T>) => { const found = await what; arrived(step); return found; };
+  const [line, [places, villages, sites], plateau] = await Promise.all([told('line', readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined)), told('places', Promise.all([readData<Place[]>(`${LINE}/lieux.json`), readData<Village[]>(`${LINE}/villages.json`), readData<Sites>(`${LINE}/sites.json`)])), told('plateau', readData<Plateau>(`${LINE}/plateau.json`))]);
   net.ride(line.version);
   document.addEventListener('visibilitychange', net.look);
   addEventListener('online', net.look);
@@ -79,13 +82,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
-  /** Why the sky keeps her in, null when it does not. */
-  const refusal = () => { const way = net.state && wayOut(texts, lang, net.state); return way && !way.open ? way.words : null; };
-  const explain = () => sheet.read(body => { for (const text of [refusal()!, say('out.rule')]) body.appendChild(document.createElement('p')).textContent = text; });
-  const goOut = () => {
-    if (refusal()) return explain();
-    send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); else if (!wrong && refusal()) explain(); return wrong; });
-  };
+  const goOut = () => send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); return wrong; });
   const moment = createMoment(() => {
     if (action === 'depart') map.open();
     else if (action === 'out') goOut();
@@ -163,10 +160,10 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
         if (flown) return Object.assign(flown, { outfit });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
-        deck.show(reading, { weather, halt }, localNow);
+        deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (action === 'depart' || action === 'sheet') bulletin.show(state);
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
-        const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : action === 'depart' && !offer ? '' : null; // without her halts, no departure is offered
+        const label = action === 'depart' && !offer ? '' : null; // without her halts, no departure is offered
         moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'depart' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`)), busy);
         const past = replay.next(seconds), act = stage.next(state, s, !past && !born && !document.querySelector('dialog[open]'), seconds), cuts = past ? [] : [replay.back(), free.back(), stage.back()]; // each one says it once
         const drawn: Moment = past ?? {

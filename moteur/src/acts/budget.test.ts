@@ -71,10 +71,11 @@ function acts(s: number, fortune: boolean, versions: ExitVersion[], site?: Site,
   return worst;
 }
 
+const RAISED = [0.2, 0.166 + 109 / 844]; // on a phone, without the bulletin and over it: those of scene/scene.ts
 test('she rests within the budget, whatever she wears, at every station, on every screen, at any hour; also when the player turns the view and sends it as far as it goes, and at an inn of fortune', () => {
   const at = (s: number, looks: { aim: { turn: number; tilt: number }; back: number }[], fortune = false, site?: Site) => {
     const worst = new Worst(DRESSED.rest), suns = sunsAt(s), pose = placeAt(line, s, innOf(site)), held = heldAt(s, fortune);
-    for (const look of looks) VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i], site, view[0] < view[1] ? 0.2 : 0), i));
+    for (const look of looks) VIEWS.forEach((view, i) => { for (const lift of view[0] < view[1] ? RAISED : [0]) worst.see(cost(pose, view, look, suns, held[i], site, lift), i); });
     return worst;
   };
   const usually = [{ aim: { turn: 0, tilt: 0 }, back: 5.2 }], turned = Array.from({ length: 8 }, (_, k) => ({ aim: { turn: k * Math.PI / 4, tilt: 0 }, back: FARTHEST })), below = Array.from({ length: 36 }, (_, k) => ({ aim: { turn: k * Math.PI / 18, tilt: 0 }, back: 6 })); // in a village the view goes no further, see scene.ts
