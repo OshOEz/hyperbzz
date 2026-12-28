@@ -45,7 +45,7 @@ export const reaches = (place: Place): number => Math.max(0.5, flies(between(DEC
 /** Where she dives from: over the void, beside the platform; from the end of a gangway, beside its last steps, where it has no post. */
 export function brinks(site: Site): Place[] {
   const { top } = aboard(site), [first] = roundInn(site).dive, right = top[0] - DECK[0], ahead = top[2] - DECK[2], far = Math.hypot(right, ahead);
-  if (far < 4) return [[top[0] + 1.4, top[1] + 0.22, top[2] - 4]];
+  if (far < 4) { const over: Place = [top[0] + 1.4, top[1] + 0.22, top[2] - 4]; return first[0] < top[0] && top[1] - first[1] < 8 ? [over, [first[0], over[1], over[2]]] : [over]; } // on a low roof the eaves of the inn are right under her: past them first
   const k = 1 - 3 / far, last: Place = [DECK[0] + right * k, top[1] + 0.22, DECK[2] + ahead * k], side = Math.sign((first[0] - last[0]) * ahead - (first[2] - last[2]) * right) || 1;
   return [last, [last[0] + side * ahead / far * 2.6, last[1], last[2] - side * right / far * 2.6]];
 }
