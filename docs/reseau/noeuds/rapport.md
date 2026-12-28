@@ -12,7 +12,7 @@ traceur, section 1).
   places, ni les quais, ni les noms de rues : ceux-là viennent des mêmes réponses de l'IGN, relues sans son filtre.
 - **Un pont ou un quai** : le milieu de sa ligne, ou le centre de sa surface.
 - **Une place** : le point le plus loin de tout bâtiment, à l'intérieur de la surface donnée par l'IGN.
-- **Deux exceptions**, décalées à dessein. Le Havre : à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie. Narbonne : à 13 m de l'axe
+- **Deux exceptions**, décalées à dessein. Le Havre : au bord de l'esplanade, à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie. Narbonne : à 13 m de l'axe
   de la rue, vers le milieu de la place.
 - « Objet » : distance entre le point et l'objet de l'IGN. « Bâti » : distance au bâtiment de l'IGN le plus proche.
 
@@ -25,16 +25,17 @@ traceur, section 1).
 | `avignon` | le raccord : le point de la ligne lyon-valensole le plus proche du palais des Papes, à 11 km de la ville | 4.93311, 43.99366 | `trace.json` de `lyon-valensole` | 0 m | — | Entraigues-sur-la-Sorgue | recopié tel quel |
 | `carcassonne` | le pont Vieux, sur l'Aude, au pied de la Cité | 2.35952, 43.21017 | `CONSLINE0000000258989484` (`construction_lineaire`) | 0 m | 85 m | Carcassonne | l'Aude mène à Narbonne, et la Cité se voit du pont |
 | `clermont` | la place de la Victoire, au pied de la cathédrale Notre-Dame-de-l'Assomption | 3.08578, 45.77806 | `SURFACTI0000000119887512` (`zone_d_activite_ou_d_interet`) | 0 m | 28 m | Clermont-Ferrand | entre les puys d'où l'on arrive et l'Allier où l'on va |
-| `dieppe` | le pont Colbert, sur l'Arques, à l'entrée de l'avant-port | 1.08533, 49.92727 | `CONSLINE0000000064452565` (`construction_lineaire`) | 0 m | 18 m | Dieppe | le port, et la vallée de l'Arques qui remonte vers Rouen |
+| `dieppe` | le pont Colbert, entre l'avant-port et l'arrière-port | 1.08533, 49.92727 | `CONSLINE0000000064452565` (`construction_lineaire`) | 0 m | 18 m | Dieppe | le port, et la vallée de l'Arques qui remonte vers Rouen |
 | `gap` | la place Saint-Arnoux, devant la cathédrale | 6.07731, 44.55804 | `TRONROUT0000000075774593` (`troncon_de_route`) | 0 m | 14 m | Gap | le monument du centre ancien, vers la vallée de la Luye |
 | `grenoble` | le pont Saint-Laurent, sur l'Isère, au pied de la Bastille | 5.72914, 45.19439 | `CONSLINE0000000007529233` (`construction_lineaire`) | 0 m | 51 m | Grenoble | on arrive d'Annecy par l'Isère ; le Drac et le Buëch partent au sud |
-| `le-havre` | l'esplanade du musée d'Art moderne André-Malraux, face à l'entrée du port | 0.10164, 49.48521 | `SURFACTI0000000120909935` (`zone_d_activite_ou_d_interet`) | 40 m | 23 m | Le Havre | la mer et le port, là où commence l'estuaire de la Seine |
+| `le-havre` | l'esplanade du musée d'Art moderne André-Malraux, face à l'entrée du port | 0.10164, 49.48521 | `SURFACTI0000000082437535
+SURFACTI0000002333257158` (`zone_d_activite_ou_d_interet`) | 5 m | 23 m | Le Havre | la mer et le port, là où commence l'estuaire de la Seine |
 | `lille` | la place du Général-de-Gaulle, la Grand'Place | 3.06323, 50.63719 | `SURFACTI0000000056485665` (`zone_d_activite_ou_d_interet`) | 0 m | 32 m | Lille | le cœur de la ville, large et dégagé |
-| `manosque` | le point « Manosque » de la ligne lyon-valensole | 5.78232, 43.83374 | `trace.json` de `lyon-valensole` | 0 m | — | Manosque | recopié tel quel |
+| `manosque` | le point « Manosque » de la ligne lyon-valensole | 5.78232, 43.83374 | `trace.json` de `lyon-valensole` | 0 m | 0 m, sur la mairie (195 m², 14,9 m de haut) | Manosque | recopié tel quel |
 | `marseille` | le quai des Belges, au fond du Vieux-Port | 5.37443, 43.29531 | `TRONROUT0000000319930658` (`troncon_de_route`) | 0 m | 19 m | Marseille | le port, d'où l'on part vers la mer ou vers Aix |
 | `montpellier` | la promenade royale du Peyrou, devant l'aqueduc Saint-Clément | 3.87048, 43.61129 | `SURFACTI0000000044349042` (`zone_d_activite_ou_d_interet`) | 0 m | 89 m | Montpellier | une terrasse dégagée, au bout de l'aqueduc ; convient à l'arrivée du sud-ouest et au départ vers Nîmes |
 | `narbonne` | la place de l'Hôtel-de-Ville, devant le palais des Archevêques | 3.00424, 43.18377 | `TRONROUT0000000080281724` (`troncon_de_route`) | 13 m | 21 m | Narbonne | trois routes s'y joignent, au bord du canal de la Robine |
-| `nice` | la place Masséna, entre la vieille ville et la mer | 7.27052, 43.69665 | `SURFACTI0000000073941004` (`zone_d_activite_ou_d_interet`) | 0 m | 52 m | Nice | large et dégagée, à 230 m du rivage |
+| `nice` | la place Masséna, au bord de la vieille ville, à 230 m de la mer | 7.27052, 43.69665 | `SURFACTI0000000073941004` (`zone_d_activite_ou_d_interet`) | 0 m | 52 m | Nice | large et dégagée |
 | `perpignan` | la place de la Victoire, au bord de la Bassa, devant le Castillet | 2.89398, 42.70103 | `SURFACTI0000000038469734` (`zone_d_activite_ou_d_interet`) | 0 m | 25 m | Perpignan | le monument de la ville et sa rivière |
 | `roanne` | le pont du Coteau, sur la Loire | 4.08107, 46.03216 | `CONSSURF0000002207382912` (`construction_surfacique`) | 0 m | 116 m | Roanne | la Loire porte la route qui arrive et celle qui part |
 | `rouen` | la place de la Cathédrale, devant Notre-Dame | 1.09387, 49.44035 | `SURFACTI0000002215447280` (`zone_d_activite_ou_d_interet`) | 0 m | 22 m | Rouen | trois routes s'y joignent, à 400 m de la Seine |
@@ -42,7 +43,7 @@ traceur, section 1).
 | `sisteron` | le pont de la Baume, sur la Durance, entre la citadelle et le rocher de la Baume | 5.94567, 44.1995 | `CONSLINE0000000037442977` (`construction_lineaire`) | 0 m | 50 m | Sisteron | la cluse : tout ce qui vient de Gap et de Grenoble y passe pour descendre la Durance |
 | `toulon` | le quai Cronstadt, sur la rade | 5.93072, 43.12062 | `TRONROUT0000000294818092` (`troncon_de_route`) | 0 m | 12 m | Toulon | le port et la rade, avant les collines |
 | `toulouse` | le pont Neuf, sur la Garonne | 1.43907, 43.59935 | `TRONROUT0000000073500898` (`troncon_de_route`) | 1 m | 125 m | Toulouse | la Garonne porte les routes d'Agen et de Pau ; le canal du Midi est à 1,4 km |
-| `vienne` | le point « Vienne » de la ligne lyon-valensole | 4.87529, 45.52616 | `trace.json` de `lyon-valensole` | 0 m | — | Vienne | recopié tel quel |
+| `vienne` | le point « Vienne » de la ligne lyon-valensole | 4.87529, 45.52616 | `trace.json` de `lyon-valensole` | 0 m | 0 m, sur la mairie (1 403 m², 14,7 m de haut) | Vienne | recopié tel quel |
 
 ## Ce qui est vérifié
 
@@ -53,7 +54,8 @@ traceur, section 1).
   **Dieppe** n'est dans aucune commune : le pont franchit le chenal, que l'IGN laisse hors des limites communales.
 - Les 20 lieux choisis ont été regardés, à leur point définitif, sur la carte et la photo aérienne de l'IGN.
 - Le sol et ce qui dépasse, lus au point et à 15 m autour par les fonctions de la fabrique : rien de plus haut que 27 m (Toulon : les immeubles du
-  quai ; Annecy : les arbres). Aucun nœud n'est sur un grand bâtiment.
+  quai ; Annecy : les arbres). Aucun des nœuds choisis n'est sur un bâtiment. Vienne et Manosque, recopiés, sont sur leur mairie ; ils ne
+  peuvent pas bouger.
 
 ## Ce qui arrêtera la fabrique
 
@@ -72,7 +74,8 @@ des six nœuds de bord de mer ou douteux :
 - Dieppe, Le Havre et Nice : c'est la mer. **Déplacer le nœud n'y change rien** tant qu'il reste dans la ville, au bord de l'eau. Il faut que la
   fabrique sache traiter la mer.
 - Montpellier : dans `770_6279`, 6 points sur 40 401, au bord est du carreau, mêlés au −9999 du service. Une fissure que `mend` ne répare pas, et non un
-  vrai trou. `771_6279` n'a pas été regardé en détail.
+  vrai trou. Elle continue dans `771_6279` : 18 points y restent vides après `mend`. En tout, 3 points de large sur 6 de haut (15 m sur 30 m), près de la
+  Comédie (mesures du relecteur).
 
 ## Doutes
 
