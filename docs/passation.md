@@ -3,6 +3,10 @@
 État au 2026-12-28. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
+> **Avant de fusionner `dev` dans `main` : sauvegarder la base.** Depuis le 2026-12-28, `dev` porte le mode « villages abeilles », qui ajoute deux
+> colonnes à la table des abeilles. La fusion dans `main` déploie toute seule, et une migration ne se défait qu'avec une sauvegarde d'avant.
+> Les étapes sont dans [exploitation](exploitation.md). La sauvegarde est un geste d'OshOEz : aucun agent n'a les accès.
+
 ## Où on en est
 
 | Étape | État |
@@ -611,7 +615,7 @@ geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le 
 - **Le voir en vrai sans attendre une heure** : `npm run build`, puis
   `HYPERBZZ_PEPPER=un-secret-local-de-trente-deux-signes HYPERBZZ_SPEED=60 HYPERBZZ_SCENARIO=vent-de-dos node serveur/main.ts`, et `http://127.0.0.1:8787/` dans Chrome : une heure de vol passe en une minute. À cette
   vitesse le retour finit par le voile : la vraie abeille est déjà à plus de 300 m. Sans `HYPERBZZ_SPEED` et `HYPERBZZ_SCENARIO`, on voit l'aspiration entière.
-- **L'autoradio** : pendant un acte, « Radio off » s'efface comme le reste ; si une station joue, son lecteur reste à l'écran, puisque YouTube interdit de le cacher (choix de l'agent).
+- **L'autoradio** : pendant un acte, « Radio off » s'efface comme le reste ; si une station joue, son titre reste, pour que le son continue (choix de l'agent).
 - **Les images** : `npm run build && node outils/capture.mjs --parcours animations`. Les autres parcours passent les actes par Échap.
 
 Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
@@ -804,6 +808,11 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
   manquant lui aussi (choix de l'agent pour les 40 m). Neuf carrés sont refaits, dont quatre de `chartres-paris` ; refaits à part, tous les
   carrés de `lyon-valensole` sortent identiques, l'étang sous le niveau de la mer près de Fos compris. Reste faux : quatre points du carré
   `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
+- **La mer compte comme 0 m**, décidé par OshOEz le 2026-12-28 : les carreaux de Dieppe, du Havre et de Nice se fabriquent (`drown`, dans
+  `fabrique/line.py`). Est en mer un point hors de toute commune, près d'un trait de côte ; un trou dans les terres arrête toujours la fabrique.
+  La fissure de Montpellier (`770_6279` et `771_6279`), de trois points de large, est comblée (`mend_wide`). Aucun carreau publié ne change. **Reste à trancher : la mer n'est pas dessinée comme de l'eau.** La BD
+  TOPO ne donne aucune surface en mer, donc le moteur y peindrait un sol nu, jaune-vert, à 0 m (lu dans le code, pas vu à l'image) ; et des bateaux y sont
+  pris pour des arbres. Règle, mesures et limites : [`SOURCES.md`](../referentiel/SOURCES.md), « La mer, dans les carreaux de 1 km ».
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
   pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
   contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau
@@ -1217,11 +1226,11 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux, puis `feat/ensemble`, et porte le lot V3. Pas poussées.
-- **Tout ce qui attend `dev` est sur `feat/ensemble`** depuis le 2026-12-28 : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, et `dev` jusqu'à la PR #40 (villes, réglages, panneau
-  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio). Pas poussée, sans PR. `feat/animations` et `feat/villages-abeilles` y sont entières : une correction faite sur l'une
-  d'elles après coup est à reprendre ici. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
-- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
+- **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux et `dev` (jusqu'à la PR #45), et porte le lot V3. Pas poussées.
+- **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
+  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
+  **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
+- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). **Son lecteur YouTube reste invisible** (PR #41) : OshOEz l'a tranché le 2026-12-28, en sachant que YouTube demande un lecteur visible et peut refuser de jouer ; ne pas le « corriger ». `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
 - **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits

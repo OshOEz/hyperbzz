@@ -156,7 +156,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 @media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
 
-/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28), and its player beside the way back. The player is never covered nor under 200 px: YouTube asks for both. */
+/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28). Its player is wanted for the sound only, so it is kept full-size but invisible (see #player below). */
 .radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
 .station { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: fit-content; height: var(--radio); margin: 0 auto; color: var(--paper); font: 500 0.8125rem/1 var(--labels); text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 1px 4px var(--ink); }
 #radio { appearance: none; align-self: flex-start; box-sizing: border-box; height: 2.75rem; margin: 0 -1.5rem; padding: 0 1.5rem calc(2.75rem - var(--radio)); border: 0; field-sizing: content; color: inherit; background: none; font: inherit; line-height: var(--radio); text-shadow: inherit; text-align-last: center; white-space: nowrap; cursor: pointer; touch-action: manipulation; } /* the finger has 44 px, the eye a line */
@@ -176,7 +176,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   #radio option:checked { background: var(--honey); }
   #radio option:is(:hover, :focus-visible):not(:checked) { background: var(--contour); }
 }
-#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
+/* The player is wanted for its sound only. It stays full-size and rendered (so the stream, started by the click on a station, keeps playing) but invisible and untouchable. */
+#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); opacity: 0; pointer-events: none; }
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
 @media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
   body[data-view]::before { content: ""; flex: none; height: var(--radio); }
@@ -191,8 +192,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (min-width: 44rem) and (max-height: 30rem) { [data-view=vision]:not([data-free]) .radio { top: calc(0.5rem + env(safe-area-inset-top)); } } /* clear of the button of the moment */
 @media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
 @media (max-width: 43.99rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 0; } } /* at the inn, a small phone keeps this room for her face and her cup: the line goes between « Above » and the compass (choix de l'agent) */
+@media (max-width: 22.49rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 1rem; } } /* there the longest name of a station would run over « Above » */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
-@media (max-width: 43.99rem) and (min-height: 30.01rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); } } /* and its player stops where the bulletin begins */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
   [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
 }
@@ -327,9 +328,8 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 #acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
 #acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
 
-/* An act: the picture alone, and a button at the bottom, and the player of the radio while it is on, which is never hidden. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
+/* An act: the picture alone, and a button at the bottom, and the radio while it is on: its player must stay rendered to go on. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
 body[data-act] > :not(canvas, #engine, #act, #veil, .radio:has(#player)) { display: none !important; }
-body[data-view][data-act] .radio { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); margin: 0; } /* in the corner: she is in the middle */
 #veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
 #veil.dark { background: var(--ink); } /* a pale one would be a flash */
 #act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }
