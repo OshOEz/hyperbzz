@@ -11,7 +11,7 @@ import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import { createStage, stationOf } from '../acts/stage.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
-import { ROUTES, createJourneys } from '../journeys.ts';
+import { ROUTES, briefS, createJourneys } from '../journeys.ts';
 import { takeKey } from '../key.ts';
 import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
@@ -28,7 +28,7 @@ import { clock, type Language } from '../ui/format.ts';
 import type { Arrived, Step } from '../ui/loading.ts';
 import { writeLogbook } from '../ui/logbook.ts';
 import { departed } from '../ui/halts.ts';
-import { createMap, offerOf } from '../ui/map.ts';
+import { createMap, offerOf, type Other } from '../ui/map.ts';
 import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
 import { createNews } from '../ui/notice.ts';
 import { writePassport } from '../ui/passport.ts';
@@ -91,7 +91,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
     if (!wrong) granted?.(); // the act dresses a departure that is done
     return wrong;
-  }));
+  }), sister => passTo(sister));
 
   let action: MomentAction | null = null, busy = false, born = false, trouble: { code: string; at: number } | null = null, renewed = 0;
   const fail = (code: string | null) => { trouble = code ? { code, at: Date.now() } : null; };
@@ -170,6 +170,12 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   /** The last answer of the server, as it stands now. Null too until the picture has her journey. */
   const now = () => (net.state && isThere() ? stateAt(net.state, net.receivedAt, Date.now(), road.line, net.offline) : null);
 
+  /** The other bees on their way, for the map: each one as soon as her journey is there. */
+  const others = (at: number): Other[] => (net.player?.bees ?? []).filter(({ sister, phase }) => sister !== net.sister && phase !== 'arrived').flatMap(bee => {
+    const journey = journeys.known(bee.town);
+    return journey ? [{ sister: bee.sister, name: nameOf(bee.town, bee.nth), line: journey.line, s: briefS(bee, journey, net.player!.now, at) }] : [];
+  });
+
   /** The server speaks of another version of a journey: the page opens again as soon as that one can be read, and shows nothing of it before. Never over a birth: the number would go. */
   async function renew({ town, version }: NonNullable<typeof net.outdated>): Promise<void> {
     if (Date.now() - renewed < MINUTE) return;
@@ -232,7 +238,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
           waiting: glimmer && !act ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next
-        else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer);
+        else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
         scenes.next(!born && !past && !act && !passing.step && !document.querySelector('dialog[open]')); // once she has landed under the player's eyes
         if (!past) kept = { ...drawn, cut: false, outfit };
         return Object.assign(drawn, { outfit, dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)

@@ -5,7 +5,7 @@ import { energyAt } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { pointAt, type Line, type Place, type Village } from '../../../commun/line.ts';
 import { liveS, serverTime, type Reading } from '../live.ts';
-import { HIVE_WIDE, around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Frame, type Mode } from './chart.ts';
+import { HIVE_WIDE, around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, toPicture, touched, waysBeside, type Frame, type Mode } from './chart.ts';
 import { MARKER, journeyWords, placeWords } from './deck.ts';
 import type { Language } from './format.ts';
 import { createHalts, giftOf, isInReach, priceOf } from './halts.ts';
@@ -20,6 +20,8 @@ let nth = 0; // a mask is found by its name
 export type Ahead = { halt: string | null; landsS: number } | null;
 /** What she can choose from, by the server's own list, and the gauge she has now. `halt`: null at an inn of fortune. */
 export type Offer = { stops: Stop[]; energy: number; coffee: boolean; halt: Village | null };
+/** Another bee of the player on her way, `s` metres along her own line. */
+export type Other = { sister: number; name: string; line: Line; s: number };
 /** Null unless she rests, and as long as the server has not told her halts: she has landed without it. */
 export const offerOf = ({ now, flight, stops, coffee, halt }: State): Offer | null => (flight.phase === 'resting' && stops.length ? { stops, energy: energyAt(flight, now), coffee, halt } : null);
 /** `relief`: the contour lines, as fabrique/far.py writes them. `log`: the logbook, for where she has slept. */
@@ -33,9 +35,9 @@ export const svg = <K extends keyof SVGElementTagNameMap>(tag: K, parent: Elemen
 
 /**
  * Returns the button that holds the small map. `show`: at each picture where the landscape is seen or the big map is `on`, and at no other: nothing is drawn or read before.
- * `road`: read at each picture, another bee flies another one. `open`: the big one, at the next picture. `leave`: to the halt that was chosen. `tell`: what the page has to say, which the big map would hide.
+ * `road`: read at each picture, another bee flies another one. `open`: the big one, at the next picture. `leave`: to the halt that was chosen. `pass`: to another bee, touched on the big one; for a keyboard there are the portraits. `tell`: what the page has to say, which the big map would hide.
  */
-export function createMap(texts: Texts, lang: Language, road: { line: Line; places: Place[] }, sources: Sources, leave: (village: string) => void): { button: HTMLButtonElement; readonly on: boolean; open(): void; show(reading: Reading, ahead: Ahead, localNow: number, offer: Offer | null): void; tell(text: string): void; close(): void } {
+export function createMap(texts: Texts, lang: Language, road: { line: Line; places: Place[] }, sources: Sources, leave: (village: string) => void, pass: (sister: number) => void = () => {}): { button: HTMLButtonElement; readonly on: boolean; open(): void; show(reading: Reading, ahead: Ahead, localNow: number, offer: Offer | null, others?: Other[]): void; tell(text: string): void; close(): void } {
   let { line, places } = road, chart = prepare(line, places);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const button = document.createElement('button'), dialog = document.body.appendChild(document.createElement('dialog'));
@@ -46,28 +48,35 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
   const picture = (parent: HTMLElement, name: number) => {
     let last: Frame | null = null;
     const root = svg('svg', parent, { class: 'chart', 'aria-hidden': 'true' }), id = `relief-${nth++}`, mask = svg('mask', root, { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: '100%', height: '100%' }), fades = FADE.map(([, shown]) => svg('path', mask, { class: 'fade', opacity: shown }));
-    const land = svg('g', root, { mask: `url(#${id})` }), relief = svg('path', land, { class: 'relief' }), [behind, edge, way] = ['behind', 'edge', 'way'].map(name => svg('path', root, { class: name })), marks = svg('g', root, {});
+    const land = svg('g', root, { mask: `url(#${id})` }), relief = svg('path', land, { class: 'relief' }), [beside, behind, edge, way] = ['beside', 'behind', 'edge', 'way'].map(name => svg('path', root, { class: name })), marks = svg('g', root, {});
     let drawn = '', lines = false;
     return (mode: Mode) => {
-      const [reading, ahead, localNow, offer] = told!, { width, height } = root.getBoundingClientRect();
+      const [reading, ahead, localNow, offer, others = []] = told!, { width, height } = root.getBoundingClientRect();
       if (!width) return last; // over the card the small map is not on the screen
-      const s = liveS(reading, localNow, line), frame = last = frameOf(mode, line, chart, s, width, height), { scale, up } = frame;
+      const s = liveS(reading, localNow, line), ways = waysBeside(line, others.map(({ line }) => line)), shown = { ...chart, points: [...chart.points, ...ways.flat()] }, frame = last = frameOf(mode, line, mode === 'whole' ? shown : chart, s, width, height), { scale, up } = frame;
       const tonight = ahead && reading.flight.phase === 'flying' && ahead.landsS < line.length ? [{ stage: reading.flight.stage, s: ahead.landsS }] : [], stages = mode === 'near' ? [] : [...slept.filter(night => night.s <= s), ...tonight]; // the logbook knows them all, an instant drawn again only the ones before it
       const choice = mode === 'near' ? [] : offer?.stops.map(stop => ({ stop, look: `stop${isInReach(stop, serverTime(reading, localNow)) ? '' : ' far'}${stop.id === halts.picked ? ' picked' : ''}` })) ?? [];
-      const now = [line.id, mode, width, height, Math.round(s / scale), !!contours, ...stages.map(({ s }) => Math.round(s / scale)), ...choice.map(({ stop, look }) => stop.id + look)].join();
+      const now = [line.id, mode, width, height, Math.round(s / scale), !!contours, ...stages.map(({ s }) => Math.round(s / scale)), ...choice.map(({ stop, look }) => stop.id + look), ...others.map(({ sister, s }) => `${sister} ${Math.round(s / scale)}`)].join();
       if (now === drawn) return last;
       drawn = now;
       const matrix = matrixOf(frame), here = toPicture(matrix, pointAt(line, s)), path = (points: { x: number; y: number }[]) => `M${points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
       if (contours && !lines) { relief.setAttribute('d', contours); lines = true; }
       relief.setAttribute('transform', `matrix(${matrix}) scale(100)`); // it is in hectometres
       relief.setAttribute('stroke-width', String((mode === 'whole' ? 0.7 : 1) * scale / 100));
-      const all = path(chart.points.map(p => toPicture(matrix, p)));
+      const aside = ways.map(way => path(way.map(p => toPicture(matrix, p)))).join(''), all = path(chart.points.map(p => toPicture(matrix, p))) + aside;
+      beside.setAttribute('d', aside);
       fades.forEach((fade, i) => { fade.setAttribute('d', all); fade.setAttribute('stroke-width', String(FADE[i][0] / scale)); });
       behind.setAttribute('d', path([...chart.points.filter(p => p.s < s).map(p => toPicture(matrix, p)), here]));
       for (const part of [edge, way]) part.setAttribute('d', path([here, ...chart.points.filter(p => p.s > s).map(p => toPicture(matrix, p))]));
 
       marks.replaceChildren();
       const taken = [around(here, 13)];
+      for (const other of others) {
+        const at = toPicture(matrix, pointAt(other.line, other.s)), small = mode === 'near';
+        svg('path', marks, { d: BEE, transform: `translate(${at.x} ${at.y}) rotate(${gridHeading(other.line, other.s) - up}) scale(${small ? 0.6 : 0.8})`, class: 'bee other' });
+        if (!small) svg('text', marks, { x: at.x, y: at.y + 20, class: 'whose' }).textContent = other.name;
+        taken.push(around(at, 10), ...(small ? [] : [{ left: at.x - other.name.length * 4, right: at.x + other.name.length * 4, top: at.y + 11, bottom: at.y + 29 }]));
+      }
       for (const night of stages) {
         const { stage, s: at } = night;
         const { x, y } = toPicture(matrix, pointAt(line, at)), side = (gridHeading(line, at) - up + 90) * Math.PI / 180, mark = { x: x + 17 * Math.sin(side), y: y - 17 * Math.cos(side) }; // on the right of the way
@@ -90,7 +99,7 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
       }
       const bound = tonight.length && ahead?.halt && mode !== 'near' ? [{ ...pointAt(line, ahead.landsS), name: ahead.halt, s: ahead.landsS, at: ahead.landsS, population: 0, hive: true as const }] : []; // before the towns: it takes the place of the one it stands over
       const names = choice.length ? { ...chart, towns: choice.toSorted((a, b) => Number(b.stop.id === halts.picked) - Number(a.stop.id === halts.picked)).map(({ stop: { name, s } }) => ({ ...pointAt(line, s), name, at: s, population: 0, hive: true as const })) } : null;
-      for (const { name: town, x, y, tx, ty, anchor, hive } of namesIn(names ?? { ...chart, towns: [...bound, ...(mode === 'whole' ? chart.towns.filter(p => chart.landmarks.includes(p)) : chart.towns)] }, frame, name, taken)) {
+      for (const { name: town, x, y, tx, ty, anchor, hive } of namesIn(names ? { ...names, points: shown.points } : { ...shown, towns: [...bound, ...(mode === 'whole' ? chart.towns.filter(p => chart.landmarks.includes(p)) : chart.towns)] }, frame, name, taken)) {
         if (!names) svg('circle', marks, { cx: x, cy: y, r: 3, class: 'town' });
         const label = svg('text', marks, { x: tx, y: ty, 'text-anchor': anchor, class: 'name' });
         label.textContent = town;
@@ -129,7 +138,7 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
     write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) + (gift ? say('map.withCoffee') : '') : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
-    write(turn, say(!whole ? 'map.whole' : offer ? 'map.ahead' : 'map.follow'));
+    write(turn, say(!whole ? (told![4]?.length ? 'map.all' : 'map.whole') : offer ? 'map.ahead' : 'map.follow'));
     write(news, offer ? said : ''); // it is never hidden: a status that comes with its words is not read aloud
   };
   const draw = () => {
@@ -141,9 +150,11 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
   turn.onclick = () => { whole = !whole; draw(); };
   close.onclick = () => dialog.close();
   const land = dialog.querySelector<SVGSVGElement>('svg.chart')!; // not the comb of the gauge, which comes first
-  land.onclick = event => { // the halts of the list, under a finger; the list is what a keyboard has
-    const { left, top } = land.getBoundingClientRect(), offer = told?.[3], found = offer && frame && stopNear(offer.stops, frame, line, { x: event.clientX - left, y: event.clientY - top });
-    if (found) halts.pick(found);
+  land.onclick = event => { // the halts of the list under a finger, and the other bees; the list is what a keyboard has
+    if (!told || !frame) return;
+    const { left, top } = land.getBoundingClientRect(), [, , , offer, others = []] = told;
+    const spots = [...offer?.stops.map(({ id, s }) => ({ ...pointAt(line, s), act: () => halts.pick(id) })) ?? [], ...others.map(({ sister, line, s }) => ({ ...pointAt(line, s), act: () => { dialog.close(); pass(sister); } }))];
+    touched(spots, frame, { x: event.clientX - left, y: event.clientY - top })?.act();
   };
   dialog.onclose = () => { button.focus(); draw(); }; // a browser may give no focus to a button that was touched, so none back either
   const open = () => {
