@@ -8,7 +8,7 @@ sèche et montagneuse du Languedoc : la plaine, l'Aude jusqu'au bout et le canal
 
 - **Départ** : le pont Vieux de Carcassonne, sur l'Aude, au pied de la Cité. On monte aussitôt vers les remparts, puis on revient à l'eau.
 - **Arrivée** : la place de l'Hôtel-de-Ville de Narbonne, devant le palais des Archevêques. On y vient par l'est, après une grande
-  boucle au sud de la vieille ville : le cap d'arrivée est à 28° de celui du départ vers Montpellier, et l'abeille passe d'une route à l'autre sans demi-tour.
+  boucle au sud de la vieille ville : le cap d'arrivée est à 9° de celui du départ vers Montpellier, et l'abeille passe d'une route à l'autre sans demi-tour.
 
 ## Les tronçons
 
