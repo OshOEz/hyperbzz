@@ -43,7 +43,7 @@
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
-// --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
+// --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, a halt touched on the picture is picked, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // --parcours route tells the way from one inn to the next, on a phone, in French or in English: the inn, the choice, the departure, the flight, the arrival, the sheet, the logbook, then the night and the longest bulletins. It fails on a hole left open in a sentence, and on a line cut by its box.
 // --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped,
 // the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
@@ -1014,6 +1014,14 @@ if (options.page === 'rangee') {
       console.log(`${name}: ${told}`);
       for (const text of wrong) report(`${name}: ${text}`);
     };
+    /** The first halt in reach is touched on the picture of the map itself, not in the list: the list then shows it, and she can leave. `touch`: a finger, or a mouse. */
+    const pickOnMap = async (name, touch) => {
+      const at = await page.evaluate(() => { const nth = [...document.querySelectorAll('.map .chart .stop')].findIndex((dot) => !dot.matches('.far')), { x, y, width, height } = document.querySelectorAll('.map .chart .stop')[nth].getBoundingClientRect(); return { nth, x: x + width / 2, y: y + height / 2 }; });
+      await touch(at.x, at.y); await page.waitForTimeout(500);
+      const { picked, go, free } = await page.evaluate(() => { const go = document.querySelector('.halts .go'); return { picked: [...document.querySelectorAll('.halts .list button')].flatMap((row, i) => (row.ariaPressed === 'true' ? [i] : [])), go: go.textContent, free: !go.disabled }; });
+      console.log(`${name}: a touch on halt ${at.nth} of the map, at ${Math.round(at.x)}, ${Math.round(at.y)}: « ${go} »`);
+      if (picked.join() !== String(at.nth) || !free) report(`${name}: a touch on halt ${at.nth} of the map picks ${picked.join() || 'nothing'}`);
+    };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
     await settles('Miellette'); await rests(1, 185_900, 5);
     expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
@@ -1022,7 +1030,9 @@ if (options.page === 'rangee') {
     await click('#vision'); await click('#minimap'); // from the landscape: at the inn it is the choice too
     await picture('choix-telephone', 'waiting', IN_REACH, 1500); await tidy('choix-telephone');
     for (const [name, ...view] of [['petit', 360, 640], ['couche', 844, 390], ['bureau', 1280, 800]]) { await size(...view); await picture(`choix-${name}`, 'waiting', IN_REACH, 2500); await tidy(`choix-${name}`); }
-    await size(390, 844);
+    await size(390, 844); await page.waitForTimeout(1500);
+    await pickOnMap('choix-touche', (x, y) => page.touchscreen.tap(x, y));
+    await picture('choix-touche', 'waiting', 'Partir vers Entre-deux-Nectars', 500);
     await page.evaluate(() => [...document.querySelectorAll('.halts .list button')].find((row) => /Rive/.test(row.textContent)).click());
     await picture('choix-pris', 'waiting', 'Partir vers Rive-Bourdonnante', 1500); await tidy('choix-pris');
     await click('.map .turn'); await picture('choix-ligne', 'waiting', 'Devant elle', 1500); await tidy('choix-ligne');
@@ -1113,7 +1123,10 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'carte');
     await page.context().close();
     page = await open('bureau');
-    await takeOff(); await past(3);
+    await settles('Miellette'); await page.waitForTimeout(1000); await openChoice(); await page.waitForTimeout(1500);
+    await pickOnMap('choix-souris', (x, y) => page.mouse.click(x, y));
+    await picture('choix-souris', 'waiting', 'Partir vers', 500);
+    await click('.map .close'); await leaveFor('Gradins-Dorés'); await past(3);
     await click('#vision');
     await fly(3, 236_000);
     await picture('paysage-bureau', 'deck', 'Tableau de vol'); await alone('paysage-bureau');

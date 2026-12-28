@@ -201,7 +201,7 @@ test('she leaves while the map is open: the choice goes, and the map follows her
   assert.ok(say().includes('Vers Entre-deux-Nectars'));
 });
 test('a click on the picture picks the halt under it, and the list shows it', () => {
-  const { page, map, dialog, choose, halts, go, show } = choosing(), picture = dialog.all('svg')[0];
+  const { page, map, dialog, choose, halts, go, show } = choosing(), picture = dialog.all('svg').find(node => node.attributes.class === 'chart')!; // the comb of her gauge is a drawing too, and comes first
   const dot = () => { const { cx, cy } = dialog.all('circle').filter(c => c.attributes.class.startsWith('stop'))[2].attributes; return { clientX: Number(cx) + 5, clientY: Number(cy) - 5 }; };
   map.open(); choose();
   picture.click({ clientX: 1, clientY: 1 }); assert.equal(go().disabled, true);
