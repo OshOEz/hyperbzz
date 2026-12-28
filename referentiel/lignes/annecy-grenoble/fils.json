@@ -71,12 +71,16 @@
 {"name": "Col de Palaquit", "layer": "detail_orographique", "key": "PAIOROGR0000000007454457"},
 {"name": "Col de Vence", "layer": "detail_orographique", "key": "PAIOROGR0000000007454656"},
 {"name": "Château d'Arvillers, Corenc", "layer": "zone_d_habitation", "key": "PAIHABIT0000000007544621"},
+{"name": "Musée Hébert, La Tronche", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007462729"},
 {"name": "Église Saint-Ferjus, La Tronche", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007460321"},
 {"name": "Pont de l'Île Verte, Grenoble", "layer": "construction_surfacique", "key": "CONSSURF0000000007535681"},
+{"name": "Porte Saint-Laurent, Grenoble", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007462778"},
 {"name": "Église Saint-Laurent, Grenoble", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007460343"},
 {"name": "Tour de l'Isle, Grenoble", "layer": "zone_d_habitation", "key": "PAIHABIT0000002004412575"},
 {"name": "Pont de la Citadelle, Grenoble", "layer": "construction_lineaire", "key": "CONSLINE0000000007529225"},
 {"name": "Collégiale Saint-André, Grenoble", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007460344"},
+{"name": "Musée dauphinois, Grenoble", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007462774"},
+{"name": "Cathédrale Notre-Dame de Grenoble", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000007460339"},
 {"name": "Pont Saint-Laurent, Grenoble", "layer": "construction_lineaire", "key": "CONSLINE0000000007529233"}
 ],
 "towns": [

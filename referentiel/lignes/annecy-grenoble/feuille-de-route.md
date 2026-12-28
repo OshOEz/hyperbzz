@@ -25,7 +25,7 @@ kilomètres se comptent le long de la ligne.
 | 41 | 50,3 | **Le Sierroz**, vers l'aval : la cascade de Grésy, les gorges, l'embouchure au nord d'Aix-les-Bains |
 | 50,3 | 58,2 | **Le lac du Bourget**, sur l'eau, le long des rives est puis sud : Aix-les-Bains, Tresserve, Le Bourget-du-Lac |
 | 58,2 | 68,3 | **La Leysse**, vers l'amont : l'aéroport, La Motte-Servolex, l'entrée de Chambéry. Le passage le moins beau de la route |
-| 68,3 | 70,8 | Chambéry d'un monument à l'autre : Notre-Dame, la cathédrale, le château des ducs, Cognin |
+| 68,3 | 70,8 | Chambéry d'un monument à l'autre : Notre-Dame, la cathédrale, le château des ducs, longé par le sud, puis Cognin |
 | 70,8 | 82,7 | **L'Hyères**, vers l'amont : la cascade de Couz, Saint-Thibaud-de-Couz, le Pont Manqué |
 | 82,7 | 88 | Le col de Couz, puis l'ancien passage du Grand Goulet, au-dessus des grottes des Échelles. Aucun fil |
 | 88 | 91,3 | **Le Guiers Vif**, vers l'aval, jusqu'au confluent des deux Guiers |
@@ -47,18 +47,22 @@ Deux traversées de ville sont déclarées, 6,1 km en tout : Chambéry et Cognin
 n'est pas déclarée : on est sur le lac au bout de 1 km. Aix-les-Bains non plus : on la longe par l'eau.
 
 Côté relief, le sol part de 447 m, descend à 232 m sur le lac du Bourget, monte à 1 324 m au col de Porte (km 115,9) et finit vers 208 m. L'abeille
-vole entre 217 et 1 350 m, le plus souvent à une quarantaine de mètres du sol, arbres et toits compris dans son profil. Là où le sol tombe plus vite
-qu'elle ne descend, elle passe bien plus haut : 187 m au-dessus du sol au sortir du Grand Goulet (km 87,4), 184 m après le monastère (km 107,8), et
-jusqu'à 217 m entre le col de Vence et La Tronche (km 125,7), face à Grenoble.
+vole entre 218 et 1 350 m, le plus souvent à une quarantaine de mètres du sol, arbres et toits compris dans son profil. Là où le sol tombe plus vite
+qu'elle ne descend, elle passe bien plus haut : 181 m au-dessus du sol au sortir du Grand Goulet (km 87,4), 177 m après le monastère (km 107,9), et
+jusqu'à 213 m entre le col de Vence et La Tronche (km 125,7), face à Grenoble.
 
 ## Les lieux remarquables
 
-La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte ; il en compte 63, en
-55 endroits distincts, jamais plus de 7,4 km sans rien. « Ce qu'on voit » vient de la carte de l'IGN et du choix de l'agent, pas encore du moteur.
+La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte ; il en compte 67, en
+55 endroits distincts, jamais plus de 7,4 km sans rien. Les ponts et les églises de moindre intérêt, survolés eux aussi, ne sont pas tous cités.
+
+« Ce qu'on voit » vient des images prises dans le moteur pour le palais de l'Île, Sevrier, le pont de l'Abîme, les gorges du Sierroz, le bout du lac du
+Bourget, le Grand Goulet, les gorges du Guiers Mort, le monastère, le col de Porte, la vue du col de Vence et l'Isère. Ailleurs, il vient de la carte de
+l'IGN et du choix de l'agent. À Chambéry, du km 69,1 au km 70,2, le tracé a été décalé au sud du château après ces images : ce passage est à revoir.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0,4 | Palais de l'Île, Annecy | 19 m | La maison de pierre au milieu du Thiou, dans la vieille ville |
+| 0,4 | Palais de l'Île, Annecy | 19 m | Les toits rouges et serrés de la vieille ville, avec le palais au milieu du Thiou |
 | 0,4 | Cathédrale Saint-Pierre d'Annecy | 150 m | L'église dans les rues de la vieille ville |
 | 0,5 | Château d'Annecy | 119 m | Le château au-dessus des toits |
 | 3,9 | Chapelle Saint-François de Sales, Sevrier | 154 m | La rive ouest, vue du large |
@@ -71,12 +75,12 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 26,7 | Pont de Prérouge | 30 m | Le Chéran, entre les bois |
 | 27,7 | Pont de l'Eau Morte | 41 m | La vallée se resserre |
 | 29 | Pont de Banges | 12 m | Le défilé, entre le Semnoz et la montagne de Bange |
-| 33 | Pont de l'Abîme | 24 m | Le pont en travers de la gorge du Chéran, l'un des grands moments de la route |
+| 33 | Pont de l'Abîme | 24 m | Le Chéran au fond d'une longue vallée boisée. Dans le jeu, la gorge se devine plus qu'elle ne se voit : la forêt la couvre |
 | 34,9 | Passerelle du Chéran | 19 m | Le dernier regard sur la gorge avant le plateau |
 | 39,4 | Source de la Monderesse | 68 m | Le plateau entre le Chéran et le Sierroz |
 | 45,4 | Moulin Collet, Grésy | 77 m | Le moulin, en amont de la cascade |
 | 46,5 | Cascade de Grésy | 46 m | La chute à l'entrée des gorges |
-| 46,9 | Gorges du Sierroz | 5 m | La fente dans la roche, prise dans sa longueur |
+| 46,9 | Gorges du Sierroz | 5 m | Le bord boisé du Sierroz, et la vue qui s'ouvre vers Aix-les-Bains. Dans le jeu, la fente se devine : la forêt la cache |
 | 53,9 | Château de Bon Port, Tresserve | 158 m | La rive est du lac du Bourget, vue de l'eau |
 | 55,6 | Belvédère de la Grande Mollière | 234 m | Le coteau au-dessus du bout du lac |
 | 58 | Château Thomas II, Le Bourget-du-Lac | 40 m | Le château à l'embouchure de la Leysse |
@@ -87,37 +91,41 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 68 | Pont Gambetta, Chambéry | 4 m | La Leysse entre les immeubles |
 | 68,7 | Musée des Beaux-Arts de Chambéry | 48 m | Le bord de la vieille ville |
 | 68,8 | Église Notre-Dame de Chambéry | 23 m | Les rues de la vieille ville |
-| 69,1 | Cathédrale Saint-François-de-Sales de Chambéry | 90 m | **L'étape** : le point « Chambéry », près de la cathédrale |
-| 69,5 | Château des ducs de Savoie, Chambéry | 5 m | Le château, survolé |
-| 69,6 | Église Saint-Pierre de Maché, Chambéry | 69 m | Le faubourg, au pied du château |
-| 70,8 | Pont Vieux, Cognin | 43 m | La sortie de la ville, sur l'Hyères |
-| 72,2 | Pont Caffe | 3 m | L'Hyères, vers l'amont |
-| 75,1 | Cascade de Couz | 187 m | La chute sur le flanc de la vallée |
-| 82,5 | Pont Manqué, Saint-Jean-de-Couz | 3 m | Le haut de la vallée de l'Hyères |
+| 69,1 | Cathédrale Saint-François-de-Sales de Chambéry | 89 m | **L'étape** : le point « Chambéry », près de la cathédrale |
+| 69,5 | Château des ducs de Savoie, Chambéry | 73 m | Le château, vu de côté, à droite : la ligne passe au sud, au bord de ses jardins |
+| 69,6 | Église Saint-Pierre de Maché, Chambéry | 130 m | Le faubourg, à droite, derrière l'esplanade du château |
+| 70,8 | Pont Vieux, Cognin | 48 m | La sortie de la ville, sur l'Hyères |
+| 72,2 | Pont Caffe | 5 m | L'Hyères, vers l'amont |
+| 75,1 | Cascade de Couz | 192 m | La chute sur le flanc de la vallée |
+| 82,6 | Pont Manqué, Saint-Jean-de-Couz | 1 m | Le haut de la vallée de l'Hyères |
 | 83,8 | Col de Couz | 15 m | Le passage vers les Guiers |
-| 87,2 | Le Grand Goulet, Saint-Christophe | 30 m | L'entaille dans le rocher, au-dessus des grottes des Échelles |
-| 87,2 | Monument de Charles-Emmanuel II, Saint-Christophe | 43 m | Le monument de l'ancienne route : un seul lieu avec le Grand Goulet pour le contrôle |
-| 88 | Pont Saint-Martin | 73 m | Le Guiers Vif, à la sortie de la montagne |
-| 90,8 | Pont du 18 Juin 1940, Entre-deux-Guiers | 3 m | Le bourg, juste avant le confluent des deux Guiers |
-| 97,5 | Notre-Dame du Château, Saint-Laurent-du-Pont | 96 m | La chapelle à la porte du défilé |
-| 100,2 | Gorges du Guiers Mort | 68 m | La gorge boisée qui mène au monastère |
-| 101,9 | Pont de Saint-Bruno | 15 m | Le grand pont en travers de la gorge |
-| 103,1 | Pic de l'Œillette | 15 m | L'aiguille de roche au milieu du passage |
-| 104,4 | Pont Saint-Pierre | 9 m | On quitte la gorge pour monter au monastère |
-| 105,9 | Monastère de la Grande Chartreuse | 108 m | **Le but de la montée** : les toits du monastère, seuls au fond de leur vallon |
-| 107,3 | Musée de la Grande Chartreuse | 2 m | Les bâtiments du bas, au retour |
+| 87,2 | Le Grand Goulet, Saint-Christophe | 36 m | On sort de la falaise boisée d'un coup : toute la plaine des Échelles s'ouvre, plus de 150 m plus bas |
+| 87,2 | Monument de Charles-Emmanuel II, Saint-Christophe | 48 m | Le monument de l'ancienne route : un seul lieu avec le Grand Goulet pour le contrôle |
+| 88 | Pont Saint-Martin | 74 m | Le Guiers Vif, à la sortie de la montagne |
+| 90,9 | Pont du 18 Juin 1940, Entre-deux-Guiers | 0 m | Le bourg, juste avant le confluent des deux Guiers |
+| 97,5 | Notre-Dame du Château, Saint-Laurent-du-Pont | 97 m | La chapelle à la porte du défilé |
+| 100,2 | Gorges du Guiers Mort | 68 m | La forêt monte des deux côtés, très haut ; le torrent brille par endroits entre les arbres |
+| 102 | Pont de Saint-Bruno | 15 m | Le grand pont en travers de la gorge |
+| 103,2 | Pic de l'Œillette | 16 m | L'aiguille de roche au milieu du passage |
+| 104,5 | Pont Saint-Pierre | 9 m | On quitte la gorge pour monter au monastère |
+| 105,9 | Monastère de la Grande Chartreuse | 115 m | **Le but de la montée** : les longs toits rouges du monastère, seuls dans leurs prés, sous la forêt et une falaise claire. Dans le jeu, ses murs ont les fenêtres d'un immeuble |
+| 107,4 | Musée de la Grande Chartreuse | 4 m | Les bâtiments du bas, au retour |
 | 108,3 | Pont du Grand Logis | 13 m | Le retour sur le Guiers |
-| 108,6 | Chapelle Saint-Hugues, Saint-Pierre-de-Chartreuse | 61 m | La chapelle, avant de tourner vers le sud |
-| 109,9 | Pont des Corbeillers | 15 m | Le début de la montée au col |
-| 112,6 | Pont de Cherlieu | 185 m | Les prés de la haute vallée |
-| 115,9 | Col de Porte | 4 m | Le point haut de la route |
-| 118,1 | Col de Palaquit | 13 m | Le deuxième col, au-dessus du Sappey |
-| 123,5 | Col de Vence | 26 m | Le troisième col : la vue s'ouvre sur Grenoble |
+| 108,6 | Chapelle Saint-Hugues, Saint-Pierre-de-Chartreuse | 62 m | La chapelle, avant de tourner vers le sud |
+| 109,9 | Pont des Corbeillers | 16 m | Le début de la montée au col |
+| 112,7 | Pont de Cherlieu | 186 m | Les prés de la haute vallée |
+| 115,9 | Col de Porte | 4 m | Le point haut de la route : on le passe au ras des grands arbres, au-dessus de la route du col |
+| 118,2 | Col de Palaquit | 13 m | Le deuxième col, au-dessus du Sappey |
+| 123,6 | Col de Vence | 23 m | Le troisième col : juste après, la ville est en bas, au milieu de sa plaine, devant les montagnes |
 | 125 | Château d'Arvillers, Corenc | 110 m | La grande descente vers la ville |
-| 127,1 | Église Saint-Ferjus, La Tronche | 222 m | Les premiers quartiers |
-| 127,8 | Pont de l'Île Verte, Grenoble | 116 m | L'arrivée sur l'Isère |
-| 128,8 | Église Saint-Laurent, Grenoble | 107 m | Le quai, au pied de la Bastille |
-| 129 | Tour de l'Isle, Grenoble | 60 m | La tour, au bord de l'Isère |
+| 127,1 | Musée Hébert, La Tronche | 292 m | Une maison et son jardin, à l'entrée de La Tronche |
+| 127,1 | Église Saint-Ferjus, La Tronche | 219 m | Les premiers quartiers |
+| 127,8 | Pont de l'Île Verte, Grenoble | 114 m | L'arrivée sur l'Isère : la rivière entre ses quais d'immeubles, la montagne à droite |
+| 128,8 | Porte Saint-Laurent, Grenoble | 95 m | L'ancienne porte de la ville, entre l'Isère et la Bastille |
+| 128,8 | Église Saint-Laurent, Grenoble | 108 m | Le quai, au pied de la Bastille |
+| 129,1 | Tour de l'Isle, Grenoble | 60 m | La tour, au bord de l'Isère |
 | 129,1 | Pont de la Citadelle, Grenoble | 7 m | L'avant-dernier pont |
 | 129,2 | Pont Saint-Laurent, Grenoble | 46 m | L'arrivée |
 | 129,2 | Collégiale Saint-André, Grenoble | 195 m | La vieille ville, de l'autre côté du quai |
+| 129,2 | Musée dauphinois, Grenoble | 170 m | Un ancien couvent sur la pente de la Bastille, au-dessus du quai |
+| 129,2 | Cathédrale Notre-Dame de Grenoble | 292 m | La cathédrale au milieu des toits, de l'autre côté de l'Isère |
