@@ -101,7 +101,7 @@ Les défauts, du plus gênant au moins gênant :
    | Mémorial de Vimy (km 51,1) | 2,5 m | 25 m |
    | Basilique de Lorette (km 55,9) | 15,5 m, sans clocher | 32 m |
    | Tours de Mont-Saint-Éloi (km 62,4) | trois arbres isolés, de 26, 28 et 46 m | 46 m |
-   | Beffroi d'Arras (km 73,3) | 17,5 m | 45 m |
+   | Beffroi d'Arras (km 73,3) | 15 m | 45 m |
    | Mémorial de Thiepval (km 110,4) | 5,5 m | 45 m |
    | Basilique d'Albert (km 116,9) | 13 m, sans clocher | 49 m |
 
@@ -123,6 +123,9 @@ et la longueur passe de 154,2 à 153,7 km. Les kilomètres et les distances de `
 
 ## Choix de l'agent
 
+- Les terrils du 11/19, à 2,2 km du km 42,1, sont laissés de côté : l'aller-retour porterait la route à environ 1,59 fois le vol d'oiseau, pour une limite de 1,6
+  (estimation de la relecture).
+- La limite de 30 degrés vaut d'un point de `trace.json` au suivant. Sur la ligne, à 100 m, le cap tourne jusqu'à 59 degrés au km 55,9, à Lorette (mesure de la relecture).
 - Tout le tracé : le grand détour par la Deûle et le canal de Lens, la boucle de Vimy à Lorette, le passage du plateau d'Artois de clocher en clocher.
 - **Le plateau, du km 83,1 au km 102, ne suit aucun fil** : c'est la ligne de partage des eaux, il n'y a pas de rivière.
 - Arras n'est pas un point nommé, puisque `reseau.json` ne le connaît pas.

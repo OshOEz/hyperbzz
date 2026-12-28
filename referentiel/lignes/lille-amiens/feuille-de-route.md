@@ -105,7 +105,7 @@ terrils du 11/19 se voient depuis le Louvre-Lens (km 42).
 | 110,4 | Mémorial britannique de Thiepval | 87 m | L'arche de brique et de pierre, au-dessus de la vallée |
 | 112,2 | Église Saint-Fursy d'Authuille | 233 m | Le village entre le coteau et les étangs |
 | 114,3 | Église Saint-Faire d'Aveluy | 66 m | Le village au bord des marais |
-| 115,3 | Étang du Vélodrome | 145 m | Le premier des grands étangs avant Albert |
+| 115,3 | Étang du Vélodrome | 145 m | Un des étangs qui précèdent Albert ; une retenue plus grande borde déjà la ligne au km 113,5 |
 | 116,9 | Basilique Notre-Dame de Brebières, à Albert | 58 m | La basilique et sa Vierge dorée au sommet de la tour |
 | 117,2 | Parc Rochet, à Albert | 43 m | Le parc au bord de l'Ancre, derrière la basilique |
 | 125,2 | Église Notre-Dame de Treux | 91 m | Le village dans les marais de l'Ancre |
