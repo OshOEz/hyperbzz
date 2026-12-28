@@ -756,10 +756,15 @@ if (options.page === 'rangee') {
     await picture('bulletin', 'waiting', `${texts['moment.sheet']}[^]*À l’auberge : Gradins-Dorés`, 2500);
     story.push((await page.screenshot({ timeout: 120_000 })).toString('base64')); await contactSheet(page, story, 4, 'animations-histoire');
 
+    /** Opens the sheet of the stage and closes it once its answer has come: the button then says the choice, however long that takes. */
+    const readsSheet = async () => { await page.waitForFunction((choice) => {
+      const button = document.querySelector('#moment button'), sheet = document.querySelector('dialog[open]');
+      if (button.textContent === choice) { sheet?.querySelector(':scope > button').click(); return true; }
+      if (!sheet) button.click(); // it ignores a touch that comes too soon after a change
+    }, texts['moment.depart'], { polling: 300, timeout: 120_000 }).catch(() => report('the sheet of the stage never gives way to the choice')); await ready(page); }; // an act does not wait long for its landscape, and `stops` counts from a landscape that is there
     /** From the inn to the next one, the act of the departure skipped, up to three seconds before she lands. */
     const goesTo = async (name) => {
-      await page.evaluate(() => { const button = document.querySelector('#moment button'); if (!/Choisir/.test(button.textContent)) button.click(); }); await page.waitForTimeout(2500);
-      await page.evaluate(() => document.querySelector('dialog[open] > button')?.click());
+      await readsSheet();
       await chooses(name); await page.waitForSelector('body[data-act]', { state: 'attached', timeout: 60_000 }).catch(() => report(`${name}: the departure plays nothing`));
       await escape(); await pictures(3);
       if ((await flight(1)).phase !== 'flying') report(`${name}: she has not left`);
@@ -786,7 +791,7 @@ if (options.page === 'rangee') {
     await click('#vision'); const down = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]; await stops(down); await arrives(await lands()); await film('arrivee-bureau-nuit', down);
     await click('#vision'); await picture('bureau-nuit', 'waiting', 'À l’auberge : Gradins-Dorés', 2500);
     const heading = line.points.find(({ s }) => s >= 25_100).heading; sky.now = { ...CALM, temperature: 12, windSpeed: 45, windFrom: heading };
-    await jump(clock.t + 13 * HOUR); await jump(clock.t + 60_000); await page.evaluate(() => { document.querySelector('#moment button').click(); }); await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('dialog[open] > button')?.click());
+    await jump(clock.t + 13 * HOUR); await jump(clock.t + 60_000); await readsSheet();
     const slow = [0.4, 2.2, 3, 4.5, 6, 6.8, 7.6]; await stops(slow); await chooses('Tuile-Rousse'); await film('vent-de-face-bureau', slow);
     const speed = await page.evaluate(async () => (await (await fetch('/api/state')).json()).speed); console.log(`vent de face: ${speed} km/h`); if (speed !== 5) report(`she flies at ${speed} km/h, not at 5`);
     await checkShaders(page, 'animations, bureau'); await page.context().close();
