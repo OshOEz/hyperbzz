@@ -91,6 +91,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .map .meter { margin-top: 0.45rem; padding: 0.4rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); } /* honey on honey would not be seen */
 @media (max-height: 44rem) { .map .meter { width: 11rem; } } /* a small phone: the names of the halts need the room */
 .bulletin .meter { width: 15.6rem; margin: 0.2rem 0 0.3rem; } /* no wider: the bee drinks her coffee above */
+@media (max-height: 36rem) { .bulletin .meter { display: none; } } /* it would push the wind over the words */
 .together { white-space: nowrap; }
 .sign { width: 14px; height: 16px; vertical-align: -0.2em; } /* the grid it is drawn on */
 .sign .drop { fill: var(--honey); stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }

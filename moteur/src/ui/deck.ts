@@ -106,7 +106,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
       setSun(words.sun);
-      writeText(energyNow, words.energy, said, BIG_SIGN); comb.show(Math.floor(gaugeOf(reading, line, localNow)));
+      writeText(energyNow, words.energy, '', BIG_SIGN); comb.show(Math.floor(gaugeOf(reading, line, localNow)));
     },
   };
 }

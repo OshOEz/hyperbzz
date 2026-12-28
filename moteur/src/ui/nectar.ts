@@ -55,7 +55,7 @@ export function createComb(): { node: SVGSVGElement; show(energy: number, cost?:
         const x = R * (1 + 1.5 * i), y = R * HALF * (i % 2 ? 1 : 2);
         if (!full) return `<path class="empty" d="${slice(x, y, 12.4, 0, 1)}" />`;
         return `<path class="room" d="${slice(x, y, r, 0, 1)}" /><path class="honey" d="${slice(x, y, r, 0, full)}" />${left < full ? `<path fill="url(#${id})" d="${slice(x, y, r, left, full)}" />` : ''}
-          ${left > 0 && left < full ? `<path class="wall" d="${slice(x, y, r, 0, left)}" />` : ''}${full < 1 ? `<path class="wall" d="${slice(x, y, r, 0, full)}" />` : ''}${left > 0.75 ? `<path class="glint" d="M${x - 8.5} ${y - 1}L${x - 4.6} ${y - 7.6}H${x + 0.5}" />` : ''}<path class="wall" d="${slice(x, y, r, 0, 1)}" />`;
+          ${left > 0 && left < full ? `<path class="wall" d="${slice(x, y, r, 0, left)}" />` : ''}${full < 1 ? `<path class="wall" d="${slice(x, y, r, 0, full)}" />` : ''}${left >= 0.9 ? `<path class="glint" d="M${x - 8.5} ${y - 1}L${x - 4.6} ${y - 7.6}H${x + 0.5}" />` : ''}<path class="wall" d="${slice(x, y, r, 0, 1)}" />`;
       }).join('')}`;
     },
   };
