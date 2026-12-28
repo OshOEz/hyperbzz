@@ -39,7 +39,7 @@ l'art (Saint-Denis comme point de départ du gothique) est de mémoire : elle ne
 | 138,1 | 151,8 | Les buttes du pays de France, sans fil : Luzarches, Champlâtreux, Le Mesnil-Aubry, puis la butte d'Écouen et son château |
 | 151,8 | 155,6 | **Le Rosne**, vers l'aval, à travers Sarcelles. Il est couvert sur 500 m (km 153,9 à 154,4) |
 | 155,6 | 164,5 | Garges, le parc Georges-Valbon et son lac, puis Saint-Denis jusqu'à la basilique. Pas de fil |
-| 164,5 | 168,8 | **Le canal Saint-Denis**, avec un écart au parc Éli Lotar |
+| 164,5 | 168,8 | **Le canal Saint-Denis**, avec un écart au parc Éli Lotar ; la ligne y passe à côté d'un hangar, 25 m plus à droite qu'au premier tracé |
 | 168,8 | 170,3 | La Villette : la Cité des sciences et le parc |
 | 170,3 | 172,1 | **Le canal de l'Ourcq**, ici le bassin de la Villette |
 | 172,1 | 173,4 | **Le canal Saint-Martin**, à l'air libre |
@@ -57,7 +57,10 @@ comme le reste.
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Quand l'IGN ne donne pas de nom, le nom est fait de la nature du lieu et de sa
 commune. La route passe aussi, sans qu'ils comptent, le plan d'eau du Canada à Beauvais (km 66,4) et le confluent du Thérain et de l'Oise
-(vers le km 108). La dernière colonne vient de la carte de l'IGN, pas du jeu : les monuments n'y ont
+(vers le km 108). La relecture a trouvé d'autres lieux sous le vol ou tout près, qui ne sont pas déclarés non plus : la chapelle Notre-Dame des Victoires
+de Monsures (km 28,2, 77 m), le château d'Enghien à Chantilly (km 119,9, 56 m), le viaduc de Comelle (vers le km 126, environ 150 m), le Stade de France
+(km 165,6, environ 340 m) et la rotonde de la Villette (km 171,7, environ 135 m). L'église Saint-Antoine de Conty (km 24,2) est à 370 m : trop loin pour
+être déclarée. La dernière colonne vient de la carte de l'IGN, pas du jeu : les monuments n'y ont
 ni tour ni flèche (voir `docs/reseau/amiens-paris/rapport.md`).
 
 | Km | Lieu | Distance | Ce qu'on voit |
@@ -136,7 +139,7 @@ ni tour ni flèche (voir `docs/reseau/amiens-paris/rapport.md`).
 | 160,2 | Les Cascades du parc Georges-Valbon | 8 m | L'eau du grand parc |
 | 161,1 | Belvédère du parc Georges-Valbon | 80 m | Le lac vu de haut |
 | 164,5 | Basilique de Saint-Denis | 102 m | La basilique, au cœur de la ville |
-| 167 | Parc Éli Lotar, à Aubervilliers | 5 m | Le parc au bord du canal |
+| 167 | Parc Éli Lotar, à Aubervilliers | 20 m | Le parc au bord du canal |
 | 168,3 | Pont de Stains, à Aubervilliers | 0 m | Le pont, traversé |
 | 169,8 | Cité des sciences et de l'industrie | 3 m | La Cité, et le parc de la Villette derrière elle |
 | 170,8 | Église Saint-Jacques-Saint-Christophe de la Villette | 64 m | L'église au bout du bassin de la Villette |
@@ -144,10 +147,42 @@ ni tour ni flèche (voir `docs/reseau/amiens-paris/rapport.md`).
 | 174,1 | Église Sainte-Élisabeth-de-Hongrie | 79 m | L'église, juste après la place de la République |
 | 174,5 | Musée des Arts et Métiers | 4 m | Le musée, survolé |
 | 175,5 | Église Notre-Dame-des-Victoires | 121 m | L'église, au début du grand virage |
-| 175,8 | Jardin du Palais-Royal | 116 m | Le jardin entre ses galeries, à droite dans le virage |
+| 175,8 | Jardin du Palais-Royal | 117 m | Le jardin entre ses galeries, à droite dans le virage |
 | 176,1 | Le Louvre | 225 m | Le palais, à droite |
 | 176,4 | Église Saint-Germain-l'Auxerrois | 41 m | L'église, face au Louvre |
 | 176,5 | Pont Neuf | 41 m | Le pont et la pointe de l'île de la Cité, en entrant sur la Seine |
 | 176,8 | Conciergerie | 60 m | Le palais au bord de l'eau |
 | 176,9 | Sainte-Chapelle | 155 m | La chapelle, à droite, au milieu du Palais de justice |
 | 177,3 | Cathédrale Notre-Dame de Paris | 116 m | Le parvis, au bout de la route ; la façade est à gauche |
+
+## Les villages d'abeilles
+
+Dix villages, tous choisis par l'agent. Les noms d'Amiens et de Paris sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart. Un village est à côté du monument qu'il cite, jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Nef-d’Alvéoles | Amiens | `clearing` | `roofs` | Au sol du parvis, la façade de la cathédrale dans le dos |
+| 18 | Ô-de-Nectar | Ô-de-Selle | `stilts` | `clearing`, `barge` | Au bord du plus grand étang de la vallée, juste après Notre-Dame de la Délivrance |
+| 35,1 | Meule-de-Cire | Catheux | `air` | `clearing`, `canopy` | Suspendu au-dessus de la jeune Selle, 60 m après le moulin de Catheux : la vallée se resserre et le sol varie de 27 m autour |
+| 52 | Herperie-au-Miel | Oudeuil | `clearing` | aucune | Dans le vallon du ruisseau de l'Herperie, 100 m après l'église d'Oudeuil |
+| 69,6 | Chœur-d’Alvéoles | Beauvais | `mast` | `roofs`, `canopy` | 260 m après la cathédrale : l'abeille est encore à 65 m du sol, le plus haut de la route. La cathédrale a un chœur et pas de nef ; Amiens, au départ, donne la nef |
+| 85,6 | Ruche-sur-Thérain | Hermes | `roofs` | `clearing` | Sur un toit plat, à l'entrée du bourg, 800 m avant son église |
+| 101,1 | Collégiale-de-Propolis | Mello | `canopy` | `clearing` | Dans les arbres du bord du Thérain, un plancher par couronne, 840 m après la collégiale |
+| 119,7 | Crème-de-Nectar | Chantilly | `barge` | `clearing`, `stilts`, `roofs` | Sur l'eau du château, 80 m avant lui ; le nom joue sur la crème de la ville |
+| 139,2 | Deux-Saints-de-Cire | Luzarches | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, 240 m après l'église Saint-Côme-Saint-Damien et ses deux saints |
+| 160,7 | Cascades-de-Miel | Stains | `ledge` | `clearing`, `canopy` | Accroché à la pente du parc Georges-Valbon, entre ses Cascades et le belvédère du lac |
+| 177,3 | Lutèce-en-Nectar | Paris | arrivée | | Le parvis de Notre-Dame ; premier village de `paris-sens` |
+
+Les écarts entre deux villages : 18 ; 17 ; 16,9 ; 17,6 ; 16 ; 15,5 ; 18,6 ; 19,5 ; 21,5 ; 16,6 km.
+
+| | Obtenu | Fourchette |
+|---|---|---|
+| En bas (`clearing` deux fois, `stilts`, `mast`, `barge`) | 50 % | 35 à 50 % |
+| Entre deux (`roofs` deux fois, `canopy`, `ledge`) | 40 % | 35 à 55 % |
+| En l'air | 10 % | 5 à 15 % |
+| Une même sorte | 20 %, `clearing` et `roofs` | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
+`lille-amiens` finit sur pilotis, au km 135,9 : le premier village est donc au sol. `paris-sens` n'a pas encore de village : le sien ne devra pas être
+accroché à une pente (`ledge`).
