@@ -455,7 +455,6 @@
   "admin.tiles": "Tiles of 1 km",
   "admin.far": "Far squares",
   "admin.weight": "Published weight",
-  "admin.weightOf": "{weight} of {limit}",
   "admin.fromTo": "{from} – {to}",
   "admin.lineTiles": "{km} km, {tiles} tiles",
   "admin.tilesShort": "The tiles",
