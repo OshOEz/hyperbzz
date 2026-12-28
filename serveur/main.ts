@@ -56,8 +56,8 @@ if (before) { // shortcut: remove once production has been migrated, with import
 const others = (await store.linesFlown()).filter(version => version !== line.version);
 if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
 const world = await createWorld({ store, source, now, pace, random: Math.random, line, places, villages, spots, accessories });
-const build = /^\d{8}-\d{6}-[\da-f]+$/.exec(basename(join(import.meta.dirname, '..')))?.[0] ?? null; // the folder that outils/deployer.mjs names
-const admin = createAdmin({ key, now, store, world, line, build });
+const build = /^\d{8}-\d{6}-[\da-f]+$/.exec(basename(join(import.meta.dirname, '..')))?.[0] ?? (commit || null); // the folder that outils/deployer.mjs names, or what the image was built from
+const admin = createAdmin({ key, now, store, world, line, villages, build });
 if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');
 else if (key) note('HYPERBZZ_ADMIN: under 24 characters, so the panel stays off', console.error);
 

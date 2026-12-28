@@ -1,5 +1,9 @@
 # Hyperbzz — règles du jeu
 
+> **La conception des [villages abeilles](2026-12-27-villages-abeilles-design.md) (2026-12-27) l'emporte sur ce document** là où les deux se contredisent. Chaque section touchée le dit à sa
+> première ligne ; son texte d'origine reste, pour mémoire. « La réponse courte », la boucle, le premier quart d'heure et la journée type (sections 13 et 14)
+> décrivent encore l'ancienne règle du matin et du soir.
+
 Date : 2026-12-26. Statut : **direction et règles principales décidées par OshOEz le 2026-12-26** ;
 le reste est proposé par l'agent et marqué comme tel. Troisième version : elle remplace la
 proposition du matin et sa correction, après les réponses d'OshOEz sur la page de revue et dans son
@@ -190,6 +194,9 @@ La fiction, en trois phrases (Agent) :
 
 ### 5.1 L'Envol et le Réveil
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : le Réveil disparaît. Elle vole d'un village au suivant, se pose au village choisi, à toute heure, et repart quand le joueur veut, si l'énergie
+> suffit. Aucun temps n'est perdu. Le bulletin dit sa jauge et les haltes à portée.
+
 | Règle | Source |
 |---|---|
 | Chaque sœur part de la commune où se trouve le joueur. Il la déclare lui-même : un champ, ou le bouton « Me localiser », qui en propose cinq | OshOEz (« là où tu es ») ; cadrage §6.4 ; E8 |
@@ -235,6 +242,8 @@ Coût : léger. Le serveur n'avance que les abeilles réveillées.
 
 ### 5.2 Trois jours d'absence
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : en vol, elle continue jusqu'au village choisi, puis se repose à l'auberge ; sa jauge remonte sans le joueur.
+
 - L'abeille reste où elle s'est posée. Rien ne se perd : ni position, ni butin, ni Sac à dos.
 - Le carnet note « jour de repos ». Les amis la voient à l'arrêt.
 - Le voyage dure plus longtemps. C'est le seul coût. Un Lyon → Valensole fait en une journée par
@@ -244,6 +253,8 @@ Coût : léger. Le serveur n'avance que les abeilles réveillées.
 - La série de matins s'arrête (section 5.3).
 
 ### 5.3 La série de matins et les rappels
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : il n'y a plus de matin imposé. La série et les rappels sont à repenser.
 
 OshOEz a dit « pourquoi pas » pour les séries et « on verra » pour les notifications : elles sont
 décrites, pas décidées.
@@ -262,6 +273,8 @@ seul.
 Aucun rappel n'annonce un combat ou un objet : ils n'apparaissent que devant le joueur.
 
 ### 5.4 Le Bouton du moment (Agent)
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : « Choisir la prochaine halte » prend la place du Réveil, à toute heure ; aucun combat n'est proposé en vol.
 
 La vue tunnel (cadrage §6.3) montre l'abeille, la vitesse et les stats. Elle porte quatre boutons
 fixes : **Vision**, **Carnet**, **Sac à dos** et **Paramètres**, un engrenage (sa place : choix de
@@ -306,6 +319,8 @@ Coût : moyen. Elle repose sur le rejeu d'un instant, que les Cinq moments deman
 
 ### 5.7 Le Pronostic (Agent, facultatif)
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : abandonné. Le joueur choisit où elle se pose : il n'y a plus rien à deviner.
+
 1. Au Réveil, le joueur voit le profil de l'étape : le relief de l'IGN, les communes, le vent prévu.
 2. Il touche l'endroit où, selon lui, elle se posera ce soir. Un pronostic par étape, fait au
    Réveil.
@@ -315,6 +330,9 @@ Coût : moyen. Elle repose sur le rejeu d'un instant, que les Cinq moments deman
 Coût : léger.
 
 ### 5.8 Le chalet d'étape et le café du matin
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : le chalet devient l'auberge. Le café accompagne le premier départ après le lever du soleil et rend 10 points ; les tasses vides du temps
+> perdu sont retirées, la jauge n'est plus remplie d'un coup, et elle ne se couche plus faute d'énergie.
 
 Décidé par OshOEz : tant qu'elle attend d'être réveillée, on la voit prendre un café sur la
 terrasse d'un petit chalet. Le reste est un choix de l'agent.
@@ -381,6 +399,8 @@ Coût : moyen. Le serveur note les valeurs de météo à chaque ligne ; le moteu
 
 ### 6.4 La Feuille d'étape
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : elle paraît à chaque arrivée dans un village, et non chaque soir. Son titre nomme les deux villages.
+
 Publiée quand elle se pose : au coucher du soleil, ou plus tôt si l'énergie a manqué. OshOEz :
 « pas mal ». Elle contient :
 
@@ -393,6 +413,9 @@ Publiée quand elle se pose : au coucher du soleil, ou plus tôt si l'énergie a
 Un jour de repos ne donne pas de feuille.
 
 ### 6.5 Les Cinq moments : comment on les choisit
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : les cases « réveil » et « coucher » deviennent « départ » et « arrivée ». L'écart entre deux moments est d'un cinquième de l'étape,
+> 10 km et 20 minutes au plus.
 
 La question d'OshOEz : « comment on sait quels sont les bons moments à montrer ? » Réponse proposée
 (Agent) : cinq cases, chacune avec sa règle, calculées par le serveur sur ce qu'il relève déjà à
@@ -492,6 +515,9 @@ licence, et rien n'est demandé à un tiers pendant la partie (Agent).
 
 ### 7.1 La durée réelle d'un voyage
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : les villages sont des haltes, choisies par le joueur. Une jauge pleine fait 100 km : sans manger, Lyon → Valensole prend 3 à 4 jours à qui
+> passe une fois par jour.
+
 Sans vent, si elle est réveillée dès le lever du soleil :
 
 | Départ | Distance | En juin | En décembre | Source |
@@ -505,6 +531,8 @@ Sans vent, si elle est réveillée dès le lever du soleil :
   la règle du matin, le voyage dure le temps que le joueur lui donne.
 
 ### 7.2 La nuit
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : elle ne s'endort plus en route, vole de nuit si le joueur l'a fait partir, et arrive à toute heure. À l'auberge, la nuit, elle dort.
 
 Tout se calcule à la position de l'abeille, sans service en ligne (E4, section 6).
 
@@ -614,6 +642,9 @@ commandes sont celles du vol libre de Valensole (section 10.2).
 
 ### 8.3 L'énergie
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : voler coûte 1 point par kilomètre ; l'auberge en rend 10 par heure. À zéro, elle ne peut plus partir ni explorer : elle se repose. Un
+> objet trouvé en rend toujours 10.
+
 Décidé par OshOEz : un coup reçu « diminue la jauge d'énergie qui est nécessaire pour avancer ».
 Après trop de combats où elle se fait toucher, « on a plus d'énergie pour avancer et on va se
 coucher en pleine journée ».
@@ -670,6 +701,9 @@ Coût : léger. Le nombre de coups reçus vient du téléphone : un navigateur m
 comme un score.
 
 ### 8.4 Quand : les embuscades (Agent)
+
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : plus d'embuscade en vol. Les rencontres seront dans les hautes herbes des villages (lot 3 de cette conception). Les objets au bord du chemin
+> gardent leur tirage.
 
 OshOEz a fixé le principe : pas de combat si le joueur n'est pas là, et pas un combat à chaque fois
 qu'il est là. La règle d'apparition ci-dessous est un choix de l'agent. Toutes ses valeurs sont à
@@ -939,6 +973,8 @@ Petit essai jetable, sur deux téléphones, dont un iPhone :
 
 ### 11.4 Les boosts
 
+> **Remplacé le 2026-12-27** ([villages abeilles](2026-12-27-villages-abeilles-design.md), section 6) : « la Veilleuse » et « le Réveil d'avance » sont abandonnés : ils n'ont plus d'objet. Il reste « le Souffle ».
+
 | Règle | Source |
 |---|---|
 | Les boosts se gagnent en mini-jeu | OshOEz |
@@ -1043,11 +1079,13 @@ du cadrage.
 | La Ruchée | The Hive | Tout ce que garde un numéro secret : les sœurs, le Sac à dos, les pots |
 | Les Sœurs | Sisters | Les abeilles successives d'une ruchée |
 | L'Envol | Take-off | Le premier départ d'une sœur |
-| Le Réveil | Wake-up | Le geste du matin qui la fait repartir |
-| Le Chalet d'étape, le café du matin | Stage chalet, morning coffee | Là où elle se pose ; ce qu'elle fait en attendant le Réveil |
+| Le Village abeille | Bee village | Un point fixe de la ligne où elle peut s'arrêter : un nom inventé, un vrai paysage |
+| La Halte | Halt | Le village choisi pour la prochaine étape |
+| L'Auberge, le café du matin | Inn, morning coffee | Là où elle se repose, dans le chalet d'étape ; les 10 points du premier départ après le lever du soleil |
+| L'Auberge de fortune | Makeshift inn | Là où elle s'est posée hors d'un village |
 | Le Bulletin de vol | Flight bulletin | Le vent et le ciel du jour et du lendemain |
-| La Série de matins | Morning streak | Les jours de suite où elle a été réveillée |
-| L'Étape | Stage | Une journée de vol, du Réveil au coucher |
+| La Série de matins | Morning streak | À repenser : il n'y a plus de matin imposé |
+| L'Étape | Stage | Un vol, d'une halte à la suivante |
 | La Bretelle | The Feeder | Le raccordement, de la commune à la ligne |
 
 ### Le regard
@@ -1058,18 +1096,17 @@ du cadrage.
 | Le Tableau de vol | Flight deck | Les six valeurs de la vue tunnel |
 | Le Bouton du moment | Moment button | Le bouton qui propose une seule chose à faire |
 | Le Carnet de bord | Logbook | Le journal écrit par le serveur, qui se rejoue |
-| La Feuille d'étape | Stage sheet | Le bilan du soir |
+| La Feuille d'étape | Stage sheet | Le bilan d'une étape, à l'arrivée |
 | Les Cinq moments | Five moments | Les instants de l'étape à revoir |
-| Le Pronostic | The Guess | « Où se posera-t-elle ce soir ? » |
 | La Carte postale | Postcard | Un instant rouvert par un lien |
 
 ### Le chemin
 
 | Français | Anglais | Ce que c'est |
 |---|---|---|
-| L'Embuscade | Ambush | Un combat tiré au sort, devant le joueur seulement |
+| La Rencontre | Encounter | Un combat dans les hautes herbes d'un village (lot 3 des villages) |
 | Le Cercle, le Combo | The Ring, Combo | Le cercle qui se resserre sur une zone d'attaque ; les coups réussis à la suite |
-| L'Énergie | Energy | La jauge qu'entament les coups des frelons ; à zéro, elle se couche |
+| L'Énergie | Energy | La jauge qui dit jusqu'où elle peut voler ; le repos à l'auberge la remonte |
 | Le Tempo large | Wide tempo | Le réglage qui élargit la tolérance |
 | La Reine des frelons | The Hornet Queen | Le boss, au plateau, une fois par voyage |
 | L'Entraînement | Training | Le combat toujours ouvert, au-dessus de Valensole |
@@ -1089,7 +1126,7 @@ du cadrage.
 | Le Pot, l'Étiquette, la Miellerie | Jar, Label, Honey house | Le miel d'une arrivée ; son voyage ; la collection |
 | Le Stade, la Course au souffle | The Stadium, Blow race | Le lieu des mini-jeux ; le mini-jeu du micro |
 | Les Tenues de plombier | Plumber outfits | Casquette et salopette, une rouge, une verte |
-| Le Réveil d'avance, le Souffle, la Veilleuse | Early bird, Tailwind, Night light | Les trois boosts, tirés au hasard |
+| Le Souffle | Tailwind | Le boost qui reste, gagné en mini-jeu |
 | L'Essaim, le Sillage | The Swarm, Slipstream | Les amis ; leur trace sur la ligne |
 | Le Tableau d'honneur | Leaderboard | Le classement entre tous |
 

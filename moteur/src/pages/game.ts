@@ -4,7 +4,7 @@ import { canTouch, passesAt } from '../../../commun/draws.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Line, Place } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
-import { DAY, MINUTE, sunTimes } from '../../../commun/sun.ts';
+import { MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
@@ -20,16 +20,18 @@ import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { writeLogbook } from '../ui/logbook.ts';
-import { createMap } from '../ui/map.ts';
-import { createMoment, momentAction, nextSunrise, phaseOf, restOf, type MomentAction } from '../ui/moment.ts';
+import { departed } from '../ui/halts.ts';
+import { createMap, offerOf } from '../ui/map.ts';
+import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
+import { createNews } from '../ui/notice.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
-import { writeSheet } from '../ui/sheet.ts';
+import { answered, createRead, writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
 
 const CATCH = 1000; // milliseconds that the object takes to reach her (scene/find.ts), and a little more
 const LINE = 'lignes/lyon-valensole';
 /** What the page shows for each thing to do: style.css reads it on the body. */
-const SCREENS: Partial<Record<MomentAction, string>> = { wake: 'waiting', out: 'arrived', sister: 'arrived' };
+const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', sheet: 'waiting', out: 'arrived', sister: 'arrived' };
 
 export async function openGame(texts: Texts): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
@@ -42,31 +44,34 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   for (const gesture of ['pointerdown', 'keydown']) addEventListener(gesture, presence.gesture, { capture: true, passive: true });
 
   const { lon, lat } = line.points[0], hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
-  /** The next sunrise in Lyon, null by day: a bee that is born now would sleep until then. */
-  const sleepsUntil = (): number | null => { const now = Date.now(), { sunrise, sunset } = sunTimes(lon, lat, now); return now < sunrise ? sunrise : now > sunset ? sunTimes(lon, lat, now + DAY).sunrise : null; };
 
   const replay = createReplay(texts, line), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
-  const show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
+  const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
-    if (typeof found === 'string') sorry(body, found); else writeSheet(texts, lang, line.length, body, found, action === 'sheet' ? asleep() : null, show);
+    const flight = net.state?.flight, answer = answered(found, stage, flight);
+    if (typeof found !== 'string') writeSheet(texts, lang, line.length, body, found, show); else sorry(body, answer.wrong!);
+    if (answer.read) read.add(flight!.wokenAt); // from the logbook too. A stage that has no sheet must not keep her from the choice
   });
   const openLogbook = () => journal.load(net.log(), (body, lines) => {
     if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
   });
   const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
   const buttons = createButtons(texts, createCredits(texts), openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
-  const birth = createBirth(texts, net, () => { const { state } = net; return state && momentAction(state) === 'sleep' ? hour(nextSunrise(line, state)) : null; });
+  const birth = createBirth(texts, net);
   const bulletin = createBulletin(texts, lang, async () => {
     const secret = await net.secret();
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
   const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau);
-  const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log });
+  const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
+    const wrong = departed(await net.depart({ village }), net.state, village);
+    if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
+    return wrong;
+  }));
 
   let action: MomentAction | null = null, busy = false, born = false, trouble: { code: string; at: number } | null = null, renewed = 0;
   const fail = (code: string | null) => { trouble = code ? { code, at: Date.now() } : null; };
-  const asleep = () => say('moment.asleep', { time: hour(nextSunrise(line, now()!)) });
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
@@ -78,16 +83,14 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); else if (!wrong && refusal()) explain(); return wrong; });
   };
   const moment = createMoment(() => {
-    if (action === 'wake') send(net.wake);
+    if (action === 'depart') map.open();
     else if (action === 'out') goOut();
     else if (action === 'sister') send(net.sister);
     else if (action === 'vision' || action === 'glimmer') buttons.toggle();
     else if (action === 'sheet') openStage(net.state!.flight.stage);
-    else if (action === 'sleep') sheet.read(body => { body.appendChild(document.createElement('p')).textContent = asleep(); });
   });
-  const news = Object.assign(document.createElement('p'), { id: 'news', hidden: true });
-  news.setAttribute('role', 'status');
-  deck.band.after(news, map.button, moment.bar);
+  const news = createNews();
+  deck.band.after(news.line, map.button, moment.bar);
   document.querySelector('nav')!.before(bulletin.panel, arrival.panel, birth.panel);
   document.body.append(replay.bar);
 
@@ -125,8 +128,9 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   function tell(): void {
     if (trouble && (net.hive === 'none' || net.receivedAt > trouble.at)) trouble = null; // it was about a hive that is gone, or the server has answered since
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
-    if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code, { name: net.state?.halt?.name ?? '' }) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
+    map.tell(busy ? say('news.wait') : text);
+    news.tell(text);
   }
 
   return {
@@ -141,7 +145,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         const reading = state && { serverNow: state.now, receivedAt: localNow, flight: state.flight, speed: state.speed, landsAt: state.forecast.landsAt }, s = reading ? liveS(reading, localNow, line) : 0;
         const glimmer = taking?.glimmer ?? (state && near(state, s));
         presence.update(!born && !free.on && state?.flight.phase === 'flying'); // over the plateau, nobody looks at the road of the sister who travels: no object would be seen (choix de l'agent)
-        action = state && !born ? momentAction(state, { sheet: state.flight.stage > 0, glimmer: !!glimmer }) : null;
+        action = state && !born ? momentAction(state, { sheet: state.flight.stage > 0 && !read.has(state.flight.wokenAt), glimmer: !!glimmer }) : null;
         tell();
         follow(action);
         document.body.dataset.game = born ? 'birth' : action ? SCREENS[action] ?? 'deck' : 'none';
@@ -149,23 +153,23 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         if (!action) { replay.stop(); free.leave(); map.close(); } // the hive it was about is gone
         if (!state || !reading) { // nobody yet: she who will be born, where she will be
           moment.show('', false);
-          return { s: 0, t: localNow, weather: CALM, rest: sleepsUntil() ? 'sleep' : 'coffee' };
+          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }) };
         }
-        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, air = state.pace === 1 ? undefined : localNow; // in a trial the clouds would race
+        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = state.pace === 1 ? undefined : localNow; // in a trial the clouds would race
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
         if (flown) return Object.assign(flown, { outfit });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt }, localNow);
-        if (action === 'wake') bulletin.show(state);
+        if (action === 'depart' || action === 'sheet') bulletin.show(state);
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
-        const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : null;
-        moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {})), busy);
+        const label = action === 'out' ? wayOut(texts, lang, state)?.words ?? '' : action === 'depart' && !offer ? '' : null; // without her halts, no departure is offered
+        moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'depart' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`)), busy);
         const past = replay.next(seconds), drawn: Moment = past ?? {
           s, t: state.now, weather, speed, air, rest: restOf(state),
           cut: replay.back() || free.back(), waiting: glimmer ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
-        if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow); // where that was, and nothing of what came next
-        else if (action && buttons.view !== 'tunnel') map.show(reading, { halt, landsS: forecast.landsS }, localNow);
+        if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next
+        else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer);
         return Object.assign(drawn, { outfit, dressing: trunk.on }); // in a replay too: what she wears is not kept (choix de l'agent)
       },
     },

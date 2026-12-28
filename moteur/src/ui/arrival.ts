@@ -9,7 +9,7 @@ import { clock, type Language } from './format.ts';
 
 /** The postmark of a day. `id`: of its arc, one for each postmark in the page. `text`: along the arc, from traductions/. */
 export function postmark(id: string, text: string, t: number, lang: Language): string {
-  const date = new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' }).format(t), year = date.slice(-4);
+  const date = new Intl.DateTimeFormat(lang === 'fr' ? 'fr' : 'en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' }).format(t), year = date.slice(-4);
   return `<svg class="postmark" viewBox="0 0 150 92" role="img" aria-label="${date}"><path d="M88 26q10-7 20 0t20 0t20 0M90 42q10-7 20 0t20 0t18 0M88 58q10-7 20 0t20 0t20 0" />
   <circle cx="46" cy="46" r="43" /><circle cx="46" cy="46" r="27" /><path id="${id}" class="arc" d="M14.5 46a31.5 31.5 0 0 1 63 0" />
   <text class="place"><textPath href="#${id}" startOffset="50%">${text}</textPath></text><text class="day" x="46" y="44">${date.slice(0, -4).replace(/,? $/, '')}</text><text class="year" x="46" y="58">${year}</text></svg>`;

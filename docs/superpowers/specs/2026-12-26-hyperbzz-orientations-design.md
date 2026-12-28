@@ -67,7 +67,7 @@ Hors périmètre pour l'instant :
 - le multijoueur en temps réel, sauf dans les mini-jeux entre amis : OshOEz l'y a ouvert le 2026-12-26
   (avant cette date, il était entièrement hors périmètre). Le mode combat de la section 6.7 ne l'ouvre pas ;
 - le partage entre joueurs des objets déplacés au doigt ;
-- un système d'auberges ou de haltes élaboré ;
+- un système d'auberges ou de haltes élaboré : **entré dans le périmètre le 2026-12-27**, avec les villages abeilles (section 4) ;
 - le photoréalisme ;
 - le mode bêta semi-réaliste (textures détaillées de roche, d'herbe et de bois), voulu par
   OshOEz pour une étape ultérieure. Une première version est commencée depuis le 2026-12-27.
@@ -88,10 +88,11 @@ Hors périmètre pour l'instant :
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
 | Rendu par défaut (2026-12-27) | « Texture » (herbe, tuiles et feuillages dessinés) pour tous ; « Poly », les facettes, dans « Paramètres », et proposé quand les images sont basses ou instables (OshOEz). Choix de l'agent : les seuils de cette veille, et le retour automatique en Poly quand Texture ne s'ouvre pas | Les facettes par défaut, avec un interrupteur « Réaliste (bêta) » sur la page |
 | Boutons et zoom (2026-12-27) | Le bouton de la vue et le sac au même endroit dans les deux vues ; « Sac à dos », avec son icône, au lieu de « Malle » ; zoom, défait par « Recentrer » (OshOEz). Choix de l'agent : la place de l'engrenage et les bornes du zoom | Des boutons à une place propre à chaque vue |
-| Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
+| Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) **Remplacé le 2026-12-27** pour les haltes : le joueur choisit les siennes (« Villages abeilles ») | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
+| Villages abeilles (2026-12-27) | Le joueur choisit sa prochaine halte parmi les villages que l'énergie de son abeille permet, sur la carte ; elle y vole seule et s'y repose à l'auberge ; plus de sommeil automatique, autant de départs que l'énergie permet (OshOEz). Le détail, les lots et les choix de l'agent sont dans [la conception](2026-12-27-villages-abeilles-design.md), qui l'emporte sur les règles du 2026-12-26 | Un seul départ, le matin ; un départ le matin et un second ; un carré fabriqué pour chaque village |
 | Première ligne | Paris → Lyon → Valensole. Le premier chantier est la ligne depuis Lyon (OshOEz, 2026-12-26 ; section 10) | Lyon → Valensole seul. Jusqu'au 2026-12-26 : une ligne « construite depuis l'arrivée », en commençant par les derniers kilomètres avant Valensole |
 | Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
-| Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est. Elle se pose seule au coucher du soleil (OshOEz, 2026-12-26) | Nombre d'heures de vol fixe |
+| Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est. Elle se pose seule au coucher du soleil (OshOEz, 2026-12-26) **Remplacé le 2026-12-27** : elle vole de nuit si le joueur l'a fait partir, et se pose au village choisi | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
 | Vent (2026-12-26) | Le vent entier : vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h ([E4](../../explorations/e4-meteo.md), section 8) | La moitié du vent, entre 10 et 40 km/h ([E5](../../explorations/e5-vitesse-abeille.md), section 9), que l'agent recommandait |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
@@ -111,10 +112,10 @@ complètent, sont dans les [règles du jeu](2026-12-26-hyperbzz-regles-design.md
 | Sujet | Décision | Options écartées |
 |---|---|---|
 | Direction | « Elle vole sans toi » : une fois lancée, l'abeille vole en temps réel, et le joueur ne la pilote pas en route | « Le Routeur » ; « La Grande Ruche » |
-| Soir et matin | Elle se pose seule au coucher du soleil ; le matin, elle ne repart que si le joueur se reconnecte. S'il revient plus tard, elle repart à ce moment-là : le temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet | Elle repart seule, et se reconnecter donne un bonus |
-| Rencontres | Les combats se rencontrent sur le chemin, à toute heure, seulement quand le joueur regarde, et pas à chaque fois. Il n'y a ni lieu fixe, ni combat manqué. La règle d'apparition est un choix de l'agent : un tirage du serveur, tant qu'elle vole ; posée, il reste l'Entraînement (règles, sections 8.3 et 8.4) | Des combats en rêve, la nuit, que l'agent proposait |
+| Soir et matin | Elle se pose seule au coucher du soleil ; le matin, elle ne repart que si le joueur se reconnecte. S'il revient plus tard, elle repart à ce moment-là : le temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet **Remplacé le 2026-12-27** : elle repart quand le joueur veut, si l'énergie suffit, et aucun temps n'est perdu. Le café reste, en petit bonus du premier départ du matin | Elle repart seule, et se reconnecter donne un bonus |
+| Rencontres | Les combats se rencontrent sur le chemin, à toute heure, seulement quand le joueur regarde, et pas à chaque fois. Il n'y a ni lieu fixe, ni combat manqué. La règle d'apparition est un choix de l'agent : un tirage du serveur, tant qu'elle vole ; posée, il reste l'Entraînement (règles, sections 8.3 et 8.4) **Remplacé le 2026-12-27** : plus aucune embuscade en vol ; les rencontres seront dans les hautes herbes des villages | Des combats en rêve, la nuit, que l'agent proposait |
 | Combat, premier lot | Déplacement automatique et combat au rythme : sur chaque zone d'attaque, un cercle se resserre vers le cercle optimal. Toucher au bon moment, avec une tolérance, porte le coup ; sinon, l'adversaire frappe. Les coups réussis font des combos | Le combat complet d'emblée ; il vient dans un lot suivant. Trois gestes au pouce, cochés d'abord, remplacés le même jour par le cercle |
-| Énergie | Une jauge d'énergie est nécessaire pour avancer. Chaque coup reçu la fait baisser ; à zéro, l'abeille se couche en pleine journée. Les valeurs sont un choix de l'agent (règles, section 8.3) | Un combat sans conséquence sur le voyage (section 6.7) |
+| Énergie | Une jauge d'énergie est nécessaire pour avancer. Chaque coup reçu la fait baisser ; à zéro, l'abeille se couche en pleine journée. Les valeurs sont un choix de l'agent (règles, section 8.3) **Remplacé le 2026-12-27** : voler coûte 1 point par kilomètre, le repos en rend 10 par heure ; à zéro, elle ne peut plus partir, et se repose | Un combat sans conséquence sur le voyage (section 6.7) |
 | Butin | Les armures et les accessoires se trouvent en combat et au bord du chemin. Un objet manqué est perdu, mais l'occasion revient | Des gains de rêve et des souvenirs |
 | Arrivée à Valensole | L'abeille sort du tube, quand le temps permet de voler, et le joueur la pilote en vol libre, avec les commandes du combat, dès le premier lot | Un vol libre qui attend le combat complet |
 | Lavande | Toujours violette | — |
@@ -442,7 +443,7 @@ Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur
 
 | Technique | Usage dans le jeu |
 |---|---|
-| InstancedMesh à couleur par exemplaire (instance colour) | Planches, mur, avant-toit, siège et table : une seule boîte ; les tasses vides : une seule tasse |
+| InstancedMesh à couleur par exemplaire (instance colour) | Planches, mur, avant-toit, siège et table : une seule boîte. Les tasses vides ont été retirées le 2026-12-27 |
 | Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
 | Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
 
@@ -477,6 +478,14 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Palette lookup | Saison : un nombre par sommet ou par arbre dit ce qui pousse là, persistant, caduc ou herbe ; les feuillages caducs roussissent puis se dénudent, les conifères et la lavande gardent leur couleur |
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
+
+Techniques des cartes du panneau du mainteneur, le 2026-12-27 (choix de l'agent), en SVG, pas essayées sur un téléphone :
+
+| Technique | Usage dans le panneau |
+|---|---|
+| Semantic zoom | Le fond est mis à l'échelle d'un bloc ; les points et les noms sont replacés en pixels à chaque geste, et gardent leur taille |
+| Grid-based point clustering | Les abeilles à moins de 30 pixels l'une de l'autre deviennent une pastille ; le regroupement ne dépend que de l'échelle, pas du déplacement |
+| Greedy label placement | Chaque nom prend la première des huit places libres autour de son point, les plus utiles d'abord ; sans place, il n'est pas écrit |
 
 Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
 

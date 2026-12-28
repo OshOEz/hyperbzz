@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
+import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
-import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
+import { decodeFar, decodeTile, tileKey, WEIGHT_LIMIT, type TileIndex } from './tile.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
@@ -34,7 +35,7 @@ test('every square less than 1 km from the line, or of the plateau, has a tile t
     bytes += Buffer.byteLength(raw);
     assert.equal(tileKey(grid.x / 1000, grid.y / 1000), key);
   }
-  assert.ok(bytes < 100e6, `${bytes} bytes`);
+  assert.ok(bytes < WEIGHT_LIMIT, `${bytes} bytes`);
 });
 
 test('the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender', () => {
@@ -88,4 +89,24 @@ test('the contour lines of the map are light, around the line and nowhere else',
       assert.ok(line.points.some(p => Math.hypot(p.x - x, p.y - y) < reach), `${x}, ${y}`);
     }
   }
+});
+const network = read<Network>('reseau.json'), france = read<[number, number][][]>('france.json');
+test('the network: every leg joins two known towns, end to end, with its kilometres and its state', () => {
+  assert.deepEqual(network.routes.map(({ number }) => number), network.routes.map((_, i) => i + 1));
+  for (const { name, legs } of network.routes) {
+    assert.ok(name && legs.length, name);
+    legs.forEach(({ from, to, km, state }, i) => {
+      const a = network.towns[from], b = network.towns[to], leg = `${from} → ${to}`;
+      assert.ok(a && b, `${leg}: an unknown town`);
+      assert.ok((STATES as readonly string[]).includes(state), `${leg}: ${state}`);
+      if (i) assert.equal(from, legs[i - 1].to, `${leg}: a hole in ${name}`);
+      const straight = Math.hypot((a[0] - b[0]) * Math.cos((a[1] + b[1]) / 360 * Math.PI), a[1] - b[1]) * 111.2;
+      assert.ok(km > straight * 0.99 && km < straight * 2, `${leg}: ${km} km, ${straight.toFixed(1)} in a straight line`);
+    });
+  }
+});
+test('the outline of France is closed, and every town of the network is inside, or on its shore', () => {
+  const odd = ([x, y]: number[]) => france.flatMap(ring => ring.slice(1).map((b, i) => [ring[i], b])).filter(([a, b]) => (a[1] > y) !== (b[1] > y) && x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])).length % 2;
+  for (const ring of france) assert.deepEqual(ring[0], ring.at(-1));
+  assert.deepEqual(Object.entries(network.towns).filter(([, [x, y]]) => ![[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]].some(([dx, dy]) => odd([x + dx, y + dy]))).map(([name]) => name), []);
 });

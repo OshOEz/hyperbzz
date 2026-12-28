@@ -3,7 +3,9 @@ import test from 'node:test';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import found from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import { pointAt, type Line, type Place } from '../../../commun/line.ts';
-import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, toPicture, type Mode } from './chart.ts';
+import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+import type { Stop } from '../../../commun/api.ts';
+import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Mode } from './chart.ts';
 
 const places = found as Place[], chart = prepare(line, places), { length } = line, end = length - 0.1;
 const near = (a: number, b: number, by = 0.01) => assert.ok(Math.abs(a - b) < by, `${a}, not ${b}`);
@@ -56,6 +58,29 @@ test('the town she is over keeps its name', () => {
     const { at } = chart.towns.find(p => p.name === town)!, frame = frameOf(mode, line, chart, at, w, h);
     assert.ok(namesIn(chart, frame, size, [around({ x: frame.cx, y: frame.cy }, 12)]).some(p => p.name === town), `${mode}, ${town}`);
   }
+});
+const inside = ({ x, y }: { x: number; y: number }, w = 390, h = 600) => x > 0 && x < w && y > 0 && y < h;
+test('the map of the choice holds one full gauge ahead of her, north up, and no more', () => {
+  const at = (id: string, w: number, h: number) => seen('reach', 185_900, pointAt(line, villages.find(v => v.id === id)!.s), w, h); // at Orange
+  for (const [w, h] of [[390, 260], [844, 300], [900, 800]]) {
+    for (const id of ['orange', 'merindol', 'villelaure']) assert.ok(inside(at(id, w, h), w, h), id);
+  }
+  assert.ok(!inside(at('valensole', 390, 260), 390, 260) && !inside(at('valensole', 390, 600))); // a wide picture has room beside the gauge, and shows more
+  const { x, y } = pointAt(line, 185_900), [here, north] = [{ x, y }, { x, y: y + 1000 }].map(p => seen('reach', 185_900, p));
+  near(here.x, north.x); assert.ok(north.y < here.y);
+});
+test('fifty metres before the end of the line, the map of the choice still has a scale, and she is on it', () => {
+  const s = length - 50, { scale } = frameOf('reach', line, chart, s, 390, 600);
+  assert.ok(Number.isFinite(scale) && scale > 0, String(scale));
+  assert.ok(inside(seen('reach', s, pointAt(line, s))) && inside(seen('reach', s, pointAt(line, length))));
+});
+test('a touch gives the halt under it, the nearest one, and none too far from all of them', () => {
+  const stops = villages.filter(v => v.s > 185_900) as Stop[], frame = frameOf('reach', line, chart, 185_900, 390, 600), dot = (id: string) => toPicture(matrixOf(frame), pointAt(line, villages.find(v => v.id === id)!.s));
+  const { x, y } = dot('merindol');
+  assert.equal(stopNear(stops, frame, line, { x: x - 6, y: y + 8 }), 'merindol');
+  assert.equal(stopNear(stops, frame, line, { x, y: y + 40 }), null);
+  assert.equal(stopNear(stops, frame, line, dot('valensole')), null); // out of the picture: nobody sees it there
+  assert.equal(stopNear([], frame, line, { x, y }), null);
 });
 test('a line with a single commune, or none, still has its map', () => {
   const short: Line = { ...line, points: line.points.slice(0, 30), length: line.points[29].s };

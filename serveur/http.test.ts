@@ -62,11 +62,12 @@ test('a hive is created, and its cookie opens it', async () => {
 test('without a cookie this server signed, nothing opens', async () => {
   const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
   for (const Cookie of ['', 'hive=', `hive=${secret}`, `hive=${secret}.${secretHash(secret, PEPPER)}`]) {
-    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/depart', 'POST /api/wake']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
+    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/depart']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
   }
 });
 test('two touches on the departure: one flight, two 200; too far, 409 and the state; an unknown village, 400', async () => {
   const { call, clock } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' }), leave = (body: unknown) => call('POST /api/depart', body, cookie);
+  assert.equal((await call('POST /api/wake', undefined, cookie)).status, 404); // nobody wakes her any more
   const far = await leave({ village: 'v6' });
   assert.deepEqual([far.status, far.body.flight.phase, far.body.halt.id], [409, 'resting', 'v0']);
   for (const body of [{ village: 'nowhere' }, { village: '__proto__' }, { village: ['v1'] }, {}, null]) { const { status, body: said } = await leave(body); assert.deepEqual([status, said], [400, { error: 'bad-village' }]); }
@@ -297,7 +298,7 @@ test('the server refuses to start without a pepper, without a database in produc
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, landing: 'sunset', destination: null, free: false, energy: 100 } as const;
+  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, destination: null, free: false, energy: 100 } as const;
   await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
   await store.addHive('resting', 'Miellette', 99, flight);
   await store.close();

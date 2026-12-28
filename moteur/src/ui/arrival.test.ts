@@ -4,8 +4,13 @@ import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
 import type { State } from '../../../commun/api.ts';
-import { heldBack, wayOut } from './arrival.ts';
+import { heldBack, postmark, wayOut } from './arrival.ts';
 
+test('the postmark writes the day before the month, as the rest of the page does', () => {
+  const drawn = (lang: 'fr' | 'en') => postmark('arc', 'VALENSOLE', Date.parse('2026-06-21T12:00Z'), lang);
+  assert.match(drawn('en'), /aria-label="21 Jun 2026".*>21 Jun<.*>2026</s);
+  assert.match(drawn('fr'), /aria-label="21 juin 2026".*>21 juin<.*>2026</s);
+});
 test('the refusal says why, with the real values, and only what holds her back', () => {
   const say = (weather: Partial<typeof CALM>, elevation = 20) => heldBack(fr, 'fr', { ...CALM, temperature: 18, ...weather }, elevation);
   assert.equal(say({}), null);

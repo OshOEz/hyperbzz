@@ -41,7 +41,7 @@ test('made-up villages: one every so many metres, and one at the very end', () =
 // She rests at kilometre 40 of a straight line, without wind. Her sun rises a little before four, in UTC.
 const T = Date.parse('2026-06-21T08:00Z'), end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const straight: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] }, made = villagesEvery(straight, 20_000);
-const inn = (facts: Partial<Flight> = {}): Flight => ({ phase: 'resting', s: 40_000, t: T, stage: 1, wokenAt: T - 2 * HOUR, landing: null, destination: null, free: false, energy: 50, ...facts });
+const inn = (facts: Partial<Flight> = {}): Flight => ({ phase: 'resting', s: 40_000, t: T, stage: 1, wokenAt: T - 2 * HOUR, destination: null, free: false, energy: 50, ...facts });
 const stopsAt = (f: Flight, t = T) => stopsFrom(straight, made, f, t, () => CALM, Infinity);
 const YESTERDAY = T - 24 * HOUR;
 

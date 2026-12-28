@@ -43,8 +43,8 @@ test('a sister leaves from Lyon, keeps the hive and takes the next rank', async 
   const { clock, call, cookie, secret, sister, leave, store } = await setup();
   await leave(); clock.t += 3 * HOUR;
   const { status, body } = await sister();
-  assert.deepEqual([status, body.sister, body.pseudo, body.speed, body.lostKm, body.tookOffAt], [200, 2, 'Miellette', 0, 0, null]);
-  assert.deepEqual(body.flight, { phase: 'resting', s: 0, t: clock.t, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 });
+  assert.deepEqual([status, body.sister, body.pseudo, body.speed, body.tookOffAt], [200, 2, 'Miellette', 0, null]);
+  assert.deepEqual(body.flight, { phase: 'resting', s: 0, t: clock.t, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 });
   assert.equal((await call('GET', 'secret', { cookie })).body.secret, secret);
   assert.deepEqual((await store.events(1)).map(e => e.kind), ['wake', 'arrived']); // the first one's journey is kept
   clock.t += HOUR;
@@ -87,18 +87,4 @@ test('a birth over the hive of this phone asks first', async () => {
   assert.equal(other.status, 201);
   assert.notEqual(other.body.secret, secret);
   assert.equal((await call('GET', 'state', { cookie })).body.pseudo, 'Miellette'); // the first number still opens the first hive
-});
-test('she waits since sunrise, or since her birth when it came later', async () => {
-  const riseOn = (day: string) => sunTimes(4.832, 45.7578, Date.parse(`${day}T12:00Z`)).sunrise, near = (a: number, b: number) => assert.ok(Math.abs(a - b) <= 1, `${a}, expected ${b}`);
-  const night = await setup(Date.parse('2026-06-20T21:00Z')), read = async ({ call, cookie }: typeof night) => (await call('GET', 'state', { cookie })).body;
-  assert.equal((await read(night)).lostKm, 0);
-  night.clock.t = Date.parse('2026-06-21T09:00Z'); // 11 in the morning
-  const morning = await read(night);
-  assert.equal(morning.waitsSince, riseOn('2026-06-21'));
-  near(morning.lostKm, (night.clock.t - morning.waitsSince) / HOUR * 25);
-
-  const day = await setup(); day.clock.t += 2 * HOUR;
-  assert.deepEqual([(await read(day)).waitsSince, (await read(day)).lostKm], [MORNING, 50]);
-  day.clock.t = Date.parse('2026-06-22T07:00Z'); // nobody woke her: a new day, a new wait
-  assert.equal((await read(day)).waitsSince, riseOn('2026-06-22'));
 });

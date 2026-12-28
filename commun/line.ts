@@ -36,3 +36,9 @@ export function communeAt(places: Place[], s: number): Place {
 
 /** Degrees from Lambert-93 north to true north at a Lambert-93 point: heading on the grid = true heading - this. */
 export const gridConvergence = (x: number, y: number): number => (Math.atan2(x - 700_000, 12_655_612.05 - y) * 180) / Math.PI;
+
+/** From longitude and latitude, in metres: the same as in fabrique/geometry.py. */
+export function lambert93(lon: number, lat: number): [x: number, y: number] {
+  const e = 0.08181919112, n = 0.7256077650, sine = Math.sin(lat * Math.PI / 180), away = 11_754_255.426 * Math.exp(-n * (Math.atanh(sine) - e * Math.atanh(e * sine))), turn = n * (lon - 3) * Math.PI / 180;
+  return [700_000 + away * Math.sin(turn), 12_655_612.05 - away * Math.cos(turn)];
+}

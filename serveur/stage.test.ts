@@ -117,7 +117,7 @@ test('a sister begins with an empty logbook', async () => {
 
 test('a stage that has no sheet gets one, from what was noted in flight', async () => {
   const { world, store, clock } = await setup(), samples: Sample[] = Array.from({ length: 25 }, (_, i) => ({ t: NOON + i * 5 * MINUTE, s: i * 25_000 / 12, speed: 25, weather: CALM })), last = samples.at(-1)!;
-  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, landing: 'sunset', destination: null, free: false, energy: 100 } as const, hive = await store.addHive('hash', 'Miellette', 1, flight);
+  const flight = { phase: 'resting', s: last.s, t: last.t, stage: 1, wokenAt: NOON, destination: null, free: false, energy: 100 } as const, hive = await store.addHive('hash', 'Miellette', 1, flight);
   await store.save((await store.bee(hive)).id, { flight, samples, events: [{ kind: 'wake', t: NOON, s: 0 }, { kind: 'landed', t: last.t, s: last.s }] });
   clock.t += 10 * HOUR;
   const sheet = (await world.sheet(hive, 1))!;
@@ -125,7 +125,7 @@ test('a stage that has no sheet gets one, from what was noted in flight', async 
 });
 
 test('no sheet is made up for a journey flown on another line', async () => {
-  const { store, world } = await setup(), flight = { phase: 'arrived', s: 50_000, t: NOON - HOUR, stage: 1, wokenAt: NOON - 3 * HOUR, landing: null, destination: null, free: false, energy: 100 } as const;
+  const { store, world } = await setup(), flight = { phase: 'arrived', s: 50_000, t: NOON - HOUR, stage: 1, wokenAt: NOON - 3 * HOUR, destination: null, free: false, energy: 100 } as const;
   const hive = await store.addHive('old', 'Ancienne', 99, flight), { id } = await store.bee(hive);
   await store.save(id, { flight, ...flown({ t: NOON - 3 * HOUR, hours: 2 }) });
   assert.equal(await world.sheet(hive, 1), null);
@@ -158,7 +158,7 @@ test('a sheet and the logbook name the villages, or the communes away from them'
     const { title } = writeSheet(line, places, villages, 1, samples, [], () => []);
     return [title.from, title.to, ...told(writeLog(places, villages, stagesOf({ samples, events }), NOON + 2 * HOUR))];
   };
-  assert.deepEqual(named(0, 50_000), ['Village 0', 'Village 2', 'wake Village 0', 'department 38', 'city Vienne', 'landed Village 2']);
+  assert.deepEqual(named(0, 50_000), ['Village 0', 'Village 2', 'wake Village 0', 'city Lyon', 'department 38', 'city Vienne', 'landed Village 2']);
   assert.deepEqual(named(33_333, 83_333), ['Vienne', 'Hameau', 'wake Vienne', 'landed Hameau']);
 });
 test('the first and last moments of a sheet have the names of its title, those between keep their commune', () => {
@@ -172,9 +172,10 @@ test('the first and last moments of a sheet have the names of its title, those b
   assert.deepEqual([wild[0], wild.at(-1)], [['wake', 'Vienne'], ['landing', 'Hameau']]);
   assert.deepEqual(inn.find(([slot]) => slot === 'middle'), ['middle', 'Vienne']);
 });
-test('a town is not told at the village where she takes off above it', () => {
-  const here = [{ id: 'here', s: 25_100, name: 'Here', place: 'Here' }];
-  assert.deepEqual(told(writeLog(places, here, journey(flown({ from: 25_100, hours: 1, landed: false })), NOON)), ['wake Here']);
+test('from a village before the middle of a town, she flies over that town; from one past it, she does not', () => {
+  const leaves = (from: number) => told(writeLog(places, [{ id: 'here', s: from, name: 'Here', place: 'Vienne' }], journey(flown({ from, hours: 1, landed: false })), NOON));
+  assert.deepEqual(leaves(25_100), ['wake Here', 'city Vienne']); // its inn has its own name: nothing else tells of the town
+  assert.deepEqual(leaves(25_600), ['wake Here']);
 });
 test('while she flies the logbook stops where she is; before her first take-off it is empty', () => {
   assert.deepEqual(told(writeLog(places, [], journey(flown({ hours: 2, landed: false })), NOON + 2 * HOUR)), ['wake Lyon', 'department 38', 'city Vienne']);

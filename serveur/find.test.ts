@@ -28,7 +28,7 @@ async function setup({ t = MORNING, on = spots } = {}) {
   const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.2 }, slow = { until: 0 }, store = await openStore(await freshDatabase());
   const source = async (cell: string) => (clock.t = Math.max(clock.t, slow.until), { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
   const world = await createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], villages: villagesEvery(line, 20_000), spots: on, accessories: catalogue as Accessory[] });
-  const admin = createAdmin({ key: KEY, now, store, world, line, build: null });
+  const admin = createAdmin({ key: KEY, now, store, world, line, villages: [], build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });

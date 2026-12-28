@@ -39,8 +39,8 @@ async function setup({ t = MORNING, weather = changing as (cell: string, hour: n
 test('a hive is born with a bee that rests at the start of the line', async () => {
   const { world, hive, store } = await setup();
   const state = await world.state(hive);
-  assert.deepEqual([state.now, state.pseudo, state.sister, state.speed, state.lostKm], [MORNING, 'Miellette', 1, 0, 0]);
-  assert.deepEqual(state.flight, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 });
+  assert.deepEqual([state.now, state.pseudo, state.sister, state.speed], [MORNING, 'Miellette', 1, 0]);
+  assert.deepEqual(state.flight, { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 });
   assert.equal((await store.bee(hive)).lineVersion, 7);
 });
 test('the bees on their way when the villages came: a free flight to the next one, a full gauge, never backwards', async () => {
@@ -50,12 +50,18 @@ test('the bees on their way when the villages came: a free flight to the next on
   await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy) VALUES
     (1, 1, 7, 'flying', 61000, $1, 2, $2, NULL, 40), (2, 1, 7, 'resting', 33333, $2, 1, $2, 'sunset', 40), (3, 1, 7, 'flying', 225000, $1, 3, $2, NULL, 40)`, [MORNING, MORNING - 3 * HOUR]);
   const source = async (cell: string) => ({ cell, start: MIDNIGHT - 24 * HOUR, hours: Array(96).fill(CALM) });
-  const world = await createWorld({ store: await openStore(db), source, now: () => clock.t, random: Math.random, line, places: [], villages });
+  const store = await openStore(db), world = await createWorld({ store, source, now: () => clock.t, random: Math.random, line, places: [], villages });
+  await db.query("INSERT INTO hive (secret_hash, pseudo) VALUES ('d', 'D'), ('e', 'E')");
+  await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, energy) VALUES (4, 1, 7, 'flying', 45000, $1, 1, $1, 100), (5, 1, 7, 'flying', 45000, $1, 1, $1, 100)`, [MORNING]);
   const place = async (hive: number) => { const { phase, s, energy } = (await world.state(hive)).flight; return [phase, s, energy]; };
   const { flight, halt } = await world.state(1);
   assert.deepEqual([flight.phase, flight.destination, flight.free, flight.energy, halt!.id], ['flying', 80_000, true, 100, 'v4']); assert.ok(flight.s > 61_000);
   const resting = await world.state(2);
   assert.deepEqual([resting.flight.phase, resting.flight.s, resting.flight.energy, resting.halt, resting.stops[0].id], ['resting', 33_333, 100, null, 'v2']);
+  await world.tick(); // nobody looks at her: the clock of the server is enough
+  assert.deepEqual((({ phase, destination, free }) => [phase, destination, free])((await store.bee(4)).flight), ['flying', 60_000, true]);
+  const asked = (await world.depart(5, 'v4'))!; // the first thing her player asks is another halt
+  assert.deepEqual([asked.left, asked.state.flight.destination], [false, 60_000]);
   clock.advance(2 * HOUR); await world.tick();
   assert.deepEqual([await place(1), await place(3)], [['resting', 80_000, 100], ['arrived', line.length, 100]]);
   assert.equal((await world.depart(2, 'v2'))!.left, true); // an inn of fortune is an inn
@@ -91,7 +97,7 @@ test('two departures at once to two villages: one is taken, the other refused', 
 });
 test('a departure that cannot be changes nothing', async () => {
   const { world, hive, store, clock } = await setup(CALM_AIR), { id } = await store.bee(hive);
-  const flight: Flight = { phase: 'resting', s: 60_000, t: clock.t, stage: 1, wokenAt: clock.t - HOUR, landing: null, destination: null, free: false, energy: 30 };
+  const flight: Flight = { phase: 'resting', s: 60_000, t: clock.t, stage: 1, wokenAt: clock.t - HOUR, destination: null, free: false, energy: 30 };
   await store.save(id, { flight, samples: [], events: [] });
   for (const to of ['v5', 'v1', 'v3']) assert.deepEqual([(await world.depart(hive, to))!.left, (await store.bee(hive)).flight], [false, flight], to); // 40 points away, behind her, here
   for (const to of ['nowhere', '__proto__', 7, null, undefined]) assert.equal(await world.depart(hive, to), null);
@@ -114,16 +120,6 @@ test('the state at the inn: the halts ahead, what they cost, those the hive has 
   assert.deepEqual([there.flight.phase, there.halt!.id, there.stops, there.coffee], ['arrived', 'end', [], false]);
   await world.sister(hive);
   assert.deepEqual([(await world.state(hive)).halt!.id, await seen()], ['v0', ['v2', 'end']]);
-});
-test('the page of before can still wake her: she flies to the next village', async () => { // goes with `wake`
-  const { world, hive, store, clock } = await setup(CALM_AIR), { flight } = await world.wake(hive);
-  assert.deepEqual([flight.phase, flight.destination, flight.wokenAt], ['flying', 20_000, MORNING]);
-  clock.advance(HOUR);
-  const { flight: landed } = await world.state(hive);
-  assert.deepEqual([landed.phase, landed.s, landed.energy], ['resting', 20_000, 100]);
-  assert.equal((await world.wake(hive)).flight.destination, 40_000);
-  clock.advance(MINUTE); await world.tick();
-  assert.deepEqual((await store.events(hive)).map(e => e.kind), ['wake', 'landed', 'wake']);
 });
 test('the tick, two states, a departure and a sheet at once, while she lands: her journey is written once, as if nobody had looked', async () => {
   const log = mock.method(console, 'error', () => {}), t = at('2026-06-21T17:00'), watched = await setup({ t }), alone = await setup({ t });
@@ -264,7 +260,7 @@ test('the state in flight: speed, sky and forecast', async () => {
   assert.equal(Math.round(state.speed), 45);
   assert.equal(state.weather.windSpeed.toFixed(6), '20.000000');
   assert.ok(state.sunrise < MORNING && state.sunset > state.now);
-  assert.deepEqual([state.lostKm, state.forecast.landsS, state.forecast.stagesLeft], [0, line.length, 0]);
+  assert.deepEqual(state.forecast, { landsAt: state.forecast.landsAt, landsS: line.length });
   assert.ok(Math.abs(state.forecast.landsAt - (MORNING + 92 / 45 * HOUR)) < 5 * MINUTE);
   assert.equal(state.wind48[0].t, at('2026-06-21T07:00'));
   assert.ok(state.wind48.length === 48 && state.wind48.every(({ t, along }, i) => t === state.wind48[0].t + i * HOUR && Math.round(along) === 20)); // positive: it pushes

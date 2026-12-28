@@ -50,7 +50,8 @@ export function writeLog(places: Place[], villages: Village[], stages: Stage[], 
     const add = (kind: LogLine['kind'], sample: Sample, name = nameAt(places, villages, sample.s), keep = Infinity) => { lines.push({ line: { kind, t: sample.t, stage: i + 1, name, sample }, keep }); };
     add('wake', first);
     for (const { s, department } of entered) if (flownOver(s)) add('department', sampleAt(samples, s), department);
-    const named = new Set([communeOver(places, first.s)]);
+    const start = communes.findLast(p => p.s <= first.s), ahead = start && start.at > first.s && villageAt(villages, first.s); // the line of her departure has the name of the village: the town whose middle is still ahead is then told
+    const named = new Set(ahead ? [] : [start?.name]);
     for (const { at, name, population = 0 } of communes) if (population > TOWN && flownOver(at) && !named.has(name)) { named.add(name); add('city', sampleAt(samples, at), name, population); }
     samples.forEach((sample, j) => {
       const sky = skyClass(sample.weather.code);

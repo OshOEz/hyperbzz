@@ -46,7 +46,7 @@ const SCHEMA = [`
   ) STRICT, WITHOUT ROWID;
 `];
 const T = Date.parse('2026-06-21T07:52:03.456Z'), PEPPER = 'a pepper for the tests, long enough', SECRET = '0123456789012345', SAMPLES = 2500;
-const sky = { ...CALM, windSpeed: 1 / 3 }, S = 0.1 + 0.2, draws = { ...FRESH, waitsSince: T }, sheet = { title: { stage: 1 }, note: 'Été, « à l’aube » 🐝' };
+const sky = { ...CALM, windSpeed: 1 / 3 }, S = 0.1 + 0.2, draws = { ...FRESH, lastSeen: T }, sheet = { title: { stage: 1 }, note: 'Été, « à l’aube » 🐝' };
 
 /** A hive with two bees, another whose first bee is older than the draws, and all that they lived. */
 function sqlite(name: string, version = 4) {
@@ -75,7 +75,7 @@ function sqlite(name: string, version = 4) {
   return { file, cwd, db };
 }
 const COUNTS = { hive: 2, bee: 3, sample: SAMPLES, event: 1, stage: 1, encounter: 1, find: 1, weather: 1 };
-const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 };
+const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 };
 
 test('every row comes over as it was, the hashes to the letter, and the numbers go on after them', async () => {
   const { file, db: old } = sqlite('whole'), db = await freshDatabase(), store = await openStore(db);

@@ -177,7 +177,7 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.m
 
 /* The map of her journey (ui/map.ts): the small one in the top left corner of the landscape, under the news, and the one that guides, over the whole screen. */
 #minimap { position: relative; z-index: 1; flex: none; align-self: flex-start; box-sizing: border-box; width: 7rem; height: 7rem; margin: calc(0.7rem + env(safe-area-inset-top)) 0 0 var(--left); padding: 0; border: var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; cursor: pointer; }
-#news:not([hidden]) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
+#news:not(:empty) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
 [data-view=tunnel]:not([data-replay]) #minimap, body:is([data-game=none], [data-game=birth]) #minimap { display: none; }
 .chart { display: block; pointer-events: none; width: 100%; height: 100%; font: italic 700 16px var(--places); }
 #minimap .chart { font-size: 12px; }
@@ -191,6 +191,10 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.m
 #minimap .way { stroke-width: 3.5; }
 .chart circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
 .chart .tonight { fill: var(--honey); }
+/* A halt in reach is full and has a whole line, one out of reach is small and empty, the one that is picked has a thick line: never the colour alone. */
+.chart .stop { fill: var(--honey); stroke-width: 2; }
+.chart .far { fill: var(--paper); }
+.chart .picked { stroke-width: 4.5; }
 .chart text { fill: var(--ink); dominant-baseline: central; }
 .chart .name { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .chart .stage { font: 700 13px var(--labels); text-anchor: middle; }
@@ -210,6 +214,29 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 .map .sun { margin: 0.4rem 0 0.5rem; }
 .map .row { display: flex; gap: 0.5rem; }
 .map button { flex: 1; min-height: 2.75rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+/* Without words it takes no room but stays in the page, where a screen reader waits for them. */
+.map .said:empty { margin: 0; padding: 0; border: 0; }
+.map .said:not(:empty) { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+
+/* The choice of the next halt: the picture takes a finger, and the list scrolls so that the departure is always seen. */
+.choice .chart { pointer-events: auto; touch-action: manipulation; }
+.choice .foot { display: flex; flex-direction: column; box-sizing: border-box; height: min(25rem, 54dvh); }
+.halts { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; min-height: 0; margin-bottom: 0.5rem; }
+.halts .list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: var(--line); border-radius: 4px; }
+.halts .list button { display: grid; grid-template-columns: 1.5rem 1fr; align-items: center; column-gap: 0.4rem; width: 100%; min-height: 3.25rem; padding: 0.35rem 0.5rem; border: 0; border-radius: 0; font-weight: 500; line-height: 1.15; text-align: left; }
+.halts .list button + button { border-top: 1px solid var(--lavender); }
+.halts .list button::before { content: ""; box-sizing: border-box; grid-row: 1 / 4; justify-self: center; width: 1.1rem; height: 1.1rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--honey); }
+.halts .list .far { color: var(--ink-soft); }
+.halts .list .far::before { width: 0.8rem; height: 0.8rem; border-color: var(--ink-soft); background: none; }
+/* The one that is picked has a tick: a thicker line is what the focus has. */
+.halts .list [aria-pressed=true] { background: var(--honey); box-shadow: inset 0 0 0 2px var(--ink); }
+.halts .list [aria-pressed=true]::before { content: "✓" / ""; width: 1.5rem; height: 1.5rem; border-color: var(--ink); color: var(--paper); background: var(--ink); font: 700 1.125rem/1.25rem system-ui, sans-serif; text-align: center; }
+.halts :is(b, i, small) { grid-column: 2; }
+.halts i { font: italic 700 1.0625rem/1.15 var(--places); }
+.halts small { font-size: 1rem; }
+.halts .go { flex: none; min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
+.halts p { flex: none; margin: 0; font-size: 1rem; line-height: 1.15; text-align: center; }
+.halts .go:disabled { border-style: dashed; background: none; color: var(--ink-soft); }
 
 /* The page of the skies: ten buttons over one place. */
 #skies { position: fixed; z-index: 1; inset: auto 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.4rem; box-sizing: border-box; max-width: 40rem; padding: 0.5rem var(--right) var(--bottom) var(--left); }
@@ -277,8 +304,9 @@ body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bot
 #demo circle.bee { fill: var(--honey); stroke-width: 1.4; }
 
 /* The game: one screen for each thing to do, `data-game` on the body (pages/game.ts). The deck keeps its band and its frame, a panel takes the place of its sheet. */
-#news { position: relative; z-index: 1; margin: 0; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
-[data-view=vision] #news, body:is([data-game=none], [data-game=birth]) #news { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
+#news { margin: 0; }
+#news:not(:empty) { position: relative; z-index: 1; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
+[data-view=vision] #news:not(:empty), body:is([data-game=none], [data-game=birth]) #news:not(:empty) { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
 body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
@@ -359,6 +387,7 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
   .map .chart { grid-area: 1 / 2 / 3; border-left: var(--line); box-sizing: border-box; }
   .map .foot { display: flex; flex-direction: column; border-top: 0; }
+  .choice .foot { height: auto; min-height: 0; }
   .map .row { margin-top: auto; }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }
