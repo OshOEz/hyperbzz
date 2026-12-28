@@ -166,3 +166,61 @@ passage sans fil du km 65,2 au km 78,4, le toit rasé à 1,9 m (km 3,8), et ce q
 - Le budget hors de ces kilomètres, les comptes d'arbres dans l'eau, le vol d'un bout à l'autre, un vrai téléphone, la nuit et la pluie.
 - `node outils/check.mjs`, non relancé : il passe au moment de pousser.
 - Aucune image nouvelle n'a été prise : celles du traceur ont été relues.
+
+## Relecture des gares
+
+Relu le 2026-12-29 sur `cfe64d42`, par un relecteur qui n'a pas posé les gares. Seuls les gares et les villages sont relus ici, selon la section 7 du cahier du traceur.
+Aucun défaut critique, aucun important, quatre mineurs.
+
+### Importants
+
+Aucun.
+
+### Mineurs
+
+1. **Digue-de-Propolis, km 90,4 : le village est à cheval sur deux communes.** La gare est bien à Saint-Paul-lès-Durance, mais à 7 m de la limite, qui suit la Durance. Les planchers sont à
+   gauche de la ligne : l'auberge et quatre maisons sur sept (1, 2, 4 et 6) sont à Beaumont-de-Pertuis. La règle est tenue et la commune citée reste juste. Une phrase dans la feuille de route
+   suffirait, comme celle qui dit la limite de Ventabren à Roquefavour.
+2. **Savon-de-Cire, km 0 : la place est plus serrée que le rapport ne le dit.** Il parle d'une maison au bord de la chaussée. Mesuré sur la vue, la maison 2 touche la chaussée ; l'auberge et les
+   maisons 3, 6 et 7 en sont à 0,3 m au plus. La maison 1 est à 0,2 m d'un immeuble, ce que le rapport ne dit pas. Aucun plancher n'est sur un toit ni sur la chaussée. La première gare ne
+   bouge pas : à dire dans le rapport, et à regarder dans le jeu.
+3. **Victoire-des-Essaims, km 65,7 : « face à la Sainte-Victoire » trompe un peu.** La montagne est bien au sud, à 2,6 km. Mais la ligne va au nord-nord-est (cap 33°) et la vue au repos
+   regarde dans ce sens : la Sainte-Victoire est derrière le joueur, qui doit tourner la vue pour la voir. Écrire « la Sainte-Victoire dans le dos, au sud » serait plus juste.
+4. **Perchoir-au-Pollen, km 18,2 : l'auberge n'est qu'à moitié sur la cime**, avec 13 m de vide sous le bord qui dépasse, et la vue au repos est limitée. Le rapport dit les deux. L'outil
+   l'accepte ; à regarder dans le jeu.
+
+### Ce qui a été vérifié
+
+| Point | Résultat |
+|---|---|
+| `--controle` | Vert : « 6 villages, every check holds », code 0, sans aucune note |
+| `outils/villages.test.mjs` | Relancé : 33 tests sur 33 |
+| `check.mjs` | Relancé : vert, 6 188 fichiers |
+| Les communes | Demandées à l'IGN au point de chaque gare : les sept sont justes. La limite de Ventabren est à 59 m de la gare de Roquefavour |
+| Les lieux cités | L'aqueduc de Roquefavour est à 294 m, à l'ouest de la gare ; l'église Saint-Blaise à 111 m, 17 m plus haut que le sol sous la gare, donc bien un village perché ; le Montauron à 121 m ; le barrage de Cadarache à 154 m, en amont ; l'église Saint-Jean-de-Malte est au km 48,6, 300 m avant la gare d'Aix |
+| Les écarts entre gares | 18 160, 15 680, 15 040, 16 820, 24 720 et 16 007,5 m : tous entre 15 et 25 km |
+| Les noms | Uniques parmi les 117 noms posés aujourd'hui sur quinze routes, sauf Mont-Nectar, repris à l'identique de `lyon-valensole`, comme il se doit. Marseille et Manosque ont le nom fixé pour leur nœud. Le moteur d'adresses de l'IGN ne connaît aucun lieu du même nom. Ni personne, ni marque |
+| Ce qu'ils racontent | Le savon, le village perché, l'aqueduc, le calisson, la Sainte-Victoire, le barrage : un vrai trait par village |
+| Les sortes | Les six sont celles que propose `--options`, toutes différentes, avec un seul grand mât. À Manosque, `stilts` est suivi de `roofs` : pas de répétition. Aucune route n'arrive à Marseille. Le village de `lyon-valensole` le plus proche, à Mirabeau, est à 7,5 km de Cadarache, et d'une autre sorte |
+| La fourchette | En bas 3, entre deux 2, en l'air 1, six sortes : dans la règle de quatre à sept villages. Aucune phrase « Écart … : » n'est due, et la feuille de route donne la répartition en face de la règle |
+
+Les six vues `--image` ont été écrites de nouveau et regardées une à une :
+
+| Village | Ce qu'on voit |
+|---|---|
+| Savon-de-Cire | Tout est sur le sol nu, entre un immeuble et les voies du quai. Reste le mineur 2 |
+| Perchoir-au-Pollen | Les sept maisons sont sur des cimes : c'est voulu. Ni toit ni eau dessous. Reste le mineur 4 |
+| Aqueduc-au-Nectar | Un pré nu et presque plat, sans toit ni eau. L'arbre le plus proche est à 11 m de l'auberge |
+| Calisson-de-Miel | L'auberge sur un toit, les cinq maisons sur le toit voisin : c'est voulu. La maison 4 effleure une cime, 0,75 m plus bas au moins |
+| Victoire-des-Essaims | L'auberge et trois maisons, à plus de 17 m au-dessus du versant. De petits arbres loin dessous |
+| Digue-de-Propolis | Tout est sur l'eau, 2,2 m au-dessus, à plus de 15 m de la rive : c'est voulu pour des pilotis |
+
+### Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu : ni les planchers, ni la vue au repos. Trois images prises juste avant les gares (km 18,1, 48,8 et 65,6) et celle du km 90,3 ont été regardées ;
+  elles ne montrent pas les villages.
+- Le savon de Marseille, le calisson d'Aix et la propolis qui bouche les fuites n'ont été jugés que de mémoire.
+- L'existence d'un lieu réel du même nom hors du moteur d'adresses de l'IGN, et celle d'une marque, n'ont été jugées que de mémoire.
+- L'unicité des noms et la suite des sortes valent pour les routes qui ont leurs villages aujourd'hui.
+
+**Approuvée.**
