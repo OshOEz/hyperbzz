@@ -103,14 +103,25 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
   // Below, everything takes the hive that `withHive` holds, and nothing waits for the weather: two requests on the same hive never mix.
   /** By rank. She who fails stays where she was, and the others go on. */
   async function catchUpAll(held: Held, hive: number, t: number): Promise<Bee[]> {
-    const bees = await held.bees(hive);
+    const bees = await held.bees(hive), landed: Bee[] = [];
     for (const [i, bee] of bees.entries()) {
       if (bee.flight.phase !== 'flying') continue;
-      try { await held.attempt(async () => { bees[i] = await catchUp(held, hive, bee, t); }); } catch (error) { log(`catch up: ${(error as Error).message}`, `catch up, hive ${hive}, bee ${bee.sister}: ${(error as Error).stack}`); }
+      try { await held.attempt(async () => { bees[i] = await fly(held, hive, bee, t); }); } catch (error) { log(`catch up: ${(error as Error).message}`, `catch up, hive ${hive}, bee ${bee.sister}: ${(error as Error).stack}`); }
+      if (bees[i].flight.phase !== 'flying') landed.push(bees[i]);
     }
+    const last = landed.toSorted((a, b) => a.flight.t - b.flight.t).at(-1);
+    if (last) await reward(held, hive, last, t); // once all are there: the first to arrive is served first, whatever her rank
     return bees;
   }
   async function catchUp(held: Held, hive: number, bee: Bee, t: number): Promise<Bee> {
+    const caught = await fly(held, hive, bee, t);
+    if (bee.flight.phase === 'flying' && caught.flight.phase !== 'flying') await reward(held, hive, caught, t);
+    return caught;
+  }
+  /** Of all who have landed; she is the last one. Her landing is saved already and stays, whatever fails here: the reward is then still due. */
+  const reward = (held: Held, hive: number, { id, flight }: Bee, t: number): Promise<void> => tried(held, 'reward', hive, () => settle(held, hive, t, rules, { bee: id, stage: flight.stage }));
+  /** Writes her flight up to the present, without what her landing gives. */
+  async function fly(held: Held, hive: number, bee: Bee, t: number): Promise<Bee> {
     if (bee.flight.phase === 'flying' && bee.flight.destination === null) { // from before the villages
       bee.flight = { ...bee.flight, destination: villagesAhead(villages, bee.flight.s)[0]?.s ?? line.length, free: true, energy: GAUGE };
     }
@@ -118,10 +129,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     const caught = { ...bee, flight: step.flight };
     if (bee.flight.phase !== 'flying') return caught;
     await held.save(bee.id, step);
-    if (step.flight.phase !== 'flying') { // she has landed, whatever fails below: the sheet is written when someone asks for it, and the reward stays due
-      await tried(held, 'sheet', hive, () => sheetOf(held, hive, bee, bee.flight.stage));
-      await tried(held, 'reward', hive, () => settle(held, hive, t, rules, { bee: bee.id, stage: bee.flight.stage }));
-    }
+    if (step.flight.phase !== 'flying') await tried(held, 'sheet', hive, () => sheetOf(held, hive, bee, bee.flight.stage)); // she has landed, whatever fails: it is written when someone asks for it
     return caught;
   }
   /** All of it or nothing. A fault goes to the journal, and no further. */

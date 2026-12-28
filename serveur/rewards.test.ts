@@ -135,6 +135,43 @@ test('they are rewarded in the order they arrived, and a town that the server do
   assert.deepEqual((await told()).map(scene => (scene.kind === 'arrived' ? scene.sister : scene.kind)), [3, 'level', 'wheel', 1, 'wheel']);
   assert.deepEqual([(await store.bees(hive)).map(bee => bee.rewarded), await store.items(hive)], [[true, false, true], ['hat', 'pet-b']]);
 });
+test('two bees arrive between two catch-ups: served in the order they arrived, whatever their rank, once each', async () => {
+  const { world, store, hive, clock, add, put, told, idOf } = await setup({ km: 50 });
+  await add('b');
+  for (const [sister, s] of [[1, 20_000], [2, 40_000]]) { await put(sister, { s, stage: 1 }); await world.depart(hive, sister, 'end'); }
+  clock.t += 2 * HOUR;
+  assert.deepEqual((await store.bees(hive)).map(bee => bee.flight.phase), ['flying', 'flying']); // nobody has looked yet
+  await world.send(hive, 'nowhere'); // catches both up in one call, and settles nothing of its own
+  const scenes = [{ kind: 'arrived', sister: 2, town: 'b', item: 'pet-b', first: true }, { kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'wheel', gift: { card: 'c' } }, { kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'wheel', gift: { card: 'lyon' } }];
+  assert.deepEqual(await told(), scenes);
+  assert.deepEqual([await store.talk(await idOf(1), 2), await store.talk(await idOf(2), 2)], [{ gift: { card: 'b' }, spoken: false }, null]); // the last to arrive tells the level
+  await world.player(hive);
+  assert.deepEqual([await told(), (await store.bees(hive)).map(bee => bee.rewarded)], [scenes, [true, true]]);
+});
+test('two bees arrive between two catch-ups and the reward fails: both are there, and both have it next time', async () => {
+  const log = mock.method(console, 'error', () => {}), draws = { nth: 0 }, { world, store, hive, clock, add, put, told } = await setup({ km: 50, random: () => { if (++draws.nth === 3) throw new Error('no luck'); return 0; } }); // the wheel of the second one
+  await add('b');
+  for (const [sister, s] of [[1, 20_000], [2, 40_000]]) { await put(sister, { s, stage: 1 }); await world.depart(hive, sister, 'end'); }
+  clock.t += 2 * HOUR; await world.send(hive, 'nowhere');
+  assert.deepEqual([(await store.bees(hive)).map(({ flight, rewarded }) => [flight.phase, rewarded]), await told(), await store.items(hive), (await store.events(hive)).filter(({ kind }) => kind === 'arrived').length], [[['arrived', false], ['arrived', false]], [], [], 2]);
+  assert.equal(log.mock.callCount(), 1);
+  log.mock.restore();
+  await world.player(hive);
+  assert.deepEqual([(await told()).map(({ kind }) => kind), (await store.bees(hive)).map(bee => bee.rewarded)], [['arrived', 'level', 'wheel', 'arrived', 'wheel'], [true, true]]);
+});
+test('a reward that fails at an arrival leaves nothing of itself, and the next call gives all of it, once', async () => {
+  const log = mock.method(console, 'error', () => {}), draws = { nth: 0 }, { world, store, hive, fly, told, sources, idOf } = await setup({ km: 50, random: () => { if (++draws.nth === 2) throw new Error('no luck'); return 0; } }); // the wheel: her object and the level are written
+  assert.deepEqual((({ flight, talk }) => [flight.phase, flight.s, talk])(await fly(1, 'end')), ['arrived', 50_000, null]);
+  assert.deepEqual([await told(), await store.items(hive), await sources(), (await store.hive(hive)).level, (await store.bee(hive, 1))!.rewarded, await store.talk(await idOf(1), 1)], [[], [], ['first'], 1, false, null]);
+  assert.equal(log.mock.callCount(), 1);
+  assert.match(String(log.mock.calls[0].arguments), /^reward, hive 1: Error: no luck/);
+  log.mock.restore();
+  const scenes = [{ kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'wheel', gift: { card: 'c' } }];
+  for (let i = 0; i < 2; i++) {
+    await world.player(hive);
+    assert.deepEqual([await told(), await store.items(hive), await sources(), (await store.hive(hive)).level, (await store.bee(hive, 1))!.rewarded, await store.talk(await idOf(1), 1)], [scenes, ['hat'], ['arrival', 'first', 'level'], 2, true, { gift: { card: 'b' }, spoken: false }]);
+  }
+});
 test('every card is hers: the wheel gives an object, then nothing', async () => {
   const { store, hive, fly, told, world } = await setup({ km: 50, level: 5 });
   for (const id of ['b', 'c', 'lyon', 'd', 'r']) await store.addCard(hive, id, 'talk', MORNING);

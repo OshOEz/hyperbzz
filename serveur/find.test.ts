@@ -7,10 +7,12 @@ import type { Accessory, Find, Glimmer, LogLine, StageSheet, State } from '../co
 import { FRESH } from '../commun/draws.ts';
 import type { Line, Place, Spot } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import type { Town } from '../commun/towns.ts';
 import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { createAdmin } from './admin.ts';
 import { createHttp } from './http.ts';
+import { secretHash } from './secret.ts';
 import { freshDatabase } from './database.fake.ts';
 import { openStore } from './store.ts';
 import { createWorld } from './world.ts';
@@ -20,6 +22,8 @@ const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 const spots: Spot[] = Array.from({ length: 460 }, (_, i) => ({ id: `tree-${i}`, s: i * 500, x: 0, y: 0, z: 0, kind: 'tree' }));
 const commune = (name: string, s: number): Place => ({ kind: 'commune', name, s, at: s, offset: 0, department: '69' }) as Place;
+// More towns than bees can arrive in a month: a wheel gives a card, never an object.
+const towns = Array.from({ length: 40 }, (_, i): Town => ({ id: i ? `town-${i}` : 'lyon', name: `Town ${i}`, tier: 'main', lon: 4.832, lat: 45.7578, region: '84', bee: 'Test', item: `pet-${i}`, open: true }));
 const PILOTS = catalogue.filter(x => x.model && !x.given).map(x => x.id);
 
 type Reply<T> = { status: number; body: T; cookie: string };
@@ -27,7 +31,7 @@ type Reply<T> = { status: number; body: T; cookie: string };
 async function setup({ t = MORNING, on = spots } = {}) {
   const clock = { t, set: (to: number) => { clock.t = to; } }, now = () => clock.t, chance = { is: 0.2 }, slow = { until: 0 }, store = await openStore(await freshDatabase());
   const source = async (cell: string) => (clock.t = Math.max(clock.t, slow.until), { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
-  const world = await createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], villages: villagesEvery(line, 20_000), spots: on, accessories: catalogue as Accessory[] });
+  const world = await createWorld({ store, source, now, random: () => chance.is, line, places: [commune('Lyon', 0), commune('Vienne', 20_000)], villages: villagesEvery(line, 20_000), towns, spots: on, accessories: catalogue as Accessory[] });
   const admin = createAdmin({ key: KEY, now, store, world, line, villages: [], build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -37,19 +41,21 @@ async function setup({ t = MORNING, on = spots } = {}) {
     const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, { method, headers: { Cookie: cookie, 'Content-Type': 'application/json', Origin: `http://127.0.0.1:${port}` }, body: body === undefined ? undefined : JSON.stringify(body) }), text = await response.text();
     return { status: response.status, body: text ? JSON.parse(text) : null, cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' };
   }
-  /** A player and her hive. */
+  /** A player and her hive, who has what every hive of before the collection had: the pilots are what is left to find. `sister` sends another bee, and looks at her. */
   async function player() {
-    const { cookie } = await call('POST', 'hive', '', { pseudo: 'Miellette' });
-    const state = async () => (await call<State>('GET', 'state', cookie)).body, leave = (village = 'v5') => call<State>('POST', 'depart', cookie, { village }); // 100 km: four hours
+    const { cookie, body: { secret } } = await call<{ secret: string }>('POST', 'hive', '', { pseudo: 'Miellette', town: 'lyon' }), hive = (await store.hiveOf(secretHash(secret, PEPPER)))!;
+    for (const { id } of catalogue.filter(x => x.given)) await store.addItem(hive, id, 'given', 0);
+    let rank = 1;
+    const state = async () => (await call<State>('GET', `bees/${rank}`, cookie)).body, leave = (village = 'v5') => call<State>('POST', `bees/${rank}/depart`, cookie, { village }); // 100 km: four hours
     /** Ten hours of rest, a full gauge, and the farthest halt in reach. */
     const onwards = async () => { clock.t += 10 * HOUR; return leave((await state()).stops.findLast(stop => stop.inReach)!.id); };
     return {
       cookie, state, leave, onwards,
       /** From halt to halt, to the end of the line. */
       async arrive() { for (let now = await state(); now.flight.phase !== 'arrived'; now = await state()) { if (now.flight.phase === 'flying') clock.t = now.forecast.landsAt; else await onwards(); } },
-      sister: () => call<State>('POST', 'sister', cookie),
-      presence: async (gestureAgo: unknown = 0) => (await call<{ glimmer: Glimmer | null }>('POST', 'presence', cookie, { gestureAgo })).body,
-      touch: (id: number | string) => call<Find>('POST', `finds/${id}`, cookie), wear: (items: unknown) => call('PUT', 'outfit', cookie, { items }),
+      sister: async () => { const { body: { sent } } = await call<{ sent: number }>('POST', 'bees', cookie, { town: 'lyon' }); assert.equal(sent, ++rank); },
+      presence: async (gestureAgo: unknown = 0) => (await call<{ glimmer: Glimmer | null }>('POST', `bees/${rank}/presence`, cookie, { gestureAgo })).body,
+      touch: (id: number | string) => call<Find>('POST', `bees/${rank}/finds/${id}`, cookie), wear: (items: unknown) => call('PUT', `bees/${rank}/outfit`, cookie, { items }),
       trunk: async () => (await call<Find[]>('GET', 'finds', cookie)).body.map(find => find.item),
       get: <T>(path: string) => call<T>('GET', path, cookie),
     };
@@ -65,7 +71,7 @@ async function flying(options = {}) {
   return { ...game, other, glimmer: (await game.presence()).glimmer! };
 }
 const energy = async (store: Awaited<ReturnType<typeof setup>>['store'], value?: number) => {
-  const { id, flight } = await store.bee(1);
+  const { id, flight } = (await store.bee(1))!;
   if (value !== undefined) await store.save(id, { flight: { ...flight, energy: value }, samples: [], events: [] });
   return flight.energy;
 };
@@ -94,7 +100,7 @@ test('signals at once from two windows: one draw, and the same object for all', 
   await leave(); clock.t += MINUTE;
   const glimmers = await Promise.all(Array.from({ length: 5 }, () => presence()));
   assert.equal(new Set(glimmers.map(({ glimmer }) => glimmer?.id)).size, 1);
-  assert.deepEqual([(await store.encounters(1)).length, (await store.bee(1)).draws.today], [1, 1]);
+  assert.deepEqual([(await store.encounters(1)).length, (await store.hive(1)).draws.today], [1, 1]);
 });
 test('a touch counts from when it was asked, however long the weather takes', async () => {
   const { clock, slow, leave, presence, touch } = await setup();
@@ -108,7 +114,7 @@ test('a touch counts from when it was asked, however long the weather takes', as
 test('no draw while she rests', async () => {
   const { presence, store, clock, leave } = await setup();
   assert.equal((await presence()).glimmer, null);
-  assert.deepEqual((await store.bee(1)).draws, FRESH); // nor is it spent
+  assert.deepEqual((await store.hive(1)).draws, FRESH); // nor is it spent
   await leave(); clock.t += MINUTE;
   assert.notEqual((await presence()).glimmer, null);
   clock.t = Date.parse('2026-06-21T22:00Z');
@@ -135,7 +141,7 @@ test('never the same object twice, then nothing left', { timeout: 60_000 }, asyn
 test('she cannot wear what the hive does not own', async () => {
   const { wear, state } = await setup();
   assert.equal((await wear(['acc-canotier'])).status, 403);
-  assert.deepEqual((await state()).outfit, []);
+  assert.deepEqual((await state()).outfit, ['pet-0']);
 });
 test('she wears what the hive owns, given or found, and her sister too', async () => {
   const { clock, touch, wear, state, arrive, sister, glimmer: { id, item, passesAt } } = await flying();
@@ -145,7 +151,8 @@ test('she wears what the hive owns, given or found, and her sister too', async (
   const worn = (await state()).outfit;
   assert.deepEqual(worn, [item, 'acc-bob']);
   await arrive();
-  assert.deepEqual([(await sister()).body.outfit, (await wear([])).status, (await state()).outfit], [worn, 204, []]);
+  await sister();
+  assert.deepEqual([(await state()).outfit, (await wear(worn)).status, (await state()).outfit], [['pet-0'], 204, worn]);
 });
 test('an outfit is checked at the door', async () => {
   const { wear, call, cookie, state } = await setup();
@@ -153,12 +160,12 @@ test('an outfit is checked at the door', async () => {
     const { status, body } = await wear(items);
     assert.deepEqual([status, body.error], [400, 'bad-outfit'], JSON.stringify(items));
   }
-  assert.equal((await call('PUT', 'outfit', cookie, Array(3000).fill(7))).status, 413);
-  assert.deepEqual((await state()).outfit, []);
+  assert.equal((await call('PUT', 'bees/1/outfit', cookie, Array(3000).fill(7))).status, 413);
+  assert.deepEqual((await state()).outfit, ['pet-0']);
 });
 test('a signal is checked too', async () => {
   const { call, cookie } = await flying();
-  for (const gestureAgo of [undefined, null, '0', -1, [0]]) assert.deepEqual((await call('POST', 'presence', cookie, { gestureAgo })), { status: 400, body: { error: 'bad-presence' }, cookie: '' });
+  for (const gestureAgo of [undefined, null, '0', -1, [0]]) assert.deepEqual((await call('POST', 'bees/1/presence', cookie, { gestureAgo })), { status: 400, body: { error: 'bad-presence' }, cookie: '' });
 });
 test('the same object waits from one signal to the next, and nothing once it is found or behind her', async () => {
   const { clock, touch, presence, glimmer } = await flying();
@@ -191,7 +198,7 @@ test('each hive has its own finds and its own outfit, and no route gives or chan
 test('none of these routes opens without the cookie of a hive, not even to the maintainer, whose panel stays closed to players', async () => {
   const { call, cookie } = await flying(), { cookie: session } = await call('POST', 'admin/session', '', { key: KEY });
   assert.match(session, /^admin=/);
-  for (const [method, path, body] of [['POST', 'presence', { gestureAgo: 0 }], ['POST', 'finds/1'], ['GET', 'finds'], ['PUT', 'outfit', { items: [] }]] as const) {
+  for (const [method, path, body] of [['POST', 'bees/1/presence', { gestureAgo: 0 }], ['POST', 'bees/1/finds/1'], ['GET', 'finds'], ['PUT', 'bees/1/outfit', { items: [] }]] as const) {
     for (const who of ['', session, 'hive=1234567890123456']) assert.deepEqual([(await call(method, path, who, body)).status], [401], `${path} ${who}`);
   }
   assert.deepEqual([(await call('GET', 'admin/report', cookie)).status, (await call('GET', 'admin/report', session)).status], [401, 200]);
@@ -201,7 +208,7 @@ test('no answer and no line of the log carries a number, its hash or an address'
   const { clock, get, call, cookie, glimmer: { id, passesAt } } = await flying(), { secret } = (await get<{ secret: string }>('secret')).body;
   clock.set(passesAt);
   const answers = [];
-  for (const [method, path, body] of [['POST', 'presence', { gestureAgo: 0 }], ['POST', `finds/${id}`], ['POST', `finds/${id}`], ['GET', 'finds'], ['PUT', 'outfit', { items: ['acc-bob'] }], ['PUT', 'outfit', { items: ['nope'] }], ['GET', 'state']] as const) answers.push(JSON.stringify(await call(method, path, cookie, body)));
+  for (const [method, path, body] of [['POST', 'bees/1/presence', { gestureAgo: 0 }], ['POST', `bees/1/finds/${id}`], ['POST', `bees/1/finds/${id}`], ['GET', 'finds'], ['PUT', 'bees/1/outfit', { items: ['acc-bob'] }], ['PUT', 'bees/1/outfit', { items: ['nope'] }], ['GET', 'bees/1'], ['GET', 'player'], ['GET', 'state']] as const) answers.push(JSON.stringify(await call(method, path, cookie, body)));
   logs.forEach(log => log.mock.restore());
   assert.doesNotMatch([...answers, ...lines].join('\n'), new RegExp(`${secret}|[\\da-f]{64}|127\\.0\\.0\\.1|"hive"`));
 });
@@ -226,37 +233,39 @@ test('what she found is on the sheet of the stage and in the logbook, and takes 
   clock.set(glimmer.passesAt);
   const { body: find } = await touch(glimmer.id);
   clock.set(Date.parse('2026-06-21T22:00Z'));
-  const { body: sheet } = await get<StageSheet>('stages/1'), slot = sheet.moments.find(m => m.slot === 'find');
+  const { body: sheet } = await get<StageSheet>('bees/1/stages/1'), slot = sheet.moments.find(m => m.slot === 'find');
   assert.deepEqual([sheet.finds, slot?.t, slot?.s], [[find], find.t, find.s]);
   assert.ok(!('item' in slot!));
   const { item, place, ...sample } = find;
-  assert.deepEqual((await get<LogLine[]>('log')).body.filter(x => x.kind === 'find'), [{ kind: 'find', t: find.t, stage: 1, name: item, sample }]);
+  assert.deepEqual((await get<LogLine[]>('bees/1/log')).body.filter(x => x.kind === 'find'), [{ kind: 'find', t: find.t, stage: 1, name: item, sample }]);
   assert.equal(place, 'Lyon');
   await arrive(); await sister(); await leave(); clock.t += 5 * HOUR;
-  assert.deepEqual((await get<StageSheet>('stages/1')).body.finds, []); // her sister found nothing
+  assert.deepEqual((await get<StageSheet>('bees/2/stages/1')).body.finds, []); // her sister found nothing
 });
 test('a draw that gives nothing leaves nothing in the database', async () => {
-  const { clock, chance, presence, store, glimmer } = await flying();
-  chance.is = 0.5; clock.t = glimmer.passesAt + 31 * MINUTE; // an ambush was drawn from 0 to a third, an object up to two thirds
+  const { clock, chance, leave, presence, store } = await flying();
+  clock.t = MORNING + DAY; await leave('v7'); clock.t += MINUTE; // the object of the day is to be had again: only the draw says no
+  chance.is = 0.5;
   assert.deepEqual(await presence(), { glimmer: null });
-  assert.deepEqual([(await store.bee(1)).draws.empty, (await store.encounters(1)).map(e => e.kind)], [1, ['object']]);
+  const { empty, today, lastDraw } = (await store.hive(1)).draws;
+  assert.deepEqual([empty, today, lastDraw, (await store.encounters(1)).map(e => e.kind)], [1, 0, clock.t, ['object']]);
 });
 test('an ambush drawn before the villages waits for nobody', async () => {
   const { clock, leave, presence, state, store } = await setup();
   await leave(); clock.t += MINUTE;
-  await store.saveDraws(1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'ambush', item: null, spot: null });
+  await store.saveDraws(1, 1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'ambush', item: null, spot: null });
   assert.deepEqual(await presence(), { glimmer: null });
   assert.deepEqual([(await state()).flight.phase, (await store.encounters(1)).map(e => e.kind)], ['flying', ['ambush']]);
 });
 test('with no spot ahead nothing appears, and the first object is not lost', async () => {
   const { store, glimmer } = await flying({ on: [] });
-  const { lastDraw, today, empty } = (await store.bee(1)).draws;
+  const { lastDraw, today, empty } = (await store.hive(1)).draws;
   assert.deepEqual([glimmer, lastDraw, today, empty, await store.encounters(1)], [null, null, 0, 1, []]);
 });
 test('what waited on a stage that is over waits no more, even further on her way', async () => {
   const { clock, chance, leave, state, presence, touch, store } = await setup({ t: Date.parse('2026-06-21T14:00Z') });
   await leave('v4'); clock.t += MINUTE;
-  await store.saveDraws(1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'object', item: PILOTS[0], spot: 'tree-400' }); // further than she was sent
+  await store.saveDraws(1, 1, { ...FRESH, lastDraw: clock.t, lastSeen: clock.t }, { t: clock.t, kind: 'object', item: PILOTS[0], spot: 'tree-400' }); // further than she was sent
   const { id } = (await presence()).glimmer!;
   clock.t = Date.parse('2026-06-22T06:00Z'); await leave('v9'); clock.t += MINUTE; chance.is = 0.9;
   const { phase, stage, s } = (await state()).flight;
@@ -272,13 +281,14 @@ test('nothing appears that would still be in reach when her flight ends', async 
   assert.deepEqual([(await last(30))?.spot.id, await last(10)], ['tree-0', null]);
 });
 test('the object of the day is for the hive: a sister does not start again', async () => {
-  const { clock, touch, arrive, sister, store, glimmer } = await flying();
+  const { clock, touch, sister, leave, presence, store, glimmer } = await flying();
   clock.set(glimmer.passesAt); await touch(glimmer.id);
-  await arrive();
-  const { day, today } = (await store.bee(1)).draws;
-  await sister();
-  assert.deepEqual((await store.bee(1)).draws, { ...FRESH, day, today });
-  assert.equal(today, 1);
+  const { id, flight } = (await store.bee(1))!;
+  await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, t: clock.t, destination: null }, samples: [], events: [] }); // the same day
+  await sister(); await leave(); clock.t += 31 * MINUTE;
+  assert.deepEqual(await presence(), { glimmer: null });
+  const { today, empty, lastDraw } = (await store.hive(1)).draws;
+  assert.deepEqual([today, empty, lastDraw], [1, 1, clock.t]); // a draw was due, and there is no second object
 });
 test('an object found by one bee stays with the hive when her sister leaves', async () => {
   const { clock, touch, arrive, sister, trunk, glimmer } = await flying();
