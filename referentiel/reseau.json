@@ -82,7 +82,7 @@
   {"from":"Cavaillon","to":"Manosque","km":62.7,"state":"online"},
   {"from":"Manosque","to":"Valensole","km":17.2,"state":"online"}]},
  {"number":2,"name":"La Saône","legs":[
-  {"from":"Paris","to":"Sens","km":156.5,"state":"built"},
+  {"from":"Paris","to":"Sens","km":156.5,"state":"reviewed"},
   {"from":"Sens","to":"Auxerre","km":52.1,"state":"todo"},
   {"from":"Auxerre","to":"Chalon-sur-Saône","km":156.1,"state":"todo"},
   {"from":"Chalon-sur-Saône","to":"Mâcon","km":55.8,"state":"todo"},
