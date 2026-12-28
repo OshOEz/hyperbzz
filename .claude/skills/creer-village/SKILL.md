@@ -10,6 +10,37 @@ Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/vill
 
 Exemple complet : `docs/villages/06-valensole.md`. Règles du dépôt : `AGENTS.md`.
 
+## Le suivi : en premier, puis après chaque étape
+
+L'artefact « Suivi des villages 3D » montre à OshOEz où en est chaque village, et c'est là qu'il numérote ceux à construire. Il est privé : retrouve-le par son titre avec
+`list_artifacts` (serveur `claude-artifacts`). Sa source est `referentiel/villages-3d.json`, que l'onglet « Les villages » de la page admin lit aussi.
+
+**En premier :**
+
+1. Ouvre l'artefact pour OshOEz : `open "<url>"`.
+2. Lis l'ordre : `db_get`, chemin `suivi/ordre`, champ `order`. Le premier identifiant est le premier à construire.
+3. Prends le premier de cet ordre qui n'est ni fini (`done` à 9) ni bloqué (`waits`). Un village qu'OshOEz nomme dans son message passe avant.
+
+**Après chaque étape**, avant de commencer la suivante :
+
+1. Dans `villages-3d.json`, sur la ligne du village : `done` = nombre d'étapes finies ; `doing: true` tant qu'une étape est en cours ; `waits: "…"` si OshOEz doit trancher, retiré dès que
+   c'est réglé ; `fixed: "site"` et le point exact du lieu, une fois l'étape 2 finie.
+2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Les autres fichiers restent.
+3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; les mêmes vont dans
+   `moteur/public/villages/` pour la page admin.
+4. Commite le JSON avec l'étape. La page elle-même est `suivi/index.html`, dans ce dossier.
+
+### Enchaîner sans s'arrêter
+
+**Tant qu'un village numéroté n'est ni fini ni bloqué, continue.** OshOEz numérote la liste pour que le travail avance sans lui, la nuit comprise. Relis l'ordre à la fin de chaque
+village : il a pu changer.
+
+- Un numéro vaut accord pour construire ce village, crédits Meshy compris : 30 par pièce, et les pièces coupées à refaire. Vérifie le solde avant chaque village.
+- Un numéro ne vaut accord ni pour pousser, ni pour ouvrir une PR, ni pour rouvrir une décision écrite.
+- Une question ne t'arrête pas : écris-la dans `waits`, finis les étapes qui n'en dépendent pas, puis passe au numéro suivant.
+- À l'étape 9 sans OshOEz : prépare la comparaison, laisse `done` à 8 avec `waits: "Regarder la photo et le jeu côte à côte"`, et passe au suivant.
+- Tu t'arrêtes quand tous les villages numérotés sont finis ou bloqués. Ton dernier message dit alors, par village : fini, ou bloqué par quelle question.
+
 ## Avant le deuxième village
 
 Le moteur sait poser **un village d'arrivée, au sol, par ligne**. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
@@ -23,7 +54,7 @@ Le moteur sait poser **un village d'arrivée, au sol, par ligne**. Pour aller pl
 
 ## Les étapes
 
-Une tâche suivie par étape. Les étapes 5, 7 et 8 vont à des sous-agents ; l'étape 6 va toujours à un agent neuf.
+Une tâche suivie par étape, et le suivi mis à jour après chacune. Les étapes 5, 7 et 8 vont à des sous-agents ; l'étape 6 va toujours à un agent neuf.
 
 | # | Étape | Fini quand |
 |---|---|---|
@@ -34,11 +65,12 @@ Une tâche suivie par étape. Les étapes 5, 7 et 8 vont à des sous-agents ; l'
 | 5 | **Poser la nuit** | Chaque lumière de la photo de nuit a sa lampe ou sa ligne dans la fiche |
 | 6 | **Comparer** : un agent neuf reçoit [comparateur.md](comparateur.md) | La fiche liste ce qui manque, avec l'effet et le sort de chaque ligne |
 | 7 | **Habiller** : les lignes « code » et « réutiliser », les plus visibles d'abord | Ces lignes sont « fait », budget tenu |
-| 8 | **Recomparer**, puis corriger | Aucune ligne d'effet fort n'est « à faire ». Trois tours au plus, puis OshOEz tranche |
+| 8 | **Recomparer**, puis corriger | Aucune ligne d'effet fort n'est « à faire ». Trois tours au plus, puis OshOEz tranche (`waits`) |
 | 9 | **Contrôler et montrer** | Les contrôles passent ; OshOEz a vu photo et jeu côte à côte |
 
 ### 1. Inventorier la photo
 
+Les archives des vingt villages (pièces, images d'ambiance, fiche PDF) sont dans `explorations/e6-atelier/bruts/villages/<NN-nom>/`, ignoré par git ; absentes, demande-les à OshOEz.
 Ouvre les deux images d'ambiance en pleine taille, une par une. Balaie par zones : premier plan, cour, pied des murs, entre les bâtiments, pourtour, arrière-plan. Puis la
 nuit : chaque point de lumière. Une ligne par élément, même s'il paraît impossible à faire.
 
@@ -51,7 +83,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 ### 3. Faire les bâtiments
 
 1. Regarde si une pièce est coupée au bord de l'image : elle est à refaire avant la 3D.
-2. Compte les crédits et demande l'accord d'OshOEz : 30 par pièce, géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
+2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
