@@ -12,8 +12,8 @@ traceur, section 1).
   places, ni les quais, ni les noms de rues : ceux-là viennent des mêmes réponses de l'IGN, relues sans son filtre.
 - **Un pont ou un quai** : le milieu de sa ligne, ou le centre de sa surface.
 - **Une place** : le point le plus loin de tout bâtiment, à l'intérieur de la surface donnée par l'IGN.
-- **Deux exceptions**, décalées à dessein. Le Havre : au bord de l'esplanade, à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie. Narbonne : à 13 m de l'axe
-  de la rue, vers le milieu de la place.
+- **Deux exceptions**, décalées à dessein. Le Havre : au bord de l'esplanade, à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie.
+  Narbonne : à 13 m de l'axe de la rue, vers le milieu de la place.
 - « Objet » : distance entre le point et l'objet de l'IGN. « Bâti » : distance au bâtiment de l'IGN le plus proche.
 
 ## Premier lot
@@ -28,8 +28,7 @@ traceur, section 1).
 | `dieppe` | le pont Colbert, entre l'avant-port et l'arrière-port | 1.08533, 49.92727 | `CONSLINE0000000064452565` (`construction_lineaire`) | 0 m | 18 m | Dieppe | le port, et la vallée de l'Arques qui remonte vers Rouen |
 | `gap` | la place Saint-Arnoux, devant la cathédrale | 6.07731, 44.55804 | `TRONROUT0000000075774593` (`troncon_de_route`) | 0 m | 14 m | Gap | le monument du centre ancien, vers la vallée de la Luye |
 | `grenoble` | le pont Saint-Laurent, sur l'Isère, au pied de la Bastille | 5.72914, 45.19439 | `CONSLINE0000000007529233` (`construction_lineaire`) | 0 m | 51 m | Grenoble | on arrive d'Annecy par l'Isère ; le Drac et le Buëch partent au sud |
-| `le-havre` | l'esplanade du musée d'Art moderne André-Malraux, face à l'entrée du port | 0.10164, 49.48521 | `SURFACTI0000000082437535
-SURFACTI0000002333257158` (`zone_d_activite_ou_d_interet`) | 5 m | 23 m | Le Havre | la mer et le port, là où commence l'estuaire de la Seine |
+| `le-havre` | l'esplanade du musée d'Art moderne André-Malraux, face à l'entrée du port | 0.10164, 49.48521 | `SURFACTI0000002333257158` (`zone_d_activite_ou_d_interet`) | 5 m | 23 m | Le Havre | la mer et le port, là où commence l'estuaire de la Seine |
 | `lille` | la place du Général-de-Gaulle, la Grand'Place | 3.06323, 50.63719 | `SURFACTI0000000056485665` (`zone_d_activite_ou_d_interet`) | 0 m | 32 m | Lille | le cœur de la ville, large et dégagé |
 | `manosque` | le point « Manosque » de la ligne lyon-valensole | 5.78232, 43.83374 | `trace.json` de `lyon-valensole` | 0 m | 0 m, sur la mairie (195 m², 14,9 m de haut) | Manosque | recopié tel quel |
 | `marseille` | le quai des Belges, au fond du Vieux-Port | 5.37443, 43.29531 | `TRONROUT0000000319930658` (`troncon_de_route`) | 0 m | 19 m | Marseille | le port, d'où l'on part vers la mer ou vers Aix |
