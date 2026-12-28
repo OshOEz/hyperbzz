@@ -75,3 +75,76 @@ Aucun.
 - Dix lieux sur 63 ont été repris par leur clé ; les autres, par la seule sortie de `make.py trace`.
 
 **À corriger.**
+
+---
+
+# Seconde relecture
+
+**Approuvée.** Le défaut important est corrigé, mesure à l'appui. Aucun critique, aucun important, cinq mineurs, dont aucun ne demande de redessiner la route.
+
+Relue le 2026-12-28, sur le diff `origin/dev...HEAD`, au commit `b6cc716d`. N'est revu que ce qui a bougé : le passage de Chambéry, ce qui en découle, et les documents.
+
+## Le défaut important : corrigé
+
+**Km 69,1 à 70,2, Chambéry : l'abeille ne traverse plus aucun toit.** Recalculé par un programme à part, avec `shapeOf` du moteur, à chaque mètre de la route et sur 20 m de
+large, bâtiments des carreaux voisins compris. Le même programme retrouve bien le défaut sur l'ancienne ligne :
+
+| Où | Ancienne ligne | Ligne actuelle |
+|---|---|---|
+| Km 69,3 à 69,5, le château des ducs | 5,9 m **dans** le toit | 9,1 m au-dessus, au moins |
+| Km 69,8 à 70, le grand bâtiment avant Cognin | 9,9 m **dans** le toit | 16,7 m au-dessus, au moins |
+| Km 70,5 | 3,0 m au-dessus | 3,0 m au-dessus |
+| Km 70,7 | 3,3 m au-dessus | 3,7 m au-dessus |
+
+Sur toute la route, les seules marges sous 6 m sont au km 0,1 (4,0 m), au km 70,5 et au km 70,7 : les valeurs du rapport. Les dix images prises entre les km 69,1 et 70,7
+sur la ligne corrigée ont été regardées : ni mur dans la caméra, ni trou, ni marche.
+
+## Ce qui a été vérifié
+
+| Point | Résultat |
+|---|---|
+| `make.py trace` | Relancé, code 0, aucun reproche : 129,2 km, 1,53 fois le vol d'oiseau, 1 900 m tout droit au plus, 81 % sur un fil, 6,1 km de ville, 67 lieux en 55 endroits, 7,4 km sans lieu au plus. Ce sont les nombres du rapport |
+| Le passage refait | Aucun carreau ne manque. Pente de 15 m pour 100 m au plus, sur toute la route. À Chambéry, 13 m de montée au plus pour 100 m (km 69,1 à 69,2), sans marche. Le virage de l'étape passe de 59° à 53° |
+| Les lieux de Chambéry | Aucun perdu : château à 73 m, cathédrale à 89 m, église de Maché à 130 m, Pont Vieux à 48 m. Les quatre lieux de Grenoble et de La Tronche sont ajoutés et acceptés par le contrôle, à 95, 170, 292 et 292 m |
+| Le budget | Km 69 à 73 recomptés au pas de 100 m : 394 497 triangles au km 72,5 sur téléphone couché, 392 370 sur ordinateur, comme dans le rapport ; 121 appels au plus ; aucune vue au-dessus |
+| Les nœuds | `raccords.py` : à Grenoble, arrivée au cap 226°, départ de `grenoble-sisteron` au cap 253°, soit **27°**, sous les 30° voulus. Le rapport le dit. Aucun défaut |
+| Les nombres du rapport | `bilan.py` : 412 carreaux et 53 carrés lointains nouveaux, 40,3 Mo, 0,31 Mo par km. 450 emplacements (331, 73 et 46), 2 980 m sans emplacement à partir du km 112,7, vol de 218 à 1 350 m, 2 790 m de montée : tous justes |
+| Les images | `km-069.jpg`, `km-072.jpg`, `km-087.jpg`, `km-106.jpg` et `km-125.jpg` sont prises sur la ligne actuelle ; `km-005.jpg` et `km-058.jpg` datent d'avant, sur une partie qui n'a pas bougé. La carte et l'image de contrôle montrent la ligne actuelle. Ce que le rapport en dit est vrai |
+| Le diff | 484 fichiers, tous ajoutés, tous permis par la section 7 : 412 carreaux, 53 carrés lointains, 8 fichiers de la ligne, 11 de `docs/reseau/annecy-grenoble/` (1,4 Mo). Aucun chemin personnel, aucun nom de machine |
+| `check.mjs` | Relancé après la reprise de `dev` : vert |
+
+## Critiques
+
+Aucun.
+
+## Importants
+
+Aucun.
+
+## Mineurs
+
+1. **Km 116,0, juste après le col de Porte : l'abeille traverse la cime d'un ou deux sapins dessinés, sur 16 m.** Leur pointe monte jusqu'à 3,2 m au-dessus du vol ; l'un est
+   à 3,2 m de l'axe, avec 6,2 m de rayon à cette hauteur. Au km 85,4, elle en frôle un autre, sur 1 m. La route n'a pas bougé là, et la première relecture n'avait compté que
+   les arbres isolés. La cause est dans le moteur : il replante les arbres d'un bois à des places tirées au sort, jusqu'à 15 % plus hauts que la hauteur médiane. Le même calcul
+   en trouve sur des lignes de `dev` : 27 m en trois endroits sur `paris-sens` (km 85), 26 m d'un coup sur `lyon-valensole` (km 54,3). À corriger dans le moteur, pour tout
+   le réseau, en écartant les arbres du vol. Le rapport ne le dit pas : à reporter.
+2. **Km 69,2 à 69,5, le château se voit peu** : il est à droite, et la caméra regarde à gauche. Le rapport le dit, avec sa raison. Choix acceptable : le passage par le nord laisse
+   moins de marge au grand bâtiment.
+3. **Les hauteurs maximales sont lues tous les 100 m** : au pas de 5 m, on trouve 186 m au km 87,4 (181 dans le rapport), 187 m au km 107,8 (177) et 217 m au km 125,7 (213).
+   L'écart ne change rien au jugement.
+4. **Quatre virages de plus de 45° en 100 m** : 56° au km 17,4, 53° au km 69,0, 50° au km 105,9, 46° au km 0,4. Le rapport les dit maintenant, avec les bonnes valeurs. À regarder
+   en vol.
+5. **Aucune gare n'est posée, et le rapport n'en parle pas.** `outils/villages.mjs` est dans l'arbre depuis la reprise de `dev` : selon `CHEF.md`, une route qui n'est pas encore en
+   PR pose ses gares, et la PR porte une ligne `Gares : posées` ou `Gares : à venir`. C'est l'étape suivante, pas un défaut du tracé ; au chef de la lancer ou de l'écrire.
+
+Les autres mineurs de la première relecture sont corrigés (feuille de route, lieux ajoutés, virages dits) ou gardés avec une raison, dans un tableau du rapport.
+
+## Ce qui n'est pas vérifié
+
+- La route n'a pas été volée en continu, ni sur un téléphone.
+- Le budget hors des km 69 à 73, dont les 133 appels du km 103,6 : lus dans le journal du traceur, pas recomptés.
+- Les captures ont été regardées, pas refaites.
+- Le calcul des toits et des cimes vaut pour l'abeille, pas pour la caméra derrière elle.
+- Les 304 539 arbres et les 4 577 dans l'eau, et les toits de `chartres-paris`, n'ont pas été recomptés.
+
+**Approuvée.**
