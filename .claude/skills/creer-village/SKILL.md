@@ -23,8 +23,8 @@ L'artefact « Suivi des villages 3D » montre à OshOEz où en est chaque villag
 
 **Après chaque étape**, avant de commencer la suivante :
 
-1. Dans `villages-3d.json`, sur la ligne du village : `done` = nombre d'étapes finies ; `doing: true` tant qu'une étape est en cours ; `waits: "…"` si OshOEz doit trancher, retiré dès que
-   c'est réglé ; `fixed: "site"` et le point exact du lieu, une fois l'étape 2 finie.
+1. Dans `villages-3d.json`, sur la ligne du village : `done` = dernière étape finie sans trou (une étape faite en avance s'écrit dans `note`) ; `doing: true` tant qu'une étape est en cours ; `waits: "…"` quand il ne reste que des étapes
+   qui attendent une décision d'OshOEz, retiré dès qu'elle est prise ; à la fin de l'étape 2, `fixed: "site"` et le point exact du lieu (une halte garde `fixed: "halt"`).
 2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Les autres fichiers restent.
 3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; les mêmes vont dans
    `moteur/public/villages/` pour la page admin.
@@ -37,13 +37,16 @@ village : il a pu changer.
 
 - Un numéro vaut accord pour construire ce village, crédits Meshy compris : 30 par pièce, et les pièces coupées à refaire. Vérifie le solde avant chaque village.
 - Un numéro ne vaut accord ni pour pousser, ni pour ouvrir une PR, ni pour rouvrir une décision écrite.
-- Une question ne t'arrête pas : écris-la dans `waits`, finis les étapes qui n'en dépendent pas, puis passe au numéro suivant.
+- Une question ne t'arrête pas : finis les étapes qui n'en dépendent pas, écris la question dans `waits`, puis passe au numéro suivant.
+- Plusieurs villes possibles, ou route pas encore construite : c'est une question pour OshOEz. Fais les étapes 1 et 3, ne choisis pas la ville et ne construis pas la route.
+- Solde trop bas pour toutes les pièces du village : fais l'étape 1, puis `waits: "Recharger les crédits Meshy"`.
 - À l'étape 9 sans OshOEz : prépare la comparaison, laisse `done` à 8 avec `waits: "Regarder la photo et le jeu côte à côte"`, et passe au suivant.
 - Tu t'arrêtes quand tous les villages numérotés sont finis ou bloqués. Ton dernier message dit alors, par village : fini, ou bloqué par quelle question.
 
 ## Avant le deuxième village
 
 Le moteur sait poser **un village d'arrivée, au sol, par ligne**. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
+Ce tableau bloque l'étape 4 et les suivantes, jamais les étapes 1 à 3.
 
 | Si le village est… | Il faut d'abord |
 |---|---|
@@ -82,7 +85,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 ### 3. Faire les bâtiments
 
-1. Regarde si une pièce est coupée au bord de l'image : elle est à refaire avant la 3D.
+1. Regarde si une pièce est coupée au bord de l'image : elle est à refaire avant la 3D, avec `image_to_image` de Meshy et la photo d'ambiance en référence ; lis le prix dans `get_balance`.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
