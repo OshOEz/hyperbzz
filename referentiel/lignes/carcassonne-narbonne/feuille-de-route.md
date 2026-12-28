@@ -1,0 +1,79 @@
+# Carcassonne → Narbonne
+
+**L'idée** : aller d'une abbaye à l'autre par la montagne. On quitte la Cité par l'Aude, on contourne l'Alaric, et de ruisseau en rivière on traverse
+les Corbières par Lagrasse et Fontfroide, en franchissant entre les deux un col que l'IGN nomme le Pas de l'Abeille.
+
+80,6 km, soit 1,54 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne. C'est la route
+sèche et montagneuse du Languedoc : la plaine, l'Aude jusqu'au bout et le canal du Midi ont été écartés, parce que les routes voisines ont déjà le canal et les étangs.
+
+- **Départ** : le pont Vieux de Carcassonne, sur l'Aude, au pied de la Cité. On monte aussitôt vers les remparts, puis on revient à l'eau.
+- **Arrivée** : la place de l'Hôtel-de-Ville de Narbonne, devant le palais des Archevêques. On y vient par la Robine, prise au pont Voltaire et
+  quittée juste avant le pont des Marchands.
+
+## Les tronçons
+
+| De | À | Le fil suivi |
+|---|---|---|
+| 0 | 1,9 | La Cité : la montée depuis le pont Vieux, la basilique, le flanc est des remparts et la tour du Trésau, puis le retour à l'eau au pont de l'Avenir |
+| 1,9 | 13 | **L'Aude**, vers l'aval : la chaussée Saint-Jean, le coteau de Montredon, les gravières, Berriac, Trèbes et son vieux pont. Du km 6,2 au km 8,2, la boucle de Villedubert est coupée |
+| 13 | 17,3 | Fontiès-d'Aude et son château, les vignes, le pied de l'Alaric. L'autoroute A61 est coupée en travers vers le km 14,6 |
+| 17,3 | 26,4 | **Le ruisseau de la Bretonne**, vers l'amont : le défilé à la pointe ouest de l'Alaric, Monze, la tour de Carbonnac, puis le val de Dagne, sous le flanc sud de la montagne, jusqu'à Pradelles-en-Val |
+| 26,4 | 29,1 | Une croupe de 290 m, entre deux bassins |
+| 29,1 | 33,8 | **Le ruisseau de Domneuve**, vers l'aval : un vallon qui descend vers Villemagne |
+| 33,8 | 37,9 | **Le Sou**, vers l'aval : une vallée boisée, le pont du Diable, le pont du Miel. Ses boucles serrées sont coupées, toujours à moins de 400 m de l'eau |
+| 37,9 | 39,6 | Une crête à 245 m, puis **Lagrasse** en contrebas : l'abbaye, l'Orbieu, le pont Vieux |
+| 39,6 | 43,8 | La crête d'en face, jusqu'au **Pas de l'Abeille** (environ 255 m), puis la descente vers l'Orbieu |
+| 43,8 | 51,2 | **L'Orbieu**, vers l'aval : la rivière entre les vignes, Fabrezan, Ferrals |
+| 51,2 | 63,2 | Les collines de Boutenac : Ferrals, la bosse boisée de la Pinède, le château de Boutenac, Gasparets (**le ruisseau de la Jasse** tout près, sur 2,1 km), Gaussan. Le plus long passage loin d'une vraie rivière, avec un lieu tous les 2 à 6 km |
+| 63,2 | 66,6 | **Le ruisseau de Fontfroide**, vers l'amont : des vignes au vallon fermé où se cache l'abbaye |
+| 66,6 | 71,8 | Le massif de Fontfroide, la garrigue, le col d'Aussières. L'A61 est recoupée vers le km 71 |
+| 71,8 | 78,7 | **Le ruisseau du Veyret**, vers l'aval : un couloir entre des collines sèches, puis la plaine et les abords de Narbonne |
+| 78,7 | 80,6 | Narbonne : le pont de Carcassonne, Saint-Paul, la Robine au pont Voltaire, le palais des Archevêques et la cathédrale |
+
+Le contrôle compte comme suivis 69 % de la route, villes à part. Le plus long tout droit fait 1,6 km. La Robine, longée 300 m en pleine ville,
+n'est pas déclarée. Deux traversées de ville sont déclarées, 4,2 km en tout : Carcassonne (km 0 à 3) et Narbonne (km 79,4 à 80,6).
+
+Les pentes les plus raides, à regarder sur l'image de contrôle : la rive du Sou (km 35,3), les deux crêtes de part et d'autre de Lagrasse (km 38
+à 42,4), la sortie de Fontfroide (km 67,4) et la descente vers le Veyret (km 71,6).
+
+## Les lieux remarquables
+
+La distance est celle du milieu du lieu à la ligne, vu du dessus. Ce qu'on voit est lu sur la carte de l'IGN, pas sur une photo aérienne. L'IGN laisse
+sans nom les églises de Berriac, de Monze, de Pradelles-en-Val et de Ferrals : elles portent ici celui de leur village.
+
+| Km | Lieu | Distance | Ce qu'on voit |
+|---|---|---|---|
+| 0 | Pont Vieux de Carcassonne | 23 m | Le pont sur l'Aude, la Cité au-dessus |
+| 0,6 | Basilique Saint-Nazaire | 43 m | La basilique, à l'intérieur des remparts |
+| 0,9 | Tour du Trésau | 24 m | Les tours du flanc est de la Cité |
+| 1,9 | Pont de l'Avenir | 42 m | Le retour sur l'Aude |
+| 3 | Chaussée Saint-Jean | 18 m | Le seuil au travers de la rivière, à la sortie de la ville |
+| 4,7 | Église Saint-Martin de Montredon | 179 m | L'église sur le coteau, au-dessus de l'eau |
+| 8,8 | Église de Berriac | 156 m | Le village au bord de l'Aude |
+| 12 | Église Saint-Étienne de Trèbes | 121 m | Le bourg entre la rivière et le canal du Midi |
+| 12,1 | Vieux Pont de Trèbes | 4 m | Le pont, pris par-dessus |
+| 15 | Château de Fontiès-d'Aude | 26 m | Le château dans son village, la montagne d'Alaric devant |
+| 19,1 | Col de Bouc | 276 m | Le col dans la crête qui ferme le défilé à l'ouest |
+| 20,7 | Église de Monze | 63 m | Le village à la sortie du défilé |
+| 22,6 | Tour de Carbonnac | 108 m | La tour, au pied du flanc sud de l'Alaric |
+| 25,7 | Église de Pradelles-en-Val | 254 m | Le village du val de Dagne |
+| 34,3 | Pont du Diable | 9 m | Le pont sur le Sou, à l'entrée de la vallée boisée |
+| 35,6 | Notre-Dame du Carla | 237 m | La chapelle sur le versant |
+| 37,7 | Pont du Miel | 58 m | Le pont dans une boucle du Sou |
+| 39,2 | Abbaye de Lagrasse | 56 m | L'abbaye au bord de l'Orbieu, découverte depuis la crête |
+| 39,4 | Pont Vieux de Lagrasse | 23 m | Le pont entre l'abbaye et le bourg |
+| 42,1 | Pas de l'Abeille | 14 m | Le col, puis la vallée de l'Orbieu qui s'ouvre en bas |
+| 48,5 | Église Saint-Vincent de Fabrezan | 147 m | Le village au-dessus de la rivière |
+| 51,5 | Église de Ferrals | 7 m | Le village, où l'on quitte l'Orbieu |
+| 57,1 | Château de Boutenac | 15 m | Le château dans les vignes |
+| 59,2 | Église de Gasparets | 15 m | Le hameau au milieu des vignes |
+| 61,3 | Monastère de Gaussan | 29 m | Le monastère, seul dans la plaine |
+| 66,8 | Abbaye de Fontfroide | 67 m | L'abbaye au fond de son vallon |
+| 70,7 | Col d'Aussières | 81 m | Le passage entre les collines, contre l'autoroute |
+| 75,6 | Pont des Charrettes | 114 m | Le pont sur le Veyret, avant la plaine |
+| 79,4 | Pont de Carcassonne | 21 m | Le pont au-dessus des voies ferrées, l'entrée de Narbonne |
+| 80 | Église Saint-Paul de Narbonne | 52 m | L'église, au sud de la Robine |
+| 80,3 | Pont Voltaire | 13 m | On prend la Robine vers l'aval |
+| 80,6 | Palais des Archevêques | 63 m | Le palais, sur la place de l'arrivée |
+| 80,6 | Pont des Marchands | 33 m | Le pont bâti de maisons, sur la Robine |
+| 80,6 | Cathédrale Saint-Just | 133 m | La cathédrale, derrière le palais |
