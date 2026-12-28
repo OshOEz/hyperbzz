@@ -77,7 +77,9 @@
 {"name": "Coteau Rond", "layer": "detail_orographique", "key": "PAIOROGR0000000037842198"},
 {"name": "Colline Sainte-Anne", "layer": "detail_orographique", "key": "PAIOROGR0000000037842197"},
 {"name": "Chapelle Sainte-Anne de Vedène", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037843371"},
-{"name": "Église Saint-Thomas de Vedène", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037843372"}
+{"name": "Église Saint-Thomas de Vedène", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037843372"},
+{"name": "Colline de Sève", "layer": "detail_orographique", "key": "PAIOROGR0000000037842150"},
+{"name": "Tour des Templiers, à Entraigues", "layer": "zone_d_habitation", "key": "PAIHABIT0000002011796311"}
 ],
 "towns": [
 ["Cathédrale Saint-Pierre de Montpellier", "Église Saint-Jean-Baptiste de Castelnau-le-Lez"],
