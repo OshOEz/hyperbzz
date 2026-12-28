@@ -53,7 +53,7 @@ function writeLinks(parent: HTMLElement, text: string): void {
 export function createCredits(texts: Texts): () => void {
   const { body, open } = createSheet(texts), add = (tag: 'h2' | 'h3' | 'p') => body.appendChild(document.createElement(tag));
   add('h2').textContent = t(texts, 'buttons.credits');
-  for (const part of ['weather', 'land', 'models', 'fonts', 'code']) {
+  for (const part of ['weather', 'land', 'models', 'music', 'fonts', 'code']) {
     add('h3').textContent = t(texts, `credits.${part}`);
     writeLinks(add('p'), t(texts, `credits.${part}Text`));
   }

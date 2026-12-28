@@ -1,0 +1,24 @@
+// The car radio: a list of stations, and YouTube's own player while one is on. Nothing is asked of YouTube before a station is chosen.
+// YouTube forbids a hidden player, a picture cut from its sound, and less than 200 × 200 px: the player stays in sight while it plays.
+import { t, type Texts } from '../../../commun/i18n.ts';
+
+// shortcut: each one is the identifier of one live; when a channel starts a new one, put its identifier here.
+const STATIONS = { lofi: 'rFZHOHl-L8A', christmas: '4t4AQ15yj1M', synthwave: '4xDzrJKXOOY', cyberpunk: 'mQahxfypquE' };
+
+/** Always off when the page opens: a sound waits for a choice (OshOEz, 2026-12-28). */
+export function createRadio(texts: Texts): HTMLElement {
+  const box = Object.assign(document.createElement('div'), { className: 'radio' }), playing = box.appendChild(Object.assign(document.createElement('span'), { className: 'playing', hidden: true }));
+  for (let bar = 0; bar < 3; bar++) playing.append(document.createElement('i'));
+  const dial = box.appendChild(Object.assign(document.createElement('select'), { id: 'radio', ariaLabel: t(texts, 'radio.label') }));
+  for (const station of ['off', ...Object.keys(STATIONS)]) dial.appendChild(Object.assign(document.createElement('option'), { value: station, textContent: t(texts, `radio.${station}`) }));
+  let player: HTMLIFrameElement | null = null;
+  dial.onchange = () => {
+    const live = STATIONS[dial.value as keyof typeof STATIONS] as string | undefined; // none: off
+    player?.remove(); player = null; // the stream stops with it; a new frame for each station, or the button « back » would go through them
+    // The page sends no referrer, and YouTube refuses to play without one (its error 153): this frame alone gives the address of the site.
+    if (live) player = box.appendChild(Object.assign(document.createElement('iframe'), { id: 'player', title: t(texts, 'radio.player'), allow: 'autoplay; encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin', src: `https://www.youtube-nocookie.com/embed/${live}?autoplay=1&playsinline=1` }));
+    playing.hidden = !live;
+    setTimeout(() => dial.blur()); // once the list has closed and given the focus back; or the arrows of the free flight would change the station
+  };
+  return box;
+}

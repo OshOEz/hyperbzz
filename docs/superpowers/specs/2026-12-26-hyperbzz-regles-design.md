@@ -270,6 +270,13 @@ l'agent, 2026-12-27). La **Carte** s'ouvre depuis le paysage, par la petite cart
 gros, propose toujours une seule chose à faire. « Plateau » s'y ajoute quand le vol libre est ouvert,
 et le lien « Crédits » est en bas à gauche.
 
+Un **autoradio**, en haut de l'écran, dit « Radio off » (OshOEz, 2026-12-28). Le toucher déroule les stations :
+Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Celle qu'on choisit se lance, et son titre
+s'affiche derrière un petit égaliseur animé ; « Radio off », en tête de liste, coupe tout. La radio est toujours éteinte à
+l'ouverture, et rien n'est demandé à YouTube avant le choix. Tant qu'elle joue, le lecteur de YouTube reste visible,
+200 × 200 px au moins : ses règles interdisent un lecteur caché et un son séparé de son image. La place de l'autoradio et
+du lecteur, à côté de « Recentrer » : choix de l'agent.
+
 | Situation | Le bouton propose |
 |---|---|
 | Il fait jour, elle n'est pas réveillée | Le Réveil |

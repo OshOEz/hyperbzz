@@ -79,12 +79,13 @@ test('the page is never kept, what vite names after its content is', async () =>
   const { status, headers, body } = await get('/', {}, 'HEAD');
   assert.deepEqual([status, headers['content-length'], body.length], [200, '15', 0]);
 });
-test('the content security policy: this site only, nothing written in the page', async () => {
+test('the content security policy: this site only, but for the frame of the radio, nothing written in the page', async () => {
   const get = await serve();
   for (const path of ['/', '/assets/index-CWbcUlUq.js']) { // the script too: a worker obeys the policy it came with
     const { headers } = await get(path), policy = String(headers['content-security-policy']);
     assert.match(policy, /^default-src 'none'; /);
-    assert.doesNotMatch(policy, /unsafe|\*|https?:/);
+    assert.match(policy, /; frame-src https:\/\/www\.youtube-nocookie\.com; /);
+    assert.doesNotMatch(policy.replace(/ frame-src [^;]*;/, ''), /unsafe|\*|https?:/);
     assert.deepEqual([headers['x-content-type-options'], headers['referrer-policy']], ['nosniff', 'no-referrer']);
   }
   for (const page of ['index.html', 'admin.html']) assert.doesNotMatch(readFileSync(join(import.meta.dirname, '../moteur', page), 'utf8'), /<style| style=| on\w+=|<script(?![^>]* src=)/);
