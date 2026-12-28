@@ -376,8 +376,8 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   question P4 reste ouverte.
 
 **Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
-([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), puis à PostgreSQL : la base 17 et ses sauvegardes,
-`HYPERBZZ_DATABASE_URL`. L'ancien fichier SQLite ne se reprend plus : `serveur/importer.ts` et son réglage sont retirés. Le volume `donnees` le garde
+([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), si ce n'est pas déjà fait. **PostgreSQL est en place** : le serveur refuse de démarrer sans lui en
+production, et le déploiement du 2026-12-28 est vert (déduit par l'agent, à confirmer par OshOEz). L'ancien fichier SQLite ne se reprend plus : `serveur/importer.ts` et son réglage sont retirés. Le volume `donnees` le garde
 encore : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
 copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
 dont les plages changent avec les réseaux.
@@ -503,7 +503,7 @@ jusqu'à la place prévue à son départ.
 |---|---|
 | `commun/dosage.ts`, `commun/villages.ts` | Les nombres à régler ; les villages, devant elle ou sous elle |
 | `commun/flight.ts` | La règle : `depart`, `advance`, et `energyAt`, la jauge d'un instant. Au repos, elle ne s'écrit jamais : un serveur éteint ne perd rien |
-| `serveur/world.ts` | `POST /api/depart` ; la reprise, à leur première lecture, des abeilles d'avant les villages |
+| `serveur/world.ts` | `POST /api/bees/<rang>/depart` ; la reprise, à leur première lecture, des abeilles d'avant les villages |
 | `moteur/src/net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
 | `moteur/src/pages/game.ts` | Relie le serveur, la scène et les écrans |
 | `moteur/src/ui/bulletin.ts`, `halts.ts` | Le bulletin de l'auberge ; la liste des haltes sous la grande carte |
@@ -561,7 +561,7 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole une étape, ouvre la feuille et le carnet, rejoue un
   moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
   arrêtée, en WebGL 2 et en rendu logiciel.
-- **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
+- **Les routes** : `GET /api/bees/<rang>/log` et `GET /api/bees/<rang>/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
   ruchées le montrent.
 - **La base passe en version 2** (3 depuis le lot 14, 4 depuis le lot 13) : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
 
@@ -936,7 +936,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours objet`. En vrai, le premier objet arrive une vingtaine de secondes à
   trois minutes après le premier départ, puis le temps d'atteindre un emplacement.
-- **Les routes** : `POST /api/presence`, `GET /api/finds`, `POST /api/finds/<n>`, `PUT /api/outfit`. Toutes demandent le cookie de la
+- **Les routes** : `GET /api/finds`, et sous `/api/bees/<rang>` : `POST …/presence`, `POST …/finds/<n>`, `PUT …/outfit`. Toutes demandent le cookie de la
   ruchée ; un test à deux ruchées le montre.
 - **La base passe en version 4** : tables `encounter` et `find`, colonnes `hive.outfit` et `bee.draws`. Une base de la version 3 est
   convertie par un test, copie comprise.
@@ -980,13 +980,13 @@ Autres choix de l'agent, à corriger au besoin :
 - sans geste depuis cinq minutes, aucun tirage, même quand des signaux se perdent : les règles, 8.5, passent avant le plan, pour qui deux minutes sans
   signal étaient une ouverture ;
 - s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
-- la limite de trois objets par jour vaut pour la ruchée : une sœur ne la remet pas à zéro ;
+- la limite vaut pour la ruchée, une sœur ne la remet pas à zéro. Elle était de trois objets par jour ; la collection la met à un (`OBJECTS_A_DAY`) ;
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
   tous les emplacements de la ligne, de 5 à 60 km/h ;
 - la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
 - le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, celui de la main gauche sur la terrasse, où la table est de
   ce côté, et la planche quand elle se repose ;
-- une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
+- une tenue habille aussi l'abeille des rejeux. Elle valait pour toute la ruchée ; depuis la collection, chaque abeille a la sienne ;
 - Sac à dos ouvert, elle montre son visage au-dessus de la feuille ;
 - au plateau, elle garde sa tenue ; pendant ce vol, le signal du joueur s'arrête, et rien n'apparaît sur le chemin de la sœur qui voyage : il ne le verrait
   pas ;
@@ -1101,7 +1101,7 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
   elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
   et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
   est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
-- **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
+- **Côté serveur** : `POST /api/bees/<rang>/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
   l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
   restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
   retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
@@ -1242,7 +1242,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 ### Où est le travail
 
 - **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux, `feat/village-a`, `-b` et `-c` (les huit sortes) et `dev` (jusqu'à la PR #47) : **c'est elle qui compte**, les autres ne servent plus. Pas poussée.
-- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. Rien n'est construit, et rien ne commence avant la fin des chantiers en cours (section 1 du plan) ; trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
+- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. **La couche 1, le joueur, est construite** : plusieurs abeilles, cartes, niveaux, badges, Sac et tenue par abeille, routes `/api/player` et `/api/bees/<rang>/…`, et le jeu d'aujourd'hui tourne dessus. La mise à jour est répétée sur un vrai PostgreSQL 17 par `outils/repetition.mjs`, pas sur une copie de la production ([exploitation](exploitation.md), « La mise à jour de la collection »). Les couches suivantes modifient la même entrée de `VERSIONS` et relancent cet outil. **Rien ne va dans `dev` avant la couche 7** ; une PR par couche va vers `feat/collection`. Trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
 - **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
   refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
   **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
@@ -1371,6 +1371,14 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
+
+**Pour la collection, la couche 2 : les écrans.** Deux choses d'abord, avec OshOEz ([plan](superpowers/plans/2026-12-28-collection-abeilles.md), sections 2 et 4) :
+
+1. les maquettes des dix écrans et le style des badges (tâche 2.1) : rien d'autre de la couche 2 ne commence avant son choix ;
+2. la recherche R1, le passeport : une page d'essai qu'il ouvre sur ses téléphones.
+
+À reprendre dans cette couche : la naissance envoie `town: 'lyon'`, écrit dans `net.ts` ; le Sac d'un nouveau joueur est vide sous une phrase qui dit de toucher une affaire ;
+un objet de ville ôté avant l'arrivée ne se remet pas ; les portraits doivent relire le joueur (`readPlayer`).
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 
