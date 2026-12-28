@@ -23,7 +23,7 @@ Les bâtiments de Valensole sortent de `explorations/e6-atelier/batiment.mjs`, d
 ```
 node batiment.mjs maison.glb  village-valensole-maison.glb  --triangles 4000 --height 3.6 --turn 90
 node batiment.mjs auberge.glb village-valensole-auberge.glb --triangles 8000 --height 4.2
-node batiment.mjs sechoir.glb village-valensole-sechoir.glb --triangles 5000 --height 3.5
+node batiment.mjs sechoir.glb village-valensole-sechoir.glb --triangles 5000 --height 3.5 --mirror
 node batiment.mjs moulin.glb  village-valensole-moulin.glb  --triangles 4000 --height 15 --cut 2.14 --above 7 --keep back
 node batiment.mjs moulin.glb  village-valensole-ailes.glb   --triangles 2000 --height 15 --cut 2.14 --above 7 --keep front --size 512
 ```

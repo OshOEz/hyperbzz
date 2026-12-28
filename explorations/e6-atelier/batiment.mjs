@@ -1,5 +1,6 @@
-// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> --triangles 4000 --height 3.6 [--turn 90] [--size 1024]
+// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> --triangles 4000 --height 3.6 [--turn 90] [--size 1024] [--mirror]
 // `--cut 2.1 --above 7 --keep front` keeps what is in front of that depth and above that height, in metres, and puts the origin on the axle cut there: the sails of a mill. `--keep back`: the rest.
+// `--mirror` swaps left and right, once turned: for a picture that shows the other side.
 // The result is in metres, stands on y = 0, is centred on x and z, and its front looks towards +Z.
 // Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file.
 import { parseArgs } from 'node:util';
@@ -9,7 +10,7 @@ import { prune, quantize, weld } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { bake } from './cuisson.mjs';
 
-const { values, positionals: [input, output] } = parseArgs({ allowPositionals: true, options: Object.fromEntries(['triangles', 'height', 'turn', 'size', 'cut', 'above', 'keep'].map((name) => [name, { type: 'string' }])) });
+const { values, positionals: [input, output] } = parseArgs({ allowPositionals: true, options: { mirror: { type: 'boolean' }, ...Object.fromEntries(['triangles', 'height', 'turn', 'size', 'cut', 'above', 'keep'].map((name) => [name, { type: 'string' }])) } });
 const triangles = Number(values.triangles), height = Number(values.height), degrees = Number(values.turn ?? 0), SIZE = Number(values.size ?? 1024), cut = Number(values.cut), above = Number(values.above ?? 0), { keep } = values;
 if (!output || !(triangles > 0 && height > 0 && SIZE > 0) || !Number.isFinite(degrees) || (keep && !(['front', 'back'].includes(keep) && Number.isFinite(cut + above)))) throw new Error('arguments : voir le début du fichier');
 
@@ -17,7 +18,7 @@ if (!output || !(triangles > 0 && height > 0 && SIZE > 0) || !Number.isFinite(de
 function place(prim, root) {
   const [node, ...others] = root.listNodes().filter((n) => n.getMesh());
   if (others.length) throw new Error('plusieurs nœuds portent un modèle, un seul attendu');
-  const m = node.getWorldMatrix(), a = (degrees * Math.PI) / 180, turned = ([x, y, z]) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
+  const m = node.getWorldMatrix(), a = (degrees * Math.PI) / 180, side = values.mirror ? -1 : 1, turned = ([x, y, z]) => [side * (x * Math.cos(a) + z * Math.sin(a)), y, z * Math.cos(a) - x * Math.sin(a)];
   const linear = ([x, y, z]) => [0, 1, 2].map((j) => m[j] * x + m[4 + j] * y + m[8 + j] * z);
   const position = prim.getAttribute('POSITION'), normal = prim.getAttribute('NORMAL'), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   const points = Array.from({ length: position.getCount() }, (_, i) => turned(linear(position.getElement(i, [])).map((v, j) => v + m[12 + j])));
@@ -25,6 +26,7 @@ function place(prim, root) {
   const k = height / (max[1] - min[1]), from = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
   position.setArray(new Float32Array(points.flatMap((p) => p.map((v, j) => (v - from[j]) * k))));
   normal.setArray(new Float32Array(points.flatMap((_, i) => { const n = turned(linear(normal.getElement(i, []))), l = Math.hypot(...n) || 1; return n.map((v) => v / l); })));
+  if (values.mirror) prim.getIndices().setArray(prim.getIndices().getArray().map((_, i, all) => all[i % 3 ? i + (i % 3 === 1 ? 1 : -1) : i])); // or its faces would look inwards
   for (const n of root.listNodes()) n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   console.log(`${[0, 1, 2].map((j) => ((max[j] - min[j]) * k).toFixed(2)).join(' x ')} m (largeur, hauteur, profondeur)`);
 }
