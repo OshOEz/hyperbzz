@@ -18,7 +18,7 @@ import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
-import { TileStream, USUAL, castersAt, wantedTiles, type Wanted } from '../stream.ts';
+import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
@@ -300,7 +300,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : staged || !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -348,7 +348,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       for (const f of far) f.mesh.visible = outside;
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until she flies
-      wanted = wantedTiles(pose.x, pose.y, available, !lean ? undefined : heavy ? LEAN : { ...USUAL, fullTiles: LEAN.fullTiles });
+      const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
+      wanted = wantedTiles(middle.x, middle.y, available, lean ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {

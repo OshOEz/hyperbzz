@@ -8,12 +8,13 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { gridConvergence, pointAt } from '../../../commun/line.ts';
 import { sunAt, sunTimes } from '../../../commun/sun.ts';
 import { BUDGET, LEAN } from '../budget.ts';
-import { DRESSED, available, builtOf, line, pictureCost } from '../build/cost.fake.ts';
+import { DRESSED, available, builtOf, line, pictureCost, tileOf } from '../build/cost.fake.ts';
+import { buildTile, type BuiltTile } from '../build/index.ts';
 import { ALONG, FARTHEST, follow, type Pose } from '../camera.ts';
 import { createMaterials, U } from '../scene/materials.ts';
 import { createSky } from '../scene/sky.ts';
 import { clearAt, placeAt } from '../scene/station.ts';
-import { USUAL, wantedTiles } from '../stream.ts';
+import { leanLimits, wantedTiles } from '../stream.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { AXIS, INN, type Version } from './act.ts';
 import { EXIT } from './exit.ts';
@@ -42,9 +43,9 @@ function played(s: number, act: 'exit' | 'join', version: Version, every: number
 
 /** By day, by night, and when the shadows are the longest. */
 const HOURS = ['day', 'night', 'sunset', 'before sunset'], sunsAt = (s: number) => { const { lon, lat } = pointAt(line, s); return [DAY, NIGHT, sunTimes(lon, lat, DAY).sunset, sunTimes(lon, lat, DAY).sunset - 20 * 60_000].map(t => lightAt(s, t)); };
-const usual = { ...USUAL, fullTiles: LEAN.fullTiles };
-/** The tiles on show at a station, chosen as in scene.ts. */
-const heavyAt = ({ x, y }: Pose) => wantedTiles(x, y, available, usual).reduce((sum, { key, level }) => sum + (level && builtOf(key, 1).meshes[0].position.length / 9), 0) > LEAN.heavy;
+/** The tiles on show at a station for each of VIEWS, chosen as in scene.ts, which weighs them in the same way. */
+const heldAt = (s: number, fortune: boolean) => { const { x, y } = placeAt(line, s, AXIS); return VIEWS.map(([width, height]) => width < height).map(upright => wantedTiles(x, y, available, leanLimits(fortune || heavyAt(s, upright), upright))); };
+const heavyAt = (s: number, upright: boolean) => { const { x, y } = placeAt(line, s, AXIS); return wantedTiles(x, y, available, leanLimits(false, upright)).reduce((sum, { key, level }) => sum + (level && builtOf(key, 1).meshes[0].position.length / 9), 0) > LEAN.heavy; };
 
 type Cost = { triangles: number; calls: number };
 /** The most that is drawn, whatever she wears, and what is over the budget, once she wears the heaviest outfit. */
@@ -60,19 +61,18 @@ const none = ([triangles, calls]: [number, number]) => !triangles && !calls;
 const overs = (all: [string, Worst][], dressed: boolean) => Object.fromEntries(all.map(([id, worst]): [string, [number, number]] => [id, dressed ? worst.dressed : worst.over()]).filter(([, over]) => !none(over)));
 const tell = (all: [string, Worst][], worn: Cost) => { if (process.env.TELL) for (const [id, { triangles, calls }] of all) console.log(`| ${id} | ${VIEWS.map((_, i) => `${(triangles[i] + worn.triangles).toLocaleString('fr')} et ${calls[i] + worn.calls}`).join(' | ')} |`); }; // the table of docs/passation.md
 /** Both acts at one place. */
-function acts(s: number, heavy: boolean, versions: Version[]): Worst {
-  const worst = new Worst(DRESSED.act), suns = sunsAt(s);
+function acts(s: number, fortune: boolean, versions: Version[]): Worst {
+  const worst = new Worst(DRESSED.act), suns = sunsAt(s), held = heldAt(s, fortune);
   for (const act of ['exit', 'join'] as const) for (const version of versions) for (const { pose, look } of played(s, act, version, version === 'long' && versions.length > 1 ? 1 : 3)) {
-    const held = wantedTiles(pose.x, pose.y, available, heavy ? LEAN : usual);
-    for (const sun of suns) VIEWS.forEach((view, i) => worst.see(pictureCost(pose, view, { ...look, sun }, held), i));
+    for (const sun of suns) VIEWS.forEach((view, i) => worst.see(pictureCost(pose, view, { ...look, sun }, held[i]), i));
   }
   return worst;
 }
 
 test('she rests within the budget, whatever she wears, at every station, on every screen, at any hour; and a twentieth over it at most when the player turns the view and sends it as far as it goes', () => {
   const at = (s: number, looks: { aim: { turn: number; tilt: number }; back: number }[], fortune = false) => {
-    const worst = new Worst(DRESSED.rest), suns = sunsAt(s), pose = placeAt(line, s, INN), held = wantedTiles(pose.x, pose.y, available, fortune || heavyAt(pose) ? LEAN : usual);
-    for (const look of looks) for (const sun of suns) VIEWS.forEach((view, i) => worst.see(pictureCost(pose, view, { ...look, sun, lift: view[0] < view[1] ? 0.2 : 0 }, held), i));
+    const worst = new Worst(DRESSED.rest), suns = sunsAt(s), pose = placeAt(line, s, INN), held = heldAt(s, fortune);
+    for (const look of looks) for (const sun of suns) VIEWS.forEach((view, i) => worst.see(pictureCost(pose, view, { ...look, sun, lift: view[0] < view[1] ? 0.2 : 0 }, held[i]), i));
     return worst;
   };
   const usually = [{ aim: { turn: 0, tilt: 0 }, back: 5.2 }], turned = Array.from({ length: 8 }, (_, k) => ({ aim: { turn: k * Math.PI / 4, tilt: 0 }, back: FARTHEST })), stations = villages.slice(0, -1);
@@ -80,20 +80,36 @@ test('she rests within the budget, whatever she wears, at every station, on ever
   tell(rests, DRESSED.rest);
   assert.deepEqual(overs(rests, false), {}); assert.deepEqual(overs(rests, true), { valence: [0, 10] });
   for (const [id, worst] of round) assert.ok(none(worst.over()) || (worst.over()[0] < BUDGET.triangles / 20 && !worst.over()[1]), `${id}: ${worst.over()}`);
-  within(overs(FORTUNE.map(s => [String(s), at(s, usually, true)]), false), 9, 0, 17);
+  within(overs(FORTUNE.map(s => [String(s), at(s, usually, true)]), false), 9, 0, 18);
 });
 /** So many places over it at most, by so much. */
 const within = (found: Record<string, [number, number]>, places: number, triangles: number, calls: number) => assert.ok(Object.keys(found).length <= places && Object.values(found).every(over => over[0] <= triangles && over[1] <= calls), JSON.stringify(found));
 /** Inns of fortune, every 3 km. */
 const FORTUNE = Array.from({ length: Math.floor(line.length / 3000) }, (_, i) => clearAt(i * 3000 + 1));
+test('the rivers and the lakes near her are drawn, at every station, on every screen', () => {
+  let shores = 0;
+  for (const { id, s } of villages.slice(0, -1)) {
+    const { x, y } = placeAt(line, s, INN);
+    for (const held of heldAt(s, false)) for (const key of available) {
+      const [i, j] = key.split('_').map(Number), east = x - i * 1000, south = j * 1000 - y;
+      if (Math.hypot(Math.max(0, -east, east - 1000), Math.max(0, south, -1000 - south)) > 300) continue;
+      /** Metres from her to the corners of the water. */
+      const nearest = ({ meshes }: BuiltTile) => { let least = Infinity; for (const { layer, position: p } of meshes) if (layer === 'water') for (let k = 0; k < p.length; k += 3) least = Math.min(least, Math.hypot(p[k] - east, p[k + 2] - south)); return least; };
+      if (nearest(buildTile({ ...tileOf(key), streams: [] }, 0)) > 300) continue; // a stream is 4 m wide, and is not drawn in a tile of level 1
+      shores++;
+      const shown = held.find(tile => tile.key === key); assert.ok(shown && nearest(builtOf(key, shown.level)) < 330, `${id}, ${key}`);
+    }
+  }
+  assert.ok(shores >= 3 * 6, `${shores}`);
+});
 test('both acts keep to the budget, at every station, on every screen, by day, by night and at sunset, in every version, but for a few draw calls', () => {
-  const stations = villages.slice(0, -1).map(({ id, s }) => ({ id, s, heavy: heavyAt(placeAt(line, s, AXIS)) })), all = stations.map(({ id, s, heavy }): [string, Worst] => [id, acts(s, heavy, Object.keys(EXIT) as Version[])]);
+  const stations = villages.slice(0, -1).map(({ id, s }) => ({ id, s, heavy: heavyAt(s, false) })), all = stations.map(({ id, s }): [string, Worst] => [id, acts(s, false, Object.keys(EXIT) as Version[])]);
   tell(all, DRESSED.act);
   assert.deepEqual(overs(all, false), { valence: [0, 2] });
-  assert.deepEqual(overs(all, true), { valence: [0, 12], montelimar: [0, 1], entraigues: [0, 1], merindol: [0, 1] });
+  assert.deepEqual(overs(all, true), { valence: [0, 12], montelimar: [0, 1], entraigues: [0, 1] });
   assert.deepEqual(stations.filter(({ heavy }) => !heavy).map(({ id }) => id), ['loriol', 'trois-chateaux', 'mirabeau']);
 });
 test('at an inn of fortune one place in five goes over it, two in five with the heaviest outfit: never by more than this', () => { // nobody chooses to halt there: only a flight from before the villages may
   const all = FORTUNE.map((s): [string, Worst] => [String(s), acts(s, true, ['long'])]);
-  within(overs(all, false), 21, 47_607, 30); within(overs(all, true), 39, 59_679, 40);
+  within(overs(all, false), 21, 50_309, 31); within(overs(all, true), 41, 62_381, 41);
 });

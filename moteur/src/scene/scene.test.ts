@@ -7,7 +7,7 @@ import { AXIS, INN, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
 import { JOIN, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { BUDGET, LEAN } from '../budget.ts';
+import { BUDGET } from '../budget.ts';
 import { available } from '../build/cost.fake.ts';
 import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
@@ -15,7 +15,7 @@ import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 import { DOOR, clearAt, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
-import { USUAL, wantedTiles } from '../stream.ts';
+import { leanLimits, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -226,21 +226,27 @@ test('on a phone the plate is read above her head', () => {
   assert.ok(Math.max(...down) < head && head < 844, `the plate ends at ${Math.max(...down)} px, she begins at ${head}`);
 });
 
-test('an act and the rest that follows hold one whole tile, and in a town nothing far either; the flight takes all of it back', async t => {
+test('an act and the rest that follows hold one whole tile, and the ones right under her on an upright screen, and in a town nothing far either; the flight takes all of it back', async t => {
   published = true; t.after(() => { published = false; });
   const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
   t.after(() => other.dispose());
-  for (const [s, limits, name] of [[281_000, { ...USUAL, fullTiles: 1 }, 'Passe-du-Dard'], [224_000, LEAN, 'Pollen-les-Melons'], [281_000, LEAN, null]] as const) { // the last one, an inn of fortune
-    const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place);
+  for (const [s, limits, name] of [[281_000, leanLimits(false, true), 'Passe-du-Dard'], [224_000, leanLimits(true, true), 'Pollen-les-Melons'], [242_000, leanLimits(true, true), 'Rive-Bourdonnante'], [281_000, leanLimits(true, true), null]] as const) { // the last one, an inn of fortune
+    const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, AXIS);
     const picture = (staged?: Moment['staged'], rest: Moment['rest'] = staged && 'coffee') => { other.show({ s, t: T, weather: CALM, rest, station: { s, name }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
     const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); picture(staged); return [...held].sort(); };
     const all = await settle(); assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
-    picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');
+    picture(act); if (name !== 'Rive-Bourdonnante') assert.ok(other.pending > 0, 'the act has to wait for it'); // there, all it needs is on show already
     const wants = wantedTiles(x, y, available, limits).map(({ key, level }) => [key, level]).sort();
     assert.deepEqual(await settle(act), wants); picture(act); assert.deepEqual([...held].sort(), wants); // lighter now, and nothing comes back
     picture(undefined, 'coffee'); assert.equal(other.pending, 0); assert.deepEqual([...held].sort(), wants); // she sits, and nothing changes
     assert.deepEqual(await settle(), all);
   }
+});
+test('the picture has gone up before the sheet of the inn comes back over its lower half', () => {
+  const lift = () => (view as PerspectiveCamera).view!.offsetY / 844, end = EXIT.long.at(-1)!.at;
+  play(EXIT.long, 8.6); near(lift(), 0);
+  for (let at = 8.6; at < end; at += 0.02) play(EXIT.long, at, 0.02);
+  assert.ok(lift() > 0.18, `${lift()}`);
 });
 test('a tile of one mesh that is behind the view is not drawn', async t => {
   published = true; t.after(() => { published = false; });

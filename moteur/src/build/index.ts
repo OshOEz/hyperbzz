@@ -32,17 +32,19 @@ export function buildTop(tile: Tile): Grid {
 }
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
-  const { key, local, ground, solids, sheet, rnd, trees, closed } = standing(tile), cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
+  const { key, local, ground, solids, sheet, rnd, trees, closed } = standing(tile), cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', level ? SIDE : CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
 
   if (level === 1) {
     const all = new Sheet('ground', SIDE);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
-    relief(ground.coarser(FAR_STEP), local.streams, cover, floors, all);
+    const coarse = ground.coarser(FAR_STEP);
+    relief(coarse, local.streams, cover, floors, all);
+    waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
     canopy(ground, local, trees, all);
     buildings(ground, local.buildings, all, false);
-    return { key, level, meshes: all.meshes(), instances: [] };
+    return { key, level, meshes: [...all.meshes(), ...water.meshes()], instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near);

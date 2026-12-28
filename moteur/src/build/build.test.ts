@@ -55,14 +55,18 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is one mesh, a small share of the triangles, without rows', () => {
+test('level 1 is one mesh, and one more for its water, a small share of the triangles, without rows', () => {
   for (const key of ['939_6308', '938_6309', '935_6310']) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([far.meshes.length, far.instances.length], [1, 0]);
+    assert.deepEqual([far.meshes.map(m => m.layer), far.instances.length], [near.meshes.some(m => m.layer === 'water') && tileOf(key).basins.length ? ['ground', 'water'] : ['ground'], 0]);
     assert.ok(far.meshes[0].position.length < 0.7 * near.meshes.reduce((sum, m) => sum + m.position.length, 0), key);
   }
 });
 
+test('from afar a river is as wide as from near', () => {
+  const key = '878_6296', wide = (level: 0 | 1) => builtOf(key, level).meshes.filter(m => m.layer === 'water').reduce((sum, { position: p }) => { for (let i = 0; i < p.length; i += 9) sum += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return sum; }, 0);
+  assert.ok(wide(1) > 0.95 * wide(0) && wide(1) <= wide(0), `${wide(1)} m² for ${wide(0)}`); // the streams are missing
+});
 test('the far relief leaves its place to the tiles, and walls the hole', () => {
   const area = (list: Uint16Array) => { let flat = 0, walls = 0; for (let i = 0; i < list.length; i += 3) list.slice(i, i + 3).every(v => v < 81) ? flat++ : walls++; return [flat, walls]; };
   assert.deepEqual(area(farIndex(8, 1, () => false)), [128, 64]);
