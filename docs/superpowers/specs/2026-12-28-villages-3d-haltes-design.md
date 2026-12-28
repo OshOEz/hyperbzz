@@ -1,120 +1,146 @@
-# Les villages 3D aux haltes d'une ligne, Lyon en premier : conception (2026-12-28)
+# Les villages 3D aux haltes d'une ligne, Lyon en premier : conception (2026-12-28, révisée le 29)
 
-**État : à valider par OshOEz ; une seule décision lui revient (section 7).** Tout le reste est un **choix de l'agent**, à corriger au besoin. Mesures faites à `7a46c4e`, sur les vrais carreaux, avec les fonctions
-du moteur ; les vues et le budget « après » viennent d'un essai jetable hors du dépôt, avec les quatre vrais modèles, les places de la section 3 et un début d'habillage.
+**État : révisée.** OshOEz a tranché : le village colle à la photo, il n'est pas déformé pour coller au jeu, et une halte peut bouger pour trouver un vrai lieu qui lui ressemble. Tout le reste ici est un **choix de l'agent**,
+qu'on peut défaire. Aucune question n'est ouverte. Les étapes 1 et 2 du travail sont faites (b3fe88f, 0e54377).
 
-Repris sans y toucher : aucune gare ne bouge ; « un modèle de village par région » ; la terrasse, l'engin et ce qui le porte restent, les modèles remplacent les maisons-ruches, le mur de l'auberge et l'emblème
-([Valensole](2026-12-28-villages-3d-valensole-design.md), section 9). Fiche de la photo : [01-confluence](../../villages/01-confluence.md).
+Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetable, tiré de `ffe8d2b`. Le code de l'essai est gardé hors de git, sur la machine d'OshOEz : `fabrique/bruts/essai-lyon/` ; ses images :
+`fabrique/bruts/captures/essai-lyon/`. Fiche et plan mesuré de la photo : [01-confluence](../../villages/01-confluence.md). Lieux des autres villages : [lieux.md](../../villages/lieux.md).
 
 ## 1. Ce que voit le joueur à Lyon
 | | Avant | Après |
 |---|---|---|
-| Descente et remontée (30 m) | Une pelouse vide sous la cabine | Les toits de tuiles, la place claire et les arches, vus d'en haut comme sur la photo |
-| Assise à sa table | Un mur de planches à gauche, trois maisons-ruches derrière la tour en bois | En face, à 28 m : l'Auberge des Deux Rives, la tour de pierre à sa droite, les maisons du passage à gauche |
-| Terrasse, chaise, table, tasse, garde-corps ; gare, enseigne, horloge, porte | Bois | **Restent**, à la même place. Le mur, la porte, la fenêtre et le toit violet du chalet partent (section 7) |
-| Engin : tour en bois de 34 m, cabine, pot de miel, « Défense de voler » | En place | **Restent.** La tour de pierre (14 m) est une voisine : habiller l'engin de pierre cacherait la descente, que la vue suit entre les montants |
-| Maisons-ruches et planches entre elles | Trois | **Partent** : huit maisons de pierre et d'enduit |
-| Habitante qui balaie | Sur le plancher de la première maison | **Reste**, au même endroit, mais au sol, sur le chemin de la place |
-| Emblème « passage » | Pas dessiné, pas affiché | La pièce 04 le remplace : trois exemplaires, un entre deux maisons, deux en arches |
+| Le lieu | La place Bellecour, une pelouse vide | La rive gauche du Rhône, 625 m plus au sud-est : le fleuve à droite et derrière, comme sur la photo |
+| Descente (30 m) | Rien sous la cabine | Les toits, la place, le sentier, les arches au ras de l'eau. La vue passe par la hauteur et le côté de la photo |
+| Assise à sa table | Un mur de planches, trois maisons-ruches | Le village entier : les maisons du passage, l'auberge, la tour, la maison de droite sur son rocher, puis l'eau. La tour en bois est au bord droit de l'image |
+| Vue tournée | La ville | À droite, le fleuve et sa rive boisée ; à gauche, un pré, puis des arbres |
+| Chalet | Mur et toit violet | **Partent.** Restent le plancher, la chaise, la table, la tasse et le garde-corps. Elle boit donc son café sous la pluie |
+| Maisons-ruches, emblème « passage » | Trois maisons | **Partent** : onze maisons, l'auberge, la tour et trois passages les remplacent |
+| Habitante qui balaie | Sur le plancher d'une ruche | Au sol, entre la terrasse et la place |
 
-**Rien de ce qui se joue ne bouge**, parce que `sites.json` n'est pas modifié : `acts/exit.ts`, `join.ts` et `act.ts` (`innOf`, `aboard`, `roundInn`), la caméra et le serveur n'y voient aucune différence.
-Avec les places de la section 3, dans tous les actes, un bâtiment reste à **6,5 m** d'elle au moins et à 13 m de la vue ; au repos, à 8,9 m de la vue tournée tous les 10° à 6 m.
+## 2. Le lieu de Lyon : la rive gauche du Rhône
+**La photo exige** : 1. un fleuve large à droite et derrière ; 2. un village 5 à 6 m au-dessus de l'eau, sur un promontoire rocheux ; 3. aucune ville au pied ; 4. des collines basses au fond.
 
-Essais qui en dépendent, à garder verts : `acts/act.test.ts`, `play.test.ts`, `stage.test.ts`, `acts/budget.test.ts` ; `scene/village.fake.ts` (`holdsTo('clearing')` : elle à 0,45 m et la vue à 1 m de tout),
-`station.test.ts`, `terrace.test.ts`, `neighbours.test.ts`, `blocked.test.ts`, `scene.test.ts` ; `build/build.test.ts` (ce que la terrasse ajoute). **À adapter**, vu en passant tous les essais sur
-l'essai jetable : `village.test.ts` (la halte de Lyon champ par champ ; « nothing stands on the floor of the emblem », qui lit une maison) et `neighbours.test.ts` (elle est au sol, plus sur le plancher).
+« Accord » : part des points d'eau et de terre du fond de la photo que l'on retrouve sur les vrais carreaux, dans la pose qu'une halte impose (section 3).
 
-## 2. Les données et le code
-**`decor.json` devient une liste.** Un champ de plus, `halt` : l'identifiant de la halte dans `villages.json`. **Sans `halt`, c'est le village de l'arrivée**, un seul par ligne ; il règle le cap de sortie du tube.
-Lyon : `{ "halt": "lyon", "style": "confluence", "x": 842419, "y": 6519211, "heading": 324, "pieces": […], "dressing": […] }`. Un essai refuse un `halt` que deux lignes emploieraient.
+| Lieu | Accord (eau, terre) | Ce qui casse |
+|---|---|---|
+| Aujourd'hui, place Bellecour (842 395 ; 6 519 229), km 0 | 51 % (6, 96) | Rien, mais tout le fleuve est à inventer : l'eau est à 290 m, avec 31 bâtiments dans 100 m |
+| **Rive gauche du Rhône (842 850 ; 6 518 800), km 0** | **85 % (82, 88)** | **Les 5 premiers km du tracé** |
+| Port Édouard-Herriot, km 5,4 | 66 % (87, 45) | Le départ, l'écart avec Vienne, les abeilles nées à 0 |
+| Km 3,75, puis km 8,1 | 72 %, 72 % | Idem |
+| Vienne, km 25 | 50 % (0, 100) | L'écart est déjà au maximum ; la voie est 85 m au-dessus du Rhône, sans vue sur l'eau |
+| 4 km après Sarras, km 67,1 | 92 % (95, 89) | Le plus ressemblant, mais ce n'est plus Lyon : Sarras et Tain seraient à refaire |
 
-| Fichier | Changement |
-|---|---|
-| `commun/decor.ts` | `Decor.halt?: string` ; `scale?: number` sur une pièce (1 si absent), pour varier les maisons |
-| `moteur/src/build/decor.ts`, `scene/decor.ts` | `DECORS` étale la liste ; `placed` applique `scale` aux dimensions, la matrice aussi ; `REACH.free = 3000` et la libération (ci-dessous) |
-| `moteur/src/build/styles.ts` | `Style.palette` : `earth`, `track`, `stone` (deux teintes), `tile`, `shutter`, `door`, `planks`. `Piece.most` : la limite de triangles, aujourd'hui dans `MOST` de `build/decor.test.ts` |
-| `moteur/src/build/dressing.ts` | Les constantes `EARTH`, `TRACK`, `STONE`, `TILE`, `SHUTTER`, `BLUE`, `PLANKS` passent dans la palette de Valensole, lue par `place.palette`. Bois, feuilles, terre cuite et lumières restent communs |
-| `moteur/src/scene/station.ts` | `villageAt` ajoute `modelled: true` à une halte qui a un village dans `DECORS`. `Halt` porte ce champ, et rien d'autre ne cherche dans `DECORS` |
-| `moteur/src/scene/village.ts`, `neighbours.ts` | Si `modelled` : `piecesOf` ne donne ni maisons ni emblème, le reste est inchangé ; l'habitante descend de `homes[0].air`, au sol |
-| `moteur/src/scene/terrace.ts`, `scene.ts` | `show` reçoit `open` ; les boîtes du mur et du toit sont mises à zéro comme les haubans (`STAYS`), la fenêtre est cachée |
-| `fabrique/make.py`, `fabrique/tests/test_tile.py`, `commun/referentiel.test.ts` | Lisent dans la liste le village sans `halt` ; s'il n'y en a pas, la lavande la plus proche, comme aujourd'hui |
-| `outils/budget-villages.mjs` | Ne compte que l'arrivée : le vol libre n'existe que là. À élargir quand on volera librement aux haltes |
+**Retenu, au format de `lieux.md`** : 01 Confluence, rive gauche du Rhône (842 846 ; 6 518 767), carreau `842_6518`, `lyon-valensole` km 0, voie à 25 m, façade 21°, regard 201°, ressemblance **forte**. Dénivelé 5,2 m dans 17 m et
+6,5 m dans 45 m. Eau à 16 m, 5,6 m sous la place, 150 à 170 m de large ici. Trois bâtiments dans 45 m, dont un sous le village. À modeler d'abord : le promontoire, un Rhône plus large derrière, l'autre rive.
 
-**Libérer au-delà de 3 km** : dans `show` de `scene/decor.ts`, si le village est posé et à plus de `REACH.free`, il est vidé par `clear()` et peut être redemandé. Demandé à 2 km, libéré à 3 : il ne clignote pas entre les deux.
+- **Effet sur les écarts : aucun.** Lyon reste au km 0, donc Vienne garde 25 km et la liste de `lieux.md` ne change pas : 15 à 25 km partout.
+- **Comment** : les 50 premiers points de `ligne.json` deviennent une courbe de même longueur, qui rejoint l'ancien tracé au km 5 (pas de 99,92 à 100,06 m, 3,5° par 100 m au plus, 741 m d'écart au plus). Ne changent ni les
+  distances, ni `villages.json`, ni l'énergie, ni le serveur ; une abeille en route avant le km 5 est seulement décalée de côté.
+- **Cette recette ne vaut que pour un bout de ligne.** Entre deux points fixes, écarter la voie l'allonge : les lieux 02, 03 et 04 garderont ce coût.
+- **À refaire par la fabrique, avec les autres déplacements** : `trace.json`, le nœud « lyon » de `noeuds.json`, `ligne.json`, `carreaux.json` (trois carreaux partent, aucun n'arrive), `lieux.json`, `emplacements.json`, les tables
+  d'`outils/auberges.mjs`.
 
-**Partager les modèles par fichier : inutile avec cette libération**, donc pas construit. Dans un village, chaque fichier n'est déjà chargé qu'une fois. Entre deux villages, il faudrait qu'ils soient à moins de 5 km ; les
-haltes sont à 15 km au moins (`commun/villages.test.ts`). Un essai refuse deux `DECORS` à moins de 5 km : s'il casse un jour, le partage devient nécessaire. Vienne reprendra les mêmes fichiers dans le cache du navigateur.
+## 3. La voie, la gare, l'engin et la table
+**Sa chaise est là où la photo est prise.** La vue au repos est au point (1,3 ; 29,5) du plan, celui de l'appareil. La voie fait 34° avec l'axe de la photo : c'est ce qui met la tour en bois juste hors du cadre, à droite.
 
-**Valensole sans changement visible** : l'empreinte SHA-256 de ses places et de tout son habillage (`placed`, puis `position`, `color`, `uv`, `flow` de `dress`) doit être la même avant et après. L'ordre des objets
-ne change pas : il sème le hasard de chacun. `plateau.json` ne change pas d'un octet.
+- Dans les axes du village (droite ; devant) : chaise (1,8 ; 24,5), engin (7,9 ; 19), habitante (4,2 ; 14,8). La première maison est à 15 m de la chaise, la première arche à 12 m de l'engin.
+- **Ce qui diffère** : assise, son œil est à 3,7 m au-dessus de la place, contre 9,2 m sur la photo. Une terrasse plus haute la mettrait au-dessus d'un vide que la photo n'a pas. C'est la descente qui montre la photo.
+- La gare et la voie sont à 30 m de haut, derrière la vue. L'engin reste en bois : habillé de pierre, il cacherait la descente.
+- `sites.json` ne change pas pour Lyon si `land` met le sol sous la terrasse et l'engin à l'altitude qu'il attend (167,7 m). `outils/villages.mjs --controle` doit donc lire le carreau remodelé, par `landed`.
 
-**Tant que les modèles arrivent, ou s'ils échouent**, la place est vide ; la terrasse, l'engin et le jeu marchent. Pas de maisons-ruches en attendant : elles disparaîtraient sous ses yeux.
+## 4. Le terrain modelé
+**On étend `land`, écrit pour Valensole (ebc8e1e), sans second mécanisme.** Valensole ne change pas d'un octet : sans les clés neuves, tout se passe comme aujourd'hui.
 
-## 3. Le lieu et les places à Lyon
-**Centre : (842 419 ; 6 519 211)**, Lambert-93, carreau `842_6519`. **Cap 324°** : les façades regardent sa chaise. La vue du repos regarde 25° à gauche de la ligne : le village est au milieu de l'image, et la tour en bois à droite.
-
-| Mesuré autour de ce centre | Valeur |
-|---|---|
-| Dénivelé dans 17 m, puis 45 m | 1,0 m, puis 1,9 m ; 0,18 m au plus sous un bâtiment |
-| Bâtiment, route, eau, culture dans 45 m | aucun ; le premier immeuble est à 48 m |
-| Vrais arbres | huit environ, de 35 à 45 m ; un sentier passe à 18 m |
-| Dans les axes du village (droite ; devant) | sa chaise (1 ; 22,8), l'engin (6,2 ; 16,4), l'habitante (2,1 ; 14) |
-
-```json
-[{"name":"auberge","at":[-3.5,-7.5],"turn":8}, {"name":"tour","at":[4.6,-7],"turn":0}, {"name":"maison","at":[8.4,-1.6],"turn":-20},
- {"name":"traboule","at":[-10.4,3.6],"turn":6}, {"name":"maison","at":[-7.7,4.2],"turn":6}, {"name":"maison","at":[-13,3.6],"turn":6},
- {"name":"maison","at":[-14,-0.8],"turn":80,"scale":0.9}, {"name":"maison","at":[-12.3,-6],"turn":25,"scale":1.1},
- {"name":"maison","at":[-3.5,-13.4],"turn":-10}, {"name":"maison","at":[1.8,-13.6],"turn":15,"scale":0.9}, {"name":"maison","at":[8.6,-10],"turn":-15},
- {"name":"traboule","at":[10.4,9.2],"turn":-35}, {"name":"traboule","at":[13.4,7.1],"turn":-35}]
+```ts
+land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
+  levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
+         | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
+  water?: { line: Spot[]; dry?: Spot[][] }[];                                           // une eau, et ses îles
+  woods?: { line: Spot[]; height: number; trees: number }[] }                           // les bois du fond
 ```
 
-- **Essayé** : tout tient dans le cercle de 17 m (16,8 au plus), hors de tout arbre, champ et bâtiment. Vu de sa chaise sur ordinateur, l'ordre est celui de la photo ; sur un téléphone droit, on voit l'auberge, la tour et la maison de droite.
-- **Les murs du passage se touchent**, comme sur la photo. L'essai « no building meets another » exige 0,8 m : il devient « deux pièces se touchent, à 0,3 m de recouvrement au plus, ou sont à plus de 0,8 m ».
-- **L'habillage** ne met rien de haut à moins de 6,5 m de sa chaise ni à 2,5 m de son chemin au sol, de l'engin à la terrasse. Un essai neuf le tient, avec la distance des bâtiments à elle et à la vue.
-- **Deux limites du lieu** : les arches sont derrière la tour en bois quand elle est assise, on les voit en descendant ou en tournant la vue ; les façades regardent le nord-ouest, donc à l'ombre une bonne partie du jour.
+| Besoin | Ce que fait le mécanisme |
+|---|---|
+| **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
+| **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
+| **Eau** | Le lit est un étage plus bas ; `water` y pose un bassin comme ceux de l'IGN, 0,2 m au-dessus, qui rejoint le vrai fleuve. L'eau vraie reste |
+| **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
+| **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m (36 dans l'essai de Lyon), un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près. Le carreau est abaissé dessous |
+| **Loin** | Au-delà de 46 m, les étages à long `fade` agissent sur le relief du carreau : un coteau, un vallon, une île. Le relief lointain, hors des carreaux chargés, ne change pas |
+| **Roche** | La couleur du sol passe de l'herbe à la roche quand la pente dépasse 45 % |
+| **Hauteur des pièces** | `up` compte **depuis `z`**, pas depuis le sol : c'est ce que rend `plan.mjs`, et Valensole donne le même résultat. Sans `up`, la pièce est posée sur le sol fin |
+| **Éléments de sol** | `Item.up`, même sens : un mur de soutènement, une cour, un arbre se posent à `z + up`. Un point de `line` peut porter sa hauteur, pour une volée |
 
-## 4. L'eau et le relief : la Saône est à 276 m et la place est plate (choix de l'agent)
-- **Pas d'eau, pas de grève, pas de balises flottantes** (n° 37, 39 à 41, 61) : écarté. Les arches sont des ruines au bout du sentier, avec pierres tombées et herbe. Un bassin inventé aurait été une fausse eau sur une vraie place.
-- **Pas de butte ni de falaise** (n° 35, 36) : écarté. **Des rochers bas**, de 1,2 m au plus, posés dans l'herbe entre la terrasse et la place (n° 33, 34) : c'est un décor, comme les murets. Ils ferment l'avant comme sur la photo.
-- **Les lanternes** (n° 48) vont de la place aux arches. **La guirlande** (n° 60) part de la dalle de la tour de pierre et s'accroche à un montant de la tour en bois, au lieu de l'autre rive.
-- **Dans la fiche**, les lignes « attend OshOEz » prennent ces sorts ; les n° 11 à 15, 17 et 59 gardent « réutiliser ».
+`landed` rend le carreau remodelé, `groundOf` le sol fin. La scène, le worker, la page d'essai et le budget passent déjà par ces deux fonctions ; `outils/villages.mjs` est à y brancher.
+
+**Ce que coûte chaque forme**, en triangles, mesuré sur un sol plat sauf mention. Une forme n'ajoute aucun appel : tout le sol fin d'un village en fait un seul, sans ombre portée.
+
+| Forme | Triangles |
+|---|---|
+| Terrasse de 30 × 10 m, haute de 0,5 ou de 1,2 m | 900 |
+| Falaise de 6 m autour d'un plateau de 30 × 10 m ; la même en talus de 2 m | 950 ; 1 750 |
+| Butte de 6 m, fondue sur 25 m | 850 |
+| Sentier en pente, 20 m de long | 700 |
+| Plateau de 30 × 30 m taillé dans un versant de 20 %, `fade` de 0,3, 3, 8 ou 15 m | 1 900 ; 3 600 ; 10 900 ; **19 400**. Sur une pente, un long fondu courbe tout le sol fin : raccorder court |
+| Eau posée (Lyon, 1,2 km de fleuve) | 1 300 |
+| Un arbre des bois du fond, ombres comprises, dans la pire vue | 15 |
+| Un bâtiment retiré | rend des triangles : à Lyon, 467 bâtiments sur 1 116 restent |
+
+**Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; seul Lyon a été dessiné. Le carreau ne perce nulle part le sol fin.
+
+| Village | Ce qui le demande | Sol fin | À savoir |
+|---|---|---|---|
+| Lyon | Lit élargi jusqu'à 1 250 m, place à 0, sentier de 0 à −3,6, creux à −1,1, île boisée | 4 400 | Ville retirée du champ de la photo, bois à la place |
+| Coteaux | Sept niveaux de −2,6 à 6, la cour à 6,5 ; le fleuve | 8 100 | Niveaux 6 et 7 (11 à 18 m) et crête : pas encore comptés. Rhône à 760 m : le rapprocher de 550 m est un lit de plus |
+| Montélimar | Cour à 0, four à −0,5, garrigue à −0,9 ; coteau à +10, vallon à −30, talus de lavande sous la vue | 2 900 | Le coteau et le vallon se font sur le carreau. Le talus est une rampe (`way`) large de 28 m |
+| Durance | Treize étages de 0 à 16,1 m, crête à 21,5, fleuve à −44 | 18 100 | Une maison creusée se pose à son `up` et s'enfonce dans la paroi : son modèle a déjà la roche derrière lui |
+
+- **Un point tous les 1 m ne suffit pas** : les terrasses de 2 m de la Durance n'étaient plates qu'à moitié. À 0,5 m, elles le sont aux deux tiers ou plus ; le reste est le bord, que leurs murs cachent. Calcul : 0,1 à 0,3 s, hors de la scène.
+- **Les plans ne donnent que le bord visible de chaque étage.** Entre ces bandes, le vrai versant réapparaît, 8 à 20 m plus bas à la Durance. L'Architecte doit fermer les contours sous les bâtiments, et ajouter deux ou trois larges étages dessous.
+- **Un étage n'a qu'une hauteur.** La crête de la Durance va de 20,5 à 23 m, sue à 3 m près : un seul étage à 21,5 suffit. Un sol qui penche se fait avec `way`.
+
+**Valensole n'a plus que 1 720 triangles** (448 280, mesuré par son constructeur) : sans `levels`, elle ne paie rien, et elle ne peut pas en recevoir sans alléger autre chose. Chaque village compte donc son sol fin avant son habillage.
+
+**Pas couvert, et pas construit** : surplombs et vraies grottes, villages sur un toit, sur l'eau ou suspendus, mer à l'horizon, sommets enneigés.
 
 ## 5. Le budget à Lyon
-Triangles et appels, au pire des écrans, des heures et des tenues. Limites : 450 000 et 150.
+Triangles et appels, au pire. Limites : 450 000 et 150. L'habillage est celui du plan, sans la prairie.
 
-| Vue | Aujourd'hui | Essai : 13 bâtiments, peu d'habillage |
+| Vue | Avant | Essai |
 |---|---|---|
-| Assise, vue tournée à 6 m | 269 688 et 100 | 331 865 et 110 |
-| Descente et remontée | 246 507 et 96 | 320 910 et 107 |
-| Départ dans le tube, premiers 3 km | 287 097 et 121 | **361 500 et 132** |
+| Descente et remontée | 246 507 et 96 | 317 773 et 104 |
+| Assise, vue tournée | 269 688 et 100 | 340 562 et 107 |
+| En vol, km 0 à 3 | 287 097 et 121 | 331 314 et 116 |
+| En vol, vue tournée de tous côtés, km 0 à 3 avant, 0 à 1 dans l'essai | 354 781 et 137 | **413 911 et 126** |
 
-Les bâtiments font 36 988 triangles, le double avec leurs ombres. **Un habillage aussi lourd que celui de Valensole** (36 456 triangles, ombres comprises) porterait le pire à 398 000 triangles et 133 appels environ, par addition :
-il resterait **52 000 triangles et 17 appels**. Plafond fixé pour l'habillage de Lyon : 40 000 triangles, ombres comprises. Limites des pièces : auberge 8 000, tour 4 000, maison 2 000, passage 3 000.
+Il reste **36 000 triangles** au pire endroit, le km 0,44. Deux plafonds : **1 900 arbres** dans les bois inventés (avec 7 500, le budget est dépassé au km 0,44), et 14 000 triangles d'habillage en plus, ombres comprises ; le reste est gardé pour les modèles à refaire.
+Le sol fin comptait 5 900 triangles dans ces mesures, à 4 cm près ; il en fait 4 400 à 8 cm.
 
-## 6. Les haltes suivantes
-- **Servent telles quelles** : la liste, `halt`, la palette, `scale`, la libération, `modelled`. Une halte posée au sol n'a besoin que de ses données : Entraigues, Villelaure, et sans doute Mirabeau, dont l'emblème et les maisons du mât sont à revoir.
-- **Pas couvert** : les douze haltes sur des toits, des cimes, l'eau, une pente ou suspendues (Vienne, Tain, Valence, Montélimar, etc.). `placed` pose une pièce sur le sol ; il leur faudra la hauteur d'un plancher.
-- **Ce qu'on leur laisse** : `sites.json` garde ses planchers. Une maison de 2,7 × 2,5 m tient sur un plancher de 3,2 m ; l'auberge, la tour et le passage ne tiennent sur aucun. Leur terrasse garde mur et toit : à Vienne et à Cavaillon, les haubans tiennent le toit.
-- **Avant leur étape 4**, une conception de plus : sur quoi poser les grandes pièces, et ce qui remplace la place, le sentier et les arbres. Jusque-là, elles gardent leurs villages en planches.
+## 6. Ce qui reste différent de la photo, et pourquoi
+1. **Les pièces** : le passage est trois fois trop profond, la maison n'a qu'un modèle, sans dos ni fenêtre de côté. C'est l'étape 3 du skill ; seize pièces ne feront pas illusion avec quatre modèles.
+2. **L'avant** : une herbe vive et nue. La prairie en fleurs et les fleurs floues du premier plan ne sont pas faites.
+3. **Le fond** : la ville reste à l'horizon à gauche, les collines sont plus basses, l'autre rive est un talus d'herbe. En tournant à gauche depuis la table, des immeubles passent entre les arbres : il faut un rideau serré, pas un bois étalé.
+4. **L'engin en bois** au bord droit, quand elle est assise. C'est une des quatre choses du jeu qui restent.
 
-## 7. La décision d'OshOEz
-**Que devient le chalet de planches autour de sa table, à Lyon ?** Son mur et son toit violet cachent aujourd'hui la moitié gauche de l'image, là où sera le village. Essayé dans le vrai moteur, pour A et B.
+## 7. Le travail qui reste, un commit par étape
+1. **Le terrain** : `levels`, `water`, `woods` et le sol fin dans `build/land.ts`, `up` depuis `z`, `Item.up`. *Contrôle* : l'empreinte de Valensole inchangée ; un essai de `land.test.ts` par besoin de la section 4, dont « le carreau ne perce
+   jamais le sol fin », avec les étages de la Durance comme cas ; le sol fin compté par les outils de budget ; `scene/decor.test.ts`.
+2. **La ligne** : les 5 premiers km de Lyon, **dans le même passage de fabrique que les autres haltes** de `lieux.md`. *Contrôle* : `commun/referentiel.test.ts`, `commun/villages.test.ts`, `outils/villages.mjs --controle` ; longueur totale et km 5 et suivants inchangés.
+3. **La halte** : `modelled` sur une halte qui a un village ; ni ruches, ni emblème, ni chalet ; l'habitante au sol. *Contrôle* : `village`, `neighbours`, `terrace`, `station`, et tous les essais d'`acts`.
+4. **Lyon** : `decor.json` (place, `land`, pièces, habillage), la fiche de style `confluence`, les genres `lantern` et `rock`. *Contrôle* : un essai neuf « rien de haut à moins de 6,5 m de sa chaise » ; la vue au cadrage `1.3,29.5,9.2,2.5,15.3` contre la photo ;
+   `outils/capture-animations.mjs --village lyon`, jour et nuit, ordinateur et téléphone.
+5. **Les modèles qui manquent, la prairie, le fond** (section 6), puis comparer encore. *Contrôle* : `acts/budget.test.ts`, `outils/budget.mjs`, `outils/budget-tour.mjs`, `outils/check.mjs` ; relecture par un agent neuf.
 
-| | Ce qu'on voit | Ce que cela coûte |
-|---|---|---|
-| **A. Une terrasse à ciel ouvert** (recommandé) | Le plancher, sa chaise, la table, le garde-corps, et tout le village en face | Elle boit son café sous la pluie ou la neige. Le toit violet disparaît à Lyon |
-| B. Le chalet tel quel | De sa chaise : la tour de pierre, un coin de l'auberge et des arches. Le reste en tournant la vue | Rien à coder. Le village est presque caché au repos, et le bois jure à côté de la pierre |
-| C. Sa table contre la façade de l'auberge en pierre | Une façade à 2 m d'elle, et le reste du village derrière | Composition de la photo perdue. La vue ne tourne plus à gauche, elle entrerait dans le mur : `sites.json`, la caméra et leurs essais à revoir |
+Les étapes 1 et 3 ne dépendent de rien. L'étape 2 attend les autres haltes ; l'étape 4 attend les trois.
 
-## 8. Le travail, un commit par étape
-1. **Les données, sans rien changer à l'image** : liste, `halt`, palette, `most`, `make.py` et ses essais. *Contrôle* : l'empreinte de Valensole prise avant et après ; `node --test moteur/src/build/decor.test.ts commun/referentiel.test.ts` ; `python3 -m unittest discover -s fabrique/tests -t .`
-2. **Libérer et varier** : `REACH.free`, `scale`. *Contrôle* : dans `scene/decor.test.ts`, un village vu, quitté à 3,1 km puis revu : tout est libéré, il est redemandé une fois ; et aucun couple de villages à moins de 5 km.
-3. **La halte** : `modelled`, maisons et emblème absents, habitante au sol, terrasse selon la section 7, seule à attendre la réponse d'OshOEz. *Contrôle* : les essais de la section 1 ; un essai pour une halte `modelled`, un pour une halte qui ne l'est pas.
-4. **Le village de Lyon** (étapes 4 et 5 du skill) : fiche de style `confluence`, places, lampes. *Contrôle* : l'essai neuf des distances ; `node outils/capture-animations.mjs --village lyon --version courte --tour 0,60,-60`, jour et nuit, sur ordinateur et téléphone.
-5. **Comparer, habiller, recomparer** (étapes 6 à 8) : dalles, rochers, lanternes, prairie, puis le reste de la fiche. *Contrôle* : `TELL=1 node --test moteur/src/acts/budget.test.ts` ; `node outils/budget.mjs --de 0 --a 3`.
-6. **Finir** : `node outils/check.mjs`, `budget.mjs`, `budget-tour.mjs --de 0 --a 3` et `budget-plateau.mjs` ; relecture par un agent neuf ; passation, fiche, et le tableau « Avant le deuxième village » du skill réduit aux haltes en hauteur.
+**Essais à adapter**, vus en les passant dans l'essai : « no building meets another » (les murs du passage se touchent, 0,3 m de recouvrement permis) ; « nothing stands on the floor of the emblem » et « she stands on the floor of the first home » (plus de ruche à
+Lyon) ; « what the count adds » (la terrasse perd son chalet) ; « its buildings stand in their circle » et « she comes down in the yard » (écrits pour une arrivée). Dix autres échouent sur le tracé refait à la main : la fabrique doit les rendre verts.
 
-## 9. Ce qui n'est pas vérifié
-- Le village de nuit, sous la pluie et sous la neige : l'essai n'a été regardé que de jour. La guirlande et les rochers n'ont pas été essayés.
-- Un vrai téléphone, WebGPU, le temps d'arrivée des quatre modèles (2,4 Mo) à l'ouverture du jeu, qui commence à Lyon, et la mémoire rendue par la libération.
-- Le budget avec l'habillage complet (une addition), la vue tournée en vol (`budget-tour.mjs`), et `scene/decor.test.ts` avec deux villages : il ne finit pas dans la copie jetable, même sans aucun changement ; il passe dans le dépôt.
+## 8. Ce qui n'est pas vérifié
+- **La ligne** : l'altitude de vol des 5 premiers km est approchée dans l'essai ; ni la fabrique ni le contrôle des haltes n'ont tourné sur le nouveau tracé.
+- **`up` depuis `z`, `Item.up` et les volées** : conçus, pas essayés. Le sol fin a été essayé sur une version d'avant le `land` de Valensole : la fusion des deux reste à faire.
+- **Coteaux, Montélimar, Durance** : relief calculé, jamais dessiné dans le jeu ; les contours qui manquent sont posés par l'agent, et le budget entier de ces villages n'est pas compté.
+- **Le sol fin réuni à 8 cm près** : compté, mais les images de Lyon sont faites à 4 cm. À regarder : des fentes entre carrés de tailles différentes.
+- La pluie et la neige ; WebGPU ; un vrai téléphone, où le calcul du sol sera plus long.
+- Le budget avec les futurs modèles et la prairie. À part Lyon, `budget-tour.mjs` dépasse déjà un peu sur `lille-amiens` et `paris-sens` : mesuré dans l'essai, sans lien avec ce village.
