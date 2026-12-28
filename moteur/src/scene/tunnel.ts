@@ -16,7 +16,7 @@ const LENGTH = RINGS.gap * (RINGS.count - 1);
 /** Where the wall has its door, in metres from her: how high it begins and ends, and how wide it is. */
 export const HOLE = { low: -0.9, high: 1.5, width: 2.4 };
 const NOWHERE = 1e6; // metres: no wall goes there
-const WAVE = 4; // metres that its light reaches, on either side
+const WAVE = 11; // metres that its light reaches, on either side
 const SET_BACK = 4 * RINGS.gap; // metres: whole gaps, so no ring is seen to jump
 /**
  * While it stands at a station. `door`: metres ahead of the group where its hole is. `s`: metres of the line from the halt to the group, which hold the rings to the ground, at the same places around the door at every halt.
