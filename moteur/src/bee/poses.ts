@@ -85,6 +85,12 @@ function ride(t: number, { look = 0 }: Wish): BodyPose {
   return { ...stand(t), head: [-0.5 * look, -0.55, 0], armL: arm, armR: mirror(arm), flap: 0, fold: 1 };
 }
 
+/** Under the handle of a cable: both arms up to its two grips, her body straight and leaning back a little, her legs together, that trail. Her head follows the pot, as in the carrier. */
+function hang(t: number, { look = 0 }: Wish): BodyPose {
+  const sway = Math.sin(2.3 * t), arm: Triple[] = [[0.62, 1, 0.12], [0.1, 1, 0.1]], leg: Triple[] = [[0.06, -1, 0.1 + 0.03 * sway], [0.02, -1, -0.3 + 0.06 * sway], [0.06, -0.8, 0.5]];
+  return { ...stand(t), standing: false, tilt: turn(X, -0.1 + 0.02 * sway), torso: [0, 0, 0], head: [-0.4 * look, -0.45, 0], armL: arm, armR: mirror(arm), legL: leg, legR: mirror(leg), flap: 0, fold: 1 };
+}
+
 /** Awake on the chair she sleeps on: her head is up, and one arm carries a cup, that she lifts to her mouth now and then. At 0 the cup is down. */
 function coffee(t: number, wish: Wish): BodyPose {
   const round = t % 14, lift = smooth((round - 6.5) / 1.6) - smooth((round - 11) / 1.6), look = Math.sin(0.45 * t) * (1 - lift);
@@ -224,7 +230,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       return { ...pose, legL: leg, legR: mirror(leg), armL: arm, armR: mirror(arm) };
     },
   },
-  ride: { fade: 0.25, at: ride }, hang: { fade: 0.25, at: ride }, // shortcut: she stands under the handle of the cable, until its village is drawn
+  ride: { fade: 0.25, at: ride }, hang: { fade: 0.25, at: hang },
   push: { fade: 0.25, at: push, once: true }, pull: { fade: 0.25, at: pull, once: true }, puzzled: { fade: 0.3, at: puzzled, once: true },
   proud: { fade: 0.2, at: proud, once: true }, put: { fade: 0.15, at: put, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
 };
