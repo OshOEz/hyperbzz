@@ -532,7 +532,29 @@ le décor que le joueur a le temps de regarder : à décider avec OshOEz.
 **Orange est au kilomètre 185,9** (choix de l'agent) : à 186,0, la ligne traverse le Théâtre antique, 11,7 m sous le haut de son mur. Il y a maintenant 25,6 m de vide sous la gare, et
 `station.test.ts` refuse toute gare de village à moins de 5,5 m d'un toit ou d'un arbre. Une abeille déjà posée à 186 000 y reste, à une auberge de fortune. Aucune en production tant que le lot 1 des
 villages n'y est pas : les deux partent ensemble. **Ce que cela casse** : le parcours `auberge` de `outils/capture.mjs` (lignes 565, 576 et 583, `rests(…, 186_000, …)`) pose encore l'abeille à 186 000,
-qui n'est plus un village : il montre une auberge de fortune sans nom, et échoue s'il attend « Arc-en-Cire ». La tâche 13 du plan le répare.
+qui n'est plus un village : ses images `telephone-jour`, `telephone-nuit` et `bureau-jour` attendent « À l'auberge : Arc-en-Cire. » et échouent. La tâche 13 du plan le répare.
+
+**Au repos, ni l'auberge ni la vue ne touchent rien** (choix de l'agent). Dehors, elle est 7,5 m à côté de la ligne et 3,2 m plus bas, là où plus rien ne garantit le vide :
+
+- la vue au repos descend moins bas qu'en vol (`RESTING_LOW`, −0,1 rad au lieu de −0,25). Cela suffit aux seize gares, Entraigues comprise ;
+- **sur 4,2 % de la ligne, une auberge de fortune se pose un peu avant l'endroit où l'abeille s'arrête**, 205 m au plus : son plancher ou la vue y auraient touché un toit ou un arbre. Les 311 tronçons sont dans
+  `moteur/src/scene/blocked.ts`, écrits par `node outils/auberges.mjs` (moins d'une minute), à relancer si la ligne, ses carreaux ou la place de l'auberge changent : `blocked.test.ts` échoue sinon. Sa vraie
+  position ne change pas. **Pour la tâche 12** : la halte sans nom que le jeu donnera doit passer par `clearAt`, et l'aspiration du départ compter la distance depuis cette gare.
+
+**Ce qui reste pour la partie 2** (tâches 11 à 13 du plan, après la fusion du lot 1 des villages) : brancher la sortie sur l'arrivée et le retour sur le départ, retenir ce que l'appareil a vu, donner
+`dark` à `player.start` la nuit, commencer sans coupe quand elle part de sa chaise, et réparer les parcours de `capture.mjs`. D'ici là, seule la page d'essai montre les deux actes ; le jeu, lui, montre déjà la gare et
+l'auberge dehors.
+
+**À montrer à OshOEz** :
+
+- le jeu lui-même : la porte qu'elle pousse alors qu'il est écrit « TIREZ » ; au retour, « POUSSEZ », et elle en est fière ;
+- en ville, le décor au-delà d'un kilomètre se simplifie pendant un acte ;
+- au retour, elle pousse la porte au lieu de la tirer : elle s'ouvre vers l'intérieur du tube ;
+- au repos, l'enseigne et l'horloge sont hors du cadre : on les voit en tournant la vue, ou pendant un acte ;
+- l'arrivée finit assise, sans choix à l'écran, tant que l'exploration n'existe pas ;
+- en vue paysage, sans tube, la porte se dresse seule dans le vide.
+
+**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses.
 
 ### La météo et la saison dans le décor
 

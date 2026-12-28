@@ -17,7 +17,7 @@ import { boxOf, detailOf, meshShown, type BuiltTile, type InstanceData, type Mes
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
-import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { ALONG, FREELY, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, USUAL, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
@@ -26,7 +26,7 @@ import { U, aerialPerspective, createMaterials, setAir, type Materials } from '.
 import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
-import { BEFORE, DOOR, createStation, placeAt, type Halt, type Signs } from './station.ts';
+import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
 import { createTerrace } from './terrace.ts';
 import { createTunnel, type Held } from './tunnel.ts';
 
@@ -35,7 +35,7 @@ import { createTunnel, type Held } from './tunnel.ts';
  * clouds and her wings follow, `t` when absent. A day played too fast gives another one, or everything would shake (choix de l'agent).
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  * `rest`: how she waits when she does not fly. For her coffee and her nights she is at the inn, outside the tube.
- * `station`: the one to show. Without it she still rests at one, unnamed, at `s`.
+ * `station`: the one to show. Without it she still rests at one, unnamed, at `s` or a little before, see `clearAt`.
  * `staged`: an act places her from its station, and frames her; `rest` is then what follows it.
  * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
@@ -262,7 +262,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const stationOf = (moment: Moment | FreeMoment, dt: number): Halt | null => {
     if ('pose' in moment) return null;
     if (moment.station) return moment.station;
-    if (atInn(moment)) return { s: moment.s, name: null };
+    if (atInn(moment)) return { s: clearAt(moment.s), name: null };
     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
   };
   /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, that of the tube, and what holds it while a station stands. */
@@ -293,11 +293,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(true); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
-    const aim = staged ? staged.view : orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const mine = orbit.aim, lowest = RESTING_LOW - ALONG.tilt;
+    const aim = staged ? staged.view : mine && !dressing ? { ...mine, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
+    if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
     const raised = lift + ((free ? FREE_LIFT : staged || !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
@@ -376,7 +378,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       instanceData.needsUpdate = true;
       return true;
     },
-    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy); },
+    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? RESTING_LOW : undefined); },
     zoom(by) { if (outside && !acting) orbit.zoom(by, floor); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),

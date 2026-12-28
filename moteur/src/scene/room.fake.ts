@@ -1,9 +1,11 @@
 // What stands under a place of the line, from the real tiles: for the tests, and for outils/auberges.mjs.
+import { PerspectiveCamera } from 'three';
 import type { Grid } from '../../../commun/tile.ts';
 import { tileKey } from '../../../commun/tile.ts';
 import { INN } from '../acts/act.ts';
 import { available, line, tileOf } from '../build/cost.fake.ts';
 import { buildTop } from '../build/index.ts';
+import { ALONG, FARTHEST, RESTING_LOW, follow, origin } from '../camera.ts';
 import { placeAt } from './station.ts';
 
 const REACH = 60; // metres that a tile tells about beyond its edges, see build/top.ts
@@ -19,4 +21,16 @@ export function airUnder(s: number): number {
   const { z } = placeAt(line, s, [0, 0, 0]); let least = Infinity;
   for (let right = -10.5; right <= 2; right++) for (let ahead = -4; ahead <= 5; ahead++) { const { x, y } = placeAt(line, s, [right, 0, ahead]); least = Math.min(least, z - topAt(x, y)); }
   return least;
+}
+
+const UNDER_HER = 1.45, camera = new PerspectiveCamera(); // metres from her seat down to the lowest beam of the terrace, see terrace.ts
+/** Metres of air under the floor of the inn of a halt at `s`, and under the view at rest there, wherever a drag and a zoom may take it. */
+export function airAtRest(s: number): { floor: number; view: number } {
+  const seat = placeAt(line, s, INN), air = { floor: Infinity, view: Infinity };
+  for (const right of [-1.95, -0.75, 0.45, 1.65]) for (let ahead = -1.5; ahead <= 3.3; ahead += 1.2) { const { x, y } = placeAt(line, s, [INN[0] + right, 0, ahead]); air.floor = Math.min(air.floor, seat.z - UNDER_HER - topAt(x, y)); }
+  for (let turn = 0; turn < 2 * Math.PI; turn += Math.PI / 8) for (const above of [RESTING_LOW, 0.3]) for (const back of [4.4, 6.7, FARTHEST]) {
+    follow(camera, seat, 0, ALONG, undefined, { turn, tilt: above - ALONG.tilt }, back);
+    const { x, y, z } = camera.position; air.view = Math.min(air.view, y - topAt(x + origin.x, origin.y - z));
+  }
+  return air;
 }

@@ -13,7 +13,7 @@ import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
-import { DOOR, placeAt } from './station.ts';
+import { DOOR, clearAt, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
 import { USUAL, wantedTiles } from '../stream.ts';
 
@@ -96,6 +96,17 @@ test('nor does it for who takes the motion: the view stops there at once, and sh
   for (let i = 0; i < 60; i++) near(show('coffee'), 4.4);
   show(); lively.zoom(0.1); assert.ok(show() < 2.7);
   assert.ok(show('coffee') >= 4.4 - 1e-6, 'she lands under a near view');
+});
+test('at rest the view stops before the roofs below, even left low by the flight', t => {
+  t.after(() => scene.recentre());
+  const above = (rest?: 'coffee') => { const seat = rest ? placeAt(line, S, INN) : poseAt(line, S); show({ rest }, 0.02); return Math.asin((view.position.y - seat.z) / away(seat)); };
+  above(); scene.turn(0, -9000); const flying = above(), seated = above('coffee');
+  scene.turn(0, -9000); const pushed = above('coffee');
+  assert.ok(Math.abs(flying + 0.25) < 0.05 && Math.abs(seated + 0.1) < 0.05 && Math.abs(pushed + 0.1) < 0.05, `${flying} ${seated} ${pushed}`); // the slope of the line leans it a little
+});
+test('an inn of fortune does not hang where it would touch a roof', () => {
+  const s = 186_001;
+  show({ s, rest: 'coffee' }); assert.ok(clearAt(s) < s); stands(things().inn, placeAt(line, clearAt(s), INN)); stands(things().bee, placeAt(line, clearAt(s), INN));
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {
   const pose = poseAt(line, line.length), free = () => scene.show({ t: T, weather: CALM, pose, hovers: false }, 'tunnel', 0.02);
