@@ -175,28 +175,49 @@ Limites connues :
 
 **La mer, dans les carreaux de 1 km.** Le RGE ALTI n'a pas de donnée au large : le service rend -99999, et au bord un mélange de ce vide et du sol
 voisin (de -15 à -48 m à Dieppe, plus bas encore plus près du vide). **OshOEz a décidé le 2026-12-28 que la mer compte comme 0 m.** Règle, dans
-`fabrique/line.py` (`drown`), pour un carreau qui a au moins une altitude négative :
+`fabrique/line.py` (`drown`), pour un carreau dont une altitude au moins n'est pas au-dessus de 0 m :
 
 - **est en mer un point hors de toute commune** (ADMIN EXPRESS), dans un carreau à moins de 5 km d'une `limite_terre_mer` de la BD TOPO. Une altitude
-  négative y devient 0 m : le vide, les points mélangés, et l'eau du port du Havre, que l'IGN mesure à -3 m. Une altitude positive reste ;
-- **la règle vaut aussi pour les 35 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus à Dieppe, à Nice et au Havre, de 30 m à
-  La Rochelle ;
+  négative y devient 0 m : le vide, les points mélangés, et l'eau du port du Havre, que l'IGN mesure à -3 m. Une altitude de 0 m tout rond y est déjà la
+  mer : c'est ce que l'IGN envoie à Marseille et à Toulon. Une altitude positive reste ;
+- **la règle vaut aussi pour les 35 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus à Dieppe, à Nice et au Havre, de
+  30 m à La Rochelle ;
 - **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, sauf une fissure de trois points au plus.
 
 Choix de l'agent : les communes, parce que leur contour dit de quel côté est la terre, ce qu'un trait de côte ne dit pas, et qu'un carreau de pleine mer
 n'en a aucune ; le trait de côte, pour qu'un trou au-delà d'une frontière de terre ne passe pas pour la mer ; les 5 km et les 35 m. Coût : une
-demande pour un carreau qui a une altitude négative, deux s'il est près d'une côte, aucune pour les autres. Chaque point est jugé sur sa seule place : deux
+demande pour un carreau qui a une altitude négative ou nulle, deux s'il est près d'une côte, aucune pour les autres. Chaque point est jugé sur sa seule place : deux
 carreaux voisins donnent la même altitude à leur bord commun. C'est aussi pourquoi un carreau sans vide, mais avec de l'eau de mer sous 0 m, est corrigé.
 Là où le LiDAR HD est vide en mer, rien ne dépasse de l'eau, et le MNS corrélé n'y est pas cru : il y voit des vagues.
 
 Aucun carreau publié ne change : le plus bas est à 21,4 m. Refaits le 2026-12-28, `851_6328`, `647_6861`, `852_6328` et `705_6806` (celui de la fissure)
 sortent identiques, octet par octet.
 
+**La mer est une surface d'eau, et rien n'y pousse.** La BD TOPO n'a aucune surface en mer : le moteur y peindrait un sol nu. **OshOEz a décidé le
+2026-12-28 que la fabrique l'ajoute, et n'y plante aucun arbre.** Règle, dans `fabrique/tile.py` (`open_water`) :
+
+- la surface `Mer`, `Permanent`, dans `water_areas`, est le contour des points du relief que `drown` met en mer, et d'eux seuls. Une île y est un trou.
+  Le contour s'arrête à 1 m du dernier point en mer. Sur une côte basse, il est simplifié à 4 m près : les marches d'une côte droite, sur une grille de
+  5 m, en ont 3,7 au plus. Le long d'un quai ou d'une falaise de plus de 1 m, il suit le pied du relief sans y monter. Une mer de moins de 100 m² est
+  laissée de côté ;
+- **un bassin que la BD TOPO donne déjà n'est pas doublé** : le contour s'arrête à son bord, 1 m à l'intérieur pour qu'aucun sol ne paraisse entre les deux ;
+- sur le bord du carreau, le contour ne dépend que des points de ce bord : deux carreaux voisins se joignent ;
+- un carreau qui porte une surface `Mer` passe au pas de 5 m dès que celui de 10 m se trompe de plus de 1 m : le moteur pose l'eau sur le relief, et la
+  ferait monter sur les quais ;
+- **aucun arbre dans la surface `Mer`, ni, près d'une côte, dans une `Retenue-bassin portuaire`** : ce qui dépasse de l'eau y est un bateau.
+
+Les valeurs (1 m, 4 m, 100 m², pas de 5 m) sont des choix de l'agent. Un carreau sans altitude à 0 m ou au-dessous ne demande rien de plus à l'IGN et sort
+identique, octet par octet ; la Seine à Rouen aussi (`563_6918`, `561_6928`) : le trait de côte y monte, mais elle est tout entière dans des communes.
+
 Limites connues :
 
-- **la mer n'est pas une surface d'eau** : la BD TOPO n'en donne pas. Le carreau ne porte qu'un sol à 0 m ;
+- **le moteur ne dessine l'eau que dans ses trois carreaux complets**, les plus proches de l'abeille (`BUDGET.fullTiles`). Plus loin, et dans les carrés
+  lointains, dont le format n'a que le relief, la mer est encore un sol nu à 0 m. La fabrique n'y peut rien ;
+- une jetée que le relief ne voit pas est sous l'eau (les digues du Havre et de Toulon) ;
+- dans l'arsenal de Toulon (`938_6228`), le relief de l'IGN est flouté, jusqu'à -14,9 m : la mer y couvre aussi les quais entre les bassins de radoub ;
+- les grues, les phares et les parapets sur les quais et les digues restent des arbres isolés ;
+- au bord d'un bassin que la BD TOPO donne, l'eau suit le tracé de la BD TOPO et peut monter sur le quai, comme pour toute eau de l'intérieur ;
 - les bassins des ports sont dans une commune et gardent l'altitude de l'IGN : vers -4 m à Dieppe, -3 m au Havre, à côté d'une mer à 0 m ;
-- le LiDAR HD voit les bateaux et les grues : ils deviennent des arbres isolés, sur la mer comme dans les ports ;
 - un trou à la fois à moins de 5 km de la côte et de l'autre côté d'une frontière (Menton, Hendaye) passerait pour la mer : aucun cas.
 
 | Dossier | Contenu | Sources |
@@ -210,7 +231,7 @@ Transformations :
 
 - découpe au bord du carreau, sauf les bâtiments : chacun appartient au carreau qui contient son milieu ;
 - positions arrondies à 0,5 m, tracés simplifiés ; altitudes à 0,1 m (1 m au lointain) ;
-- relief au pas de 10 m, ou de 5 m là où le pas de 10 m se trompe de plus de 5 m ;
+- relief au pas de 10 m, ou de 5 m là où le pas de 10 m se trompe de plus de 5 m, de plus de 1 m au bord de la mer ;
 - `axis`, l'axe des rangs d'une parcelle : le sens de la bande la plus étroite qui contient la parcelle
   entière. Il vient de son contour, pas de la photo : les vrais rangs n'ont pas été mesurés ;
 - arbres repérés dans le modèle de hauteur (plus de 3 m) : listés un par un hors des bois et des haies,

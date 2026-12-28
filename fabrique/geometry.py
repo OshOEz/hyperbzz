@@ -114,6 +114,25 @@ def spans(rings, w, h):
                 yield row, left, right
 
 
+def outlines(wet):
+    """Marching squares around the points of a set, by whole coordinates: closed rings of sides (wet point, dry point), the wet on their left."""
+    after = {}
+    for x, y in sorted({(x - i, y - j) for x, y in wet for i in (0, 1) for j in (0, 1)}):
+        cell = [(x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1)]
+        sides = [(a, b) for a, b in zip(cell, cell[1:] + cell[:1]) if (a in wet) != (b in wet)]
+        if sides and sides[0][0] not in wet:
+            sides = sides[1:] + sides[:1]
+        for leaving, (dry, back) in zip(sides[::2], sides[1::2]):
+            after[leaving] = back, dry
+    rings = []
+    while after:
+        ring = [next(iter(after))]
+        while (side := after.pop(ring[-1])) != ring[0]:
+            ring.append(side)
+        rings.append(ring)
+    return rings
+
+
 def long_axis(ring):
     """Direction of the narrowest strip that holds a closed ring, in degrees from east towards north, from 0 to 180."""
     best, width = 0.0, math.inf
