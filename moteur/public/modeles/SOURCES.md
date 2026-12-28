@@ -5,6 +5,7 @@
 | `abeille-r3a-athlete-t3.glb` | « Générés avec Meshy, puis modifiés » : allégé, squelette maison de 16 os posé par le code du projet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -20,4 +21,13 @@ node batiment.mjs auberge.glb village-valensole-auberge.glb --triangles 8000 --h
 node batiment.mjs sechoir.glb village-valensole-sechoir.glb --triangles 5000 --height 3.5
 node batiment.mjs moulin.glb  village-valensole-moulin.glb  --triangles 4000 --height 15 --cut 2.14 --above 7 --keep back
 node batiment.mjs moulin.glb  village-valensole-ailes.glb   --triangles 2000 --height 15 --cut 2.14 --above 7 --keep front --size 512
+```
+
+Ceux de la Confluence des Arches, avec les mêmes réglages :
+
+```
+node batiment.mjs auberge.glb  village-confluence-auberge.glb  --triangles 8000 --height 4.7
+node batiment.mjs tour.glb     village-confluence-tour.glb     --triangles 4000 --height 14
+node batiment.mjs maison.glb   village-confluence-maison.glb   --triangles 2000 --height 4.6
+node batiment.mjs traboule.glb village-confluence-traboule.glb --triangles 3000 --height 3.2
 ```

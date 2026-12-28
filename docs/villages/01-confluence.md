@@ -3,7 +3,7 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Écrite à l'étape 1 : rien n'est construit, et tous les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de Lyon (`lyon`, « Traboule-Miel »), première gare de Lyon–Valensole. Le même village est prévu à Vienne (`villages-3d.json`)
-- **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, Maison de traboule (à répéter), Passage voûté (à répéter) ; aucun modèle encore. 4 × 30 = 120 crédits
+- **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, Maison de traboule (à répéter), Passage voûté (à répéter) ; `village-confluence-{auberge,tour,maison,traboule}.glb`, faits et vus sur leurs quatre côtés (8,6 × 4,7 m, 14 m, 4,6 m et 3,2 m de haut). 120 crédits dépensés
 - **Dernière comparaison** : aucune ; l'état du jeu est lu dans le code et les données, pas sur une vue
 
 ## Les pièces
