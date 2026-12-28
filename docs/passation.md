@@ -450,6 +450,11 @@ paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
 de repos, 10 pour le café du premier départ après le lever du soleil, 10 pour un objet trouvé. Le vent change la durée d'un vol, jamais son prix.
 On n'avance que vers Valensole, et un départ ne s'annule pas.
 
+**Le joueur lit « Nectar »**, un nombre suivi de son signe (la goutte au N à la plume), dans un rayon de dix alvéoles : dix nectars chacune, et des hachures
+pour ce que le vol coûtera. Une ruche en paille précède chaque nom de village. OshOEz a choisi ces dessins sur maquette, les mots sont un choix de l'agent
+([conception](superpowers/specs/2026-12-28-jauge-nectar-design.md)). Dans le code, l'API et la base, la jauge s'appelle toujours `energy`. Dans
+`traductions/`, `¤` tient la place du signe et `⌂` celle de la ruche : un texte qui en porte s'écrit par `writeText`, jamais par `textContent`.
+
 **Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. Leurs noms et leurs
 places sont un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
 `node --test commun/villages.test.ts`. Une abeille posée à l'ancienne place y reste, à une auberge de fortune ; une abeille en vol va
@@ -463,6 +468,7 @@ jusqu'à la place prévue à son départ.
 | `moteur/src/net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
 | `moteur/src/pages/game.ts` | Relie le serveur, la scène et les écrans |
 | `moteur/src/ui/bulletin.ts`, `halts.ts` | Le bulletin de l'auberge ; la liste des haltes sous la grande carte |
+| `moteur/src/ui/nectar.ts` | Le rayon, le signe du nectar, la ruche des villages, et `writeText`, qui les met dans les phrases |
 | `moteur/src/ui/birth.ts`, `arrival.ts`, `moment.ts` | La naissance et le numéro secret, l'arrivée, le bouton |
 | `moteur/src/scene/terrace.ts` | L'auberge : le chalet et sa terrasse, dessinés par le code. Un modèle 3D remplacera ce fichier et rien d'autre |
 
@@ -488,11 +494,14 @@ Limites connues :
   jour des villages abeilles ») ;
 - une étape finie avant les villages, en pleine nature, se lit au carnet « Elle arrive à l'auberge : Cavaillon », avec sa commune : la phrase suppose une
   auberge. Elle ne touche que les voyages en cours à la mise à jour, et s'éteint avec eux ;
-- à 390 px, le bulletin cache presque toute la table quand il annonce le café ; sur un écran de 320 × 568, presque toute la terrasse ;
+- à 390 px, le bulletin cache presque toute la table, et la tasse, quand il annonce le café : le rayon y prend 50 px de plus ; sur un écran de 320 × 568, presque toute la terrasse ;
 - sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
 - « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
   un lecteur d'écran ;
 - les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. L'auberge n'a pas été regardée à chacun des seize villages ;
+- à 360 × 640, la carte du choix nomme deux villages au lieu de cinq, vus d'Orange : le rayon de l'en-tête prend 51 px à la carte. La liste les dit tous ;
+- le signe et la ruche n'ont été vus ni sur un vrai téléphone, ni sous Safari ou Firefox, ni par un vrai lecteur d'écran. Le nectar ne sert qu'à voler : si on
+  veut un jour le dépenser autrement, c'est à décider avec OshOEz ;
 - la page privée n'a pas de serveur, donc ne montre pas le jeu.
 
 **Avant la mise en production** : fusionner `dev` dans `main` déploie tout seul, donc **la sauvegarde de la base se fait avant cette fusion**. Les sept étapes sont dans
@@ -739,7 +748,7 @@ gauche du paysage. Touchée en vol, elle ouvre en plein écran la carte qui guid
 distance, ce qui reste jusqu'à Valensole, l'heure où elle se pose. Un bouton passe de « Suivre » à « Toute la ligne », avec les étapes.
 
 **À l'auberge, la même grande carte sert à choisir la prochaine halte** (OshOEz, 2026-12-27) : les villages à une jauge pleine devant elle, pleins s'ils sont à
-portée, vides sinon, et dessous une liste de vrais boutons : le lieu, la distance, la durée avec le vent prévu, les points, et ce qu'il manque aux autres. Toucher
+portée, vides sinon, et dessous une liste de vrais boutons : le lieu, la distance, la durée avec le vent prévu, le nectar, et ce qu'il manque aux autres. Toucher
 un point de la carte ou une ligne choisit le même village ; « Partir vers … » la fait partir (`moteur/src/ui/halts.ts`).
 
 - **La voir** : `npm run build && node outils/capture.mjs --parcours carte`.

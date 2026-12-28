@@ -1,6 +1,6 @@
 # La jauge de nectar : conception (2026-12-28)
 
-**État : les dessins sont choisis par OshOEz sur maquette ; rien n'est construit dans le jeu.** Le plan de construction est
+**État : les dessins sont choisis par OshOEz sur maquette ; construit sur `feat/villages-abeilles`, pas encore joué par OshOEz.** Le plan de construction est
 [ici](../plans/2026-12-28-jauge-nectar.md). Ce document change les mots et le dessin de la jauge, pas sa règle : le dosage reste celui
 des [villages abeilles](2026-12-27-villages-abeilles-design.md), section 5.2.
 
@@ -21,6 +21,7 @@ représentant un "village d'abeille" pour comprendre que c'est le nom ».
 | Le nombre | « Avec le nombre » |
 | L'icône d'un village | « La ruche en paille » |
 | L'unité | « Créé une currency N avec une icone reconnaissable » |
+| Ce que le N compte | « pour l'instant c'est que la jauge » : rien ne s'achète avec |
 | Le signe | « la goute avec le N dedans mais le N ecris de maniere plus stylisée », puis « go N a la plume » |
 
 ## 3. Les mots et le signe
@@ -36,8 +37,8 @@ Tout ce qui suit est un **choix de l'agent**, avec ce que coûterait l'autre opt
 | Au-delà de 100 : « plus d'un plein » | « plus d'une jauge pleine » : le mot jauge n'est plus à l'écran |
 
 **Ce n'est pas une seconde ressource.** Les villages abeilles disent « pas de monnaie » (section 2, « À éviter »). Le N est le signe de la
-jauge qui existe : rien ne s'achète, rien ne s'ajoute. OshOEz parle de « currency » : si on doit un jour dépenser du nectar pour autre
-chose que voler, cette ligne est à rouvrir avec lui.
+jauge qui existe : rien ne s'achète, rien ne s'ajoute. OshOEz l'a confirmé le 2026-12-28 : « pour l'instant c'est que la jauge ». Dépenser du
+nectar pour autre chose que voler serait une nouvelle décision, à prendre avec lui.
 
 **Le signe a deux dessins** (choix de l'agent). La plume entière se brouille dans une phrase. Le réduit est dessiné sur une grille de
 14 × 16 pixels et ne s'affiche jamais plus petit : une diagonale pleine, deux jambes fines, la seule attaque à gauche. On y lit un N ; il ne
@@ -59,7 +60,8 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
 - **Sur le miel de l'en-tête, le rayon a un cartouche lavande** (choix de l'agent) : du miel sur du miel ne se verrait pas. L'en-tête grandit
   de 70 px environ, pris à la carte. Sur un téléphone de 704 px de haut ou moins, le rayon y est plus petit ; couché, il disparaît, et le
   texte dit la même chose.
-- **Dans le bulletin il ne prend pas toute la largeur** (choix de l'agent) : plus grand, il cacherait l'abeille et sa tasse.
+- **Dans le bulletin il ne prend pas toute la largeur** (choix de l'agent) : plus grand, il cacherait l'abeille et sa tasse. Sur un écran de
+  576 px de haut ou moins (320 × 568, ou un téléphone couché), il disparaît : il poussait le vent sur les phrases. Le nombre reste.
 
 ## 5. La ruche en paille
 
@@ -100,6 +102,5 @@ Le panneau du mainteneur (il garde « Énergie »), le serveur, les animations, 
 
 ## 9. Ce qui est vérifié, et ce qui ne l'est pas
 
-Le plan a été essayé en entier sur une copie jetable du dépôt : types, tests, et les parcours « route » (français et anglais) et « carte », sous Chromium, sans erreur.
-Les parcours « auberge » et « matin » n'ont pas été relancés sur la version finale.
-Restent aussi à vérifier : un vrai téléphone, un vrai lecteur d'écran, Safari et Firefox, et la ressemblance du signe avec une marque existante.
+Construit : types, tests, et les parcours « route » (français et anglais), « carte », « auberge » et « matin », sous Chromium, sans erreur.
+Restent à vérifier : un vrai téléphone, un vrai lecteur d'écran, Safari et Firefox, et la ressemblance du signe avec une marque existante.
