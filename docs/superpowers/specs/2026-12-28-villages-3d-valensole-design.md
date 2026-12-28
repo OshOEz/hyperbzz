@@ -1,6 +1,6 @@
 # Les villages en 3D, premier village : Le Moulin des Lavandes, à Valensole — conception (2026-12-28)
 
-**État : approuvé par OshOEz le 2026-12-28 (section 12). L'essai de la maison est lancé ; le reste attend son choix du réglage.** Ce qui est entre guillemets et attribué à OshOEz vient de lui ; tout le
+**État : approuvé par OshOEz le 2026-12-28 (section 12). Réglage choisi le même jour : géométrie `latest`, texture `meshy-7`, 30 crédits la pièce (section 12).** Ce qui est entre guillemets et attribué à OshOEz vient de lui ; tout le
 reste est un **choix de l'agent**, à corriger au besoin. Les mesures viennent de scripts hors du dépôt, sur les vrais carreaux, avec les fonctions du moteur, à
 `a355415`.
 
@@ -217,3 +217,4 @@ Texture et Poly » de la passation).
 | Lancer la 3D de Valensole ? | Oui, en commençant par l'essai de la maison : 50 crédits, puis il choisit le réglage. Plafond de 200 crédits |
 | Les images | Il en est propriétaire |
 | « Le même village pour tous » | Un modèle de village par région |
+| Le réglage, après l'essai de la maison | « On part sur A » : le détaillé. Le plafond de 200 crédits est levé. Tout le village est à faire, « jour, nuit, lumières » |

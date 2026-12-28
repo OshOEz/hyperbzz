@@ -1,4 +1,5 @@
-// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> <max triangles>
+// Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> <max triangles> <height in metres> <degrees around Y>
+// The result is in metres, stands on y = 0, is centred on x and z, and its front looks towards +Z.
 // Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file.
 import { NodeIO, VertexLayout } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
@@ -6,8 +7,24 @@ import { prune, quantize, weld } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { bake } from './cuisson.mjs';
 
-const [input, output, limit] = process.argv.slice(2), triangles = Number(limit), SIZE = 1024;
-if (!input || !output || !(triangles > 0)) throw new Error('usage : node batiment.mjs <brut.glb> <sortie.glb> <triangles au plus>');
+const [input, output, ...numbers] = process.argv.slice(2), [triangles, height, degrees] = numbers.map(Number), SIZE = 1024;
+if (!(triangles > 0 && height > 0 && Number.isFinite(degrees))) throw new Error('usage : node batiment.mjs <brut.glb> <sortie.glb> <triangles au plus> <hauteur en mètres> <degrés autour de Y>');
+
+/** Applies the node's own transform, then turns, scales and centres the vertices themselves: the engine reads positions as metres. */
+function place(prim, root) {
+  const [node, ...others] = root.listNodes().filter((n) => n.getMesh());
+  if (others.length) throw new Error('plusieurs nœuds portent un modèle, un seul attendu');
+  const m = node.getWorldMatrix(), a = (degrees * Math.PI) / 180, turned = ([x, y, z]) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
+  const linear = ([x, y, z]) => [0, 1, 2].map((j) => m[j] * x + m[4 + j] * y + m[8 + j] * z);
+  const position = prim.getAttribute('POSITION'), normal = prim.getAttribute('NORMAL'), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  const points = Array.from({ length: position.getCount() }, (_, i) => turned(linear(position.getElement(i, [])).map((v, j) => v + m[12 + j])));
+  for (const p of points) p.forEach((v, j) => { min[j] = Math.min(min[j], v); max[j] = Math.max(max[j], v); });
+  const k = height / (max[1] - min[1]), from = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+  position.setArray(new Float32Array(points.flatMap((p) => p.map((v, j) => (v - from[j]) * k))));
+  normal.setArray(new Float32Array(points.flatMap((_, i) => { const n = turned(linear(normal.getElement(i, []))), l = Math.hypot(...n) || 1; return n.map((v) => v / l); })));
+  for (const n of root.listNodes()) n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  console.log(`${[0, 1, 2].map((j) => ((max[j] - min[j]) * k).toFixed(2)).join(' x ')} m (largeur, hauteur, profondeur)`);
+}
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 const doc = await io.read(input), root = doc.getRoot();
@@ -16,6 +33,8 @@ if (prims.length !== 1) throw new Error(`${prims.length} primitives, une seule a
 const [prim] = prims, material = prim.getMaterial(), color = material.getBaseColorTexture(), relief = material.getNormalTexture();
 const xmp = (await sharp(color.getImage()).metadata()).xmp?.toString('utf8');
 const before = prim.getIndices().getCount() / 3;
+
+place(prim, root);
 
 if (before > triangles) {
   const decode = async (texture) => {
@@ -41,7 +60,7 @@ material.setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissive
 if (xmp) root.getAsset().extras = { ...root.getAsset().extras, provenance_xmp: xmp, transformed: 'simplified and re-encoded for Hyperbzz' };
 for (const mesh of root.listMeshes()) mesh.setExtras({});
 doc.createExtension(EXTTextureWebP).setRequired(true);
-await doc.transform(prune({ keepExtras: true }), weld(), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }));
+await doc.transform(prune({ keepExtras: true }), weld(), quantize({ pattern: /^(NORMAL|TEXCOORD_0)$/, quantizeNormal: 10, quantizeTexcoord: 14 })); // positions stay in metres
 for (const texture of root.listTextures()) texture.setImage(await sharp(texture.getImage()).resize(SIZE, SIZE, { fit: 'inside', withoutEnlargement: true })
   .webp({ quality: 82, smartSubsample: true }).toBuffer()).setMimeType('image/webp');
 const after = prim.getIndices().getCount() / 3;
