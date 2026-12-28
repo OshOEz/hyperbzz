@@ -120,3 +120,41 @@ La distance est celle du tracé au point que l'IGN donne au lieu.
 | 153,7 | Les Colonnes de Riez | 18 m | Quatre colonnes romaines debout dans un pré |
 | 162,7 | Chapelle Saint-Mayeul, à Valensole | 169 m | La chapelle au-dessus du village |
 | 162,8 | Église Saint-Blaise de Valensole | 179 m | Le village, le clocher, le plateau : l'arrivée |
+
+## Le vol dans le Grand Canyon
+
+Du km 120 au lac, le tracé suit l'axe du Verdon, à 40 m près, et reste entre les parois. Mais du km 122,7 au km 128,9 l'eau passe entre des éperons si
+serrés que la bande de 20 m que l'abeille doit franchir touche leur flanc : elle monte alors de 100 à 260 m au-dessus de l'eau, toujours sous le rebord
+du plateau. Ailleurs dans le canyon, elle vole le plus souvent à une trentaine de mètres de la rivière.
+
+## Les villages d'abeilles
+
+Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des choix de l'agent, sauf la première et la dernière ligne, fixées pour tout le réseau.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Galets-de-Miel | Nice | clairière (`clearing`) | `canopy` | Le départ, sur la place Masséna : un sol plat et dégagé, à deux pas des galets de la plage |
+| 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
+| 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
+| 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
+| 73,6 | Haute-Plaine-au-Miel | Séranon | corniche (`ledge`) | `canopy` | Le bord boisé de la plaine perchée, au-dessus du Rieu Tort |
+| 94 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 250 m avant le Roc : on voit la chapelle là-haut |
+| 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
+| 132,9 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
+| 147,9 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
+| 163,1 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
+
+Les écarts : 20 ; 20,1 ; 16,1 ; 17,4 ; 20,4 ; 19,1 ; 19,8 ; 15 et 15,2 km, tous entre 15 et 25.
+
+| | Cette route | Fourchette pour 9 villages |
+|---|---|---|
+| En bas | 4, soit 44 % | 35 à 50 % |
+| Entre deux | 4, soit 44 % | 35 à 55 % |
+| En l'air | 1, soit 11 % | 5 à 15 % |
+| Une même sorte | 2 au plus (clairière, arbres), 22 % | 30 % au plus |
+| Sortes différentes | 7 | 5 au moins |
+
+**Le seul écart avec la proposition de l'outil** : à Grasse, il proposait la corniche (`ledge`). Les toits sont pris parce que le lieu l'appelle : c'est la
+grande ville de la montée, bâtie en terrasses, et la route n'aurait sinon aucun village de toits.
+
+Le lac et Moustiers sont à 6 km l'un de l'autre : un seul des deux pouvait avoir sa gare. Le lac est choisi pour le radeau. Gourdon, trop près de Grasse, n'en a pas non plus.
