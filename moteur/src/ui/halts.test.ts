@@ -57,6 +57,13 @@ test('she leaves only for a halt that is picked and in reach', () => {
   assert.deepEqual([go().textContent, go().disabled], ['Partir vers Pollen-les-Melons', true]);
   go().click(); assert.deepEqual(left, ['entraigues']);
 });
+test('under the departure, a picked halt says that there is no way back; nothing is said before', () => {
+  const { halts, row, go } = list(), note = (halts.box as unknown as FakeNode).all('p')[0];
+  assert.equal(note.hidden, true);
+  row('Entre').click();
+  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour : un départ ne s’annule pas.', true]);
+  halts.pick(null); assert.equal(note.hidden, true);
+});
 test('other numbers keep the buttons, the pick and the focus; a halt that is gone is picked no more', () => {
   const { page, halts, buttons, row, go } = list(), before = buttons();
   row('Pollen').click(); row('Pollen').focus();

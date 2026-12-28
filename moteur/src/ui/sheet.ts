@@ -37,6 +37,7 @@ export function momentWords(texts: Texts, { slot, kind, nature, s, speed, weathe
   return t(texts, `sheet.${key}`, { speed: Math.round(speed), sky: t(texts, `sky.${skyOf(weather.code)}`) });
 }
 
+/** The kilometres are rounded up, as the choice of the halt does (`stopWords`). */
 export function writeSheet(texts: Texts, lang: Language, length: number, body: HTMLElement, sheet: StageSheet, show: Show): void {
   const { title: { stage, from, to }, km, hours, wokenAt, average, max, wind, finds, moments } = sheet, add = adder(body);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0'), day = calendarDay(wokenAt, lang);
@@ -47,7 +48,7 @@ export function writeSheet(texts: Texts, lang: Language, length: number, body: H
   const towns = [...new Set([from, to].filter(name => name !== null))];
   if (towns.length) add('p', towns.join(' – ')).className = 'towns';
   add('p', day);
-  add('p', say('sheet.total', { km: Math.round(km), time: duration(Math.round(hours * HOUR)).replaceAll(' ', '\u00a0') })).className = 'stub';
+  add('p', say('sheet.total', { km: Math.ceil(km), time: duration(Math.round(hours * HOUR)).replaceAll(' ', '\u00a0') })).className = 'stub';
 
   const list = adder(add('dl')), along = Math.round(Math.abs(wind));
   for (const [key, value] of [

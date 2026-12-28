@@ -235,6 +235,7 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 .halts i { font: italic 700 1.0625rem/1.15 var(--places); }
 .halts small { font-size: 1rem; }
 .halts .go { flex: none; min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
+.halts p { flex: none; margin: 0; font-size: 1rem; line-height: 1.15; text-align: center; }
 .halts .go:disabled { border-style: dashed; background: none; color: var(--ink-soft); }
 
 /* The page of the skies: ten buttons over one place. */

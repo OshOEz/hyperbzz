@@ -26,10 +26,10 @@ export function departed(wrong: string | null, state: State | null, village: str
 type Row = { button: HTMLButtonElement; words: HTMLElement; stop: Stop };
 /** `picked`: another halt is, or none. `leave`: to the one that is picked, only when it is in reach. */
 export function createHalts(texts: Texts, picked: () => void, leave: (village: string) => void): { box: HTMLElement; readonly picked: string | null; pick(id: string | null): void; show(stops: Stop[], now: number, energy: number): void } {
-  const box = document.createElement('div'), list = box.appendChild(document.createElement('div')), go = box.appendChild(document.createElement('button'));
+  const box = document.createElement('div'), list = box.appendChild(document.createElement('div')), go = box.appendChild(document.createElement('button')), note = box.appendChild(document.createElement('p'));
   let rows: Row[] = [], chosen: string | null = null, at = 0;
-  box.className = 'halts'; list.className = 'list'; go.className = 'go'; go.type = 'button';
-  list.setAttribute('role', 'group'); list.setAttribute('aria-label', t(texts, 'halts.label'));
+  box.className = 'halts'; list.className = 'list'; go.className = 'go'; go.type = 'button'; note.id = 'no-return'; note.textContent = t(texts, 'halts.noReturn');
+  go.setAttribute('aria-describedby', note.id); list.setAttribute('role', 'group'); list.setAttribute('aria-label', t(texts, 'halts.label'));
   const write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
 
   const mark = () => {
@@ -39,7 +39,7 @@ export function createHalts(texts: Texts, picked: () => void, leave: (village: s
     write(go, row ? t(texts, 'halts.leave', { name: row.stop.name }) : t(texts, 'halts.pick'));
     const refused = !row || !isInReach(row.stop, at);
     if (refused && !go.disabled && document.activeElement === go) (row ?? rows[0])?.button.focus(); // a button that is disabled loses the focus
-    go.disabled = refused;
+    go.disabled = refused; note.hidden = !row;
   };
   const pick = (id: string | null) => {
     chosen = id; mark();

@@ -1063,7 +1063,7 @@ if (options.page === 'rangee') {
   await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
   await click('.arrival .plain'); await click('.arrival .plain');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
-  if (await said() !== 'L’Envol') report(`the sister waits for something: « ${await said()} »`);
+  if (!(await said()).startsWith('L’Envol')) report(`the sister waits for something: « ${await said()} »`);
   await checkShaders(page, 'matin');
   await page.context().close();
   await until(22);

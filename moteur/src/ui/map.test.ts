@@ -28,7 +28,7 @@ function shown(facts: Partial<Flight> = {}, ahead: Ahead = { halt: 'Trois-Alvéo
   const map = createMap(texts, texts === fr ? 'fr' : 'en', line, places as Place[], { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); });
   page.body.append(map.button as never);
   const [button, dialog] = [page.body.all('button').find(b => b.id === 'minimap')!, page.body.all('dialog')[0]], [turn, close] = dialog.all('button').slice(-2);
-  const say = () => dialog.all('p').filter(p => p.className !== 'said').map(p => p.textContent.replaceAll('\u00a0', ' ')), names = (node = dialog) => node.all('text').map(text => text.textContent);
+  const say = () => dialog.all('p').filter(p => p.className !== 'said' && p.id !== 'no-return').map(p => p.textContent.replaceAll('\u00a0', ' ')), names = (node = dialog) => node.all('text').map(text => text.textContent);
   const show = (more: Partial<Flight> = facts, next = ahead, offer: Offer | null = null) => map.show(reading(more), next, T, offer);
   return { left, page, map, button, dialog, turn, close, say, names, show, asked };
 }
@@ -66,6 +66,14 @@ test('one button goes from her to the whole line and back, with the places where
   for (const name of ['Lyon', 'Valensole', '1', '2']) assert.ok(names().includes(name), name);
   turn.click();
   assert.ok(!names().includes('Valensole'));
+});
+test('the halt she flies to has the name of its village on the map, on her way and on the whole line', async () => {
+  const { button, turn, show, names } = shown({ s: 40_000 }, { halt: 'Tuile-Rousse', landsS: 44_100 });
+  show(); button.click(); await null;
+  assert.ok(names().includes('Tuile-Rousse'), String(names()));
+  turn.click(); assert.ok(names().includes('Tuile-Rousse'), String(names()));
+  const again = shown({ s: 40_000 }, null); again.show(); again.button.click();
+  assert.ok(again.names().includes('Roussillon'), String(again.names())); // an instant drawn again knows no halt
 });
 test('an instant drawn again knows no night after it, and yellow is for tonight alone', async () => {
   const nights = async (s: number, ahead?: Ahead) => {
