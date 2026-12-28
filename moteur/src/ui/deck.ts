@@ -7,7 +7,7 @@ import type { Weather } from '../../../commun/weather.ts';
 import { liveS, serverTime, type Reading } from '../live.ts';
 import { createSheet } from './credits.ts';
 import { clock, coordinates, duration, over, skyOf, speedSum, windSide, type Language } from './format.ts';
-import { BIG_SIGN, createComb, writeText } from './nectar.ts';
+import { BIG_SIGN, HIVE_PATHS, createComb, writeText } from './nectar.ts';
 
 // The drawings. No word here: they all come from traductions/.
 const ROSE = `<svg class="rose" viewBox="-56 -56 112 112" aria-hidden="true">
@@ -24,7 +24,7 @@ const SKIES: Record<ReturnType<typeof skyOf>, string> = (() => {
     drizzle: rain, rain, showers: rain, snow, snowShowers: snow, storm: `${CLOUD}<path class="honey" d="M16 19L11 25H15L13 29L20 23H16L18 19Z" />`,
   };
 })();
-const SUN = '<path class="honey" d="M7 21a8 8 0 0 1 16 0Z" /><path d="M2 21H28M7 26H23M15 9V4M6 13L3 10M24 13L27 10" />';
+const VILLAGE = `<g class="hive" transform="translate(1.8 1.8) scale(1.1)">${HIVE_PATHS}</g>`; // she lands at one
 const icon = (name: string, drawing = '') => `<svg class="icon ${name}" viewBox="0 0 30 30" aria-hidden="true">${drawing}</svg>`;
 const value = (name: string, inside: string) => `<button type="button" class="value ${name}" data-why="${name}">${inside}</button>`;
 
@@ -61,7 +61,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
   sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="halt"></span></span>`)}
-    ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', SUN)}<b class="sun-now"></b>`)}
+    ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', VILLAGE)}<b class="sun-now"></b>`)}
     ${value('energy', '<span><b class="energy-name"></b><b class="energy-now"></b></span>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
   document.body.append(band, sheet);
   const comb = createComb();

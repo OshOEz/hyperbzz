@@ -28,7 +28,8 @@ class FakeNode extends EventTarget {
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }
   click(at: { clientX?: number; clientY?: number } = {}) { if (!this.disabled) this.onclick?.({ target: this, ...at }); }
   submit() { this.onsubmit?.({ preventDefault() {} }); }
-  querySelector(tag: string): FakeNode | null { return this.all(tag)[0] ?? null; }
+  /** Knows `tag` and `tag.class`. */
+  querySelector(selector: string): FakeNode | null { const [tag, name] = selector.split('.'); return this.all(tag).find(node => !name || (node.attributes.class ?? node.className).split(' ').includes(name)) ?? null; }
   /** Every node below that has this tag. */
   all(tag: string): FakeNode[] { return this.children.flatMap(c => (typeof c === 'string' ? [] : [...(c.tag === tag ? [c] : []), ...c.all(tag)])); }
 }
