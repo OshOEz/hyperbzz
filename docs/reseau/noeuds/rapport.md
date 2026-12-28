@@ -1,7 +1,7 @@
 # Les nœuds du réseau : rapport
 
 Les points de `referentiel/lignes/noeuds.json` posés par la branche `feat/reseau-noeuds`, le 2026-12-28, en deux lots. Premier lot : 23 nœuds
-(20 choisis, 3 recopiés de `lyon-valensole`). Les 27 autres suivront. `auxerre` et `chalon` sont à une autre machine.
+(20 choisis, 3 recopiés de `lyon-valensole`), relu dans `relecture.md`. Second lot : 27 nœuds choisis. `auxerre` et `chalon` sont à une autre machine.
 
 **Tous les lieux de ce rapport, et la façon de placer le point, sont des choix de l'agent**, sauf la règle des trois points recopiés (cahier du
 traceur, section 1).
@@ -12,8 +12,9 @@ traceur, section 1).
   places, ni les quais, ni les noms de rues : ceux-là viennent des mêmes réponses de l'IGN, relues sans son filtre.
 - **Un pont ou un quai** : le milieu de sa ligne, ou le centre de sa surface.
 - **Une place** : le point le plus loin de tout bâtiment, à l'intérieur de la surface donnée par l'IGN.
-- **Deux exceptions**, décalées à dessein. Le Havre : au bord de l'esplanade, à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie.
-  Narbonne : à 13 m de l'axe de la rue, vers le milieu de la place.
+- **Six exceptions**, décalées à dessein. Le Havre : au bord de l'esplanade, à 40 m du musée, du côté opposé à la tour de 55 m de la capitainerie.
+  Narbonne : à 13 m de l'axe de la rue, vers le milieu de la place. Bastia : à 35 m du repère de l'IGN, à l'écart du kiosque. Nancy : à
+  20 m au sud de la statue. La Rochelle et Nantes : à 11 et 13 m du repère, vers l'endroit le plus dégagé.
 - « Objet » : distance entre le point et l'objet de l'IGN. « Bâti » : distance au bâtiment de l'IGN le plus proche.
 
 ## Premier lot
@@ -44,22 +45,54 @@ traceur, section 1).
 | `toulouse` | le pont Neuf, sur la Garonne | 1.43907, 43.59935 | `TRONROUT0000000073500898` (`troncon_de_route`) | 1 m | 125 m | Toulouse | la Garonne porte les routes d'Agen et de Pau ; le canal du Midi est à 1,4 km |
 | `vienne` | le point « Vienne » de la ligne lyon-valensole | 4.87529, 45.52616 | `trace.json` de `lyon-valensole` | 0 m | 0 m, sur la mairie (1 403 m², 14,7 m de haut) | Vienne | recopié tel quel |
 
+## Second lot
+
+| Clé | Lieu | Point (lon, lat) | Clé IGN (couche) | Objet | Bâti | Commune | Raison |
+|---|---|---|---|---|---|---|---|
+| `agen` | le pont-canal, au-dessus de la Garonne | 0.60576, 44.20787 | `CONSSURF0000000092655002` (`construction_surfacique`) | 0 m | 151 m | Agen | le fleuve et le canal s'y croisent ; Bordeaux et Toulouse sont au bout des deux |
+| `ajaccio` | la place du Maréchal-Foch, devant le port | 8.73833, 41.91885 | `SURFACTI0000000108329298` (`zone_d_activite_ou_d_interet`) | 0 m | 27 m | Ajaccio | le port et la vieille ville, avant la montagne |
+| `angers` | le pont de Verdun, sur la Maine, en vue du château | -0.55841, 47.47323 | `CONSLINE0000000011237821` (`construction_lineaire`) | 0 m | 68 m | Angers | la Maine : on arrive de Rennes par l'amont, de Nantes et vers Tours par l'aval |
+| `bastia` | la place Saint-Nicolas, face au port | 9.45132, 42.70085 | `SURFACTI0000000109751596` (`zone_d_activite_ou_d_interet`) | 35 m | 25 m | Bastia | longue esplanade dégagée au bord de la mer |
+| `bayonne` | le pont Mayou, sur la Nive, à son confluent avec l'Adour | -1.47404, 43.49242 | `CONSSURF0000000025121734` (`construction_surfacique`) | 0 m | 27 m | Bayonne | l'Adour part vers Pau |
+| `besancon` | le pont Battant, sur le Doubs | 6.02055, 47.23978 | `CONSSURF0000000349448954` (`construction_surfacique`) | 0 m | 37 m | Besançon | le Doubs porte la route qui arrive et celle qui part |
+| `bordeaux` | la place de la Bourse, au bord de la Garonne | -0.57012, 44.84147 | `SURFACTI0000000050700507` (`zone_d_activite_ou_d_interet`) | 0 m | 39 m | Bordeaux | le monument de la ville sur son fleuve, entre l'estuaire et Agen |
+| `bourges` | la place Étienne-Dolet, au pied de la cathédrale Saint-Étienne | 2.39836, 47.08131 | `SURFACTI0000000016699579` (`zone_d_activite_ou_d_interet`) | 0 m | 26 m | Bourges | le monument de la ville, où trois routes se joignent |
+| `brest` | le cours Dajot, au-dessus de la rade | -4.48815, 48.38334 | `SURFACTI0000000023223798` (`zone_d_activite_ou_d_interet`) | 0 m | 20 m | Brest | la rade, puis l'Élorn vers l'est ; le pont de Recouvrance et ses pylônes sont évités |
+| `caen` | l'enceinte du château ducal | -0.3632, 49.1872 | `PAIHABIT0000000247243518` (`zone_d_habitation`) | 0 m | 80 m | Caen | le monument de la ville, très dégagé ; l'Orne est au sud |
+| `dijon` | la place de la Libération, devant le palais des Ducs | 5.04131, 47.32123 | `SURFACTI0000000052757436` (`zone_d_activite_ou_d_interet`) | 0 m | 29 m | Dijon | le monument de la ville, entre Nancy et la côte des vins |
+| `la-rochelle` | la place Barentin, au bord du Vieux-Port | -1.15316, 46.1579 | `SURFACTI0000000032374086` (`zone_d_activite_ou_d_interet`) | 11 m | 33 m | La Rochelle | le port, d'où l'on sort entre les tours |
+| `le-mans` | le pont Yssoir, sur la Sarthe, au pied de la vieille ville | 0.19499, 48.00968 | `CONSLINE0000000111978675` (`construction_lineaire`) | 0 m | 48 m | Le Mans | la Sarthe amène de Normandie ; la cathédrale est toute proche |
+| `limoges` | le pont Saint-Étienne, sur la Vienne, au pied de la cathédrale | 1.27062, 45.82907 | `CONSLINE0000000010561308` (`construction_lineaire`) | 0 m | 46 m | Limoges | la Vienne remonte vers le Massif central |
+| `metz` | le Moyen Pont, sur un bras de la Moselle, en vue du Temple protestant | 6.17056, 49.11954 | `CONSSURF0000000342858270` (`construction_surfacique`) | 0 m | 34 m | Metz | la Moselle mène à Nancy |
+| `moulins` | le pont Régemortes, sur l'Allier | 3.32315, 46.56179 | `CONSLINE0000000105717809` (`construction_lineaire`) | 0 m | 178 m | Moulins | le pont de la ville sur sa rivière |
+| `mulhouse` | la place de la Réunion, devant le temple Saint-Étienne | 7.33822, 47.74693 | `SURFACTI0000000047870112` (`zone_d_activite_ou_d_interet`) | 0 m | 18 m | Mulhouse | le monument de la ville ; le canal du Rhône au Rhin mène à Besançon |
+| `nancy` | la place Stanislas | 6.18327, 48.69338 | `SURFACTI0000000258669247` (`zone_d_activite_ou_d_interet`) | 0 m | 31 m | Nancy | le monument de la ville, large et dégagé |
+| `nantes` | la place Marc-Elder, devant le château des ducs de Bretagne | -1.55035, 47.21639 | `SURFACTI0000000028745661` (`zone_d_activite_ou_d_interet`) | 13 m | 22 m | Nantes | le monument de la ville, avant de remonter la Loire |
+| `orleans` | le pont Royal (pont George-V), sur la Loire | 1.90437, 47.8964 | `CONSSURF0000000006072877` (`construction_surfacique`) | 0 m | 167 m | Orléans | la Loire, en vue de la cathédrale ; Bourges est au sud |
+| `pau` | la place Royale, près du boulevard des Pyrénées | -0.37082, 43.29422 | `SURFACTI0000000025034080` (`zone_d_activite_ou_d_interet`) | 0 m | 26 m | Pau | la vue sur la montagne et le gave, à 400 m du château |
+| `poitiers` | la place Charles-de-Gaulle, à côté de l'église Notre-Dame-la-Grande | 0.3446, 46.58353 | `SURFACTI0000000054254644` (`zone_d_activite_ou_d_interet`) | 0 m | 20 m | Poitiers | le monument de la ville, au-dessus du Clain qui descend vers Tours |
+| `reims` | la place du Cardinal-Luçon, sur le parvis de la cathédrale Notre-Dame | 4.03255, 49.25334 | `SURFACTI0000000065105218` (`zone_d_activite_ou_d_interet`) | 0 m | 35 m | Reims | le monument de la ville |
+| `rennes` | la place du Parlement-de-Bretagne | -1.67783, 48.11218 | `SURFACTI0000000046891161` (`zone_d_activite_ou_d_interet`) | 0 m | 41 m | Rennes | le monument de la ville, près de la Vilaine |
+| `strasbourg` | la place du Château, au pied de la cathédrale Notre-Dame | 7.75121, 48.5813 | `SURFACTI0000002202484312` (`zone_d_activite_ou_d_interet`) | 0 m | 31 m | Strasbourg | le monument de la ville, près de l'Ill |
+| `tours` | le pont Wilson, sur la Loire | 0.68523, 47.39908 | `CONSSURF0000000291711771` (`construction_surfacique`) | 0 m | 240 m | Tours | quatre routes s'y joignent : la Loire, Le Mans au nord, Poitiers et Bourges au sud |
+| `troyes` | la place Saint-Pierre, sur le parvis de la cathédrale | 4.08058, 48.29997 | `SURFACTI0000000009307386` (`zone_d_activite_ou_d_interet`) | 0 m | 24 m | Troyes | le monument de la ville, près de la Seine |
+
 ## Ce qui est vérifié
 
-- Les 23 clés attendues sont là, aucune en trop ; les anciennes lignes sont identiques à l'octet ; les 3 points recopiés sont dans `trace.json` au
+- Les 50 clés attendues sont là, aucune en trop ; les anciennes lignes sont identiques à l'octet ; les 3 points recopiés sont dans `trace.json` au
   chiffre près.
 - Chaque point tombe dans la commune de son nom, d'après les limites de l'IGN, sauf deux. **Avignon** est à Entraigues-sur-la-Sorgue : c'est le raccord
   voulu, à 11,15 km du palais des Papes (clé `PAIHABIT0000000037902979`) ; les deux points voisins de la ligne en sont à 11,24 et 11,26 km.
   **Dieppe** n'est dans aucune commune : le pont franchit le chenal, que l'IGN laisse hors des limites communales.
-- Les 20 lieux choisis ont été regardés, à leur point définitif, sur la carte et la photo aérienne de l'IGN.
+- Les 47 lieux choisis ont été regardés, à leur point définitif, sur la carte et la photo aérienne de l'IGN.
 - Le sol et ce qui dépasse, lus au point et à 15 m autour par les fonctions de la fabrique : rien de plus haut que 27 m (Toulon : les immeubles du
   quai ; Annecy : les arbres). Aucun des nœuds choisis n'est sur un bâtiment. Vienne et Manosque, recopiés, sont sur leur mairie ; ils ne
   peuvent pas bouger.
 
-## Ce qui arrêtera la fabrique
+## Ce qui arrête la fabrique aujourd'hui
 
 La fabrique demande tous les carreaux à moins de 1 km de la ligne, et refuse un carreau dont le relief a un trou (`relief: no data`). Mesuré autour
-des six nœuds de bord de mer ou douteux :
+des 50 nœuds (23 par le relecteur) ; seuls ceux-ci sont touchés :
 
 | Nœud | Carreaux à moins de 1 km | Sans relief complet |
 |---|---|---|
@@ -67,17 +100,26 @@ des six nœuds de bord de mer ou douteux :
 | `le-havre` | 7 | 5 : `488_6935`, `489_6934`, `489_6935`, `489_6936`, `490_6934` |
 | `nice` | 8 | 5 : `1043_6296`, `1043_6297`, `1044_6296`, `1044_6297`, `1045_6297` |
 | `montpellier` | 9 | 2 : `770_6279`, `771_6279` |
-| `marseille` | 8 | aucun |
-| `toulon` | 7 | aucun |
+| `ajaccio` | 8 | 7 : `1175_6107`, `1176_6107`, `1176_6108`, `1176_6109`, `1177_6107`, `1177_6108`, `1177_6109` |
+| `bastia` | 9 | 6 : `1228_6198`, `1228_6199`, `1228_6200`, `1229_6198`, `1229_6199`, `1229_6200` |
+| `brest` | 9 | 3 : `146_6834`, `147_6834`, `147_6835` |
+| `la-rochelle` | 9 | 1 : `378_6569` |
 
-- Dieppe, Le Havre et Nice : c'est la mer. **Déplacer le nœud n'y change rien** tant qu'il reste dans la ville, au bord de l'eau. Il faut que la
-  fabrique sache traiter la mer.
+- Partout sauf à Montpellier, c'est la mer ou un port. Déplacer le nœud n'y changerait rien. Le mainteneur a décidé que la mer compte comme 0 m ; la
+  correction de la fabrique est en cours. À savoir pour elle : à Brest, à Bastia et à Ajaccio, une partie des vides touche des quais ou des rives à
+  plus de 3 m. Les nœuds de ces quatre villes sont à refaire passer par `ground_tile` après la correction.
 - Montpellier : dans `770_6279`, 6 points sur 40 401, au bord est du carreau, mêlés au −9999 du service. Une fissure que `mend` ne répare pas, et non un
   vrai trou. Elle continue dans `771_6279` : 18 points y restent vides après `mend`. En tout, 3 points de large sur 6 de haut (15 m sur 30 m), près de la
-  Comédie (mesures du relecteur).
+  Comédie (mesures du relecteur). Le nœud reste où il est : c'est la fabrique qui sera corrigée.
 
 ## Doutes
 
+- **Ajaccio et Bastia** : la hauteur au point n'a pas pu être lue, leur propre carreau étant refusé.
+- **Orléans** : l'IGN nomme le pont « Pont Royal » et la rue qui le franchit « Pont George V ».
+- **Bourges et Mulhouse** : le LiDAR lit 11 m et 7 m au point : des arbres, sans doute.
+- **Troyes, Reims, Strasbourg** : le point est à 26, 35 et 41 m d'une façade de cathédrale ; le vol n'y a pas été essayé.
+- **Brest** : une partie du port militaire est masquée sur la photo aérienne, au sud-ouest du nœud.
+- **Moulins** : le pont est large et sans abri ; la cathédrale est à 850 m, à rejoindre par un détour si la route la veut.
 - **Dieppe** : sur la photo aérienne, le pont Colbert est ouvert, rangé le long du quai. Le LiDAR lit 9,9 m au point : une partie du pont, sans doute.
 - **Toulon** : le quai est étroit ; le point est à 12 m d'immeubles de 26 m. La zone militaire voisine est masquée sur la photo aérienne ; le LiDAR
   répond bien au nœud, le reste de la rade n'est pas vérifié.
