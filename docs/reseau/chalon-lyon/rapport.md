@@ -4,7 +4,8 @@ La route est faite : ligne, 580 carreaux, 102 carrés lointains, dix villages, d
 aucune faute de tracé n'a été vue.
 
 **Un contrôle reste rouge, et la route n'a pas le droit de le corriger seule : le vide sous la gare de Chalon, 5,3 m pour 5,5 demandés.** `outils/villages.mjs --controle` le
-refuse, donc `outils/check.mjs` aussi. La cause est un faux arbre lu sur le pont Saint-Laurent. À trancher par l'agent principal : voir « Les gares ».
+refuse, donc `outils/check.mjs` aussi. C'est le seul reproche du
+contrôle du dépôt, `dev` repris. La cause est un faux arbre lu sur le pont Saint-Laurent. À trancher par l'agent principal : voir « Les gares ».
 
 L'idée : la Saône, la plus lente des rivières, et ce qu'elle cache derrière ses coteaux. La route la quitte deux fois, pour la pierre (Tournus, Brancion, Cluny,
 Solutré), puis pour la vigne (le Beaujolais).
