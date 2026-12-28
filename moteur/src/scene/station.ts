@@ -3,16 +3,27 @@
 import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial, PlaneGeometry, SRGBColorSpace, type BufferGeometry } from 'three/webgpu';
 import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Line } from '../../../commun/line.ts';
+import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
+import type { Line, Village } from '../../../commun/line.ts';
 import type { Place } from '../acts/act.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
+import { LOOKS, type Words } from './kinds/index.ts';
 import { U } from './materials.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
 import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
-/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. */
-export type Halt = { s: number; name: string | null };
+/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. */
+export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site };
+/** The edge of the platform, where a kind that slides has the top of its way. */
+const EDGE: Place = [-7.4, -0.9, 1.4];
+/** The halt of a village with what stands under it, ready to be drawn or not. */
+export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites): Halt {
+  const site = sites[id];
+  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site } : { s, name };
+}
+/** The same for the game: a kind that is not ready hangs under the tube, without a village. */
+export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
 /** Where the station of a halt at `s` stands: there, or a little before where the inn would hang in a roof or a tree. A village is never moved. */
 export const clearAt = (s: number): number => BLOCKED.find(([from, to]) => s > from && s < to)?.[0] ?? s;
 /** Metres from the halt to the axis of its station: what she takes to brake. */
@@ -25,7 +36,7 @@ export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose 
 }
 
 /** The words on the boards, already in the language of the player. */
-export type Signs = { station: string; platform: string; pull: string; push: string };
+export type Signs = { station: string; platform: string; pull: string; push: string } & Record<Words, string>;
 
 const PARIS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 /** The hands of the clock at an instant, in France: radians, clockwise from noon. */
@@ -86,8 +97,10 @@ const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); ret
 
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
-const SHEET = { width: 512, height: 512 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
-function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
+const SHEET = { width: 512, height: 1024 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
+/** The boards of the villages: scene/village.ts hangs them. */
+export const ON_BOARD: Record<Words, Cut> = { nofly: [384, 384, 128, 128], step: [0, 512, 256, 170], floor0: [256, 512, 256, 170], floor1: [0, 682, 256, 170], floor2: [256, 682, 256, 170], floor3: [0, 852, 256, 170] };
+export function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);
   return geometry;
@@ -115,6 +128,11 @@ function createWriting(signs: Signs) {
     for (const [word, [x, y, w, h]] of [[signs.pull, ON_PLATE], [signs.push, ON_BACK]] as const) {
       ink.fillStyle = INK; ink.fillRect(x, y, w, h); ink.fillStyle = PAPER; ink.fillRect(x + 10, y + 10, w - 20, h - 20);
       write(word.toUpperCase(), `700 *px ${LABELS}`, 118, x + w / 2, y + h / 2 + 6, w - 44, INK);
+    }
+    for (const [board, [x, y, w, h]] of Object.entries(ON_BOARD) as [Words, Cut][]) {
+      const words = signs[board].toUpperCase().split(' '), step = (h - 20) / words.length; // one word for each line
+      ink.fillStyle = PAPER; ink.fillRect(x, y, w, h);
+      words.forEach((word, i) => write(word, `700 *px ${LABELS}`, Math.min(h * 0.44, step * 1.1), x + w / 2, y + 12 + step * (i + 0.5), w - 14, INK));
     }
     const [x, y, size] = ON_DIAL, middle = size / 2;
     ink.strokeStyle = INK;
@@ -159,7 +177,7 @@ export function createStation(signs: Signs) {
   group.traverse(object => { if (object instanceof Mesh) meshes.push(object); });
   let minute = 0;
   return {
-    group,
+    group, paper,
     /** `t`: the instant of the clock. `open`: the door, 0 shut, 1 as far as it goes. */
     show(line: Line, halt: Halt | null, t: number, open: number): void {
       group.visible = !!halt;

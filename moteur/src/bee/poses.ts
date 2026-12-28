@@ -5,8 +5,8 @@
 import { Quaternion, Vector3 } from 'three';
 import type { BodyPose, RigInfo, Triple } from './rig.ts';
 
-/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. `board`: she stands on one. */
-type Wish = { speed: number; wind: number; roll: number; info: RigInfo; board?: boolean };
+/** `speed` and `wind` from 0 to 1, `roll` in radians, positive to her left. `board`: she stands on one. `look`: from -1, down, to 1, up. */
+type Wish = { speed: number; wind: number; roll: number; info: RigInfo; board?: boolean; look?: number };
 
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
 const turn = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
@@ -77,6 +77,18 @@ function stand(t: number): Standing {
     abdomen: [0.04 * breath, 0, 0], antennaL: [0.05 * Math.sin(1.6 * t - 1), 0, 0], antennaR: [0.05 * Math.sin(1.6 * t - 1.3), 0, 0],
     armL: arm, armR: mirror(arm), legL: leg, legR: mirror(leg), flap: 0.12, fold: 0.6,
   };
+}
+
+/** In the carrier: at attention, wings folded, very dignified. Only her head follows the pot of honey, on her right, that goes the other way. */
+function ride(t: number, { look = 0 }: Wish): BodyPose {
+  const arm: Triple[] = [[0.42, -1, 0], [0.14, -1, 0.06]];
+  return { ...stand(t), head: [-0.5 * look, -0.55, 0], armL: arm, armR: mirror(arm), flap: 0, fold: 1 };
+}
+
+/** Under the handle of a cable: both arms up to its two grips, her body straight and leaning back a little, her legs together, that trail. Her head follows the pot, as in the carrier. */
+function hang(t: number, { look = 0 }: Wish): BodyPose {
+  const sway = Math.sin(2.3 * t), arm: Triple[] = [[0.62, 1, 0.12], [0.1, 1, 0.1]], leg: Triple[] = [[0.06, -1, 0.1 + 0.03 * sway], [0.02, -1, -0.3 + 0.06 * sway], [0.06, -0.8, 0.5]];
+  return { ...stand(t), standing: false, tilt: turn(X, -0.1 + 0.02 * sway), torso: [0, 0, 0], head: [-0.4 * look, -0.45, 0], armL: arm, armR: mirror(arm), legL: leg, legR: mirror(leg), flap: 0, fold: 1 };
 }
 
 /** Awake on the chair she sleeps on: her head is up, and one arm carries a cup, that she lifts to her mouth now and then. At 0 the cup is down. */
@@ -162,7 +174,7 @@ function taken(t: number): BodyPose {
 }
 
 /** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. `once`: played from its start, by its own clock. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'put' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'put' | 'stretch' | 'glance' | 'taken' | 'ride' | 'hang', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -218,6 +230,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       return { ...pose, legL: leg, legR: mirror(leg), armL: arm, armR: mirror(arm) };
     },
   },
+  ride: { fade: 0.25, at: ride }, hang: { fade: 0.25, at: hang },
   push: { fade: 0.25, at: push, once: true }, pull: { fade: 0.25, at: pull, once: true }, puzzled: { fade: 0.3, at: puzzled, once: true },
   proud: { fade: 0.2, at: proud, once: true }, put: { fade: 0.15, at: put, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
 };
