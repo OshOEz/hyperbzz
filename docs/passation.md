@@ -136,27 +136,31 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   en a besoin.
 - **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », `feat/villes`). Deux commandes comptent sans navigateur ce que dessine une vue,
   sur tous les cœurs de la machine, et **sortent en erreur avec les kilomètres** dès qu'une vue dépasse : `node outils/budget.mjs`, la vue habituelle tous les 20 m
-  sur cinq écrans, et `node outils/budget-tour.mjs`, 48 vues tournées par lieu tous les 100 m sur trois écrans. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
+  sur cinq écrans, et `node outils/budget-tour.mjs`, 144 vues tournées par lieu (tous les 10 degrés, à quatre hauteurs), tous les 20 m, sur trois écrans : une vingtaine de minutes. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
   Là où il reste moins de 9 000 triangles ou de 6 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
   - **Ce que le compte contient** : le zoom, de la distance habituelle, d'aussi près et d'aussi loin (9 m) qu'il va ; `node outils/budget-tour.mjs --recul 7` compte à une seule distance ; les ombres de l'heure la plus lourde (le vrai volume de la shadow map, toutes les demi-heures des deux solstices et d'un équinoxe,
     lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, un objet au bord du chemin et la tenue la plus lourde (30 appels et 34 710 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
-  - **Ce qu'il ne contient pas** : les images par seconde, et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
-  - **Recoupé dans un navigateur** : à onze lieux et six ciels, la carte graphique reçoit 2 à 4 appels et 9 000 à 13 000 triangles de moins que le compte, qui garde de la place pour la
+  - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
+  - **Recoupé dans un navigateur** : à six vues, la carte graphique reçoit 9 500 à 10 500 triangles et 3 à 4 appels de moins que le compte, qui garde de la place pour la
     pluie et pour seize nuages.
 
   Au pire de toute la ligne, tout compris :
 
   | Écran | Avant le lot, compté de la même façon à midi et sans rien de plus | Vue habituelle | Vue tournée |
   |---|---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 378 507 et 124 | 388 288 et 125 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 | 395 109 et 127 | pas compté |
-  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 430 484 et 140 | 444 757 et 145 |
-  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 434 598 et 140 | **447 687 et 145** |
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 354 296 et 123 | 364 830 et 128 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 | 369 477 et 127 | pas compté |
+  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 429 790 et 141 | 430 455 et 144 |
+  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 435 790 et 141 | 435 930 et 145 |
 
-  Le 447 687 est au kilomètre 302,62, vu au pas de 5 m ; le pas de 100 m donne 445 850. Rien n'a changé dans `referentiel/`, ni le budget. En large, la marge est de 5 appels et d'environ 2 300 triangles : **tout ajout au décor doit repasser par ces commandes.**
+  Rien n'a changé dans `referentiel/`, ni le budget. En large, la marge est de 5 appels et d'environ 14 000 triangles sur la ligne, et de 7 000 triangles et 7 appels en vol libre sur le plateau, l'endroit le plus serré : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
+  regardait qu'une direction tous les 30 degrés et un lieu tous les 100 m : il manquait des vues à 473 460 triangles, vers le kilomètre 303.
 - **Comment** (choix de l'agent, dans `moteur/src/build/`, `scene/` et `stream.ts` ; les techniques sont dans le lexique 7.1) :
   - le sol et la canopée d'une cellule se dessinent d'un seul appel, et les cellules d'un carré de 500 m aussi, dès qu'il est à 250 m. Rien ne change à l'image ;
+  - **un grand mesh n'est dessiné que de sa première cellule en vue à la dernière** : ses cellules y sont rangées le long d'une courbe de Hilbert, et la même règle vaut pour les carreaux de niveau 1, le relief lointain, l'eau et
+    les bâtiments du fond. Jusqu'à 76 000 triangles de moins par image, sans un appel de plus ; six images comparées avec et sans, au même instant, n'ont pas un point de différence ;
+  - les facettes cachées à l'intérieur d'un nuage ou d'une couronne ne sont pas construites ;
   - l'ombre des arbres est faite par une forme à part, commune à toutes les espèces, en 15 triangles. Un objet dont l'ombre ne peut pas tomber dans la vue n'en fait pas ;
   - un mur collé à la maison voisine n'est pas dessiné ; les nuages hors du champ non plus ;
   - dans un carreau complet, à partir de 400 m, un bâtiment perd ses petits décrochements et les cabanons disparaissent, mais **il garde son toit en pente et ses fenêtres** ; à partir de 250 m, les routes
@@ -164,11 +168,10 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   - un relief au pas de 5 m se joint deux à deux là où il s'écarte de moins de 1 m, ce qui le ramène au pas habituel ; au niveau 1, c'est 1,5 m ;
   - un quatrième carreau complet n'arrive qu'une fois l'ancien parti. `fullTiles` reste à 3.
 - **Ce qui se voit encore, à juger par OshOEz** (choix de l'agent, faute de budget ; les paires d'images avant / après sont jointes au rapport du lot) :
-  - **les arbres proches**, dans les carreaux lourds et les cellules de 75 arbres et plus : une seule couronne ronde, sans la collerette de feuilles du dessous, et des pins sans fourche. Ailleurs, soit 48 % des arbres proches, ils ont
-    toutes leurs branches. Les rendre à tous ferait passer au moins cinq lieux au-dessus du budget en large, vue tournée, jusqu'à 477 921 triangles (kilomètre 231,4) ; un téléphone droit aurait la place (386 838 au pire) ;
+  - **dans un bois serré** (90 arbres et plus d'une espèce dans une cellule de 125 m), un arbre prend sa forme lointaine à 24 m de la cellule au lieu de 40. Les vergers aussi : c'est là que cela se voit le plus, au kilomètre 217,82. Partout, un arbre proche a de nouveau toutes ses branches, comme avant le lot ;
   - **leur ombre** est un hexagone aux bords droits ;
   - **le sol des carreaux au pas de 5 m** a de plus grandes facettes, comme les autres carreaux.
-- **Un carreau de village se prépare plus lentement** : 128 ms au lieu de 79 pour `939_6308`, sous Node, parce que ses bâtiments sont construits deux fois, de près et de loin. Une ville au niveau 1
+- **Un carreau de village se prépare plus lentement** : 135 ms au lieu de 91 pour `939_6308`, sous Node, parce que ses bâtiments sont construits deux fois, de près et de loin. Une ville au niveau 1
   gagne un peu. C'est dans le Web Worker : aucune image n'attend.
 - **La page gardait en mémoire les carreaux qu'elle avait quittés : c'était une fuite, elle est corrigée.** three.js garde un objet, et tous ses
   tableaux, tant que l'objet lui-même n'a pas dit qu'il s'en va (`dispose()`) ; seule sa géométrie le disait. Mesuré sous Chromium, format
@@ -280,13 +283,13 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
 - **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
   jamais sous 4,4 m quand elle se repose sur la terrasse, même un instant, et la vue y reste quand elle repart. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
-- **Le budget aux bornes** tient sur toute la ligne et au plateau, compté avec le lot « villes » : **9 m reste la borne** (choix de l'agent). À dix lieux serrés, sept distances entre les deux bornes ne
+- **Le budget aux bornes** tient sur toute la ligne et au plateau, compté avec le lot « villes » : **9 m reste la borne** (choix de l'agent). À dix lieux serrés, sept distances entre les deux bornes, comptées avant le dernier allègement du lot, ne
   donnent rien de plus lourd que le pire des bornes et de la distance habituelle, à un appel près (« La ligne entière », plus haut).
 - **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
-- **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 100 m et 48 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
-  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 447 687 et 145 sur ordinateur, 388 288 et 125 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
+- **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 20 m et 144 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
+  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 435 930 et 145 sur ordinateur, 364 830 et 128 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
   `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde les lieux les plus serrés.
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
@@ -790,8 +793,8 @@ Choix de l'agent, à corriger au besoin :
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
-village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 279 565 triangles et 99 appels de dessin au plus au format téléphone, 332 633 et 111 sur ordinateur, pour un
-budget de 450 000 et 150. Sur 1 600 vues réparties sur tout le plateau, aucune ne dépasse : 353 280 et 103 au pire au téléphone, 448 477 et 138 sur ordinateur. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
+village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
+budget de 450 000 et 150. Sur 28 608 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et tous les 50 m autour des lieux où il reste moins de 60 000 triangles, aucune ne dépasse : 368 795 et 119 au pire au téléphone, 442 785 et 143 sur ordinateur. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
@@ -855,7 +858,7 @@ sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangl
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 447 687 triangles sur 450 000 et 145 appels sur
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 435 930 triangles sur 450 000 et 145 appels sur
 150, tenue comprise, les mêmes dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
@@ -877,7 +880,7 @@ d'appels plus haut pour ce mode.
 - une bascule rend l'image en 5 à 8 secondes et tous les carreaux en 31 à 45 secondes, sur une machine chargée. Au vol libre, l'abeille
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
 - **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain, qui gardent leurs toits en pente et leurs
-  fenêtres. Dans les carreaux lourds, un arbre proche n'a qu'une couronne ronde (« La ligne entière », « Ce qui se voit encore ») ;
+  fenêtres ;
 - un moment rejoué rend l'image du direct dans les deux rendus (`--parcours soir`) ; le filet a été vu avec une carte qui refuse tout programme ;
 - **pas vérifiés** : le temps d'image des deux rendus et les seuils de la veille sur un vrai appareil, le filet en WebGPU, et Texture sur une vraie carte en WebGPU.
 
@@ -906,7 +909,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu deux fois, « à corriger » ; les corrections sont faites, pas encore relues. La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
+- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu trois fois ; la dernière relecture demandait de compter la vue tournée plus finement, c'est fait, pas encore relu. La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -1046,14 +1049,14 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 3. essayer le combat et le vol libre d'E9 : https://claude.ai/artifact/G6eGEaGQv4GcqPvKw9gaQ1 ;
 4. mesurer la passe 3 de l'[essai semi-réaliste](https://claude.ai/artifact/MRcBK4vJp9YFpKhc8HKTCj)
    (« Mesures », « Comparer ») ;
-5. juger les arbres proches allégés, sur les paires d'images du lot « villes » (« La ligne entière », « Ce qui se voit encore ») ;
+5. juger ce que le lot « villes » laisse voir (« La ligne entière », « Ce qui se voit encore ») : l'ombre des arbres et les grandes facettes du sol ;
 6. répondre aux questions du plan, P1, P3 et P4 ci-dessous. P1, le tracé, a été supposé réglé pour faire le lot 6.
 
 La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son accord.
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après deux relectures et réuni au lot « réglages » (PR #29) et au nouveau panneau (PR #30) : le faire relire une dernière fois, puis
+lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après trois relectures et réuni au lot « réglages » (PR #29) et au nouveau panneau (PR #30) : le faire relire une dernière fois, puis
 ouvrir sa PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
