@@ -39,7 +39,8 @@ Les pentes les plus raides, à regarder sur l'image de contrôle : la rive du So
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ce qu'on voit est lu sur la carte de l'IGN, pas sur une photo aérienne. L'IGN laisse
-sans nom les églises de Berriac, de Monze, de Pradelles-en-Val et de Ferrals : elles portent ici celui de leur village.
+sans nom les églises de Berriac, de Monze, de Pradelles-en-Val et de Ferrals : elles portent ici celui de leur village. Le château Comtal de la Cité, à 131 m du km 0,4, se
+voit aussi, mais il n'est pas déclaré dans le tracé.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
@@ -70,7 +71,7 @@ sans nom les églises de Berriac, de Monze, de Pradelles-en-Val et de Ferrals : 
 | 61,3 | Monastère de Gaussan | 29 m | Le monastère, seul dans la plaine |
 | 66,8 | Abbaye de Fontfroide | 67 m | L'abbaye au fond de son vallon |
 | 70,7 | Col d'Aussières | 81 m | Le passage entre les collines, contre l'autoroute |
-| 75,6 | Pont des Charrettes | 114 m | Le pont sur le Veyret, avant la plaine |
+| 75,6 | Pont des Charrettes | 114 m | Le pont de la route au-dessus de la voie ferrée, près du ruisseau Maire, avant la plaine |
 | 79,4 | Pont de Carcassonne | 21 m | Le pont au-dessus des voies ferrées, l'entrée de Narbonne |
 | 80 | Église Saint-Paul de Narbonne | 53 m | L'église, à gauche, au sud de la Robine |
 | 80,4 | Église Notre-Dame de Lamourguier | 76 m | L'église, à gauche, au bord de la vieille ville |

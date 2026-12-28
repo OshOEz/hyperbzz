@@ -99,6 +99,8 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
    parsemée. C'est plus que sur `toulon-valensole` (0,5 %). Leur vraie place n'a pas été cherchée : des couronnes au-dessus de l'eau, des îlots ou des bancs de gravier.
 3. **Un ruban clair, taché de brun, au milieu de l'Aude** (km 1,8 et 12), déjà connu sur les autres routes.
 4. **Les abbayes et les églises ressemblent à de grands immeubles** à toit de tuiles : Lagrasse et Fontfroide se reconnaissent à leur place, pas à leur forme.
+5. **Les grands monuments sont trop bas**, car leur hauteur vient de la BD TOPO : 23,5 m pour la cathédrale Saint-Just de Narbonne (56,6 m au LiDAR), 24,5 m pour le
+   donjon des Archevêques (41,4 m), 17 m pour le château Comtal de Carcassonne (28,9 m).
 
 ## Choix de l'agent
 
