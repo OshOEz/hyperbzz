@@ -43,7 +43,7 @@ export type State = {
 
 /** Why the bee of a town does not leave: no such open town, no card for it, no seat left, or a bee of this town is already on her way. */
 export type SendRefusal = 'bad-town' | 'no-card' | 'full' | 'on-her-way';
-/** One bee among those of the player. `nth`: the first bee of her town, or a sister. `halt`: the name of the village where she is or flies to, null at an inn of fortune. `landsAt`: null unless she flies. `energy`: the gauge of `now`. */
+/** One bee among those of the player. `nth`: the first bee of her town, or a sister. `halt`: the name of the village where she is or flies to, null at an inn of fortune. `landsAt`: null unless she flies. `energy`: the gauge of `now`. `talk`: someone at her inn has something to say, not heard yet. */
 export type Brief = { sister: number; town: string; nth: number; phase: Flight['phase']; km: number; halt: string | null; landsAt: number | null; energy: number; outfit: string[]; arrivedAt: number | null; talk: boolean };
 /** The player: what she has, and all her bees. */
 export type Player = {

@@ -327,16 +327,18 @@ test('what the player has, and what her bees have done', async () => {
   assert.deepEqual([born.canMove, born.km, born.nextAt, born.hours, born.items, born.scenes, born.pace], [true, 0, null, 0, ['hat'], [], 1]);
   assert.deepEqual(born.cards, [{ town: 'a', source: 'first', t: MORNING }, { town: 'c', source: 'talk', t: MORNING }]);
   await world.depart(hive, 1, 'v2'); clock.advance(2 * HOUR);
+  await store.addTally(1, 1, { hours: 1.5, night: 12, rain: 6, tailwind: 21 }); // before the first look at the player, which would count that stage
   const landed = (await world.player(hive)).bees[0];
   assert.deepEqual([landed.phase, landed.halt, landed.landsAt, Math.round(landed.energy)], ['resting', 'Village 2', null, 64]); // 60 at the landing, and 24 minutes of rest
   await arrive(1); await world.send(hive, 'a'); await world.send(hive, 'c');
-  await store.addTally(1, 1, { hours: 1.5, night: 12, rain: 6, tailwind: 21 }); await store.addTally(2, 1, { hours: 2, night: 90, rain: 1, tailwind: 9 }); await store.addTalk(1, 1, null, true);
+  await store.addTally(2, 1, { hours: 2, night: 90, rain: 1, tailwind: 9 }); await store.addTalk(1, 1, null, true);
   await store.addScene(hive, clock.t, { kind: 'level', level: 2, gift: null });
   const player = await world.player(hive), badge = Object.fromEntries(player.badges.map(({ id, value, rank, next }) => [id, [value, rank, next]]));
   assert.deepEqual(player.bees.map(bee => [bee.sister, bee.town, bee.nth, bee.phase, bee.arrivedAt]), [[1, 'a', 1, 'arrived', clock.t], [2, 'a', 2, 'resting', null], [3, 'c', 1, 'resting', null]]);
-  assert.deepEqual([player.hours, player.villages, player.km, player.canMove, player.scenes.map(({ kind }) => kind)], [3.5, 1, 232, false, ['level']]);
+  assert.deepEqual([player.hours, player.villages, player.km, player.canMove, player.scenes.map(({ kind }) => kind)], [3.5, 1, 232, false, ['level', 'arrived', 'wheel']]);
+  assert.deepEqual(player.items, ['hat', 'pet-a']); // she brought hers
   // Four open towns in three regions: the steps never ask for more.
-  assert.deepEqual(badge, { gatherer: [1, 0, 4], digger: [1, 0, 10], chatter: [1, 0, 10], regular: [1, 0, 10], nightowl: [102, 1, 1000], soaked: [7, 1, 25], windswept: [21, 1, 35], tour: [1, 0, 3] });
+  assert.deepEqual(badge, { gatherer: [1, 0, 4], digger: [2, 0, 10], chatter: [1, 0, 10], regular: [1, 0, 10], nightowl: [102, 1, 1000], soaked: [7, 1, 25], windswept: [21, 1, 35], tour: [1, 0, 3] });
 });
 test('a hive is born in an open town only, with the object of its bee', async () => {
   const { world, store, outfits } = await hiveWith();

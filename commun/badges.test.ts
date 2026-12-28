@@ -27,6 +27,13 @@ test('the ranks: at the step, and « all » is what the game has today', () => {
   const of = (counts: Partial<Counts>, id: string) => badgesOf({ ...NONE, ...counts }, { gatherer: 35, tour: 12 }).find(x => x.id === id)!;
   assert.deepEqual([of({}, 'digger'), of({ digger: 10 }, 'digger'), of({ digger: 50 }, 'digger')].map(x => [x.rank, x.next]), [[0, 10], [1, 25], [3, null]]);
   assert.deepEqual([of({ gatherer: 34 }, 'gatherer').next, of({ gatherer: 35 }, 'gatherer').rank, of({ tour: 12 }, 'tour').rank], [35, 3, 3]);
-  const few = (gatherer: number) => badgesOf({ ...NONE, gatherer }, { gatherer: 7, tour: 2 })[0];
-  assert.deepEqual([few(1), few(5), few(7)].map(x => [x.rank, x.next]), [[0, 5], [1, 7], [3, null]]); // a game that has seven towns only
+  const few = (id: 'gatherer' | 'tour', value: number) => badgesOf({ ...NONE, [id]: value }, { gatherer: 7, tour: 2 }).find(x => x.id === id)!;
+  assert.deepEqual([few('gatherer', 1), few('gatherer', 5), few('gatherer', 7)].map(x => [x.rank, x.next]), [[0, 5], [1, 7], [3, null]]); // a game that has seven towns only
+  assert.deepEqual([few('tour', 1), few('tour', 2)].map(x => [x.rank, x.next]), [[0, 2], [3, null]]); // in two regions
+});
+test('five hours of rain added up five minutes at a time are five hours', () => {
+  const soaked = Array.from({ length: 60 }, () => 5 / 60).reduce((a, b) => a + b, 0);
+  assert.ok(soaked < 5);
+  assert.deepEqual(badgesOf({ ...NONE, soaked }, { gatherer: 35, tour: 12 }).find(x => x.id === 'soaked'), { id: 'soaked', value: 5, rank: 1, next: 25 });
+  assert.equal(badgesOf({ ...NONE, soaked: 4.999 }, { gatherer: 35, tour: 12 }).find(x => x.id === 'soaked')!.rank, 0);
 });

@@ -162,10 +162,11 @@ function statements(db: Queries) {
     /** Dresses one bee, and takes these objects off the others still on their way. She who has arrived never changes, but they would lose theirs all the same: refuse her before. */
     wear: (hive: number, sister: number, items: string[]): Promise<void> =>
       none(`UPDATE bee SET outfit = CASE WHEN sister = $2 THEN $3::jsonb ELSE outfit - ARRAY(SELECT jsonb_array_elements_text($3::jsonb)) END WHERE hive = $1 AND phase <> 'arrived'`, [hive, sister, JSON.stringify(items)]),
-    /** Another town for the first bee, with its card and its outfit. Changes nothing once she has flown. */
+    /** Another town for the first bee, with its card and its outfit: a card already there stays as it came. Changes nothing once she has flown. */
     moveFirst: (hive: number, { town, outfit }: Born): Promise<void> =>
-      none(`WITH moved AS (UPDATE bee SET town = $2, outfit = $3 WHERE hive = $1 AND sister = 1 AND stage = 0 RETURNING hive)
-        UPDATE card SET town = $2 FROM moved WHERE card.hive = moved.hive AND source = 'first'`, [hive, town, JSON.stringify(outfit)]),
+      none(`WITH moved AS (UPDATE bee SET town = $2, outfit = $3 WHERE hive = $1 AND sister = 1 AND stage = 0 RETURNING hive, t),
+        gone AS (DELETE FROM card USING moved WHERE card.hive = moved.hive AND source = 'first' AND card.town <> $2)
+        INSERT INTO card (hive, town, source, t) SELECT hive, $2, 'first', t FROM moved ON CONFLICT DO NOTHING`, [hive, town, JSON.stringify(outfit)]),
     /** Metres of all her bees, each one up to where she last landed. */
     landedMetres: async (hive: number): Promise<number> => (await db.query<{ metres: number }>(`SELECT coalesce(sum(CASE WHEN phase <> 'flying' THEN s
       ELSE (SELECT event.s FROM event WHERE event.bee = bee.id AND kind = 'landed' ORDER BY event.t DESC LIMIT 1) END), 0) AS metres FROM bee WHERE hive = $1`, [hive]))[0].metres,

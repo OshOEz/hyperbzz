@@ -30,7 +30,7 @@ export type Badge = { id: keyof typeof BADGES; value: number; rank: 0 | 1 | 2 | 
 /** `all`: how many open towns and open regions there are. The steps are climbed in order, and none asks for more than there is: with seven towns, 5 then 7 then 7. */
 export function badgesOf(counts: Counts, all: { gatherer: number; tour: number }): Badge[] {
   return (Object.keys(BADGES) as (keyof typeof BADGES)[]).map(id => {
-    const most = (all as Partial<Counts>)[id] ?? Infinity, steps = BADGES[id].map(step => Math.min(step ?? most, most)), value = counts[id];
+    const most = (all as Partial<Counts>)[id] ?? Infinity, steps = BADGES[id].map(step => Math.min(step ?? most, most)), value = Math.round(counts[id] * 1e6) / 1e6; // sixty times five minutes add up to a hair less than five hours
     return { id, value, rank: steps.filter(step => value >= step).length as Badge['rank'], next: steps.find(step => value < step) ?? null };
   });
 }

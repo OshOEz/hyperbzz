@@ -245,6 +245,16 @@ test('the first town changes with its card and its outfit, until she flies', asy
   await store.moveFirst(hive, lyon);
   assert.deepEqual(await now(), moved);
 });
+test('the first town moves to one whose card is there already: that card stays, and the old first one goes', async () => {
+  const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), brest = { town: 'brest', source: 'talk', t: T + 1 };
+  await store.addCard(hive, 'brest', 'talk', T + 1);
+  await store.moveFirst(hive, { town: 'brest', outfit: [] });
+  assert.deepEqual([(await beeOf(store, hive)).town, await store.cards(hive)], ['brest', [brest]]);
+  await store.moveFirst(hive, { town: 'nantes', outfit: [] }); // and she can still change her mind: a bee always has the card of her town
+  assert.deepEqual([(await beeOf(store, hive)).town, await store.cards(hive)], ['nantes', [{ town: 'nantes', source: 'first', t: T }, brest]]);
+  await store.moveFirst(hive, { town: 'nantes', outfit: ['hat'] });
+  assert.equal((await store.cards(hive)).length, 2);
+});
 test('the level, the quiet talks, the reward, the cards and the objects are those of one hive', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), other = await store.addHive('other', 'Miellette', lyon, 1, newborn), { id } = await beeOf(store, hive);
   await store.setLevel(hive, 2); await store.setQuiet(hive, 5); await store.reward(id);
