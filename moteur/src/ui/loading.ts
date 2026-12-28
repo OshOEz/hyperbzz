@@ -7,6 +7,7 @@ export type Step = keyof typeof CELLS;
 /** `part`: from 0 to 1, for what comes in many files. */
 export type Arrived = (step: Step, part?: number) => void;
 const STEPS = Object.keys(CELLS) as Step[], TOTAL = STEPS.reduce((sum, step) => sum + CELLS[step], 0);
+const PATIENCE = 20_000; // milliseconds without anything new, before the page offers to open again (choix de l'agent)
 const TURN = 1800, FADE = 400; // milliseconds: a word, and what loading.css takes to leave, at most (choix de l'agent)
 
 /** Every word once in a random order, then again in another one, and never the same twice in a row. */
@@ -27,7 +28,7 @@ export function createLoading(texts: Texts, box: HTMLElement, calm = matchMedia(
   const [, comb, said] = box.children as unknown as HTMLElement[], parts = new Map<Step, number>();
   const write = (parent: HTMLElement, tag: string, text: string) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
   const words = turning(Object.keys(texts).filter(key => key.startsWith('loading.word.')).map(key => texts[key]));
-  let over = false, share: HTMLElement | undefined;
+  let over = false, share: HTMLElement | undefined, silence: ReturnType<typeof setTimeout> | undefined;
 
   function fill(done: number): void {
     const percent = Math.round(done / TOTAL * 100);
@@ -43,9 +44,13 @@ export function createLoading(texts: Texts, box: HTMLElement, calm = matchMedia(
     share = write(still, 'small', '');
   } else turn();
   const timer = calm ? undefined : setInterval(turn, TURN);
-  const stop = () => { over = true; clearInterval(timer); };
+  /** Something came: a file that hangs never fails, so only its silence tells. The way out shows, and the loading goes on. */
+  const heard = () => { delete box.dataset.late; clearTimeout(silence); silence = setTimeout(() => { box.dataset.late = ''; }, PATIENCE); };
+  heard();
+  const stop = () => { over = true; clearInterval(timer); clearTimeout(silence); delete box.dataset.late; };
   const arrived: Arrived = (step, part = 1) => {
     if (over) return;
+    heard();
     parts.set(step, Math.max(part, parts.get(step) ?? 0)); // a scene that opens again after a failure does not empty the comb
     fill(STEPS.reduce((sum, one) => sum + Math.floor(CELLS[one] * (parts.get(one) ?? 0)), 0));
   };

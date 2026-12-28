@@ -53,10 +53,12 @@ body:has(#loading:not([hidden])) { background: var(--paper); } /* the paper from
 #loading[data-state=failed] .comb { width: 9rem; opacity: 0.45; }
 #loading[data-state=failed] .name { font-size: 1.75rem; }
 
-/* The script never came, or stopped at the engine: without any script, a sentence in both languages after 20 s, and a link that opens the page again. */
+/* Nothing came for 20 s: a sentence and a link that opens the page again. In both languages and by this animation when there is no script yet, then in one, when ui/loading.ts says `data-late`. */
 #loading .late { position: absolute; inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)); visibility: hidden; font: 500 1.0625rem/1.4 var(--labels); animation: late 0s 20s forwards; }
 #loading .late a { color: inherit; font-weight: 700; }
-#loading:is([data-state], [data-done]:not([data-done="1"])) .late { display: none; }
+#loading[data-done] .late { animation: none; }
+#loading[data-late] .late { visibility: visible; }
+:lang(fr) > * > #loading[data-done] .late [lang=en], :lang(en) > * > #loading[data-done] .late [lang=fr], #loading[data-state] .late { display: none; }
 
 @keyframes appear { from { opacity: 0; } }
 @keyframes word { from { opacity: 0; transform: translateY(0.6rem); } }

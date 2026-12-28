@@ -73,6 +73,16 @@ test('a failure says so with a button, over an open sheet too, and stays', () =>
   assert.match(said.all('div')[0].textContent, /^Panne de miel\..*recharge la page/);
   assert.deepEqual([said.all('div')[0].attributes.role, said.all('button')[0].textContent], ['alert', 'Recharger']);
 });
+test('nothing came for 20 s: a way out shows, and the loading goes on', () => {
+  const { box, loading } = open(), late = () => box.dataset.late !== undefined;
+  mock.timers.tick(19_999); assert.equal(late(), false);
+  loading.arrived('words'); mock.timers.tick(19_999); assert.equal(late(), false); // from the last thing that came
+  mock.timers.tick(1); assert.equal(late(), true);
+  loading.arrived('far', 0.01); assert.deepEqual([late(), box.dataset.done], [false, '1']); // no cell more, but it is not stuck
+  mock.timers.tick(20_000); assert.equal(late(), true);
+  loading.finish(); assert.deepEqual([box.dataset.state, box.dataset.done], ['done', '19']);
+  for (const end of ['finish', 'fail', 'leave'] as const) { const { box, loading } = open(); loading[end](); mock.timers.tick(60_000); assert.equal(box.dataset.late, undefined, end); }
+});
 test('before any script: no word in the page but the name, and a way out in both languages after 20 s', () => {
   const box = html.slice(html.indexOf('<div id="loading">'), html.indexOf('<canvas')), said = box.replace(/<[^>]*>/g, ' ').replace(/\{\{(fr|en) ([\w.]+)\}\}/g, (_, language, key) => { assert.ok(key in { fr, en }[language as 'fr'], key); return ''; });
   assert.equal(said.trim(), 'Hyperbzz');
