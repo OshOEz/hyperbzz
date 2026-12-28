@@ -2,6 +2,7 @@
 import type { Glimmer, State } from '../../../commun/api.ts';
 import { canTouch, passesAt } from '../../../commun/draws.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
+import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Place, Village } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { MINUTE, sunTimes } from '../../../commun/sun.ts';
@@ -12,6 +13,7 @@ import { createFree } from '../free/free.ts';
 import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
 import { createPresence } from '../presence.ts';
+import { haltOf } from '../scene/station.ts';
 import { readData, type GameScene, type Moment, type View } from '../scene/scene.ts';
 import { createArrival, wayOut } from '../ui/arrival.ts';
 import { createBirth, writeNumber, wrong } from '../ui/birth.ts';
@@ -37,7 +39,7 @@ const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', shee
 export async function openGame(texts: Texts): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   await net.refresh(); // it says which version of the line to load
-  const [line, places, plateau, villages] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`), readData<Village[]>(`${LINE}/villages.json`)]);
+  const [line, places, plateau, villages, sites] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`), readData<Village[]>(`${LINE}/villages.json`), readData<Sites>(`${LINE}/sites.json`)]);
   net.ride(line.version);
   document.addEventListener('visibilitychange', net.look);
   addEventListener('online', net.look);
@@ -46,7 +48,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   const { lon, lat } = line.points[0], hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
 
-  const replay = createReplay(texts, line, villages), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
+  const replay = createReplay(texts, line, villages, sites), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
   const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
@@ -64,7 +66,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
     const secret = await net.secret();
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
-  const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau), stage = createStage(texts);
+  const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau), stage = createStage(texts, sites);
   const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
     const before = now(), granted = before && stage.leaving(before), wrong = departed(await net.depart({ village }), net.state, village);
     if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
@@ -155,7 +157,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         if (!action) { replay.stop(); free.leave(); stage.stop(); map.close(); } // the hive it was about is gone
         if (!state || !reading) { // nobody yet: she who will be born, where she will be
           moment.show('', false);
-          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }) };
+          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }), station: haltOf(villages[0], sites) };
         }
         const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow);
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
@@ -168,7 +170,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         moment.show(label ?? (!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'depart' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`)), busy);
         const past = replay.next(seconds), act = stage.next(state, s, !past && !born && !document.querySelector('dialog[open]'), seconds), cuts = past ? [] : [replay.back(), free.back(), stage.back()]; // each one says it once
         const drawn: Moment = past ?? {
-          s, t: state.now, weather, speed, air, rest: restOf(state), station: flight.phase === 'resting' ? stationOf(state) : undefined, ...act, cut: act?.cut || cuts.includes(true),
+          s, t: state.now, weather, speed, air, rest: restOf(state), station: flight.phase === 'resting' ? stationOf(state, sites) : undefined, ...act, cut: act?.cut || cuts.includes(true),
           waiting: glimmer && !act ? { item: glimmer.item, spot: glimmer.spot, taken: !!taking } : undefined,
         };
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next

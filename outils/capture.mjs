@@ -704,9 +704,9 @@ if (options.page === 'rangee') {
     sky.now = { ...CALM, temperature: 21, cloudCover: 20 }; await wind();
 
     await settles('Miellette'); await jump(clock.t); await ready(page);
-    await stops([0.1, 0.4, 1.7, 2.4, 3.1, 5.6, 6.7, 7.8]);
+    await stops([0.1, 0.4, 1.7, 3.6, 4.7, 5.9, 7.4, 9, 11]);
     const began = game.heard.length; await chooses('Gradins-Dorés');
-    const away = await film('depart-telephone', [0.1, 0.4, 1.7, 2.4, 3.1, 5.6, 6.7, 7.8]); story.push(away[1], away[2], away[5], away[7]);
+    const away = await film('depart-telephone', [0.1, 0.4, 1.7, 3.6, 4.7, 5.9, 7.4, 9, 11]); story.push(away[1], away[2], away[5], away[7]);
     await focus('depart', 'vision');
     if (String(asked(began)) !== 'POST /api/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
 
@@ -743,7 +743,7 @@ if (options.page === 'rangee') {
     // At night, on a desktop; then a headwind that leaves her at 5 km/h: she waits before the door until she is truly there.
     clock.t = started; page = await open('bureau'); await wind();
     await settles('Butineuse'); await jump(Date.parse('2026-06-21T22:00Z')); await ready(page);
-    const night = [0.1, 0.6, 1.8, 2.5, 5, 6.2, 7]; await stops(night); await chooses('Gradins-Dorés'); await film('depart-bureau-nuit', night);
+    const night = [0.1, 0.6, 1.8, 3, 4.2, 5.4, 7]; await stops(night); await chooses('Gradins-Dorés'); await film('depart-bureau-nuit', night);
     await click('#vision'); const down = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]; await stops(down); await arrives(await lands()); await film('arrivee-bureau-nuit', down);
     await click('#vision'); await picture('bureau-nuit', 'waiting', 'À l’auberge : Gradins-Dorés', 2500);
     const heading = line.points.find(({ s }) => s >= 25_100).heading; sky.now = { ...CALM, temperature: 12, windSpeed: 45, windFrom: heading };
