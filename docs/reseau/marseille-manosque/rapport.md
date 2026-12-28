@@ -1,6 +1,6 @@
 # Rapport de `marseille-manosque`
 
-**La route est corrigée après sa relecture, et prête** : tracé, ligne, 339 carreaux, 77 carrés lointains et documents. L'abeille passe maintenant au-dessus de
+**La route est corrigée après sa relecture, et prête** : tracé, ligne, 339 carreaux, 77 carrés lointains, six villages d'abeilles et documents. L'abeille passe maintenant au-dessus de
 l'aqueduc de Roquefavour, du km 33,1 au km 33,4. `make.py trace` ne reproche rien et aucune vue ne dépasse le budget du moteur. **Le plus gros manque reste
 que le jeu ne dessine pas cet aqueduc, le clou de la route.** Les autres défauts vus sont des arbres et des bois dans l'eau, 340 m volés sous les cimes d'un
 bois dessiné, des grues prises pour des arbres et des rubans clairs sur l'eau. Ils viennent des carreaux et du moteur, pas du tracé.
@@ -13,7 +13,7 @@ barrages au pied de la Sainte-Victoire, jusqu'à la Durance.
 | Mesure | Valeur | Limite |
 |---|---|---|
 | Longueur | 106,4 km, 1,56 fois le vol d'oiseau | 1,15 à 1,6 |
-| Plus long passage tout droit | 1 550 m | 2 000 m |
+| Plus long passage tout droit | 1 800 m, du km 3,45 au km 5,25 | 2 000 m |
 | Part qui suit un fil, hors des villes | 74 % (66 % avec les villes) | 60 % au moins |
 | Traversées de ville | 15,4 km, 14,4 % : Marseille (km 1,2 à 12), Aix-en-Provence (km 46,2 à 50,9) | 20 %, 15 km chacune |
 | Lieux remarquables | 42, en 39 endroits : un tous les 2,7 km | un tous les 15 km |
@@ -74,14 +74,15 @@ Regardé sur `controle.jpg` et recalculé tous les 10 m. Le vol va de 12 à 772 
   sur `lyon-valensole`. Le carreau `922_6297` est déjà dans `dev` : il ne se corrige pas ici.
 - **Deux toits traversés, corrigés dans le tracé.** Aux km 3,81 et 3,88, l'abeille passait 4,4 m et 2,5 m sous le faîte que le jeu dessine, sur 60 m en tout : le jeu
   élève le faîte avec la largeur du bâtiment, et la fabrique ne le sait pas. Le tracé passe maintenant 55 m plus à l'ouest au plus, du km 3,4 au km 4,8.
-  Calculée avant la fabrication, la marge y est de 5,3 m au moins.
+  Calculée avant la fabrication, la marge y est de 5,3 m au moins. La ligne et les carreaux ont été refaits ensuite. Le prix est une droite plus longue le long des quais : 1 800 m au lieu
+  de 1 550. L'image du km 4,2 (`km-004.jpg`) montre un passage dégagé, sans toit sous l'abeille ; les km 3,81 et 3,88 eux-mêmes n'ont pas été revus en image.
 
 ## Ce qui est fabriqué
 
 | | |
 |---|---|
-| Ligne | 1 066 points ; 46 communes, 107 reliefs, 318 bâtiments, 40 eaux |
-| Emplacements d'objets | 393 (95 berges, 56 toits, 242 arbres) ; plus grand écart 2 173 m, à partir du km 69,3 |
+| Ligne | 1 066 points ; 46 communes, 107 reliefs, 315 bâtiments, 40 eaux |
+| Emplacements d'objets | 393 (100 berges, 68 toits, 225 arbres) ; plus grand écart 2 172 m, à partir du km 69,3 |
 | Carreaux | 339 : 258 faits, 81 partagés avec `lyon-valensole`, du km 76,6 à Manosque |
 | Carrés lointains | 77 : 8 qui manquent à `dev`, 69 partagés avec les lignes voisines, dont 58 avec `lyon-valensole` |
 | Poids ajouté | 27,2 Mo (27,1 de carreaux, 0,1 de lointain), soit **0,26 Mo par km** |
@@ -92,7 +93,7 @@ Le LiDAR HD manque dans 6 carreaux, comblés par le MNS corrélé : 3 sur la rad
 
 ## Le budget du moteur
 
-Refait sur la ligne actuelle. `budget-ligne.mjs` au pas de 100 m : 1 065 lieux, sur cinq tailles d'écran, puis 264 lieux pendant qu'un niveau de détail en remplace
+Fait après le passage par l'aqueduc. `budget-ligne.mjs` au pas de 100 m : 1 065 lieux, sur cinq tailles d'écran, puis 264 lieux pendant qu'un niveau de détail en remplace
 un autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 
 | Pire vue | Valeur | Où |
@@ -100,17 +101,21 @@ un autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 | Triangles | 374 468 | km 104,3, carreau `922_6306`, téléphone couché et ordinateur : l'approche de Manosque |
 | Appels de dessin | 134 | km 99,4, carreau `922_6302`, téléphone couché et ordinateur : Sainte-Tulle |
 
+**Du km 3 au km 5, recompté après l'écart de la Joliette** : 21 lieux, puis 5 pendant un changement de niveau, 0 vue au-dessus. Au pire 271 743 triangles et 112 appels, au
+km 3, carreau `892_6247`. Le reste du tracé n'a pas bougé et n'a pas été recompté ; la ligne, plus courte de 7 m, l'a décalé d'autant.
+
 Les bois avant la Durance, au km 77,1, suivent de près : 371 772 triangles. Marseille et Aix ne sont pas les endroits les plus lourds.
 
 ## Ce qui se voit dans le jeu
 
 Vingt-huit images de la première ligne, puis douze de la ligne actuelle : aux passages refaits (km 32,9 à 34,2) et aux km 60,4, 64,2, 77,1, 93,8 et 104,3. Toutes ont été
-regardées ; six sont ici. Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console. `km-002.jpg` et `km-005.jpg` datent de la première ligne, qui
+regardées ; six sont ici, et une septième, `km-004.jpg`, prise après l'écart de la Joliette. Cinq autres ont été prises juste avant les gares (km 18,1, 33,8, 48,8, 65,6 et 90,3). Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console. `km-002.jpg` et `km-005.jpg` datent de la première ligne, qui
 n'a pas bougé avant le km 32,7.
 
 | Image | Ce qu'on voit |
 |---|---|
 | `km-002.jpg` (km 2,3) | L'entrée du Vieux-Port, la mer, le fort Saint-Jean à gauche |
+| `km-004.jpg` (km 4,2) | Les quais de la Joliette, le bassin à gauche, au loin la grande tour à droite ; un arbre isolé flotte au-dessus des quais, un autre se dresse sur un quai |
 | `km-005.jpg` (km 5,4) | Le bassin de radoub et les quais ; au loin, des grues dessinées en arbres |
 | `km-033.jpg` (km 33,3) | Au-dessus de l'aqueduc, que le jeu ne dessine pas : le canal, à droite, remonte le versant nord, qu'il devrait rejoindre par le haut |
 | `km-060.jpg` (km 60,4) | Le lac du Bimont ; des arbres et des bois debout dans l'eau |
@@ -134,8 +139,36 @@ Les défauts, du plus gênant au moins gênant :
 Proposition : porter les ouvrages de `construction_lineaire` dans les carreaux, d'abord les aqueducs et les ponts nommés ; ne garder aucun arbre isolé de
 40 m ou plus. Les carreaux touchés seraient à refaire.
 
+## Les gares
+
+Six villages d'abeilles et l'arrivée à Manosque, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
+`referentiel/lignes/marseille-manosque/feuille-de-route.md`. `node outils/villages.mjs marseille-manosque --controle` : « 6 villages, every check holds ».
+
+- **Répartition** : trois villages en bas (50 %), deux entre deux (33 %), un en l'air (17 %) ; six sortes différentes, chacune une fois. La règle pour quatre à sept villages est
+  tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 45 %, 41 % et 14 %.
+- **Écarts** : 18,2 ; 15,7 ; 15 ; 16,8 ; 24,7 ; 16 km. Entre Roquefavour et Aix, il ne reste que 40 m de jeu ; entre le Montauron et Cadarache, 280 m.
+- **À la première gare**, ni le virage (0°) ni la zone de vol (1 233 m) n'a donné de note.
+- **Ce qui n'a pas tenu** : pas de gare devant le château de Vauvenargues (km 64,5) : Cadarache serait alors à plus de 25 km. Le village est 1,2 km plus loin, au Montauron.
+  Pas de gare non plus au bassin du Réaltor (km 26,4), trop loin du départ pour un premier écart et trop près de Roquefavour après Les Pennes-Mirabeau.
+- **L'Aqueduc-au-Nectar n'a pas d'aqueduc dans le jeu**, tant que les carreaux ne portent pas cet ouvrage. La gare est à 300 m de lui, et non au-dessus, comme le veut le cahier.
+- **Deux villages citent Aix-en-Provence** : la commune est très étendue. Interrogée sur la couche des communes, l'IGN place bien la gare de Roquefavour à Aix, un peu après la
+  limite de Ventabren. Les cinq autres gares sont aussi dans la commune citée.
+- **Les six vues de dessus ont été regardées.** Aux Pennes-Mirabeau, l'auberge déborde de la cime d'un arbre : 13 m de vide sous un de ses bords. Un arbre y bouche une partie
+  de la vue au repos : le joueur ne peut la tourner que de -140 à 90 degrés (`sites.json`). À Marseille, les maisons sont entre les voies du quai, une au bord même de la chaussée.
+  Rien d'autre n'a l'air mal posé.
+- **Les vues au repos** : `outils/villages.test.mjs` est vert : c'est lui qui les juge, `--controle` ne le fait pas.
+- **Pour les routes voisines** : le dernier village est sur pilotis (`stilts`), celui de Manosque, sur `lyon-valensole`, est sur les toits (`roofs`) : pas de répétition. Aucune route n'arrive à Marseille.
+- **À Cadarache, le barrage est dessiné comme une pente** : l'eau de la retenue y dévale vers l'aval, avec des arbres au bord (image du km 90,3).
+- **Pas vérifié** : les villages eux-mêmes n'ont pas été vus dans le jeu. Le calisson, spécialité d'Aix, et la propolis qui bouche les fuites sont des savoirs généraux.
+  L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Sorte neuve proposée** : aucune.
+
+La ligne à reporter dans `referentiel/SOURCES.md` : « `villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par
+`outils/villages.mjs` ». Le tableau général de ce fichier décrit déjà les deux sortes de fichiers.
+
 ## Choix de l'agent
 
+- Les six gares, leurs sortes et leurs noms, sauf ceux de Marseille et de Manosque, fixés pour tout le réseau.
 - Tout le tracé, et d'abord le détour par l'Estaque, la Nerthe et Roquefavour, puis par le Bimont et Concors au lieu de la vallée de la Durance.
 - L'étape d'Aix à la tour de l'Horloge.
 - Le décalage au large de la tour du port, et les virages adoucis par programme.
@@ -161,7 +194,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## Ce qui n'est pas vérifié
 
-- La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les quarante images, seuls les chiffres ont été contrôlés.
+- La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les quarante-six images, seuls les chiffres ont été contrôlés.
 - Les images sont en rendu logiciel, de jour : ni nuit, ni pluie. Leurs temps d'image ne disent rien d'un téléphone.
 - Les barrages (Zola, Bimont, Cadarache) ne se reconnaissent sur aucune image ; rien ne dit s'ils sont dans le relief.
 - Que les arbres de 40 m et plus soient des grues ou des tours est déduit de leur hauteur et de leur place, pas vérifié un par un. La cause des rubans
@@ -173,7 +206,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `marseille-manosque/`, depuis `referentiel/lignes/marseille-manosque/sources.md` ; les totaux de `carreaux/` et
-  `lointain/` (+ 258 et + 8).
+  `lointain/` (+ 258 et + 8) ; la ligne des villages, donnée dans « Les gares ».
 - `referentiel/reseau.json` : Marseille → Aix-en-Provence et Aix-en-Provence → Manosque, à passer à l'état fait ; 47,9 et 58,5 km tracés pour 28,0 et 45,4
   inscrits.
 - `fabrique/line.py` : arrondir le cap avant de le ramener sous 360 degrés.
