@@ -148,7 +148,8 @@ class Sea(unittest.TestCase):
             return [{"id": str(i), "properties": {}, "geometry": g} for i, g in enumerate(shapes)]
         points = [(x0 + 5 * c, 8000 - 5 * r) for r in range(201) for c in range(201)]
         with patch.object(maker, "grid", lambda *_: array("f", [height(*p) for p in points])), patch.object(maker, "features", features):
-            return dict(zip(points, maker.ground_tile.__wrapped__(x0, 7000))), asked
+            z, self.sea = maker.levelled.__wrapped__(x0, 7000)
+            return dict(zip(points, z)), asked
 
     def test_the_open_sea_is_at_0_m(self):
         z, _ = self.ground(lambda x, y: -99999, communes=[])
@@ -160,6 +161,7 @@ class Sea(unittest.TestCase):
         z, _ = self.ground(lambda x, y: edge.get(x, self.plain(x, y) if x < 4485 else -3 if x > 4900 else -99999))
         for (x, y), v in z.items():
             self.assertAlmostEqual(v, self.plain(x, y) if x < 4485 else edge[x] if x == 4485 else 0, 4, (x, y))
+        self.assertEqual({(4000 + 5 * c, 7000 + 5 * r) for c, r in self.sea}, {p for p, v in z.items() if v == 0})
 
     def test_two_squares_of_a_coast_share_their_edge(self):
         slanted = {"type": "MultiPolygon", "coordinates": [[[[3000, 7485], [4200, 7520], [4200, 19000], [-9000, 19000], [-9000, 7485], [3000, 7485]]]]}
@@ -177,12 +179,12 @@ class Sea(unittest.TestCase):
 
     def test_nothing_changes_nor_is_asked_where_no_height_is_under_the_sea(self):
         z, asked = self.ground(self.plain)
-        self.assertEqual((asked, max(abs(v - self.plain(*p)) for p, v in z.items()) < 1e-4), ([], True))
+        self.assertEqual((asked, self.sea, max(abs(v - self.plain(*p)) for p, v in z.items()) < 1e-4), ([], None, True))
 
     def test_low_ground_stays_under_the_sea_level(self):
-        for given, layers in ({"coast": False}, ["limite_terre_mer"]), ({"communes": [self.FAR]}, ["limite_terre_mer", "commune"]):
+        for given, layers, sea in ({"coast": False}, ["limite_terre_mer"], None), ({"communes": [self.FAR]}, ["limite_terre_mer", "commune"], set()):
             z, asked = self.ground(lambda x, y: -10, **given)
-            self.assertEqual((set(z.values()), asked), ({-10}, layers))
+            self.assertEqual((set(z.values()), asked, self.sea), ({-10}, layers, sea))
 
 
 class Profile(unittest.TestCase):

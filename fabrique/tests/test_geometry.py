@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from fabrique.geometry import clip_line, convergence, inside, lambert93, meet, simplify
+from fabrique.geometry import area, clip_line, convergence, inside, lambert93, meet, outlines, simplify
 
 
 class Geometry(unittest.TestCase):
