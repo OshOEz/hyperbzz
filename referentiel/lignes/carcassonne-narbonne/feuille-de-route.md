@@ -80,3 +80,31 @@ voit aussi, mais il n'est pas déclaré dans le tracé.
 | 81,9 | Palais des Archevêques | 82 m | Le palais et son donjon, sur la place de l'arrivée |
 | 81,9 | Pont des Marchands | 67 m | Le pont bâti de maisons, sur la Robine |
 | 81,9 | Cathédrale Saint-Just | 133 m | La cathédrale, derrière le palais |
+
+## Les villages d'abeilles
+
+Cinq villages, tous choisis par l'agent. Les noms de Carcassonne et de Narbonne sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart. Aucun emblème.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Créneaux-de-Propolis | Carcassonne | `canopy` | `clearing` | Dans les arbres de la rive de l'Aude, au pont Vieux ; les créneaux sont ceux de la Cité, juste au-dessus |
+| 20,4 | Défilé-des-Essaims | Monze | `clearing` | aucune, sauf en l'air | Sur un sol nu et plat, à la sortie du défilé de l'Alaric, 300 m avant l'église du village |
+| 35,6 | Dard-du-Diable | Lagrasse | `air` | `clearing`, `canopy`, `ledge` | Suspendu au flanc de la vallée du Sou, à la hauteur de Notre-Dame du Carla et 1,3 km après le pont du Diable : le sol tombe de 95 m autour |
+| 51,1 | Alvéoles-d’Orbieu | Ferrals-les-Corbières | `stilts` | `clearing` | Sur l'Orbieu, là où la route quitte la rivière, 400 m avant l'église du village |
+| 66,6 | Source-au-Nectar | Narbonne | `ledge` | `clearing`, `canopy` | Sur la pente du vallon de Fontfroide, 200 m avant l'abbaye, dont le nom veut dire « source froide » ; la commune de Narbonne va jusque-là |
+| 81,9 | Miel-de-Robine | Narbonne | arrivée | | La place de l'Hôtel-de-Ville ; premier village de `narbonne-montpellier` |
+
+Les écarts entre deux villages : 20,4 ; 15,2 ; 15,5 ; 15,5 ; 15,3 km. Cinq villages plutôt que quatre, pour en avoir un à Fontfroide.
+De l'abbaye de Lagrasse à Fontfroide, il y a 27 km : trop pour un écart, trop peu pour deux. La gare de Lagrasse est donc dans la vallée du Sou, sur la
+commune, 3,6 km avant l'abbaye.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `stilts`) | 2 villages, 40 % | un au moins |
+| Entre deux (`canopy`, `ledge`) | 2 villages, 40 % | un au moins |
+| En l'air | 1 village, 20 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |
+
+À Fontfroide, la gare est au km 66,58 et pas plus près de l'abbaye : au km 66,68, un arbre bouche une partie de la vue au repos.
