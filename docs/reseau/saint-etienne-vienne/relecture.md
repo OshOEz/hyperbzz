@@ -138,3 +138,52 @@ L'eau en pente du Gouffre d'Enfer (km 8,9 à 9,5) reste le défaut le plus visib
 - Le raccord de Saint-Étienne vaut pour le tracé actuel de `clermont-saint-etienne`, qui n'est pas dans `dev`.
 
 **Approuvée.**
+
+# Relecture des gares
+
+Quatre villages et l'arrivée, relus sur `8d7faced`. Seules les gares sont relues ici. Les noms, les sortes et la répartition sont bons. Deux phrases de la feuille de route sont fausses, et une
+maison du dernier village est dans les arbres.
+
+## Critique
+
+Aucun.
+
+## Important
+
+1. **Lacets-de-Miel est bien à La Terrasse-sur-Dorlay, pas à Doizieux.** La feuille de route dit : « La place est sur la commune de Doizieux, La Terrasse commence 230 m plus loin ». C'est l'inverse. Dans la
+   BD TOPO, la ligne est à La Terrasse aux km 31,3, 31,4, 31,5 et 31,63 ; c'est Doizieux qui reprend 230 m après la gare (km 31,63, comme dans `lieux.json`). `villages.json` est juste : retirer la phrase suffit.
+2. **Crêt-du-Pollen n'est pas sur la pente du crêt de la Magdeleine, mais sur celle de Montchard.** Ce sommet de l'IGN (609 m) est à 100 m à droite de la ligne, au km 47,12. En montant tout droit depuis le village
+   (591 m), on arrive à lui. Le crêt de la Magdeleine (588 m) est 340 m plus loin, de l'autre côté d'un creux à 580 m, et plus bas que le village. Le nom peut rester : Montchard est aussi un sommet
+   de cette crête. La phrase du tableau est à récrire.
+3. **La maison 6 de Crêt-du-Pollen est dans une haie.** Le rapport dit qu'elle la « touche » : les arbres couvrent 91 % de son plancher, et montent 4,7 m plus haut que lui. La sorte `ledge` ne l'interdit pas, donc le
+   contrôle ne dit rien. À 47120, tous les contrôles du lieu passent, `ledge` tient encore, et la part couverte tombe à 22 % pour la maison 6 (3 % pour la 5) ; les écarts deviennent 15,7 et 15,1 km. À 47100, elle est de 36 %.
+   Déplacer la gare à 47120, relancer l'outil et regarder la vue ; sinon, dire dans le rapport que la maison est dans la haie. À trancher avant la production : ensuite, une gare ne bouge plus.
+
+## Mineur
+
+1. **« 300 m avant l'église »**, au Bessat : 355 m le long de la ligne, 374 m à vol d'oiseau. Écrire 350 m.
+2. **Au Bessat, l'auberge** dépasse du toit sur un sixième de son plancher, à son coin avant droit. C'est dit au rapport, et la sorte le permet.
+3. **Les écarts** (16 ; 15,4 ; 15,7 ; 15,1 km) sont au bas de la règle. C'est dit et expliqué.
+4. **La neige du Bessat et les lacets du Dorlay**, que le rapport dit sans source, sont confirmés par les articles de Wikipédia sur les deux communes : l'Espace nordique du Pilat et ses chutes de neige régulières ; les tresses et lacets,
+   principale industrie de La Terrasse dans la seconde moitié du XIXe siècle, et leur musée. Le rapport peut le dire.
+
+## Ce qui a été vérifié
+
+- **`--controle`** : « 4 villages, every check holds », code 0. `sites.json` est à jour.
+- **Les communes**, demandées à l'IGN ou à l'API des communes au point de chaque gare : Saint-Étienne, Le Bessat, La Terrasse-sur-Dorlay, Longes et Vienne. Les cinq sont justes.
+- **Les lieux** : la cathédrale à 109 m ; le barrage du Dorlay à 114 m de la gare, pour 100 m écrits ; le crêt de la Magdeleine au km 47,42.
+- **Les noms** : comparés aux quatre autres routes qui ont des villages dans les arbres de travail. Aucun doublon ; Puits-de-Propolis et Gradins-Dorés sont ceux des nœuds, et l'arrivée est identique au village de `lyon-valensole`. Ni personne, ni
+  marque ; aucun lieu du même nom dans la recherche de l'IGN. Chacun dit un vrai trait : les mines, la neige, les lacets, la crête, le théâtre romain.
+- **Les sortes** : `clearing`, `roofs`, `barge`, `ledge`, puis `air` à Vienne : jamais deux de suite. Un seul écart à la proposition de l'outil (`barge` pour `air`), expliqué. Deux en bas, deux entre deux, aucun en l'air : dans la
+  fourchette, donc aucune phrase « Écart … » n'est due.
+- **Les quatre vues**, regardées, et ce qu'il y a sous chaque plancher, compté tous les 50 cm. Saint-Étienne : sol nu, un houppier effleure le coin de la maison 5. Le Bessat : tout est sur les deux toits, sauf le coin de l'auberge.
+  Dorlay : que de l'eau, et aucun ruban de cours d'eau sous le radeau. Longes : sol nu, sauf la maison 6.
+
+## Ce qui n'est pas vérifié
+
+- Aucun village n'a été vu dans le jeu : seulement de dessus, et en chiffres.
+- `clermont-saint-etienne` n'a pas encore de villages : son dernier ne devra pas être `clearing`. Le rapport le dit.
+- L'unicité des noms ne vaut que pour les villages déjà écrits.
+- `check.mjs` n'a pas été relancé.
+
+**À corriger.**
