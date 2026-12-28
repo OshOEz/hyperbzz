@@ -10,14 +10,22 @@ Format hyperbzz-tile/1, integers only, every point stored as the difference with
 import base64, json, math, re, statistics, struct, zlib
 from array import array
 
-from fabrique.geometry import area, clip_line, clip_ring, long_axis, simplify, spans
+from fabrique.geometry import area, clip_line, clip_ring, inside, long_axis, meet, outlines, simplify, spans
 from fabrique.ign import features, get
-from fabrique.line import KM, LIDAR, SURFACE, canopy, ground_tile, within
+from fabrique.line import KM, LIDAR, SURFACE, canopy, ground_tile, sea_tile, within
 
 FORMAT = "hyperbzz-tile/1"
 TREE_MIN = 3.0  # metres: below, the canopy model is mostly crops, vines and noise
 RIM = 3  # metres of canopy read around the tile, to tell a tree top from the side of a crown standing next door
 CLIFF = 5.0  # metres: a worse relief error at 10 m calls for the 5 m step
+SEA_KIND, HARBOUR = "Mer", "Retenue-bassin portuaire"  # the first one is ours: the BD TOPO has no surface for the sea. The second one is a nature of the BD TOPO
+# The outline of the sea, choices of the agent, in metres, measured on squares of Dieppe, Le Havre, Nice, La Rochelle and Bastia:
+FOOT = 1.0  # how far it goes from the last point in the sea to the next one, on land
+WALL = 1.0  # from that height of the next point on, a quay or a cliff: the outline follows its foot, or the water would climb it, up to 4 m high
+STAIRS = 4.0  # elsewhere, how far it may be simplified: the steps of a straight coast on a 5 m grid are 3.7 deep at most
+SEAM = 1.0  # how far it goes into a water of the BD TOPO, for no ground to show between the two
+SPECK = 100  # square metres: a smaller sea is noise of the relief along a quay. A rock stays, however small
+QUAY = 1.0  # beside the sea, a worse relief error at 10 m calls for the 5 m step: the game lays the water on the relief, and would draw it up the quay
 XY_STEP = 0.5
 HEIGHT_STEP = 0.5  # for object heights and widths
 Z_STEP = 0.1
@@ -60,13 +68,16 @@ def build(x, y):
     raw = {layer: objects(layer, features(source, within(x0, y0, KM, "geom" if layer == "crops" else "geometrie"),
                                           f"{layer}-{name}"), x0, y0) for layer, source in WFS.items()}
     high, origin = canopy(x0, y0, RIM, f"canopy-{name}.bil")
-    plant(raw, high)
+    sea = sea_tile(x0, y0)
+    z = ground_tile(x0, y0)
+    fine = [z[r:r + KM // 5 + 1] for r in range(0, len(z), KM // 5 + 1)]
+    open_sea = open_water(sea or (), fine, [rings for _, rings in raw["water_areas"]])
+    raw["water_areas"] += [((SEA_KIND, "Permanent"), rings) for rings in open_sea]
+    plant(raw, high, [] if sea is None else [rings for (kind, _), rings in raw["water_areas"] if kind in (SEA_KIND, HARBOUR)])
     # never cut: a building belongs to the tile that holds its middle. Its neighbours needed its roof until here
     raw["buildings"] = [(a, rings) for a, rings in raw["buildings"]
                         if all(0 <= statistics.fmean(p[i] for p in rings[0]) < KM for i in (0, 1))]
-    z = ground_tile(x0, y0)
-    fine = [z[r:r + KM // 5 + 1] for r in range(0, len(z), KM // 5 + 1)]
-    step = 10 if relief_error(fine, 2) <= CLIFF else 5
+    step = 10 if relief_error(fine, 2) <= (QUAY if open_sea else CLIFF) else 5
     wide = KM + 2 * RIM
     told = set().union(*(origin[r * wide + RIM:r * wide + RIM + KM] for r in range(RIM, RIM + KM)))  # the rim is cited by the neighbours
     lidar = []
@@ -128,14 +139,64 @@ def objects(layer, found, x0, y0):
     return out
 
 
-def plant(raw, canopy):
-    """Tree tops from the canopy height model: counted per wood and hedge, listed one by one elsewhere."""
+def open_water(sea, relief, waters):
+    """The surfaces of the sea, from its points on the 5 m `relief`: their outline, without the `waters` that the BD TOPO already tells.
+    On the edge of the square it only depends on the points of that edge: two squares join."""
+    n, told = KM // 5, set()
+    on = lambda v: (v - (v <= 0) + (v >= KM)) / 5 + 0.5  # a water cut by the edge of the square holds the points of that edge
+    for rings in waters:
+        for row, left, right in spans([[(on(x), on(y)) for x, y in ring] for ring in rings], n + 1, n + 1):
+            told |= {(c, n - row) for c in range(left, right)}
+    edges = [(a, b) for rings in waters for ring in rings for a, b in zip(ring, ring[1:] + ring[:1])]
+    out = lambda p: not (0 <= p[0] <= n and 0 <= p[1] <= n)
+    high = lambda p: 0 if out(p) or p in told else relief[n - p[1]][p[0]]
+
+    def place(wet, dry):
+        """Where the outline cuts the side between two points, in metres, and whether it must stay there: on the edge of the square, on a seam, or
+        at the foot of a wall."""
+        p, q = [(x * 5, y * 5) for x, y in (wet, dry)]
+        if out(dry):
+            return p, True
+        far = FOOT / max(1, high(dry))
+        if dry in told:
+            far = min((t * 5 + SEAM for a, b in edges if (t := meet(p, q, a, b)) is not None), default=2.5)
+        return (p[0] + (q[0] - p[0]) * far / 5, p[1] + (q[1] - p[1]) * far / 5), dry in told or high(dry) > WALL
+
+    shores = []
+    for ring in outlines(set(sea) - told):
+        points = []
+        for (wet, dry), (after, same) in zip(ring, ring[1:] + ring[:1]):
+            points.append(place(wet, dry))
+            across = wet[0] + after[0] - dry[0], wet[1] + after[1] - dry[1]
+            # around a corner of a wall towards the north-west or the south-east, both triangles of the relief go up: the sea stops at the point across
+            if dry == same and high(dry) > WALL and (across[0] - dry[0]) * (across[1] - dry[1]) < 0 and across in sea:
+                points.append(((across[0] * 5, across[1] * 5), True))
+        first = next((i for i, (_, kept) in enumerate(points) if kept), 0)
+        run, line = [], []
+        for p, kept in points[first:] + points[:first + 1]:
+            run.append(p)
+            if kept and len(run) > 1:
+                line += simplify(run, STAIRS)[:-1]
+                run = [p]
+        line += simplify(run, STAIRS)[:-1]
+        if len(line) > 2 and (area(line) < 0 or area(line) >= SPECK):
+            shores.append(line)
+    lands = [ring for ring in shores if area(ring) < 0]
+    return [[ring] + [land for land in lands if inside(land[0], [ring + ring[:1]])] for ring in shores if area(ring) > 0]
+
+
+def plant(raw, canopy, closed):
+    """Tree tops from the canopy height model: counted per wood and hedge, listed one by one elsewhere. None in the `closed` surfaces:
+    what stands on the sea or in a harbour is a boat."""
     built, owner = bytearray(KM * KM), array("i", [-1]) * (KM * KM)
     for _, rings in raw["buildings"]:
         for row, left, right in spans(rings, KM, KM):
             for r in range(max(0, row - 2), min(KM, row + 3)):
                 a, b = max(0, left - 2), min(KM, right + 2)
                 built[r * KM + a:r * KM + b] = b"\1" * (b - a)
+    for rings in closed:
+        for row, left, right in spans(rings, KM, KM):
+            built[row * KM + left:row * KM + right] = b"\1" * (right - left)
     woods = raw["woods"]
     for i, (_, rings) in enumerate(woods):
         for row, left, right in spans(rings, KM, KM):
