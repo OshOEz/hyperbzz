@@ -131,3 +131,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 22:16 — troyes-auxerre fabriquée (107,2 km). troyes-auxerre : 1 toits traversés, 7 m ; 1 resteraient avec un faîte à 5 m.
 - 2026-12-28 22:18 — trois tracés écartés d'un toit traversé, par un petit décalage en pente douce : troyes-auxerre km 102,86 (22 m à gauche), amiens-paris km 166,74 (25 m à droite), narbonne-montpellier km 133,83 (18 m à droite). Contrôle du tracé vert, caps aux nœuds tenus, les trois se refabriquent. Reste amiens-paris km 162,77 : 0,6 m sous un toit sur 3 m, sans meilleure place autour.
 - 2026-12-28 22:19 — troyes-auxerre fabriquée (107,2 km). troyes-auxerre : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-28 22:21 — amiens-paris fabriquée (177,3 km). amiens-paris : 1 toits traversés, 3 m ; 1 resteraient avec un faîte à 5 m.
