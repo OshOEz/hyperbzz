@@ -504,10 +504,10 @@ if (options.page === 'rangee') {
   };
   const openSettings = () => page.evaluate(() => { document.querySelector('#settings').focus(); document.querySelector('#settings').click(); }), closeSheet = () => click('dialog[open] > button');
   /** The sentences of the bulletin that take more than one line. */
-  const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getClientRects().length > 1; }).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
+  const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => p.clientHeight > 1.5 * parseFloat(getComputedStyle(p).lineHeight)).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
   if (options.parcours === 'route') {
     const texts = JSON.parse(readFileSync(path(`../traductions/${options.langue}.json`), 'utf8')), START = 'Traboule-Miel', HALT = 'Tuile-Rousse';
-    const says = (key, values = {}) => texts[key].replace(/\{(\w+)\}/g, (_, hole) => values[hole] ?? '\0').replace(/[.*+?()[\]|]/g, '\\$&').replace(/\s/g, '\\s').replaceAll('\0', '.+');
+    const says = (key, values = {}) => texts[key].replace(/[⌂¤]/g, '\0').replace(/\{(\w+)\}/g, (_, hole) => values[hole] ?? '\0').replace(/[.*+?()[\]|]/g, '\\$&').replace(/\s/g, '\\s').replaceAll('\0', '[^]*');
     /** A picture whose every word is there: no hole left open, no line cut by its box. */
     const told = async (name, game, text, settle = 1500) => {
       await picture(name, game, text, settle);
@@ -526,7 +526,7 @@ if (options.page === 'rangee') {
     await click('#vision'); await ready(page); await told('depart', 'deck', says('deck.label'));
     await goTo(started + 0.8 * HOUR); await seated(); await told('vol', 'deck', says('deck.label'));
     await click('#minimap'); await told('suivre', 'deck', says('deck.bound', { name: HALT })); await click('dialog.map .close');
-    await click('#vision'); await told('tableau', 'deck', says('deck.bound', { name: HALT }));
+    await click('#vision'); await told('tableau', 'deck', `${says('deck.bound', { name: HALT })}[^]*${texts['nectar.name']}\\s+\\d+\\s+(?!\\s|${texts['nectar.said']})`); // a screen reader hears the word once
     await goTo(started + 3 * HOUR); await seated(); await told('arrivee', 'waiting', `${says('moment.sheet')}[^]*${says('bulletin.inn', { name: HALT })}`); await lines('arrivee');
     await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); await top(); await told('feuille', 'waiting', `${says('sheet.title', { stage: 1 })}[^]*${START} – ${HALT}`);
     await page.evaluate(() => document.querySelector('dialog[open] h3').scrollIntoView()); await told('feuille-moments', 'waiting', says('sheet.landing'));
@@ -677,15 +677,15 @@ if (options.page === 'rangee') {
   } else if (options.parcours === 'auberge') {
     await settles('Miellette');
     await rests(1, 185_900, 5);
-    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64\\. Pleine dans 3\\sh\\s36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
+    await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64\\s*\\. Plein dans 3\\sh\\s36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
     await lines('telephone-jour');
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
-    await picture('telephone-nuit', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 100\\.');
+    await picture('telephone-nuit', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 100\\s*\\.');
     await rests(1, 190_000, 26);
-    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
+    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
     await lines('fortune');
     await rests(1, 203_600, 26);
-    await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\.[^]*À portée : ');
+    await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
     await lines('nom-long');
     await rests(1, 185_900, 5, 0.5, 2);
     await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
@@ -695,7 +695,7 @@ if (options.page === 'rangee') {
     page = await open('bureau');
     await settles('Butineuse');
     await rests(2, 185_900, 5);
-    await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Énergie 64');
+    await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64');
     await checkShaders(page, 'auberge, bureau');
   } else if (options.parcours === 'animations') {
     const { clock, store, sky, line } = game, texts = JSON.parse(readFileSync(path('../traductions/fr.json'), 'utf8'));
@@ -998,15 +998,15 @@ if (options.page === 'rangee') {
     const tidy = async (name) => {
       const { told, wrong } = await page.evaluate(() => {
         const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(), air = node.matches('.name') ? (bottom - top) * 0.15 : 0; return { left, right, top: top + air, bottom: bottom - air, x: left, y: top, width: right - left, height: bottom - top }; }, chart = box(document.querySelector('.map .chart')), meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        const names = [...document.querySelectorAll('.map .chart .name')], dots = [...document.querySelectorAll('.map .chart .stop')].filter((dot) => meet(box(dot), chart)), go = document.querySelector('.halts .go'), at = box(go);
-        const list = [...names, ...dots], out = names.flatMap((a, i) => list.slice(i + 1).filter((b) => meet(box(a), box(b))).map((b) => `« ${a.textContent} » meets « ${b.textContent || b.getAttribute('class')} »`));
+        const names = [...document.querySelectorAll('.map .chart .name')], hives = [...document.querySelectorAll('.map .chart .hive')], dots = [...document.querySelectorAll('.map .chart .stop')].filter((dot) => meet(box(dot), chart)), go = document.querySelector('.halts .go'), at = box(go);
+        const list = [...names, ...dots, ...hives], out = names.flatMap((a, i) => list.slice(i + 1).filter((b) => meet(box(a), box(b))).map((b) => `« ${a.textContent} » meets « ${b.textContent || b.getAttribute('class')} »`));
         if (!go.contains(document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2)) || at.bottom > innerHeight) out.push('the departure is not on the screen');
         return { told: `${dots.length} halts in the picture, named: ${names.map((name) => name.textContent).join(', ')}`, wrong: [...out, ...(names.length ? [] : ['no halt has its name'])] };
       });
       console.log(`${name}: ${told}`);
       for (const text of wrong) report(`${name}: ${text}`);
     };
-    const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*Énergie 64 : 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
+    const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
     await settles('Miellette'); await rests(1, 185_900, 5);
     expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
     await closeSheet(); await page.waitForTimeout(500);
@@ -1028,7 +1028,7 @@ if (options.page === 'rangee') {
     await rests(1, 185_900, 5, 0.5, 2);
     await goTo(started + 9 * HOUR); await seated(); // midnight in France
     await click('#minimap');
-    await picture('choix-nuit', 'waiting', 'Énergie 97[^]*Choisis une halte', 1500); await tidy('choix-nuit');
+    await picture('choix-nuit', 'waiting', '97\\s*de nectar[^]*Choisis une halte', 1500); await tidy('choix-nuit');
     await page.evaluate(() => [...document.querySelectorAll('.halts .list button')].find((row) => row.matches('.far')).click());
     await picture('choix-trop-loin', 'waiting', 'Partir vers', 1500);
     if (await page.evaluate(() => !document.querySelector('.halts .go').disabled)) report('she could leave for a halt that is out of reach');
@@ -1208,11 +1208,11 @@ if (options.page === 'rangee') {
   await leaveFor(); // in the middle of the night
   await picture('vol-de-nuit', 'deck', 'Elle se pose dans');
   await readSheet(); await closeSheet();
-  await picture('matin', 'waiting', 'Café du matin offert : \\+10\\.');
+  await picture('matin', 'waiting', 'Café du matin offert : \\+10\\s*de nectar\\s*\\.');
   await leaveFor();
   for (let stage = 4; stage < 9; stage++) { // rests until the gauge is full, then the furthest halt
     await readSheet(); await closeSheet();
-    await page.waitForFunction(() => document.body.dataset.game === 'waiting' && /La jauge est pleine/.test(document.body.innerText), null, { polling: 200, timeout: 200_000 });
+    await page.waitForFunction(() => document.body.dataset.game === 'waiting' && /Le plein est fait/.test(document.body.innerText), null, { polling: 200, timeout: 200_000 });
     await leaveFor();
     if ((await game.store.bee(1)).flight.destination === game.line.length) break;
   }

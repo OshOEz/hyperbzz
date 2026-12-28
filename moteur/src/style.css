@@ -75,8 +75,38 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .sheet .icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon .white { fill: #fff; }
 .icon .honey { fill: var(--honey); }
-.gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
-.gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
+
+/* The nectar (ui/nectar.ts). Full, empty and spent differ by their line, their size and their hatching: never by the colour alone. */
+.comb { display: block; width: 100%; stroke-linejoin: round; }
+.comb .room { fill: #fff; }
+.comb .honey { fill: var(--honey); }
+.comb .ink { fill: var(--ink); }
+.comb :is(.wall, .glint) { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.comb .glint { stroke-width: 1.6; }
+.comb .empty { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 2.6 2.2; }
+.sheet .energy { justify-content: space-between; gap: 0.7rem; min-height: 3rem; line-height: 1.15; white-space: nowrap; }
+.energy .comb { flex: none; width: 15.6rem; max-width: 72%; }
+.energy b { display: block; }
+.energy-now { font-size: 1.375rem; }
+.map .meter { margin-top: 0.45rem; padding: 0.4rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); } /* honey on honey would not be seen */
+@media (max-height: 44rem), (min-width: 44rem) { .map .meter { position: absolute; top: calc(0.35rem + env(safe-area-inset-top)); right: var(--right); box-sizing: border-box; width: 7.5rem; margin: 0; padding: 0.2rem 0.4rem; } } /* in the corner: the map of a small phone needs the room, and so does the list of a wide screen */
+.bulletin :is(.points, .meter) { grid-row: 3; }
+.bulletin .meter { justify-self: end; width: min(15.6rem, 100% - 13.2rem); } /* beside its sentence: a row of its own would hide the bee and her coffee */
+@media (max-width: 22rem) { .bulletin .meter { display: none; } } /* 11 px high, nobody would read it */
+@media (min-width: 44rem) and (max-width: 56rem) and (min-height: 30.01rem) { .bulletin .meter { grid-row: auto; justify-self: start; width: 100%; max-width: 15.6rem; } } /* a tablet: the column is narrow, and the bee is beside it, so it has its own row */
+@media (max-width: 24rem), (max-height: 30rem) { .bulletin .reach { font-size: 1.0625rem; } } /* the longest name on one line */
+.together { white-space: nowrap; }
+.sign { width: 14px; height: 16px; vertical-align: -0.2em; } /* the grid it is drawn on */
+.sign .drop { fill: var(--honey); stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.sign .full { fill: currentColor; }
+.sign .thin { fill: none; stroke: currentColor; stroke-linecap: round; }
+.sign.big { width: 23px; height: 23px; }
+.big .drop { stroke-width: 1.7; }
+.hive { fill: var(--honey); stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.together .hive { width: 1.2em; height: 1.2em; margin: -0.2em 0.2em -0.2em 0; /* the line keeps its height */ vertical-align: -0.2em; }
+.hive .door { fill: var(--ink); stroke-width: 0.6; }
+.chart .hive path { fill: var(--honey); stroke: var(--ink); }
+.chart .hive .door { fill: var(--ink); }
 
 /* The edge of the map: a graduated frame, with the coordinates in its margin. */
 .margin { position: fixed; z-index: -1; top: 0; bottom: 0; display: grid; place-items: center; box-sizing: border-box; width: 0.95rem; margin: 0; border: 0 solid var(--ink); background: linear-gradient(var(--paper) 0 0) 0 / calc(100% - 4px) no-repeat, repeating-linear-gradient(var(--ink) 0 2rem, var(--paper) 2rem 4rem); }
@@ -203,7 +233,7 @@ body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, #minimap
 dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
 dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .map p { margin: 0; }
-.map .head { padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
+.map .head { position: relative; padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
 .map .commune { font: italic 700 1.625rem/1.1 var(--places); }
 .map .next { margin-top: 0.25rem; font-weight: 700; }
 .map .next:empty { display: none; }
@@ -392,6 +422,9 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
   .map .row { margin-top: auto; }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }
+/* A small phone on its side: one column still, and no height to lose. */
+@media (max-width: 43.99rem) and (max-height: 30rem) { .sheet .rest { grid-column: 1; } .sheet .energy { grid-area: 1 / 2; } }
+@media (max-height: 30rem) { .map .meter { display: none; } } /* the figures say it, and the map and the list need the room */
 /* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }

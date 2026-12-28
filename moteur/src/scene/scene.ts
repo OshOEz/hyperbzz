@@ -138,6 +138,7 @@ function specks(): BuiltTile {
 
 /* ---------- the scene ---------- */
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
+const UNDER_PAPER = 138; // pixels: half of what the bulletin of the inn takes more than the band. Her face and her cup stand in what is left between the two, even where a phone shows 664 px (choix de l'agent)
 const DRESSING = 0.27; // the same, over the open trunk
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
@@ -228,8 +229,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (atInn(moment)) return { s: clearAt(moment.s), name: null };
     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
   };
-  /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, that of the tube, and what holds it while a station stands. */
-  function set(moment: Moment | FreeMoment, dt: number, looks = false): { pose: Pose; tube: Pose; held?: Held } {
+  /** Puts her, the view, the sun and the air where they are at one moment. `paper`: the bulletin of the inn is over the picture. Gives her pose, that of the tube, and what holds it while a station stands. */
+  function set(moment: Moment | FreeMoment, dt: number, looks = false, paper = false): { pose: Pose; tube: Pose; held?: Held } {
     const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged } = free ? {} as Partial<Moment> : moment;
     const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
     standing = stationOf(moment, dt);
@@ -263,7 +264,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? (paper && atInn(moment) ? 0.12 + UNDER_PAPER / innerHeight : LIFT) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.5) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -303,7 +304,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       news = noNews();
       const free = 'pose' in moment, view = free ? 'vision' : moment.staged || (asked === 'tunnel' && atInn(moment)) ? 'vision-tube' : asked;
       outside = view !== 'tunnel';
-      const { pose, tube, held: hold } = set(moment, dt, outside);
+      const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
       bee.wear(moment.outfit ?? NAKED);
       find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).

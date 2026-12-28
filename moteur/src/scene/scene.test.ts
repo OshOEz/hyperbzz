@@ -246,7 +246,18 @@ test('the picture has gone up before the sheet of the inn comes back over its lo
   const lift = () => (view as PerspectiveCamera).view!.offsetY / 844, end = EXIT.long.at(-1)!.at;
   play(EXIT.long, 8.6); near(lift(), 0);
   for (let at = 8.6; at < end; at += 0.02) play(EXIT.long, at, 0.02);
-  assert.ok(lift() > 0.18, `${lift()}`);
+  assert.ok(lift() > 0.24, `${lift()}`); // 0.28 in the end, 0.2 without the sheet
+  show({ rest: 'coffee' }, 0); near(lift(), 0.2);
+});
+test('on an upright phone her face and her cup stand between the band and the longest bulletin', t => {
+  t.after(() => { Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 }); show({}); });
+  for (const [innerWidth, innerHeight, bulletin] of [[360, 640, 414], [390, 664, 426], [390, 844, 426], [430, 739, 444], [430, 932, 444]]) {
+    Object.assign(globalThis, { innerWidth, innerHeight });
+    show({ rest: 'coffee' }, 0, 'tunnel'); view.updateMatrixWorld();
+    const down = (name: string) => { let at = NaN; drawn.traverseVisible(o => { if (o.name === name) at = (1 - o.getWorldPosition(new Vector3()).project(view).y) / 2 * innerHeight; }); return at; };
+    const [forehead, cup] = ['antennaL', 'cup'].map(down); // the root of an antenna, and the foot of the cup
+    assert.ok(forehead > 158 - 10 && cup < innerHeight - bulletin + 3, `${innerWidth} × ${innerHeight}: ${forehead} px, ${cup} px`); // the smallest screen has no pixel to spare
+  }
 });
 test('a tile of one mesh that is behind the view is not drawn', async t => {
   published = true; t.after(() => { published = false; });
