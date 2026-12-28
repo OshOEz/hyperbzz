@@ -85,3 +85,78 @@ En ajoutant ces écarts à la longueur des essais (E2 pour Nice), aucune route n
 Les 23 points sont bons. Avant de pousser : corriger les textes, et faire confirmer que la fabrique saura lire la mer et la fissure de Montpellier.
 
 **approuvée**
+
+# Second lot
+
+Relu le 2026-12-28 : les 27 nœuds du second lot, d'`agen` à `troyes`. Objets de l'IGN redemandés par leur clé, distances refaites par un programme à
+part, puis carte et photo aérienne de l'IGN regardées pour les 27 (300 m de côté).
+
+## Critique
+
+Aucun.
+
+## Important
+
+1. **`bourges` : le point est dans un bosquet, pas sur la partie ouverte de la place.** Le LiDAR lit 11,0 m au point, 14,8 m à 5 m, 18,9 m à 15 m ; la
+   photo montre des arbres tout autour. La règle « le plus loin de tout bâtiment » ne voit pas les arbres. Trois routes s'y joignent, et les arbres sont
+   entre le point et la cathédrale, à 72 m.
+   - **Proposé : 2.39878, 47.08162**, à 47 m au nord-est, sur l'esplanade dégagée au sud de la cathédrale. Même objet (`SURFACTI0000000016699579`), dans sa
+     surface, à 8 m du bord ; cathédrale à 37 m ; premier bâtiment à 17 m ; rien de plus haut que 2,5 m à moins de 16 m.
+   - Le texte `place` reste juste. Dans le rapport : le point, « Bâti » 17 m, une exception de plus, et le doute sur Bourges à retirer.
+   - Ce n'est pas un blocage : le vol passe au-dessus des arbres. Mais après l'envoi, le point ne bougera plus.
+
+## Mineur
+
+Des textes ; aucun point à bouger.
+
+1. **`metz`**, `place` : « Temple protestant » est l'étiquette de l'IGN. Le nom d'usage est « Temple Neuf », et l'IGN nomme elle-même la rue voisine, à 28 m,
+   « quai du Temple Neuf ». Proposé : « le Moyen Pont, sur un bras de la Moselle, en vue du Temple Neuf ». À reprendre dans le rapport.
+2. **`orleans`**, `place` : le nom d'usage devrait venir en premier ; c'est aussi celui de la rue dans l'IGN. Proposé : « le pont George-V (pont Royal), sur
+   la Loire ».
+3. **`bayonne`**, `place` : le pont n'est pas au confluent même ; la Nive rejoint l'Adour environ 150 m plus au nord. Proposé : « le pont Mayou, sur la Nive,
+   près de son confluent avec l'Adour ».
+4. **`caen`**, `place`, au choix : le point est au milieu d'une enceinte carrée en ruine, à quatre tours rondes. « les ruines du donjon, dans l'enceinte du
+   château ducal » serait plus précis. Le mot « donjon » est de mémoire : l'IGN ne le donne pas.
+5. **Rapport, `bordeaux`** : le point n'est pas « le plus loin de tout bâtiment ». Il en est à 39 m ; 22 m plus à l'est, dans la même surface, on en est à
+   57 m. Le point est bon ; c'est une exception à ajouter à la liste.
+6. **Rapport, doutes** : le sol et la hauteur se lisent à `ajaccio` et `bastia` si l'on ne demande que 50 m autour du point. Sol à 6,0 m et 4,7 m ; rien au
+   point ; 10,1 m au plus à 15 m à Ajaccio, rien à Bastia.
+
+## Ce qui est vérifié
+
+- **Clés** : 55 dans le fichier, exactement les 50 de `file.md` et les 5 déjà posées, sans doublon ; ni `auxerre` ni `chalon`. Mêmes champs que les
+  anciennes lignes, au plus 5 décimales. Les lignes d'`origin/dev` sont identiques à l'octet.
+- **Objets** : les 27 clés existent, dans la couche dite, avec le nom dit. Les distances « Objet » et « Bâti » du rapport sont justes au mètre près pour les
+  27. Hors de leur objet : `bastia` (35,0 m), `nantes` (13,4 m), `la-rochelle` (10,9 m), annoncés ; l'IGN n'y dessine qu'un petit repère, et la photo montre le
+  point sur la place, ou à son bord.
+- **Bâti** : aucun point dans un bâtiment. Les plus serrés : `mulhouse` 17,9 m, `poitiers` 19,7 m, `brest` 20,0 m, `nantes` 21,9 m, `troyes` 24,3 m.
+- **Communes** : les 27 sont justes.
+- **Textes** : hors des remarques plus haut, orientation et voisinage sont justes. Mesuré : mer à 141 m à Ajaccio et 98 m à Bastia, bassin à 17 m à
+  La Rochelle, château à 373 m à Angers, boulevard des Pyrénées à 95 m à Pau, cathédrale à 262 m à Limoges.
+- **Relief à moins de 1 km**, lu par `ground_tile` pour les 27 : refusés, 7 carreaux sur 8 à Ajaccio, 6 sur 9 à Bastia, 3 sur 9 à Brest, 1 sur 9 à
+  La Rochelle, les mêmes que dans le rapport ; aucun ailleurs. Ces nœuds attendent la correction de la mer.
+- **Diff `origin/dev...HEAD`** : `noeuds.json`, `rapport.md` et `relecture.md` seulement. Aucun nom de personne privée, aucun chemin personnel, aucun nom de
+  machine.
+
+## Les nœuds et leurs routes
+
+Le lieu convient à toutes les routes de `file.md` dans les 27 cas. À savoir pour les traceurs :
+
+- `angers` : l'arrivée de Nantes et le départ vers Tours peuvent suivre la même Maine, à 8,2 km du confluent avec la Loire à vol d'oiseau. L'une des deux
+  devra passer ailleurs, ou le voyage fera deux fois le même chemin.
+- `brest`, `mulhouse`, `pau` : le point est au bord d'arbres de 7 à 13 m. Aucun endroit de la place n'est nettement meilleur sans se rapprocher des immeubles.
+- `caen`, `nancy`, `dijon`, `reims`, `poitiers` : pas d'eau au nœud. La première rivière ou le premier canal est à 600 m ou plus ; la route commence par la
+  ville.
+
+## Ce qui n'est pas vérifié
+
+- Aucun tracé ni aucun vol n'a été essayé, au pied des cathédrales non plus : que le lieu convienne aux routes est un jugement sur carte.
+- Les noms d'usage (Temple Neuf, pont George-V, donjon de Caen) viennent en partie de la mémoire, pas d'une source hors de l'IGN.
+- Les statues et fontaines (Ajaccio, Bordeaux) : le LiDAR n'en montre aucune au point, la carte en marque une à moins de 10 m.
+- Le point proposé à Bourges n'a été regardé que sur la photo et dans le LiDAR.
+
+## Verdict
+
+26 points sur 27 sont bons. Avant de pousser : déplacer `bourges`, corriger les textes de `metz`, `orleans` et `bayonne`.
+
+**à corriger**
