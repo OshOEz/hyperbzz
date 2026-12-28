@@ -72,6 +72,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], query:
     drawn(scene, _, { triangles, drawCalls }) {
       if (!player.on) return;
       player.drawn(scene.pending);
+      if (!player.at) return; // its landscape is still coming
       cost = [Math.max(cost[0], triangles), Math.max(cost[1], drawCalls)];
       document.body.dataset.cost = cost.join(' ');
     },
