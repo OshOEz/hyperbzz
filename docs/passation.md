@@ -142,10 +142,13 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
     lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, un objet au bord du chemin et la tenue la plus lourde (30 appels et 34 710 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
   - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
+  - **Limite connue : un endroit dépasse encore.** Au kilomètre 235,156, sur moins de 8 m de ligne (environ une seconde de vol), la vue tournée à un angle précis monte à **461 271 triangles**
+    avec la tenue la plus lourde, le tube et la terrasse, soit 2,5 % de trop ; 451 361 avec la seule tenue, 426 561 sans ajout. Les commandes le sautent, et un balayage à 4 m et 10 degrés aussi. D'autres
+    pointes aussi étroites sont possibles là où un arbre ou un bâtiment change de forme. **À faire après la mise en ligne** : mettre ce lieu dans le test, compter à un pas plus fin aux changements de forme, et regagner le dépassement.
   - **Recoupé dans un navigateur** : à six vues, la carte graphique reçoit 9 500 à 10 500 triangles et 3 à 4 appels de moins que le compte, qui garde de la place pour la
     pluie et pour seize nuages.
 
-  Au pire de toute la ligne, tout compris :
+  Au pire des lieux comptés sur toute la ligne, tout compris :
 
   | Écran | Avant le lot, compté de la même façon à midi et sans rien de plus | Vue habituelle | Vue tournée |
   |---|---|---|---|
@@ -154,12 +157,12 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 429 790 et 141 | 430 455 et 144 |
   | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 435 790 et 141 | 435 930 et 145 |
 
-  Rien n'a changé dans `referentiel/`, ni le budget. En large, la marge est de 5 appels et d'environ 14 000 triangles sur la ligne, et de 7 000 triangles et 7 appels en vol libre sur le plateau, l'endroit le plus serré : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
+  Rien n'a changé dans `referentiel/`, ni le budget. En large, **aux seuls lieux comptés**, la marge est de 5 appels et d'environ 14 000 triangles sur la ligne ; en vol libre sur le plateau, de 5 appels et d'environ 4 800 triangles, au pas fin. Entre deux lieux comptés, elle peut être nulle (la limite connue, plus haut) : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
   regardait qu'une direction tous les 30 degrés et un lieu tous les 100 m : il manquait des vues à 473 460 triangles, vers le kilomètre 303.
 - **Comment** (choix de l'agent, dans `moteur/src/build/`, `scene/` et `stream.ts` ; les techniques sont dans le lexique 7.1) :
   - le sol et la canopée d'une cellule se dessinent d'un seul appel, et les cellules d'un carré de 500 m aussi, dès qu'il est à 250 m. Rien ne change à l'image ;
   - **un grand mesh n'est dessiné que de sa première cellule en vue à la dernière** : ses cellules y sont rangées le long d'une courbe de Hilbert, et la même règle vaut pour les carreaux de niveau 1, le relief lointain, l'eau et
-    les bâtiments du fond. Jusqu'à 76 000 triangles de moins par image, sans un appel de plus ; six images comparées avec et sans, au même instant, n'ont pas un point de différence ;
+    les bâtiments du fond. Jusqu'à 76 000 triangles de moins par image, sans un appel de plus ; en WebGL, 72 vues comparées avec et sans, dans les deux rendus, n'ont pas un point de différence ; en WebGPU, au plus 494 points isolés sur un million changent, dans le relief lointain, et rien ne manque ;
   - les facettes cachées à l'intérieur d'un nuage ou d'une couronne ne sont pas construites ;
   - l'ombre des arbres est faite par une forme à part, commune à toutes les espèces, en 15 triangles. Un objet dont l'ombre ne peut pas tomber dans la vue n'en fait pas ;
   - un mur collé à la maison voisine n'est pas dessiné ; les nuages hors du champ non plus ;
@@ -283,14 +286,14 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
 - **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
   jamais sous 4,4 m quand elle se repose sur la terrasse, même un instant, et la vue y reste quand elle repart. Sans effet dans le tube et sac ouvert. Une touche vaut × 1,15.
-- **Le budget aux bornes** tient sur toute la ligne et au plateau, compté avec le lot « villes » : **9 m reste la borne** (choix de l'agent). À dix lieux serrés, sept distances entre les deux bornes, comptées avant le dernier allègement du lot, ne
+- **Le budget aux bornes** tient aux lieux comptés de la ligne et du plateau, compté avec le lot « villes » : **9 m reste la borne** (choix de l'agent). À dix lieux serrés, sept distances entre les deux bornes, comptées avant le dernier allègement du lot, ne
   donnent rien de plus lourd que le pire des bornes et de la distance habituelle, à un appel près (« La ligne entière », plus haut).
 - **Au repos, le mur du chalet cache l'abeille** sur environ un quart du tour, et le toit la cache vue de haut. Rien n'est traversé. C'est ce que
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
 - **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 20 m et 144 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
   l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 435 930 et 145 sur ordinateur, 364 830 et 128 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
-  `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde les lieux les plus serrés.
+  `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde des lieux serrés. Un endroit dépasse entre deux lieux comptés, au kilomètre 235,156 (« La ligne entière », « Limite connue »).
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
 
@@ -794,7 +797,7 @@ Choix de l'agent, à corriger au besoin :
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
 village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
-budget de 450 000 et 150. Sur 28 608 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et tous les 50 m autour des lieux où il reste moins de 60 000 triangles, aucune ne dépasse : 368 795 et 119 au pire au téléphone, 442 785 et 143 sur ordinateur. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
+budget de 450 000 et 150. Sur 28 608 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et tous les 50 m autour des lieux où il reste moins de 60 000 triangles, aucune ne dépasse : 368 795 et 119 au pire au téléphone, 442 785 et 143 sur ordinateur. Autour de ce lieu, un pas plus fin donne le vrai pire connu : **445 230 et 145**. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
 première Sortie attend un temps volable ». Deux lectures, sans recommandation :
@@ -858,8 +861,8 @@ sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangl
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire de la ligne, 435 930 triangles sur 450 000 et 145 appels sur
-150, tenue comprise, les mêmes dans les deux rendus) :
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire des lieux comptés de la ligne, 435 930 triangles sur 450 000 et 145 appels sur
+150, avec une pointe connue à 461 271, tenue comprise, les mêmes dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
@@ -909,7 +912,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu trois fois ; la dernière relecture demandait de compter la vue tournée plus finement, c'est fait, pas encore relu. La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
+- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu, qualité approuvée, bon pour la production, avec une limite connue au kilomètre 235,156 (« La ligne entière »). La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -1056,8 +1059,8 @@ La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son ac
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après trois relectures et réuni au lot « réglages » (PR #29) et au nouveau panneau (PR #30) : le faire relire une dernière fois, puis
-ouvrir sa PR vers `dev`. L'essai 2 vient
+lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, relu et approuvé. **Prochaine action : le réunir à `dev`, puis il part en production avec le lot « réglages » (PR #29) et le nouveau panneau (PR #30).** Après la mise en ligne, traiter la limite connue
+du kilomètre 235,156 (« La ligne entière »). L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
