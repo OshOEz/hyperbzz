@@ -74,7 +74,8 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
 - Elle ne va pas sur le bouton « Partir vers … », ni dans la Feuille d'étape et le carnet (choix de l'agent) : là, aucune commune n'est à
   côté du nom.
 - **Sur la carte, la ruche prend 22 px par nom.** Un nom a donc huit places possibles autour de son village, au lieu de quatre, et la halte choisie est
-  nommée la première (choix de l'agent). Un village peut n'avoir son nom que dans la liste, faute de place.
+  nommée la première (choix de l'agent). Un nom qui se
+  lirait à côté d'une autre halte n'est pas écrit : la liste les dit tous.
 
 ## 6. Le repère dans les traductions
 
