@@ -1,6 +1,6 @@
 # Passation
 
-État au 2026-12-27. Ce document transmet ce que la conception a appris et qui ne figure
+État au 2026-12-28. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
 ## Où on en est
@@ -440,7 +440,8 @@ Choix de l'agent, à corriger au besoin :
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
-- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo que tient le test du référentiel ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo de `WEIGHT_LIMIT`. Depuis la reprise de `feat/reseau`, le test du
+  référentiel tient cette limite ligne par ligne, pas sur le total : avec trois lignes, le panneau affiche « 160 Mo sur 100 Mo », en alerte (« Le réseau de routes ») ;
 - la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
@@ -568,6 +569,25 @@ est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/ligne
 ([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle ; sa ligne, ses 511 carreaux (503 faits pour
 elle, 8 sont ceux de `chartres-paris`) et ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
 
+**État au 2026-12-28 : les deux lignes sont dans le dépôt, fabriquées, pas encore relues à l'image.** `feat/reseau` a repris `dev` (le panneau
+refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas fusionnée. Ce qui a été vérifié ce jour-là, sur un serveur local :
+
+- **la page de couverture du panneau liste les trois lignes** : Chartres – Paris (114 km, 358 carreaux), Lyon – Valensole (318 km, 1 041 carreaux)
+  et Paris – Sens (156 km, 511 carreaux), soit 1 902 carreaux et 305 carrés lointains, et dessine leurs couloirs. Rien ne déborde à 390 px ;
+- **le poids publié s'affiche « 160 Mo sur 100 Mo », barre pleine et en alerte** : le panneau compare le total des trois lignes à `WEIGHT_LIMIT`
+  (`commun/tile.ts`), que l'essai du référentiel ne tient que ligne par ligne (89,0, 42,3 et 30,2 Mo). Aucun essai n'échoue. La limite n'est pas
+  changée : ce qu'elle doit borner est une question ouverte (« Le réseau de routes, avant la suite », plus bas) ;
+- **le jeu en ligne ne change pas** : les 1 227 fichiers de `lyon-valensole` (la ligne, ses 1 041 carreaux, ses 179 carrés lointains) sont identiques
+  à l'octet à ceux de `dev`, et sans `?ligne=` la page demande les mêmes fichiers qu'avant. Seules deux lignes de `moteur/src/main.ts` diffèrent ;
+- `?ligne=paris-sens` ouvre le décor de la ligne, sans ruchée ni serveur, sans erreur ; `?ligne=une-ligne-qui-n-existe-pas` affiche « Le décor n'a
+  pas pu s'ouvrir… » ; un nom qui n'est pas fait de lettres et de tirets ouvre le vol d'essai sur `lyon-valensole`, pas le jeu ;
+- **le budget reste dépassé à Paris** : 875 591 triangles au km 0,2 pour 450 000 permis (tableau plus bas), compté avant le lot « villes » et
+  **pas recompté depuis**. Une fois en production, `?ligne=paris-sens` et `?ligne=chartres-paris` sont des adresses publiques : un téléphone qui
+  les ouvre à Paris dessine cette vue ;
+- **`reseau.json` dit Chartres → Paris « relu »** (114 km relus, sur le panneau), alors que ce document ne dit nulle part qu'elle a été relue à l'image :
+  à confirmer ou à remettre à « fabriqué » par OshOEz ;
+- **l'image du conteneur porte tout `referentiel/`** : 160,8 Mo, contre 89,6 Mo sur `dev`. L'image n'a pas été construite pour l'essai.
+
 - **Le relief lointain avait des trous** : là où l'IGN n'a pas de donnée, le service rend une altitude très basse, et la fabrique en faisait de
   faux creux, ou la mer. Règle décidée le 2026-12-27 (`fabrique/far.py`) : au lointain, un point sous -15 m est un point manquant, lu entre ses
   voisins connus ; sans voisin, il est à 0 m, comme la pleine mer. Un point qui touche un trou comblé, à plus de 40 m sous ses voisins, est
@@ -616,12 +636,14 @@ elle, 8 sont ceux de `chartres-paris`) et ses 93 carrés lointains sont faits. `
   édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
 - `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
   la photographie.
-- **Ce que le serveur de production ferait d'une seconde ligne**, si cette branche partait telle quelle (lu dans le code, pas essayé) :
+- **Ce que le serveur de production ferait d'une seconde ligne**, si cette branche partait telle quelle (lu dans le code ; le 2026-12-28, le
+  panneau, `?ligne=` et les téléchargements ont été essayés sur un serveur local, pas l'envoi ni l'image) :
   - `outils/deployer.mjs` envoie tout `referentiel/`, donc les trois lignes : 160 Mo de carreaux par version, et il en garde trois ;
   - `serveur/static.ts` liste tout `referentiel/` au démarrage : la seconde ligne, ses carreaux, `fils.json` et `noeuds.json` se
     téléchargent par leur nom exact. Chaque fichier demandé reste compressé en mémoire jusqu'à l'arrêt du serveur ;
   - le monde (`serveur/main.ts`), la page du jeu (`moteur/src/pages/game.ts`) et le panneau du mainteneur (`moteur/src/admin.ts`) ne lisent
-    que `lyon-valensole` : aucune abeille ne vole sur l'autre ligne ;
+    que `lyon-valensole` : aucune abeille ne vole sur l'autre ligne. Depuis le panneau refait, sa page de couverture, elle, liste toute ligne qui a
+    son `carreaux.json` ;
   - `?ligne=chartres-paris` et `?page=mesure&ligne=chartres-paris` y ouvrent pourtant le décor de cette ligne, sans ruchée ;
   - la base ne garde que le numéro de version de la ligne, pas son nom, et les deux lignes sont en version 1 : elle ne les distinguerait pas.
 - **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,4. Les arbres et l'altitude de vol y viennent du MNS corrélé de
@@ -1170,6 +1192,9 @@ du kilomètre 235,156 (« La ligne entière »). L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
+**Le réseau** : la PR de `feat/reseau` vers `dev` attend une relecture ; avant qu'elle parte en production, trancher ce que borne `WEIGHT_LIMIT`,
+l'état « relu » de Chartres → Paris dans `reseau.json`, et si `?ligne=` reste ouvert à tous tant que Paris dépasse le budget (« Le réseau de routes »).
+
 Ensuite, ou en parallèle :
 
 1. exécuter la suite du plan lot par lot, une branche par lot tirée de `dev` ;
@@ -1209,6 +1234,15 @@ libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reporté
 
 **Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
 des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
+
+**Que borne `WEIGHT_LIMIT` ?** Le plan du lot 6 l'a posée pour la seule ligne d'alors (`Σ taille < 100 Mo`) ; la conception du panneau en fait
+la limite du « référentiel publié », et le commentaire de `commun/tile.ts` dit « tous les carreaux publiés ». Aucun document n'en donne la raison.
+Ce que le poids coûte vraiment : 160,8 Mo de `referentiel/` dans l'image du conteneur, dans chaque version envoyée et dans chaque copie de travail
+(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur. Trois options, sans recommandation :
+
+- **par ligne**, comme l'essai aujourd'hui : le panneau doit alors comparer chaque ligne à la limite, et sa barre du total disparaît ou change de sens ;
+- **pour tout le réseau** : l'essai échoue dès aujourd'hui, et il faut relever la limite ou sortir les carreaux du dépôt avant la route suivante ;
+- **deux limites**, une par ligne et une pour le total : un chiffre de plus à choisir.
 
 ### Les questions du plan et d'E10
 
