@@ -53,7 +53,11 @@ Chaque ligne est une mission pour un agent. Il écrit `docs/explorations/<nom>.m
 | **R6** `c5-objets.md` | Les 33 objets fétiches : pour les 16 « risqués » par le code, un essai chacun, ou le passage à Meshy avec son coût | Par objet : code ou Meshy, triangles, image | Couche 5 |
 | **R8** `c5-noms.md` | Les 36 noms, métiers et phrases : marque, personne réelle connue sous ce couple nom-métier-ville, cliché blessant ? | Une ligne par abeille : bon, ou à changer avec une proposition | Couche 5 |
 
-**Lancées le 2026-12-28, avec l'accord d'OshOEz :** R3, R7, R8. Elles ne touchent aucun fichier des chantiers en cours.
+**R3, R7 et R8 sont faites (2026-12-28) :**
+
+- **[R3, les raccords](../../explorations/c3-jonctions.md)** : pas de longueur fixe. On remonte la ligne la plus basse à 15 % de pente, on ne descend jamais l'autre ; virage de 60° au plus au nœud. Les tracés doivent donc arriver dans le bon sens : [consigne pour la cartographie](2026-12-28-caps-aux-noeuds.md). À remesurer dès que de vraies lignes arrivent.
+- **[R7, le poids](../../explorations/c6-poids.md)** : rester dans git ◆. Toute la France y ferait 0,5 Go (1,7 Go décompressée). Seuil pour changer : 1 Go, contre 0,07 aujourd'hui.
+- **[R8, les noms](../../explorations/c5-noms.md)** : 22 abeilles bonnes, 14 à changer ◆ (12 prénoms, 2 phrases).
 
 ## 3. Couche 1 : le joueur
 
@@ -84,13 +88,14 @@ Tout se dessine avec de fausses données (`moteur/src/ui/player.fake.ts`, un `Pl
 
 | Tâche | Fichiers | Livre | Finie quand |
 |---|---|---|---|
-| 3.1 Les trajets | `referentiel/trajets.json` | `{ "id": "marseille", "version": 1, "parts": [{ "line": "marseille-manosque", "from": 0, "to": 73400 }, { "line": "lyon-valensole", "from": 281000, "to": null }] }` | Un essai : chaque ville ouverte a un trajet qui finit à Valensole |
-| 3.2 L'assemblage | `commun/journey.ts` | `joinLines(parts: Part[]): { line: Line; places: Place[]; spots: Spot[]; villages: Village[] }`, pur, avec le raccord de R3 | Au raccord : altitude et cap continus, jamais sous la hauteur de sécurité ; une ligne seule rendue telle quelle |
+| 3.1 Les trajets | `referentiel/trajets.json` | `{ "id": "marseille", "version": 1, "parts": [{ "line": "marseille-manosque", "from": 0, "to": 73400 }, { "line": "lyon-valensole", "from": 301600, "to": null }] }` | Un essai : chaque ville ouverte a un trajet qui finit à Valensole |
+| 3.2 L'assemblage | `commun/journey.ts` | `joinLines(parts: Part[]): { line: Line; places: Place[]; spots: Spot[]; villages: Village[] }`, pur, avec la règle de R3 (section 1 de `c3-jonctions.md`) | Au raccord : altitude et cap continus, jamais sous la hauteur de sécurité ; une ligne seule rendue telle quelle |
 | 3.3 Le serveur | `serveur/world.ts`, `main.ts`, `store.ts` | `createWorld` reçoit `journeys: Map<string, Journey[]>` (toutes les versions encore volées) au lieu de `line` ; `bee.lineVersion` désigne la version de son trajet | Deux abeilles sur deux trajets ; une version retirée tant qu'une abeille y vole : refus de démarrer, comme aujourd'hui |
 | 3.4 La météo | `serveur/weather.ts`, `world.ts` | Charger jusqu'à la prochaine halte et l'avance de R4, pas jusqu'à Valensole | Le nombre d'appels d'une journée simulée à 1 000 joueurs tient dans R4 |
-| 3.5 La page | `pages/game.ts`, `stream.ts`, `scene/scene.ts` | Le décor suit l'abeille à l'écran ; plus aucun chemin `lyon-valensole` en dur | 20 sauts de suite : la mémoire revient à son niveau |
+| 3.5 La page | `pages/game.ts`, `stream.ts`, `scene/scene.ts` | Le décor suit l'abeille à l'écran ; plus aucun chemin `lyon-valensole` en dur. Trois pièges : `scene/blocked.ts` compte ses mètres le long de cette ligne, `scene.ts` lit `carreaux.json` dans le dossier `line.id`, et `plateau.json` n'existe que dans son dossier alors que trois autres lignes arrivent à Valensole | 20 sauts de suite : la mémoire revient à son niveau |
 | 3.6 La carte | `ui/map.ts` | Toutes ses abeilles, le trajet de chacune, celle qu'on regarde en avant | Lisible avec cinq abeilles au téléphone |
 | 3.7 Le panneau | `serveur/admin.ts`, `pages/bees.ts`, `ground.ts` | Toutes les abeilles, par ligne ; les villes ouvertes | Les compteurs et les listes disent la même chose |
+| 3.8 Le poids en production | `serveur/static.ts`, `Dockerfile` | Une limite à la réserve de carreaux gardée en mémoire (jusqu'à 0,46 Go sinon) ; `carreaux/` et `lointain/` dans une couche d'image à part | La mémoire plafonne quand on demande tous les carreaux ; changer un texte ne renvoie plus les carreaux |
 
 **Villes d'essai :** Lyon, plus les premières de la section 8. **Finie quand** une abeille de Marseille rejoint la ligne à Manosque pendant qu'une autre vole depuis Lyon.
 
@@ -166,14 +171,14 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 | Les routes prennent beaucoup plus de temps que le code | Moins d'une ville ouverte par semaine | Le dire à OshOEz avec les chiffres : lancer à 20 reste possible, `open` suffit |
 | `feat/collection` s'éloigne de `dev` | Une fusion hebdomadaire qui prend plus d'une demi-journée | Fusionner plus souvent ; faire entrer d'abord ce qui est neutre |
 | La météo dépasse le gratuit | R4 | Charger moins loin, puis l'offre payante ◆ |
-| Le dépôt devient trop lourd | R7, dès maintenant | Décider avant la dixième route |
+| Le dépôt devient trop lourd | `gh repo view --json diskUsage` approche 1 000 000 | Passer aux archives attachées à une version, sans réécrire l'historique (R7) |
 
 ## 11. Ce qui attend OshOEz, dans l'ordre
 
 1. Jouer le lot 1 des villages, qui est dans `dev`.
 2. Confirmer que la production est passée sur PostgreSQL.
 3. Quelle machine fait la route 2 (Sens → Lyon).
-4. Où ranger les carreaux (R7).
+4. Les 14 abeilles à changer (R8), et laisser les carreaux dans git (R7).
 5. Une copie de la base de production (couche 1).
 6. L'essai du passeport sur ses téléphones (R1).
 7. Les maquettes et le style des badges (2.1).
