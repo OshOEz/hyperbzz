@@ -1,4 +1,6 @@
 {
+"auxerre": {"name": "Auxerre", "place": "le pont Paul-Bert, sur l'Yonne, en amont de la cathédrale", "point": [3.57819, 47.79574]},
+"chalon": {"name": "Chalon-sur-Saône", "place": "le pont Saint-Laurent, sur la Saône, entre la vieille ville et l'île Saint-Laurent", "point": [4.85877, 46.78052]},
 "agen": {"name": "Agen", "place": "le pont-canal, au-dessus de la Garonne", "point": [0.60576, 44.20787]},
 "ajaccio": {"name": "Ajaccio", "place": "la place du Maréchal-Foch, devant le port", "point": [8.73833, 41.91885]},
 "angers": {"name": "Angers", "place": "le pont de Verdun, sur la Maine, en vue du château", "point": [-0.55841, 47.47323]},
