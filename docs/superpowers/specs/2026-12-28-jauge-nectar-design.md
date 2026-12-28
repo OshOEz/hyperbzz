@@ -61,7 +61,8 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
   de 70 px environ, pris à la carte. Sur un téléphone de 704 px de haut ou moins, et sur un écran large, il est en petit dans le coin de l'en-tête et
   ne prend pas de hauteur ; sur un téléphone couché, il disparaît, et le texte dit la même chose.
 - **Dans le bulletin il est à côté de sa phrase** (choix de l'agent) : sur une ligne à lui, il cachait le visage de l'abeille et sa tasse. La vue
-  monte aussi un peu plus sur un téléphone, pour les mettre entre le bandeau et le bulletin. À 352 px de large ou moins, il disparaît : à 11 px de
+  monte aussi un peu plus sur un téléphone, pour les mettre entre le bandeau et le bulletin. Sur une tablette debout, où la colonne est étroite et
+  l'abeille à côté, il a sa propre ligne. À 352 px de large ou moins, il disparaît : à 11 px de
   haut, il ne se lirait pas. Le nombre reste.
 
 ## 5. La ruche en paille

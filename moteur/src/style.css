@@ -93,6 +93,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .bulletin :is(.points, .meter) { grid-row: 3; }
 .bulletin .meter { justify-self: end; width: min(15.6rem, 100% - 13.2rem); } /* beside its sentence: a row of its own would hide the bee and her coffee */
 @media (max-width: 22rem) { .bulletin .meter { display: none; } } /* 11 px high, nobody would read it */
+@media (min-width: 44rem) and (max-width: 56rem) and (min-height: 30.01rem) { .bulletin .meter { grid-row: auto; justify-self: start; width: 100%; max-width: 15.6rem; } } /* a tablet: the column is narrow, and the bee is beside it, so it has its own row */
 @media (max-width: 24rem), (max-height: 30rem) { .bulletin .reach { font-size: 1.0625rem; } } /* the longest name on one line */
 .together { white-space: nowrap; }
 .sign { width: 14px; height: 16px; vertical-align: -0.2em; } /* the grid it is drawn on */
