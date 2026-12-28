@@ -1,6 +1,6 @@
 # Les villages en 3D, premier village : Le Moulin des Lavandes, à Valensole — conception (2026-12-28)
 
-**État : à valider par OshOEz. Rien n'est construit, aucun crédit Meshy n'est dépensé.** Ce qui est entre guillemets et attribué à OshOEz vient de lui ; tout le
+**État : approuvé par OshOEz le 2026-12-28 (section 12). L'essai de la maison est lancé ; le reste attend son choix du réglage.** Ce qui est entre guillemets et attribué à OshOEz vient de lui ; tout le
 reste est un **choix de l'agent**, à corriger au besoin. Les mesures viennent de scripts hors du dépôt, sur les vrais carreaux, avec les fonctions du moteur, à
 `a355415`.
 
@@ -190,8 +190,8 @@ Texture et Poly » de la passation).
 ## 9. La suite, pour mémoire
 
 - Ordre proposé : 05, 04, 03, 02, 01, puis les quatorze autres quand leur route ouvre.
-- « Le même village pour tous » (OshOEz) est compris ainsi : toutes les haltes d'une région ont les mêmes pièces, posées sur les planchers déjà calculés dans `sites.json`. **À
-  confirmer par OshOEz.**
+- « Le même village pour tous » (OshOEz) est compris ainsi : toutes les haltes d'une région ont les mêmes pièces, posées sur les planchers déjà calculés dans `sites.json`.
+  Confirmé par OshOEz (section 12).
 - Là-bas, la terrasse où elle s'assoit, l'engin qui descend et ce qui porte les planchers restent ; les modèles remplacent les maisons-ruches, le mur de l'auberge et
   l'emblème. C'est l'objet d'une autre conception.
 
@@ -208,5 +208,12 @@ Texture et Poly » de la passation).
 - La fluidité sur un vrai téléphone, et WebGPU.
 - Le budget avec le village : calculé par addition, pas encore compté avec ses vrais modèles.
 - Ce que la cuisson fait d'une texture de pierre ou de tuiles.
-- Les droits sur les images fournies : faites avec une IA, d'après OshOEz. **À régler avant de dépenser un crédit** : le nom de l'outil, et si ses conditions permettent de
-  republier ce qu'on en tire. Le dépôt est public et refuse un modèle qui ne peut pas l'être.
+- Le nom de l'outil qui a fait les images : OshOEz en est propriétaire (section 12), l'agent n'a pas vérifié plus loin.
+
+## 12. Les réponses d'OshOEz (2026-12-28, sur la page de revue)
+
+| Question | Sa réponse |
+|---|---|
+| Lancer la 3D de Valensole ? | Oui, en commençant par l'essai de la maison : 50 crédits, puis il choisit le réglage. Plafond de 200 crédits |
+| Les images | Il en est propriétaire |
+| « Le même village pour tous » | Un modèle de village par région |
