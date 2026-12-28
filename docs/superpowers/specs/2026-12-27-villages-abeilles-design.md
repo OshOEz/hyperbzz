@@ -1,6 +1,7 @@
 # Les villages abeilles : conception (2026-12-27)
 
-**État : approuvé par OshOEz le 2026-12-27, avec ses réponses de la section 10. Rien n'est construit ; le lot 1 se planifie.** Ce
+**État : approuvé par OshOEz le 2026-12-27, avec ses réponses de la section 10. Le lot 1, la route, est construit sur `feat/villages-abeilles`, pas
+encore joué par OshOEz ; les lots 2 à 4 sont à faire.** Ce
 document change la boucle de jeu décrite dans `2026-12-26-hyperbzz-regles-design.md` : là où les deux se contredisent, celui-ci
 l'emporte (section 6).
 
@@ -13,8 +14,8 @@ OshOEz, le 2026-12-27 : « Je veux que l'utilisateur ait envie d'explorer un peu
 abeilles », et « qu'il y ait une gestion de pas tout faire d'un coup mais choisir là où je m'arrête sur la route ». Il veut aussi
 « pouvoir explorer des endroits stylés de France ».
 
-Aujourd'hui l'abeille vole seule tout le jour et se pose seule au coucher du soleil. Le joueur regarde ; il ne choisit rien, et rien
-ne l'invite à fouiller. La jauge d'énergie existe, mais rien ne la fait baisser dans le jeu en ligne.
+Avant le lot 1, l'abeille volait seule tout le jour et se posait seule au coucher du soleil. Le joueur regardait ; il ne choisissait rien, et rien ne
+l'invitait à fouiller. La jauge d'énergie existait, mais rien ne la faisait baisser dans le jeu en ligne.
 
 ## 2. Buts, hors du sujet, à éviter
 
@@ -274,8 +275,11 @@ Il a ensuite demandé : le plan, puis la construction par des sous-agents, en au
 
 ## 11. Ce qui n'est pas vérifié
 
-- Aucune des valeurs du dosage n'a été jouée.
+- Aucune des valeurs du dosage n'a été jouée : le lot 1 les applique telles quelles.
+- La migration sur une copie de la base de production, et deux demandes au même instant sur un vrai PostgreSQL ([exploitation](../../exploitation.md), « La mise
+  à jour des villages abeilles »).
+- L'auberge à chacun des seize villages, et sur un vrai téléphone.
+- Les noms inventés : aucune recherche d'un lieu réel qui porterait déjà l'un d'eux.
 - Le vol libre n'a jamais tourné sur des carreaux du couloir : un carreau absent n'a pas de sol, et la zone n'y est plus un carré.
 - Le poids d'un carré de haut lieu, et si l'IGN couvre chaque lieu choisi.
 - Le nombre d'abeilles en voyage en production au moment de la reprise.
-- La liste des tests que le lot 1 fait échouer vient d'une lecture du code, pas d'un essai.
