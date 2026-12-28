@@ -1,20 +1,24 @@
 // Which tiles to hold around a place. Pure: a place, not a kilometre, since the bee will also fly off the line.
 import { tileKey } from '../../commun/tile.ts';
-import { BUDGET } from './budget.ts';
+import { BUDGET, LEAN } from './budget.ts';
 
 /** level 0: everything. level 1: relief, woods and walls, without rows nor windows. */
 export type Wanted = { key: string; level: 0 | 1 };
 
-const REACH = 2500; // metres, from the place to the centre of a tile (choix de l'agent)
+/** `reach`: metres, from the place to the centre of a tile. `near`: a tile whose edge is nearer than that is whole, whatever its rank. */
+export type Limits = { fullTiles: number; reach: number; near?: number };
+export const USUAL: Limits = { fullTiles: BUDGET.fullTiles, reach: 2500 }; // choix de l'agent
+/** During an act and at the inn, see budget.ts. */
+export const leanLimits = (heavy: boolean, upright: boolean): Limits => ({ fullTiles: LEAN.fullTiles, reach: heavy ? LEAN.reach : USUAL.reach, near: upright ? LEAN.near : 0 });
 
 /** (x, y) in Lambert-93 metres. Nearest first: the tile under the place always comes first. */
-export function wantedTiles(x: number, y: number, available: Set<string>): Wanted[] {
-  const near: { key: string; d: number }[] = [], reach = Math.ceil(REACH / 1000), kx = Math.floor(x / 1000), ky = Math.floor(y / 1000);
-  for (let i = kx - reach; i <= kx + reach; i++) for (let j = ky - reach; j <= ky + reach; j++) {
+export function wantedTiles(x: number, y: number, available: Set<string>, { fullTiles, reach, near: whole = 0 } = USUAL): Wanted[] {
+  const near: { key: string; d: number; edge: number }[] = [], around = Math.ceil(reach / 1000), kx = Math.floor(x / 1000), ky = Math.floor(y / 1000);
+  for (let i = kx - around; i <= kx + around; i++) for (let j = ky - around; j <= ky + around; j++) {
     const key = tileKey(i, j), d = Math.hypot(i * 1000 + 500 - x, j * 1000 + 500 - y);
-    if (d <= REACH && available.has(key)) near.push({ key, d });
+    if (d <= reach && available.has(key)) near.push({ key, d, edge: Math.hypot(Math.max(0, i * 1000 - x, x - i * 1000 - 1000), Math.max(0, j * 1000 - y, y - j * 1000 - 1000)) });
   }
-  return near.sort((a, b) => a.d - b.d).map(({ key }, rank) => ({ key, level: rank < BUDGET.fullTiles ? 0 : 1 }));
+  return near.sort((a, b) => a.d - b.d).map(({ key, edge }, rank) => ({ key, level: rank < fullTiles || edge < whole ? 0 : 1 }));
 }
 
 const RETRY = 5000; // milliseconds before a tile that failed is asked for again

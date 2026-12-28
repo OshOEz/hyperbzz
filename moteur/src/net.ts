@@ -13,9 +13,9 @@ export const request: Ask = async (method, path, body) => {
   return { status: response.status, body: response.status === 204 ? null : await response.json() }; // a page in place of JSON: there is no server behind it
 };
 
-/** Milliseconds until the state is worth reading again: a minute, or less when she lands or the sun rises or sets before. */
-export function nextRead({ now, pace, flight: { phase }, forecast, sunrise, sunset }: State): number {
-  const turns = phase === 'flying' ? [forecast.landsAt] : phase === 'resting' ? [sunrise, sunset] : [];
+/** Milliseconds until the state is worth reading again: a minute, or less when she lands or the sun rises before. */
+export function nextRead({ now, pace, flight: { phase }, forecast, sunrise }: State): number {
+  const turns = phase === 'flying' ? [forecast.landsAt] : phase === 'resting' ? [sunrise] : [];
   return Math.max(SOON, Math.min(MINUTE, ...turns.filter(t => t > now).map(t => t - now + 1)) / pace);
 }
 
@@ -56,8 +56,8 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     outdated = null; state = news; receivedAt = Date.now();
   }
   /** Asks for a state, and says what went wrong. A 409 brings the state too: someone was faster, and she is as she should be. */
-  async function askState(method: 'GET' | 'POST', path: string): Promise<string | null> {
-    const order = ++sent, answer = await call(method, path);
+  async function askState(method: 'GET' | 'POST', path: string, body?: object): Promise<string | null> {
+    const order = ++sent, answer = await call(method, path, body);
     if (answer?.status === 200 || answer?.status === 409) { keep(answer.body as State, order); return null; }
     if (answer?.status === 401 && order >= held) { state = null; glimmer = null; epoch++; outdated = null; hive = 'none'; }
     return codeOf(answer);
@@ -70,7 +70,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   /** The same question, asked while the first one waits for its answer, is the first one. */
   const once = (method: 'GET' | 'POST', path: string) => {
     let running: Promise<string | null> | null = null;
-    return () => running ??= askState(method, path).finally(() => { running = null; plan(); });
+    return (body?: object) => running ??= askState(method, path, body).finally(() => { running = null; plan(); });
   };
   const refresh = once('GET', 'state');
 
@@ -91,7 +91,8 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     },
     /** The answers below give null, or the code of what went wrong. */
     refresh,
-    wake: once('POST', 'wake'),
+    /** Sends her to a village. Null too when she could not leave: the state says where she is. */
+    depart: once('POST', 'depart'),
     sister: once('POST', 'sister'),
     out: once('POST', 'out'),
     /** The player is back, or the network is: reads at once, unless it has just been done. */

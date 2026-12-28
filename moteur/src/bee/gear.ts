@@ -108,6 +108,8 @@ export function itemSwatch(): Group {
   return new Group().add(mesh, mirrored);
 }
 
+/** Their shadow falls in hers: a draw call less for each (choix de l'agent). */
+const SHADELESS = ['face', 'neck', 'feet'];
 /** `prepare`: compiles what is about to show. To call while she is in her rest pose, before anything else is hung on her. */
 export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<void>) {
   const places = resolveAnchors(rig.model), worn = new Map<string, Object3D[]>(); // what is on its way has no mount yet
@@ -142,6 +144,7 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
     try {
       const item = await loadItem(id, centred), pair = (anchor === 'feet' ? ['footL', 'footR'] : [anchor]).map((name, i) => {
         const mount = new Group().add(i ? item.clone() : item);
+        if (SHADELESS.includes(anchor)) mount.traverse(o => { o.castShadow = false; });
         mount.position.fromArray(position); turned(mount, rotation); mount.scale.fromArray(scale);
         return [name as Anchor, mount] as const;
       });
