@@ -3,16 +3,18 @@
 import {
   Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Quaternion, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
+import { tileOf } from '../../../commun/decor.ts';
 import type { Site } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
-import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
+import { Grid, decodeFar, type RawTile, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { AXIS, CHAIR, INN, innOf, type Place, type Staged } from '../acts/act.ts';
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
+import { DECORS } from '../build/decor.ts';
 import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
@@ -20,10 +22,11 @@ import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
+import { createDecor, decorSwatch } from './decor.ts';
 import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
 import { LOOKS } from './kinds/index.ts';
-import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { U, aerialPerspective, createBuilt, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
@@ -46,8 +49,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
-/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean };
+/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. `alone`: the land without her, for a capture. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean; alone?: boolean };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -84,7 +87,7 @@ export interface GameScene {
   readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
   readonly news: News;
-  /** Tiles still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
+  /** Tiles and villages still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
   readonly pending: number; readonly absent: number; readonly complete: boolean;
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
@@ -198,19 +201,20 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
   // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
   const backstage = new Group();
-  let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0, interval = 0; // milliseconds
+  const casting: { meshes: Mesh[]; done: () => void }[] = []; // one after the other: a tile, a village
+  let drawnAt = 0, interval = 0; // milliseconds
   scene.add(backstage);
   const cast = (root: Object3D) => new Promise<void>(done => {
     const meshes = (root.children as Mesh[]).filter(mesh => mesh.castShadow);
-    if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
+    if (meshes.length) casting.push({ meshes, done }); else done(); // level 1 casts no shadow
   });
   const draw = (now: number) => {
-    const batch = (casting?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    const batch = (casting[0]?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
     for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
     interval = now - drawnAt; drawnAt = now;
     renderer.render(scene, camera);
     for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
-    if (casting && !casting.meshes.length) { casting.done(); casting = null; }
+    if (casting[0] && !casting[0].meshes.length) casting.shift()!.done();
   };
   const available = new Set(Object.keys(index.tiles));
   const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
@@ -225,6 +229,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const settle = (group: Group, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
+
+  const built = createBuilt(), hamlets = DECORS.filter(decor => available.has(tileOf(decor))).map(decor => createDecor(decor, {
+    read: key => readData<RawTile>(`carreaux/${key}.json`, index.tiles[key]), settle, materials, shapes, built, calm,
+    async prepare(root) { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, // one at a time: each sends its pictures to the graphics card
+  }));
+  scene.add(...hamlets.map(({ group }) => group));
 
   const heightAt = (x: number, y: number) => top?.height(x, y) ?? NaN;
   /** How far the view is under what stands there, and 1 m above it. */
@@ -263,7 +273,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     U.clock.value += dt;
 
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-    bee.group.position.copy(here);
+    bee.group.position.copy(here); bee.group.visible = !(free && moment.alone);
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
@@ -300,8 +310,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
-  const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
-  warm.group.add(swatch);
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), speck = hamlets.length ? decorSwatch(built) : null; // no model waits on another line
+  warm.group.add(swatch); if (speck) warm.group.add(speck.group);
   set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, kind: 'clearing', site: NEARBY } }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
@@ -335,6 +345,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.group.visible = outside;
+      for (const hamlet of hamlets) hamlet.show(pose, outside, top, dt);
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
@@ -382,14 +393,15 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       return { from: from.set(from.x + origin.x, from.y, from.z - origin.y), way };
     },
     get news() { return news; },
-    get pending() { return wanted.length ? stream.pending : available.size; },
+    get pending() { return (wanted.length ? stream.pending : available.size) + hamlets.filter(({ pending }) => pending).length; },
     get absent() { return stream.absent; },
     get complete() { return stream.complete; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
-      free(warm); disposeItem(swatch);
+      free(warm); disposeItem(swatch); speck?.dispose();
+      for (const hamlet of hamlets) hamlet.dispose();
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();

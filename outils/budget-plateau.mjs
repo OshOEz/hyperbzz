@@ -11,13 +11,13 @@ import { OUTFIT, ZOOMS, flown, openViews, overBudget } from '../moteur/src/build
 import { startOf } from '../moteur/src/free/free.ts';
 import { pilot, poseOf } from '../moteur/src/free/pilot.ts';
 
-const { tileOf, heaviest } = openViews('lyon-valensole');
+const { tileOf, heaviest, raiseVillages } = openViews('lyon-valensole');
 /** The heaviest view, from as near and as far as a zoom goes. */
 const wanted = (pose, width, height) => heaviest(pose, [width, height], ZOOMS.map((by) => flown(pose, [width, height], top, by)), { extras: OUTFIT });
 
 const plateau = JSON.parse(readFileSync(new URL('../referentiel/lignes/lyon-valensole/plateau.json', import.meta.url), 'utf8')), west = plateau.x - 2500, south = plateau.y - 2500, keys = [];
 for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
-const top = joinTops(west, south, 5000, 5000, keys.map(k => buildTop(tileOf(k))));
+const top = raiseVillages(joinTops(west, south, 5000, 5000, keys.map(k => buildTop(tileOf(k)))));
 
 // The densest 200 m of houses.
 const cells = new Map();

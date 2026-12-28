@@ -1,10 +1,11 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { existsSync, readFileSync } from 'node:fs';
-import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Sphere as Ball, Vector3 } from 'three';
+import { tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line, type Village } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
-import { decodeFar, decodeTile, type Tile, type TileIndex } from '../../../commun/tile.ts';
+import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
 import { ALONG, FREELY, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
 import { farBlocks, farDressed, farParts, strideOf } from '../scene/far.ts';
@@ -14,8 +15,11 @@ import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import type { Sphere, Triple } from './ground.ts';
-import { buildTile, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { DECORS, REACH, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { dress } from './dressing.ts';
+import { Ground, type Sphere, type Triple } from './ground.ts';
+import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { STYLES } from './styles.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
@@ -61,6 +65,26 @@ const HALF_HOURS = ['2026-06-21', '2026-12-21', '2026-03-21'].flatMap(day => Arr
 const sunsOver = ({ x, y }: Pose): Sun[] => HALF_HOURS.map(t => sunAt(3 + gridConvergence(x, y) / Math.sin(46.5 * Math.PI / 180), 46.5 + (y - 6_600_000) / 111_000, t)); // Lambert-93 back to degrees, within a tenth: the sun does not see the difference
 const KEPT = 60; // tiles: a place needs fewer, and the whole line does not fit in memory
 
+/** The bounds and the triangles of a model of a village, as its file says. */
+export function modelOf(file: string): Bounds & { triangles: number } {
+  const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), { meshes: [{ primitives: [{ attributes, indices }] }], accessors } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  const { min, max } = accessors[attributes.POSITION], corner = ([x, y, z]: number[]) => ({ x, y, z });
+  return { min: corner(min), max: corner(max), triangles: accessors[indices].count / 3 };
+}
+/** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
+function hamletOf(decor: Decor, ground: Ground, shapes: Record<Shape, BufferGeometry[]>) {
+  const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean }[] = [];
+  const add = (points: Vector3[], margin: number, count: number, casts: boolean) => { const { center, radius } = new Box3().setFromPoints(points).getBoundingSphere(new Ball()), r = radius + margin; meshes.push({ data: { sphere: [center.x, center.y, center.z, r], box: [r, r, r] }, count, casts }); };
+  for (const name of new Set(pieces.map(piece => piece.name))) {
+    const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], points = mine.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]));
+    for (const model of spins ? [file, spins.file] : [file]) add(points, 4, modelOf(model).triangles * mine.length, true); // the sails go 4 m past the tower
+  }
+  const { earth, solid, plants } = dress(decor, ground);
+  for (const data of [earth, solid]) if (data) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: data === solid });
+  for (const { shape, matrices } of plants) add(Array.from({ length: matrices.length / 16 }, (_, i) => new Vector3().fromArray(matrices, i * 16 + 12)), 6, shapes[shape][0].getAttribute('position').count / 3 * (matrices.length / 16), shape !== 'row');
+  return { decor, ground, pieces, meshes };
+}
+
 export function openViews(id: string) {
   const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/${path}`, import.meta.url), 'utf8'));
   const line: Line = read(`lignes/${id}/ligne.json`), index: TileIndex = read(`lignes/${id}/carreaux.json`);
@@ -71,6 +95,7 @@ export function openViews(id: string) {
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
+  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, new Ground(tileOf(tileUnder(decor)).ground), shapes));
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
   const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
   const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) });
@@ -110,6 +135,11 @@ export function openViews(id: string) {
       const x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
       for (const mesh of relief!.dressed[n]) { const range = rangeInView(view, mesh.parts, x, z); if (range) add(sum, range.count / 3); }
     });
+    for (const { decor, ground: { grid }, meshes } of hamlets) if (Math.hypot(pose.x - decor.x, pose.y - decor.y) < REACH.draw) for (const { data, count, casts } of meshes) {
+      const dx = grid.x - origin.x, dz = origin.y - grid.y;
+      if (inView(view, data, dx, dz)) add(sum, count);
+      if (casts) casters.push({ data, dx, dz, count });
+    }
     if (past && sum.calls + casters.length <= past.calls && casters.reduce((all, { count }) => all + count, sum.triangles) <= past.triangles) return { ...sum, sun: suns[0] };
     const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => {
       const shadows = noShadows(), light = { sun, triangles: 0, calls: 0 };
@@ -134,5 +164,7 @@ export function openViews(id: string) {
     const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
     return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
-  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
+  /** Raises the tops of a plateau over its villages, as the scene does. */
+  const raiseVillages = (top: Grid): Grid => { for (const { ground, pieces } of hamlets) raiseTops(top, ground, pieces); return top; };
+  return { line, available, far, hamlets, raiseVillages, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
 }

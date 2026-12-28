@@ -1,16 +1,17 @@
 // Every material of the scenery, as TSL node materials: WebGPU and WebGL2 draw the same picture.
 import {
-  BackSide, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
-  RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node,
+  BackSide, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
+  RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, max, mix, modelPosition, normalWorldGeometry, normalize, output, positionGeometry,
-  positionLocal, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, uniform, uv, varying, vec2, vec3, vec4, vertexColor,
+  Fn, attribute, cameraPosition, color, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  positionLocal, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
+import type { Lamp } from '../build/styles.ts';
 import { createSurfaces } from './surfaces.ts';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>;
@@ -124,16 +125,18 @@ const grown = (c: Vec3, habit: Node<'float'>): Vec3 => {
   return mix(mix(mix(c, straw, grass.mul(turned).mul(0.6)), autumn, crown.mul(turned)), twigs, crown.mul(U.season.x.oneMinus()));
 };
 
+/** Scrolling noise, cut into patches, multiplied into the albedo. */
+const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
+  const edge = mix(float(0.8), float(0.42), U.cover);
+  return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z)));
+};
+
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
 /** `textured`: the look, Texture or Poly: the same materials and meshes with other surfaces, see surfaces.ts. Poly holds nothing of them. */
 export function createMaterials(textured = false): Materials {
   const noise = noiseTexture(), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
   const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null;
-  // Scrolling noise, cut into patches, multiplied into the albedo.
-  const cloudShadow = (c: Vec3): Vec3 => {
-    const edge = mix(float(0.8), float(0.42), U.cover);
-    return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z)));
-  };
+  const cloudShadow = cloudsOver(noise);
 
   const ground = lambert(), crop = grown(paint, habit);
   ground.colorNode = cloudShadow(snowed(real ? real.ground(crop, habit) : crop));
@@ -211,4 +214,41 @@ export function createMaterials(textured = false): Materials {
 
   for (const [material, k] of [[sheet, -2], [water, -4]] as const) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
   return { ground, far, sheet, building, row, tree, water, cloud, pollen, sky };
+}
+
+/** Lamps of one material, at most: every piece has the same shader, compiled once. */
+export const LAMPS = 8;
+const HALO = 1.6; // of the radius of a lamp: how far the stone around it is golden
+/** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
+export function createBuilt() {
+  const noise = noiseTexture(), cloudShadow = cloudsOver(noise);
+  /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
+  const lit = (albedo: Vec3, lamps: Lamp[], normal?: Vec3): Vec3 => {
+    const list = uniformArray(Array.from({ length: LAMPS }, (_, i) => { const [x, y, z, r] = lamps[i] ?? [0, -1e6, 0, 1]; return new Vector4(x, y, z, 1 / r); }), 'vec4');
+    let light: Node<'float'> = float(0), core: Node<'float'> = float(0);
+    for (let i = 0; i < LAMPS; i++) {
+      const lamp = list.element(i) as unknown as Node<'vec4'>, way = lamp.xyz.sub(positionGeometry), far = way.length(), faces = normal ? smoothstep(-0.35, 0.25, dot(normal, way.div(max(far, 0.05)))) : 1;
+      const near = max(float(1).sub(far.mul(lamp.w).div(HALO)), 0).mul(faces);
+      light = light.add(near.mul(near)); if (normal) core = core.add(smoothstep(0.35, 0.8, near)); // the wood of a lamp post does not glow
+    }
+    const dark = smoothstep(0.13, 0.03, dot(albedo, vec3(0.2126, 0.7152, 0.0722)));
+    return color('#ffb347').mul(U.night).mul(albedo.mul(light).mul(2.4).add(min(core, 1).mul(dark).mul(0.75)));
+  };
+  return {
+    /** `map` and `normalMap`: those of the model. Smooth normals, unlike the rest of the land. */
+    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[]): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), albedo = texture(map).rgb;
+      material.colorNode = cloudShadow(snowed(albedo));
+      material.emissiveNode = lit(albedo, lamps, normalGeometry);
+      return material;
+    },
+    /** What dresses it, in painted triangles. `lifted`: it lies on the ground, and is drawn over it. */
+    painted(lamps: Lamp[], lifted: boolean): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ flatShading: true, polygonOffset: lifted, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), here = positionLocal.xz;
+      const albedo = vertexColor().rgb.mul(texture(noise, here.div(25)).r.mul(0.5).add(texture(noise, here.div(4)).r.mul(0.3)).add(0.6)); // macro variation
+      material.colorNode = cloudShadow(snowed(albedo));
+      material.emissiveNode = lit(albedo, lamps);
+      return material;
+    },
+  };
 }
