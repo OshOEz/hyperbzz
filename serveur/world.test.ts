@@ -5,7 +5,7 @@ import type { Accessory } from '../commun/api.ts';
 import type { Line, Spot } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, parseOpenMeteo, weatherAt, type Weather, type WeatherSeries } from '../commun/weather.ts';
 import snowyDays from './scenarios/neige.json' with { type: 'json' };
 import { freshDatabase } from './database.fake.ts';
@@ -38,7 +38,7 @@ async function setup({ t = MORNING, weather = changing as (cell: string, hour: n
   const source = Object.assign(async (cell: string) => { asked.push(cell); if (down) throw new Error('down'); return series(cell); }, {
     calls: (cell: string) => asked.filter(c => c === cell).length, asked, series, fail: () => { down = true; },
   });
-  const open = (store: Store) => createWorld({ store, source, now: () => clock.t, random: Math.random, line, places: [], villages, towns });
+  const open = (store: Store) => createWorld({ store, source, now: () => clock.t, random: Math.random, journeys: sameWay(towns, line, villages), towns });
   const db = await freshDatabase(), store = await openStore(db), world = await open(store), hive = (await world.create('hash', 'Miellette', 'a'))!;
   return { clock, source, db, store, world, hive, open };
 }
@@ -51,13 +51,13 @@ test('a hive is born with a bee that rests at the start of the line', async () =
   assert.equal((await store.bee(hive))!.lineVersion, 7);
 });
 test('the bees on their way when the villages came: a free flight to the next one, a full gauge, never backwards', async () => {
-  const log = mock.method(console, 'log', () => {}), db = await freshDatabase(), clock = { t: MORNING + 5 * MINUTE, advance: (ms: number) => { clock.t += ms; } };
+  const log = mock.method(console, 'log', () => {}), db = await freshDatabase(), journeys = sameWay([...towns, town('lyon', '84')], line, villages), clock = { t: MORNING + 5 * MINUTE, advance: (ms: number) => { clock.t += ms; } };
   await openStore(db, VERSIONS.slice(0, 1));
   await db.query("INSERT INTO hive (secret_hash, pseudo) VALUES ('a', 'A'), ('b', 'B'), ('c', 'C')");
   await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy) VALUES
     (1, 1, 7, 'flying', 61000, $1, 2, $2, NULL, 40), (2, 1, 7, 'resting', 33333, $2, 1, $2, 'sunset', 40), (3, 1, 7, 'flying', 225000, $1, 3, $2, NULL, 40)`, [MORNING, MORNING - 3 * HOUR]);
   const source = async (cell: string) => ({ cell, start: MIDNIGHT - 24 * HOUR, hours: Array(96).fill(CALM) });
-  const store = await openStore(db), world = await createWorld({ store, source, now: () => clock.t, random: Math.random, line, places: [], villages, towns });
+  const store = await openStore(db), world = await createWorld({ store, source, now: () => clock.t, random: Math.random, journeys, towns });
   await db.query("INSERT INTO hive (secret_hash, pseudo) VALUES ('d', 'D'), ('e', 'E')");
   await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, energy, town) VALUES (4, 1, 7, 'flying', 45000, $1, 1, $1, 100, 'a'), (5, 1, 7, 'flying', 45000, $1, 1, $1, 100, 'a')`, [MORNING]);
   const place = async (hive: number) => { const { phase, s, energy } = (await world.state(hive, 1))!.flight; return [phase, s, energy]; };
@@ -197,7 +197,7 @@ function slow() {
 const pending = (promise: Promise<unknown>) => Promise.race([promise.then(() => false), new Promise(done => { setImmediate(() => setImmediate(done, true)); })]);
 
 test('a slow weather service holds back nobody who has a forecast', async () => {
-  const clock = { t: MORNING }, weather = slow(), store = await openStore(await freshDatabase()), world = await createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line, places: [], villages, towns });
+  const clock = { t: MORNING }, weather = slow(), store = await openStore(await freshDatabase()), world = await createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, journeys: sameWay(towns, line, villages), towns });
   const [resting, flying] = [(await world.create('a', 'Miellette', 'a'))!, (await world.create('b', 'Butineuse', 'a'))!];
   await world.depart(flying, 1, 'v5');
   for (let i = 0; i < 179; i++) { clock.t += MINUTE; await world.tick(); }
@@ -210,7 +210,7 @@ test('a slow weather service holds back nobody who has a forecast', async () => 
 });
 test('the first weather of all: a player waits six seconds at most, and the rest comes behind', async () => {
   mock.timers.enable({ apis: ['setTimeout'] });
-  const weather = slow(), world = await createWorld({ store: await openStore(await freshDatabase()), source: weather.ask, now: () => MORNING, random: Math.random, line, places: [], villages, towns }), hive = (await world.create('hash', 'Miellette', 'a'))!;
+  const weather = slow(), world = await createWorld({ store: await openStore(await freshDatabase()), source: weather.ask, now: () => MORNING, random: Math.random, journeys: sameWay(towns, line, villages), towns }), hive = (await world.create('hash', 'Miellette', 'a'))!;
   weather.fast = false; weather.wind = 20;
   const first = world.state(hive, 1);
   while (!weather.waiting.length) await new Promise(setImmediate); // the database has answered, and the six seconds begin
@@ -224,7 +224,7 @@ test('the first weather of all: a player waits six seconds at most, and the rest
   assert.equal(Math.round((await world.state(hive, 1))!.weather.windSpeed), 20);
 });
 test('a journey is never written from a weather that is on its way', async () => {
-  const clock = { t: MORNING }, weather = slow(), store = await openStore(await freshDatabase()), open = () => createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, line, places: [], villages, towns });
+  const clock = { t: MORNING }, weather = slow(), store = await openStore(await freshDatabase()), open = () => createWorld({ store, source: weather.ask, now: () => clock.t, random: Math.random, journeys: sameWay(towns, line, villages), towns });
   const world = await open(), hive = (await world.create('hash', 'Miellette', 'a'))!;
   await world.state(hive, 1); clock.t += 2 * HOUR;
   await world.depart(hive, 1, 'v5');
@@ -280,7 +280,7 @@ test('the state in flight: speed, sky and forecast', async () => {
 test('the snow on the ground is kept with each sample of the journey, for the day it is drawn again', async () => {
   const START_OF_SNOW = at('2026-01-07T09:00'), clock = { t: START_OF_SNOW }, answer = structuredClone(snowyDays);
   answer.hourly.snowfall = answer.hourly.snowfall.map(() => 0.5); answer.hourly.temperature_2m = answer.hourly.temperature_2m.map(() => -3);
-  const store = await openStore(await freshDatabase()), world = await createWorld({ store, source: async cell => parseOpenMeteo(answer, cell), now: () => clock.t, random: Math.random, line, places: [], villages, towns }), hive = (await world.create('hash', 'Miellette', 'a'))!;
+  const store = await openStore(await freshDatabase()), world = await createWorld({ store, source: async cell => parseOpenMeteo(answer, cell), now: () => clock.t, random: Math.random, journeys: sameWay(towns, line, villages), towns }), hive = (await world.create('hash', 'Miellette', 'a'))!;
   await world.depart(hive, 1, 'v5');
   clock.t += 2 * HOUR;
   assert.equal((await world.state(hive, 1))!.weather.snowDepth, 18); // 36 hours of half a centimetre: what the phone draws now
@@ -293,7 +293,7 @@ type Options = { t?: number; weather?: (cell: string, hour: number) => Weather }
 /** A hive in calm air, with these cards besides the first one, these objects, and this level. */
 async function hiveWith({ cards = [] as string[], items = [] as string[], level = 1, random = Math.random as () => number, spots = [] as Spot[], ...options }: Options & { cards?: string[]; items?: string[]; level?: number; random?: () => number; spots?: Spot[] } = {}) {
   const game = await setup({ ...CALM_AIR, ...options }), { store, hive, clock, source } = game;
-  const world = await createWorld({ store, source, now: () => clock.t, random, line, places: [], villages, towns, accessories, spots });
+  const world = await createWorld({ store, source, now: () => clock.t, random, journeys: sameWay(towns, line, villages, { spots }), towns, accessories });
   for (const card of cards) await store.addCard(hive, card, 'talk', game.clock.t);
   for (const item of items) await store.addItem(hive, item, 'road', game.clock.t);
   await store.setLevel(hive, level);
@@ -485,7 +485,7 @@ test('a bee whose weather cannot be read flies in calm air, and one that fails s
     if (Number(cell.split(',')[0]) > 45.65) throw new Error('down'); // the first kilometres
     return { cell, start: MIDNIGHT - 240 * HOUR, hours: Array(400).fill(tailwind()) };
   };
-  const world = await createWorld({ store, source, now: () => clock.t, random: Math.random, line, places: [], villages, towns, accessories }), hive = (await world.create('hash', 'Miellette', 'a'))!;
+  const world = await createWorld({ store, source, now: () => clock.t, random: Math.random, journeys: sameWay(towns, line, villages), towns, accessories }), hive = (await world.create('hash', 'Miellette', 'a'))!;
   await store.setLevel(hive, 3);
   for (const card of ['b', 'c']) { await store.addCard(hive, card, 'talk', MORNING); await world.send(hive, card); }
   const ahead = (await store.bee(hive, 2))!;

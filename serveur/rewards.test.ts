@@ -7,7 +7,7 @@ import type { Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import { freshDatabase } from './database.fake.ts';
 import { settle } from './rewards.ts';
@@ -25,7 +25,7 @@ const accessories = ['hat', 'bag', 'pet-b', 'pet-c', 'pot', 'pet-d', 'pet-r', 'p
 async function setup({ km = 232, from = 'a', random = () => 0, weather = CALM, every = 20, level = 1 }: { km?: number; from?: string; random?: () => number; weather?: Weather; every?: number; level?: number } = {}) {
   const line = straight(km * 1000), villages = villagesEvery(line, every * 1000), clock = { t: MORNING }, store = await openStore(await freshDatabase());
   const source = async (cell: string) => ({ cell, start: Math.floor(MORNING / HOUR - 240) * HOUR, hours: Array<Weather>(240 + 24 * 60).fill(weather) });
-  const world = await createWorld({ store, source, now: () => clock.t, random, line, places: [], villages, towns, accessories }), hive = (await world.create('hash', 'Miellette', from))!;
+  const world = await createWorld({ store, source, now: () => clock.t, random, journeys: sameWay(towns, line, villages), towns, accessories }), hive = (await world.create('hash', 'Miellette', from))!;
   await store.setLevel(hive, level);
   const idOf = async (sister: number) => (await store.bee(hive, sister))!.id;
   return {

@@ -7,7 +7,7 @@ import type { FlightEvent, Sample } from '../commun/flight.ts';
 import type { Line, Place } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import realLine from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realPlaces from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
@@ -29,7 +29,7 @@ const born = { town: 'lyon', outfit: [] };
 async function setup() {
   const clock = { t: NOON }, now = () => clock.t, db = await freshDatabase(), store = await openStore(db), sky = { of: (_: number): Partial<Weather> => ({}) };
   const source = async (cell: string) => { const from = Math.floor(clock.t / HOUR - 240); return { cell, start: from * HOUR, hours: Array.from({ length: 288 }, (_, i) => ({ ...CALM, ...sky.of((from + i) * HOUR) })) }; };
-  const world = await createWorld({ store, source, now, random: Math.random, line, places, villages: villagesEvery(line, 100_000), towns: TOWNS });
+  const world = await createWorld({ store, source, now, random: Math.random, journeys: sameWay(TOWNS, line, villagesEvery(line, 100_000), { places }), towns: TOWNS });
   const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });

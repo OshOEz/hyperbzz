@@ -54,8 +54,9 @@ test('the lines still being flown, without those of the bees that have arrived',
   const store = await fresh();
   assert.deepEqual(await store.linesFlown(), []);
   await store.addHive('a', 'Miellette', lyon, 2, newborn); await store.addHive('b', 'Miellette', lyon, 2, flying); await store.addHive('c', 'Miellette', lyon, 1, flying);
+  await store.addHive('e', 'Miellette', { town: 'brest', outfit: [] }, 2, newborn);
   await store.addHive('d', 'Miellette', lyon, 7, { ...flying, phase: 'arrived' });
-  assert.deepEqual(await store.linesFlown(), [1, 2]);
+  assert.deepEqual(await store.linesFlown(), [{ town: 'brest', version: 2 }, { town: 'lyon', version: 1 }, { town: 'lyon', version: 2 }]);
 });
 test('a step is written whole, or not at all', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), { id } = await beeOf(store, hive);
@@ -236,23 +237,23 @@ test('the metres of all her bees: in the air, only those up to the last landing'
 });
 test('the first town changes with its card and its outfit, until she flies', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), brest = { town: 'brest', outfit: ['bag'] };
-  const now = async () => [(await store.bees(hive)).map(x => [x.town, x.outfit]), await store.cards(hive)];
+  const now = async () => [(await store.bees(hive)).map(x => [x.town, x.outfit, x.lineVersion]), await store.cards(hive)];
   await store.addCard(hive, 'nantes', 'talk', T + 1);
-  await store.moveFirst(hive, brest);
-  const moved = [[['brest', ['bag']]], [{ town: 'brest', source: 'first', t: T }, { town: 'nantes', source: 'talk', t: T + 1 }]];
+  await store.moveFirst(hive, brest, 4);
+  const moved = [[['brest', ['bag'], 4]], [{ town: 'brest', source: 'first', t: T }, { town: 'nantes', source: 'talk', t: T + 1 }]];
   assert.deepEqual(await now(), moved);
   await put(store, hive, 1, flying);
-  await store.moveFirst(hive, lyon);
+  await store.moveFirst(hive, lyon, 1);
   assert.deepEqual(await now(), moved);
 });
 test('the first town moves to one whose card is there already: that card stays, and the old first one goes', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), brest = { town: 'brest', source: 'talk', t: T + 1 };
   await store.addCard(hive, 'brest', 'talk', T + 1);
-  await store.moveFirst(hive, { town: 'brest', outfit: [] });
+  await store.moveFirst(hive, { town: 'brest', outfit: [] }, 1);
   assert.deepEqual([(await beeOf(store, hive)).town, await store.cards(hive)], ['brest', [brest]]);
-  await store.moveFirst(hive, { town: 'nantes', outfit: [] }); // and she can still change her mind: a bee always has the card of her town
+  await store.moveFirst(hive, { town: 'nantes', outfit: [] }, 1); // and she can still change her mind: a bee always has the card of her town
   assert.deepEqual([(await beeOf(store, hive)).town, await store.cards(hive)], ['nantes', [{ town: 'nantes', source: 'first', t: T }, brest]]);
-  await store.moveFirst(hive, { town: 'nantes', outfit: ['hat'] });
+  await store.moveFirst(hive, { town: 'nantes', outfit: ['hat'] }, 1);
   assert.equal((await store.cards(hive)).length, 2);
 });
 test('the level, the quiet talks, the reward, the cards and the objects are those of one hive', async () => {

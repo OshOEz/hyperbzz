@@ -11,7 +11,7 @@ import { FRESH } from '../commun/draws.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { BEES, countInHour, createAdmin, perDay } from './admin.ts';
 import { coverageOf } from './coverage.ts';
@@ -43,7 +43,7 @@ afterEach(() => mock.restoreAll());
 async function setup({ key = KEY, front = '' } = {}) {
   const clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
   const database = await freshDatabase(), store = await openStore(database), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000), towns });
+  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, journeys: sameWay([...towns, { ...towns[0], id: 'lille' }], line, villagesEvery(line, 20_000)), towns });
   const admin = createAdmin({ key, now, store, world, line, villages: villagesEvery(line, 20_000), build: '20260621-075200-abc1234' });
   const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');

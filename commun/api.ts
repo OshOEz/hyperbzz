@@ -22,7 +22,7 @@ export type State = {
   pseudo: string;                                       // typed by a player: shown through `textContent` only
   sister: number;                                       // her rank in the hive, from 1
   town: string;                                         // where she comes from: an id of referentiel/villes.json
-  lineVersion: number;                                  // the line the server uses now: the page must draw the same one. The server does not start when a bee on her way flies on another
+  lineVersion: number;                                  // of her journey, the one of `town` in referentiel/trajets.json: the page must draw the same one. The server does not start when a bee on her way flies on another
   pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
   tookOffAt: number | null;                             // her first take-off, null before it
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`

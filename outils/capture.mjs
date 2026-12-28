@@ -251,12 +251,13 @@ function watchWebGPU() {
 }
 /** The real server, on a day of June with the wind of another one. Its clock runs ten minutes a second fast in the morning, and in the others it stands where `clock.t` puts it. */
 async function startGame() {
-  const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
+  const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }, { readJourneys }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static', 'journeys'].map((name) => import(`../serveur/${name}.ts`)));
   const still = options.parcours !== 'matin', cold = ['plateau', 'animations'].includes(options.parcours), clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
-  const [line, places, villages, spots, accessories, towns] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/villages', 'lignes/lyon-valensole/emplacements', 'accessoires', 'villes'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
+  const [accessories, towns] = ['accessoires', 'villes'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
+  const lyon = readJourneys().get('lyon'), { line, villages } = lyon, journeys = new Map(towns.map(({ id }) => [id, options.parcours === 'reglages' ? { ...lyon, spots: [] } : lyon])); // the page draws no other line yet
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
-  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: OPENED ? () => 0 : ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, line, places, villages, towns: OPENED ? towns.map((town) => ({ ...town, open: town.id !== 'ajaccio' })) : towns, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
+  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: OPENED ? () => 0 : ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, journeys, towns: OPENED ? towns.map((town) => ({ ...town, open: town.id !== 'ajaccio' })) : towns, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
   const world = await open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));

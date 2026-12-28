@@ -21,6 +21,7 @@ import { createHttp } from '../serveur/http.ts';
 import { secretHash, writeCookie } from '../serveur/secret.ts';
 import { VERSIONS, openStore } from '../serveur/store.ts';
 import { recorded } from '../serveur/weather.ts';
+import { readJourneys } from '../serveur/journeys.ts';
 import { createWorld } from '../serveur/world.ts';
 
 const BEFORE = 2, GONE = ['bee.draws', 'bee.landing', 'hive.outfit']; // the version of the database that --avant makes, and the only columns that leave it: the first and the last live elsewhere, `landing` was read by nobody
@@ -85,13 +86,14 @@ async function readBefore(db) {
 
 const read = file => JSON.parse(readFileSync(join(root, 'referentiel', file), 'utf8')), ofLine = name => read(`lignes/lyon-valensole/${name}.json`);
 const line = ofLine('ligne'), places = ofLine('lieux'), spots = ofLine('emplacements'), villages = ofLine('villages'), accessories = read('accessoires.json'), towns = read('villes.json'), everywhere = towns.map(town => ({ ...town, open: true }));
+const lyon = readJourneys().get('lyon'), journeys = new Map(towns.map(({ id }) => [id, lyon])); // the rehearsal is about the database: every bee flies one line, whose metres are written below
 const loot = lootOf(accessories, towns), pets = new Set(towns.map(town => town.item)), anchorOf = new Map(accessories.map(x => [x.id, x.anchor]));
 /** The same numbers for the same seed (mulberry32). */
 const chance = from => () => { from = (from + 0x6d2b79f5) | 0; let x = Math.imul(from ^ (from >>> 15), 1 | from); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32; };
 /** This version on a database, its clock in `clock.t`. */
 async function start(db, clock, random, weather, among = towns) {
   const now = () => Math.floor(clock.t), store = await openStore(db);
-  return { store, now, world: await createWorld({ store, source: recorded(join(root, `serveur/scenarios/${weather}.json`), now), now, random, line, places, villages, towns: among, spots, accessories }) };
+  return { store, now, world: await createWorld({ store, source: recorded(join(root, `serveur/scenarios/${weather}.json`), now), now, random, journeys, towns: among, accessories }) };
 }
 /** The door of a server, this one or that of before. A cookie opens the hive. */
 async function serve(server) {
@@ -114,8 +116,8 @@ async function compare(db, before, opened) {
   check(same(before.columns.filter(name => !after.includes(name)), before.columns.filter(name => GONE.includes(name))), `the columns that leave are ${GONE.join(', ')}`);
   for (const [table, weight] of Object.entries(before.weights)) check(same(weights[table], weight), `the table ${table} holds the same lines`);
   for (const [table, { lines }] of Object.entries(before.weights)) say(`  ${table}: ${lines}`);
-  const others = (await store.linesFlown()).filter(version => version !== line.version);
-  check(!others.length, `the bees on their way fly the line of this version, ${line.version}, and not ${others}`); // or the server refuses to start
+  const others = (await store.linesFlown()).filter(({ town, version }) => version !== journeys.get(town).line.version);
+  check(!others.length, `the bees on their way fly the journeys of this version, and not ${JSON.stringify(others)}`); // or the server refuses to start
 
   const door = await serve(createHttp({ store, world, pepper, now })), last = new Map();
   try {

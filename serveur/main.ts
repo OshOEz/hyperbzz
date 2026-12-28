@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { basename, join, resolve } from 'node:path';
 import type { Accessory } from '../commun/api.ts';
-import type { Line, Place, Spot, Village } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
 import { createAdmin } from './admin.ts';
 import { openLocal, openServer } from './database.ts';
 import { createHttp, frontOf } from './http.ts';
+import { readJourneys } from './journeys.ts';
 import { createLog, note } from './log.ts';
 import { openSite } from './static.ts';
 import { openStore } from './store.ts';
@@ -37,7 +37,7 @@ if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast c
 
 const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
-const read = (file: string) => JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole', file), 'utf8')), line: Line = read('ligne.json'), places: Place[] = read('lieux.json'), spots: Spot[] = read('emplacements.json'), villages: Village[] = read('villages.json');
+const journeys = readJourneys(data);
 const accessories: Accessory[] = JSON.parse(readFileSync(join(data, 'accessoires.json'), 'utf8')), towns: Town[] = JSON.parse(readFileSync(join(data, 'villes.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
 const where = url ? `${new URL(url).host}${new URL(url).pathname}` : resolve('base-locale'); // without its user and its password. Out of production, a folder where the server starts
@@ -46,12 +46,9 @@ const database = await (url ? openServer(url, lost) : openLocal(where)).catch((e
 if (!database) refuse(`another server already runs on the database ${where}: this one stops, and has changed nothing. docs/exploitation.md, « Un seul serveur par base »`);
 const store = await openStore(database);
 note(`the database: ${where}, PostgreSQL ${(await database.query<{ server_version: string }>('SHOW server_version'))[0].server_version}`);
-// Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
-const others = (await store.linesFlown()).filter(version => version !== line.version);
-if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
-const world = await createWorld({ store, source, now, pace, random: Math.random, line, places, villages, towns, spots, accessories });
+const world = await createWorld({ store, source, now, pace, random: Math.random, journeys, towns, accessories }).catch((error: Error) => refuse(error.message)); // a bee flies on a journey that is no longer there
 const build = /^\d{8}-\d{6}-[\da-f]+$/.exec(basename(join(import.meta.dirname, '..')))?.[0] ?? (commit || null); // the folder that outils/deployer.mjs names, or what the image was built from
-const admin = createAdmin({ key, now, store, world, line, villages, build });
+const admin = createAdmin({ key, now, store, world, ...journeys.get('lyon')!, build }); // shortcut: names the halts of Lyon's journey for every bee; give it the journeys once the panel counts the bees by town
 if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');
 else if (key) note('HYPERBZZ_ADMIN: under 24 characters, so the panel stays off', console.error);
 

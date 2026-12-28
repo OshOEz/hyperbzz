@@ -13,7 +13,7 @@ import type { Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { openServer, type Database } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
@@ -37,7 +37,7 @@ const towns = [town('lyon', 'pot'), town('b', 'pet-b'), town('shut', 'pet-shut',
 
 async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
-  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000), towns, accessories });
+  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 20_000)), towns, accessories });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });

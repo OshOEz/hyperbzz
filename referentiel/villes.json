@@ -12,7 +12,7 @@
 {"id":"rennes","name":"Rennes","tier":"main","lon":-1.68,"lat":48.111,"region":"53","bee":"Fanny","item":"pocket-guitar","open":false},
 {"id":"toulon","name":"Toulon","tier":"main","lon":5.933,"lat":43.12,"region":"93","bee":"Océane","item":"captain-cap","open":false},
 {"id":"reims","name":"Reims","tier":"main","lon":4.032,"lat":49.258,"region":"44","bee":"Emma","item":"stinger-cork","open":false},
-{"id":"saint-etienne","name":"Saint-Étienne","tier":"main","lon":4.387,"lat":45.44,"region":"84","bee":"Amélie","item":"tool-belt","open":false},
+{"id":"saint-etienne","name":"Saint-Étienne","tier":"main","lon":4.387,"lat":45.44,"region":"84","bee":"Amélie","item":"tool-belt","open":true},
 {"id":"le-havre","name":"Le Havre","tier":"main","lon":0.108,"lat":49.494,"region":"28","bee":"Marie","item":"hard-hat","open":false},
 {"id":"dijon","name":"Dijon","tier":"main","lon":5.042,"lat":47.322,"region":"27","bee":"Éloïse","item":"acc-pot-miel","open":false},
 {"id":"angers","name":"Angers","tier":"main","lon":-0.548,"lat":47.471,"region":"52","bee":"Chloé","item":"dandelion-parasol","open":false},
