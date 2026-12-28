@@ -1,6 +1,6 @@
 # Les Balcons de la Durance (05-durance) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-28 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-28, étape 4 (le plan) le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, à choisir à l'étape 2 entre Mirabeau, Mérindol et Manosque. L'agent recommande **Mirabeau** (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon et maison bâtie, refaites d'après la photo ; Tour de l'Éperon, Maison sous Roche, Escalier de Falaise, d'après les pièces ; `village-durance-{auberge,maison,tour,troglodyte,escalier}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
@@ -76,15 +76,146 @@ Mesuré sur les vrais carreaux, autour de l'auberge de `sites.json`, avec les fo
 
 ## L'organisation
 
-*À écrire par l'Architecte (étape 4).*
+Écrit par l'Architecte le 2026-12-29, sur la photo de jour ; la nuit a servi à compter les marches et les lampes.
+
+- **Ce qui commande** : une montée en lacets, d'en bas au centre jusqu'à la tour, seule sur le ciel. L'auberge, long volume horizontal, coupe le versant à mi-hauteur.
+- **Côtés** : à gauche le vide, le fleuve en contrebas et la plaine ; à droite et derrière, la falaise ferme tout. Devant, l'oliveraie en trois terrasses.
+- **Étages**, de bas en haut : oliveraie ; les deux maisons basses ; l'auberge ; la maison haute de droite ; le banc de la maison creusée ; la crête et la tour.
+
+Liaisons :
+
+- l'escalier longe l'oliveraie, passe entre deux roches, arrive au palier de la maison basse de droite, repart à gauche jusqu'au coin droit de l'auberge, longe son mur de droite, monte à droite jusqu'à la terrasse de la
+  maison haute, repart à gauche jusqu'au banc, puis se perd dans la roche jusqu'à la tour ;
+- la terrasse de l'auberge file à gauche, sans marche, et devient le toit de la grappe creusée ;
+- la maison basse de gauche est au pied de la falaise, sous le bout gauche de l'auberge ; la maison basse de droite est sous la terrasse de la maison haute ;
+- un cyprès cache le côté droit de la maison haute ; les oliviers cachent le bas des murs de l'oliveraie et cinq à sept marches de la volée 2.
+
+**Caché** : le pied gauche des trois maisons, le pied de presque toutes les falaises, le bas de la volée 1, l'arrière de tout. **Supposé** : que la terrasse de la maison basse de gauche rejoint la grappe et l'éperon ; que le sommet est
+un plateau presque plat ; que l'escalier est continu entre le banc et la tour.
 
 ## Le plan
 
-*À écrire par l'Architecte (étape 4).*
+- **Relevé** : `docs/villages/releves/05-durance.json` ; depuis `explorations/e6-atelier` : `node plan.mjs ../../docs/villages/releves/05-durance.json ../../fabrique/bruts/plans/05-durance`
+- **Erreur** : 3,1 px sur les repères, 9,6 px sur les contrôles, 8,9 en médiane. Deux contrôles passent 15 px : le toit de la grappe haute (17) et le coin arrière gauche du toit de la maison basse de droite (16) ; bien lus, laissés
+- **Cadrage de la photo** (`--place`) : `-3.2,42.7,16,-4.3,7.2`, champ 41,8°. La hauteur 16 se compte depuis le niveau 0, la terrasse basse de l'oliveraie
+- **Horizon** : lu à 258 px, retrouvé à 288,7 px ; sous les 40 px d'écart que l'outil signale. Il tombe juste sur le banc de la maison creusée du haut
+- **Limite de cette erreur** : elle ne juge pas les hauteurs. Avec des marches de 0,18 à 0,26 m, les repères restent à 3,1 ou 3,2 px : seules les tailles et les distances changent. Une dizaine de calculs, tous pour choisir les hauteurs ; les repères n'ont pas bougé depuis le premier
+- **Niveau 0** : la terrasse basse de l'oliveraie. `[0 ; 0]` est 2,2 m devant le milieu de l'auberge et 1,3 m à sa gauche. Tailles en largeur × hauteur × profondeur, en mètres
+
+| Bâtiment | Place [droite ; devant] | Sol (`up`) | Angle | Taille du modèle | Taille sur la photo | Hauteur du plan | Hauteur à donner | Écart retenu, et pourquoi |
+|---|---|---|---|---|---|---|---|---|
+| auberge (`auberge`) | [1,3 ; −2,2] | 8,8 | −38° | 17,1 × 5,2 × 4,8 | 15 × 4,8 × 5,4 | 5,1 | 5,1 | aucun ; baies de 1,6 m. La photo est 12 % plus courte que le modèle |
+| tour (`tour`) | [17,9 ; −56,8] | 26,2 | 28° | 5,7 × 15,5 × 7,1 | 5 × 11,2 × 5,7 | 12,5 | 10, avancée (voir plus bas) | voir « Ce qui ne passe pas » : la garder ici la met à 102 m de l’appareil |
+| maison haute droite (`maison`) | [18,1 ; −0,4] | 12,4 | −63° | 6,4 × 2,8 × 3 | 5,2 × 2,7 × 2,6 | 2,5 | 2,8 | porte de 1,55 m ; angle lu sur une façade courte, 10° à 20° près |
+| maison basse droite (`maison`) | [12 ; 8,4] | 6 | −51° | 6,4 × 2,8 × 3 | 4,6 × 2,3 × 2,8 | 2,3 | 2,8 | porte de 1,44 m |
+| maison basse gauche (`maison`) | [−7,6 ; −2,6] | 4,2 | −42° | 6,4 × 2,8 × 3 | 4,5 × 2,2 × 2,4 | 2,2 | 2,8 | porte de 1,34 m |
+| creusee du haut (`troglodyte`) | [0,6 ; −16,9] | 16,1 | −41° | 3,4 × 2,6 × 4,3 | 3,5 × 2,4 × 4,4 | 2,6 | 2,6 | porte de 1,78 m ; distance donnée par sa seule taille : elle est à hauteur d’œil |
+| creusee gauche haute (`troglodyte`) | [−13,4 ; −12,1] | 6,4 | 24° | 3,4 × 2,6 × 4,3 | 2,5 × 1,8 × 3,2 | 1,9 | 2,3 | porte de 1,33 m ; façade ronde sur la photo, angle peu sûr ; sans volet, avec un œil rond |
+| creusee gauche verte (`troglodyte`) | [−10,6 ; −10,9] | 6,4 | −34° | 3,4 × 2,6 × 4,3 | 2,4 × 1,8 × 3,1 | 1,8 | 2,3 | porte de 1,28 m ; c’est la porte verte, le modèle a la porte brune et le volet vert |
+| creusee gauche basse (`troglodyte`) | [−14,7 ; −14,5] | 4,2 | −7° | 3,4 × 2,6 × 4,3 | 2,3 × 1,5 × 2,8 | 1,7 | 2,3 | porte de 1,15 m ; trois ouvertures sur la photo, une dans le modèle |
+| escalier bas (`escalier`) | [5,7 ; 7,2] | 3,1 | −72° | 2,7 × 4 × 5,9 | 1,9 × 2,6 × 4 | 2,8 | 2,9 | volée 2 seulement ; la photo a un muret bas à gauche et la roche à droite, pas deux parapets |
+
+« Hauteur à donner » est une proposition de l'Architecte. Pour changer la hauteur d'une maison sans toucher à l'image, garder le coin avant droit de sa façade à sa place : c'est le pied qu'on voit.
+
+**Ce qui ne passe pas** (propositions de l'Architecte, choix de l'agent ; les chiffres du plan ne sont pas changés) :
+
+| Constat | Arrangement proposé |
+|---|---|
+| **Hors du cercle de 17 m** : les bâtiments vont à 63 m, à cause de la tour. Sans elle, à 23 m environ | Pas de `shrink` : 0,26 donnerait des portes de 0,4 m. Élargir le sol modelé à 30 m, plus 45 m vers l'arrière pour la tour. La photo gagne |
+| **La tour est à 55 m derrière l'auberge** : sa hauteur et ses portes le disent, mais la photo la pose au bord même de la falaise, à 73 m de l'appareil et non à 102 | L'avancer sur la même ligne de vue, l'image ne change pas : [13,7 ; −36,9], `up` 24,2, hauteur 10 m. À 0,7 : [11,6 ; −26,9], 23,1, 8,8 m. Plus près, elle devient un jouet vue d'en bas |
+| **Portes sous 1,6 m** : maisons 1,55, 1,44 et 1,34 m ; grappe 1,33, 1,28 et 1,15 m | Les trois maisons à 2,8 m de haut (porte 1,74 m), la grappe à 2,3 m (1,59 m). Les maisons basses paraîtront 20 à 30 % plus grandes que sur la photo ; à 2,6 m (1,62 m), 13 à 21 % |
+| **La grappe se traverse** : 0,1 m entre haute et verte, 0,7 m entre haute et basse | Sans effet : l'une est au-dessus de l'autre, et toutes sont enfoncées dans la roche. Ne garder que leurs façades |
+| **Porte et volet de la grappe** : le modèle a une porte brune et un volet vert, la photo une arche brune à gauche et une porte verte à droite | Un seul `troglodyte` pour l'arche ; la porte verte et les trois ouvertures du bas avec le genre `door`, aux places de `creusee-gauche-verte` et `-basse` |
+| **La tour a sa porte et sa plateforme sur la même face**, tournée vers l'avant droit (28°) ; sur la photo aussi, et cette face est à l'ombre | Rien à changer. Les deux portes du pied : une au milieu de cette face, une au milieu de la face gauche |
+| **Le modèle d'escalier est trop grand pour la volée 2** : la partie vue monte de 2,9 m en 4 m, le modèle de 4 m en 5,9 | Modèle à 0,69. Ses niches sont hors échelle : 0,25 m. Un genre `stairs` rend mieux les six volées |
+| **La volée 4 est couchée** (marches de 0,20 × 0,51 m), la volée 3 raide (0,22 × 0,18) | Prendre 0,35 à 0,4 m de profondeur partout, garder le pied et la tête de chaque volée, et mettre le reste en palier |
+| **Rien au-dessus de l'œil dans l'outil** : le banc, la falaise, la crête et leurs arbres ne se posent pas sur un sol plus haut que l'appareil | Places calculées à part, avec la même caméra et une distance supposée : section « Le relief » et dernières lignes du bloc JSON |
+| **Décisions écrites** : `sites.json` place à Mirabeau une auberge et sept maisons au pied d'un mât, 122 m sous le tube ; la photo a neuf bâtiments sur un versant de 25 m, et aucun engin | La photo gagne. Le bas de l'engin se pose au jardin bas de droite, hors de l'axe auberge et tour ; à trancher à l'étape du lieu |
+
+Aucun modèle n'est en miroir de la photo : portes à gauche, fenêtres à droite, partout.
+
+## Le relief
+
+À modeler avant toute place. Hauteurs en mètres au-dessus de la terrasse basse de l'oliveraie (0) ; axes [droite ; devant]. Les contours sont dans le bloc JSON, genre `level`.
+
+**D'où viennent les hauteurs.** La photo ne donne aucune hauteur seule. Trois sources, dans cet ordre : les **marches comptées**, de 0,22 m en moyenne (hauteur supposée ; celle du modèle d'escalier est de 0,24) ; la **hauteur vue** des murs, en
+pixels ; la **taille des portes**, qui donne la distance, donc la hauteur. Le nombre de marches est mesuré, leur hauteur ne l'est pas : tout le versant peut être 15 % plus haut ou plus bas, l'image resterait la même.
+
+| Étage | Hauteur | Comment | Sûr ? |
+|---|---|---|---|
+| Pied de la volée 1 | −1 | mur de la terrasse basse, 0,9 m vu | mesuré, à 0,2 près |
+| Terrasse basse (17) | **0** | niveau de référence | — |
+| Terrasse du milieu (17) | **1,2** | son mur, 0,8 m vu, plus la pente du sol devant | supposé, à 0,4 près |
+| Palier 1 (10) | 1,6 | 12 marches, dont 10 vues | mesuré, à 0,3 près |
+| Terrasse haute, moitié droite (17) | **2,6** | son mur au-dessus du palier 1, 0,8 à 1 m | mesuré, à 0,3 près |
+| Terrasse haute, moitié gauche | 3,3 | muret de 0,3 à 0,5 m sous celle de la maison | supposé |
+| Maison basse de gauche (4) | **4,2** | mur de 0,8 m, et taille proche des autres maisons | supposé, à 1 près |
+| Replat bas de la grappe (7) | 4,2 | un étage de 2,2 m sous le suivant | supposé |
+| Maison basse de droite, palier 2 (4) | **6** | 20 marches depuis le palier 1 : 13 comptées, 2 vues au départ, 5 cachées | mesuré en partie, à 0,8 près |
+| Replat haut de la grappe (7) | 6,4 | un étage de 2,4 m sous son toit, qui est la terrasse de l'auberge | supposé, à 0,5 près |
+| Auberge et sa terrasse (1, 28) | **8,8** | 13 marches depuis le palier 2, toutes comptées | mesuré, à 0,4 près |
+| Maison haute de droite (4) | **12,4** | 18 marches comptées (12,7), abaissé de 0,3 pour que sa terrasse ne surplombe pas la maison du dessous | mesuré, à 0,5 près |
+| Replat derrière le toit de l'auberge (13) | 14 | haut du toit, et assises de 1 m environ au-dessus | supposé |
+| Banc de la maison creusée du haut (6) | **16,1** | 14 marches comptées ; le banc est à hauteur d'œil, 16 m | mesuré, à 0,5 près |
+| Bord de la crête | 20,5 à 23 | ligne de vue, distance supposée | supposé, à 3 près |
+| Pied de la tour (2) | **26,2** dans le plan, **24,2** si on l'avance | porte de 1,8 m au pied, et largeur de l'escalier | supposé, à 3 près |
+
+**Parois et talus**, de bas en haut. Presque verticales : la photo ne laisse que 0 à 3 m d'avancée au pied.
+
+- **Sous l'auberge** : de 8,8 à 3,6 à droite, à 5 à gauche. Elle suit le bord de la terrasse : [−8,7 ; −4,9] [−5,9 ; −1,7] [−2,4 ; 1,1] [0,8 ; 3,2] [3,3 ; 4,7] [5,2 ; 5,7]. En haut un mur de pierre de 0,8 m, dessous cinq masses rondes de 3 à 4 m de large, avec un replat planté à 7,5.
+- **Entre les deux maisons de droite** : de 12,4 à 6,6, juste derrière le toit de la maison basse, sous le mur [13,3 ; 2,8] [14,7 ; 4,7] [17,7 ; 5,4] [21,5 ; 3,6] [23,7 ; 0,4] ; un replat à 8,3 porte les deux oliviers du n° 21.
+- **Derrière l'auberge** : du sol au replat (14), collée au dos du bâtiment. Bord du replat [droite ; devant ; haut] : [−3,6 ; −12,3 ; 13,1] [2,4 ; −10,0 ; 14,3] [6,1 ; −7,4 ; 14,4] [10,3 ; −3,4 ; 13,9] [12,5 ; −2,7 ; 13,8]. Elle continue à gauche de l'auberge en grands pans inclinés, jusqu'au vide.
+- **Bord du banc** (16,1) : [−5,3 ; −16,3] [−1,6 ; −16,3] [2,0 ; −15,1] [6,3 ; −13,5] [9,3 ; −10,9] [12,5 ; −7,9] [13,6 ; −7,6]. Il va de la maison creusée à la tête de la volée 5.
+- **Grande falaise**, 5 à 7 m de haut. Pied derrière la maison haute : [15,9 ; −8,9 ; 15,5] [19,2 ; −5,3 ; 15,2] [21,6 ; −4,2 ; 15,2] [23,8 ; −2,9 ; 14,4] [26,3 ; −1,3 ; 14,4]. Crête, de gauche à droite : [−2,8 ; −18,3 ; 19,2] [2,3 ; −20,1 ; 20,5] [3,4 ; −25,0 ; 22,3] [11,0 ; −27,9 ; 23,1] [14,0 ; −25,2 ; 21,8] [16,2 ; −19,3 ; 21,8] [19,9 ; −11,6 ; 21,3] [22,5 ; −9,3 ; 21,5] [25,1 ; −6,8 ; 21,6] [27,3 ; −5,5 ; 21,7] [28,3 ; −4,8 ; 21,5]. Fentes verticales tous les 3 à 6 m, blocs ronds.
+- **Montée du banc à la tour** (volée 6), dans une entaille : [12,1 ; −9,1 ; 16,4] [12,9 ; −12,0 ; 17,6] [12,5 ; −15,2 ; 18,6] [12,9 ; −18,2 ; 19,9] [12,8 ; −23,4 ; 21,6] [13,5 ; −28,4 ; 23,3]. Seules cinq ou six marches se voient, en bas ; le reste est de la roche polie.
+- **Au sommet** : plateau presque plat, qui monte un peu vers l'arrière ; sous la tour, une dalle et un mur de 1 à 1,5 m.
+- **Éperon** (14) : du bord gauche de la terrasse 4,2 vers l'avant gauche, [−11,1 ; 0,9] [−13 ; 2,6] [−14,1 ; 4,7] [−14,7 ; 6,6], puis il plonge hors de l'image.
+- **Bord avant** : le versant continue sous le cadre, vers −1,5 et plus bas ; supposé.
+
+**L'eau** (15) : à **−44**, soit 53 m sous l'auberge. Supposé : c'est la hauteur qui donne 12 m aux conifères de la rive ; 10 m la mettraient à −34, 14 m à −54. Le lieu A de `lieux.md` a la rivière 49 m plus bas que le village : cela concorde.
+
+- Rive lointaine : [−186 ; −277] [−170 ; −331] [−156 ; −422] [−154 ; −545] [−176 ; −684] [−299 ; −1082].
+- Rive proche, en partie cachée par les arbres : [−113 ; −146] [−105 ; −179] [−96 ; −230] [−93 ; −331] [−136 ; −802] [−205 ; −1082].
+- Environ 165 m de large à l'avant dans le sens de la vue, plus étroit après la courbe. Ces points sont au-delà de 45 m : c'est l'ordre et la direction qui comptent. Le fleuve part de l'avant gauche, s'éloigne, tourne à droite et finit derrière la falaise.
+- Entre le fleuve et le village : pente boisée, prés, un chemin clair. Au-delà : bois de rive, champs, hameaux, colline à barre claire (à gauche, sa crête 50 px au-dessus de l'horizon), puis trois rangs de montagnes.
+
+**Les volées** (9). Le relevé donne, pour chacune, la première et la dernière marche : bout gauche, bout droit.
+
+| Volée | Pied, milieu | Tête, milieu | De → à | Marches | Hauteur d'une marche |
+|---|---|---|---|---|---|
+| 1 | [−3,2 ; 9,9] | [0,2 ; 8,9] | −1 → 1,6 | 12, dont 10 vues | 0,22 |
+| 2 | [2,4 ; 7] | [6,8 ; 7,7] | 1,6 → 6 | 20, dont 15 vues | 0,22 |
+| 3 | [8,2 ; 6,4] | [6,2 ; 5,2] | 6 → 8,8 | 13 comptées | 0,22 |
+| 4 | [6,8 ; 3,7] | [13,3 ; −2,8] | 8,8 → 12,4 | 18 comptées | 0,20 |
+| 5 | [15,4 ; −4] | [13 ; −7,8], supposé | 12,4 → 16,1 | 14 comptées | 0,26 |
+| 6 | [12,1 ; −9,1], supposé | [13,5 ; −28,4], supposé | 16,1 → 23,3 | 5 ou 6 vues | inconnue |
+
+Largeur vue : 1 m pour les volées 1 et 2, en partie cachées ; 1,3 à 1,8 m pour les autres.
+
+**Ce que le jeu ne sait pas encore faire** : `land` n'a qu'une altitude pour toute sa surface, et un élément de sol n'a pas de `up`. Les deux sont à ajouter avant de poser ce village. Le genre `terrace` convient aux trois terrasses de l'oliveraie, pas aux étages.
 
 ## Les matières
 
-*À mesurer par l'Architecte (étape 4).* La fiche PDF donne cette palette : calcaire blanc `#D5CCB7`, strate beige `#AC9A7E`, vert olivier `#6D7553`, bleu Durance `#638FA2`, bois brun `#755941`.
+Couleurs lues sur la photo de jour ; elles contiennent sa lumière, un soleil bas venu de la gauche. Tailles tirées du plan, à 20 % près. La fiche PDF donne de son côté calcaire blanc `#D5CCB7`, strate beige `#AC9A7E`, vert olivier `#6D7553`, bleu Durance
+`#638FA2`, bois brun `#755941`.
+
+| Surface | Moyenne, sombre, claire | De quoi elle est faite | Ce que le modèle montre d'autre |
+|---|---|---|---|
+| Auberge, murs | soleil `#d9c2a8`, `#998067`, `#edddc8` ; ombre `#88715b`, `#6f5843`, `#998066` | moellons irréguliers de 0,2 à 0,6 m à joints creux, gros blocs de 0,8 m en bas ; bandeau de pierre en saillie entre les étages ; linteaux et tableaux lisses | moellons plus petits et plus ronds, tous de même taille |
+| Auberge, toit | lauzes `#c3ad96`, `#877462`, `#e8d7c2` ; tuiles `#b17c50`, `#6f4227`, `#e0b07b` | lauzes grises de 0,3 à 0,8 m en rangs irréguliers, rive épaisse de 0,2 m ; tuiles canal aux deux bouts, 1 m à gauche, 2,5 m à droite | mêmes parties ; tuiles d’un orange plus vif, lauzes plus grises |
+| Maisons, murs | haute `#e2c8ab`, `#907251`, `#f0ddc5` ; basse `#e2c5a4`, `#bc9976`, `#f4ddbd` ; côté à l’ombre `#816b54`, `#6b5337`, `#8c7966` | petits moellons de 0,1 à 0,3 m presque noyés dans l’enduit ; chaîne d’angle en blocs de 0,3 à 0,4 m ; appui de fenêtre d’une seule pierre | moellons plus gros, bien séparés, joints en creux |
+| Maisons, toits | lauzes `#dbbf9e`, `#8f7758`, `#f0dec1` ; tuiles `#c0804a`, `#814119`, `#f2b87e` | grandes dalles claires de 0,5 à 1 m ; tuiles canal en rangs de 0,2 m, sur la moitié droite, trouées par une bande de dalles | pan de tuiles d’un seul tenant, orange vif |
+| Portes et volets | porte `#6f471e`, `#472707`, `#b4763b` ; auberge `#502d05`, `#3f2101`, `#5a360e` ; volet `#36402b`, `#1c1e0e`, `#576148` | planches verticales de chêne ; volets pleins vert sombre | même bois ; volets presque noirs |
+| Tour | soleil `#f2e6d5`, `#e7d0b3`, `#f9f0e1` ; ombre `#81786d`, `#65615c`, `#8e867c` | pierre lisse, sans joint visible ; quatre bandes horizontales ocre et grises de 0,3 m, comme des strates | gros blocs à joints marqués, plus gris |
+| Maisons creusées | grappe `#f0d4b3`, `#d8ad81`, `#fae7c6` ; haut `#ddc1a4`, `#a58b6f`, `#f0dbbc` | roche et enduit de même teinte, sans arête : angles ronds de 0,2 m ; arches sans claveaux | façade en pierres taillées, claveaux, corniche |
+| Falaise | soleil `#9c8a78`, `#554d43`, `#e3d7c6` ; crête `#b9a593`, `#524941`, `#ede0cf` ; creux `#e9c6a2`, `#9c7651`, `#f7e6cf` | masses rondes de 2 à 6 m, dessus gris piqueté de trous de 0,1 à 0,3 m, dessous ocre et lisse, fentes noires | pas de modèle |
+| Assises derrière le toit | `#edd1b1`, `#a3825f`, `#f8e6cb` | blocs allongés de 1,5 à 3 m sur 1 m, dessus plats, joints ouverts | pas de modèle |
+| Murs de soutènement | terrasse basse `#caa277`, `#6e4e31`, `#f5dab5` ; maison basse `#d0aa7f`, `#6d5233`, `#f2d8b5` ; chaperon à l’ombre `#605b59`, `#46413f`, `#a59b93` | pierre sèche de 0,15 à 0,4 m, joints noirs ; chaperon de pierres plates de 0,4 à 0,6 m, plus grises | pas de modèle ; genre `wall` |
+| Marches | soleil `#e6c19b`, `#4e3c2a`, `#f9e4c5` ; contremarche `#87694c`, `#715539`, `#b8a188` | blocs taillés d’une ou deux pièces, nez clair et usé, bouts au ras de la roche | plus grises, arêtes plus nettes |
+| Terrasses et sentiers | auberge `#d1bca5`, `#756947`, `#eedcc9` ; sentier `#e0c1a0`, `#564f21`, `#f1dbbf` | terre claire et tassée, semée de cailloux de moins de 0,1 m ; bord avant en pierres plates | pas de modèle ; genres `yard` et `path` |
+| Sol de l’oliveraie | `#4d4829`, `#1e1e0f`, `#c7a060` | moitié terre ocre sèche (la valeur claire), moitié herbe rase et ombre des arbres | pas de modèle |
+| Plantes | olivier `#59563b`, `#1f200f`, `#9c9872` ; cyprès `#0f1404`, `#040701`, `#5c581f` ; arbre doré `#60530b`, `#161503`, `#af951d` | oliviers gris-vert à tronc noueux, 1,6 à 3,1 m ; cyprès presque noirs ; arbre rond jaune-vert | pas de modèle |
+| Fleuve et vallée | eau `#85bbe2`, `#74acd6`, `#a0cded` ; éclats `#81b5d5`, `#70a8cb`, `#bbdaea` ; champ `#4a5e6c`, `#294a67`, `#ada588` ; bois de rive `#3c5a79`, `#234c70`, `#8696a2` | eau bleu clair et lisse, éclats blancs vers l’avant ; la distance bleuit tout le reste | pas de modèle |
 
 ## Les éléments
 
@@ -161,7 +292,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 ## Les places
 
-Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la photo impose :
+Ce que la photo impose :
 
 - quatre niveaux : oliveraie en bas, auberge au milieu, maison du haut et maison creusée au-dessus, tour au sommet ;
 - l'auberge est le long volume horizontal du centre, vue de trois quarts, sa façade tournée vers l'avant gauche ;
@@ -169,8 +300,117 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 - la tour est seule sur le ciel, à droite de l'axe de l'auberge ;
 - le fleuve n'occupe que la gauche, loin en contrebas, et rien ne le cache.
 
+Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `spots`, le troisième nombre est la hauteur. Le premier mot de chaque nom est le numéro de l'élément. `up` est la hauteur du sol au-dessus du niveau 0 ; `plan.json` ne la
+recopie pas, elle est ajoutée ici depuis le relevé. Les bâtiments sont dans « Le plan ».
+
+- « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo. « Distance supposée » : au-dessus de l'œil, calculé hors de l'outil ; la direction est juste, la distance ne l'est qu'à 10 m près.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level` (un étage du relief), `stairs`, `annex`, `golden`, `grass`, `rock`, `pine`. Un `stairs` est la première ou la dernière marche d'une volée, pas un tracé, sauf la volée 6.
+- Pour un mur de soutènement (n° 18 et 19), `up` est la hauteur de son **dessus** : il descend de `size` à partir de là. Pour tout le reste, c'est la hauteur du pied.
+- Pas de place au sol : n° 3, 5, 8 (deux faces seulement), 13, 30, 35 à 39, 41 à 45, 49 à 53 ; n° 15, 16, 31 à 34 : directions dans « Le relief ».
+
 ```json
-{}
+{
+"11 et 17 terrasse basse de l’oliveraie, niveau 0 (vu)": {"kind":"level","line":[[-14.5,5.2],[-12.3,6.5],[-10,7.4],[-7.9,8.5],[-5.3,9.7],[-4,10],[-2.2,7.8],[-0.5,6],[-1.3,5.4],[-5.6,4.6],[-8.6,3.2],[-11.1,1.8],[-13.6,0.5],[-14.2,3.5]],"up":0},
+"11 et 17 terrasse du milieu (vu)": {"kind":"level","line":[[-13.6,1.5],[-10.8,2.9],[-8.5,4.2],[-5.5,5.7],[-2.8,6.9],[-0.4,7.5],[0.5,6.7],[1.5,5.7],[0.6,5.3],[-1,3.5],[-2.8,2.2],[-4.6,1.1],[-6.3,-0.3],[-9.9,-1],[-12.1,0.2]],"up":1.2},
+"11 et 17 terrasse haute, moitié droite (vu)": {"kind":"level","line":[[-4.6,2.3],[-2.8,3.8],[-1.1,5.1],[0.5,6.9],[1.4,7.6],[3.3,6.7],[3.6,5.8],[2.9,3.8],[1.7,2.3],[-0.8,0.5],[-3,1.3]],"up":2.6},
+"11 et 17 terrasse haute, moitié gauche (vu)": {"kind":"level","line":[[-9.2,4.1],[-8.7,2.5],[-7.3,3.1],[-5.9,4.8],[-4.4,3.9],[-3.7,2.7],[-5.8,1.3],[-7.7,0.7],[-9.1,1.3]],"up":3.3},
+"11 terrasse de la maison basse de gauche, et son replat vers l’éperon (supposé)": {"kind":"level","line":[[-14.7,4.4],[-13.1,2.2],[-11.1,0.7],[-9.8,-0.3],[-7.6,0.4],[-5.8,1.4],[-2.2,3.2],[-0.9,2.2],[-3.5,-0.9],[-4.6,-4.1],[-10.3,-4.1],[-12.7,-3.2],[-14.4,-0.1]],"up":4.2},
+"11 terrasse de la maison basse de droite (vu)": {"kind":"level","line":[[6.5,7.2],[7.2,8.4],[9.2,9.5],[10.4,11.2],[11.6,12.3],[12.7,12.8],[14.2,12.5],[16.4,11.2],[16.8,9],[14.9,9.4],[12.5,10.7],[9.4,7.9],[9.1,6.3],[7.3,6.8]],"up":6.0},
+"11 et 7 replat haut de la grappe (vu)": {"kind":"level","line":[[-15.7,-10.2],[-12.8,-8.4],[-11.2,-9.4],[-11.5,-10.7],[-14.1,-11.3]],"up":6.4},
+"11 et 7 replat bas de la grappe (vu)": {"kind":"level","line":[[-16.6,-12.8],[-15.9,-13.5],[-15.1,-12.8],[-13.7,-11.2],[-12.6,-9.8],[-13.6,-8.8],[-15.7,-10.9]],"up":4.2},
+"28 terrasse de l’auberge, jusqu’au toit de la grappe (vu)": {"kind":"level","line":[[-13.8,-9.5],[-11.5,-6.3],[-8.7,-4.8],[-5.9,-1.6],[-2.4,1.1],[0.8,3.2],[3.3,4.7],[5.2,5.8],[6.8,4.9],[7.2,4],[6.4,3.2],[5.7,3.8],[-6.2,-4],[-7.6,-7.8],[-9.2,-9.5],[-13.4,-12]],"up":8.8},
+"11 terrasse de la maison haute de droite (vu)": {"kind":"level","line":[[12.7,-2.5],[13.3,2.8],[14.7,4.7],[17.7,5.4],[21.5,3.6],[23.7,0.4],[23,-2],[18.2,2.4],[15.8,-2],[16.1,-4.5],[14.3,-4]],"up":12.4},
+"11 jardin bas de droite, sous la maison (supposé)": {"kind":"level","line":[[2.8,9.8],[5.5,10.4],[7.9,9.8],[10.1,7.9],[13.3,8.7],[13.7,10.4],[10.7,12.3],[5.4,13],[2.1,12.9]],"up":0.8},
+"18 mur de la terrasse basse, face avant (vu)": {"kind":"wall","size":0.9,"line":[[-14,3.6],[-14.5,5.2],[-12.3,6.5],[-10,7.4],[-7.9,8.5],[-5.3,9.7],[-4,10]],"up":0},
+"18 mur de la terrasse basse, côté escalier : son dessus monte de 1,6 m (vu)": {"kind":"wall","line":[[-4,10],[-2.2,7.8],[-0.5,6]],"up":0},
+"18 mur de la terrasse du milieu (vu)": {"kind":"wall","size":0.8,"line":[[-12.1,0.2],[-13.6,1.5],[-10.8,2.9],[-8.5,4.2],[-5.5,5.7]],"up":1.2},
+"18 mur de la terrasse du milieu, caché par les oliviers (supposé)": {"kind":"wall","size":0.9,"line":[[-5.5,5.7],[-2.8,6.9],[-0.4,7.5]],"up":1.2},
+"18 mur du palier, bas et penché (vu)": {"kind":"wall","size":0.4,"line":[[-0.5,8.5],[0.4,7.7],[1.3,6.7]],"up":1.6},
+"18 mur de la terrasse haute, moitié droite (vu)": {"kind":"wall","size":0.8,"line":[[-3.3,0.9],[-4.6,2.3],[-2.8,3.8],[-1.1,5.1],[0.5,6.9],[1.4,7.6],[3.3,6.7]],"up":2.6},
+"18 mur de la terrasse haute, moitié gauche (vu)": {"kind":"wall","size":0.3,"line":[[-8.7,2.5],[-7.3,3.1],[-5.9,4.8]],"up":3.3},
+"19 mur sous la maison basse de gauche (vu)": {"kind":"wall","size":0.8,"line":[[-11.1,0.7],[-9.8,-0.3],[-7.6,0.4],[-5.8,1.4],[-2.2,3.2]],"up":4.2},
+"19 mur sous la maison basse de droite (vu)": {"kind":"wall","size":1,"line":[[10.4,11.2],[11.6,12.3],[12.7,12.8]],"up":6.0},
+"19 petit mur du palier, le long de l’escalier (vu)": {"kind":"wall","size":0.5,"line":[[6.5,7.2],[7.3,6.8]],"up":6.0},
+"19 mur sous l’auberge, posé sur la roche (vu)": {"kind":"wall","size":0.8,"line":[[-4.5,-0.4],[-2.4,1.1],[0.8,3.2],[3.3,4.7],[5.2,5.8]],"up":8.8},
+"19 mur sous la maison haute de droite, bout arrondi (vu)": {"kind":"wall","size":0.8,"line":[[13.3,2.8],[14.7,4.7],[17.7,5.4],[21.5,3.6],[23.7,0.4]],"up":12.4},
+"18 muret du jardin bas (vu)": {"kind":"wall","size":0.7,"line":[[3.3,9.1],[4.5,9.7],[5.6,10.4]],"up":1.2},
+"9 volée 1, pied (vu)": {"kind":"stairs","line":[[-3.6,10.1],[-2.7,9.7]],"up":-1.0},
+"9 volée 1, tête (vu)": {"kind":"stairs","line":[[-0.3,8.8],[0.7,9]],"up":1.6},
+"10 palier 1 (vu)": {"kind":"yard","line":[[-0.3,8.8],[0.5,8],[1.7,7.1],[2.7,6.3],[2.5,7.8],[1.6,8.8],[0.7,9.2]],"up":1.6},
+"9 volée 2, pied : cinq ou six marches cachées par un olivier (supposé)": {"kind":"stairs","line":[[2,6.7],[2.8,7.2]],"up":1.6},
+"9 volée 2, tête (vu)": {"kind":"stairs","line":[[6.7,7.2],[7,8.1]],"up":6.0},
+"10 palier 2, devant la maison basse de droite (vu)": {"kind":"yard","line":[[6.5,7.2],[7.2,8.4],[9,9],[10,8.4],[9.1,6.3],[7.3,6.8]],"up":6.0},
+"9 volée 3, pied (vu)": {"kind":"stairs","line":[[7.4,6.8],[9,6]],"up":6.0},
+"9 volée 3, tête (vu)": {"kind":"stairs","line":[[5.6,5.6],[6.7,4.9]],"up":8.8},
+"10 palier 3, au coin de l’auberge (vu)": {"kind":"yard","line":[[5.2,5.8],[6.7,4.9],[7.2,4],[6.4,3.2],[5.7,3.8]],"up":8.8},
+"9 volée 4, pied (vu)": {"kind":"stairs","line":[[6.4,3.2],[7.2,4.2]],"up":8.8},
+"9 volée 4, tête, bout droit caché (vu)": {"kind":"stairs","line":[[12.7,-2.5],[13.9,-3]],"up":12.4},
+"9 volée 5, pied (vu)": {"kind":"stairs","line":[[14.6,-3.5],[16.1,-4.5]],"up":12.4},
+"29 sentier de la maison basse de droite (vu)": {"kind":"path","size":1.6,"line":[[7.9,7.5],[9.4,9.1],[10.7,10.4],[11.9,11.7],[13.3,12.1]],"up":6.0},
+"29 sentier de la maison basse de gauche (vu)": {"kind":"path","size":1.8,"line":[[-11.4,-1.6],[-9.9,-1.2],[-8.3,-0.9],[-6.2,0.3],[-4.3,0.9]],"up":4.2},
+"29 sentier de la maison haute de droite (vu)": {"kind":"path","size":3.9,"line":[[13.7,-2],[14.8,0.4],[15.8,2.4],[18,3.6],[21.8,2]],"up":12.4},
+"8 annexe, pied de ses deux faces (vu)": {"kind":"annex","size":1.2,"line":[[-7.6,-8.1],[-7.1,-7.8],[-6.2,-4.8]],"up":8.8},
+"20 terrasse basse (vu)": {"kind":"olive","spots":[[-12.2,5.3,2.3],[-8.5,7.3,2.6],[-4.7,9,2.9],[-2.1,7.3,1.8]],"up":0},
+"20 terrasse du milieu (vu)": {"kind":"olive","spots":[[-11.9,1.4,2],[-7.9,3.6,2.4],[-4.4,5.4,2.1],[-1.1,7.8,2.1]],"up":1.2},
+"20 terrasse haute (vu)": {"kind":"olive","spots":[[-5.4,3.1,2.1],[-2.2,3.4,1.4],[0.3,5.9,2.2],[2.2,7.1,1.9]],"up":2.6},
+"20 près de la maison basse de gauche (vu)": {"kind":"olive","spots":[[-4.3,0.2,1.6],[-2.3,2.8,1.7],[-12.2,0,2.6]],"up":4.2},
+"20 entre la grappe et la maison basse, pied sur la pente (supposé)": {"kind":"olive","spots":[[-11.2,-4.9,2.1],[-16.3,-10.6,1.6]],"up":5.0},
+"20 bout gauche de la terrasse de l’auberge (vu)": {"kind":"olive","spots":[[-12.4,-9.8,2],[-9.8,-9.1,1.9]],"up":8.8},
+"20 sur la roche, sous le mur de l’auberge (supposé)": {"kind":"olive","spots":[[1.4,2.7,1.5],[3.7,6.6,1.7],[-5.7,2.9,1.6]],"up":7.5},
+"20 à droite de la volée 4 (vu)": {"kind":"olive","spots":[[9.8,3,1.5]],"up":8.8},
+"21 deux oliviers sur la roche, derrière le toit (supposé)": {"kind":"olive","spots":[[10.4,9.1,1.9],[11.6,9.5,2]],"up":8.3},
+"20 à droite de la maison basse de droite (supposé)": {"kind":"olive","spots":[[16.4,8.8,2],[20.1,7.6,1.6]],"up":6.5},
+"20 arbuste mauve au bout de la volée 3 (vu)": {"kind":"olive","spots":[[9.3,6.3,1.1]],"up":6.0},
+"20 à droite de la maison haute (vu)": {"kind":"olive","spots":[[22.1,2,1.2]],"up":12.4},
+"20 jardin bas de droite (supposé)": {"kind":"olive","spots":[[4.3,7.9,2.5],[7.1,11.6,3],[11.6,10.8,2.6]],"up":0.8},
+"27 premier plan, pied sous le bord ou caché (supposé)": {"kind":"olive","spots":[[-0.1,9.8,3.8],[3.9,9.8,2.8],[-10.2,9.8,2.5],[-12.8,8.4,2.7]],"up":-1.5},
+"22 devant la terrasse haute, à gauche (vu)": {"kind":"cypress","spots":[[-10,2.9,4.2]],"up":2.6},
+"22 sur l’éperon (vu)": {"kind":"cypress","spots":[[-14.3,2.5,3.5]],"up":4.2},
+"22 au-dessus de la maison basse de gauche (supposé)": {"kind":"cypress","spots":[[-9.1,-7.7,3]],"up":5.6},
+"22 deux, sous la terrasse de droite, pied caché (supposé)": {"kind":"cypress","spots":[[8.9,7.2,4.7],[10.2,7.8,4]],"up":1.5},
+"22 devant la maison haute de droite, au pied du mur (supposé)": {"kind":"cypress","spots":[[18,5.9,4.5]],"up":11.2},
+"24 petit arbre rond doré, au pied de la falaise (vu)": {"kind":"golden","spots":[[1.5,1.7,2.5]],"up":3.5},
+"24 au pied du mur de l’auberge (supposé)": {"kind":"bush","spots":[[-0.6,2.9,1.7]],"up":7.5},
+"24 résineux jaune, près des deux cyprès (supposé)": {"kind":"bush","spots":[[11.4,7.3,2]],"up":3.5},
+"24 devant les maisons, au pied des murs (vu)": {"kind":"bush","spots":[[9.2,8.4,0.6],[12.2,10.4,0.3]],"up":6.0},
+"24 contre les murs de soutènement (supposé)": {"kind":"bush","spots":[[-9.6,-0.8,1.7],[-8.1,-0.2,1.7]],"up":2.9},
+"24 sous le mur de la maison haute (supposé)": {"kind":"bush","spots":[[13.4,0.4,1.4],[15.1,1.1,1.1],[16.4,5.9,1.1]],"up":11.2},
+"24 grande masse du bord droit (supposé)": {"kind":"bush","spots":[[19.9,7.8,4.1]],"up":8},
+"27 broussailles du premier plan (supposé)": {"kind":"bush","size":1.5,"line":[[-15.9,5.6],[-15,3.5],[-10.3,6.3],[-5.4,9.1],[-3.9,9.8],[-14.5,9.9]],"up":-1.5},
+"25 lavande au coin de la terrasse basse (supposé)": {"kind":"bed","spots":[[-5.2,10.8,0.7]],"up":-1},
+"25 mauves le long des volées 3 et 4 (supposé)": {"kind":"bed","spots":[[10,-2,0.7],[8.2,7.8,0.3],[12.8,-1,0.7]],"up":7.6},
+"25 mauves à droite de la maison basse (supposé)": {"kind":"bed","spots":[[16,10.9,0.7]],"up":5.6},
+"26 touffe rose et blanche (vu)": {"kind":"grass","spots":[[14,10.6,0.7]],"up":6.0},
+"12 falaise sous l’auberge, moitié gauche : deux masses (supposé)": {"kind":"rock","spots":[[-3.9,1.1,3.5],[-2.3,3.2,3.6]],"up":5.0},
+"12 falaise sous l’auberge, moitié droite : deux masses (supposé)": {"kind":"rock","spots":[[0.9,2.7,3.7],[4.3,5,3.5]],"up":3.6},
+"12 blocs à gauche de la volée 2 (supposé)": {"kind":"rock","spots":[[5.2,4.6,1.8]],"up":3.1},
+"12 bloc à droite de la volée 2, sous le palier (supposé)": {"kind":"rock","spots":[[7.7,5.1,2.6]],"up":1.5},
+"12 deux blocs à droite de la volée 3 (supposé)": {"kind":"rock","spots":[[8.5,6,3],[10,6.4,2.9]],"up":6.0},
+"12 falaise entre les deux maisons de droite (supposé)": {"kind":"rock","spots":[[13.1,0,4.7],[15.1,1.7,4.4],[16.6,5.4,4.4],[18.4,6.1,3.3]],"up":6.6},
+"12 roche sous le mur de la maison basse de droite (supposé)": {"kind":"rock","spots":[[12.1,8.7,1.8]],"up":1.8},
+"14 éperon : crête, de la terrasse de gauche vers la vallée (supposé)": {"kind":"rock","size":2,"line":[[-11.1,0.9],[-13,2.6],[-14.1,4.7],[-14.7,6.6]],"up":4.2},
+"14 éperon : flanc qui plonge (supposé)": {"kind":"rock","spots":[[-16.3,-0.5,3.3],[-17.8,-0.3,4.9],[-18.2,1.5,3.9]],"up":-1},
+"47 oliveraie, terrasse basse (vu)": {"kind":"lamp","size":0.3,"spots":[[-12.9,5,0.3],[-9.4,7.1,0.3],[-6.6,8.6,0.3]],"up":0},
+"47 oliveraie, terrasse du milieu (vu)": {"kind":"lamp","size":0.3,"spots":[[-12.6,0.6,0.3],[-9.9,2.2,0.3],[-1,7.7,0.3]],"up":1.2},
+"47 oliveraie, terrasse haute (vu)": {"kind":"lamp","size":0.3,"spots":[[-3,2.4,0.3],[0,5.6,0.3],[2.6,6.2,0.3]],"up":2.6},
+"41 volée 1, contre le mur (supposé)": {"kind":"lamp","size":0.3,"spots":[[-3.8,10.5,0.3]],"up":-0.5},
+"41 et 48 volée 1, haut, et palier 1 (vu)": {"kind":"lamp","size":0.3,"spots":[[-0.9,11.4,0.3],[2.8,8.2,0.3]],"up":1.6},
+"48 jardin bas (supposé)": {"kind":"lamp","size":0.3,"spots":[[5.1,7.4,0.3],[7,11.2,0.3],[11.2,9.8,0.3]],"up":0.8},
+"48 maison basse de droite (vu)": {"kind":"lamp","size":0.3,"spots":[[7.5,6.4,0.3],[13.3,10.2,0.3],[12.2,10.2,0.3]],"up":6.0},
+"48 maison basse de gauche (vu)": {"kind":"lamp","size":0.3,"spots":[[-11.8,0.2,0.3],[-7.1,-1.2,0.3],[-5,-0.6,0.3]],"up":4.2},
+"48 au coin de l’auberge (vu)": {"kind":"lamp","size":0.3,"spots":[[6.9,2.6,0.3],[-10.6,-9.5,0.3]],"up":8.8},
+"48 au pied du mur de la maison haute (supposé)": {"kind":"lamp","size":0.3,"spots":[[16.3,-1.6,0.3]],"up":11.2},
+"40 lumière des cinq baies sur la terrasse (vu)": {"kind":"spill","size":1.8,"spots":[[-4.6,-3.2,1.8],[-2.5,-1.9,1.8],[-0.2,-0.4,1.8],[1.9,0.9,1.8],[3.9,2.4,1.8]],"up":8.8},
+"11 bord avant du banc (distance supposée)": {"kind":"level","up":16.1,"line":[[-5.3,-16.3],[-1.6,-16.3],[2.0,-15.1],[6.3,-13.5],[9.3,-10.9],[12.5,-7.9],[13.6,-7.6]]},
+"11 bord avant du replat derrière l’auberge (distance supposée)": {"kind":"level","up":14,"line":[[-3.6,-12.3],[2.4,-10.0],[6.1,-7.4],[10.3,-3.4],[12.5,-2.7]]},
+"9 volée 6, milieu, de 16,1 à 23,3 (distance supposée)": {"kind":"stairs","up":16.1,"line":[[12.1,-9.1],[12.9,-12.0],[12.5,-15.2],[12.9,-18.2],[12.8,-23.4],[13.5,-28.4]]},
+"22 deux cyprès à gauche de la maison creusée (distance supposée)": {"kind":"cypress","up":16.8,"spots":[[-4.0,-20.3,3.8],[-2.6,-21.3,4.5]]},
+"23 deux pins au bord gauche (distance supposée)": {"kind":"pine","up":16,"spots":[[-5.3,-17.3,1.9],[-7.2,-15.2,1.4]]},
+"20 oliviers du replat (distance supposée)": {"kind":"olive","up":14,"spots":[[4.0,-9.8,1.9],[-3.3,-12.3,1.9],[10.4,-5.4,2.0],[15.4,-3.7,2.3]]},
+"20 deux oliviers au pied de la grande falaise (distance supposée)": {"kind":"olive","up":15.2,"spots":[[19.2,-5.4,1.8],[21.5,-4.2,2.0]]},
+"23 pins et chênes de la crête (distance supposée)": {"kind":"pine","up":23,"spots":[[3.0,-26.0,1.5],[5.5,-27.8,1.2],[8.5,-31.4,1.5],[16.2,-29.8,1.7],[17.4,-26.3,1.4],[19.4,-23.6,2.3],[20.2,-17.9,1.0],[21.6,-15.2,1.4],[23.1,-13.5,1.0],[26.2,-10.8,1.8],[29.0,-9.1,2.4],[29.8,-7.4,1.9]]},
+"46 appliques, hauteur au-dessus du niveau 0 en troisième nombre (distance supposée)": {"kind":"bulbs","up":0,"spots":[[8.2,1.2,10.4],[10.2,-1.3,11.0],[9.4,-0.5,10.7],[10.8,-3.2,13.1],[11.2,-3.1,13.0],[12.0,-2.8,13.1],[12.8,-13.0,17.9],[13.5,-12.9,17.8],[14.3,-11.5,17.2],[13.5,-19.1,19.6],[12.8,-24.4,22.0]]}
+}
 ```
 
 ## Ce qui jure, sans être un manque
@@ -192,7 +432,8 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 
 - Le nom de l'eau à 170 m de Mirabeau : les carreaux ne disent que « eau ». La Durance est nommée aux km 276,5 et 283,5.
 - La vue depuis Mirabeau, la vraie pente à l'endroit du village, les ombres et le budget : rien n'a été regardé dans le moteur.
-- Les nombres d'arbres et les tailles en mètres sont lus à l'œil.
+- Dans « Les éléments », les nombres et les tailles sont lus à l'œil ; ceux du plan et du relief les remplacent.
+- Les hauteurs du plan : voir la colonne « Sûr ? » du relief. Rien n'a été comparé au vrai versant de Mirabeau.
 - Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
 
 ## Les tours
