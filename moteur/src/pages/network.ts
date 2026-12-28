@@ -21,7 +21,7 @@ export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point
   for (const name of main) letters.keep(place.get(name)!, DOT);
   for (const name of main) letters.town(name, place.get(name)!, DOT, large ? 16 : 13, true);
   for (const { number, legs } of routes) {
-    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
+    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65, 0.42, 0.58, 0.27, 0.73].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
     if (free) badges.push({ number, at: free });
   }
   if (large) for (const name of place.keys()) if (!main.includes(name) && inside(name)) letters.town(name, place.get(name)!, DOT, 14);
