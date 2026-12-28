@@ -143,6 +143,13 @@ test('a halt that is picked says what it takes and what will be left, the coffee
   halts()[3].click();
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
 });
+test('the head and the list give one price, and what is left is never less than nothing', () => {
+  for (const [energy, cost, words] of [[44.2, 44.1, '45 de nectar pour y aller, il en restera 0'], [64, 0.0, '1 de nectar pour y aller, il en restera 63']] as const) {
+    const { map, choose, halts, seen } = choosing({ ...offer, energy, stops: [{ ...stops[0], km: cost, cost, inReach: true }] });
+    map.open(); choose(); halts()[0].click();
+    assert.equal(seen()[2], words); assert.ok(halts()[0].textContent.replaceAll('\u00a0', ' ').endsWith(words.split(' pour')[0]), halts()[0].textContent);
+  }
+});
 test('a hive stands before the name of a village, and before no commune', () => {
   const inn = choosing(); inn.map.open(); inn.choose();
   const hives = (node: typeof inn.dialog) => node.all('g').filter(g => g.attributes.class === 'hive').length;

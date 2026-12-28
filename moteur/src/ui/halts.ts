@@ -10,12 +10,15 @@ export const isInReach = ({ inReach, readyAt }: Stop, now: number): boolean => i
 /** Whole points that the coffee of the morning really gives: none to a full gauge. */
 export const giftOf = (energy: number, coffee: boolean): number => (coffee ? Math.floor(Math.min(COFFEE, GAUGE - energy)) : 0);
 
+/** What a cost is said to be, everywhere: rounded up, and never nothing. */
+export const priceOf = (cost: number): number => Math.max(1, Math.ceil(cost));
+
 /** How far, how long, and what it costs or what is missing, all rounded up. `energy`: what she would leave with now, the coffee included. */
 export function stopWords(texts: Texts, stop: Stop, now: number, energy: number): string {
-  const say = (key: string, values?: Record<string, string | number>) => t(texts, `halts.${key}`, values), points = (value: number) => Math.max(1, Math.ceil(value));
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, `halts.${key}`, values);
   const way = { km: Math.ceil(stop.km), time: atLeast(stop.lasts) }, visited = stop.visited ? say('visited') : '';
-  if (isInReach(stop, now)) return say('plain', { ...way, points: points(stop.cost) }) + visited;
-  return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: points(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
+  if (isInReach(stop, now)) return say('plain', { ...way, points: priceOf(stop.cost) }) + visited;
+  return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: priceOf(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
 }
 
 /** What to say once the page has asked for a departure to `village`, as a code: null when she flies there. `wrong`: what the server said. */

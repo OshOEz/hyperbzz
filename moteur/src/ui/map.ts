@@ -8,7 +8,7 @@ import { liveS, serverTime, type Reading } from '../live.ts';
 import { HIVE_WIDE, around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Frame, type Mode } from './chart.ts';
 import { MARKER, journeyWords, placeWords } from './deck.ts';
 import type { Language } from './format.ts';
-import { createHalts, giftOf, isInReach } from './halts.ts';
+import { createHalts, giftOf, isInReach, priceOf } from './halts.ts';
 import { HIVE, HIVE_PATHS, createMeter, writeText } from './nectar.ts';
 
 const PACE = 1000; // milliseconds between two looks at where she is: a pixel is 7 seconds of flight on the big map, and 50 on the small one
@@ -119,13 +119,13 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
     const [reading, ahead, localNow, offer] = told!, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), journey = journeyWords(texts, lang, line, reading, ahead?.halt ?? null, localNow);
     const gift = offer ? giftOf(offer.energy, offer.coffee) : 0, reach = (points: number) => Math.floor(points / PER_KM);
     const write = (node: Element, text: string) => writeText(node, text, say('nectar.said'));
-    const picked = offer?.stops.find(stop => stop.id === halts.picked && isInReach(stop, serverTime(reading, localNow))), held = offer ? Math.floor(offer.energy + (picked ? gift : 0)) : 0, cost = picked ? Math.min(held, Math.ceil(picked.cost)) : 0; // what she leaves with has the coffee
+    const picked = offer?.stops.find(stop => stop.id === halts.picked && isInReach(stop, serverTime(reading, localNow))), held = offer ? Math.floor(offer.energy + (picked ? gift : 0)) : 0, cost = picked ? priceOf(picked.cost) : 0; // what she leaves with has the coffee
     const km = town && town.metres / 1000;
     dialog.className = offer ? 'map choice' : 'map'; rest.hidden = sun.hidden = !!offer; choice.hidden = !offer;
     halts.show(offer?.stops ?? [], serverTime(reading, localNow), (offer?.energy ?? 0) + gift);
     write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt ? HIVE + offer.halt.name : where.commune);
     meter.box.hidden = !offer; if (offer) meter.show(held, cost);
-    write(next, picked ? say('map.cost', { cost, left: held - cost }) : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
+    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
     write(turn, say(!whole ? 'map.whole' : offer ? 'map.ahead' : 'map.follow'));
