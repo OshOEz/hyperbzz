@@ -10,6 +10,17 @@ Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/vill
 
 Exemple complet : `docs/villages/06-valensole.md`. Règles du dépôt : `AGENTS.md`.
 
+## Avant le deuxième village
+
+Le moteur sait poser **un village d'arrivée, au sol, par ligne**. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
+
+| Si le village est… | Il faut d'abord |
+|---|---|
+| une halte d'une ligne | Une conception validée par OshOEz : planchers en hauteur de `sites.json`, terrasse, maisons-ruches à retirer |
+| le deuxième d'une même ligne | `decor.json` en liste, avec un champ qui désigne celui de l'arrivée (il règle le cap de sortie du tube) |
+| d'une autre pierre ou d'un autre toit | Une palette dans `Style` (`build/styles.ts`), à la place des couleurs écrites dans `build/dressing.ts`, et la limite de triangles dans la fiche de la pièce |
+| chargé dans le même voyage qu'un autre | Libérer un village au-delà de 3 km, et partager les modèles par fichier : chacun prend environ 47 Mo de textures |
+
 ## Les étapes
 
 Une tâche suivie par étape. Les étapes 5, 7 et 8 vont à des sous-agents ; l'étape 6 va toujours à un agent neuf.
@@ -45,13 +56,14 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
 5. `node facades.mjs vue.png <fichiers.glb>` montre les quatre côtés et la grille des profondeurs : lis-y la place des lampes.
-6. Ajoute l'origine et les commandes dans `moteur/public/modeles/SOURCES.md`.
+6. Si tu touches à la cuisson : `node --test cuisson.test.mjs`, que `check.mjs` ne lance pas.
+7. Ajoute l'origine et les commandes dans `moteur/public/modeles/SOURCES.md`.
 
 Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, maison 4 000 ; textures de 1 024 px.
 
 ### 4 et 5. Placer et éclairer
 
-- Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Un nouveau village n'ajoute que des données.
+- Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Une forme nouvelle est un genre de plus dans `build/dressing.ts`.
 - Reprends les rapports de la photo : qui est devant, qui dépasse, où passe le chemin, où est le vide.
 - La lumière teinte la pierre ; elle ne la remplace pas par un aplat.
 - Un bâtiment accepte huit lampes. Les ampoules, vitres, guirlandes et nappes au sol passent par le genre d'habillage `glow`.
@@ -80,7 +92,7 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 
 ### 9. Contrôler et montrer
 
-`node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour. Puis la photo et le jeu côte à côte, jour et nuit, la liste
+`node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour, et une relecture du code par un agent neuf. Puis la photo et le jeu côte à côte, jour et nuit, la liste
 « plus tard », les crédits dépensés, et ce qui n'est pas vérifié. Mets à jour `docs/passation.md`. Si une étape de ce skill a mal servi, corrige-la dans le même lot.
 
 ## Erreurs déjà faites
@@ -91,4 +103,5 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 | Quatre bâtiments posés en cercle autour d'un vide | La composition de la photo, puis l'habillage |
 | Un arc de places « à l'œil » | Les places viennent de la fiche, et les tests les vérifient contre le vrai terrain |
 | Juger sur une vue flatteuse | La vue au cadrage de la photo |
+| Un budget « tenu » mesuré tous les 50 m, dépassé entre deux points | Une grille fine autour du village, et de la marge |
 | La cuisson floue la pierre | `cuisson.mjs` reçoit la normal map d'origine : `batiment.mjs` le fait |
