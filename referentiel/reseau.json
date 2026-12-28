@@ -102,7 +102,7 @@
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
   {"from":"Bourges","to":"Moulins","km":95.8,"state":"todo"},
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
-  {"from":"Roanne","to":"Lyon","km":69.3,"state":"todo"}]},
+  {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
   {"from":"Strasbourg","to":"Mulhouse","km":101.4,"state":"todo"},
   {"from":"Mulhouse","to":"Besançon","km":119.6,"state":"todo"},
@@ -149,14 +149,14 @@
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
   {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":113.4,"state":"todo"},
-  {"from":"Saint-Étienne","to":"Vienne","km":41.2,"state":"todo"}]},
+  {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
   {"from":"La Rochelle","to":"Bordeaux","km":161.2,"state":"todo"}]},
  {"number":21,"name":"Les Pyrénées","legs":[
   {"from":"Bayonne","to":"Pau","km":96.5,"state":"todo"},
   {"from":"Pau","to":"Toulouse","km":158.0,"state":"todo"}]},
  {"number":22,"name":"Le Roussillon","legs":[
-  {"from":"Perpignan","to":"Narbonne","km":57.3,"state":"todo"}]},
+  {"from":"Perpignan","to":"Narbonne","km":82.1,"state":"reviewed"}]},
  {"number":23,"name":"Le Var","legs":[
   {"from":"Toulon","to":"Brignoles","km":49.1,"state":"reviewed"},
   {"from":"Brignoles","to":"Valensole","km":75.2,"state":"reviewed"}]},
