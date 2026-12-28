@@ -9,6 +9,7 @@
 {"name": "le Rhône", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000804457"}
 ],
 "landmarks": [
+{"name": "Cathédrale Saint-Charles de Saint-Étienne", "layer": "batiment", "key": "BATIMENT0000000317370203"},
 {"name": "Grand'Église de Saint-Étienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011981712"},
 {"name": "Tour de la place du Peuple", "layer": "batiment", "key": "BATIMENT0000000317369366"},
 {"name": "Église Notre-Dame de Saint-Étienne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011981703"},
@@ -41,4 +42,4 @@
 {"name": "Temple d'Auguste et de Livie", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000336556757"},
 {"name": "Ancienne abbaye Saint-André-le-Bas", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000200011369"}
 ],
-"towns": [["Grand'Église de Saint-Étienne", "Chapelle de la Mulatière"], ["Jardin du 8 Mai 1945, à Vienne", "Ancienne abbaye Saint-André-le-Bas"]]}
+"towns": [["Cathédrale Saint-Charles de Saint-Étienne", "Chapelle de la Mulatière"], ["Jardin du 8 Mai 1945, à Vienne", "Ancienne abbaye Saint-André-le-Bas"]]}
