@@ -117,7 +117,7 @@ qu'il cite, jamais au-dessus.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
-| 0 | Cratère-au-Miel | Clermont-Ferrand | `canopy` | `clearing`, `roofs` | Dans les arbres de la place de la Victoire, la cathédrale à 72 m |
+| 0 | Cratère-au-Miel | Clermont-Ferrand | `roofs` | | Sur les toits qui bordent la place de la Victoire, la cathédrale à 72 m de la ligne |
 | 24,6 | Source-aux-Butineuses | Les Martres-de-Veyre | `stilts` | `barge` | Sur l'Allier, 80 m avant la source des Roches ; le puy de Saint-Romain vient ensuite |
 | 48,1 | Donjon-de-Propolis | Mauzun | `ledge` | `clearing` | Accroché à la pente, 200 m avant la forteresse en ruine |
 | 72,9 | Dore-en-Miel | Olliergues | `canopy` | `clearing`, `ledge` | Dans les arbres du bord de la Dore, 180 m avant l'église et le bourg |
@@ -128,15 +128,18 @@ qu'il cite, jamais au-dessus.
 | 165,4 | Puits-de-Propolis | Saint-Étienne | arrivée | | La place Jean-Jaurès ; premier village de `saint-etienne-vienne` |
 
 Les écarts entre deux villages : 24,6 ; 23,5 ; 24,8 ; 20,3 ; 18,3 ; 17,1 ; 20,1 ; 16,6 km. Sept villages auraient suffi. Le huitième permet d'en donner un à
-Pierre sur Haute, aux gorges d'Essertines, au pic et au lac. Toutes les sortes sont celles que l'outil propose.
+Pierre sur Haute, aux gorges d'Essertines, au pic et au lac.
+
+**La sorte qui s'écarte de la proposition de l'outil** : à Clermont, il proposait `canopy`. Mais le bas du trajet y finit à 1 m dans la cime d'un arbre, et un test du dépôt
+le refuse ; il refuse aussi `clearing`, où un arbre bouche la vue. `roofs` les passe tous, au prix d'une passerelle de 18 m. Les sept autres sortes sont celles que l'outil propose.
 
 | | Obtenu | Règle pour 8 villages et plus |
 |---|---|---|
 | En bas (`stilts`, `clearing`, `barge`) | 3, soit 38 % | 35 à 50 % |
-| Entre deux (`canopy` deux fois, `ledge`, `roofs`) | 4, soit 50 % | 35 à 55 % |
+| Entre deux (`roofs` deux fois, `ledge`, `canopy`) | 4, soit 50 % | 35 à 55 % |
 | En l'air | 1, soit 13 % | 5 à 15 % |
 | Une même sorte | 2, soit 25 % | 30 % au plus |
 | Sortes différentes | 7 | cinq au moins |
 
 Le dernier village est `barge`, et le premier de `saint-etienne-vienne` est `clearing` : jamais deux fois la même sorte de suite. Aucune route finie n'arrive encore à
-Clermont : le dernier village de celle qui viendra ne devra pas être `canopy`.
+Clermont : le dernier village de celle qui viendra ne devra pas être `roofs`.

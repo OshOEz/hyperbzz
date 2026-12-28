@@ -1,5 +1,5 @@
 [
-  { "id": "clermont", "s": 0, "name": "Cratère-au-Miel", "place": "Clermont-Ferrand", "kind": "canopy" },
+  { "id": "clermont", "s": 0, "name": "Cratère-au-Miel", "place": "Clermont-Ferrand", "kind": "roofs" },
   { "id": "martres-de-veyre", "s": 24620, "name": "Source-aux-Butineuses", "place": "Les Martres-de-Veyre", "kind": "stilts" },
   { "id": "mauzun", "s": 48120, "name": "Donjon-de-Propolis", "place": "Mauzun", "kind": "ledge" },
   { "id": "olliergues", "s": 72920, "name": "Dore-en-Miel", "place": "Olliergues", "kind": "canopy" },

@@ -109,7 +109,7 @@ Huit villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 
 | Km | Village | Sorte |
 |---|---|---|
-| 0 | Cratère-au-Miel, à Clermont-Ferrand | `canopy` |
+| 0 | Cratère-au-Miel, à Clermont-Ferrand | `roofs` |
 | 24,6 | Source-aux-Butineuses, aux Martres-de-Veyre | `stilts` |
 | 48,1 | Donjon-de-Propolis, à Mauzun | `ledge` |
 | 72,9 | Dore-en-Miel, à Olliergues | `canopy` |
@@ -119,16 +119,19 @@ Huit villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | 148,8 | Barrage-de-Cire, au barrage de Grangent | `barge` |
 | 165,4 | Puits-de-Propolis, à Saint-Étienne | arrivée |
 
-**Répartition** : 38 % en bas, 50 % entre deux, 13 % en l'air, sept sortes différentes, la même deux fois au plus. Dans la fourchette partout. Aucun écart à la proposition de l'outil.
+**Répartition** : 38 % en bas, 50 % entre deux, 13 % en l'air, sept sortes différentes, la même deux fois au plus. Dans la fourchette partout. Un seul écart à la proposition de l'outil :
+`roofs` au lieu de `canopy`, à Clermont.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
 - **Le Pont du Diable** (km 67,5) et **Busséol** (km 30,5) n'ont pas de village : Busséol est trop loin de Clermont pour être le deuxième, et le pont est à côté d'une usine.
 - **Pic-du-Dard est sur le toit d'une usine** : 4 600 m² de toit, sans arbre. C'est le meilleur endroit en face du pic, pas le plus joli.
-- **À Clermont, l'air n'a pas de place.** Une maison (la 7) n'a que 3,9 m de vide.
+- **À Clermont, l'outil propose des sortes que les tests refusent.** Avec `canopy` et avec `clearing`, `--controle` est vert, mais `outils/villages.test.mjs` est rouge : le bas du trajet
+  est à 1 m dans une cime (« clermont, floor 9: -0.99 m »), ou un arbre bouche la vue de derrière (« turned by -180°, from 6 m: -7.21 m »). La première gare ne bouge pas : `roofs`, qui
+  passe tout, avec une passerelle de 18 m. À l'agent principal de dire si `--controle` et `--options` doivent refuser ces deux cas. L'air, lui, n'y a pas de place.
 - À Dore-en-Miel, la maison 4 n'a que 1,1 m de vide au point le plus bas.
 - À Donjon-de-Propolis, la passerelle fait 8 m et le trajet 51 m : le village est loin sous la gare. Au Pic-du-Dard aussi, 49 m.
-- La règle « jamais deux fois la même sorte de suite » n'est pas vérifiable à Clermont : aucune route finie n'y arrive. Le dernier village de `limoges-clermont` ne devra pas être `canopy`.
+- La règle « jamais deux fois la même sorte de suite » n'est pas vérifiable à Clermont : aucune route finie n'y arrive. Le dernier village de `limoges-clermont` ne devra pas être `roofs`.
 
 Les huit vues de dessus (`--image`) ont été regardées ; aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
 
