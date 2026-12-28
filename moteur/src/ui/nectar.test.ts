@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import en from '../../../traductions/en.json' with { type: 'json' };
+import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage, type FakeNode } from './dom.fake.ts';
 import { BIG_SIGN, cellsOf, createComb, createMeter, writeText } from './nectar.ts';
 
@@ -34,4 +36,7 @@ test('a text shows its pictures, and says « de nectar » where it is asked to',
   write('71\u00a0¤', '', BIG_SIGN); assert.equal(pictures()[0].innerHTML, BIG_SIGN);
   assert.deepEqual((write('À portée : une halte, ⌂Arc-en-Cire. 24 km, 24\u00a0¤, déjà visité'), node.all('span').filter(({ className }) => className === 'together').map(({ textContent }) => textContent)), ['Arc-en-Cire.', '24\u00a0']); // what no line cuts
   write(''); assert.equal(node.textContent, '');
+});
+test('no text for the player speaks of energy or of points any more', () => {
+  for (const texts of [fr, en]) for (const [key, text] of Object.entries(texts)) if (!key.startsWith('admin.') && key !== 'sheet.highest') assert.doesNotMatch(text.replace(/\{\w+\}/g, ''), /énergie|energy|\bpoints?\b/i, key);
 });

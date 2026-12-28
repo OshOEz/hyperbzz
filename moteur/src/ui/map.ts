@@ -9,6 +9,7 @@ import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, sto
 import { MARKER, journeyWords, placeWords } from './deck.ts';
 import type { Language } from './format.ts';
 import { createHalts, giftOf, isInReach } from './halts.ts';
+import { HIVE, writeText } from './nectar.ts';
 
 const PACE = 1000; // milliseconds between two looks at where she is: a pixel is 7 seconds of flight on the big map, and 50 on the small one
 const BEE = 'M0-12L9 10L0 5L-9 10Z', NORTH = 'M0-17L7-2H-7Z';
@@ -111,11 +112,11 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   const words = () => {
     const [reading, ahead, localNow, offer] = told!, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), journey = journeyWords(texts, lang, line, reading, ahead?.halt ?? null, localNow);
     const gift = offer ? giftOf(offer.energy, offer.coffee) : 0, reach = (points: number) => Math.floor(points / PER_KM);
-    const write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
+    const write = (node: Element, text: string) => writeText(node, text, say('nectar.said'));
     const km = town && town.metres / 1000;
     dialog.className = offer ? 'map choice' : 'map'; rest.hidden = sun.hidden = !!offer; choice.hidden = !offer;
     halts.show(offer?.stops ?? [], serverTime(reading, localNow), (offer?.energy ?? 0) + gift);
-    write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt?.name ?? where.commune);
+    write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt ? HIVE + offer.halt.name : where.commune);
     write(next, offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');

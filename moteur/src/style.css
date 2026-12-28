@@ -75,8 +75,6 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .sheet .icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon .white { fill: #fff; }
 .icon .honey { fill: var(--honey); }
-.gauge { flex: 1; height: 0.65rem; border: var(--line); background: repeating-linear-gradient(90deg, var(--ink) 0 10%, var(--honey) 10% 20%); }
-.gauge i { display: block; height: 100%; margin-left: auto; border-left: 2.5px solid var(--ink); background: #fff; } /* what is spent */
 
 /* The nectar (ui/nectar.ts). Full, empty and spent differ by their line, their size and their hatching: never by the colour alone. */
 .comb { display: block; width: 100%; stroke-linejoin: round; }

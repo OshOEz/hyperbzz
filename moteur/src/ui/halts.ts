@@ -3,6 +3,7 @@ import type { State, Stop } from '../../../commun/api.ts';
 import { COFFEE, GAUGE, REST_PER_HOUR } from '../../../commun/dosage.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { atLeast } from './format.ts';
+import { HIVE, writeText } from './nectar.ts';
 
 /** The answer may be older than the rest: a halt can have come in reach since. */
 export const isInReach = ({ inReach, readyAt }: Stop, now: number): boolean => inReach || (readyAt !== null && readyAt <= now);
@@ -11,7 +12,7 @@ export const giftOf = (energy: number, coffee: boolean): number => (coffee ? Mat
 
 /** How far, how long, and what it costs or what is missing, all rounded up. `energy`: what she would leave with now, the coffee included. */
 export function stopWords(texts: Texts, stop: Stop, now: number, energy: number): string {
-  const say = (key: string, values?: Record<string, string | number>) => t(texts, `halts.${key}`, values), points = (value: number) => { const count = Math.max(1, Math.ceil(value)); return say(count > 1 ? 'points' : 'point', { count }); };
+  const say = (key: string, values?: Record<string, string | number>) => t(texts, `halts.${key}`, values), points = (value: number) => Math.max(1, Math.ceil(value));
   const way = { km: Math.ceil(stop.km), time: atLeast(stop.lasts) }, visited = stop.visited ? say('visited') : '';
   if (isInReach(stop, now)) return say('plain', { ...way, points: points(stop.cost) }) + visited;
   return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: points(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
@@ -49,7 +50,7 @@ export function createHalts(texts: Texts, picked: () => void, leave: (village: s
   const add = (stop: Stop): Row => {
     const button = list.appendChild(document.createElement('button')), put = (tag: 'b' | 'i' | 'small', text = '') => Object.assign(button.appendChild(document.createElement(tag)), { textContent: text });
     button.type = 'button'; button.onclick = () => pick(stop.id);
-    put('b', stop.name); put('i', stop.place);
+    writeText(put('b'), HIVE + stop.name); put('i', stop.place);
     return { button, words: put('small'), stop };
   };
   go.onclick = () => { if (chosen) leave(chosen); };
@@ -60,7 +61,7 @@ export function createHalts(texts: Texts, picked: () => void, leave: (village: s
     show(stops, now, energy) {
       at = now;
       if (stops.map(({ id }) => id).join() !== rows.map(({ stop }) => stop.id).join()) { list.replaceChildren(); rows = stops.map(add); } // or the focus would go at each picture
-      rows.forEach((row, i) => { row.stop = stops[i]; row.button.className = isInReach(row.stop, now) ? '' : 'far'; write(row.words, stopWords(texts, row.stop, now, energy)); });
+      rows.forEach((row, i) => { row.stop = stops[i]; row.button.className = isInReach(row.stop, now) ? '' : 'far'; writeText(row.words, stopWords(texts, row.stop, now, energy), t(texts, 'nectar.said')); });
       mark();
     },
   };

@@ -32,20 +32,20 @@ const state = {
   flight: { phase: 'resting', s: 186_000, t: now - 2 * HOUR, stage: 2, energy: 44 },
 } as State;
 test('what the inn says: where she is, her gauge as it climbs, how far it goes', () => {
-  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : Arc-en-Cire.', gauge: 'Énergie 64. Pleine dans 3\u00a0h\u00a036.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à Rive-Bourdonnante.' });
+  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : ⌂Arc-en-Cire.', gauge: 'Nectar 64\u00a0¤. Plein dans 3\u00a0h\u00a036.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à ⌂Rive-Bourdonnante.' });
   assert.equal(innWords(fr, { ...state, halt: null }).where, 'Auberge de fortune, au bord de la ligne.');
 });
 test('the coffee promises what it really gives, and nothing to a full gauge', () => {
   const coffee = (energy: number, coffee = true) => innWords(fr, { ...state, coffee, flight: { ...state.flight, t: now, energy } }).coffee;
-  assert.deepEqual([64, 90, 94.5, 95].map(energy => coffee(energy)), ['Café du matin offert : +10.', 'Café du matin offert : +10.', 'Café du matin offert : +5.', 'Café du matin offert : +5.']);
+  assert.deepEqual([64, 90, 94.5, 95].map(energy => coffee(energy)), ['Café du matin offert : +10\u00a0¤.', 'Café du matin offert : +10\u00a0¤.', 'Café du matin offert : +5\u00a0¤.', 'Café du matin offert : +5\u00a0¤.']);
   assert.deepEqual([coffee(99.5), coffee(100), coffee(64, false)], ['', '', '']); // less than a point is no gift
 });
 test('the gauge never promises a point she has not, nor an hour too soon', () => {
   const gauge = (later: number) => innWords(fr, { ...state, now: now + later }).gauge;
-  assert.equal(gauge(-MINUTE), 'Énergie 63. Pleine dans 3\u00a0h\u00a037.');
-  assert.equal(gauge(1), 'Énergie 64. Pleine dans 3\u00a0h\u00a036.'); // a millisecond less than 3 h 36
-  assert.equal(gauge(216 * MINUTE - 1), 'Énergie 99. Pleine dans 1\u00a0min.');
-  for (const later of [216 * MINUTE, 40 * HOUR]) assert.equal(gauge(later), 'Énergie 100. La jauge est pleine.');
+  assert.equal(gauge(-MINUTE), 'Nectar 63\u00a0¤. Plein dans 3\u00a0h\u00a037.');
+  assert.equal(gauge(1), 'Nectar 64\u00a0¤. Plein dans 3\u00a0h\u00a036.'); // a millisecond less than 3 h 36
+  assert.equal(gauge(216 * MINUTE - 1), 'Nectar 99\u00a0¤. Plein dans 1\u00a0min.');
+  for (const later of [216 * MINUTE, 40 * HOUR]) assert.equal(gauge(later), 'Nectar 100\u00a0¤. Le plein est fait.');
 });
 test('no line ends inside a duration, and the only break in « Aucune halte » is between its two sentences', () => {
   for (const texts of [fr, en]) {
@@ -57,9 +57,9 @@ test('no line ends inside a duration, and the only break in « Aucune halte » i
 });
 test('one halt in reach, none, or none that is known', () => {
   const reach = (stops: Stop[], later = 0) => innWords(fr, { ...state, now: now + later, stops }).reach, far = [stop('Entre-deux-Nectars', { inReach: false, readyAt: now + 72 * MINUTE }), stop('Pollen-les-Melons', { inReach: false, readyAt: now + 5 * HOUR })];
-  assert.equal(reach([stop('Entre-deux-Nectars'), far[1]]), 'À portée : une halte, Entre-deux-Nectars.');
-  assert.equal(reach(far), 'Aucune halte à portée. Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0h\u00a012\u00a0de\u00a0repos.');
-  assert.equal(reach(far, 72 * MINUTE - 1), 'Aucune halte à portée. Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0min\u00a0de\u00a0repos.');
-  assert.equal(reach(far, 72 * MINUTE), 'À portée : une halte, Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
+  assert.equal(reach([stop('Entre-deux-Nectars'), far[1]]), 'À portée : une halte, ⌂Entre-deux-Nectars.');
+  assert.equal(reach(far), 'Aucune halte à portée. ⌂Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0h\u00a012\u00a0de\u00a0repos.');
+  assert.equal(reach(far, 72 * MINUTE - 1), 'Aucune halte à portée. ⌂Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0min\u00a0de\u00a0repos.');
+  assert.equal(reach(far, 72 * MINUTE), 'À portée : une halte, ⌂Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
   assert.equal(reach([]), ''); // landed without the server
 });

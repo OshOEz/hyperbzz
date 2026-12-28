@@ -116,7 +116,7 @@ const offer: Offer = { stops, energy: 64, coffee: false, halt: orange };
 function choosing(what = offer) {
   const all = shown(resting, there), choose = (more = what) => all.show(resting, there, more);
   const halts = () => all.dialog.all('button').slice(0, -3), go = () => all.dialog.all('button').at(-3)!, classes = () => all.dialog.all('circle').map(c => c.attributes.class);
-  return { ...all, choose, halts, go, classes, seen: () => all.dialog.all('p').filter(p => !p.hidden && !p.parent!.hidden).map(p => p.textContent).filter(Boolean) };
+  return { ...all, choose, halts, go, classes, seen: () => all.dialog.all('p').filter(p => !p.hidden && !p.parent!.hidden).map(p => p.textContent.replaceAll('\u00a0', ' ')).filter(Boolean) };
 }
 test('at the inn the big map is the choice: the halts, lit or grey, and a departure', () => {
   const { page, map, dialog, choose, halts, go, classes, seen, names, left } = choosing();
@@ -124,7 +124,7 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
   assert.deepEqual([dialog.open, map.on], [false, true]); // it opens at the next picture, on what is true then
   choose();
   assert.deepEqual([dialog.open, page.activeElement === halts()[0]], [true, true]);
-  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', 'Énergie 64 : 64 km de portée']);
+  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', '64 de nectar : 64 km de portée']);
   assert.equal(halts().length, stops.length);
   assert.deepEqual(classes().filter(name => name.startsWith('stop')), ['stop', 'stop', 'stop', 'stop far', 'stop far', 'stop far', 'stop far']);
   assert.ok(names().includes('Rive-Bourdonnante') && !names().includes('Mallemort') && !names().includes('N'), String(names()));
@@ -136,9 +136,9 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
 });
 test('the head of the choice says the coffee, for what it gives, and an inn of fortune by its commune', () => {
   const seen = (what: Partial<Offer>) => { const { map, choose, seen } = choosing({ ...offer, ...what }); map.open(); choose(); return seen(); };
-  assert.equal(seen({ coffee: true })[2], 'Énergie 64 : 64 km de portée, 10 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 94.6 })[2], 'Énergie 94 : 94 km de portée, 5 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 100 })[2], 'Énergie 100 : 100 km de portée');
+  assert.equal(seen({ coffee: true })[2], '64 de nectar : 64 km de portée, 10 de plus avec le café');
+  assert.equal(seen({ coffee: true, energy: 94.6 })[2], '94 de nectar : 94 km de portée, 5 de plus avec le café');
+  assert.equal(seen({ coffee: true, energy: 100 })[2], '100 de nectar : 100 km de portée');
   assert.deepEqual(seen({ halt: null }).slice(0, 2), ['Auberge de fortune', placeWords(fr, 'fr', places as Place[], orange.s).commune]);
 });
 test('the whole line shows the same halts, and the next opening forgets the pick', () => {

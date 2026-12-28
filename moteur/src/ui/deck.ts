@@ -1,5 +1,5 @@
 // The flight deck: six values read without touching, drawn as a travel map (rules, sections 6.1 and 6.7).
-import { GAUGE, PER_KM, REST_PER_HOUR } from '../../../commun/dosage.ts';
+import { PER_KM, REST_PER_HOUR } from '../../../commun/dosage.ts';
 import { energyAt } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { communeAt, pointAt, type Line, type Place } from '../../../commun/line.ts';
@@ -7,6 +7,7 @@ import type { Weather } from '../../../commun/weather.ts';
 import { liveS, serverTime, type Reading } from '../live.ts';
 import { createSheet } from './credits.ts';
 import { clock, coordinates, duration, over, skyOf, speedSum, windSide, type Language } from './format.ts';
+import { BIG_SIGN, createComb, writeText } from './nectar.ts';
 
 // The drawings. No word here: they all come from traductions/.
 const ROSE = `<svg class="rose" viewBox="-56 -56 112 112" aria-hidden="true">
@@ -49,33 +50,35 @@ export function journeyWords(texts: Texts, lang: Language, line: Line, reading: 
     left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
     halt: there ? say('deck.there') : halt !== null ? say(flying ? 'deck.bound' : 'deck.inn', { name: halt }) : flying ? '' : say('deck.camp'),
     sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(flight.destination === line.length ? 'deck.arrives' : 'deck.lands', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
-    energy: say('deck.energy', { energy: Math.floor(gaugeOf(reading, line, localNow)) }), // never a point she has not
+    energy: say('nectar.count', { count: Math.floor(gaugeOf(reading, line, localNow)) }), // never a point she has not
   };
 }
 
 /** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. */
 export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
   const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
-  const band = document.createElement('header'), sheet = document.createElement('section');
+  const said = say('nectar.said'), band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
   sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="halt"></span></span>`)}
     ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', SUN)}<b class="sun-now"></b>`)}
-    ${value('energy', '<b class="energy-now"></b><i class="gauge"><i></i></i>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
+    ${value('energy', '<span><b class="energy-name"></b><b class="energy-now"></b></span>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
   document.body.append(band, sheet);
+  const comb = createComb();
+  sheet.querySelector('.energy')!.append(comb.node);
   const find = <T extends Element>(selector: string) => (band.querySelector<T>(selector) ?? sheet.querySelector<T>(selector))!;
-  const write = (selector: string) => { const node = find(selector); return (text: string) => { if (node.textContent !== text) node.textContent = text; }; };
+  const write = (selector: string) => { const node = find(selector); return (text: string) => writeText(node, text, said); };
   const draw = (selector: string, name: string) => { const node = find(selector); return (drawn: string) => { if (node.getAttribute(name) !== drawn) node.setAttribute(name, drawn); }; };
 
   const why = createSheet(texts), reason = why.body.appendChild(document.createElement('p'));
-  for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { reason.textContent = say(`why.${button.dataset.why}`, { perKm: PER_KM, perHour: REST_PER_HOUR }); why.open(); };
-  write('.marker text')(say('deck.marker'));
+  for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { writeText(reason, say(`why.${button.dataset.why}`, { perKm: PER_KM, perHour: REST_PER_HOUR }), said); why.open(); };
+  write('.marker text')(say('deck.marker')); write('.energy-name')(say('nectar.name'));
 
   const points = [...band.querySelectorAll('.card text')];
   ['deck.north', 'deck.east', 'deck.south', 'deck.west'].forEach((key, i) => { points[i].textContent = say(key); });
-  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setHalt, setSky, setSun, setEnergy, setWest, setEast] =
-    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.halt', '.sky-now', '.sun-now', '.energy-now', '.west span', '.east span'].map(write);
-  const turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility'), spent = find<HTMLElement>('.gauge i').style;
+  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setHalt, setSky, setSun, setWest, setEast] =
+    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.halt', '.sky-now', '.sun-now', '.west span', '.east span'].map(write);
+  const energyNow = find('.energy-now'), turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility');
   let icons = '', turned = NaN;
 
   return {
@@ -103,7 +106,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
       setSun(words.sun);
-      setEnergy(words.energy); spent.width = `${(1 - gaugeOf(reading, line, localNow) / GAUGE) * 100}%`; // the attribute would break the content security policy
+      writeText(energyNow, words.energy, said, BIG_SIGN); comb.show(Math.floor(gaugeOf(reading, line, localNow)));
     },
   };
 }
