@@ -263,6 +263,8 @@ body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, 
 .chart path { fill: none; stroke: var(--ink); stroke-linejoin: round; }
 .chart .fade { stroke: #fff; stroke-linecap: round; }
 .chart .relief { stroke: var(--contour); }
+.chart .beside { stroke: var(--ink-soft); stroke-width: 2; }
+#minimap .beside { stroke-width: 1.5; }
 .chart .behind { stroke: var(--lavender); stroke-width: 3; }
 .chart .edge { stroke-width: 8; }
 .chart .way { stroke: var(--honey); stroke-width: 5; }
@@ -279,6 +281,8 @@ body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, 
 .chart .stage { font: 700 13px var(--labels); text-anchor: middle; }
 .chart .north { fill: var(--honey); stroke-width: 1.2; }
 .chart .bee { fill: var(--honey); stroke-width: 2; }
+.chart .other { fill: var(--paper); }
+.chart .whose { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; font: 700 14px var(--labels); text-anchor: middle; }
 dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
 dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .map p { margin: 0; }
@@ -298,7 +302,7 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 .map .said:not(:empty) { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 
 /* The choice of the next halt: the picture takes a finger, and the list scrolls so that the departure is always seen. */
-.choice .chart { pointer-events: auto; touch-action: manipulation; }
+dialog.map .chart { pointer-events: auto; touch-action: manipulation; }
 .choice .foot { display: flex; flex-direction: column; box-sizing: border-box; height: min(25rem, 54dvh); }
 .halts { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; min-height: 0; margin-bottom: 0.5rem; }
 .halts .list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: var(--line); border-radius: 4px; }

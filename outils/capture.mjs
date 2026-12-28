@@ -18,6 +18,7 @@
 //   npm run build && node outils/capture.mjs --parcours passeport
 //   npm run build && node outils/capture.mjs --parcours album
 //   npm run build && node outils/capture.mjs --parcours collection
+//   npm run build && node outils/capture.mjs --parcours trajets
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -55,6 +56,7 @@
 // --parcours album opens nearly every town, on the server and in the page: an empty bag, an arrival, the profile and its badges, the album, a sister sent from her card, another bee sent, and the bag with what
 // the sister wears, taken after a yes; then the same screens on a desktop. It fails when a card sends nobody, and when the key is on the profile.
 // --parcours collection plays a hive of several bees, on a phone 360 px wide then on a desktop, with every town open: a level won at an inn, the talk and its card, a second bee, from one portrait to the other, an arrival and its scenes, a page loaded again where none comes back, then five bees. The other journeys pass every scene and every talk.
+// --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -68,7 +70,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -121,6 +123,8 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     // A shader compiled while the picture is on show would stop a phone: `late` counts them. Not those asked of a card already lost, by a tile that was on its way.
     const link = WebGL2RenderingContext.prototype.linkProgram;
     globalThis.late = 0;
+    globalThis.__THREE_DEVTOOLS__ = new EventTarget(); // three.js shows its renderer there: its counters are read by `trajets`
+    globalThis.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => { if (detail.info) globalThis.renderer = detail; });
     globalThis.buffers = 0; // on the graphics card
     for (const [name, step] of [['createBuffer', 1], ['deleteBuffer', -1]]) { const old = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function (...given) { globalThis.buffers += step; return old.apply(this, given); }; }
     WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden && !this.isContextLost()) globalThis.late++; return link.call(this, program); };
@@ -164,8 +168,8 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     Object.defineProperty(navigator, 'wakeLock', { value: { request } });
   });
   if (options.parcours !== 'animations') await page.addInitScript(() => { setInterval(() => { if (document.body && 'act' in document.body.dataset) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }, 50); }); // the acts are skipped, as a player would
-  if (options.parcours === 'album') await page.route('**/assets/main-*.js', async (route) => { // the page too has these towns open: they are built in it
-    const answer = await route.fetch(), body = (await answer.text()).replace(/(\bid:.(?!ajaccio)[\w-]+.,name:[^{}]*?tier:[^{}]*?open:)!1/g, '$1!0');
+  if (OPENED) await page.route('**/assets/*.js', async (route) => { // the page too has the towns of `startGame`: they are built in it, and so are their journeys
+    const answer = await route.fetch(), body = (await answer.text()).replace(/(\bid:.(?!ajaccio)[\w-]+.,name:[^{}]*?tier:[^{}]*?open:)!1/g, options.parcours === 'album' ? '$1!0' : '$&').replace(/\{id:.lyon.(,version:\d+,parts:\[[^\]]*\]\})/, (whole, rest) => [whole, ...game.borrowed.map((id) => `{id:"${id}"${rest}`)].join());
     await route.fulfill({ response: answer, body });
   });
   if (options.parcours !== 'collection') await page.addInitScript(() => { setInterval(() => { // the scenes and the talks are passed too
@@ -255,7 +259,8 @@ async function startGame() {
   const still = options.parcours !== 'matin', cold = ['plateau', 'animations'].includes(options.parcours), clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
   const [accessories, towns] = ['accessoires', 'villes'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
-  const lyon = readJourneys().get('lyon'), { line, villages } = lyon, journeys = new Map(towns.map(({ id }) => [id, options.parcours === 'reglages' ? { ...lyon, spots: [] } : lyon])); // the page draws no other line yet
+  const known = readJourneys(), lyon = known.get('lyon'), { line, villages } = lyon, borrowed = OPENED ? towns.filter(({ id }) => !known.has(id)).map(({ id }) => id) : []; // these towns have no line yet, and take the one of Lyon
+  const journeys = new Map([...known, ...borrowed.map((id) => [id, lyon])].map(([id, journey]) => [id, options.parcours === 'reglages' ? { ...journey, spots: [] } : journey]));
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
   const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: OPENED ? () => 0 : ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, journeys, towns: OPENED ? towns.map((town) => ({ ...town, open: town.id !== 'ajaccio' })) : towns, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
   const world = await open(store);
@@ -264,7 +269,7 @@ async function startGame() {
   http.unref();
   const heard = []; // all that reaches the server, whatever the page used to send it
   http.on('request', ({ method, url }) => heard.push(`${method} ${url.split('?')[0]}`));
-  return { heard, port: http.address().port, now, clock, sky, store, line, villages, accessories, twin: async () => open(await openStore(await openLocal())) };
+  return { heard, borrowed, journeys, port: http.address().port, now, clock, sky, store, line, villages, accessories, twin: async () => open(await openStore(await openLocal())) };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -527,6 +532,8 @@ if (options.page === 'rangee') {
   const openSettings = () => page.evaluate(() => { document.querySelector('#settings').focus(); document.querySelector('#settings').click(); }), closeSheet = () => click('dialog[open] > button');
   /** The sentences of the bulletin that take more than one line. */
   const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => p.clientHeight > 1.5 * parseFloat(getComputedStyle(p).lineHeight)).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
+  /** From one portrait to another, until her landscape is there. */
+  const passTo = async (nth, name) => { await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth); await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { timeout: 60_000 }); await ready(page); };
   if (options.parcours === 'route') {
     const texts = JSON.parse(readFileSync(path(`../traductions/${options.langue}.json`), 'utf8')), START = 'Traboule-Miel', HALT = 'Tuile-Rousse';
     const says = (key, values = {}) => texts[key].replace(/[⌂¤]/g, '\0').replace(/\{(\w+)\}/g, (_, hole) => values[hole] ?? '\0').replace(/[.*+?()[\]|]/g, '\\$&').replace(/\s/g, '\\s').replaceAll('\0', '[^]*');
@@ -1240,7 +1247,6 @@ if (options.page === 'rangee') {
     const arrives = async (sister) => { await put(sister, { phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }); await goTo(clock.t + HOUR); };
     const sends = (town) => page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town).then((status) => { if (status !== 201) report(`${town}: ${status}`); });
     const strip = () => page.evaluate(() => [...document.querySelectorAll('#portraits button')].map((button) => `${button.ariaLabel}${button.ariaCurrent === 'true' ? ' *' : ''}`)), holds = async (name, wanted) => { let seen; for (let i = 0; i < 40 && String(seen) !== String(wanted); i++) { await page.waitForTimeout(500); seen = await strip(); } console.log(`${name}: ${seen.join(' / ')}`); if (String(seen) !== String(wanted)) report(`${name}: the strip shows ${seen}`); };
-    const passTo = async (nth, name) => { await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth); await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { timeout: 60_000 }); await ready(page); };
     const talks = async (name, answer) => {
       await page.waitForTimeout(1000); await click('#moment button');
       await picture(`${name}-dialogue`, 'waiting', 'J’y vais', 500);
@@ -1293,6 +1299,56 @@ if (options.page === 'rangee') {
     await picture('bureau-terminus', 'arrived', 'Au Terminus depuis', 1000);
     await click('#vision'); await picture('bureau-paysage', 'arrived', 'Flo', 3000);
     await checkShaders(page, 'collection, bureau');
+  } else if (options.parcours === 'trajets') {
+    const { store, clock, journeys } = game, { line } = journeys.get('saint-etienne'), NODE = line.parts[1].s, NAME = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === 'saint-etienne').bee;
+    const put = async (sister, s) => { const { id, flight } = await store.bee(1, sister), way = journeys.get(sister === 1 ? 'saint-etienne' : 'lyon').villages; await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: way.find((v) => v.s > s && !v.end).s }, samples: [], events: [] }); };
+    const memory = () => page.evaluate(() => { const { geometries, textures, attributes, indexAttributes, programs, total } = globalThis.renderer.info.memory; return { geometries, textures, attributes, indexAttributes, programs, total, buffers: globalThis.buffers }; });
+    /** Each of her bees is on the map, inside the picture. */
+    const both = async (name) => { const seen = await page.evaluate(() => { const chart = document.querySelector('dialog.map .chart').getBoundingClientRect(); return [...document.querySelectorAll('dialog.map .bee')].filter((bee) => { const { x, y } = bee.getBoundingClientRect(); return x > chart.left && x < chart.right && y > chart.top && y < chart.bottom; }).length; }); if (seen !== 2) report(`${name}: ${seen} bee(s) on the map`); };
+    await page.waitForSelector('.birth input', { timeout: 120_000 });
+    await page.evaluate(() => { document.querySelector('.birth input').value = 'Miellette'; document.querySelector('.birth fieldset .plain').click(); document.querySelector('.birth select').value = 'saint-etienne'; });
+    await picture('naissance', 'birth', 'Saint-Étienne, 4\\s*jours environ', 500);
+    await page.evaluate(() => document.querySelector('.birth form').requestSubmit());
+    await page.waitForSelector('.identity'); await picture('carte', 'birth', 'Saint-Étienne, 4\\s*jours environ', 500);
+    await click('.birth .go'); await page.waitForSelector('.passport img:not([hidden])'); await click('.birth .done');
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 }); await seated();
+    await picture('saint-etienne', 'waiting', 'Puits-de-Propolis');
+    await click('#vision'); await picture('saint-etienne-paysage', 'waiting', '', 3000); await click('#vision');
+    await store.setLevel(1, 3); await store.addCard(1, 'lyon', 'talk', clock.t);
+    const status = await page.evaluate(async () => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town: 'lyon' }) })).status);
+    if (status !== 201) report(`trajets: the bee of Lyon is answered ${status}`);
+    await leaveFor(); await put(1, 12_000); await put(2, 40_000); await goTo(clock.t + 60_000); await seated();
+    await click('#vision'); await picture('vol', 'deck', 'Lucie', 1000);
+    await page.evaluate(() => { globalThis.same = true; });
+    const held = [await memory()], took = [];
+    for (let i = 0; i < 10; i++) {
+      for (const [nth, name] of [[1, 'Lucie'], [0, NAME]]) {
+        const began = Date.now(); await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth);
+        await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { polling: 20, timeout: 60_000 });
+        took.push(Date.now() - began); await ready(page);
+        if (!i && name === 'Lucie') await picture('lyon', 'deck', 'Lucie');
+      }
+      held.push(await memory());
+    }
+    for (const [i, one] of held.entries()) console.log(`memory after ${i} round trips: ${JSON.stringify(one)}`);
+    console.log(`from the touch to her picture, ms: ${took.join(' ')}`);
+    for (const what of ['geometries', 'textures', 'attributes', 'buffers']) if (held.at(-1)[what] > held[1][what]) report(`trajets: ${held[1][what]} ${what} after one round trip, ${held.at(-1)[what]} after ten`);
+    if (!await page.evaluate(() => globalThis.same)) report('trajets: the page was loaded again');
+    for (const [name, s] of [['avant', NODE - 300], ['noeud', NODE - 5], ['apres', NODE + 300]]) { await put(1, s); await goTo(clock.t); await seated(); await picture(`vienne-${name}`, 'deck', '', 1000); }
+    await put(1, 30_000); await goTo(clock.t); await seated();
+    await click('#minimap'); await picture('carte-suivre', 'deck', 'Toutes les abeilles', 1500);
+    await click('.map .turn'); await picture('carte-toutes', 'deck', 'Suivre', 1500); await both('carte-toutes');
+    const at = await page.evaluate(() => { const { x, y, width, height } = document.querySelector('dialog.map .other').getBoundingClientRect(); return [x + width / 2, y + height / 2]; });
+    await page.touchscreen.tap(...at);
+    await page.waitForFunction(() => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith('Lucie'), null, { timeout: 60_000 }).catch(() => report('trajets: a touch on the other bee of the map does not pass to her'));
+    await ready(page); await click('#minimap'); await page.waitForTimeout(500); await click('.map .turn'); await picture('carte-de-lyon', 'deck', 'Suivre', 1500); await both('carte-de-lyon'); await click('.map .close');
+    const cookies = await page.context().cookies();
+    await checkShaders(page, 'trajets, telephone'); await page.context().close();
+    page = await open('bureau'); await page.context().addCookies(cookies); await page.reload();
+    await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 }); await ready(page);
+    await passTo(0, NAME); await click('#vision'); await picture('bureau-saint-etienne', 'deck', NAME, 3000);
+    await click('#minimap'); await page.waitForTimeout(500); await click('.map .turn'); await picture('bureau-carte', 'deck', 'Suivre', 1500); await both('bureau-carte'); await click('.map .close');
+    await checkShaders(page, 'trajets, bureau');
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;
     /** Has the page read the state of the server. */

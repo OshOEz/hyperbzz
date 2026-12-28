@@ -75,9 +75,10 @@ export function createPortraits(texts: Texts, pass: (sister: number) => void): {
 const FADE = 200; // milliseconds, as in style.css
 /**
  * To another bee: the picture fades out, she is asked for, and it comes back with her. `asked`: from then on the page waits for her first state,
- * over the last picture of the bee before. `drawn`: to call after each picture. `fail`: says what went wrong.
+ * over the last picture of the bee before. `drawn`: to call after each picture; `there`: the page has the journey of the new one. `hide`: she comes another way, sent
+ * from the album or by another screen. `fail`: says what went wrong.
  */
-export function createPass(net: Pick<Net, 'state' | 'sister' | 'offline' | 'hive' | 'watch'>, fail: (code: string) => void): { pass(sister: number): void; drawn(): void; readonly step: 'fading' | 'asked' | null } {
+export function createPass(net: Pick<Net, 'state' | 'sister' | 'offline' | 'hive' | 'watch'>, fail: (code: string) => void): { pass(sister: number): void; hide(): void; drawn(there?: boolean): void; readonly step: 'fading' | 'asked' | null } {
   let step: 'fading' | 'asked' | null = null;
   return {
     get step() { return step; },
@@ -87,9 +88,10 @@ export function createPass(net: Pick<Net, 'state' | 'sister' | 'offline' | 'hive
       step = 'fading'; document.body.dataset.pass = '';
       setTimeout(() => { step = 'asked'; net.watch(sister); }, FADE);
     },
-    drawn() {
+    hide() { if (!step) { step = 'asked'; document.body.dataset.pass = ''; } },
+    drawn(there = true) {
       if (step !== 'asked') return;
-      if (net.state || net.hive !== 'open') step = null;
+      if ((net.state && there) || net.hive !== 'open') step = null;
       if (!step || net.offline) delete document.body.dataset.pass;
     },
   };

@@ -25,8 +25,8 @@ export function since(texts: Texts, lang: Language, t0: number, now: number): st
   return dayOf(t0) === dayOf(now) ? t(texts, 'arrival.title', { time }) : t(texts, 'arrival.titleDay', { time, day: calendarDay(t0, lang).replaceAll(' ', '\u00a0') });
 }
 
-/** `sendSister`: a sister may leave before this one has come out (choix de l'agent). `waits`: she has not come out. */
-export function createArrival(texts: Texts, lang: Language, line: Line, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
+/** `sendSister`: a sister may leave before this one has come out (choix de l'agent). `waits`: she has not come out. `road`: read at each use, another bee flies another one. */
+export function createArrival(texts: Texts, lang: Language, road: { line: Line }, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
   const panel = document.createElement('section');
   panel.className = 'sheet panel arrival';
   panel.innerHTML = '<h2></h2><p class="stub"></p><p class="outside"></p><button class="plain"></button>';
@@ -39,7 +39,7 @@ export function createArrival(texts: Texts, lang: Language, line: Line, sendSist
       if (sister.hidden === waits) sister.hidden = !waits;
       const count = days(tookOffAt ?? flight.t, flight.t);
       write('h2', since(texts, lang, flight.t, now));
-      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(line.length / 1000), days: count }));
+      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(road.line.length / 1000), days: count }));
       write('.outside', waits ? outside(texts, skyKnown ? weather : null) : '');
     },
   };

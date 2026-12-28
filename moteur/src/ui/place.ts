@@ -1,6 +1,7 @@
 // Where a player is born: the open town closest to her, or the one she picks. Her position is compared here, then forgotten: nothing keeps it, sends it or writes it down.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { nearestTown, type Town } from '../../../commun/towns.ts';
+import { daysFrom } from '../journeys.ts';
 import { adder } from './birth.ts';
 
 /** referentiel/france.json: closed rings of longitudes and latitudes, the mainland and Corsica. */
@@ -23,7 +24,7 @@ export function createPlace(texts: Texts, towns: Town[], outline: () => Promise<
   byHand.className = 'plain'; list.hidden = true; list.ariaLabel = say('label'); said.setAttribute('role', 'status');
   const option = adder(list);
   if (open.length > 1) option('option', say('pick')).value = '';
-  for (const { id, name } of open) option('option', name).value = id;
+  for (const { id, name } of open) option('option', [name, daysFrom(texts, id)].filter(Boolean).join(', ')).value = id;
   list.value = open.length === 1 ? open[0].id : '';
 
   let chosen = false; // by hand: a position that comes late does not change it

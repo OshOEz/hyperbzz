@@ -4,7 +4,7 @@ import {
   Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Quaternion, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import type { Site } from '../../../commun/kinds.ts';
-import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
+import { gridConvergence, partsOf, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
@@ -64,6 +64,10 @@ const KINDS: Record<keyof Materials, Kind> = {
 export interface GameScene {
   /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
   show(m: Moment | FreeMoment, view: View, dt: number): void;
+  /** What it draws. Another bee can fly another one: `prepare`. */
+  readonly line: Line;
+  /** Reads what another line needs, while the picture goes on with this one. Then the function it gives changes the line at once, and frees all that the other had. Before a cut, or the view would cross the country. */
+  prepare(next: Line): Promise<() => void>;
   /** Loads the heights of all that a plateau holds: `heightAt` knows them once this resolves. To ask for again when it fails. */
   openPlateau(plateau: Plateau): Promise<void>;
   /** Altitude of the highest thing there, the ground, a roof or a crown, bridges apart. NaN before `openPlateau`. (x, y) in Lambert-93 metres. */
@@ -97,6 +101,12 @@ export async function readData<T>(path: string, version?: string): Promise<T> {
   const answer = await fetch(dataUrl(path, version));
   if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
   return answer.json();
+}
+
+/** The tiles and the far squares of a line, or of all those a journey is made of: a square is the same file for each of them. */
+async function indexOf(line: Line): Promise<TileIndex> {
+  const all = await Promise.all(partsOf(line).map(({ id }) => readData<TileIndex>(`lignes/${id}/carreaux.json`)));
+  return { tiles: Object.assign({}, ...all.map(({ tiles }) => tiles)), far: Object.assign({}, ...all.map(({ far }) => far)) };
 }
 
 /* ---------- the Web Worker, or the same work on this thread when there is none ---------- */
@@ -155,12 +165,20 @@ const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
 /** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. `arrived`: told of each thing once it is there. */
-export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs, arrived: Arrived = () => {}): Promise<GameScene> {
+export async function createScene(renderer: WebGPURenderer, first: Line, textured: boolean, signs: Signs, arrived: Arrived = () => {}): Promise<GameScene> {
   const told = (step: Step) => <T>(found: T) => { arrived(step); return found; };
-  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`).then(told('index')), loadBee(root => compile(root)).then(told('bee'))]);
+  const [opening, bee] = await Promise.all([indexOf(first).then(told('index')), loadBee(root => compile(root)).then(told('bee'))]);
+  let line = first, index = opening;
   const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
   let come = 0;
-  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version], _, all) => { const file = await readData<Parameters<typeof decodeFar>[0]>(`lointain/${key}.json`, version); arrived('far', ++come / all.length); return decodeFar(file); }))).map(grids => farBlock(grids, materials.far));
+  const squares = new Map<string, Grid>(); // of every line seen so far: two journeys share most of theirs, and the way back asks for nothing
+  const farOf = (index: TileIndex, came = (_all: number) => {}) => Promise.all(Object.entries(index.far).map(async ([key, version], _, all) => {
+    if (!squares.has(key)) squares.set(key, decodeFar(await readData<Parameters<typeof decodeFar>[0]>(`lointain/${key}.json`, version)));
+    came(all.length);
+    return squares.get(key)!;
+  }));
+  const blocksOf = (grids: Grid[]) => farBlocks(grids).map(grids => farBlock(grids, materials.far));
+  let far = blocksOf(await farOf(index, all => arrived('far', ++come / all)));
   scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
@@ -213,7 +231,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
     if (casting && !casting.meshes.length) { casting.done(); casting = null; }
   };
-  const available = new Set(Object.keys(index.tiles));
+  let available = new Set(Object.keys(index.tiles));
   const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
     order: w => workshop.order({ ...w, url: urlOf(w.key) }),
@@ -235,7 +253,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const stationOf = (moment: Moment | FreeMoment, dt: number): Halt | null => {
     if ('pose' in moment) return null;
     if (moment.station) return moment.station;
-    if (atInn(moment)) return { s: clearAt(moment.s), name: null };
+    if (atInn(moment)) return { s: clearAt(line, moment.s), name: null };
     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
   };
   /** Rigid sway: gives what turns an object with a boat, around the axis of the line through the floor of its inn. Null when nothing rolls. */
@@ -324,6 +342,18 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const topOf = (key: string) => new Promise<Grid>((resolve, reject) => { tops.set(key, { resolve, reject }); workshop.order({ key, level: 'top', url: urlOf(key) }); });
 
   return {
+    get line() { return line; },
+    async prepare(next) {
+      const found = await indexOf(next), grids = await farOf(found);
+      return () => {
+        const old = far;
+        line = next; index = found; available = new Set(Object.keys(found.tiles)); far = blocksOf(grids);
+        for (const { group } of far) { scene.add(group); watch(group); }
+        compile(far[0].group); // before the old ones go: with the last mesh that uses it, the shader would go too. One block is enough, they share it
+        for (const { group } of old) { group.removeFromParent(); for (const mesh of group.children as Mesh[]) { mesh.geometry.dispose(); mesh.dispose(); } } // as `free`; the tiles go with the next picture
+        settleAll(); dressedAt.set(NaN, NaN, NaN);
+      };
+    },
     show(moment, asked, dt) {
       const began = performance.now();
       news = noNews();

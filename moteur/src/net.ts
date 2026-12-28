@@ -27,7 +27,7 @@ const behind = ({ now, sister, talk, flight: { phase } }: State, { bees }: Playe
 export type Net = ReturnType<typeof createNet>;
 /** `hidden`: nobody is looking at the page, so nothing is read. */
 export function createNet(ask: Ask = request, hidden = () => document.hidden) {
-  let state: State | null = null, receivedAt = 0, hive: 'unknown' | 'none' | 'open' = 'unknown', version: number | null = null, outdated: number | null = null;
+  let state: State | null = null, receivedAt = 0, hive: 'unknown' | 'none' | 'open' = 'unknown', versions: Map<string, number> | null = null, outdated: { town: string; version: number } | null = null; // `versions`: of the journeys the page draws, by town
   let player: Player | null = null, sister: number | null = null, met = 0; // `sister`: the rank of the bee on show, null until the player is known. `met`: as `held`, for the player
   let glimmer: Glimmer | null = null, epoch = 0, dressing: Promise<unknown> = Promise.resolve(); // `epoch`: an answer about what waits for her counts only if it is still the same
   const seen = new Set<number>(); // the scenes this page has played: a player read meanwhile may still have them
@@ -60,11 +60,13 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     return answer?.status === 200 ? answer.body as T : codeOf(answer);
   }
 
+  /** Measured on a journey that this page does not draw: another version, or a town it has never heard of. */
+  const isOutdated = ({ town, lineVersion }: State): boolean => !!versions && versions.get(town) !== lineVersion;
   /** The state that answers request number `order`. One that left before the last one kept is late: it says less. */
   function keep(news: State, order: number): void {
     if (order < held) return;
     held = order; hive = 'open';
-    if (version !== null && news.lineVersion !== version) { outdated = news.lineVersion; return; }
+    if (isOutdated(news)) { outdated = { town: news.town, version: news.lineVersion }; return; }
     outdated = null; state = news; receivedAt = Date.now();
     if (player && behind(news, player)) readPlayer();
   }
@@ -127,12 +129,12 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     /** `none`: this browser holds no valid cookie. */
     get hive() { return hive; },
     get offline() { return failures > 0; },
-    /** The version of the line the server speaks of, when it is not the one of the page. */
+    /** The journey the server speaks of, of the bee on show, when it is not the one of the page. */
     get outdated() { return outdated; },
-    /** Says which line the page draws. */
-    ride(lineVersion: number): void {
-      version = lineVersion;
-      outdated = state && state.lineVersion !== version ? state.lineVersion : null;
+    /** Says which journeys the page draws: the version of each, by town. */
+    ride(drawn: Map<string, number>): void {
+      versions = drawn;
+      outdated = state && isOutdated(state) ? { town: state.town, version: state.lineVersion } : null;
       if (outdated !== null) state = null;
     },
     /** The answers below give null, or the code of what went wrong. */
