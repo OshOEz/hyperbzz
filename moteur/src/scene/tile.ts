@@ -32,6 +32,7 @@ export function raise({ key, level, meshes, instances }: BuiltTile, materials: M
         const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
           instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
         });
+        mesh.userData.shade = data.shape === 'shade';
         return still(mesh, plantCasts(data.shape, k as 0 | 1));
       });
       return [data, all];
@@ -44,6 +45,14 @@ export function show(mesh: Mesh, { seen, casts }: Look): void {
   mesh.visible = seen || casts;
   mesh.castShadow = casts;
   mesh.layers.set(seen ? 0 : SHADOW.layer);
+}
+
+/** Notes the moment a tree is touched, for its two levels of detail, which share it, and for the shade that casts its shadow. */
+export function shake(tree: Planted, k: number, clock: number): void {
+  const at = (mesh: Planted, i: number) => [12, 14].map(n => mesh.instanceMatrix.array[i * 16 + n]), [x, z] = at(tree, k);
+  const note = ({ instanceData }: Planted, i: number) => { instanceData.setZ(i, clock); instanceData.needsUpdate = true; };
+  note(tree, k);
+  for (const mesh of tree.parent!.children as Planted[]) if (mesh.userData.shade) for (let i = 0; i < mesh.instanceMatrix.count; i++) { const [a, b] = at(mesh, i); if (a === x && b === z) note(mesh, i); }
 }
 
 export function free({ group, meshes, plants }: Shown): void {

@@ -6,7 +6,7 @@ import { buildTile, plantLook } from '../build/index.ts';
 import { treeShapes } from '../build/trees.ts';
 import { openViews } from '../build/views.ts';
 import type { Materials } from './materials.ts';
-import { free, raise, show, type Planted, type Shapes } from './tile.ts';
+import { free, raise, shake, show, type Planted, type Shapes } from './tile.ts';
 
 // three.js keeps an object, and every array it draws, until the object itself says that it is disposed: its geometry is not enough.
 test('a tile that leaves tells three.js so for each of its objects, and leaves the shared shapes alone', () => {
@@ -39,4 +39,10 @@ test('the meshes of a square share its arrays on the graphics card, and each dra
   const ground = meshes.filter(([{ layer }]) => layer === 'ground'), buffers = new Set(ground.map(([, mesh]) => mesh.geometry.getAttribute('position')));
   assert.ok(ground.length > 10 && buffers.size === 4, `${ground.length} meshes, ${buffers.size} buffers`);
   for (const [{ first, count }, { geometry }] of meshes) assert.deepEqual([geometry.drawRange.start, geometry.drawRange.count], [first, count]);
+});
+test('the shadow of a touched tree bends with it: its shade hears of the touch, and no other', () => {
+  const material = new MeshBasicMaterial(), materials = new Proxy({}, { get: () => material }) as Materials, { plants } = raise(buildTile(openViews('lyon-valensole').tileOf('939_6309'), 0), materials, { ...treeShapes(), row: rowShapes() });
+  const [, [tree]] = plants.find(([{ shape }]) => shape.startsWith('broadleaf'))!, touched = (kind: (shape: string) => boolean) => plants.filter(([{ shape }]) => kind(shape)).flatMap(([, [mesh]]) => Array.from({ length: mesh.count }, (_, i) => mesh.instanceData.getZ(i))).filter(z => z === 42).length;
+  shake(tree, 3, 42);
+  assert.deepEqual([tree.instanceData.getZ(3), touched(shape => shape === 'shade'), touched(shape => shape !== 'shade')], [42, 1, 1]);
 });

@@ -24,7 +24,7 @@ import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { createTerrace } from './terrace.ts';
-import { free, raise, show, type Planted, type Shapes, type Shown } from './tile.ts';
+import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel } from './tunnel.ts';
 
 /**
@@ -309,9 +309,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, all]) => (data.shape === 'row' ? [] : all.filter(mesh => mesh.visible && mesh.layers.isEnabled(0))))),
         hit = ray.intersectObjects<Planted>(trees, false)[0];
       if (!hit) return false;
-      const { instanceData } = hit.object; // shared by both levels of detail
-      instanceData.setZ(hit.instanceId!, U.clock.value);
-      instanceData.needsUpdate = true;
+      shake(hit.object, hit.instanceId!, U.clock.value);
       return true;
     },
     turn(dx, dy) { if (!freely) orbit.drag(dx, dy); },
