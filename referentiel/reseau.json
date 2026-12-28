@@ -156,7 +156,7 @@
   {"from":"Bayonne","to":"Pau","km":96.5,"state":"todo"},
   {"from":"Pau","to":"Toulouse","km":158.0,"state":"todo"}]},
  {"number":22,"name":"Le Roussillon","legs":[
-  {"from":"Perpignan","to":"Narbonne","km":57.3,"state":"todo"}]},
+  {"from":"Perpignan","to":"Narbonne","km":82.1,"state":"reviewed"}]},
  {"number":23,"name":"Le Var","legs":[
   {"from":"Toulon","to":"Brignoles","km":49.1,"state":"reviewed"},
   {"from":"Brignoles","to":"Valensole","km":75.2,"state":"reviewed"}]},
