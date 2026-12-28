@@ -8,6 +8,17 @@ import { adder } from './birth.ts';
 import { calendarDay, clock, duration, skyOf, type Language } from './format.ts';
 import type { Show } from './replay.ts';
 
+const READ = 'hyperbzz.sheet'; // on this device: when she left on the last stage whose sheet was read
+/** Which sheet this device has read last, by the instant of her departure. A private window forgets it with the page. */
+export function createRead(): { has(wokenAt: number | null): boolean; add(wokenAt: number | null): void } {
+  let last: string | null = null;
+  try { last = localStorage.getItem(READ); } catch { /* it is then offered again at each opening */ }
+  return {
+    has: wokenAt => last === String(wokenAt),
+    add(wokenAt) { last = String(wokenAt); try { localStorage.setItem(READ, last); } catch { /* it lasts as long as the page */ } },
+  };
+}
+
 /** Why a moment was chosen, and what a place is. `length`: of the line, in metres. */
 export function momentWords(texts: Texts, { slot, kind, nature, s, speed, weather }: ChosenMoment, stage: number, length: number): string {
   if (slot === 'place') return t(texts, nature ? `nature.${nature}` : `place.${kind}`);
@@ -15,8 +26,7 @@ export function momentWords(texts: Texts, { slot, kind, nature, s, speed, weathe
   return t(texts, `sheet.${key}`, { speed: Math.round(speed), sky: t(texts, `sky.${skyOf(weather.code)}`) });
 }
 
-/** `note`: one more thing to say, under the title. */
-export function writeSheet(texts: Texts, lang: Language, length: number, body: HTMLElement, sheet: StageSheet, note: string | null, show: Show): void {
+export function writeSheet(texts: Texts, lang: Language, length: number, body: HTMLElement, sheet: StageSheet, show: Show): void {
   const { title: { stage, from, to }, km, hours, wokenAt, average, max, wind, finds, moments } = sheet, add = adder(body);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0'), day = calendarDay(wokenAt, lang);
   const stamp = add('div');
@@ -27,7 +37,6 @@ export function writeSheet(texts: Texts, lang: Language, length: number, body: H
   if (towns.length) add('p', towns.join(' – ')).className = 'towns';
   add('p', day);
   add('p', say('sheet.total', { km: Math.round(km), time: duration(Math.round(hours * HOUR)).replaceAll(' ', '\u00a0') })).className = 'stub';
-  if (note) add('p', note);
 
   const list = adder(add('dl')), along = Math.round(Math.abs(wind));
   for (const [key, value] of [

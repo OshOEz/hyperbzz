@@ -1,8 +1,10 @@
 // For the tests: the few pieces of a page that the sheets and the birth use. It draws nothing.
+import { setMaxListeners } from 'node:events';
+
 class FakeNode extends EventTarget {
   readonly tag: string; children: (FakeNode | string)[] = []; parent: FakeNode | null = null;
-  id = ''; hidden = false; open = false; checked = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; ariaLabel: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
-  onclick: ((event: { target: FakeNode }) => void) | null = null;
+  id = ''; hidden = false; open = false; disabled = false; checked = false; value = ''; className = ''; innerHTML = ''; ariaBusy: string | null = null; ariaPressed: string | null = null; ariaLabel: string | null = null; dataset: Record<string, string> = {}; style: Record<string, string> = {};
+  onclick: ((event: { target: FakeNode; clientX?: number; clientY?: number }) => void) | null = null;
   onclose: (() => void) | null = null;
   onchange: (() => void) | null = null;
   onsubmit: ((event: { preventDefault(): void }) => void) | null = null;
@@ -13,14 +15,15 @@ class FakeNode extends EventTarget {
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren() { this.children = []; }
   before(node: FakeNode) { const { parent } = this; node.parent = parent; parent!.children.splice(parent!.children.indexOf(this), 0, node); }
-  getBoundingClientRect() { return { width: 390, height: 600 }; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 390, height: 600 }; }
+  scrollIntoView() { page.shown = this; }
   /** `innerHTML` is not read: two nodes stand for what a drawing holds. */
   querySelectorAll() { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }
-  click() { this.onclick?.({ target: this }); }
+  click(at: { clientX?: number; clientY?: number } = {}) { if (!this.disabled) this.onclick?.({ target: this, ...at }); }
   submit() { this.onsubmit?.({ preventDefault() {} }); }
   querySelector(tag: string) { return this.all(tag)[0] ?? null; }
   /** Every node below that has this tag. */
@@ -30,11 +33,12 @@ export type { FakeNode };
 const page = Object.assign(new EventTarget(), { createElement: (tag: string) => new FakeNode(tag), createElementNS: (_: string, tag: string) => new FakeNode(tag), body: new FakeNode('body'),
   /** Knows `dialog[open]`, `#id` and `#id:not([hidden])`, separated by commas: the first one in the page. */
   querySelector: (selectors: string): FakeNode | null => selectors === 'dialog[open]' ? page.body.all('dialog').find(({ open }) => open) ?? null : page.body.all('button').find(({ id, hidden }) => selectors.split(', ').some(one => one === `#${id}` || (one === `#${id}:not([hidden])` && !hidden))) ?? null,
-  activeElement: null as FakeNode | null, hidden: false });
+  activeElement: null as FakeNode | null, /** The last one brought into view. */ shown: null as FakeNode | null, hidden: false });
+setMaxListeners(0, page); // it stays from one test to the next
 /** Puts the page in place, empty, with an empty `localStorage` that counts its writes. */
 export function fakePage() {
   const kept = new Map<string, string>(), storage = { writes: 0, getItem: (key: string) => kept.get(key) ?? null, setItem(key: string, value: string) { storage.writes++; kept.set(key, value); } };
-  page.body = new FakeNode('body'); page.activeElement = null;
+  page.body = new FakeNode('body'); page.activeElement = page.shown = null;
   Object.assign(globalThis, { addEventListener: page.addEventListener.bind(page) }); // the window hears what the page hears
   Object.defineProperty(globalThis, 'document', { value: page, configurable: true });
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });

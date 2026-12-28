@@ -9,7 +9,7 @@ import type { ChosenMoment, Slot } from '../../../commun/moments.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { fakePage } from './dom.fake.ts';
-import { momentWords, writeSheet } from './sheet.ts';
+import { createRead, momentWords, writeSheet } from './sheet.ts';
 
 const T = Date.parse('2026-06-21T04:04Z');
 const moment = (slot: Slot, facts: Partial<ChosenMoment> = {}): ChosenMoment => ({ slot, t: T, s: 100_000, speed: 25, weather: { ...CALM, temperature: 21.4, code: 80 }, place: 'Montélimar', kind: null, nature: null, note: 5, ...facts });
@@ -40,9 +40,9 @@ test('every slot, every kind and every nature the line has are said in both lang
   }
 });
 
-function written(texts: Texts, changes: Partial<StageSheet> = {}, note: string | null = null) {
+function written(texts: Texts, changes: Partial<StageSheet> = {}) {
   const { page } = fakePage(), shown: unknown[][] = [];
-  writeSheet(texts, texts === fr ? 'fr' : 'en', 300_000, page.body as never, { ...sheet, ...changes }, note, (...what) => { shown.push(what); });
+  writeSheet(texts, texts === fr ? 'fr' : 'en', 300_000, page.body as never, { ...sheet, ...changes }, (...what) => { shown.push(what); });
   return { page, shown, text: page.body.textContent.replaceAll('\u00a0', ' ') };
 }
 test('the sheet writes the title, the numbers and the moments', () => {
@@ -73,4 +73,18 @@ test('a touch on a moment gives its sample to the replay: the landing at rest, t
   assert.deepEqual(shown.map(([sample, landed]) => [(sample as ChosenMoment).t, landed]), [[T, false], [T + 5 * HOUR, false], [T + 9.2 * HOUR, true]]);
   assert.equal(String(shown[1][2]).replaceAll('\u00a0', ' '), '21 juin, 11 h 04. Rare ces jours-ci : averses. Montélimar');
 });
-test('at night the sheet also says when to come back', () => assert.ok(written(fr, {}, 'Elle dort.').text.includes('Elle dort.')));
+test('the sheet that this device has read is the one of her last departure, and it is known again after a reload', () => {
+  fakePage();
+  const read = createRead();
+  assert.equal(read.has(T), false);
+  read.add(T);
+  assert.deepEqual([read.has(T), read.has(T + HOUR), createRead().has(T), localStorage.getItem('hyperbzz.sheet')], [true, false, true, String(T)]);
+});
+test('a storage that is refused breaks nothing: what was read is known as long as the page', () => {
+  fakePage();
+  const refuse = () => { throw new DOMException('refused', 'SecurityError'); };
+  Object.defineProperty(globalThis, 'localStorage', { value: { getItem: refuse, setItem: refuse }, configurable: true });
+  const read = createRead();
+  read.add(T);
+  assert.deepEqual([read.has(T), createRead().has(T)], [true, false]);
+});

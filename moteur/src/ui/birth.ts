@@ -24,21 +24,20 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 }
 
 type Step = 'new' | 'number' | 'kept' | 'secret';
-/** `sunrise`: the hour she can be woken at, null by day, and as long as no state has come. */
-export function createBirth(texts: Texts, net: Net, sunrise: () => string | null): { panel: HTMLElement; update(): boolean } {
+export function createBirth(texts: Texts, net: Net): { panel: HTMLElement; update(): boolean } {
   const panel = document.createElement('section'), add = adder(panel), say = (key: string) => t(texts, `birth.${key}`);
   panel.className = 'sheet panel birth'; panel.hidden = true;
-  let step: Step | null = null, pseudo = '', busy = false, known = knew(), asleep: HTMLElement | null = null;
+  let step: Step | null = null, pseudo = '', busy = false, known = knew();
 
   /** Starts a step: a clean sheet, and its title, which a screen reader reads. */
   const begin = (next: Step) => {
     const moved = step !== null;
-    step = next; asleep = null; panel.replaceChildren(); panel.hidden = false;
+    step = next; panel.replaceChildren(); panel.hidden = false;
     const title = add('h2', say(`${next}.title`));
     title.tabIndex = -1;
     if (moved) title.focus();
   };
-  const close = () => { step = null; asleep = null; panel.hidden = true; panel.replaceChildren(); }; // the number does not stay in the page
+  const close = () => { step = null; panel.hidden = true; panel.replaceChildren(); }; // the number does not stay in the page
   /** Sends once: until the answer, other touches do nothing. `send` gives the code of what went wrong, null when all is well. */
   async function start(button: HTMLElement, error: HTMLElement, send: () => Promise<string | null>): Promise<void> {
     if (busy) return;
@@ -84,7 +83,6 @@ export function createBirth(texts: Texts, net: Net, sunrise: () => string | null
   function giveNumber(secret: string): void {
     begin('secret');
     writeNumber(texts, panel, secret);
-    asleep = add('p'); asleep.setAttribute('role', 'status'); // the first state fills it in
     const done = add('button', say('secret.done'));
     done.className = 'go'; done.onclick = close;
   }
@@ -96,8 +94,6 @@ export function createBirth(texts: Texts, net: Net, sunrise: () => string | null
       if (net.hive === 'none' && step === null) { if (known) askNumber(); else askPseudo(); }
       if (net.hive === 'open' && !known) { known = true; remember(); }
       if ((net.state || net.outdated !== null) && step !== null && step !== 'secret') close();
-      const time = asleep && sunrise();
-      if (time && !asleep!.textContent) asleep!.textContent = t(texts, 'moment.asleep', { time });
       return step !== null;
     },
   };

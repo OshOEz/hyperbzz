@@ -2,37 +2,28 @@
 import type { Rest } from '../bee/bee.ts';
 import type { State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
-import { pointAt, type Line } from '../../../commun/line.ts';
-import { DAY, HOUR, sunTimes } from '../../../commun/sun.ts';
+import { HOUR } from '../../../commun/sun.ts';
 
-export type MomentAction = 'wake' | 'sheet' | 'glimmer' | 'vision' | 'out' | 'sister' | 'sleep';
+export type MomentAction = 'depart' | 'sheet' | 'glimmer' | 'vision' | 'out' | 'sister';
 
-/** She sleeps at night, and through the rest of a day that took all her energy. */
-const asleep = ({ now, sunrise, sunset, flight }: State): boolean => now < sunrise || now > sunset || (flight.landing === 'energy' && flight.wokenAt! >= sunrise);
-
-/** `sheet`: there is a stage sheet to read. `glimmer`: something shines beside the way. */
-export function momentAction(state: State, { sheet = false, glimmer = false } = {}): MomentAction {
-  const { plateau, flight: { phase } } = state;
+/** `sheet`: there is a stage sheet that this device has not read. `glimmer`: something shines beside the way. */
+export function momentAction({ plateau, flight: { phase } }: State, { sheet = false, glimmer = false } = {}): MomentAction {
   if (phase === 'arrived') return plateau && plateau.outAt !== null ? 'sister' : 'out'; // the first way out is the hive's
   if (phase === 'flying') return glimmer ? 'glimmer' : 'vision';
-  return !asleep(state) ? 'wake' : sheet ? 'sheet' : 'sleep';
-}
-
-/** When a sleeping bee can be woken. */
-export function nextSunrise(line: Line, { now, sunrise, flight }: State): number {
-  if (now < sunrise) return sunrise;
-  const { lon, lat } = pointAt(line, flight.s);
-  return sunTimes(lon, lat, now + DAY).sunrise;
+  return sheet ? 'sheet' : 'depart';
 }
 
 /** One for each hour of waiting, five at most. */
 export const emptyCups = (since: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - since) / HOUR)));
 
+/** She sleeps from the sunset to the sunrise. */
+export const restBy = ({ now, sunrise, sunset }: Pick<State, 'now' | 'sunrise' | 'sunset'>): Rest => (now < sunrise || now > sunset ? 'sleep' : 'coffee');
+
 /** How she rests, undefined in flight. */
 export function restOf(state: State): Rest | undefined {
   const { phase } = state.flight;
   if (phase !== 'resting') return phase === 'arrived' ? 'arrived' : undefined;
-  return asleep(state) ? 'sleep' : 'coffee';
+  return restBy(state);
 }
 
 /** The phase that a picture shows, from how she rests in it: `restOf` read backwards, for an instant drawn again. */

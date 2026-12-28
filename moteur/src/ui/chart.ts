@@ -1,4 +1,6 @@
 // The geometry of the map of her journey: what it shows, from where, and where the names go. Pure, and the same for any line.
+import type { Stop } from '../../../commun/api.ts';
+import { GAUGE, PER_KM } from '../../../commun/dosage.ts';
 import { gridConvergence, pointAt, type Line, type Place } from '../../../commun/line.ts';
 
 type Point = { x: number; y: number };
@@ -8,12 +10,13 @@ export type Town = Point & { name: string; s: number; at: number; population: nu
 export type Chart = { points: (Point & { s: number })[]; towns: Town[]; landmarks: Town[] };
 /** What a map shows: the point of the ground at (cx, cy) in its picture, the direction of its top, in degrees from the north of the grid, and the metres in a pixel. */
 export type Frame = Point & { up: number; scale: number; cx: number; cy: number; width: number; height: number };
-export type Mode = 'near' | 'follow' | 'whole';
+export type Mode = 'near' | 'follow' | 'whole' | 'reach';
 
 const THIN = 5; // points of the line, 100 m apart
 const APART = 10_000; // metres (choix de l'agent): a landmark has no bigger commune this near it along the line
 const AROUND = 36_000, AHEAD = 25_000; // metres (choix de l'agent): the side of the small map, and what the big one shows ahead of her
-const MARGIN = 30; // pixels, around the whole line
+const MARGIN = 30; // pixels, around the whole line, or what she can reach
+const TOUCH = 28; // pixels (choix de l'agent): how far from a halt a finger still finds it
 
 export function prepare(line: Line, places: Place[]): Chart {
   const communes = places.filter(p => p.kind === 'commune').sort((a, b) => a.at - b.at), first = communes[0], last = communes.at(-1);
@@ -36,12 +39,13 @@ export function nextTown({ landmarks }: Chart, s: number): { name: string; metre
 /** Her heading on the map: the one of the line where she is, so it holds while she rests. */
 export const gridHeading = (line: Line, s: number): number => { const { x, y, heading } = pointAt(line, s); return heading - gridConvergence(x, y); };
 
-/** `near`: around her, north up. `follow`: she points up, in the lower third. `whole`: the whole line, north up. */
+/** `near`: around her, north up. `follow`: she points up, in the lower third. `whole`: the whole line, north up. `reach`: from her to one full gauge ahead, north up. */
 export function frameOf(mode: Mode, line: Line, { points }: Chart, s: number, width: number, height: number): Frame {
   const { x, y } = pointAt(line, s), size = { width, height, cx: width / 2 };
   if (mode === 'near') return { ...size, x, y, up: 0, scale: AROUND / width, cy: height / 2 };
   if (mode === 'follow') { const cy = height * 2 / 3; return { ...size, x, y, up: gridHeading(line, s), scale: AHEAD / cy, cy }; }
-  const [xs, ys] = [points.map(p => p.x), points.map(p => p.y)], [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const end = Math.min(line.length, s + GAUGE / PER_KM * 1000), shown = mode === 'whole' ? points : [pointAt(line, s), ...points.filter(p => p.s > s && p.s < end), pointAt(line, end)];
+  const [xs, ys] = [shown.map(p => p.x), shown.map(p => p.y)], [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   return { ...size, x: (west + east) / 2, y: (south + north) / 2, up: 0, cy: height / 2, scale: Math.max((east - west) / Math.max(1, width - 2 * MARGIN), (north - south) / Math.max(1, height - 2 * MARGIN)) };
 }
 
@@ -51,6 +55,13 @@ export function matrixOf({ x, y, up, scale, cx, cy }: Frame): number[] {
   return [c, -s, -s, -c, cx - x * c + y * s, cy + x * s + y * c];
 }
 export const toPicture = ([a, b, c, d, e, f]: number[], { x, y }: Point): Point => ({ x: a * x + c * y + e, y: b * x + d * y + f });
+
+/** The halt that a touch at `at` finds: the nearest one in the picture, null when all are too far from it. */
+export function stopNear(stops: Stop[], frame: Frame, line: Line, at: Point): string | null {
+  const matrix = matrixOf(frame), away = (p: Point) => Math.hypot(p.x - at.x, p.y - at.y);
+  const drawn = stops.map(({ id, s }) => ({ id, ...toPicture(matrix, pointAt(line, s)) })).filter(p => p.x >= 0 && p.y >= 0 && p.x <= frame.width && p.y <= frame.height && away(p) <= TOUCH);
+  return drawn.sort((a, b) => away(a) - away(b))[0]?.id ?? null;
+}
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 /** A name: its town at (x, y), and the middle of its text, at `side` of it. */
