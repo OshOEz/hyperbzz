@@ -30,7 +30,7 @@ Regarde la photo entière, puis écris dans la fiche, section « L'organisation 
 5. Un bâtiment rond, ou un repère qui n'a pas de nom : `points`, avec le point du modèle lu sur la grille des profondeurs. Pour un cylindre : sa pointe, le milieu de son pied, et ce qui dépasse
    (plateforme, porte), qui donne l'angle. Les noms `foot-*` suivent ce qui sort le plus du mur : si le modèle a des contreforts, prends l'angle du mur en `points`.
 6. Une maison de la photo sans modèle à elle prend le modèle le plus ressemblant : une ligne par maison, avec un nom à elle. Rien ne ressemble : contour au sol et hauteur dans `ground`, avec un nom nouveau.
-7. `horizon` : la hauteur où finirait une plaine ou la mer, pas la crête des montagnes. Avec des collines, prends le milieu entre leur pied et leur crête : il ne fait que guider le calcul. Un vrai horizon de plaine ou de mer, bien net : ajoute `horizon_sure: true`, et le calcul s'y tient.
+7. `horizon` : la hauteur où finirait une plaine ou la mer, pas la crête des montagnes. Avec des collines, prends le milieu entre leur pied et leur crête : il ne fait que guider le calcul. Village en étages : lis-le plutôt sur les gouttières et les murs qui paraissent à plat, c'est la hauteur de l'œil. Un vrai horizon de plaine ou de mer, bien net : ajoute `horizon_sure: true`, et le calcul s'y tient.
 8. Un village plat se calcule sur un sol plat. Un village en étages ou en pente : donne `up` à chaque bâtiment et à chaque élément, et décris chaque niveau (contour, hauteur, falaise, eau) dans une
    section « Le relief » : le terrain du jeu sera modelé d'après elle. L'erreur en pixels ne juge pas les hauteurs. Compte les marches (0,15 à 0,25 m), les étages, les murs de soutènement, puis vérifie :
    portes de 1,6 à 1,9 m, volées de 25 à 40°, aucun bâtiment en surplomb. Tu peux alors dépasser trois calculs. Le cercle de 17 m et `shrink` n'ont pas de sens pour ces villages.
@@ -60,7 +60,7 @@ Dans `ground`, une entrée par élément de la fiche qui touche le sol : `note` 
 - **Contours** (cour, champ, massif) et **tracés** (muret, barrière, chemin, ornières) : `line`, un point à chaque changement de direction. Un chemin se relève en son milieu, avec `wide` pour sa largeur.
 - **Objets et arbres** : `spots`, `[x, pied, sommet]`, un par exemplaire visible. Le pied est là où il touche le sol, pas le bas du feuillage.
 - **Champs** : `rows`, deux points le long d'un même rang. Sert aussi à dire comment un banc ou une charrette est tourné.
-- **Hauteur** d'un muret ou d'une barrière : `tall`, `[x, pied, sommet]`.
+- **Hauteur** d'un muret ou d'une barrière : `tall`, `[x, pied, sommet]`. Le dessus d'un mur qui monte ou une volée de marches : un tracé dont chaque point porte sa hauteur, `[x, y, up]`.
 - `sure: "guessed"` pour tout ce qui prolonge ou complète ce que la photo montre.
 
 `perPixel` dit combien de mètres vaut un pixel à cet endroit. Au-delà de 1, l'élément est un décor lointain : donne son ordre et sa direction dans la fiche, pas ses mètres. De même au-delà de 45 m, que l'outil signale.

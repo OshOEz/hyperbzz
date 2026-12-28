@@ -10,6 +10,7 @@
 //   "colours": [{ "name": "mur de l'auberge", "zone": [[x, y], …] }] }
 // `horizon_sure`: true where the picture shows a true horizon, of a plain or of the sea: the fit then holds to it.
 // `shrink`: makes the whole plan smaller, heights and camera included; the picture stays the same. `middle`: the pixel of the ground that becomes [0, 0].
+// A point of a `line` may carry its own height, [x, y, up]: the top of a wall that climbs, a flight of steps.
 // `up`: metres from the ground of the village to that of this building, or of this thing on the ground, before `shrink`, where the picture shows a slope. `fov`: degrees, for a picture taken from far away through a long lens; without it, that of the game.
 // Marks are used by the fit, checks only measure it. A mark is `foot|roof|top`-`front|back`-`left|right`, left and right as one looks at the front of the building. `foot`: its walls at the ground. `roof`: the low corners of its roof, absent where it has none. `top`: the ends of its ridge.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -169,9 +170,9 @@ async function main(file, folder) {
   const metresFrom = (up) => (px) => { const at = groundAt(camera, px, up); if (!at) throw new Error(`pixel [${px}] : rien à cette hauteur (${round(up)} m) ne peut y être vu, l'œil est à ${round(camera.up)} m`); return at.map((v) => round(v)); };
   const ground = (survey.ground ?? []).map((item) => {
     const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind, ...(up && { up: round(up) }) }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
-    if (tall) out.size = round(tallAt(camera, tall, up)); else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0], up)[j] - groundAt(camera, wide[1], up)[j]))); else if (size !== undefined) out.size = size;
+    if (tall) { metres(tall); out.size = round(tallAt(camera, tall, up)); } else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0], up)[j] - groundAt(camera, wide[1], up)[j]))); else if (size !== undefined) out.size = size;
     if (rows) { const [a, b] = rows.map((px) => groundAt(camera, px, up)); out.rows = (Math.round(Math.atan2(a[0] - b[0], b[1] - a[1]) / RAD) + 180) % 180; }
-    if (line) out.line = line.map(metres);
+    if (line) out.line = line.map(([x, y, level]) => (level === undefined ? metres([x, y]) : [...metresFrom(level * k)([x, y]), round(level * k)]));
     if (spots) out.spots = spots.map(([x, foot, top]) => [...metres([x, foot]), top === undefined ? size ?? 1 : round(tallAt(camera, [x, foot, top], up))]);
     // What one pixel is worth in depth, where it is worth the most: how far the plan may be off.
     const doubt = Math.max(...all.map(([x, y]) => { const [a, b] = [groundAt(camera, [x, y], up), groundAt(camera, [x, y - 1], up)]; return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity; }));
