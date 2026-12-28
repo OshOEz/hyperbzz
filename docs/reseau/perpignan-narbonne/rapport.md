@@ -115,20 +115,20 @@ Cinq villages d'abeilles et l'arrivée à Narbonne, dans `villages.json` ; leurs
 - **Répartition** : trois villages en bas (60 %), un entre deux (20 %), un en l'air (20 %) ; cinq sortes différentes, chacune une fois. La règle pour quatre à
   sept villages est tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 44 %, 42 % et 14 %.
   Pour Torreilles et Port-la-Nouvelle, l'outil échange `stilts` et `barge` selon les routes déjà dans `dev` : sa proposition est celle du dernier `dev` repris.
-- **Écarts** : 15 030, 15 010 et 15 020 m, puis 16,6 et 20,4 km. Les trois premiers touchent presque la limite basse de 15 km : aucune de ces gares ne peut
-  bouger de plus de 30 m sans déplacer une voisine.
+- **Écarts** : 15 030, 15 010 et 15 020 m, puis 16,6 et 20,4 km. Les trois premiers touchent presque la limite basse de 15 km : les gares
+  de Claira et de Salses ne peuvent bouger de plus de 30 m sans déplacer une voisine ; celle de Leucate a 1 640 m de jeu vers l'avant.
 - **À la première gare**, ni le virage (0°) ni la zone de vol (1 067 m) n'a donné de note.
 - **Ce qui n'a pas tenu** : pas de gare devant le fort de Salses (km 27,9). Il aurait fallu un village entre les km 3 et 13 ou aucun avant lui, et
   les deux écarts sortent de la limite de 15 à 25 km. Le village est au km 30, au pont dels Molins ; le fort est 2,1 km derrière. Pas de gare non plus sur l'étang de
   Leucate : autour du km 36,8, l'abeille vole à 5,5 m de l'eau, l'outil n'y trouve la place d'aucune sorte.
 - **Une gare déplacée de 10 m** : à 15 020 m, un coin de l'auberge de Torreilles entrait de 5 m dans une cime isolée au-dessus de l'Agly. `--controle` ne le voyait pas ; le
   test de `check.mjs`, qui regarde tous les 25 cm, l'a refusé. À 15 030 m, tous les planchers sont libres.
-- **Les cinq vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Salses, la passerelle fait 19 m, la plus longue de la route, et une route passe à
-  une vingtaine de mètres des maisons. À Perpignan, les maisons sont sur la place même. À Leucate, le village n'a que trois maisons.
+- **Les cinq vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Salses, la passerelle fait 19 m, la plus longue de la route, et la D900, à deux chaussées, passe à
+  12,5 m du milieu de la maison la plus proche. À Perpignan, les maisons sont sur la place même. À Leucate, le village n'a que trois maisons.
 - **Pour les routes voisines** : le premier village de `narbonne-montpellier` ne doit pas être une barge (`barge`), puisque celui de Port-la-Nouvelle en est une. Il n'est
   pas encore posé. Aucune route du réseau n'arrive à Perpignan.
-- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du phare, du fort ou du Castillet. La commune citée est celle dont l'IGN donne un point à
-  moins de 3 km le long de la ligne ; que la gare soit dans ses limites exactes n'a pas été contrôlé. Le sens de « Molins » et la plaine de la Salanque viennent des
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du phare, du fort ou du Castillet. La relecture a contrôlé les
+  communes : la gare du km 15 est à Claira, et non à Torreilles, ce qui est corrigé. Le sens de « Molins » et la plaine de la Salanque viennent des
   connaissances générales de l'agent. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Sorte neuve proposée** : aucune.
 

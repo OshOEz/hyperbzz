@@ -1,6 +1,6 @@
 [
   { "id": "perpignan", "s": 0, "name": "Castillet-de-Miel", "place": "Perpignan", "kind": "clearing" },
-  { "id": "torreilles", "s": 15030, "name": "Salanque-au-Nectar", "place": "Torreilles", "kind": "stilts" },
+  { "id": "torreilles", "s": 15030, "name": "Salanque-au-Nectar", "place": "Claira", "kind": "stilts" },
   { "id": "salses", "s": 30040, "name": "Moulin-à-Pollen", "place": "Salses-le-Château", "kind": "ledge" },
   { "id": "leucate", "s": 45060, "name": "Cap-des-Essaims", "place": "Leucate", "kind": "air" },
   { "id": "port-la-nouvelle", "s": 61700, "name": "Passerelle-de-Propolis", "place": "Port-la-Nouvelle", "kind": "barge" },
