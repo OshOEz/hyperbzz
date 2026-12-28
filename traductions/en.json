@@ -403,6 +403,7 @@
   "arrival.out": "Outside, {degrees} °C, {sky}, {speed} km/h of wind. She can go out.",
   "arrival.unknown": "Outside, the weather is unknown for now. She can go out.",
   "arrival.title": "At the Terminus since {time}",
+  "arrival.titleDay": "At the Terminus since {day}, {time}",
   "arrival.day": "{km} km, in {days} day",
   "arrival.days": "{km} km, in {days} days",
   "logbook.title": "Logbook",

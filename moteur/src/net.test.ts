@@ -38,7 +38,7 @@ test('one read at a time, then one every minute, dated by the clock of the phone
   const { net, asked, tick, last } = setup();
   assert.equal(net.refresh(), net.refresh());
   assert.deepEqual([asked.length, asked[0].route, net.hive], [1, 'GET player', 'unknown']);
-  await last().answer(ok(player(bee(1))));
+  await last().answer(ok(player({ ...bee(1), canLeave: true })));
   assert.deepEqual([asked.length, last().route, net.sister, net.state], [2, 'GET bees/1', 1, null]);
   await tick(300); await last().answer(ok(resting));
   assert.deepEqual([net.state, net.receivedAt, net.hive, net.offline], [resting, PHONE + 300, 'open', false]);
@@ -343,10 +343,10 @@ test('the player is read again when something has happened to one of her bees, a
   assert.equal(reads(), 1);
   await tick(MINUTE); await last().answer(ok({ ...flying, now: NOW + 5 * MINUTE })); // the other one has landed
   assert.deepEqual([reads(), last().route], [2, 'GET player']);
-  await last().answer(ok(player(bee(1, 'flying'), bee(2))));
+  await last().answer(ok(player(bee(1, 'flying'), { ...bee(2), canLeave: true })));
   await tick(MINUTE); await last().answer(ok({ ...resting, talk: 'waits' })); // this one too, and someone is there
   assert.deepEqual([reads(), net.state!.talk], [3, 'waits']);
-  await last().answer(ok(player({ ...bee(1), talk: true }, bee(2))));
+  await last().answer(ok(player({ ...bee(1), talk: true, canLeave: true }, { ...bee(2), canLeave: true })));
   await tick(MINUTE); await last().answer(ok({ ...resting, talk: 'waits' }));
   assert.equal(reads(), 3);
 });
@@ -382,4 +382,17 @@ test('the player is read again when asked for; without a network the last one st
   assert.deepEqual([await read, net.player!.items, net.state], [null, ['acc-botte'], flying]);
   const lost = net.readPlayer(); await last().answer(null);
   assert.deepEqual([await lost, net.player!.items], ['offline', ['acc-botte']]);
+});
+test('« peut partir » comes with time alone: the player is read with the state while a bee rests without it', async () => {
+  const { asked, tick, last, opens } = setup();
+  await opens(resting);
+  await tick(MINUTE); assert.deepEqual(asked.slice(2).map(({ route }) => route), ['GET player', 'GET bees/1']);
+  await asked[2].answer(ok(player({ ...bee(1), canLeave: true }))); await last().answer(ok(resting));
+  await tick(MINUTE); assert.deepEqual(asked.slice(4).map(({ route }) => route), ['GET bees/1']); // nothing more to wait for
+});
+test('a hive that has opened is open, even when the read that follows is lost', async () => {
+  const { net, last } = setup(), open = net.open('1234 5678 9012 3456', true);
+  await last().answer({ status: 204, body: null });
+  assert.equal(last().route, 'GET player'); await last().answer(null);
+  assert.deepEqual([await open, net.hive, net.offline], [null, 'open', true]);
 });

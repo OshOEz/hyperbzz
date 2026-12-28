@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import type { Brief, Player, Scene } from '../../../commun/api.ts';
+import type { Brief, Player, Scene, State } from '../../../commun/api.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
-import { createPortraits, inStrip, nameOf, otherWaiting, whereOf } from './portraits.ts';
+import { createPass, createPortraits, inStrip, nameOf, otherWaiting, whereOf } from './portraits.ts';
 
 const bee = (sister: number, facts: Partial<Brief> = {}): Brief => ({ sister, town: 'marseille', nth: 1, phase: 'flying', km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false, canLeave: false, ...facts });
 const player = (bees: Brief[], seats: number, scenes: Scene[] = []): Player => ({ now: 0, pace: 1, pseudo: 'Miellette', level: seats, km: 0, nextAt: 100, hours: 0, villages: 0, seats, bees, cards: [], items: [], scenes, badges: [], canMove: false });
@@ -29,4 +29,20 @@ test('one button for each bee, which says why she waits, and the seats left; a t
   flo.focus(); flo.click();
   show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', canLeave: true })], 3), 2);
   assert.deepEqual([passed, buttons()[1], page.activeElement === flo, node.all('button')[1] === flo], [[2], ['Flo, peut partir', 'waits', 'true'], true, true]);
+});
+test('without network a portrait changes nothing; when it goes during the change, the picture stays and she can go back', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const { page } = fakePage(), wrong: string[] = [], net = { state: {} as State | null, sister: 1, offline: true, hive: 'open' as const, watch(sister: number) { net.sister = sister; net.state = null; } };
+  const passing = createPass(net, code => { wrong.push(code); }), dark = () => 'pass' in page.body.dataset;
+  passing.pass(2); mock.timers.tick(200);
+  assert.deepEqual([wrong, net.sister, passing.step, dark()], [['offline'], 1, null, false]);
+  net.offline = false; passing.pass(2); passing.pass(3); mock.timers.tick(200); passing.drawn();
+  assert.deepEqual([net.sister, passing.step, dark()], [2, 'asked', true]);
+  net.offline = true; passing.drawn();
+  assert.deepEqual([passing.step, dark()], ['asked', false]); // no state yet: the page keeps the last picture, in the light
+  passing.pass(1); mock.timers.tick(200); passing.drawn();
+  assert.deepEqual([wrong.length, net.sister, passing.step, dark()], [1, 1, 'asked', false]);
+  net.offline = false; net.state = {} as State; passing.drawn();
+  assert.equal(passing.step, null);
+  mock.timers.reset();
 });

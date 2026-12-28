@@ -21,8 +21,8 @@ test('the bee and her stage choose the words: the same ones each time, and all o
 
 function opened(gift: Gift | null | string, chatter = 1) {
   const { page } = fakePage(), state = { sister: 1, halt: { name: 'Gradins-Dorés' }, flight: { stage: 1, phase: 'resting' } } as State, player = { level: 1, badges: [{ id: 'chatter', value: chatter, rank: 0, next: 10 }] } as unknown as Player;
-  const { open } = createTalk(fr, 'fr', { state, player, talk: async () => (typeof gift === 'string' ? gift : { gift }) }), [sheet] = page.body.all('dialog');
-  return { sheet, open: async () => { open(); await new Promise(done => setImmediate(done)); }, answers: () => sheet.children[0] as never as typeof sheet };
+  const talk = createTalk(fr, 'fr', { state, player, talk: async () => (typeof gift === 'string' ? gift : { gift }) }), { open } = talk, [sheet] = page.body.all('dialog');
+  return { talk, sheet, open: async () => { open(); await new Promise(done => setImmediate(done)); }, answers: () => sheet.children[0] as never as typeof sheet };
 }
 test('both answers lead to the card, with her name and her town', async () => {
   for (const nth of [0, 1]) {
@@ -42,4 +42,13 @@ test('without a card there is one answer, which leaves; the explanation comes on
   assert.equal(sheet.open, false);
   const alone = opened('nobody'); await alone.open();
   assert.match(alone.sheet.textContent, /personne à qui parler/);
+});
+test('an answer that was lost, or that came to a closed sheet, is still owed, until its words are shown', async () => {
+  const lost = opened('offline'); assert.equal(lost.talk.owed, false);
+  await lost.open(); assert.equal(lost.talk.owed, true);
+  const { talk, sheet, open } = opened({ card: 'marseille' }), waiting = open();
+  sheet.close(); await waiting;
+  assert.deepEqual([sheet.open, talk.owed], [false, true]);
+  await open(); assert.deepEqual([sheet.textContent.includes('Mélissa'), talk.owed], [true, false]);
+  const nobody = opened('nobody'); await nobody.open(); assert.equal(nobody.talk.owed, false); // nothing more will come
 });

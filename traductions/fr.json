@@ -403,6 +403,7 @@
   "arrival.out": "Dehors, {degrees} °C, {sky}, {speed} km/h de vent. Elle peut sortir.",
   "arrival.unknown": "Dehors, le temps est inconnu pour l’instant. Elle peut sortir.",
   "arrival.title": "Au Terminus depuis {time}",
+  "arrival.titleDay": "Au Terminus depuis le {day} à {time}",
   "arrival.day": "{km} km, en {days} jour",
   "arrival.days": "{km} km, en {days} jours",
   "logbook.title": "Carnet de bord",

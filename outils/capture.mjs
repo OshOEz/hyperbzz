@@ -171,7 +171,7 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (options.parcours !== 'collection') await page.addInitScript(() => { setInterval(() => { // the scenes and the talks are passed too
     const moment = document.querySelector('#moment button');
     if (!document.querySelector('dialog[open]') && /^(Parler|Talk)$/.test(moment?.textContent)) moment.click();
-    document.querySelector('dialog.scene[open] > button, dialog.talk[open] > button')?.click();
+    document.querySelector('dialog.scene[open] > button, dialog.talk[open]:has(h2) > button')?.click();
   }, 50); });
   if (options.webgpu) await page.addInitScript(watchWebGPU);
   if (held) await page.addInitScript(() => { globalThis.paused = true; });

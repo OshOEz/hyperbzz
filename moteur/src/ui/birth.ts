@@ -30,22 +30,23 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 }
 
 type Step = 'new' | 'number' | 'kept' | 'card' | 'passport';
-/** `towns`: all those of the collection. `outline`: of France, asked for with a position. */
-export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null> } {
+/** `towns`: all those of the collection. `outline`: of France, asked for with a position. `fail`: says over the game why a link did not open. */
+export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>, fail: (code: string | null) => void = () => {}): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null> } {
   const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline);
   panel.className = 'sheet panel birth'; panel.hidden = true;
-  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}; // `leave`: closes the camera
+  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null; // `leave`: closes the camera. `waiting`: the key of a link opened without network
 
   /** Starts a step: a clean sheet, and its title, which a screen reader reads. */
   const begin = (next: Step) => {
     const moved = step !== null || next === 'kept'; // that one can come over the game
     leave(); leave = () => {};
+    for (let sheet; (sheet = document.querySelector<HTMLDialogElement>('dialog[open]'));) sheet.close(); // it would cover the panel
     step = next; panel.replaceChildren(); panel.hidden = false;
     const title = add('h2', say(`${next}.title`));
     title.tabIndex = -1;
     if (moved) title.focus();
   };
-  const close = () => { leave(); leave = () => {}; step = null; panel.hidden = true; panel.replaceChildren(); }; // the number does not stay in the page
+  const close = () => { leave(); leave = () => {}; step = null; waiting = null; panel.hidden = true; panel.replaceChildren(); }; // the number does not stay in the page
   /** Sends once: until the answer, other touches do nothing. `send` gives the code of what went wrong, null when all is well. */
   async function start(button: HTMLElement, error: HTMLElement, send: () => Promise<string | null>): Promise<void> {
     if (busy) return;
@@ -81,7 +82,14 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
     if (code) error.textContent = wrong(texts, code);
     link(say('number.other'), askPseudo);
   }
-  const reopen = async (key: string) => over(await net.open(key), 'kept.other', () => net.open(key, true));
+  const reopen = async (key: string) => { waiting = null; return over(await net.open(key), 'kept.other', () => net.open(key, true)); };
+  async function openKey(key: string): Promise<string | null> {
+    const code = await reopen(key);
+    if (!code || net.hive === 'open') return code;
+    askNumber(key, code);
+    if (code === 'offline') waiting = key;
+    return null;
+  }
 
   async function bear(replace: boolean): Promise<string | null> {
     const { town } = place, born = await net.create(pseudo, town, replace);
@@ -128,15 +136,10 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
     update() {
       if (net.hive === 'none' && step === null) { if (known) askNumber(); else askPseudo(); }
       if (net.hive === 'open' && !known) { known = true; remember(); }
-      if ((net.state || net.outdated !== null) && (step === 'new' || step === 'number')) close();
+      if ((net.state || net.outdated !== null) && (step === 'new' || step === 'number')) { const key = waiting; close(); if (key) openKey(key).then(fail); } // the network is back, and this phone had a hive: the link asks as any other
       return step !== null;
     },
     /** The key of a link. Gives back the code of what went wrong when the page goes on with the hive it had; without one, the number is asked for again. */
-    async open(key) {
-      const code = await reopen(key);
-      if (!code || net.hive === 'open') return code;
-      askNumber(key, code);
-      return null;
-    },
+    open: openKey,
   };
 }

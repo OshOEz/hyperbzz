@@ -94,10 +94,11 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     meet(answer.body as Player, order);
     return null;
   }
+  /** `canLeave` comes with time alone: no event tells it, so the player is read with the state while a bee rests without it. */
   function plan(): void {
     clearTimeout(timer);
     if (hive === 'none' && !failures) return; // nothing to read until a hive opens
-    timer = setTimeout(() => { if (!hidden()) refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
+    timer = setTimeout(() => { if (hidden()) return; if (!failures && player?.bees.some(bee => bee.phase === 'resting' && !bee.canLeave)) readPlayer(); refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
   }
   /** The same question about the same bee, asked while the first one waits for its answer, is the first one. */
   const once = (ask: (body?: object) => Promise<string | null>) => {
@@ -155,7 +156,9 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     /** `replace`, here and below: the player knows that this phone will forget the hive it has. */
     async open(secret: string, replace = false): Promise<string | null> {
       const answer = await call('POST', 'session', { secret, replace });
-      return answer?.status === 204 ? opened() : codeOf(answer);
+      if (answer?.status !== 204) return codeOf(answer);
+      opened(); // not waited for: the phone holds this hive now, even when its first read fails
+      return null;
     },
     /** `town`: where her first bee is born. The number comes at once: the first state can take long. */
     async create(pseudo: string, town: string, replace = false): Promise<{ secret: string } | { error: string }> {
