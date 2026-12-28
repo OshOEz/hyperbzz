@@ -1192,8 +1192,11 @@ du kilomètre 235,156 (« La ligne entière »). L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
-**Le réseau** : la PR de `feat/reseau` vers `dev` attend une relecture ; avant qu'elle parte en production, trancher ce que borne `WEIGHT_LIMIT`,
-l'état « relu » de Chartres → Paris dans `reseau.json`, et si `?ligne=` reste ouvert à tous tant que Paris dépasse le budget (« Le réseau de routes »).
+**Le réseau** : la PR de `feat/reseau` vers `dev` a reçu une relecture de sûreté (le jeu en ligne ne change pas ; aucun défaut bloquant). OshOEz a
+demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que le panneau affiche « 160 Mo sur 100 Mo » et que
+`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. **Restent à trancher par lui** : ce que borne
+`WEIGHT_LIMIT` (et où vivront les carreaux quand le réseau grandira), l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
+à l'image, et si `?ligne=` reste ouvert à tous (« Le réseau de routes »).
 
 Ensuite, ou en parallèle :
 
