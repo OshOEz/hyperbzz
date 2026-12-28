@@ -52,7 +52,8 @@ La fabrique n'a annoncé aucun trou du relief. Deux défauts des données sont g
 
 - **Le barrage du Sautet est compté deux fois** (carreau `929_6417`, km 58,7 à 58,8). Au même endroit, le RGE ALTI donne le haut du barrage comme sol, à
   758 m, et le MNH LiDAR HD donne 118 m de hauteur au-dessus du fond de la gorge. La fabrique ajoute les deux : 876 m, au lieu de 767 m environ, sur une
-  tache de 20 m sur 27. Aucun arbre n'en vient : la fabrique écarte ce qui dépasse 60 m. Mais le vol passe par-dessus ce faux sommet.
+  tache de 20 m sur 27. Aucun arbre n'en vient : la fabrique écarte ce qui dépasse 60 m. Le vol, lui, monterait
+  par-dessus ce faux sommet : le tracé passe donc jusqu'à 57 m au nord du barrage, du km 58,3 au km 59,1, hors de la tache (choix de l'agent).
 - **Des hauteurs de bâtiment trop fortes dans la BD TOPO.** À moins de 600 m de la ligne, 24 bâtiments ont au moins 10 m de plus que ce que le LiDAR HD
   voit au même endroit. Les plus proches de la ligne : six maisons au bord de la retenue de Saint-Pierre-Cognet (carreau `925_6419`, km 53,3 à 53,7), 23 à 31 m
   écrits pour 12 à 15 m mesurés.

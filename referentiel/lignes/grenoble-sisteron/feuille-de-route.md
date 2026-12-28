@@ -43,6 +43,15 @@ par des lacs (Laffrey, Pétichet, Pierre-Châtel, Saint-Pierre-Cognet, le Sautet
 Le contrôle compte comme suivis les 84 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. L'Isère et le lac de
 Pierre-Châtel sont longés moins longtemps : ce sont de vrais passages, mais ils ne comptent pas. Le plus long tout droit fait 1 900 m.
 
+**Au barrage du Sautet** (km 58,3 à 59,1), la ligne quitte l'axe du Drac et passe jusqu'à 57 m au nord du barrage, au pied du versant. Droit dessus, un faux
+sommet des données (voir `sources.md`) la ferait monter à 881 m. Ici elle remonte la gorge, puis franchit le barrage vers 790 m : le mur est plus raide que les 15 % de son
+vol, et elle prend donc de la hauteur dès le km 57,5. Juste avant lui, elle est à 88 m du décor au plus.
+
+**Deux virages très serrés sont voulus**, presque des demi-tours en 200 m. Ils restent serrés, même adoucis :
+
+- **aux Étroits** (km 76,2), le cap tourne de 90° puis de 79°, d'une corde de 100 m à la suivante : elle passe la fente de la Souloise, puis revient vers les prés du Dévoluy ;
+- **au pont roman de la Méouge** (km 146,4), le cap de la ligne tourne de 70° puis de 77° : elle va voir le pont à la bouche des gorges, et repart par la même vallée.
+
 Une seule traversée de ville est déclarée : Grenoble, du pont Saint-Laurent au pont du Rondeau (km 0 à 5,5). Vizille, La Mure, Veynes, Serres, Laragne et
 Sisteron sont assez petites pour être jugées comme le reste.
 
@@ -81,9 +90,10 @@ et le pic de Bure, à l'est du Festre.
 | 46,6 | Barrage de Saint-Pierre-Cognet | 0 m | Le barrage dans sa gorge |
 | 49,7 | Retenue de Saint-Pierre-Cognet | 141 m | Le lac étroit, remonté sur plusieurs kilomètres |
 | 57,5 | Gorges du Drac | 20 m | La gorge sous le Sautet |
-| 58,8 | Barrage du Sautet | 2 m | Le grand barrage, puis le lac et l'Obiou derrière ; aujourd'hui vu de plus de 100 m trop haut (voir le rapport) |
+| 58,8 | Barrage du Sautet | 57 m | Le grand barrage, à droite, au bout de sa gorge ; puis le lac s'ouvre devant, et l'Obiou reste à droite, au sud-ouest |
 | 63,9 | Pont du Mas | 1 m | La queue du lac, l'entrée de la Souloise |
 | 65,9 | Passerelle la Tardivière | 12 m | La Souloise dans les bois |
+| 67,6 | Les Petites Gillardes | 59 m | Les premières sources, juste avant la grande |
 | 67,7 | La Grande Gillarde | 65 m | La résurgence qui sort du pied de la montagne |
 | 69,1 | Défilé de la Souloise | 3 m | Les deux murailles de la gorge |
 | 70,8 | La Mère Église | 264 m | La vieille église seule sur le versant, à Saint-Disdier |
@@ -92,6 +102,7 @@ et le pic de Bure, à l'est du Festre.
 | 79,9 | Col de Rioupes | 35 m | On change de vallon, l'Obiou et le Grand Ferrand à l'ouest |
 | 84,8 | Col du Festre | 38 m | Le point haut de la route, 1 441 m ; le massif de Bure à l'est |
 | 91,7 | Défilé de Potrachon | 29 m | Le Béoux serré entre deux falaises |
+| 91,7 | Le Haut Étroit | 70 m | Le même passage : la porte du haut |
 | 95,4 | Le Bas Étroit | 83 m | La dernière porte du Dévoluy |
 | 97,2 | Château de Montmaur | 109 m | Le château au pied de la montagne |
 | 98,3 | Chapelle Sainte-Philomène | 5 m | La chapelle dans la plaine |
@@ -103,6 +114,7 @@ et le pic de Bure, à l'est du Festre.
 | 120,9 | Église Saint-Arey de Serres | 45 m | Le village en gradins contre son rocher |
 | 125 | Barrage de Saint-Sauveur | 15 m | Le lac de barrage du Buëch |
 | 132,1 | Poste-musée d'Eyguians | 174 m | Le village, sur la rive gauche |
+| 138,7 | Église Saint-Martin de Laragne | 15 m | L'église du bourg, presque survolée |
 | 138,8 | Château de Laragne | 111 m | Le bourg et ses vergers |
 | 146,4 | Pont roman de la Méouge | 19 m | Le pont de pierre à la bouche des gorges |
 | 148,3 | Chapelle Saint-Eutrope, à Antonaves | 43 m | La chapelle au-dessus du village |
