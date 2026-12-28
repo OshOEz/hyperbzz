@@ -106,13 +106,13 @@ jamais au-dessus.
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Puits-de-Propolis | Saint-Étienne | `clearing` | `canopy` | Au sol de la place Jean-Jaurès, entre ses arbres, la cathédrale Saint-Charles à 110 m |
-| 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 300 m avant l'église : la neige l'hiver, le dernier hameau habité avant les crêts |
+| 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 300 m avant l'église : la neige l'hiver, juste avant les crêts |
 | 31,4 | Lacets-de-Miel | La Terrasse-sur-Dorlay | `barge` | `stilts` | Posé sur l'eau de la retenue du Dorlay, 100 m avant le barrage ; la vallée tissait des tresses et des lacets. La place est sur la commune de Doizieux, La Terrasse commence 230 m plus loin |
 | 47,1 | Crêt-du-Pollen | Longes | `ledge` | `clearing` | Accroché à la pente du crêt de la Magdeleine, 320 m avant son sommet : le dernier crêt avant le plateau et le Rhône |
 | 62,2 | Gradins-Dorés | Vienne | arrivée | | Le temple d'Auguste et de Livie ; deuxième village de `lyon-valensole` |
 
 Les écarts entre deux villages : 16 ; 15,4 ; 15,7 ; 15,1 km. Ils sont au bas de la fourchette (15 à 25 km) : trois villages auraient suffi. Le quatrième permet de
-s'arrêter sur la seule grande eau de la route où un radeau tient, et de donner un village à chaque paysage : la ville, le haut plateau, le lac, la crête.
+s'arrêter sur la retenue du Dorlay, prise dans sa longueur, et de donner un village à chaque paysage : la ville, le haut plateau, le lac, la crête.
 
 **La sorte qui s'écarte de la proposition de l'outil** : à la retenue du Dorlay, il proposait `air`. Le lac est la raison d'être de cette gare, et Gradins-Dorés, à
 l'arrivée, est déjà en l'air : `barge`.

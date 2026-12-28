@@ -145,9 +145,9 @@ Quatre villages, plus l'arrivée : Puits-de-Propolis (km 0, `clearing`), Cire-de
 - **Les écarts sont courts** : 16 ; 15,4 ; 15,7 et 15,1 km, pour 15 au moins. Ni la troisième ni la quatrième gare ne peut bouger de plus de quelques centaines de mètres.
 - Le crêt de la Perdrix (km 21,2) et la chartreuse de Sainte-Croix-en-Jarez (km 41,1) n'ont pas de village. Avec trois villages au lieu de quatre, ils
   en auraient eu un, mais pas la retenue du Dorlay.
-- Au Bessat, l'auberge déborde un peu du toit : 5 m de vide sous son coin le plus haut. Au Crêt-du-Pollen, la maison 6 touche une haie et la passerelle fait 13 m. Vu
+- Au Bessat, l'auberge déborde un peu du toit : 5 m de vide jusqu'au point le plus bas. Au Crêt-du-Pollen, la maison 6 touche une haie et la passerelle fait 13 m. Vu
   de dessus seulement (`--image`), pas dans le jeu.
-- Le radeau est à 100 m du barrage, au plus large de la retenue. Le ruban clair du cours d'eau, signalé plus haut au km 30,5, n'a pas été cherché ici.
+- Le radeau est à 100 m du barrage. Le ruban clair du cours d'eau, signalé plus haut au km 30,5, n'a pas été cherché ici.
 - `clermont-saint-etienne` n'a pas encore de villages : son dernier, avant Saint-Étienne, ne devra pas être `clearing`.
 - La neige du Bessat et les lacets de la vallée du Dorlay viennent de la culture générale de l'agent, pas d'une source vérifiée.
 
