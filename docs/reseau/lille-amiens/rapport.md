@@ -133,6 +133,25 @@ et la longueur passe de 154,2 à 153,7 km. Les kilomètres et les distances de `
   `fabrique/tests/test_route.py`.
 - Ni un arbre, ni une maison, ni un carreau corrigé pour cacher les défauts ci-dessus ou passer sous le budget.
 
+## Les gares
+
+Huit villages d'abeilles et l'arrivée à Amiens, dans `villages.json` ; leurs places, calculées, dans `sites.json` (3,3 Ko). Le tableau est dans
+`referentiel/lignes/lille-amiens/feuille-de-route.md`. `node outils/villages.mjs lille-amiens --controle` : « 8 villages, every check holds ».
+
+- **Répartition** : en bas 50 %, entre deux 38 %, en l'air 13 %, sept sortes différentes, `clearing` deux fois. Tout est dans la fourchette. Les sortes
+  sont celles que l'outil propose, sans écart.
+- **Écarts** : de 17,5 à 22,4 km. À la première gare, ni le virage (0°) ni la zone de vol (969 m) n'a donné de note.
+- **Ce qui n'a pas tenu** : à Corbie, les pilotis ne tenaient pas au km 135,6 ; la gare est au km 135,94. À Lorette, la passerelle faisait 22 m au
+  km 55,1 ; elle en fait 4 au km 55,2. Rien d'autre n'a dû bouger, et le tracé n'a pas changé.
+- **Les huit vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. Deux remarques : à Aveluy, trois maisons sont de l'autre côté de
+  l'Ancre, au-dessus du chemin et dans les arbres d'en face ; à Corbie, trois maisons et la place de l'emblème sont de l'autre côté du tube, sur la même eau.
+- **Pour les routes voisines** : le premier village d'`amiens-paris` ne doit pas être sur pilotis, puisque celui de Corbie l'est. Aucune route du réseau
+  n'arrive à Lille.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
+  que la gare soit dans ses limites exactes n'a pas été contrôlé. La tour-lanterne de Lorette, le bourdon d'Arras et les tablettes de Corbie, qui
+  expliquent trois noms, viennent des connaissances générales de l'agent, pas d'une source relue. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Sorte neuve proposée** : aucune.
+
 ## Doutes
 
 - La boucle de Vimy à Lorette (km 48 à 57) vaut son détour pour les monuments. Tant qu'ils ne se voient pas, il n'en reste que le relief.
@@ -154,6 +173,8 @@ et la longueur passe de 154,2 à 153,7 km. Les kilomètres et les distances de `
 
 - `referentiel/SOURCES.md` : le paragraphe `lille-amiens/`, depuis `referentiel/lignes/lille-amiens/sources.md` ; les totaux de `carreaux/` et `lointain/`
   (+ 485 et + 93, moins ce qu'une route voisine aura apporté avant).
+- `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` de `lille-amiens/` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par
+  `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Lille → Amiens, à passer à l'état fait ; 153,7 km tracés pour 103,6 inscrits.
 - `docs/passation.md` : l'état de la route, le dépassement du budget à Amiens et les monuments écrasés.
 - Les traductions : les noms des lieux, si le jeu les affiche.

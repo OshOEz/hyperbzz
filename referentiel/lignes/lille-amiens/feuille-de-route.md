@@ -120,3 +120,30 @@ terrils du 11/19 se voient depuis le Louvre-Lens (km 42).
 | 152,7 | Église du Sacré-Cœur d'Amiens | 172 m | L'église au sud de l'eau |
 | 153,3 | Passerelle Jeanne d'Arc | 261 m | La passerelle du parc Saint-Pierre, un peu au nord |
 | 153,6 | Cathédrale Notre-Dame d'Amiens | 108 m | Le flanc nord, puis la façade, au bout de la route |
+
+## Les villages d'abeilles
+
+Huit villages, tous choisis par l'agent. Les noms de Lille et d'Amiens sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart. Un village est à côté du monument qu'il cite, jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Étoile-de-Cire | Lille | `clearing` | `roofs` | Au sol de la Grand'Place, la colonne de la Déesse juste derrière |
+| 17,5 | Péniche-au-Miel | Don | `barge` | `clearing`, `stilts` | Sur le plan d'eau de l'archipel de Don, au bord du canal des péniches |
+| 36,3 | Terril-de-Propolis | Harnes | `air` | `clearing`, `canopy`, `ledge` | Suspendu au flanc du terril, juste après l'étang du Brochet : le sol tombe de 49 m autour |
+| 55,2 | Lanterne-de-Miel | Ablain-Saint-Nazaire | `ledge` | `clearing` | Accroché à la pente de Lorette, 700 m avant la basilique et sa tour-lanterne |
+| 73,6 | Beffroi-du-Bourdon | Arras | `roofs` | `clearing` | Sur les toits, 340 m après le beffroi ; le bourdon est une grosse cloche, et une cousine de l'abeille |
+| 95,3 | Partage-des-Miels | Bucquoy | `clearing` | aucune | Dans les grands champs, près de la ligne de partage des eaux entre l'Artois et la Somme |
+| 113,5 | Essaim-sur-Ancre | Aveluy | `canopy` | `clearing` | Dans les arbres, entre l'Ancre et son étang |
+| 135,9 | Tablette-de-Cire | Corbie | `stilts` | `clearing` | Sur la Somme canalisée, 800 m après l'abbatiale : ses moines copistes écrivaient aussi sur des tablettes de cire |
+| 153,7 | Nef-d’Alvéoles | Amiens | arrivée | | Le parvis de la cathédrale ; premier village d'`amiens-paris` |
+
+Les écarts entre deux villages : 17,5 ; 18,8 ; 18,9 ; 18,4 ; 21,7 ; 18,2 ; 22,4 ; 17,7 km.
+
+| | Obtenu | Fourchette |
+|---|---|---|
+| En bas (`clearing` deux fois, `barge`, `stilts`) | 50 % | 35 à 50 % |
+| Entre deux (`ledge`, `roofs`, `canopy`) | 38 % | 35 à 55 % |
+| En l'air | 13 % | 5 à 15 % |
+| Une même sorte | 25 %, `clearing` | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
