@@ -6,8 +6,8 @@ import type { Ground, P } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
 export const DECORS = [valensole] as Decor[];
-/** Metres from her to the middle of a village: its models are asked for, then drawn. */
-export const REACH = { load: 2000, draw: 900 };
+/** Metres from her to the middle of a village: its models are asked for, then drawn, then what is low around them, a few pixels high before. */
+export const REACH = { load: 2000, draw: 900, low: 200 };
 /** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
 export const RADIUS = { pieces: 17, dressing: 45 };
 

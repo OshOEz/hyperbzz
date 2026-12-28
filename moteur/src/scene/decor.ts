@@ -79,7 +79,7 @@ export function createDecor(decor: Decor, { read, prepare, settle, built, calm }
     }
     turnSails();
     const { meshes: dressed, crowns } = dress(decor, ground, pieces);
-    for (const [name, look] of Object.entries(DRESSED)) if (name in dressed) group.add(look(keep(geometryOf(dressed[name as keyof typeof dressed]!)), built));
+    for (const [name, look] of Object.entries(DRESSED)) if (name in dressed) group.add(Object.assign(look(keep(geometryOf(dressed[name as keyof typeof dressed]!)), built), { name }));
     await prepare(group);
     if (!closed) stands = { ground, all: [...pieces, ...crowns] };
   }
@@ -95,6 +95,7 @@ export function createDecor(decor: Decor, { read, prepare, settle, built, calm }
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, stands.ground, stands.all); }
       if (!group.visible) return;
+      const low = group.getObjectByName('low'); if (low) low.visible = away < REACH.low;
       settle(group, kx, ky);
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
     },
