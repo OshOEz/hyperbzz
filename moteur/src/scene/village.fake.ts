@@ -1,7 +1,7 @@
 // What every kind of village must hold to, on every village of that kind: for the test of each file of scene/kinds/. `holdsTo('stilts')` is all that a new kind needs to call.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera } from 'three';
+import { MeshBasicNodeMaterial, PerspectiveCamera } from 'three/webgpu';
 import type { Floor, Kind, Site, Sites } from '../../../commun/kinds.ts';
 import type { Village } from '../../../commun/line.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
@@ -14,7 +14,7 @@ import { ALONG, follow, origin } from '../camera.ts';
 import { LOOKS } from './kinds/index.ts';
 import { placeAt, villageAt, type Halt } from './station.ts';
 import type { Box } from './terrace.ts';
-import { CAP, CORNERS, piecesOf } from './village.ts';
+import { CAP, CORNERS, createVillage, piecesOf } from './village.ts';
 
 /** The sixteen villages of the line with what stands under them, drawn in the game or not yet. */
 export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) }) as Halt & { id: string; name: string; kind: Kind; site: Site });
@@ -111,12 +111,15 @@ export function holdsTo(kind: Kind): void {
     }
   });
   test(`${kind}: the acts are neither long nor abrupt, and it has a limit of boxes`, () => {
+    const real = createVillage(new MeshBasicNodeMaterial()); // it refuses too many boxes
     const most: Record<string, number> = { 'exit long': 17, 'exit wink': 14, 'exit short': 12, 'exit quick': 9.5, 'exit first': 17, 'join long': 16, 'join wink': 12, 'join short': 11, 'join quick': 8.5 }; // seconds, the pull of the tube included
     for (const village of all) {
       for (const [act, cues] of actsOf(village)) { const lasts = cues.at(-1)!.at + (act.startsWith('join') ? PULL[act.slice(5) as keyof typeof PULL] : 0); assert.ok(lasts <= most[act], `${village.id}, ${act}: ${lasts} s`); }
+      real.show(line, village, 0);
       const { still, loose, carrier, pot, ropes } = pieces.get(village.id)!, count = [still, loose, carrier, pot, ropes].flat().length;
       assert.ok(count <= CAP[kind === 'mast' ? 'mast' : 'other'], `${village.id}: ${count} boxes`);
       for (const box of [still, loose, carrier, pot, ropes].flat()) assert.ok(box.every(v => typeof v === 'string' || Number.isFinite(v)), `${village.id}: ${box}`);
     }
+    real.dispose();
   });
 }

@@ -6,7 +6,7 @@ import type { Village } from '../../../commun/line.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
-import { VILLAGE } from '../build/views.ts';
+import { costOf } from '../build/views.ts';
 import { origin } from '../camera.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
@@ -113,8 +113,8 @@ test('what it adds is what the budget counts, and stays small', () => {
     let calls = 0, triangles = 0; village.show(line, halt, 0); neighbours.show(line, halt, 0);
     for (const root of [village.group, neighbours.group]) root.traverseVisible(object => { const { geometry, castShadow, count = 1 } = object as InstancedMesh; if (!geometry) return; const times = castShadow ? 2 : 1; calls += times; triangles += times * count * (geometry.index ?? geometry.attributes.position).count / 3; });
     return { calls, triangles };
-  }, all = REAL.map(cost);
-  assert.deepEqual({ calls: Math.max(...all.map(({ calls }) => calls)), triangles: Math.max(...all.map(({ triangles }) => triangles)) }, VILLAGE);
-  assert.ok(VILLAGE.calls <= 6 && VILLAGE.triangles < 7000, JSON.stringify(VILLAGE));
+  };
+  for (const halt of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready)) { const counted = costOf(halt), real = cost(halt); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${halt.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${halt.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
+  assert.deepEqual(costOf({ s: 0, name: null }), { calls: 0, triangles: 0 }); assert.equal(costOf(REAL[0], 280).triangles - costOf(REAL[0], 0).triangles, 280 * 24);
   village.dispose(); neighbours.dispose();
 });

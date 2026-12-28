@@ -521,6 +521,9 @@ Sur la fusion en cours, pas encore commitée, le relecteur trouve (tenue la plus
 `acts/budget.test.ts` y passe sans aucun dépassement admis. **Le village coûte au plus 6 appels et 9 200 triangles, 12 800 au grand mât** (compté sur le dessin : annexe). S'ils s'ajoutent sans rien retirer : 124 appels et 353 000 triangles au pire. Tout tiendrait.
 
 **Première tâche de V3** : refaire ces mesures sur la fusion commitée, aux seize places, au repos, pendant les actes et le trajet, **vue tournée tous les 10°**.
+
+**Fait (V3.0, 2026-12-28)** : les seize au plafond de boîtes et d'appels donnent 353 188 triangles et 126 appels au pire. Rien ne casse : les quatre remèdes de l'annexe sont retirés. La table est dans `docs/passation.md`.
+
 - Si elles confirment, les remèdes R1, R2 et R4 de l'annexe sont retirés. R3, cacher la porte et l'enseigne vues de dessous, ne reste que s'il sert à l'image.
 - Si elles infirment, on prend les remèdes dans l'ordre, et on remesure.
 - Dans les deux cas `budget.test.ts` garde sa règle : aucun dépassement nouveau n'y est inscrit sans l'accord d'OshOEz.
@@ -647,14 +650,14 @@ Compté comme `acts/budget.test.ts`, aux places données par la règle, au pire 
 **Lecture** : descendre ne change presque rien, sauf à Mérindol en vue tournée. Pendant la porte, au quai, trois gares sont déjà au-dessus : Valence 163, Entraigues et Saint-Paul 151 (mesure du relecteur, refaite) ; Montélimar est à 150. Le village entre dans l'image dès le quai : 97 % des vues à Roussillon, 93 % à
 Montélimar, 83 % à Valence, 65 % à Entraigues. **Il ne peut donc pas s'ajouter ; il doit se payer.**
 
-### Les remèdes, à ne construire que si la nouvelle mesure le demande
+### Les remèdes, ~~à ne construire que si la nouvelle mesure le demande~~ retirés : elle ne les demande pas (section 9)
 
 | | Ce qu'on fait | Appels |
 |---|---|---|
-| **R1. Une forme lointaine** | De la première image de l'acte jusqu'à 8 m sous le quai (et l'inverse au départ) : l'auberge et le village entiers dans **un seul mesh chacun**, sans ombre, sans vitres à part, sans tasse, sans habitantes, sans plaques | L'auberge passe de 4 appels à 1, le village en coûte 1 : **−2 au total** |
-| **R2. Une forme proche, serrée** | Au-delà de 8 m : le village (1), son ombre (1), les habitantes (1), leur ombre (1), les plaques (1). Les fenêtres sont dans le mesh du village : une couleur qui s'allume la nuit | +5 |
-| **R3. Cacher la gare** | Au-delà de 8 m : la porte (vitre, plaque, battant, cadre) et l'enseigne. La porte est fermée avant que la nacelle parte | **−5** |
-| **R4. Ne pas tourner vers la pente** | À la vire seulement, le doigt ne tourne la vue que de 105° de chaque côté : derrière, il n'y a que la pente. Les vues à 135° et 157° sont celles qui dépassent | Mérindol : 158 à 161 → **140 au plus** |
+| ~~**R1. Une forme lointaine**~~ | De la première image de l'acte jusqu'à 8 m sous le quai (et l'inverse au départ) : l'auberge et le village entiers dans **un seul mesh chacun**, sans ombre, sans vitres à part, sans tasse, sans habitantes, sans plaques | L'auberge passe de 4 appels à 1, le village en coûte 1 : **−2 au total** |
+| ~~**R2. Une forme proche, serrée**~~ | Au-delà de 8 m : le village (1), son ombre (1), les habitantes (1), leur ombre (1), les plaques (1). Les fenêtres sont dans le mesh du village : une couleur qui s'allume la nuit | +5 |
+| ~~**R3. Cacher la gare**~~ | Au-delà de 8 m : la porte (vitre, plaque, battant, cadre) et l'enseigne. La porte est fermée avant que la nacelle parte | **−5** |
+| ~~**R4. Ne pas tourner vers la pente**~~ | À la vire seulement, le doigt ne tourne la vue que de 105° de chaque côté : derrière, il n'y a que la pente. Les vues à 135° et 157° sont celles qui dépassent | Mérindol : 158 à 161 → **140 au plus** |
 
 | Quand | Ce que le village coûte, remèdes compris | Le pire |
 |---|---|---|

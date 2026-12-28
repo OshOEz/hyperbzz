@@ -627,7 +627,7 @@ posée à terre, au pied d'une tour : une cabine y descend pendant qu'un pot de 
 - **Au repos dans un village**, la vue ne descend pas sous l'abeille et ne recule qu'à 6 m : à 8 m, il y a la tour.
 - **Écarts au plan** (choix de l'agent) : la vue de la descente vient de droit derrière, car un montant la cachait ; la tour monte 4 m au-dessus du quai, pour que la plaque se lise au-dessus de sa tête ; ses croix sont sur la face du fond
   seulement ; en version éclair, elle s'arrête un instant au-dessus du vide avant de plonger ; en remontant, elle fait face à la vue ; l'habitante se tient à côté de sa porte.
-- **Le budget** : le village coûte 5 appels et 5 228 triangles au plus, plaque, habitante et ombres comprises (`VILLAGE`, `moteur/src/build/views.ts`, tenu par un essai). Au pire des trois écrans, avec la tenue la plus lourde :
+- **Le budget** : le village coûte 5 appels et 5 228 triangles au plus, plaque, habitante et ombres comprises (`costOf`, `moteur/src/build/views.ts`, tenu par un essai). Au pire des trois écrans, avec la tenue la plus lourde :
 
 | | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes, trajet compris |
 |---|---|---|---|
@@ -657,6 +657,27 @@ n'est pas prête.
 - **Saint-Paul-Trois-Châteaux est une cime**, posée à la main : sa clairière est un trou entre des arbres de 10 m. **À dire à OshOEz.**
 - **Écarts au plan** (choix de l'agent) : les plaques d'une sorte (`boards`) dépendent du site, comme le reste ; une passerelle en biais n'a pas de corde, seulement des poteaux coiffés de miel, car une boîte ne tourne qu'autour de `z` et la corde flottait en morceaux ; ses trois dernières planches sont ouvertes, c'est de là qu'elle plonge ; là où
   la passerelle entre par un coin de la tour, ce poteau s'arrête sous ses pieds ; les clairières gardent trois maisons et n'ont pas de ruche en paille à la place de l'emblème (`homes` et `hive`, `kinds/clearing.ts`), pour que Lyon reste ce qu'OshOEz a vu.
+- **Le budget sous les seize**, compté comme si toutes les sortes étaient prêtes, chacune à son plafond (280 boîtes, 420 au grand mât, 6 appels) : triangles et appels, au pire de trois écrans et de quatre heures, avec la tenue la plus lourde. Limite : 450 000 et 150. **Rien ne casse : le pire est à 353 188 triangles (Vienne) et 126 appels (Entraigues)**,
+  donc aucun remède n'est construit. À refaire : `TELL=1 READY=all node --test moteur/src/acts/budget.test.ts` (2 min). Sans `READY`, chaque village compte ses vraies boîtes (`costOf`, `moteur/src/build/views.ts`).
+
+| Village | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes |
+|---|---|---|---|
+| Lyon | 225 802 et 94 | 271 800 et 101 | 248 619 et 97 |
+| Vienne | 324 027 et 105 | 331 620 et 110 | 353 188 et 114 |
+| Roussillon | 240 277 et 99 | 274 755 et 101 | 254 060 et 100 |
+| Sarras | 172 753 et 81 | 221 877 et 105 | 188 033 et 90 |
+| Tain-l'Hermitage | 195 305 et 94 | 241 589 et 106 | 225 768 et 103 |
+| Valence | 250 676 et 115 | 277 038 et 117 | 254 766 et 116 |
+| Loriol-sur-Drôme | 209 207 et 99 | 236 900 et 103 | 230 780 et 99 |
+| Montélimar | 239 654 et 107 | 282 132 et 109 | 278 629 et 107 |
+| Saint-Paul-Trois-Châteaux | 186 591 et 88 | 218 859 et 104 | 220 789 et 103 |
+| Orange | 273 486 et 105 | 300 404 et 118 | 273 262 et 106 |
+| Entraigues-sur-la-Sorgue | 266 719 et 123 | 266 719 et 125 | 282 013 et 126 |
+| Cavaillon | 231 175 et 99 | 274 634 et 111 | 256 573 et 103 |
+| Mérindol | 203 909 et 90 | 258 743 et 115 | 212 179 et 89 |
+| Villelaure | 164 203 et 95 | 219 738 et 103 | 177 041 et 96 |
+| Mirabeau | 213 750 et 73 | 258 400 et 101 | 234 019 et 86 |
+| Manosque | 238 424 et 80 | 292 750 et 111 | 250 866 et 90 |
 
 ### La page d'essai des animations
 
