@@ -132,7 +132,7 @@ test('a place of a site is a place of the game', () => {
 
 /* ---------- the choice, and the balance ---------- */
 /** A station, from what it allows: kinds, with metres of gangway when there are some. A mast has 80 m of ride. */
-const station = (id: string, allows: Partial<Record<Kind, number>>, drop = 0, mast = 80): Station => ({ id, drop, options: Object.entries(allows).map(([kind, gangway]) => ({ kind: kind as Kind, gangway, ride: kind === 'mast' ? mast : 20 })) });
+const station = (id: string, allows: Partial<Record<Kind, number>>, drop = 0, mast = 80): Station => ({ id, drop, air: true, options: Object.entries(allows).map(([kind, gangway]) => ({ kind: kind as Kind, gangway, ride: kind === 'mast' ? mast : 20 })) });
 const chosen = (...args: Parameters<typeof choose>) => choose(...args).kinds;
 
 test('the great mast goes to the longest ride, and there is one', () => {
@@ -147,6 +147,12 @@ test('in the air: where nothing else holds first, then where the ground falls th
   const all = Array.from({ length: 16 }, (_, i) => station(`v${i}`, { clearing: 0, roofs: 0, canopy: 0, stilts: 0 }, 100 - i)), kinds = chosen(all);
   assert.deepEqual(kinds.flatMap((kind, i) => (kind === 'air' ? [i] : [])), [0, 2]);
   assert.ok(!chosen(all, {}, ['air']).slice(0, 1).includes('air'));
+});
+test('in the air: only where it has room, and never over the range', () => {
+  const both = { clearing: 0, canopy: 0 }, four = [{ ...station('a', both, 90), air: false }, station('b', both, 50), station('c', { roofs: 0 }), station('d', both, 10)];
+  assert.deepEqual(chosen(four).indexOf('air'), 1); assert.deepEqual(choose([{ ...station('a', {}), air: false }]), { kinds: ['air'], told: ['a: nothing holds there, not even in the air'] });
+  const airs = (n: number) => chosen(Array.from({ length: n }, (_, i) => station(`v${i}`, { ...both, roofs: 0, stilts: 0 }, i % 7))).filter(kind => kind === 'air').length;
+  assert.deepEqual([3, 4, 8, 12, 13, 14, 16, 20].map(airs), [0, 1, 1, 1, 1, 2, 2, 3]);
 });
 test('neither the kind of the one before, nor that of the one after when it allows no other; the lines around count', () => {
   const both = { clearing: 0, canopy: 0 };
@@ -166,7 +172,11 @@ test('no kind over its cap: a third of eight villages or more, two of four to se
   assert.deepEqual(chosen([pair('clearing', 'roofs'), station('x', { canopy: 0 }), pair('clearing', 'roofs')]), ['clearing', 'canopy', 'roofs']); // 3 villages, one of each
   const line = Array.from({ length: 10 }, (_, i) => (i % 2 ? station(`v${i}`, { canopy: 0, ledge: 1, stilts: 2 }) : station(`v${i}`, { clearing: 0, roofs: 36 })));
   const { kinds, told } = choose(line); assert.ok(kinds.filter(kind => kind === 'clearing').length <= 3); assert.deepEqual(told, []);
-  assert.deepEqual(choose([station('a', { clearing: 0 }), station('b', { clearing: 0 })]), { kinds: ['clearing', 'clearing'], told: ['a: over the cap, or as the next one', 'b: the same as its neighbour'] });
+  assert.deepEqual(choose([station('a', { clearing: 0 }), station('b', { clearing: 0 })]), { kinds: ['clearing', 'clearing'], told: ['a: as the next one, which allows no other', 'b: the same as its neighbour'] });
+  const full = choose([station('a', { clearing: 0 }), station('b', { clearing: 0, roofs: 0 }), station('c', { roofs: 0 })]); // three villages, one of each at most
+  assert.deepEqual(full, { kinds: ['clearing', 'roofs', 'roofs'], told: ['b: as the next one, which allows no other', 'c: the same as its neighbour'] });
+  const capped = choose([station('a', { clearing: 0 }), station('x', { canopy: 0 }), station('b', { clearing: 0, roofs: 0 })], {}, [], ['roofs']);
+  assert.deepEqual(capped, { kinds: ['clearing', 'canopy', 'clearing'], told: ['b: over the cap'] });
 });
 test('the same stations always give the same kinds, and none gives none', () => {
   const some = [station('a', { clearing: 0, canopy: 3 }, 4), station('b', { roofs: 1, stilts: 2 }, 4), station('c', { barge: 0, stilts: 0 }, 4), station('d', {}, 4)];
@@ -196,6 +206,12 @@ test('balance: shorter lines', () => {
 test('balance: two masts on a line, or the same kind on both sides of a node', () => {
   assert.ok(balance(['mast', 'roofs', 'mast', 'canopy']).wrong.some(said => said.startsWith('mast:')));
   assert.ok(balance(['clearing', 'roofs'], ['clearing']).wrong.length); assert.ok(balance(['clearing', 'roofs'], [], ['roofs']).wrong.length); assert.equal(balance(['clearing', 'roofs'], ['roofs'], ['clearing']).wrong.length, 0);
+});
+test('a quarter: of a line between, at least; of the network, one kind at most', () => {
+  const of = (middle: number) => balance(Array.from({ length: 8 }, (_, i) => (i < middle ? (['roofs', 'canopy'] as const)[i % 2] : (['clearing', 'stilts', 'barge', 'air'] as const)[i % 4]))).wrong.some(said => said.startsWith('middle:'));
+  assert.deepEqual([of(2), of(1)], [false, true]);
+  const net = (times: number) => balanceOfNetwork([[...Array<Kind>(times).fill('clearing'), ...Array<Kind>(12 - times).fill('roofs')]]).told.some(said => said.startsWith('clearing:'));
+  assert.deepEqual([net(3), net(4)], [false, true]);
 });
 test('balance of the network: the sixteen alone are in range; a small one is only told, one of forty villages is held', () => {
   assert.deepEqual(balanceOfNetwork([line16]), { levels: { low: 44, middle: 44, high: 13 }, wrong: [], told: [] });

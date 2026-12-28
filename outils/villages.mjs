@@ -27,7 +27,7 @@ export const allLines = () => readdirSync(at('lignes')).filter((id) => existsSyn
   return { id, first: points[0], last: points.at(-1), villages: read(`lignes/${id}/villages.json`) };
 });
 
-/** All that is known of a line. `optionsAt` and `dropAt` remember what they found. */
+/** All that is known of a line. `optionsAt`, `airAt` (the site of a village in the air, or null) and `dropAt` remember what they found. */
 export function openLine(id) {
   const line = read(`lignes/${id}/ligne.json`);
   if (!line) throw new Error(`${id}: no such line. There are: ${allLines().map((one) => one.id).join(', ')}`);
@@ -39,7 +39,7 @@ export function openLine(id) {
       .map((i) => ({ x: west + m[i + 12], y: south - m[i + 14], r: Math.hypot(m[i], m[i + 2]) * 0.45, height: m[i + 5] })));
   };
   const ground = terrain(line, tileOf, treesOf);
-  return { id, line, tiles, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
+  return { id, line, tiles, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), airAt: once((s) => hungSite(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
 }
 
 /** The villages of a line where one sleeps: all but its end. */
@@ -51,15 +51,16 @@ export function around({ line, others }) {
   for (const kind of others.flatMap(kindsOf)) network[kind] = (network[kind] ?? 0) + 1;
   return { network, before: others.filter((one) => same(one.last, first)).flatMap((one) => kindsOf(one).slice(-1)), after: next.flatMap((one) => kindsOf(one).slice(0, 1)), next: next.flatMap((one) => halts(one.villages).slice(0, 1)) };
 }
-export const stationsOf = (open) => halts(open.villages).map(({ id, s }) => ({ id, options: open.optionsAt(s), drop: open.dropAt(s) }));
+export const stationsOf = (open) => halts(open.villages).map(({ id, s }) => ({ id, options: open.optionsAt(s), air: !!open.airAt(s), drop: open.dropAt(s) }));
 
 /** The place of a village of a kind at a station. Throws when the ground does not allow it. */
 export function siteAt(open, s, kind) {
-  if (kind === 'air') return hungSite(open.terrain, s);
-  const option = open.optionsAt(s).find((one) => one.kind === kind);
-  if (!option) throw new Error(`${s} m: the ground does not allow ${KINDS.includes(kind) ? kind : `« ${kind} », which is no kind`}, but ${[...open.optionsAt(s).map((one) => one.kind), 'air'].join(', ')}`);
-  return siteOf(open.terrain, s, option);
+  const option = open.optionsAt(s).find((one) => one.kind === kind), site = kind === 'air' ? open.airAt(s) : option && siteOf(open.terrain, s, option);
+  if (!site) throw new Error(`${s} m: the ground does not allow ${KINDS.includes(kind) ? kind : `« ${kind} », which is no kind`}, but ${allowedAt(open, s).join(', ') || 'nothing: move the station'}`);
+  return site;
 }
+/** The kinds that hold at a station, the air included. */
+const allowedAt = (open, s) => [...open.optionsAt(s).map(({ kind }) => kind), ...(open.airAt(s) ? ['air'] : [])];
 export const sitesOf = (open) => Object.fromEntries(halts(open.villages).map(({ id, s, kind }) => {
   if (!kind) throw new Error(`${id} has no kind: --options proposes one`);
   return [id, siteAt(open, s, kind)];
@@ -83,17 +84,20 @@ const holdsAt = ({ clear, turn, edge }) => clear >= VOID && turn <= TURN && edge
 export function faultsOf(open) {
   const { id: name, line, villages, places, others, roadBook } = open, faults = [], notes = [], stations = halts(villages), end = villages.at(-1), { before, after, next } = around(open);
   if (!stations.length) return { faults: ['no village but the end'], notes };
+  if (!villages.every(({ s }) => Number.isFinite(s))) return { faults: ['a village has no « s », in metres along the line'], notes };
   const gaps = villages.slice(1).map(({ s }, i) => s - villages[i].s), most = gaps.length === 1 ? ALONE : MOST_GAP;
   if (stations[0].s !== 0) faults.push(`${stations[0].id}: the first station is at ${stations[0].s} m, not at the first point of the line`);
   gaps.forEach((gap, i) => { if (gap < LEAST_GAP || gap > most) faults.push(`${villages[i].id}: ${(gap / 1000).toFixed(1)} km to ${villages[i + 1].id}, not ${LEAST_GAP / 1000} to ${most / 1000}`); });
 
   if (!end.end || end.kind || end.emblem) faults.push(`${end.id}: the last entry is the end of the line: "end": true, without kind or emblem`);
+  for (const { id } of villages.slice(0, -1).filter((one) => one.end)) faults.push(`${id}: "end": true, but it is not the last entry`);
   if (end.s !== line.length) faults.push(`${end.id}: the end is at ${end.s} m, the line stops at ${line.length}`);
   for (const other of next) for (const key of ['id', 'name', 'place']) if (other[key] !== end[key]) faults.push(`${end.id}: its ${key} is « ${end[key]} », the first village of the next line says « ${other[key]} »`);
 
   const elsewhere = others.flatMap((one) => halts(one.villages));
-  for (const [i, { id, name: called, place, emblem }] of villages.entries()) {
+  for (const [i, { id = '', name: called = '', place, emblem }] of villages.entries()) {
     if (!/^[a-z]+(-[a-z]+)*$/.test(id)) faults.push(`${id}: an id is made of small letters and hyphens`);
+    if (!called.trim()) faults.push(`${id}: no name`);
     if (/^(Les?|La)[ -]|^L['’]/.test(called)) faults.push(`${id}: « ${called} » begins with an article`);
     if (!places.some((p) => p.kind === 'commune' && p.name === place && Math.abs(p.at - villages[i].s) < NEAR)) faults.push(`${id}: ${place} is not a commune less than ${NEAR / 1000} km away along the line`);
     if (emblem && !EMBLEMS.includes(emblem)) faults.push(`${id}: no emblem is called « ${emblem} »`);
@@ -108,14 +112,14 @@ export function faultsOf(open) {
     try { if (kind) siteAt(open, s, kind); else faults.push(`${id}: no kind; --options proposes one`); } catch (error) { faults.push(`${id}: ${error.message}`); }
   }
   if (stations.every(({ kind }) => KINDS.includes(kind))) {
-    const { wrong, told } = balance(stations.map(({ kind }) => kind), before, after);
+    const { wrong, told } = balance(stations.map(({ kind }) => kind), before, after, stations.map(({ id }) => id));
     faults.push(...wrong, ...told.filter((said) => !explained(roadBook, said)).map((said) => `${said}. Allowed if feuille-de-route.md says why, in a line that begins with « Écart ${said.split(':')[0]} : »`));
   }
   try { if (open.written !== sheet(sitesOf(open))) faults.push(`sites.json is not up to date: node outils/villages.mjs ${name}`); } catch { /* said above, village by village */ }
   return { faults, notes };
 }
 /** Whether the road book has its sentence, of three words or more: « Écart low : the river … ». */
-const explained = (roadBook, said) => new RegExp(`^\\W*Écart ${said.split(':')[0]}\\W*:(\\s+\\S+){3}`, 'm').test(roadBook.replaceAll('`', ''));
+const explained = (roadBook, said) => new RegExp(`^\\W*Écart ${said.split(':')[0]}\\s*:(\\s+\\S+){3}`, 'im').test(roadBook.replace(/[`*]/g, ''));
 
 /* ---------- what is said to the one who traces ---------- */
 const km = (metres) => (metres / 1000).toFixed(1), list = (kinds) => kinds.join(', ') || 'nothing';
@@ -125,16 +129,13 @@ const none = ({ id, line }) => { const { least, most } = wantedOn(line.length); 
 
 const said = ({ levels, wrong, told }) => `low ${levels.low} %, between ${levels.middle} %, in the air ${levels.high} %. ${[...wrong.map((what) => `OVER THE LIMIT, ${what}`), ...told.map((what) => `out of range, ${what}`)].join('; ') || 'In range'}.`;
 export function optionsSaid(open) {
-  const stations = stationsOf(open), { network, before, after } = around(open), { kinds, told } = choose(stations, network, before, after), villages = halts(open.villages), own = villages.map(({ kind }) => kind), whole = own.every((kind) => KINDS.includes(kind));
-  const rows = stations.map(({ id, options, drop }, i) => {
-    let fits = ''; try { siteAt(open, villages[i].s, kinds[i]); } catch (error) { fits = `  NO SITE: ${error.message}`; }
-    return `${id.padEnd(16)}${kinds[i].padEnd(10)}drop ${drop.toFixed(0).padStart(3)} m   ${options.map((o) => `${o.kind} (gangway ${o.gangway.toFixed(0)}, ride ${o.ride.toFixed(1)}, ${o.homes.length} homes)`).join('  ') || 'nothing but the air'}${own[i] && own[i] !== kinds[i] ? `  villages.json says ${own[i]}` : ''}${fits}`;
-  });
+  const stations = stationsOf(open), { network, before, after } = around(open), { kinds, told } = choose(stations, network, before, after), villages = halts(open.villages), own = villages.map(({ kind }) => kind), ids = villages.map(({ id }) => id), whole = own.every((kind) => KINDS.includes(kind));
+  const rows = stations.map(({ id, options, air, drop }, i) => `${id.padEnd(16)}${kinds[i].padEnd(10)}drop ${drop.toFixed(0).padStart(3)} m   ${options.map((o) => `${o.kind} (gangway ${o.gangway.toFixed(0)}, ride ${o.ride.toFixed(1)}, ${o.homes.length} homes)`).join('  ') || 'nothing on the ground'}${air ? '' : '  no room in the air'}${own[i] && own[i] !== kinds[i] ? `  villages.json says ${own[i]}` : ''}`);
   const taken = [...open.others, open].flatMap((one) => halts(one.villages)).map(({ emblem }) => emblem);
   return [
     ...rows, ...told.map((what) => `the rule gave way at ${what}`),
-    `The rule: ${kinds.length} villages, ${said(balance(kinds, before, after))}`,
-    ...(whole && own.some((kind, i) => kind !== kinds[i]) ? [`villages.json: ${said(balance(own, before, after))}`] : []),
+    `The rule: ${kinds.length} villages, ${said(balance(kinds, before, after, ids))}`,
+    ...(whole && own.some((kind, i) => kind !== kinds[i]) ? [`villages.json: ${said(balance(own, before, after, ids))}`] : []),
     `The network with this line: ${said(balanceOfNetwork([...open.others.map((one) => halts(one.villages).flatMap(({ kind }) => kind ?? [])), whole ? own : kinds]))}`,
     `Emblems still free: ${list(EMBLEMS.filter((emblem) => !taken.includes(emblem)))}.`,
   ];
@@ -147,8 +148,8 @@ export function* aroundSaid(open, middle) {
   yield `Named near ${km(middle)} km: ${places.filter((p) => p.name && Math.abs(p.at - middle) <= (p.kind === 'commune' ? NEAR : 1000)).map((p) => `${p.name} (${p.kind}, ${Math.round(p.at)})`).join(', ') || 'nothing'}.`;
   yield `*: every check holds and something else than the air does. void ${VOID} m at least, turn ${TURN}° at most, zone ${EDGE} m at least; drop: how far the ground falls around, for a village in the air.`;
   for (let s = Math.max(0, middle - 1000); s <= Math.min(line.length, middle + 1000); s += 20) {
-    const checks = checksAt(open, s), kinds = open.optionsAt(s).map(({ kind }) => kind);
-    yield `${holdsAt(checks) && kinds.length ? '*' : ' '} ${String(Math.round(s * 10) / 10).padStart(8)}  void ${checks.clear.toFixed(1).padStart(5)}  turn ${checks.turn.toFixed(1).padStart(4)}  zone ${String(Math.round(checks.edge)).padStart(4)}  drop ${open.dropAt(s).toFixed(0).padStart(3)}  ${kinds.join(', ') || 'nothing but the air'}`;
+    const checks = checksAt(open, s), kinds = allowedAt(open, s);
+    yield `${holdsAt(checks) && open.optionsAt(s).length ? '*' : ' '} ${String(Math.round(s * 10) / 10).padStart(8)}  void ${checks.clear.toFixed(1).padStart(5)}  turn ${checks.turn.toFixed(1).padStart(4)}  zone ${String(Math.round(checks.edge)).padStart(4)}  drop ${open.dropAt(s).toFixed(0).padStart(3)}  ${kinds.join(', ') || 'nothing'}`;
   }
 }
 

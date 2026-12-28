@@ -189,7 +189,7 @@ function placeOn(t: Terrain, s: number, g: Ground): Omit<Option, 'kind'> | null 
   return null;
 }
 
-/** The kinds that hold at the station of the halt at `s`, with their places. In the air, it always may: see `hungSite`. */
+/** The kinds that hold at the station of the halt at `s`, with their places. For the air, see `hungSite`. */
 export function optionsAt(t: Terrain, s: number): Option[] {
   const out: Option[] = [];
   const add = (kind: Kind, found: Omit<Option, 'kind'>) => { if (kind === 'mast' || found.ride <= REACH.ride) out.push({ kind, ...found }); };
@@ -232,11 +232,14 @@ export function dropAround(t: Terrain, s: number): number {
 }
 
 /* ---------- the kind of each village ---------- */
-export type Station = { id: string; options: Pick<Option, 'kind' | 'gangway' | 'ride'>[]; drop: number };
+/** `air`: whether a village may hang there. */
+export type Station = { id: string; options: Pick<Option, 'kind' | 'gangway' | 'ride'>[]; air: boolean; drop: number };
 type Count = Partial<Record<Kind, number>>;
 /** From the rarest ground to the commonest: it decides between equals. */
 const RARE: Kind[] = ['ledge', 'barge', 'stilts', 'canopy', 'roofs', 'clearing'];
 const MASTS = 10; // on the whole network; one a line
+/** Villages in the air on a line of `n`: one in eight, and never over the range. */
+const airOf = (n: number) => (n >= 8 ? Math.min(Math.round(n / 8), Math.floor(n * 0.15)) : Math.round(n / 8));
 /** Villages of one kind at most, on a line of `n`. */
 const capOf = (n: number) => (n >= 8 ? Math.floor(n * 0.3) : n >= 4 ? 2 : 1);
 
@@ -254,20 +257,25 @@ export function choose(stations: Station[], network: Count = {}, before: Kind[] 
   if (longest && (network.mast ?? 0) < MASTS) kinds[rides.indexOf(longest)] = 'mast';
 
   // 2. In the air: where nothing else holds, then where the ground falls the most, up to one village in eight.
-  allowed.forEach((options, i) => { if (!kinds[i] && !options.length) kinds[i] = 'air'; });
+  allowed.forEach((options, i) => {
+    if (kinds[i] || options.length) return;
+    kinds[i] = 'air';
+    if (!stations[i].air) told.push(`${stations[i].id}: nothing holds there, not even in the air`);
+  });
   for (const i of stations.map((_, i) => i).sort((a, b) => stations[b].drop - stations[a].drop)) {
-    if (count('air') >= Math.round(n / 8)) break;
-    if (!kinds[i] && allowed[i].length > 1 && !around(i).includes('air')) kinds[i] = 'air';
+    if (count('air') >= airOf(n)) break;
+    if (!kinds[i] && stations[i].air && allowed[i].length > 1 && !around(i).includes('air')) kinds[i] = 'air';
   }
 
   // 3. The others, in the order of the journey.
   stations.forEach(({ id }, i) => {
     if (kinds[i]) return;
     const only = i + 1 < n && !kinds[i + 1] && allowed[i + 1].length === 1 ? allowed[i + 1][0].kind : null;
-    const free = allowed[i].filter(o => !around(i).includes(o.kind)), good = free.filter(o => o.kind !== only && count(o.kind) < cap);
-    if (!good.length) told.push(`${id}: ${free.length ? 'over the cap, or as the next one' : 'the same as its neighbour'}`);
+    /** From all the rules to none: first the cap gives way, then the one kind that the next station has, then the neighbours. */
+    const free = allowed[i].filter(o => !around(i).includes(o.kind)), apart = free.filter(o => o.kind !== only), good = apart.filter(o => count(o.kind) < cap);
+    const [list, gave] = good.length ? [good, null] : apart.length ? [apart, 'over the cap'] : free.length ? [free, 'as the next one, which allows no other'] : [allowed[i], 'the same as its neighbour'];
+    if (gave) told.push(`${id}: ${gave}`);
     const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + o.gangway / 24 + 4 * shareOf(o.kind);
-    const list = good.length ? good : free.length ? free : allowed[i];
     kinds[i] = [...list].sort((a, b) => note(a) - note(b) || RARE.indexOf(a.kind) - RARE.indexOf(b.kind))[0].kind;
   });
   return { kinds: kinds as Kind[], told };
@@ -290,8 +298,9 @@ function ranges(levels: Balance['levels'], out: Balance) {
   }
 }
 
-/** The kinds of a line, in the order of the journey, against the ranges of the conception (docs/superpowers/specs/2026-12-28-village-design.md, section 4). `before` and `after`: as in `choose`. */
-export function balance(kinds: Kind[], before: Kind[] = [], after: Kind[] = []): Balance {
+const ADVICE = 'move the station, or take another kind that holds there';
+/** The kinds of a line, in the order of the journey, against the ranges of the conception (docs/superpowers/specs/2026-12-28-village-design.md, section 4). `before` and `after`: as in `choose`. `ids`: of the villages, to name them. */
+export function balance(kinds: Kind[], before: Kind[] = [], after: Kind[] = [], ids: string[] = kinds.map((_, i) => `village ${i + 1}`)): Balance {
   const n = kinds.length, times = timesOf(kinds), levels = levelsOf(kinds), out: Balance = { levels, wrong: [], told: [] };
   const most = capOf(n), least = n >= 8 ? 5 : n >= 4 ? 3 : n, different = times.filter(t => t.times).length;
   if (n >= 8) ranges(levels, out);
@@ -304,8 +313,8 @@ export function balance(kinds: Kind[], before: Kind[] = [], after: Kind[] = []):
     else if (kind !== 'air' && some > most) out.told.push(`${kind}: ${some} of ${n}, ${most} at most`);
   }
   if (different < least) out.told.push(`kinds: ${different} different, ${least} at least`);
-  kinds.forEach((kind, i) => { if (i ? kinds[i - 1] === kind : before.includes(kind)) out.wrong.push(`${kind}: twice in a row, at village ${i + 1}`); });
-  if (n && after.includes(kinds[n - 1])) out.wrong.push(`${kinds[n - 1]}: twice in a row, with the first village of the next line`);
+  kinds.forEach((kind, i) => { if (i ? kinds[i - 1] === kind : before.includes(kind)) out.wrong.push(`${kind}: twice in a row, at ${ids[i]}${i ? '' : ', after the last village of the line before'}: ${ADVICE}`); });
+  if (n && after.includes(kinds[n - 1])) out.wrong.push(`${kinds[n - 1]}: twice in a row, at ${ids[n - 1]}, before the first village of the next line: ${ADVICE}`);
   return out;
 }
 const SMALL = 40; // villages: a network with fewer is told, never wrong
@@ -365,13 +374,15 @@ export function siteOf(t: Terrain, s: number, option: Option): Site | null {
 
 /** In the air: the inn where the one of today hangs, 1.25 m under her chair, three homes and the emblem on their wires (choix de l'agent). */
 const HUNG: { inn: Place; homes: Place[]; emblem: Place } = { inn: [-7.5, -4.45, 0], homes: [[-10, -4.6, 8], [-8.5, -6, 18], [-5.2, -5.2, 11]], emblem: [-9.4, -4.2, 12.5] };
-/** The places of a village in the air: always the same. Throws when one of them would touch what is under it. */
-export function hungSite(t: Terrain, s: number): Site {
+/** The places of a village in the air: always the same. Null when one of them would touch what is under it. */
+export function hungSite(t: Terrain, s: number): Site | null {
   const floor = (at: Place, half: number): Floor => {
     const [right, up, ahead] = at, z = t.map(s, 0, ahead).z + up, tops: number[] = [];
     for (const r of [-half, 0, half]) for (const a of [-half, 0, half]) tops.push(t.under(s, right + r, ahead + a)?.top ?? NaN);
-    if (!(z - Math.max(...tops) >= 0.5)) throw new Error(`${s} m: a floor in the air would touch what is under it`); // nor off the tiles
+    clear &&= z - Math.max(...tops) >= 0.5; // nor off the tiles
     return { at, air: cm(z - Math.min(...tops)) };
   };
-  return { inn: floor(HUNG.inn, 2.4), homes: HUNG.homes.map(home => floor(home, 1.6)), emblem: floor(HUNG.emblem, 1.3) };
+  let clear = true;
+  const site = { inn: floor(HUNG.inn, 2.4), homes: HUNG.homes.map(home => floor(home, 1.6)), emblem: floor(HUNG.emblem, 1.3) };
+  return clear ? site : null;
 }
