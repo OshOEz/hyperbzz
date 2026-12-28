@@ -45,7 +45,7 @@ Pierre-Châtel sont longés moins longtemps : ce sont de vrais passages, mais il
 
 **Au barrage du Sautet** (km 58,3 à 59,1), la ligne quitte l'axe du Drac et passe jusqu'à 57 m au nord du barrage, au pied du versant. Droit dessus, un faux
 sommet des données (voir `sources.md`) la ferait monter à 881 m. Ici elle remonte la gorge, puis franchit le barrage vers 790 m : le mur est plus raide que les 15 % de son
-vol, et elle prend donc de la hauteur dès le km 57,5. Juste avant lui, elle est à 88 m du décor au plus.
+vol, et elle prend donc de la hauteur dès le km 57,5. Juste avant lui, elle est à 94 m du décor au plus.
 
 **À l'entrée de Saint-Disdier** (km 70,2 à 70,8), la ligne passe jusqu'à 17 m à gauche de l'axe : tout droit, elle traversait un bâtiment plus haut que son vol.
 
@@ -56,6 +56,31 @@ vol, et elle prend donc de la hauteur dès le km 57,5. Juste avant lui, elle est
 
 Une seule traversée de ville est déclarée : Grenoble, du pont Saint-Laurent au pont du Rondeau (km 0 à 5,5). Vizille, La Mure, Veynes, Serres, Laragne et
 Sisteron sont assez petites pour être jugées comme le reste.
+
+## Les gares et les villages d'abeilles
+
+Huit villages, donc huit écarts, de 15,2 à 25 km. Les huit sortes de villages y sont toutes, une fois chacune. Ce sont celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les
+noms sont un choix de l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Trois-Massifs-de-Miel | Grenoble | sur pilotis | barge, en l'air | Le nœud : sur l'Isère, au pied de la Bastille |
+| 20,4 | Allées-de-Cire | Vizille | sur les toits | clairière, dans les arbres, en l'air | Au bout du parc du château, que l'on vient de longer |
+| 45,4 | Vertige-de-Miel | Ponsonnas | grand mât | en l'air | 74 m de vide, 300 m avant le pont de Ponsonnas et le ravin du Drac |
+| 60,6 | Retenue-de-Nectar | Pellafol | barge | pilotis, en l'air | Au milieu du lac du Sautet, 1,8 km après le barrage |
+| 76,5 | Étroits-de-Propolis | Dévoluy | en l'air | dans les arbres, en corniche | Au-dessus de la fente de la Souloise : le sol tombe de 146 m autour. Les abeilles rétrécissent leur porte avec de la propolis |
+| 97,4 | Pré-au-Pollen | Montmaur | clairière | en l'air | Les prés, 200 m après le château de Montmaur |
+| 120,7 | Roche-en-Alvéoles | Serres | en corniche | dans les arbres, en l'air | Le flanc du rocher de Serres, juste avant le bourg |
+| 144,6 | Châteauneuf-l'Essaim | Val Buëch-Méouge | dans les arbres | clairière, toits, en l'air | Les maisons de Châteauneuf-de-Chabre, 1,8 km avant le pont roman de la Méouge |
+| 164,1 | Cluse-du-Dard | Sisteron | le bout : on n'y dort pas | — | Le nœud : la cluse, sous la citadelle |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (4) | 38 % (3) | 13 % (1) | 13 % | 8 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+Le col du Festre, point haut de la route, n'a pas de gare : aucun nom de commune ne s'y trouve à moins de 3 km le long de la ligne. Veynes et Laragne n'en ont pas non plus : Montmaur et Serres
+sont déjà à 23,3 km l'un de l'autre.
 
 ## Les lieux remarquables
 
