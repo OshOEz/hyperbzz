@@ -442,6 +442,7 @@ téléphone :
 | Technique | Usage dans le jeu |
 |---|---|
 | Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Gable roof à faîte plafonné | Le faîte d'un toit à deux pentes monte à 5 m au plus au-dessus du mur : sur un bâtiment large, la pente se couche. Décidé par OshOEz le 2026-12-28, car l'abeille traversait les plus grands toits : l'IGN ne donne que la hauteur des murs, et le tracé ne connaît pas le toit |
 | Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
 | Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
 | Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
@@ -475,7 +476,7 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Orbit camera à cibles successives | Pendant un acte, chaque repère donne l'angle et la distance de la vue autour d'elle ; la vue garde le cap de la ligne quand elle se tourne |
 | Pose-to-pose animation, fondue par quaternion slerp | Son jeu d'acteur : pousser, lire, tirer, être fière, s'étirer, vérifier que personne n'a vu, être prise par le tube. Chaque pose a son horloge et s'écrit en temps : elle se prépare, elle le fait, elle reste là un instant |
 | GPU instancing à couleur par exemplaire | Le quai, les poteaux, le paillasson, l'horloge et ses aiguilles : des boîtes aux bois de l'auberge, un seul appel de dessin |
-| Canvas texture en texture atlas | L'enseigne, le cadran et les deux côtés de la plaque de la porte, « TIREZ » dedans et « POUSSEZ » dehors : écrits une fois avec les lettres du jeu dans une seule image de 512 × 512, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
+| Canvas texture en texture atlas | L'enseigne, le cadran et les deux côtés de la plaque de la porte, « TIREZ » dedans et « POUSSEZ » dehors : écrits une fois avec les lettres du jeu dans une seule image de 512 × 1024, avec les six plaques des villages, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
 | Alpha mask rectangulaire dans l'`opacityNode` | Le trou de la porte dans la paroi du tube, seulement là où une gare est debout |
 | Vertex displacement par un uniform, et distance fade aux deux bouts | À la gare, le tube recule de 20 m, quatre intervalles d'anneaux exactement, pour continuer derrière elle ; ses deux bouts s'effacent, et son verre s'éclaircit quand elle est dehors |
 | Emissive pulse le long d'un axe | L'aspiration : une lueur de miel court d'anneau en anneau, et sur le verre autour mais pas près de l'objectif, où elle ferait un voile ; de derrière elle jusqu'au bout du tube |
@@ -484,6 +485,12 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Level of detail plus court pendant un acte et au repos | Un seul carreau complet, plus ses voisins à moins de 60 m sur un écran droit, et là où le décor pèse, le relief lointain dès 950 m. Au loin, l'eau garde sa surface, posée sur un relief au pas de 20 m |
 | Interpolation de position le long d'un arc | La tasse, lancée de sa main à la table quand elle part, et reprise quand elle s'assied |
 | Instance matrix réécrite | La chaise qui penche : les cinq boîtes du siège tournent autour des pieds arrière, sans mesh de plus |
+| Clamped orbit | Sous une gare, le doigt tourne la vue autour d'elle jusqu'à l'arbre ou à la tour qui la boucherait, et s'arrête là : deux bornes par village, calculées depuis les carreaux |
+| Rigid sway | La péniche de Sarras, un degré de chaque côté en cinq secondes : le bateau, l'auberge, l'habitante et elle tournent d'un même angle, une fois qu'elle est assise ; ni la vue ni la gare. Rien pour qui demande moins de mouvement |
+| Instanced animation | L'engin du village (cabine, bac, panier, poignée, wagonnet) et son pot de miel en contrepoids : quelques matrices du mesh du village, réécrites seulement quand l'engin bouge. Un seul appel de dessin pour tout le village |
+| Baked exclusion list | Les arbres qui se dressent sur son chemin dans un village : leur liste est calculée une fois depuis les carreaux, et leur matrice réduite à presque rien quand le carreau arrive |
+| Vertex displacement par membre | L'habitante qui balaie : chaque sommet porte le pivot de son membre et sa part du geste, et le vertex shader le fait tourner. Aucun squelette, aucun travail pour le processeur |
+| Follow camera, attachée à elle | Pendant le trajet de la cabine, la vue descend avec elle à distance constante, entre deux montants de la tour : c'est le décor qui défile |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
 
