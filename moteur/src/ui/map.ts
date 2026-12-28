@@ -139,7 +139,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   };
   turn.onclick = () => { whole = !whole; draw(); };
   close.onclick = () => dialog.close();
-  const land = dialog.querySelector('svg')!;
+  const land = dialog.querySelector<SVGSVGElement>('svg.chart')!; // not the comb of the gauge, which comes first
   land.onclick = event => { // the halts of the list, under a finger; the list is what a keyboard has
     const { left, top } = land.getBoundingClientRect(), offer = told?.[3], found = offer && frame && stopNear(offer.stops, frame, line, { x: event.clientX - left, y: event.clientY - top });
     if (found) halts.pick(found);
