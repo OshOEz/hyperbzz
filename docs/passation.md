@@ -504,6 +504,8 @@ comprises : `moteur/src/acts/budget.test.ts` le compte, et l'outil de planches �
 - **une découpe au cadre par boîte** au lieu de la sphère de three.js, en vol aussi : un carreau de niveau 1 est un seul mesh, que sa sphère faisait dessiner même derrière la vue.
   L'image est la même. Les nombres de « La ligne entière » datent d'avant.
 
+Au soleil couchant, où les ombres sont les plus longues, le compte dépasse de peu à deux gares, hors test : Orange (451 091 triangles) et Valence (151 appels), avec le grésil, compté partout.
+
 Le pire de chaque gare, triangles et appels, objets de la gare compris :
 
 | Gare | Téléphone droit | Téléphone couché | Ordinateur |
