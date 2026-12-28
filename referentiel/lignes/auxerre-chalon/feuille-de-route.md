@@ -3,7 +3,7 @@
 **L'idée** : remonter une seule rivière, la Cure, de son confluent jusqu'à la source, au milieu du Morvan, puis passer deux fois une ligne de
 partage des eaux : de la Seine à la Loire, vers Autun, puis de la Loire au Rhône, vers la Saône.
 
-229,4 km, soit 1,54 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+229,5 km, soit 1,54 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Paul-Bert, à Auxerre. La route venue de Sens y arrive par le nord et la cathédrale ; on en repart vers l'amont.
 - **Arrivée** : le pont Saint-Laurent, à Chalon-sur-Saône. On entre par l'ouest et la cathédrale : la Saône en aval du pont est laissée à
@@ -40,8 +40,8 @@ Nancy → Dijon → Chalon montrera. Il reste libre pour une route d'Auxerre à 
 | 120 | 122,5 | Le premier partage des eaux : on quitte le bassin de la Seine pour celui de la Loire, à la Croix de Chèvre |
 | 122,5 | 147,8 | **La Celle**, vers l'aval : Cussy, La Petite-Verrière, La Celle-en-Morvan, la sortie des bois, Monthelon |
 | 147,8 | 152 | **L'Arroux**, vers l'amont, dans les prés, face à Autun |
-| 152 | 157,6 | Autun, de porte en théâtre : le temple de Janus, la porte d'Arroux, la vieille ville et la cathédrale, le théâtre romain, la pierre de Couhard, la cascade de Brisecou |
-| 157,6 | 164,7 | La montagne au sud d'Autun : les étangs des Cloix et de la Toison, le château et l'étang de Montjeu |
+| 152 | 157,7 | Autun, de porte en théâtre : le temple de Janus, la porte d'Arroux, la vieille ville et la cathédrale, le théâtre romain, la pierre de Couhard, la cascade de Brisecou |
+| 157,7 | 164,7 | La montagne au sud d'Autun : les étangs des Cloix et de la Toison, le château et l'étang de Montjeu |
 | 164,7 | 170 | **Le ruisseau de la Papeterie**, puis **le Rançon**, vers l'aval : Broye |
 | 170 | 178 | **Le Mesvrin**, vers l'amont : Marmagne |
 | 178 | 185 | Le bois au-dessus du Creusot, puis la ville : le parc de la Verrerie, le marteau-pilon |
@@ -49,13 +49,13 @@ Nancy → Dijon → Chalon montrera. Il reste libre pour une route d'Auxerre à 
 | 196 | 203,8 | **La Dheune** et **le canal du Centre**, côte à côte, vers l'aval : les Forges de Perreuil, Saint-Bérain |
 | 203,8 | 209,4 | Le seuil de la côte chalonnaise : l'étang du Bois de la Motte, le vallon du Lourdon, Châtel-Moron |
 | 209,4 | 224,2 | **L'Orbise**, vers l'aval : la vallée des Vaux et ses vignes, Mellecey, Germolles, Dracy-le-Fort |
-| 224,2 | 229,4 | Taisey, Saint-Rémy, puis Chalon par Saint-Cosme et la cathédrale Saint-Vincent |
+| 224,2 | 229,5 | Taisey, Saint-Rémy, puis Chalon par Saint-Cosme et la cathédrale Saint-Vincent |
 
 Le contrôle compte comme suivis les 85 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La Cure en fait à
 elle seule 43 %. Le plus long vol tout droit fait 2 km, à Asquins : aucune exception n'est demandée.
 
-Quatre traversées de ville sont déclarées, 14,1 km en tout : Auxerre (km 0 à 2,3), Autun (km 152,4 à 156,8), Le Creusot et Torcy (km 182,5 à 185,6),
-Saint-Rémy et Chalon (km 225 à 229,4).
+Quatre traversées de ville sont déclarées, 14,1 km en tout : Auxerre (km 0 à 2,3), Autun (km 152,4 à 156,9), Le Creusot et Torcy (km 182,5 à 185,6),
+Saint-Rémy et Chalon (km 225,1 à 229,5).
 
 ## Les lieux remarquables
 
@@ -110,41 +110,48 @@ lui-même (son milieu est à plus de 300 m) et la source de la Cure (km 120, à 
 | 133,4 | Château de la Boulaye | 143 m | La vallée boisée de la Celle |
 | 136,5 | Pont des Chaumes Froides | 40 m | La dernière forêt avant la plaine |
 | 144,9 | Château de Monthelon | 19 m | Le château au bord de la plaine d'Autun |
-| 152,4 | **Temple de Janus**, à Autun | 71 m | La tour carrée romaine, seule dans son pré |
+| 152,4 | **Temple de Janus**, à Autun | 79 m | La tour carrée romaine, seule dans son pré |
 | 153 | Porte d'Arroux | 12 m | La porte romaine, survolée |
-| 153,8 | Tour de l'Horloge d'Autun | 56 m | La ville basse |
-| 154,7 | **Cathédrale Saint-Lazare d'Autun** | 117 m | La flèche et la ville haute |
-| 155,7 | Théâtre romain d'Autun | 121 m | Les gradins, près du plan d'eau du Vallon |
-| 156,8 | Pierre de Couhard | 75 m | La pyramide romaine à la sortie de la ville |
-| 157,6 | Cascade de Brisecou | 51 m | Le ravin qui monte dans les bois |
-| 159,5 | Étang des Cloix | 81 m | Les étangs de la montagne d'Autun |
-| 160,5 | Étang de la Toison | 90 m | Le plus grand de ces étangs |
-| 163 | Château de Montjeu | 30 m | Le château et ses terrasses, au milieu de la forêt |
-| 163,5 | Étang du Dragon | 53 m | L'eau au bout des jardins |
-| 168,1 | Château de Prélay | 182 m | Le bas du vallon, avant Broye |
-| 176,9 | Moulin Rey | 72 m | La vallée du Mesvrin |
-| 182,5 | **Château de la Verrerie, au Creusot** | 168 m | Le château et son parc, à côté des usines |
-| 184,6 | Marteau-pilon du Creusot | 65 m | Le pilon, à l'entrée sud de la ville |
-| 185,6 | Étang de Torcy-Neuf | 136 m | Le premier des grands étangs |
-| 187,8 | Château de Torcy | 89 m | Le passage d'un étang à l'autre |
-| 189,5 | Grand Étang de Torcy | 111 m | Le deuxième étang |
-| 191,7 | Moulin de la Fiole | 139 m | Le plateau, près du Breuil |
-| 194,6 | **Étang de Montaubry** | 3 m | Le troisième étang, traversé : son eau va à la Saône |
-| 203,2 | Chapelle de Saint-Bérain | 205 m | Le canal quitté |
-| 204,2 | Étang du Bois de la Motte | 41 m | Le pied du seuil |
-| 210,6 | Moulin Tourneau | 6 m | La haute vallée de l'Orbise |
-| 215,9 | Église Saint-Pierre de Mellecey | 213 m | Les vignes de la côte chalonnaise |
-| 218,3 | **Château de Germolles** | 160 m | L'ancienne demeure des ducs de Bourgogne |
-| 221 | Moulin Roussot | 5 m | L'Orbise dans la plaine |
-| 223,4 | Étang Chaumont | 25 m | L'étang avant la ville |
-| 225 | Château de Taisey | 128 m | L'entrée de Saint-Rémy |
-| 226 | Parc du Champ Rosey, à Saint-Rémy | 55 m | Le faubourg |
-| 228,4 | Musée Denon, à Chalon | 123 m | La vieille ville |
-| 229,1 | **Cathédrale Saint-Vincent de Chalon** | 78 m | Contournée par le nord |
+| 153,8 | Tour de l'Horloge d'Autun | 54 m | La ville basse |
+| 154,7 | **Cathédrale Saint-Lazare d'Autun** | 114 m | La flèche et la ville haute |
+| 155,8 | Théâtre romain d'Autun | 127 m | Les gradins, près du plan d'eau du Vallon |
+| 156,9 | Pierre de Couhard | 74 m | La pyramide romaine à la sortie de la ville |
+| 157,7 | Cascade de Brisecou | 51 m | Le ravin qui monte dans les bois |
+| 159,6 | Étang des Cloix | 74 m | Les étangs de la montagne d'Autun |
+| 160,6 | Étang de la Toison | 87 m | Le plus grand de ces étangs |
+| 163,1 | Château de Montjeu | 29 m | Le château et ses terrasses, au milieu de la forêt |
+| 163,5 | Étang du Dragon | 45 m | L'eau au bout des jardins |
+| 168,1 | Château de Prélay | 181 m | Le bas du vallon, avant Broye |
+| 177 | Moulin Rey | 72 m | La vallée du Mesvrin |
+| 182,5 | **Château de la Verrerie, au Creusot** | 170 m | Le château et son parc, à côté des usines |
+| 184,6 | Marteau-pilon du Creusot | 66 m | Le pilon, à l'entrée sud de la ville |
+| 185,6 | Étang de Torcy-Neuf | 135 m | Le premier des grands étangs |
+| 187,8 | Château de Torcy | 88 m | Le passage d'un étang à l'autre |
+| 189,5 | Grand Étang de Torcy | 112 m | Le deuxième étang |
+| 191,7 | Moulin de la Fiole | 138 m | Le plateau, près du Breuil |
+| 194,6 | **Étang de Montaubry** | 4 m | Le troisième étang, traversé : son eau va à la Saône |
+| 203,3 | Chapelle de Saint-Bérain | 204 m | Le canal quitté |
+| 204,2 | Étang du Bois de la Motte | 37 m | Le pied du seuil |
+| 210,7 | Moulin Tourneau | 6 m | La haute vallée de l'Orbise |
+| 216 | Église Saint-Pierre de Mellecey | 214 m | Les vignes de la côte chalonnaise |
+| 218,3 | **Château de Germolles** | 158 m | L'ancienne demeure des ducs de Bourgogne |
+| 221 | Moulin Roussot | 6 m | L'Orbise dans la plaine |
+| 223,4 | Étang Chaumont | 26 m | L'étang avant la ville |
+| 225,1 | Château de Taisey | 129 m | L'entrée de Saint-Rémy |
+| 226,1 | Parc du Champ Rosey, à Saint-Rémy | 55 m | Le faubourg |
+| 228,4 | Musée Denon, à Chalon | 126 m | La vieille ville |
+| 229,2 | **Cathédrale Saint-Vincent de Chalon** | 78 m | Contournée par le nord |
 | 229,4 | Pont Saint-Laurent, à Chalon | 50 m | L'arrivée sur la Saône |
 
 ## Ce que le tracé évite
 
-Contrôlé dans la BD TOPO : aucun pylône, aucune antenne et aucun bâtiment de 40 m ou plus à moins de 30 m de la ligne. Le tour de Vézelay passe à
-57 m des tours de la façade. La ligne croise des lignes électriques, sans pouvoir l'éviter : 225 kV au km 64 et au km 189, 150 kV au km 188, 400 kV au
-km 194 et au km 207, et quelques lignes de 63 kV. Elle les coupe loin des pylônes ; l'image de contrôle dira si un câble y fait monter le vol.
+Contrôlé dans la BD TOPO : aucun pylône, aucune antenne et aucun bâtiment de 40 m ou plus à moins de 30 m de la ligne. Au plus près : un pylône de
+23 m à 41 m, au km 151,2, au bout d'une ligne hors tension que la route longe à l'est, avant Autun ; une antenne-relais de 21 m à 39 m, au km 208,3 ;
+un immeuble de 38 m à 41 m, au km 228. Le tour de Vézelay passe à 57 m de la basilique. Deux petits transformateurs, dont l'IGN ne dit pas la hauteur,
+sont à 12 m (km 32,3) et à 29 m (km 216).
+
+La ligne croise des lignes électriques, sans pouvoir l'éviter : 225 kV aux km 64,3 et 189,5, 150 kV au km 188,4, 400 kV aux km 193,9 et 206,7, et
+cinq lignes de 63 kV ou moins (km 2,2, 189,7, 191,6, 193,1 et 222,9). Elle les coupe loin des pylônes ; l'image de contrôle dira si un câble y fait
+monter le vol.
+
+Le relief de l'IGN a été lu sur tous les carreaux que la route demande, lacs du Crescent et des Settons et étangs du Creusot compris : aucun trou.
