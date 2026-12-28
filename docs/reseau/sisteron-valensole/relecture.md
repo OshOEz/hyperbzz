@@ -84,3 +84,30 @@ Pires vues : 406 170 triangles au km 49,6 (`943_6318`) et 134 appels au km 13,4 
 - La comparaison des hauteurs n'a porté que sur 65 carreaux, ceux dont les fichiers bruts se lisaient directement.
 
 **À corriger.**
+
+## Seconde relecture
+
+Faite le 2026-12-28 sur `5c3accc`. Elle ne porte que sur ce que la route a changé depuis `278ef00` (`3da43a4` et `213ee55`), hors fusions de `dev`.
+
+**Verdict : approuvée.** Le défaut important est corrigé pour ce qui dépend de la route. Des colonnes restent aux Mées : elles viennent du moteur, et le rapport le dit.
+
+- **Les hauteurs de `938_6330`.** Le carreau a été comparé à celui de `278ef00`, valeur par valeur : sept hauteurs changent, rien d'autre. Elles valent 3 ; 3 ; 4 ; 3,5 ; 5,5 ;
+  4,5 et 3,5 m, comme dans le tableau de `sources.md`. Le LiDAR HD (MNS moins MNT), redemandé à l'IGN et remesuré avec un programme à part, donne 2,3 ; 4,7 ; 4,2 ; 4,8 ; 5,5 ;
+  4,7 et 3,6 m. Le plus grand écart est au bâtiment `BATIMENT0000000320990867` : 4,7 m ici, 2,4 m dans `sources.md`, 3 m dans le carreau. C'est dans l'erreur « d'un mètre ou
+  deux » annoncée, et cela ne change rien à l'image : le toit y est réglé par la pente du sol. Rien à reprendre.
+- **`km-026.jpg`, regardée.** C'est bien une nouvelle image du km 26,3 : plus aucune tour ne dépasse la crête. Il reste la colonne étroite au bout de la barre que
+  le rapport décrit.
+- **Le km 26,9, regardé** sur la capture prise après la correction. L'immeuble d'une vingtaine de rangées de fenêtres a disparu, mais un mur lisse sort encore par le haut de l'image,
+  et une tour d'une huitaine d'étages se dresse derrière. L'explication du rapport est juste : refait avec le code du moteur (`shapeOf`), le calcul donne un sol qui monte de 16 à
+  55,9 m sous les sept bâtiments, des murs de 18,6 à 58,5 m contre 45,2 à 73,7 avant, des toits plus bas de 9 à 36,7 m, et six voisins dans le même cas. Aucune hauteur écrite
+  dans le carreau n'y ferait rien. **À trancher par l'agent principal** : c'est le plus beau lieu de la route, et ce mur s'y voit.
+- **Les sources** sont dites : clé, avant, après, mesure, méthode, date, « choix de l'agent ». Le sort de `lieux.json`, gardé tel quel, est expliqué, avec ce que le jeu peut
+  y perdre.
+- **Les points mineurs** 1, 2, 3 et 6 et le prieuré de Ganagobie sont repris dans le rapport ou la feuille de route, sans erreur trouvée.
+- **Rien d'autre n'est abîmé.** Seuls ont changé le carreau, son empreinte dans `carreaux.json`, la feuille de route, les sources, le rapport, l'image et ce fichier. Par
+  rapport à `dev`, la route n'apporte que des ajouts, tous permis. `node outils/check.mjs`, relancé après la fusion de `dev`, est vert.
+
+Pas vérifié : le budget n'a pas été remesuré sur toute la route (des murs plus bas n'ajoutent pas de triangles : 239 558 au km 26,3, contre 239 621 avant), et aucune capture
+n'a été reprise depuis la dernière fusion de `dev`.
+
+**Approuvée.**
