@@ -8,16 +8,18 @@ from functools import lru_cache
 from itertools import accumulate
 from statistics import mean
 
-from fabrique.geometry import inside, lambert93, meet, simplify
+from fabrique.geometry import inside, lambert93, meet, simplify, spans
 from fabrique.ign import NO_DATA, features, grid
 
 STEP = 10  # metres between two samples of the surface
 KEEP = 10  # samples per point of the line
 KM = 1000
 NO_CANOPY = 20.0  # metres above the ground, where nothing tells the canopy
-LIDAR, SURFACE, NOTHING = range(3)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, or neither
+LIDAR, SURFACE, NOTHING, SEA = range(4)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, neither, or the sea, where nothing stands
 SUNK = 10  # choice of the agent: metres under the ground from which a surface is no surface, but the service blending heights with its -9999
 CRACK = 2  # choice of the agent: points of the relief, 5 m apart, that may be missing in a row and are read between their neighbours
+COAST = 5 * KM  # choice of the agent: a square with no coast line of the BD TOPO this close is inland, or across a land border: no sea there
+BEACH = 20  # choice of the agent: metres of land along the sea that the service blends with it. Measured at Dieppe, Nice and Le Havre: 15 at most
 ORDINARY = ("Indifférenciée", "Industriel, agricole ou commercial", "Serre", "Silo")
 WIDTHS = {"Entre 15 et 50 m": 15, "Plus de 50 m": 50}
 RUNNING = ("Ecoulement naturel", "Ecoulement canalisé", "Canal")  # surfaces already told as watercourses
@@ -67,9 +69,40 @@ def samples(line):
 @lru_cache(maxsize=8)
 def ground_tile(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")
+    drown(z, x0, y0)
     mend(z, KM // 5 + 1)
     assert min(z) > -50, f"relief: no data in {x0}_{y0}"
     return z
+
+
+def drown(z, x0, y0):
+    """Decided on 2026-12-28: the sea is 0 m. Raises to it, in place, what is lower out of every commune, or less than BEACH from there, near a
+    coast: the void, the heights that the service blends with it, a harbour measured at -3 m. Each point is judged on its own place, so two
+    squares agree on their shared edge. A hole of the land is in a commune: it stays, and stops the building."""
+    if min(z) >= 0:
+        return
+    name = f"{x0 // KM}_{y0 // KM}.sea"
+    if not features("BDTOPO_V3:limite_terre_mer", within(x0 - COAST, y0 - COAST, KM + 2 * COAST), f"coast-{name}", "niveau"):
+        return
+    cols, more = KM // 5 + 1, BEACH // 5  # points of the square on a side, and of the beach around it
+    wide = cols + 2 * more
+    land = bytearray(wide * wide)
+    for f in features("ADMINEXPRESS-COG.LATEST:commune", within(x0 - BEACH, y0 - BEACH, KM + 2 * BEACH), f"land-{name}"):
+        shape = f["geometry"]["coordinates"]
+        for part in shape if f["geometry"]["type"].startswith("Multi") else [shape]:
+            rings = [[((c[0] - x0) / 5 + more + 0.5, (c[1] - y0) / 5 + more + 0.5) for c in ring[:-1]] for ring in part]
+            for row, left, right in spans(rings, wide, wide):
+                land[row * wide + left:row * wide + right] = b"\1" * (right - left)
+    for i, v in enumerate(z):
+        if v < 0:
+            r, c = divmod(i, cols)
+            if any(0 in land[k * wide + c:k * wide + c + 2 * more + 1] for k in range(r, r + 2 * more + 1)):
+                z[i] = 0.0
+
+
+def within(x0, y0, side, column="geometrie"):
+    x1, y1 = x0 + side, y0 + side
+    return f"INTERSECTS({column},SRID=2154;POLYGON(({x0} {y0},{x1} {y0},{x1} {y1},{x0} {y1},{x0} {y0})))"
 
 
 def mend(z, side, below=-50):
@@ -91,17 +124,24 @@ def canopy(x0, y0, half, name):
     high = grid("IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", x0, y0, KM, KM, 1, half, name)
     origin = bytearray(len(high))
     if min(high) < NO_DATA:
-        origin = fill(high, grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS", x0, y0, KM, KM, 1, half, f"mns-{name}"), ground_tile(x0, y0), half)
+        z = ground_tile(x0, y0)
+        top = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS", x0, y0, KM, KM, 1, half, f"mns-{name}") if any(z) else ()  # the open sea needs none
+        origin = fill(high, top, z, half)
     return high, origin
 
 
 def fill(high, top, z, half):
-    """Fills the empty metres of a canopy, in place, with the surface less the ground. Gives what tells each metre."""
+    """Fills the empty metres of a canopy, in place, with the surface less the ground, and with nothing on the sea: what the surface model
+    sees there is waves. Gives what tells each metre."""
     origin = bytearray(len(high))
     for i, v in enumerate(high):
         if v < NO_DATA:
             r, c = divmod(i, KM + 2 * half)
-            above = top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
+            ground = between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
+            if not ground:  # exactly 0 m, as drown() writes it: the sea, or a water as flat
+                high[i], origin[i] = 0, SEA
+                continue
+            above = top[i] - ground
             origin[i] = NOTHING if above < -SUNK else SURFACE
             if origin[i] == SURFACE:
                 high[i] = max(0, above)
