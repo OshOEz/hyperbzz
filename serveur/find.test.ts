@@ -24,7 +24,7 @@ const spots: Spot[] = Array.from({ length: 460 }, (_, i) => ({ id: `tree-${i}`, 
 const commune = (name: string, s: number): Place => ({ kind: 'commune', name, s, at: s, offset: 0, department: '69' }) as Place;
 // More towns than bees can arrive in a month: a wheel gives a card, never an object.
 const towns = Array.from({ length: 40 }, (_, i): Town => ({ id: i ? `town-${i}` : 'lyon', name: `Town ${i}`, tier: 'main', lon: 4.832, lat: 45.7578, region: '84', bee: 'Test', item: `pet-${i}`, open: true }));
-const PILOTS = catalogue.filter(x => x.model && !x.given).map(x => x.id);
+const PILOTS = ['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'];
 
 type Reply<T> = { status: number; body: T; cookie: string };
 /** `chance`: what the next draws of the server give, 0.2 for an object. `slow`: the instant when the weather answers. */
@@ -44,7 +44,7 @@ async function setup({ t = MORNING, on = spots } = {}) {
   /** A player and her hive, who has what every hive of before the collection had: the pilots are what is left to find. `sister` sends another bee, and looks at her. */
   async function player() {
     const { cookie, body: { secret } } = await call<{ secret: string }>('POST', 'hive', '', { pseudo: 'Miellette', town: 'lyon' }), hive = (await store.hiveOf(secretHash(secret, PEPPER)))!;
-    for (const { id } of catalogue.filter(x => x.given)) await store.addItem(hive, id, 'given', 0);
+    for (const { id } of catalogue.filter(x => x.model && !PILOTS.includes(x.id))) await store.addItem(hive, id, 'given', 0);
     let rank = 1;
     const state = async () => (await call<State>('GET', `bees/${rank}`, cookie)).body, leave = (village = 'v5') => call<State>('POST', `bees/${rank}/depart`, cookie, { village }); // 100 km: four hours
     /** Ten hours of rest, a full gauge, and the farthest halt in reach. */
@@ -302,5 +302,5 @@ test('whatever can be found may lie anywhere on the line', () => {
   const SOMEWHERE = ['france', 'seasons', 'weather', 'night', 'nature']; // the families that the rules tie to a place, a season, a sky or an hour
   assert.deepEqual(catalogue.filter(x => PILOTS.includes(x.id) && SOMEWHERE.includes(x.family)), []); // the day one is, the draw has to look at where she is
   assert.equal(new Set(catalogue.map(x => x.id)).size, 200);
-  assert.deepEqual([catalogue.filter(x => x.model).length, catalogue.filter(x => x.given).length, catalogue.filter(x => x.given && !x.model).length], [25, 20, 0]);
+  assert.deepEqual([catalogue.filter(x => x.model).length, catalogue.filter(x => x.model && PILOTS.includes(x.id)).length], [25, 5]);
 });

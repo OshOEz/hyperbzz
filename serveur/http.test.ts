@@ -33,7 +33,7 @@ const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Typ
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
 const town = (id: string, item: string, open = true): Town => ({ id, name: id.toUpperCase(), tier: 'main', lon: 4.832, lat: 45.7578, region: '84', bee: `Bee ${id}`, item, open });
-const towns = [town('lyon', 'pot'), town('b', 'pet-b'), town('shut', 'pet-shut', false)], accessories = ['hat', 'pot', 'pet-b'].map((id): Accessory => ({ id, family: 'test', anchor: id, model: `${id}.glb`, given: false }));
+const towns = [town('lyon', 'pot'), town('b', 'pet-b'), town('shut', 'pet-shut', false)], accessories = ['hat', 'pot', 'pet-b'].map((id): Accessory => ({ id, family: 'test', anchor: id, model: `${id}.glb` }));
 
 async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
@@ -157,6 +157,12 @@ test('a hive is born in an open town only', async () => {
   const { call, store } = await setup();
   for (const town of ['nowhere', 'shut', '__proto__', 7, null, undefined]) { const { status, body, set } = await call('POST /api/hive', { pseudo: 'Miellette', town }); assert.deepEqual([status, body, set], [400, { error: 'bad-town' }, null]); }
   assert.deepEqual(await store.hives(), []);
+});
+test('a birth refused for its town is none of the ten of the hour: a page opened before the towns does not close the door to its whole network', async () => {
+  const { call } = await setup(), born = async (town?: string) => (await call('POST /api/hive', { pseudo: 'Miellette', town })).status;
+  for (let i = 0; i < 12; i++) assert.equal(await born(), 400);
+  for (let i = 0; i < 10; i++) assert.equal(await born('lyon'), 201);
+  assert.deepEqual([await born('lyon'), await born()], [429, 400]);
 });
 test('a number that opens another hive asks first, and the same one does not', async () => {
   const { call } = await setup(), born = bornWith(call), mine = await born('Miellette'), other = await born('Butineuse');

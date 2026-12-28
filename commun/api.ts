@@ -56,8 +56,8 @@ export type Player = {
   canMove: boolean;                                     // `firstTown` would accept
 };
 
-/** One of the 200 of referentiel/accessoires.json. `anchor`: one item at a time on each. `model`: the file in modeles/, null until it is made. `given`: every hive has it from the start. */
-export type Accessory = { id: string; family: string; anchor: string; model: string | null; given: boolean };
+/** One of the 200 of referentiel/accessoires.json. `anchor`: one item at a time on each. `model`: the file in modeles/, null until it is made. */
+export type Accessory = { id: string; family: string; anchor: string; model: string | null };
 /** Something waits for her on `spot`, for whoever touches it around `passesAt` (`canTouch`). `id`: the draw it comes from. */
 export type Glimmer = { id: number; spot: Spot; item: string; passesAt: number };
 /** An object of the hive, and its stamp: what she noted when she took it, and the commune, null before the first one. */

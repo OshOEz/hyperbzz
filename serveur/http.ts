@@ -134,8 +134,9 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     ['POST /api/hive', async request => {
       const { pseudo: typed, town, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
       if (replace !== true && await known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
+      if (!world.isOpen(town)) throw new Refused(400, 'bad-town'); // before the count: a page opened before the release sends none, and ten of them would close the door to a whole school
       countHive(request);
-      if (await world.create(secretHash(secret, pepper), pseudo, town) === null) throw new Refused(400, 'bad-town');
+      await world.create(secretHash(secret, pepper), pseudo, town);
       return { status: 201, body: { secret }, cookie: hiveCookie(secret) };
     }],
     ['POST /api/session', async request => {

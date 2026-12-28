@@ -59,26 +59,29 @@ export function createBirth(texts: Texts, net: Net): { panel: HTMLElement; updat
     link(say(`${name}.other`), name === 'new' ? askNumber : askPseudo);
   }
   const askPseudo = () => ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; return bear(false); }); // the server counts the characters
-  const askNumber = () => ask('number', { inputMode: 'numeric', enterKeyHint: 'go' }, typed => net.open(typed));
+  const askNumber = () => ask('number', { inputMode: 'numeric', enterKeyHint: 'go' }, async typed => over(await net.open(typed), 'kept.other', () => net.open(typed, true)));
 
   async function bear(replace: boolean): Promise<string | null> {
     const born = await net.create(pseudo, replace);
     if ('secret' in born) { giveNumber(born.secret); return null; }
-    if (born.error !== 'has-hive') return born.error;
+    return over(born.error, 'kept.replace', () => bear(true));
+  }
+  /**
+   * Another tab, or a cookie this page did not know of: the hive it opens would be lost with its number. It is then shown, and `replace` waits for a yes, the
+   * button `yes`. Gives back any other code.
+   */
+  async function over(code: string | null, yes: string, replace: () => Promise<string | null>): Promise<string | null> {
+    if (code !== 'has-hive') return code;
     const secret = await net.secret();
     if (!secret) return 'offline';
-    warn(secret);
-    return null;
-  }
-  /** Another tab, or a cookie this page did not know of: the hive it opens would be lost with its number. */
-  function warn(secret: string): void {
     begin('kept');
     writeNumber(texts, panel, secret);
     add('p', say('kept.text'));
     const open = add('button', say('kept.open')), error = add('p');
     open.className = 'go'; error.setAttribute('role', 'alert');
     open.onclick = () => start(open, error, net.reopen);
-    link(say('kept.replace'), button => start(button, error, () => bear(true)));
+    link(say(yes), button => start(button, error, replace));
+    return null;
   }
   function giveNumber(secret: string): void {
     begin('secret');

@@ -19,7 +19,7 @@ const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon
 const straight = (length: number): Line => ({ id: 'straight', version: 7, length, points: [end(0, 4.832, 45.7578), end(length, 5.98, 43.84)] });
 const town = (id: string, item: string, tier: Town['tier'] = 'main', open = true): Town => ({ id, name: id.toUpperCase(), tier, lon: 4.832, lat: 45.7578, region: '84', bee: `Bee ${id}`, item, open });
 const towns = [town('a', 'hat'), town('b', 'pet-b'), town('c', 'pet-c'), town('lyon', 'pot'), town('d', 'pet-d'), town('r', 'pet-r', 'rare'), town('shut', 'pet-shut', 'main', false)];
-const accessories = ['hat', 'bag', 'pet-b', 'pet-c', 'pot', 'pet-d', 'pet-r', 'pet-shut'].map((id): Accessory => ({ id, family: 'test', anchor: id, model: `${id}.glb`, given: false }));
+const accessories = ['hat', 'bag', 'pet-b', 'pet-c', 'pot', 'pet-d', 'pet-r', 'pet-shut'].map((id): Accessory => ({ id, family: 'test', anchor: id, model: `${id}.glb` }));
 
 /** A hive in calm air, whose first bee comes from `from`, on a line of `km`. The draws take the first of what is left, unless told otherwise. */
 async function setup({ km = 232, from = 'a', random = () => 0, weather = CALM, every = 20, level = 1 }: { km?: number; from?: string; random?: () => number; weather?: Weather; every?: number; level?: number } = {}) {

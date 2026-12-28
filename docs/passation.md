@@ -944,7 +944,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 | Fichier | Ce qu'il fait |
 |---|---|
 | `commun/draws.ts` | La règle des tirages, sans réseau ni base |
-| `referentiel/accessoires.json` | Les 200 : famille, ancre, modèle s'il existe, donné au départ ou non |
+| `referentiel/accessoires.json` | Les 200 : famille, ancre, modèle s'il existe |
 | `serveur/world.ts` | Choisit l'objet et l'emplacement, vérifie le toucher, garde la tenue |
 | `moteur/src/presence.ts` | Le signal du joueur, une fois par minute |
 | `moteur/src/scene/find.ts` | L'objet, sa lueur et son anneau |
@@ -953,7 +953,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 
 **P3, choix de l'agent, à confirmer par OshOEz** : les 20 accessoires du lot 1 sont donnés, et les 5 pilotes du lot 0 sont à trouver
 (canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
-n'apparaît, jusqu'à ce que d'autres modèles existent. Pour changer d'avis : le champ `given` de `referentiel/accessoires.json`.
+n'apparaît, jusqu'à ce que d'autres modèles existent. **La collection y met fin** : le Sac est vide au départ, et le champ `given` n'existe plus. Une ruchée d'avant garde ses 20.
 
 **Choix de l'agent principal, à confirmer par OshOEz à l'essai 3 : un objet trouvé a toujours sa place sur la feuille d'étape.** La règle d'écart (10 km,
 20 minutes) ne vaut pas pour lui.

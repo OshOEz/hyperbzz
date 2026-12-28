@@ -19,7 +19,7 @@ const at = (iso: string) => Date.parse(`${iso}Z`), MORNING = at('2026-06-21T07:5
 // Every bee flies the same line, whatever her town: the last town has no way out yet.
 const town = (id: string, region: string, open = true): Town => ({ id, name: id.toUpperCase(), tier: 'main', lon: 4.832, lat: 45.7578, region, bee: `Bee ${id}`, item: `pet-${id}`, open });
 const towns = [town('a', '84'), town('b', '84'), town('c', '93'), town('d', '11'), town('shut', '94', false)];
-const accessory = (id: string, anchor: string): Accessory => ({ id, family: 'test', anchor, model: `${id}.glb`, given: false });
+const accessory = (id: string, anchor: string): Accessory => ({ id, family: 'test', anchor, model: `${id}.glb` });
 const accessories = [accessory('hat', 'head'), accessory('cap', 'head'), accessory('bag', 'back'), ...towns.map(({ item }) => accessory(item, item))];
 const START = '45.8,4.8', villages = villagesEvery(line, 20_000);
 

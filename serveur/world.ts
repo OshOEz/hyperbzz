@@ -20,6 +20,8 @@ import { weatherCache, type WeatherSource } from './weather.ts';
 
 /** A bee is named by her hive and her rank in it, `sister`. For a bee that the hive does not have, the answer is null, or `no-bee`. */
 export interface World {
+  /** Whether bees can leave from there. Anything can come in `town`. */
+  isOpen(town: unknown): boolean;
   /** A new hive, and its first bee at the start of the line. Gives the number of the hive. Anything can come in `town`: null when no open town has this id. */
   create(secretHash: string, pseudo: string, town: unknown): Promise<number | null>;
   /** Brings every flying bee up to the present. Nothing depends on how often: `state` and `depart` catch up too. */
@@ -223,6 +225,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
   }
 
   return {
+    isOpen: town => !!openTown(town),
     async create(secretHash, pseudo, id) {
       const town = openTown(id);
       return town ? store.addHive(secretHash, pseudo, { town: town.id, outfit: [town.item] }, line.version, newborn(now())) : null;

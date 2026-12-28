@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { State } from '../../../commun/api.ts';
+import type { Player, State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Sites } from '../../../commun/kinds.ts';
@@ -21,7 +21,7 @@ import { createStage, stationOf } from './stage.ts';
 const sites = known as unknown as Sites, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' }; // without a kind: a station with no village under it
 /** At noon, two hours after she landed there. */
 const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State => ({
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
+  now: NOW, pseudo: 'Miellette', sister: 1, town: 'lyon', talk: null, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
   forecast: { landsAt: NOW - 2 * HOUR, landsS: S }, plateau: null, wind48: [], ...over,
   flight: { phase: 'resting', s: S, t: NOW - 2 * HOUR, stage: 2, wokenAt: NOW - 4 * HOUR, destination: null, free: false, energy: 60, ...flight },
 });
@@ -111,7 +111,7 @@ test('the act never touches the state: what is asked of the server is the same w
   const asked = async (way: 'played' | 'skipped' | 'none') => {
     const { page, stage, next, play } = open(), heard: string[] = [];
     let now = state();
-    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'depart') now = flies(); return { status: 200, body: now }; });
+    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, phase: 'flying' }] } as Player : now }; });
     await net.refresh();
     const show = () => { if (way === 'none') return; next(net.state!); if (way === 'skipped') page.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })); play(net.state!, S + 60); };
     show();
@@ -120,7 +120,7 @@ test('the act never touches the state: what is asked of the server is the same w
     await net.refresh(); return heard;
   };
   const without = await asked('none');
-  assert.equal(without.length, 3); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
+  assert.equal(without.length, 4); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
 });
 test('after the act the focus goes to what can be done next', () => {
   const { page, play } = open(), nav = page.body.appendChild(page.createElement('button')); nav.id = 'vision';

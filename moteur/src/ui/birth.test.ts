@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { afterEach, beforeEach, mock } from 'node:test';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import type { State } from '../../../commun/api.ts';
+import type { Player, State } from '../../../commun/api.ts';
 import { createNet, type Answer } from '../net.ts';
 import { createBirth } from './birth.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
@@ -29,7 +29,7 @@ test('the number is on screen as soon as the hive is born, though the weather ne
   const { birth, last, routes, shown, type, page, button, panel } = await setup();
   type('Miellette');
   await last().answer({ status: 201, body: { secret: SECRET } });
-  assert.deepEqual(routes(), ['GET state', 'POST hive', 'GET state']); // the last one has no answer yet, and will have none
+  assert.deepEqual(routes(), ['GET player', 'POST hive', 'GET player']); // the last one has no answer yet, and will have none
   assert.equal(birth.update(), true);
   for (const words of [SPACED, fr['number.copy'], fr['number.only'], fr['birth.secret.title']]) assert.ok(shown().includes(words), `« ${words} » in « ${shown()} »`);
   assert.equal(page.activeElement, panel.all('h2')[0]);
@@ -40,6 +40,7 @@ test('the screen of the number stays until there is a bee to show', async () => 
   const { birth, last, shown, type, button } = await setup();
   button(fr['birth.new.other']).click(); type('0123 4567');
   await last().answer({ status: 204, body: null });
+  await last().answer({ status: 200, body: { bees: [{ sister: 1 }] } as Player });
   assert.ok(birth.update() && shown().includes(fr['birth.number.title']));
   await last().answer({ status: 200, body: state });
   assert.deepEqual([birth.update(), shown()], [false, '']);
@@ -52,12 +53,27 @@ test('two touches on « en commencer une autre » make one hive', async () => {
   assert.ok(shown().includes(SPACED) && shown().includes(fr['birth.kept.title']));
   const again = button(fr['birth.kept.replace']);
   again.click(); again.click(); button(fr['birth.kept.open']).click();
-  assert.deepEqual(routes(), ['GET state', 'POST hive', 'GET secret', 'POST hive']);
-  assert.deepEqual(last().body, { pseudo: 'Miellette', replace: true });
+  assert.deepEqual(routes(), ['GET player', 'POST hive', 'GET secret', 'POST hive']);
+  assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'lyon', replace: true });
   await last().answer({ status: 429, body: { error: 'too-many' } });
   assert.ok(shown().includes(fr['error.too-many']));
   again.click(); // once it has been answered, it can be asked again
   assert.equal(asked.length, 5);
+});
+test('a number typed over a hive already there: its own number is shown first, and only a yes opens the other', async () => {
+  const { last, routes, shown, type, button } = await setup(), typed = '1111 2222 3333 4444';
+  button(fr['birth.new.other']).click(); type(typed);
+  assert.deepEqual(last().body, { secret: typed, replace: false });
+  await last().answer({ status: 409, body: { error: 'has-hive' } });
+  assert.equal(last().route, 'GET secret');
+  await last().answer({ status: 200, body: { secret: SECRET } });
+  for (const words of [SPACED, fr['number.copy'], fr['birth.kept.title'], fr['birth.kept.text'], fr['birth.kept.open']]) assert.ok(shown().includes(words), `« ${words} » in « ${shown()} »`);
+  assert.equal(button(fr['birth.kept.replace']), undefined); // no hive is born here
+  assert.equal(routes().filter(route => route === 'POST session').length, 1); // nothing is sent before the yes
+  button(fr['birth.kept.other']).click();
+  assert.deepEqual([last().route, last().body], ['POST session', { secret: typed, replace: true }]);
+  await last().answer({ status: 204, body: null }); await last().answer({ status: 200, body: { bees: [{ sister: 1 }] } as Player }); await last().answer({ status: 200, body: state });
+  assert.equal(shown(), '');
 });
 test('that this device has a hive is written once, not at each picture', async () => {
   const { birth, last, storage, type } = await setup();

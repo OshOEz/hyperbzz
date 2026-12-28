@@ -45,12 +45,12 @@ export function stampWords(texts: Texts, lang: Language, { t: found, place, weat
 }
 
 /** `open`: the trunk. `stamp`: what is shown when an object is found, one touch away from it. */
-export function createTrunk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'finds' | 'wear'>): { readonly on: boolean; open(): void; stamp(find: Find): void } {
+export function createTrunk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'readPlayer' | 'finds' | 'wear'>): { readonly on: boolean; open(): void; stamp(find: Find): void } {
   const sheet = createSheet(texts, 'trunk'), card = createSheet(texts), name = (id: string) => t(texts, `item.${id}`);
-  const open = () => sheet.load(net.finds(), (body, finds) => {
+  const open = () => sheet.load(Promise.all([net.finds(), net.readPlayer()]), (body, [finds, lost]) => {
     const add = adder(body);
     add('h2', t(texts, 'trunk.title'));
-    if (typeof finds === 'string') { add('p', wrong(texts, finds)); return; }
+    if (typeof finds === 'string' || lost) { add('p', wrong(texts, lost ?? finds as string)); return; }
     add('p', t(texts, 'trunk.hint'));
     const status = add('p'), list = adder(add('ul')), buttons = new Map<string, HTMLButtonElement>(), found = new Map(finds.map(find => [find.item, find]));
     status.setAttribute('role', 'status');
@@ -62,8 +62,8 @@ export function createTrunk(texts: Texts, lang: Language, net: Pick<Net, 'state'
       status.textContent = code ? wrong(texts, code) : '';
       draw();
     };
-    const owned = CATALOGUE.filter(item => item.given || found.has(item.id)), missing = CATALOGUE.filter(item => !owned.includes(item));
-    for (const { id, family } of [...finds.map(find => CATALOGUE.find(item => item.id === find.item)!).reverse(), ...owned.filter(item => item.given)]) { // the last find first
+    const owned = net.player!.items.map(id => CATALOGUE.find(item => item.id === id)!).reverse(), missing = CATALOGUE.filter(item => !owned.includes(item));
+    for (const { id, family } of owned) { // the last one first
       const button = adder(list('li'))('button'), write = adder(button), find = found.get(id);
       button.className = 'item'; button.innerHTML = shape(family);
       write('b', name(id));
