@@ -86,7 +86,7 @@ export function terrain(line: Line, tileOf: (key: string) => Tile | null, treesO
 export type Terrain = ReturnType<typeof terrain>;
 
 /* ---------- what it allows ---------- */
-/** What a kind wants under a floor. `suits`: share of the floor over it. `floor`: metres over the highest ground, or the highest top, under it. `flat`: metres of slope at most under any floor. `steep` and `uneven`: at least, and at most, under the inn alone. */
+/** What a kind wants under a floor. `suits`: share of the floor over it. `floor`: metres over the highest ground, or the highest top, under it. `flat`: metres of slope at most under any floor. `uneven`: metres between two tops at most, under any floor too. `steep`: at least, under the inn alone. */
 type Ground = { suits: number; wants: (what: number) => boolean; over: 'ground' | 'top'; floor: number; flat?: number; steep?: number; uneven?: number };
 export const GROUNDS: Record<'clearing' | 'water' | 'roofs' | 'canopy' | 'ledge', Ground> = {
   clearing: { suits: 1, wants: w => !(w & (BUILT | ROAD | WATER | TREE | ROW)), over: 'ground', floor: 0.15, flat: 1.2 },
@@ -116,10 +116,14 @@ function holds(t: Terrain, s: number, g: Ground, right: number, ahead: number, s
     top[0] = Math.min(top[0], u.top); top[1] = Math.max(top[1], u.top);
   }
   const slope = ground[1] - ground[0], [low, high] = g.over === 'ground' ? ground : top;
-  if (good / all < g.suits || (g.flat && slope > g.flat)) return null;
-  if (size === INN && ((g.steep && slope < g.steep) || (g.uneven && top[1] - top[0] > g.uneven))) return null;
+  if (good / all < g.suits || (g.flat && slope > g.flat) || (g.uneven && top[1] - top[0] > g.uneven)) return null;
+  if (size === INN && g.steep && slope < g.steep) return null;
   return { low, high };
 }
+
+/** Metres from the line: the edges of the tube, see MIDDLE and RADIUS in moteur/src/scene/tunnel.ts, and how low a floor under it is, at least: the tallest home, and half a metre. */
+const TUBE = { west: -3.3, east: 5.1, under: 7.9 };
+const offTube = (t: Terrain, s: number, right: number, ahead: number, [west, east]: Size, up: number) => right + east <= TUBE.west || right + west >= TUBE.east || t.map(s, 0, ahead).z - up >= TUBE.under;
 
 /** A kind that holds at a station. Metres; `up` is here an altitude. `gangway`: from the quay to the carrier. `homes`: some that would hold, only to be counted: the places of a site are those of `siteOf`. */
 export type Option = { kind: Kind; gangway: number; ride: number; top: Place; foot: Place; inn: Place; homes: Place[] };
@@ -138,7 +142,10 @@ LANDINGS.sort((p, q) => p[2] - q[2]);
 /** The first place of a village on a ground, from the nearest landing to the farthest; null when there is none. */
 function placeOn(t: Terrain, s: number, g: Ground): Omit<Option, 'kind'> | null {
   const quay = quayOf(t, s);
-  const floorAt = (right: number, ahead: number, size: Size) => { const u = holds(t, s, g, right, ahead, size); return u && u.high + g.floor; };
+  const floorAt = (right: number, ahead: number, size: Size) => {
+    const u = holds(t, s, g, right, ahead, size), up = u && u.high + g.floor;
+    return up !== null && offTube(t, s, right, ahead, size, up) ? up : null;
+  };
   /** The gangway goes over all it crosses, with 1.5 m to spare. */
   const clear = (right: number, ahead: number, gangway: number) => {
     for (let d = 2; d < gangway; d += 2) {
@@ -328,7 +335,7 @@ export function siteOf(t: Terrain, s: number, option: Option): Site | null {
   const local = ([right, up, ahead]: Place): Place => [cm(right), cm(up - t.map(s, 0, ahead).z), cm(ahead)];
   const floorAt = (right: number, ahead: number, size: Size): Floor & { up: number } | null => {
     const u = holds(t, s, g, right, ahead, size), up = u && u.high + over;
-    return u && up !== null ? { up, at: local([right, up, ahead]), air: cm(up - u.low) } : null;
+    return u && up !== null && offTube(t, s, right, ahead, size, up) ? { up, at: local([right, up, ahead]), air: cm(up - u.low) } : null;
   };
   const places: { right: number; ahead: number; away: number; rank: number }[] = [];
   for (let away = 9; away <= 28; away++) for (let q = -26; q <= 26; q++) {

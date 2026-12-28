@@ -4,7 +4,7 @@ import { placeAt } from '../moteur/src/scene/station.ts';
 import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import type { Kind } from './kinds.ts';
 import { gridConvergence, type Line } from './line.ts';
-import { balance, balanceOfNetwork, choose, dropAround, INN, LANDING, optionsAt, terrain, type Option, type Station, type Tree } from './sites.ts';
+import { balance, balanceOfNetwork, choose, dropAround, HOME, INN, LANDING, optionsAt, siteOf, terrain, type Option, type Station, type Tree } from './sites.ts';
 import { Grid, type Point, type Tile } from './tile.ts';
 
 /* ---------- a ground made by hand: one tile, and a straight line over the middle of it, due north ---------- */
@@ -89,11 +89,31 @@ test('the inn never stands where the carrier lands, even with no room behind', (
     assert.ok(inn[0] + INN[1] <= foot[0] + LANDING[0] || inn[0] + INN[0] >= foot[0] + LANDING[1] || inn[2] + INN[3] <= foot[2] + LANDING[2], `${back}: ${inn}, ${foot}`);
   }
 });
+/** Roads everywhere but under the carrier, the inn and some places: `ground`, `trees` and `more` of them if asked. */
+const places: Point[] = [[-20, 8], [-12, 8], [-4, 8], [-12, 17]]; // each one holds one home, not two
+const dry = (homes: Point[]) => (x: number, y: number) => (x > -12 && x < -6 && y > -9 && y < -2) || (x > -9 && x < -5 && y > -2 && y < 3) || homes.some(([a, b]) => Math.max(Math.abs(x - a), Math.abs(y - b)) < 3);
+const island = (homes: Point[], { more = () => false, ...made }: Made & { more?: (x: number, y: number) => boolean } = {}): Made => ({ ...made, roads: metres((i, j) => !dry(homes)(i + 0.5, j + 0.5) && !more(i + 0.5, j + 0.5)).map(([i, j]) => ({ kind: 'Route', width: 0.1, level: 0, line: [[i + 0.5, j + 0.4], [i + 0.5, j + 0.6]] })), basins: [box(-400, -60), box(60, 400), box(-60, 60, -400, -60), box(-60, 60, 60, 400)] });
 test('four homes: three places are not enough', () => {
-  const places: Point[] = [[-20, 8], [-12, 8], [-4, 8], [-12, 17]]; // each one holds one home, not two
-  const dry = (homes: Point[]) => (x: number, y: number) => (x > -12 && x < -6 && y > -9 && y < -2) || (x > -9 && x < -5 && y > -2 && y < 3) || homes.some(([a, b]) => Math.max(Math.abs(x - a), Math.abs(y - b)) < 3);
-  const island = (homes: Point[]): Made => ({ roads: metres((i, j) => !dry(homes)(i + 0.5, j + 0.5)).map(([i, j]) => ({ kind: 'Route', width: 0.1, level: 0, line: [[i + 0.5, j + 0.4], [i + 0.5, j + 0.6]] })), basins: [box(-400, -60), box(60, 400), box(-60, 60, -400, -60), box(-60, 60, 60, 400)] });
   assert.equal(options(island(places)).clearing?.homes.length, 4); assert.equal(options(island(places.slice(0, 3))).clearing, undefined);
+  const strip = (x: number, y: number) => x > -4 && x < -1 && y > 12 && y < 26; // 3 m wide: an emblem holds there, a home does not
+  assert.equal(options(island(places.slice(0, 3), { more: strip })).clearing, undefined); assert.equal(options(island(places, { more: strip })).clearing?.homes.length, 4);
+});
+test('the homes are 14 m above or below the inn at most', () => {
+  const far: Point[] = [[-20, 14], [-12, 14], [-4, 14], [-12, 22]], below = (metres: number) => options(island(far, { ground: (_, ahead) => (ahead >= 10 ? 100 - metres : 100) }));
+  assert.equal(below(13.9).clearing?.homes.length, 4); assert.equal(below(14.1).clearing, undefined);
+});
+test('the view at rest is 0.4 m over all that is under it', () => {
+  const behind = (height: number) => options(island(places, { trees: metres((i, j) => i > -16 && i < 0 && j > -16 && j < -10).map(([x, y]) => ({ x: x + 0.5, y: y + 0.5, r: 0.5, height })) }));
+  assert.ok(behind(2.25).clearing); assert.equal(behind(2.35).clearing, undefined); // the floor is at 0.15, the eye 2.55 over it
+});
+test('under the tube, no floor is less than 7.9 m down; beside it, 3.2 m under the quay is enough', () => {
+  const under = (up: number) => { const t = made({ basins: [box(-400, 400)], up }), option = optionsAt(t, S).find(o => o.kind === 'stilts')!; return siteOf(t, S, option)!.homes.filter(({ at: [right] }) => right + HOME[1] > -3.3); };
+  assert.ok(under(110.2).length); assert.equal(under(110).length, 0); // 8.0 m over a floor on stilts, and 7.8
+});
+test('on roofs and in the crowns, 6 m and 14 m between two tops under a home too', () => {
+  const steps = (more: number): Made => ({ buildings: [{ kind: 'Indifférenciée', height: 5, rings: [box(-90, 90, -90, 3)] }, ...Array.from({ length: 60 }, (_, i) => ({ kind: 'Indifférenciée', height: i % 2 ? 5 : 5 + more, rings: [box(-90 + i * 2, -88 + i * 2, 3, 90)] })), ...[box(-400, -90), box(90, 400)].map(ring => ({ kind: 'Indifférenciée', height: 60, rings: [ring] }))] });
+  const ahead = (more: number) => options(steps(more)).roofs?.homes.filter(([, , y]) => y > 6).length ?? 0;
+  assert.ok(ahead(6)); assert.equal(ahead(7), 0);
 });
 test('off the tiles nothing holds, and nothing throws', () => {
   assert.deepEqual(optionsAt(terrain(made({}) && { id: 'off', version: 1, length: 1000, points: [0, 1000].map(s => ({ s, x: X, y: Y + s, z: 140, lon: 0, lat: 0, heading: 0 })) }, () => null, () => []), S), []);
