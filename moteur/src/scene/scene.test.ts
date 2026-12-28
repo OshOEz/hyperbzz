@@ -3,9 +3,11 @@ import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
 import { Sprite, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
-import { AXIS, INN } from '../acts/act.ts';
+import { AXIS, INN, stagedAt } from '../acts/act.ts';
+import { EXIT } from '../acts/exit.ts';
+import { JOIN } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { FARTHEST, origin, poseAt, type Pose } from '../camera.ts';
+import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
@@ -123,6 +125,32 @@ test('the inn stays behind her until she is 60 m away, and a cut takes it at onc
 test('at Valensole nothing changes', () => {
   show({ s: line.length, rest: 'arrived' }, 0, 'tunnel');
   assert.equal(things().inn.visible, false); stands(things().bee, poseAt(line, line.length));
+});
+
+const STATION = { s: S, name: null }, play = (cues = EXIT.long, at = 0, dt = 0) => show({ rest: 'coffee', station: STATION, staged: stagedAt(cues, at) }, dt, 'tunnel');
+test('an act places her, turns her, and frames her from the line', () => {
+  const place = placeAt(line, S, stagedAt(EXIT.long, 4.8).place);
+  play(EXIT.long, 4.8);
+  stands(things().bee, place); near(things().bee.rotation.y, yawOf(place) + Math.PI + Math.PI / 2); near(away(place), 6);
+  assert.equal(things().tube.visible, true); stands(things().tube, placeAt(line, S, AXIS));
+  play(EXIT.long, 6.3, 0.02); near(things().bee.rotation.y, yawOf(place) + Math.PI + Math.PI / 2); // she turns by the cues alone
+});
+test('a turned view does not frame an act', t => {
+  t.after(() => scene.recentre());
+  play(EXIT.long, 4.8); const { x, y, z } = view.position.clone();
+  show({}); scene.turn(200, 0); scene.zoom(1.5); show({}, 0.02);
+  play(EXIT.long, 4.8, 0); near(view.position.distanceTo({ x, y, z }), 0);
+  scene.turn(200, 0); scene.zoom(1.5); play(EXIT.long, 4.8, 0); near(view.position.distanceTo({ x, y, z }), 0); assert.equal(scene.turned, false); // nor does a finger during it
+});
+test('the end of the exit is the picture of the rest that follows', () => {
+  const picture = () => { const { bee } = things(); return { bee: bee.position.clone(), turn: bee.quaternion.clone(), view: view.position.clone(), look: view.quaternion.clone() }; };
+  play(EXIT.long, 10.6); const end = picture();
+  show({ rest: 'coffee' }); const rest = picture();
+  assert.ok(end.bee.distanceTo(rest.bee) < 1e-3 && end.view.distanceTo(rest.view) < 1e-3 && end.turn.angleTo(rest.turn) < 1e-3 && end.look.angleTo(rest.look) < 1e-3);
+});
+test('the tube stays on the ground until it takes her, then goes with her', () => {
+  const staged = stagedAt(JOIN.quick, 60), taken = (ahead: number) => { show({ station: STATION, speed: 25, staged: { ...staged, place: [0, 0, ahead] } }, 0.02, 'tunnel'); return things().tube; };
+  stands(taken(0), placeAt(line, S, AXIS)); stands(taken(12), placeAt(line, S, [0, 0, 12]));
 });
 
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {

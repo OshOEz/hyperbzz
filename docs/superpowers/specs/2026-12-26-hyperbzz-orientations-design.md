@@ -446,6 +446,13 @@ Techniques de la terrasse, au lot 9 (choix de l'agent), pas encore mesurées sur
 | Particle system sur la carte graphique | La vapeur du café : quatorze sprites qui montent, s'élargissent et s'effacent dans le shader |
 | Off-axis projection (lens shift) | Quand elle se repose, sur un écran tenu droit, l'image remonte sans que la caméra bouge : le Bulletin couvre le bas |
 
+Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Keyframe interpolation (ease-in, ease-out, ease-in-out) | La sortie du tube et le retour : un tableau de repères dit où elle est, son cap, sa pose et le cadrage ; tout glisse de l'un à l'autre |
+| Orbit camera à cibles successives | Pendant un acte, chaque repère donne l'angle et la distance de la vue autour d'elle ; la vue garde le cap de la ligne quand elle se tourne |
+
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |

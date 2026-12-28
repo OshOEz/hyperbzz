@@ -1,5 +1,5 @@
 import { setConsoleFunction } from 'three/webgpu';
-import type { Line, Place } from '../../commun/line.ts';
+import type { Line, Place, Village } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
@@ -7,6 +7,7 @@ import { createFrameWatch } from './frames.ts';
 import { texts } from './language.ts';
 import { chooseLook, isForced, isTexture, keepTexture, onLook, visitLook } from './look.ts';
 import { keepOpen, watchOpening } from './opening.ts';
+import { createActs } from './pages/animations.ts';
 import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
 import { openGame } from './pages/game.ts';
@@ -128,7 +129,7 @@ try {
   const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
   const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
   if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

@@ -218,6 +218,18 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 #skies button[aria-pressed=true] { background: var(--honey); }
 #skies button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
+/* The page of the animations: three rows of choices, and the two acts. On the right of a wide screen: she sits in the middle. */
+#acts { position: fixed; z-index: 1; inset: auto 0 0 auto; display: grid; gap: 0.4rem; box-sizing: border-box; width: min(100%, 28rem); padding: 0.5rem var(--right) var(--bottom) var(--left); }
+#acts h1 { margin: 0; }
+#acts div { display: flex; gap: 0.4rem; }
+#acts button { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0.2rem 0.3rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1rem/1.05 var(--labels); touch-action: manipulation; }
+#acts button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+#acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
+#acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
+
+/* An act: the picture alone. */
+body[data-act] > :not(canvas, #engine, #act, #veil) { display: none !important; }
+
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
 body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { display: none !important; }
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }

@@ -3,6 +3,7 @@ import { ASTERN, AXIS, INN, INSIDE, LEFT, LOW, SEATED, WAY, type Cue, type Place
 
 const PUSH: Place = [-2.5, 0, 0.7], HANDLE: Place = [-2.6, 0, -0.45], BACKED: Place = [-2, 0, -1], DECK: Place = [-5, 0.1, 1.4], OVER: Place = [-7.5, -2.9, -0.3];
 const AT_DOOR = { turn: 1.2, tilt: 0.15, back: 6 }, OPEN = { turn: 0.5, tilt: 0.15, back: 7 }, DOWN = { turn: 0, tilt: 0.35, back: 7 };
+const LAND = { turn: 0, tilt: 0.1, back: 7 }, UNDER = { turn: 0, tilt: -0.1, back: 5.2 }; // the view comes down before her: from above, the eaves would hide her face
 const brake = (stop: number): Cue[] => [
   { at: 0, place: [0, 0, -9], yaw: 0, posture: 'cruise', view: WAY, say: 'act.exit.brake' },
   { at: stop, place: AXIS, yaw: 0, posture: 'hover', view: WAY, ease: 'out' }];
@@ -13,8 +14,8 @@ const leave = (inside: number, deck: number, astern: number, low: number): Cue[]
   { at: inside, place: INSIDE, yaw: LEFT, posture: 'cruise', view: OPEN, door: 1, ease: 'in' },
   { at: deck, place: DECK, yaw: LEFT, posture: 'hover', view: OPEN, door: 1, ease: 'out', say: 'act.exit.out' },
   { at: astern, place: ASTERN, yaw: 2.6, posture: 'hover', view: DOWN, ease: 'in' },
-  { at: low, place: LOW, yaw: SEATED, posture: 'hover', view: DOWN, ease: 'out' },
-  { at: low + 0.8, place: OVER, yaw: SEATED, posture: 'rest', view: WAY },
+  { at: low, place: LOW, yaw: SEATED, posture: 'hover', view: LAND, ease: 'out' },
+  { at: low + 0.8, place: OVER, yaw: SEATED, posture: 'rest', view: UNDER },
   { at: low + 1.2, place: INN, yaw: SEATED, posture: 'rest', view: WAY }];
 const shove = (at: number, door = 0): Cue => ({ at, place: PUSH, yaw: LEFT, posture: 'push', view: AT_DOOR, door });
 export const EXIT: Record<Version, Cue[]> = {

@@ -9,8 +9,8 @@ import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
-import { AXIS, INN } from '../acts/act.ts';
-import { loadBee, type Rest } from '../bee/bee.ts';
+import { AXIS, INN, type Staged } from '../acts/act.ts';
+import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
 import { detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
@@ -35,10 +35,11 @@ import { createTunnel } from './tunnel.ts';
  * `speed`: km/h over the ground, for the rings of the tube, which stand still when it is absent.
  * `rest`: how she waits when she does not fly. For her coffee and her nights she is at the inn, outside the tube.
  * `station`: the one to show. Without it she still rests at one, unnamed, at `s`.
+ * `staged`: an act places her from its station, and frames her; `rest` is then what follows it.
  * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
 /** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. */
 export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
@@ -65,9 +66,9 @@ export interface GameScene {
   aim(px: number, py: number): { from: Vector3; way: Vector3 };
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
-  /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her. */
+  /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her, nor in an act. */
   turn(dx: number, dy: number): void;
-  /** Multiplies the distance to her, within its bounds: over 1, the view goes away. Does nothing in the tunnel view. */
+  /** Multiplies the distance to her, within its bounds: over 1, the view goes away. Does nothing in the tunnel view, nor in an act. */
   zoom(by: number): void;
   /** True once the player has turned or zoomed the view, until `recentre` or the free flight. */
   readonly turned: boolean;
@@ -200,7 +201,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, facing = Math.PI, lift = 0, floor = 0, taken = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture. `taken`: metres ahead of its axis, how far the tube has taken her in an act
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -262,11 +263,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (atInn(moment)) return { s: moment.s, name: null };
     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
   };
-  /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, and that of the tube. */
-  function set(moment: Moment | FreeMoment, dt: number, looks = false): { pose: Pose; tube: Pose } {
-    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting } = free ? {} as Partial<Moment> : moment;
+  /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, that of the tube, and the speed of the ground past it, in km/h. */
+  function set(moment: Moment | FreeMoment, dt: number, looks = false): { pose: Pose; tube: Pose; speed: number } {
+    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged, speed = 0 } = free ? {} as Partial<Moment> : moment;
+    const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
     standing = stationOf(moment, dt);
-    const seated = atInn(moment) ? standing : null, s = free ? line.length : moment.s, pose = free ? moment.pose : seated ? placeAt(line, seated.s, INN) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+    const seated = !staged && atInn(moment) ? standing : null, s = free ? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, INN) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
@@ -279,25 +281,29 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
     bee.group.position.copy(here);
-    facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+    if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
-    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest);
-    terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee');
+    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long });
+    terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee' && !acts);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
-    const glow = looks && waiting && !waiting.taken ? waiting.spot : undefined;
+    if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(true); } // an act frames her itself
+    const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
-    const aim = orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const aim = staged ? staged.view : orbit.aim && !dressing ? orbit.aim : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
-    const back = looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
+    const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+    const raised = lift + ((free ? FREE_LIFT : staged || !upright ? 0 : dressing ? DRESSING : rest ? LIFT : 0) - lift) * (dt ? 1 - Math.exp(-dt * 3) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
     sky.update(air, camera, here);
-    return { pose, tube: seated ? placeAt(line, seated.s, AXIS) : pose };
+    // At rest and in an act the tube and its rings stand still, until it takes her: then it goes with her, and the rings still stand on the ground.
+    const still = !!seated || (!!staged && !(staged.place[2] > 0 && !staged.place[0])), before = taken;
+    taken = staged && !still ? staged.place[2] : 0;
+    return { pose, tube: still ? placeAt(line, standing!.s, AXIS) : pose, speed: staged || seated ? (dt && taken > before ? (taken - before) / dt * 3.6 : 0) : speed };
   }
 
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
@@ -327,13 +333,13 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     show(moment, asked, dt) {
       const began = performance.now();
       news = noNews();
-      const free = 'pose' in moment, view = free ? 'vision' : asked === 'tunnel' && atInn(moment) ? 'vision-tube' : asked;
+      const free = 'pose' in moment, view = free ? 'vision' : moment.staged || (asked === 'tunnel' && atInn(moment)) ? 'vision-tube' : asked;
       outside = view !== 'tunnel';
-      const { pose, tube } = set(moment, dt, outside);
+      const { pose, tube, speed } = set(moment, dt, outside);
       bee.wear(moment.outfit ?? NAKED);
       find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
-      tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt);
+      tunnel.show(view, tube, speed, dt);
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.mesh.visible = outside;
       wanted = wantedTiles(pose.x, pose.y, available);
@@ -364,8 +370,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       instanceData.needsUpdate = true;
       return true;
     },
-    turn(dx, dy) { if (!freely) orbit.drag(dx, dy); },
-    zoom(by) { if (outside) orbit.zoom(by, floor); },
+    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy); },
+    zoom(by) { if (outside && !acting) orbit.zoom(by, floor); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),
     get waitingAt() { return find.at(camera); },

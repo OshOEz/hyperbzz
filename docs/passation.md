@@ -487,6 +487,12 @@ Limites connues :
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
 
+### La page d'essai des animations
+
+`npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
+aussi (`&village=orange&heure=nuit&version=courte&acte=retour&vitesse=5`), et `npm run build && node outils/capture-animations.mjs --acte sortie`
+en fait des planches, sans vrai téléphone.
+
 ### La météo et la saison dans le décor
 
 Depuis le lot 11, le ciel, les arbres et le sol suivent la vraie météo et la vraie date : pluie, neige qui tombe, neige au sol, ciel
