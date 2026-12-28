@@ -154,8 +154,8 @@ Six villages d'abeilles et l'arrivée à Manosque, dans `villages.json` ; leurs 
 - **Deux villages citent Aix-en-Provence** : la commune est très étendue. Interrogée sur la couche des communes, l'IGN place bien la gare de Roquefavour à Aix, un peu après la
   limite de Ventabren. Les cinq autres gares sont aussi dans la commune citée.
 - **Les six vues de dessus ont été regardées.** Aux Pennes-Mirabeau, l'auberge déborde de la cime d'un arbre : 13 m de vide sous un de ses bords. Un arbre y bouche une partie
-  de la vue au repos : le joueur ne peut la tourner que de -140 à 90 degrés (`sites.json`). À Marseille, les maisons sont entre les voies du quai, une au bord même de la chaussée.
-  Rien d'autre n'a l'air mal posé.
+  de la vue au repos : le joueur ne peut la tourner que de -140 à 90 degrés (`sites.json`). À Marseille, la place est serrée entre les voies du quai : la maison 2 touche la chaussée, l'auberge et les maisons 3, 6 et 7 en sont à 0,3 m au plus, la maison 1 est à 0,2 m
+  d'un immeuble. Aucun plancher n'est sur un toit ni sur la chaussée. Rien d'autre n'a l'air mal posé.
 - **Les vues au repos** : `outils/villages.test.mjs` est vert : c'est lui qui les juge, `--controle` ne le fait pas.
 - **Pour les routes voisines** : le dernier village est sur pilotis (`stilts`), celui de Manosque, sur `lyon-valensole`, est sur les toits (`roofs`) : pas de répétition. Aucune route n'arrive à Marseille.
 - **À Cadarache, le barrage est dessiné comme une pente** : l'eau de la retenue y dévale vers l'aval, avec des arbres au bord (image du km 90,3).

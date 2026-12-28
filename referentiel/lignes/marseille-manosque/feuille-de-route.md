@@ -108,8 +108,8 @@ Six villages, tous choisis par l'agent. Les noms de Marseille et de Manosque son
 | 18,2 | Perchoir-au-Pollen | Les Pennes-Mirabeau | `canopy` | `clearing`, `ledge` | Dans les arbres, au pied du vieux village perché et de son église Saint-Blaise, à 130 m ; le sol tombe de 46 m autour |
 | 33,8 | Aqueduc-au-Nectar | Aix-en-Provence | `mast` | aucune | Le grand mât, 60 m au-dessus du sol, à 300 m à l'est de l'aqueduc de Roquefavour, que l'on vient de suivre et que le jeu ne dessine pas encore. La limite avec Ventabren passe un peu avant la gare |
 | 48,9 | Calisson-de-Miel | Aix-en-Provence | `roofs` | `clearing`, `canopy` | Sur un toit d'Aix, 300 m après l'église Saint-Jean-de-Malte ; le calisson est la confiserie de la ville (savoir général) |
-| 65,7 | Victoire-des-Essaims | Vauvenargues | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du Montauron, le premier sommet de la montée, face à la Sainte-Victoire, au sud : le sol tombe de 71 m autour |
-| 90,4 | Digue-de-Propolis | Saint-Paul-lès-Durance | `stilts` | `barge`, `ledge` | Sur la Durance, 200 m avant le barrage de Cadarache ; la propolis est ce qui bouche les fuites d'une ruche |
+| 65,7 | Victoire-des-Essaims | Vauvenargues | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du Montauron, le premier sommet de la montée, la Sainte-Victoire à 2,6 km au sud, derrière la vue au repos : le sol tombe de 71 m autour |
+| 90,4 | Digue-de-Propolis | Saint-Paul-lès-Durance | `stilts` | `barge`, `ledge` | Sur la Durance, 200 m avant le barrage de Cadarache, à 7 m de la limite de Beaumont-de-Pertuis, où sont l'auberge et quatre maisons ; la propolis est ce qui bouche les fuites d'une ruche |
 | 106,4 | Mont-Nectar | Manosque | arrivée | | La vieille ville ; c'est le village de `lyon-valensole`, au même endroit |
 
 Les écarts entre deux villages : 18,2 ; 15,7 ; 15 ; 16,8 ; 24,7 ; 16 km. Six villages plutôt que cinq : l'aqueduc, la ville et la montagne ont ainsi chacun le leur.
