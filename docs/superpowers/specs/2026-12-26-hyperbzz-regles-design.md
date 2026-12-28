@@ -286,9 +286,9 @@ et le lien « Crédits » est en bas à gauche.
 Un **autoradio**, un texte discret centré tout en haut de l'écran, dit « Radio off » (OshOEz, 2026-12-28). Le toucher déroule les stations :
 Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Celle qu'on choisit se lance, et son titre
 s'affiche derrière un petit égaliseur animé ; « Radio off », en tête de liste, coupe tout. La radio est toujours éteinte à
-l'ouverture, et rien n'est demandé à YouTube avant le choix. Tant qu'elle joue, le lecteur de YouTube reste visible,
-200 × 200 px au moins : ses règles interdisent un lecteur caché et un son séparé de son image. La place du
-lecteur, à côté de « Recentrer » : choix de l'agent.
+l'ouverture, et rien n'est demandé à YouTube avant le choix. Le lecteur de YouTube joue **sans se voir** :
+tranché par OshOEz le 2026-12-28, en sachant que les règles de YouTube demandent un lecteur visible, de 200 × 200 px au moins,
+et qu'il peut donc refuser de jouer.
 
 | Situation | Le bouton propose |
 |---|---|

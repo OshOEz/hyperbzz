@@ -3,6 +3,10 @@
 État au 2026-12-28. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
+> **Avant de fusionner `dev` dans `main` : sauvegarder la base.** Depuis le 2026-12-28, `dev` porte le mode « villages abeilles », qui ajoute deux
+> colonnes à la table des abeilles. La fusion dans `main` déploie toute seule, et une migration ne se défait qu'avec une sauvegarde d'avant.
+> Les étapes sont dans [exploitation](exploitation.md). La sauvegarde est un geste d'OshOEz : aucun agent n'a les accès.
+
 ## Où on en est
 
 | Étape | État |
@@ -1159,10 +1163,10 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Tout ce qui attend `dev` est sur `feat/ensemble`** depuis le 2026-12-28 : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, et `dev` jusqu'à la PR #43 (villes, réglages, panneau
-  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). Pas poussée, sans PR. `feat/animations` et `feat/villages-abeilles` y sont entières : une correction faite sur l'une
-  d'elles après coup est à reprendre ici. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
-- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
+- **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
+  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
+  **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
+- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). **Son lecteur YouTube reste invisible** (PR #41) : OshOEz l'a tranché le 2026-12-28, en sachant que YouTube demande un lecteur visible et peut refuser de jouer ; ne pas le « corriger ». `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
 - **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
