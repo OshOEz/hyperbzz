@@ -1,6 +1,7 @@
 // The demonstration: a day of flight in less than a minute, against a recorded wind, then without wind, again and again.
 import { t, type Texts } from '../../../commun/i18n.ts';
-import { advance, forecast, wake, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
+import { GAUGE } from '../../../commun/dosage.ts';
+import { advance, depart, forecast, type Flight, type WeatherLookup } from '../../../commun/flight.ts';
 import { pointAt, type Line, type Place } from '../../../commun/line.ts';
 import { DAY, HOUR, MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, parseOpenMeteo, weatherAt } from '../../../commun/weather.ts';
@@ -18,10 +19,9 @@ import { svg } from '../ui/map.ts';
 // Times real time (choix de l'agent, for the durations that demo.test.ts checks).
 const MAP_SPEED = 4800; // outside the last kilometres, where there is only the line seen from above
 const LANDSCAPE_SPEED = 30; // while she flies over the landscape
-const REST_SPEED = 2400; // once she has landed or arrived, until dusk
-// Choix de l'agent: the longest day, and a morning at kilometre 89.2, so that the headwind stops her a good
-// kilometre short of Valensole, where there is a landscape to see. The wind is the one of 18 December, at the same hours: it grows until noon.
-const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 89_200;
+const REST_SPEED = 4000; // once she has arrived, until dusk
+// Choix de l'agent: the longest day, and a night in the village of Cavaillon, from where a full gauge reaches Valensole. The wind is the one of 18 December, at the same hours: it grows until noon.
+const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 224_000;
 const DUSK = 1.5 * HOUR; // after sunset, before the other day starts (choix de l'agent)
 
 /** A stretch of the day, in milliseconds since 1970, and how many times faster than real it is shown. */
@@ -30,15 +30,16 @@ type Part = { from: number; to: number; speed: number };
 /** The bee as she takes off at sunrise, the weather of her day, and its three parts: the map, the landscape, the rest until dusk. */
 export function demoDay(line: Line, windy: boolean): { flight: Flight; weather: WeatherLookup; parts: Part[] } {
   const { lon, lat } = pointAt(line, START), { sunrise } = sunTimes(lon, lat, NOON), series = parseOpenMeteo(windyDays, 'vent-de-face');
-  const asleep: Flight = { phase: 'resting', s: START, t: sunrise, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
-  const { flight } = wake(line, asleep, sunrise) as { flight: Flight };
+  const asleep: Flight = { phase: 'resting', s: START, t: sunrise - 8 * HOUR, stage: 1, wokenAt: null, destination: null, free: false, energy: GAUGE };
+  const sent = depart(line, asleep, line.length, sunrise);
+  if ('refused' in sent) throw new Error(`she never comes over the landscape: ${sent.refused}`);
+  const { flight } = sent;
   const weather: WeatherLookup = windy ? (_, at) => weatherAt(series, at - NOON + RECORDED) : () => CALM;
 
   // Minute by minute until she is over the landscape, then back to the place where it begins.
   const gate = line.length - LAST_KILOMETRES;
   let before = flight, after = flight;
   while (after.s < gate) {
-    if (after.phase !== 'flying') throw new Error(`the day ends at ${after.s} m, before the landscape`);
     before = after;
     after = advance(line, before, before.t + MINUTE, weather).flight;
   }
@@ -115,8 +116,8 @@ export function createDemo(texts: Texts, line: Line, places: Place[]): Director 
     const { flight } = day, { lon, lat, heading } = pointAt(line, flight.s), weather = day.weather(cellOf(lon, lat), flight.phase === 'flying' ? flight.t : now);
     const reading: Reading = { serverNow: now, receivedAt: now, flight, speed: flight.phase === 'flying' ? groundSpeed(weather, heading) : 0, landsAt: ahead.landsAt };
     const s = liveS(reading, now, line);
-    deck.show(reading, { weather, stagesLeft: ahead.stagesLeft }, now);
-    const news = t(texts, flight.phase === 'flying' ? 'demo.flying' : flight.phase === 'arrived' ? 'demo.arrived' : 'demo.landed', flight.phase === 'resting' ? { km: whole((line.length - s) / 1000) } : {});
+    deck.show(reading, { weather, halt: t(texts, 'demo.to') }, now);
+    const news = t(texts, flight.phase === 'flying' ? 'demo.flying' : 'demo.arrived');
     if (state.textContent !== news) state.textContent = news; // a screen reader says it once
     hour.textContent = clock(now, language);
     hour.dateTime = clock(now, 'en');

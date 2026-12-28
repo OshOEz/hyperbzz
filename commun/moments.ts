@@ -10,7 +10,7 @@ export type ChosenMoment = Sample & { slot: Slot; place: string | null; kind: Pl
 /** One stage, `samples` in flight order. `finds` and `fights`: what the player did, empty until the game has them. `past`: the hours known before the landing in a weather cell, 240 at most. */
 export type StageInput = { line: Line; samples: Sample[]; places: Place[]; finds: Sample[]; fights: Sample[]; past: (cell: string) => Weather[] };
 
-const APART = 10_000, APART_TIME = 20 * MINUTE; // metres, milliseconds
+const APART = 10_000, APART_TIME = 20 * MINUTE; // metres, milliseconds: a fifth of the stage when that is less
 const FLAT_SPEED = 30, FLAT_PLACE = 3;          // a peak must be over the first, a place at least the second
 
 export function placeNote({ kind, population = 0, width, drop = 0, height = 0, nature }: Place): number {
@@ -66,7 +66,9 @@ export function chooseMoments({ line, samples, places, finds, fights, past }: St
     ({ ...sample, slot, place: shown?.name ?? communeOver(places, sample.s), kind: shown?.kind ?? null, nature: shown?.nature ?? null, note });
 
   const chosen = [moment(last, 'landing', 10)];
-  const isFree = (m: Sample) => chosen.every(c => Math.abs(c.s - m.s) >= APART && Math.abs(c.t - m.t) >= APART_TIME);
+  const gap = (most: number, stage: number) => Math.max(1, Math.min(most, stage / 5)); // 1: a stage of one sample has one moment
+  const apart = gap(APART, last.s - first.s), apartTime = gap(APART_TIME, last.t - first.t);
+  const isFree = (m: Sample) => chosen.every(c => Math.abs(c.s - m.s) >= apart && Math.abs(c.t - m.t) >= apartTime);
   if (isFree(first)) chosen.push(moment(first, 'wake', 10));
   const kept = finds.toSorted((a, b) => a.t - b.t).slice(0, 5 - chosen.length).map(x => moment(x, 'find', 10));
   chosen.push(...kept);

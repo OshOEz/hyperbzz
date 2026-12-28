@@ -12,13 +12,12 @@ async function setup() {
   const { page, storage } = fakePage(), asked: { route: string; body?: object; answer(a: Answer): Promise<void> }[] = [];
   const settle = () => new Promise<void>(done => setImmediate(done));
   const net = createNet((method, path, body) => new Promise(give => { asked.push({ route: `${method} ${path}`, body, async answer(a) { give(a); await settle(); birth.update(); } }); }), () => false);
-  let sunrise: string | null = null;
-  const birth = createBirth(fr, net, () => net.state && sunrise), panel = birth.panel as unknown as FakeNode;
+  const birth = createBirth(fr, net), panel = birth.panel as unknown as FakeNode;
   net.refresh(); await asked[0].answer(NOBODY);
   const button = (text: string) => panel.all('button').find(node => node.textContent === text)!;
   return {
     net, birth, panel, asked, page, storage, button, last: () => asked.at(-1)!, routes: () => asked.map(({ route }) => route),
-    shown: () => (panel.hidden ? '' : panel.textContent), sleepsUntil: (hour: string) => { sunrise = hour; },
+    shown: () => (panel.hidden ? '' : panel.textContent),
     type: (text: string) => { panel.all('input')[0].value = text; panel.all('form')[0].submit(); },
   };
 }
@@ -36,14 +35,6 @@ test('the number is on screen as soon as the hive is born, though the weather ne
   assert.equal(page.activeElement, panel.all('h2')[0]);
   button(fr['birth.secret.done']).click();
   assert.deepEqual([birth.update(), shown(), panel.textContent], [false, '', '']); // and the number does not stay behind
-});
-test('born at night, the hour of the sunrise comes with the first state, under a number that does not move', async () => {
-  const { birth, last, shown, type, sleepsUntil } = await setup();
-  sleepsUntil('5 h 51'); type('Miellette');
-  await last().answer({ status: 201, body: { secret: SECRET } });
-  assert.ok(!shown().includes('5 h 51'));
-  await last().answer({ status: 200, body: state });
-  assert.ok(birth.update() && shown().includes(SPACED) && shown().includes('Le soleil se lève à 5 h 51'), shown());
 });
 test('the screen of the number stays until there is a bee to show', async () => {
   const { birth, last, shown, type, button } = await setup();

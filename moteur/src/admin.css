@@ -92,6 +92,7 @@ body { background: var(--paper); }
 .card dl div { display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.6rem; padding: 0.22rem 0; border-top: 1px solid var(--contour); line-height: 1.25; }
 .card dt { color: var(--ink-soft); }
 .card dd { font-weight: 700; }
+.admin .follow { flex: none; } /* its words stay on one line beside a long status */
 .admin .follow[aria-pressed=true] { background: var(--honey); }
 
 /* The list. */
