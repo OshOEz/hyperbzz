@@ -29,9 +29,16 @@ La route couvre deux tronçons de `reseau.json` : **Marseille → Aix-en-Provenc
 
 - **Les virages de plus de 30 degrés ont été adoucis par programme.** La route bouge de 9 m au plus ; le plus fort virage est de 28 degrés.
 - **La tour du port** : la ligne passait par-dessus une tour de 144 m. Elle est décalée de 75 m vers la mer, du km 4,3 au km 5,3, et la longe à 42 m.
-- **La mer** : 25 carreaux de la côte, fabriqués avant la règle de la mer, ont été refaits avec la surface d'eau `Mer`. Cette règle vient de
-  `feat/eau-de-mer` (PR 47), reprise ici. Tant que cette PR n'est pas fusionnée, ses fichiers (`fabrique/`, `SOURCES.md`, `passation.md`) sont dans le
-  diff de cette branche : la fusionner d'abord.
+- **La mer** : 25 carreaux de la côte, fabriqués avant la règle de la mer, ont été refaits avec la surface d'eau `Mer`. Cette règle est maintenant dans
+  `dev`, repris ici : la branche n'ajoute que les fichiers de la route.
+
+## Le raccord au nœud
+
+Mesuré par `raccords.py`, entre le nœud et le point à 100 m. La règle, décidée le 2026-12-28 : moins de 30 degrés, 60 au plus.
+
+| Nœud | La route arrive au cap | `lyon-valensole` repart au cap | Écart |
+|---|---|---|---|
+| Manosque | 62° | 56° | **6°** : la règle est tenue |
 
 ## Le profil du vol
 
@@ -60,7 +67,8 @@ Le LiDAR HD manque dans 6 carreaux, comblés par le MNS corrélé : 3 sur la rad
 
 ## Le budget du moteur
 
-`budget-ligne.mjs` au pas de 100 m : 1 061 lieux, sur cinq tailles d'écran, puis 263 lieux pendant qu'un niveau de détail en remplace un autre.
+Mesuré sur la ligne définitive, avant la dernière reprise de `dev`, qui ne change que des panneaux et des documents, et avant la correction de 0,3 m d'un
+carreau. `budget-ligne.mjs` au pas de 100 m : 1 061 lieux, sur cinq tailles d'écran, puis 263 lieux pendant qu'un niveau de détail en remplace un autre.
 **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 
 | Pire vue | Valeur | Où |
