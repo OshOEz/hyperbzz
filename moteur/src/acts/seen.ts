@@ -1,15 +1,16 @@
 // What this device has seen of the acts, so that a gag stays rare and an arrival plays once.
 import type { Flight } from '../../../commun/flight.ts';
+import type { Kind } from '../../../commun/kinds.ts';
 import { HOUR } from '../../../commun/sun.ts';
-import { exitVersion, joinVersion, type Version } from './act.ts';
+import { exitVersion, joinVersion, type ExitVersion, type Version } from './act.ts';
 
 const KEY = 'hyperbzz.acts', OLD = 24 * HOUR;
-/** How many ways out have played, and long ways back. `landed`: the `wokenAt` of the last flight whose arrival has played, and not its stage: a sister starts again from stage 1. */
-type Kept = { exits: number; joins: number; landed: number | null };
+/** How many ways out have played, and long ways back. `landed`: the `wokenAt` of the last flight whose arrival has played, and not its stage: a sister starts again from stage 1. `kinds`: the kinds of village whose own act has played. */
+type Kept = { exits: number; joins: number; landed: number | null; kinds: Kind[] };
 const read = (): Kept | null => {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return Number.isInteger(kept?.exits) && Number.isInteger(kept.joins) && (kept.landed === null || Number.isFinite(kept.landed)) ? kept : null;
+    return Number.isInteger(kept?.exits) && Number.isInteger(kept.joins) && (kept.landed === null || Number.isFinite(kept.landed)) ? { ...kept, kinds: Array.isArray(kept.kinds) ? kept.kinds : [] } : null; // an entry from before the villages has none
   } catch { return null; }
 };
 
@@ -17,7 +18,7 @@ const read = (): Kept | null => {
 export function createSeen() {
   let kept = read();
   const note = (news: Partial<Kept>) => {
-    kept = { exits: 0, joins: 0, landed: null, ...kept, ...news };
+    kept = { exits: 0, joins: 0, landed: null, kinds: [], ...kept, ...news };
     try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* a private window */ }
   };
   return {
@@ -27,11 +28,11 @@ export function createSeen() {
       if (!kept) note({ landed: rests && now - t > OLD ? wokenAt : null });
       return rests && kept!.landed !== wokenAt;
     },
-    /** Notes the arrival and counts it: to call when the act starts, not when it ends. */
-    exit({ stage, wokenAt }: Flight, calm: boolean): Version {
-      const seen = kept?.exits ?? 0;
-      note({ exits: seen + 1, landed: wokenAt });
-      return exitVersion({ seen, stage, calm });
+    /** Notes the arrival and counts it: to call when the act starts, not when it ends. `kind`: of the village under the station, if it has a gag to show: a kind without one is not noted, so that its gag still plays the day it comes; it is met once its own act plays, and by nothing else. */
+    exit({ stage, wokenAt }: Flight, calm: boolean, kind?: Kind): ExitVersion {
+      const seen = kept?.exits ?? 0, kinds = kept?.kinds ?? [], version = exitVersion({ seen, stage, calm, met: !kind || kinds.includes(kind) });
+      note({ exits: seen + 1, landed: wokenAt, ...(version === 'first' && { kinds: [...kinds, kind!] }) });
+      return version;
     },
     /** `stage`: the one that begins. `morning`: the first departure of the day. */
     join(stage: number, morning: boolean, calm: boolean): Version {
