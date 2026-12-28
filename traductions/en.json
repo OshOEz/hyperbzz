@@ -163,6 +163,7 @@
   "map.camp": "A makeshift inn",
   "map.energy": "{energy}\u00a0¤: {km} km in reach",
   "map.cost": "{cost}\u00a0¤ to get there, {left} left",
+  "map.withCoffee": " with the coffee",
   "map.coffee": ", {km} more with the coffee",
   "halts.label": "The halts ahead of her",
   "halts.plain": "{km} km, {time} of flight, {points}\u00a0¤",

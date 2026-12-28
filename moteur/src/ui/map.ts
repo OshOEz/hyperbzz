@@ -125,7 +125,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
     halts.show(offer?.stops ?? [], serverTime(reading, localNow), (offer?.energy ?? 0) + gift);
     write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt ? HIVE + offer.halt.name : where.commune);
     meter.box.hidden = !offer; if (offer) meter.show(held, cost);
-    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
+    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) + (gift ? say('map.withCoffee') : '') : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
     write(turn, say(!whole ? 'map.whole' : offer ? 'map.ahead' : 'map.follow'));

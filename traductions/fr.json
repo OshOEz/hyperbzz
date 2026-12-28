@@ -163,6 +163,7 @@
   "map.camp": "Auberge de fortune",
   "map.energy": "{energy}\u00a0¤ : {km} km de portée",
   "map.cost": "{cost}\u00a0¤ pour y aller, il en restera {left}",
+  "map.withCoffee": " avec le café",
   "map.coffee": ", {km} de plus avec le café",
   "halts.label": "Les haltes devant elle",
   "halts.plain": "{km} km, {time} de vol, {points}\u00a0¤",

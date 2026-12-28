@@ -139,7 +139,7 @@ test('a halt that is picked says what it takes and what will be left, the coffee
   map.open(); choose();
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
   halts()[1].click(); // Cavaillon, 38 km
-  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['38 de nectar pour y aller, il en restera 36', '74']);
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['38 de nectar pour y aller, il en restera 36 avec le café', '74']);
   halts()[3].click();
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
 });
