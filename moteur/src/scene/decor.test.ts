@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { before } from 'node:test';
-import { InstancedMesh } from 'three/webgpu';
+import { InstancedMesh, Matrix4, type Material } from 'three/webgpu';
 import type { RawTile } from '../../../commun/tile.ts';
-import { DECORS } from '../build/decor.ts';
+import { DECORS, REACH } from '../build/decor.ts';
 import { RETRY, TRIES } from '../stream.ts';
 import type { Dressed, openTile } from '../worker.ts';
 import { createDecor, spinOf } from './decor.ts';
@@ -32,12 +32,12 @@ test('a village that does not come is asked for again as a tile is: three times,
   }
   village.dispose();
 });
+const dress = async (pieces: Extract<Parameters<typeof openTile>[0], { level: 'dress' }>['pieces']): Promise<Dressed> => {
+  const answer = await (await import('../worker.ts')).openTile({ key: '939_6308', level: 'dress', url: tileAt('939_6308').href, decor, pieces });
+  assert.ok('dressed' in answer, JSON.stringify(answer)); return answer.dressed;
+};
+const read = async (key: string): Promise<RawTile> => JSON.parse(await readFile(tileAt(key), 'utf8'));
 test('a village that comes shows from 900 m, what is flat and what is low from closer, its lights at night only, and its sails stand still for who wants calm', async () => {
-  const dress = async (pieces: Extract<Parameters<typeof openTile>[0], { level: 'dress' }>['pieces']): Promise<Dressed> => {
-    const answer = await (await import('../worker.ts')).openTile({ key: '939_6308', level: 'dress', url: tileAt('939_6308').href, decor, pieces });
-    assert.ok('dressed' in answer, JSON.stringify(answer)); return answer.dressed;
-  };
-  const read = async (key: string): Promise<RawTile> => JSON.parse(await readFile(tileAt(key), 'utf8'));
   for (const calm of [true, false]) {
     const village = createDecor(decor, { read, dress, prepare: async () => {}, settle() {}, built: createBuilt(), calm }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
     const seen = () => village.group.children.filter(({ name, visible }) => name && visible).map(({ name }) => name).sort().join(' '), turned = () => village.group.children.filter(mesh => mesh instanceof InstancedMesh).map(mesh => [...mesh.instanceMatrix.array]);
@@ -56,6 +56,24 @@ test('a village that comes shows from 900 m, what is flat and what is low from c
     village.dispose();
     assert.equal(village.group.children.length, 0);
   }
+});
+test('a village is freed once she is 3 km away, asked for once more when she comes back, and its pieces are as large as they are said to be', async t => {
+  const asked = t.mock.fn(read), larger = { ...decor, pieces: decor.pieces.map(piece => ({ ...piece, scale: 1.3 })) };
+  const village = createDecor(larger, { read: asked, dress, prepare: async () => {}, settle() {}, built: createBuilt(), calm: false }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
+  const come = async () => { show(1900); while (village.pending) await tick(); show(500); }, meshes = () => [...village.group.children] as InstancedMesh[];
+  await come();
+  const first = meshes(), pieces = first.filter(mesh => mesh instanceof InstancedMesh), freed = new Set<object>(), held = [...first.map(({ geometry }) => geometry), ...pieces, ...pieces.flatMap(({ material }) => { const { map, normalMap } = material as Material & Record<'map' | 'normalMap', InstancedMesh>; return [material as Material, map, normalMap]; })];
+  for (const mesh of pieces) for (let i = 0, at = new Matrix4(); i < mesh.count; i++) { mesh.getMatrixAt(i, at); assert.ok(Math.abs(at.getMaxScaleOnAxis() - 1.3) < 1e-6); }
+  for (const thing of held) (thing as InstancedMesh).addEventListener('dispose', () => freed.add(thing));
+  show(2900); assert.deepEqual([freed.size, village.group.visible], [0, false]);
+  show(3100); assert.deepEqual([freed.size, village.group.children.length], [new Set(held).size, 0]);
+  show(2100); assert.deepEqual([asked.mock.callCount(), village.pending], [1, false]);
+  await come();
+  assert.deepEqual([asked.mock.callCount(), village.group.visible, meshes().length], [2, true, first.length]);
+  village.dispose();
+});
+test('two villages are never there together: 5 km apart at least, or they would have to share their models', () => {
+  DECORS.forEach((one, i) => { for (const other of DECORS.slice(i + 1)) assert.ok(Math.hypot(one.x - other.x, one.y - other.y) >= REACH.load + REACH.free, `${one.style} and ${other.style}`); });
 });
 test('the sails take 12 s in a mean wind, follow it, and never stop', () => {
   assert.equal(spinOf(0.5), 1);

@@ -7,8 +7,8 @@ import type { Ground, MeshData, P } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
 export const DECORS = [...lyonValensole] as Decor[];
-/** Metres from her to the middle of a village: its models are asked for, then drawn. */
-export const REACH = { load: 2000, draw: 900 };
+/** Metres from her to the middle of a village: its models are asked for, then drawn, and freed once she is further than `free`. */
+export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high. Further than `shade`, no dressing casts. */
 export const NEAR = { earth: 420, solid: REACH.draw, low: 200, glow: 420, shade: 100 };
 /** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
@@ -17,8 +17,8 @@ export const RADIUS = { pieces: 17, dressing: 45 };
 type Corner = { x: number; y: number; z: number };
 /** The bounding box of a model, a Box3 or what its file says. */
 export type Bounds = { min: Corner; max: Corner };
-/** `yaw`: radians around y. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
-export type Placed = { name: string; x: number; y: number; z: number; yaw: number; top: number; foot: P[] };
+/** `yaw`: radians around y. `scale`: that of its model. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
+export type Placed = { name: string; x: number; y: number; z: number; yaw: number; scale: number; top: number; foot: P[] };
 
 /** A spot, in local axes. */
 export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { const [x, y] = spotAt(decor, at); return [x - grid.x, grid.y - y]; };
@@ -26,18 +26,18 @@ export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { con
 export const yawAt = ({ heading }: Decor, turn: number) => (180 - heading + turn) * Math.PI / 180;
 
 export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) => Bounds): Placed[] {
-  return decor.pieces.map(({ name, at, turn }) => {
-    const { min, max } = boundsOf(name), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
+  return decor.pieces.map(({ name, at, turn, scale = 1 }) => {
+    const bounds = boundsOf(name), [min, max] = [bounds.min, bounds.max].map(({ x, y, z }) => ({ x: x * scale, y: y * scale, z: z * scale })), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = min.x + (max.x - min.x) * i / n, b = min.z + (max.z - min.z) * j / m; foot.push([x + a * c + b * s, z + b * c - a * s]); }
     const y = Math.min(...foot.map(([a, b]) => ground.height(a, b)));
-    return { name, x, y, z, yaw, top: y + max.y, foot };
+    return { name, x, y, z, yaw, scale, top: y + max.y, foot };
   });
 }
 
 /** What surrounds the pieces of one model, and what surrounds what dresses them: for what may cast into the view (shadowInView). */
 export function around(pieces: Placed[]): Pick<MeshData, 'sphere' | 'box'> {
   const { center: { x, y, z }, radius } = new Box3().setFromPoints(pieces.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]))).getBoundingSphere(new Ball());
-  return ball([x, y, z, radius + 4]); // the sails go 4 m past the tower
+  return ball([x, y, z, radius + 4 * Math.max(...pieces.map(({ scale }) => scale))]); // the sails go 4 m past the tower
 }
 export const ball = (sphere: MeshData['sphere']): Pick<MeshData, 'sphere' | 'box'> => ({ sphere, box: [sphere[3], sphere[3], sphere[3]] });
 

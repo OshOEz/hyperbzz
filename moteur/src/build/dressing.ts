@@ -9,8 +9,8 @@ import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `glow`: light, at night only. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
 type Heaps = { earth: Sheet; solid: Heap; low: Heap; glow: Sheet; lamps: Lamp[]; crowns: Pick<Placed, 'foot' | 'top'>[] };
-/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `height`: that of the ground, or of the bare earth laid on it. `palette`: the colours of the style. */
-type Place = { to(spot: Spot): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd; palette: Palette };
+/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `height`: that of the ground, or of the bare earth laid on it. `palette`: the colours of the style. `grow`: for what is FLAT, the scale of the piece it stands against. */
+type Place = { to(spot: Spot): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd; palette: Palette; grow: number };
 type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
@@ -246,12 +246,14 @@ const KINDS: Record<string, Draw> = {
 
   /* light */
   /** On the ground: a bulb, and what it lights around it, `size` metres far. */
-  lamp({ spots = [] }, heaps, place) { const { to, on } = place; for (const [right, front, size] of spots) { bulb(heaps, on(right, front, 0.22), 0.07, size * 1.3); pool(heaps, place, to([right, front]), size, 0.5); } },
+  lamp({ spots = [] }, heaps, place) { const { to, on, grow } = place; for (const [right, front, size] of spots) { bulb(heaps, on(right, front, 0.22 * grow), 0.07 * grow, size * grow * 1.3); pool(heaps, place, to([right, front]), size * grow, 0.5); } },
   /** The light that falls out of a door, `size` metres far: the further, the fainter. */
-  spill({ size = 2 }, heaps, place) { pool(heaps, place, place.to([0, 0]), size, Math.min(0.42, 1.2 / size)); },
+  spill({ size = 2 }, heaps, place) { pool(heaps, place, place.to([0, 0]), size * place.grow, Math.min(0.42, 1.2 / size)); },
   /** Bulbs on a wire, each so many metres over the foot of the piece. */
   bulbs({ spots = [], size = 0.05 }, heaps, { hung }) { for (const [right, front, up] of spots) bulb(heaps, hung(right, up, front), size, size * 18); },
 };
+/** What is draped on the relief as it is: when it stands against a piece, its line and its light grow with that piece, not how wide a path is nor how tall a plant. All else grows whole. */
+const FLAT = /^(yard|path|ruts|lamp|spill)$|Field$/;
 /** The ground of a field, then what grows along its rows, every `step()` metres. */
 function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number, step: () => number, plant: (x: number, z: number) => void): void {
   const outline = lineOf(item, place), a = place.yaw - (item.rows ?? 0) * Math.PI / 180, [ux, uz] = [Math.sin(a), Math.cos(a)], sides = outline.map(([x, z]) => z * ux - x * uz);
@@ -265,25 +267,34 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
   const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), low: sheets.low.at(x0, z0), lamps: [], crowns: [] };
   const items = decor.dressing.map(item => {
-    const { kind, at: [right, front] = [0, 0], turn = 0, on } = item, piece = on === undefined ? null : pieces[on], a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const { kind, at: [right, front] = [0, 0], turn = 0, on } = item, piece = on === undefined ? null : pieces[on], flat = FLAT.test(kind), grow = piece?.scale ?? 1, a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     if (!Object.hasOwn(KINDS, kind)) throw new Error(`no shape for « ${kind} »`);
     const to = ([u, v]: Spot): P => {
       const r = right + u * c + v * s, f = front - u * s + v * c;
       if (!piece) return localAt(decor, ground, [r, f]);
-      const [pc, ps] = [Math.cos(piece.yaw), Math.sin(piece.yaw)]; return [piece.x + r * pc + f * ps, piece.z + f * pc - r * ps];
+      const [pc, ps] = [Math.cos, Math.sin].map(way => way(piece.yaw) * (flat ? grow : 1)); return [piece.x + r * pc + f * ps, piece.z + f * pc - r * ps];
     };
-    return { item, piece, to, yaw: piece ? piece.yaw + a : yawAt(decor, turn) };
+    return { item, piece, to, yaw: piece ? piece.yaw + a : yawAt(decor, turn), grow, times: flat ? 1 : grow };
   });
   const bare = items.filter(({ item }) => /^yard|^path|Field$/.test(item.kind)).map(({ item: { kind, line = [], size = 2.5 }, to }) => {
     const way = line.map(to), edge = kind === 'yard' ? smooth(way, true) : way;
     return kind === 'path' ? (p: P) => way.some((q, i) => i > 0 && distance(p, way[i - 1], q) < size / 2) : ([x, z]: P) => spans([edge], [1, 0], z).some(([a, b]) => x > a && x < b);
   });
   const height = (x: number, z: number) => ground.height(x, z) + (bare.some(under => under([x, z])) ? LIFT : 0);
-  items.forEach(({ item, piece, to, yaw }, n) => {
-    const over = (up: number, [x, z]: P, foot = height(x, z)) => new Vector3(x, foot + up, z);
-    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up, to([u, v]), piece?.y), yaw, ground, height, rnd: mulberry32(n * 7919 + 1), palette });
+  const drawn = [heaps.solid, heaps.low, sheets.glow.at(x0, z0)];
+  items.forEach(({ item, piece, to, yaw, grow, times }, n) => {
+    // What grows whole is drawn as large as its model, over a ground brought to that size, then grown `times` around the foot of its piece.
+    const { x: px, y: py, z: pz } = piece ?? { x: 0, y: 0, z: 0 }, grown = (v: number, from: number, by = times) => v + (v - from) * (by - 1); // exactly v by 1
+    const under = (x: number, z: number) => grown(height(grown(x, px), grown(z, pz)), py, 1 / times), over = (up: number, [x, z]: P, foot = under(x, z)) => new Vector3(x, foot + up, z);
+    const before = drawn.map(({ position }) => position.length), [lamps, crowns] = [heaps.lamps.length, heaps.crowns.length];
+    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up, to([u, v]), piece?.y), yaw, ground, height: under, rnd: mulberry32(n * 7919 + 1), palette, grow });
+    if (times === 1) return;
+    drawn.forEach(({ position: p }, k) => { for (let i = before[k]; i < p.length; i += 3) { p[i] = grown(p[i], px); p[i + 1] = grown(p[i + 1], py); p[i + 2] = grown(p[i + 2], pz); } });
+    for (let i = before[2] / 3 * 4, { flow } = drawn[2]; i < flow.length; i++) flow[i] *= times; // the halos
+    for (const lamp of heaps.lamps.slice(lamps)) { const [x, y, z, reach] = lamp; lamp.splice(0, 4, grown(x, px), grown(y, py), grown(z, pz), reach * times); }
+    for (const crown of heaps.crowns.slice(crowns)) { crown.foot = crown.foot.map(([x, z]) => [grown(x, px), grown(z, pz)]); crown.top = grown(crown.top, py); }
   });
-  for (const { name, x, y, z, yaw } of pieces) for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * Math.cos(yaw) + b * Math.sin(yaw), y + up, z + b * Math.cos(yaw) - a * Math.sin(yaw), reach * 1.6]);
+  for (const { name, x, y, z, yaw, scale } of pieces) { const [c, s] = [Math.cos(yaw) * scale, Math.sin(yaw) * scale]; for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * c + b * s, y + up * scale, z + b * c - a * s, reach * scale * 1.6]); }
   for (const heap of [heaps.solid, heaps.low]) bake(heap, heaps.lamps);
   return { meshes: Object.fromEntries(Object.entries(sheets).filter(([, sheet]) => sheet.triangles).map(([name, sheet]) => [name, sheet.meshes()[0]])), crowns: heaps.crowns };
 }

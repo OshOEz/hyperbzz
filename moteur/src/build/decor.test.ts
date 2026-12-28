@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Triangle, Vector3 } from 'three';
-import { spotAt, tileOf } from '../../../commun/decor.ts';
+import { spotAt, tileOf, type Item } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
@@ -72,6 +72,28 @@ for (const decor of DECORS) {
     for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
     assert.ok(Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4, `${s.y - floor(s)} m over the ground`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
+  });
+
+  test(`${decor.style}: a piece twice as large covers twice as much, is twice as tall, and what stands against it grows with it`, () => {
+    /** The first piece alone, with one thing against it. `stands`: the corners of that thing from the foot of the piece, in the metres of its model. */
+    const grown = (scale: number, thing: Item) => {
+      const one = { ...decor, pieces: [{ ...decor.pieces[0], scale }], dressing: [{ ...thing, on: 0 }] }, [piece] = placed(one, ground, name => modelOf(style.pieces[name].file)), { meshes, crowns } = dress(one, ground, [piece]);
+      const { x, y, z, foot, top } = piece, corners = Object.values(meshes).flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2])));
+      const wide = [0, 1].map(k => (Math.max(...foot.map(p => p[k])) - Math.min(...foot.map(p => p[k]))) / scale);
+      return { piece, meshes, crowns, size: [...wide, (top - y) / scale], stands: corners.flatMap(p => p.sub(new Vector3(x, y, z)).divideScalar(scale).toArray()) };
+    };
+    const near = (a: ArrayLike<number>, b: ArrayLike<number>, what: string, most = 2e-3) => { assert.equal(a.length, b.length, what); for (let i = 0; i < a.length; i++) assert.ok(Math.abs(a[i] - b[i]) < most, `${what}: ${a[i]}, not ${b[i]}`); };
+    for (const [thing, sort] of [[{ kind: 'window', at: [1, 4] }, 'low'], [{ kind: 'bulbs', spots: [[1, 4, 2]] }, 'glow']] as [Item, 'low' | 'glow'][]) {
+      const [one, two] = [1, 2].map(scale => grown(scale, thing)), flow = (all: typeof one) => all.meshes[sort]!.flow!;
+      near(two.size, one.size, 'the piece'); near(two.stands, one.stands, thing.kind);
+      near(flow(two), flow(one).map(v => (sort === 'glow' ? 2 * v : v)), sort === 'glow' ? 'a halo' : 'its sides and their light');
+    }
+    // on the real relief: a tree of 3 m, and the light that a door throws 2 m far
+    const { piece: { x, z, yaw }, crowns: [crown] } = grown(2, { kind: 'cypress', spots: [[2, 6, 3]] }), [a, b] = [x + 4 * Math.cos(yaw) + 12 * Math.sin(yaw), z + 12 * Math.cos(yaw) - 4 * Math.sin(yaw)];
+    near([...crown.foot[0], crown.top], [a, b, ground.height(a, b) + 6], 'a tree');
+    const { position: p } = grown(2, { kind: 'spill', at: [2, 6], size: 2 }).meshes.glow!, far: number[] = [];
+    for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
+    near([Math.max(...far)], [4], 'how far it goes');
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(tile)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }

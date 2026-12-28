@@ -5,7 +5,7 @@ export type Spot = [right: number, front: number];
 /**
  * What dresses a village: a yard, a wall, a tree, a lamp… Each kind is a shape of moteur/src/build/dressing.ts. `at`: the middle of the village when it is left out. `turn`: degrees, as for a piece. `size`: metres,
  * how long, how wide or how tall. `line`: its outline or its way, from `at` and turned with it. `spots`: the same thing many times, each with its own size, or how high it hangs. `rows`: the way of the rows of a
- * field, in degrees. `on`: the piece it stands against, by its place in `pieces`: all the rest is then in the axes of that piece, and follows it.
+ * field, in degrees. `on`: the piece it stands against, by its place in `pieces`: all the rest is then in the axes of that piece, follows it, and grows with it by its `scale`.
  */
 export type Item = { kind: string; at?: Spot; turn?: number; size?: number; line?: Spot[]; spots?: [right: number, front: number, size: number][]; rows?: number; on?: number };
 /** One of decor.json, the villages of ours along a line. What there is and where, never how it is drawn: that is the card of its `style`, see moteur/src/build/styles.ts. */
@@ -14,8 +14,8 @@ export type Decor = {
   halt?: string;
   /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
   style: string; x: number; y: number; heading: number;
-  /** Its buildings. `turn`: degrees, positive when its own front turns to the right. */
-  pieces: { name: string; at: Spot; turn: number }[];
+  /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out. */
+  pieces: { name: string; at: Spot; turn: number; scale?: number }[];
   dressing: Item[];
 };
 

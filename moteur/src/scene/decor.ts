@@ -1,7 +1,7 @@
-// A village of ours at the end of a line, in models: asked for from afar, shown once all of it is compiled. Where things stand: build/decor.ts. What dresses it: build/dressing.ts. How each style looks: build/styles.ts.
+// A village of ours, in models: asked for from afar, shown once all of it is compiled, freed once far behind. Where things stand: build/decor.ts. What dresses it: build/dressing.ts. How each style looks: build/styles.ts.
 import {
   Box3, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh,
-  RepeatWrapping, SRGBColorSpace, type Frustum, type Material, type MeshStandardMaterial, type Object3D, type Texture,
+  RepeatWrapping, SRGBColorSpace, Vector3, type Frustum, type Material, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three/webgpu';
 import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { decodeTile, type Grid, type RawTile } from '../../../commun/tile.ts';
@@ -77,7 +77,7 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
     if (closed) return;
     const ground = new Ground(decodeTile(tile).ground), boxes = Object.fromEntries(models.map(({ name, body }) => [name, new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute)])), pieces = placed(decor, ground, name => boxes[name]);
     for (const { name, body, sail, hub } of models) {
-      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw }) => new Matrix4().makeRotationY(yaw).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
+      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw, scale }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(scale, scale, scale)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
       casters.push({ mesh: add(body.geometry, body.material, at), ...casts });
       if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeTranslation(...hub!))) });
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
@@ -108,6 +108,7 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
     /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. */
     show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number): void {
       away = Math.hypot(at.x - decor.x, at.y - decor.y);
+      if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
       if (!asked && away < REACH.load) { asked = coming = true; ask(); }
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, stands.ground, stands.all); }
