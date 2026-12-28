@@ -8,7 +8,7 @@ source de la Loue n'est pas sur la route.
 
 158,6 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
-- **Départ** : le pont Battant, à Besançon. On part vers l'aval, au sud-ouest, dans le sens du Doubs.
+- **Départ** : le pont Battant, à Besançon. On part vers l'aval, dans le sens du Doubs, au cap 222° : `mulhouse-besancon`, qui n'est pas encore dessinée, doit y arriver entre 192° et 252°.
 - **Arrivée** : le pont Saint-Laurent, à Chalon-sur-Saône, par la Saône, au cap 251°. `chalon-lyon` en repart au cap 232° : le virage est de 19°.
 
 ## Les tronçons
@@ -42,7 +42,7 @@ Saône 16 %, la Loue 7 %, la Clauge 5 %. Aucun tronçon ne dépasse 2 km tout dr
 Trois traversées de ville sont déclarées, 8,9 km en tout : Besançon (km 0 à 5,9), Dole (km 71,2 à 73,2), Chalon (km 157,6 à 158,6).
 
 Le tracé ne passe à moins de 30 m d'aucun pylône, d'aucune antenne et d'aucun bâtiment de plus de 40 m de la BD TOPO. Il croise des lignes à haute
-tension, qu'on ne peut pas contourner, à 97 m au moins des pylônes : km 23,3, 74,9, 118,6, 130,6, 130,7, 131,7 et 156,8 (deux lignes côte à côte).
+tension, qu'on ne peut pas contourner, à 68 m au moins des pylônes : km 23,3, 74,9, 118,6, 130,6, 130,7, 131,7 et 156,8 (deux lignes côte à côte).
 
 Écarté : la haute boucle de la Loue par Quingey et Port-Lesney, 18 km de plus, qui sortait la route de la limite de 1,6.
 
