@@ -1,5 +1,5 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
+//   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km [--ecran telephone]] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --page rangee
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
@@ -15,7 +15,8 @@
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
-// --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget.
+// --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget, on a phone
+// then on a desktop, or on the one that --ecran names. It also says what the page still holds in memory at each place.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends. Before each picture
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
@@ -49,7 +50,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'plateau', 'vue', 'carte', 'reglages'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 if (options.rendu && !['texture', 'poly', 'paires'].includes(options.rendu)) throw new Error('--rendu wants texture, poly or paires');
@@ -62,6 +63,7 @@ const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScal
 if (options.parcours === 'reglages') SCREENS.telephone.viewport = { width: 360, height: 740 };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
+if (options.ecran && !(every && options.ecran in SCREENS)) throw new Error(`--ecran wants ${Object.keys(SCREENS).join(' or ')}, and --tous-les`);
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
 const game = options.parcours && await startGame();
@@ -88,10 +90,12 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     // Keeps the graphics card within reach, to take it away.
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const context = get.call(this, kind, ...rest); if (kind === 'webgl2') globalThis.card = context; return context; };
-    // A shader compiled while the picture is on show would stop a phone: `late` counts them.
+    // A shader compiled while the picture is on show would stop a phone: `late` counts them. Not those asked of a card already lost, by a tile that was on its way.
     const link = WebGL2RenderingContext.prototype.linkProgram;
     globalThis.late = 0;
-    WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden) globalThis.late++; return link.call(this, program); };
+    globalThis.buffers = 0; // on the graphics card
+    for (const [name, step] of [['createBuffer', 1], ['deleteBuffer', -1]]) { const old = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function (...given) { globalThis.buffers += step; return old.apply(this, given); }; }
+    WebGL2RenderingContext.prototype.linkProgram = function (program) { if (!document.querySelector('#stage').hidden && !this.isContextLost()) globalThis.late++; return link.call(this, program); };
     // Software rendering is slower than the frame loop: without this brake the queue grows until the graphics process dies.
     // Each loop has exactly one request waiting, and three.js adds some while it compiles. `asleep` holds them all, as a locked phone does;
     // `paused` goes on drawing the same instant.
@@ -954,6 +958,17 @@ if (options.page === 'rangee') {
 } else if (every) {
   const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
+  const HELD = 200; // MB: twice what the heaviest places of the line hold; a page that keeps the tiles it leaves goes over within 15 km of flight (choix de l'agent)
+  /** What the page still holds once the garbage is out: it must not grow from place to place. */
+  const memory = async (page, name) => {
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send('HeapProfiler.collectGarbage');
+    const { usedSize, backingStorageSize = 0 } = await devtools.send('Runtime.getHeapUsage');
+    await devtools.detach();
+    const held = Math.round((usedSize + backingStorageSize) / 2 ** 20);
+    if (held > HELD) report(`${name}: the page still holds ${held} MB, over ${HELD}: what does it keep of the tiles that left?`);
+    return `${held} MB in ${await page.evaluate(() => globalThis.buffers)} buffers`;
+  };
   const seen = async (page, name) => {
     await page.waitForFunction(() => /\d/.test(document.querySelector('#bench tr:nth-child(6) td')?.textContent), null, { polling: 500, timeout: 120_000 }).catch(() => report(`${name}: nothing was measured`));
     const [triangles, drawCalls] = await page.evaluate(() => [6, 7].map(row => Number(document.querySelector(`#bench tr:nth-child(${row}) td`).textContent.split('(')[0].replace(/\D/g, ''))));
@@ -963,7 +978,7 @@ if (options.page === 'rangee') {
     }
     if (await colours(page) < 8) report(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });
-    console.log(name, `${triangles} triangles, ${drawCalls} draw calls`);
+    console.log(name, `${triangles} triangles, ${drawCalls} draw calls, ${await memory(page, name)}`);
   };
   /** Slides to a place, and looks at it. */
   const visit = async (page, km, name) => {
@@ -972,7 +987,7 @@ if (options.page === 'rangee') {
     await ready(page);
     await seen(page, name);
   };
-  for (const screen of Object.keys(SCREENS)) {
+  for (const screen of Object.keys(SCREENS).filter((name) => name === (options.ecran ?? name))) {
     let page, crash; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
     for (let km = 0; km < length / 1000 - 1; km += every) {
       const name = `ligne-${screen}-${String(km).padStart(3, '0')}`;

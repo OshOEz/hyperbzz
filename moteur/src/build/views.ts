@@ -1,0 +1,120 @@
+// What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
+import { readFileSync } from 'node:fs';
+import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { gridConvergence, type Line } from '../../../commun/line.ts';
+import { MINUTE, sunAt } from '../../../commun/sun.ts';
+import { decodeFar, decodeTile, type Tile, type TileIndex } from '../../../commun/tile.ts';
+import { BUDGET } from '../budget.ts';
+import { ALONG, FREELY, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
+import { farBlocks, farDressed, farParts } from '../scene/far.ts';
+import { DROPS } from '../scene/materials.ts';
+import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
+import { wantedTiles, type Wanted } from '../stream.ts';
+import { rowShapes } from './crops.ts';
+import type { Sphere, Triple } from './ground.ts';
+import { buildTile, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { cloudShape, treeShapes } from './trees.ts';
+
+// Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
+export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], desktop: [[1280, 800]] };
+const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
+/** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
+export const OUTFIT = { calls: 20, triangles: 24_800 }, EXTRAS = { calls: OUTFIT.calls + 10, triangles: OUTFIT.triangles + 9_910 };
+/** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
+export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 36 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 36 / 0.0065, high); return orbit.aim!; }));
+/** What a zoom multiplies the usual distance by: the usual view, then as near and as far as it goes. */
+export const ZOOMS = [1, 0, 99];
+/** Places the view as the scene does: turned, and zoomed within its bounds. */
+export const placed = (pose: Pose, aim?: Aim, by = 1, stand: Stand = ALONG, over?: (place: Vector3) => number) => (camera: PerspectiveCamera): void => {
+  const orbit = createOrbit(camera, true);
+  orbit.zoom(by);
+  const { back } = orbit;
+  delete camera.userData.back; // at once
+  follow(camera, pose, 0, stand, over, aim, back);
+};
+const FREE_LIFT = 0.09; // that of scene/scene.ts
+/** Places the view of the free flight, above the `top` of what stands there. */
+export const flown = (pose: Pose, [width, height]: number[], top: { height(x: number, y: number): number }, by = 1) => (camera: PerspectiveCamera): void => {
+  placed(pose, undefined, by, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0)(camera);
+  camera.setViewOffset(width, height, 0, FREE_LIFT * height, width, height);
+};
+export const overBudget = ({ triangles, calls }: { triangles: number; calls: number }): boolean => triangles > BUDGET.triangles || calls > BUDGET.drawCalls;
+type Sun = { elevation: number; azimuth: number };
+type Count = { triangles: number; calls: number; sun: Sun };
+type Options = { held?: Wanted[]; aim?: (camera: PerspectiveCamera) => void; suns?: Sun[]; extras?: { calls: number; triangles: number }; past?: { calls: number; triangles: number } };
+/** Every half hour of the longest day, of the shortest and of an equinox. The night counts too: the moon casts shadows. */
+const HALF_HOURS = ['2026-06-21', '2026-12-21', '2026-03-21'].flatMap(day => Array.from({ length: 48 }, (_, i) => Date.parse(`${day}T00:00:00Z`) + i * 30 * MINUTE));
+const sunsOver = ({ x, y }: Pose): Sun[] => HALF_HOURS.map(t => sunAt(3 + gridConvergence(x, y) / Math.sin(46.5 * Math.PI / 180), 46.5 + (y - 6_600_000) / 111_000, t)); // Lambert-93 back to degrees, within a tenth: the sun does not see the difference
+const KEPT = 60; // tiles: a place needs fewer, and the whole line does not fit in memory
+
+export function openViews(id: string) {
+  const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/${path}`, import.meta.url), 'utf8'));
+  const line: Line = read(`lignes/${id}/ligne.json`), index: TileIndex = read(`lignes/${id}/carreaux.json`);
+  /** What `make` gives for a key, made once: the oldest ones are dropped. */
+  const keep = <T>(make: (key: string) => T) => { const kept = new Map<string, T>(); return (key: string): T => { const value = kept.get(key) ?? make(key); kept.delete(key); kept.set(key, value); if (kept.size > KEPT) kept.delete(kept.keys().next().value!); return value; }; };
+  const tileOf = keep<Tile>(key => decodeTile(read(`carreaux/${key}.json`))), built = keep<BuiltTile>(name => { const [key, level] = name.split('/'); return buildTile(tileOf(key), Number(level) as 0 | 1); });
+  const builtOf = (key: string, level: 0 | 1) => built(`${key}/${level}`);
+  const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
+  const parts = far.map(farParts); // once: it reads every point
+  const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
+  let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { pose: Pose; covered: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
+  const sunsAt = (pose: Pose) => (sunny?.pose === pose ? sunny : sunny = { pose, suns: sunsOver(pose) }).suns;
+
+  /**
+   * What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene, under the heaviest of the `suns`, and with all that she may wear and
+   * have around her. `held`: the tiles on show, when not those wanted. Triangles and calls may come from two suns: `sun` is that of the most calls.
+   * `past`: when no light can take the picture past that, the shadows are left out: the count is then lower, and never past it.
+   */
+  function drawnFrom(pose: Pose, [width, height]: number[], { held, aim = camera => follow(camera, pose, 0), suns = sunsAt(pose), extras = EXTRAS, past }: Options = {}): Count {
+    const camera = new PerspectiveCamera(60, 1, 1, 90_000), view = new Frustum(), bee = new Vector3(), L = new Vector3();
+    rebase(pose.x, pose.y); frame(camera, width, height); aim(camera); camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    bee.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+    const casters: { data: { sphere: Sphere; box: Triple }; dx: number; dz: number; count: number }[] = [];
+    const sum = { triangles: 2 * BEE + SKY + extras.triangles, calls: 10 + extras.calls };
+    const add = (to: { triangles: number; calls: number }, count: number) => { to.triangles += count; to.calls++; };
+    const tilesThere = held ?? wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key)), hole = [...covered].sort().join();
+    if (relief?.pose !== pose || relief.covered !== hole) relief = { pose, covered: hole, dressed: parts.map(block => farDressed(block, pose, covered)) };
+    for (const { key, level } of tilesThere) {
+      const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
+      for (const m of tile.meshes) {
+        const { seen, casts, count: vertices } = meshLook(m, { eye, view, dx, dz }), count = vertices / 3;
+        if (seen) add(sum, count);
+        if (casts) casters.push({ data: m, dx, dz, count });
+      }
+      for (const i of tile.instances) plantLook(i, { eye, view, dx, dz }).forEach(({ seen, casts }, shape) => {
+        const count = shapes[i.shape][shape].getAttribute('position').count / 3 * (i.matrices.length / 16);
+        if (seen) add(sum, count);
+        if (casts) casters.push({ data: i, dx, dz, count });
+      });
+    }
+    far.forEach((block, n) => {
+      const x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
+      for (const mesh of relief!.dressed[n]) { const range = rangeInView(view, mesh.parts, x, z); if (range) add(sum, range.count / 3); }
+    });
+    if (past && sum.calls + casters.length <= past.calls && casters.reduce((all, { count }) => all + count, sum.triangles) <= past.triangles) return { ...sum, sun: suns[0] };
+    const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => {
+      const shadows = noShadows(), light = { sun, triangles: 0, calls: 0 };
+      shadowBox(camera, bee, keyLight(sun.elevation, sun.azimuth - convergence, L), shadows);
+      for (const { data, dx, dz, count } of casters) if (shadowInView(view, shadows, data, dx, dz)) add(light, count);
+      return light;
+    });
+    const longest = lights.reduce((top, light) => (light.calls > top.calls ? light : top));
+    return { triangles: sum.triangles + Math.max(...lights.map(light => light.triangles)), calls: sum.calls + longest.calls, sun: longest.sun };
+  }
+  /** The most triangles and the most calls of several views from one place. */
+  const heaviest = (pose: Pose, screen: number[], aims: ((camera: PerspectiveCamera) => void)[], options: Options = {}) => aims.reduce((past, aim) => {
+    const { triangles, calls } = drawnFrom(pose, screen, { ...options, aim, past });
+    return { triangles: Math.max(past.triangles, triangles), calls: Math.max(past.calls, calls) };
+  }, { triangles: 0, calls: 0 });
+  /** The same wherever a zoom puts the view, turned each of these ways. */
+  const drawnZoomed = (pose: Pose, screen: number[], { held, aims = [undefined], zooms = ZOOMS }: { held?: Wanted[]; aims?: (Aim | undefined)[]; zooms?: number[] } = {}) =>
+    heaviest(pose, screen, zooms.flatMap(by => aims.map(aim => placed(pose, aim, by))), { held });
+  const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnZoomed(poseAt(line, s), screen, { held });
+  /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there, and the next one waits for that. Null when none changes. */
+  function swapping(s: number, step: number): Wanted[] | null {
+    const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
+    return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
+  }
+  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
+}

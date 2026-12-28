@@ -13,15 +13,15 @@ const top = joinTops(939_000, 6_308_000, 2000, 1000, [village, east].map(buildTo
 test('nothing that is drawn stands above the tops: walls, roofs, trees, not even across the edge of a tile', () => {
   let roofs = 0, trees = 0, beyond = 0;
   for (const tile of [village, east]) {
-    const { x: x0, y: y0 } = tile.ground, { instances } = buildTile(tile, 0), { meshes } = buildTile({ ...tile, roads: [] }, 0); // a bridge is not in the tops
+    const { x: x0, y: y0 } = tile.ground, { instances } = buildTile(tile, 0), { meshes } = buildTile({ ...tile, roads: [] }, 0); // a bridge is not in the tops, nor the plainer buildings that she never comes near
     const under = (x: number, z: number, y: number, what: string) => {
       if (x0 + x < top.x || x0 + x > top.x + 2000 || z < -SIDE || z > 0) return;
       if (x < 0 || x > SIDE) beyond++;
       const over = top.height(x0 + x, y0 - z);
       assert.ok(over > y - 0.2, `${what} at ${x} ${z}: ${y} m, and the top is at ${over} m`); // a ridge can run between two readings
     };
-    for (const { position: p } of meshes.filter(m => m.layer === 'building')) for (let i = 0; i < p.length; i += 3) { under(p[i], p[i + 2], p[i + 1], 'a wall or a roof'); roofs++; }
-    for (const { shape, matrices: m, data } of instances) if (shape !== 'row') for (let i = 0; i < m.length / 16; i++) { under(m[16 * i + 12], m[16 * i + 14], m[16 * i + 13] + data[4 * i], shape); trees++; }
+    for (const { position: p } of meshes.filter(m => m.layer === 'building' && m.from === 0)) for (let i = 0; i < p.length; i += 3) { under(p[i], p[i + 2], p[i + 1], 'a wall or a roof'); roofs++; }
+    for (const { shape, matrices: m } of instances) if (shape !== 'row') for (let i = 0; i < m.length / 16; i++) { under(m[16 * i + 12], m[16 * i + 14], m[16 * i + 13] + m[16 * i + 5], shape); trees++; }
   }
   assert.ok(roofs > 10_000 && trees > 1000 && beyond > 10, `${roofs} ${trees} ${beyond}`);
 });
