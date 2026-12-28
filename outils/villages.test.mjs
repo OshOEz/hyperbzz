@@ -36,6 +36,8 @@ for (const open of [...opened, chartres]) {
       for (const [i, { up, ahead, west, east, back, front }] of floors.entries()) for (let r = west; r <= east; r += 0.25) for (let a = back; a <= front; a += 0.25) {
         const { ground, top } = open.terrain.under(s, r, a), clear = open.terrain.map(s, 0, ahead).z + up - (['clearing', 'mast', 'ledge'].includes(kind) ? ground : top);
         assert.ok(clear > 0, `${id}, floor ${i}: ${clear.toFixed(2)} m`);
+        const { x, y } = open.terrain.map(s, r, a), over = open.terrain.map(s, 0, ahead).z + up - open.roofAt(x, y);
+        assert.ok(kind !== 'roofs' || over > 0.1, `${id}, floor ${i}: its planks are ${over.toFixed(2)} m over the slope of a roof`);
       }
     }
   });

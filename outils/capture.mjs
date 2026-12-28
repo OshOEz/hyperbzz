@@ -1211,7 +1211,7 @@ if (options.page === 'rangee') {
   await readSheet();
   await picture('etape', 'waiting', 'Étape 1[^]*à revoir');
   await closeSheet();
-  await until(1); // 3 in France: she has rested enough to fly for an hour
+  await until(23); // 1 in France: she has rested enough to fly for an hour, and leaves long before the sunrise even on a busy machine, or there is no coffee
   await picture('nuit', 'waiting', 'Choisir la prochaine halte', 3000);
   await leaveFor(); // in the middle of the night
   await picture('vol-de-nuit', 'deck', 'Elle se pose dans');

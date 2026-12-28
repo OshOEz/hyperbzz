@@ -11,11 +11,13 @@ import { parseArgs } from 'node:util';
 import { EMBLEMS, KINDS } from '../commun/kinds.ts';
 import { pointAt } from '../commun/line.ts';
 import { balance, balanceOfNetwork, BUILT, choose, dropAround, EMBLEM, HOME, hungSite, INN, LANDING, optionsAt, ROAD, ROW, siteOf, terrain, TREE, WATER } from '../commun/sites.ts';
-import { decodeTile } from '../commun/tile.ts';
+import { decodeTile, tileKey } from '../commun/tile.ts';
 import { edgeAround } from '../commun/zone.ts';
+import { shapeOf } from '../moteur/src/build/buildings.ts';
+import { Ground, localise, spans } from '../moteur/src/build/ground.ts';
 import { buildTile } from '../moteur/src/build/index.ts';
 
-const DATA = new URL('../referentiel/', import.meta.url), JOIN = 50; // metres between two points that are the same node
+const DATA = new URL('../referentiel/', import.meta.url), JOIN = 50, OVER_ROOF = 0.2; // metres between two points that are the same node; and from a roof up to the planks over it
 const at = (path) => new URL(path, DATA);
 const readText = (path) => (existsSync(at(path)) ? readFileSync(at(path), 'utf8') : '');
 const read = (path) => JSON.parse(readText(path) || 'null');
@@ -39,7 +41,14 @@ export function openLine(id) {
       .map((i) => ({ x: west + m[i + 12], y: south - m[i + 14], r: Math.hypot(m[i], m[i + 2]) * 0.45, height: m[i + 5] })));
   };
   const ground = terrain(line, tileOf, treesOf);
-  return { id, line, tiles, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), airAt: once((s) => hungSite(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
+  /** The roofs of a tile as the engine draws them, with their slopes. */
+  const roofsOf = once((key) => { const tile = tileOf(key), relief = tile && new Ground(tile.ground); return tile ? localise(tile).buildings.map((building) => { const [xs, zs] = [0, 1].map((k) => building.rings[0].map((p) => p[k])); return { rings: building.rings, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], roof: shapeOf(relief, building).roof }; }) : []; });
+  /** Altitude of the highest roof there; minus infinity beside them all. Lambert-93, metres. */
+  const roofAt = (x, y) => {
+    const [i, j] = [x, y].map((v) => Math.floor(v / 1000)), at = [x - i * 1000, j * 1000 - y];
+    return Math.max(-Infinity, ...roofsOf(tileKey(i, j)).filter(({ rings, box: [west, east, north, south] }) => at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south && spans(rings, [1, 0], at[1]).some(([from, to]) => at[0] >= from && at[0] <= to)).map(({ roof }) => roof(at)));
+  };
+  return { id, line, tiles, roofAt, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), airAt: once((s) => hungSite(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
 }
 
 /** The villages of a line where one sleeps: all but its end. */
@@ -57,7 +66,17 @@ export const stationsOf = (open) => halts(open.villages).map(({ id, s }) => ({ i
 export function siteAt(open, s, kind) {
   const option = open.optionsAt(s).find((one) => one.kind === kind), site = kind === 'air' ? open.airAt(s) : option && siteOf(open.terrain, s, option);
   if (!site) throw new Error(`${s} m: the ground does not allow ${KINDS.includes(kind) ? kind : `« ${kind} », which is no kind`}, but ${allowedAt(open, s).join(', ') || 'nothing: move the station'}`);
-  return site;
+  return kind === 'roofs' ? raised(open, s, site) : site;
+}
+/** The rule knows a roof by its eave and half of its slope: here each floor goes up until no tile of the real one comes through its planks. */
+function raised({ terrain: ground, roofAt }, s, { inn, ride, homes, emblem, ...rest }) {
+  const lift = ([right, up, ahead], [west, east, back, front]) => {
+    let top = -Infinity;
+    for (let r = west; r <= east; r += 0.25) for (let a = back; a <= front; a += 0.25) { const { x, y } = ground.map(s, right + r, ahead + a); top = Math.max(top, roofAt(x, y)); }
+    return Math.max(0, Math.ceil((top + OVER_ROOF - ground.map(s, 0, ahead).z - up) * 100) / 100);
+  }, round = (v) => Math.round(v * 100) / 100, high = ([right, up, ahead], by) => [right, round(up + by), ahead];
+  const floor = ({ at, air }, size) => { const by = lift(at, size); return { at: high(at, by), air: round(air + by) }; };
+  return { inn: floor(inn, INN), ride: { ...ride, foot: high(ride.foot, lift(ride.foot, LANDING)) }, homes: homes.map((home) => floor(home, HOME)), emblem: floor(emblem, EMBLEM), ...rest };
 }
 /** The kinds that hold at a station, the air included. */
 const allowedAt = (open, s) => [...open.optionsAt(s).map(({ kind }) => kind), ...(open.airAt(s) ? ['air'] : [])];
