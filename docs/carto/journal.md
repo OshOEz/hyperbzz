@@ -142,3 +142,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 00:19 — reims-troyes fabriquée (169,2 km). reims-troyes : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-29 00:32 — carcassonne-narbonne : cinq villages posés et relus. Source-au-Nectar a reculé au km 66,34, hors des arbres (douze places comparées). PR vers `dev`, puis production.
 - 2026-12-29 00:33 — clermont-saint-etienne : relue de nouveau, approuvée ; huit villages, deux communes corrigées. PR vers `dev`, puis production. Rapport, villages et relecture de rouen-paris commencés.
+- 2026-12-29 00:39 — carcassonne-narbonne en ligne (PR #75, production #76). Douze routes en ligne.
