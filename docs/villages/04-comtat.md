@@ -3,7 +3,7 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites, plan de l'Architecte fait le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 200,2, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
-- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
+- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 208 crédits dépensés ; `maison-pignon` attend sa 3D
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -18,7 +18,8 @@ Ouvertes de jour et de nuit, bords mesurés au pixel (images de 1 024 px). Aucun
 | 04 Tronçon de rempart | 75 %, 55 % : le bout du mur, voulu | tour presque droite et crénelée, deux niches carrées ; sur la photo la tour est un cône tronqué sans créneaux et le mur est nu | refaite, `rempart-opaque.png` | 4 + 30 |
 | Maison haute, en pierre, deux étages | — | la photo en montre quatre | faite, `maison-haute-opaque.png` | 4 + 30 |
 | Maison basse, en pierre, un étage | — | la photo en montre sept ou huit | faite, `maison-basse-opaque.png` | 4 + 30 |
-| **Total** | | | | **204** |
+| Maison basse à pignon | — | six des sept maisons basses en ont un ; une seule cheminée, comme sur la plupart | faite, `maison-pignon-opaque.png` ; pas encore de modèle | 4, et 30 à venir |
+| **Total** | | | | **208 dépensés**, 30 à venir |
 
 Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 crédits au lieu de 12), depuis la photo recadrée. La première tour sortait trop trapue (1,6 fois sa largeur au lieu de 2). Le détourage avait rendu un mur et un volet de la maison rose
 à moitié transparents ; leur couleur a été remise par calcul.
@@ -374,7 +375,7 @@ la photo montre. Les bâtiments et les tronçons du modèle `rempart` sont dans 
 
 | N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
 |---|---|---|---|---|
-| 13 | Maison basse à pignon | recadrage de la maison (135–285) | 34 | la plupart des villages du Sud |
+| 13 | Maison basse à pignon | **prête** : `maison-pignon-opaque.png`, faite et regardée (4 crédits) ; reste la 3D, refusée par le contrôle automatique le 2026-12-29 | 30 | la plupart des villages du Sud |
 | 36 | Pin couché par le vent | recadrage du pin (205) | 34 | villages de bord de mer |
 
 ## Ce qui n'est pas vérifié
