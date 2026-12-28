@@ -66,15 +66,15 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 219 à 1 457 m
 |---|---|
 | Ligne | 1 642 points ; 250 communes, 165 reliefs, 159 bâtiments, 111 eaux |
 | Emplacements d'objets | 631 (230 berges, 40 toits, 361 arbres), au moins 101 demandés ; plus grand écart 1 868 m, à partir du km 72,1 |
-| Carreaux | 514, tous faits pour cette route, aucun partagé avec `dev` |
-| Carrés lointains | 100 : 47 faits, 53 partagés avec `dev` |
-| Poids ajouté | 39,5 Mo (38,9 de carreaux, 0,6 de lointain), soit **0,24 Mo par km** |
+| Carreaux | 514 : 501 nouveaux, 13 partagés avec `gap-sisteron`, arrivée dans `dev` entre-temps, autour de Sisteron |
+| Carrés lointains | 100 : 19 nouveaux, 81 partagés avec `dev` |
+| Poids ajouté | 37,6 Mo (37,3 de carreaux, 0,2 de lointain, arrondis), soit **0,23 Mo par km**. Les 514 carreaux pèsent 38,9 Mo |
 | Carreau le plus lourd | `914_6458`, à Grenoble : 220 Ko |
 | Durées | ligne : 2 min 22 s, les données déjà téléchargées ; carreaux : faits en plusieurs fois, durée totale non relevée |
 
 - **LiDAR HD** : il manque par taches autour du lac du Sautet, du km 59 au km 62,1, dans huit carreaux, sur 3,8 % du plus touché. Le MNS corrélé
   y répond partout : aucun arbre inconnu.
-- D'autres routes en cours ont pu faire les mêmes carreaux à Grenoble et à Sisteron : non comparé.
+- `annecy-grenoble` et `sisteron-valensole`, encore hors de `dev`, ont pu faire les mêmes carreaux à Grenoble et à Sisteron : non comparé.
 
 ## Le budget du moteur
 
@@ -147,7 +147,7 @@ Aucun trou dans le relief, aucun bâtiment flottant, aucune erreur de console.
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `grenoble-sisteron/`, depuis `referentiel/lignes/grenoble-sisteron/sources.md` ; les totaux de `carreaux/` et
-  `lointain/` (+ 514 et + 47, moins ce que les routes voisines auront déjà apporté).
+  `lointain/` (+ 501 et + 19, moins ce que les routes voisines auront déjà apporté).
 - `referentiel/reseau.json` : Grenoble → Sisteron, à passer à l'état fait ; 164,1 km tracés pour 117 inscrits.
 - `docs/passation.md` : l'état de la route, le barrage compté deux fois, l'eau qui monte sur les rives.
 - Les traductions : les noms des lieux, si le jeu les affiche.

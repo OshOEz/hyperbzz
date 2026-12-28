@@ -36,7 +36,7 @@ Aucun arbre n'est inconnu : le MNS corrélé répond partout où le LiDAR HD se 
 
 ## Carreaux
 
-514 carreaux, tous nouveaux, et 100 carrés lointains, dont 47 nouveaux.
+514 carreaux, dont 501 nouveaux et 13 communs avec `gap-sisteron`, et 100 carrés lointains, dont 19 nouveaux.
 
 ## Corrections
 
