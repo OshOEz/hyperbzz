@@ -698,6 +698,21 @@ Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighb
 - **Manosque** : au repos, le panier est posé devant l'habitante. **Orange et Tain** : peu de maisons dans le cadre, la ville domine.
 - **Sarras** : le pont est un grand aplat orange. **Loriol et Lyon** se ressemblent : la même tour. **Vienne et Cavaillon** se confondent, au décor près ; la plaque « Attention à la marche » est coupée par le bord de l'écran.
 
+### Les villages en 3D : Le Moulin des Lavandes, à Valensole
+
+**Construit sur `feat/villages-3d`, pas poussé** ([conception](superpowers/specs/2026-12-28-villages-3d-valensole-design.md), [fiche](villages/06-valensole.md)). Le premier des vingt villages dessinés par OshOEz, un
+par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tube ». C'est un décor, pas une halte.
+
+- **La méthode est un skill** : `.claude/skills/creer-village/`. Inventaire de la photo, lieu, bâtiments par Meshy, mise en place, nuit, comparaison par un agent neuf, habillage. À suivre pour les dix-neuf autres.
+- **Où est quoi** : les places dans `referentiel/lignes/lyon-valensole/decor.json` ; les lampes et les modèles dans `moteur/src/build/styles.ts` ; les formes de l'habillage dans `dressing.ts` et `shapes.ts` ; le
+  dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les autres lignes qui arrivent là montrent le même village.
+- **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
+  troués. Valensole a coûté 140 crédits.
+- **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
+- **Le budget est plein** : 448 859 triangles sur 450 000 au pire près du village, sur ordinateur. Tout ajout y remplace quelque chose.
+- **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
+- **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
+
 ### La page d'essai des animations
 
 `npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
