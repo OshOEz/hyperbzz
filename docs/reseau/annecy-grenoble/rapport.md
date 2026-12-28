@@ -91,7 +91,7 @@ La mesure date d'avant la dernière reprise de `dev`, qui n'a rien changé au de
 
 ## Ce qui se voit dans le jeu
 
-Vingt-six images prises au moteur, toutes regardées ; six sont ici. Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console.
+Vingt-cinq images prises au moteur, toutes regardées ; six sont ici. Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console.
 
 | Image | Ce qu'on voit |
 |---|---|
