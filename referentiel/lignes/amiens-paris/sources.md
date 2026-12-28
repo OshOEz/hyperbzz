@@ -7,7 +7,8 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 |---|---|---|
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables ; ses virages de plus de 30 degrés sont adoucis | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
-| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `feuille-de-route.md` | Les tronçons, les lieux et les villages, pour le lecteur | Aucune |
+| `villages.json`, `sites.json` | Les villages inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Choix de l'agent ; BD TOPO, MNH LiDAR HD, RGE ALTI, RPG, par les carreaux |
 
 Les deux bouts sont les nœuds `amiens` et `paris` de `noeuds.json`, recopiés tels quels.
 
@@ -29,8 +30,9 @@ Les deux bouts sont les nœuds `amiens` et `paris` de `noeuds.json`, recopiés t
 
 ## Carreaux
 
-570 carreaux, dont 557 nouveaux, et 103 carrés lointains, dont 59 nouveaux. Les 13 autres carreaux, dans Paris, sont ceux de `chartres-paris`, et 8
-d'entre eux servent aussi à `paris-sens`. Les 44 autres carrés lointains viennent des deux mêmes lignes.
+570 carreaux, dont 548 nouveaux, et 103 carrés lointains, dont 17 nouveaux, comptés face à `dev` le 2026-12-29. Les 22 autres carreaux servent déjà à
+d'autres lignes : 9 à `lille-amiens`, autour d'Amiens, et 13 à `chartres-paris`, dans Paris, dont 8 aussi à `paris-sens`. Les 86 autres carrés lointains
+viennent des trois mêmes lignes.
 
 ## Corrections
 

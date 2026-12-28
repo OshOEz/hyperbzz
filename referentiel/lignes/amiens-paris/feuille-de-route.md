@@ -169,7 +169,7 @@ Dix villages, tous choisis par l'agent. Les noms d'Amiens et de Paris sont ceux 
 | 69,6 | Chœur-d’Alvéoles | Beauvais | `mast` | `roofs`, `canopy` | 260 m après la cathédrale : l'abeille est encore à 65 m du sol, le plus haut de la route. La cathédrale a un chœur et pas de nef ; Amiens, au départ, donne la nef |
 | 85,6 | Ruche-sur-Thérain | Hermes | `roofs` | `clearing` | Sur un toit plat, à l'entrée du bourg, 800 m avant son église |
 | 101,1 | Collégiale-de-Propolis | Mello | `canopy` | `clearing` | Dans les arbres du bord du Thérain, un plancher par couronne, 840 m après la collégiale |
-| 119,7 | Crème-de-Nectar | Chantilly | `barge` | `clearing`, `stilts`, `roofs` | Sur l'eau du château, 80 m avant lui ; le nom joue sur la crème de la ville |
+| 119,7 | Crème-de-Nectar | Chantilly | `barge` | `clearing`, `stilts`, `roofs` | Sur l'eau du château, au pied de ses murs ; le nom joue sur la crème de la ville |
 | 139,2 | Deux-Saints-de-Cire | Luzarches | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, 240 m après l'église Saint-Côme-Saint-Damien et ses deux saints |
 | 160,7 | Cascades-de-Miel | Stains | `ledge` | `clearing`, `canopy` | Accroché à la pente du parc Georges-Valbon, entre ses Cascades et le belvédère du lac |
 | 177,3 | Lutèce-en-Nectar | Paris | arrivée | | Le parvis de Notre-Dame ; premier village de `paris-sens` |
