@@ -43,7 +43,7 @@ fabriqués par les autres lignes de Paris : ils gardent les sources dites pour `
 
 ## Carreaux
 
-580 carreaux, dont 561 nouveaux, et 99 carrés lointains, dont 43 nouveaux.
+580 carreaux, dont 561 nouveaux, et 99 carrés lointains, dont 38 nouveaux.
 
 ## Corrections
 

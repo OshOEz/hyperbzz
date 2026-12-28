@@ -59,8 +59,8 @@ fois : 49° au km 152,5, avant l'aqueduc de Louveciennes, et 45° au km 140,3, �
 | Ligne | 1 744 points ; 194 communes, 175 reliefs, 446 bâtiments, 112 eaux |
 | Emplacements d'objets | 591 (114 berges, 65 toits, 412 arbres), au moins 101 demandés ; plus grand écart 2 282 m, à partir du km 141,6, en forêt de Saint-Germain |
 | Carreaux | 580 : 561 faits pour cette route, 19 partagés avec les deux autres lignes de Paris |
-| Carrés lointains | 99 : 43 faits, 56 partagés |
-| Poids ajouté | 46,3 Mo (45,9 de carreaux, 0,5 de lointain), soit **0,27 Mo par km** |
+| Carrés lointains | 99 : 38 nouveaux pour `dev`, 61 partagés |
+| Poids ajouté | 46,3 Mo (45,9 de carreaux, 0,4 de lointain), soit **0,27 Mo par km** |
 | Carreau le plus lourd | `561_6929`, à Rouen : 303 Ko |
 | Durées | ligne : 2 min 6 s, les données déjà téléchargées ; carreaux : faits en cinq fois, durée totale non relevée |
 
@@ -137,7 +137,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `rouen-paris/`, depuis `referentiel/lignes/rouen-paris/sources.md` ; les totaux de `carreaux/` et `lointain/`
-  (+ 561 et + 43, moins ce que les routes voisines auront déjà apporté).
+  (+ 561 et + 38, moins ce que les routes voisines auront déjà apporté).
 - `referentiel/reseau.json` : Rouen → Paris, à passer à l'état fait ; 174,2 km tracés pour 117,7 inscrits.
 - `docs/passation.md` : l'état de la route, le départ de Rouen à trancher, les arbres dans l'eau.
 - `relief.json`, les courbes de niveau de la carte du jeu, n'est pas fait : `make.py relief rouen-paris` le fait sans téléchargement.
