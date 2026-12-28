@@ -148,3 +148,62 @@ Les autres mineurs de la première relecture sont corrigés (feuille de route, l
 - Les 304 539 arbres et les 4 577 dans l'eau, et les toits de `chartres-paris`, n'ont pas été recomptés.
 
 **Approuvée.**
+
+---
+
+## Relecture des gares
+
+Relecture neuve, le 2026-12-28, au commit `478d69c9` : `villages.json`, `sites.json`, la partie « Les villages d'abeilles » de la feuille de route et la partie « Les gares » du
+rapport. Le reste de la route n'a pas été relu.
+
+### Importants
+
+Aucun.
+
+### Mineurs
+
+1. **Abîme-de-Miel, km 33,3 : la gare est dans la commune de Gruffy, pas dans celle de Cusy.** La BD TOPO le dit pour la gare et pour l'auberge, et `lieux.json` aussi : la ligne est
+   dans Gruffy du km 33,21 au km 33,51. La règle est tenue, puisque la ligne quitte Cusy 46 m plus tôt. Écrire « Gruffy » dans `villages.json` et dans la feuille de route serait plus
+   juste, et le contrôle l'accepterait : la commune est à moins de 3 km. À faire avant la mise en production.
+2. **Cloître-aux-Alvéoles, km 106,4 : le village est dans le bois.** Cinq des sept maisons (1, 2, 3, 4 et 6) sont sous la couronne d'arbres que le moteur dessine, dont la cime est à
+   plus de 25 m au-dessus d'elles. Aucun tronc ne traverse un plancher : le plus proche est à 2,0 m du milieu d'une maison. La sorte `ledge` ne regarde pas les arbres, donc le contrôle ne
+   dit rien. Entre les km 104,3 et 108, un seul autre endroit dégage mieux les planchers (km 105,0), mais un tronc y traverse une maison : la gare actuelle est le bon choix. À regarder
+   dans le jeu : du feuillage peut entrer dans les maisons.
+3. **Radeau-de-Propolis, km 53,9 : le nom dit la sorte du village plus que le lieu.** Un radeau irait sur n'importe quel lac ; rien n'y parle du Bourget ni de Bon Port. Le nom est
+   permis et unique. À changer seulement si une meilleure idée vient avant la mise en production.
+4. **Trois noms sur huit finissent par « de-Miel »** (Abîme, Duché, Trois-Massifs), dont un est fixé par le nœud. C'est permis, un peu répétitif.
+
+### Ce qui a été vérifié
+
+| Point | Résultat |
+|---|---|
+| `--controle` | Vert : « 7 villages, every check holds », code 0. Une note sans refus : Annecy est à 801 m du bord des carreaux, au lieu de 900. Le rapport la dit |
+| `check.mjs` | Relancé : vert, 4 966 fichiers |
+| Les communes | Demandées à l'IGN pour chaque gare et chaque auberge : Annecy, Leschaux, Tresserve, Chambéry, Saint-Christophe-sur-Guiers, Saint-Pierre-de-Chartreuse et Grenoble sont justes. Reste le mineur 1 |
+| Les lieux cités | Col de Leschaux à 272 m, pont de l'Abîme à 226 m, château de Bon Port à 162 m, château des ducs à 145 m, monastère à 580 m, soit environ 450 m le long de la ligne, pont Saint-Laurent à 47 m : tous vrais, et les kilomètres sont justes |
+| Les écarts | De 15,0 à 22,9 km, tous entre 15 et 25. De Leschaux à l'Abîme : 15 020 m |
+| Les noms | Uniques sur toutes les routes déjà pourvues et parmi les noms réservés aux nœuds. Annecy et Grenoble sont ceux fixés pour le réseau. Aucun lieu réel du même nom dans les toponymes de l'IGN ni dans son moteur d'adresses. Ni personne, ni marque |
+| Ce qu'ils racontent | Le lac, le seuil du col, le pont de l'Abîme, le duché de Savoie, le passage des Échelles, le monastère, les trois massifs de Grenoble : de vrais traits. Reste le mineur 3 |
+| Les sortes | Les sept sont celles que propose `--options`, toutes différentes, donc jamais deux de suite. Aucune route n'arrive à Annecy. `grenoble-sisteron` n'a pas encore de villages : son premier ne doit pas être `ledge`, le rapport le dit |
+| La fourchette | En bas 43 %, entre deux 43 %, en l'air 14 % : dans la règle. Aucune phrase « Écart … : » n'est due, et la feuille de route donne la répartition |
+| Le vol relevé de 30 cm à Annecy | Noté dans `sources.md`. Seules les altitudes des deux premiers points changent, pas le tracé |
+
+Les sept vues `--image` ont été écrites de nouveau et regardées une à une :
+
+| Village | Ce qu'on voit |
+|---|---|
+| Lac-aux-Essaims | Tous les planchers sont sur des cimes. Les maisons 1 et 2 passent au-dessus du chemin, l'auberge déborde un peu sur l'eau, bien plus haut |
+| Seuil-du-Nectar | Dans le pré, aucun arbre à moins de 3 m d'un plancher |
+| Abîme-de-Miel | À 80 m au moins au-dessus des cimes et du Chéran, rien ne gêne |
+| Radeau-de-Propolis | Tout est sur l'eau, loin de la rive |
+| Duché-de-Miel | Tous les planchers sont sur des toits. Les maisons 5 et 7 sont sous le tube, plus de 25 m plus bas |
+| Échelles-de-Cire | Quatre maisons entre les arbres, aucune dessous, ni dans l'eau ni sur un toit. La maison 3 est à l'écart, environ 20 m plus à gauche |
+| Cloître-aux-Alvéoles | Dans la pente et dans le bois : mineur 2 |
+
+### Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu : ni les planchers, ni la vue au repos, ni le trajet de 109 m aux Échelles.
+- L'existence d'un lieu réel du même nom hors des données de l'IGN, et celle d'une marque, n'ont été jugées que de mémoire.
+- L'unicité des noms vaut pour les routes qui ont leurs villages aujourd'hui.
+
+**Approuvée.**
