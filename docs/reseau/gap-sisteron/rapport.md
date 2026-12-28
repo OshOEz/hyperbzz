@@ -1,6 +1,6 @@
 # Rapport de `gap-sisteron`
 
-**La route est prête à relire** : tracé, ligne, 204 carreaux, 30 carrés lointains et documents. `make.py trace` ne reproche rien, aucun virage ne dépasse
+**La route est relue et approuvée** (`relecture.md`) : tracé, ligne, 204 carreaux, 30 carrés lointains et documents. `make.py trace` ne reproche rien, aucun virage ne dépasse
 30 degrés, et aucune vue ne dépasse le budget du moteur. Trois défauts se voient dans le jeu ; ils viennent du moteur, pas du tracé : des arbres dans
 l'eau, des rubans clairs sur les rivières, et le bord du relief lointain derrière les montagnes.
 
@@ -31,10 +31,13 @@ La ligne, le budget, les images et les kilomètres de ce rapport sont ceux du no
 
 Regardé sur `controle.jpg` et relu point par point. Le vol va de 473 à 958 m, environ 780 m de montée en tout.
 
-- **Aucun pic isolé**, donc ni grue ni antenne. Les bosses sont le relief : le coteau de Claret et d'Astoin (km 28 à 31,3), le plateau de Melve et le
-  point haut (km 34,1), l'éperon juste avant La Motte-du-Caire (km 36,6), Valernes (km 51,2).
+- **Aucun pic isolé**, donc ni grue ni antenne. Les bosses sont le relief : le coteau de Claret et d'Astoin (km 28 à 31,3), la crête boisée avant Melve (km 32,4),
+  le plateau de Melve et le point haut (km 34,1), l'éperon juste avant La Motte-du-Caire (km 36,6), Valernes (km 51,2).
 - **Aucune marche** : la pente du vol ne dépasse jamais 15 m pour 100 m, la limite de la fabrique.
-- **Une plongée**, du km 34,1 au km 35,4 : le sol descend plus vite que l'abeille. Elle passe à 90 m au-dessus du sol au km 34,9, le plus haut de la route.
+- **Une bosse serrée**, du km 32,3 au km 32,8, juste avant Melve : après une crête de 856 m aux arbres de 17 à 24 m, le vol descend de 885 à 854 m, puis remonte
+  aussitôt. C'est la cassure de pente la plus forte de la route : −9 m, puis +11 m, d'un point de 100 m au suivant. Elle tient la règle.
+- **Une plongée**, du km 34,1 au km 35,4 : le sol descend plus vite que l'abeille. Elle passe à 93 m au-dessus du sol au km 34,84, le plus haut
+  de la route, et reste à plus de 60 m du km 34,25 au km 35,2.
   Ailleurs, elle est le plus souvent à moins de 45 m ; la hauteur médiane est de 26 m.
 
 ## Ce qui est fabriqué
@@ -104,6 +107,9 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## Doutes
 
 - La citadelle de Sisteron passe à droite, à 221 m : l'effet de l'arrivée reste à juger en vol.
+- La bosse du km 32,4, avant Melve, reste à sentir en vol.
+- Châteaufort (km 45,4) compte pour un lieu, mais ne se voit presque pas en passant : c'est la cluse qu'on voit. Sans lui, le rythme tient : 14,5 km de
+  La Motte-du-Caire à Valernes.
 - Du km 34,1 au km 35,4, l'abeille vole haut : c'est la limite de pente de la fabrique qui l'y tient.
 - Les châteaux et les villages ont les fenêtres et les étages des immeubles : à Tallard, le château ressemble à une résidence. Cela vaut pour tout le réseau.
 

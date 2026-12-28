@@ -21,7 +21,7 @@ puis le Sasse, et ne retrouver la Durance que pour l'entrée de Sisteron, la cit
 | 34,1 | 37,2 | La descente par le petit lac et le barrage de Saignon, puis La Motte-du-Caire |
 | 37,2 | 41,8 | **Le torrent du Grand Vallon**, vers l'aval, dans une plaine étroite, jusqu'à son confluent |
 | 41,8 | 50,1 | **Le torrent Sasse**, vers l'aval : les larges graviers, la cluse de Châteaufort, puis le pied des rochers de Hongrie |
-| 50,1 | 52 | Le détour de Valernes, village perché 90 m au-dessus de l'eau |
+| 50,1 | 52 | Le détour de Valernes, village perché : son église est 106 m plus haut que le Sasse au plus près |
 | 52 | 54,4 | **Le torrent Sasse**, vers l'aval, jusqu'à Fombeton |
 | 54,4 | 61,9 | **La Durance**, vers l'aval, dès le confluent du Sasse (km 55,1), entre deux terrasses, puis l'arrivée du Buëch (km 61,5) et la cluse de Sisteron |
 
@@ -35,7 +35,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 aussi, sans qu'ils comptent, le confluent de la Luye et de la Durance (km 11,3), celui du Grand Vallon et du Sasse (km 41,8), celui du Sasse et de la
 Durance (km 55,1) et celui du Buëch et de la Durance (km 61,5) : l'IGN ne leur donne pas de nom.
 
-« Ce qu'on voit » est lu sur la carte de l'IGN, pas sur une photo aérienne. Le château de Tallard, le lac de Curbans, le lac de Saignon et Valernes
+À l'arrivée, au km 61,7, elle passe encore deux lieux de la Baume d'une nature acceptée, mais non déclarés au contrôle : la chapelle Saint-Marcel, à 211 m,
+et l'église des Dominicains, à 272 m. Le compte des endroits n'y gagnerait rien : le long de la ligne, elles sont à moins de 300 m de la citadelle.
+
+« Ce qu'on voit » est lu sur la carte de l'IGN, pas sur une photo aérienne ; pour Châteaufort, il est calculé sur le relief et les arbres du LiDAR. Le château de Tallard, le lac de Curbans, le lac de Saignon et Valernes
 ont aussi été vus dans le jeu. Le jeu montre les larges graviers du Sasse et de la Durance couverts d'eau : voir `docs/reseau/gap-sisteron/rapport.md`.
 
 | Km | Lieu | Distance | Ce qu'on voit |
@@ -50,7 +53,7 @@ ont aussi été vus dans le jeu. Le jeu montre les larges graviers du Sasse et d
 | 33,0 | Église de Melve | 123 m | Le village sur son plateau, au pied de la montagne |
 | 35,5 | Barrage de Saignon | 13 m | Le petit barrage et son lac, dans la descente |
 | 36,7 | Église de La Motte-du-Caire | 83 m | Le bourg à l'entrée de la vallée |
-| 45,4 | Église de Châteaufort | 173 m | Le village au-dessus de la cluse du Sasse |
+| 45,4 | Église de Châteaufort | 173 m | La cluse du Sasse ; le village, 49 m plus haut que le vol derrière un versant boisé, ne se devine que de loin, du km 43,5 au km 44 |
 | 51,2 | Église de Valernes | 22 m | Le village perché, survolé |
 | 54,2 | Ancien moulin de Fombeton | 35 m | Le moulin, un kilomètre avant que le Sasse rejoigne la Durance |
 | 57,3 | Château de Saint-Didier | 153 m | Le château au bord de la terrasse, sur la rive gauche |
