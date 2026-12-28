@@ -38,7 +38,8 @@ test('each thing that arrives fills its cells: never back, and nineteen in the e
 test('a scene that opens again after a failure keeps what was filled', () => {
   const { box, loading } = open();
   loading.arrived('far', 0.5); assert.equal(box.dataset.done, '4');
-  loading.arrived('far', 0.1); loading.arrived('far', 0.5); assert.equal(box.dataset.done, '4');
+  loading.arrived('far', 0.1); assert.equal(box.dataset.done, '4'); // it starts to count again
+  loading.arrived('far', 0.75); assert.equal(box.dataset.done, '6');
 });
 test('the words: twenty in both languages, each once before any comes back', () => {
   const words = Object.keys(fr).filter(key => key.startsWith('loading.word.'));
