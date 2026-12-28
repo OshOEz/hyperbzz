@@ -4,6 +4,7 @@
 ],
 "landmarks": [
 {"name": "Cathédrale Notre-Dame de Rouen", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000059010050"},
+{"name": "Ancienne abbatiale Saint-Ouen", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000059010062"},
 {"name": "Église Saint-Maclou", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000059010053"},
 {"name": "Jardin Saint-Paul", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000059011634"},
 {"name": "Côte Sainte-Catherine (fouilles)", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002478800865"},
