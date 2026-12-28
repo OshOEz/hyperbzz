@@ -417,13 +417,23 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 
 .birth { margin-top: auto; }
 .birth label { display: block; margin-top: 0.6rem; font-weight: 700; }
-.birth input { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: #fff; color: var(--ink); font: 700 1.375rem var(--labels); }
+.birth :is(input, select) { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: #fff; color: var(--ink); font: 700 1.375rem var(--labels); }
 .birth h2:focus { outline: none; } /* the focus goes there for a screen reader, nothing to press */
-.birth input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-.birth button.go { display: block; width: 100%; }
+.birth :is(input, select):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.birth button:is(.go, .done) { display: block; width: 100%; }
 .birth button.plain { display: block; margin-top: 0.4rem; }
-.birth button.go:not(:first-child) { margin-top: 0.6rem; }
+.birth button:is(.go, .done):not(:first-child) { margin-top: 0.6rem; }
 .birth [role=alert]:not(:empty) { margin-top: 0.4rem; padding-left: 0.6rem; border-left: 4px solid var(--ink); font-weight: 700; }
+.birth fieldset { margin: 0; padding: 0; border: 0; }
+.birth legend { padding: 0 0 0.3rem; font-weight: 700; }
+.birth fieldset p:not(:empty) { margin-top: 0.4rem; }
+.birth small { display: block; margin-top: 0.2rem; color: var(--ink-soft); font-size: 1rem; }
+.identity { margin: 0.6rem 0 0.8rem; padding: 0.7rem 0.9rem 0.8rem; border: var(--line); border-radius: 4px; background: #fff; overflow: hidden; } /* the first card (ui/birth.ts) */
+.identity > :is(b, i) { display: block; }
+.identity b { font-size: 2.125rem; line-height: 1.1; }
+.identity i { font: italic 700 1.375rem/1.2 var(--places); }
+.identity p { margin-top: 0.5rem !important; }
+
 .number + button, dialog.paper .number + button { margin: 0 0 0.5rem; }
 .number { margin: 0.4rem 0 0.5rem !important; font: 700 2.125rem/1.1 var(--labels) !important; font-variant-numeric: tabular-nums !important; user-select: all; }
 

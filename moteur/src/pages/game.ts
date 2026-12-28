@@ -6,7 +6,9 @@ import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Place, Village } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { MINUTE, sunTimes } from '../../../commun/sun.ts';
+import type { Town } from '../../../commun/towns.ts';
 import { CALM } from '../../../commun/weather.ts';
+import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import { createStage, stationOf } from '../acts/stage.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
@@ -28,6 +30,7 @@ import { departed } from '../ui/halts.ts';
 import { createMap, offerOf } from '../ui/map.ts';
 import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
 import { createNews } from '../ui/notice.ts';
+import type { Outline } from '../ui/place.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
@@ -64,7 +67,7 @@ export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: 
   });
   const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
   const buttons = createButtons(texts, createCredits(texts), openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
-  const birth = createBirth(texts, net);
+  const birth = createBirth(texts, lang, net, towns as Town[], () => readData<Outline>('france.json'));
   const bulletin = createBulletin(texts, lang, async () => {
     const secret = await net.secret();
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');

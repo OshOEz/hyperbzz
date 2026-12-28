@@ -135,27 +135,27 @@ test('a departure without a network says so, and is not sent again by itself', a
 test('a birth gives the number, a hive already there stops it', async () => {
   const { net, last } = setup();
   net.refresh(); await last().answer(NOBODY);
-  const stopped = net.create('Miellette'); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'lyon', replace: false });
+  const stopped = net.create('Miellette', 'paris'); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'paris', replace: false });
   await last().answer({ status: 409, body: { error: 'has-hive' } });
   assert.deepEqual([await stopped, net.hive], [{ error: 'has-hive' }, 'none']);
-  const born = net.create('Miellette', true); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'lyon', replace: true });
+  const born = net.create('Miellette', 'paris', true); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'paris', replace: true });
   await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(ok(player(bee(1)))); await last().answer(ok(resting));
   assert.deepEqual([await born, net.hive, net.state], [{ secret: '0123456789012345' }, 'open', resting]);
 });
 test('a hive that is born stays open when the next read fails, and a birth that fails is followed by a read', async () => {
   const { net, asked, tick, last } = setup();
   net.refresh(); await last().answer(NOBODY);
-  const lost = net.create('Miellette'); await last().answer(null);
+  const lost = net.create('Miellette', 'paris'); await last().answer(null);
   assert.deepEqual([await lost, net.offline], [{ error: 'offline' }, true]);
   await tick(2000); await last().answer(NOBODY);
   assert.deepEqual([asked.length, net.offline, net.hive], [3, false, 'none']);
-  const born = net.create('Miellette'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
+  const born = net.create('Miellette', 'paris'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
   assert.deepEqual([await born, net.hive, net.state, net.offline], [{ secret: '0123456789012345' }, 'open', null, true]);
 });
 test('a birth gives the number before the state is read', async () => {
   const { net, last, asked } = setup();
   net.refresh(); await last().answer(NOBODY);
-  let born: unknown; net.create('Miellette').then(answer => { born = answer; });
+  let born: unknown; net.create('Miellette', 'paris').then(answer => { born = answer; });
   await last().answer({ status: 201, body: { secret: '0123456789012345' } });
   assert.deepEqual([born, net.hive, net.state, asked.at(-1)!.route], [{ secret: '0123456789012345' }, 'open', null, 'GET player']);
 });
@@ -163,7 +163,8 @@ test('an answer that left before the birth or the opening closes nothing, and sh
   for (const [send, done] of [['create', { status: 201, body: { secret: '0123456789012345' } }], ['open', { status: 204, body: null }]] as const) for (const late of [NOBODY, ok(player(bee(3)))]) {
     const { net, asked, last } = setup();
     net.refresh(); const slow = last(); // without a cookie, or with the one before
-    net[send]('1234'); await last().answer(done);
+    if (send === 'create') net.create('1234', 'paris'); else net.open('1234');
+    await last().answer(done);
     assert.deepEqual(asked.map(({ route }) => route), ['GET player', send === 'create' ? 'POST hive' : 'POST session', 'GET player']); // its own read
     await slow.answer(late);
     assert.deepEqual([net.hive, net.player, net.sister, asked.length], ['open', null, null, 3], `${send}, ${late.status}`);
@@ -223,7 +224,7 @@ test('what waited for one hive never shows in another', async () => {
   const { net, last, asked } = await glowing();
   net.presence(0);
   const late = last();
-  net.create('Autre'); await last().answer({ status: 201, body: { secret: '1' } });
+  net.create('Autre', 'paris'); await last().answer({ status: 201, body: { secret: '1' } });
   assert.equal(net.glimmer, null);
   await late.answer(ok({ glimmer }));
   assert.equal(net.glimmer, null);

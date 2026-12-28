@@ -148,9 +148,9 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
       const answer = await call('POST', 'session', { secret, replace });
       return answer?.status === 204 ? opened() : codeOf(answer);
     },
-    /** From Lyon, the only open town. The number comes at once: the first state can take long. */
-    async create(pseudo: string, replace = false): Promise<{ secret: string } | { error: string }> {
-      const answer = await call('POST', 'hive', { pseudo, town: 'lyon', replace });
+    /** `town`: where her first bee is born. The number comes at once: the first state can take long. */
+    async create(pseudo: string, town: string, replace = false): Promise<{ secret: string } | { error: string }> {
+      const answer = await call('POST', 'hive', { pseudo, town, replace });
       if (answer?.status !== 201) return { error: codeOf(answer) };
       opened();
       return answer.body as { secret: string };
