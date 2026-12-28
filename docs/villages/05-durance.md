@@ -3,7 +3,7 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-28 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, à choisir à l'étape 2 entre Mirabeau, Mérindol et Manosque. L'agent recommande **Mirabeau** (section « Le lieu »)
-- **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon, Tour de l'Éperon, Maison sous Roche, Escalier de Falaise ; `village-durance-{auberge,tour,maison,escalier}.glb`, vus sur leurs quatre côtés. 120 crédits dépensés
+- **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon et maison bâtie, refaites d'après la photo ; Tour de l'Éperon, Maison sous Roche, Escalier de Falaise, d'après les pièces ; `village-durance-{auberge,maison,tour,troglodyte,escalier}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -16,39 +16,43 @@ Ouvertes une par une, de jour et de nuit, puis bords mesurés au pixel (images d
 | 02 Tour de l'Éperon | `pieces/jour/02-tour-jour.png` | aucun (8 % au plus) | non | 30 |
 | 03 Maison sous Roche | `pieces/jour/03-maison-jour.png` | aucun (14 % au plus) | non | 30 |
 | 04 Escalier de Falaise | `pieces/jour/04-escalier-jour.png` | aucun (7 % au plus) | non | 30 |
-| **Total** | | | **aucune, 0 image refaite** | **120** |
+| Auberge, refaite depuis la photo recadrée | `auberge-opaque.png` | — | non | 12 + 30 |
+| Maison bâtie, faite depuis la photo recadrée | `maison-batie-opaque.png` | — | non | 12 + 30 |
+| **Total** | | | **aucune** | **204** |
+
+La pièce 01 et la pièce 03 ne ressemblaient pas à la photo (tableau plus bas) : l'auberge a été refaite, et les maisons ont reçu un modèle à elles. Le détourage de Meshy avait rendu l'étage de l'auberge à moitié transparent ; la couleur a été
+retrouvée par calcul, et un pan de mur entre les fenêtres 4 et 5 recouvert avec le pan voisin. Le premier modèle d'auberge, à trois baies, reste dans les bruts sous `auberge-trois-baies.glb`.
 
 ### Les modèles
 
 | Modèle | Largeur × hauteur × profondeur | Triangles (limite) | Poids | Porte |
 |---|---|---|---|---|
-| `village-durance-auberge.glb` | 8,59 × 5,50 × 4,08 m | 8 000 (8 000) | 649 Ko | baies de 1,68 m |
+| `village-durance-auberge.glb` | 17,09 × 5,20 × 4,78 m | 8 000 (8 000) | 700 Ko | baies de 1,65 m |
+| `village-durance-maison.glb` | 6,38 × 2,80 × 3,01 m | 2 000 (2 000) | 552 Ko | 1,74 m |
+| `village-durance-troglodyte.glb` | 3,40 × 2,60 × 4,34 m | 1 998 (2 000) | 469 Ko | 1,80 m |
 | `village-durance-tour.glb` | 5,68 × 15,50 × 7,14 m, plateforme comprise | 4 000 (4 000) | 539 Ko | 1,62 m, en haut |
-| `village-durance-maison.glb` | 3,40 × 2,60 × 4,34 m | 1 998 (2 000) | 469 Ko | 1,80 m |
 | `village-durance-escalier.glb` | 2,65 × 4,00 × 5,87 m | 3 000 (3 000) | 488 Ko | aucune ; marches de 0,24 m environ, passage de 1,45 m |
 
 Toutes les façades regardent +Z. Aucun trou vu. Ce que Meshy a inventé, et ce qu'il faut en faire :
 
-- **Auberge** : une petite cheminée carrée sur le rocher (x 1, y 5 à 5,5), absente de la pièce et de la photo ; le dos est un mur de roche plat et nu. Le dos se plaque contre la falaise.
-- **Maison** : l'arrière est un gros rocher rond, le côté droit un mur sans fenêtre. À enfoncer dans la paroi, pas à poser seule.
+- **Auberge** : une petite fenêtre aussi sur le côté gauche ; le dos est un mur nu, à plaquer contre la falaise. Le fond des baies est à z 1,2, la façade à z 2,3.
+- **Maison** : le dos a une marche là où les tuiles dépassent les lauzes ; à adosser à la pente. Volets plus sombres que sur la photo.
+- **Troglodyte** : l'arrière est un gros rocher rond, le côté droit un mur sans fenêtre. À enfoncer dans la paroi, pas à poser seul.
 - **Escalier** : le dos et le côté droit sont en gros blocs réguliers, moins naturels que le côté gauche. Tourner le côté gauche vers la vue, enterrer les autres.
 - **Tour** : les quatre faces sont bonnes. La porte et la plateforme sont sur la façade ; la plateforme avance jusqu'à z 3,5.
 
-### Pièces et photo : ce qui ne se ressemble pas
+### Pièces et photo : ce qui ne se ressemblait pas, et ce qu'il en reste
 
 Mesuré à l'œil sur la photo agrandie, avec la perspective.
 
-| Pièce | Sur la pièce | Sur la photo | Écart |
+| Élément | Sur la pièce d'origine | Sur la photo | Écart qui reste |
 |---|---|---|---|
-| Auberge | 3 baies profondes, 3 fenêtres ; façade 1,8 fois plus longue que haute dans l'image ; gros rocher posé sur le toit | **5 baies** et 5 fenêtres, deux petites lucarnes ; 3,6 fois plus longue que haute ; long toit de lauzes à un seul pan, tuiles aux deux bouts, falaise **derrière** et non dessus | **fort** |
-| Maison | 1 porte cintrée, 1 volet ; façade presque carrée (0,95) ; dalle de pierre plate ; masse de rocher autour | Les trois maisons bien visibles sont **deux fois plus longues** (2,2), bâties, avec une lucarne à gauche de la porte, une fenêtre à volet vert **sur le côté droit**, un toit en pente à moitié en tuiles | **fort** |
-| Tour | 1 porte en haut ; largeur sur hauteur 0,47 | 2 ouvertures en haut, **2 portes au pied** ; plus trapue (0,58, soit un cinquième plus large) | moyen |
-| Escalier | 2 volées dans le même sens, entre deux parapets de roche, 3 niches | **6 volées en lacets**, ouvertes, avec un muret bas d'un seul côté par endroits ; des dizaines de points de lumière | moyen |
+| Auberge | 3 baies, 3 fenêtres ; façade 1,8 fois plus longue que haute ; gros rocher sur le toit | 5 baies, 5 fenêtres, deux lucarnes ; 3,6 fois plus longue que haute ; toit de lauzes à un pan, tuiles aux deux bouts, falaise derrière | **refaite** : tout y est. Moellons plus petits et plus ronds que les grosses assises de la photo. Faible |
+| Maison | 1 porte, 1 volet, façade presque carrée, masse de rocher autour | bâtie, deux fois plus longue que haute, lucarne à gauche, fenêtre sur le côté droit, toit à moitié en tuiles | **refaite** : tout y est ; le pan de tuiles est d'un seul tenant, celui de la photo est troué. Faible |
+| Tour | 1 porte en haut ; largeur sur hauteur 0,47 | 2 ouvertures en haut, **2 portes au pied** ; plus trapue (0,58, soit un cinquième plus large) | moyen, voir n° 3 |
+| Escalier | 2 volées dans le même sens, entre deux parapets de roche, 3 niches | **6 volées en lacets**, ouvertes, avec un muret bas d'un seul côté par endroits ; des dizaines de points de lumière | moyen, voir n° 9 |
 
-- Même nombre d'étages partout : deux à l'auberge, un aux maisons.
-- La Maison sous Roche ressemble bien aux maisons creusées de la photo : celle d'en haut à gauche (n° 6) et la grappe de gauche (n° 7).
-- **Proposé, pas fait** : refaire l'auberge à cinq baies et une maison bâtie, chacune depuis la photo recadrée. 42 crédits par pièce (12 pour l'image, 30 pour la 3D), 84 pour les deux. L'accord donné ne couvre que les pièces coupées.
-- **Sans crédit** : deux auberges bout à bout donnent six baies et 16 m de façade ; les fenêtres, lucarnes et tuiles qui manquent se posent avec les genres `window`, `pane`, `lit`, `awning`.
+La Maison sous Roche ressemble aux maisons creusées de la photo : elle sert à celle d'en haut à gauche (n° 6) et à la grappe de gauche (n° 7), sous le nom `troglodyte`.
 
 ## Le lieu : trois haltes comparées
 
@@ -91,13 +95,13 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge longue et basse, cinq baies profondes, adossée à la falaise | centre | jour | absent | fort | réutiliser | pièce 01, deux exemplaires bout à bout (six baies, 16 m) ; mieux : la pièce refaite à cinq baies | oui | à faire |
+| 1 | Auberge longue et basse, cinq baies profondes, adossée à la falaise | centre | jour | absent | fort | réutiliser | modèle `auberge`, refait d'après la photo : cinq baies, 17 m | non | à faire |
 | 2 | Tour en fruit à plateforme en surplomb, seule sur le ciel | sommet, à droite du centre | jour | absent | fort | réutiliser | pièce 02, environ 12 à 15 m, sur une dalle de pierre au point le plus haut | non | à faire |
 | 3 | Deux portes au pied de la tour, une ouverture de plus en haut | tour | jour | absent | moyen | réutiliser | genre `door`, 0,9 × 1,75 m, sans ses marches, sur deux faces ; `pane` étroit en haut à gauche | non | à faire |
-| 4 | Trois maisons bâties, longues, porte cintrée, volets verts, toit de lauzes et de tuiles | droite en haut, droite en bas, gauche en bas | jour | absent | fort | réutiliser | pièce 03, trois fois, enfoncée dans la pente ; mieux : une pièce refaite d'après la photo | oui | à faire |
-| 5 | Lucarne à gauche de la porte, fenêtre à volet vert sur le côté droit, pan de tuiles | les trois maisons du n° 4 | jour | absent | moyen | réutiliser | `pane` de 0,3 m, genre `window` de 0,6 × 0,8 m sur le flanc, volets verts par la palette, `awning` de tuiles sur la moitié droite du toit. Inutile si la pièce est refaite | non | à faire |
-| 6 | Maison creusée dans la falaise, porte et petite fenêtre | en haut à gauche, sous les deux cyprès | jour | absent | moyen | réutiliser | pièce 03, une fois, enfoncée jusqu'à la façade | non | à faire |
-| 7 | Grappe creusée sur deux étages : arche, portes, volet vert, œil rond ; trois ouvertures dessous | bord gauche, au-dessus de la vallée | jour | absent | fort | réutiliser | pièce 03, trois fois, décalées et enfoncées ; les ouvertures en plus avec `door` (n° 3) | oui | à faire |
+| 4 | Trois maisons bâties, longues, porte cintrée, volets verts, toit de lauzes et de tuiles | droite en haut, droite en bas, gauche en bas | jour | absent | fort | réutiliser | modèle `maison`, refait d'après la photo, trois fois, le dos contre la pente | non | à faire |
+| 5 | Lucarne à gauche de la porte, fenêtre à volet vert sur le côté droit, pan de tuiles | les trois maisons du n° 4 | jour | absent | moyen | réutiliser | déjà dans le modèle `maison` | non | à faire |
+| 6 | Maison creusée dans la falaise, porte et petite fenêtre | en haut à gauche, sous les deux cyprès | jour | absent | moyen | réutiliser | modèle `troglodyte`, une fois, enfoncé jusqu'à la façade | non | à faire |
+| 7 | Grappe creusée sur deux étages : arche, portes, volet vert, œil rond ; trois ouvertures dessous | bord gauche, au-dessus de la vallée | jour | absent | fort | réutiliser | modèle `troglodyte`, trois fois, décalés et enfoncés ; les ouvertures en plus avec `door` (n° 3) | oui | à faire |
 | 8 | Petite annexe à porte cintrée et toit de tuiles | contre le bout gauche de l'auberge | jour | absent | faible | code | genre `annex` : un bloc de pierre de 1,2 × 2 m, une arche, un `awning` | non | à faire |
 | 9 | Escalier en six volées et lacets, du bas de l'oliveraie à la tour | du bas au centre jusqu'au sommet | jour | absent | fort | réutiliser | pièce 04 pour les volées où l'on passe entre deux roches ; les autres avec un genre `stairs` (code) : marches de 0,22 × 0,4 m, 1,75 m de large, 15 à 20 par volée, muret bas d'un côté | oui | à faire |
 | 10 | Paliers dallés entre les volées et devant chaque porte | le long du n° 9 | jour | absent | moyen | réutiliser | genre `yard` clair, 2 à 4 m, un par changement de sens | non | à faire |
@@ -138,7 +142,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 38 | Cinq baies de l'auberge ouvertes et dorées, tables à l'intérieur | auberge | nuit | absent | fort | code | les portes de la pièce sont pleines : `lit` au fond de chaque baie (z 1), deux ou trois tables en `block` devant, une lampe pour deux baies | oui | à faire |
+| 38 | Cinq baies de l'auberge ouvertes et dorées, tables à l'intérieur | auberge | nuit | absent | fort | code | les portes de la pièce sont pleines : `lit` au fond de chaque baie (z 1,2), deux ou trois tables en `block` devant, une lampe pour deux baies | oui | à faire |
 | 39 | Fenêtres de l'étage et petites lucarnes allumées ; celle du côté droit reste sombre | auberge | nuit | absent | fort | réutiliser | genre `pane` | non | à faire |
 | 40 | Lumière des baies sur la terrasse | devant l'auberge | nuit | absent | fort | réutiliser | genre `spill`, une nappe de 1,5 à 2 m par baie | non | à faire |
 | 41 | Escalier éclairé marche par marche, du bas au sommet : la ligne la plus forte de l'image | les six volées | nuit | absent | fort | code | lumière cuite sur les marches du genre `stairs` (n° 9), une `lamp` toutes les trois ou quatre marches ; `bulbs` dans les trois niches de la pièce 04 | non | à faire |
@@ -175,15 +179,13 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 |---|---|---|
 | Relief | Le moteur pose une pièce sur le sol du carreau ; ici, tout tient à des plateaux qui n'existent pas | Le n° 11 passe avant toute place ; les plateaux se tirent du plan de l'Architecte |
 | Taille | Le village s'étage sur 40 m de haut au moins et dépasse le cercle de 17 m | La photo a le droit de dépasser ; mesurer le budget avec le relief et les rochers |
-| Pierre | Meshy rend l'auberge et la tour plus grises et plus unies que la maison | Teinter les trois vers `#D5CCB7` dans la fiche de style |
-| Budget | Six à huit maisons, deux auberges, la tour, trois escaliers : environ 45 000 triangles avant les rochers et leurs ombres | Garder un seul côté des maisons enfoncées, si besoin |
+| Pierre | Meshy rend la tour, l'escalier et le toit de l'auberge plus gris que les maisons | Teinter l'ensemble vers `#D5CCB7` dans la fiche de style |
+| Budget | L'auberge, la tour, trois maisons, quatre troglodytes, trois escaliers : environ 35 000 triangles, sans les rochers ni les ombres | Garder un seul côté des maisons enfoncées, si besoin |
 
 ## Plus tard, par Meshy
 
 | N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
 |---|---|---|---|---|
-| 1 | Auberge à cinq baies | la photo recadrée, refaite par `image_to_image` | 42 | aucun connu |
-| 4 | Maison bâtie, avec sa fenêtre de côté et ses tuiles | la photo recadrée, refaite par `image_to_image` | 42 | à voir : ceux de Provence |
 | 12 | Gros bloc calcaire | un bloc seul | 30 | Lyon, et les villages de falaise |
 
 ## Ce qui n'est pas vérifié
@@ -197,4 +199,4 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire et bâtiments du 2026-12-28 | | | |
+| Aucun : inventaire et bâtiments du 2026-12-28, auberge et maison refaites le même jour | | | |
