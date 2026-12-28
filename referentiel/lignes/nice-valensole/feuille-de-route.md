@@ -124,8 +124,8 @@ La distance est celle du tracé au point que l'IGN donne au lieu.
 ## Le vol dans le Grand Canyon
 
 Du km 120 au lac, le tracé suit l'axe du Verdon, à 40 m près, et reste entre les parois. Mais du km 122,7 au km 128,9 l'eau passe entre des éperons si
-serrés que la bande de 20 m que l'abeille doit franchir touche leur flanc : elle monte alors de 100 à 260 m au-dessus de l'eau, toujours sous le rebord
-du plateau. Ailleurs dans le canyon, elle vole le plus souvent à une trentaine de mètres de la rivière.
+serrés que la bande de 20 m que l'abeille doit franchir touche leur flanc : elle monte alors jusqu'à 260 m au-dessus de l'eau, toujours sous le plus haut
+des deux bords. Ailleurs dans le canyon, elle vole le plus souvent à une trentaine de mètres de la rivière.
 
 ## Les villages d'abeilles
 
