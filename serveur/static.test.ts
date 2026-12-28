@@ -91,6 +91,19 @@ test('the content security policy: this site only, nothing written in the page',
   const sources = join(import.meta.dirname, '../moteur/src'); // nor by the code: an attribute written there is refused too, `node.style.width` is not
   for (const name of readdirSync(sources, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.ts'))) assert.doesNotMatch(readFileSync(join(sources, name), 'utf8'), /'style'|<style| style=/, name);
 });
+test('the icons that the pages cite are there, and leave under their own type', async () => {
+  const kept = join(import.meta.dirname, '../moteur/public'), get = await serve(openSite({ '/': kept }));
+  for (const page of ['index.html', 'admin.html']) {
+    const cited = [...readFileSync(join(import.meta.dirname, '../moteur', page), 'utf8').matchAll(/<link rel="(?:apple-touch-)?icon" href="\/([^"]+)"/g)].map(([, file]) => file);
+    assert.deepEqual(cited, ['favicon-16.png', 'favicon-32.png', 'favicon.svg', 'apple-touch-icon.png'], page);
+    for (const file of cited) {
+      const { status, headers } = await get(`/${file}`, { 'Accept-Encoding': 'br' }), png = file.endsWith('.png');
+      assert.deepEqual([status, headers['content-type'], headers['content-encoding']], [200, png ? 'image/png' : 'image/svg+xml', png ? undefined : 'br'], file); // a PNG is already compressed
+    }
+  }
+  const phone = readFileSync(join(kept, 'apple-touch-icon.png')); // iOS paints black under a transparent icon, and rounds the corners itself
+  assert.deepEqual([phone.readUInt32BE(16), phone.readUInt32BE(20), phone[25]], [180, 180, 2]); // 2: RGB, no alpha
+});
 test('a file is read and compressed once, and a failure is not kept', async () => {
   write('data/late.json', tile);
   const get = await serve(), log = mock.method(console, 'error', () => {}), br = { 'Accept-Encoding': 'br' };
