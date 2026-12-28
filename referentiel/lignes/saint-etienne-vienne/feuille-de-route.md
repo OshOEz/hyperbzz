@@ -106,9 +106,9 @@ jamais au-dessus.
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Puits-de-Propolis | Saint-Étienne | `clearing` | `canopy` | Au sol de la place Jean-Jaurès, entre ses arbres, la cathédrale Saint-Charles à 110 m |
-| 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 300 m avant l'église : la neige l'hiver, juste avant les crêts |
-| 31,4 | Lacets-de-Miel | La Terrasse-sur-Dorlay | `barge` | `stilts` | Posé sur l'eau de la retenue du Dorlay, 100 m avant le barrage ; la vallée tissait des tresses et des lacets. La place est sur la commune de Doizieux, La Terrasse commence 230 m plus loin |
-| 47,1 | Crêt-du-Pollen | Longes | `ledge` | `clearing` | Accroché à la pente du crêt de la Magdeleine, 320 m avant son sommet : le dernier crêt avant le plateau et le Rhône |
+| 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 350 m avant l'église : la neige l'hiver, juste avant les crêts |
+| 31,4 | Lacets-de-Miel | La Terrasse-sur-Dorlay | `barge` | `stilts` | Posé sur l'eau de la retenue du Dorlay, 100 m avant le barrage ; la vallée tissait des tresses et des lacets. |
+| 47,1 | Crêt-du-Pollen | Longes | `ledge` | `clearing` | Accroché à la pente de Montchard (609 m), un peu avant le crêt de la Magdeleine : les derniers crêts avant le plateau et le Rhône |
 | 62,2 | Gradins-Dorés | Vienne | arrivée | | Le temple d'Auguste et de Livie ; deuxième village de `lyon-valensole` |
 
 Les écarts entre deux villages : 16 ; 15,4 ; 15,7 ; 15,1 km. Ils sont au bas de la fourchette (15 à 25 km) : trois villages auraient suffi. Le quatrième permet de

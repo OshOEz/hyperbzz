@@ -149,7 +149,7 @@
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
   {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":113.4,"state":"todo"},
-  {"from":"Saint-Étienne","to":"Vienne","km":41.2,"state":"todo"}]},
+  {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
   {"from":"La Rochelle","to":"Bordeaux","km":161.2,"state":"todo"}]},
  {"number":21,"name":"Les Pyrénées","legs":[
