@@ -527,7 +527,7 @@ Limites connues :
 - sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
 - « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
   un lecteur d'écran ;
-- depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans : elle n'a plus de pilotis ;
+- depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans : elle n'a plus de pilotis. À Lyon et à Villelaure, elle est à terre (« Le village sous la gare ») ;
 - la page privée n'a pas de serveur, donc ne montre pas le jeu.
 
 **Avant la mise en production** : fusionner `dev` dans `main` déploie tout seul, donc **la sauvegarde de la base se fait avant cette fusion**. Les sept étapes sont dans
@@ -603,6 +603,31 @@ geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le 
 - **Les images** : `npm run build && node outils/capture.mjs --parcours animations`. Les autres parcours passent les actes par Échap.
 
 Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
+
+### Le village sous la gare, lot V1
+
+**Construit sur `feat/village`, pas poussé** ([conception](superpowers/specs/2026-12-28-village-design.md), [plan](superpowers/plans/2026-12-28-village-v1-v2.md)). Sous Lyon et sous Villelaure, l'auberge est
+posée à terre, au pied d'une tour : une cabine y descend pendant qu'un pot de miel remonte. Autour, trois maisons-ruches et une habitante qui balaie. Les quatorze autres gares, et toute auberge de fortune, sont comme avant.
+
+- **Personne n'arrive à Lyon** : dans le jeu, on y voit le départ, et la descente à Villelaure. Tout se voit sur la page d'essai, `?page=animations`.
+- **Le gag de la clairière**, « Première fois » (`&version=premiere`) : « Défense de voler », la cabine part sans elle, elle plonge et la rattrape. Il joue à la première rencontre de la sorte, mais jamais à la toute première
+  arrivée, qui garde « TIREZ ». `hyperbzz.acts` note les sortes rencontrées (`kinds`) ; une ancienne entrée sans ce champ garde ses comptes.
+- **Au repos dans un village**, la vue ne descend pas sous l'abeille et ne recule qu'à 6 m : à 8 m, il y a la tour.
+- **Écarts au plan** (choix de l'agent) : la vue de la descente vient de droit derrière, car un montant la cachait ; la tour monte 4 m au-dessus du quai, pour que la plaque se lise au-dessus de sa tête ; ses croix sont sur la face du fond
+  seulement ; en version éclair, elle s'arrête un instant au-dessus du vide avant de plonger ; en remontant, elle fait face à la vue ; l'habitante se tient à côté de sa porte.
+- **Le budget** : le village coûte 5 appels et 5 228 triangles au plus, plaque, habitante et ombres comprises (`VILLAGE`, `moteur/src/build/views.ts`, tenu par un essai). Au pire des trois écrans, avec la tenue la plus lourde :
+
+| | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes, trajet compris |
+|---|---|---|---|
+| Lyon | 223 690 et 93 | 265 986 et 97 | 246 292 et 95 |
+| Villelaure | 162 003 et 91 | 217 626 et 101 | 174 803 et 91 |
+
+- **Ce qui attend le lot V3** : deux clairières sur quatre, celles à passerelle (Saint-Paul-Trois-Châteaux et Entraigues), et les sept autres sortes. `haltOf` (`moteur/src/scene/station.ts`) décide de ce qui se dessine. Les sept maisons d'un
+  site n'en montrent que trois. Fenêtres, linge, emblème et icône viennent en V5.
+- **À montrer à OshOEz** : le gag fait-il sourire ?
+- **Pas vérifiés** : un vrai téléphone, WebGPU, un lecteur d'écran.
+
+Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighbours.ts` (l'habitante), `exitOf` et `joinOf` dans `moteur/src/acts/` (les actes, en fonctions du site).
 
 ### La page d'essai des animations
 
@@ -1144,6 +1169,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
+- **Le village sous la gare (lot V1)** est sur `feat/village`, partie de `feat/animations` ; l'outil qui place les villages (lot V2) est sur `feat/village-outil`. Ni poussées, ni réunies.
 - **Les villages (lot 1) et les animations de la gare (lot A)** sont sur `feat/animations`, qui a repris `dev` le 2026-12-28 : lot « villes » (PR #32), réglages (PR #29), panneau refait (PR #30) et réseau de
   routes (PR #34). Pas poussée, sans PR. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le

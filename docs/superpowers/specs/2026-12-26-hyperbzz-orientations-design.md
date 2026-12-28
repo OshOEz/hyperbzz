@@ -482,6 +482,9 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Level of detail plus court pendant un acte et au repos | Un seul carreau complet, plus ses voisins à moins de 60 m sur un écran droit, et là où le décor pèse, le relief lointain dès 950 m. Au loin, l'eau garde sa surface, posée sur un relief au pas de 20 m |
 | Interpolation de position le long d'un arc | La tasse, lancée de sa main à la table quand elle part, et reprise quand elle s'assied |
 | Instance matrix réécrite | La chaise qui penche : les cinq boîtes du siège tournent autour des pieds arrière, sans mesh de plus |
+| Instanced animation | La cabine du village et son pot de miel en contrepoids : quelques matrices du mesh de la tour et des maisons, réécrites seulement quand la cabine bouge. Un seul appel de dessin pour tout le village |
+| Vertex displacement par membre | L'habitante qui balaie : chaque sommet porte le pivot de son membre et sa part du geste, et le vertex shader le fait tourner. Aucun squelette, aucun travail pour le processeur |
+| Follow camera, attachée à elle | Pendant le trajet de la cabine, la vue descend avec elle à distance constante, entre deux montants de la tour : c'est le décor qui défile |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
 

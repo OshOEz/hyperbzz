@@ -20,7 +20,7 @@ test('a replay starts on what she noted, and goes on for thirty seconds as she d
   assert.equal(liveS(reading, 12_000, line), s); // the same place as live
 });
 test('landed in a village, she is at its station; elsewhere, at one without a name', () => {
-  const village = { id: 'x', s: 120_000, name: 'Gradins-Dorés', place: 'Vienne' }, at = (landed: boolean, s = 120_000) => { fakePage(); const replay = createReplay(fr, line, [village]); replay.play({ ...sample, s }, landed, ''); return replay.next(0)!.station; };
+  const village = { id: 'x', s: 120_000, name: 'Gradins-Dorés', place: 'Vienne' }, at = (landed: boolean, s = 120_000) => { fakePage(); const replay = createReplay(fr, line, [village], {}); replay.play({ ...sample, s }, landed, ''); return replay.next(0)!.station; };
   assert.deepEqual([at(true), at(true, 120_001), at(false)], [{ s: 120_000, name: 'Gradins-Dorés' }, undefined, undefined]);
 });
 test('after thirty seconds she hovers there, in air that still moves', () => {
@@ -35,7 +35,7 @@ test('the end of a flight is drawn again at rest: with a coffee by day, asleep b
 });
 
 const open = () => {
-  const { page } = fakePage(), replay = createReplay(fr, line, []);
+  const { page } = fakePage(), replay = createReplay(fr, line, [], {});
   page.body.append(replay.bar as never);
   return { page, replay, bar: replay.bar, status: page.body.all('p').at(-1)!, back: page.body.all('button')[0] };
 };
