@@ -82,6 +82,7 @@ export function namesIn({ points, towns }: Chart, frame: Frame, size: number, ta
     const room = [
       { box: box(x + gap, y - tall / 2), tx: x + gap, ty: y, anchor: 'start' as const }, { box: box(x - gap - wide, y - tall / 2), tx: x - gap, ty: y, anchor: 'end' as const },
       { box: box(x - wide / 2, y + gap), tx: x, ty: y + gap + tall / 2, anchor: 'middle' as const }, { box: box(x - wide / 2, y - gap - tall), tx: x, ty: y - gap - tall / 2, anchor: 'middle' as const },
+      ...[y - gap - tall, y + gap].flatMap(top => [{ box: box(x - wide, top), tx: x, ty: top + tall / 2, anchor: 'end' as const }, { box: box(x, top), tx: x, ty: top + tall / 2, anchor: 'start' as const }]), // in a corner
     ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).sort((a, b) => a.hidden - b.hidden)[0];
     if (!room) continue;
     const { box: taking, tx, ty, anchor } = room;
