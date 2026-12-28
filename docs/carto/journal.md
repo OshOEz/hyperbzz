@@ -133,3 +133,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 22:19 — troyes-auxerre fabriquée (107,2 km). troyes-auxerre : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-28 22:21 — amiens-paris fabriquée (177,3 km). amiens-paris : 1 toits traversés, 3 m ; 1 resteraient avec un faîte à 5 m.
 - 2026-12-28 22:21 — narbonne-montpellier fabriquée (134,0 km). narbonne-montpellier : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-28 23:07 — besancon-chalon fabriquée (158,6 km). besancon-chalon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
