@@ -11,8 +11,8 @@ l'art (Saint-Denis comme point de départ du gothique) est de mémoire : elle ne
   remonte vers la Somme : sur ce bout, la cathédrale est à droite, à 600 ou 700 m.
 - **Arrivée** : le point zéro des routes de France, sur le parvis de Notre-Dame de Paris, au cap 166°, celui dont repart `paris-sens`. Le virage se prend
   de loin : on quitte le canal Saint-Martin à la République, on passe au nord des Halles, on tourne au sud entre le Palais-Royal et le Louvre, puis on
-  entre dans l'île de la Cité par le Pont Neuf et la Conciergerie. Le port de l'Arsenal et le bras nord de l'île Saint-Louis sont laissés de côté :
-  ils faisaient arriver par l'est, à contresens.
+  entre dans l'île de la Cité par le Pont Neuf et la Conciergerie. Notre-Dame y est à gauche, à 116 m. Le port de l'Arsenal et le
+  bras nord de l'île Saint-Louis sont laissés de côté : ils faisaient arriver par l'est, à contresens.
 
 ## Les tronçons
 
@@ -57,11 +57,12 @@ comme le reste.
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Quand l'IGN ne donne pas de nom, le nom est fait de la nature du lieu et de sa
 commune. La route passe aussi, sans qu'ils comptent, le plan d'eau du Canada à Beauvais (km 66,4) et le confluent du Thérain et de l'Oise
-(vers le km 108). La dernière colonne vient de la carte de l'IGN, pas encore du jeu.
+(vers le km 108). La dernière colonne vient de la carte de l'IGN, pas du jeu : les monuments n'y ont
+ni tour ni flèche (voir `docs/reseau/amiens-paris/rapport.md`).
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0 | Cathédrale Notre-Dame d'Amiens | 118 m | La façade, juste devant, au départ |
+| 0 | Cathédrale Notre-Dame d'Amiens | 118 m | Le parvis, au départ ; la façade est derrière l'abeille |
 | 0,2 | Horloge Dewailly, à Amiens | 5 m | L'horloge, survolée juste après le parvis |
 | 0,6 | Beffroi d'Amiens | 164 m | Le beffroi derrière l'hôtel de ville, contourné par le sud |
 | 0,7 | Église Saint-Germain d'Amiens | 246 m | L'église, à droite, entre la ligne et la cathédrale |
@@ -149,4 +150,4 @@ commune. La route passe aussi, sans qu'ils comptent, le plan d'eau du Canada à 
 | 176,5 | Pont Neuf | 41 m | Le pont et la pointe de l'île de la Cité, en entrant sur la Seine |
 | 176,8 | Conciergerie | 60 m | Le palais au bord de l'eau |
 | 176,9 | Sainte-Chapelle | 155 m | La chapelle, à droite, au milieu du Palais de justice |
-| 177,3 | Cathédrale Notre-Dame de Paris | 116 m | La façade, au bout de la route |
+| 177,3 | Cathédrale Notre-Dame de Paris | 116 m | Le parvis, au bout de la route ; la façade est à gauche |
