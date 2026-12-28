@@ -102,7 +102,7 @@ export async function createWorld({ store, source, now, pace = 1, random, journe
   }
   /** For a player: whoever has a forecast has it at once, and the next one comes behind. */
   async function ready(bee: Bee): Promise<void> {
-    const { flight } = bee, cells = ahead(bee), t = now(), loading = weather.load(cells), known = cells.every(cell => weather.at(cell, t));
+    const { flight } = bee, cells = ahead(bee), t = now(), loading = weather.load(cells, flight.phase === 'flying'), known = cells.every(cell => weather.at(cell, t));
     if (flight.phase === 'flying') { if (!known || t - flight.t > STOPPED) await loading; return; } // her journey is about to be written for good
     if (known) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -261,7 +261,7 @@ export async function createWorld({ store, source, now, pace = 1, random, journe
     async tick() {
       for (const { hive, sister } of await store.flying()) {
         try {
-          await weather.load(ahead((await store.bee(hive, sister))!));
+          await weather.load(ahead((await store.bee(hive, sister))!), true);
           await store.withHive(hive, async held => catchUp(held, hive, (await held.bee(hive, sister))!, now()));
         } catch (error) { log(`tick: ${(error as Error).message}`, `tick, hive ${hive}, bee ${sister}: ${(error as Error).stack}`); } // the others fly on
       }

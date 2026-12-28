@@ -43,15 +43,26 @@ export function recorded(file: string, now: () => number): WeatherSource {
 
 const FRESH = 3 * HOUR, RETRY = 5 * MINUTE, AT_ONCE = 5; // E4, section 7; the last two: choix de l'agent
 
+/** What this server allows itself in any lapse of this length. Open-Meteo gives 600 calls a minute and 5 000 an hour, for each IP address: the rest is a margin (choix de l'agent). */
+const BRAKE = [{ within: MINUTE, calls: 500 }, { within: HOUR, calls: 4500 }];
+const AT_REST = 0.5; // the share of it that the bees at rest may use: what is left is for those in flight (choix de l'agent)
+
 /** The last forecast of each cell. Kept in the database, so a restart asks for nothing twice. */
 export async function weatherCache({ store, source, now }: { store: Store; source: WeatherSource; now: () => number }) {
   const known = new Map<string, WeatherSeries>(), notBefore = new Map<string, number>(), log = createLog(), kept = await store.weather();
   for (const { series, fetchedAt } of kept) { known.set(series.cell, series); notBefore.set(series.cell, fetchedAt + FRESH); }
   const due = (cells: string[]) => cells.filter(cell => now() >= (notBefore.get(cell) ?? 0));
   let readAt = kept.reduce<number | null>((last, { fetchedAt }) => Math.max(last ?? 0, fetchedAt), null), failingSince: number | null = null;
-  let queue = Promise.resolve(); // one caller at a time: the second finds the cells of the first
+  const jobs: { cells: string[]; flying: boolean; done: () => void }[] = []; // one group of calls at a time: the second caller finds the cells of the first
+  let calls = kept.map(({ fetchedAt }) => fetchedAt); // when each one left, those of before a restart included
+  /** How many calls may leave now. */
+  function left(flying: boolean): number {
+    calls = calls.filter(t => t > now() - HOUR);
+    return Math.min(...BRAKE.map(({ within, calls: most }) => Math.floor(most * (flying ? 1 : AT_REST)) - calls.filter(t => t > now() - within).length));
+  }
 
   async function ask(cell: string): Promise<boolean> {
+    calls.push(now());
     try {
       const series = await source(cell), t = now();
       known.set(cell, series); notBefore.set(cell, t + FRESH);
@@ -66,19 +77,25 @@ export async function weatherCache({ store, source, now }: { store: Store; sourc
       return false;
     }
   }
-  async function askAll(cells: string[]): Promise<void> {
-    for (let i = 0; i < cells.length; i += AT_ONCE) {
-      const answered = await Promise.all(cells.slice(i, i + AT_ONCE).map(ask));
-      if (answered.includes(true)) { failingSince = null; continue; }
-      failingSince ??= now();
-      for (const cell of cells.slice(i + AT_ONCE)) notBefore.set(cell, now() + RETRY); // the service is down: nobody waits for the others
-      return;
+  /** Group after group until nobody waits, the bees in flight first. What the brake holds back stays due: the next caller asks for it, a minute later for a bee in flight. */
+  async function work(): Promise<void> {
+    for (let job; (job = jobs.find(({ flying }) => flying) ?? jobs[0]);) {
+      const cells = due(job.cells), room = left(job.flying);
+      if (cells.length && room > 0) {
+        const answered = await Promise.all(cells.slice(0, Math.min(AT_ONCE, room)).map(ask));
+        if (answered.includes(true)) failingSince = null;
+        else { failingSince ??= now(); for (const cell of due(job.cells)) notBefore.set(cell, now() + RETRY); } // the service is down: nobody waits for the others
+        continue;
+      }
+      if (cells.length) log('weather: the brake holds', `weather: the brake holds ${cells.length} cells back, to stay under the limits of Open-Meteo`);
+      jobs.splice(jobs.indexOf(job), 1); job.done();
     }
   }
   return {
-    /** Asks for the cells not asked for in three hours. Never fails: without an answer, the last forecast stays. */
-    async load(cells: string[]): Promise<void> {
-      if (due(cells).length) await (queue = queue.then(() => askAll(due(cells))));
+    /** Asks for the cells not asked for in three hours. Never fails, nor waits for the brake: without an answer, the last forecast stays. `flying`: for a bee in flight, so before the others. */
+    async load(cells: string[], flying: boolean): Promise<void> {
+      if (!due(cells).length) return;
+      await new Promise<void>(done => { if (jobs.push({ cells, flying, done }) === 1) void work(); }); // `work` holds its job in the list until it is over
     },
     /** The hours known of the cell before `t`, ten days at most, and none of the forecast behind it. */
     before(cell: string, t: number): Weather[] {

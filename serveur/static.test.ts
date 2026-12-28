@@ -119,6 +119,19 @@ test('a file is read and compressed once, and a failure is not kept', async () =
   assert.equal(log.mock.callCount(), 1);
   log.mock.restore();
 });
+test('the tiles kept in memory never pass the limit: the least recently asked for go out, the files of the page never do', async () => {
+  const noise = (i: number) => JSON.stringify(Array.from({ length: 300 }, (_, n) => Math.sin(n * (i + 1)))), size = (path: string) => get(path, br).then(({ body }) => body.length), br = { 'Accept-Encoding': 'br' }, path = (i: number) => `/referentiel/carreaux/9_${i}.json`;
+  for (const i of [0, 1, 2]) write(`data/carreaux/9_${i}.json`, noise(i));
+  write('data/page.json', noise(9));
+  let get = await serve();
+  const sizes = [await size(path(0)), await size(path(1)), await size(path(2))];
+  get = await serve(openSite({ '/referentiel/': join(folder, 'data') }, Math.max(...sizes) * 2 + 10)); // room for two
+  for (const one of ['/referentiel/page.json', path(0), path(1), path(0), path(2)]) await get(one, br);
+  for (const file of ['page', 'carreaux/9_0', 'carreaux/9_1', 'carreaux/9_2']) rmSync(join(folder, `data/${file}.json`)); // what still answers is in memory
+  const log = mock.method(console, 'error', () => {}), status = async (one: string) => (await get(one, br)).status;
+  assert.deepEqual([await status('/referentiel/page.json'), await status(path(0)), await status(path(1)), await status(path(2))], [200, 200, 500, 200]);
+  log.mock.restore();
+});
 test('without a built game, the rest of the server works', async () => {
   const log = mock.method(console, 'log', () => {}), get = await serve(openSite({ '/': join(folder, 'nowhere') }));
   assert.deepEqual([(await get('/')).status, (await get('/api/state')).status, log.mock.callCount()], [404, 401, 1]);
