@@ -16,8 +16,8 @@ test('a phone clock two hours off does not move the bee', () => {
   const r = { ...reading, receivedAt: reading.serverNow + 2 * HOUR };
   assert.equal(liveS(r, r.receivedAt + 60_000, line), liveS(reading, reading.serverNow + 60_000, line));
 });
-test('she never flies past sunset', () => {
-  // Two hours and half a minute at 10 m/s, well before the end of the line: the sunset stops her, not the line.
+test('she never flies past the hour of her landing', () => {
+  // Two hours and half a minute at 10 m/s, well before the end of the line: `landsAt` stops her, not the line.
   for (const late of [0, HOUR]) assert.equal(liveS(reading, reading.landsAt + late, line), 172_300);
 });
 test('she goes on from the minute of her flight, not from the answer', () => {

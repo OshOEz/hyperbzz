@@ -88,6 +88,7 @@ test('a sheet is read once it came, or when there is none to wait for: never whi
   assert.deepEqual(answered(sheet, 2, resting), { read: true, wrong: null });
   assert.deepEqual(answered(sheet, 2, flying), { read: true, wrong: null }); // the sheet itself says that she has landed
   for (const flight of [flying, resting, undefined]) assert.deepEqual(answered('offline', 2, flight), { read: false, wrong: 'offline' });
+  for (const code of ['server', 'no-hive']) assert.deepEqual(answered(code, 2, resting), { read: false, wrong: code }); // nobody has read it: it is offered again
   assert.deepEqual(answered('no-sheet', 1, flying), { read: false, wrong: 'never-sheet' }); // an old one, from the logbook
 });
 test('a storage that is refused breaks nothing: what was read is known as long as the page', () => {

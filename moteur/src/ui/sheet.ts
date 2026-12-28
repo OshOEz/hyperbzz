@@ -27,7 +27,7 @@ export function createRead(): { has(wokenAt: number | null): boolean; add(wokenA
 export function answered(found: StageSheet | string, stage: number, flight: Flight | undefined): { read: boolean; wrong: string | null } {
   if (typeof found !== 'string') return { read: stage === flight?.stage, wrong: null };
   const mine = stage === flight?.stage, never = found === 'no-sheet' && !(mine && flight.phase === 'flying');
-  return { read: mine && flight.phase === 'resting' && found !== 'offline', wrong: never ? 'never-sheet' : found };
+  return { read: mine && flight.phase === 'resting' && found === 'no-sheet', wrong: never ? 'never-sheet' : found };
 }
 
 /** Why a moment was chosen, and what a place is. `length`: of the line, in metres. */
