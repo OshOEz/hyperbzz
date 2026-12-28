@@ -31,6 +31,12 @@ test('the moment button follows the table of the rules, 5.4', () => {
     assert.equal(momentAction(there(now, { ...plateau, outAt: now }, 2)), 'sister'); // the one before her came out: the plateau is open for the hive
   }
 });
+test('someone who wants to talk comes first, at an inn and at the end of the line; another bee, when this one flies with nothing to do', () => {
+  const inn = { ...at(sunrise + HOUR), talk: 'waits' } as const, flying = at(sunrise + HOUR, { phase: 'flying' });
+  assert.deepEqual([momentAction(inn, { sheet: true, other: true }), momentAction({ ...inn, talk: 'told' }, { sheet: true, other: true }), momentAction({ ...inn, talk: 'told' }, { other: true })], ['talk', 'sheet', 'depart']);
+  assert.deepEqual([momentAction({ ...inn, flight: { ...inn.flight, phase: 'arrived' } }), momentAction({ ...flying, talk: 'waits' })], ['talk', 'vision']); // in the air, that was at the last inn
+  assert.deepEqual([momentAction(flying, { other: true }), momentAction(flying, { other: true, glimmer: true })], ['other', 'glimmer']);
+});
 test('how she rests: with a coffee by day, the first one too, asleep by night', () => {
   const born = { stage: 0, wokenAt: null }, elevenish = sunrise + 5 * HOUR + 5 * MINUTE;
   for (const flight of [born, {}]) assert.deepEqual([elevenish, sunset + HOUR].map(now => restOf(at(now, flight))), ['coffee', 'sleep']);
