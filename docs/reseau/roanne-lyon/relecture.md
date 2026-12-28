@@ -77,3 +77,69 @@ Aucun.
 - L'effet du décalage du km 12 est lu dans les données de hauteur ; la ligne n'a pas été refaite.
 
 **À corriger.**
+
+# Seconde relecture
+
+**Verdict : approuvée.** Le défaut important est corrigé, le nœud de Lyon aussi, et aucun passage refait n'a de défaut nouveau qui bloque. Seul ce qui a bougé a été revu.
+
+## Ce qui a bougé
+
+Comparée à l'ancienne, la ligne s'écarte de plus de 10 m en deux endroits seulement : du km 11,9 au km 12,3 (43 m au plus, au km 12,1) et du km 102,3 au km 102,9
+(154 m au plus, au km 102,7). Ailleurs, l'écart ne dépasse pas 8 m.
+
+| Défaut de la première relecture | Mesure sur la route actuelle | État |
+|---|---|---|
+| Important 1 : le vol montait de 34 m au km 12 | Vol de 318,1 à 320,1 m du km 11,6 au km 12,3, et 325,4 m au plus jusqu'au km 13,5 ; l'eau est à 312 m. Les deux faux arbres de 37,5 m sont à 125 et 129 m de la ligne | **Corrigé** |
+| Mineur 1 : 45° au nœud de Lyon | `raccords.py` : arrivée à 173°, départ de `lyon-valensole` à 170°, soit **2°**. Le vol finit à 199,4 m, l'autre ligne part de 198,7 m | **Corrigé** |
+| Mineurs 2 à 7 | Inchangés, tous dits dans le rapport avec leur mesure | Restent mineurs |
+
+## Les défauts
+
+### Critique
+
+Aucun.
+
+### Important
+
+Aucun.
+
+### Mineur
+
+1. **Km 102,2 à 102,8 : le survol de Lyon reste haut**, 124 m au plus au km 102,3 (le rapport dit 123 m). La colline tombe de 100 m en 200 m, et la fabrique limite la
+   pente du vol à 15 m pour 100 m. À juger en volant.
+2. **Km 100,4 : l'abeille n'a que 10,5 m de marge sur un grand bâtiment** de 126 m de long, posé sur une pente, si le jeu le pose au plus bas de son sol ; 2,4 m
+   s'il le pose au sol sous la ligne. Ce n'est pas un choc, et le passage n'a pas été refait. Le « jamais à moins de 5,5 m d'un toit » du rapport vaut pour la
+   hauteur mesurée par le LiDAR, pas pour le toit dessiné. À regarder en volant.
+3. **Les gares et les villages** : il n'y a pas de `villages.json`, et le rapport n'en parle pas, alors que `outils/villages.mjs` est maintenant dans l'arbre. Le cahier
+   (section 7) confie cette reprise à un seul traceur, pour les routes déjà fabriquées : ce n'est pas un défaut du tracé, mais il reste à les poser.
+4. **Restent de la première relecture**, sans changement : l'aqueduc romain invisible (km 95 et 96,4), le presque demi-tour (km 94,7 à 95,3, 122° en 600 m), l'A89 à moins
+   de 200 m (km 39,4 à 43,5), les 27 faux arbres sur le pont du km 26,8, les défauts du moteur.
+
+## Ce qui a été vérifié
+
+1. **Le vol**, relu tous les 5 m sur toute la route contre les carreaux. Aucun trou du relief, 5,5 m au moins au-dessus du sol ou de l'eau, 29 m en médiane, 15 m
+   pour 100 m de pente au plus. Une seule marche du sol, au km 6,5 : le barrage. Aucun arbre à moins de 8 m de la ligne ne monte à moins de 4,8 m du vol (km 36,8).
+   Le vol dépasse 60 m sur 3,45 km : le rapport dit 3,5.
+2. **La carte** des deux passages refaits. Au km 12, la ligne reste au milieu du lac. À Lyon, elle passe sur la cathédrale Saint-Jean, franchit la Saône en amont du
+   pont Bonaparte, puis tourne vers Bellecour sans virage de plus de 23° en 100 m. Aucun grand lieu manqué : à côté de la nouvelle
+   ligne, l'IGN ne nomme en plus que des lieux secondaires, dont la passerelle Pierre Truche, sur la Saône, et le musée des Hospices civils, près de Bellecour.
+3. **`make.py trace`**, relancé : aucun reproche, et tous les nombres du rapport (103,0 km, 1,57 fois le vol d'oiseau, 1 800 m de droite, 77 % de fils, 3,5 % de ville,
+   42 lieux en 38 endroits, 8,3 km au plus sans lieu). La feuille de route donne les mêmes 42 lieux. Les deux bouts sont les nœuds, au chiffre près.
+4. **Le budget**, relancé au pas de 100 m du km 91 au km 103 et du km 11,5 au km 12,6 : aucune vue au-dessus de 450 000 triangles ou de 150 appels. Le pire,
+   379 357 triangles au km 91,9, est celui du rapport. Le moteur n'a pas changé depuis la mesure du traceur, dont le journal donne aussi les 129 appels du km 50,7.
+5. **Les images** : `km-012`, `km-092`, `km-102`, `carte` et `controle` sont celles de la ligne actuelle (103,0 km affichés, plus de pic au km 12). Deux
+   captures du traceur, hors du dépôt, aux km 12,1 et 101,9, ne montrent ni trou, ni arbre ni toit traversé.
+6. **Les fichiers** : `origin/dev` est contenu dans la branche ; 372 fichiers, tous ajoutés, aucun modifié : `docs/reseau/roanne-lyon/`,
+   `referentiel/lignes/roanne-lyon/`, 318 carreaux et 35 carrés lointains. Rien d'interdit par la section 7. Les 330 carreaux et 78 carrés de la liste sont là ; 25,5 Mo ajoutés,
+   comme dans le rapport. Aucun chemin personnel trouvé.
+7. **Le contrôle complet** : le journal de `node outils/check.mjs` du traceur, postérieur au dernier commit de la route, dit « all good ».
+
+## Ce qui n'est pas vérifié
+
+- L'image des 700 derniers mètres, de la Saône à Bellecour, et le passage à `lyon-valensole` : seuls les chiffres du vol et la carte y sont contrôlés.
+- Le budget des autres kilomètres : pris dans le journal du traceur.
+- `node outils/check.mjs` n'a pas été relancé.
+- La route n'a pas été volée en continu, ni sur un téléphone.
+- À Roanne, aucune route n'arrive encore : l'angle au départ (212°) n'est comparé à rien.
+
+**Approuvée.**
