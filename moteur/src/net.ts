@@ -134,11 +134,11 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     out: once(() => askState('POST', '/out')),
     /** Sends the bee of a town, who is then the one on show. Refused, the one on show stays. */
     async send(town: string): Promise<string | null> {
-      const order = ++sent, answer = await call('POST', 'bees', { town });
+      const order = ++sent, mine = epoch, answer = await call('POST', 'bees', { town });
       if (answer?.status !== 201 && answer?.status !== 409) return failed(answer, order);
       const told = answer.body as { sent: number | null; refused: SendRefusal | null; player: Player };
       meet(told.player, order);
-      if (told.sent !== null) watch(told.sent);
+      if (told.sent !== null && mine === epoch) watch(told.sent); // unless another hive has opened meanwhile, or the player looks at another bee
       return told.refused;
     },
     /** The player is back, or the network is: reads at once, unless it has just been done. */

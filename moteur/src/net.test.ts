@@ -307,6 +307,16 @@ test('a bee that is sent is the one on show; refused, nothing moves and the code
   await last().answer(ok({ ...resting, sister: 3 }));
   assert.equal(net.state!.sister, 3);
 });
+test('a bee sent for one hive, whose answer comes once another is open, does not change the bee on show', async () => {
+  const { net, asked, last, opens } = setup();
+  await opens(resting, [bee(1, 'arrived'), bee(2)]);
+  const sent = net.send('lyon'), late = last();
+  const open = net.open('1234 5678 9012 3456'); await last().answer({ status: 204, body: null });
+  await last().answer(ok(player(bee(1)))); await last().answer(ok(resting)); await open;
+  const reads = asked.length;
+  await late.answer({ status: 201, body: { sent: 3, refused: null, player: player(bee(1, 'arrived'), bee(2, 'arrived'), bee(3)) } }); await sent;
+  assert.deepEqual([net.sister, net.player!.bees.length, net.state, asked.length], [1, 1, resting, reads]);
+});
 test('a hive of one bee opens over the third bee of another: hers is shown, and the page is not offline', async () => {
   const { net, last, opens } = setup();
   await opens(flying, [bee(1, 'arrived'), bee(2, 'arrived'), bee(3, 'flying')]);
