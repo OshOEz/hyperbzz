@@ -9,8 +9,8 @@ import { freshDatabase } from './database.fake.ts';
 import { VERSIONS, openStore } from './store.ts';
 
 const T = Date.parse('2026-06-21T07:52:03.456Z');
-const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, energy: 100 };
-const flying: Flight = { phase: 'flying', s: 417.123456789, t: T + 60_000, stage: 1, wokenAt: T, landing: null, energy: 73.5 };
+const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 };
+const flying: Flight = { phase: 'flying', s: 417.123456789, t: T + 60_000, stage: 1, wokenAt: T, destination: 61_000.5, free: true, energy: 73.5 };
 const sample: Sample = { t: T, s: 0.1 + 0.2, speed: 25.000000001, weather: { ...CALM, windSpeed: 1 / 3 } };
 const wake = { kind: 'wake', t: T, s: 0 } as const;
 const fresh = async () => openStore(await freshDatabase());
@@ -87,7 +87,7 @@ test('from an empty database to the last version, once, even when two start toge
   assert.deepEqual([await versionOf(db), await db.query('SELECT id, colour FROM hive')], [next.length, [{ id: hive, colour: 'gold' }]]);
   assert.deepEqual(log.mock.calls.map(call => call.arguments), [[`the database goes from version ${VERSIONS.length} to version ${next.length}`]]);
   log.mock.restore();
-  await assert.rejects(openStore(db), /version 2.*exploitation\.md/); // the version of the game before this one
+  await assert.rejects(openStore(db), /version 3.*exploitation\.md/); // the version of the game before this one
 });
 test('a migration that fails changes nothing: the version of the game before can go on', async () => {
   const db = await freshDatabase(), store = await openStore(db);

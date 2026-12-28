@@ -363,9 +363,9 @@ class Ground(unittest.TestCase):
                 (self.data / name / f"{x}_{y}.json").write_text(text)
         (self.data / "carreaux/950_6308.json").unlink()
 
-    def make(self, starts="tiles: "):
+    def make(self, starts="tiles: ", ground=hills):
         """The first line said that starts so."""
-        tiles, away = world()
+        tiles, away = world(ground)
         with tiles, away, patch.multiple(make, ROOT=self.data.parent, RAW=self.data.parent), patch("builtins.print") as said:
             make_ground("test", 1, False, False)
         return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith(starts))
@@ -403,6 +403,17 @@ class Ground(unittest.TestCase):
         tiles = len(list((self.data / "carreaux").iterdir()))
         self.assertEqual(self.make("without a canopy"), "without a canopy, so without a known tree: km 8.5 to 9.4, tiles 949_6307 100.0 %, 950_6309 100.0 %, "
                          f"949_6308 27.0 % ({tiles - 5} tiles not looked at: no raw file)")
+
+    def test_the_sea_is_not_a_hole_of_the_canopy(self):
+        coast = lambda x, y: 0 if x >= 950000 or y >= 6309000 else hills(x, y)
+        tiles, away = world(coast)
+        with tiles, away:
+            for x, y in (950, 6308), (949, 6309):
+                (self.data / f"carreaux/{x}_{y}.json").write_text(tile.dumps(tile.build(x, y)))
+        self.cite("950_6308", "BD TOPO")  # no raw file and no canopy cited: the open sea
+        self.raster("canopy-949_6309", 500)
+        self.raster("canopy-949_6308", 270)
+        self.assertIn("tiles 949_6308 27.0 % (", self.make("without a canopy", coast))
 
     def test_a_surface_that_is_not_believed_is_told_as_nothing(self):
         self.make()

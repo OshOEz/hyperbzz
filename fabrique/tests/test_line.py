@@ -67,6 +67,36 @@ class Raster(unittest.TestCase):
         self.assertEqual(min(broken(*three)), -4000)  # a hole, not a crack
         self.assertEqual(min(broken(*((0, c) for c in range(7)))), -4000)  # nothing on the other side: the next tile would not join
 
+    def relief(self, x0, missing, asked=None):
+        """ground_tile() at (x0, 0) over a plain that rises 1 m per point eastwards from x = 0, where the points `missing`, in metres, are lost."""
+        def grid(layer, x, y, w, h, step, half, name):
+            if asked is not None:
+                asked.append(w)
+            points = [(x + step * c, y + h - step * r) for r in range(h // step + 1) for c in range(w // step + 1)]
+            return array("f", [-30000 if p in missing else 100 + p[0] / 5 for p in points])
+        maker.ground_tile.cache_clear()
+        self.addCleanup(maker.ground_tile.cache_clear)
+        with patch.object(maker, "grid", grid), patch.object(maker, "drown", lambda *a: None):
+            return maker.ground_tile(x0, 0)
+
+    def test_a_crack_of_three_points_across_two_squares_is_mended_the_same_on_both(self):
+        crack = {(x, y) for x in (1000, 1005, 1010) for y in range(400, 460, 5)}  # Montpellier: the first column is the edge that they share
+        west, east = self.relief(0, crack), self.relief(1000, crack)
+        for z, first in (west, 100), (east, 300):
+            for i, v in enumerate(z):
+                self.assertAlmostEqual(v, first + i % 201, 3)
+        self.assertEqual([west[r * 201 + 200] for r in range(201)], [east[r * 201] for r in range(201)])
+
+    def test_a_wider_hole_still_stops_the_building(self):
+        for first in (400, 1000):  # inside the square, and from its edge
+            with self.assertRaisesRegex(AssertionError, "no data"):
+                self.relief(0 if first == 400 else 1000, {(first + k, y) for k in (0, 5, 10, 15) for y in range(400, 460, 5)})
+
+    def test_a_square_without_a_wide_crack_asks_the_relief_once(self):
+        asked = []
+        self.relief(0, {(500, 500), (505, 500)}, asked)
+        self.assertEqual(asked, [1000])
+
     def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
         z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
         with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):
@@ -79,7 +109,7 @@ class Raster(unittest.TestCase):
         with patch.object(maker, "canopy_tile", lambda x0, y0: (v, None) if (x0, y0) == (3000, 7000) else None):
             self.assertEqual([maker.canopy_at(*p) for p in ((3000.5, 7999.5), (3002.5, 7000.5), (3002.5, 7000), (3003.5, 7000.5))], [7, 20, 20, 0])
 
-    def canopy(self, lidar, surface, half=0):
+    def canopy(self, lidar, surface, half=0, ground=lambda c, r: 1000 - 5 * r + 5 * c):
         """What canopy() gives over a ground that rises 1 m per metre north and 1 east, from two rasters {(column, row): height}, and the layers asked."""
         asked = []
 
@@ -90,7 +120,7 @@ class Raster(unittest.TestCase):
             for (c, r), v in ((k, v) for k, v in cells.items() if k != "rest"):
                 out[r * (w + 2 * half) + c] = v
             return out
-        with patch.object(maker, "grid", grid), patch.object(maker, "ground_tile", lambda x0, y0: [1000 - 5 * r + 5 * c for r in range(201) for c in range(201)]):
+        with patch.object(maker, "grid", grid), patch.object(maker, "ground_tile", lambda x0, y0: [ground(c, r) for r in range(201) for c in range(201)]):
             high, origin = maker.canopy(3000, 7000, half, "canopy-3_7.bil")
         return high, origin, len(asked)
 
@@ -123,6 +153,69 @@ class Raster(unittest.TestCase):
     def test_both_empty_is_still_a_hole(self):
         high, origin, _ = self.canopy({"rest": -9999}, {})
         self.assertEqual((max(high) < maker.NO_DATA, set(origin)), (True, {maker.NOTHING}))
+
+    def test_nothing_stands_on_the_sea_where_the_lidar_is_empty(self):
+        high, origin, asked = self.canopy({"rest": -9999}, {}, half=3, ground=lambda c, r: 0)
+        self.assertEqual((set(high), set(origin), asked), ({0}, {maker.SEA}, 1))  # the surface model has nothing to add
+        # the sea east of 500 m: the surface model sees waves there, and the LiDAR a boat
+        high, origin, asked = self.canopy({"rest": -9999, (900, 10): 6}, {"rest": 12}, ground=lambda c, r: 10 if c < 100 else 0)
+        self.assertEqual((high[10100], high[10600], high[10900], asked), (2, 0, 6, 2))
+        self.assertEqual((origin[10100], origin[10600], origin[10900]), (maker.SURFACE, maker.SEA, maker.LIDAR))
+
+
+class Sea(unittest.TestCase):
+    """Two squares side by side on a coast, 3_7 and 4_7. The land stops at x = 4500 and the relief of the IGN a little before, or after."""
+    LAND, FAR = square(-9000, -9000, 4500, 19000), square(-9000, -9000, 19000, 19000)
+    plain = staticmethod(lambda x, y: 30 + (x + y) / 1000)
+
+    def ground(self, height, x0=4000, communes=(LAND,), coast=True):
+        """The relief of a square, {(x, y): height}, and the layers asked besides it."""
+        asked = []
+
+        def features(layer, where, name, only=""):
+            asked.append(layer.split(":")[1])
+            shapes = communes if "commune" in layer else [None] * coast
+            return [{"id": str(i), "properties": {}, "geometry": g} for i, g in enumerate(shapes)]
+        points = [(x0 + 5 * c, 8000 - 5 * r) for r in range(201) for c in range(201)]
+
+        def grid(layer, x, y, w, h, *_):
+            return array("f", [height(x + 5 * c, y + h - 5 * r) for r in range(h // 5 + 1) for c in range(w // 5 + 1)])
+        with patch.object(maker, "grid", grid), patch.object(maker, "features", features):
+            return dict(zip(points, maker.ground_tile.__wrapped__(x0, 7000))), asked
+
+    def test_the_open_sea_is_at_0_m(self):
+        z, _ = self.ground(lambda x, y: -99999, communes=[])
+        self.assertEqual(set(z.values()), {0})
+
+    def test_on_the_shore_no_blended_height_leaves_a_pit(self):
+        # what the service sends from the land to the sea: true ground, the last points mixed with the void, the void; further, a harbour measured at -3 m
+        edge = {4485: 21, 4490: -15, 4495: -48, 4500: -6000}
+        z, _ = self.ground(lambda x, y: edge.get(x, self.plain(x, y) if x < 4485 else -3 if x > 4900 else -99999))
+        for (x, y), v in z.items():
+            self.assertAlmostEqual(v, self.plain(x, y) if x < 4485 else edge[x] if x == 4485 else 0, 4, (x, y))
+
+    def test_two_squares_of_a_coast_share_their_edge(self):
+        slanted = {"type": "MultiPolygon", "coordinates": [[[[3000, 7485], [4200, 7520], [4200, 19000], [-9000, 19000], [-9000, 7485], [3000, 7485]]]]}
+        height = lambda x, y: self.plain(x, y) if y > 7505 else -20 if y == 7505 else -99999
+        west, east = (self.ground(height, x0, [slanted])[0] for x0 in (3000, 4000))
+        shared = [(4000, y) for y in range(7000, 8001, 5)]
+        self.assertEqual([west[p] for p in shared], [east[p] for p in shared])
+        self.assertEqual({west[4000, y] for y in range(7000, 7510, 5)}, {0})
+
+    def test_a_hole_of_the_land_is_never_the_sea(self):
+        hole = lambda x, y: -99999 if 4100 <= x <= 4120 and 7100 <= y <= 7120 else -99999 if x > 4500 else self.plain(x, y)
+        for given in {}, {"communes": [self.FAR]}, {"communes": [], "coast": False}:  # on a coast, near it, and across a border far from any sea
+            with self.assertRaisesRegex(AssertionError, "relief: no data in 4000_7000"):
+                self.ground(hole, **given)
+
+    def test_nothing_changes_nor_is_asked_where_no_height_is_under_the_sea(self):
+        z, asked = self.ground(self.plain)
+        self.assertEqual((asked, max(abs(v - self.plain(*p)) for p, v in z.items()) < 1e-4), ([], True))
+
+    def test_low_ground_stays_under_the_sea_level(self):
+        for given, layers in ({"coast": False}, ["limite_terre_mer"]), ({"communes": [self.FAR]}, ["limite_terre_mer", "commune"]):
+            z, asked = self.ground(lambda x, y: -10, **given)
+            self.assertEqual((set(z.values()), asked), ({-10}, layers))
 
 
 class Profile(unittest.TestCase):
