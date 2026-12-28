@@ -4,6 +4,7 @@
   background: var(--paper); color: var(--ink); text-align: center; font: 700 1.625rem/1.2 var(--labels); animation: appear 0.25s 0.3s backwards; /* under 0.3 s, nobody sees it */
 }
 #loading:not([data-state=done], [hidden]) ~ * { visibility: hidden; } /* what waits below takes no key, and no screen reader finds it */
+body:has(#loading:not([hidden])) { background: var(--paper); } /* the paper from the first instant: the comb comes on it, not over the dark ground of the game */
 #loading p { margin: 0; }
 #loading small { display: block; font: 500 1.125rem/1.3 var(--labels); }
 #loading .name { font: italic 700 2.75rem/1 var(--places); }
