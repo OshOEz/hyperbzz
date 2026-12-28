@@ -74,8 +74,8 @@ class Raster(unittest.TestCase):
                 asked.append(w)
             points = [(x + step * c, y + h - step * r) for r in range(h // step + 1) for c in range(w // step + 1)]
             return array("f", [-30000 if p in missing else 100 + p[0] / 5 for p in points])
-        maker.ground_tile.cache_clear()
-        self.addCleanup(maker.ground_tile.cache_clear)
+        maker.levelled.cache_clear()
+        self.addCleanup(maker.levelled.cache_clear)
         with patch.object(maker, "grid", grid), patch.object(maker, "drown", lambda *a: None):
             return maker.ground_tile(x0, 0)
 
@@ -181,11 +181,17 @@ class Sea(unittest.TestCase):
         def grid(layer, x, y, w, h, *_):
             return array("f", [height(x + 5 * c, y + h - 5 * r) for r in range(h // 5 + 1) for c in range(w // 5 + 1)])
         with patch.object(maker, "grid", grid), patch.object(maker, "features", features):
-            return dict(zip(points, maker.ground_tile.__wrapped__(x0, 7000))), asked
+            z, self.sea = maker.levelled.__wrapped__(x0, 7000)
+            return dict(zip(points, z)), asked
 
     def test_the_open_sea_is_at_0_m(self):
         z, _ = self.ground(lambda x, y: -99999, communes=[])
         self.assertEqual(set(z.values()), {0})
+
+    def test_a_sea_that_the_ign_sends_at_0_m_is_the_sea_too(self):
+        # as it does at Marseille and Toulon, without a void nor a height under 0
+        z, _ = self.ground(lambda x, y: 0 if x > 4500 else self.plain(x, y))
+        self.assertEqual({4000 + 5 * c for c, r in self.sea}, set(range(4505, 5001, 5)))
 
     def test_on_the_shore_no_blended_height_leaves_a_pit(self):
         # what the service sends from the land to the sea: true ground, the last points mixed with the void, the void; further, a harbour measured at -3 m
@@ -193,6 +199,7 @@ class Sea(unittest.TestCase):
         z, _ = self.ground(lambda x, y: edge.get(x, self.plain(x, y) if x < 4485 else -3 if x > 4900 else -99999))
         for (x, y), v in z.items():
             self.assertAlmostEqual(v, self.plain(x, y) if x < 4485 else edge[x] if x == 4485 else 0, 4, (x, y))
+        self.assertEqual({(4000 + 5 * c, 7000 + 5 * r) for c, r in self.sea}, {p for p, v in z.items() if v == 0})
 
     def test_two_squares_of_a_coast_share_their_edge(self):
         slanted = {"type": "MultiPolygon", "coordinates": [[[[3000, 7485], [4200, 7520], [4200, 19000], [-9000, 19000], [-9000, 7485], [3000, 7485]]]]}
@@ -210,12 +217,12 @@ class Sea(unittest.TestCase):
 
     def test_nothing_changes_nor_is_asked_where_no_height_is_under_the_sea(self):
         z, asked = self.ground(self.plain)
-        self.assertEqual((asked, max(abs(v - self.plain(*p)) for p, v in z.items()) < 1e-4), ([], True))
+        self.assertEqual((asked, self.sea, max(abs(v - self.plain(*p)) for p, v in z.items()) < 1e-4), ([], None, True))
 
     def test_low_ground_stays_under_the_sea_level(self):
-        for given, layers in ({"coast": False}, ["limite_terre_mer"]), ({"communes": [self.FAR]}, ["limite_terre_mer", "commune"]):
+        for given, layers, sea in ({"coast": False}, ["limite_terre_mer"], None), ({"communes": [self.FAR]}, ["limite_terre_mer", "commune"], set()):
             z, asked = self.ground(lambda x, y: -10, **given)
-            self.assertEqual((set(z.values()), asked), ({-10}, layers))
+            self.assertEqual((set(z.values()), asked, self.sea), ({-10}, layers, sea))
 
 
 class Profile(unittest.TestCase):
