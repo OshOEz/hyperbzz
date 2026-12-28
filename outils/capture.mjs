@@ -99,7 +99,7 @@ const report = (text) => { if (expected || problems.has(text)) return; problems.
 async function open(screen, at, trial = options.page, held = options.page === 'demo') { // `held`: the picture opens with time standing still, see `paused`
   const page = await (await browser.newContext({ ...SCREENS[screen], locale: options.langue === 'en' ? 'en-GB' : 'fr-FR' })).newPage();
   page.on('console', async (m) => {
-    if (/api\/finds\//.test(m.location().url) && /\b409\b/.test(m.text())) return; // `objet` loses an answer on purpose, and the browser logs the next one
+    if (/\/finds\/\d/.test(m.location().url) && /\b409\b/.test(m.text())) return; // `objet` loses an answer on purpose, and the browser logs the next one
     if (/given up/.test(m.text())) report(`${page.url()}: ${m.text()}`); // a tile given up is only a warning on a phone
     else if (m.type() === 'error' && !((options.parcours || options.url) && /\b401\b/.test(m.text()) && !(await page.context().cookies()).length)) report(`${page.url()}: ${m.text()}`);
   });
@@ -236,16 +236,16 @@ async function startGame() {
   const [{ createHttp }, { openLocal }, { openStore }, { recorded }, { createWorld }, { openSite }] = await Promise.all(['http', 'database', 'store', 'weather', 'world', 'static'].map((name) => import(`../serveur/${name}.ts`)));
   const still = options.parcours !== 'matin', cold = ['plateau', 'animations'].includes(options.parcours), clock = { t: Date.parse('2026-06-21T13:00Z') }, began = Date.now(), noon = Date.parse('2026-06-21T12:00Z'), pace = still ? 1 : 600;
   const now = still ? () => clock.t : () => Math.floor(noon + (Date.now() - began) * pace);
-  const [line, places, villages, spots, accessories] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/villages', 'lignes/lyon-valensole/emplacements', 'accessoires'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
+  const [line, places, villages, spots, accessories, towns] = ['lignes/lyon-valensole/ligne', 'lignes/lyon-valensole/lieux', 'lignes/lyon-valensole/villages', 'lignes/lyon-valensole/emplacements', 'accessoires', 'villes'].map((name) => JSON.parse(readFileSync(path(`../referentiel/${name}.json`), 'utf8'))), store = await openStore(await openLocal());
   const sky = { now: { ...CALM, temperature: 5, cloudCover: 60 } }, everywhere = async (cell) => ({ cell, start: (Math.floor(now() / HOUR) - 240) * HOUR, hours: Array.from({ length: 288 }, () => sky.now) });
-  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, line, places, villages, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
+  const open = (store) => createWorld({ store, source: cold ? everywhere : recorded(path('../serveur/scenarios/vent-de-dos.json'), now), now, pace, random: ['objet', 'reglages'].includes(options.parcours) ? () => 0.2 : Math.random, line, places, villages, towns, spots: options.parcours === 'reglages' ? [] : spots, accessories }); // 0.2: the draw after the first is an object too. The settings meet none: it would come or not with the pace of the machine
   const world = await open(store);
   const http = createHttp({ store, world, pepper: 'x'.repeat(32), now, site: openSite({ '/': path('../moteur/dist'), '/referentiel/': path('../referentiel') }) }).listen(0, '127.0.0.1');
   await new Promise((done) => http.once('listening', done));
   http.unref();
   const heard = []; // all that reaches the server, whatever the page used to send it
   http.on('request', ({ method, url }) => heard.push(`${method} ${url.split('?')[0]}`));
-  return { heard, port: http.address().port, now, clock, sky, store, line, villages, twin: async () => open(await openStore(await openLocal())) };
+  return { heard, port: http.address().port, now, clock, sky, store, line, villages, accessories, twin: async () => open(await openStore(await openLocal())) };
 }
 const checkShaders = async (page, name) => { const late = await page.evaluate(() => globalThis.late); if (late) report(`${name}: ${late} shader(s) compiled after the first picture`); };
 const ready = async (page) => { await page.waitForSelector('#stage[data-tiles=ready]', { timeout: 180_000 }).catch(() => report(`the tiles never came: ${page.url()}`)); await page.waitForTimeout(3000); };
@@ -434,7 +434,7 @@ if (options.page === 'rangee') {
   const goTo = async (t) => {
     game.clock.t = t;
     for (let left = 3; left--;) { // on a busy machine the page may still be busy with an answer that has come: its next question is that one, and nothing more is asked
-      const read = page.waitForResponse(/api\/state/, { timeout: 20_000 }).catch((error) => { if (!left) throw error; });
+      const read = page.waitForResponse(/api\/bees\/\d+$/, { timeout: 20_000 }).catch((error) => { if (!left) throw error; });
       await page.evaluate(() => { globalThis.still = Date.now() + 5000; document.dispatchEvent(new Event('visibilitychange')); });
       if (await read) return;
     }
@@ -540,11 +540,13 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'route');
   } else if (options.parcours === 'objet') {
     const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
-    const signal = async (t) => { const told = page.waitForResponse(/api\/presence/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
+    const signal = async (t) => { const told = page.waitForResponse(/\/presence$/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
     /** The instant when she is `seconds` before the object, by the server's clock. */
     const before = async (seconds) => { const glimmer = await signal(game.clock.t); await goTo(Math.round(glimmer.passesAt - seconds * 1000)); };
-    const drawn = page.waitForResponse(/api\/presence/, { timeout: 120_000 });
-    await takeOff();
+    const drawn = page.waitForResponse(/\/presence$/, { timeout: 120_000 });
+    await settles('Miellette'); // a player from before the collection: she has the twenty that every hive was given, and the five that are left can be found
+    for (const { id, model } of game.accessories) if (model && !['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'].includes(id)) await game.store.addItem(1, id, 'given', 0);
+    await leaveFor('Gradins-Dorés');
     const { glimmer } = await (await drawn).json();
     console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
     // The view is turned, then the object comes in reach: the view goes back to it by itself. Turned again, it stays so and the page asks for nothing, until « Une lueur… » is pressed.
@@ -578,8 +580,8 @@ if (options.page === 'rangee') {
       if (await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at) !== 'find') report(`${name}: something covers the object`);
     }
     let asked = 0; // the first answer gets lost, and the phone asks again once the object is out of reach: it is hers, and she gets its stamp
-    await page.route('**/api/finds/*', async (route) => { if (asked++) return route.continue(); await route.fetch(); game.clock.t += 30_000; await route.abort('aborted'); });
-    const again = page.waitForResponse(/api\/finds\/\d/, { timeout: 120_000 });
+    await page.route('**/api/bees/*/finds/*', async (route) => { if (asked++) return route.continue(); await route.fetch(); game.clock.t += 30_000; await route.abort('aborted'); });
+    const again = page.waitForResponse(/\/finds\/\d/, { timeout: 120_000 });
     await page.evaluate(() => document.querySelector('#find').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await picture('tampon', 'deck', 'Masque aux concombres[^]*Trouvé à');
     console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
@@ -612,10 +614,10 @@ if (options.page === 'rangee') {
     await picture('carnet', 'deck', 'Elle trouve : Masque aux concombres');
     await checkShaders(page, 'objet');
   } else if (options.parcours === 'soir') {
-    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, twin = await game.twin(), other = await twin.create('twin', 'Jumelle');
-    await twin.depart(other, 'tain'); // the same flight, flown before: it says when she will be the fastest
+    const DUSK = Date.parse('2026-06-21T20:30Z'), { clock } = game, twin = await game.twin(), other = await twin.create('twin', 'Jumelle', 'lyon');
+    await twin.depart(other, 1, 'tain'); // the same flight, flown before: it says when she will be the fastest
     clock.t = DUSK;
-    const { moments, title } = await twin.sheet(other, 1), peak = moments.find((m) => m.slot === 'peak') ?? moments[1];
+    const { moments, title } = await twin.sheet(other, 1, 1), peak = moments.find((m) => m.slot === 'peak') ?? moments[1];
     clock.t = started;
     const settled = () => page.evaluate(() => new Promise((done) => { // held on the very picture where the tiles are all there: a replay starts with the next one
       const stage = document.querySelector('#stage'); let gone = stage.dataset.tiles !== 'ready';
@@ -669,8 +671,8 @@ if (options.page === 'rangee') {
     await picture('retour', 'waiting', 'Choisir la prochaine halte', 3000);
     if (await page.evaluate(() => 'replay' in document.body.dataset)) report('the replay never ended');
     await focusOn('logbook');
-    await page.route('**/api/log', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); });
-    const late = page.waitForResponse(/api\/log/, { timeout: 60_000 });
+    await page.route('**/api/bees/*/log', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); });
+    const late = page.waitForResponse(/\/log$/, { timeout: 60_000 });
     await click('#logbook');
     await picture('attente', 'waiting', 'Un instant');
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
@@ -735,7 +737,7 @@ if (options.page === 'rangee') {
     const chooses = async (name) => { await page.waitForTimeout(1000); await openChoice(); await page.evaluate((name) => { [...document.querySelectorAll('.halts .list button')].find((row) => row.querySelector('b').textContent === name).click(); document.querySelector('.halts .go').click(); }, name); };
     /** Three seconds before she lands, over a landscape that is there. */
     const arrives = async (landing) => { await jump(landing - 60_000); await ready(page); await jump(landing - 3000); };
-    const flight = async (hive) => (await store.bee(hive)).flight, lands = async () => (await page.evaluate(async () => (await (await fetch('/api/state')).json()).forecast.landsAt));
+    const flight = async (hive) => (await store.bee(hive)).flight, lands = async () => (await page.evaluate(async () => (await (await fetch('/api/bees/1')).json()).forecast.landsAt));
     const focus = async (name, wanted) => { const at = await page.evaluate(() => document.activeElement.closest('[id]')?.id); console.log(`${name}: the focus is on ${at}`); if (at !== wanted) report(`${name}: the focus is on ${at}, not on ${wanted}`); };
     /** What was asked of the server since `began`, the reads and the signals of the player apart. */
     const asked = (began) => game.heard.slice(began).filter((line) => !/^GET |presence|\/admin/.test(line));
@@ -747,7 +749,7 @@ if (options.page === 'rangee') {
     const began = game.heard.length; await chooses('Gradins-Dorés');
     const away = await film('depart-telephone', [0.1, 0.4, 1.7, 3.6, 4.7, 5.9, 7.4, 9, 11]); story.push(away[1], away[2], away[5], away[7]);
     await focus('depart', 'vision');
-    if (String(asked(began)) !== 'POST /api/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
+    if (String(asked(began)) !== 'POST /api/bees/1/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
 
     const landing = await lands(), before = game.heard.length; const seen = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7, 10.1, 10.4, 10.7, 10.8]; await stops(seen); await arrives(landing); // the last ones: she must be in the picture when the sheet comes back
     const home = await film('arrivee-telephone', seen); story.push(home[2], home[4], home[5]);
@@ -793,7 +795,7 @@ if (options.page === 'rangee') {
     const heading = line.points.find(({ s }) => s >= 25_100).heading; sky.now = { ...CALM, temperature: 12, windSpeed: 45, windFrom: heading };
     await jump(clock.t + 13 * HOUR); await jump(clock.t + 60_000); await readsSheet();
     const slow = [0.4, 2.2, 3, 4.5, 6, 6.8, 7.6]; await stops(slow); await chooses('Tuile-Rousse'); await film('vent-de-face-bureau', slow);
-    const speed = await page.evaluate(async () => (await (await fetch('/api/state')).json()).speed); console.log(`vent de face: ${speed} km/h`); if (speed !== 5) report(`she flies at ${speed} km/h, not at 5`);
+    const speed = await page.evaluate(async () => (await (await fetch('/api/bees/1')).json()).speed); console.log(`vent de face: ${speed} km/h`); if (speed !== 5) report(`she flies at ${speed} km/h, not at 5`);
     await checkShaders(page, 'animations, bureau'); await page.context().close();
 
     // Less motion: still pictures.
@@ -1038,7 +1040,7 @@ if (options.page === 'rangee') {
     await click('.map .turn'); await picture('choix-ligne', 'waiting', 'Devant elle', 1500); await tidy('choix-ligne');
     const { id: tired, flight: rested } = await store.bee(1); // on the server she has nothing left, and the page does not know yet
     await store.save(tired, { flight: { ...rested, t: clock.t, energy: 0 }, samples: [], events: [] });
-    const refused = page.waitForResponse(/api\/depart/, { timeout: 60_000 });
+    const refused = page.waitForResponse(/\/depart$/, { timeout: 60_000 });
     expected = true; await click('.halts .go'); const status = (await refused).status(); await page.waitForTimeout(500); expected = false; // the browser logs a 409
     if (status !== 409) report(`a departure out of reach is answered ${status}`);
     await picture('choix-refus', 'waiting', 'Elle n’a pas pu partir\\.', 1500); await tidy('choix-refus');
@@ -1139,7 +1141,7 @@ if (options.page === 'rangee') {
     /** Has the page read the state of the server. */
     const read = async () => { // the page asks at most once every two seconds, by its own clock
       let come = false;
-      const answer = page.waitForResponse(/api\/state/, { timeout: 60_000 }).then(() => { come = true; });
+      const answer = page.waitForResponse(/api\/bees\/\d+$/, { timeout: 60_000 }).then(() => { come = true; });
       while (!come) { await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await Promise.race([answer, page.waitForTimeout(1000)]); }
     };
     const said = (page, text) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout: 180_000 }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });

@@ -88,7 +88,7 @@ export function createAdmin({ key, now, store, world, line, villages, build }: {
     async bee(hive: number): Promise<BeeDetail | null> {
       const t = now(), [told] = await read(hive);
       if (!told) return null;
-      const { id, flight, outfit } = await store.bee(hive), weather = world.sky(told.s, t);
+      const { id, flight, outfit } = (await store.bee(hive, told.sister))!, weather = world.sky(told.s, t);
       return {
         ...told, now: t, stage: flight.stage, energy: energyAt(flight, t), outfit, weather, speed: told.phase === 'flying' ? groundSpeed(weather ?? CALM, pointAt(line, told.s).heading) : 0,
         finds: (await store.finds(hive)).map(find => ({ t: find.t, item: find.item, place: find.place })),

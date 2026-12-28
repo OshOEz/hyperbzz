@@ -5,6 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import type { Accessory } from '../commun/api.ts';
 import type { Line, Place, Spot, Village } from '../commun/line.ts';
 import { MINUTE } from '../commun/sun.ts';
+import type { Town } from '../commun/towns.ts';
 import { createAdmin } from './admin.ts';
 import { openLocal, openServer } from './database.ts';
 import { createHttp, frontOf } from './http.ts';
@@ -19,7 +20,7 @@ function refuse(reason: string): never {
   process.exit(1);
 }
 
-const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DATABASE_URL: url, HYPERBZZ_IMPORT_SQLITE: before, HYPERBZZ_HOST: host, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_ADMIN: key = '', HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, HYPERBZZ_COMMIT: commit, OPEN_METEO_URL: service, NODE_ENV } = process.env;
+const { HYPERBZZ_PEPPER: pepper = '', HYPERBZZ_DATABASE_URL: url, HYPERBZZ_HOST: host, HYPERBZZ_PORT: port, HYPERBZZ_FRONT: front, HYPERBZZ_ADMIN: key = '', HYPERBZZ_SPEED: speed, HYPERBZZ_SCENARIO: scenario, HYPERBZZ_COMMIT: commit, OPEN_METEO_URL: service, NODE_ENV } = process.env;
 if (pepper.length < 32) refuse('HYPERBZZ_PEPPER: 32 characters or more, see .env.exemple');
 if (!url && NODE_ENV === 'production') refuse('HYPERBZZ_DATABASE_URL: in production, the address of the PostgreSQL database, postgres://user:password@host:5432/database');
 // A `/` or a `#` written as it is in the password would cut the address there, and a part of the password would be taken for a host or a name, which are logged.
@@ -37,7 +38,7 @@ if (speed && !scenario) refuse('HYPERBZZ_SPEED needs HYPERBZZ_SCENARIO: a fast c
 const start = Date.now(), pace = Number(speed || 1), now = () => Math.floor(start + (Date.now() - start) * pace);
 const data = join(import.meta.dirname, '../referentiel'), site = openSite({ '/': join(import.meta.dirname, '../moteur/dist'), '/referentiel/': data });
 const read = (file: string) => JSON.parse(readFileSync(join(data, 'lignes/lyon-valensole', file), 'utf8')), line: Line = read('ligne.json'), places: Place[] = read('lieux.json'), spots: Spot[] = read('emplacements.json'), villages: Village[] = read('villages.json');
-const accessories: Accessory[] = JSON.parse(readFileSync(join(data, 'accessoires.json'), 'utf8'));
+const accessories: Accessory[] = JSON.parse(readFileSync(join(data, 'accessoires.json'), 'utf8')), towns: Town[] = JSON.parse(readFileSync(join(data, 'villes.json'), 'utf8'));
 const source = scenario ? recorded(join(import.meta.dirname, `scenarios/${scenario}.json`), now) : openMeteo;
 const where = url ? `${new URL(url).host}${new URL(url).pathname}` : resolve('base-locale'); // without its user and its password. Out of production, a folder where the server starts
 const lost = (why: Error): never => refuse(`the database ${where}: the session that keeps other servers away is lost (${why.message}). This one stops, for the platform to start it again`); // choix de l'agent: the simplest that is sure
@@ -45,17 +46,10 @@ const database = await (url ? openServer(url, lost) : openLocal(where)).catch((e
 if (!database) refuse(`another server already runs on the database ${where}: this one stops, and has changed nothing. docs/exploitation.md, « Un seul serveur par base »`);
 const store = await openStore(database);
 note(`the database: ${where}, PostgreSQL ${(await database.query<{ server_version: string }>('SHOW server_version'))[0].server_version}`);
-if (before) { // shortcut: remove once production has been migrated, with importer.ts
-  const { importSqlite } = await import('./importer.ts');
-  const counts = await importSqlite(database, before).catch((error: Error) => refuse(`HYPERBZZ_IMPORT_SQLITE: ${before} was not copied, and the database is as it was: ${error.message}. docs/exploitation.md, « Reprendre les données de SQLite »`));
-  // Not a refusal: with the setting left behind, every later start would be one.
-  if (counts) note(`HYPERBZZ_IMPORT_SQLITE: ${before} is copied (${Object.entries(counts).map(([table, rows]) => `${table} ${rows}`).join(', ')}). Remove this setting`);
-  else note(`HYPERBZZ_IMPORT_SQLITE: the database already has hives, so nothing was copied from ${before}. Remove this setting`, console.error);
-}
 // Her place is a number of metres: on another line it is another place. Refused rather than moved in silence (choix de l'agent).
 const others = (await store.linesFlown()).filter(version => version !== line.version);
 if (others.length) refuse(`line: some bees fly on version ${others.join(', ')} of ${line.id}, and this server has version ${line.version}. Put the version of the game before this one back: docs/exploitation.md, « Changer le tracé de la ligne »`);
-const world = await createWorld({ store, source, now, pace, random: Math.random, line, places, villages, spots, accessories });
+const world = await createWorld({ store, source, now, pace, random: Math.random, line, places, villages, towns, spots, accessories });
 const build = /^\d{8}-\d{6}-[\da-f]+$/.exec(basename(join(import.meta.dirname, '..')))?.[0] ?? (commit || null); // the folder that outils/deployer.mjs names, or what the image was built from
 const admin = createAdmin({ key, now, store, world, line, villages, build });
 if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');

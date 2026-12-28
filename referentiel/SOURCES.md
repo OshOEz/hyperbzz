@@ -46,6 +46,11 @@ de chaque tronçon. Il se corrige à la main, dans la PR qui fait avancer un tro
 édition 2026, téléchargées le 2026-12-27 et réunies, tracé simplifié à 1,5 km, îles de moins de 60 km² écartées (choix de l'agent). Un
 port peut donc tomber juste à côté du trait.
 
+## `villes.json`
+
+Les 36 villes de la collection. Seuils : plus de 150 000 habitants pour `main`, de 100 000 à 150 000 pour `rare` ; Ajaccio est dans `main` par choix. Population municipale lue
+sur `geo.api.gouv.fr` le 2026-12-28, coordonnées reprises de `reseau.json`.
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.

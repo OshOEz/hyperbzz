@@ -69,7 +69,7 @@ export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: 
     const secret = await net.secret();
     if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
   });
-  const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau), stage = createStage(texts, sites);
+  const arrival = createArrival(texts, lang, line, () => send(sendSister)), free = createFree(texts, plateau), stage = createStage(texts, sites);
   const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
     const before = now(), granted = before && stage.leaving(before), wrong = departed(await net.depart({ village }), net.state, village);
     if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
@@ -80,13 +80,22 @@ export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: 
   let action: MomentAction | null = null, busy = false, born = false, trouble: { code: string; at: number } | null = null, renewed = 0;
   const fail = (code: string | null) => { trouble = code ? { code, at: Date.now() } : null; };
   const send = async (what: () => Promise<string | null>) => { if (busy) return; busy = true; fail(await what()); busy = false; action = null; }; // what the button said is done: it waits for the next picture
+  /** Another bee of the same town. When one is on her way already, sent by another screen or by a request whose answer was lost, the page goes to her. */
+  const sendSister = async (): Promise<string | null> => {
+    const town = net.state?.town;
+    if (!town) return null;
+    const wrong = await net.send(town), there = wrong === 'on-her-way' && net.player?.bees.find(bee => bee.town === town && bee.phase !== 'arrived');
+    if (!there) return wrong;
+    net.watch(there.sister);
+    return null;
+  };
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
   const goOut = () => send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); return wrong; });
   const moment = createMoment(() => {
     if (action === 'depart') map.open();
     else if (action === 'out') goOut();
-    else if (action === 'sister') send(net.sister);
+    else if (action === 'sister') send(sendSister);
     else if (action === 'vision' || action === 'glimmer') buttons.toggle();
     else if (action === 'sheet') openStage(net.state!.flight.stage);
   });

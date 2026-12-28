@@ -1,6 +1,8 @@
 // What the server answers and the phone reads.
+import type { Badge } from './badges.ts';
 import type { Filter } from './bees.ts';
 import type { Flight, Sample } from './flight.ts';
+import type { Gift } from './gifts.ts';
 import type { Spot, Village } from './line.ts';
 import type { ChosenMoment } from './moments.ts';
 import type { Weather } from './weather.ts';
@@ -19,6 +21,7 @@ export type State = {
   now: number;
   pseudo: string;                                       // typed by a player: shown through `textContent` only
   sister: number;                                       // her rank in the hive, from 1
+  town: string;                                         // where she comes from: an id of referentiel/villes.json
   lineVersion: number;                                  // the line the server uses now: the page must draw the same one. The server does not start when a bee on her way flies on another
   pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
   tookOffAt: number | null;                             // her first take-off, null before it
@@ -31,18 +34,43 @@ export type State = {
   skyKnown: boolean;                                    // false when nobody knows that weather: `weather` is then a calm air that stands in for it
   sunrise: number;                                      // where she is, the solar day of `now`: past in the evening
   sunset: number;
-  outfit: string[];                                     // what the hive's bees wear: ids of referentiel/accessoires.json, one for each anchor
+  outfit: string[];                                     // what she wears: ids of referentiel/accessoires.json, one for each anchor
   forecast: { landsAt: number; landsS: number };        // where and when she lands; where and since when she is there, when she does not fly
   plateau: { sister: number; outAt: number | null; weather: Weather; elevation?: 90 } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line. `elevation`: read by older pages only, see `plateauOf`. Null before an arrival
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
+  talk: 'waits' | 'told' | null;                        // the bee of the inn has something to say, or has said it; null when nobody is there
 };
 
-/** One of the 200 of referentiel/accessoires.json. `anchor`: one item at a time on each. `model`: the file in modeles/, null until it is made. `given`: every hive has it from the start. */
-export type Accessory = { id: string; family: string; anchor: string; model: string | null; given: boolean };
+/** Why the bee of a town does not leave: no such open town, no card for it, no seat left, or a bee of this town is already on her way. */
+export type SendRefusal = 'bad-town' | 'no-card' | 'full' | 'on-her-way';
+/** One bee among those of the player. `nth`: the first bee of her town, or a sister. `halt`: the name of the village where she is or flies to, null at an inn of fortune. `landsAt`: null unless she flies. `energy`: the gauge of `now`. `talk`: someone at her inn has something to say, not heard yet. */
+export type Brief = { sister: number; town: string; nth: number; phase: Flight['phase']; km: number; halt: string | null; landsAt: number | null; energy: number; outfit: string[]; arrivedAt: number | null; talk: boolean };
+/** The player: what she has, and all her bees. */
+export type Player = {
+  now: number; pace: number; pseudo: string;
+  level: number; km: number; nextAt: number | null;     // kilometres of all her bees, and those of the next level
+  hours: number; villages: number;                      // of flight, in stages that are over; the villages where one of them has landed
+  seats: number; bees: Brief[];                         // by rank
+  cards: { town: string; source: Source; t: number }[]; items: string[];
+  scenes: Scene[]; badges: Badge[];
+  canMove: boolean;                                     // `firstTown` would accept
+};
+
+/** One of the 200 of referentiel/accessoires.json. `anchor`: one item at a time on each. `model`: the file in modeles/, null until it is made. */
+export type Accessory = { id: string; family: string; anchor: string; model: string | null };
 /** Something waits for her on `spot`, for whoever touches it around `passesAt` (`canTouch`). `id`: the draw it comes from. */
 export type Glimmer = { id: number; spot: Spot; item: string; passesAt: number };
 /** An object of the hive, and its stamp: what she noted when she took it, and the commune, null before the first one. */
 export type Find = Sample & { item: string; place: string | null };
+
+/** How a card or an object came to the player. */
+export type Source = 'first' | 'arrival' | 'level' | 'talk' | 'road' | 'given' | 'pet';
+/** What the page has to play: she has arrived, a level is reached, the wheel turns. */
+export type Told =
+  | { kind: 'arrived'; sister: number; town: string; item: string | null; first: boolean }
+  | { kind: 'level'; level: number; gift: Gift | null }
+  | { kind: 'wheel'; gift: Gift | null };
+export type Scene = { id: number; t: number } & Told;
 
 /** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
 export type StageSheet = {

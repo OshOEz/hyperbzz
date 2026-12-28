@@ -47,12 +47,20 @@ test('an object one time in three, as before, and nothing else', () => {
   const kinds = Array.from({ length: 300 }, (_, i) => draw(due, T1, 0, () => (i + 0.5) / 300).drawn);
   assert.deepEqual([kinds.filter(k => k === 'object').length, kinds.filter(k => k === 'nothing').length], [100, 200]);
 });
-test('three objects a day at most', () => assert.equal(draw({ ...due, today: 3 }, T1, 0, () => 0.2).drawn, 'nothing'));
+test('one object a day at most', () => {
+  let { state, drawn } = draw(due, T1, 0, () => 0.2);
+  assert.equal(drawn, 'object');
+  for (let i = 1; i <= 6; i++) { // every draw left on that French day, even after three empty ones
+    ({ state, drawn } = draw(state, T1 + i * HOUR, 0, () => 0.2));
+    assert.equal(drawn, 'nothing', `draw ${i}`);
+  }
+  assert.equal(draw(state, T1 + DAY, 0, () => 0.2).drawn, 'object');
+});
 test('the day is the one of the French calendar, and the next one starts from zero', () => {
-  assert.deepEqual([draw(due, T1, 0, () => 0.2).state.today, draw({ ...due, today: 3, empty: 3 }, T1, 0, () => 0.2).drawn], [1, 'nothing']); // even after three empty draws
-  const { drawn, state } = draw({ ...due, today: 3 }, T1 + DAY, 0, () => 0.2);
+  assert.deepEqual([draw(due, T1, 0, () => 0.2).state.today, draw({ ...due, today: 1, empty: 3 }, T1, 0, () => 0.2).drawn], [1, 'nothing']); // even after three empty draws
+  const { drawn, state } = draw({ ...due, today: 1 }, T1 + DAY, 0, () => 0.2);
   assert.deepEqual([drawn, state.today, state.day], ['object', 1, '2026-06-22']);
-  assert.equal(draw({ ...due, today: 3 }, Date.parse('2026-06-21T22:30Z'), 0, () => 0.2).state.day, '2026-06-22'); // half past midnight in France
+  assert.equal(draw({ ...due, today: 1 }, Date.parse('2026-06-21T22:30Z'), 0, () => 0.2).state.day, '2026-06-22'); // half past midnight in France
 });
 test('the wait goes from 20 seconds to 3 minutes', () => {
   const delay = (r: number) => draw(due, T1, 0, () => r).delay;

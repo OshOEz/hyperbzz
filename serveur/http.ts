@@ -11,6 +11,7 @@ import type { World } from './world.ts';
 
 const MAX_BODY = 4096; // bytes
 const PER_HOUR = 10;
+const LARGEST = 2 ** 31 - 1; // an integer of PostgreSQL: it fails on a larger one
 
 /** `cookie`: the line that leaves one in the browser. The codes in `error` are for the page to translate, never to show. */
 type Answer = { status: number; body?: unknown; cookie?: string };
@@ -131,62 +132,94 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
   const routes = new Map<string, (request: IncomingMessage) => Answer | Promise<Answer>>([
     ['GET /api/version', () => ({ status: 200, body: { commit } })],
     ['POST /api/hive', async request => {
-      const { pseudo: typed, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
+      const { pseudo: typed, town, replace } = await readJson(request), pseudo = readPseudo(typed), secret = newSecret();
       if (replace !== true && await known(request)) throw new Refused(409, 'has-hive'); // the new cookie would be the end of a number nobody wrote down
+      if (!world.isOpen(town)) throw new Refused(400, 'bad-town'); // before the count: a page opened before the release sends none, and ten of them would close the door to a whole school
       countHive(request);
-      await world.create(secretHash(secret, pepper), pseudo);
+      await world.create(secretHash(secret, pepper), pseudo, town);
       return { status: 201, body: { secret }, cookie: hiveCookie(secret) };
     }],
     ['POST /api/session', async request => {
-      const { secret: typed } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
+      const { secret: typed, replace } = await readJson(request), secret = typeof typed === 'string' ? typed.replace(/[\s-]/g, '') : '';
       if (!/^\d{16}$/.test(secret)) throw new Refused(400, 'bad-secret');
       countGuess(request);
-      if (await store.hiveOf(secretHash(secret, pepper)) === undefined) throw new Refused(401, 'unknown-secret'); // found by its hash: no secret is compared
+      const hive = await store.hiveOf(secretHash(secret, pepper)); // found by its hash: no secret is compared
+      if (hive === undefined) throw new Refused(401, 'unknown-secret');
+      const here = replace === true ? null : await known(request);
+      if (here && here.hive !== hive) throw new Refused(409, 'has-hive'); // a link received would be the end of a number nobody wrote down
       return { status: 204, cookie: hiveCookie(secret) };
     }],
     ['GET /api/secret', async request => ({ status: 200, body: { secret: (await player(request)).secret } })],
-    ['GET /api/state', async request => ({ status: 200, body: await world.state((await player(request)).hive) })],
-    ['GET /api/log', async request => ({ status: 200, body: await world.log((await player(request)).hive) })],
-    ['POST /api/depart', async request => {
-      const { hive } = await player(request), { village } = await readJson(request), sent = await world.depart(hive, village);
-      if (!sent) throw new Refused(400, 'bad-village');
-      return { status: sent.left ? 200 : 409, body: sent.state }; // 409: too far, behind her, or she already flies elsewhere
+    ['GET /api/state', async request => { // shortcut: for the pages opened before the collection; remove at the release after
+      const { hive } = await player(request);
+      return { status: 200, body: { ...await world.state(hive, (await store.bee(hive))!.sister), lineVersion: -1 } }; // no line has this version: the page says that the game is being updated
     }],
-    ['POST /api/sister', async request => {
+    ['GET /api/player', async request => ({ status: 200, body: await world.player((await player(request)).hive) })],
+    ['PUT /api/first-town', async request => {
+      const { hive } = await player(request), { town } = await readJson(request), answer = await world.firstTown(hive, town);
+      return { status: answer.refused ? 409 : 200, body: answer };
+    }],
+    ['POST /api/bees', async request => {
       const { hive } = await player(request);
       countSister(request);
-      const { sent, state } = await world.sister(hive);
-      return { status: sent ? 200 : 409, body: state }; // 409: a sister flies, or rests on her way
-    }],
-    ['POST /api/presence', async request => {
-      const { hive } = await player(request), { gestureAgo } = await readJson(request);
-      if (typeof gestureAgo !== 'number' || !(gestureAgo >= 0)) throw new Refused(400, 'bad-presence');
-      return { status: 200, body: { glimmer: await world.presence(hive, gestureAgo) } };
+      const { town } = await readJson(request), answer = await world.send(hive, town);
+      return { status: answer.sent ? 201 : 409, body: answer };
     }],
     ['GET /api/finds', async request => ({ status: 200, body: await world.finds((await player(request)).hive) })],
-    ['PUT /api/outfit', async request => {
-      const { hive } = await player(request), { items } = await readJson(request), refusal = await world.wear(hive, items);
-      if (refusal) throw new Refused(refusal === 'not-owned' ? 403 : 400, refusal);
+  ]);
+  /** The addresses with one or two numbers in them, written without a sign or a zero before. */
+  const numbered: [RegExp, (request: IncomingMessage, ...numbers: number[]) => Promise<Answer>][] = [
+    [/^POST \/api\/scenes\/([1-9]\d*)\/seen$/, async (request, id) => {
+      const { hive } = await player(request);
+      if (id <= LARGEST) await world.sawScene(hive, id);
       return { status: 204 };
     }],
-    ['POST /api/out', async request => {
-      const { out, state } = await world.out((await player(request)).hive);
-      return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived
-    }],
-  ]);
-  /** `GET /api/stages/2`, `POST /api/finds/7`: the addresses with a number in them. */
-  const numbered: [RegExp, (request: IncomingMessage, n: number) => Promise<Answer>][] = [
-    [/^GET \/api\/stages\/([1-9]\d{0,3})$/, async (request, n) => {
-      const sheet = await world.sheet((await player(request)).hive, n);
-      if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
-      return { status: 200, body: sheet };
-    }],
-    [/^POST \/api\/finds\/([1-9]\d{0,14})$/, async (request, n) => {
-      const taken = await world.touch((await player(request)).hive, n);
-      if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
-      return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
-    }],
   ];
+  /** `route`: what comes around the rank of a bee in the hive of the cookie, `GET /log`. The bee of another player has no address. */
+  function ofBee(route: string, answer: (request: IncomingMessage, hive: number, sister: number, n: number) => Promise<Answer>): void {
+    const [method, path] = route.split(' ');
+    numbered.push([new RegExp(`^${method} /api/bees/([1-9]\\d*)${path}$`), async (request, sister, n) => {
+      const { hive } = await player(request);
+      if (sister > LARGEST || !await store.bee(hive, sister)) throw new Refused(404, 'no-bee'); // below, null has another reason
+      return answer(request, hive, sister, n);
+    }]);
+  }
+  ofBee('GET ', async (_, hive, sister) => ({ status: 200, body: await world.state(hive, sister) }));
+  ofBee('GET /log', async (_, hive, sister) => ({ status: 200, body: await world.log(hive, sister) }));
+  ofBee('GET /stages/([1-9]\\d*)', async (_, hive, sister, n) => {
+    const sheet = n > LARGEST ? null : await world.sheet(hive, sister, n);
+    if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
+    return { status: 200, body: sheet };
+  });
+  ofBee('POST /depart', async (request, hive, sister) => {
+    const { village } = await readJson(request), sent = await world.depart(hive, sister, village);
+    if (!sent) throw new Refused(400, 'bad-village');
+    return { status: sent.left ? 200 : 409, body: sent.state }; // 409: too far, behind her, or she already flies elsewhere
+  });
+  ofBee('POST /presence', async (request, hive, sister) => {
+    const { gestureAgo } = await readJson(request);
+    if (typeof gestureAgo !== 'number' || !(gestureAgo >= 0)) throw new Refused(400, 'bad-presence');
+    return { status: 200, body: { glimmer: await world.presence(hive, sister, gestureAgo) } };
+  });
+  ofBee('POST /out', async (_, hive, sister) => {
+    const { out, state } = (await world.out(hive, sister))!;
+    return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived
+  });
+  ofBee('POST /talk', async (_, hive, sister) => {
+    const said = await world.talk(hive, sister);
+    if (!said) throw new Refused(409, 'nobody');
+    return { status: 200, body: said };
+  });
+  ofBee('POST /finds/([1-9]\\d*)', async (_, hive, sister, n) => {
+    const taken = n > LARGEST ? null : await world.touch(hive, sister, n);
+    if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
+    return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
+  });
+  ofBee('PUT /outfit', async (request, hive, sister) => {
+    const { items } = await readJson(request), refusal = await world.wear(hive, sister, items);
+    if (refusal) throw new Refused({ 'bad-outfit': 400, 'not-owned': 403, 'no-bee': 404, arrived: 409 }[refusal], refusal);
+    return { status: 204 };
+  });
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
     const signedIn = (request: IncomingMessage) => { if (!tokens(request).some(admin.knows)) throw new Refused(401, 'no-session'); };
@@ -210,7 +243,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
   }
 
   function numberedRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
-    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return request => answer(request, Number(n)); }
+    for (const [pattern, answer] of numbered) { const found = pattern.exec(route); if (found) return request => answer(request, ...found.slice(1).map(Number)); }
   }
 
   const server = createServer(async (request, response) => {
