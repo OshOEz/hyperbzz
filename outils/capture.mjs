@@ -810,7 +810,7 @@ if (options.page === 'rangee') {
     };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*Énergie 64 : 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
     await settles('Miellette'); await rests(1, 186_000, 5);
-    expected = true; await click('#moment button'); await page.waitForFunction(() => /pas encore sa feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
+    expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
     await closeSheet(); await page.waitForTimeout(500);
     if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
     await click('#vision'); await click('#minimap'); // from the landscape: at the inn it is the choice too
@@ -819,7 +819,7 @@ if (options.page === 'rangee') {
     await size(390, 844);
     await page.evaluate(() => [...document.querySelectorAll('.halts .list button')].find((row) => /Rive/.test(row.textContent)).click());
     await picture('choix-pris', 'waiting', 'Partir vers Rive-Bourdonnante', 1500); await tidy('choix-pris');
-    await click('.map .turn'); await picture('choix-ligne', 'waiting', 'Suivre', 1500); await tidy('choix-ligne');
+    await click('.map .turn'); await picture('choix-ligne', 'waiting', 'Devant elle', 1500); await tidy('choix-ligne');
     const { id: tired, flight: rested } = await store.bee(1); // on the server she has nothing left, and the page does not know yet
     await store.save(tired, { flight: { ...rested, t: clock.t, energy: 0 }, samples: [], events: [] });
     const refused = page.waitForResponse(/api\/depart/, { timeout: 60_000 });

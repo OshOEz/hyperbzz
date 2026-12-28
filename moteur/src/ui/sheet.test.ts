@@ -4,12 +4,13 @@ import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with 
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { StageSheet } from '../../../commun/api.ts';
+import type { Flight } from '../../../commun/flight.ts';
 import type { Texts } from '../../../commun/i18n.ts';
 import type { ChosenMoment, Slot } from '../../../commun/moments.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { fakePage } from './dom.fake.ts';
-import { createRead, momentWords, writeSheet } from './sheet.ts';
+import { answered, createRead, momentWords, writeSheet } from './sheet.ts';
 
 const T = Date.parse('2026-06-21T04:04Z');
 const moment = (slot: Slot, facts: Partial<ChosenMoment> = {}): ChosenMoment => ({ slot, t: T, s: 100_000, speed: 25, weather: { ...CALM, temperature: 21.4, code: 80 }, place: 'Montélimar', kind: null, nature: null, note: 5, ...facts });
@@ -79,6 +80,15 @@ test('the sheet that this device has read is the one of her last departure, and 
   assert.equal(read.has(T), false);
   read.add(T);
   assert.deepEqual([read.has(T), read.has(T + HOUR), createRead().has(T), localStorage.getItem('hyperbzz.sheet')], [true, false, true, String(T)]);
+});
+test('a sheet is read once it came, or when there is none to wait for: never while the server still has her in the air', () => {
+  const flying = { phase: 'flying', stage: 2 } as Flight, resting = { phase: 'resting', stage: 2 } as Flight;
+  assert.deepEqual(answered('no-sheet', 2, flying), { read: false, wrong: 'no-sheet' }); // the page saw her land first: the sheet is coming
+  assert.deepEqual(answered('no-sheet', 2, resting), { read: true, wrong: 'never-sheet' }); // the button goes to the choice, and nothing says to try again
+  assert.deepEqual(answered(sheet, 2, resting), { read: true, wrong: null });
+  assert.deepEqual(answered(sheet, 2, flying), { read: true, wrong: null }); // the sheet itself says that she has landed
+  for (const flight of [flying, resting, undefined]) assert.deepEqual(answered('offline', 2, flight), { read: false, wrong: 'offline' });
+  assert.deepEqual(answered('no-sheet', 1, flying), { read: false, wrong: 'never-sheet' }); // an old one, from the logbook
 });
 test('a storage that is refused breaks nothing: what was read is known as long as the page', () => {
   fakePage();

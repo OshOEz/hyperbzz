@@ -138,6 +138,7 @@ test('the whole line shows the same halts, and the next opening forgets the pick
   choose(); button.click(); // from the landscape too
   halts()[0].click(); turn.click();
   assert.equal(classes().filter(name => name.startsWith('stop')).length, stops.length);
+  assert.equal(turn.textContent, 'Devant elle'); // she does not fly: there is nobody to follow
   close.click();
   assert.equal(map.on, false);
   map.open(); choose();
@@ -169,14 +170,16 @@ test('a click on the picture picks the halt under it, and the list shows it', ()
   mockLater(() => show({}, undefined, null)); picture.click(at); // in flight a touch on it does nothing
   assert.equal(dialog.all('button').length, 3);
 });
-test('what goes wrong is said on the map, which covers the news of the page, and only while she chooses', () => {
+test('what goes wrong is said on the map, which covers the news of the page, in a place that never leaves it, and only while she chooses', () => {
   const { map, dialog, choose, show } = choosing(), said = dialog.all('p').find(p => p.className === 'said')!;
-  map.open(); choose(); map.tell(fr['error.not-left']);
+  map.open(); choose();
+  assert.deepEqual([said.textContent, said.hidden], ['', false]); // a status that comes with its words is not read aloud
+  map.tell(fr['error.not-left']);
   assert.deepEqual([said.textContent, said.hidden, said.attributes.role], [fr['error.not-left'], false, 'status']);
   mockLater(() => show({}, undefined, null));
-  assert.equal(said.hidden, true);
+  assert.deepEqual([said.textContent, said.hidden], ['', false]);
   mockLater(() => choose()); map.tell('');
-  assert.equal(said.hidden, true);
+  assert.deepEqual([said.textContent, said.hidden], ['', false]);
 });
 test('there is a choice only while she rests and the server has told her halts', () => {
   const state = { now: T, stops, coffee: true, halt: orange, flight: { ...reading({}).flight, ...resting, t: T - 2 * HOUR, energy: 44 } } as unknown as State;

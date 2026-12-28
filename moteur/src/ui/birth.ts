@@ -7,7 +7,7 @@ const knew = (): boolean => { try { return localStorage.getItem(HIVE) === '1'; }
 const remember = (): void => { try { localStorage.setItem(HIVE, '1'); } catch { /* a private window: a birth is offered first */ } };
 
 /** The words for a code of the server. */
-export const wrong = (texts: Texts, code: string): string => t(texts, Object.hasOwn(texts, `error.${code}`) ? `error.${code}` : 'error.server');
+export const wrong = (texts: Texts, code: string, values?: Record<string, string>): string => t(texts, Object.hasOwn(texts, `error.${code}`) ? `error.${code}` : 'error.server', values);
 
 type Add = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => HTMLElementTagNameMap[K];
 /** Adds one element after another to `parent`, each with its text. */

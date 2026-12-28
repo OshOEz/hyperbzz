@@ -20,10 +20,11 @@ import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { writeLogbook } from '../ui/logbook.ts';
+import { departed } from '../ui/halts.ts';
 import { createMap, offerOf } from '../ui/map.ts';
 import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
-import { createRead, writeSheet } from '../ui/sheet.ts';
+import { answered, createRead, writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
 
 const CATCH = 1000; // milliseconds that the object takes to reach her (scene/find.ts), and a little more
@@ -47,8 +48,9 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
-    if (typeof found === 'string') sorry(body, found); else writeSheet(texts, lang, line.length, body, found, show);
-    if (found !== 'offline' && stage === net.state?.flight.stage) read.add(net.state.flight.wokenAt); // from the logbook too. A stage that has no sheet must not keep her from the choice
+    const flight = net.state?.flight, answer = answered(found, stage, flight);
+    if (typeof found !== 'string') writeSheet(texts, lang, line.length, body, found, show); else sorry(body, answer.wrong!);
+    if (answer.read) read.add(flight!.wokenAt); // from the logbook too. A stage that has no sheet must not keep her from the choice
   });
   const openLogbook = () => journal.load(net.log(), (body, lines) => {
     if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
@@ -62,9 +64,8 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
   });
   const arrival = createArrival(texts, lang, line, () => send(net.sister)), free = createFree(texts, plateau);
   const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
-    const wrong = await net.depart({ village });
-    if (net.state?.flight.phase !== 'flying') return wrong ?? 'not-left'; // the map stays open, and says it
-    map.close();
+    const wrong = departed(await net.depart({ village }), net.state, village);
+    if (net.state?.flight.phase === 'flying') map.close(); // or it stays open, and says what is wrong
     return wrong;
   }));
 
@@ -127,7 +128,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
 
   function tell(): void {
     if (trouble && (net.hive === 'none' || net.receivedAt > trouble.at)) trouble = null; // it was about a hive that is gone, or the server has answered since
-    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
+    const text = net.outdated !== null ? say('news.line') : net.offline ? (net.state ? say('news.offlineSince', { time: hour(net.state.now) }) : say('news.offline')) : trouble ? wrong(texts, trouble.code, { name: net.state?.halt?.name ?? '' }) : action === 'glimmer' && !lure.hidden ? say('news.glimmer') : net.hive === 'open' && !net.state && !born ? say('news.loading') : '';
     map.tell(busy ? say('news.wait') : text);
     if (news.textContent !== text) { news.textContent = text; news.hidden = !text; }
   }

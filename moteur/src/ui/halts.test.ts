@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import type { Stop } from '../../../commun/api.ts';
+import type { State, Stop } from '../../../commun/api.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
-import { createHalts, stopWords } from './halts.ts';
+import { createHalts, departed, stopWords } from './halts.ts';
 
 const now = Date.parse('2026-06-21T13:00Z');
 const stop = (id: string, name: string, place: string, cost: number, lasts: number, facts: Partial<Stop> = {}): Stop => ({ id, s: 186_000 + cost * 1000, name, place, km: cost, cost, lasts, inReach: true, readyAt: null, visited: false, ...facts });
@@ -66,6 +66,24 @@ test('other numbers keep the buttons, the pick and the focus; a halt that is gon
   assert.deepEqual([halts.picked, page.activeElement === row('Pollen'), go().disabled], ['cavaillon', true, false]);
   halts.show([end], now, 30);
   assert.deepEqual([halts.picked, go().textContent, buttons().length], [null, 'Choisis une halte', 2]);
+});
+test('a refusal under the focus gives it to the halt that is picked, and takes it from nobody else', () => {
+  const { page, halts, row, go } = list(), refused = [{ ...near, inReach: false, readyAt: now + HOUR }, far, end];
+  row('Entre').click(); go().focus();
+  halts.show(refused, now, 10);
+  assert.deepEqual([go().disabled, page.activeElement === row('Entre')], [true, true]);
+  halts.show([near, far, end], now, 30); go().focus();
+  halts.show([far, end], now, 30); // the halt is gone too
+  assert.ok(page.activeElement === row('Pollen'));
+  row('Pollen').click(); halts.show([{ ...far, inReach: true, readyAt: null }, end], now, 38); row('Valensole').focus(); halts.show([far, end], now, 30);
+  assert.ok(page.activeElement === row('Valensole'));
+});
+test('after a departure: she flies there, elsewhere, or not at all', () => {
+  const state = (phase: string, halt: Stop | null) => ({ flight: { phase }, halt }) as State;
+  assert.equal(departed(null, state('flying', near), 'entraigues'), null);
+  assert.equal(departed(null, state('flying', far), 'entraigues'), 'elsewhere'); // another tab was faster
+  assert.equal(departed(null, state('flying', null), 'entraigues'), null); // no name to give
+  assert.deepEqual([departed(null, state('resting', near), 'cavaillon'), departed('offline', state('resting', near), 'cavaillon'), departed('offline', null, 'cavaillon')], ['not-left', 'offline', 'offline']);
 });
 test('picked from elsewhere, a halt comes into view in the list', () => {
   const { page, halts, row, pressed } = list();

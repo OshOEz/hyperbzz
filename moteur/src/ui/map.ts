@@ -103,7 +103,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
   rest.innerHTML = MARKER;
   const left = add('p', 'left', rest), halt = add('p', 'halt', rest), sun = add('p', 'sun', foot), choice = foot.appendChild(halts.box), row = add('div', 'row', foot), turn = add('button', 'turn', row), close = add('button', 'close', row);
   const [over, figure] = rest.querySelectorAll('.marker text');
-  news.setAttribute('role', 'status'); news.hidden = choice.hidden = true;
+  news.setAttribute('role', 'status'); choice.hidden = true;
   over.textContent = say('deck.marker'); close.textContent = say('buttons.close');
 
   /** All that the big map says around its picture. */
@@ -118,8 +118,8 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
     write(next, offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
-    write(turn, say(whole ? 'map.follow' : 'map.whole'));
-    write(news, offer ? said : ''); news.hidden = !news.textContent;
+    write(turn, say(!whole ? 'map.whole' : offer ? 'map.ahead' : 'map.follow'));
+    write(news, offer ? said : ''); // it is never hidden: a status that comes with its words is not read aloud
   };
   const draw = () => {
     if (!told) return;

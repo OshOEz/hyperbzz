@@ -1,5 +1,5 @@
 // The halts ahead of her as a list of buttons, and the one that leaves: the choice on the big map, for a keyboard and a screen reader too.
-import type { Stop } from '../../../commun/api.ts';
+import type { State, Stop } from '../../../commun/api.ts';
 import { COFFEE, GAUGE, REST_PER_HOUR } from '../../../commun/dosage.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { atLeast } from './format.ts';
@@ -17,6 +17,12 @@ export function stopWords(texts: Texts, stop: Stop, now: number, energy: number)
   return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: points(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
 }
 
+/** What to say once the page has asked for a departure to `village`, as a code: null when she flies there. `wrong`: what the server said. */
+export function departed(wrong: string | null, state: State | null, village: string): string | null {
+  if (state?.flight.phase !== 'flying') return wrong ?? 'not-left';
+  return wrong ?? (state.halt && state.halt.id !== village ? 'elsewhere' : null);
+}
+
 type Row = { button: HTMLButtonElement; words: HTMLElement; stop: Stop };
 /** `picked`: another halt is, or none. `leave`: to the one that is picked, only when it is in reach. */
 export function createHalts(texts: Texts, picked: () => void, leave: (village: string) => void): { box: HTMLElement; readonly picked: string | null; pick(id: string | null): void; show(stops: Stop[], now: number, energy: number): void } {
@@ -31,7 +37,9 @@ export function createHalts(texts: Texts, picked: () => void, leave: (village: s
     if (!row) chosen = null;
     for (const { button, stop } of rows) button.ariaPressed = String(stop.id === chosen);
     write(go, row ? t(texts, 'halts.leave', { name: row.stop.name }) : t(texts, 'halts.pick'));
-    go.disabled = !row || !isInReach(row.stop, at);
+    const refused = !row || !isInReach(row.stop, at);
+    if (refused && !go.disabled && document.activeElement === go) (row ?? rows[0])?.button.focus(); // a button that is disabled loses the focus
+    go.disabled = refused;
   };
   const pick = (id: string | null) => {
     chosen = id; mark();

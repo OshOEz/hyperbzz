@@ -1,5 +1,6 @@
 // The sheet of a stage (rules, section 6.4): its title, its numbers, and its moments, which a touch replays.
 import type { StageSheet } from '../../../commun/api.ts';
+import type { Flight } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { ChosenMoment } from '../../../commun/moments.ts';
 import { HOUR } from '../../../commun/sun.ts';
@@ -17,6 +18,16 @@ export function createRead(): { has(wokenAt: number | null): boolean; add(wokenA
     has: wokenAt => last === String(wokenAt),
     add(wokenAt) { last = String(wokenAt); try { localStorage.setItem(READ, last); } catch { /* it lasts as long as the page */ } },
   };
+}
+
+/**
+ * What came when the sheet of `stage` was asked for: is it dealt with, so that the button goes on to the choice, and which code to say. `flight`: by the
+ * last answer of the server. The page can see her land a little before it: her sheet is then on its way.
+ */
+export function answered(found: StageSheet | string, stage: number, flight: Flight | undefined): { read: boolean; wrong: string | null } {
+  if (typeof found !== 'string') return { read: stage === flight?.stage, wrong: null };
+  const mine = stage === flight?.stage, never = found === 'no-sheet' && !(mine && flight.phase === 'flying');
+  return { read: mine && flight.phase === 'resting' && found !== 'offline', wrong: never ? 'never-sheet' : found };
 }
 
 /** Why a moment was chosen, and what a place is. `length`: of the line, in metres. */
