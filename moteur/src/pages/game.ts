@@ -33,6 +33,7 @@ import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction 
 import { createNews } from '../ui/notice.ts';
 import { writePassport } from '../ui/passport.ts';
 import type { Outline } from '../ui/place.ts';
+import { createProfile } from '../ui/profile.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
 import { createTrunk } from '../ui/trunk.ts';
@@ -69,7 +70,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
   });
   const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
-  const buttons = createButtons(texts, createCredits(texts), openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
+  const credits = createCredits(texts), openProfile = createProfile(texts, lang, net, towns as Town[], credits);
+  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, openProfile), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], () => readData<Outline>('france.json'));
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }
