@@ -148,3 +148,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 00:44 — grenoble-sisteron : relue de nouveau, village de Serres avancé de 30 m hors des arbres, PR vers `dev` puis production. chalon-lyon : rapport et villages faits, mais la gare de Chalon est refusée à cause de deux faux arbres dans la Saône ; le filtre des arbres passe devant dans la file. toulouse-carcassonne : rapport et sept villages faits, relecture en cours.
 - 2026-12-29 00:50 — limoges-clermont fabriquée (218,3 km). limoges-clermont : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-29 00:50 — limoges-clermont refabriquée, zéro toit traversé. marseille-manosque : villages relus et approuvés, PR vers `dev` puis production. Filtre des arbres commencé (`feat/arbres-eau`).
+- 2026-12-29 00:55 — clermont-saint-etienne en ligne (PR #78). Treize routes en ligne.
