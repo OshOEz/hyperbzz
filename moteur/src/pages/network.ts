@@ -15,7 +15,8 @@ const DOT = 3.2, BADGE = 10; // pixels
 export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point, size: Size, covered: Box[], zoom: number): { names: Name[]; badges: { number: number; at: Point }[] } {
   const place = new Map(Object.entries(towns).map(([name, point]) => [name, at(spot(point))])), inside = (name: string) => { const [x, y] = place.get(name)!; return x > 0 && y > 0 && x < size.width && y < size.height; };
   const made = routes.flatMap(({ legs }) => legs).filter(({ state }) => state !== 'todo'), ends = made.flatMap(({ from, to }) => [from, to]).filter((name, _, all) => all.filter(one => one === name).length === 1); // where what is made begins and stops
-  const main = [...new Set([...ends, ...routes.map(({ legs }) => legs[0].from)])].filter(inside), letters = lettering(size, covered), badges: { number: number; at: Point }[] = [], large = size.width > 700 || zoom > 1.5;
+  const goal = routes.slice(0, 1).map(({ legs }) => legs.at(-1)!.to); // Valensole, where every bee goes: first served, however much is made
+  const main = [...new Set([...goal, ...ends, ...routes.map(({ legs }) => legs[0].from)])].filter(inside), letters = lettering(size, covered), badges: { number: number; at: Point }[] = [], large = size.width > 700 || zoom > 1.5;
   for (const { from, to } of made) letters.along([place.get(from)!, place.get(to)!]);
   for (const name of main) letters.keep(place.get(name)!, DOT);
   for (const name of main) letters.town(name, place.get(name)!, DOT, large ? 16 : 13, true);

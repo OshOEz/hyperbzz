@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { Sites } from '../../../commun/kinds.ts';
+import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage } from '../ui/dom.fake.ts';
-import { VEIL, WAY, stagedAt } from './act.ts';
-import { EXIT } from './exit.ts';
-import { JOIN, PULL } from './join.ts';
+import { VEIL, WAY, stagedAt, type ExitVersion, type Version } from './act.ts';
+import { EXIT, exitOf } from './exit.ts';
+import { JOIN, PULL, joinOf } from './join.ts';
 import { BEHIND, createPlayer, type Act, type Player } from './play.ts';
 
 const act = (over: Partial<Act> = {}): Act => ({ cues: EXIT.quick, stills: false, pull: 0, ...over });
@@ -184,6 +186,7 @@ test('the button has the focus while it plays', () => {
   assert.ok(page.activeElement); assert.equal(page.activeElement, buttonOf(player) as unknown);
 });
 test('its words are in both languages', () => {
-  const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('act.')).sort(), used = [EXIT, JOIN].flatMap(cues => Object.values(cues).flat()).flatMap(({ say }) => say ?? []);
+  const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('act.')).sort(), { lyon } = known as unknown as Sites, ridden = [...Object.keys(EXIT).map(version => exitOf(version as ExitVersion, lyon, 'clearing')), ...Object.keys(JOIN).map(version => joinOf(version as Version, lyon))];
+  const used = [...Object.values(EXIT), ...Object.values(JOIN), ...ridden].flat().flatMap(({ say }) => say ?? []);
   assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp'])].sort(), keys(fr));
 });
