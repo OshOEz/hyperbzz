@@ -113,3 +113,5 @@ La feuille de route est complète.
 - Les vues tournées n'ont été comptées que sur onze kilomètres. Les images par seconde n'ont pas été mesurées sur un téléphone.
 - Les coûts sont estimés d'après mes propres temps, l'IGN partagé avec d'autres programmes.
 - `node outils/check.mjs` n'a pas été lancé : cette relecture n'ajoute que des documents.
+
+**Dossier écrit le 2026-12-28** : `rapport.md`, ses images et `referentiel/lignes/paris-sens/sources.md`.
