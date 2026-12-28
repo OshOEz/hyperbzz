@@ -59,9 +59,10 @@
 {"name": "Mont Salson", "layer": "detail_orographique", "key": "PAIOROGR0000000011980228"},
 {"name": "Les Jumeaux de Michon", "layer": "detail_orographique", "key": "PAIOROGR0000002102059362"},
 {"name": "Couriot, musée de la Mine", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011983182"},
-{"name": "Grand'Église", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011981712"}
+{"name": "Grand'Église", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011981712"},
+{"name": "Cathédrale Saint-Charles de Saint-Étienne", "layer": "batiment", "key": "BATIMENT0000000317370203"}
 ],
 "towns": [
 ["Cathédrale Notre-Dame de l'Assomption", "Château de la Prugne"],
-["Château de la Roare", "Grand'Église"]
+["Château de la Roare", "Cathédrale Saint-Charles de Saint-Étienne"]
 ]}
