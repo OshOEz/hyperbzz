@@ -103,12 +103,12 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
   async function describe(held: Held, hive: number, t: number): Promise<State> {
     const { id, pseudo, outfit, sister, bornAt, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);
     const { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
-    const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
+    const flying = flight.phase === 'flying', at = flying ? flight.t : t, sky = lookup(cell, at), { sunrise, sunset } = sunTimes(lon, lat, t);
     const since = waitsSince(line, flight, bornAt, t);
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: tookOffAt ?? flight.wokenAt, // the first step has yet to write the event
-      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
+      flight, speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, skyKnown: !!weather.at(cell, at), sunrise, sunset, waitsSince: since, lostKm: lostKm(line, flight, since, t), outfit,
       forecast: forecast(line, flight, lookup, t + WIND_HOURS * HOUR),
       plateau,
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),

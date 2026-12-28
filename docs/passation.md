@@ -896,7 +896,8 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
 - **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », et l'écran le temps qu'il fait : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle
   peut sortir. » **Depuis le 2026-12-28, rien ne la retient**, ni la température, ni la pluie, ni le vent. OshOEz : « Frustrant j'ai une abeille arrivée mais
   elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
-  et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; un ciel inconnu est montré calme, comme pendant le voyage.
+  et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
+  est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
 - **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
   l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
   restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la

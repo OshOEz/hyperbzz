@@ -16,6 +16,7 @@ export type State = {
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
   speed: number;                                        // km/h over the ground, 0 when she does not fly
   weather: Weather;                                     // where she is: the one that gives `speed`
+  skyKnown: boolean;                                    // false when nobody knows that weather: `weather` is then a calm air that stands in for it
   sunrise: number;                                      // where she is, the solar day of `now`: past in the evening
   sunset: number;
   waitsSince: number;                                   // while she rests: today's sunrise, or her birth when it came later

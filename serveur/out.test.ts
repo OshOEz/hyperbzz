@@ -97,7 +97,9 @@ test('a sky that nobody knows holds her back no more than another', async () => 
   const log = mock.method(console, 'error', () => {}), game = await arrived(await setup());
   game.sky.now = null; game.clock.t = Date.parse('2026-06-27T10:00Z'); // the forecast it kept has run out
   const { status, body } = await game.out();
-  assert.deepEqual([status, body.plateau!.outAt, body.plateau!.weather], [200, game.clock.t, CALM]);
+  assert.deepEqual([status, body.plateau!.outAt, body.skyKnown], [200, game.clock.t, false]);
+  await game.under(FINE); // the service is back
+  assert.equal((await game.state()).body.skyKnown, true);
   log.mock.restore();
 });
 test('the way out asks for the cookie of a hive: neither nothing nor the session of the panel opens it', async () => {

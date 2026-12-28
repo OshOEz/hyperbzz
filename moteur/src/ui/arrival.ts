@@ -14,8 +14,10 @@ export function postmark(id: string, text: string, t: number, lang: Language): s
   <text class="place"><textPath href="#${id}" startOffset="50%">${text}</textPath></text><text class="day" x="46" y="44">${date.slice(0, -4).replace(/,? $/, '')}</text><text class="year" x="46" y="58">${year}</text></svg>`;
 }
 
-/** What the bee who waits in the tube is told of the weather outside: it never holds her back. */
-export const outside = (texts: Texts, { temperature, windSpeed, code }: Weather): string => t(texts, 'arrival.out', { degrees: Math.round(temperature) || 0, sky: t(texts, `sky.${skyOf(code)}`), speed: Math.round(windSpeed) });
+/** What the bee who waits in the tube is told of the weather outside, null when nobody knows it: it never holds her back. */
+export const outside = (texts: Texts, weather: Weather | null): string => (weather
+  ? t(texts, 'arrival.out', { degrees: Math.round(weather.temperature) || 0, sky: t(texts, `sky.${skyOf(weather.code)}`), speed: Math.round(weather.windSpeed) })
+  : t(texts, 'arrival.unknown'));
 
 /** `sendSister`: a sister may leave before this one has come out (choix de l'agent). `waits`: she has not come out. */
 export function createArrival(texts: Texts, lang: Language, line: Line, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
@@ -28,12 +30,12 @@ export function createArrival(texts: Texts, lang: Language, line: Line, sendSist
   let stamped = NaN;
   return {
     panel,
-    show({ flight, tookOffAt, weather }, waits) {
+    show({ flight, tookOffAt, weather, skyKnown }, waits) {
       if (sister.hidden === waits) sister.hidden = !waits;
       const time = clock(flight.t, lang), count = days(tookOffAt ?? flight.t, flight.t);
       write('h2', t(texts, 'arrival.title', { time: time.replaceAll(' ', '\u00a0') }));
       write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(line.length / 1000), days: count }));
-      write('.outside', waits ? outside(texts, weather) : '');
+      write('.outside', waits ? outside(texts, skyKnown ? weather : null) : '');
       if (stamped !== flight.t) { stamped = flight.t; panel.querySelector('div')!.innerHTML = postmark('postmark-arc', t(texts, 'arrival.place').toUpperCase(), flight.t, lang); }
     },
   };

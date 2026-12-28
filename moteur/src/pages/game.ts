@@ -149,7 +149,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
         if (flown) return Object.assign(flown, { outfit });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
-        deck.show(reading, { weather, stagesLeft: forecast.stagesLeft }, localNow);
+        deck.show(reading, { weather, stagesLeft: forecast.stagesLeft, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (action === 'wake') bulletin.show(state);
         if (action === 'out' || action === 'sister') arrival.show(state, action === 'out');
         moment.show(!action || ((action === 'vision' || action === 'glimmer') && buttons.view !== 'tunnel') ? '' : action === 'wake' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'sleep' ? { time: hour(nextSunrise(line, state)) } : {}), busy);

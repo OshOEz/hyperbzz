@@ -838,7 +838,7 @@ Limite : un sceau donné à un tiers habille un tiers, sans retrait possible. Co
 | Le voyage finit au Terminus, le bout du tube, au bord du plateau. C'est l'heure d'arrivée, celle que porte l'étiquette | Agent |
 | Rien ne retient la Sortie : une abeille arrivée sort par tous les temps. « On enlève les restrictions de température et de temps c'est contreproductif » | OshOEz, 2026-12-28 |
 | La nuit et un ciel inconnu ne la retiennent pas non plus : on vole et on explore déjà de nuit, et l'un ou l'autre la bloquerait de la même façon | Agent, 2026-12-28 |
-| L'écran d'arrivée dit le temps qu'il fait, sans rien interdire : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle peut sortir. » | Agent, 2026-12-28 |
+| L'écran d'arrivée dit le temps qu'il fait, sans rien interdire : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle peut sortir. » Quand le service météo ne répond pas, il dit que le temps est inconnu, sans chiffre | Agent, 2026-12-28 |
 | La météo n'arrête jamais le voyage | Cadrage §4 |
 | L'arrivée est enregistrée comme un moment. Le joueur absent la retrouve : « Elle est arrivée ce matin à 9 h 14. » | Agent |
 
