@@ -240,6 +240,8 @@ test('a cell with fewer than thirty trees of one shape gives them to a cell twic
 test('from afar a river is as wide as from near', () => {
   const key = '878_6296', wide = (level: 0 | 1) => builtOf(key, level).meshes.filter(m => m.layer === 'water').reduce((sum, { position: p }) => { for (let i = 0; i < p.length; i += 9) sum += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return sum; }, 0);
   assert.ok(wide(1) > 0.95 * wide(0) && wide(1) <= wide(0), `${wide(1)} m² for ${wide(0)}`); // the streams are missing
+  const [river] = builtOf(key, 1).meshes.filter(m => m.layer === 'water');
+  assert.deepEqual([499, 501].map(d => meshShown(river, { x: -d, y: 100, z: -500 })), [true, false]); // metres from the edge of the tile
 });
 test('the far relief leaves its place to the tiles, and walls the hole', () => {
   const area = (list: Uint16Array) => { let flat = 0, walls = 0; for (let i = 0; i < list.length; i += 3) list.slice(i, i + 3).every(v => v < 81) ? flat++ : walls++; return [flat, walls]; };

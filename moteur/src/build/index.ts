@@ -12,8 +12,8 @@ export type { Layer, MeshData } from './ground.ts';
 /** Positions are in the local axes of the tile: x east, z south, y altitude, from its south-west corner. */
 export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
 
-/** Levels of detail, in metres from the eye to the cell (choix de l'agent). `road` and `building`: where plainer ones take their place. `nearWood`: `nearTree` for a cell of DENSE trees or more. */
-export const LOD = { nearTree: 40, nearWood: 24, canopy: 250, nearRow: 18, rowEnd: 310, road: 250, building: 400 };
+/** Levels of detail, in metres from the eye to the cell (choix de l'agent). `road` and `building`: where plainer ones take their place. `nearWood`: `nearTree` for a cell of DENSE trees or more. `water`: how far the rivers and lakes of a tile of level 1 are drawn. */
+export const LOD = { nearTree: 40, nearWood: 24, canopy: 250, nearRow: 18, rowEnd: 310, road: 250, building: 400, water: 500 };
 const FINE = 125, CELL = 250, FAR_CELL = 500, FAR_STEP = 20; // metres: side of a part of a tile of level 1, of a culling cell near, and of one far away or with little in it; step of the relief at level 1 (choix de l'agent)
 const PLAIN = { far: { off: 1.5, full: 0.85 }, beyond: { off: 3, full: 0.65 } }; // the buildings of a full tile from LOD.building on, and those of level 1: see `Plain` (choix de l'agent)
 const PAVED = 8000; // triangles of roads: a full tile with more has plainer ones from LOD.road on (choix de l'agent)
@@ -49,7 +49,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
     waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
     canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, PLAIN.beyond);
-    return { key, level, meshes: [...all.nested(SIDE, 0), ...water.nested(SIDE, 0)], instances: [] };
+    return { key, level, meshes: [...all.nested(SIDE, 0), ...water.nested(SIDE, 0, LOD.water)], instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near);
