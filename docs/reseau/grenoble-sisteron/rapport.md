@@ -58,7 +58,9 @@ de 77° en 200 m.
 Regardé sur `controle.jpg` et recalculé tous les 5 m, contre le plus haut du décor sur 20 m de large. Le vol va de 219 à 1 457 m, 3 084 m de montée en tout. La hauteur médiane au-dessus du décor est de
 17 m, la plus petite de 5,5 m (km 62,1) ; la pente ne dépasse jamais 15 %.
 
-- **Aucun faux pic, aucune marche, aucune plongée, aucun vol dans les arbres**, y compris aux deux passages refaits.
+- **Aucun faux pic, aucune marche, aucune plongée**, y compris aux deux passages refaits.
+- **Des arbres dessinés sur la ligne** : elle passe sous une cime sur 336 m en tout, au pire 13,5 m trop bas au km 12,95, et surtout du km 12,75 au km 13,06. Seize des dix-sept endroits
+  sont dans l'eau : ce sont les faux arbres du moteur, pas le tracé, qui reste à 5,5 m au moins du LiDAR HD. Le filtre des arbres dans l'eau, prévu pour tout le réseau, doit les ôter.
 - **Des passages hauts**, là où le sol tombe ou monte plus vite que 15 % : 123 m au-dessus du décor au km 45,7, dans la descente du pont de Ponsonnas ; 110 m au km 23, au pied de la rampe de Laffrey ;
   94 m au km 58,4, avant le barrage du Sautet ; 91 m au km 120,6, contre le rocher de Serres ; 85 m au km 146,5, dans la Méouge ; 73 m au km 68,9, dans le défilé de la Souloise ; 70 m au km 76,1, aux Étroits ; 51 m au
   km 163,7, avant la cluse.
@@ -91,9 +93,10 @@ Huit villages pour 164,1 km, tous les 15,2 à 25 km ; le tableau est dans la feu
 
 - **Les sortes** sont toutes celles que l'outil propose. Le premier village est sur pilotis ; le dernier d'`annecy-grenoble` est en corniche : pas deux fois la même de suite. Le dernier, à la Méouge, est **dans les
   arbres** (`canopy`) : le premier de `sisteron-valensole`, qui n'a pas encore de villages, ne doit donc pas l'être.
+- **Les communes** : la gare du Sautet est à Ambel, pas à Pellafol comme écrit d'abord.
 - **Signalé, non refusé** : à Grenoble, le bord des carreaux est à 743 m du village, pour 900 voulus. C'est le nœud, il ne bouge pas.
 - **Ce qui n'a pas tenu** : une gare au pont roman de la Méouge (km 146,4) et une au col du Festre (km 84,8). Aucun nom de commune ne se trouve à moins de 3 km le long de la ligne ; la première a reculé de 1,8 km, à Châteauneuf-de-Chabre.
-- **Les huit vues de dessus sont regardées.** Aucun plancher mal posé. Quatre sont au plus serré : à Vizille et à la Méouge, trois ou quatre maisons seulement, entre toits et arbres ; aux Étroits, en l'air, trois
+- **Les huit vues de dessus sont regardées.** La seconde relecture a trouvé deux maisons de Serres dans des arbres : la gare a avancé de 30 m, au km 120,77, et plus aucun plancher n'y touche une cime. Quatre sont au plus serré : à Vizille et à la Méouge, trois ou quatre maisons seulement, entre toits et arbres ; aux Étroits, en l'air, trois
   maisons à 39 m du sol au moins ; à Ponsonnas, une maison sous la ligne même et une cabine de 82 m de trajet.
 - **Aucune sorte neuve** proposée, aucun emblème.
 - **La ligne pour `SOURCES.md`** : « `grenoble-sisteron/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».

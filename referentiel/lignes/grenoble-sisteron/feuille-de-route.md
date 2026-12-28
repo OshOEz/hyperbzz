@@ -67,10 +67,10 @@ noms sont un choix de l'agent ; le premier village et le bout sont ceux que tout
 | 0 | Trois-Massifs-de-Miel | Grenoble | sur pilotis | barge, en l'air | Le nœud : sur l'Isère, au pied de la Bastille |
 | 20,4 | Allées-de-Cire | Vizille | sur les toits | clairière, dans les arbres, en l'air | Au bout du parc du château, que l'on vient de longer |
 | 45,4 | Vertige-de-Miel | Ponsonnas | grand mât | en l'air | 74 m de vide, 300 m avant le pont de Ponsonnas et le ravin du Drac |
-| 60,6 | Retenue-de-Nectar | Pellafol | barge | pilotis, en l'air | Au milieu du lac du Sautet, 1,8 km après le barrage |
+| 60,6 | Retenue-de-Nectar | Ambel | barge | pilotis, en l'air | Au milieu du lac du Sautet, 1,8 km après le barrage |
 | 76,5 | Étroits-de-Propolis | Dévoluy | en l'air | dans les arbres, en corniche | Au-dessus de la fente de la Souloise : le sol tombe de 146 m autour. Les abeilles rétrécissent leur porte avec de la propolis |
 | 97,4 | Pré-au-Pollen | Montmaur | clairière | en l'air | Les prés, 200 m après le château de Montmaur |
-| 120,7 | Roche-en-Alvéoles | Serres | en corniche | dans les arbres, en l'air | Le flanc du rocher de Serres, juste avant le bourg |
+| 120,8 | Roche-en-Alvéoles | Serres | en corniche | dans les arbres, en l'air | Le flanc du rocher de Serres, juste avant le bourg |
 | 144,6 | Châteauneuf-l’Essaim | Val Buëch-Méouge | dans les arbres | clairière, toits, en l'air | Les maisons de Châteauneuf-de-Chabre, 1,8 km avant le pont roman de la Méouge |
 | 164,1 | Cluse-du-Dard | Sisteron | le bout : on n'y dort pas | — | Le nœud : la cluse, sous la citadelle |
 
@@ -80,7 +80,7 @@ noms sont un choix de l'agent ; le premier village et le bout sont ceux que tout
 | Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
 
 Le col du Festre, point haut de la route, n'a pas de gare : aucun nom de commune ne s'y trouve à moins de 3 km le long de la ligne. Veynes et Laragne n'en ont pas non plus : Montmaur et Serres
-sont déjà à 23,3 km l'un de l'autre.
+sont déjà à 23,4 km l'un de l'autre.
 
 ## Les lieux remarquables
 
