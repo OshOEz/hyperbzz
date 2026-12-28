@@ -25,7 +25,7 @@ Sur Valensole : « Valensole est en fait le village d'arrivée et non un village
 - Une auberge jouable, une halte, de l'énergie, le serveur : Valensole reste le Terminus.
 - Les seize haltes de la ligne : leur conception vient après, avec ce que ce village aura appris (section 9).
 - La position variable des bâtiments : « quand on aura du temps et des tokens » (OshOEz).
-- Les murets, barrières, bancs et pots de l'image d'ambiance, les habitantes, les gags.
+- Les habitantes, les gags.
 - Le reste du paysage : ses arbres restent à facettes. L'écart de style se jugera sur les images (section 8).
 
 **À éviter**
@@ -218,3 +218,4 @@ Texture et Poly » de la passation).
 | Les images | Il en est propriétaire |
 | « Le même village pour tous » | Un modèle de village par région |
 | Le réglage, après l'essai de la maison | « On part sur A » : le détaillé. Le plafond de 200 crédits est levé. Tout le village est à faire, « jour, nuit, lumières » |
+| L'habillage, le même jour | « Je veux pas juste des bâtiments posés là en cercle ». Tout ce que montre la photo a une ligne et un sort dans `docs/villages/06-valensole.md` : à coder sans Meshy, à réutiliser, ou plus tard. La méthode devient le skill `creer-village`, éprouvé ici, puis repris pour les autres villages |

@@ -1,0 +1,29 @@
+# <Nom du village> (<NN-nom>) : fiche d'habillage
+
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`.
+
+- **Ligne et lieu** :
+- **Bâtiments** (pièce, modèle, crédits) :
+- **Dernière comparaison** : <date>, tour <n>, vues produites par `<commande>`
+
+## Les éléments
+
+| N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | | | | absent / partiel / présent | fort / moyen / faible | réutiliser / code / plus tard / écarté | forme, taille, nombre, fonction ou fichier réutilisé | oui / non | à faire / fait / attend OshOEz |
+
+Toutes les colonnes sont remplies, pour chaque ligne. « Effet » : ce que l'œil perd si l'élément n'y est pas.
+
+## Ce qui jure, sans être un manque
+
+Échelle, couleurs, lumière, matière, alignement : constat, puis correction.
+
+## Plus tard, par Meshy
+
+| N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
+|---|---|---|---|---|
+
+## Les tours
+
+| Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
+|---|---|---|---|

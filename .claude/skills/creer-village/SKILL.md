@@ -1,0 +1,91 @@
+---
+name: creer-village
+description: Use when créer, construire, habiller ou reprendre un village d'abeilles en 3D dans Hyperbzz à partir d'une archive de village (pièces jour/nuit, images d'ambiance, fiche), quand un village paraît vide ou réduit à ses bâtiments, ou quand OshOEz dit « on fait le village suivant ».
+---
+
+# Créer un village
+
+**La photo d'ambiance est la cible, pas les quatre pièces.** Un village fini, c'est ses bâtiments, ce qui les entoure, ce qui vit au milieu et sa nuit.
+Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/villages/<NN-nom>.md`, et chaque ligne y a un sort. Rien n'est écarté en silence.
+
+Exemple complet : `docs/villages/06-valensole.md`. Règles du dépôt : `AGENTS.md`.
+
+## Les étapes
+
+Une tâche suivie par étape. Les étapes 5, 7 et 8 vont à des sous-agents ; l'étape 6 va toujours à un agent neuf.
+
+| # | Étape | Fini quand |
+|---|---|---|
+| 1 | **Inventorier la photo** | La fiche existe, copiée de [habillage-modele.md](habillage-modele.md), avant toute 3D |
+| 2 | **Choisir le lieu** | Le centre et l'orientation sont mesurés, pas estimés |
+| 3 | **Faire les bâtiments** (Meshy) | Chaque GLB a été vu sur ses quatre côtés |
+| 4 | **Placer comme sur la photo** | La vue de comparaison montre les pièces dans le même ordre que la photo |
+| 5 | **Poser la nuit** | Chaque lumière de la photo de nuit a sa lampe ou sa ligne dans la fiche |
+| 6 | **Comparer** : un agent neuf reçoit [comparateur.md](comparateur.md) | La fiche liste ce qui manque, avec l'effet et le sort de chaque ligne |
+| 7 | **Habiller** : les lignes « code » et « réutiliser », les plus visibles d'abord | Ces lignes sont « fait », budget tenu |
+| 8 | **Recomparer**, puis corriger | Aucune ligne d'effet fort n'est « à faire ». Trois tours au plus, puis OshOEz tranche |
+| 9 | **Contrôler et montrer** | Les contrôles passent ; OshOEz a vu photo et jeu côte à côte |
+
+### 1. Inventorier la photo
+
+Ouvre les deux images d'ambiance en pleine taille, une par une. Balaie par zones : premier plan, cour, pied des murs, entre les bâtiments, pourtour, arrière-plan. Puis la
+nuit : chaque point de lumière. Une ligne par élément, même s'il paraît impossible à faire.
+
+### 2. Choisir le lieu
+
+- Halte d'une ligne : la place est dans `sites.json`. Arrivée : cherche un sol à moins de 1,5 m de dénivelé, sans culture en rangs, arbre ni bâtiment du référentiel.
+- Mesure sur les vrais carreaux avec les fonctions du moteur. Bâtiments dans un cercle de 17 m, habillage jusqu'à 45 m.
+- La façade principale regarde d'où elle arrive.
+
+### 3. Faire les bâtiments
+
+1. Regarde si une pièce est coupée au bord de l'image : elle est à refaire avant la 3D.
+2. Compte les crédits et demande l'accord d'OshOEz : 30 par pièce, géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
+3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
+4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
+   abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
+5. `node facades.mjs vue.png <fichiers.glb>` montre les quatre côtés et la grille des profondeurs : lis-y la place des lampes.
+6. Ajoute l'origine et les commandes dans `moteur/public/modeles/SOURCES.md`.
+
+Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, maison 4 000 ; textures de 1 024 px.
+
+### 4 et 5. Placer et éclairer
+
+- Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Un nouveau village n'ajoute que des données.
+- Reprends les rapports de la photo : qui est devant, qui dépasse, où passe le chemin, où est le vide.
+- La lumière teinte la pierre ; elle ne la remplace pas par un aplat.
+
+### 6. Comparer
+
+Produis les vues avec la commande de capture du village, dont celle **au cadrage de la photo**. Donne à l'agent neuf : `comparateur.md`, les deux photos, les vues, la fiche. Ne lui
+dis pas ce que tu penses avoir réussi.
+
+### 7. Habiller : le sort de chaque ligne
+
+Prends le premier sort qui donne un résultat reconnaissable à la distance où elle le voit.
+
+| Sort | Quand | Exemple |
+|---|---|---|
+| **réutiliser** | La forme existe : genres d'habillage, arbres, rangs, objets, modèles déjà faits, même d'un autre village | Buissons, cyprès, lavande |
+| **code** | Une forme simple ou répétée, faite par le moteur sans Meshy | Muret, barrière, pot, banc, chemin |
+| **plus tard** | Une forme sculptée et unique, vue de près, que le code rendrait mal | Charrette détaillée |
+| **écarté** | La photo contredit la vraie géographie ou une décision écrite. La raison est obligatoire | Une falaise qui n'existe pas là |
+
+Une ligne « code » ou « réutiliser » qui gagnerait à passer par Meshy un jour garde **« à reprendre : oui »**. Une ligne « plus tard » d'effet fort reçoit quand même une
+version simple maintenant.
+
+Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et angles variés, objets au pied des murs et le long du chemin, vide gardé au milieu de la cour.
+
+### 9. Contrôler et montrer
+
+`node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour. Puis la photo et le jeu côte à côte, jour et nuit, la liste
+« plus tard », les crédits dépensés, et ce qui n'est pas vérifié. Mets à jour `docs/passation.md`. Si une étape de ce skill a mal servi, corrige-la dans le même lot.
+
+## Erreurs déjà faites
+
+| Erreur | Ce qu'il fallait |
+|---|---|
+| « Murets, bancs et pots : hors du sujet », écrit dans la conception | Une ligne dans la fiche, avec un sort |
+| Quatre bâtiments posés en cercle autour d'un vide | La composition de la photo, puis l'habillage |
+| Juger sur une vue flatteuse | La vue au cadrage de la photo |
+| La cuisson floue la pierre | `cuisson.mjs` reçoit la normal map d'origine : `batiment.mjs` le fait |
