@@ -192,6 +192,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
 @media (max-width: 43.99rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 0; } } /* at the inn, a small phone keeps this room for her face and her cup: the line goes between « Above » and the compass (choix de l'agent) */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
+@media (max-width: 43.99rem) and (min-height: 30.01rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); } } /* and its player stops where the bulletin begins */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
   [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
 }
@@ -328,6 +329,7 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 
 /* An act: the picture alone, and a button at the bottom, and the player of the radio while it is on, which is never hidden. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
 body[data-act] > :not(canvas, #engine, #act, #veil, .radio:has(#player)) { display: none !important; }
+body[data-view][data-act] .radio { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); margin: 0; } /* in the corner: she is in the middle */
 #veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
 #veil.dark { background: var(--ink); } /* a pale one would be a flash */
 #act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }
