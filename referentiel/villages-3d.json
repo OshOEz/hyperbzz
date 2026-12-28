@@ -1,5 +1,5 @@
 [
-{"id":"01-confluence","name":"La Confluence des Arches","region":"Lyon et la vallée du Rhône","places":[{"name":"Lyon","at":[4.832,45.7578],"fixed":"halt"},{"name":"Vienne","at":[4.87727,45.53583],"fixed":"halt"}],"done":0},
+{"id":"01-confluence","name":"La Confluence des Arches","region":"Lyon et la vallée du Rhône","places":[{"name":"Lyon","at":[4.832,45.7578],"fixed":"halt"},{"name":"Vienne","at":[4.87727,45.53583],"fixed":"halt"}],"done":0,"doing":true},
 {"id":"02-coteaux","name":"Les Trois Restanques","region":"Vallée du Rhône nord","places":[{"name":"Tain-l'Hermitage","at":[4.84176,45.06815],"fixed":"halt"},{"name":"Valence","at":[4.88412,44.91625],"fixed":"halt"}],"done":0},
 {"id":"03-montelimar","name":"La Cour du Nougat","region":"Drôme provençale","places":[{"name":"Montélimar","at":[4.7496,44.55886],"fixed":"halt"}],"done":0},
 {"id":"04-comtat","name":"L’Enclos du Mistral","region":"Comtat Venaissin","places":[{"name":"Orange","at":[4.80836,44.13643],"fixed":"halt"},{"name":"Avignon","at":[4.805,43.949]},{"name":"Cavaillon","at":[5.0358,43.83754],"fixed":"halt"}],"done":0},
