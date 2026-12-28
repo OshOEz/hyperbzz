@@ -41,7 +41,8 @@ Deux traversées de ville sont déclarées, 4,1 km en tout : Perpignan (km 0 à 
 
 ## Les lieux remarquables
 
-La distance est celle du milieu du lieu à la ligne, vu du dessus. Ce qu'on voit est écrit d'après la carte de l'IGN, pas encore d'après le moteur.
+La distance est celle du milieu du lieu à la ligne, vu du dessus. Ce qu'on voit est écrit d'après la carte de l'IGN ; quinze
+endroits ont été regardés dans le moteur (voir le rapport).
 Le plus long silence va de l'île Sainte-Lucie à Narbo Via, 15,6 km le long de la Robine.
 
 | Km | Lieu | Distance | Ce qu'on voit |
