@@ -32,6 +32,7 @@ from fabrique.line import KM, NO_CANOPY, NOTHING, REACH, STEP, SURFACE, canopy_o
 
 CLEAR, SLOPE = 5.5, 0.15
 PLATEAU = 5  # tiles on a side, for the free flight: she never leaves them
+BESIDE = 7  # degrees to the left of her village that she looks when she comes out: she is in the middle of the view, and would hide it
 HOLE = 0.01  # choice of the agent: share of a tile without a canopy from which it is told
 
 
@@ -192,7 +193,7 @@ def plateau_tiles(line):
 
 
 def make_plateau(name):
-    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned to the village of its decor.json, or to the nearest lavender."""
+    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned beside the village of its decor.json, or to the nearest lavender."""
     folder, near = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux"
     line = json.loads((folder / "ligne.json").read_text())["points"]
     keys, end = plateau_tiles(line), line[-1]
@@ -202,11 +203,11 @@ def make_plateau(name):
         sys.exit("\n".join(wrong))
     decor = folder / "decor.json"
     if decor.exists():
-        x, y = (json.loads(decor.read_text())[k] for k in "xy")
+        (x, y), aside = (json.loads(decor.read_text())[k] for k in "xy"), BESIDE
     else:
-        x, y = nearest_lavender(name, keys, docs, end)
+        (x, y), aside = nearest_lavender(name, keys, docs, end), 0
     # from true north, like the line and the wind
-    heading = math.degrees(math.atan2(x - end["x"], y - end["y"])) + convergence(end["x"], end["y"])
+    heading = math.degrees(math.atan2(x - end["x"], y - end["y"])) + convergence(end["x"], end["y"]) - aside
     side = PLATEAU * KM
     (folder / "plateau.json").write_text(dumps({
         "x": keys[0][0] * KM + side // 2, "y": keys[0][1] * KM + side // 2, "w": side, "d": side,

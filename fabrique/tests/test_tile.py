@@ -544,10 +544,10 @@ class Ground(unittest.TestCase):
         self.make()
         self.assertEqual(set(json.loads((self.line / "carreaux.json").read_text())["tiles"]), around)
 
-    def test_a_line_with_a_village_comes_out_turned_to_it(self):
+    def test_a_line_with_a_village_comes_out_turned_beside_it(self):
         (self.line / "decor.json").write_text('{"x": 950400, "y": 6308400}')
         _, plateau = self.make_the_plateau()  # no lavender: it is not looked for
-        self.assertAlmostEqual(plateau["start"]["heading"], 225 + convergence(950500, 6308500), delta=0.05)
+        self.assertAlmostEqual(plateau["start"]["heading"], 225 - make.BESIDE + convergence(950500, 6308500), delta=0.05)
 
     def test_a_plateau_without_lavender_stops_there(self):
         with self.assertRaises(SystemExit):

@@ -1203,8 +1203,8 @@ if (options.page === 'rangee') {
       if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
       await page.context().close();
     }
-    // The line where she turns back is 2,800 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
-    const edge = await open('telephone', { depart: 2779 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    // The line where she turns back is 2,531 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2510 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
     if (await said(edge, 'elle fait demi-tour')) {
@@ -1367,7 +1367,7 @@ if (options.page === 'rangee') {
   await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
 } else if (options.page === 'village') {
   // From where the picture that a village is made after was taken, then from behind and from its yard: metres to its right, to its front and up, degrees turned away from its middle and looking down.
-  const PLACES = { photo: '3,33,12.5,0,14.5', arriere: '-8,-44,14,0,13', cour: '1,17,2.4,0,2' }, style = options.style ?? 'valensole';
+  const PLACES = { photo: '0,40,12,0,7.5', arriere: '-8,-44,14,0,13', cour: '1,17,2.4,0,2' }, style = options.style ?? 'valensole';
   if (!options.ecran) SCREENS.bureau.viewport = { width: 1536, height: 864 }; // that of the picture
   const views = options.place?.flatMap((place) => (options.ciel ?? ['soleil']).map((ciel) => [`place-${place.replaceAll(',', '_')}`, place, ciel]))
     ?? [['photo', 'soleil'], ['photo', 'nuit'], ['photo', 'neige-au-sol'], ['arriere', 'soleil'], ['cour', 'soleil'], ['cour', 'nuit']].map(([name, ciel]) => [name, PLACES[name], ciel]);

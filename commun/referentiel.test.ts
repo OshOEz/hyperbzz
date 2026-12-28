@@ -39,13 +39,13 @@ for (const id of lines) {
     }
   });
 
-  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the village of ours, or to the nearest lavender`, () => {
+  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned beside the village of ours, or to the nearest lavender`, () => {
     const last = line.points.at(-1)!, { start } = plateau;
     assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
     assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
     if (existsSync(join(DATA, 'lignes', id, 'decor.json'))) {
       const { x, y } = read<Decor>(`lignes/${id}/decor.json`), seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
-      return assert.ok(Math.abs(((start.heading - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not ${seen}`);
+      return assert.ok(Math.abs(((start.heading + 7 - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not 7 degrees to the left of ${seen}`); // BESIDE of fabrique/make.py
     }
     type Ring = [number, number][];
     const fields = around.flatMap(key => decodeTile(read(`carreaux/${key}.json`)).crops.filter(c => c.code.startsWith('LAV')).map(c => c.rings[0] as Ring));
