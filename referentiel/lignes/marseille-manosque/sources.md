@@ -35,4 +35,11 @@ Dix-sept carreaux portent la surface `Mer`, à 0 m, faite par la fabrique selon 
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+Une, à la main, le 2026-12-28 : pour un point partagé par deux carreaux, au nord du km 39, le service de l'IGN a donné deux altitudes. Le carreau de
+l'ouest prend celle de son voisin, `893_6271`, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `892_6271` | bord est, 210 m au sud du coin nord-est | 170,5 m | 170,2 m |
+
+La fabrique n'a annoncé aucun trou du relief.

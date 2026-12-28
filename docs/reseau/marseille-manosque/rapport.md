@@ -104,7 +104,8 @@ Proposition : porter les ouvrages de `construction_lineaire` dans les carreaux, 
 - L'étape d'Aix à la tour de l'Horloge.
 - Le décalage au large de la tour du port, et les virages adoucis par programme.
 - La route en retrait de l'eau du km 2 au km 5. Elle a été dessinée quand la mer arrêtait la fabrique ; elle pourrait passer plus au large depuis.
-- Ni un arbre ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Un carreau corrigé à la main, `892_6271` : l'IGN avait donné deux altitudes, à 0,3 m près, pour un point de son bord est. Il prend celle de son voisin.
+- Ni un arbre ni un carreau corrigé pour cacher les défauts ci-dessus.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
