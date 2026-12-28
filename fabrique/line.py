@@ -18,6 +18,7 @@ NO_CANOPY = 20.0  # metres above the ground, where nothing tells the canopy
 LIDAR, SURFACE, NOTHING, SEA = range(4)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, neither, or the sea, where nothing stands
 SUNK = 10  # choice of the agent: metres under the ground from which a surface is no surface, but the service blending heights with its -9999
 CRACK = 2  # choice of the agent: points of the relief, 5 m apart, that may be missing in a row and are read between their neighbours
+WIDE_CRACK = 3  # choice of the agent: the same for what CRACK leaves in a square of 1 km, read with the squares around. Measured at Montpellier: 3 points
 COAST = 5 * KM  # choice of the agent: a square with no coast line of the BD TOPO this close is inland, or across a land border: no sea there
 BEACH = 35  # choice of the agent: metres of land along the sea that the service blends with it. Measured: 15 at most at Dieppe, Nice and Le Havre, 30 at La Rochelle
 ORDINARY = ("Indifférenciée", "Industriel, agricole ou commercial", "Serre", "Silo")
@@ -71,6 +72,8 @@ def ground_tile(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")
     drown(z, x0, y0)
     mend(z, KM // 5 + 1)
+    if min(z) < -50:
+        mend_wide(z, x0, y0)
     assert min(z) > -50, f"relief: no data in {x0}_{y0}"
     return z
 
@@ -105,15 +108,27 @@ def within(x0, y0, side, column="geometrie"):
     return f"INTERSECTS({column},SRID=2154;POLYGON(({x0} {y0},{x1} {y0},{x1} {y1},{x0} {y1},{x0} {y0})))"
 
 
-def mend(z, side, below=-50):
+def mend_wide(z, x0, y0):
+    """Fills, in place, what mend() leaves: a crack of WIDE_CRACK points, or one along an edge, where only the next square has the other side.
+    Both squares then read the same points, and agree on their edge."""
+    side, rim = KM // 5 + 1, 5 * WIDE_CRACK
+    cols = side + 2 * WIDE_CRACK
+    wide = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0 - rim, y0 - rim, KM + 2 * rim, KM + 2 * rim, 5, 2.5, f"relief-wide-{x0}_{y0}.bil")
+    mend(wide, cols, crack=WIDE_CRACK)
+    for i, v in enumerate(z):
+        if v < -50:
+            z[i] = wide[(i // side + WIDE_CRACK) * cols + i % side + WIDE_CRACK]
+
+
+def mend(z, side, below=-50, crack=CRACK):
     """Fills, in place, the thin cracks that the service leaves where two surveys meet: its -9999, blended with the heights around.
-    A hole wider than CRACK stays, and so does one at the edge of the tile: they stop the building."""
+    A hole wider than `crack` stays, and so does one at the edge of the tile: they stop the building."""
     missing = {i for i, v in enumerate(z) if v < below}
     for i in missing:
         for step, place in (side, i // side), (1, i % side):
-            before = next((k for k in range(1, CRACK + 1) if k <= place and i - k * step not in missing), None)
-            after = next((k for k in range(1, CRACK + 1) if place + k < side and i + k * step not in missing), None)
-            if before and after and before + after <= CRACK + 1:
+            before = next((k for k in range(1, crack + 1) if k <= place and i - k * step not in missing), None)
+            after = next((k for k in range(1, crack + 1) if place + k < side and i + k * step not in missing), None)
+            if before and after and before + after <= crack + 1:
                 z[i] = (z[i - before * step] * after + z[i + after * step] * before) / (before + after)
                 break
 

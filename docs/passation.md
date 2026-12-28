@@ -742,8 +742,8 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
   carrés de `lyon-valensole` sortent identiques, l'étang sous le niveau de la mer près de Fos compris. Reste faux : quatre points du carré
   `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
 - **La mer compte comme 0 m**, décidé par OshOEz le 2026-12-28 : les carreaux de Dieppe, du Havre et de Nice se fabriquent (`drown`, dans
-  `fabrique/line.py`). Est en mer un point hors de toute commune, près d'un trait de côte ; un trou dans les terres arrête toujours la fabrique, la
-  fissure de Montpellier (`770_6279`) comprise. Aucun carreau publié ne change. **Reste à trancher : la mer n'est pas dessinée comme de l'eau.** La BD
+  `fabrique/line.py`). Est en mer un point hors de toute commune, près d'un trait de côte ; un trou dans les terres arrête toujours la fabrique.
+  La fissure de Montpellier (`770_6279` et `771_6279`), de trois points de large, est comblée (`mend_wide`). Aucun carreau publié ne change. **Reste à trancher : la mer n'est pas dessinée comme de l'eau.** La BD
   TOPO ne donne aucune surface en mer, donc le moteur y peindrait un sol nu, jaune-vert, à 0 m (lu dans le code, pas vu à l'image) ; et des bateaux y sont
   pris pour des arbres. Règle, mesures et limites : [`SOURCES.md`](../referentiel/SOURCES.md), « La mer, dans les carreaux de 1 km ».
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un

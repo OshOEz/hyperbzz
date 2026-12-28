@@ -112,6 +112,9 @@ cathédrale et la place de la République (BD TOPO).
 - **Relief lointain** : les 93 carrés à moins de 48 km sont publiés. Cinq avaient des points sans donnée, lus depuis entre leurs voisins : voir
   « Les trous du relief lointain », plus bas.
 - **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
+- **Une fissure de trois points, à cheval sur deux carreaux**, à Montpellier (`770_6279` et `771_6279`, 15 m de large sur 85 m de haut) : un carreau
+  qui garde un point vide est relu avec 15 m de ses voisins, et la fissure y est comblée jusqu'à trois points de large (`mend_wide`). Les deux carreaux
+  lisent les mêmes points : 0,0 m d'écart à leur bord. Plus large, c'est un trou, et la fabrique s'arrête.
 
 ## `carreaux/` et `lointain/`
 
@@ -175,11 +178,12 @@ voisin (de -15 à -48 m à Dieppe, plus bas encore plus près du vide). **OshOEz
 
 - **est en mer un point hors de toute commune** (ADMIN EXPRESS), dans un carreau à moins de 5 km d'une `limite_terre_mer` de la BD TOPO. Une altitude
   négative y devient 0 m : le vide, les points mélangés, et l'eau du port du Havre, que l'IGN mesure à -3 m. Une altitude positive reste ;
-- **la règle vaut aussi pour les 20 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus (Dieppe, Nice, Le Havre) ;
-- **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, comme la fissure du carreau `770_6279` à Montpellier.
+- **la règle vaut aussi pour les 35 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus à Dieppe, à Nice et au Havre, de 30 m à
+  La Rochelle ;
+- **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, sauf une fissure de trois points au plus.
 
 Choix de l'agent : les communes, parce que leur contour dit de quel côté est la terre, ce qu'un trait de côte ne dit pas, et qu'un carreau de pleine mer
-n'en a aucune ; le trait de côte, pour qu'un trou au-delà d'une frontière de terre ne passe pas pour la mer ; les 5 km et les 20 m. Coût : une
+n'en a aucune ; le trait de côte, pour qu'un trou au-delà d'une frontière de terre ne passe pas pour la mer ; les 5 km et les 35 m. Coût : une
 demande pour un carreau qui a une altitude négative, deux s'il est près d'une côte, aucune pour les autres. Chaque point est jugé sur sa seule place : deux
 carreaux voisins donnent la même altitude à leur bord commun. C'est aussi pourquoi un carreau sans vide, mais avec de l'eau de mer sous 0 m, est corrigé.
 Là où le LiDAR HD est vide en mer, rien ne dépasse de l'eau, et le MNS corrélé n'y est pas cru : il y voit des vagues.
