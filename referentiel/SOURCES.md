@@ -6,11 +6,27 @@
 Référentiel Hyperbzz, CC BY 4.0. Données dérivées et simplifiées à partir de :
 - RGE ALTI®, IGN — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI
 - MNH LiDAR HD, IGN — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNH-LIDAR-HD
+- MNS corrélé, IGN, édition servie non datée par le service — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNS-CORREL
 - BD TOPO®, IGN, édition du 2026-09-15 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO
 - ADMIN EXPRESS COG, IGN, édition 2026 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_ADMIN-EXPRESS
 - RPG 2025, ASP et IGN, publié le 2026-09-29 — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RPG
 Licence Ouverte / Open Licence 2.0 (Etalab). L'IGN et l'ASP ne cautionnent pas ce projet.
 ```
+
+## Le MNS corrélé, dans les trous du LiDAR HD seulement
+
+Là où le MNH LiDAR HD est vide, et nulle part ailleurs, la hauteur des arbres et des toits vient du **MNS corrélé** de l'IGN : la
+surface vue par les photos aériennes de la BD ORTHO, moins le sol du RGE ALTI au pas de 5 m.
+
+- Fiche : <https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_MNS-CORREL>. Licence Ouverte 2.0.
+- Couche du service (WMS raster) : `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS`, lue au pas de 1 m.
+- **Édition servie non datée par le service.** L'IGN en publie plusieurs (2020, 2023 et 2026 pour l'Eure-et-Loir) et le service ne dit
+  pas laquelle il donne ; les arbres peuvent donc dater de l'une ou l'autre.
+- Il sert à l'altitude de vol (`ligne.json`), aux arbres des carreaux et aux emplacements d'objets. Un carreau qui s'en sert le cite
+  dans ses `sources`. `make.py ligne` et `make.py carreaux` disent où, et où rien ne donne la hauteur.
+- Une surface à plus de 10 m sous le sol n'est pas crue (choix de l'agent) : au bord de ses trous, le service mêle les altitudes à sa valeur vide.
+- Il est moins fin que le LiDAR HD : sur cinq carreaux qui ont les deux, la hauteur médiane des bois diffère de 0 à 2 m. Il peut se
+  tromper sur l'eau, les vignes et les labours.
 
 ## `reseau.json` et `france.json`
 
@@ -68,10 +84,40 @@ Transformations :
   ne cachent rien). `z` est l'égout du toit (la hauteur que donne la BD TOPO), la cime de l'arbre ou le sol de la berge. Une
   berge est à 2 m du bord, au sec, le long d'une surface d'eau permanente.
 
+## `lignes/noeuds.json` et `lignes/chartres-paris/`
+
+`noeuds.json` : les points que les routes partagent. Chartres et Paris sont placés d'après les clochers des deux cathédrales
+(BD TOPO) ; Lyon et Valensole sont les deux bouts de `lyon-valensole`.
+
+`chartres-paris/` : données téléchargées les 2026-12-26 et 2026-12-27. Mêmes fichiers et mêmes transformations que ci-dessus, et :
+
+| Fichier | Contenu | Sources |
+|---|---|---|
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
+| `fils.json` | Les rivières suivies et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
+| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+
+- **RGE ALTI**, par département : 78, le 2019-12-09 ; 75 et 92, le 2020-07-30 ; 28, le 2021-01-13.
+- **MNH LiDAR HD** : les 2025-06-05 et 2025-06-06. **Il manque de Chartres à Maintenon**, du km 0 au km 20,4 : la hauteur des arbres et
+  des toits y vient du **MNS corrélé**, téléchargé le 2026-12-27.
+
+`paris-sens/` : données téléchargées le 2026-12-27, mêmes fichiers et mêmes transformations. Le nœud de Sens est placé d'après le contour de la
+cathédrale et la place de la République (BD TOPO).
+
+- **RGE ALTI**, par département : 94, le 2020-03-05 ; 75, le 2020-07-30 ; 77 et 91, le 2021-03-03 ; 89, le 2022-12-08.
+- **MNH LiDAR HD** : les 2025-01-21 et 2025-06-06. **Il manque de Moret à Sens**, du km 99,9 au km 103,9 et du km 105,4 au
+  km 156,5 : la hauteur des arbres et des toits y vient du **MNS corrélé**, dans 175 carreaux. Lui-même manque sur 9,7 % du carreau `696_6808`,
+  du km 119,5 au km 120,1 : aucun arbre n'y est connu.
+- **Relief lointain** : les 93 carrés à moins de 48 km sont publiés. Cinq avaient des points sans donnée, lus depuis entre leurs voisins : voir
+  « Les trous du relief lointain », plus bas.
+- **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
+
 ## `carreaux/` et `lointain/`
 
-Données téléchargées le 2026-12-26 par `python3 fabrique/make.py carreaux lyon-valensole` : 1 028 carreaux, tous ceux à
-moins de 1 km de la ligne, et 179 carrés lointains, à moins de 48 km.
+Données téléchargées les 2026-12-26 et 2026-12-27 par `python3 fabrique/make.py carreaux <ligne>` : tous les carreaux à moins de
+1 km d'une ligne, et les carrés lointains à moins de 48 km. Il y en a 1 028 et 179 pour `lyon-valensole`, 358 et 79 pour
+`chartres-paris`, 511 et 93 pour `paris-sens`. Les deux premières lignes n'ont aucun carreau commun ; `paris-sens` partage 8 carreaux et
+46 carrés lointains avec `chartres-paris`, autour de Paris. En tout : 1 902 carreaux et 305 carrés lointains.
 
 Le plateau, où elle vole librement, fait 5 × 5 carreaux autour du bout de la ligne : 12 existaient, 13 ont été ajoutés le
 2026-12-27 par `python3 fabrique/make.py plateau lyon-valensole` (0,6 Mo). Aucun trou de LiDAR dans les 25. Pour ces 13 :
@@ -80,7 +126,7 @@ RGE ALTI, 04, le 2024-02-02 ; MNH LiDAR HD, le 2025-04-02 ; BD TOPO et RPG, comm
 Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, le LiDAR HD par dalle de
 1 km. Le format est décrit en tête de `fabrique/tile.py` et de `fabrique/far.py`.
 
-Éditions :
+Éditions, le long de `lyon-valensole` :
 
 - **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29 ;
 - **RGE ALTI**, par département. Carreaux et lointain : 13, le 2022-12-16 ; 69, le 2023-07-28 ; 07, 26, 38 et 84, le
@@ -88,9 +134,43 @@ Chaque fichier porte ses sources et leurs dates : le RGE ALTI par département, 
   et 42, le 2024-01-15 ;
 - **MNH LiDAR HD**, par dalle : du 2024-10-24 au 2026-03-27.
 
+Le long de `chartres-paris`, BD TOPO et RPG sont les mêmes ; les autres dates sont plus haut. RGE ALTI du lointain seul : 60, le 2019-07-22 ; 95, le
+2019-12-09 ; 41, le 2019-12-16 ; 93, le 2020-02-24 ; 94, le 2020-03-05 ; 77 et 91, le 2021-03-03 ; 27, le 2022-12-21 ; 45, le
+2023-01-03 ; 61 et 72, le 2023-01-12.
+
+Le long de `paris-sens`, de même. RGE ALTI du lointain seul : 60, le 2019-07-22 ; 51, le 2019-10-14 ; 78 et 95, le 2019-12-09 ; 93, le
+2020-02-24 ; 92, le 2020-07-30 ; 02, le 2020-09-04 ; 28, le 2021-01-13 ; 10, le 2021-11-04 ; 27, le 2022-12-21 ; 45, le 2023-01-03.
+
+**Les trous du relief lointain.** Là où le relief de l'IGN n'a pas de donnée (une fissure entre deux levés), le service rend, au pas de 250 m,
+une altitude très basse, de -84 à -695 m dans les carrés relevés, ou un mélange de ce vide et du sol voisin. Règle décidée le 2026-12-27, dans
+`fabrique/far.py` :
+
+- **un point sous -15 m est un point manquant** (`MISSING`). Le terrain le plus bas de la France métropolitaine est un étang près de Fos, vers
+  -10 m : aucun n'est sous -15 m. Un point manquant est lu entre ses voisins connus, comme une fissure du relief proche (`mend`, dans
+  `fabrique/line.py` : deux points manquants de suite au plus, un voisin connu de chaque côté). Sans cela il est à 0 m : c'est la pleine mer ;
+- **un point mélangé au vide est manquant aussi** (`BLEND`) : un point qui touche un trou comblé, et qui est à plus de 40 m sous les deux bouts
+  d'une ligne qui le traverse (rangée, colonne ou diagonale), est lu de même entre ses voisins, puis ses propres voisins sont regardés à leur
+  tour. Un point qui ne touche aucun trou comblé n'est jamais changé, ni un point du bord du carré, que le carré voisin ne verrait pas de même.
+  Les 40 m sont un choix de l'agent, à mi-chemin de deux mesures : les points mélangés relevés sont à 62 et 64 m sous leurs voisins, le vrai
+  terrain à côté des mêmes trous à 22 m au plus ; dans le Bassin parisien, un point sur 4 000 dépasse 40 m.
+
+Neuf carrés ont été refaits le 2026-12-27. Plus basse altitude avant, puis après : `528_6800`, 0 puis 95 m ; `688_6816`, 0 puis 81 m ;
+`688_6864`, 0 puis 42 m ; `688_6880`, -24 puis 50 m ; `672_6768`, 0 puis 67 m ; `672_6800`, 0 puis 43 m ; `688_6800`, -40 puis 45 m ;
+`704_6736`, 0 puis 12 m ; `704_6800`, -84 puis 42 m. Les quatre premiers sont des carrés de `chartres-paris`. Les 305 carrés des trois lignes ont
+ensuite été fabriqués à part avec cette règle et comparés, octet par octet, à ceux du dépôt : tous sont identiques, les 179 de `lyon-valensole`
+compris, avec l'étang du carré `848_6256` (54 points à -10 et -11 m) et les carrés qui touchent la mer.
+
+Limites connues :
+
+- **quatre points de `704_6736` restent faux**, à 12 et 51 m, 40 m et plus sous leurs voisins : aucun point manquant ne les touche, la règle
+  ne les voit donc pas ;
+- un point mélangé au vide de moins de 40 m n'est pas reconnu ; un bras de mer de 500 m au plus, entre deux terres, serait comblé comme une
+  fissure (aucun cas dans les carrés publiés) ; là où un trou touche une gorge, son fond serait relevé jusqu'à ses parois (aucun cas non plus) ;
+- les carrés du sud qui touchent la mer ne sont pas refaits : ils sortent identiques.
+
 | Dossier | Contenu | Sources |
 |---|---|---|
-| `carreaux/<x>_<y>.json` | 1 km × 1 km : relief, bâti, eau, cultures, bois, haies, routes, arbres isolés | RGE ALTI, BD TOPO, RPG, MNH LiDAR HD |
+| `carreaux/<x>_<y>.json` | 1 km × 1 km : relief, bâti, eau, cultures, bois, haies, routes, arbres isolés | RGE ALTI, BD TOPO, RPG, MNH LiDAR HD, MNS corrélé |
 | `lointain/<x>_<y>.json` | 16 km × 16 km : relief seul, une altitude tous les 250 m | RGE ALTI |
 
 `x` et `y` sont les kilomètres Lambert-93 du coin sud-ouest.
@@ -104,17 +184,18 @@ Transformations :
   entière. Il vient de son contour, pas de la photo : les vrais rangs n'ont pas été mesurés ;
 - arbres repérés dans le modèle de hauteur (plus de 3 m) : listés un par un hors des bois et des haies,
   comptés dedans ;
-- en mer, le relief lointain est à 0 m.
+- en mer, le relief lointain est à 0 m ; un point sans donnée parmi les terres est lu entre ses voisins (plus haut).
 
 **Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
 zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
 à 27 % dans douze autres : `837_6359`, `838_6360` à `838_6362`, `838_6393`, `838_6394`, `839_6393`, `839_6394`, `847_6338`,
-`920_6293`, `920_6294` et `921_6294`.
+`920_6293`, `920_6294` et `921_6294`. Le MNS corrélé ne les comble pas encore : il est vide aux mêmes endroits dans onze de ces quinze carreaux.
+Sur `chartres-paris`, le LiDAR HD est vide en entier dans 68 carreaux, tous ceux de Chartres à Maintenon : leurs arbres viennent du MNS corrélé.
 
 **Une correction faite à la main est gardée** : `make.py` ne refait jamais un carreau présent, sauf avec
 `--refaire`. Après une correction, relance-le : il contrôle les carreaux et met à jour `carreaux.json`.
 
-Corrections faites à la main, le 2026-12-26 : pour quatre points partagés par deux carreaux, le service de l'IGN donne une
+Corrections faites à la main, les 2026-12-26 et 2026-12-27 : pour cinq points partagés par deux carreaux, le service de l'IGN donne une
 altitude différente d'une requête à l'autre. Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se
 joignent.
 
@@ -124,3 +205,4 @@ joignent.
 | `896_6293` | bord est, 990 m au sud du coin nord-est | 206,9 m | 206,5 m |
 | `905_6288` | bord est, 60 m au sud du coin nord-est | 206,0 m | 205,9 m |
 | `924_6308` | bord est, 580 m au sud du coin nord-est | 447,7 m | 448,1 m |
+| `595_6837` | bord est, 870 m au sud du coin nord-est | 126,1 m | 126,0 m |
