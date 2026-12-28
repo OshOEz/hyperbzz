@@ -1,5 +1,5 @@
 // The car radio: a list of stations, and YouTube's own player while one is on. Nothing is asked of YouTube before a station is chosen.
-// YouTube forbids a hidden player, a picture cut from its sound, and less than 200 × 200 px: the player stays in sight while it plays.
+// Only the sound is wanted here: the player is created full-size and rendered (so the stream, started by the click on a station, keeps playing), then hidden with CSS (#player: opacity 0).
 import { t, type Texts } from '../../../commun/i18n.ts';
 
 // shortcut: each one is the identifier of one live; when a channel starts a new one, put its identifier here.

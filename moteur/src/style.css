@@ -126,7 +126,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 @media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
 
-/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28), and its player beside the way back. The player is never covered nor under 200 px: YouTube asks for both. */
+/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28). Its player is wanted for the sound only, so it is kept full-size but invisible (see #player below). */
 .radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
 .station { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: fit-content; height: var(--radio); margin: 0 auto; color: var(--paper); font: 500 0.8125rem/1 var(--labels); text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 1px 4px var(--ink); }
 #radio { appearance: none; align-self: flex-start; box-sizing: border-box; height: 2.75rem; margin: 0 -1.5rem; padding: 0 1.5rem calc(2.75rem - var(--radio)); border: 0; field-sizing: content; color: inherit; background: none; font: inherit; line-height: var(--radio); text-shadow: inherit; text-align-last: center; white-space: nowrap; cursor: pointer; touch-action: manipulation; } /* the finger has 44 px, the eye a line */
@@ -146,7 +146,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   #radio option:checked { background: var(--honey); }
   #radio option:is(:hover, :focus-visible):not(:checked) { background: var(--contour); }
 }
-#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
+/* The player is wanted for its sound only. It stays full-size and rendered (so the stream, started by the click on a station, keeps playing) but invisible and untouchable. */
+#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); opacity: 0; pointer-events: none; }
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
 @media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
   body[data-view]::before { content: ""; flex: none; height: var(--radio); }
