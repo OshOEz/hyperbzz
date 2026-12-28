@@ -1,7 +1,8 @@
 # Les nœuds du réseau : rapport
 
 Les points de `referentiel/lignes/noeuds.json` posés par la branche `feat/reseau-noeuds`, le 2026-12-28, en deux lots. Premier lot : 23 nœuds
-(20 choisis, 3 recopiés de `lyon-valensole`), relu dans `relecture.md`. Second lot : 27 nœuds choisis. `auxerre` et `chalon` sont à une autre machine.
+(20 choisis, 3 recopiés de `lyon-valensole`), relu dans `relecture.md`. Second lot : 27 nœuds choisis. `auxerre` et `chalon` sont venus après :
+voir « Les deux nœuds de la Saône ».
 
 **Tous les lieux de ce rapport, et la façon de placer le point, sont des choix de l'agent**, sauf la règle des trois points recopiés (cahier du
 traceur, section 1).
@@ -77,6 +78,27 @@ traceur, section 1).
 | `strasbourg` | la place du Château, au pied de la cathédrale Notre-Dame | 7.75121, 48.5813 | `SURFACTI0000002202484312` (`zone_d_activite_ou_d_interet`) | 0 m | 31 m | Strasbourg | le monument de la ville, près de l'Ill |
 | `tours` | le pont Wilson, sur la Loire | 0.68523, 47.39908 | `CONSSURF0000000291711771` (`construction_surfacique`) | 0 m | 240 m | Tours | quatre routes s'y joignent : la Loire, Le Mans au nord, Poitiers et Bourges au sud |
 | `troyes` | la place Saint-Pierre, sur le parvis de la cathédrale | 4.08058, 48.29997 | `SURFACTI0000000009307386` (`zone_d_activite_ou_d_interet`) | 0 m | 24 m | Troyes | le monument de la ville, près de la Seine |
+
+## Les deux nœuds de la Saône
+
+Posés le 2026-12-28 par la branche `feat/reseau-noeuds-saone`, avec la même méthode : le milieu de la ligne du pont. Les deux lieux sont des choix de
+l'agent.
+
+| Clé | Lieu | Point (lon, lat) | Clé IGN (couche) | Objet | Bâti | Commune | Raison |
+|---|---|---|---|---|---|---|---|
+| `auxerre` | le pont Paul-Bert, sur l'Yonne, en amont de la cathédrale | 3.57819, 47.79574 | `CONSLINE0000000041795770` (`construction_lineaire`) | 0 m | 57 m | Auxerre | l'Yonne amène de Sens, et sa vallée ouvre le sud vers Chalon ; Troyes arrive par la rive droite, au bout du pont |
+| `chalon` | le pont Saint-Laurent, sur la Saône, entre la vieille ville et l'île Saint-Laurent | 4.85877, 46.78052 | `CONSLINE0000000034999887` (`construction_lineaire`) | 0 m | 72 m | Chalon-sur-Saône | la Saône part vers Mâcon et Lyon ; Auxerre et Dijon arrivent par la rive droite, Besançon par la rive gauche ou par la rivière |
+
+- **Rivières** : le point d'Auxerre est à 0 m de l'axe de l'Yonne (`COURDEAU0000002000827041`), celui de Chalon à 14 m de l'axe de la Saône
+  (`COURDEAU0000002000794279`).
+- **LiDAR HD**, seule source des hauteurs lues ici : à Auxerre, 5,2 m au point et 5,4 m au plus à moins de 16 m ; à Chalon, 10,7 m et 11,3 m. C'est le tablier du
+  pont, compté depuis l'eau (sol lu à 97,4 m et 172,3 m). Ni arbre ni toit : aucune zone de végétation de la BD TOPO à moins de 66 m à Auxerre, ni
+  à moins de 100 m à Chalon.
+- **Relief** : `ground_tile` accepte les 9 carreaux autour de chaque nœud (742 à 744 par 6743 à 6745 ; 840 à 842 par 6631 à 6633).
+- **Carte et photo aérienne** de l'IGN regardées au point définitif : les deux points sont sur le tablier, au milieu de la rivière.
+- **Doutes** : à Auxerre, la statue de Paul Bert (`SURFACTI0000000317763225`) est à 15 m du point, sur un socle contre le pont ; le LiDAR n'y montre
+  rien de plus haut que le tablier. La cathédrale d'Auxerre est à 460 m, celle de Chalon à 220 m : aux routes de les approcher. Aucun
+  tracé n'a été dessiné vers ces deux nœuds.
 
 ## Ce qui est vérifié
 
