@@ -125,3 +125,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 21:34 — nice-valensole fabriquée (163,1 km), aucun pic étroit, aucun toit traversé avec le faîte plafonné.
 - 2026-12-28 21:45 — OshOEz accorde le correctif du panneau (sept places par tronçon au lieu de trois, `moteur/src/pages/network.ts`). Il part vers `dev` (branche `feat/numeros-carte`), suivi de perpignan-narbonne, puis de la production.
 - 2026-12-28 21:45 — sens-auxerre fabriquée (79,5 km). sens-auxerre : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-28 21:50 — dijon-chalon fabriquée (98,0 km). dijon-chalon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
