@@ -87,6 +87,12 @@ test('however far the finger goes, the view stays above what the tube clears, an
   orbit.drag(0, 9000); go(1 / 60); assert.ok(Math.abs(from().y - 5.2 * Math.sin(1.5)) < 1e-6);
   orbit.drag(0, -9000); go(1 / 60); assert.ok(Math.abs(from().y + 5.2 * Math.sin(0.25)) < 1e-6); // 1.3 m under her, and nothing is within 5.5 m
 });
+test('between two bounds the view stops at each one, and never goes round', () => {
+  const camera = new PerspectiveCamera(), orbit = createOrbit(camera, false), turns: [number, number] = [-2, 1];
+  for (let i = 0; i < 30; i++) orbit.drag(200, 0, undefined, turns); assert.equal(orbit.aim!.turn, 1);
+  for (let i = 0; i < 30; i++) orbit.drag(-200, 0, undefined, turns); assert.equal(orbit.aim!.turn, -2);
+  orbit.drag(-200, 0); assert.ok(orbit.aim!.turn > 2.9); // without them, all around again
+});
 test('the way back is smooth, the shortest, and leaves nothing of the drag', () => {
   const { orbit, go, gap } = orbiting();
   for (let i = 0; i < 30; i++) orbit.drag(200, 0); // six times around her

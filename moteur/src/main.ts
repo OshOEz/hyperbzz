@@ -1,4 +1,5 @@
 import { setConsoleFunction } from 'three/webgpu';
+import type { Sites } from '../../commun/kinds.ts';
 import { lineAsked, type Line, type Place, type Village } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
@@ -77,7 +78,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push') }, loading.arrived), opening.failed]);
+    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3') }, loading.arrived), opening.failed]);
     unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
@@ -135,7 +136,7 @@ try {
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (line) loading.arrived('line');
   if (!line) { const game = await openGame(texts, loading.arrived); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), await readData<Sites>('lignes/lyon-valensole/sites.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   loading.fail();
