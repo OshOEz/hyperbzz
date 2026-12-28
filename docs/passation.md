@@ -747,9 +747,10 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
   `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
 - **La mer compte comme 0 m**, décidé par OshOEz le 2026-12-28 : les carreaux de Dieppe, du Havre et de Nice se fabriquent (`drown`, dans
   `fabrique/line.py`). Est en mer un point hors de toute commune, près d'un trait de côte ; un trou dans les terres arrête toujours la fabrique.
-  La fissure de Montpellier (`770_6279` et `771_6279`), de trois points de large, est comblée (`mend_wide`). Aucun carreau publié ne change. **Reste à trancher : la mer n'est pas dessinée comme de l'eau.** La BD
-  TOPO ne donne aucune surface en mer, donc le moteur y peindrait un sol nu, jaune-vert, à 0 m (lu dans le code, pas vu à l'image) ; et des bateaux y sont
-  pris pour des arbres. Règle, mesures et limites : [`SOURCES.md`](../referentiel/SOURCES.md), « La mer, dans les carreaux de 1 km ».
+  La fissure de Montpellier (`770_6279` et `771_6279`), de trois points de large, est comblée (`mend_wide`). Aucun carreau publié ne change. **La mer est aussi une surface
+  d'eau, `Mer`, et rien n'y pousse** (décidé le même jour ; `open_water`, dans `fabrique/tile.py`) : la BD TOPO n'en donne aucune en mer. **Reste à
+  trancher : de loin, elle est encore un sol nu.** Le moteur ne dessine l'eau que dans ses trois carreaux complets, les plus proches ; au-delà, il faudrait
+  toucher à `moteur/`. Règle, mesures et limites : [`SOURCES.md`](../referentiel/SOURCES.md), « La mer, dans les carreaux de 1 km ».
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
   pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
   contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau
