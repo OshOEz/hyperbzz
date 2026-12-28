@@ -5,7 +5,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 | Fichier | Contenu | Sources |
 |---|---|---|
-| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci jusqu'à ne plus tourner de plus de 30 degrés d'un point au suivant, et des points de passage sur les lacs, aux cols et près des lieux remarquables | BD TOPO |
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci jusqu'à ne plus tourner de plus de 30 degrés d'un point au suivant, et des points de passage sur les lacs, aux cols et près des lieux remarquables ; à Chambéry, il passe au sud du château des ducs, hors des toits que le moteur dessine | BD TOPO |
 | `fils.json` | Les cours d'eau et les lacs suivis, et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
 

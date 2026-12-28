@@ -58,7 +58,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 
 « Ce qu'on voit » vient des images prises dans le moteur pour le palais de l'Île, Sevrier, le pont de l'Abîme, les gorges du Sierroz, le bout du lac du
 Bourget, le Grand Goulet, les gorges du Guiers Mort, le monastère, le col de Porte, la vue du col de Vence et l'Isère. Ailleurs, il vient de la carte de
-l'IGN et du choix de l'agent. À Chambéry, du km 69,1 au km 70,2, le tracé a été décalé au sud du château après ces images : ce passage est à revoir.
+l'IGN et du choix de l'agent. À Chambéry, le passage au sud du château, du km 69,1 au km 70,7, a été regardé aussi.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
@@ -92,8 +92,8 @@ l'IGN et du choix de l'agent. À Chambéry, du km 69,1 au km 70,2, le tracé a �
 | 68,7 | Musée des Beaux-Arts de Chambéry | 48 m | Le bord de la vieille ville |
 | 68,8 | Église Notre-Dame de Chambéry | 23 m | Les rues de la vieille ville |
 | 69,1 | Cathédrale Saint-François-de-Sales de Chambéry | 89 m | **L'étape** : le point « Chambéry », près de la cathédrale |
-| 69,5 | Château des ducs de Savoie, Chambéry | 73 m | Le château, vu de côté, à droite : la ligne passe au sud, au bord de ses jardins |
-| 69,6 | Église Saint-Pierre de Maché, Chambéry | 130 m | Le faubourg, à droite, derrière l'esplanade du château |
+| 69,5 | Château des ducs de Savoie, Chambéry | 73 m | Le château, sur la droite : la ligne passe au sud, au bord de ses jardins. Dans le jeu, la caméra regarde à gauche du vol : il faut tourner la vue pour bien le voir |
+| 69,6 | Église Saint-Pierre de Maché, Chambéry | 130 m | Le faubourg, sur la droite, derrière l'esplanade du château |
 | 70,8 | Pont Vieux, Cognin | 48 m | La sortie de la ville, sur l'Hyères |
 | 72,2 | Pont Caffe | 5 m | L'Hyères, vers l'amont |
 | 75,1 | Cascade de Couz | 192 m | La chute sur le flanc de la vallée |
