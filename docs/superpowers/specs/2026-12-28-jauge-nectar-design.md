@@ -54,14 +54,15 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
   plus petite, sans fond, en pointillés. Ce qu'un vol coûtera : hachuré. Rien ne se lit par la couleur seule.
 - **Le nombre est toujours écrit.** Il est arrondi vers le bas, comme aujourd'hui : une goutte seule ne se voit presque pas dans une alvéole.
 - **Où** : le tableau de vol, à la place de la barre ; le bulletin de l'auberge ; l'en-tête de la carte du choix.
-- **Une halte choisie et à portée** hachure ce que le vol coûtera, et l'en-tête dit « 38 [N] pour y aller, il en restera 36 ». Le café du
-  matin y est compté, puisqu'elle le boit avant de partir. Une halte hors de portée ne hachure rien.
+- **Une halte choisie et à portée** hachure ce que le vol coûtera, et l'en-tête dit « 38 [N] pour y aller, il en restera 36 avec le café ». Le café du
+  matin y est compté, puisqu'elle le boit avant de partir, et nommé. Le prix est celui de la liste. Une halte hors de portée ne hachure rien.
 - **Aucune animation** : le rayon est redessiné quand un nombre change. « Moins de mouvement » n'a donc rien à couper.
 - **Sur le miel de l'en-tête, le rayon a un cartouche lavande** (choix de l'agent) : du miel sur du miel ne se verrait pas. L'en-tête grandit
-  de 70 px environ, pris à la carte. Sur un téléphone de 704 px de haut ou moins, le rayon y est plus petit ; couché, il disparaît, et le
-  texte dit la même chose.
-- **Dans le bulletin il ne prend pas toute la largeur** (choix de l'agent) : plus grand, il cacherait l'abeille et sa tasse. Sur un écran de
-  576 px de haut ou moins (320 × 568, ou un téléphone couché), il disparaît : il poussait le vent sur les phrases. Le nombre reste.
+  de 70 px environ, pris à la carte. Sur un téléphone de 704 px de haut ou moins, et sur un écran large, il est en petit dans le coin de l'en-tête et
+  ne prend pas de hauteur ; sur un téléphone couché, il disparaît, et le texte dit la même chose.
+- **Dans le bulletin il est à côté de sa phrase** (choix de l'agent) : sur une ligne à lui, il cachait le visage de l'abeille et sa tasse. La vue
+  monte aussi un peu plus sur un téléphone, pour les mettre entre le bandeau et le bulletin. À 352 px de large ou moins, il disparaît : à 11 px de
+  haut, il ne se lirait pas. Le nombre reste.
 
 ## 5. La ruche en paille
 
@@ -72,8 +73,8 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
 - **Valensole la porte aussi** (choix de l'agent), bien que ce soit un vrai nom : l'en exclure demanderait un cas particulier dans chaque phrase.
 - Elle ne va pas sur le bouton « Partir vers … », ni dans la Feuille d'étape et le carnet (choix de l'agent) : là, aucune commune n'est à
   côté du nom.
-- **Sur la carte, des noms se perdent sur un petit téléphone** : la ruche prend 22 px par nom, et le rayon prend de la hauteur. À 360 × 640, la carte
-  du choix nomme deux villages au lieu de cinq. À 390 × 844, elle en nomme quatre au lieu de cinq. La liste les dit tous.
+- **Sur la carte, la ruche prend 22 px par nom.** Un nom a donc huit places possibles autour de son village, au lieu de quatre, et la halte choisie est
+  nommée la première (choix de l'agent). Un village peut n'avoir son nom que dans la liste, faute de place.
 
 ## 6. Le repère dans les traductions
 

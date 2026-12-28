@@ -494,12 +494,12 @@ Limites connues :
   jour des villages abeilles ») ;
 - une étape finie avant les villages, en pleine nature, se lit au carnet « Elle arrive à l'auberge : Cavaillon », avec sa commune : la phrase suppose une
   auberge. Elle ne touche que les voyages en cours à la mise à jour, et s'éteint avec eux ;
-- à 390 px, le bulletin cache presque toute la table, et la tasse, quand il annonce le café : le rayon y prend 50 px de plus ; sur un écran de 320 × 568, presque toute la terrasse ;
+- sur un écran de 320 × 568, le bulletin cache presque toute la terrasse, et l'abeille ;
 - sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
 - « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
   un lecteur d'écran ;
 - les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. L'auberge n'a pas été regardée à chacun des seize villages ;
-- à 360 × 640, la carte du choix nomme deux villages au lieu de cinq, vus d'Orange : le rayon de l'en-tête prend 51 px à la carte. La liste les dit tous ;
+- à 667 × 375 (petit téléphone couché), le vent du bulletin passe sur les phrases : c'était déjà le cas avant la jauge ;
 - le signe et la ruche n'ont été vus ni sur un vrai téléphone, ni sous Safari ou Firefox, ni par un vrai lecteur d'écran. Le nectar ne sert qu'à voler : si on
   veut un jour le dépenser autrement, c'est à décider avec OshOEz ;
 - la page privée n'a pas de serveur, donc ne montre pas le jeu.
