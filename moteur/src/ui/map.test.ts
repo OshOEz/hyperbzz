@@ -134,6 +134,15 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
   go().click();
   assert.deepEqual(left, ['cavaillon']);
 });
+test('a halt that is picked says what it takes and what will be left, the coffee counted, and nothing when it is out of reach', () => {
+  const { map, choose, halts, seen, dialog } = choosing({ ...offer, coffee: true }), meter = () => dialog.all('div').find(({ className }) => className === 'meter')!;
+  map.open(); choose();
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
+  halts()[1].click(); // Cavaillon, 38 km
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['38 de nectar pour y aller, il en restera 36', '74']);
+  halts()[3].click();
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
+});
 test('the head of the choice says the coffee, for what it gives, and an inn of fortune by its commune', () => {
   const seen = (what: Partial<Offer>) => { const { map, choose, seen } = choosing({ ...offer, ...what }); map.open(); choose(); return seen(); };
   assert.equal(seen({ coffee: true })[2], '64 de nectar : 64 km de portée, 10 de plus avec le café');

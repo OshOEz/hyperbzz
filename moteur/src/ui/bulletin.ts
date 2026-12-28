@@ -6,7 +6,7 @@ import { t, type Texts } from '../../../commun/i18n.ts';
 import { DAY, HOUR } from '../../../commun/sun.ts';
 import { atLeast, clock, type Language } from './format.ts';
 import { giftOf, isInReach } from './halts.ts';
-import { writeText } from './nectar.ts';
+import { createMeter, writeText } from './nectar.ts';
 
 type Side = 'push' | 'brake' | 'none';
 const sideOf = (along: number): Side => (along >= 0.5 ? 'push' : along <= -0.5 ? 'brake' : 'none');
@@ -57,7 +57,8 @@ export function createBulletin(texts: Texts, lang: Language, openNumber: () => v
   const [title, hive, where, gauge, coffee, wind, strip, reach] = [...panel.children] as HTMLElement[], write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
   title.textContent = say('title'); wind.textContent = say('wind');
   hive.onclick = openNumber;
-  const said = t(texts, 'nectar.said');
+  const meter = createMeter(t(texts, 'nectar.name')), said = t(texts, 'nectar.said');
+  gauge.after(meter.box);
   let drawn: State['wind48'] | null = null;
   return {
     panel,
@@ -65,6 +66,7 @@ export function createBulletin(texts: Texts, lang: Language, openNumber: () => v
       const { pseudo, sister, wind48 } = state, words = innWords(texts, state), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
       write(hive, say(sister > 1 ? 'sister' : 'hive', { pseudo, sister }));
       writeText(where, words.where); writeText(gauge, words.gauge); writeText(coffee, words.coffee, said); writeText(reach, words.reach);
+      meter.show(Math.floor(energyAt(state.flight, state.now)));
       if (drawn === wind48) return;
       drawn = wind48;
       strip.setAttribute('viewBox', wind48.length ? `0 0 ${48 * COLUMN} ${AXIS + TALLEST + 36}` : '0 0 336 20');
