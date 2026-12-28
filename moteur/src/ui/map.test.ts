@@ -4,17 +4,17 @@ import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { 
 import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+import known from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import type { LogLine, State, Stop } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
-import type { Place } from '../../../commun/line.ts';
+import type { Place, Village } from '../../../commun/line.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Reading } from '../live.ts';
 import { fakePage } from './dom.fake.ts';
 import { placeWords } from './deck.ts';
 import { createMap, offerOf, type Ahead, type Offer } from './map.ts';
 
-const T = Date.parse('2026-06-21T12:00Z');
+const T = Date.parse('2026-06-21T12:00Z'), villages = known as Village[];
 const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_000, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
 const landed = (stage: number, s: number) => ({ kind: 'landed', t: T, stage, name: null, sample: { t: T, s } }) as LogLine;
 
