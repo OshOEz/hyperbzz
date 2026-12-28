@@ -48,7 +48,7 @@ Du km 79 au km 90 environ, la route remonte la même Durance que la ligne `lyon-
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La route passe
 aussi, sans qu'ils comptent, le confluent du Verdon (vers le km 92), que l'IGN ne nomme pas, et longe la Sainte-Victoire, dont le sommet nommé est à 2 km.
 Ce qu'on voit est lu sur la carte et le relief de l'IGN. **Dans le jeu, l'aqueduc de Roquefavour n'est pas dessiné** : la hauteur de
-vol tient compte de lui, et l'abeille y passe jusqu'à 90 m environ au-dessus de la vallée vide. De même, un pont n'est qu'une route
+vol tient compte de lui, et l'abeille y passe jusqu'à 95 m environ au-dessus de la vallée vide. De même, un pont n'est qu'une route
 posée sur l'eau : les carreaux ne portent pas ces ouvrages.
 
 | Km | Lieu | Distance | Ce qu'on voit |
