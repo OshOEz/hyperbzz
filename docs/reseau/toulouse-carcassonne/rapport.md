@@ -52,7 +52,8 @@ deux tronçons y sont reportées par le décalage des lieux voisins, à 0,1 km p
 |---|---|---|---|
 | `carcassonne` | cette route, cap 121 | `carcassonne-narbonne`, cap 155 | **33 degrés** : mineur |
 
-Aucune route n'arrive encore à Toulouse : Agen → Toulouse et Pau → Toulouse sont prévues dans `reseau.json`, pas dessinées. Le cap 155 est celui du tracé actuel de `carcassonne-narbonne`, qui n'est pas dans `dev`.
+Aucune route n'arrive encore à Toulouse : Agen → Toulouse et Pau → Toulouse sont prévues dans `reseau.json`, pas dessinées. Le cap 155 est celui du tracé actuel de
+`carcassonne-narbonne`, qui n'est pas dans `dev`.
 
 **Les virages.** Entre deux segments du tracé, le plus fort est de 28 degrés. Sur la ligne, dont les points sont à 100 m les uns des autres, 36 virages dépassent 45 degrés, presque tous
 le long de la rigole. Le plus fort : 107 degrés, au km 57,3, dans une épingle.
@@ -80,7 +81,8 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 | Poids ajouté | 28,0 Mo (27,2 de carreaux, 0,8 de lointain), soit **0,21 Mo par km** |
 | Carreau le plus lourd | `574_6279`, à Toulouse : 277 Ko |
 
-- **En commun avec `carcassonne-narbonne`**, pas encore dans `dev` : 10 carreaux et 42 carrés lointains, identiques à l'octet dans les deux branches. La seconde fusionnée ne les comptera plus.
+- **En commun avec `carcassonne-narbonne`**, pas encore dans `dev` : 10 carreaux et 42 carrés lointains, identiques à l'octet dans les deux branches. La seconde fusionnée ne
+  les comptera plus.
 - **Une correction à la main** : un point du bord est de `615_6257`, 279,7 m porté à 280,5 m, l'altitude de son voisin, pour que les deux carreaux se joignent.
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans sept carreaux de la Montagne Noire. Autour du lac des Cammazes, trois carreaux ont une partie sans arbre connu (9 à
   16 %). Le détail est dans `referentiel/lignes/toulouse-carcassonne/sources.md`.
@@ -115,19 +117,22 @@ Dix-huit images prises au moteur, toutes regardées ; six sont ici. Aucun trou d
 
 Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
-1. **Des rubans clairs, en éclats, sur le canal, les lacs et le Fresquel** : sans doute l'axe du cours d'eau, dessiné à la même hauteur que la surface. D'autres routes le signalent. Il pèse
+1. **Des rubans clairs, en éclats, sur le canal, les lacs et le Fresquel** : sans doute l'axe du cours d'eau, dessiné à la même hauteur que la surface. D'autres routes le
+signalent. Il pèse
    plus ici : l'eau est suivie presque partout, et l'axe de la BD TOPO traverse aussi les lacs.
 2. **Des arbres dans l'eau ou sur un pont**, vus aux km 28,7 et 129,3. 4 135 arbres isolés sur 250 108 (1,7 %) sont dans une surface d'eau de la BD TOPO, surtout sur la Garonne, à
    Toulouse. Le filtre accordé par OshOEz les ôtera.
 3. **Les monuments ressemblent à des immeubles** : toit de tuiles et rangées de fenêtres, comme toute construction. Vu sur la tour de Saissac et le château de Pennautier.
 4. **Le barrage des Cammazes se lit comme une falaise** : son mur vient du relief, rien ne le dessine comme un ouvrage.
-5. **Les bois du lac du Lampy en bloc plein** (km 91,3), sans arbres séparés, à bords droits au-dessus de l'eau : la façon du moteur de dessiner un bois vu de loin. La forêt des Cammazes,
+5. **Les bois du lac du Lampy en bloc plein** (km 91,3), sans arbres séparés, à bords droits au-dessus de l'eau : la façon du moteur de dessiner un bois vu de loin. La forêt
+des Cammazes,
    elle, a ses arbres.
 
 ## Ce qui se lit dans le tableau de vol
 
 **Le nom de la commune changera souvent entre les km 74 et 82** : les limites de Revel et Vaudreuille, puis de Sorèze, Les Brunels et Les Cammazes suivent le Laudot, et la ligne aussi.
-20 changements du km 74,2 au km 76,1, puis 57 du km 77,4 au km 81,8, onze minutes de vol. C'est exact, mais cela clignotera. Même remarque que pour la Robine sur `perpignan-narbonne` : à trancher par l'agent principal.
+20 changements du km 74,2 au km 76,1, puis 57 du km 77,4 au km 81,8, onze minutes de vol. C'est exact, mais cela clignotera. Même remarque que pour la Robine sur
+`perpignan-narbonne` : à trancher par l'agent principal.
 
 ## Les gares
 
@@ -144,7 +149,8 @@ Sept villages d'abeilles et l'arrivée à Carcassonne, dans `villages.json` ; le
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Montgiscard, une maison est du côté du canal, au-dessus d'un arbre de la berge. À Naurouze, deux
   maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Moussoulens, la
   passerelle, de 26 m, traverse la Rougeanne : c'est la plus longue de la route. À Saissac, le village en l'air n'a que trois maisons, au-dessus des toits du bourg.
-- **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `ledge` ; le premier de `carcassonne-narbonne`, lu dans son arbre, est un `canopy` : jamais
+- **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `ledge` ; le
+  premier de `carcassonne-narbonne`, lu dans son arbre, est un `canopy` : jamais
   deux fois la même sorte.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du pont Neuf, de l'obélisque ou du château. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Sorte neuve proposée** : aucune.
