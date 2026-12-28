@@ -23,6 +23,7 @@ import { openTile, type Answer, type Order } from '../worker.ts';
 import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
@@ -158,10 +159,11 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const terrace = createTerrace(); // the same
   const station = createStation(signs); // the same
   const village = createVillage(station.paper); // the same
+  const neighbours = createNeighbours(); // the same
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group);
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group, neighbours.group);
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -252,7 +254,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
     terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
-    village.show(line, looks ? standing : null, staged ? staged.lift : seated ? 1 : 0);
+    const lowered = staged ? staged.lift : seated ? 1 : 0;
+    village.show(line, looks ? standing : null, lowered); neighbours.show(line, looks ? standing : null, lowered);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
@@ -371,7 +374,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); find.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); neighbours.dispose(); find.dispose();
     },
   };
 }

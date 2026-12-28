@@ -17,8 +17,8 @@ const POST = 1.35, OVER = 4.05, ASIDE = -0.95, ROPES = -0.5;
 const BOARD = { up: 3.55, width: 1.15, height: 0.8 }; // metres over the platform: it hangs from the beam of the roof, above her head even while she floats, seen from behind and above
 const WHEEL = (ASIDE + ROPES) / 2, HUB = 3.55; // the pulley: its middle, and metres over the platform
 
-/** A hexagon that faces her, lying on a side: three planks across each other, each as wide as a side. */
-const cell = (x: number, y: number, z: number, side: number, depth: number, colour: string, lean = 0): Box[] => [0, 1, 2].map((i): Box => [x, y, z, side, side * Math.sqrt(3), depth, colour, lean + i * Math.PI / 3]);
+/** A hexagon that faces her, lying on a side: three planks across each other, each as wide as a side, and a hair less deep than the last, or their faces would fight. */
+const cell = (x: number, y: number, z: number, side: number, depth: number, colour: string, lean = 0): Box[] => [0, 1, 2].map((i): Box => [x, y, z, side, side * Math.sqrt(3), depth - i * 0.012, colour, lean + i * Math.PI / 3]);
 /** A bar between two points of a plane that faces her. */
 const bar = (x0: number, y0: number, x1: number, y1: number, z: number, thick: number, colour: string): Box => [(x0 + x1) / 2, (y0 + y1) / 2, z, Math.hypot(x1 - x0, y1 - y0), thick, thick, colour, Math.atan2(y1 - y0, x1 - x0)];
 /** Posts under the corners of a floor, down past the lowest ground under it. */
