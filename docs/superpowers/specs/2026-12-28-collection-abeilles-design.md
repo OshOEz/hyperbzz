@@ -1,6 +1,6 @@
 # La collection d'abeilles : conception (2026-12-28)
 
-**État : écrite, relue par un agent neuf, à valider par OshOEz. Rien n'est construit, et rien ne commence avant que les chantiers en cours soient finis (section 11.1).** Ce document change le
+**État : écrite, relue par un agent neuf, validée par OshOEz le 2026-12-28. Rien n'est construit, et rien ne commence avant que les chantiers en cours soient finis (section 11.1).** Ce document change le
 but du jeu. Il se pose sur les [règles du jeu](2026-12-26-hyperbzz-regles-design.md) et sur la conception des villages abeilles (`2026-12-27-villages-abeilles-design.md`, sur
 `feat/ensemble`, pas encore dans `dev`) : là où ils se contredisent, celui-ci l'emporte (section 9).
 
@@ -9,7 +9,7 @@ Ce qui est marqué **OshOEz** vient de lui, le 2026-12-28. Tout le reste est un 
 ## 0. La réponse courte
 
 1. **Le but du jeu devient une collection** : faire venir à Valensole des abeilles des quatre coins de la France. Chaque ville a la sienne, un personnage avec un nom, un métier et un objet.
-2. **36 abeilles** : 20 principales (villes de plus de 150 000 habitants, plus Ajaccio) et 16 rares (100 000 à 150 000 habitants), trouvées par chance.
+2. **36 abeilles** : 20 principales (villes de plus de 150 000 habitants, plus Ajaccio) et 16 rares (100 000 à 150 000 habitants), trouvées par chance. **35 au lancement** : Ajaccio arrive avec le jet-ski (OshOEz).
 3. **La première part de la grande ville la plus proche du joueur.** Les autres s'ouvrent avec des cartes d'identité : à l'arrivée, à chaque niveau, en parlant et en explorant.
 4. **Cinq niveaux**, gagnés au kilomètre, donnent chacun une abeille de plus en même temps, jusqu'à cinq.
 5. **Le compte devient celui d'un joueur** : un pseudo, un sac vide au départ, une page profil, des badges, et un passeport à QR code qui sauve tout.
@@ -79,6 +79,7 @@ Toutes les valeurs chiffrées sont à régler en jouant. Elles vont dans `commun
 - **Le premier départ se fait de la grande ville la plus proche de lui**, parmi les 36 (OshOEz). Son abeille est le personnage de cette ville et compte dans l'album, même si elle est rare.
 - Le téléphone calcule la ville la plus proche, à vol d'oiseau. **La position ne quitte pas l'appareil** : le serveur ne reçoit que le nom de la ville.
 - Position refusée, impossible ou hors de France : il choisit dans la liste. Le bouton « Choisir moi-même » est toujours visible.
+- **Tant qu'Ajaccio n'est pas ouverte**, un joueur en Corse se voit proposer la ville du continent la plus proche.
 - La ville proposée s'affiche avant d'être retenue, avec sa durée de voyage. Il peut en prendre une autre : le jeu ne vérifie pas.
 
 ### 5.2 Les 36 villes
@@ -112,8 +113,8 @@ Une carte ouvre une ville : son abeille peut partir. Une carte reçue ne se perd
 | **Fouiller un village** (OshOEz) | Une rare | Un coffre sur quarante. Attend le lot 2 des villages |
 
 - **Un niveau gagné à Valensole donne deux cartes de suite**, celle du niveau puis celle de la roulette. C'est voulu : la deuxième abeille a besoin d'une ville d'où partir.
-- **Quand les 20 sont toutes ouvertes**, la roulette et les niveaux donnent une rare. Quand les 36 le sont, ils donnent un objet.
-- **Une ville pas encore ouverte dans le jeu** ne sort jamais. Au lancement elles le sont toutes ; la règle sert aux essais.
+- **Quand les 20 sont toutes ouvertes**, la roulette et les niveaux donnent une rare. Quand toutes le sont, ils donnent un objet.
+- **Une ville pas encore ouverte dans le jeu** ne sort jamais : Ajaccio, jusqu'au jet-ski. Sa case de l'album dit « Bientôt, par la mer ».
 - **Le serveur tire**, et l'écran montre le résultat. La roulette n'est qu'une animation ; elle se passe d'un toucher, et s'arrête net si le système demande moins d'animations.
 
 ### 5.5 Les cinq niveaux
@@ -168,14 +169,14 @@ Ils se montrent sur le profil et n'ouvrent rien. Huit familles, trois rangs : **
 
 | Badge | Ce qu'il compte | Cire | Miel | Gelée royale |
 |---|---|---|---|---|
-| La Rassembleuse | Abeilles de l'album ramenées | 5 | 20 | 36 |
-| La Fouineuse | Objets dans le sac (59 au moins existent au lancement) | 10 | 25 | 50 |
+| La Rassembleuse | Abeilles de l'album ramenées | 5 | 20 | toutes les villes ouvertes, 35 au lancement |
+| La Fouineuse | Objets dans le sac (83 existent au lancement) | 10 | 25 | 50 |
 | La Bavarde | Conversations dans les villages | 10 | 50 | 200 |
 | La Pilier d'auberge | Villages différents visités (environ 300 prévus) | 10 | 40 | 100 |
 | La Noctambule | Kilomètres volés de nuit | 100 | 1 000 | 3 000 |
 | La Trempée | Heures sous la pluie | 5 | 25 | 100 |
 | La Décoiffée | Plus fort vent dans le dos | 20 km/h | 35 km/h | 50 km/h |
-| La Tour de France | Régions de départ | 3 | 8 | 13 |
+| La Tour de France | Régions de départ | 3 | 8 | toutes les régions ouvertes, 12 au lancement |
 
 Les cinq badges de niveau sont plus grands et à part. Leur dessin suit l'habillage du jeu, la carte de voyage : cachet de la poste, encres à plat, forme d'alvéole. **OshOEz choisira sur maquette** (couche 2).
 
@@ -199,9 +200,9 @@ villages, temps de vol) et le passeport. Elle n'est visible que du joueur ; il p
 
 ### 5.13 Ajaccio et la mer
 
-- Trajet : Ajaccio → Bastia par la montagne, puis Bastia → Nice par la mer, environ 219 km, puis Valensole.
-- La mer dépasse une jauge pleine (100 km) et n'a pas de village. **En attendant le jet-ski, elle prend le ferry** : traversée automatique, sans énergie, à 40 km/h, environ 5 h 30. Vue tunnel et carte ;
-  le paysage est la mer. Le ferry n'est pas dans les règles d'OshOEz : c'est la question 2.
+- **Ajaccio arrive avec le jet-ski, pas avant** (OshOEz, contre la recommandation d'un ferry). Le lancement ne l'attend pas.
+- Son trajet sera Ajaccio → Bastia par la montagne, puis Bastia → Nice par la mer (219 km, plus de deux jauges pleines, sans village), puis Valensole. La traversée est le jet-ski ; elle aura sa conception (section 14).
+- D'ici là : ni route tracée en Corse, ni carte d'Ajaccio, ni objet fétiche fabriqué. Letizia est écrite et attend.
 
 ## 6. Les écrans
 
@@ -218,7 +219,7 @@ L'habillage est celui des règles, section 6.7. Les croquis disent quoi, pas com
 | Le Sac à dos | Modifié | « Porté par Josette » ; tenue par abeille ; vide au début |
 | La carte | Modifiée | Toutes ses abeilles, et le trajet de chacune |
 | La Feuille d'étape, le Carnet | Modifiés | Le nom de l'abeille ; cartes et niveaux gagnés |
-| Le Rucher à Valensole | Nouveau : il est dans les règles, jamais construit | Ses abeilles arrivées y vivent, cinq au plus à l'écran (question 4) |
+| Le Rucher à Valensole | Nouveau : il est dans les règles, jamais construit | Ses abeilles arrivées y vivent, dans leur tenue d'arrivée, cinq au plus à l'écran, tirées à chaque visite (OshOEz) |
 | Le panneau du mainteneur | Modifié | Plusieurs abeilles par joueur, toutes les lignes |
 
 ```text
@@ -281,7 +282,7 @@ soit 69 phrases par langue. S'y ajoutent 36 réponses à « Elle est comment ? �
 
 - « Une **Globe-butineuse**, ici ?! Moi, j'attends ma correspondance depuis mardi. Je ne sais plus quel mardi. Dis, mon amie Martine, à **Lille**, a fait sa valise il y a deux ans… »
 - « Une **Cheffe de ligne** ! Je me tiens droite. Je suis coincée ici, j'ai perdu mon ticket. Je l'ai peut-être mangé. Au fait, tu passes par **Strasbourg** ? »
-- « Attends… la **Légende de la ligne** ?! Je peux toucher ton sac ? Bon. J'ai une cousine à **Ajaccio**, et elle ne sait pas nager. »
+- « Attends… la **Légende de la ligne** ?! Je peux toucher ton sac ? Bon. J'ai une cousine à **Ajaccio**, et elle ne sait pas nager. » (avec le jet-ski)
 
 Les deux réponses mènent à la carte : rien ne se rate. Une abeille sans carte à donner parle aussi, pour un conseil ou une bêtise.
 
@@ -335,15 +336,15 @@ Première écriture, à corriger par OshOEz. Les objets viennent du catalogue de
 | Mulhouse | Edwige | Contrôleuse. A perdu son propre billet | Passe de l'hyperloop | code |
 | Nancy | Désirée | Bijoutière, tout en courbes | Broche coccinelle | code |
 
-**À faire : 34 objets**, 13 par Meshy (260 à 299 crédits, au coût estimé de 20 à 23 pièce) et 21 par le code. Le dernier solde relevé est de 1 594 crédits, le 2026-12-26 ; Meshy est à rebrancher.
+**À faire pour le lancement : 33 objets**, 12 par Meshy (240 à 276 crédits, au coût estimé de 20 à 23 pièce) et 21 par le code ; la bouée canard attend le jet-ski. Le dernier solde relevé est de 1 594 crédits, le 2026-12-26 ; Meshy est à rebrancher.
 
-**Le butin ordinaire** n'aurait que 23 modèles au lancement. Pour deux mois de jeu, c'est peu : c'est la question 3.
+**Le butin ordinaire : 48 modèles au lancement** (OshOEz), soit les 23 qui existent et 25 à faire par Meshy (500 à 575 crédits). À un par jour, sept semaines. Les 25 se choisissent dans le catalogue, les « faciles » d'abord (choix de l'agent).
 
 ## 9. Ce qui change dans les règles
 
 | Règle d'aujourd'hui | Devient |
 |---|---|
-| Le but : amener une abeille à Valensole | Collectionner les 36 |
+| Le but : amener une abeille à Valensole | Collectionner les 36, dont 35 au lancement |
 | « Chaque sœur part de la commune où se trouve le joueur » (OshOEz) | La première part de sa grande ville la plus proche, les suivantes des villes ouvertes (OshOEz) |
 | La Bretelle, le raccordement de la commune à la ligne ; ses décors fabriqués à la demande | Abandonnés : personne ne part hors du réseau |
 | « Une seule abeille de la ruchée voyage à la fois » (Agent) | De une à cinq, selon le niveau (OshOEz) |
@@ -396,9 +397,9 @@ La cartographie, elle, avance en parallèle jusqu'à la couche 6.
 | **1. Le joueur** | La base et le serveur : plusieurs abeilles, cartes, sac, tenue par abeille, niveaux, badges calculés, reprise des joueurs actuels | Les règles de la section 5 passent en tests, sans écran ; une copie de la base de production se convertit |
 | **2. Les écrans** | Naissance, portraits, album, carte d'identité, profil, niveau, roulette, dialogue, passeport, sac ; maquettes d'abord, badges dessinés | OshOEz a choisi sur maquette ; chaque écran se voit avec de fausses données, au téléphone, en deux langues |
 | **3. Les routes** | Les trajets, le serveur et la page à plusieurs lignes, la carte, le panneau du mainteneur | Deux abeilles volent sur deux trajets différents, dont un qui rejoint une ligne en son milieu |
-| **4. Les cartes** | La boucle réunie : arrivée, roulette, dialogues, rencontres, niveaux | **OshOEz joue une partie accélérée** et règle les dosages |
-| **5. Le contenu** | 36 personnages, 34 objets fétiches, le butin, 135 phrases en deux langues, 13 dessins de badges | Une planche par abeille, relue par OshOEz |
-| **6. Les villes** | Les 36 trajets assemblés, leurs villages, leur budget de rendu | Chaque trajet est volé d'un bout à l'autre en accéléré, sans erreur |
+| **4. Les cartes** | La boucle réunie : arrivée, roulette, dialogues, rencontres, niveaux, le petit Rucher | **OshOEz joue une partie accélérée** et règle les dosages |
+| **5. Le contenu** | 36 personnages, 33 objets fétiches, 25 objets de butin, 135 phrases en deux langues, 13 dessins de badges | Une planche par abeille, relue par OshOEz |
+| **6. Les villes** | Les 35 trajets assemblés, leurs villages, leur budget de rendu | Chaque trajet est volé d'un bout à l'autre en accéléré, sans erreur |
 | **7. Le lancement** | Répétition sur une copie de la production, essai sur téléphones, mise à jour des documents | OshOEz dit oui |
 
 Chaque couche aura son plan. Les couches 5 et 6 peuvent avancer pendant les autres.
@@ -415,12 +416,12 @@ Kilomètres estimés de `reseau.json` ; un vrai tracé est plus long, d'un tiers
 
 | Pour ouvrir | Tronçons | Longueur | Reste à faire |
 |---|---|---|---|
-| Les 20 | 50 | 3 835 km | 3 361 km |
+| Les 20, sans Ajaccio | 48 | 3 506 km | 3 032 km |
 | Les 16 rares, en plus | 11 | 1 191 km | 1 191 km |
 
 - **Neuf tronçons ne servent à aucune des 36 villes** et peuvent passer après : Dieppe → Rouen, les trois de Chartres → Paris (déjà faits), Poitiers → Tours, La Rochelle → Bordeaux, Bayonne → Pau, Pau → Toulouse, Gap → Sisteron.
-- **À faire d'abord**, pour essayer les couches 3 et 4 : `marseille-manosque`, `sisteron-valensole`, `grenoble-sisteron`. Elles ouvrent Marseille, Aix et Grenoble. Elles sont aux rangs 4, 5 et 6 de la file du 2026-12-28.
-- **Chaque route a ses villages, un tous les 15 à 25 km**, jonctions comprises : c'est la règle des villages (5.1). Cela fait **environ 300 villages** à placer et à nommer sur les 4 550 km qui restent, un tiers de plus une fois tracés.
+- **À faire d'abord** : toujours la ville la plus proche du réseau déjà fait. Sept villes s'ouvrent avec 288 km : Lyon, Nîmes, Saint-Étienne, Aix, Marseille, Montpellier, Toulon. L'ordre complet est dans le [plan d'ensemble](../plans/2026-12-28-collection-abeilles.md), section 8.
+- **Chaque route a ses villages, un tous les 15 à 25 km**, jonctions comprises : c'est la règle des villages (5.1). Cela fait **près de 300 villages** à placer et à nommer sur les 4 220 km qui restent, un tiers de plus une fois tracés.
   L'agent propose les noms route par route ; OshOEz les valide, comme pour la première ligne. C'est le plus gros travail d'écriture du chantier, dans la couche 6.
 - **La file de cartographie appartient à un autre chantier** : ce document propose cet ordre, il ne le change pas.
 
@@ -479,7 +480,7 @@ Voulus par OshOEz, hors de ce chantier. Chacun aura sa conception ; voici ce que
 
 - **Recommandé : Chamrousse**, au-dessus de Grenoble. L'IGN y connaît 18 remontées, de 1 672 à 2 255 m pour la télécabine de la Croix, et son relief à 1 m. La descente est dessinée par nous sur la vraie montagne : aucun problème de licence.
 
-**Le jet-ski**, pour la Corse : il remplace le ferry de Bastia à Nice. Le trait de côte est dans la BD TOPO (`limite_terre_mer`). Le relief côtier de Corse existe au Shom (Litto3D 2017-2018, Licence Ouverte 2.0, mention
+**Le jet-ski**, pour la Corse : c'est la traversée de Bastia à Nice, et elle ouvre Ajaccio. Le trait de côte est dans la BD TOPO (`limite_terre_mer`). Le relief côtier de Corse existe au Shom (Litto3D 2017-2018, Licence Ouverte 2.0, mention
 « Shom-Collectivité de Corse-Dreal Corse, 2019 »). Ce serait la première donnée hors de l'IGN : à décider alors.
 
 ## 15. Les recherches à confier aux agents
@@ -491,9 +492,9 @@ Voulus par OshOEz, hors de ce chantier. Chacun aura sa conception ; voici ce que
 | R1 | Le passeport marche-t-il sur un vrai iPhone et un Android : caméra, image importée, enregistrement, partage ? | Couche 2 | Safari sur iPhone n'a pas de lecteur de QR code actif par défaut : il faut une bibliothèque. Pistes sans dépendance : `jsqr` 1.4.0 (Apache 2.0, plus mise à jour depuis 2021) pour lire, `uqr` 0.1.3 (MIT) pour dessiner |
 | R2 | Combien de temps prend le saut d'une abeille à l'autre, et que montrer pendant ce temps ? | Couche 2 | Non mesuré |
 | R3 | L'assemblage de deux lignes : marche, cap, objets, villages à la jonction | Couche 3 | 13 m d'écart à Paris ; Manosque est le premier raccord utile |
-| R4 | Le coût réel en météo avec 36 trajets et cinq abeilles par joueur | Couche 3 | Le calcul de la section 12 |
+| R4 | Le coût réel en météo avec 35 trajets et cinq abeilles par joueur | Couche 3 | Le calcul de la section 12 |
 | R5 | Comment distinguer 36 abeilles avec un seul modèle : teintes, rayures, tailles | Couche 5 | Un seul modèle, « l'athlète », choisi par OshOEz |
-| R6 | Les 34 objets fétiches : images Meshy, essais des plus risqués par le code | Couche 5 | La voie et la difficulté sont dans le [catalogue](../../explorations/e6-accessoires.md) ; 16 des 21 faits par le code y sont dits « risqués » |
+| R6 | Les 33 objets fétiches : images Meshy, essais des plus risqués par le code | Couche 5 | La voie et la difficulté sont dans le [catalogue](../../explorations/e6-accessoires.md) ; 16 des 21 faits par le code y sont dits « risqués » |
 | R7 | Où ranger 1,4 à 1,8 Go de carreaux | Couche 6 | Question ouverte dans la passation |
 | R9 | Cinq abeilles habillées au plateau de Valensole tiennent-elles dans le budget de rendu ? | Couche 2 | Les règles (10.3) limitent à cinq ; non mesuré |
 | R8 | Les noms : marques, personnes réelles, clichés blessants | Couche 5 | Aucun nom n'a été vérifié |
@@ -535,13 +536,17 @@ badges ; ce que montre la carte quand deux abeilles sont proches.
 | Le compte | Un pseudo de joueur ; un passeport à sauver ou partager, relu par la caméra ou une image importée ; une page profil |
 | La construction | Couche par couche ; on lance quand tout est prêt ; ici, seulement le plan |
 
-### Questions ouvertes
+### Ses réponses sur la page de revue (2026-12-28, 15 h 54)
 
-1. **« Tout est prêt », est-ce 20 ou 36 villes ?** Recommandé : 36, car les rares sont la surprise du jeu. Coût : 1 191 km de plus à tracer.
-2. **Le ferry en attendant le jet-ski ?** Recommandé : oui. Sinon, Ajaccio, ou le lancement, attend le jet-ski.
-3. **Combien d'objets de butin au lancement ?** 23 existent. Recommandé : ajouter les 50 du catalogue prévus par Meshy, 1 000 à 1 150 crédits environ, pour arriver à 73.
-4. **Voir ses abeilles vivre à Valensole dès le lancement ?** Le Rucher est dans les règles, mais n'est pas construit. Recommandé : une petite version, cinq abeilles de l'album dans leur tenue, qui changent à chaque visite. C'est la
-   récompense visible de la collection. Coût : un écran 3D de plus, à faire tenir dans le budget de rendu. Sinon, l'album seul au lancement.
+| Question | Sa réponse | Recommandé |
+|---|---|---|
+| Combien de villes au lancement | Les 36 | oui |
+| Ajaccio en attendant le jet-ski | Elle arrive avec le jet-ski ; on lance sans elle, donc avec 35 | non : un ferry |
+| Les objets à trouver en route | 48, soit 25 de plus | non : 73 |
+| Ses abeilles à Valensole | Oui, une petite version : cinq abeilles, différentes à chaque visite | oui |
+| Le rythme | On règle en jouant | oui |
+| Les 36 personnages | Le ton est bon, on garde cette base | oui |
+| La conception | Validée ; écrire le plan détaillé | oui |
 
 ## 20. Sources des recherches du 2026-12-28
 
