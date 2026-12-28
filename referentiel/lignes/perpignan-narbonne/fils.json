@@ -42,7 +42,8 @@
 {"name": "Île Sainte-Lucie", "layer": "detail_orographique", "key": "PAIOROGR0000000079947155"},
 {"name": "Narbo Via", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002216138431"},
 {"name": "Pont de l'Avenir", "layer": "construction_lineaire", "key": "CONSLINE0000000080040250"},
-{"name": "Église Notre-Dame de Lamourguier", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000226414354"},
+{"name": "Passerelle Victor Hugo", "layer": "construction_lineaire", "key": "CONSLINE0000000080040249"},
+{"name": "Église Saint-Sébastien", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950565"},
 {"name": "Pont des Marchands", "layer": "construction_lineaire", "key": "CONSLINE0000000080040252"},
 {"name": "Cathédrale Saint-Just et Saint-Pasteur", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950562"}
 ],

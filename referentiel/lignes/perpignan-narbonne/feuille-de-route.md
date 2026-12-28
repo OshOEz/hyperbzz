@@ -3,10 +3,11 @@
 **L'idée** : remonter le chapelet des étangs, entre les Corbières et la mer. La Têt sort de Perpignan, le fort de Salses garde le passage, puis l'eau
 salée ne quitte presque plus l'abeille : Leucate et sa falaise, la Palme, Bages, l'Ayrolle, jusqu'au canal de la Robine, qui la fait entrer dans Narbonne.
 
-82,2 km, soit 1,51 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+82,1 km, soit 1,51 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la place de la Victoire à Perpignan, au bord de la Bassa, devant le Castillet.
-- **Arrivée** : la place de l'Hôtel-de-Ville à Narbonne, devant le palais des Archevêques. On y vient du sud-est, par la Robine.
+- **Arrivée** : la place de l'Hôtel-de-Ville à Narbonne, devant le palais des Archevêques. On y vient par l'est, en quittant la Robine après
+  le pont de l'Avenir : la route de Montpellier repart du même point vers l'ouest, et l'abeille y passe presque tout droit (8° de virage).
 
 ## Les tronçons
 
@@ -30,13 +31,13 @@ salée ne quitte presque plus l'abeille : Leucate et sa falaise, la Palme, Bages
 | 64,8 | 65,8 | L'île Sainte-Lucie |
 | 65,8 | 72,8 | **Le canal de la Robine**, entre deux étangs : **l'Ayrolle** à l'est (jusqu'au km 70), **Bages** à l'ouest |
 | 72,8 | 80,8 | **La Robine**, dans la plaine : Mandirac, Craboules, le passage sous l'A9 |
-| 80,8 | 82,2 | Narbonne, toujours sur **la Robine** : Narbo Via, le pont de l'Avenir, la place de l'Hôtel-de-Ville |
+| 80,8 | 82,1 | Narbonne : **la Robine** devant Narbo Via et jusqu'après le pont de l'Avenir (km 81,3), puis une longue courbe à gauche au-dessus des toits, jusqu'à la place de l'Hôtel-de-Ville |
 
 Le contrôle compte comme suivis les 69 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
 droite fait 1,85 km : aucune exception n'est demandée. Les deux Agulla Grossa portent le même nom à l'IGN et sont deux ruisseaux distincts.
 La côte du cap Leucate est un morceau, sans nom à l'IGN, de la limite entre la terre et la mer (les plus hautes eaux) ; le nom est de l'agent.
 
-Deux traversées de ville sont déclarées, 4,2 km en tout : Perpignan (km 0 à 2,8) et Narbonne (km 80,8 à 82,2).
+Deux traversées de ville sont déclarées, 4,1 km en tout : Perpignan (km 0 à 2,8) et Narbonne (km 80,8 à 82,1).
 
 ## Les lieux remarquables
 
@@ -77,6 +78,7 @@ Le plus long silence va de l'île Sainte-Lucie à Narbo Via, 15,6 km le long de 
 | 65,2 | Île Sainte-Lucie | 32 m | L'île boisée, entre deux étangs |
 | 80,8 | Narbo Via | 121 m | Le musée au bord de la Robine |
 | 81,2 | Pont de l'Avenir | 23 m | L'entrée de la ville |
-| 81,9 | Église Notre-Dame de Lamourguier | 183 m | L'église, sur la rive droite |
-| 82,1 | Pont des Marchands | 49 m | Le pont bâti de maisons, au-dessus de la Robine |
-| 82,2 | Cathédrale Saint-Just et Saint-Pasteur | 133 m | Le chœur, derrière le palais des Archevêques |
+| 81,5 | Passerelle Victor Hugo | 120 m | La passerelle sur la Robine, à gauche, quand on quitte le canal |
+| 82 | Église Saint-Sébastien | 276 m | L'église, à droite, au-dessus des toits |
+| 82,1 | Pont des Marchands | 67 m | Le pont bâti de maisons, au-dessus de la Robine, à gauche de la place |
+| 82,1 | Cathédrale Saint-Just et Saint-Pasteur | 133 m | Le chœur, derrière le palais des Archevêques |
