@@ -33,4 +33,11 @@ Les deux bouts sont les nœuds `annecy` et `grenoble` de `noeuds.json`, recopié
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+Une correction faite à la main, le 2026-12-28 : pour un point partagé par deux carreaux, le service de l'IGN a donné une altitude différente d'une requête
+à l'autre. Le carreau du sud prend celle de son voisin, pour que les bords se joignent.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `919_6475` | bord nord, 410 m à l'est du coin | 937,5 m | 936,0 m |
+
+La fabrique n'a annoncé aucun trou du relief.

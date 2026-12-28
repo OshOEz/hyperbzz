@@ -69,6 +69,9 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 217 à 1 350 m
 | Poids ajouté | 40,4 Mo (39,6 de carreaux, 0,8 de lointain), soit **0,31 Mo par km** |
 | Carreau le plus lourd | `927_6500`, à Chambéry : 223 Ko |
 
+**Un point du relief corrigé à la main**, au bord des carreaux `919_6475` et `919_6476`, à 500 m de la ligne vers le km 108,4 : l'IGN en avait rendu deux
+altitudes, 937,5 et 936,0 m. Le carreau du sud prend celle du nord, selon la règle de `SOURCES.md` ; c'est noté dans `sources.md`.
+
 Les carreaux ont demandé cinq lancers, dont un arrêt sur une erreur 400 passagère de l'IGN ; leur durée nette n'a pas été relevée.
 
 **Le plus grand écart sans emplacement d'objet** : 2 980 m, à partir du km 112,6. L'abeille y monte au col de Porte au-dessus d'une forêt continue, souvent à
@@ -130,7 +133,7 @@ Les défauts, hors de ce qu'une route a le droit de modifier :
 - Annecy et Aix-les-Bains ne sont pas déclarées comme traversées de ville : on est sur l'eau.
 - Les virages adoucis par programme, au lieu d'un nouveau dessin.
 - La route laissée au-dessus du château des ducs malgré le toit traversé, parce que la faute est dans le toit dessiné.
-- Ni un arbre ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre ni un carreau corrigé à la main pour cacher les défauts ci-dessus ; la seule correction est le point du relief dit plus haut.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
