@@ -15,14 +15,14 @@ puis on descend avec la Turdine vers la Méditerranée et l'on entre dans Lyon p
 |---|---|---|
 | 0 | 6,4 | **La Loire**, vers l'amont : Roanne, Villerest, le Vernay, jusqu'au barrage |
 | 6,4 | 25 | **La Loire** dans ses gorges, devenue le lac de Villerest : le méandre de Saint-Maurice (km 11,4), le pont de Presle (km 16,7), la boucle du Pêt de l'Âne (km 20), le château de la Roche |
-| 25 | 30,9 | **La Loire** : la dernière boucle des gorges, jusqu'au pont de Pinay, où l'on quitte le fleuve |
+| 25 | 30,9 | **La Loire** : un pont qu'on franchit par-dessus (km 26,8), la dernière boucle des gorges, jusqu'au pont de Pinay, où l'on quitte le fleuve |
 | 30,9 | 37,7 | Le plateau de Neulise : champs et hameaux, le château de Saint-Marcel-de-Félines. Pas de fil |
 | 37,7 | 43,1 | **Le ruisseau de Bernand**, vers l'amont. L'autoroute A89 prend le même vallon : du km 39,4 au km 43,5, quatre kilomètres de suite, elle est à moins de 200 m de la ligne, avec deux viaducs |
 | 43,1 | 50,6 | La montagne : Sainte-Colombe-sur-Gand, Saint-Cyr-de-Valorges, puis **la ligne de partage des eaux** (km 48,7), à près de 800 m. Pas de fil |
 | 50,6 | 75 | **La Turdine**, vers l'aval : Joux et sa retenue, Tarare, Pontcharra, jusqu'à L'Arbresle. L'A89 revient à moins de 200 m par endroits, du km 60 au km 65,7, dont un kilomètre de suite à partir du km 64,7 |
 | 75 | 81,7 | Les coteaux : Éveux, le couvent de la Tourette, Lentilly. Pas de fil |
 | 81,7 | 92,9 | **Le ruisseau de Charbonnières**, vers l'aval : les bois de Lacroix-Laval, Charbonnières-les-Bains, le pont d'Alaï, jusqu'à l'Yzeron |
-| 92,9 | 96,3 | Francheville, puis l'aqueduc romain du Gier : le Plat de l'Air et Beaunant. L'IGN n'a pas de ligne pour cet aqueduc : il ne peut pas être un fil |
+| 92,9 | 96,3 | Francheville, puis l'aqueduc romain du Gier : le Plat de l'Air, où la ligne fait presque demi-tour (122° en 600 m, vers le km 95), et Beaunant. L'IGN n'a pas de ligne pour cet aqueduc : il ne peut pas être un fil |
 | 96,3 | 103 | Lyon par la colline : Sainte-Foy, Saint-Irénée, les théâtres romains, Fourvière, la cathédrale Saint-Jean, la Saône, le quartier des Célestins, Bellecour |
 
 Le contrôle compte comme suivis les 77 % de la route, ville à part, où un même fil reste à moins de 400 m pendant 2 km au moins : la Loire 31 %, la
