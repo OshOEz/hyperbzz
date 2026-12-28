@@ -9,7 +9,7 @@ import { liveS, stateAt, type Reading } from './live.ts';
 
 const serverNow = Date.parse('2026-06-21T12:00:30Z');
 // As `advance` leaves it: the last whole minute, half a minute before the server answered.
-const flight: Flight = { phase: 'flying', s: 100_000, t: serverNow - 30_000, stage: 1, wokenAt: serverNow - 4 * HOUR, landing: null, destination: null, free: false, energy: 100 };
+const flight: Flight = { phase: 'flying', s: 100_000, t: serverNow - 30_000, stage: 1, wokenAt: serverNow - 4 * HOUR, destination: null, free: false, energy: 100 };
 const reading: Reading = { serverNow, receivedAt: serverNow, flight, speed: 36, landsAt: serverNow + 2 * HOUR };
 
 test('a phone clock two hours off does not move the bee', () => {
@@ -33,7 +33,7 @@ test('she stops at the end of the line, does not move at rest, and never flies b
 const landsAt = serverNow + 2 * HOUR, receivedAt = serverNow - 5 * HOUR; // the phone is five hours late
 const state: State = {
   now: serverNow, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: serverNow - 4 * HOUR, flight, speed: 36, weather: CALM,
-  sunrise: serverNow - 8 * HOUR, sunset: landsAt, waitsSince: serverNow - 8 * HOUR, lostKm: 0, outfit: [], halt: null, stops: [], coffee: false, forecast: { landsAt, landsS: 170_000, stagesLeft: 1 }, plateau: null, wind48: [],
+  sunrise: serverNow - 8 * HOUR, sunset: landsAt, outfit: [], halt: null, stops: [], coffee: false, forecast: { landsAt, landsS: 170_000 }, plateau: null, wind48: [],
 };
 test('between two answers the state only grows older, by the time the phone has measured', () => {
   assert.deepEqual(stateAt(state, receivedAt, receivedAt + HOUR, line), { ...state, now: serverNow + HOUR });
@@ -45,13 +45,13 @@ test('landed without the server: at rest where she went, the gauge down by the k
   const there = stateAt(flying, receivedAt, receivedAt + 9 * HOUR, line); // from 100 km, 90 points, to 170 km
   assert.deepEqual([there.flight.phase, there.flight.s, there.flight.t, there.flight.destination, there.flight.free, there.stops], ['resting', 170_000, landsAt, null, false, []]);
   assert.ok(Math.abs(there.flight.energy - 20) < 1e-6 && energyAt(there.flight, landsAt + HOUR) > 29.9);
-  assert.deepEqual([there.speed, there.flight.landing], [0, null]); // she was sent there
+  assert.equal(there.speed, 0);
 });
 test('a flight that costs nothing still costs nothing when she lands without the server', () => {
   const there = stateAt({ ...flying, flight: { ...flying.flight, free: true } }, receivedAt, receivedAt + 9 * HOUR, line);
   assert.deepEqual([there.flight.energy, there.flight.free], [90, false]);
 });
 test('at the end of the line she has arrived, at the hour that was forecast', () => {
-  const there = stateAt({ ...flying, flight: { ...flying.flight, s: line.length - 50_000, destination: line.length }, forecast: { landsAt, landsS: line.length, stagesLeft: 0 } }, receivedAt, receivedAt + 9 * HOUR, line);
+  const there = stateAt({ ...flying, flight: { ...flying.flight, s: line.length - 50_000, destination: line.length }, forecast: { landsAt, landsS: line.length } }, receivedAt, receivedAt + 9 * HOUR, line);
   assert.deepEqual([there.speed, there.flight.phase, there.flight.s, there.flight.t, there.flight.destination], [0, 'arrived', line.length, landsAt, null]);
 });

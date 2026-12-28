@@ -152,10 +152,6 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
       if (!sent) throw new Refused(400, 'bad-village');
       return { status: sent.left ? 200 : 409, body: sent.state }; // 409: too far, behind her, or she already flies elsewhere
     }],
-    ['POST /api/wake', async request => {
-      const state = await world.wake((await player(request)).hive);
-      return { status: state.flight.phase === 'flying' ? 200 : 409, body: state }; // 409: it is night, or she has arrived
-    }],
     ['POST /api/sister', async request => {
       const { hive } = await player(request);
       countSister(request);

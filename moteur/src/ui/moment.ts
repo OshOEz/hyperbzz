@@ -2,7 +2,6 @@
 import type { Rest } from '../bee/bee.ts';
 import type { State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
-import { HOUR } from '../../../commun/sun.ts';
 
 export type MomentAction = 'depart' | 'sheet' | 'glimmer' | 'vision' | 'out' | 'sister';
 
@@ -12,9 +11,6 @@ export function momentAction({ plateau, flight: { phase } }: State, { sheet = fa
   if (phase === 'flying') return glimmer ? 'glimmer' : 'vision';
   return sheet ? 'sheet' : 'depart';
 }
-
-/** One for each hour of waiting, five at most. */
-export const emptyCups = (since: number, now: number): number => Math.min(5, Math.max(0, Math.floor((now - since) / HOUR)));
 
 /** She sleeps from the sunset to the sunrise. */
 export const restBy = ({ now, sunrise, sunset }: Pick<State, 'now' | 'sunrise' | 'sunset'>): Rest => (now < sunrise || now > sunset ? 'sleep' : 'coffee');

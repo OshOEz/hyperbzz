@@ -15,7 +15,7 @@ import { placeWords } from './deck.ts';
 import { createMap, offerOf, type Ahead, type Offer } from './map.ts';
 
 const T = Date.parse('2026-06-21T12:00Z');
-const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_000, t: T, stage: 2, wokenAt: T, landing: null, destination: null, free: false, energy: 100, ...facts } });
+const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_000, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
 const landed = (stage: number, s: number) => ({ kind: 'landed', t: T, stage, name: null, sample: { t: T, s } }) as LogLine;
 
 /** A second later, when the map looks at her again. */

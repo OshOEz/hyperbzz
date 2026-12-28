@@ -1040,7 +1040,7 @@ if (options.page === 'rangee') {
 } else if (options.page === 'demo' && options.vue) {
   const page = await open('telephone');
   await page.evaluate(() => { globalThis.paused = false; });
-  await page.waitForFunction(() => globalThis.paused = document.querySelector('#demo time').dateTime >= '21:14', null, { polling: 20, timeout: 400_000 }).catch(() => report('she never came over the landscape'));
+  await page.waitForFunction(() => globalThis.paused = document.querySelector('#demo time').dateTime >= '10:15', null, { polling: 20, timeout: 400_000 }).catch(() => report('she never came over the landscape'));
   await ready(page);
   await page.evaluate(() => { globalThis.asleep = true; });
   for (const view of options.vue) {
@@ -1174,14 +1174,14 @@ if (options.page === 'rangee') {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 0) report(`${screen}: the page is ${wide} px too wide`);
     };
-    await picture('vent-vol', '21:14', 'elle vole');
-    await picture('vent-pose', '21:23', 'soleil est couché');
-    await picture('vent-crepuscule', '22:00', 'soleil est couché');
+    await picture('vent-vol', '10:20', 'elle vole');
+    await picture('vent-pose', '10:30', 'arrivée');
+    await picture('vent-crepuscule', '21:45', 'arrivée');
     await page.evaluate(() => document.querySelector('#demo button').click()); // Playwright's own click waits for a frame
     await page.evaluate(() => document.querySelector('#vision').click()); // the map, then the landscape
-    await picture('calme-carte', '09:00');
-    await picture('calme-vol', '14:52', 'elle vole');
-    await picture('calme-arrivee', '15:00', 'arrivée');
+    await picture('calme-carte', '07:30');
+    await picture('calme-vol', '09:35', 'elle vole');
+    await picture('calme-arrivee', '09:43', 'arrivée');
     await picture('calme-soir', '20:30', 'arrivée');
     await page.context().close();
   }

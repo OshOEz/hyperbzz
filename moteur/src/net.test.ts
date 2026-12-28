@@ -7,8 +7,8 @@ import { createNet, nextRead, type Answer } from './net.ts';
 
 const NOW = Date.parse('2026-06-21T12:00Z'), PHONE = NOW - 7 * HOUR;
 const resting: State = {
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, waitsSince: NOW, lostKm: 0, outfit: [], halt: null, stops: [], coffee: false, plateau: null, wind48: [],
-  flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000, stagesLeft: 1 },
+  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, outfit: [], halt: null, stops: [], coffee: false, plateau: null, wind48: [],
+  flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000 },
 };
 const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
 

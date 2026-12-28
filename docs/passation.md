@@ -160,20 +160,19 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
 le même code pour le serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
 journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
-part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
+part seule, un 21 juin au lever du soleil, de Cavaillon, au kilomètre 224, la jauge pleine (choix de l'agent) :
 
-- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
-  d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
-- « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
+- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle arrive à Valensole vers 10 h 30.
+- « Sans vent » : elle arrive trois quarts d'heure plus tôt, vers 9 h 43. Dans les deux cas, la page montre ensuite le soleil passer jusqu'à la nuit.
 - Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls avaient un
   décor au lot 5, le mode vision montre la ligne vue du dessus.
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
-  ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
-  29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
+  ×4 000 une fois arrivée. OshOEz trouvait la carte trop longue : le vol en 3D dure 33 secondes avec le vent et
+  29 sans vent, sur des journées de 47 et 43 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
 - À ×30, elle traverse un carreau en 5 secondes. À 2 ou 3 images par seconde, comme en rendu logiciel, les carreaux n'arrivent pas à temps et
   l'on voit surtout le relief lointain. `node outils/capture.mjs --page demo` arrête donc la journée avant chaque image du décor, jusqu'à ce que
   tous les carreaux soient là : il vérifie ce que la démonstration montre, pas qu'une machine lente la suit.
-- Posée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
+- Arrivée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
 
 ### Les deux vues et le tableau de vol
 
@@ -383,9 +382,10 @@ les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'
 `carreaux.json`, apparaît d'elle-même sur la carte de couverture. **La carte des abeilles, elle, ne connaît que Lyon → Valensole**, comme le serveur : quand des abeilles voleront
 sur une autre ligne, il faudra y revenir (`moteur/src/pages/ground.ts` lit ses fichiers, `bees.ts` place chaque abeille par son `s`).
 
-**Pour le lot des villages** : la carte et les compteurs vont par `phase` (en vol, posée, arrivée), les mots par `status`. Un état sans mot
-`admin.one.…` se dit par sa phase. L'énergie affichée est celle de la base : une fois la jauge qui remonte au repos en place, passer par
-`energyAt` dans `serveur/admin.ts`.
+**Les états sont ceux du vol**, `Flight['phase']` : en vol, posée, arrivée. Compteurs, carte, liste et fiche vont par eux, avec un mot
+`admin.one.…` pour chacun. Une abeille posée dit depuis quand elle se repose, et à quelle auberge, ou « auberge de fortune » hors d'un
+village ; en vol, vers quel village (`halt`). Son énergie au repos est celle du moment, calculée par `energyAt` : la base garde celle de
+l'atterrissage. En vol, elle a une minute de retard au plus, comme sa position.
 
 **Écarts à la conception, faute de donnée :**
 
@@ -399,7 +399,7 @@ Choix de l'agent, à corriger au besoin :
 
 - une page à part, et non `?page=…` : seule une adresse à elle peut répondre 404 quand le panneau est éteint ;
 - **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
-  et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
+  et le dit. Une ruchée née un soir et partie le lendemain passe donc d'« hier » à « aujourd'hui » ;
 - une seule abeille par ruchée, la dernière née, désignée par le rang de sa ruchée dans la base, le même que dans le journal ;
 - la météo passe en alerte quand une abeille vole et qu'elle n'a pas été lue depuis plus de quatre heures : le serveur la relit toutes les
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
@@ -427,7 +427,7 @@ Choix de l'agent, à corriger au besoin :
 | Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
 | Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
 | Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
-| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
+| Garder la date de naissance | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
 | Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |

@@ -9,8 +9,8 @@ import { freshDatabase } from './database.fake.ts';
 import { VERSIONS, openStore } from './store.ts';
 
 const T = Date.parse('2026-06-21T07:52:03.456Z');
-const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, destination: null, free: false, energy: 100 };
-const flying: Flight = { phase: 'flying', s: 417.123456789, t: T + 60_000, stage: 1, wokenAt: T, landing: null, destination: 61_000.5, free: true, energy: 73.5 };
+const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 };
+const flying: Flight = { phase: 'flying', s: 417.123456789, t: T + 60_000, stage: 1, wokenAt: T, destination: 61_000.5, free: true, energy: 73.5 };
 const sample: Sample = { t: T, s: 0.1 + 0.2, speed: 25.000000001, weather: { ...CALM, windSpeed: 1 / 3 } };
 const wake = { kind: 'wake', t: T, s: 0 } as const;
 const fresh = async () => openStore(await freshDatabase());
