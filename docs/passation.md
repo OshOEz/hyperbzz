@@ -495,8 +495,8 @@ pour ce que le vol coûtera. Une ruche en paille précède chaque nom de village
 ([conception](superpowers/specs/2026-12-28-jauge-nectar-design.md)). Dans le code, l'API et la base, la jauge s'appelle toujours `energy`. Dans
 `traductions/`, `¤` tient la place du signe et `⌂` celle de la ruche : un texte qui en porte s'écrit par `writeText`, jamais par `textContent`.
 
-**Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. Leurs noms et leurs
-places sont un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
+**Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. **Leurs seize noms sont validés par OshOEz**
+(« ok », le 2026-12-28) ; leurs places restent un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
 `node --test commun/villages.test.ts`. Une abeille posée à l'ancienne place y reste, à une auberge de fortune ; une abeille en vol va
 jusqu'à la place prévue à son départ.
 
@@ -662,7 +662,7 @@ Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighb
   la passerelle entre par un coin de la tour, ce poteau s'arrête sous ses pieds ; les clairières gardent trois maisons et n'ont pas de ruche en paille à la place de l'emblème (`homes` et `hive`, `kinds/clearing.ts`), pour que Lyon reste ce qu'OshOEz a vu.
 - **Aucun arbre sur son chemin** : à Mérindol et à Mirabeau, un arbre se dressait entre l'engin et l'auberge. **Choix de l'agent** : un arbre à moins de 2,5 m de son chemin au sol n'est pas dessiné, partout sauf dans les cimes. La liste, deux arbres en tout, est `moteur/src/scene/cleared.ts`, écrite par `node outils/auberges.mjs` ;
   `scene/trees.test.ts` vérifie, dans tous les actes des seize, qu'elle ne traverse aucun arbre et qu'aucun ne la cache.
-- **Les planchers posés sur des toits** suivent la vraie pente : la règle ne connaît qu'une hauteur moyenne, et des tuiles sortaient du plancher à Montélimar et à Manosque. `outils/villages.mjs` les remonte jusqu'à 0,2 m au-dessus du toit que le jeu dessine ; leurs places ne changent pas.
+- **Les planchers posés sur des toits** suivent la vraie pente : la règle ne connaît qu'une hauteur moyenne, et des tuiles sortaient du plancher à Montélimar et à Manosque. `outils/villages.mjs` les remonte jusqu'à 0,2 m au-dessus du toit que le jeu dessine ; ils ne bougent pas de côté.
 - **La plaque « Défense de voler »** est aussi sur la tour de Loriol ; seule une clairière a un gag.
 - **Le budget sous les seize**, avec leurs vraies boîtes : triangles et appels, au pire de trois écrans et de quatre heures, avec la tenue la plus lourde. Limite : 450 000 et 150. **Rien ne casse : le pire est à 350 190 triangles (Vienne) et 125 appels (Entraigues), pendant un acte.** À refaire : `TELL=1 node --test moteur/src/acts/budget.test.ts` (2 min) ;
   avec `READY=all`, chaque village compte au plafond de boîtes de sa sorte.
@@ -673,18 +673,18 @@ Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighb
 | Vienne | 321 029 et 104 | 328 622 et 109 | 350 190 et 113 |
 | Roussillon | 240 225 et 97 | 274 703 et 99 | 254 008 et 98 |
 | Sarras | 171 669 et 79 | 220 793 et 103 | 186 949 et 88 |
-| Tain-l'Hermitage | 194 893 et 92 | 241 177 et 104 | 225 356 et 101 |
+| Tain-l'Hermitage | 195 085 et 92 | 241 369 et 104 | 225 548 et 101 |
 | Valence | 250 192 et 113 | 276 554 et 115 | 254 282 et 114 |
 | Loriol-sur-Drôme | 209 207 et 98 | 236 900 et 102 | 230 780 et 98 |
-| Montélimar | 238 546 et 105 | 281 024 et 107 | 277 521 et 105 |
+| Montélimar | 238 882 et 105 | 281 360 et 107 | 278 281 et 105 |
 | Saint-Paul-Trois-Châteaux | 186 563 et 86 | 218 831 et 102 | 220 761 et 101 |
-| Orange | 273 386 et 103 | 300 304 et 116 | 273 162 et 104 |
+| Orange | 273 482 et 103 | 300 400 et 116 | 273 258 et 104 |
 | Entraigues-sur-la-Sorgue | 265 591 et 122 | 265 591 et 124 | 280 885 et 125 |
 | Cavaillon | 228 465 et 98 | 271 924 et 110 | 253 863 et 102 |
 | Mérindol | 203 833 et 88 | 258 667 et 113 | 212 103 et 87 |
 | Villelaure | 161 299 et 94 | 216 834 et 102 | 174 137 et 95 |
 | Mirabeau | 213 002 et 71 | 257 652 et 99 | 233 271 et 84 |
-| Manosque | 236 980 et 78 | 291 306 et 109 | 249 422 et 88 |
+| Manosque | 237 268 et 78 | 291 594 et 109 | 249 710 et 88 |
 
 **À reprendre plus tard** (OshOEz) : le dessin des villages, par un agent spécialisé ; les gags des sept autres sortes, dont la descente de 8 s de Mirabeau ; les seize emblèmes (la ruche en paille en tient lieu) ; davantage d'habitantes ; les villages éclairés la nuit ; le vol de nuit.
 
@@ -1375,7 +1375,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 
-1. OshOEz relit la liste des villages, noms et places (`referentiel/lignes/lyon-valensole/villages.json`) ;
+1. OshOEz regarde les seize villages, de jour, sur `?page=animations` ou en jouant (leurs noms sont validés depuis le 2026-12-28) ;
 2. il joue quelques haltes sur son téléphone, puis règle le dosage (`commun/dosage.ts`) ;
 3. avant la production, [exploitation](exploitation.md), « La mise à jour des villages abeilles » ;
 4. ensuite, le lot 2 : le vol libre près des villages, les coffres et la nourriture. Le lot 3 attend son essai du combat, le lot 4 son choix des hauts lieux.
