@@ -9,6 +9,7 @@ import { createPlayer } from '../acts/play.ts';
 import { JULY, type Director } from '../bench.ts';
 import type { Moment, View } from '../scene/scene.ts';
 import { BEFORE, haltOf } from '../scene/station.ts';
+import { HIVE, writeText } from '../ui/nectar.ts';
 
 const SHOWN = ['lyon', 'loriol', 'sarras', 'montelimar', 'valence', 'merindol', 'vienne', 'mirabeau']; // one of each kind; the others by the address (choix de l'agent)
 const HOURS = { day: Date.UTC(2026, 5, 21, 8), night: Date.UTC(2026, 5, 21, 22) };
@@ -38,7 +39,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], sites:
   };
   const button = (row: HTMLElement, text: string, choose: () => void) => {
     const made = row.appendChild(document.createElement('button'));
-    made.type = 'button'; made.textContent = text;
+    made.type = 'button'; writeText(made, text);
     made.onclick = () => { choose(); replay(made); };
     return made;
   };
@@ -48,7 +49,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], sites:
     for (const [text, value] of choices) { const made = button(group, text, () => choose(value)); marks.push(() => made.setAttribute('aria-pressed', String(now() === value))); }
   };
   const named = <T extends string>(keys: T[]) => keys.map((key): [string, T] => [t(texts, `acts.${key}`), key]);
-  row('village', SHOWN.flatMap(shown => villages.find(({ id }) => id === shown) ?? []).map((village): [string, Village] => [village.name, village]), () => chosen.village, village => { chosen.village = village; });
+  row('village', SHOWN.flatMap(shown => villages.find(({ id }) => id === shown) ?? []).map((village): [string, Village] => [HIVE + village.name, village]), () => chosen.village, village => { chosen.village = village; });
   row('hour', named(Object.values(ADDRESS.hour)), () => chosen.hour, hour => { chosen.hour = hour; });
   row('version', named(Object.values(ADDRESS.version)), () => chosen.version, version => { chosen.version = version; });
   const plays = page.appendChild(document.createElement('div'));
