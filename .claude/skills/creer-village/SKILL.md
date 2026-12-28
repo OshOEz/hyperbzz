@@ -37,8 +37,9 @@ village : il a pu changer.
 
 - Un numéro vaut accord pour construire ce village, crédits Meshy compris : 30 par pièce, et les pièces coupées à refaire. Vérifie le solde avant chaque village.
 - Un numéro ne vaut accord ni pour pousser, ni pour ouvrir une PR, ni pour rouvrir une décision écrite.
-- Une question ne t'arrête pas : finis les étapes qui n'en dépendent pas, écris la question dans `waits`, puis passe au numéro suivant.
-- Plusieurs villes possibles, ou route pas encore construite : c'est une question pour OshOEz. Fais les étapes 1 et 3, ne choisis pas la ville et ne construis pas la route.
+- Une question ne t'arrête pas. Un choix qu'on peut défaire (lieu parmi les villes de la liste, détail d'une halte) : prends l'option que tu recommanderais, écris-la « choix de l'agent » dans la fiche et dans
+  `note`, continue. Un choix qu'on ne peut pas défaire, ou qui rouvre une décision écrite : finis les étapes qui n'en dépendent pas, écris la question dans `waits`, passe au numéro suivant.
+- Route pas encore construite : fais les étapes 1 et 3, puis `waits: "Construire la route"`. Ne la construis pas.
 - Solde trop bas pour toutes les pièces du village : fais l'étape 1, puis `waits: "Recharger les crédits Meshy"`.
 - À l'étape 9 sans OshOEz : prépare la comparaison, laisse `done` à 8 avec `waits: "Regarder la photo et le jeu côte à côte"`, et passe au suivant.
 - Tu t'arrêtes quand tous les villages numérotés sont finis ou bloqués. Ton dernier message dit alors, par village : fini, ou bloqué par quelle question.
