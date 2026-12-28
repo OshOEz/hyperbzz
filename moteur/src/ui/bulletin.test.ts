@@ -19,8 +19,8 @@ test('the hours that push and those that brake, in runs', () => {
 const now = Date.parse('2026-06-21T09:00Z');
 const stop = (name: string, facts: Partial<Stop> = {}) => ({ name, inReach: true, readyAt: null, ...facts }) as Stop;
 const state = {
-  now, halt: { id: 'orange', s: 186_000, name: 'Arc-en-Cire', place: 'Orange' }, coffee: false, stops: [stop('Entre-deux-Nectars'), stop('Pollen-les-Melons'), stop('Rive-Bourdonnante'), stop('Château-Propolis', { inReach: false, readyAt: now + 2 * HOUR })],
-  flight: { phase: 'resting', s: 186_000, t: now - 2 * HOUR, stage: 2, energy: 44 },
+  now, halt: { id: 'orange', s: 185_900, name: 'Arc-en-Cire', place: 'Orange' }, coffee: false, stops: [stop('Entre-deux-Nectars'), stop('Pollen-les-Melons'), stop('Rive-Bourdonnante'), stop('Château-Propolis', { inReach: false, readyAt: now + 2 * HOUR })],
+  flight: { phase: 'resting', s: 185_900, t: now - 2 * HOUR, stage: 2, energy: 44 },
 } as State;
 test('what the inn says: where she is, her gauge as it climbs, how far it goes', () => {
   assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : Arc-en-Cire.', gauge: 'Énergie 64. Pleine dans 3\u00a0h\u00a036.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à Rive-Bourdonnante.' });

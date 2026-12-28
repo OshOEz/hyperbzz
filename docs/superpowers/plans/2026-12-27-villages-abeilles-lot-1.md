@@ -62,7 +62,7 @@ OshOEz valide cette liste. Écart le plus grand : 25,0 km ; le plus petit : 15,0
 | 114,1 | Gué-des-Butineuses | Loriol-sur-Drôme | La traversée de la Drôme |
 | 137,9 | Nougat-la-Ruche | Montélimar | Le château et sa tour, le Roubion |
 | 162,2 | Trois-Alvéoles | Saint-Paul-Trois-Châteaux | Un château, 1 km après la ville |
-| 186,0 | Arc-en-Cire | Orange | Le théâtre antique, 800 m après l'arc de triomphe |
+| 185,9 | Arc-en-Cire | Orange | 700 m après l'arc de triomphe, juste avant le théâtre |
 | 203,6 | Entre-deux-Nectars | Entraigues-sur-la-Sorgue | La tour, entre les bras de la Sorgue |
 | 224,0 | Pollen-les-Melons | Cavaillon | Des chapelles, un relief |
 | 242,0 | Rive-Bourdonnante | Mérindol | La Durance |

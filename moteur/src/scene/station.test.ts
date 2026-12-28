@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 import { Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import { poseAt, yawOf } from '../camera.ts';
+import { airUnder } from './room.fake.ts';
 import { BEFORE, DOOR, createStation, handsAt, placeAt } from './station.ts';
 
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a}, not ${b}`);
@@ -17,6 +19,9 @@ test('a place is counted from the line: ahead along it, right and up from there'
     near(axis.z - inn.z, 3.2, `metres lower at ${s}`);
     assert.deepEqual([inn.heading, inn.pitch], [axis.heading, axis.pitch]);
   }
+});
+test('no station is in a building: at least 5.5 m of air under the line, wherever the platform and the inn go', () => {
+  assert.deepEqual(villages.slice(0, -1).map(({ id, s }) => ({ id, air: airUnder(s) })).filter(({ air }) => air < 5.5), []);
 });
 
 /** A page whose canvases note the words they are given. The letters of its fonts come when `arrive` is called. */

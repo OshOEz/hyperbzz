@@ -43,7 +43,7 @@ function played(s: number, act: 'exit' | 'join', version: Version): Seen[] {
 
 test('lean, both acts keep to the budget, at every station, on every screen, by day and by night, in every version', () => {
   const over: string[] = [], most = VIEWS.map(([width, height]) => ({ view: `${width} × ${height}`, triangles: 0, calls: 0 }));
-  for (const s of villages.slice(0, -1).map(({ id, s }) => (id === 'orange' ? 185_900 : s))) for (const act of ['exit', 'join'] as const) for (const version of Object.keys(EXIT) as Version[]) for (const { at, pose, look } of played(s, act, version)) for (const t of [DAY, NIGHT]) {
+  for (const { s } of villages.slice(0, -1)) for (const act of ['exit', 'join'] as const) for (const version of Object.keys(EXIT) as Version[]) for (const { at, pose, look } of played(s, act, version)) for (const t of [DAY, NIGHT]) {
     const sun = (lights[`${s} ${t}`] ??= lightAt(s, t)), held = wantedTiles(pose.x, pose.y, available, LEAN);
     VIEWS.forEach((view, i) => {
       const cost = pictureCost(pose, view, { ...look, sun }, held), triangles = cost.triangles + OWN.triangles, calls = cost.calls + OWN.calls;

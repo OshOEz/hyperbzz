@@ -528,6 +528,11 @@ Le pire de chaque gare, triangles et appels, objets de la gare compris :
 Orange (499 983) et Cavaillon (457 475) ; sur ordinateur, onze gares sur seize, au pire Orange (663 559) et 191 appels à Roussillon. Leur donner aussi `LEAN` les ferait tenir, mais simplifierait
 le décor que le joueur a le temps de regarder : à décider avec OshOEz.
 
+**Orange est au kilomètre 185,9** (choix de l'agent) : à 186,0, la ligne traverse le Théâtre antique, 11,7 m sous le haut de son mur. Il y a maintenant 25,6 m de vide sous la gare, et
+`station.test.ts` refuse toute gare de village à moins de 5,5 m d'un toit ou d'un arbre. Une abeille déjà posée à 186 000 y reste, à une auberge de fortune. Aucune en production tant que le lot 1 des
+villages n'y est pas : les deux partent ensemble. **Ce que cela casse** : le parcours `auberge` de `outils/capture.mjs` (lignes 565, 576 et 583, `rests(…, 186_000, …)`) pose encore l'abeille à 186 000,
+qui n'est plus un village : il montre une auberge de fortune sans nom, et échoue s'il attend « Arc-en-Cire ». La tâche 13 du plan le répare.
+
 ### La météo et la saison dans le décor
 
 Depuis le lot 11, le ciel, les arbres et le sol suivent la vraie météo et la vraie date : pluie, neige qui tombe, neige au sol, ciel

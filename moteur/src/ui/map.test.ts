@@ -71,7 +71,7 @@ test('an instant drawn again knows no night after it, and yellow is for tonight 
   assert.deepEqual(await nights(30_000, null), []);
   assert.deepEqual(await nights(61_000, null), ['slept']); // as she lands there
   assert.deepEqual(await nights(100_000, null), ['slept']);
-  assert.deepEqual(await nights(131_000, { halt: 'Arc-en-Cire', landsS: 186_000 }), ['slept', 'slept', 'tonight']);
+  assert.deepEqual(await nights(131_000, { halt: 'Arc-en-Cire', landsS: 185_900 }), ['slept', 'slept', 'tonight']);
 });
 test('closed, the focus is back on the small map; the next time it follows her again', () => {
   const { page, button, dialog, turn, close, show, map } = shown();
