@@ -446,7 +446,6 @@
   "admin.tiles": "Carreaux de 1 km",
   "admin.far": "Carrés lointains",
   "admin.weight": "Poids publié",
-  "admin.weightOf": "{weight} sur {limit}",
   "admin.fromTo": "{from} – {to}",
   "admin.lineTiles": "{km} km, {tiles} carreaux",
   "admin.tilesShort": "Les carreaux",
