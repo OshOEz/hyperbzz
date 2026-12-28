@@ -180,8 +180,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
 @media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
   body[data-view]::before { content: ""; flex: none; height: var(--radio); }
-  body[data-view=tunnel]:not([data-replay], [data-game=none], [data-game=birth])::before { position: relative; z-index: 1; background: var(--paper); }
-  body[data-view=tunnel]:not([data-replay], [data-game=none], [data-game=birth]) .station { color: var(--ink-soft); text-shadow: none; }
+  body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth])::before { position: relative; z-index: 1; background: var(--paper); }
+  body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth]) .station { color: var(--ink-soft); text-shadow: none; }
   body[data-view] .radio { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) calc(var(--right) + 3.25rem) calc(-0.5rem - env(safe-area-inset-top)) 0; }
 }
 @media (max-width: 43.99rem) and (max-height: 30rem) { /* on its side, the middle is free */
@@ -190,6 +190,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 }
 @media (min-width: 44rem) and (max-height: 30rem) { [data-view=vision]:not([data-free]) .radio { top: calc(0.5rem + env(safe-area-inset-top)); } } /* clear of the button of the moment */
 @media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
+@media (max-width: 43.99rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 0; } } /* at the inn, a small phone keeps this room for her face and her cup: the line goes between « Above » and the compass (choix de l'agent) */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
   [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
@@ -325,8 +326,8 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 #acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
 #acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
 
-/* An act: the picture alone, and a button at the bottom. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
-body[data-act] > :not(canvas, #engine, #act, #veil) { display: none !important; }
+/* An act: the picture alone, and a button at the bottom, and the player of the radio while it is on, which is never hidden. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
+body[data-act] > :not(canvas, #engine, #act, #veil, .radio:has(#player)) { display: none !important; }
 #veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
 #veil.dark { background: var(--ink); } /* a pale one would be a flash */
 #act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }

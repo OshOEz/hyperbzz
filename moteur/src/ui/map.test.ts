@@ -138,10 +138,10 @@ test('a halt that is picked says what it takes and what will be left, the coffee
   const { map, choose, halts, seen, dialog } = choosing({ ...offer, coffee: true }), meter = () => dialog.all('div').find(({ className }) => className === 'meter')!;
   map.open(); choose();
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
-  halts()[1].click(); // Cavaillon, 38 km
-  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['38 de nectar pour y aller, il en restera 36 avec le café', '74']);
+  halts()[1].click(); // Cavaillon, 38.1 km
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['39 de nectar pour y aller, il en restera 35 avec le café', '74']);
   const hatched = () => meter().all('svg')[0].innerHTML.split('url(#').length - 1;
-  assert.equal(hatched(), 5); // from 74 down to 36
+  assert.equal(hatched(), 5); // from 74 down to 35
   halts()[3].click();
   assert.equal(hatched(), 0);
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);

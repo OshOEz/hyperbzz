@@ -529,7 +529,8 @@ Limites connues :
   jour des villages abeilles ») ;
 - une étape finie avant les villages, en pleine nature, se lit au carnet « Elle arrive à l'auberge : Cavaillon », avec sa commune : la phrase suppose une
   auberge. Elle ne touche que les voyages en cours à la mise à jour, et s'éteint avec eux ;
-- **au café, son visage et sa tasse tiennent entre le bandeau et le bulletin** à 360, 390 et 430 px de large (`UNDER_PAPER`, `moteur/src/scene/scene.ts`, et son essai). Avec le bulletin le plus long, un écran de 640 px de haut
+- **au café, son visage et sa tasse tiennent entre le bandeau et le bulletin** à 360, 390 et 430 px de large (`UNDER_PAPER`, `moteur/src/scene/scene.ts`, et son essai). Sur un écran de 752 px de haut ou moins, la ligne de l'autoradio passe
+  pour cela entre « Au-dessus de » et la rose, au lieu de pousser le bandeau (choix de l'agent). Avec le bulletin le plus long, un écran de 640 px de haut
   n'a plus un pixel de reste : le haut de sa tête passe sous le bandeau. Sur 320 × 568, le bulletin cache presque toute la terrasse, et l'abeille ;
 - sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
 - « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
@@ -610,6 +611,7 @@ geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le 
 - **Le voir en vrai sans attendre une heure** : `npm run build`, puis
   `HYPERBZZ_PEPPER=un-secret-local-de-trente-deux-signes HYPERBZZ_SPEED=60 HYPERBZZ_SCENARIO=vent-de-dos node serveur/main.ts`, et `http://127.0.0.1:8787/` dans Chrome : une heure de vol passe en une minute. À cette
   vitesse le retour finit par le voile : la vraie abeille est déjà à plus de 300 m. Sans `HYPERBZZ_SPEED` et `HYPERBZZ_SCENARIO`, on voit l'aspiration entière.
+- **L'autoradio** : pendant un acte, « Radio off » s'efface comme le reste ; si une station joue, son lecteur reste à l'écran, puisque YouTube interdit de le cacher (choix de l'agent).
 - **Les images** : `npm run build && node outils/capture.mjs --parcours animations`. Les autres parcours passent les actes par Échap.
 
 Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
