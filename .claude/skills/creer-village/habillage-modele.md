@@ -10,9 +10,14 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | absent / partiel / présent | fort / moyen / faible | réutiliser / code / plus tard / écarté | forme, taille, nombre, fonction ou fichier réutilisé | oui / non | à faire / fait / attend OshOEz |
+| 1 | | | | absent / partiel / présent | fort / moyen / faible | réutiliser / code / plus tard / écarté | forme, taille, nombre, fonction ou fichier réutilisé | oui / non | à faire / fait / simple fait, Meshy plus tard / attend OshOEz |
 
 Toutes les colonnes sont remplies, pour chaque ligne. « Effet » : ce que l'œil perd si l'élément n'y est pas.
+
+## Les places
+
+Un bloc JSON : pour chaque numéro qui en a besoin, ses points `[droite, devant]` en mètres dans les axes du village, avec une hauteur ou une taille au besoin.
+Tous sont à moins de 45 m du centre, hors des vraies cultures en rangs, des arbres et des bâtiments.
 
 ## Ce qui jure, sans être un manque
 

@@ -54,11 +54,13 @@ Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, ma
 - Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Un nouveau village n'ajoute que des données.
 - Reprends les rapports de la photo : qui est devant, qui dépasse, où passe le chemin, où est le vide.
 - La lumière teinte la pierre ; elle ne la remplace pas par un aplat.
+- Un bâtiment accepte huit lampes. Les ampoules, vitres, guirlandes et nappes au sol passent par le genre d'habillage `glow`.
+- Règle le cadrage de comparaison avant de comparer : l'horizon et le haut du plus grand bâtiment tombent à la même hauteur que sur la photo, à 3 % près.
 
 ### 6. Comparer
 
 Produis les vues avec la commande de capture du village, dont celle **au cadrage de la photo**. Donne à l'agent neuf : `comparateur.md`, les deux photos, les vues, la fiche. Ne lui
-dis pas ce que tu penses avoir réussi.
+dis pas ce que tu penses avoir réussi. S'il demande de déplacer ou tourner un bâtiment, fais-le avant l'habillage tant que le cercle et la cour ouverte tiennent ; au-delà, OshOEz tranche.
 
 ### 7. Habiller : le sort de chaque ligne
 
@@ -87,5 +89,6 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 |---|---|
 | « Murets, bancs et pots : hors du sujet », écrit dans la conception | Une ligne dans la fiche, avec un sort |
 | Quatre bâtiments posés en cercle autour d'un vide | La composition de la photo, puis l'habillage |
+| Un arc de places « à l'œil » | Les places viennent de la fiche, et les tests les vérifient contre le vrai terrain |
 | Juger sur une vue flatteuse | La vue au cadrage de la photo |
 | La cuisson floue la pierre | `cuisson.mjs` reçoit la normal map d'origine : `batiment.mjs` le fait |
