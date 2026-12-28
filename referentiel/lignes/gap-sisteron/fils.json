@@ -1,0 +1,26 @@
+{"threads": [
+{"name": "la Luye", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000793057"},
+{"name": "la Durance", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000789104"},
+{"name": "le torrent du Grand Vallon", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000793099"},
+{"name": "le torrent Sasse", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000793104"}
+],
+"landmarks": [
+{"name": "Cathédrale Saint-Arnoux de Gap", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000075595485"},
+{"name": "Parc Galleron, à Gap", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002205713392"},
+{"name": "Château de Tallard", "layer": "zone_d_habitation", "key": "PAIHABIT0000002200127589"},
+{"name": "Lac de Curbans", "layer": "plan_d_eau", "key": "PLANDEAU0000002000777255"},
+{"name": "Pont de Curbans", "layer": "construction_lineaire", "key": "CONSLINE0000000075655796"},
+{"name": "Église du Monêtier-Allemont", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200122663"},
+{"name": "Église de Claret", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200122668"},
+{"name": "Église de Melve", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200122669"},
+{"name": "Barrage de Saignon", "layer": "construction_lineaire", "key": "CONSLINE0000000037442567"},
+{"name": "Église de La Motte-du-Caire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200122667"},
+{"name": "Église de Châteaufort", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002203169824"},
+{"name": "Église de Valernes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200122923"},
+{"name": "Ancien moulin de Fombeton", "layer": "zone_d_habitation", "key": "PAIHABIT0000000037455750"},
+{"name": "Château de Saint-Didier", "layer": "zone_d_habitation", "key": "PAIHABIT0000000037455977"},
+{"name": "Château d'Hauterive", "layer": "zone_d_habitation", "key": "PAIHABIT0000000037456524"},
+{"name": "Pont de la Baume", "layer": "construction_lineaire", "key": "CONSLINE0000000037442977"},
+{"name": "Citadelle de Sisteron", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000337480508"}
+],
+"towns": []}

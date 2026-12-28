@@ -58,19 +58,19 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
-    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. `low`: radians above her, no lower than that here. */
-    drag(dx: number, dy: number, low = LOWEST): void {
+    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. `low`: radians above her, no lower than that here. `turns`: radians, how far the view may go around her to both sides; all around without it. */
+    drag(dx: number, dy: number, low = LOWEST, turns?: [left: number, right: number]): void {
       const at: Aim = (camera.userData.aim ??= { ...STRAIGHT }), turn = at.turn + dx * SLIDE.turn, tilt = at.tilt + dy * SLIDE.tilt;
-      at.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
+      at.turn = turns ? Math.min(turns[1], Math.max(turns[0], turn)) : Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
       at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(low - ALONG.tilt, tilt));
       held = { ...at };
     },
     /** Metres from her, undefined as long as he has not zoomed. Apart from the aim: a view that is only nearer still turns by itself towards what waits by the road. */
     get back(): number | undefined { return back && Math.max(nearest(camera), back); },
     get moved(): boolean { return !!(held || back); },
-    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. */
-    zoom(by: number, floor = 0): void {
-      const now: number = camera.userData.back ?? BACK, next = Math.min(FARTHEST, Math.max(nearest(camera), floor, now * by));
+    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. `most`: no further. */
+    zoom(by: number, floor = 0, most = FARTHEST): void {
+      const now: number = camera.userData.back ?? BACK, next = Math.min(most, Math.max(nearest(camera), floor, now * by));
       if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
     },
     centre,
