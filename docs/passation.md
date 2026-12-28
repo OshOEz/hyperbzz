@@ -495,8 +495,8 @@ pour ce que le vol coûtera. Une ruche en paille précède chaque nom de village
 ([conception](superpowers/specs/2026-12-28-jauge-nectar-design.md)). Dans le code, l'API et la base, la jauge s'appelle toujours `energy`. Dans
 `traductions/`, `¤` tient la place du signe et `⌂` celle de la ruche : un texte qui en porte s'écrit par `writeText`, jamais par `textContent`.
 
-**Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. Leurs noms et leurs
-places sont un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
+**Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. **Leurs seize noms sont validés par OshOEz**
+(« ok », le 2026-12-28) ; leurs places restent un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
 `node --test commun/villages.test.ts`. Une abeille posée à l'ancienne place y reste, à une auberge de fortune ; une abeille en vol va
 jusqu'à la place prévue à son départ.
 
@@ -539,7 +539,7 @@ Limites connues :
 - sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
 - « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
   un lecteur d'écran ;
-- depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans : elle n'a plus de pilotis ;
+- depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans : elle n'a plus de pilotis. À Lyon et à Villelaure, elle est à terre (« Le village sous la gare ») ;
 - à 667 × 375 (petit téléphone couché), le vent du bulletin passe sur les phrases : c'était déjà le cas avant la jauge ;
 - le signe et la ruche n'ont été vus ni sur un vrai téléphone, ni sous Safari ou Firefox, ni par un vrai lecteur d'écran. Le nectar ne sert qu'à voler : si on
   veut un jour le dépenser autrement, c'est à décider avec OshOEz ;
@@ -620,6 +620,84 @@ geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le 
 
 Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
 
+### Le village sous la gare, lot V1
+
+**Construit sur `feat/village`, pas poussé** ([conception](superpowers/specs/2026-12-28-village-design.md), [plan](superpowers/plans/2026-12-28-village-v1-v2.md)). Sous Lyon et sous Villelaure, l'auberge est
+posée à terre, au pied d'une tour : une cabine y descend pendant qu'un pot de miel remonte. Autour, trois maisons-ruches et une habitante qui balaie. Le lot V3 a fait les quatorze autres gares ; une auberge de fortune est comme avant.
+
+- **Personne n'arrive à Lyon** : dans le jeu, on y voit le départ, et la descente à Villelaure. Tout se voit sur la page d'essai, `?page=animations`.
+- **Le gag de la clairière**, « Première fois » (`&version=premiere`) : « Défense de voler », la cabine part sans elle, elle plonge et la rattrape. Il joue à la première rencontre de la sorte, mais jamais à la toute première
+  arrivée, qui garde « TIREZ ». `hyperbzz.acts` note les sortes rencontrées (`kinds`) ; une ancienne entrée sans ce champ garde ses comptes.
+- **Au repos dans un village**, la vue ne descend pas sous l'abeille et ne recule qu'à 6 m : à 8 m, il y a la tour.
+- **Écarts au plan** (choix de l'agent) : la vue de la descente vient de droit derrière, car un montant la cachait ; la tour monte 4 m au-dessus du quai, pour que la plaque se lise au-dessus de sa tête ; ses croix sont sur la face du fond
+  seulement ; en version éclair, elle s'arrête un instant au-dessus du vide avant de plonger ; en remontant, elle fait face à la vue ; l'habitante se tient à côté de sa porte.
+- **Le budget** : le village coûte 5 appels et 5 228 triangles au plus, plaque, habitante et ombres comprises (`costOf`, `moteur/src/build/views.ts`, tenu par un essai). Au pire des trois écrans, avec la tenue la plus lourde :
+
+| | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes, trajet compris |
+|---|---|---|---|
+| Lyon | 223 690 et 93 | 265 986 et 97 | 246 292 et 95 |
+| Villelaure | 162 003 et 91 | 217 626 et 101 | 174 803 et 91 |
+
+- **La suite** : « Les seize villages », plus bas.
+- **À montrer à OshOEz** : le gag fait-il sourire ?
+- **Pas vérifiés** : un vrai téléphone, WebGPU, un lecteur d'écran.
+
+Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighbours.ts` (l'habitante), `exitOf` et `joinOf` dans `moteur/src/acts/` (les actes, en fonctions du site).
+
+### Les seize villages, lot V3
+
+**Construit sur `feat/village-suite`** ([plan](superpowers/plans/2026-12-28-village-v3-v5.md), V3 et V4 ; la descente de 8 s de Mirabeau n'est pas faite). Il y a un village sous chacune des seize gares, dans leurs huit sortes : elle y descend, s'y repose et en repart. Seule une auberge de fortune pend encore seule sous le tube.
+
+> **Décidé par OshOEz le 2026-12-28**, après avoir vu Lyon : « on va finir les villages comme ça et après on reviendra travailler sur leur complexité, leur beauté et les éléments (note ça pour plus tard). On avance ».
+>
+> **À reprendre plus tard**, donc pas maintenant : les seize emblèmes (E1 à E4 ; la ruche en paille en tient lieu), le deuxième geste d'habitante, l'éclairage de nuit du village (H), la ruche par étage et la sorte écrite (I). Les huit sortes et le grand mât sont faits. **Les gags sont repoussés aussi** (OshOEz, le 2026-12-28 : « pas d'autres gags on verra ca plus tard egalement »), et le dessin ira à un agent spécialisé (« le dessin sera fait plus tard par un agent qui sera specialisé la dessus »).
+
+- **Une sorte = un fichier**, `moteur/src/scene/kinds/<sorte>.ts`, et son gag, `moteur/src/acts/gags/<sorte>.ts`. `ready: true` la fait entrer dans le jeu. Le type `Look` (`kinds/index.ts`) dit ce qu'un fichier doit donner ; les pièces communes (alvéole, barre, poteaux, planches, passerelle, maison) sont dans `scene/planks.ts`,
+  la tour, la cabine et le pot de miel dans `kinds/clearing.ts`.
+- **L'essai d'une sorte** : un fichier `kinds/<sorte>.test.ts` qui appelle `holdsTo('<sorte>')` (`scene/village.fake.ts`), prête ou non. Il regarde tous les villages de la sorte : planchers tenus, abeille et vue qui ne touchent rien, au repos aussi, engin, durées, nombre de boîtes (280, 420 au grand mât).
+- **La voir** : `npm run build && node outils/capture-animations.mjs --village <id> --version courte --instants 4.6,5.5,6.5,8,9.5 --tour 0,90,-90`. `--tour` tourne la vue une fois qu'elle est assise.
+- **La vue tournée s'arrête** où un arbre la boucherait, ou là où l'engin descend : `turn` dans `sites.json`, à Roussillon, Valence, Entraigues, Mirabeau et Manosque.
+- **Saint-Paul-Trois-Châteaux est une cime**, posée à la main : sa clairière est un trou entre des arbres de 10 m. **À dire à OshOEz.**
+- **Écarts au plan** (choix de l'agent) : les plaques d'une sorte (`boards`) dépendent du site, comme le reste ; une passerelle en biais n'a pas de corde, seulement des poteaux coiffés de miel, car une boîte ne tourne qu'autour de `z` et la corde flottait en morceaux ; ses trois dernières planches sont ouvertes, c'est de là qu'elle plonge ; là où
+  la passerelle entre par un coin de la tour, ce poteau s'arrête sous ses pieds ; les clairières gardent trois maisons et n'ont pas de ruche en paille à la place de l'emblème (`homes` et `hive`, `kinds/clearing.ts`), pour que Lyon reste ce qu'OshOEz a vu.
+- **Aucun arbre sur son chemin** : à Mérindol et à Mirabeau, un arbre se dressait entre l'engin et l'auberge. **Choix de l'agent** : un arbre à moins de 2,5 m de son chemin au sol n'est pas dessiné, partout sauf dans les cimes. La liste, deux arbres en tout, est `moteur/src/scene/cleared.ts`, écrite par `node outils/auberges.mjs` ;
+  `scene/trees.test.ts` vérifie, dans tous les actes des seize, qu'elle ne traverse aucun arbre et qu'aucun ne la cache.
+- **Les planchers posés sur des toits** suivent la vraie pente : la règle ne connaît qu'une hauteur moyenne, et des tuiles sortaient du plancher à Montélimar et à Manosque. `outils/villages.mjs` les remonte jusqu'à 0,2 m au-dessus du toit que le jeu dessine ; ils ne bougent pas de côté.
+- **La plaque « Défense de voler »** est aussi sur la tour de Loriol ; seule une clairière a un gag.
+- **Le budget sous les seize**, avec leurs vraies boîtes : triangles et appels, au pire de trois écrans et de quatre heures, avec la tenue la plus lourde. Limite : 450 000 et 150. **Rien ne casse : le pire est à 350 190 triangles (Vienne) et 125 appels (Entraigues), pendant un acte.** À refaire : `TELL=1 node --test moteur/src/acts/budget.test.ts` (2 min) ;
+  avec `READY=all`, chaque village compte au plafond de boîtes de sa sorte.
+
+| Village | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes |
+|---|---|---|---|
+| Lyon | 223 690 et 93 | 269 688 et 100 | 246 507 et 96 |
+| Vienne | 321 029 et 104 | 328 622 et 109 | 350 190 et 113 |
+| Roussillon | 240 225 et 97 | 274 703 et 99 | 254 008 et 98 |
+| Sarras | 171 669 et 79 | 220 793 et 103 | 186 949 et 88 |
+| Tain-l'Hermitage | 195 085 et 92 | 241 369 et 104 | 225 548 et 101 |
+| Valence | 250 192 et 113 | 276 554 et 115 | 254 282 et 114 |
+| Loriol-sur-Drôme | 209 207 et 98 | 236 900 et 102 | 230 780 et 98 |
+| Montélimar | 238 882 et 105 | 281 360 et 107 | 278 281 et 105 |
+| Saint-Paul-Trois-Châteaux | 186 563 et 86 | 218 831 et 102 | 220 761 et 101 |
+| Orange | 273 482 et 103 | 300 400 et 116 | 273 258 et 104 |
+| Entraigues-sur-la-Sorgue | 265 591 et 122 | 265 591 et 124 | 280 885 et 125 |
+| Cavaillon | 228 465 et 98 | 271 924 et 110 | 253 863 et 102 |
+| Mérindol | 203 833 et 88 | 258 667 et 113 | 212 103 et 87 |
+| Villelaure | 161 299 et 94 | 216 834 et 102 | 174 137 et 95 |
+| Mirabeau | 213 002 et 71 | 257 652 et 99 | 233 271 et 84 |
+| Manosque | 237 268 et 78 | 291 594 et 109 | 249 710 et 88 |
+
+**À reprendre plus tard** (OshOEz) : le dessin des villages, par un agent spécialisé ; les gags des sept autres sortes, dont la descente de 8 s de Mirabeau ; les seize emblèmes (la ruche en paille en tient lieu) ; davantage d'habitantes ; les villages éclairés la nuit ; le vol de nuit.
+
+**Ce qui est laid, pour l'agent du dessin** (vu sur les planches, téléphone et ordinateur) :
+
+- **Partout** : une boîte (`Box`) ne tourne qu'autour de `z`. Il en manque une inclinable autour de `x` : les câbles des cimes, le rail de Mérindol et les passerelles en biais sont en marches d'escalier. La nuit, aucune maison n'a de lumière, le village est presque noir.
+- **Mérindol** : au repos sur un téléphone, aucune maison ne se voit ; sur un ordinateur, un bout de toit à gauche. La cabine est un gros bloc jaune.
+- **Entraigues** : de même, l'immeuble du coin remplit la vue du repos et les maisons-ruches sont hors du cadre. La passerelle de 32 m a l'air de dalles qui flottent.
+- **Roussillon, Valence, Saint-Paul** : les feuilles sous les planchers sont des cubes vert vif qui ne ressemblent pas aux arbres ; à Roussillon, le câble est épais. À Valence, un immeuble bouche la vue pendant qu'elle tourne autour de l'auberge.
+- **Mirabeau** : les maisons du mât se voient peu dans la descente normale sur téléphone.
+- **Manosque** : au repos, le panier est posé devant l'habitante. **Orange et Tain** : peu de maisons dans le cadre, la ville domine.
+- **Sarras** : le pont est un grand aplat orange. **Loriol et Lyon** se ressemblent : la même tour. **Vienne et Cavaillon** se confondent, au décor près ; la plaque « Attention à la marche » est coupée par le bord de l'écran.
+
 ### La page d'essai des animations
 
 `npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
@@ -632,9 +710,9 @@ couchant, gare, grésil et ombres compris, avec la tenue la plus lourde. **Depui
 
 | Quand | Téléphone droit | Téléphone couché | Ordinateur |
 |---|---|---|---|
-| Un acte, aux seize gares | 280 478 et 111 | 345 852 et 122 | 344 039 et 122 |
-| Le repos, aux seize gares, vue habituelle | 239 073 et 109 | 316 691 et 119 | 316 691 et 120 |
-| Le repos, vue tournée (huit directions) et reculée à 9 m | 235 999 et 109 | 309 649 et 119 | 309 649 et 120 |
+| Un acte, aux seize gares | 284 816 et 115 | 350 190 et 124 | 348 377 et 125 |
+| Le repos, aux seize gares, vue habituelle | 243 411 et 116 | 321 029 et 121 | 321 029 et 122 |
+| Le repos, vue tournée tous les 10° et reculée à 6 m | 256 462 et 116 | 328 622 et 124 | 328 622 et 124 |
 | Un acte à une auberge de fortune, 105 lieux | 233 153 et 99 | 279 392 et 113 | 279 392 et 113 |
 | Le repos à une auberge de fortune | 226 655 et 96 | 257 693 et 110 | 257 693 et 110 |
 
@@ -1164,6 +1242,8 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
+- **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux, `feat/village-a`, `-b` et `-c` (les huit sortes) et `dev` (jusqu'à la PR #47) : **c'est elle qui compte**, les autres ne servent plus. Pas poussée.
+- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. Rien n'est construit, et rien ne commence avant la fin des chantiers en cours (section 1 du plan) ; trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
 - **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
   refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
   **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
@@ -1295,7 +1375,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 
-1. OshOEz relit la liste des villages, noms et places (`referentiel/lignes/lyon-valensole/villages.json`) ;
+1. OshOEz regarde les seize villages, de jour, sur `?page=animations` ou en jouant (leurs noms sont validés depuis le 2026-12-28) ;
 2. il joue quelques haltes sur son téléphone, puis règle le dosage (`commun/dosage.ts`) ;
 3. avant la production, [exploitation](exploitation.md), « La mise à jour des villages abeilles » ;
 4. ensuite, le lot 2 : le vol libre près des villages, les coffres et la nourriture. Le lot 3 attend son essai du combat, le lot 4 son choix des hauts lieux.
