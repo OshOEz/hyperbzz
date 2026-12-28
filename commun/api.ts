@@ -43,8 +43,8 @@ export type State = {
 
 /** Why the bee of a town does not leave: no such open town, no card for it, no seat left, or a bee of this town is already on her way. */
 export type SendRefusal = 'bad-town' | 'no-card' | 'full' | 'on-her-way';
-/** One bee among those of the player. `nth`: the first bee of her town, or a sister. `halt`: the name of the village where she is or flies to, null at an inn of fortune. `landsAt`: null unless she flies. `energy`: the gauge of `now`. `talk`: someone at her inn has something to say, not heard yet. */
-export type Brief = { sister: number; town: string; nth: number; phase: Flight['phase']; km: number; halt: string | null; landsAt: number | null; energy: number; outfit: string[]; arrivedAt: number | null; talk: boolean };
+/** One bee among those of the player. `nth`: the first bee of her town, or a sister. `halt`: the name of the village where she is or flies to, null at an inn of fortune. `landsAt`: null unless she flies. `energy`: the gauge of `now`. `talk`: someone at her inn has something to say, not heard yet. `canLeave`: she rests, and a halt is in reach now. */
+export type Brief = { sister: number; town: string; nth: number; phase: Flight['phase']; km: number; halt: string | null; landsAt: number | null; energy: number; outfit: string[]; arrivedAt: number | null; talk: boolean; canLeave: boolean };
 /** The player: what she has, and all her bees. */
 export type Player = {
   now: number; pace: number; pseudo: string;
@@ -65,11 +65,11 @@ export type Find = Sample & { item: string; place: string | null };
 
 /** How a card or an object came to the player. */
 export type Source = 'first' | 'arrival' | 'level' | 'talk' | 'road' | 'given' | 'pet';
-/** What the page has to play: she has arrived, a level is reached, the wheel turns. */
+/** What the page has to play: she has arrived, a level is reached, the wheel turns. `sister`, `stage`: the bee who won it, and the stage at the end of which she did. */
 export type Told =
   | { kind: 'arrived'; sister: number; town: string; item: string | null; first: boolean }
-  | { kind: 'level'; level: number; gift: Gift | null }
-  | { kind: 'wheel'; gift: Gift | null };
+  | { kind: 'level'; sister: number; stage: number; level: number; gift: Gift | null }
+  | { kind: 'wheel'; sister: number; stage: number; gift: Gift | null };
 export type Scene = { id: number; t: number } & Told;
 
 /** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
@@ -81,11 +81,11 @@ export type StageSheet = {
 };
 
 /**
- * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, the code of the department entered, or the id of the object found.
- * `sample`: what she noted there, enough to draw it again; null for `rest`, the days without a flight, which are `days` in a row from `t`.
+ * A line of the logbook (rules, section 6.3). `name`: the commune under her, the town flown over, the code of the department entered, the id of the object found or given, the level reached, or the town of a card.
+ * `sample`: what she noted there, enough to draw it again; null for what she won, and for `rest`, the days without a flight, which are `days` in a row from `t`.
  */
 export type LogLine = {
-  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'find' | 'landed' | 'arrived' | 'rest';
+  kind: 'wake' | 'department' | 'city' | 'sky' | 'record' | 'find' | 'landed' | 'arrived' | 'rest' | 'level' | 'card' | 'item';
   t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
 

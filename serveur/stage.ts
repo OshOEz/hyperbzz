@@ -1,6 +1,7 @@
 // What the server writes of a flight once flown: the sheet of a stage, and the lines of the logbook. Pure: data only, the words are in traductions/.
-import type { Find, LogLine, StageSheet } from '../commun/api.ts';
+import type { Find, LogLine, StageSheet, Told } from '../commun/api.ts';
 import type { FlightEvent, Sample } from '../commun/flight.ts';
+import type { Gift } from '../commun/gifts.ts';
 import { pointAt, type Line, type Place, type Village } from '../commun/line.ts';
 import { RAREST_FIRST, chooseMoments, communeOver, sampleAt, skyClass } from '../commun/moments.ts';
 import { DAY, HOUR, dayOf, days } from '../commun/sun.ts';
@@ -9,6 +10,19 @@ import { headwind, type Weather } from '../commun/weather.ts';
 
 /** `end`: null while she flies. */
 export type Stage = { samples: Sample[]; finds: Find[]; end: FlightEvent | null };
+
+/** What a bee won at the end of a stage, by a scene or by a talk. `t`: null for the instant she landed. */
+export type Gain = { kind: 'level' | 'card' | 'item'; stage: number; name: string; t: number | null };
+const gainOf = (gift: Gift, stage: number, t: number | null = null): Gain => ('card' in gift ? { kind: 'card', stage, name: gift.card, t } : { kind: 'item', stage, name: gift.item, t });
+/** Of one bee, in the order she won them. `last`: her stage, for an arrival. `told`: the cards she was given at an inn. */
+export function gainsOf(sister: number, last: number, scenes: Told[], told: { stage: number; town: string; t: number }[]): Gain[] {
+  return [
+    ...scenes.filter(scene => scene.sister === sister).flatMap((scene): Gain[] => (scene.kind === 'arrived'
+      ? (scene.item ? [gainOf({ item: scene.item }, last)] : [])
+      : [...(scene.kind === 'level' ? [{ kind: 'level' as const, stage: scene.stage, name: String(scene.level), t: null }] : []), ...(scene.gift ? [gainOf(scene.gift, scene.stage)] : [])])),
+    ...told.map(({ stage, town, t }) => gainOf({ card: town }, stage, t)),
+  ];
+}
 
 /** One for each take-off, in order. */
 export function stagesOf({ samples, events, finds = [] }: { samples: Sample[]; events: FlightEvent[]; finds?: Find[] }): Stage[] {
@@ -40,7 +54,7 @@ export function writeSheet(line: Line, places: Place[], villages: Village[], sta
 const TOWN = 5_000, RECORD = 30, A_DAY = 12; // inhabitants, km/h, lines; the first two: choix de l'agent
 
 /** The whole journey so far, the first line first. */
-export function writeLog(places: Place[], villages: Village[], stages: Stage[], now: number): LogLine[] {
+export function writeLog(places: Place[], villages: Village[], stages: Stage[], now: number, gains: Gain[] = []): LogLine[] {
   const communes = places.filter(p => p.kind === 'commune').sort((a, b) => a.s - b.s);
   const entered = communes.filter((p, i) => i && !communes.slice(0, i).some(before => before.department === p.department)); // the first commune of each new department
   const lines: { line: LogLine; keep: number }[] = []; // when a day is too full, the smallest `keep` falls first
@@ -62,6 +76,7 @@ export function writeLog(places: Place[], villages: Village[], stages: Stage[], 
     if (top.speed > fastest) { fastest = top.speed; add('record', top); }
     if (!end) return;
     if (end.kind !== 'wake') add(end.kind, last);
+    for (const { kind, stage, name, t } of gains) if (stage === i + 1) lines.push({ line: { kind, t: t ?? end.t, stage, name, sample: null }, keep: Infinity });
     const rested = days(end.t, stages[i + 1]?.samples[0].t ?? now) - 2; // neither the day she landed nor the one she leaves, which may be today
     if (end.kind === 'landed' && rested > 0) lines.push({ line: { kind: 'rest', t: end.t + DAY, stage: i + 1, name: null, sample: null, days: rested }, keep: Infinity });
   });

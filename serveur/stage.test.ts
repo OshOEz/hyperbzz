@@ -115,7 +115,7 @@ test('a hive reads its own stages and its own logbook, never those of another', 
 test('a sister begins with an empty logbook', async () => {
   const { clock, hive } = await setup(), { get, leave, sister } = await hive('Miellette');
   for (const village of ['v1', 'v2', 'v3', 'v4', 'end']) { await leave(village); clock.t += DAY; }
-  assert.equal((await get<LogLine[]>('log')).body.at(-1)!.kind, 'arrived');
+  assert.equal((await get<LogLine[]>('log')).body.findLast(line => line.sample)!.kind, 'arrived'); // then what she won
   assert.equal(await sister(), 2);
   assert.deepEqual([(await get('log')).body, (await get('stages/1')).status], [[], 404]);
 });

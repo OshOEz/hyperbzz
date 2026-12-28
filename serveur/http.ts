@@ -84,16 +84,22 @@ function addressOf(request: IncomingMessage, isFront: ReturnType<typeof frontOf>
   return direct;
 }
 
-/** Ten times in any hour for each network. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
-function limiter(now: () => number, isFront: ReturnType<typeof frontOf>, log: Log): (request: IncomingMessage) => void {
-  const seen = new Map<string, number[]>(); // the least recent network first
-  return request => {
-    const since = now() - HOUR, network = networkOf(addressOf(request, isFront, log));
-    for (const [other, times] of seen) { if (times.at(-1)! > since) break; seen.delete(other); }
-    const recent = (seen.get(network) ?? []).filter(t => t > since);
-    if (recent.length >= PER_HOUR) throw new Refused(429, 'too-many');
-    seen.delete(network); seen.set(network, [...recent, now()]);
+/** Ten times in any hour for each `who`: `check` refuses the next one, `count` adds one. shortcut: in memory, a restart forgets; move it to the store if that is ever abused. */
+function limiter<Who>(now: () => number, code: string): { check(who: Who): void; count(who: Who): void } {
+  const seen = new Map<Who, number[]>(), recent = (who: Who) => (seen.get(who) ?? []).filter(t => t > now() - HOUR); // the least recent first
+  return {
+    check(who) { if (recent(who).length >= PER_HOUR) throw new Refused(429, code); },
+    count(who) {
+      for (const [other, times] of seen) { if (times.at(-1)! > now() - HOUR) break; seen.delete(other); }
+      const times = [...recent(who), now()];
+      seen.delete(who); seen.set(who, times);
+    },
   };
+}
+/** Every try counts, for the network it comes from. */
+function networkLimiter(now: () => number, isFront: ReturnType<typeof frontOf>, log: Log): (request: IncomingMessage) => void {
+  const limit = limiter<string>(now, 'too-many');
+  return request => { const network = networkOf(addressOf(request, isFront, log)); limit.check(network); limit.count(network); };
 }
 
 const cookiesOf = (request: IncomingMessage, name: string): string[] => (request.headers.cookie ?? '').split(/; */).filter(pair => pair.startsWith(`${name}=`)).map(pair => pair.slice(name.length + 1));
@@ -114,7 +120,7 @@ type Parts = { store: Store; world: World; pepper: string; now: () => number; fr
  * `commit`: the one this server was built from, empty when nobody said it.
  */
 export function createHttp({ store, world, pepper, now, front = '', site, admin, commit = '' }: Parts): Server {
-  const log = createLog(), isFront = frontOf(front), countHive = limiter(now, isFront, log), countGuess = limiter(now, isFront, log), countSister = limiter(now, isFront, log), countKey = limiter(now, isFront, log);
+  const log = createLog(), isFront = frontOf(front), countHive = networkLimiter(now, isFront, log), countGuess = networkLimiter(now, isFront, log), countKey = networkLimiter(now, isFront, log), departures = limiter<number>(now, 'too-many-sent');
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
@@ -161,8 +167,9 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     }],
     ['POST /api/bees', async request => {
       const { hive } = await player(request);
-      countSister(request);
+      departures.check(hive);
       const { town } = await readJson(request), answer = await world.send(hive, town);
+      if (answer.sent !== null) departures.count(hive); // a player's own: a whole school shares one network, and a refusal costs nothing
       return { status: answer.sent ? 201 : 409, body: answer };
     }],
     ['GET /api/finds', async request => ({ status: 200, body: await world.finds((await player(request)).hive) })],
@@ -217,7 +224,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
   });
   ofBee('PUT /outfit', async (request, hive, sister) => {
     const { items } = await readJson(request), refusal = await world.wear(hive, sister, items);
-    if (refusal) throw new Refused({ 'bad-outfit': 400, 'not-owned': 403, 'no-bee': 404, arrived: 409 }[refusal], refusal);
+    if (refusal) throw new Refused({ 'bad-outfit': 400, 'not-owned': 403, 'no-bee': 404, reserved: 409, arrived: 409 }[refusal], refusal);
     return { status: 204 };
   });
   if (admin) {

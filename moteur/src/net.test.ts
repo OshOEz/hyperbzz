@@ -13,7 +13,7 @@ const resting: State = {
 const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
 
 const NOBODY: Answer = { status: 401, body: { error: 'no-hive' } };
-const bee = (sister: number, phase: Brief['phase'] = 'resting'): Brief => ({ sister, town: 'lyon', nth: sister, phase, km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false });
+const bee = (sister: number, phase: Brief['phase'] = 'resting'): Brief => ({ sister, town: 'lyon', nth: sister, phase, km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false, canLeave: false });
 /** A player who has these bees. */
 const player = (...bees: Brief[]): Player => ({ now: NOW, pace: 1, pseudo: 'Miellette', level: 1, km: 0, nextAt: 100, hours: 0, villages: 0, seats: 1, bees, cards: [], items: [], scenes: [], badges: [], canMove: false });
 
