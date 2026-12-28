@@ -10,6 +10,7 @@
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-comtat-*.glb`, 6 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des trois maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -85,4 +86,17 @@ const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensi
 const low = p.getMin([])[1], high = p.getMax([])[1] - low, to = (t) => t < 0.2875 ? t * 0.415 / 0.2875 : t < 0.3375 ? 0.415 + (t - 0.2875) * 0.8 : 1 - (1 - t) * 0.545 / 0.6625; // door, lintel, the rest
 for (let i = 0; i < p.getCount(); i++) { const [x, y, z] = p.getElement(i, []); p.setElement(i, [x, low + to((y - low) / high) * high, z]); }
 await io.write(output, doc);
+```
+
+Ceux de la Cour du Nougat, avec les mêmes réglages ; `tuiles.mjs` ramène d'abord les tuiles à la couleur de la photo :
+
+```
+node tuiles.mjs auberge.glb auberge-tuiles.glb 156,94,68,0,1
+node tuiles.mjs tour.glb    tour-tuiles.glb    160,106,78,0,1
+node tuiles.mjs maison.glb  maison-tuiles.glb  155,100,73,0,1
+node tuiles.mjs four.glb    four-tuiles.glb    158,116,82,0,0.42 168,108,78,0.42,1
+node batiment.mjs auberge-tuiles.glb village-montelimar-auberge.glb --triangles 8000 --height 4.6
+node batiment.mjs tour-tuiles.glb    village-montelimar-tour.glb    --triangles 4000 --height 12
+node batiment.mjs maison-tuiles.glb  village-montelimar-maison.glb  --triangles 2000 --height 3.7
+node batiment.mjs four-tuiles.glb    village-montelimar-four.glb    --triangles 3000 --height 3.7
 ```
