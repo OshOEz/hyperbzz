@@ -18,3 +18,10 @@ export function createNotice(texts: Texts): { box: HTMLElement; show(lines: stri
   said.setAttribute('role', 'status');
   return { box, show, hide };
 }
+
+/** The strip of the news of the page. It is never hidden, only empty: a screen reader does not read a status that comes with its words. */
+export function createNews(): { line: HTMLElement; tell(text: string): void } {
+  const line = Object.assign(document.createElement('p'), { id: 'news' });
+  line.setAttribute('role', 'status');
+  return { line, tell(text) { if (line.textContent !== text) line.textContent = text; } };
+}

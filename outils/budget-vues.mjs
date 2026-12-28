@@ -1,5 +1,6 @@
 // What budget.mjs and budget-tour.mjs share: every view of a line counted on all the cores, looked at metre by metre where little is left, and told against the budget.
 // The count is that of the tests: moteur/src/build/views.ts. It holds the shadows of the heaviest hour, the rain, and all that she may wear and have around her.
+import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { tileKey } from '../commun/tile.ts';
@@ -7,6 +8,8 @@ import { BUDGET } from '../moteur/src/budget.ts';
 import { TURNED, VIEWS, ZOOMS, openViews, overBudget } from '../moteur/src/build/views.ts';
 import { poseAt } from '../moteur/src/camera.ts';
 
+/** Every line of referentiel/lignes/, which also holds noeuds.json. */
+export const LINES = readdirSync(new URL('../referentiel/lignes/', import.meta.url), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
 const LEFT = { triangles: 9000, calls: 6 }; // with less than that left, every metre on both sides is counted too (choix de l'agent)
 const LINGERS = 100; // metres: a full tile stays that far, at most, after its level 1 is asked for (choix de l'agent)
 const SWAPS = 'while a level takes the place of another', SETTLED = 'settled';

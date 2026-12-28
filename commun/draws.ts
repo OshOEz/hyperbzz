@@ -4,7 +4,7 @@ import { HOUR, MINUTE, dayOf } from './sun.ts';
 
 /** Kept for each bee. `lastSeen`: the last signal of her player. `active`: milliseconds played since the last draw. `empty`: draws in a row without an object. `today`: objects of the hive on `day`, the French one. */
 export type DrawState = { lastDraw: number | null; lastSeen: number | null; active: number; empty: number; today: number; day: string };
-export type Drawn = 'ambush' | 'object' | 'nothing';
+export type Drawn = 'object' | 'nothing';
 export const FRESH: DrawState = { lastDraw: null, lastSeen: null, active: 0, empty: 0, today: 0, day: '' };
 
 const APART = 30 * MINUTE, AWAY = 2 * MINUTE, IDLE = 5 * MINUTE; // milliseconds
@@ -18,7 +18,7 @@ export function draw(d: DrawState, now: number, gestureAgo: number, random: () =
   const state = { ...d, lastSeen: now, day, today: d.day === day ? d.today : 0, active: d.active + (!opening && gestureAgo < IDLE ? since : 0) };
   const due = gestureAgo < IDLE && (d.lastDraw === null || state.active >= APART || (opening && now - d.lastDraw >= APART)); // two signals lost look like an opening: nobody is there all the same
   if (!due) return { state, drawn: null, delay: 0 };
-  const chance = random(), drawn: Drawn = state.today >= A_DAY ? 'nothing' : d.lastDraw === null || d.empty >= EMPTY ? 'object' : chance < 1 / 3 ? 'ambush' : chance < 2 / 3 ? 'object' : 'nothing';
+  const chance = random(), drawn: Drawn = state.today >= A_DAY ? 'nothing' : d.lastDraw === null || d.empty >= EMPTY || chance < 1 / 3 ? 'object' : 'nothing';
   return {
     state: { ...state, lastDraw: now, active: 0, ...(drawn === 'object' ? { empty: 0, today: state.today + 1 } : { empty: d.empty + 1 }) },
     drawn, delay: SOONEST + random() * (LATEST - SOONEST),

@@ -1,5 +1,6 @@
 // Everything the server keeps, in PostgreSQL. The only module that knows about SQL.
 import type { Find, StageSheet } from '../commun/api.ts';
+import { GAUGE } from '../commun/dosage.ts';
 import { FRESH, type DrawState, type Drawn } from '../commun/draws.ts';
 import type { Flight, FlightEvent, Sample } from '../commun/flight.ts';
 import type { WeatherSeries } from '../commun/weather.ts';
@@ -24,12 +25,15 @@ export const VERSIONS = [[
     t bigint NOT NULL, s double precision NOT NULL, speed double precision NOT NULL, weather jsonb NOT NULL, place text, PRIMARY KEY (hive, item)
   )`,
   'CREATE TABLE weather (cell text PRIMARY KEY, fetched_at bigint NOT NULL, start bigint NOT NULL, hours jsonb NOT NULL)',
+], [ // the villages: where a flight goes, and whether it is counted. `landing` stays, and nothing reads it: the import from SQLite still fills it
+  'ALTER TABLE bee ADD COLUMN destination double precision, ADD COLUMN free boolean NOT NULL DEFAULT false',
+  "UPDATE bee SET energy = 100 WHERE phase <> 'arrived'",
 ]];
 
 /** The bee of a hive that travels, or the last one that did. `sister`: her rank in the hive, from 1. `outfit`: the one of the hive. */
 export type Bee = { id: number; pseudo: string; outfit: string[]; sister: number; lineVersion: number; flight: Flight; draws: DrawState };
-/** What a draw put on her way. An ambush has neither item nor spot, until the game has hornets. */
-export type Encounter = { id: number; t: number; kind: Drawn; item: string | null; spot: string | null };
+/** What a draw put on her way. An ambush has neither item nor spot: none is drawn since the villages, and the old ones stay here, unread. */
+export type Encounter = { id: number; t: number; kind: Drawn | 'ambush'; item: string | null; spot: string | null };
 export type Store = Awaited<ReturnType<typeof openStore>>;
 
 const MIGRATION = 4_892_618; // the number of a lock, any one but that of the world
@@ -44,14 +48,14 @@ async function migrate(db: Database, versions: string[][]): Promise<void> {
     if (version === versions.length) return false;
     for (const statement of versions[version]) await tx.query(statement);
     await tx.query('INSERT INTO schema_version VALUES ($1)', [version + 1]);
-    if (version) note(`the database goes from version ${version} to version ${version + 1}`);
+    if ((await tx.query('SELECT 1 FROM hive LIMIT 1')).length) note(`the database goes from version ${version} to version ${version + 1}`); // an empty database had nothing to change
     return true;
   });
   while (await next()) { /* each version in a transaction of its own */ }
 }
 
-const FLIGHT = 'phase, s, t, stage, woken_at AS "wokenAt", landing, energy';
-const columns = (f: Flight) => [f.phase, f.s, f.t, f.stage, f.wokenAt, f.landing, f.energy];
+const FLIGHT = 'phase, s, t, stage, woken_at AS "wokenAt", destination, free, energy';
+const columns = (f: Flight) => [f.phase, f.s, f.t, f.stage, f.wokenAt, f.destination, f.free, f.energy];
 const ADD_SAMPLES = 'INSERT INTO sample (bee, t, s, speed, weather) SELECT $1::integer, * FROM jsonb_to_recordset($2::jsonb) AS x (t bigint, s double precision, speed double precision, weather jsonb)';
 
 /** Each one is a single statement, so written whole or not at all. What reads before it writes goes through `withHive`. */
@@ -62,13 +66,13 @@ function statements(db: Queries) {
     /** A hive and its first bee. Gives the number of the hive. */
     async addHive(secretHash: string, pseudo: string, lineVersion: number, flight: Flight): Promise<number> {
       const [{ hive }] = await db.query<{ hive: number }>(`WITH born AS (INSERT INTO hive (secret_hash, pseudo) VALUES ($1, $2) RETURNING id)
-        INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy, draws) SELECT id, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11 FROM born RETURNING hive`,
+        INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, destination, free, energy, draws) SELECT id, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12 FROM born RETURNING hive`,
       [secretHash, pseudo, lineVersion, ...columns(flight), JSON.stringify(FRESH)]);
       return hive;
     },
     /** The next bee of a hive: `bee` gives her from now on. */
     addBee: (hive: number, sister: number, lineVersion: number, flight: Flight, draws = FRESH): Promise<void> =>
-      none('INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy, draws) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)', [hive, sister, lineVersion, ...columns(flight), JSON.stringify(draws)]),
+      none('INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, destination, free, energy, draws) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)', [hive, sister, lineVersion, ...columns(flight), JSON.stringify(draws)]),
     hiveOf: async (secretHash: string): Promise<number | undefined> => (await db.query<{ id: number }>('SELECT id FROM hive WHERE secret_hash = $1', [secretHash]))[0]?.id,
     async bee(hive: number): Promise<Bee> {
       const [row] = await db.query<Flight & Omit<Bee, 'flight' | 'draws'> & { draws: DrawState | null }>(
@@ -96,7 +100,7 @@ function statements(db: Queries) {
     save: (bee: number, { flight, samples, events }: { flight: Flight; samples: Sample[]; events: FlightEvent[] }): Promise<void> =>
       none(`WITH flown AS (${ADD_SAMPLES}),
         told AS (INSERT INTO event (bee, t, kind, s) SELECT $1, * FROM jsonb_to_recordset($3::jsonb) AS x (t bigint, kind text, s double precision))
-        UPDATE bee SET phase = $4, s = $5, t = $6, stage = $7, woken_at = $8, landing = $9, energy = $10 WHERE id = $1`, [bee, JSON.stringify(samples), JSON.stringify(events), ...columns(flight)]),
+        UPDATE bee SET phase = $4, s = $5, t = $6, stage = $7, woken_at = $8, destination = $9, free = $10, energy = $11 WHERE id = $1`, [bee, JSON.stringify(samples), JSON.stringify(events), ...columns(flight)]),
     addSample: (bee: number, sample: Sample): Promise<void> => none(ADD_SAMPLES, [bee, JSON.stringify([sample])]),
     samples,
     events: (hive: number): Promise<FlightEvent[]> => db.query('SELECT kind, event.t, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = $1 ORDER BY event.t, kind', [hive]),
@@ -111,10 +115,10 @@ function statements(db: Queries) {
       : none('UPDATE bee SET draws = $2 WHERE id = $1', [bee, JSON.stringify(draws)])),
     /** The oldest first. */
     encounters: (bee: number): Promise<Encounter[]> => db.query('SELECT id, t, kind, item, spot FROM encounter WHERE bee = $1 ORDER BY id', [bee]),
-    /** An object joins the hive, once: the table refuses a second one. `energy`: what it gives the bee, 100 at most. */
+    /** An object joins the hive, once: the table refuses a second one. `energy`: what it gives the bee, a full gauge at most. */
     addFind: (hive: number, bee: number, { item, t, s, speed, weather, place }: Find, energy: number): Promise<void> =>
       none(`WITH found AS (INSERT INTO find (hive, item, bee, t, s, speed, weather, place) VALUES ($1, $2, $3, $4, $5, $6, $7, $8))
-        UPDATE bee SET energy = least(100, energy + $9) WHERE id = $3`, [hive, item, bee, t, s, speed, JSON.stringify(weather), place, energy]),
+        UPDATE bee SET energy = least($10, energy + $9) WHERE id = $3`, [hive, item, bee, t, s, speed, JSON.stringify(weather), place, energy, GAUGE]),
     /** All that the hive found, or one of its bees, the oldest first. */
     finds: (hive: number, only: number | null = null): Promise<Find[]> => db.query('SELECT t, s, speed, weather, item, place FROM find WHERE hive = $1 AND ($2::integer IS NULL OR bee = $2) ORDER BY t', [hive, only]),
     wear: (hive: number, items: string[]): Promise<void> => none('UPDATE hive SET outfit = $2 WHERE id = $1', [hive, JSON.stringify(items)]),
