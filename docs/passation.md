@@ -386,7 +386,7 @@ Coolify, la ressource PostgreSQL de la plateforme et ses sauvegardes, `X-RateLim
 
 OshOEz a demandé le 2026-12-26 un panneau d'administration, puis, le 2026-12-27, de le refaire en entier sans le consulter : une grande
 carte de ses abeilles, le détail au toucher, une page de couverture de la cartographie. La
-[conception](superpowers/specs/2026-12-27-panneau-design.md) est écrite et **construite sur `feat/admin-reseau`, pas encore vue par
+[conception](superpowers/specs/2026-12-27-panneau-design.md) est écrite et **construite, réunie à `dev` par la PR #30, pas encore vue par
 OshOEz**. La page `/admin.html` lit, et ne change rien. Elle est éteinte sans la clé `HYPERBZZ_ADMIN`
 ([exploitation](exploitation.md), « Le panneau du mainteneur »). Trois vues, par leur adresse :
 
@@ -906,7 +906,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu deux fois, « à corriger » ; les corrections sont faites, pas encore relues. La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom), entré dans `dev` par la PR #29.
+- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu deux fois, « à corriger » ; les corrections sont faites, pas encore relues. La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -1053,7 +1053,7 @@ La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son ac
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après deux relectures et réuni au lot « réglages » (PR #29) : le faire relire une dernière fois, puis
+lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, corrigé après deux relectures et réuni au lot « réglages » (PR #29) et au nouveau panneau (PR #30) : le faire relire une dernière fois, puis
 ouvrir sa PR vers `dev`. L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
