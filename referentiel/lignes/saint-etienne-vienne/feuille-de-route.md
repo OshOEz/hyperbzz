@@ -42,7 +42,7 @@ La plus longue ligne droite fait 1,95 km, sur le plateau, vers le km 51.
 Deux traversées de ville sont déclarées, 4,2 km en tout : Saint-Étienne (km 0 à 2,9) et Vienne (km 60,8 à 62,1).
 
 L'abeille ne descend pas à plus de 15 % : sous les crêts, le terrain tombe plus vite qu'elle. Elle plane donc haut au-dessus du haut Dorlay (plus
-de 60 m du sol du km 24,4 au km 28,9, 270 m au plus fort, au km 25,8), puis se rapproche de l'eau à la retenue du Dorlay. C'est la grande descente de la route.
+de 60 m du sol du km 24,4 au km 29, 272 m au plus fort, au km 25,8), puis se rapproche de l'eau à la retenue du Dorlay. C'est la grande descente de la route.
 
 Le virage le plus serré est devant la chartreuse de Sainte-Croix-en-Jarez (km 41,1) : le cap de la ligne y tourne de 55 degrés en 100 m, en passant d'un vallon à
 l'autre. Il dépasse aussi 30 degrés en 100 m vers les km 11, 21,8 et 42,2. Le grand virage
