@@ -42,6 +42,7 @@ village : il a pu changer.
 - Une question ne t'arrête pas. Un choix qu'on peut défaire (lieu parmi les villes de la liste, détail d'une halte) : prends l'option que tu recommanderais, écris-la « choix de l'agent » dans la fiche et dans
   `note`, continue. Un choix qu'on ne peut pas défaire, ou qui rouvre une décision écrite : finis les étapes qui n'en dépendent pas, écris la question dans `waits`, passe au numéro suivant.
 - Route pas encore construite : fais les étapes 1 et 3, puis `waits: "Construire la route"`. Ne la construis pas.
+- Un appel refusé par le contrôle automatique ne se relance ni ne se confie à un autre agent : écris-le dans `note`, demande à OshOEz, continue le reste.
 - Solde trop bas pour toutes les pièces du village : fais l'étape 1, puis `waits: "Recharger les crédits Meshy"`.
 - À l'étape 9 sans OshOEz : prépare la comparaison, laisse `done` à 8 avec `waits: "Regarder la photo et le jeu côte à côte"`, et passe au suivant.
 - Tu t'arrêtes quand tous les villages numérotés sont finis ou bloqués. Ton dernier message dit alors, par village : fini, ou bloqué par quelle question.
@@ -89,9 +90,9 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 ### 3. Faire les bâtiments
 
-1. Regarde si une pièce est coupée : un bord tranché droit, même loin du bord de l'image, car les dessins rognés ont été recentrés. Un pied tranché bien à plat se pose au sol tel quel ; sinon elle est à refaire avant la 3D, avec `image_to_image` de Meshy, depuis la photo d'ambiance recadrée sur le bâtiment (12 crédits).
+1. Regarde si une pièce est coupée : un bord tranché droit, même loin du bord de l'image, car les dessins rognés ont été recentrés. Un pied tranché bien à plat se pose au sol tel quel ; sinon elle est à refaire avant la 3D, avec `image_to_image` de Meshy, depuis la photo d'ambiance recadrée sur le bâtiment (4 crédits avec `nano-banana-3`, 12 par défaut).
    **Compare aussi chaque pièce au même bâtiment sur la photo d'ambiance** : nombre de baies et d'étages, longueur, toit. Si elle s'en écarte nettement, refais-la de la même façon avant la 3D :
-   42 crédits en tout, contre 72 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
+   34 crédits en tout, contre 64 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
