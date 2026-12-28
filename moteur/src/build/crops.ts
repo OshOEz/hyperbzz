@@ -25,7 +25,7 @@ const CROPS: Crop[] = [
 ];
 const MEADOW: Crop = { codes: [], floor: '#a9bd5a', contrast: 0 }; // meadows, field edges, and every code not listed: green rather than a hole
 const SOIL = new Color('#c98d5a');
-const cropOf = (code: string) => CROPS.find(c => c.codes.includes(code.slice(0, 3))) ?? MEADOW; // LAV/002: the end is the variety
+export const cropOf = (code: string) => CROPS.find(c => c.codes.includes(code.slice(0, 3))) ?? MEADOW; // LAV/002: the end is the variety
 
 /** Mean colour of a field seen from far: what its stripes melt into. */
 export function floorOf(code: string): Color {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import type { Decor } from './decor.ts';
 import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
@@ -38,10 +39,14 @@ for (const id of lines) {
     }
   });
 
-  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender`, () => {
+  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the village of ours, or to the nearest lavender`, () => {
     const last = line.points.at(-1)!, { start } = plateau;
     assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
     assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
+    if (existsSync(join(DATA, 'lignes', id, 'decor.json'))) {
+      const { x, y } = read<Decor>(`lignes/${id}/decor.json`), seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
+      return assert.ok(Math.abs(((start.heading - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not ${seen}`);
+    }
     type Ring = [number, number][];
     const fields = around.flatMap(key => decodeTile(read(`carreaux/${key}.json`)).crops.filter(c => c.code.startsWith('LAV')).map(c => c.rings[0] as Ring));
     /** Metres to the nearest point of the edges, every metre along them. */

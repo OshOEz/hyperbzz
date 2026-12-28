@@ -1,0 +1,40 @@
+// A village of ours, from its decor.json to what stands where. Pure: the scene, the tests and the budget share it. Local axes: those of the tile that holds it.
+import valensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
+import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
+import type { Grid } from '../../../commun/tile.ts';
+import type { Ground, P } from './ground.ts';
+
+/** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
+export const DECORS = [valensole] as Decor[];
+/** Metres from her to the middle of a village: its models are asked for, then drawn. */
+export const REACH = { load: 2000, draw: 900 };
+/** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
+export const RADIUS = { pieces: 17, dressing: 45 };
+
+type Corner = { x: number; y: number; z: number };
+/** The bounding box of a model, a Box3 or what its file says. */
+export type Bounds = { min: Corner; max: Corner };
+/** `yaw`: radians around y. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
+export type Placed = { name: string; x: number; y: number; z: number; yaw: number; top: number; foot: P[] };
+
+/** A spot, in local axes. */
+export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { const [x, y] = spotAt(decor, at); return [x - grid.x, grid.y - y]; };
+/** Radians around y of what is turned by `turn` degrees. */
+export const yawAt = ({ heading }: Decor, turn: number) => (180 - heading + turn) * Math.PI / 180;
+
+export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) => Bounds): Placed[] {
+  return decor.pieces.map(({ name, at, turn }) => {
+    const { min, max } = boundsOf(name), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = min.x + (max.x - min.x) * i / n, b = min.z + (max.z - min.z) * j / m; foot.push([x + a * c + b * s, z + b * c - a * s]); }
+    const y = Math.min(...foot.map(([a, b]) => ground.height(a, b)));
+    return { name, x, y, z, yaw, top: y + max.y, foot };
+  });
+}
+
+/** Raises the tops of a plateau (build/top.ts) over the pieces: read between two points, they are nowhere lower than a piece. What spins does not count. */
+export function raiseTops(top: Grid, { grid }: Ground, pieces: Placed[]): void {
+  for (const { foot, top: y } of pieces) for (const [x, z] of foot) {
+    const u = (grid.x + x - top.x) / top.step, v = top.rows - 1 - (grid.y - z - top.y) / top.step;
+    for (const i of [Math.floor(u), Math.ceil(u)]) for (const j of [Math.floor(v), Math.ceil(v)]) if (i >= 0 && j >= 0 && i < top.cols && j < top.rows) top.z[j * top.cols + i] = Math.max(top.z[j * top.cols + i], y);
+  }
+}

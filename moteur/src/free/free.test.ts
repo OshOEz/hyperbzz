@@ -94,13 +94,13 @@ test('the time of a scheme runs from the first finger that uses it, not while sh
 });
 
 test('at the edge the page says why she no longer obeys, for as long as she turns back', async () => {
-  const { page } = fakePage(), free = createFree(fr, plateau, { ahead: 2030 }), { scene, calls } = ground(), told = () => page.body.textContent.includes(fr['free.edge']);
+  const { page } = fakePage(), free = createFree(fr, plateau, { ahead: 2460 }), { scene, calls } = ground(), told = () => page.body.textContent.includes(fr['free.edge']);
   free.enter(); fly(free, 0.1, scene); await calls[0].ready();
   assert.equal(told(), false);
   let images = 0, turning = 0;
   for (; images < 60 * 60 && (told() || !turning); images++) { fly(free, IMAGE, scene); if (told()) turning++; }
   const { pose } = free.next(IMAGE, SKY)!;
-  assert.ok(turning > 30 && turning < 300 && (pose.heading < 90 || pose.heading > 270), `${turning} images, then ${pose.heading} degrees`); // she came from the north
+  assert.ok(turning > 30 && turning < 300 && (pose.heading < 90 || pose.heading > 270), `${turning} images, then ${pose.heading} degrees`); // she came from the north-east
 });
 
 test('tiles that do not come are asked for again, five seconds later', async () => {

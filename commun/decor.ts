@@ -1,0 +1,22 @@
+import { tileKey } from './tile.ts';
+
+/** Metres from the middle of a village, in its axes: to the right as one looks at its front, then towards who looks. */
+export type Spot = [right: number, front: number];
+/** What dresses a village: a yard, a bed of lavender, a tree, a lamp… Each kind is a shape of moteur/src/build/dressing.ts. `turn`: degrees, as for a piece. `size`: metres, how long or how tall. `line`: its outline or its way, from `at` and turned with it. */
+export type Item = { kind: string; at: Spot; turn?: number; size?: number; line?: Spot[] };
+/** decor.json: a village of ours at the end of a line. What there is and where, never how it is drawn: that is the card of its `style`, see moteur/src/build/styles.ts. */
+export type Decor = {
+  /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
+  style: string; x: number; y: number; heading: number;
+  /** Its buildings. `turn`: degrees, positive when its own front turns to the right. */
+  pieces: { name: string; at: Spot; turn: number }[];
+  dressing: Item[];
+};
+
+/** Lambert-93 metres of a spot. */
+export function spotAt({ x, y, heading }: Decor, [right, front]: Spot): [x: number, y: number] {
+  const a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [x + front * s - right * c, y + front * c + right * s];
+}
+/** The tile that holds it. */
+export const tileOf = ({ x, y }: Decor): string => tileKey(Math.floor(x / 1000), Math.floor(y / 1000));

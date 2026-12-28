@@ -192,7 +192,7 @@ def plateau_tiles(line):
 
 
 def make_plateau(name):
-    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned to the nearest lavender."""
+    """The ground of the free flight, and where she comes out of the tube: the end of the line, turned to the village of its decor.json, or to the nearest lavender."""
     folder, near = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux"
     line = json.loads((folder / "ligne.json").read_text())["points"]
     keys, end = plateau_tiles(line), line[-1]
@@ -200,11 +200,11 @@ def make_plateau(name):
     docs, wrong = read_tiles(keys, near, tile.check)
     if wrong:
         sys.exit("\n".join(wrong))
-    fields = [[(x * KM + a, y * KM + b) for a, b in rings[0]] for (x, y), doc in zip(keys, docs)
-              for named, rings in tile.decode(doc)["crops"] if named["code"].startswith("LAV")]
-    if not fields:
-        sys.exit(f"{name}: no lavender within {PLATEAU // 2} km of the end of the line")
-    x, y = middle(min(fields, key=lambda ring: away_from((end["x"], end["y"]), ring)))
+    decor = folder / "decor.json"
+    if decor.exists():
+        x, y = (json.loads(decor.read_text())[k] for k in "xy")
+    else:
+        x, y = nearest_lavender(name, keys, docs, end)
     # from true north, like the line and the wind
     heading = math.degrees(math.atan2(x - end["x"], y - end["y"])) + convergence(end["x"], end["y"])
     side = PLATEAU * KM
@@ -214,6 +214,15 @@ def make_plateau(name):
     publish(folder, line)
     print(f"tiles: {built} built, {len(keys) - built} kept")
     tell_holes(keys, line)
+
+
+def nearest_lavender(name, keys, docs, end):
+    """The middle of the plot whose edge is the nearest to the end of the line."""
+    fields = [[(x * KM + a, y * KM + b) for a, b in rings[0]] for (x, y), doc in zip(keys, docs)
+              for named, rings in tile.decode(doc)["crops"] if named["code"].startswith("LAV")]
+    if not fields:
+        sys.exit(f"{name}: no lavender within {PLATEAU // 2} km of the end of the line")
+    return middle(min(fields, key=lambda ring: away_from((end["x"], end["y"]), ring)))
 
 
 def make_relief(name):
