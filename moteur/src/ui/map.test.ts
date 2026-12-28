@@ -153,6 +153,10 @@ test('the head and the list give one price, and what is left is never less than 
     assert.equal(seen()[2], words); assert.ok(halts()[0].textContent.replaceAll('\u00a0', ' ').endsWith(words.split(' pour')[0]), halts()[0].textContent);
   }
 });
+test('the halt that is picked is the first to have its name on the map', () => {
+  const { map, choose, halts, names } = choosing(); map.open(); choose();
+  for (const i of [2, 0]) { halts()[i].click(); assert.equal(names()[0], stops[i].name); }
+});
 test('a hive stands before the name of a village, and before no commune', () => {
   const inn = choosing(); inn.map.open(); inn.choose();
   const hives = (node: typeof inn.dialog) => node.all('g').filter(g => g.attributes.class === 'hive').length;

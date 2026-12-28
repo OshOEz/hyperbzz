@@ -88,7 +88,7 @@ export function createMap(texts: Texts, lang: Language, line: Line, places: Plac
         taken.push(around(at, r + 1));
       }
       const bound = tonight.length && ahead?.halt && mode !== 'near' ? [{ ...pointAt(line, ahead.landsS), name: ahead.halt, s: ahead.landsS, at: ahead.landsS, population: 0, hive: true as const }] : []; // before the towns: it takes the place of the one it stands over
-      const names = choice.length ? { ...chart, towns: choice.map(({ stop: { name, s } }) => ({ ...pointAt(line, s), name, at: s, population: 0, hive: true as const })) } : null;
+      const names = choice.length ? { ...chart, towns: choice.toSorted((a, b) => Number(b.stop.id === halts.picked) - Number(a.stop.id === halts.picked)).map(({ stop: { name, s } }) => ({ ...pointAt(line, s), name, at: s, population: 0, hive: true as const })) } : null;
       for (const { name: town, x, y, tx, ty, anchor, hive } of namesIn(names ?? { ...chart, towns: [...bound, ...(mode === 'whole' ? chart.towns.filter(p => chart.landmarks.includes(p)) : chart.towns)] }, frame, name, taken)) {
         if (!names) svg('circle', marks, { cx: x, cy: y, r: 3, class: 'town' });
         const label = svg('text', marks, { x: tx, y: ty, 'text-anchor': anchor, class: 'name' });

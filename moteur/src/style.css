@@ -89,7 +89,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .energy b { display: block; }
 .energy-now { font-size: 1.375rem; }
 .map .meter { margin-top: 0.45rem; padding: 0.4rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); } /* honey on honey would not be seen */
-@media (max-height: 44rem) { .map .meter { width: 11rem; } } /* a small phone: the names of the halts need the room */
+@media (max-height: 44rem), (min-width: 44rem) { .map .meter { position: absolute; top: calc(0.35rem + env(safe-area-inset-top)); right: var(--right); box-sizing: border-box; width: 7.5rem; margin: 0; padding: 0.2rem 0.4rem; } } /* in the corner: the map of a small phone needs the room, and so does the list of a wide screen */
 .bulletin :is(.points, .meter) { grid-row: 3; }
 .bulletin .meter { justify-self: end; width: min(15.6rem, 100% - 13.2rem); } /* beside its sentence: a row of its own would hide the bee and her coffee */
 @media (max-width: 22rem) { .bulletin .meter { display: none; } } /* 11 px high, nobody would read it */
@@ -232,7 +232,7 @@ body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.m
 dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
 dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .map p { margin: 0; }
-.map .head { padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
+.map .head { position: relative; padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); font-size: 1.125rem; }
 .map .commune { font: italic 700 1.625rem/1.1 var(--places); }
 .map .next { margin-top: 0.25rem; font-weight: 700; }
 .map .next:empty { display: none; }
