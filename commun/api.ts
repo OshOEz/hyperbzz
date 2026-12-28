@@ -22,7 +22,7 @@ export type State = {
   lostKm: number;                                       // not flown since then, by day
   outfit: string[];                                     // what the hive's bees wear: ids of referentiel/accessoires.json, one for each anchor
   forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
-  plateau: { sister: number; outAt: number | null; weather: Weather } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line. Null before an arrival
+  plateau: { sister: number; outAt: number | null; weather: Weather; elevation?: 90 } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line. `elevation`: read by older pages only, see `plateauOf`. Null before an arrival
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
 };
 

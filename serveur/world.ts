@@ -98,7 +98,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
   /** To read once the bee is caught up: she may have just arrived. */
   async function plateauOf(held: Held, hive: number, t: number): Promise<State['plateau']> {
     const last = await held.arrived(hive), { lon, lat } = line.points.at(-1)!;
-    return last && { sister: last.sister, outAt: last.outAt, weather: lookup(cellOf(lon, lat), t) };
+    return last && { sister: last.sister, outAt: last.outAt, weather: lookup(cellOf(lon, lat), t), elevation: 90 }; // shortcut: a page opened before the way out was free takes a missing sun for the night, and keeps her in; remove `elevation` at the next release after this one
   }
   async function describe(held: Held, hive: number, t: number): Promise<State> {
     const { id, pseudo, outfit, sister, bornAt, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);

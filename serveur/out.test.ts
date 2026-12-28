@@ -60,7 +60,7 @@ test('the state says who arrived last, and what the sky is there', async () => {
   assert.equal((await game.state()).body.plateau, null);
   await arrived(game);
   const { plateau } = (await game.state()).body;
-  assert.deepEqual(plateau, { sister: 1, outAt: null, weather: FINE });
+  assert.deepEqual(plateau, { sister: 1, outAt: null, weather: FINE, elevation: 90 }); // 90: never the night, for a page opened before the way out was free
 });
 test('the plateau is open for good once one bee of the hive came out: neither her sister on her way nor her arrival closes it', async () => {
   const game = await arrived(await setup()), { outAt } = (await game.out()).body.plateau!;

@@ -898,8 +898,10 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
   elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
   et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; un ciel inconnu est montré calme, comme pendant le voyage.
 - **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
-  l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. Une page
-  restée ouverte pendant la mise en ligne garde l'ancienne règle jusqu'à son rechargement. Dès qu'une sœur est sortie, le bouton « Plateau » ouvre le vol
+  l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
+  restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
+  retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
+  suivante**, dans `serveur/world.ts` et `commun/api.ts`). Dès qu'une sœur est sortie, le bouton « Plateau » ouvre le vol
   pour de bon : pendant qu'une autre voyage, et après son arrivée. Les sœurs suivantes volent, et leur `out_at` reste vide.
 - **Rien du vol n'est envoyé** : pendant un vol, le serveur n'a reçu que la lecture habituelle de l'état.
 - **Changer de pilotage** : `FREE.scheme` dans `free/settings.ts`. Les trois boutons le remplacent pour ce téléphone, le temps que l'essai tranche.
