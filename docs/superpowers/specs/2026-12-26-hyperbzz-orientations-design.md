@@ -86,6 +86,8 @@ Hors périmètre pour l'instant :
 | Pays | France d'abord | États-Unis (plus tard) |
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
+| Rendu par défaut (2026-12-27) | « Texture » (herbe, tuiles et feuillages dessinés) pour tous ; « Poly », les facettes, dans « Paramètres », et proposé quand les images sont basses ou instables (OshOEz). Choix de l'agent : les seuils de cette veille, et le retour automatique en Poly quand Texture ne s'ouvre pas | Les facettes par défaut, avec un interrupteur « Réaliste (bêta) » sur la page |
+| Boutons et zoom (2026-12-27) | Le bouton de la vue et le sac au même endroit dans les deux vues ; « Sac à dos », avec son icône, au lieu de « Malle » ; zoom, défait par « Recentrer » (OshOEz). Choix de l'agent : la place de l'engrenage et les bornes du zoom | Des boutons à une place propre à chaque vue |
 | Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
 | Première ligne | Paris → Lyon → Valensole. Le premier chantier est la ligne depuis Lyon (OshOEz, 2026-12-26 ; section 10) | Lyon → Valensole seul. Jusqu'au 2026-12-26 : une ligne « construite depuis l'arrivée », en commençant par les derniers kilomètres avant Valensole |
 | Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
@@ -428,6 +430,21 @@ sont venues après cette mesure :
 | Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
 | Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
 
+Techniques ajoutées pour que les villes tiennent dans le budget (choix de l'agent), le 2026-12-27, pas encore mesurées sur un
+téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
+| Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
+| Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
+| Hierarchical culling | Les cellules de 250 m d'un carré de 500 m se dessinent d'un seul appel dès qu'il est à 250 m, sur les mêmes tableaux de la carte graphique |
+| Draw range culling, sur une courbe de Hilbert | Les cellules d'un grand mesh se suivent dans ses tableaux comme des voisines ; l'image n'en dessine que de la première en vue à la dernière, en un seul appel. De même, le sol d'une cellule et la canopée qui remplace ses arbres au loin sont dans une même géométrie : de près, seul le début est dessiné |
+| Hidden surface removal | Un mur entièrement caché par la maison voisine n'est pas construit, ni les facettes à l'intérieur d'un nuage ou d'une couronne |
+| Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère, dans l'image comme dans la shadow map ; un nuage hors du champ n'est pas dessiné |
+| Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |
+
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
@@ -458,7 +475,15 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
 
-Techniques du mode « Réaliste (bêta) », première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
+Techniques des cartes du panneau du mainteneur, le 2026-12-27 (choix de l'agent), en SVG, pas essayées sur un téléphone :
+
+| Technique | Usage dans le panneau |
+|---|---|
+| Semantic zoom | Le fond est mis à l'échelle d'un bloc ; les points et les noms sont replacés en pixels à chaque geste, et gardent leur taille |
+| Grid-based point clustering | Les abeilles à moins de 30 pixels l'une de l'autre deviennent une pastille ; le regroupement ne dépend que de l'échelle, pas du déplacement |
+| Greedy label placement | Chaque nom prend la première des huit places libres autour de son point, les plus utiles d'abord ; sans place, il n'est pas écrit |
+
+Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
@@ -470,14 +495,15 @@ Techniques du mode « Réaliste (bêta) », première version, le 2026-12-27 (ch
 | Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
 | Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |
 
-Techniques des objets au bord du chemin et de la Malle, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
+Techniques des objets au bord du chemin et du Sac à dos, au lot 13 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
 | Emissive | L'objet posé au bord du chemin luit ; sans bloom, d'après le plan |
 | Particle system sur la carte graphique | Son anneau : vingt-huit étincelles et un halo, tournés vers l'œil (billboard), visibles à travers les feuilles |
 | Screen-space constant size | L'anneau s'élargit avec la distance : jamais moins de 56 pixels à l'écran, pour un doigt |
-| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Malle ouverte, elle montre son visage |
+| Orbit camera | La vue tourne autour d'elle sous le doigt du joueur ; elle se penche aussi pour garder l'objet à l'image ; Sac à dos ouvert, elle montre son visage |
+| Dolly (distance de l'orbit camera), sans changer le champ (field of view) | Le zoom : deux doigts, la molette, `+` et `-` rapprochent ou éloignent l'œil le long de son axe, de la moitié de l'écran pour elle jusqu'à 9 m (OshOEz pour le zoom, choix de l'agent pour les bornes) |
 | Bone attachment | Chaque accessoire est accroché à un os : il suit la tête, la main ou le pied sans skinning |
 | Raycasting | Les points d'accroche se trouvent sur la surface du modèle, au chargement, par les règles de l'atelier E6 |
 
@@ -627,10 +653,11 @@ son propre plan.
 5. Étendre : raccordement depuis la commune, carte, amis, mode atelier, ligne jusqu'à Paris.
 6. Ajouter le premier lot du combat et le vol libre, après l'exploration E9, puis la course au souffle,
    après E10, et enfin le combat complet (place dans l'ordre : choix de l'agent).
-7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. **Commencé le 2026-12-27**, à la demande d'OshOEz : un
-   interrupteur « Réaliste (bêta) », éteint par défaut ([passation](../../passation.md)). Un premier essai jetable, demandé en
+7. Ajouter le mode bêta semi-réaliste, sur les mêmes tronçons. **Commencé le 2026-12-27**, à la demande d'OshOEz : d'abord
+   un interrupteur « Réaliste (bêta) », puis, le même jour, le mode « Texture », **par défaut** ; les facettes, « Poly », se choisissent dans « Paramètres »,
+   et le jeu les propose quand les images sont basses ou instables ([passation](../../passation.md)). Un premier essai jetable, demandé en
    avance par OshOEz pour voir et chiffrer, est construit (2026-12-26) et tient environ 60 i/s sur son
    iPhone ; une troisième passe, demandée par lui, est faite et reste à mesurer sur téléphone. Il
    affiche le même tronçon de Valensole en facettes ou en semi-réaliste ; son contenu est un choix de
    l'agent. [Résultat](../../explorations/beta-semi-realiste.md).
-   L'ordre des étapes et le style du jeu ne changent pas.
+   L'ordre des étapes ne change pas.

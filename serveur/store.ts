@@ -77,13 +77,15 @@ function statements(db: Queries) {
       const { id, pseudo, outfit, sister, lineVersion, draws, ...flight } = row;
       return { id, pseudo, outfit, sister, lineVersion, flight, draws: draws ?? FRESH }; // no draws: a bee born before the game had any
     },
-    /** Every hive with its last bee, the newest hive first. `seenAt`: its birth, as long as no bee of the hive has flown; then the first take-off, which is an event a minute later. */
-    async hives(): Promise<{ pseudo: string; sister: number; seenAt: number; flight: Flight }[]> {
-      const rows = await db.query<Flight & { pseudo: string; sister: number; seenAt: number }>(`SELECT pseudo, sister, ${FLIGHT},
+    /** Every hive with its last bee, the newest hive first, or `only` one. `seenAt`: its birth, as long as no bee of the hive has flown; then the first take-off, which is an event a minute later. `lastSeen`: as in `DrawState`. */
+    async hives(only: number | null = null): Promise<{ id: number; pseudo: string; sister: number; seenAt: number; lastSeen: number | null; flight: Flight }[]> {
+      const rows = await db.query<Flight & { id: number; pseudo: string; sister: number; seenAt: number; lastSeen: number | null }>(`SELECT hive.id, pseudo, sister, (draws->>'lastSeen')::bigint AS "lastSeen", ${FLIGHT},
         coalesce((SELECT min(event.t) FROM event JOIN bee AS any_bee ON any_bee.id = event.bee WHERE any_bee.hive = hive.id), woken_at, t) AS "seenAt"
-        FROM hive JOIN bee ON bee.hive = hive.id WHERE sister = (SELECT max(sister) FROM bee AS any_bee WHERE any_bee.hive = hive.id) ORDER BY hive.id DESC`);
-      return rows.map(({ pseudo, sister, seenAt, ...flight }) => ({ pseudo, sister, seenAt, flight }));
+        FROM hive JOIN bee ON bee.hive = hive.id WHERE sister = (SELECT max(sister) FROM bee AS any_bee WHERE any_bee.hive = hive.id) AND ($1::integer IS NULL OR hive.id = $1) ORDER BY hive.id DESC`, [only]);
+      return rows.map(({ id, pseudo, sister, seenAt, lastSeen, ...flight }) => ({ id, pseudo, sister, seenAt, lastSeen, flight }));
     },
+    /** When bees reached the end of the line, all hives together. */
+    arrivals: async (since: number): Promise<number[]> => (await db.query<{ t: number }>("SELECT t FROM event WHERE kind = 'arrived' AND t >= $1", [since])).map(row => row.t),
     /** Bytes. */
     size: async (): Promise<number> => (await db.query<{ size: number }>('SELECT pg_database_size(current_database()) AS size'))[0].size,
     /** The hives whose bee is in the air. */

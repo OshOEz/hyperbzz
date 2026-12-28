@@ -8,8 +8,8 @@ import { createTerrace } from '../scene/terrace.ts';
 /** `seconds` decides the wing beat, `roll` the turn, `rest` the pose when she does not fly, as in `Bee.update`. */
 type Row = { label: string; items: string[]; seconds?: number; roll?: number; rest?: Rest };
 const FAR = 5.2, CENTRE = new Vector3(0, 0.38, 0), SETTLED = new Vector3(0, -0.05, 0), WHOLE = 1.17, SEATED = 0.3; // metres and radians: the distance of the game's view, the middle of her in the air and on her chair, what a picture of the whole of her shows around it, and scene.ts
-/** Around her from straight behind, positive to her right, and above her: radians. `jeu` is the view of the game, `malle` the one over the open trunk. */
-const ANGLES = { jeu: [0.5, 0.27], malle: [2.2, 0.12], face: [Math.PI, 0], dos: [0, 0], gauche: [-Math.PI / 2, 0], droite: [Math.PI / 2, 0], dessus: [0, 1.5] } as const;
+/** Around her from straight behind, positive to her right, and above her: radians. `jeu` is the view of the game, `sac` the one over the open bag. */
+const ANGLES = { jeu: [0.5, 0.27], sac: [2.2, 0.12], face: [Math.PI, 0], dos: [0, 0], gauche: [-Math.PI / 2, 0], droite: [Math.PI / 2, 0], dessus: [0, 1.5] } as const;
 
 const canvas = document.querySelector<HTMLCanvasElement>('#stage')!, { renderer } = await createRenderer(canvas), scene = new Scene(), camera = new PerspectiveCamera(20, 1, FAR - 1.6, 20), sun = new DirectionalLight('#ffdfa6', 4.8), terrace = createTerrace();
 let prepared = 0;

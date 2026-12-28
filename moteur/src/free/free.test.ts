@@ -126,6 +126,22 @@ test('a finger taken away by the phone sends her nowhere, one that lifts does', 
   assert.ok(Math.abs(x - start.x) < 2 && y - start.y > 60 && y - start.y < 140, `${x - start.x} ${y - start.y}`); // about 100 m to the north
 });
 
+test('two fingers are a zoom: they fly her nowhere, whatever the scheme, nor does the one that stays', async () => {
+  for (const scheme of SCHEMES) {
+    choose(scheme);
+    const { free, finger } = setup(), { scene, calls } = ground();
+    free.enter(); fly(free, 0.1, scene); await calls[0].ready();
+    fly(free, 1, scene);
+    finger('pointerdown', 200, 500); finger('pointerdown', 260, 500, 2);
+    const from = fly(free, 1, scene).pose;
+    finger('pointermove', 100, 300); finger('pointermove', 390, 700, 2); finger('pointerup', 390, 700, 2); finger('pointermove', 60, 200);
+    const { heading, z, pitch } = fly(free, 1, scene).pose; finger('pointerup', 60, 200);
+    assert.ok(Math.abs(heading - from.heading) < 1e-2 && Math.abs(pitch - from.pitch) < 0.2 && Math.abs(z - from.z) < 1, `${scheme}: ${JSON.stringify([from, heading, z])}`);
+    finger('pointerdown', 200, 500); finger('pointermove', 60, 500); // a new gesture flies her again
+    if (scheme !== 'tap') assert.ok(Math.abs(fly(free, 1, scene).pose.heading - heading) > 5, scheme);
+  }
+});
+
 test('the arrows fly her with any scheme, and she no longer goes to the place touched before; Escape brings her home', async () => {
   choose('tap');
   const { free, finger, key, page } = setup(), { scene, calls } = ground();

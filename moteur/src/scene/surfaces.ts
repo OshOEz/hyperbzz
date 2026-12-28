@@ -1,4 +1,4 @@
-// The surfaces of the realistic look: grain, flowers, leaves, tiles and render, all worked out by code and laid over the painted colours of the same meshes.
+// The surfaces of the look « Texture »: grain, flowers, leaves, tiles and render, all worked out by code and laid over the painted colours of the same meshes.
 // Nearly all of it multiplies by a grey, whose mean is 1: from afar a surface melts into its own colour, and what is violet, green or russet stays so.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, type Node } from 'three/webgpu';
 import {
@@ -48,7 +48,7 @@ export function grainTexture(size = 512): DataTexture {
 const flat = (hex: string): Vec3 => { const { r, g, b } = new Color(hex); return vec3(r, g, b); };
 export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const grains = grainTexture(), up = vec3(0, 1, 0), facet = normalWorldGeometry;
-  /** Calmer than the paint of the facets. */
+  /** Calmer than the paint of Poly. */
   const calm = (c: Vec3, keep = 0.7): Vec3 => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, keep);
   const grain = (q: Vec2): Vec4 => texture(grains, q).mul(2);
   /** A grain is never black: the snow and the violet are read from the hue under it (materials.ts), and black has none. */

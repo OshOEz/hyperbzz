@@ -119,6 +119,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
   /** The player behind the cookie, null without one. */
   async function known(request: IncomingMessage): Promise<{ secret: string; hive: number } | null> {
     const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : await store.hiveOf(secretHash(secret, pepper));
+    if (hive !== undefined) admin?.saw(hive);
     return secret === null || hive === undefined ? null : { secret, hive };
   }
   async function player(request: IncomingMessage): Promise<{ secret: string; hive: number }> {
@@ -172,6 +173,19 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
       return { status: out ? 200 : 409, body: state }; // 409: nobody has arrived, or the sky holds her back, or nobody knows it
     }],
   ]);
+  /** `GET /api/stages/2`, `POST /api/finds/7`: the addresses with a number in them. */
+  const numbered: [RegExp, (request: IncomingMessage, n: number) => Promise<Answer>][] = [
+    [/^GET \/api\/stages\/([1-9]\d{0,3})$/, async (request, n) => {
+      const sheet = await world.sheet((await player(request)).hive, n);
+      if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
+      return { status: 200, body: sheet };
+    }],
+    [/^POST \/api\/finds\/([1-9]\d{0,14})$/, async (request, n) => {
+      const taken = await world.touch((await player(request)).hive, n);
+      if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
+      return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
+    }],
+  ];
   if (admin) {
     const tokens = (request: IncomingMessage) => cookiesOf(request, 'admin'), cookie = (value: string, age: number) => cookieLine('admin', value, '/api/admin', age);
     const signedIn = (request: IncomingMessage) => { if (!tokens(request).some(admin.knows)) throw new Refused(401, 'no-session'); };
@@ -184,24 +198,18 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
       return { status: 204, cookie: cookie(opened, SESSION) };
     });
     routes.set('GET /api/admin/report', async request => { signedIn(request); return { status: 200, body: await admin.report() }; });
+    routes.set('GET /api/admin/coverage', request => { signedIn(request); return { status: 200, body: admin.coverage() }; });
+    numbered.push([/^GET \/api\/admin\/bees\/([1-9]\d{0,8})$/, async (request, n) => {
+      signedIn(request);
+      const bee = await admin.bee(n);
+      if (!bee) throw new Refused(404, 'no-bee');
+      return { status: 200, body: bee };
+    }]);
     routes.set('POST /api/admin/logout', request => { signedIn(request); fromHere(request); tokens(request).forEach(admin.signOut); return { status: 204, cookie: cookie('', 0) }; });
   }
 
-  /** `GET /api/stages/2`, `POST /api/finds/7`: the addresses with a number in them. */
-  const numbered: [RegExp, (hive: number, n: number) => Promise<Answer>][] = [
-    [/^GET \/api\/stages\/([1-9]\d{0,3})$/, async (hive, n) => {
-      const sheet = await world.sheet(hive, n);
-      if (!sheet) throw new Refused(404, 'no-sheet'); // not flown, not landed yet, or a day of rest
-      return { status: 200, body: sheet };
-    }],
-    [/^POST \/api\/finds\/([1-9]\d{0,14})$/, async (hive, n) => {
-      const taken = await world.touch(hive, n);
-      if (!taken) throw new Refused(410, 'out-of-reach'); // too early, too late, or never drawn for her: the answer does not say which
-      return { status: taken.given ? 200 : 409, body: taken.find }; // 409: she had it already, and the phone that asked twice gets its stamp
-    }],
-  ];
   function numberedRoute(route: string): ((request: IncomingMessage) => Promise<Answer>) | undefined {
-    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return async request => answer((await player(request)).hive, Number(n)); }
+    for (const [pattern, answer] of numbered) { const n = pattern.exec(route)?.[1]; if (n) return request => answer(request, Number(n)); }
   }
 
   const server = createServer(async (request, response) => {
