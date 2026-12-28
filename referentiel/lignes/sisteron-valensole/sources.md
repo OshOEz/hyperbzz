@@ -5,7 +5,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 | Fichier | Contenu | Sources |
 |---|---|---|
-| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau et des ravins, adouci, et des points de passage près des lieux remarquables | BD TOPO |
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau et des ravins, et des points de passage près des lieux remarquables ; ses virages de plus de 30 degrés sont adoucis | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
 
@@ -33,6 +33,6 @@ LiDAR HD du 2025-04-02 et portent tous des arbres ; aucun ne cite le MNS corrél
 
 Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
 
-**Des hauteurs fausses dans la BD TOPO, gardées telles quelles.** Aux Mées, au pied des Pénitents (carreau `938_6330`, km 27,1 à 27,2), sept petits
+**Des hauteurs fausses dans la BD TOPO, gardées telles quelles.** Aux Mées, au pied des Pénitents (carreau `938_6330`, km 27 à 27,1), sept petits
 bâtiments de 6 à 11 m de côté y ont une hauteur de 31,6 à 58 m. L'altitude de leur toit, lue sur photos aériennes (« Corrélation »), est celle de la falaise
 au-dessus d'eux ; quatre sont pourtant donnés pour un seul étage.
