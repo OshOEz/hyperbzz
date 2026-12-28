@@ -17,13 +17,13 @@ import { createBees, factsOf, matches, type Ground } from './bees.ts';
 import { createWords } from './words.ts';
 
 const NOW = Date.parse('2026-06-21T12:00Z'), ground: Ground = { places: places as Place[], line: line as Line, network: network as unknown as Network, france: france as Point[][] };
-const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, pseudo, sister: 1, phase: 'resting', status: 'waiting', s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
+const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, pseudo, sister: 1, phase: 'resting', halt: null, s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
 const detail = (one: PanelBee, more: Partial<BeeDetail> = {}): BeeDetail => ({ ...one, now: NOW, stage: 2, energy: 71.6, speed: 0, weather: { ...CALM, windSpeed: 20, windFrom: 350 }, outfit: [], finds: [], trace: [], ...more });
 const report = (bees: PanelBee[], now = NOW): AdminReport => ({
   now, bees, births: [], arrivals: [], server: { build: null, lineVersion: 1, startedAt: NOW, size: 1, weather: { readAt: null, failingSince: null }, wrongKeys: 0, log: [] },
   counts: Object.fromEntries(Object.entries(FILTERS).map(([name, one]) => [name, bees.filter(x => one(x, now)).length])) as AdminReport['counts'],
 });
-const flock = [bee(1, 'Éloïse', { phase: 'flying', status: 'flying', visitAt: NOW - MINUTE }), bee(2, '<b>Zoé</b>', { sister: 3 }), bee(3, 'Doyenne', { phase: 'arrived', status: 'arrived', s: line.length }), bee(4, 'Miellette', { seenAt: NOW - HOUR, flown: false, s: 0 })];
+const flock = [bee(1, 'Éloïse', { phase: 'flying', halt: 'Arc-en-Cire', visitAt: NOW - MINUTE }), bee(2, '<b>Zoé</b>', { sister: 3 }), bee(3, 'Doyenne', { phase: 'arrived', halt: 'Valensole', s: line.length }), bee(4, 'Miellette', { seenAt: NOW - HOUR, since: NOW - 2 * HOUR, flown: false, s: 0, halt: 'Traboule-Miel' })];
 const settle = () => new Promise<void>(done => setImmediate(done));
 
 function setup(bees = flock, from = ground) {
@@ -116,7 +116,8 @@ test('what the card says of her', () => {
   assert.ok(fr['admin.firstFlight'] in flying && !(fr['admin.bornOn'] in flying));
   assert.ok(born[fr['admin.speed']].includes(fr['admin.airUnknown'])); assert.equal(born[fr['admin.trace']], fr['admin.traceNone']);
 });
-test('a state the page has never heard of is said by what she does', () => {
-  const { rows } = setup([bee(1, 'Une', { status: 'dreaming' as never })]);
-  assert.ok(rows()[0].textContent.includes(fr['admin.one.resting']));
+test('three states: at rest, since when and at which inn; in flight, to which village; arrived', async () => {
+  const { rows, card } = setup(), row = (nth: number) => rows()[nth].all('span')[0].textContent, status = async (nth: number) => { rows()[nth].click(); await settle(); return card().all('p').find(({ className }) => className === 'status')!.textContent.replaceAll('\u00a0', ' '); };
+  assert.deepEqual([0, 1, 2, 3].map(row), ['en vol, km 20, vers Arc-en-Cire, Chuzelles', 'posée, km 40, auberge de fortune, Cheyssieu', 'arrivée, km 317, Valensole', 'posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
+  assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune, sœur n° 3', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
 });

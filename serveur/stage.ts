@@ -1,9 +1,10 @@
 // What the server writes of a flight once flown: the sheet of a stage, and the lines of the logbook. Pure: data only, the words are in traductions/.
 import type { Find, LogLine, StageSheet } from '../commun/api.ts';
 import type { FlightEvent, Sample } from '../commun/flight.ts';
-import { pointAt, type Line, type Place } from '../commun/line.ts';
+import { pointAt, type Line, type Place, type Village } from '../commun/line.ts';
 import { RAREST_FIRST, chooseMoments, communeOver, sampleAt, skyClass } from '../commun/moments.ts';
 import { DAY, HOUR, dayOf, days } from '../commun/sun.ts';
+import { villageAt } from '../commun/villages.ts';
 import { headwind, type Weather } from '../commun/weather.ts';
 
 /** `end`: null while she flies. */
@@ -21,31 +22,36 @@ export function stagesOf({ samples, events, finds = [] }: { samples: Sample[]; e
 /** The stamp without the object: what the drawing of a moment needs. */
 const noted = ({ t, s, speed, weather }: Find): Sample => ({ t, s, speed, weather });
 
+/** The village at exactly `s`, or else the commune under her. */
+const nameAt = (places: Place[], villages: Village[], s: number): string | null => villageAt(villages, s)?.name ?? communeOver(places, s);
+
 /** `samples` and `finds`: those of the stage, from the take-off to the landing. `past`: the hours known before the landing in a weather cell. */
-export function writeSheet(line: Line, places: Place[], stage: number, samples: Sample[], finds: Find[], past: (cell: string) => Weather[]): StageSheet {
+export function writeSheet(line: Line, places: Place[], villages: Village[], stage: number, samples: Sample[], finds: Find[], past: (cell: string) => Weather[]): StageSheet {
   const first = samples[0], last = samples.at(-1)!, km = (last.s - first.s) / 1000, hours = (last.t - first.t) / HOUR;
   const pushed = samples.slice(1).reduce((sum, { t }, i) => sum - headwind(samples[i].weather, pointAt(line, samples[i].s).heading) * (t - samples[i].t), 0);
   return {
-    title: { stage, from: communeOver(places, first.s), to: communeOver(places, last.s) },
+    title: { stage, from: nameAt(places, villages, first.s), to: nameAt(places, villages, last.s) },
     km, hours, wokenAt: first.t, average: km / hours, max: Math.max(...samples.map(x => x.speed)), wind: pushed / (last.t - first.t), finds,
-    moments: chooseMoments({ line, samples, places, finds: finds.map(noted), fights: [], past }),
+    moments: chooseMoments({ line, samples, places, finds: finds.map(noted), fights: [], past })
+      .map(m => (m.slot === 'wake' || m.slot === 'landing' ? { ...m, place: nameAt(places, villages, m.s) } : m)), // as in the title
   };
 }
 
 const TOWN = 5_000, RECORD = 30, A_DAY = 12; // inhabitants, km/h, lines; the first two: choix de l'agent
 
 /** The whole journey so far, the first line first. */
-export function writeLog(places: Place[], stages: Stage[], now: number): LogLine[] {
+export function writeLog(places: Place[], villages: Village[], stages: Stage[], now: number): LogLine[] {
   const communes = places.filter(p => p.kind === 'commune').sort((a, b) => a.s - b.s);
   const entered = communes.filter((p, i) => i && !communes.slice(0, i).some(before => before.department === p.department)); // the first commune of each new department
   const lines: { line: LogLine; keep: number }[] = []; // when a day is too full, the smallest `keep` falls first
   let fastest = RECORD;
   stages.forEach(({ samples, finds, end }, i) => {
-    const first = samples[0], last = samples.at(-1)!, over = (s: number) => communeOver(places, s), flownOver = (s: number) => s > first.s && s <= last.s;
-    const add = (kind: LogLine['kind'], sample: Sample, name = over(sample.s), keep = Infinity) => { lines.push({ line: { kind, t: sample.t, stage: i + 1, name, sample }, keep }); };
+    const first = samples[0], last = samples.at(-1)!, flownOver = (s: number) => s > first.s && s <= last.s;
+    const add = (kind: LogLine['kind'], sample: Sample, name = nameAt(places, villages, sample.s), keep = Infinity) => { lines.push({ line: { kind, t: sample.t, stage: i + 1, name, sample }, keep }); };
     add('wake', first);
     for (const { s, department } of entered) if (flownOver(s)) add('department', sampleAt(samples, s), department);
-    const named = new Set([over(first.s)]);
+    const start = communes.findLast(p => p.s <= first.s), ahead = start && start.at > first.s && villageAt(villages, first.s); // the line of her departure has the name of the village: the town whose middle is still ahead is then told
+    const named = new Set(ahead ? [] : [start?.name]);
     for (const { at, name, population = 0 } of communes) if (population > TOWN && flownOver(at) && !named.has(name)) { named.add(name); add('city', sampleAt(samples, at), name, population); }
     samples.forEach((sample, j) => {
       const sky = skyClass(sample.weather.code);
