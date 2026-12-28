@@ -64,7 +64,7 @@ Une tâche suivie par étape, et le suivi mis à jour après chacune. Les étape
 | 1 | **Inventorier la photo** | La fiche existe, copiée de [habillage-modele.md](habillage-modele.md), avant toute 3D |
 | 2 | **Choisir le lieu** | Le centre et l'orientation sont mesurés, pas estimés |
 | 3 | **Faire les bâtiments** (Meshy) | Chaque GLB a été vu sur ses quatre côtés |
-| 4 | **Placer comme sur la photo** | La vue de comparaison montre les pièces dans le même ordre que la photo |
+| 4 | **Placer comme sur la photo** : un agent neuf reçoit [architecte.md](architecte.md), puis on pose son plan | Le plan est dans la fiche, `decor.json` le suit, et la vue prise au cadrage du plan se superpose à la photo |
 | 5 | **Poser la nuit** | Chaque lumière de la photo de nuit a sa lampe ou sa ligne dans la fiche |
 | 6 | **Comparer** : un agent neuf reçoit [comparateur.md](comparateur.md) | La fiche liste ce qui manque, avec l'effet et le sort de chaque ligne |
 | 7 | **Habiller** : les lignes « code » et « réutiliser », les plus visibles d'abord | Ces lignes sont « fait », budget tenu |
@@ -96,13 +96,19 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, maison 4 000 ; textures de 1 024 px.
 
-### 4 et 5. Placer et éclairer
+### 4. Placer : le plan de l'Architecte d'abord
+
+1. Donne à un agent neuf `architecte.md` et ce que sa première ligne demande. Il mesure la photo et rend un plan en mètres. Aucune place ne se décide avant, ni à l'œil.
+2. Donne à chaque pièce de `decor.json` l'échelle du plan (`scale`). Sans vrai terrain pour tout tenir : `shrink` dans le relevé, le plus proche de 1 possible, puis un nouveau calcul.
+3. Règle les points de « Ce qui ne passe pas ». Ordre à garder quand tout ne tient pas : qui cache qui, les vides, les angles, puis les distances. Un écart au plan s'écrit dans la fiche avec sa raison.
+4. Recopie places, angles et tracés dans `decor.json`, puis prends la vue au cadrage `place` du plan et compare-la à `overlay.png`.
+
+### 4 et 5. Poser et éclairer
 
 - Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Une forme nouvelle est un genre de plus dans `build/dressing.ts`.
-- Reprends les rapports de la photo : qui est devant, qui dépasse, où passe le chemin, où est le vide.
 - La lumière teinte la pierre ; elle ne la remplace pas par un aplat.
 - Un bâtiment accepte huit lampes. Les ampoules, vitres, guirlandes et nappes au sol passent par le genre d'habillage `glow`.
-- Règle le cadrage de comparaison avant de comparer : l'horizon et le haut du plus grand bâtiment tombent à la même hauteur que sur la photo, à 3 % près.
+- Le cadrage de comparaison est le `place` du plan. L'horizon peut tomber plus bas que sur la photo : ce sont les bâtiments qui doivent coïncider.
 
 ### 6. Comparer
 
@@ -136,7 +142,7 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 |---|---|
 | « Murets, bancs et pots : hors du sujet », écrit dans la conception | Une ligne dans la fiche, avec un sort |
 | Quatre bâtiments posés en cercle autour d'un vide | La composition de la photo, puis l'habillage |
-| Un arc de places « à l'œil » | Les places viennent de la fiche, et les tests les vérifient contre le vrai terrain |
+| Des places « à l'œil » : à Valensole, l'auberge un tiers trop petite et une maison tournée à l'envers, jamais relevées en trois tours de comparaison | Le plan de l'Architecte, et les tests qui vérifient les places contre le vrai terrain |
 | Juger sur une vue flatteuse | La vue au cadrage de la photo |
 | Un budget « tenu » mesuré tous les 50 m, dépassé entre deux points | Une grille fine autour du village, et de la marge |
 | La cuisson floue la pierre | `cuisson.mjs` reçoit la normal map d'origine : `batiment.mjs` le fait |

@@ -6,6 +6,25 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Bâtiments** (pièce, modèle, crédits) :
 - **Dernière comparaison** : <date>, tour <n>, vues produites par `<commande>`
 
+## L'organisation
+
+Ce qui commande la composition, les liaisons entre éléments, ce que la photo cache. Écrit par l'Architecte.
+
+## Le plan
+
+- **Relevé** : `docs/villages/releves/<NN-nom>.json` ; commande ; erreur des repères et des contrôles, en pixels
+- **Cadrage de la photo** (`--place`) :
+
+| Bâtiment | Place [droite, devant] | Angle | Taille du modèle | Taille sur la photo | Hauteur à donner | Écart retenu, et pourquoi |
+|---|---|---|---|---|---|---|
+
+**Ce qui ne passe pas** : constat, puis arrangement.
+
+## Les matières
+
+| Surface | Moyenne, sombre, claire | De quoi elle est faite | Ce que le modèle montre d'autre |
+|---|---|---|---|
+
 ## Les éléments
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |

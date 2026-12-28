@@ -15,8 +15,8 @@ Tu compares un village construit dans le jeu avec la photo qui en est la cible. 
    « Comment » nomme la fonction ou le fichier à réutiliser, ou décrit la forme à coder : dimensions en mètres, nombre, couleur, place par rapport à un bâtiment. Un constructeur qui n'a pas
    vu la photo doit pouvoir la faire.
 5. **Choisis le sort** avec le tableau de l'étape 7 de `SKILL.md`.
-6. **Remplis « Les places »** pour tout ce qui a un tracé ou plusieurs exemplaires. Pour passer de la photo aux mètres, sers-toi des bâtiments : leurs tailles et leurs places sont connues. Contrôle
-   les points contre le vrai terrain par le calcul, pas à l'œil.
+6. **Contrôle l'implantation avant l'habillage** : place, taille et angle de chaque bâtiment, puis chemins, murets et champs, face au plan de l'Architecte dans la fiche (`overlay.png`, `plan.png`).
+   Un élément que tu ajoutes se mesure comme eux : une entrée dans le relevé `docs/villages/releves/<NN-nom>.json`, puis `plan.mjs`. Jamais à l'œil.
 7. **Remplis « Ce qui jure »** : composition, échelle, couleurs, lumière, matière.
 8. **Ajoute une ligne à « Les tours »**, avec le budget que ta liste demanderait.
 

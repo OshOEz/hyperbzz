@@ -4,11 +4,13 @@
 // One picture gives no distance by itself. The buildings do: their models are in metres, so their corners, read on the picture, give the camera (landmark camera fit, Levenberg-Marquardt), and the camera gives
 // the metres of any pixel of the ground. Axes: those of decor.json, [right, front] as one looks at the front of the village, plus how high.
 // The survey (all pixels from the top left corner of the picture; unknown keys are refused, so that a typing mistake cannot go unseen):
-// { "picture": "x.png", "horizon": 190, "middle": [760, 500],
+// { "picture": "x.png", "horizon": 190, "middle": [760, 500], "shrink": 0.9,
 //   "buildings": [{ "name": "auberge", "model": "village-valensole-auberge", "up": 0, "marks": { "foot-front-left": [x, y], … }, "checks": { … }, "points": [{ "at": [x, height, z] of the model, "px": [x, y], "check": true }] }],
 //   "ground": [{ "kind": "wall", "note": "…", "sure": "seen" | "guessed", "line": [[x, y], …], "spots": [[x, foot y, top y], …], "tall": [x, foot y, top y], "wide": [[x, y], [x, y]], "rows": [[x, y], [x, y]], "size": 1 }],
 //   "colours": [{ "name": "mur de l'auberge", "zone": [[x, y], …] }] }
-// Marks are used by the fit, checks only measure it. A mark is `foot|roof|top`-`front|back`-`left|right`, left and right as one looks at the front of the building.
+// `shrink`: makes the whole plan smaller, heights and camera included; the picture stays the same. `middle`: the pixel of the ground that becomes [0, 0].
+// `up`: metres from the ground of the village to that of this building, or of this thing on the ground, before `shrink`, where the picture shows a slope. `fov`: degrees, only to try another lens: the plan is kept through that of the game.
+// Marks are used by the fit, checks only measure it. A mark is `foot|roof|top`-`front|back`-`left|right`, left and right as one looks at the front of the building. `foot`: its walls at the ground. `roof`: the low corners of its roof, absent where it has none. `top`: the ends of its ridge.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -38,11 +40,11 @@ export function groundAt(camera, px, up = 0) {
   return y < -1e-4 ? [camera.right + x * t, camera.front + z * t] : null;
 }
 /** How tall is what stands on the pixel [x, foot] and ends at [x, top]. */
-export function tallAt(camera, [x, foot, top]) {
-  const at = groundAt(camera, [x, foot]);
+export function tallAt(camera, [x, foot, top], up = 0) {
+  const at = groundAt(camera, [x, foot], up);
   if (!at) return null;
   const [a, b, c] = ray(camera, [x, top]);
-  return camera.up + b * Math.hypot(at[0] - camera.right, at[1] - camera.front) / Math.hypot(a, c);
+  return camera.up - up + b * Math.hypot(at[0] - camera.right, at[1] - camera.front) / Math.hypot(a, c);
 }
 
 /** Least squares by Levenberg-Marquardt, with numerical slopes. */
@@ -117,7 +119,15 @@ export function marksOf(vertices) {
     const y = part === 'foot' ? 0 : part === 'top' ? high : vertices.reduce((a, b) => (Math.hypot(b[0] - x, b[2] - z) < Math.hypot(a[0] - x, a[2] - z) ? b : a))[1];
     marks[`${part}-${depth}-${side}`] = [x, y, z].map((v) => Number(v.toFixed(2)));
   }
-  return marks;
+  // Four corners at about one height, well over the ground, are those of a roof. Otherwise a slab, a porch or a wall sticks out there, and the name would lie.
+  const eaves = Object.keys(marks).filter((name) => name.startsWith('roof')), levels = eaves.map((name) => marks[name][1]);
+  if (Math.min(...levels) < high * 0.2 || Math.max(...levels) - Math.min(...levels) > high * 0.15) for (const name of eaves) delete marks[name];
+  return { marks, size: [boxes.roof[0][1] - boxes.roof[0][0], high, boxes.roof[1][1] - boxes.roof[1][0]] };
+}
+/** Metres between two outlines without a hollow; under 0, how deep they cross. */
+export function gapOf(a, b) {
+  const sides = (ring) => ring.map((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[1] - p[1]) / l, (p[0] - q[0]) / l]; });
+  return Math.max(...[...sides(a), ...sides(b)].map((n) => { const [u, v] = [a, b].map((ring) => ring.map((p) => dot(p, n))); return Math.max(Math.min(...u) - Math.max(...v), Math.min(...v) - Math.max(...u)); }));
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 async function modelMarks(name) {
@@ -136,42 +146,54 @@ function colourOf({ data, info }, ring) {
   return { middle: hex(0.4, 0.6), dark: hex(0, 0.1), light: hex(0.9, 1) };
 }
 
-const KEYS = { survey: ['picture', 'fov', 'horizon', 'middle', 'buildings', 'ground', 'colours'], building: ['name', 'model', 'up', 'marks', 'checks', 'points', 'note'], ground: ['kind', 'note', 'sure', 'line', 'spots', 'tall', 'wide', 'rows', 'size'], colour: ['name', 'zone'] };
+const KEYS = { survey: ['picture', 'fov', 'horizon', 'middle', 'shrink', 'buildings', 'ground', 'colours'], building: ['name', 'model', 'up', 'marks', 'checks', 'points', 'note'], ground: ['kind', 'note', 'sure', 'line', 'spots', 'tall', 'wide', 'rows', 'size', 'up'], colour: ['name', 'zone'] };
 const known = (thing, kind) => { for (const key of Object.keys(thing)) if (!KEYS[kind].includes(key)) throw new Error(`« ${key} » inconnu dans ${thing.name ?? thing.kind ?? 'le relevé'} ; connus : ${KEYS[kind].join(', ')}`); return thing; };
 
 async function main(file, folder) {
   const survey = known(JSON.parse(readFileSync(file, 'utf8')), 'survey'), path = resolve(dirname(file), survey.picture), { data, info } = await sharp(path).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true }), { width, height } = info;
   const buildings = await Promise.all(survey.buildings.map(async (building) => {
-    const { name, model, up = 0, marks = {}, checks = {}, points = [] } = known(building, 'building'), all = await modelMarks(model);
+    const { name, model, up = 0, marks = {}, checks = {}, points = [] } = known(building, 'building'), { marks: all, size } = await modelMarks(model);
     const named = (list, check) => Object.entries(list).map(([mark, px]) => { if (!all[mark]) throw new Error(`${name} : repère « ${mark} » inconnu ; connus : ${Object.keys(all).join(', ')}`); return { mark, at: all[mark], px, check }; });
-    return { name, model, up, all, points: [...named(marks, false), ...named(checks, true), ...points.map((p) => ({ mark: `[${p.at}]`, ...p }))] };
+    return { name, model, up, all, size, points: [...named(marks, false), ...named(checks, true), ...points.map((p) => ({ mark: `[${p.at}]`, ...p }))] };
   }));
   const { camera, bodies } = fit({ width, height, horizon: survey.horizon, fov: survey.fov, buildings }), round = (v, n = 1) => Number(v.toFixed(n)) + 0;
   // The middle of the village becomes the origin; its front looks at the camera.
   const [xs, zs] = [bodies.map((b) => b.right), bodies.map((b) => b.front)], middle = survey.middle ? groundAt(camera, survey.middle) : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
-  for (const thing of [camera, ...bodies]) { thing.right -= middle[0]; thing.front -= middle[1]; }
+  // The whole village made smaller around its middle, camera included, gives the same picture.
+  const k = survey.shrink ?? 1;
+  for (const thing of [camera, ...bodies]) { thing.right = (thing.right - middle[0]) * k; thing.front = (thing.front - middle[1]) * k; thing.up *= k; }
+  for (const body of bodies) { body.scale *= k; body.sides = body.sides.map((v) => v * k); }
   const marks = buildings.flatMap(({ name, points }, i) => points.map(({ mark, at, px, check }) => { const [x, y] = project(camera, stand(bodies[i], at)); return { of: name, mark, check: Boolean(check), px, seen: [round(x), round(y)], miss: round(Math.hypot(x - px[0], y - px[1])) }; }));
   const rms = (list) => (list.length ? round(Math.sqrt(list.reduce((s, m) => s + m.miss ** 2, 0) / list.length)) : null);
-  const metres = (px) => { const at = groundAt(camera, px); if (!at) throw new Error(`pixel [${px}] au-dessus de l'horizon : il n'est pas sur le sol`); return at.map((v) => round(v)); };
+  const metresFrom = (up) => (px) => { const at = groundAt(camera, px, up); if (!at) throw new Error(`pixel [${px}] au-dessus de l'horizon : il n'est pas sur le sol`); return at.map((v) => round(v)); };
   const ground = (survey.ground ?? []).map((item) => {
-    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size } = known(item, 'ground'), out = { kind }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
-    if (tall) out.size = round(tallAt(camera, tall)); else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0])[j] - groundAt(camera, wide[1])[j]))); else if (size !== undefined) out.size = size;
-    if (rows) { const [a, b] = rows.map((px) => groundAt(camera, px)); out.rows = (Math.round(Math.atan2(a[0] - b[0], b[1] - a[1]) / RAD) + 180) % 180; }
+    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
+    if (tall) out.size = round(tallAt(camera, tall, up)); else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0], up)[j] - groundAt(camera, wide[1], up)[j]))); else if (size !== undefined) out.size = size;
+    if (rows) { const [a, b] = rows.map((px) => groundAt(camera, px, up)); out.rows = (Math.round(Math.atan2(a[0] - b[0], b[1] - a[1]) / RAD) + 180) % 180; }
     if (line) out.line = line.map(metres);
-    if (spots) out.spots = spots.map(([x, foot, top]) => [...metres([x, foot]), top === undefined ? size ?? 1 : round(tallAt(camera, [x, foot, top]))]);
+    if (spots) out.spots = spots.map(([x, foot, top]) => [...metres([x, foot]), top === undefined ? size ?? 1 : round(tallAt(camera, [x, foot, top], up))]);
     // What one pixel is worth in depth, where it is worth the most: how far the plan may be off.
-    const doubt = Math.max(...all.map(([x, y]) => { const [a, b] = [groundAt(camera, [x, y]), groundAt(camera, [x, y - 1])]; return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity; }));
+    const doubt = Math.max(...all.map(([x, y]) => { const [a, b] = [groundAt(camera, [x, y], up), groundAt(camera, [x, y - 1], up)]; return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity; }));
     return { item: out, note, sure, perPixel: round(doubt, 2), farthest: round(Math.max(...[...(out.line ?? []), ...(out.spots ?? [])].map(([x, z]) => Math.hypot(x, z)))), colour: line?.length > 2 && inside(line, ...[0, 1].map((j) => line.reduce((s, p) => s + p[j] / line.length, 0))) ? colourOf({ data, info }, line)?.middle : undefined };
   });
   const corners = (i, sides) => ['front-left', 'front-right', 'back-right', 'back-left'].map((c) => stand({ ...bodies[i], sides }, buildings[i].all[`foot-${c}`]));
+  const skyline = height / 2 - camera.focal * Math.tan(camera.pitch), feet = bodies.map(({ scale }, i) => corners(i, Array(3).fill(scale)).map(([x, , z]) => [x, z])), reach = Math.max(...feet.flat().map((p) => Math.hypot(...p))), warnings = [
+    ...(Math.abs(skyline - (survey.horizon ?? skyline)) > 40 ? [`horizon lu à ${survey.horizon} px, retrouvé à ${round(skyline)} : la photo est dessinée par un autre objectif, ou son sol penche. Le plan vaut pour la vue du jeu, il serre ou étire la profondeur`] : []),
+    ...buildings.flatMap(({ name, points }) => { const used = points.filter((p) => !p.check); return used.some((p) => p.at[1] === 0) ? used.length < 4 ? [`${name} : trois repères seulement, angle et taille peu sûrs`] : [] : [`${name} : aucun pied de mur, sa distance et sa taille sont liées et peu sûres`]; }),
+    ...feet.flatMap((a, i) => feet.slice(0, i).flatMap((b, j) => { const gap = gapOf(a, b); return gap < 0.8 ? [`${buildings[j].name} et ${buildings[i].name} ${gap < 0 ? `se traversent de ${round(-gap)} m` : `sont à ${round(gap)} m`}`] : []; })),
+    ...(reach > 17 ? [`les bâtiments vont à ${round(reach)} m du centre : \`"shrink": ${Math.floor(17 / reach * k * 100) / 100}\` les ferait tenir dans 17 m, avec des portes plus basses d'autant`] : []),
+    ...(survey.ground ?? []).filter(({ spots, size }) => size === undefined && spots?.some((p) => p.length < 3)).map(({ kind, note }) => `${kind} (${note ?? 'sans note'}) : sans sommet ni \`size\`, sa taille de 1 n'est pas mesurée`),
+    ...ground.filter((g) => g.farthest > 45).map(({ item, note, farthest }) => `${item.kind} (${note ?? 'sans note'}) : à ${farthest} m, au-delà de 45`),
+  ];
   const plan = {
-    camera: { place: placeOf(camera), fov: round(2 * Math.atan(height / 2 / camera.focal) / RAD), horizon: round(height / 2 - camera.focal * Math.tan(camera.pitch)) },
-    misses: { marks: rms(marks.filter((m) => !m.check)), checks: rms(marks.filter((m) => m.check)), worst: marks.toSorted((a, b) => b.miss - a.miss).slice(0, 5) },
-    pieces: buildings.map(({ name, model, all }, i) => {
-      const { right, front, turn, scale, sides, up } = bodies[i], size = [all['roof-front-right'][0] - all['roof-front-left'][0], all['top-front-left'][1], all['roof-front-left'][2] - all['roof-back-left'][2]];
+    camera: { place: placeOf(camera), fov: round(2 * Math.atan(height / 2 / camera.focal) / RAD), horizon: round(skyline) },
+    misses: { marks: rms(marks.filter((m) => !m.check)), checks: rms(marks.filter((m) => m.check)), checks_median: marks.filter((m) => m.check).map((m) => m.miss).sort((a, b) => a - b).at(marks.filter((m) => m.check).length >> 1) ?? null, over_15: marks.filter((m) => m.miss > 15).toSorted((a, b) => b.miss - a.miss) },
+    warnings,
+    pieces: buildings.map(({ name, model, size }, i) => {
+      const { right, front, turn, scale, sides, up } = bodies[i];
       return { name, model, at: [round(right), round(front)], turn: Math.round((((turn / RAD) % 360) + 540) % 360 - 180), ...(up && { up }), scale: round(scale, 2), height: round(size[1] * scale), model_size: size.map((v) => round(v)), picture_size: size.map((v, j) => round(v * sides[j])) };
     }),
-    farthest_building: round(Math.max(...bodies.map((b) => Math.hypot(b.right, b.front)))),
+    reach: round(reach),
     dressing: ground,
     colours: (survey.colours ?? []).map((c) => ({ name: known(c, 'colour').name, ...colourOf({ data, info }, c.zone) })),
   };
@@ -186,8 +208,9 @@ async function main(file, folder) {
   const grid = []; for (let v = -45; v <= 45; v += 5) for (const line of [Array.from({ length: 91 }, (_, k) => [v, k - 45]), Array.from({ length: 91 }, (_, k) => [k - 45, v])]) { const kept = line.filter(front); if (kept.length > 1) grid.push(poly(seen(kept.map(([x, z]) => [x, 0, z])), v ? '#ffffff55' : '#ff0a')); }
   const over = [...grid, ...buildings.flatMap(({ name, all }, i) => {
     const ring = (part) => closed(['front-left', 'front-right', 'back-right', 'back-left'].map((c) => stand(bodies[i], all[`${part}-${c}`]))), [x, y] = project(camera, stand(bodies[i], all['top-front-left']));
-    return [poly(seen(ring('foot')), '#0ff'), poly(seen(ring('roof')), '#f0f'), poly(seen(ring('top')), '#ff0'), text(x, y - 8, name, 16)];
+    return [poly(seen(ring('foot')), '#0ff'), ...(all['roof-front-left'] ? [poly(seen(ring('roof')), '#f0f')] : []), poly(seen(ring('top')), '#ff0'), text(x, y - 8, name, 16)];
   }), ...ground.flatMap(({ item, sure }, i) => [...(item.line ? [poly(survey.ground[i].line, tint(item.kind), sure === 'guessed' ? 'stroke-dasharray="6 5"' : '')] : []), ...(item.spots ?? []).map((_, k) => { const [px, foot, top = foot - 10] = survey.ground[i].spots[k]; return `<line x1="${px}" x2="${px}" y1="${foot}" y2="${top}" stroke="${tint(item.kind)}" stroke-width="3"/>`; })]),
+  ...(survey.colours ?? []).map(({ zone }) => poly(closed(zone), '#0f8', 'stroke-dasharray="2 2"')),
   ...marks.map(({ px, seen: [x, y], check }) => `<line x1="${px[0]}" y1="${px[1]}" x2="${x}" y2="${y}" stroke="#f00" stroke-width="2"/><circle cx="${px[0]}" cy="${px[1]}" r="4" fill="${check ? '#f33' : '#3f6'}" stroke="#000"/>`)];
   await sharp(path).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${over.join('')}</svg>`) }]).png().toFile(join(folder, 'overlay.png'));
   // From above: the front is at the bottom, as in the picture. Full: the model at its new scale. Dashed: what the picture shows. Red: its front.
@@ -211,7 +234,7 @@ async function zoom(from, to, ...numbers) {
 
 if (import.meta.main) {
   const [first, ...rest] = process.argv.slice(2);
-  if (first === '--models') for (const name of readdirSync(MODELS).filter((f) => f.endsWith('.glb') && rest.some((start) => f.startsWith(start))).map((f) => f.slice(0, -4))) console.log(name, JSON.stringify(await modelMarks(name)).replaceAll('],', '], '));
+  if (first === '--models') for (const name of readdirSync(MODELS).filter((f) => f.endsWith('.glb') && rest.some((start) => f.startsWith(start))).map((f) => f.slice(0, -4))) console.log(name, JSON.stringify((await modelMarks(name)).marks).replaceAll('],', '], '));
   else if (first === '--zoom') await zoom(...rest);
   else if (first && rest.length === 1) await main(first, rest[0]);
   else throw new Error('usage : node plan.mjs <releve.json> <dossier de sortie>, node plan.mjs --models village-<nom>, ou node plan.mjs --zoom <image> <sortie.png> <x> <y> <largeur> <hauteur>');

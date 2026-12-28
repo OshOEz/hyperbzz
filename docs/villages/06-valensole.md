@@ -6,6 +6,191 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Bâtiments** (pièce, modèle, crédits) : auberge, moulin et ses ailes, maison (deux fois), séchoir ; 4 × 30 crédits, et 20 pour un essai écarté
 - **Dernière comparaison** : 2026-12-28, tour 2, par le comparateur, sur les vues « photo », « cour » et « arrière » de 22 h, produites par `node outils/capture.mjs --page village --style valensole`
 
+## L'organisation
+
+**Ce que la photo montre**
+
+- La cour de terre claire, vide au centre, commande tout. L'auberge la ferme au fond à gauche et la regarde ; les quatre autres bâtiments en occupent les coins.
+- L'arrivée se fait par l'avant droit : le chemin longe la haie en diagonale, passe devant le portail et entre dans la cour entre le portail et le séchoir.
+- La tour du moulin domine, derrière l'angle droit de l'auberge. Rien d'autre ne dépasse l'horizon.
+- Le muret en arc ferme l'avant, de l'olivier de gauche à la barrière ; la barrière relie le muret au portail. L'arc ne remonte pas autour du cabanon.
+- Un chemin passe entre le muret et les champs ; un autre, derrière le muret, passe devant le cabanon et sort à gauche en lacet vers les amandiers.
+- Un mur de terrasse relie le moulin à la maison de droite ; l'escalier du moulin descend de cette terrasse. Le massif étagé remplit l'espace entre auberge, terrasse, maison et séchoir.
+- Les champs de devant sont des bandes obliques, blé et lavande alternés, dont les rangs suivent les bords : de l'arrière droit vers l'avant gauche.
+- L'auberge cache le pied gauche du moulin, le toit du séchoir cache le passage vers la maison de droite, le cabanon cache le bord gauche de la cour.
+
+**Ce qui est supposé** : ce passage derrière le séchoir, la suite du chemin de gauche sous les oliviers, l'arrière des massifs, le pied du conifère. La lavande en gros plan (n° 39) est contre l'appareil : sans place au sol.
+
+## Le plan
+
+- **Relevé** : `docs/villages/releves/06-valensole.json`. Depuis `explorations/e6-atelier` :
+  `node plan.mjs ../../docs/villages/releves/06-valensole.json ../../fabrique/bruts/plans/06-valensole`
+- **Erreur** : repères 5,2 px ; contrôles 23,1 px, donc au-dessus du seuil de 20. L'écart vient du seul moyeu des ailes (50,8 px) ; les autres contrôles sont à 20,5 px au plus.
+- **Cadrage de la photo** (`--place`) : `-4,45.2,7.3,-5.1,7.4`
+- **Horizon** : lu à 230 px, retrouvé à 285. Les lignes des murs disent une caméra plus basse que le paysage. Selon l'horizon choisi (200, 285 ou aucun), le séchoir et le cabanon bougent
+  de 0,7 à 2,7 m vers l'avant ou l'arrière, le moulin d'autant dans l'autre sens ; les angles, de 1° ; les places de gauche à droite, de 1,2 m au plus.
+
+| Bâtiment | Place [droite, devant] | Angle | Taille du modèle | Taille sur la photo | Hauteur à donner | Écart retenu, et pourquoi |
+|---|---|---|---|---|---|---|
+| Auberge | [−5,8 ; −6,6] | −27° | 13,1 × 4,2 × 10,2 | 19,1 × 5,2 × 13,9 | 5,6 | la porte de la photo est 20 px à droite du milieu ; celle du modèle est au milieu |
+| Moulin | [8 ; −13,9], pied à 1,5 m | 1° | 7 × 14,7 × 5,6 | 7 × 14,7 × 5,5 | 14,5 | angle lu sur la plateforme ; le moyeu de la photo est à 2,3 m à gauche de l'axe, celui du modèle presque sur l'axe |
+| Cabanon à porte bleue | [−14,3 ; 11,4] | −16° | 5 × 3,6 × 4,8 | 3,7 × 2,8 × 3,2 | 2,7 | la photo montre à la fois ses deux murs de côté, ce qu'aucune boîte ne permet ; la ligne des pieds désigne l'angle droit comme le plus proche, le bord gauche du toit n'est donc pas un repère |
+| Maison de droite | [14,3 ; −9,4] | 36° | 5 × 3,6 × 4,8 | 5,5 × 4,6 × 5,8 | 4,3 | son pignon à porte regarde vers la droite, son long mur à volets vers la cour |
+| Séchoir | [8,5 ; 13,9] | 19° | 6 × 3,5 × 4,4 | 6,6 × 2,5 × 3,6 | 3 | son pignon ouvert est à gauche ; celui du modèle est à droite |
+
+Tailles : largeur × hauteur × profondeur, en mètres. Le mètre du plan vient de la moyenne des cinq modèles : seuls les rapports entre bâtiments sont mesurés.
+
+**Ce qui ne passe pas**
+
+| Constat | Arrangement proposé |
+|---|---|
+| Les angles des bâtiments vont à 20,6 m du centre ; la limite est 17 | Tout réduire ensemble, sol et hauteurs compris : retirer [−0,2 ; 0,2] puis multiplier par 0,83. L'image ne change pas si le cadrage devient `-3.2,37.5,6.1,-5.1,7.4`. Hauteurs : auberge 4,7 ; moulin 12,1 ; cabanon 2,3 ; maison 3,6 ; séchoir 2,5 |
+| Portes, avant puis après cette réduction : auberge 1,96 et 1,63 m ; cabanon 1,43 et 1,19 ; maison de droite 2,3 et 1,92 | Le cabanon seul reste trop petit : lui donner 3 m de haut, soit une porte de 1,6 m, et rapprocher son centre de la cour de 0,5 m environ (à recalculer). Il paraîtra 30 % plus grand que sur la photo |
+| `decor.json` ne porte aucune hauteur : les modèles y sont tous à leur taille d'origine | Ajouter `height` aux pièces ; sans elle, l'auberge reste trop petite devant le cabanon |
+| Le moulin est sur une terrasse de 1,4 m ; le terrain du jeu est presque plat | Le poser au sol et lui donner 16 m, soit 13,3 après réduction : sa pointe reste où la photo la montre. Porte et escalier à 1,5 m de haut |
+| Le portail mesure 0,8 × 0,5 m, la barrière 0,6 m, le muret 0,5 m : petits devant une abeille de 1 m | Garder leur place ; portail de 1,6 m de large et 0,9 m de haut au plus, muret à 0,6 m |
+| Au-delà de 45 m : tous les amandiers de droite, la suite de ceux de gauche, le conifère, le blé F3, le bout de F1 | Après réduction, F1 tient presque. Poser les amandiers sur le cercle de 44 m, dans la direction où le cadrage les montre, plus petits vers le fond |
+| À gauche, au-delà de 18 m environ, le jeu a un vrai champ de lavande ; à droite, de vrais rangs (vu sur une capture du 2026-12-28) | L3 est remplacé par ce vrai champ. F1 et F2 ne se posent que s'ils évitent les vrais rangs : à calculer |
+| Moulin et maison de droite : 2,3 m entre les deux ; aucun bâtiment n'en touche un autre | Rien à changer |
+| Les angles et les places du document de conception (section 5) diffèrent | Ce document laisse le constructeur ajuster à l'image : aucune décision à rouvrir, sauf la limite de 17 m, gardée ici |
+
+### Les écarts avec le jeu
+
+`decor.json`, lu après les mesures. « Recalée » : la place du plan après la réduction proposée, celle que le constructeur peut poser.
+
+| Élément | Dans le jeu | D'après le plan | Recalée | Ce qui change |
+|---|---|---|---|---|
+| Auberge | [−4,5 ; −7], −15°, haute de 4,2 | [−5,8 ; −6,6], −27°, 5,6 | [−4,7 ; −5,7], 4,7 | 1,3 m vers l'avant ; tourner de 12° de plus vers la gauche ; 12 % plus grande |
+| Moulin | [7,6 ; −9], 0°, 14,7 | [8 ; −13,9], 1°, 14,5 | [6,8 ; −11,8], 12,1 | 2,9 m vers l'arrière ; angle bon ; plus bas de 9 à 17 % selon la terrasse |
+| Cabanon | [−11 ; 5,2], 25°, 3,6 | [−14,3 ; 11,4], −16°, 2,7 | [−11,8 ; 9,3], 2,3 à 3 | 4,2 m vers l'avant ; 41° d'écart : il se tourne du mauvais côté ; trop grand |
+| Maison de droite | [13,1 ; −2], −25°, 3,6 | [14,3 ; −9,4], 36°, 4,3 | [12,1 ; −8], 3,6 | 6,1 m vers l'arrière ; 61° d'écart : son pignon à porte se tourne du mauvais côté |
+| Séchoir | [10,2 ; 7,6], 5°, 3,5 | [8,5 ; 13,9], 19°, 3 | [7,3 ; 11,4], 2,5 | 4,8 m vers l'avant gauche ; 14° de plus ; trop haut de 40 % |
+| Muret en arc | de [−15,9 ; 4,2] à [1,2 ; 12,6], 21,6 m | de [−21,1 ; 11,9] à [−1,5 ; 18], 21,5 m | de [−17,4 ; 9,8] à [−1,1 ; 14,9], 18 m | plus plat et plus en avant ; il s'arrête à gauche au lieu de remonter |
+| Portail | [4,4 à 7 ; 13,2], 2,6 m | [0 à 0,8 ; 18,4], 0,8 m | [0,2 à 0,8 ; 15,2] | 5 m vers la gauche : l'entrée de la cour est à sa droite, ouverte |
+| Chemin de l'avant droit | part de [5,7 ; 14,4] vers l'avant jusqu'à [5,4 ; 41], large de 2,5 | de [−0,1 ; 18,8] à [9,1 ; 26,5], large de 1,3 | de [0,1 ; 15,5] à [7,8 ; 22], 1,1 | il part en diagonale, à 50° vers la droite, au lieu d'aller droit devant ; moitié moins large |
+| Chemin de gauche | un seul, devant le muret, puis autour du cabanon | deux : devant le muret, et derrière lui | | en ajouter un, entre le muret et le cabanon |
+| Massif du milieu | centre [1,4 ; 5,4], 4,5 × 2,4 m | centre [−1,8 ; 10,8], 5,7 × 5 m, arrière supposé | [−1,3 ; 8,8], 4,8 × 4 | 4,4 m vers l'avant gauche ; environ trois fois plus de surface |
+| Champs de devant, sens | bandes à 55°, mais rangs à 35° | bords et rangs entre 53 et 61° | pareil | les rangs du jeu coupent leurs propres bords ; `rows` à 55 |
+| Lavande L1 | centre [−13,4 ; 22,4], 160 m² | [−7,2 ; 24,2], 48 m² visibles | [−5,8 ; 20], 33 m² | trop à gauche, trop grande |
+| Lavande L2 | centre [3,2 ; 23,9], 106 m², creusée autour d'un vrai arbre | [1,2 ; 28,1], 41 m² visibles | [1,2 ; 23,3], 28 m² | bien placée après réduction ; la partie proche est coupée par le cadre |
+| Blé B1, entre les deux | centre [−4,6 ; 23,4], 124 m² | [−1,6 ; 24,5], 42 m² | [−1,2 ; 20,3], 29 m² | trop grand, 3,4 m trop à gauche |
+| Blé à droite de la haie (B3) | [13,5 ; 21,6], bande de 28 m² | [8,8 ; 20,7], 40 m², jusqu'au séchoir | [7,5 ; 17,1], 28 m² | 7,5 m vers l'arrière gauche : il touche la cour du séchoir |
+| Lavande F1 et blés F2, F3, à droite au fond | absents | bandes derrière la maison de droite, rangs à 173° | F1 autour de [26,5 ; −19,5] | la bande violette derrière la maison manque ; le jeu a à la place un blé plein arrière, à [9 ; −33,6] |
+
+## Les matières
+
+Couleurs de la photo : zone nue, milieu de journée. « Modèle » : couleur moyenne lue sur les vues `facades.mjs`, sous un autre éclairage, donc indicative.
+
+| Surface | Moyenne, sombre, claire | De quoi elle est faite | Ce que le modèle montre d'autre |
+|---|---|---|---|
+| Mur de l'auberge, au soleil | `#edba74`, `#c78c45`, `#f9d69a` | moellons irréguliers de 0,2 à 0,4 m, joints clairs au ras ; bande lisse de 0,5 m sous le toit ; pierres taillées de 0,5 à 0,8 m aux angles | `#b29465` ; rangs réguliers d'environ 0,15 m, ni bande lisse, ni pierres d'angle |
+| Mur de l'auberge, à l'ombre | `#9d7347`, `#7b552e`, `#ae895d` | le même ; deux petites fenêtres | aucune fenêtre |
+| Toit de l'auberge | `#cc824b`, `#82411c`, `#f8c588` | tuiles canal, un rang tous les 0,25 m environ, tuiles pâles mêlées aux rouges, bord dentelé | `#8f5a35`, teinte presque unie |
+| Volets de l'auberge | `#875a35`, `#543219`, `#a17145` | deux battants de planches verticales, deux ferrures noires en travers | `#4c3212`, plus sombre |
+| Mur du moulin, au soleil ; à l'ombre | `#e7b069`, `#aa743e`, `#fbda9d` ; `#9f7144`, `#88592d`, `#b1865a` | moellons de 0,2 à 0,5 m sans rangs suivis, quelques pierres orange | `#8e7552` ; rangs horizontaux de blocs égaux |
+| Toit du moulin | `#713a27`, `#632d1e`, `#894d33` | cône à rayures fines, bord droit | `#9c4017`, uni et plus orange |
+| Bois des ailes | `#8e6a4c`, `#563d27`, `#b38e6a` | quatre planches pleines fendues dans leur longueur, bouts rongés | non comparé |
+| Mur du cabanon | `#d89a4d`, `#a86d2b`, `#f2c27a` | moellons de 0,1 à 0,4 m, blocs taillés aux angles et autour de la porte ; mur gauche troué, contrefort | `#bb9a64` ; pierres en relief, soubassement lisse de 0,3 m ; ni trou ni contrefort |
+| Porte du cabanon | `#555784`, `#464970`, `#61628e` | quatre ou cinq planches verticales, bleu gris violacé | `#3d4e82`, plus bleu |
+| Toit du cabanon | `#dc905a`, `#a55c32`, `#f4b981` | tuiles canal déplacées, taches pâles, rive de grandes tuiles | `#c06f42`, rangs alignés |
+| Mur de la maison de droite | `#f3c27a`, `#bb8948`, `#fbd999` | enduit usé qui laisse voir des moellons de 0,2 à 0,3 m ; fenêtre à volets `#9a7969`, d'un mauve gris | le modèle du cabanon : pierres nues, long mur sans fenêtre |
+| Toit de la maison de droite | `#b47043`, `#6c3c22`, `#eab079` | tuiles canal, ombre de la cheminée en travers | sans cheminée ni auvent |
+| Mur du séchoir | `#f5c37c`, `#d49d55`, `#fcdea4` | pignon de moellons, piliers de blocs taillés de 0,4 à 0,6 m, poutre de bois sous le toit | `#b89b6c` ; briques égales |
+| Toit du séchoir | `#cd854f`, `#884625`, `#f9c586` | tuiles canal, un rang tous les 0,2 m ; bout droit en croupe, faîte cassé vers x = 1240 px | `#985c2c` ; deux pignons, faîte continu |
+| Claies du séchoir | `#3d2a24`, `#120a04`, `#7e5d44` | bouquets gris violet, tiges coupées en rang au bord, tables de bois | une table nue |
+| Sol de la cour | `#f1c793`, `#a57f57`, `#fadbae` | terre battue, cailloux de 0,05 à 0,2 m, plaques de roche à fleur de sol au milieu | sans objet |
+| Chemin devant le muret | `#f9d4a4`, `#e3b377`, `#fbe0b8` | terre plus claire et plus lisse que la cour, touffes au bord | sans objet |
+| Chemin de l'avant droit | `#c98d59`, `#6d4833`, `#f1ba7c` | terre orangée, pierres plates au bord ; bordure d'un seul rang côté champs | sans objet |
+| Pierre du muret, au soleil ; à l'ombre | `#b68448`, `#63421f`, `#f2c98e` ; `#8a6139`, `#583b1f`, `#cfa270` | pierres sèches de 0,1 à 0,4 m, trois ou quatre rangs, dessus de pierres plates claires, joints noirs | sans objet |
+| Lavande L1, L2, F1 | `#6f5064`, `#68495d`, `#7a5b6d` ; clairs `#a27d7e` à `#9b7a7b` | rangs de touffes rondes soudées, terre orangée entre elles, touffes séparées à l'avant | sans objet |
+| Blé B1, B2, B3, F2 | `#dba159`, `#e0a04e`, `#e2a759`, `#eaad5d` ; sombres `#9f672f` à `#a56b2a` | nappe continue, sans rang visible ; tranche orange et verticale au bord | sans objet |
+| Buissons, haie | `#483a16`, `#766337` | boules de petites feuilles, dessus clair, dessous presque noir | sans objet |
+| Oliviers, cyprès | `#59491e`, `#181805` | feuillage en paquets, gris vert au soleil ; cyprès en fuseau plein | sans objet |
+| Fleurs des amandiers | `#b59678`, `#5f4b3c`, `#ead2b2` | grappes blanc rosé par paquets, bois sombre visible entre elles | sans objet |
+
+## Les places d'après le plan
+
+Mesurées sur la photo, en mètres du plan, **avant** la réduction proposée plus haut : `[droite, devant]`, puis une hauteur. Le constructeur les réduit, puis remplace « Les places ». `n` : numéro de
+l'élément et ce que c'est ; `vu` : faux quand la place est supposée. Genres absents du moteur : `conifer` et `steps`. `cart` et `bench` portent leurs deux bouts ; le moteur attend un milieu et un angle.
+L1, L2, B1, B2 : la partie visible seulement, coupée par le premier plan ou le cadre. Les lampes sont lues sur la photo de nuit, leur troisième nombre est un défaut de l'outil, pas une mesure.
+Le sol est supposé plat : ce qui est sur la terrasse du moulin (n° 5, 8, 34) est un peu trop loin.
+
+```json
+[
+{"n":"1 cour","vu":true,"item":{"kind":"yard","line":[[1.4,17.5],[-1.5,17.9],[-5.2,17.9],[-9.3,17.3],[-12.5,15.9],[-15.7,14.4],[-20.3,11.1],[-23.1,7.9],[-19.9,8.6],[-25.8,-3.1],[-26.6,-8.9],[-26,-13.2],[-24.8,-18.2],[-20.9,-12.4],[-16.6,-4.9],[-7.3,-1.7],[-0.4,2.3],[4.3,-3.1],[7.7,-4.6],[6.9,-1.2],[2.7,3.2],[1.7,7.2],[3.5,9.2],[7,6.1],[5.8,10.5],[3.9,11.9],[2.3,15.7]]}},
+{"n":"1 cour devant le séchoir","vu":true,"item":{"kind":"yard","line":[[3.9,12.9],[5,13.4],[6,16.4],[12.1,14.4],[13.5,14.2],[10.9,16.9],[8.9,17.9],[6.4,18.8],[6.3,17.2],[5.1,16],[3.8,14.5]]}},
+{"n":"1 devant la maison de droite","vu":true,"item":{"kind":"yard","line":[[11.5,-0.1],[13.6,-4],[17.2,-6.2],[19.7,-8.6],[19,-4],[16.1,-2.3]]}},
+{"n":"1 ornières du portail au fond de la cour","vu":true,"item":{"kind":"ruts","line":[[1.2,17.7],[1.9,15.1],[2.8,12.6],[4.2,10.5],[6.5,7.2]]}},
+{"n":"1 ornières vers l'auberge","vu":true,"item":{"kind":"ruts","line":[[3.3,11.7],[2.1,9.7],[0.5,7],[-1.4,4.7]]}},
+{"n":"1 passage du séchoir à la maison de droite, caché par le toit du séchoir","vu":false,"item":{"kind":"path","size":4,"line":[[5,8.6],[7.5,4.9],[12.9,-1.7],[16.5,-4.3]]}},
+{"n":"1 passage du portail à la cour du séchoir","vu":true,"item":{"kind":"path","size":1.2,"line":[[1.5,17.4],[2.7,18.1],[4,18.7],[5.2,19.3],[6.4,18.7]]}},
+{"n":"2 chemin de l'avant droit","vu":true,"item":{"kind":"path","size":1.3,"line":[[-0.1,18.8],[0.7,19.7],[1.4,20.5],[2.3,21.6],[3.3,22.5],[4.2,23.4],[5.3,24.2],[6.3,24.9],[7.4,25.7],[8.3,26.1],[9.1,26.5]]}},
+{"n":"3 chemin devant le muret, moitié droite","vu":true,"item":{"kind":"path","size":1.2,"line":[[0.5,19.3],[-1.3,19],[-3.3,19.5],[-5.6,19.8],[-7.5,19.5]]}},
+{"n":"3 chemin devant le muret, moitié gauche","vu":true,"item":{"kind":"path","size":0.7,"line":[[-7.5,19.5],[-8.9,19.2],[-11.6,18.8],[-12.9,18.7],[-14.4,18.4],[-15.9,17.9],[-17.1,17.4],[-18,16.7]]}},
+{"n":"3 chemin derrière le muret, devant le cabanon, puis en lacet vers les amandiers","vu":true,"item":{"kind":"path","size":2.1,"line":[[-12.8,14.6],[-14.3,14.2],[-16.1,13.3],[-18.1,11.8],[-20.6,9.7],[-23,7.7],[-24.9,6.6],[-26.4,5.1],[-27.5,3.2],[-28.6,0.1]]}},
+{"n":"3 suite cachée par les oliviers","vu":false,"item":{"kind":"path","size":1.5,"line":[[-28.6,0.1],[-29.7,-4],[-30.5,-7.5],[-29.8,-11.6],[-27.7,-11.6]]}},
+{"n":"4 muret en arc, pied","vu":true,"item":{"kind":"wall","size":0.5,"line":[[-21.1,11.9],[-18.7,14.5],[-17.8,15.1],[-16.4,15.9],[-15,16.6],[-13.4,17.1],[-11.8,17.4],[-9.7,17.9],[-7.2,18.1],[-5.2,18.3],[-3.2,18.3],[-1.5,18]]}},
+{"n":"5 mur de la terrasse, du moulin à la maison de droite","vu":true,"item":{"kind":"wall","size":1.4,"line":[[6.8,-15.9],[8,-13.2],[9,-12.4],[10,-11.6],[10.8,-10.4]]}},
+{"n":"5 mur derrière le séchoir","vu":true,"item":{"kind":"wall","size":0.8,"line":[[12.6,13.4],[13.4,14],[14.2,14.5]]}},
+{"n":"5 barrière au bout de ce mur","vu":true,"item":{"kind":"fence","size":0.8,"line":[[14,14.3],[14.2,16]]}},
+{"n":"5 mur devant, à droite du séchoir","vu":true,"item":{"kind":"wall","size":0.6,"line":[[10.8,17.3],[11.9,17.4],[13.4,16.7],[14.9,15.9]]}},
+{"n":"5 petit mur à gauche du séchoir","vu":true,"item":{"kind":"wall","size":0.4,"line":[[3.8,14],[4.9,13.9]]}},
+{"n":"5 mur derrière le cabanon","vu":true,"item":{"kind":"wall","size":0.5,"line":[[-20.9,8.1],[-19.6,8.2]]}},
+{"n":"6 barrière entre muret et portail","vu":true,"item":{"kind":"fence","size":0.6,"line":[[-1.4,18],[-0.1,18.1]]}},
+{"n":"6 portail","vu":true,"item":{"kind":"gate","size":0.5,"line":[[0,18.2],[0.8,18.6]]}},
+{"n":"7 massif du milieu","vu":true,"item":{"kind":"bed","size":1.4,"line":[[-4.8,10.5],[-4.1,11.9],[-2.6,12.2],[-1.6,12.4],[-0.8,13.3],[0.1,13.4],[0.7,12.4],[0.9,10.5],[-0.3,8.9],[-1.4,8.1],[-2.9,7.2],[-4.4,8.6]]}},
+{"n":"7 sa bordure","vu":true,"item":{"kind":"wall","size":0.4,"line":[[-4.8,10.5],[-4.1,11.9],[-2.6,12.2],[-1.6,12.4],[-0.8,13.3],[0.1,13.4]]}},
+{"n":"7 buisson à son bout droit","vu":true,"item":{"kind":"bush","spots":[[0.4,12.4,0.9]]}},
+{"n":"8 lit bas, avant gauche","vu":true,"item":{"kind":"bed","size":1,"line":[[2.2,7.2],[2.5,8.6],[3.1,8.7],[3.9,7.7],[4.9,3.2],[3.4,3.2]]}},
+{"n":"8 grand lit derrière le muret","vu":true,"item":{"kind":"bed","size":1.3,"line":[[4.2,6.6],[5.1,7.2],[6.4,6.2],[7.9,2.7],[9.2,0.9],[9.8,-2.5],[8.6,-2.8],[6.4,-0.9]]}},
+{"n":"8 muret du grand lit","vu":true,"item":{"kind":"wall","size":0.5,"line":[[4.2,6.6],[5.1,7.2],[6.4,6.2]]}},
+{"n":"8 muret haut, sous la maison de droite","vu":true,"item":{"kind":"wall","size":0.5,"line":[[9.4,-6.2],[10.6,-5.5],[11.6,-5.2]]}},
+{"n":"8 lit le long de la maison de droite","vu":true,"item":{"kind":"bed","size":0.9,"line":[[9.6,-1.2],[11.3,-0.6],[13.2,-2.5],[13.8,-5.5],[11.9,-5.5]]}},
+{"n":"8 lit au pied de la terrasse","vu":true,"item":{"kind":"bed","size":0.8,"line":[[6.1,-6.9],[8,-5.9],[8.6,-4],[9.9,-10],[7.2,-11.6]]}},
+{"n":"31 jardinet du cabanon","vu":true,"item":{"kind":"bed","size":0.7,"line":[[-12.9,13.7],[-11.6,13.9],[-10.8,13.4],[-9.7,13.2],[-9,11.9],[-8.8,10.8],[-9.5,8.9],[-11.4,8.2],[-12.8,8.2]]}},
+{"n":"31 son mur","vu":true,"item":{"kind":"wall","size":0.5,"line":[[-10.8,13.4],[-9.7,13.2],[-9,11.9],[-8.8,10.9],[-9.1,9.2]]}},
+{"n":"31 laurier fleuri, boule, santolines","vu":true,"item":{"kind":"bush","spots":[[-10.1,10.5,1.2],[-11.8,8.6,0.5],[-11.4,13.9,0.7],[-11.9,13.7,0.6]]}},
+{"n":"31 petite clôture","vu":true,"item":{"kind":"fence","size":0.5,"line":[[-12.9,7.7],[-12.6,7.7],[-11.4,8.2]]}},
+{"n":"9 devant le muret","vu":true,"item":{"kind":"bush","spots":[[-18,15.4,0.7],[-16.2,17.4,0.9],[-15.4,17.7,0.6],[-14.5,18,0.6],[-13.7,18.3,0.5],[-12.7,18.5,1.2],[-11.5,18.8,0.4],[-11,18.7,0.5],[-9.7,18.5,0.3],[-8.9,18.9,0.7],[-7.9,19.1,0.5],[-7,19.3,0.4],[-6,19.1,1.3],[-4.8,19.1,0.3],[-3.7,18.7,0.2],[-2.6,18.8,0.2]]}},
+{"n":"9 dans la cour, le long du muret","vu":true,"item":{"kind":"bush","spots":[[-8.9,15.9,0.4],[-8.4,15.1,0.3],[-8,15.2,0.2],[-5.1,15.7,0.2],[-1.3,15.9,0.3]]}},
+{"n":"9 à gauche du muret","vu":true,"item":{"kind":"bush","spots":[[-18.6,16.2,1.4],[-26,3.2,1.9],[-30.2,-12.8,0.9],[-29.3,-18.2,1.4]]}},
+{"n":"9 entre portail et séchoir","vu":true,"item":{"kind":"bush","spots":[[0.9,19.5,0.3],[1.6,19.8,0.8],[2.8,17.2,0.9],[5,18.7,0.4],[5.4,18.8,0.7]]}},
+{"n":"32 à droite de l'auberge, cerné de pierres","vu":true,"item":{"kind":"bush","spots":[[1.6,5.3,1.4]]}},
+{"n":"32 ses pierres","vu":true,"item":{"kind":"ring","size":1.2,"spots":[[1.6,5.5,1.2]]}},
+{"n":"10 oliviers à gauche","vu":true,"item":{"kind":"olive","spots":[[-23.1,6.6,2.3],[-21,8.1,1.2],[-21,13.5,1.6],[-19.6,-7.9,3.2]]}},
+{"n":"10 oliviers à droite, dont le petit à gauche du séchoir","vu":true,"item":{"kind":"olive","spots":[[3.7,14.9,1.3],[17.3,8.6,1.9],[15.3,16.2,2.1]]}},
+{"n":"11 rangée de gauche, les plus proches","vu":true,"item":{"kind":"almond","spots":[[-31,-10.4,3.9],[-30.3,-15.9,3.8],[-29.1,-21.9,4],[-28.4,-29.9,4.3],[-28.5,-53.3,4.3]]}},
+{"n":"11 rangée de droite, les plus proches","vu":true,"item":{"kind":"almond","spots":[[48.2,-34.3,4.4],[47.4,-45.7,4.2],[47.4,-58.3,4.9],[47.4,-76.6,5]]}},
+{"n":"11 suite vers l'horizon","vu":true,"item":{"kind":"almond","spots":[[-27,-84.2,4.7],[-26.2,-117.2,5.1],[-23.5,-161.6,6],[-17.9,-190.9,6.4],[-12.8,-239.2,7],[47,-88.4,4.8],[46,-92.8,5.2],[45.2,-108.2,5.5],[46.6,-134.7,5.2]]}},
+{"n":"12 cyprès","vu":true,"item":{"kind":"cypress","spots":[[15.1,-30.6,6.5]]}},
+{"n":"12 conifère à gauche du moulin, pied caché","vu":false,"item":{"kind":"conifer","spots":[[9.1,-49.9,4.5]]}},
+{"n":"13 plantes grimpantes","vu":true,"item":{"kind":"vine","spots":[[-17.2,-7.5,2.9],[4,-3.7,2.7]]}},
+{"n":"14 pots","vu":true,"item":{"kind":"pot","spots":[[-10.1,-1.7,0.9],[-8.9,-1.2,0.6],[-6.5,-0.1,0.8],[0.4,1.8,0.9],[3.8,-3.4,0.4]]}},
+{"n":"15 banc, d'un bout à l'autre","vu":true,"item":{"kind":"bench","size":0.6,"line":[[-5,0.9],[-2.9,1.6]]}},
+{"n":"16 charrette, d'un bout à l'autre","vu":true,"item":{"kind":"cart","size":0.8,"line":[[-12.6,0.9],[-10.8,0.9]]}},
+{"n":"19 haie du chemin","vu":true,"item":{"kind":"bush","spots":[[2,20.4,0.5],[2.7,21,0.6],[3.1,21.6,0.5],[3.6,21.9,0.7],[4.2,22.3,0.4],[4.6,22.9,0.5],[5.4,23.3,0.5],[5.8,23.8,0.5],[6.2,24,0.5],[6.5,24.1,0.6],[6.9,24.6,0.5],[7.6,24.8,0.4],[8.1,25.4,0.5],[8.6,25.4,0.4],[8.9,26,0.5],[9.5,25.9,0.4]]}},
+{"n":"19 bordure de pierres du chemin, côté champs","vu":true,"item":{"kind":"wall","size":0.2,"line":[[0.8,20.1],[1.4,20.9],[2.2,21.8],[3.1,22.5],[3.7,22.9]]}},
+{"n":"20 bordure de pierres devant le séchoir","vu":true,"item":{"kind":"rubble","line":[[3.7,16.2],[4.6,17.3],[5.3,18.3]]}},
+{"n":"33 cairn derrière le séchoir","vu":true,"item":{"kind":"cairn","spots":[[17.3,1.4,1.7],[18,4.9,0.7]]}},
+{"n":"33 pierre dressée au bout du mur","vu":true,"item":{"kind":"menhir","spots":[[10.7,17.5,0.8]]}},
+{"n":"34 escalier du moulin","vu":true,"item":{"kind":"steps","spots":[[8.5,-12.8,1]]}},
+{"n":"29 lampes basses","vu":true,"item":{"kind":"lamp","spots":[[-21.8,12.6,1],[-21,8.6,1],[-16.9,16.9,1],[-30.2,-12.8,1],[-28.8,-14.5,1],[-29.9,-29.9,1],[-26.4,3.6,1],[-33.4,-3.4,1],[-32.5,-0.6,1],[-8.5,18.7,1],[-4.4,15.4,1],[-4,18.8,1],[-0.5,17.9,1],[0.9,5.7,1],[3.1,7.9,1],[2.4,20.8,1],[5.3,23,1],[8,25.3,1],[15.3,13.9,1]]}},
+{"n":"18 L1 lavande du milieu","vu":true,"item":{"kind":"lavenderField","rows":53,"line":[[-7.5,21],[-4.7,21.6],[-2.6,21.9],[-1,22.9],[-2.2,23.8],[-4,25.2],[-5.4,26.5],[-7.2,27.8],[-8.3,27.8],[-10.9,25.9],[-12.8,25.4],[-13.2,24.1],[-11.2,22.7],[-9.6,21.6]]}},
+{"n":"18 L2 lavande de l'avant droit","vu":true,"item":{"kind":"lavenderField","rows":61,"line":[[3.6,24.3],[4.1,24.8],[5.3,25.7],[6.4,26.4],[7.7,27.1],[4,29.1],[1,30.9],[0,31.6],[-1.6,31.6],[-3.8,30.2],[-4.7,29.5],[-3.8,28.9],[-1.9,27.9],[0.8,26.1]]}},
+{"n":"18 L3 lavande de gauche","vu":true,"item":{"kind":"lavenderField","rows":20,"line":[[-30.4,7],[-28.9,2.7],[-27.6,3.6],[-25.5,7.5],[-23.1,11.5],[-23.3,13.3],[-23.1,14.5],[-24.4,15.9]]}},
+{"n":"18 L4 bande fine de gauche","vu":true,"item":{"kind":"lavenderField","rows":102,"line":[[-21.8,19.7],[-18.9,20],[-16.4,20.4],[-13.9,21.1],[-14.9,22.2],[-16.8,22.5],[-19.9,22.5]]}},
+{"n":"18 B1 blé du milieu","vu":true,"item":{"kind":"wheatField","rows":59,"line":[[-2.4,20.5],[-1,20],[0.6,20.6],[2.2,22.1],[3.3,23.1],[3.7,24.1],[0.8,26.1],[-1.9,27.8],[-4.1,28.9],[-5.7,29.5],[-7.6,28.4],[-5.4,26.5],[-4,25.2],[-2.2,23.8],[-0.9,22.9],[-1.8,21.9]]}},
+{"n":"18 B2 blé de l'avant droit","vu":true,"item":{"kind":"wheatField","rows":61,"line":[[8,27],[9.1,26.8],[5.8,31.6],[0,31.6],[1,30.9],[4,29.1]]}},
+{"n":"18 B3 blé à droite de la haie","vu":true,"item":{"kind":"wheatField","rows":129,"line":[[5.3,20.7],[6.2,19.5],[8.8,18.2],[10.5,17.7],[13.2,17],[14.4,18.9],[10,25.3],[8.8,24.1],[7.8,23],[6.3,21.9],[5.2,21.3]]}},
+{"n":"18 B4 blé en langue, entre L1 et L4","vu":true,"item":{"kind":"wheatField","rows":57,"line":[[-8.1,20],[-8.9,19.4],[-11.3,19.3],[-12.7,19.6],[-13.8,21.1],[-15,22.5],[-14.2,24.1],[-12.8,23.3],[-11.3,22.4],[-9.5,21.1]]}},
+{"n":"18 B5 blé de gauche, sous le muret","vu":true,"item":{"kind":"wheatField","rows":96,"line":[[-24,16.4],[-21,15.9],[-17.8,17],[-15.5,18.2],[-14.2,18.8],[-13.9,19.7],[-14.5,20.5],[-17,20],[-21.9,19.6]]}},
+{"n":"18 B6 bande derrière L3","vu":true,"item":{"kind":"wheatField","rows":19,"line":[[-32.5,3.8],[-31.2,1.1],[-30.5,-3.4],[-28.8,0.9],[-29.1,2.3],[-30.7,6.6]]}},
+{"n":"37 F1 lavande derrière la maison de droite","vu":true,"item":{"kind":"lavenderField","rows":173,"line":[[32.9,-43.7],[35.8,-39.2],[37.4,-28.5],[38.7,-17.3],[28.3,-1.7],[28,-11.6],[26.1,-20.8],[25.6,-23]]}},
+{"n":"37 F2 blé devant F1","vu":true,"item":{"kind":"wheatField","rows":174,"line":[[25.7,-19.8],[27.6,-10.8],[27.9,-1.2],[22.5,6.8],[21.7,3.2],[22.3,-1.2],[21.2,-5.9],[22.5,-11.6]]}},
+{"n":"37 F3 blé derrière F1","vu":true,"item":{"kind":"wheatField","rows":173,"line":[[44.3,-71.4],[46.9,-45.7],[48.2,-31.3],[39.1,-17.7],[37.8,-29.2],[33.3,-44.7]]}}
+]
+```
+
 ## Les éléments
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |

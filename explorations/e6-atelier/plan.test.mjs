@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fit, groundAt, placeOf, project, tallAt } from './plan.mjs';
+import { fit, gapOf, groundAt, marksOf, placeOf, project, tallAt } from './plan.mjs';
 
 const RAD = Math.PI / 180, camera = { right: 0, front: 0, up: 12, yaw: 0, pitch: 9 * RAD, focal: 1100, width: 1536, height: 864 };
 const box = ([w, h, d]) => [[-w, 0, d], [w, 0, d], [w, 0, -d], [w, h, d], [-w, h, d], [w, h, -d]].map(([x, y, z]) => [x / 2, y, z / 2]);
@@ -23,10 +23,23 @@ test('a pixel of the ground, and what stands on it, come back in metres', () => 
   const turned = { ...camera, right: 3, front: 40, yaw: 0.2 }, [x, y] = project(turned, [5, 0, -8]), [, top] = project(turned, [5, 3, -8]), at = groundAt(turned, [x, y]);
   assert.ok(Math.hypot(at[0] - 5, at[1] + 8) < 1e-6);
   assert.ok(Math.abs(tallAt(turned, [x, y, top]) - 3) < 0.05);
+  const step = project(turned, [5, 1.5, -8]), high = project(turned, [5, 4.5, -8]);
+  assert.ok(Math.abs(tallAt(turned, [step[0], step[1], high[1]], 1.5) - 3) < 0.05);
   assert.equal(groundAt(turned, [700, 10]), null);
 });
 
 test('gives the framing of the game', () => {
   assert.equal(placeOf({ right: 0, front: 40, up: 12, yaw: 0, pitch: 7.5 * RAD }), '0,40,12,0,7.5');
   assert.equal(placeOf({ right: 40, front: 40, up: 12, yaw: -45 * RAD, pitch: 0 }), '40,40,12,0,0');
+});
+
+test('says how far two buildings are, or how deep they cross', () => {
+  const square = (x, z) => [[x, z], [x + 2, z], [x + 2, z + 2], [x, z + 2]];
+  assert.ok(Math.abs(gapOf(square(0, 0), square(3, 0)) - 1) < 1e-9 && Math.abs(gapOf(square(0, 0), square(1.5, 1)) + 0.5) < 1e-9);
+});
+
+test('names the corners of a roof only where there is one', () => {
+  const walls = box([4, 2, 4]), roof = [[-2.2, 2, 2.2], [2.2, 2, 2.2], [2.2, 2, -2.2], [-2.2, 2, -2.2], [0, 3, 0]];
+  assert.deepEqual(marksOf([...walls, ...roof]).marks['roof-front-left'], [-2.2, 2, 2.2]);
+  assert.equal(marksOf([...box([4, 9, 4]), [4, 6, 1]]).marks['roof-front-left'], undefined);
 });
