@@ -11,6 +11,7 @@
 | `village-comtat-*.glb`, 6 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des trois maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -99,4 +100,27 @@ node batiment.mjs auberge-tuiles.glb village-montelimar-auberge.glb --triangles 
 node batiment.mjs tour-tuiles.glb    village-montelimar-tour.glb    --triangles 4000 --height 12
 node batiment.mjs maison-tuiles.glb  village-montelimar-maison.glb  --triangles 2000 --height 3.7
 node batiment.mjs four-tuiles.glb    village-montelimar-four.glb    --triangles 3000 --height 3.7
+```
+
+Ceux de l'Écluse du Beffroi, avec les mêmes réglages :
+
+```
+node batiment.mjs auberge.glb       village-beffroi-auberge.glb       --triangles 8000 --height 12
+node batiment.mjs tour.glb          village-beffroi-tour.glb          --triangles 4000 --height 21
+node batiment.mjs maison.glb        village-beffroi-maison.glb        --triangles 2000 --height 8
+node batiment.mjs maison-longue.glb village-beffroi-maison-longue.glb --triangles 2000 --height 9.4
+node batiment.mjs ecluse-nette.glb  village-beffroi-ecluse.glb        --triangles 3000 --height 4.7
+```
+
+`ecluse-nette.glb` est le brut `ecluse.glb` sans les fers fins au-dessus de la porte, que la simplification changeait en pointes ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], p = prim.getAttribute('POSITION'), ids = prim.getIndices().getArray();
+const min = p.getMin([]), max = p.getMax([]), k = 3.8 / (max[1] - min[1]), kept = []; // metres, for a lock 3.8 m high
+for (let t = 0; t < ids.length; t += 3) {
+  const at = [0, 1, 2].map((j) => p.getElement(ids[t + j], [])), x = at.reduce((s, v) => s + (v[0] - (min[0] + max[0]) / 2) * k / 3, 0), y = at.map((v) => (v[1] - min[1]) * k), z = at[0][2] * k;
+  if (!(Math.min(...y) > 2.72 && Math.max(...y) < 3.14 && x > -1.8 && x < 1.37 && Math.abs(x + 0.07) > 0.15)) kept.push(ids[t], ids[t + 1], ids[t + 2]);
+}
+console.log(`${(ids.length - kept.length) / 3} triangles retirés`); prim.getIndices().setArray(new Uint32Array(kept)); await io.write(output, doc);
 ```
