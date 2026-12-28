@@ -96,3 +96,28 @@ posée sur l'eau : les carreaux ne portent pas ces ouvrages.
 | 90,6 | Barrage de Cadarache | 52 m | Le barrage et sa retenue, juste avant le confluent du Verdon |
 | 96,9 | Chapelle Saint-Brice de Corbières | 194 m | La chapelle au-dessus du canal |
 | 106,4 | Église Notre-Dame de Romigier | 69 m | L'église de la vieille ville de Manosque, au bout de la route |
+
+## Les villages d'abeilles
+
+Six villages, tous choisis par l'agent. Les noms de Marseille et de Manosque sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Savon-de-Cire | Marseille | `clearing` | aucune | Au sol du quai des Belges, au fond du Vieux-Port |
+| 18,2 | Perchoir-au-Pollen | Les Pennes-Mirabeau | `canopy` | `clearing`, `ledge` | Dans les arbres, au pied du vieux village perché et de son église Saint-Blaise, à 130 m ; le sol tombe de 46 m autour |
+| 33,8 | Aqueduc-au-Nectar | Aix-en-Provence | `mast` | aucune | Le grand mât, 60 m au-dessus du sol, à 300 m à l'est de l'aqueduc de Roquefavour, que l'on vient de suivre et que le jeu ne dessine pas encore. La limite avec Ventabren passe un peu avant la gare |
+| 48,9 | Calisson-de-Miel | Aix-en-Provence | `roofs` | `clearing`, `canopy` | Sur un toit d'Aix, 300 m après l'église Saint-Jean-de-Malte ; le calisson est la confiserie de la ville (savoir général) |
+| 65,7 | Victoire-des-Essaims | Vauvenargues | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du Montauron, le premier sommet de la montée, face à la Sainte-Victoire, au sud : le sol tombe de 71 m autour |
+| 90,4 | Digue-de-Propolis | Saint-Paul-lès-Durance | `stilts` | `barge`, `ledge` | Sur la Durance, 200 m avant le barrage de Cadarache ; la propolis est ce qui bouche les fuites d'une ruche |
+| 106,4 | Mont-Nectar | Manosque | arrivée | | La vieille ville ; c'est le village de `lyon-valensole`, au même endroit |
+
+Les écarts entre deux villages : 18,2 ; 15,7 ; 15 ; 16,8 ; 24,7 ; 16 km. Six villages plutôt que cinq : l'aqueduc, la ville et la montagne ont ainsi chacun le leur.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `mast`, `stilts`) | 3 villages, 50 % | un au moins |
+| Entre deux (`canopy`, `roofs`) | 2 villages, 33 % | un au moins |
+| En l'air | 1 village, 17 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 6 | trois au moins |

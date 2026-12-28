@@ -1,0 +1,9 @@
+[
+  { "id": "marseille", "s": 0, "name": "Savon-de-Cire", "place": "Marseille", "kind": "clearing" },
+  { "id": "pennes-mirabeau", "s": 18160, "name": "Perchoir-au-Pollen", "place": "Les Pennes-Mirabeau", "kind": "canopy" },
+  { "id": "roquefavour", "s": 33840, "name": "Aqueduc-au-Nectar", "place": "Aix-en-Provence", "kind": "mast" },
+  { "id": "aix-en-provence", "s": 48880, "name": "Calisson-de-Miel", "place": "Aix-en-Provence", "kind": "roofs" },
+  { "id": "vauvenargues", "s": 65700, "name": "Victoire-des-Essaims", "place": "Vauvenargues", "kind": "air" },
+  { "id": "cadarache", "s": 90420, "name": "Digue-de-Propolis", "place": "Saint-Paul-lès-Durance", "kind": "stilts" },
+  { "id": "manosque", "s": 106427.5, "name": "Mont-Nectar", "place": "Manosque", "end": true }
+]
