@@ -15,9 +15,10 @@ terre promise ? Hyperbzz transpose l'idée en France : chaque voyage d'abeille e
 
 - Tu crées une abeille en 3D, tu la personnalises, tu reçois un numéro secret qui est sa
   seule clé.
-- Elle part de ta commune, rejoint la ligne Paris → Lyon → Valensole et vole à 25 km/h, de
-  jour seulement. Le voyage dure plusieurs jours.
-- Le vent réel la pousse ou la freine ; la nuit, elle dort.
+- Elle part de ta commune, rejoint la ligne Paris → Lyon → Valensole et vole à 25 km/h, de jour
+  comme de nuit, poussée ou freinée par le vent réel. Le voyage dure plusieurs jours.
+- Tu choisis chacune de ses haltes, parmi les villages abeilles que son nectar permet d'atteindre ;
+  elle y vole seule, puis se repose à l'auberge.
 - Tu reviens la voir quand tu veux : ses stats, son journal de bord, et le paysage stylisé
   qu'elle survole, fabriqué à partir des vrais lieux et affiché sous la vraie météo.
 - Tu déplaces les nuages et les arbres du bout du doigt.

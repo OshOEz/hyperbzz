@@ -18,7 +18,7 @@ const report: AdminReport = {
   now: NOW,
   server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
   counts: { total: 1, here: 0, flying: 0, resting: 1, arrived: 0, today: 1, week: 1 }, births: [], arrivals: [],
-  bees: [{ id: 1, pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', status: 'waiting', s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
+  bees: [{ id: 1, pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', halt: null, s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
 };
 
 const settle = () => new Promise<void>(done => setImmediate(done));
