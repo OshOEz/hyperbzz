@@ -39,7 +39,7 @@ moins de 400 m : la Durance devant Volonne, le canal sous les Pénitents. Le plu
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Le plus long passage sans lieu fait 10 km, entre Saint-Lazare et Volonne. « Ce qu'on
-voit » est lu sur la carte de l'IGN et reste à vérifier dans le moteur.
+voit » est lu sur la carte de l'IGN. Seuls les passages de Puimichel, d'Entrevennes, de Brunet et des Pénitents ont été regardés dans le moteur.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
