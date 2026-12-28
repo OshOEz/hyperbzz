@@ -150,7 +150,7 @@ Le but : deux routes parallèles ne touchent jamais au même fichier.
 | `referentiel/lignes/<id>/`, `docs/reseau/<id>/` | À la route, à elle seule |
 | `referentiel/carreaux/`, `referentiel/lointain/` | Ajouts seulement. Un carreau déjà dans `dev` n'est ni refait ni corrigé |
 | `referentiel/lignes/noeuds.json` | La branche `feat/reseau-noeuds` seule (section 3). Tant qu'elle n'est pas dans `dev`, le diff d'une route la montre : c'est normal si `git diff origin/feat/reseau-noeuds -- referentiel/lignes/noeuds.json` est vide |
-| `referentiel/reseau.json` | **Jamais.** L'agent principal le met à jour à la fusion ; la PR donne les kilomètres de chaque tronçon |
+| `referentiel/reseau.json` | **La ligne de ses propres tronçons, et elle seule** : les kilomètres mesurés, et l'état (`built` fabriquée, `reviewed` relue à l'image). La carte du panneau d'OshOEz le lit. Changé le 2026-12-28, depuis que tu fusionnes tes PR |
 | `referentiel/SOURCES.md` | **Jamais.** Les sources de la route vont dans `referentiel/lignes/<id>/sources.md` ; l'agent principal les y relie |
 | `traductions/*.json` (les crédits) | **Jamais.** Ils disent RGE ALTI « 2019 à 2024 », LiDAR HD « 2024 à 2026 », BD TOPO du 15 septembre 2026 : si la route cite une date hors de là, dis-le dans la PR |
 | `docs/passation.md` | **Jamais**, malgré `AGENTS.md` : c'est l'agent principal qui la tient |
@@ -201,7 +201,8 @@ de `/loop` si l'arrêt vient de la session, puis termine.
 - `TMPDIR` dans l'arbre (`fabrique/bruts/tmp`), jamais `/tmp`. Pas de `git stash`.
 - Données de l'IGN seulement, sous Licence Ouverte. Aucune autre source, pas d'OpenStreetMap.
 - Le dépôt est public : aucun nom de personne, aucun chemin personnel, aucun nom de machine, ni dans un fichier, ni dans une PR, ni au journal.
-- **Aucune gare n'est posée tant que `outils/villages.mjs` n'existe pas dans `dev`.** Les lieux remarquables se notent dans la feuille de route, c'est tout.
+- **Les gares se posent, depuis le 2026-12-28 au soir** : `outils/villages.mjs` est dans `dev`. Toute route qui n'est pas encore en PR reprend `dev`, puis pose ses gares et ses villages selon la section 7 du cahier,
+  après sa ligne et ses carreaux. Une route déjà en PR ou fusionnée n'attend pas : ses gares viendront dans une PR à part, par **un seul** traceur que tu désignes, une fois la file avancée. Une ligne `Gares : posées` ou `Gares : à venir` dans chaque PR.
 - Une action refusée par Claude Code n'est pas contournée : note-la et continue ailleurs.
 
 ## 11. Parler à OshOEz
