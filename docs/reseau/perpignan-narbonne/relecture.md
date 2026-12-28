@@ -59,3 +59,56 @@ Aucun.
 - Les 5 436 arbres dans l'eau, les 14 carreaux de mer et l'horizon côté Espagne : chiffres du rapport et des sources, pas recomptés.
 
 **Approuvée.**
+
+## Relecture des gares
+
+Relecture neuve, le 2026-12-28, au commit `cc35d7c3` : `villages.json`, `sites.json`, la partie « Les villages d'abeilles » de la feuille de route et la partie « Les gares » du
+rapport. Le reste de la route n'a pas été relu.
+
+### Importants
+
+Aucun.
+
+### Mineurs
+
+1. **Salanque-au-Nectar, km 15 : la gare est dans la commune de Claira, pas dans celle de Torreilles.** La BD TOPO met la limite à 163 m de la gare ; la ligne quitte Torreilles entre
+   les km 14,7 et 14,85, et `lieux.json` dit la même chose (Claira à partir du km 14,83). La règle est tenue : la ligne passe au plus près du point de Torreilles au km 13,33, à 1,7 km.
+   Écrire « Claira » dans `villages.json` et dans la feuille de route serait plus juste, et la règle l'accepterait : son point est au km 16,07, à 1 km. Le nom reste bon, Claira est aussi dans
+   la Salanque. À faire avant la mise en production.
+2. **Rapport, les écarts : « aucune de ces gares ne peut bouger de plus de 30 m sans déplacer une voisine » est faux pour Leucate.** Vers l'avant, elle a 1 640 m de jeu avant que l'écart avec
+   Port-la-Nouvelle descende sous 15 km, et `--autour` y donne de bons endroits, aux km 45,1 et 45,32 par exemple. C'est vrai pour Torreilles et pour Salses.
+3. **Moulin-à-Pollen, km 30 : la route est plus près que le rapport ne le dit.** Il écrit « une vingtaine de mètres des maisons ». Mesuré sur la vue, le milieu des maisons 7 et 5 est à 12,5 et
+   13,6 m de la chaussée, les autres entre 16 et 21 m. C'est la D900, à deux chaussées. La feuille de route ne parle pas de cette route. À regarder dans le jeu.
+
+### Ce qui a été vérifié
+
+| Point | Résultat |
+|---|---|
+| `--controle` | Vert : « 5 villages, every check holds », code 0, sans aucune note |
+| `check.mjs` | Relancé : vert, 5 313 fichiers |
+| Les communes | Demandées à l'IGN au point de chaque gare : Perpignan, Salses-le-Château, Port-la-Nouvelle et Narbonne sont justes. À Leucate, le point est sur le rivage, juste hors du contour, à moins d'un mètre : juste aussi. Reste le mineur 1 |
+| Les lieux cités | Le pont dels Molins est à 49 m de la gare de Salses, et le lieu-dit « Damunt dels Molins » à 435 m : le nom du pont est vrai. Le lieu-dit Juegues est à 420 m de la gare de l'Agly. À Port-la-Nouvelle, l'eau sous le village est bien un canal, l'étang commence à 138 m. Les kilomètres du tableau concordent avec ceux des lieux remarquables |
+| Les écarts entre gares | 15 030, 15 010, 15 020, 16 640 et 20 432 m : tous entre 15 et 25 km |
+| Les noms | Uniques parmi les 49 noms posés aujourd'hui sur toutes les routes. Perpignan et Narbonne ont le nom fixé pour leur nœud. Le moteur d'adresses de l'IGN ne connaît aucun lieu du même nom. Ni personne, ni marque |
+| Ce qu'ils racontent | Le Castillet, la plaine de la Salanque, le pont des moulins, le cap Leucate, la passerelle du canal, la Robine : de vrais traits, un par village |
+| Les sortes | Les cinq sont celles que propose `--options`, toutes différentes, donc jamais deux de suite. Aucune route n'arrive à Perpignan. `narbonne-montpellier` n'a pas encore de villages : son premier ne doit pas être `barge`, le rapport le dit |
+| La fourchette | En bas 3, entre deux 1, en l'air 1, cinq sortes : dans la règle de quatre à sept villages. Aucune phrase « Écart … : » n'est due, et la feuille de route donne la répartition en face de la règle |
+
+Les cinq vues `--image` ont été écrites de nouveau et regardées une à une :
+
+| Village | Ce qu'on voit |
+|---|---|
+| Castillet-de-Miel | Tous les planchers sont sur le sol nu de la place, entre la rue et les immeubles : aucun sur un toit, une rue ou un arbre |
+| Salanque-au-Nectar | Tout est sur l'Agly, près de la rive, 2,4 m au moins au-dessus : c'est voulu pour des pilotis. Aucun arbre dessous. Les maisons 6 et 7 touchent l'aplomb du tube, 17 m plus bas |
+| Moulin-à-Pollen | Dans la pente, sur le sol nu, ni bois, ni toit, ni eau. La passerelle fait 19 m. Reste le mineur 3 |
+| Cap-des-Essaims | L'auberge et trois maisons, à plus de 21 m au-dessus du pied de la falaise, sans arbre dessous. La mer est à droite, juste après le tube |
+| Passerelle-de-Propolis | Tout flotte sur le canal, l'auberge à deux ou trois mètres de la rive. La maison 6 est sous le tube, 20 m plus bas |
+
+### Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu : ni les planchers, ni la vue au repos, ni ce qu'on y voit du Castillet, du phare ou de la passerelle.
+- Le sens de « Molins » en catalan et l'étendue de la Salanque n'ont été jugés que de mémoire. L'IGN ne dit pas s'il reste un moulin au pont dels Molins.
+- L'existence d'un lieu réel du même nom hors du moteur d'adresses de l'IGN, et celle d'une marque, n'ont été jugées que de mémoire.
+- L'unicité des noms et la suite des sortes valent pour les routes qui ont leurs villages aujourd'hui.
+
+**Approuvée.**
