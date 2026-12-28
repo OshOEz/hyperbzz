@@ -14,7 +14,6 @@
 {"name": "Abbaye Saint-Victor", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000040209477"},
 {"name": "Fort Saint-Jean", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000040212963"},
 {"name": "Cathédrale de la Major", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000040209473"},
-{"name": "Pont tournant d'Arenc", "layer": "construction_lineaire", "key": "CONSLINE0000000263093181"},
 {"name": "Pont de la Grande Bigue", "layer": "construction_lineaire", "key": "CONSLINE0000000265721229"},
 {"name": "Parc de la Calade", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000040212060"},
 {"name": "Parc de la Corniche Séon", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002500493819"},
