@@ -1,7 +1,7 @@
 # Rapport de `marseille-manosque`
 
 **La route est corrigée après sa relecture, et prête** : tracé, ligne, 339 carreaux, 77 carrés lointains et documents. L'abeille passe maintenant au-dessus de
-l'aqueduc de Roquefavour, d'un bout à l'autre. `make.py trace` ne reproche rien et aucune vue ne dépasse le budget du moteur. **Le plus gros manque reste
+l'aqueduc de Roquefavour, du km 33,1 au km 33,4. `make.py trace` ne reproche rien et aucune vue ne dépasse le budget du moteur. **Le plus gros manque reste
 que le jeu ne dessine pas cet aqueduc, le clou de la route.** Les autres défauts vus sont des arbres et des bois dans l'eau, 340 m volés sous les cimes d'un
 bois dessiné, des grues prises pour des arbres et des rubans clairs sur l'eau. Ils viennent des carreaux et du moteur, pas du tracé.
 
@@ -33,8 +33,8 @@ La route couvre deux tronçons de `reseau.json` : **Marseille → Aix-en-Provenc
 
 ## Ce qui a changé après la relecture
 
-- **L'aqueduc de Roquefavour.** La première ligne le longeait à 55 m au plus près, sans jamais le croiser. Elle en suit maintenant l'axe, du km 33,1 au km 33,5,
-  à 4 m près et 12 à 17 m au-dessus de lui, selon l'altitude que donne la BD TOPO. Puis un large virage à droite la ramène sur l'Arc, vers le km 34. Le tracé n'a
+- **L'aqueduc de Roquefavour.** La première ligne le longeait à 55 m au plus près, sans jamais le croiser. Elle en suit maintenant l'axe, du km 33,1 au km 33,4,
+  12 à 17 m au-dessus de lui, selon l'altitude que donne la BD TOPO. Puis un large virage à droite la ramène sur l'Arc, vers le km 34. Le tracé n'a
   changé que du km 32,7 au km 34 ; tout ce qui suit est décalé de 0,4 km. Les 339 carreaux sont les mêmes. `relecture.md`, écrite avant, garde les anciens
   kilomètres.
 - **La Vieille Charité et la fondation Vasarely**, survolées sans être dites, sont maintenant dans `fils.json` et dans la feuille de route.
@@ -72,7 +72,9 @@ Regardé sur `controle.jpg` et recalculé tous les 10 m. Le vol va de 12 à 772 
   km 18,5, 40 m au km 18,7 et 50 m au km 61. La hauteur de vol vient du LiDAR, qui voit les arbres où ils sont ; le moteur, lui, sème les
   arbres d'un bois partout dans son contour, à leur hauteur médiane. La relecture en avait compté 350 m ici, et 660 m
   sur `lyon-valensole`. Le carreau `922_6297` est déjà dans `dev` : il ne se corrige pas ici.
-- **Un toit rasé à 1,9 m** au km 3,8 (un bâtiment de 36 m). L'abeille ne le touche pas.
+- **Deux toits traversés, corrigés dans le tracé.** Aux km 3,81 et 3,88, l'abeille passait 4,4 m et 2,5 m sous le faîte que le jeu dessine, sur 60 m en tout : le jeu
+  élève le faîte avec la largeur du bâtiment, et la fabrique ne le sait pas. Le tracé passe maintenant 55 m plus à l'ouest au plus, du km 3,4 au km 4,8.
+  Calculée avant la fabrication, la marge y est de 5,3 m au moins.
 
 ## Ce qui est fabriqué
 
@@ -138,7 +140,7 @@ Proposition : porter les ouvrages de `construction_lineaire` dans les carreaux, 
 - L'étape d'Aix à la tour de l'Horloge.
 - Le décalage au large de la tour du port, et les virages adoucis par programme.
 - La route en retrait de l'eau du km 2 au km 5. Elle a été dessinée quand la mer arrêtait la fabrique ; elle pourrait passer plus au large depuis.
-- Le large virage au bout nord de l'aqueduc, pour le survoler en entier avant de descendre sur l'Arc.
+- Le large virage au bout nord de l'aqueduc, pour en survoler toute la partie haute avant de descendre sur l'Arc.
 - Un carreau corrigé à la main, `892_6271` : l'IGN avait donné deux altitudes, à 0,3 m près, pour un point de son bord est. Il prend celle de son voisin.
 - Un cap corrigé à la main dans `ligne.json`, au km 88,1 : 360,0 degrés, refusé par un test, devient 0,0, le même cap. C'est un défaut d'arrondi de
   `fabrique/line.py` (`round(… % 360, 1)`), à corriger hors de cette branche : il reviendrait si la ligne était refaite.

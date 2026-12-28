@@ -16,12 +16,12 @@ rivière, pas leur histoire.
 | De | À | Le fil suivi |
 |---|---|---|
 | 0 | 3,5 | Marseille : la montée à Notre-Dame de la Garde, la descente sur Saint-Victor, l'entrée du Vieux-Port, la Major |
-| 3,5 | 6,5 | **La côte des bassins du port**, par l'intérieur des quais : la Joliette, Arenc, où l'on longe une tour de 144 m, côté mer (km 4,3 à 5,3), le bassin de radoub |
+| 3,5 | 6,5 | **La côte des bassins du port**, par l'intérieur des quais : la Joliette, au-dessus de ses docks, puis au ras des quais, à côté du grand silo (km 4,2 à 4,3), Arenc, où l'on longe une tour de 144 m, côté mer (km 4,3 à 5,3), le bassin de radoub |
 | 6,5 | 12 | Les quartiers au-dessus du port : la Calade, Mirabeau, Mourepiane, l'Estaque |
 | 12 | 18,3 | La chaîne de la Nerthe : on quitte la mer par les vallons, le hameau de la Nerthe, puis Les Pennes-Mirabeau |
 | 18,3 | 21,1 | **Le ruisseau de la Marthe**, vers l'amont, depuis sa source nommée |
 | 21,1 | 27,6 | Le passage vers le plateau de l'Arbois, puis, dès le km 21,9, **le vallon de Baume Baragne**, vers l'aval, jusqu'au bassin du Réaltor |
-| 27,6 | 33,5 | **Le canal de Marseille**, à contre-courant (à moins de 400 m dès le km 24,1), au bord du plateau de l'Arbois, puis par-dessus l'aqueduc de Roquefavour, d'un bout à l'autre (km 33,1 à 33,5) |
+| 27,6 | 33,5 | **Le canal de Marseille**, à contre-courant (à moins de 400 m dès le km 24,1), au bord du plateau de l'Arbois, puis par-dessus l'aqueduc de Roquefavour (du km 33,1 au km 33,4) |
 | 33,5 | 44,9 | **L'Arc**, vers l'amont : un large virage à droite au bout nord de l'aqueduc, la descente sur la rivière (rejointe vers le km 34), Saint-Pons, Les Milles, la Pioline |
 | 44,9 | 50,3 | Aix-en-Provence : le Jas de Bouffan, le pavillon de Vendôme, la cathédrale, la tour de l'Horloge, Saint-Jean-de-Malte |
 | 50,3 | 53 | **L'Arc**, vers l'amont, du pont des Trois Sautets à la Cause |
@@ -33,13 +33,14 @@ rivière, pas leur histoire.
 | 106,2 | 106,4 | L'entrée dans la vieille ville de Manosque |
 
 Le contrôle compte comme suivis les 74 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
-droite fait 1 550 m. La côte se déclare ici par un morceau sans nom de la couche `limite_terre_mer` : elle n'est suivie qu'en ville, où rien n'est
+droite fait 1 800 m, du km 3,45 au km 5,25, le long des quais. La côte se déclare ici par un morceau sans nom de la couche `limite_terre_mer` : elle n'est suivie qu'en ville, où rien n'est
 compté, et la route passe sans elle.
 
 Deux traversées de ville sont déclarées, 15,4 km en tout, soit 14,4 % de la route : Marseille (km 1,2 à 12) et Aix-en-Provence (km 46,2 à 50,9).
 
 Entre l'entrée du Vieux-Port et Arenc (km 2 à 5), la route reste un peu en retrait de l'eau. Elle a été dessinée ainsi quand le relief de l'IGN, vide
 sur la rade, arrêtait la fabrique. Depuis, la mer compte comme 0 m : la route pourrait passer plus au large, mais elle n'a pas été redessinée.
+Seul le passage de la Joliette a bougé, du km 3,4 au km 4,8, de 55 m au plus vers les quais : l'abeille y traversait deux toits dessinés par le jeu.
 
 Du km 79 au km 90 environ, la route remonte la même Durance que la ligne `lyon-valensole` : des carreaux y sont communs.
 
@@ -60,38 +61,38 @@ posée sur l'eau : les carreaux ne portent pas ces ouvrages.
 | 3,2 | Vieille Charité | 147 m | L'ancien hospice et sa chapelle, à droite, au milieu du Panier |
 | 5,7 | Pont de la Grande Bigue | 176 m | Le pont du bassin de radoub, au milieu du port |
 | 7,7 | Parc de la Calade | 137 m | Un parc au-dessus des voies du port |
-| 8,5 | Parc de la Corniche Séon | 182 m | Le parc en hauteur, les bassins à gauche |
+| 8,5 | Parc de la Corniche Séon | 183 m | Le parc en hauteur, les bassins à gauche |
 | 11,2 | Parc Vernazza | 226 m | Le parc, juste avant l'Estaque |
 | 12 | Église de l'Estaque | 19 m | Le quartier au pied de la Nerthe : on quitte la mer |
-| 14,3 | Chapelle Notre-Dame de la Nerthe | 104 m | La chapelle du hameau, sur les hauteurs |
+| 14,3 | Chapelle Notre-Dame de la Nerthe | 103 m | La chapelle du hameau, sur les hauteurs |
 | 18,2 | Église Saint-Blaise des Pennes-Mirabeau | 130 m | Le vieux village |
-| 18,6 | Source de la Marthe | 127 m | Le début du ruisseau |
+| 18,6 | Source de la Marthe | 126 m | Le début du ruisseau |
 | 19,5 | Pont de Vallot | 5 m | Un petit pont dans le vallon |
 | 26,4 | Bassin du Réaltor | 235 m | La grande retenue du canal de Marseille, longée par l'ouest |
-| 33,4 | Aqueduc de Roquefavour | 1 m | L'aqueduc en travers de la vallée de l'Arc : on le suit d'un bout à l'autre, dix à vingt mètres au-dessus de lui, puis on tourne à droite pour descendre sur la rivière |
+| 33,4 | Aqueduc de Roquefavour | 1 m | L'aqueduc en travers de la vallée de l'Arc : on le suit du km 33,1 au km 33,4, dix à vingt mètres au-dessus de lui, puis on tourne à droite pour descendre sur la rivière |
 | 37 | Pont de Saint-Pons | 34 m | Le pont sur l'Arc |
 | 42,1 | Château de la Pioline | 53 m | Le château au bord de l'Arc |
 | 45,6 | Fondation Vasarely | 234 m | Le musée, à gauche, avant d'entrer dans Aix |
-| 46,2 | Bastide du Jas de Bouffan | 112 m | La bastide et son parc, à l'entrée d'Aix |
+| 46,2 | Bastide du Jas de Bouffan | 113 m | La bastide et son parc, à l'entrée d'Aix |
 | 47,4 | Pavillon de Vendôme | 5 m | Le pavillon dans son jardin |
 | 47,7 | Cathédrale Saint-Sauveur | 84 m | La cathédrale, en haut de la vieille ville |
-| 47,9 | Tour de l'Horloge | 1 m | Le beffroi d'Aix, étape de la route |
+| 47,9 | Tour de l'Horloge | 2 m | Le beffroi d'Aix, étape de la route |
 | 48,6 | Église Saint-Jean-de-Malte | 51 m | L'église, de l'autre côté du cours Mirabeau |
 | 50,9 | Pont des Trois Sautets | 17 m | Le petit pont où l'on retrouve l'Arc |
 | 55 | Château du Tholonet | 85 m | Le château à l'entrée de la gorge |
 | 56 | Barrage Zola | 14 m | Le premier barrage, dans la gorge de la Cause |
 | 58,3 | Barrage du Bimont | 44 m | Le second barrage, et le lac qui s'ouvre derrière |
-| 64,5 | Château de Vauvenargues | 35 m | Le château sur sa butte, le versant nord de la Sainte-Victoire en face |
+| 64,5 | Château de Vauvenargues | 34 m | Le château sur sa butte, le versant nord de la Sainte-Victoire en face |
 | 65,7 | Le Montauron | 119 m | Le premier sommet de la montée |
 | 68,1 | Le Grand Sambuc | 76 m | Le sommet, au milieu des bois |
 | 69,3 | Chapelle Sainte-Consorce | 25 m | La chapelle, sous la crête |
 | 69,6 | Concors | 131 m | Le point le plus haut de la route |
-| 75,1 | Église Saint-Pierre de Jouques | 76 m | Le village au-dessus du Réal |
-| 77,3 | Notre-Dame de Consolation | 28 m | La chapelle, avant la descente sur la Durance |
+| 75,1 | Église Saint-Pierre de Jouques | 75 m | Le village au-dessus du Réal |
+| 77,3 | Notre-Dame de Consolation | 29 m | La chapelle, avant la descente sur la Durance |
 | 82,3 | Pont de Mirabeau | 29 m | Le pont au plus étroit du défilé |
 | 82,5 | Chapelle Sainte-Madeleine | 81 m | La chapelle au bout du pont, au pied du rocher |
 | 85,8 | Église de Saint-Paul-lès-Durance | 274 m | Le village, sur la rive gauche |
-| 90 | Viaduc de la Durance | 44 m | Le viaduc de l'autoroute au travers de la rivière |
+| 90 | Viaduc de la Durance | 45 m | Le viaduc de l'autoroute au travers de la rivière |
 | 90,6 | Barrage de Cadarache | 52 m | Le barrage et sa retenue, juste avant le confluent du Verdon |
-| 97 | Chapelle Saint-Brice de Corbières | 195 m | La chapelle au-dessus du canal |
+| 96,9 | Chapelle Saint-Brice de Corbières | 194 m | La chapelle au-dessus du canal |
 | 106,4 | Église Notre-Dame de Romigier | 69 m | L'église de la vieille ville de Manosque, au bout de la route |
