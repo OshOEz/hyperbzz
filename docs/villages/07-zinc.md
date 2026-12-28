@@ -3,7 +3,7 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Écrite à l'étape 1 : rien n'est construit, et tous les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : à choisir par OshOEz entre Paris, Versailles et Rambouillet, sur `chartres-paris`. L'agent recommande **Rambouillet** (section « Le lieu »)
-- **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Pavillon d'orangerie. Aucun modèle fait, aucun crédit dépensé
+- **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Pavillon d'orangerie. `village-zinc-{auberge,tour,maison,orangerie}.glb`, faits et vus sur leurs quatre côtés (6,3 m, 15 m, 5 m et 3,8 m de haut ; auberge de 12,1 × 6,6 m). 132 crédits, dont 12 pour l'image de l'auberge, refaite depuis la photo
 - **Dernière comparaison** : aucune
 
 ## Les pièces
