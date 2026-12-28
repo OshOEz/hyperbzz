@@ -3,22 +3,22 @@ import { Box3, Sphere as Ball, Vector3 } from 'three';
 import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
 import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
-import type { Ground, MeshData, P } from './ground.ts';
+import type { Ground, MeshData, P, Triple } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
 export const DECORS = [...lyonValensole] as Decor[];
 /** Metres from her to the middle of a village: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
-/** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high. Further than `shade`, no dressing casts. */
-export const NEAR = { earth: 420, solid: REACH.draw, low: 200, glow: 420, shade: 100 };
+/** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
+export const NEAR = { earth: 420, solid: REACH.draw, low: 200, fine: 90, glow: 420, shade: 100 };
 /** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
-export const RADIUS = { pieces: 17, dressing: 45 };
+export const RADIUS = { pieces: 23, dressing: 45 };
 
 type Corner = { x: number; y: number; z: number };
 /** The bounding box of a model, a Box3 or what its file says. */
 export type Bounds = { min: Corner; max: Corner };
-/** `yaw`: radians around y. `scale`: that of its model. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
-export type Placed = { name: string; x: number; y: number; z: number; yaw: number; scale: number; top: number; foot: P[] };
+/** `yaw`: radians around y. `scale`: that of its model, the mean one of its `sides`, that each have their own. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
+export type Placed = { name: string; x: number; y: number; z: number; yaw: number; scale: number; sides: Triple; top: number; foot: P[] };
 
 /** A spot, in local axes. */
 export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { const [x, y] = spotAt(decor, at); return [x - grid.x, grid.y - y]; };
@@ -26,11 +26,11 @@ export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { con
 export const yawAt = ({ heading }: Decor, turn: number) => (180 - heading + turn) * Math.PI / 180;
 
 export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) => Bounds): Placed[] {
-  return decor.pieces.map(({ name, at, turn, scale = 1 }) => {
-    const bounds = boundsOf(name), [min, max] = [bounds.min, bounds.max].map(({ x, y, z }) => ({ x: x * scale, y: y * scale, z: z * scale })), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
+  return decor.pieces.map(({ name, at, turn, scale = 1, up = 0 }) => {
+    const bounds = boundsOf(name), sides: Triple = typeof scale === 'number' ? [scale, scale, scale] : scale, [min, max] = [bounds.min, bounds.max].map(({ x, y, z }) => ({ x: x * sides[0], y: y * sides[1], z: z * sides[2] })), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = min.x + (max.x - min.x) * i / n, b = min.z + (max.z - min.z) * j / m; foot.push([x + a * c + b * s, z + b * c - a * s]); }
-    const y = Math.min(...foot.map(([a, b]) => ground.height(a, b)));
-    return { name, x, y, z, yaw, scale, top: y + max.y, foot };
+    const y = Math.min(...foot.map(([a, b]) => ground.height(a, b))) + up;
+    return { name, x, y, z, yaw, scale: Math.cbrt(sides[0] * sides[1] * sides[2]), sides, top: y + max.y, foot };
   });
 }
 

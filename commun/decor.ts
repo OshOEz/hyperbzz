@@ -14,9 +14,14 @@ export type Decor = {
   halt?: string;
   /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
   style: string; x: number; y: number; heading: number;
-  /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out. */
-  pieces: { name: string; at: Spot; turn: number; scale?: number }[];
+  /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out, or one number for each side. `up`: metres over the ground, for a piece on a terrace. */
+  pieces: { name: string; at: Spot; turn: number; scale?: number | [wide: number, high: number, deep: number]; up?: number }[];
   dressing: Item[];
+  /**
+   * The land that its picture shows, in the place of the real one: see moteur/src/build/land.ts. Left out: the real land is kept as it is. `line`: its outline, without a hollow. `z`: its altitude, the same all over. `crops`: its fields too far
+   * for the dressing, by the codes of the real ones, `rows` as for an item. They never lie over one another.
+   */
+  land?: { z: number; line: Spot[]; crops: { code: string; rows: number; line: Spot[] }[] };
 };
 
 /** Lambert-93 metres of a spot. */

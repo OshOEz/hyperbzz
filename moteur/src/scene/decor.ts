@@ -7,7 +7,8 @@ import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { decodeTile, type Grid, type RawTile } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
 import { NEAR, REACH, around, ball, placed, raiseTops, type Placed } from '../build/decor.ts';
-import { Ground, type MeshData } from '../build/ground.ts';
+import type { Ground, MeshData } from '../build/ground.ts';
+import { groundOf } from '../build/land.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
@@ -41,6 +42,7 @@ const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built:
   earth: (geometry, { earth }) => Object.assign(new Mesh(geometry, earth), { receiveShadow: true, renderOrder: -1 }), // under all else that is blended: the pollen, the rain
   solid: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { castShadow: true, receiveShadow: true }),
   low: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
+  fine: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   glow: (geometry, { glow }) => new Mesh(geometry, glow),
 };
 
@@ -48,17 +50,17 @@ export type Hamlet = ReturnType<typeof createDecor>;
 /** `calm`: the player asked for less motion, so the sails stand still. */
 export function createDecor(decor: Decor, { read, dress, prepare, settle, built, calm }: Steps) {
   const group = new Group(), key = tileOf(decor), [kx, ky] = key.split('_').map(v => Number(v) * 1000), kept: { dispose(): void }[] = [], sails: { mesh: InstancedMesh; at: Matrix4[] }[] = [], casters: { mesh: Mesh; data: ReturnType<typeof ball>; near: number }[] = [];
-  let asked = false, coming = false, closed = false, failures = 0, away = Infinity, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = 0;
+  let asked = false, coming = false, closed = false, failures = 0, away = Infinity, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = Math.PI / 4;
   group.visible = false;
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps }: Model) {
+  async function load({ file, lamps, tint }: Model) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps)) };
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint)) };
   }
   const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
@@ -72,14 +74,14 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
   async function open(): Promise<void> {
     const style = STYLES[decor.style], names = [...new Set(decor.pieces.map(({ name }) => name))], [tile, ...models] = await Promise.all([read(key), ...names.map(async name => {
       const piece = style.pieces[name], [body, sail] = await Promise.all([load(piece), piece.spins && load(piece.spins)]);
-      return { name, body, sail, hub: piece.spins?.hub };
+      return { name, body, sail, hub: piece.spins?.hub, facing: piece.spins?.turn };
     })]);
     if (closed) return;
-    const ground = new Ground(decodeTile(tile).ground), boxes = Object.fromEntries(models.map(({ name, body }) => [name, new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute)])), pieces = placed(decor, ground, name => boxes[name]);
-    for (const { name, body, sail, hub } of models) {
-      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw, scale }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(scale, scale, scale)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
+    const ground = groundOf(decodeTile(tile)), boxes = Object.fromEntries(models.map(({ name, body }) => [name, new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute)])), pieces = placed(decor, ground, name => boxes[name]);
+    for (const { name, body, sail, hub, facing } of models) {
+      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw, sides }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(...sides)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
       casters.push({ mesh: add(body.geometry, body.material, at), ...casts });
-      if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeTranslation(...hub!))) });
+      if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeRotationY((facing ?? 0) * Math.PI / 180).setPosition(...hub!))) });
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();

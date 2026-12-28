@@ -50,7 +50,7 @@ test('a village that comes shows from 900 m, what is flat and what is low from c
     show(400); assert.equal(seen(), 'earth solid');
     show(150); assert.equal(seen(), 'earth low solid');
     U.night.value = 1;
-    show(50); assert.equal(seen(), 'earth glow low solid');
+    show(50); assert.equal(seen(), 'earth fine glow low solid');
     U.night.value = 0;
     assert.equal(JSON.stringify(turned()) === JSON.stringify(before), calm);
     village.dispose();

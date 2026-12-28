@@ -11,7 +11,7 @@ import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
-import type { Lamp } from '../build/styles.ts';
+import type { Lamp, Tint } from '../build/styles.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
 
@@ -242,8 +242,8 @@ export function createBuilt() {
   };
   return {
     /** `map` and `normalMap`: those of the model. Smooth normals, unlike the rest of the land. */
-    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[]): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), albedo = texture(map).rgb;
+    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0]): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, by = uniform(new Vector4(...tint)), albedo = mix(own, vec3(dot(own, vec3(0.2126, 0.7152, 0.0722))), by.w).mul(by.xyz); // a uniform: written in the shader, each tint would be one more to compile
       material.colorNode = cloudShadow(snowed(albedo));
       material.emissiveNode = lit(albedo, lamps, normalGeometry);
       return material;

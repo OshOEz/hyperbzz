@@ -3,7 +3,7 @@ import type { Decor } from '../../commun/decor.ts';
 import { decodeTile, type Grid } from '../../commun/tile.ts';
 import type { Placed } from './build/decor.ts';
 import { dress } from './build/dressing.ts';
-import { Ground } from './build/ground.ts';
+import { groundOf } from './build/land.ts';
 import { buffersOf, buildTile, buildTop, type BuiltTile } from './build/index.ts';
 
 /** `top`: only what she flies over, see build/top.ts. `dress`: what dresses a village, see build/dressing.ts. */
@@ -18,7 +18,7 @@ export async function openTile(order: Order): Promise<Answer> {
     const answer = await fetch(order.url);
     if (!answer.ok) throw new Error(`tile ${order.key}: ${answer.status}`);
     const tile = decodeTile(await answer.json());
-    if (order.level === 'dress') return { order, dressed: dress(order.decor, new Ground(tile.ground), order.pieces) };
+    if (order.level === 'dress') return { order, dressed: dress(order.decor, groundOf(tile), order.pieces) };
     return order.level === 'top' ? { order, top: buildTop(tile) } : { order, built: buildTile(tile, order.level) };
   } catch (error) { return { order, error: String(error) }; }
 }

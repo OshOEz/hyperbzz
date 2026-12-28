@@ -17,8 +17,9 @@ import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
 import { DECORS, NEAR, REACH, around, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
-import { Ground, type Sphere, type Triple } from './ground.ts';
+import type { Ground, Sphere, Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { groundOf } from './land.ts';
 import { STYLES } from './styles.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 
@@ -93,7 +94,7 @@ export function openViews(id: string) {
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
-  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, new Ground(tileOf(tileUnder(decor)).ground)));
+  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, groundOf(tileOf(tileUnder(decor)))));
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
   const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
   const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) });

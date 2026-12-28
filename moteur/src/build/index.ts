@@ -4,6 +4,7 @@ import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
 import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
+import { landed } from './land.ts';
 import { topOf } from './top.ts';
 import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
 
@@ -22,8 +23,8 @@ const DENSE = 90; // trees of one shape in a cell (choix de l'agent)
 const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
 /** What stands on a tile: the same trees every time, in the picture and in its tops. */
-function standing(tile: Tile) {
-  const key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
+function standing(real: Tile) {
+  const tile = landed(real), key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
   roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);

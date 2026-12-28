@@ -104,12 +104,12 @@ export function cypress(heap: Heap, at: Vector3, h: number, colours: Palette, rn
     card(heap, foot, new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, size * 1.3, 0).addScaledVector(out, -size * 0.12), mixed(...colours, rnd()), rnd, { sprig: 'leaf', low: 0.65, high: 1, sway: [0.4 * t, 0.4 * t], round: p => p.clone().sub(at).setY(0).normalize().add(new Vector3(0, 0.25, 0)).normalize() });
   }
 }
-/** A plant whose sprigs all rise from its foot and open: lavender, dry grass. `count`: cards around the one of its middle. */
-export function tuft(heap: Heap, at: Vector3, h: number, wide: number, colour: Color, rnd: Rnd, sprig: Sprig, count: number): void {
+/** A plant whose sprigs all rise from its foot and open: lavender, dry grass. `count`: cards around the one of its middle; every other one goes to `fine`. */
+export function tuft(heap: Heap, at: Vector3, h: number, wide: number, colour: Color, rnd: Rnd, sprig: Sprig, count: number, fine = heap): void {
   const turn = rnd() * 7, heart = at.clone().add(new Vector3(0, -h * 0.4, 0));
   for (let i = -1; i < count; i++) {
     const a = turn + i / count * 2 * Math.PI + (rnd() - 0.5) * 0.5, out = new Vector3(Math.cos(a), 0, Math.sin(a)), open = i < 0 ? 0 : lerp(0.35, 0.75, rnd()), tall = h * (i < 0 ? 1 : lerp(0.8, 1, rnd()));
-    card(heap, at.clone().addScaledVector(out, i < 0 ? 0 : wide * 0.08), new Vector3(-out.z, 0, out.x).multiplyScalar(wide * lerp(0.8, 1.05, rnd())), new Vector3(0, tall * Math.cos(open), 0).addScaledVector(out, tall * Math.sin(open)), colour.clone().multiplyScalar(lerp(0.85, 1, rnd())), rnd,
+    card(i % 2 ? heap : fine, at.clone().addScaledVector(out, i < 0 ? 0 : wide * 0.08), new Vector3(-out.z, 0, out.x).multiplyScalar(wide * lerp(0.8, 1.05, rnd())), new Vector3(0, tall * Math.cos(open), 0).addScaledVector(out, tall * Math.sin(open)), colour.clone().multiplyScalar(lerp(0.85, 1, rnd())), rnd,
       { sprig, low: 0.5, high: 1, sway: [0, 0.5], round: from(heart, 0.5) });
   }
 }

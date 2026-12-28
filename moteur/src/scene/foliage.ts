@@ -39,17 +39,17 @@ export function sprigTexture(): DataTexture {
       }
     }
     if (name === 'lavender') {
-      for (let i = 0; i < 90; i++) { const x = between(0.12, 0.88) * CELL, y = between(0.03, 0.3) * CELL; line(x, y, x + (x / CELL - 0.5) * 30, y + between(18, 40), 2.4, hue('#78875a', between(0.65, 1.1))); } // its grey-green foot
+      for (let i = 0; i < 90; i++) { const x = between(0.12, 0.88) * CELL, y = between(0.03, 0.3) * CELL; line(x, y, x + (x / CELL - 0.5) * 30, y + between(18, 40), 2.4, hue('#94905f', between(0.65, 1.1))); } // its grey-green foot
       for (let i = 0; i < 46; i++) {
-        const s = between(-1, 1), x0 = CELL * (0.5 + s * 0.3), x1 = CELL * (0.5 + s * 0.45), y1 = CELL * (0.96 - 0.3 * s * s - 0.24 * rnd()), y0 = CELL * 0.14, at = (t: number) => [lerp(x0, x1, t * t), lerp(y0, y1, t)] as const, tone = between(0.7, 1.12), colour = rnd() < 0.3 ? '#a48ad8' : '#7d5fbe';
+        const s = between(-1, 1), x0 = CELL * (0.5 + s * 0.3), x1 = CELL * (0.5 + s * 0.45), y1 = CELL * (0.96 - 0.3 * s * s - 0.24 * rnd()), y0 = CELL * 0.14, at = (t: number) => [lerp(x0, x1, t * t), lerp(y0, y1, t)] as const, tone = between(0.7, 1.12), colour = rnd() < 0.3 ? '#b49bd0' : '#8d6fb6';
         const [xm, ym] = at(0.55), [xe, ye] = at(0.7); line(x0, y0, xm, ym, 1.3, hue('#7d8c5c', tone)); line(xm, ym, xe, ye, 1.3, hue('#7d8c5c', tone));
         for (let t = 0.6; t <= 1; t += 0.05) { const [x, y] = at(t), wide = 6.2 * (1.15 - 0.6 * Math.abs(t - 0.75) / 0.25 * 0.6); dab({ x: x + between(-1.6, 1.6), y, long: wide, thin: 4.6, turn: between(-0.5, 0.5), colour: hue(colour, tone * between(0.82, 1.12)) }); }
       }
     }
     if (name === 'straw') for (let i = 0; i < 74; i++) {
-      const x0 = between(0.05, 0.95) * CELL, x1 = x0 + between(-20, 20), y1 = CELL * between(0.62, 0.96), tone = between(0.72, 1.08);
-      line(x0, 2, x1, y1, 1.7, hue('#d3a64e', tone));
-      for (let k = 0; k < 6; k++) dab({ x: x1 + (k % 2 ? 2 : -2), y: y1 - k * 5.5, long: 6, thin: 2.8, turn: Math.PI / 2 + (k % 2 ? -0.35 : 0.35), colour: hue('#eec56c', tone) });
+      const x0 = between(0.05, 0.95) * CELL, x1 = x0 + between(-20, 20), y1 = CELL * between(0.62, 0.96), tone = between(0.8, 1.1);
+      line(x0, 2, x1, y1, 1.7, hue('#dfb06a', tone));
+      for (let k = 0; k < 6; k++) dab({ x: x1 + (k % 2 ? 2 : -2), y: y1 - k * 5.5, long: 6, thin: 2.8, turn: Math.PI / 2 + (k % 2 ? -0.35 : 0.35), colour: hue('#f8d18c', tone) });
     }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (data[i + 3]) { for (let k = 0; k < 3; k++) sum[k] += data[i + k]; sum[3]++; } }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (!data[i + 3]) for (let k = 0; k < 3; k++) data[i + k] = sum[k] / sum[3]; }

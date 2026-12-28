@@ -19,6 +19,7 @@ import { buildings } from './buildings.ts';
 import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
+import { groundOf } from './land.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
@@ -84,7 +85,7 @@ test('rows line up across an edge', () => assert.ok(rowGapAcross(builtOf('938_63
 
 test('objects stand on the ground at both steps of the relief', () => {
   for (const key of ['939_6308', '935_6310']) {
-    const ground = new Ground(tileOf(key).ground);
+    const ground = groundOf(tileOf(key));
     for (const { shape, matrices: m } of builtOf(key, 0).instances) if (shape !== 'shade') for (let k = 0; k < m.length; k += 160) {
       assert.ok(Math.abs(m[k + 13] - ground.height(m[k + 12], m[k + 14])) < 0.15, `${key} ${shape}`);
     }
@@ -351,7 +352,7 @@ test('and so do its draw calls', () => {
 });
 test('and so do the heaviest views around the village, found by outils/budget-villages.mjs', () => {
   const west = 938_000, south = 6_307_000, keys = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${938 + i}_${6307 + j}`)), top = raiseVillages(joinTops(west, south, 3000, 3000, keys.map(key => buildTop(tileOf(key)))));
-  const views = [[939_488, 6_308_748, 265, 3], [939_118, 6_308_998, 125, 8], [939_128, 6_308_998, 125, 3], [939_118, 6_308_988, 100, 3]].map(([x, y, heading, up]) => {
+  const views = [[939_238, 6_308_868, 95, 3], [939_388, 6_308_878, 235, 3], [939_128, 6_308_998, 125, 8], [939_118, 6_308_998, 125, 3]].map(([x, y, heading, up]) => {
     const pose = { x, y, z: top.height(x, y) + up, heading, pitch: 0, bank: 0 }, screen = [1280, 800];
     return heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT });
   });

@@ -11,6 +11,7 @@ import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
 import { Ground, SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
+import { landed } from './land.ts';
 import { STYLES, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -24,31 +25,32 @@ function facesOf(file: string): Triangle[] {
 }
 
 for (const decor of DECORS) {
-  const tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), ground = new Ground(tile.ground), style = STYLES[decor.style];
+  const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = new Ground(tile.ground), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
   const { meshes, crowns } = dress(decor, ground, pieces);
 
   /** To the right and to the front of the middle, for who corrects decor.json. */
   const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
-  test(`${decor.style}: its buildings stand in their circle, what dresses it a little further, on one tile and in nobody's field, tree or house`, () => {
+  test(`${decor.style}: its buildings stand in their circle, what dresses it on its own land, on one tile and in nobody's field, tree or house`, () => {
     for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
-    const { instances } = buildTile(tile, 0), local = localise(tile), rows = local.crops.filter(({ code }) => cropOf(code).rows), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
+    const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
     for (const { position: p } of Object.values(meshes)) for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
-      assert.ok(away([x, z]) < RADIUS.dressing, `${away([x, z])} m`);
+      assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
     }
     for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
-      if (away(plant) < RADIUS.dressing + 5) for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
+      for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
     }
     assert.deepEqual(wrong, []);
   });
 
   test(`${decor.style}: no building meets another`, () => {
-    for (const one of pieces) for (const other of pieces) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.8, `${one.name} and ${other.name}: ${away(p, q)} m`);
+    for (const one of pieces) for (const other of pieces) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
+      `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
   test(`${decor.style}: its models are light, stand on their feet, and their lamps are on them`, () => {
@@ -95,5 +97,5 @@ for (const decor of DECORS) {
     for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
     near([Math.max(...far)], [4], 'how far it goes');
   });
-  function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(tile)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
+  function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }
