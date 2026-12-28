@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from fabrique import far, tile
 from fabrique.geometry import area, convergence, long_axis, spans
-from fabrique import make
+from fabrique import line, make
 from fabrique.make import make_ground, make_plateau, make_relief, make_tiles, read_tiles, versions
 
 KM = 1000
@@ -38,8 +38,9 @@ def stream(line, way):
             {"type": "LineString", "coordinates": line})
 
 
-def world(ground=hills, tops=(), **layers):
-    """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model."""
+def world(ground=hills, tops=(), told=None, **layers):
+    """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model.
+    told: what tells the canopy of a metre, from its place in the tile; the LiDAR if not given."""
     def features(layer, where, name, only=""):
         kind = name.split("-")[0]
         found = {"departments": [({"code_insee": "04"}, None)], "lidar": [({"date_edition": "2025-04-02Z"}, None)]} | layers
@@ -47,16 +48,18 @@ def world(ground=hills, tops=(), **layers):
 
     def grid(layer, x0, y0, w, h, step, half, name):
         cols, rows = (w + 2 * half) // step, (h + 2 * half) // step
-        if "MNH" not in layer:
-            return array("f", [ground(x0 + c * step, y0 + h - r * step) for r in range(rows) for c in range(cols)])
-        out = array("f", [0]) * (cols * rows)
+        return array("f", [ground(x0 + c * step, y0 + h - r * step) for r in range(rows) for c in range(cols)])
+
+    def canopy(x0, y0, half, name):
+        wide = KM + 2 * half
+        out = array("f", [0]) * (wide * wide)
         for x, y, v in tops:
-            c, r = int(x - x0 + half), int(y0 + h + half - y)
-            if 0 <= c < cols and 0 <= r < rows:
-                out[r * cols + c] = v
-        return out
+            c, r = int(x - x0 + half), int(y0 + KM + half - y)
+            if 0 <= c < wide and 0 <= r < wide:
+                out[r * wide + c] = v
+        return out, bytearray(told(c - half, KM + half - 1 - r) if told else line.LIDAR for r in range(wide) for c in range(wide))
     ground_tile = lambda x0, y0: [ground(x0 + 5 * c, y0 + KM - 5 * r) for r in range(201) for c in range(201)]
-    return patch.multiple(tile, features=features, grid=grid, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
+    return patch.multiple(tile, features=features, canopy=canopy, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
 
 
 def build(x=940, y=6308, **given):
@@ -121,6 +124,15 @@ class Build(unittest.TestCase):
         self.assertEqual(build()["sources"], ["BD TOPO, IGN, 2026-09-15", "RGE ALTI, IGN, département 04, 2024-02-02",
                                               "MNH LiDAR HD, IGN, 2025-04-02", "RPG 2025, ASP et IGN, 2026-09-29"])
 
+    def test_a_tile_cites_what_tells_its_canopy_and_never_its_rim(self):
+        lidar, surface = "MNH LiDAR HD, IGN, 2025-04-02", "MNS corrélé, IGN, édition non datée par le service"
+        inside = lambda x, y: 0 <= x < KM and 0 <= y < KM
+        for told, cited in ((lambda x, y: line.SURFACE if inside(x, y) else line.LIDAR, [surface]), (lambda x, y: line.LIDAR if inside(x, y) else line.SURFACE, [lidar]),
+                            (lambda x, y: line.SURFACE if (x, y) == (999, 0) else line.LIDAR, [lidar, surface]), (lambda x, y: line.NOTHING, [])):
+            self.assertEqual(build(told=told)["sources"][2:-1], cited)
+        # the list of flights is late on the rasters: the canopy is there, its date is not
+        self.assertEqual(build(lidar=[])["sources"][2:-1], ["MNH LiDAR HD, IGN, édition non datée par le service"])
+
     def test_check_accepts_a_built_tile_and_names_what_a_hand_edit_broke(self):
         doc = build(crops=[field(SLANTED)], tops=[(940500.5, 6308500.5, 5)])
         self.assertEqual(tile.check(doc), [])
@@ -175,6 +187,48 @@ class Far(unittest.TestCase):
         self.assertEqual((len(west), len(west[0])), (65, 65))
         self.assertEqual([row[-1] for row in west], [row[0] for row in east])
         self.assertEqual({row[-1] for row in east}, {0})
+
+    def far_heights(self, ground, x=928):
+        tiles, away = world(ground=ground)
+        with tiles, away:
+            return tile.heights(far.build(x, 6304)["relief"])
+
+    def test_a_point_without_data_among_the_land_takes_the_height_of_its_neighbours(self):
+        plain = lambda x, y: 50 + (x - 928000) // 250 + 2 * ((y - 6304000) // 250)
+        # what the service sends where the IGN has no data: its -9999, or a blend of it with the ground around, down to a few metres under the sea
+        holes = {(931000, 6310000): -99999, (931250, 6310000): -695, (931500, 6310000): -84, (931750, 6310000): -11,  # along a row
+                 (936000, 6312000): -342, (936000, 6312250): -28, (940000, 6308000): -236, (940250, 6308000): -47, (940000, 6308250): -236, (940250, 6308250): -47}
+        self.assertEqual(self.far_heights(lambda x, y: holes.get((x, y), plain(x, y))), self.far_heights(plain))
+
+    def test_a_pond_under_the_sea_level_stays(self):
+        pond = lambda x, y: -10 - (x // 250) % 2 if 934000 <= x <= 935750 and 6308000 <= y <= 6310500 else 20  # like the one near Fos, in 848_6256
+        heights = self.far_heights(pond)
+        self.assertEqual(sum(row.count(-11) for row in heights), 4 * 11)
+        self.assertEqual({v for row in heights for v in row}, {-11, -10, 20})
+
+    def test_a_point_blended_with_a_hole_is_read_between_its_neighbours_too(self):
+        plain = lambda x, y: 50 + 2 * ((y - 6304000) // 250)
+        # as in 688_6800 and 704_6800: beside the hole, heights that the check lets through, far under the plain; here on two rows
+        crack = {(x, y): v for y in (6310000, 6310250) for x, v in ((931000, -400), (931250, -12), (931500, -5), (931750, -4), (930750, 6))}
+        self.assertEqual(self.far_heights(lambda x, y: crack.get((x, y), plain(x, y))), self.far_heights(plain))
+
+    def test_steep_ground_away_from_any_hole_is_left_alone(self):
+        gorge = lambda x, y: 300 if abs(x - 936000) >= 500 else 100 + 150 * (abs(x - 936000) // 250)  # 200 m deep, 250 m from wall to wall
+        heights = self.far_heights(lambda x, y: -4000 if (x, y) == (931000, 6310000) else gorge(x, y))
+        self.assertEqual(heights, self.far_heights(gorge))
+        self.assertEqual({row[32] for row in heights}, {100})
+
+    def test_the_open_sea_is_flat(self):
+        self.assertEqual({v for row in self.far_heights(lambda x, y: -99999) for v in row}, {0})
+
+    def test_on_a_coast_the_sea_stays_flat_and_the_land_has_no_pit(self):
+        shore, land = 936000, lambda x, y: 30 + (y - 6304000) // 250
+        blended = {(935750, 6306000): -5000, (935750, 6306250): -40}  # the last points of land, mixed with the sea
+        heights = self.far_heights(lambda x, y: blended.get((x, y), land(x, y)) if x < shore else -99999 if x > shore else -60)
+        for r, row in enumerate(heights):
+            y = 6320000 - r * 250
+            self.assertEqual(row[:32], [land(928000 + c * 250, y) for c in range(32)], y)
+            self.assertEqual(set(row[32:]), {0}, y)
 
     def test_check_names_what_is_wrong(self):
         tiles, away = world()
@@ -272,10 +326,27 @@ class Make(unittest.TestCase):
         self.assertEqual([w.split(": ")[0] for w in wrong], [f"{out.name}/928_6304.json", f"{out.name}/944_6304.json"])
 
 
+class Line(unittest.TestCase):
+    def test_the_origin_of_the_canopy_is_told_by_kilometre_and_by_tile(self):
+        """make_line, on a flat line of 3 km."""
+        origins = [(s, {(line.SURFACE if s <= 1200 else line.NOTHING if s == 2000 else line.LIDAR, (s // KM, 7))}) for s in range(0, 3001, 10)]
+        points = [{"s": s, "x": s, "y": 7500} for s in range(0, 3001, 100)]
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder) / "referentiel/lignes/test"
+            home.mkdir(parents=True)
+            (home / "trace.json").write_text('{"id":"test","version":1,"points":[]}')
+            with patch.multiple(make, ROOT=Path(folder), hold=lambda name: None, resample=lambda *a: points, surface=lambda p: [100] * 301,
+                                places=lambda p: [], canopy_origins=lambda p: origins), patch("builtins.print") as said:
+                make.make_line("test", False)
+        self.assertEqual([call.args[0] for call in said.call_args_list][1:],
+                         ["canopy from the correlated surface model: km 0.0 to 1.2, tiles 0_7, 1_7", "without a canopy, 20 m supposed: km 2.0 to 2.0, tiles 2_7"])
+
+
 class Ground(unittest.TestCase):
     """The whole command, on a line of 10 km whose last kilometre alone is asked. Every tile is there, but one."""
 
     def setUp(self):
+        self.enterContext(patch.object(make, "hold"))  # the rules of a route have their own tests
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.data = Path(folder.name) / "referentiel"
@@ -306,11 +377,41 @@ class Ground(unittest.TestCase):
                          {kind: {p.stem for p in (self.data / name).iterdir()} for kind, name in (("tiles", "carreaux"), ("far", "lointain"))})
         self.assertTrue(self.make().startswith("tiles: 0 built, "))
 
-    def test_the_share_without_lidar_is_told_from_the_raw_files_that_are_there(self):
+    def cite(self, key, *sources):
+        path = self.data / f"carreaux/{key}.json"
+        path.write_text(tile.dumps({**json.loads(path.read_text()), "sources": list(sources)}))
+
+    def raster(self, name, empty, value=2, sunk=0):
+        """1,000 metres from the north-west corner: some empty, some far under the ground, the others at `value`."""
+        (self.data.parent / f"{name}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [200] * sunk + [value] * (1000 - empty - sunk)).tobytes())
+
+    def test_the_tiles_filled_with_the_surface_model_are_told_with_the_part_of_the_route_over_them(self):
+        self.make()
+        self.assertEqual(self.make("canopy from"), "canopy from the correlated surface model: none")
+        for key in "950_6308", "949_6308", "949_6309":
+            self.cite(key, tile.MNS)
+        self.raster("canopy-949_6308", 1000)  # as kept by an older version: what fills it counts
+        self.raster("mns-canopy-949_6308", 0, 600)
+        self.assertEqual(self.make("canopy from"), "canopy from the correlated surface model: km 8.5 to 10.0, tiles 949_6308, 949_6309, 950_6308")
+        self.assertNotIn("949_6308", self.make("without a canopy"))
+
+    def test_the_share_without_any_canopy_is_told_from_the_sources_and_the_raw_files_that_are_there(self):
+        self.make()
         for key, empty in (("949_6308", 270), ("950_6309", 1000), ("950_6307", 9), ("950_6308", 0), ("7_7", 1000)):  # out of 1,000; the last one is on another line
-            (self.data.parent / f"canopy-{key}.bil-0123456789").write_bytes(array("f", [-9999] * empty + [2] * (1000 - empty)).tobytes())
-        tiles = len(list((self.data / "carreaux").iterdir())) + 1  # the missing one is built
-        self.assertEqual(self.make("without LiDAR"), f"without LiDAR, so without a known tree: 950_6309 100.0 %, 949_6308 27.0 % ({tiles - 4} tiles not looked at: no raw file)")
+            self.raster(f"canopy-{key}", empty)
+        self.cite("949_6307", "BD TOPO")  # no raw file: an all-empty raster is not kept, and the tile cites no canopy
+        tiles = len(list((self.data / "carreaux").iterdir()))
+        self.assertEqual(self.make("without a canopy"), "without a canopy, so without a known tree: km 8.5 to 9.4, tiles 949_6307 100.0 %, 950_6309 100.0 %, "
+                         f"949_6308 27.0 % ({tiles - 5} tiles not looked at: no raw file)")
+
+    def test_a_surface_that_is_not_believed_is_told_as_nothing(self):
+        self.make()
+        for key in "949_6308", "950_6308":
+            self.cite(key, "MNH LiDAR HD, IGN, 2025-04-02", tile.MNS)
+            self.raster(f"mns-canopy-{key}", 100, 600, sunk=200)
+        self.raster("canopy-949_6308", 270)  # 270 metres to fill: 100 are empty, 170 far under the ground
+        self.assertIn("tiles 949_6308 27.0 % (", self.make("without a canopy"))
+        self.assertNotIn("950_6308", self.make("without a canopy"))  # its LiDAR raster is not there to tell what was to fill
 
     def test_a_tile_out_of_the_part_asked_is_checked_before_it_is_listed(self):
         (self.data / "carreaux/941_6308.json").write_text('{"format":')
@@ -323,7 +424,7 @@ class Ground(unittest.TestCase):
         tiles, away = world(**layers)
         with tiles, away, patch.multiple(make, ROOT=self.data.parent, RAW=self.data.parent), patch("builtins.print") as said:
             make_plateau("test")
-        return str(said.call_args_list[-2].args[0]), json.loads((self.line / "plateau.json").read_text())
+        return next(line for call in said.call_args_list if (line := str(call.args[0])).startswith("tiles: ")), json.loads((self.line / "plateau.json").read_text())
 
     def test_the_plateau_is_25_tiles_around_the_end_of_the_line_and_the_index_keeps_them(self):
         there = {p.name: p.read_text() for p in (self.data / "carreaux").iterdir()}

@@ -1,5 +1,6 @@
 import math
 import unittest
+from array import array
 from unittest.mock import patch
 
 from fabrique import line as maker
@@ -53,6 +54,19 @@ class Resample(unittest.TestCase):
 
 
 class Raster(unittest.TestCase):
+    def test_a_thin_crack_of_the_relief_is_read_between_its_neighbours(self):
+        slope = [float(10 * r + c) for r in range(7) for c in range(7)]
+        def broken(*holes):
+            z = [-4000.0 if (r, c) in holes else slope[7 * r + c] for r in range(7) for c in range(7)]
+            maker.mend(z, 7)
+            return z
+        one, two, three = ([(r, c) for r in range(2, 2 + n) for c in range(1, 6)] for n in (1, 2, 3))
+        for holes in one, two, [(c, r) for r, c in two]:  # along a row, two rows, two columns
+            for mended, true in zip(broken(*holes), slope):
+                self.assertAlmostEqual(mended, true)
+        self.assertEqual(min(broken(*three)), -4000)  # a hole, not a crack
+        self.assertEqual(min(broken(*((0, c) for c in range(7)))), -4000)  # nothing on the other side: the next tile would not join
+
     def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
         z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
         with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):
@@ -62,8 +76,53 @@ class Raster(unittest.TestCase):
     def test_canopy_is_the_metre_under_the_point_and_20_m_where_the_lidar_is_empty(self):
         v = [0.0] * 1000 * 1000
         v[0], v[999 * 1000 + 2] = 7.0, -9999.0  # north-west corner; third metre of the south edge
-        with patch.object(maker, "canopy_tile", lambda x0, y0: v if (x0, y0) == (3000, 7000) else None):
+        with patch.object(maker, "canopy_tile", lambda x0, y0: (v, None) if (x0, y0) == (3000, 7000) else None):
             self.assertEqual([maker.canopy_at(*p) for p in ((3000.5, 7999.5), (3002.5, 7000.5), (3002.5, 7000), (3003.5, 7000.5))], [7, 20, 20, 0])
+
+    def canopy(self, lidar, surface, half=0):
+        """What canopy() gives over a ground that rises 1 m per metre north and 1 east, from two rasters {(column, row): height}, and the layers asked."""
+        asked = []
+
+        def grid(layer, x0, y0, w, h, step, half, name):
+            asked.append(layer.split("_")[0])
+            cells, rest = (lidar, 0) if "MNH" in layer else (surface, -99999)
+            out = array("f", [cells.get("rest", rest)]) * (w + 2 * half) ** 2
+            for (c, r), v in ((k, v) for k, v in cells.items() if k != "rest"):
+                out[r * (w + 2 * half) + c] = v
+            return out
+        with patch.object(maker, "grid", grid), patch.object(maker, "ground_tile", lambda x0, y0: [1000 - 5 * r + 5 * c for r in range(201) for c in range(201)]):
+            high, origin = maker.canopy(3000, 7000, half, "canopy-3_7.bil")
+        return high, origin, len(asked)
+
+    def test_a_full_lidar_never_asks_for_the_surface_model(self):
+        high, origin, asked = self.canopy({(5, 5): 12}, {})
+        self.assertEqual((high[5005], sum(high), set(origin), asked), (12, 12, {maker.LIDAR}, 1))
+
+    def test_an_empty_lidar_is_filled_with_the_surface_model_less_the_ground(self):
+        # in row 10, the ground is 994 m high in column 4 and 995 in column 5; a surface under the ground is the ground
+        high, origin, asked = self.canopy({"rest": -9999}, {"rest": 2100, (4, 10): 1006, (5, 10): 994})
+        self.assertEqual((high[10004], high[10005], set(origin), asked), (12, 0, {maker.SURFACE}, 2))
+
+    def test_only_the_empty_metres_are_filled(self):
+        high, origin, _ = self.canopy({(4, 10): -9999, (5, 10): -9999, (6, 10): 7}, {"rest": 1014, (5, 10): -99999})
+        self.assertEqual((high[10004], high[10006], high[0]), (20, 7, 0))
+        self.assertLess(high[10005], maker.NO_DATA)
+        self.assertEqual(list(origin[10003:10007]), [maker.LIDAR, maker.SURFACE, maker.NOTHING, maker.LIDAR])
+
+    def test_a_surface_far_under_the_ground_tells_nothing(self):
+        # the ground is 994 m high, then 995; next to a hole, the service blends the heights with its -9999
+        high, origin, _ = self.canopy({(4, 10): -9999, (5, 10): -9999}, {"rest": 0, (4, 10): 984.5, (5, 10): 984.5})
+        self.assertEqual((high[10004], list(origin[10004:10006])), (0, [maker.SURFACE, maker.NOTHING]))
+        self.assertLess(high[10005], maker.NO_DATA)
+
+    def test_the_rim_of_a_tile_is_filled_over_the_same_slope(self):
+        high, _, _ = self.canopy({"rest": -9999}, {"rest": 2100}, half=3)
+        for corner, ground in ((0, 1000), (1005, 2005), (-1006, -5), (-1, 1000)):
+            self.assertAlmostEqual(high[corner], 2100 - ground, 3)
+
+    def test_both_empty_is_still_a_hole(self):
+        high, origin, _ = self.canopy({"rest": -9999}, {})
+        self.assertEqual((max(high) < maker.NO_DATA, set(origin)), (True, {maker.NOTHING}))
 
 
 class Profile(unittest.TestCase):
@@ -80,6 +139,15 @@ class Profile(unittest.TestCase):
         self.assertEqual(len(top), 101)
         self.assertEqual({i for i, z in enumerate(top) if z == 112}, {24, 25})
         self.assertEqual(max(top), 112)  # the 30 m tree stands 12 m aside
+
+    def test_what_tells_the_canopy_is_known_all_along_the_band(self):
+        origin = bytearray(1000 * 1000)
+        origin[maker.metre(250.5, 9.5)] = maker.SURFACE
+        origin[maker.metre(450.5, 12.5)] = maker.SURFACE  # 12 m aside
+        with patch.object(maker, "canopy_tile", lambda x0, y0: (None, origin)):
+            found = maker.canopy_origins(straight(900))
+        self.assertEqual({s for s, there in found if (maker.SURFACE, (0, 0)) in there}, {240, 250})
+        self.assertEqual({key for _, there in found for told, key in there}, {(0, 0), (0, -1)})
 
     def test_flight_heights_hold_on_a_short_last_gap(self):
         points = straight(1000) + [{**straight(0)[0], "s": 1013, "x": 1013}]

@@ -1,5 +1,5 @@
 import { setConsoleFunction } from 'three/webgpu';
-import type { Line, Place, Village } from '../../commun/line.ts';
+import { lineAsked, type Line, type Place, type Village } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
@@ -126,10 +126,10 @@ try {
     return sky ? { ...measure, next: seconds => ({ ...measure.next(seconds), weather: sky.weather }) } : measure;
   };
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
-  const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') ? 'vol' : '');
-  const line = page ? await readData<Line>('lignes/lyon-valensole/ligne.json') : null;
+  const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') || query.has('ligne') ? 'vol' : '');
+  const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>('lignes/lyon-valensole/lieux.json')) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
   say('scene.failed');

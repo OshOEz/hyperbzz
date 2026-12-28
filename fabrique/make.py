@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the published data from IGN services.
 
+    python3 fabrique/make.py trace chartres-paris              checks the drawing: trace.json and fils.json, see route.py
     python3 fabrique/make.py ligne lyon-valensole              trace.json -> ligne.json and lieux.json
     python3 fabrique/make.py ligne lyon-valensole --controle   the same, plus bruts/controle.svg to look at
     python3 fabrique/make.py carreaux lyon-valensole           ligne.json -> the missing tiles, near and far, then
@@ -13,6 +14,7 @@
     python3 fabrique/make.py relief lyon-valensole             the far tiles that are there -> relief.json, the contour lines
                                                                of the game's map: no download
 
+`ligne` and `carreaux` refuse a route whose drawing does not pass `trace`.
 Needs Python 3.13 and nothing else. The first run downloads about 5 MB per kilometre, at one request per second,
 and about 15 seconds per tile.
 """
@@ -23,14 +25,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from fabrique import far, tile
+from fabrique import far, route, tile
 from fabrique.geometry import area, convergence, inside
 from fabrique.ign import RAW
-from fabrique.line import KM, REACH, STEP, flight_heights, places, resample, spots, surface
+from fabrique.line import KM, NO_CANOPY, NOTHING, REACH, STEP, SURFACE, canopy_origins, fill, flight_heights, places, resample, spots, surface
 
 CLEAR, SLOPE = 5.5, 0.15
 PLATEAU = 5  # tiles on a side, for the free flight: she never leaves them
-HOLE = 0.01  # choice of the agent: share of a tile without LiDAR from which it is told
+HOLE = 0.01  # choice of the agent: share of a tile without a canopy from which it is told
 
 
 def dumps(value):
@@ -42,7 +44,45 @@ def rows(values):
     return "[\n" + ",\n".join(map(dumps, values)) + "\n]"
 
 
+def check_trace(name):
+    """Tells the measures of the drawing, then what is wrong in it."""
+    facts, wrong = route.control_folder(ROOT / "referentiel/lignes" / name)
+    towns = sum(b - a for a, b in facts["towns"])
+    print(f"{name}: {facts['length'] / KM:.1f} km, {facts['ratio']:.2f} times the distance as the crow flies\n"
+          f"longest straight flight: {facts['straight']:.0f} m, or {facts['alone']:.0f} m where no straight thread goes with her from end to end\n"
+          f"follows its threads: {facts['followed']:.0%}, or {facts['followed_with_towns']:.0%} with the towns\n"
+          f"towns: {towns / KM:.1f} km, {towns / facts['length']:.1%} of the route: " + (", ".join(f"km {a / KM:.1f} to {b / KM:.1f}" for a, b in facts["towns"]) or "none") + "\n"
+          f"{len(facts['landmarks'])} landmarks in {len(facts['places'])} places, one every {facts['length'] / KM / max(1, len(facts['places'])):.1f} km, at most {facts['gap'] / KM:.1f} km apart")
+    for title, share in facts["threads"].items():
+        print(f"  thread {title} (IGN: {facts['thread_words'][title]}): " + (f"{share:.0%}" if share else f"does not count, never followed for {route.STRETCH // KM} km at a stretch"))
+    for title, s, away in facts["landmarks"]:
+        print(f"  km {s / KM:5.1f}  {title} (IGN: {facts['landmark_words'][title]}), {away:.0f} m")
+    if wrong:
+        sys.exit("\n".join(wrong))
+
+
+def hold(name):
+    """Nothing is built from a drawing that breaks the rules of the network. Only the lines of route.OLDER are excused."""
+    if name in route.OLDER:
+        print(f"{name}: not held to the rules of the network: {route.OLDER[name]}")
+    else:
+        check_trace(name)
+
+
+def told(marks, tiles):
+    """The parts of a route that are marked, [(s, marked)], and their tiles."""
+    parts = []
+    for i, (s, marked) in enumerate(marks):
+        if marked and i and marks[i - 1][1]:
+            parts[-1][1] = s
+        elif marked:
+            parts.append([s, s])
+    kms = ", ".join(f"km {a / KM:.1f} to {b / KM:.1f}" for a, b in parts)
+    return ", ".join(filter(None, [kms, "tiles " + ", ".join(tiles) if tiles else ""])) or "none"
+
+
 def make_line(name, control):
+    hold(name)
     folder = ROOT / "referentiel/lignes" / name
     trace = json.loads((folder / "trace.json").read_text())
     line = resample(trace["points"], 100)
@@ -58,6 +98,10 @@ def make_line(name, control):
     kinds = [p["kind"] for p in found]
     print(f"{name}: {length / KM:.1f} km, flight {min(p['z'] for p in line):.0f} to {max(p['z'] for p in line):.0f} m, "
           + ", ".join(f"{kinds.count(k)} {k}" for k in dict.fromkeys(kinds)))
+    origins = canopy_origins(line)
+    for origin, title in (SURFACE, "canopy from the correlated surface model"), (NOTHING, f"without a canopy, {NO_CANOPY:.0f} m supposed"):
+        keys = sorted({key for _, found in origins for what, key in found if what == origin})
+        print(f"{title}: " + told([(s, any(what == origin for what, _ in found)) for s, found in origins], [f"{x}_{y}" for x, y in keys]))
     if control:
         RAW.mkdir(exist_ok=True)
         (RAW / "controle.svg").write_text(picture(trace, line, top, found))
@@ -103,6 +147,7 @@ def read_tiles(keys, folder, check):
 
 
 def make_ground(name, last, redo, control):
+    hold(name)
     folder, near, away = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux", ROOT / "referentiel/lointain"
     line = json.loads((folder / "ligne.json").read_text())["points"]
     part = line if last is None else [p for p in line if p["s"] >= line[-1]["s"] - last * KM]
@@ -113,7 +158,7 @@ def make_ground(name, last, redo, control):
     there = publish(folder, line)
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
-    tell_holes(there)
+    tell_holes(there, line)
     # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
     close = existing(tile.tiles_along(line, REACH), near)
     found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
@@ -168,7 +213,7 @@ def make_plateau(name):
         "start": {"x": end["x"], "y": end["y"], "z": end["z"], "heading": round(heading % 360, 1)}}) + "\n")
     publish(folder, line)
     print(f"tiles: {built} built, {len(keys) - built} kept")
-    tell_holes(keys)
+    tell_holes(keys, line)
 
 
 def make_relief(name):
@@ -200,9 +245,11 @@ def middle(ring):
     return tuple(o + sum((a[k] + b[k]) * (a[0] * b[1] - b[0] * a[1]) for a, b in pairs) / (6 * whole) for k, o in enumerate((x0, y0)))
 
 
-def tell_holes(keys):
-    empty, unknown = holes(keys)
-    print("without LiDAR, so without a known tree: " + (", ".join(f"{k} {v:.1%}".replace("%", " %") for k, v in empty) or "none")
+def tell_holes(keys, line):
+    filled, empty, unknown = holes(keys, ROOT / "referentiel/carreaux")
+    over = lambda keys: [(p["s"], f"{int(p['x'] // KM)}_{int(p['y'] // KM)}" in keys) for p in line]
+    print("canopy from the correlated surface model: " + told(over(filled), filled))
+    print("without a canopy, so without a known tree: " + told(over(dict(empty)), [f"{k} {v:.1%}".replace("%", " %") for k, v in empty])
           + (f" ({unknown} tiles not looked at: no raw file)" if unknown else ""))
 
 
@@ -210,14 +257,27 @@ def existing(keys, folder):
     return [(x, y) for x, y in keys if (folder / f"{x}_{y}.json").exists()]
 
 
-def holes(keys):
-    """The tiles where the LiDAR is empty, with the share, most empty first; and how many tiles have no raw file in bruts/ to tell it.
-    A finished tile cannot say it: there, no data and no tree look the same."""
-    raw = {p.name.split(".")[0]: p for p in RAW.glob("canopy-*.bil-??????????")}
-    paths = {f"{x}_{y}": raw.get(f"canopy-{x}_{y}") for x, y in keys}
-    canopies = ((key, array("f", path.read_bytes())) for key, path in paths.items() if path)
-    shares = [(key, v.count(-9999.0) / len(v)) for key, v in canopies]
-    return sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), list(paths.values()).count(None)
+def holes(keys, folder):
+    """The tiles that cite the surface model; those with no canopy at all, with the share, most empty first; and how many tiles have no raw
+    file in bruts/ to tell it. A finished tile cannot say how much of it is empty: there, no data and no tree look the same."""
+    raw = {p.name.split(".")[0]: p for p in RAW.glob("*canopy-*.bil-??????????")}
+    read = lambda name: array("f", raw[name].read_bytes()) if name in raw else None
+    filled, shares, unknown = [], [], 0
+    for x, y in keys:
+        key = f"{x}_{y}"
+        text = (folder / f"{key}.json").read_text()
+        lidar, surface = tile.MNH in text, tile.MNS in text
+        if surface:
+            filled.append(key)
+        high, top = read(f"canopy-{key}"), read(f"mns-canopy-{key}") if surface else None
+        if lidar and not high or surface and not top:
+            unknown += 1
+        elif top:  # an all-empty raster is not kept
+            origin = fill(high or array("f", [-9999]) * len(top), top, tile.ground_tile(x * KM, y * KM), tile.RIM)
+            shares.append((key, origin.count(NOTHING) / len(origin)))
+        else:  # a tile that cites no canopy and has no raw file is a hole
+            shares.append((key, high.count(-9999.0) / len(high) if high else 1))
+    return filled, sorted((s for s in shares if s[1] >= HOLE), key=lambda s: -s[1]), unknown
 
 
 def versions(keys, folder):
@@ -231,7 +291,7 @@ def picture(trace, line, top, found):
     blue, orange, aqua, ink, soft, rule = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e7e7e7"
     left, wide, length = 560, 1000, line[-1]["s"]
     x0, y1 = min(p["x"] for p in line), max(p["y"] for p in line)
-    scale = 840 / (y1 - min(p["y"] for p in line))
+    scale = min(840 / (y1 - min(p["y"] for p in line)), 440 / (max(p["x"] for p in line) - x0))
     mx, my = lambda p: 40 + (p["x"] - x0) * scale, lambda p: 70 + (y1 - p["y"]) * scale
     px, high = lambda s: left + s / length * wide, (max(top) // 100 + 1) * 100
     pz = lambda z: 430 - z / high * 360
@@ -262,19 +322,21 @@ def picture(trace, line, top, found):
         svg.append(text(left, base - 66, f"{title} ({len(mine)})") + f'<path d="M{left},{base}h{wide}" stroke="{rule}"/>')
         svg += [f'<path d="M{px(p["at"]):.1f},{base}v{-55 * share(p):.1f}" stroke="{color}" stroke-width="1.5"/>' for p in mine]
     svg += [text(px(s), 915, f"{s // KM} km", 'text-anchor="middle"') for s in range(0, int(length) + 1, 50 * KM)]
-    svg.append(text(left, 940, "Données transformées : IGN (RGE ALTI®, MNH LiDAR HD, BD TOPO®, ADMIN EXPRESS), Licence Ouverte 2.0. Sans caution de l'IGN."))
+    svg.append(text(left, 940, "Données transformées : IGN (RGE ALTI®, MNH LiDAR HD, MNS corrélé, BD TOPO®, ADMIN EXPRESS), Licence Ouverte 2.0. Sans caution de l'IGN."))
     return "\n".join(svg) + "\n</svg>\n"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ligne", "carreaux", "plateau", "relief"])
+    parser.add_argument("what", choices=["trace", "ligne", "carreaux", "plateau", "relief"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
     parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
     parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
     parser.add_argument("--refaire", action="store_true", help="carreaux: build again the tiles already there")
     asked = parser.parse_args()
-    if asked.what == "ligne":
+    if asked.what == "trace":
+        check_trace(asked.name)
+    elif asked.what == "ligne":
         make_line(asked.name, asked.controle)
     elif asked.what == "plateau":
         make_plateau(asked.name)

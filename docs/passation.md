@@ -439,7 +439,8 @@ Choix de l'agent, à corriger au besoin :
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
-- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo que tient le test du référentiel ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo de `WEIGHT_LIMIT`. Depuis la reprise de `feat/reseau`, le test du
+  référentiel tient cette limite ligne par ligne, pas sur le total : avec trois lignes, le panneau affiche « 160 Mo sur 100 Mo », en alerte (« Le réseau de routes ») ;
 - la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
@@ -698,6 +699,133 @@ villages n'y est pas : les deux partent ensemble.
 - vue tournée au repos, le mur du chalet peut tout cacher ; « Recentrer » en sort ;
 - la fierté devant « POUSSEZ » se lit « elle examine la porte » ;
 - la rencontre avec le lot « villes » est faite : une seule découpe par boîte, `inView`, et un seul compteur, `moteur/src/build/views.ts`.
+
+### Le réseau de routes
+
+Des routes vont relier les grandes villes à Valensole, fabriquées une à une sur la branche `feat/reseau`. La première est
+**Chartres → Paris** : 114,2 km par l'Eure, les étangs de Rambouillet, la vallée de Chevreuse, Versailles et la Seine. Son tracé
+est un choix de l'agent, à voir dans sa [feuille de route](../referentiel/lignes/chartres-paris/feuille-de-route.md).
+
+**La deuxième est Paris → Sens** : 156,5 km par la Seine, Vaux-le-Vicomte, Fontainebleau, le Loing et l'Yonne
+([feuille de route](../referentiel/lignes/paris-sens/feuille-de-route.md)). Son tracé passe le contrôle ; sa ligne, ses 511 carreaux (503 faits pour
+elle, 8 sont ceux de `chartres-paris`) et ses 93 carrés lointains sont faits. `?ligne=paris-sens` l'ouvre dans le moteur. Elle n'est pas relue.
+
+**État au 2026-12-28 : les deux lignes sont dans le dépôt, fabriquées, pas encore relues à l'image.** `feat/reseau` a repris `dev` (le panneau
+refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas fusionnée. Ce qui a été vérifié ce jour-là, sur un serveur local :
+
+- **la page de couverture du panneau liste les trois lignes** : Chartres – Paris (114 km, 358 carreaux), Lyon – Valensole (318 km, 1 041 carreaux)
+  et Paris – Sens (156 km, 511 carreaux), soit 1 902 carreaux et 305 carrés lointains, et dessine leurs couloirs. Rien ne déborde à 390 px ;
+- **le poids publié s'affiche « 160 Mo sur 100 Mo », barre pleine et en alerte** : le panneau compare le total des trois lignes à `WEIGHT_LIMIT`
+  (`commun/tile.ts`), que l'essai du référentiel ne tient que ligne par ligne (89,0, 42,3 et 30,2 Mo). Aucun essai n'échoue. La limite n'est pas
+  changée : ce qu'elle doit borner est une question ouverte (« Le réseau de routes, avant la suite », plus bas) ;
+- **le jeu en ligne ne change pas** : les 1 227 fichiers de `lyon-valensole` (la ligne, ses 1 041 carreaux, ses 179 carrés lointains) sont identiques
+  à l'octet à ceux de `dev`, et sans `?ligne=` la page demande les mêmes fichiers qu'avant. Seules deux lignes de `moteur/src/main.ts` diffèrent ;
+- `?ligne=paris-sens` ouvre le décor de la ligne, sans ruchée ni serveur, sans erreur ; `?ligne=une-ligne-qui-n-existe-pas` affiche « Le décor n'a
+  pas pu s'ouvrir… » ; un nom qui n'est pas fait de lettres et de tirets ouvre le vol d'essai sur `lyon-valensole`, pas le jeu ;
+- **le budget reste dépassé à Paris** : 875 591 triangles au km 0,2 pour 450 000 permis (tableau plus bas), compté avant le lot « villes » et
+  **pas recompté depuis**. Une fois en production, `?ligne=paris-sens` et `?ligne=chartres-paris` sont des adresses publiques : un téléphone qui
+  les ouvre à Paris dessine cette vue ;
+- **`reseau.json` dit Chartres → Paris « relu »** (114 km relus, sur le panneau), alors que ce document ne dit nulle part qu'elle a été relue à l'image :
+  à confirmer ou à remettre à « fabriqué » par OshOEz ;
+- **l'image du conteneur porte tout `referentiel/`** : 160,8 Mo, contre 89,6 Mo sur `dev`. L'image n'a pas été construite pour l'essai.
+
+- **Le relief lointain avait des trous** : là où l'IGN n'a pas de donnée, le service rend une altitude très basse, et la fabrique en faisait de
+  faux creux, ou la mer. Règle décidée le 2026-12-27 (`fabrique/far.py`) : au lointain, un point sous -15 m est un point manquant, lu entre ses
+  voisins connus ; sans voisin, il est à 0 m, comme la pleine mer. Un point qui touche un trou comblé, à plus de 40 m sous ses voisins, est
+  manquant lui aussi (choix de l'agent pour les 40 m). Neuf carrés sont refaits, dont quatre de `chartres-paris` ; refaits à part, tous les
+  carrés de `lyon-valensole` sortent identiques, l'étang sous le niveau de la mer près de Fos compris. Reste faux : quatre points du carré
+  `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
+- **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
+  pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
+  contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau
+  `696_6808` (km 119,5 à 120,1) : aucun arbre n'y est connu.
+- **Vu aux six images du moteur** (km 0,5, 26, 62, 84,5, 118,5 et 147, sur ordinateur, aucune erreur de console) : aucun trou ni marche du sol.
+  Vaux-le-Vicomte (km 62) est dessiné comme des immeubles ordinaires, et l'abeille y vole dans les cimes : un houppier remplit le bas de l'image.
+  Au Grand Canal (km 84,5), un arbre passe entre elle et la caméra. Les arcades de l'aqueduc de la Vanne (km 147) ne sont pas dessinées.
+- **Elle dépasse le budget plus que Chartres**, calcul tous les 100 m, pour 450 000 triangles et 150 appels de dessin. Comme à Chartres, le
+  dépassement revient à l'allègement des villes (`feat/villes`) :
+
+  | Vue | Pire | Vues au-dessus, sur 1 565 |
+  |---|---|---|
+  | Ordinateur et téléphone couché, triangles | **875 591** au km 0,2, à Paris | 387 |
+  | Ordinateur et téléphone couché, appels | **183** au km 149,5, avant Sens | 166 |
+  | Téléphone droit, triangles | **667 458** au km 0,1 | 86 |
+  | Téléphone droit, appels | 142 au km 30,8 | 0 |
+
+  Les vues au-dessus sont surtout de Paris à Melun (km 0 à 60 : 298 des 387), puis de Moret à La Grande-Paroisse (km 100 à 110) et à Sens. Le
+  carreau le plus lourd, tout au plus fin, est `682_6818` : 1 920 212 triangles. Calcul fait avant le carré lointain `704_6800`, et sans la reprise du tronc : à refaire après le lot « villes ».
+  Dans le moteur, l'image du km 0,5 compte 711 151 triangles et 172 appels ; les cinq autres lieux sont sous le budget.
+- Au nœud de Paris, `chartres-paris` arrive à 72,2 m et cette route part à 58,9 m : une marche de 13 m si l'on enchaîne les deux.
+
+- `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
+  Un nœud est écrit une fois, à la main, dans un commit : aucun outil ne le réécrit à partir d'un tracé.
+- `python3 fabrique/make.py trace chartres-paris` contrôle un tracé avant toute fabrication : `fils.json` y déclare les fils suivis,
+  les lieux survolés et les traversées de ville, par leur clé dans la BD TOPO. L'outil affiche le nom et la nature que donne l'IGN à
+  côté du nom déclaré. Les règles, les natures de fils et celles de lieux acceptées sont en tête de `fabrique/route.py`. Un nom ne fait
+  pas un lieu remarquable : une école, un lieu-dit, un pont ou un monument sans nom, un monument aux morts, une stèle, une croix ou une borne sont refusés. Des lieux
+  à moins de 300 m les uns des autres comptent pour un seul. `chartres-paris` passe le contrôle.
+- **Un fil ne compte que là où la ligne le suit 2 km d'une traite**, à moins de 400 m. 100 m de suite plus loin ne coupent pas la traite, mais ne
+  comptent pas comme suivis. Les morceaux d'une rivière sont un seul fil si l'IGN leur donne le même nom et qu'ils se touchent. Un bois n'est pas un
+  fil, ni un cours d'eau que l'IGN nomme « Aqueduc … », qui coule sous terre. `chartres-paris` suit ses fils sur 77 % de sa longueur hors des villes, pour
+  60 % demandés.
+- **`make.py ligne` et `make.py carreaux` refusent une route qui ne passe pas ce contrôle.** Une seule exception, écrite avec sa
+  raison dans `OLDER` (`fabrique/route.py`), liste close par un essai : `lyon-valensole`, tracée avant ces règles, qui a 27,5 km tout droit à partir du km 142.
+- **Tout droit, 2 km au plus**, ou 4 km le long d'un seul fil déclaré, droit lui aussi, à moins de 100 m d'un bout à l'autre. Les essais n'ont pas la
+  géométrie des fils : ils refusent plus de 2 km, sauf un tronçon écrit dans `ALLOWED` (`fabrique/tests/test_route.py`) : un seul aujourd'hui, la dérivation de Courlon, sur `paris-sens`.
+- Une vallée se déclare par son cours d'eau ; les crêtes et les côtes attendent la première route qui en aura besoin.
+- **Le cache de l'IGN** (`fabrique/bruts/`) n'a pas de date : une géométrie déjà téléchargée n'est jamais relue après une nouvelle
+  édition de la BD TOPO. Pour la relire, supprimer son fichier. Une réponse vide n'est plus gardée.
+- `?ligne=chartres-paris` ouvre une autre ligne dans le moteur ; `outils/capture.mjs --page mesure --ligne chartres-paris --km 19.8,92`
+  la photographie.
+- **Ce que le serveur de production ferait d'une seconde ligne**, si cette branche partait telle quelle (lu dans le code ; le 2026-12-28, le
+  panneau, `?ligne=` et les téléchargements ont été essayés sur un serveur local, pas l'envoi ni l'image) :
+  - `outils/deployer.mjs` envoie tout `referentiel/`, donc les trois lignes : 160 Mo de carreaux par version, et il en garde trois ;
+  - `serveur/static.ts` liste tout `referentiel/` au démarrage : la seconde ligne, ses carreaux, `fils.json` et `noeuds.json` se
+    téléchargent par leur nom exact. Chaque fichier demandé reste compressé en mémoire jusqu'à l'arrêt du serveur ;
+  - le monde (`serveur/main.ts`), la page du jeu (`moteur/src/pages/game.ts`) et le panneau du mainteneur (`moteur/src/admin.ts`) ne lisent
+    que `lyon-valensole` : aucune abeille ne vole sur l'autre ligne. Depuis le panneau refait, sa page de couverture, elle, liste toute ligne qui a
+    son `carreaux.json` ;
+  - `?ligne=chartres-paris` et `?page=mesure&ligne=chartres-paris` y ouvrent pourtant le décor de cette ligne, sans ruchée ;
+  - la base ne garde que le numéro de version de la ligne, pas son nom, et les deux lignes sont en version 1 : elle ne les distinguerait pas.
+- **Le LiDAR HD manque de Chartres à Maintenon**, du km 0 au km 20,4. Les arbres et l'altitude de vol y viennent du MNS corrélé de
+  l'IGN, dont le service ne donne pas l'édition : un choix de l'agent, à confirmer par OshOEz. Sans lui, le vol passait sous des cimes sur
+  1,9 km. Quand l'IGN publiera le LiDAR : supprimer les carreaux que `make.py carreaux` annonce, puis relancer `ligne` et `carreaux`,
+  jamais `--refaire`. Lyon → Valensole n'est pas refaite avec le MNS.
+- **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
+- **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic dépend du pas du calcul, et 100 m est le plus fin essayé :
+
+  | Tracé | Pas | Téléphone | Ordinateur |
+  |---|---|---|---|
+  | D'avant le 2026-12-27 | 1 km | 671 148 au km 112 | 950 632 au km 112 |
+  | D'avant le 2026-12-27 | 500 m | 735 520 au km 113,5 | |
+  | Actuel | 500 m | 711 091 au km 103 | 887 599 au km 108,5 |
+  | Actuel, à partir du km 100 | 100 m | 727 822 au km 113,8 | 967 542 au km 112,1 |
+
+  **Chartres le dépasse aussi**, du km 0 au km 22, et les arbres venus du MNS l'aggravent. Pire vue, pour 450 000 triangles et 150 appels de dessin :
+
+  | Vue | Avant les arbres, tous les 500 m | Avec eux, tous les 500 m | Avec eux, tous les 100 m |
+  |---|---|---|---|
+  | Ordinateur et téléphone couché, triangles | 539 833 | 627 818 | **656 163** au km 0,4 ; 20 vues sur 221 au-dessus |
+  | Ordinateur et téléphone couché, appels | 146 | 166 | **174** au km 9,1 ; 30 vues sur 221 au-dessus |
+  | Téléphone droit, triangles | 404 908 | 468 997 | **501 555** au km 0,3 ; 5 vues sur 221 au-dessus |
+  | Téléphone droit, appels | 111 | 128 | 134 |
+
+  Ces calculs datent d'avant la météo dans le décor. Avec la pluie, refaits après la reprise du tronc : 2 000 triangles et un appel de plus
+  partout, soit 658 163 et 175 au pire, et 33 vues au-dessus en appels.
+
+  **Les arbres restent** (choix de l'agent principal, à confirmer par OshOEz) : ils sont la vérité du lieu, et la ville seule dépassait déjà le
+  budget en triangles. Trois allègements ont été calculés tous les 500 m, puis écartés : aucun ne ramène l'ordinateur dans le budget.
+
+  | Allègement | Ordinateur | Téléphone droit | Appels, ordinateur |
+  |---|---|---|---|
+  | Un arbre isolé sur deux | 590 686 | 441 869 | 166 |
+  | 500 arbres isolés au plus par carreau | 579 804 | 435 901 | 166 |
+  | Aucun arbre isolé de Chartres à Maintenon | 554 134 | 416 157 | 166 |
+
+  Le dépassement revient à l'allègement des villes (`feat/villes`), et à qui fera entrer cette route dans le jeu. **`npm test` n'en voit
+  rien** : il ne mesure que les six derniers kilomètres de Lyon → Valensole.
+
+  Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur téléphone.
 
 ### La météo et la saison dans le décor
 
@@ -1217,6 +1345,12 @@ du kilomètre 235,156 (« La ligne entière »). L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
+**Le réseau** : la PR de `feat/reseau` vers `dev` a reçu une relecture de sûreté (le jeu en ligne ne change pas ; aucun défaut bloquant). OshOEz a
+demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que le panneau affiche « 160 Mo sur 100 Mo » et que
+`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. **Restent à trancher par lui** : ce que borne
+`WEIGHT_LIMIT` (et où vivront les carreaux quand le réseau grandira), l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
+à l'image, et si `?ligne=` reste ouvert à tous (« Le réseau de routes »).
+
 Ensuite, ou en parallèle :
 
 1. exécuter la suite du plan lot par lot, une branche par lot tirée de `dev` ;
@@ -1251,6 +1385,20 @@ ne les a pas tranchées.
 
 Les règles n'ont plus de question en attente : les trois boosts existent, tirés au hasard, et le vol
 libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reportées.
+
+### Le réseau de routes, avant la suite
+
+**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
+des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
+
+**Que borne `WEIGHT_LIMIT` ?** Le plan du lot 6 l'a posée pour la seule ligne d'alors (`Σ taille < 100 Mo`) ; la conception du panneau en fait
+la limite du « référentiel publié », et le commentaire de `commun/tile.ts` dit « tous les carreaux publiés ». Aucun document n'en donne la raison.
+Ce que le poids coûte vraiment : 160,8 Mo de `referentiel/` dans l'image du conteneur, dans chaque version envoyée et dans chaque copie de travail
+(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur. Trois options, sans recommandation :
+
+- **par ligne**, comme l'essai aujourd'hui : le panneau doit alors comparer chaque ligne à la limite, et sa barre du total disparaît ou change de sens ;
+- **pour tout le réseau** : l'essai échoue dès aujourd'hui, et il faut relever la limite ou sortir les carreaux du dépôt avant la route suivante ;
+- **deux limites**, une par ligne et une pour le total : un chiffre de plus à choisir.
 
 ### Les questions du plan et d'E10
 
@@ -1363,7 +1511,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   Valensole, 232 km depuis Lyon. Le lot 2 l'a dessiné par le Rhône puis la Durance : 318 km, sol au plus
   haut à 592 m. C'est une hypothèse, à confirmer par OshOEz (question P1). Pour en changer : modifier
   `referentiel/lignes/lyon-valensole/trace.json`, puis `python3 fabrique/make.py ligne lyon-valensole`.
-- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR. Les lignes
+- **L'altitude de vol** : elle dégage le sol, les arbres et les toits connus du LiDAR, ou du MNS là où il manque. Les lignes
   électriques et les grues n'ont pas été regardées.
 - **La lecture juridique** des licences, des conditions de Meshy et d'Open-Meteo, et du RGPD.
 - **L'article d'origine de la vitesse de 25 km/h** : son chiffre a été lu dans des sources qui

@@ -1,5 +1,5 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
-//   npm run build && node outils/capture.mjs [--page mesure [--tous-les 5km [--ecran telephone]] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
+//   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km [--ecran telephone] | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --page rangee
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
@@ -20,6 +20,7 @@
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget, on a phone
 // then on a desktop, or on the one that --ecran names. It also says what the page still holds in memory at each place.
+// --km flies it at these kilometres only, on a desktop. --ligne takes another line than lyon-valensole, for both of these.
 // --page demo follows the demonstration through both days, on a phone and on a desktop, and checks where each one ends. Before each picture
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
@@ -52,14 +53,21 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer, preview } from 'vite';
+import { lineAsked } from '../commun/line.ts';
 import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
+const asked = options.km?.split(',').map(Number);
+if (asked && !(asked.every(km => km >= 0) && options.page === 'mesure')) throw new Error('--km wants kilometres such as 19.8,92, and --page mesure');
+const line = lineAsked(options.ligne ?? null);
+if (options.ligne !== undefined && options.ligne !== line) throw new Error('--ligne wants the name of a line such as chartres-paris');
+if (options.ligne !== undefined && (options.page === 'demo' || options.parcours)) throw new Error('--page demo and --parcours only know lyon-valensole: not with --ligne');
+if (options.page === 'mesure' && line !== 'lyon-valensole' && !every && !asked && !options['perte-gpu'] && !options.veille && !options.webgpu) throw new Error('--page mesure measures the end of lyon-valensole: --ligne wants --km or --tous-les with it');
 if (options.rendu && !['texture', 'poly', 'paires'].includes(options.rendu)) throw new Error('--rendu wants texture, poly or paires');
 if (!['fr', 'en'].includes(options.langue) || (options.langue === 'en' && options.parcours !== 'route')) throw new Error('--langue wants fr or en, and --parcours route');
 if (options.parcours !== 'reglages') options.rendu ??= 'texture';
@@ -148,8 +156,8 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (options.webgpu) await page.addInitScript(watchWebGPU);
   if (held) await page.addInitScript(() => { globalThis.paused = true; });
   const whole = (options.parcours && !at) || at === 'jeu'; // the game itself, not one of its trial pages
-  const look = options.rendu && options.rendu !== 'paires' && { rendu: options.rendu }, asked = new URLSearchParams({ ...(!whole && options.page !== 'demo' && { ...(trial && { page: trial }), ...at }), ...look });
-  await page.goto(new URL(`${asked.size ? `?${asked}` : ''}${options.page === 'demo' ? '#demo' : ''}`, site).href);
+  const look = options.rendu && options.rendu !== 'paires' && { rendu: options.rendu }, query = new URLSearchParams({ ...(!whole && options.page !== 'demo' && { ...(trial && { page: trial }), ...(options.ligne && { ligne: options.ligne }), ...at }), ...look });
+  await page.goto(new URL(`${query.size ? `?${query}` : ''}${options.page === 'demo' ? '#demo' : ''}`, site).href);
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
@@ -1213,8 +1221,8 @@ if (options.page === 'rangee') {
     await checkShaders(page, name);
     console.log(name, `${Math.round(took)} ms to the first picture |`, (await page.locator('body').innerText()).replace(/\s*\n\s*/g, ' | '));
   }
-} else if (every) {
-  const { length } = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/ligne.json'), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
+} else if (every || asked) {
+  const { length } = JSON.parse(readFileSync(path(`../referentiel/lignes/${line}/ligne.json`), 'utf8')), heaviest = { triangles: 0, drawCalls: 0 };
   SCREENS.telephone.deviceScaleFactor = 1; // a quarter of the pixels, and the same triangles: the visit takes hours otherwise
   const HELD = 200; // MB: twice what the heaviest places of the line hold; a page that keeps the tiles it leaves goes over within 15 km of flight (choix de l'agent)
   /** What the page still holds once the garbage is out: it must not grow from place to place. */
@@ -1245,10 +1253,11 @@ if (options.page === 'rangee') {
     await ready(page);
     await seen(page, name);
   };
-  for (const screen of Object.keys(SCREENS).filter((name) => name === (options.ecran ?? name))) {
+  const stops = asked ?? Array.from({ length: Math.ceil((length / 1000 - 1) / every) }, (_, i) => i * every), prefix = line === 'lyon-valensole' ? 'ligne' : `reseau-${line}`;
+  for (const screen of asked ? ['bureau'] : Object.keys(SCREENS).filter((name) => name === (options.ecran ?? name))) {
     let page, crash; // one page for the whole line: the slider takes it from place to place, as a player would, and nothing may pile up on the way
-    for (let km = 0; km < length / 1000 - 1; km += every) {
-      const name = `ligne-${screen}-${String(km).padStart(3, '0')}`;
+    for (const km of stops) {
+      const name = `${prefix}-${screen}-${String(km).padStart(3, '0')}`;
       try {
         if (page) await Promise.race([crash, visit(page, km, name)]); else {
           page = await open(screen, { km });

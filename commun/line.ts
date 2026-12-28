@@ -11,6 +11,9 @@ export type Spot = { id: string; s: number; x: number; y: number; z: number; kin
 /** A halt of the line, with its inn; the last one of a line is its end, which has none. `name`: made up. `place`: the real commune it stands on. Both are proper names: never translated. */
 export type Village = { id: string; s: number; name: string; place: string };
 
+/** The line named in the address (?ligne=), or the first one. It ends up in a path: letters and hyphens only. */
+export const lineAsked = (asked: string | null): string => (asked && /^[a-z]+(-[a-z]+)*$/.test(asked) ? asked : 'lyon-valensole');
+
 export function pointAt({ points }: Line, s: number): LinePoint {
   let low = 0, high = points.length - 1;
   if (s <= points[low].s) return points[low];
