@@ -34,3 +34,40 @@ test('under reduced motion the rings do not scroll', () => {
     tunnel.dispose();
   }
 });
+const FLAT = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, bank: 0 }, HELD = { door: 1.4, s: 100, set: 1, wave: null, out: 0 } as const;
+test('held, its rings stand on the ground', () => {
+  const tunnel = createTunnel(false), phase = (s: number, speed = 0) => { tunnel.show('vision-tube', FLAT, speed, 0.1, { ...HELD, s }); return tunnel.phase; };
+  assert.deepEqual([phase(100), phase(103, 80), phase(107.5)], [0, 3, 2.5]);
+  tunnel.show('vision-tube', FLAT, 36, 0.1); // let go, it goes on from there
+  assert.ok(Math.abs(tunnel.phase - 3.5) < 1e-9, `${tunnel.phase}`);
+  tunnel.dispose();
+});
+test('under reduced motion the ground does not move them either, once she flies away from a station', () => {
+  const tunnel = createTunnel(true), phase = (s: number, set: 0 | 1) => { tunnel.show('vision-tube', FLAT, 25, 0.1, { ...HELD, s, set }); return tunnel.phase; };
+  assert.deepEqual([phase(102, 1), phase(103, 0), phase(104, 0)], [2, 2, 2]);
+  tunnel.dispose();
+});
+test('a light runs along the rings, only while the tube takes her', () => {
+  const tunnel = createTunnel(false), lit = (wave: number | null) => { tunnel.show('vision-tube', FLAT, 25, 0.1, { ...HELD, wave }); return tunnel.wave; };
+  const off = lit(null), near = lit(10), far = lit(30);
+  assert.ok(off >= 1e6); assert.equal(far - near, 20); assert.equal(lit(null), off);
+  tunnel.show('vision-tube', FLAT, 25, 0.1, { ...HELD, wave: 10 }); tunnel.show('vision-tube', FLAT, 25, 0.1); assert.equal(tunnel.wave, off);
+  tunnel.dispose();
+});
+test('its glass clears once she is outside', () => {
+  const tunnel = createTunnel(false), clear = (held?: number) => { tunnel.show('vision-tube', FLAT, 25, 0.1, held === undefined ? undefined : { ...HELD, out: held }); return tunnel.clear; };
+  assert.deepEqual([clear(1), clear(0.5), clear()], [1, 0.5, 0]);
+  tunnel.dispose();
+});
+test('in an act the rings close to the lens fade, and are back before it ends', () => {
+  const tunnel = createTunnel(false), aside = (held?: { set: 0 | 1; wave: number | null }) => { tunnel.show('vision-tube', FLAT, 25, 0.1, held && { ...HELD, ...held }); return tunnel.aside; };
+  assert.deepEqual([aside(), aside({ set: 1, wave: null }), aside({ set: 0, wave: 20 }), aside({ set: 0, wave: 72 }), aside({ set: 0, wave: null })], [0, 1, 1, 0, 0]);
+  tunnel.dispose();
+});
+test('it has a hole only where a station stands', () => {
+  const tunnel = createTunnel(false);
+  tunnel.show('vision-tube', FLAT, 25, 0.1); assert.ok(tunnel.hole >= 1e6, `${tunnel.hole}`);
+  tunnel.show('vision-tube', FLAT, 25, 0.1, HELD); assert.equal(tunnel.hole, 1.4);
+  tunnel.show('vision-tube', FLAT, 25, 0.1); assert.ok(tunnel.hole >= 1e6);
+  tunnel.dispose();
+});
