@@ -67,7 +67,7 @@ Rien n'est à corriger. Le LiDAR HD ne manque nulle part. Détail dans `sources.
 ## Le budget du moteur
 
 `budget-ligne.mjs` au pas de 100 m, plus fin là où c'est lourd : 1 735 lieux sur cinq tailles d'écran, puis 464 lieux pendant qu'un niveau de détail en
-remplace un autre. **391 vues au-dessus** de 450 000 triangles, aucune au-dessus de 150 appels.
+remplace un autre. Mesuré deux fois, avant et après la dernière reprise de `dev`, au triangle près. **391 vues au-dessus** de 450 000 triangles, aucune au-dessus de 150 appels.
 
 | Pire vue | Valeur | Où |
 |---|---|---|
@@ -80,7 +80,7 @@ contre les autres. Le téléphone debout ne dépasse pas : 395 825 au plus. Rien
 
 ## Ce qui se voit dans le jeu
 
-Vingt-trois images prises au moteur, toutes regardées ; six sont ici. Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console.
+Vingt-trois images prises au moteur, avant la dernière reprise de `dev`, toutes regardées ; six sont ici. Aucun bâtiment flottant, aucun trou dans le sol, aucune erreur de console.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -108,7 +108,7 @@ Les défauts, du plus gênant au moins gênant :
    La tour d'Ulster (16,5 m), l'abbatiale de Corbie (31 m) et la cathédrale d'Amiens (63,5 m) tiennent mieux. Sur les images des km 51 et 110,4, on ne voit
    qu'un pré.
 2. **Des arbres dans l'eau** : 6 928 arbres isolés sur 323 276 sont dans une surface d'eau, dont 1 215 dans une intermittente. Les plus touchés : la
-   Somme (km 136 à 153), l'Ancre et la haute Deûle. Au km 115, un bois couvre une bonne part des étangs.
+   Somme (km 136 à 153), l'Ancre et la haute Deûle. Sur l'image du km 115,1, les bois cachent presque tous les étangs.
 3. **Des tours et des poteaux pris pour des arbres** : 55 arbres isolés font 40 m ou plus, dont onze serrés à 140 m du km 35, hauts de 54 à 57 m.
 4. **Des rubans clairs sur l'eau** des canaux (km 2,6, 20, 151,6 et 152,5), comme sur d'autres routes : sans doute le fond dessiné au ras de la surface.
 5. **De petites plaques vert sombre au sol** sous les arbres de Lorette (km 55,5 et 55,8). Leur cause n'a pas été cherchée.
