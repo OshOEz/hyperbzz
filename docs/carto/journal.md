@@ -135,3 +135,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 22:21 — narbonne-montpellier fabriquée (134,0 km). narbonne-montpellier : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-28 23:07 — besancon-chalon fabriquée (158,6 km). besancon-chalon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-28 23:50 — relance de 23 h 45 : six lots, un agent chacun. Villages de carcassonne-narbonne puis marseille-manosque ; départ de rouen-paris à redessiner ; rapport, villages et seconde relecture de grenoble-sisteron puis amiens-paris, et de clermont-saint-etienne ; rapport, villages et relecture neuve de chalon-lyon puis sens-auxerre, et de toulouse-carcassonne puis montpellier-avignon. Cinq fabrications avancent.
+- 2026-12-28 23:48 — mulhouse-besancon fabriquée (173,0 km). mulhouse-besancon : 1 toits traversés, 2 m ; 1 resteraient avec un faîte à 5 m.
