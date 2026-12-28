@@ -15,12 +15,13 @@ const DOT = 3.2, BADGE = 10; // pixels
 export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point, size: Size, covered: Box[], zoom: number): { names: Name[]; badges: { number: number; at: Point }[] } {
   const place = new Map(Object.entries(towns).map(([name, point]) => [name, at(spot(point))])), inside = (name: string) => { const [x, y] = place.get(name)!; return x > 0 && y > 0 && x < size.width && y < size.height; };
   const made = routes.flatMap(({ legs }) => legs).filter(({ state }) => state !== 'todo'), ends = made.flatMap(({ from, to }) => [from, to]).filter((name, _, all) => all.filter(one => one === name).length === 1); // where what is made begins and stops
-  const main = [...new Set([...ends, ...routes.map(({ legs }) => legs[0].from)])].filter(inside), letters = lettering(size, covered), badges: { number: number; at: Point }[] = [], large = size.width > 700 || zoom > 1.5;
+  const goal = routes.slice(0, 1).map(({ legs }) => legs.at(-1)!.to); // Valensole, where every bee goes: first served, however much is made
+  const main = [...new Set([...goal, ...ends, ...routes.map(({ legs }) => legs[0].from)])].filter(inside), letters = lettering(size, covered), badges: { number: number; at: Point }[] = [], large = size.width > 700 || zoom > 1.5;
   for (const { from, to } of made) letters.along([place.get(from)!, place.get(to)!]);
   for (const name of main) letters.keep(place.get(name)!, DOT);
   for (const name of main) letters.town(name, place.get(name)!, DOT, large ? 16 : 13, true);
   for (const { number, legs } of routes) {
-    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
+    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65, 0.42, 0.58, 0.27, 0.73].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
     if (free) badges.push({ number, at: free });
   }
   if (large) for (const name of place.keys()) if (!main.includes(name) && inside(name)) letters.town(name, place.get(name)!, DOT, 14);
