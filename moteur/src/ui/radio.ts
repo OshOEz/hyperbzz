@@ -7,9 +7,9 @@ const STATIONS = { lofi: 'rFZHOHl-L8A', christmas: '4t4AQ15yj1M', synthwave: '4x
 
 /** Always off when the page opens: a sound waits for a choice (OshOEz, 2026-12-28). */
 export function createRadio(texts: Texts): HTMLElement {
-  const box = Object.assign(document.createElement('div'), { className: 'radio' }), playing = box.appendChild(Object.assign(document.createElement('span'), { className: 'playing', hidden: true }));
+  const box = Object.assign(document.createElement('div'), { className: 'radio' }), line = box.appendChild(Object.assign(document.createElement('div'), { className: 'station' })), playing = line.appendChild(Object.assign(document.createElement('span'), { className: 'playing', hidden: true }));
   for (let bar = 0; bar < 3; bar++) playing.append(document.createElement('i'));
-  const dial = box.appendChild(Object.assign(document.createElement('select'), { id: 'radio', ariaLabel: t(texts, 'radio.label') }));
+  const dial = line.appendChild(Object.assign(document.createElement('select'), { id: 'radio', ariaLabel: t(texts, 'radio.label') }));
   for (const station of ['off', ...Object.keys(STATIONS)]) dial.appendChild(Object.assign(document.createElement('option'), { value: station, textContent: t(texts, `radio.${station}`) }));
   let player: HTMLIFrameElement | null = null;
   dial.onchange = () => {

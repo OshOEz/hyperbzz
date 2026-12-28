@@ -8,6 +8,7 @@
   --labels: "Sofia Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; /* labels and figures */
   --places: "Gentium Book Plus", Palatino, Georgia, serif; /* places, in italics as mapmakers do */
   --line: 1.5px solid var(--ink);
+  --radio: 2.1rem; /* the line of the radio, at the top */
   --row: 2.75rem; /* the height of the buttons, at the bottom of both views */
   --left: calc(1.4rem + env(safe-area-inset-left)); --right: calc(1.4rem + env(safe-area-inset-right)); --bottom: calc(0.5rem + env(safe-area-inset-bottom));
 }
@@ -125,42 +126,45 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 @media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
 
-/* The car radio (ui/radio.ts), at the top, before the way back, whose place stays free when that one is hidden. Its player is never covered nor under 200 px: YouTube asks for both. */
-.radio { position: fixed; z-index: 2; top: calc(0.5rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); display: flex; align-items: center; box-sizing: border-box; height: 2.75rem; max-width: 14rem; border: var(--line); border-radius: 1.375rem; color: var(--ink); background: #e6e1f1d9; font: 700 0.9375rem/1 var(--labels); }
-#radio { appearance: none; box-sizing: border-box; min-width: 0; height: 100%; margin: 0; padding: 0 0.9rem; border: 0; border-radius: inherit; field-sizing: content; color: inherit; background: none; font: inherit; line-height: calc(2.75rem - 3px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
-#radio:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.playing { position: absolute; left: 0.9rem; display: flex; align-items: flex-end; gap: 2px; height: 0.9rem; pointer-events: none; } /* over the list, which hears the press */
-.playing:not([hidden]) + #radio { padding-left: 2.1rem; }
-.playing i { width: 3px; height: 100%; background: var(--ink); transform-origin: bottom; animation: playing 0.9s ease-in-out infinite alternate; }
+/* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28), and its player beside the way back. The player is never covered nor under 200 px: YouTube asks for both. */
+.radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
+.station { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: fit-content; height: var(--radio); margin: 0 auto; color: var(--paper); font: 500 0.8125rem/1 var(--labels); text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 1px 4px var(--ink); }
+#radio { appearance: none; align-self: flex-start; box-sizing: border-box; height: 2.75rem; margin: 0 -1.5rem; padding: 0 1.5rem calc(2.75rem - var(--radio)); border: 0; field-sizing: content; color: inherit; background: none; font: inherit; line-height: var(--radio); text-shadow: inherit; text-align-last: center; white-space: nowrap; cursor: pointer; touch-action: manipulation; } /* the finger has 44 px, the eye a line */
+#radio:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.playing { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 0.7rem; pointer-events: none; }
+.playing i { width: 2px; height: 100%; background: currentColor; transform-origin: bottom; animation: playing 0.9s ease-in-out infinite alternate; }
 .playing i:nth-child(2) { animation-duration: 0.6s; }
 .playing i:nth-child(3) { animation-duration: 0.75s; }
 @keyframes playing { from { transform: scaleY(0.25); } }
 @media (prefers-reduced-motion: reduce) { .playing i { animation: none; } .playing i:nth-child(2) { height: 55%; } }
 @supports (appearance: base-select) { /* the list in the colours of the game; elsewhere, the one of the device */
   #radio, #radio::picker(select) { appearance: base-select; }
-  #radio { display: block; }
+  #radio { display: block; min-width: 0; }
   #radio::picker-icon { display: none; }
-  #radio::picker(select) { margin: 0.4rem 0; padding: 0.3rem; border: var(--line); border-radius: 4px; color: var(--ink); background: var(--paper); font: 700 1.0625rem/1.2 var(--labels); }
+  #radio::picker(select) { position-area: block-end; justify-self: anchor-center; margin: -0.6rem 0 0; padding: 0.3rem; border: var(--line); border-radius: 4px; color: var(--ink); background: var(--paper); font: 500 1rem/1.2 var(--labels); text-shadow: none; }
   #radio option { min-height: 2.75rem; padding: 0 0.8rem; border-radius: 2px; }
   #radio option:checked { background: var(--honey); }
   #radio option:is(:hover, :focus-visible):not(:checked) { background: var(--contour); }
 }
-#player { position: absolute; top: 3.25rem; right: -3.25rem; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
+#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
-@media (max-width: 43.99rem) {
-  body[data-view] .radio { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; max-width: calc(100vw - var(--left) - var(--right) - 3.25rem); margin: calc(0.5rem + env(safe-area-inset-top)) calc(var(--right) + 3.25rem) calc(-3.25rem - env(safe-area-inset-top)) 0; }
-  body:is([data-view=vision], [data-replay]) .radio { max-width: calc(100vw - var(--left) - var(--right) - 10.75rem); } /* between the small map and the way back */
+@media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
+  body[data-view]::before { content: ""; flex: none; height: var(--radio); }
+  body[data-view=tunnel]:not([data-replay], [data-game=none], [data-game=birth])::before { position: relative; z-index: 1; background: var(--paper); }
+  body[data-view=tunnel]:not([data-replay], [data-game=none], [data-game=birth]) .station { color: var(--ink-soft); text-shadow: none; }
+  body[data-view] .radio { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) calc(var(--right) + 3.25rem) calc(-0.5rem - env(safe-area-inset-top)) 0; }
 }
-@media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; } } /* under the small map */
-@media (max-height: 30rem) { #player { top: -1.5px; right: calc(100% + 0.5rem); } }
+@media (max-width: 43.99rem) and (max-height: 30rem) { /* on its side, the middle is free */
+  body[data-view=vision]::before { display: none; }
+  body[data-view=vision]:not([data-free]) .radio { margin-top: calc(2.85rem + env(safe-area-inset-top)); margin-bottom: calc(-2.85rem - env(safe-area-inset-top)); }
+}
+@media (min-width: 44rem) and (max-height: 30rem) { [data-view=vision]:not([data-free]) .radio { top: calc(0.5rem + env(safe-area-inset-top)); } } /* clear of the button of the moment */
+@media (max-width: 43.99rem) and (orientation: portrait) { body:is([data-view=vision], [data-replay]) #player { top: 7.25rem; right: -3.25rem; } } /* under the small map */
+@media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
-  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(0.5rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
+  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
 }
-@media (max-width: 43.99rem) and (min-height: 30.01rem) and (max-height: 36rem) { body[data-view=tunnel]:not([data-replay], [data-free]) .radio:has(#player) { margin-top: 6.1rem; margin-bottom: -8.85rem; } }
-@media (max-width: 43.99rem) and (max-height: 30rem) { /* clear of the button of the moment */
-  body[data-view=tunnel]:not([data-replay], [data-free]) .radio { max-width: 8rem; }
-  [data-view=tunnel]:not([data-replay], [data-free]) #player { right: auto; left: calc(0.3rem + env(safe-area-inset-left)); }
-}
+@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay], [data-free]) #player { right: auto; left: calc(0.3rem + env(safe-area-inset-left)); } } /* clear of the button of the moment */
 
 /* What the page has to say about itself (ui/notice.ts): a strip on the card, and over the landscape a slip of paper above the buttons, under the bee. */
 #notice { position: relative; z-index: 1; box-sizing: border-box; padding: 0.5rem var(--right) 0.5rem var(--left); border-bottom: var(--line); color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.25 var(--labels); }
@@ -277,9 +281,11 @@ body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, .radio, dialo
 #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
 body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bottom: var(--bottom); margin: 0; } /* the strip has the top */
-body[data-free] .radio { position: fixed; top: calc(10rem + env(safe-area-inset-top)); right: var(--right); margin: 0; }
-body[data-free] #player { right: 0; }
-@media (max-height: 30rem) { body[data-free] #player { right: calc(100% + 0.5rem); } }
+body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-top)); right: var(--right); margin: 0; }
+@media (max-width: 73rem) { /* the strip reaches the middle: the line of the radio is on its paper */
+  #free > div:first-child { padding-top: calc(var(--radio) + 0.2rem + env(safe-area-inset-top)); }
+  body[data-free] .station { color: var(--ink-soft); text-shadow: none; }
+}
 #stick { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #e6e1f166; }
 #stick i { position: absolute; inset: 0; margin: auto; width: 3rem; height: 3rem; box-sizing: border-box; border: var(--line); border-radius: 50%; background: var(--honey); }
 
@@ -388,9 +394,8 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
-  [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
-  [data-view=tunnel]:not([data-free]) .radio { top: calc(3.75rem + env(safe-area-inset-top)); right: calc(44vw + 0.5rem); max-width: 6.9rem; } /* between the band and the sheet, under the way back */
-  [data-view=tunnel]:not([data-free]) #player { top: calc(-3.25rem - 1.5px); }
+  [data-view=tunnel]:not([data-free]) #recentre { top: calc(2.85rem + env(safe-area-inset-top)); right: calc(44vw + 0.5rem); } /* under the line of the radio */
+  [data-view=tunnel]:not([data-free]) .radio { right: calc(44vw + 3.75rem); }
   [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
