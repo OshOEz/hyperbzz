@@ -26,7 +26,7 @@ export const innOf = (site?: Site): Place => (site ? [site.inn.at[0], site.inn.a
 /** A place of the acts around INN, around the inn of the site. */
 export const byInn = (site: Site, place: Place): Place => { const inn = innOf(site); return place.map((v, axis) => inn[axis] + v - INN[axis]) as Place; };
 export const BESIDE: Place = [INN[0] + 2.6, INN[1] + 0.3, INN[2]]; // clear of the inn, on the side of the view
-export const ABOARD: Framing = { turn: 0.1, tilt: 0.2, back: 8 }; // from behind her, a little to the right: on the left the view would brush the eaves
+export const ABOARD: Framing = { turn: -0.36, tilt: 0.2, back: 8 }; // from right behind her, between two posts of the tower and under its gable: from further right, the nearest post would hide her all the way down
 /** Seconds for metres of way: in the carrier, beside it in a dive, and back up when she is in a hurry. */
 export const RIDES = { ride: (high: number) => 1.2 + high / 24, dive: (high: number) => 1 + high / 150, rush: (high: number) => 1.3 + high / 100 };
 /** Where she stands in the carrier, at both ends of its way, and metres between the two. */

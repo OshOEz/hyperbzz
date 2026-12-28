@@ -1,8 +1,9 @@
 // What stands under a place of the line, from the real tiles: for the tests, and for outils/auberges.mjs.
 import { PerspectiveCamera } from 'three';
+import type { Site } from '../../../commun/kinds.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import { tileKey } from '../../../commun/tile.ts';
-import { INN } from '../acts/act.ts';
+import { INN, innOf } from '../acts/act.ts';
 import { buildTop } from '../build/index.ts';
 import { openViews } from '../build/views.ts';
 import { ALONG, FARTHEST, RESTING_LOW, follow, origin } from '../camera.ts';
@@ -40,11 +41,11 @@ export function stretches(): [from: number, to: number][] {
 }
 
 const UNDER_HER = 1.45, camera = new PerspectiveCamera(); // metres from her seat down to the lowest beam of the terrace, see terrace.ts
-/** Metres of air under the floor of the inn of a halt at `s`, and under the view at rest there, wherever a drag and a zoom may take it. */
-export function airAtRest(s: number): { floor: number; view: number } {
-  const seat = placeAt(line, s, INN), air = { floor: Infinity, view: Infinity };
-  for (const right of [-1.95, -0.75, 0.45, 1.65]) for (let ahead = -1.5; ahead <= 3.3; ahead += 1.2) { const { x, y } = placeAt(line, s, [INN[0] + right, 0, ahead]); air.floor = Math.min(air.floor, seat.z - UNDER_HER - topAt(x, y)); }
-  for (let turn = 0; turn < 2 * Math.PI; turn += Math.PI / 8) for (const above of [RESTING_LOW, 0.3]) for (const back of [4.4, 6.7, FARTHEST]) {
+/** Metres of air under the floor of the inn of a halt at `s`, and under the view at rest there, wherever a drag and a zoom may take it. With a site the floor stands on the ground, and only the view is looked at. */
+export function airAtRest(s: number, site?: Site): { floor: number; view: number } {
+  const seat = placeAt(line, s, innOf(site)), air = { floor: Infinity, view: Infinity };
+  if (!site) for (const right of [-1.95, -0.75, 0.45, 1.65]) for (let ahead = -1.5; ahead <= 3.3; ahead += 1.2) { const { x, y } = placeAt(line, s, [INN[0] + right, 0, ahead]); air.floor = Math.min(air.floor, seat.z - UNDER_HER - topAt(x, y)); }
+  for (let turn = 0; turn < 2 * Math.PI; turn += Math.PI / 8) for (const above of site ? [0, 0.3] : [RESTING_LOW, 0.3]) for (const back of site ? [4.4, 6] : [4.4, 6.7, FARTHEST]) {
     follow(camera, seat, 0, ALONG, undefined, { turn, tilt: above - ALONG.tilt }, back);
     const { x, y, z } = camera.position; air.view = Math.min(air.view, y - topAt(x + origin.x, origin.y - z));
   }

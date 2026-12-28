@@ -68,9 +68,9 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
     /** Metres from her, undefined as long as he has not zoomed. Apart from the aim: a view that is only nearer still turns by itself towards what waits by the road. */
     get back(): number | undefined { return back && Math.max(nearest(camera), back); },
     get moved(): boolean { return !!(held || back); },
-    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. */
-    zoom(by: number, floor = 0): void {
-      const now: number = camera.userData.back ?? BACK, next = Math.min(FARTHEST, Math.max(nearest(camera), floor, now * by));
+    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. `most`: no further. */
+    zoom(by: number, floor = 0, most = FARTHEST): void {
+      const now: number = camera.userData.back ?? BACK, next = Math.min(most, Math.max(nearest(camera), floor, now * by));
       if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
     },
     centre,

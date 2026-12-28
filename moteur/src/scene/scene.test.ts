@@ -4,7 +4,9 @@ import test, { after, before } from 'node:test';
 import { Box3, Frustum, Matrix4, SkinnedMesh, Sprite, Vector3, type BufferAttribute, type Camera, type InstancedMesh, type Mesh, type Object3D, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import index from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
-import { AXIS, INN, stagedAt } from '../acts/act.ts';
+import type { Sites } from '../../../commun/kinds.ts';
+import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
+import { AXIS, INN, innOf, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
 import { JOIN, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
@@ -103,6 +105,17 @@ test('at rest the view stops before the roofs below, even left low by the flight
   above(); scene.turn(0, -9000); const flying = above(), seated = above('coffee');
   scene.turn(0, -9000); const pushed = above('coffee');
   assert.ok(Math.abs(flying + 0.25) < 0.05 && Math.abs(seated + 0.1) < 0.05 && Math.abs(pushed + 0.1) < 0.05, `${flying} ${seated} ${pushed}`); // the slope of the line leans it a little
+});
+test('with a site she rests at its inn, on the ground, seen from no lower than she is, and from 6 m at most', t => {
+  t.after(() => scene.recentre());
+  const site = (known as unknown as Sites).lyon, rest = { s: 0, rest: 'coffee' as const, station: { s: 0, name: 'Traboule-Miel', kind: 'clearing' as const, site } }, seat = placeAt(line, 0, innOf(site)), village = () => drawn.children.find(({ children }) => (children[0] as InstancedMesh)?.isInstancedMesh && (children[0] as InstancedMesh).count > 60 && children.length < 4 && children[0].parent !== things().inn && things().station !== children[0].parent)!;
+  show(rest); stands(things().bee, seat); stands(things().inn, seat); assert.equal(village().visible, true);
+  scene.turn(0, -9000); show(rest, 0.02); assert.ok(Math.abs(Math.asin((view.position.y - seat.z) / away(seat))) < 0.05, `${view.position.y - seat.z}`);
+  scene.zoom(9); show(rest, 0.02); near(away(seat), 6);
+  const stays = () => { const boxes = things().inn.children[0] as InstancedMesh, at = new Matrix4(); let none = 0; for (let i = 0; i < boxes.count; i++) { boxes.getMatrixAt(i, at); if (!at.elements[0] && !at.elements[5]) none++; } return none; };
+  assert.equal(stays(), 2); // it stands: nothing holds it from above
+  show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
+  show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
   const s = 186_001;

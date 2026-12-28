@@ -3,12 +3,13 @@
 import {
   Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
+import type { Site } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
-import { AXIS, INN, type Staged } from '../acts/act.ts';
+import { AXIS, CHAIR, INN, innOf, type Place, type Staged } from '../acts/act.ts';
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
@@ -16,7 +17,7 @@ import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/ind
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
-import { ALONG, FREELY, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farBlock, farBlocks } from './far.ts';
@@ -29,6 +30,7 @@ import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } 
 import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel, type Held } from './tunnel.ts';
+import { createVillage } from './village.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -142,6 +144,7 @@ const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bot
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
 const LEFT_BEHIND = 60; // metres past the axis of a station: the view has gone past it, and it may go
 const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no nearer view may go through its wall or its eaves while she waits there (choix de l'agent)
+const WITHIN = 6; // metres: in a village the view goes no further from her, the tower is at 8 (choix de l'agent)
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
@@ -154,16 +157,17 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
   const station = createStation(signs); // the same
+  const village = createVillage(); // the same
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group));
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group);
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), projected = new Matrix4(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture.
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, low = RESTING_LOW, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `low`: radians above her, no lower while she rests. `standing`: the station in the picture.
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -230,7 +234,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged } = free ? {} as Partial<Moment> : moment;
     const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
     standing = stationOf(moment, dt);
-    const seated = !staged && atInn(moment) ? standing : null, s = free ? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, INN) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+    const seated = !staged && atInn(moment) ? standing : null, s = free ? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
@@ -246,16 +250,18 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long });
-    terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee' && !staged, staged?.chair, dt); // her cup waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
+    village.show(line, looks ? standing : null, staged ? staged.lift : seated ? 1 : 0);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
-    const mine = orbit.aim, lowest = RESTING_LOW - ALONG.tilt;
+    low = seated?.site ? 0 : RESTING_LOW; // on the ground, no lower than she is
+    const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
     const aim = staged ? staged.view : mine && !dressing ? { ...mine, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
-    const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.max(orbit.back, floor) : undefined;
+    const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
@@ -267,14 +273,15 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     sky.update(air, camera, here);
     // At rest and in an act the tube and its rings stand still, until it takes her: then it goes with her, and the rings still stand on the ground.
     const still = !!seated || (!!staged && !(staged.place[2] > 0 && !staged.place[0])), axis = standing ? standing.s + BEFORE : 0, under = still ? axis : staged ? axis + staged.place[2] : s;
-    return { pose, tube: still ? placeAt(line, standing!.s, AXIS) : pose, held: standing && looks ? { door: axis + DOOR.ahead - under, s: under - standing.s, set: still ? 1 : 0, wave: staged?.wave ?? null, out: Math.min(1, Math.max(0, (-(staged ? staged.place : seated ? INN : AXIS)[0] - 2.5) / 2)) } : undefined };
+    return { pose, tube: still ? placeAt(line, standing!.s, AXIS) : pose, held: standing && looks ? { door: axis + DOOR.ahead - under, s: under - standing.s, set: still ? 1 : 0, wave: staged?.wave ?? null, out: Math.min(1, Math.max(0, (-(staged ? staged.place : seated ? innOf(seated.site) : AXIS)[0] - 2.5) / 2)) } : undefined };
   }
 
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
+  const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
   const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
   warm.group.add(swatch);
-  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee' }, 0, true);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, site: NEARBY } }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -338,8 +345,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       shake(hit.object, hit.instanceId!, U.clock.value);
       return true;
     },
-    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? RESTING_LOW : undefined); },
-    zoom(by) { if (outside && !acting) orbit.zoom(by, floor); },
+    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? low : undefined); },
+    zoom(by) { if (outside && !acting) orbit.zoom(by, floor, standing?.site && floor ? WITHIN : undefined); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),
     get waitingAt() { return find.at(camera); },
@@ -364,7 +371,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); find.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); find.dispose();
     },
   };
 }

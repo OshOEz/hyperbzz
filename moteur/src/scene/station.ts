@@ -3,7 +3,8 @@
 import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial, PlaneGeometry, SRGBColorSpace, type BufferGeometry } from 'three/webgpu';
 import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Line } from '../../../commun/line.ts';
+import type { Kind, Site, Sites } from '../../../commun/kinds.ts';
+import type { Line, Village } from '../../../commun/line.ts';
 import type { Place } from '../acts/act.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
@@ -11,8 +12,13 @@ import { U } from './materials.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
 import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
-/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. */
-export type Halt = { s: number; name: string | null };
+/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village on the ground under it, absent where the inn hangs under the tube. */
+export type Halt = { s: number; name: string | null; kind?: Kind; site?: Site };
+/** The halt of a village, with what stands under it when the game can draw it. shortcut: clearings right under the platform only, the other kinds and the gangway come with lot V3. */
+export function haltOf({ id, s, name, kind }: Village, sites: Sites): Halt {
+  const site = sites[id], [right, , ahead] = site?.ride?.top ?? [NaN, NaN, NaN];
+  return kind === 'clearing' && Math.abs(right + 7.4) < 0.1 && Math.abs(ahead - 1.4) < 0.1 ? { s, name, kind, site } : { s, name };
+}
 /** Where the station of a halt at `s` stands: there, or a little before where the inn would hang in a roof or a tree. A village is never moved. */
 export const clearAt = (s: number): number => BLOCKED.find(([from, to]) => s > from && s < to)?.[0] ?? s;
 /** Metres from the halt to the axis of its station: what she takes to brake. */

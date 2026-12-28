@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { Sites } from '../../../commun/kinds.ts';
 import type { Village } from '../../../commun/line.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -11,24 +13,25 @@ import type { GameScene, Moment } from '../scene/scene.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
+const sites = known as unknown as Sites, LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', site: sites.lyon };
 function open(address = '', calm = false) {
   const { page } = fakePage(); Object.assign(globalThis, { matchMedia: () => ({ matches: calm }) });
-  const director = createActs(fr, line, villages as Village[], new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
+  const director = createActs(fr, line, villages as Village[], sites, new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
   const next = (seconds = 0.1) => { const moment = director.next(seconds) as Moment; director.drawn!({ pending: 0 } as GameScene, seconds, { triangles: 1000, drawCalls: 10 }); return moment; };
   /** Plays the act to its end, and gives the picture after it. */
   const end = () => { for (let i = 0; i < 200; i++) { const moment = next(); if (!moment.staged) return moment; } throw new Error('it never ends'); };
   return { page, director, next, end, buttons, press: (text: string) => { const button = buttons.find(b => b.textContent === text); assert.ok(button, text); button.click(); }, chosen: () => buttons.filter(b => b.attributes['aria-pressed'] === 'true').map(b => b.textContent) };
 }
 
-test('three villages, day or night, five versions, two acts: each button replays at once', () => {
+test('four villages, day or night, five versions, two acts: each button replays at once', () => {
   const { buttons, chosen, next, end, press, director } = open();
-  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Boucle-d’Ambre', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Calme', 'La sortie', 'Le retour']);
+  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Château-Propolis', 'Boucle-d’Ambre', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Calme', 'La sortie', 'Le retour']);
   assert.deepEqual(chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
   assert.equal(director.view(), 'vision-tube');
   const first = next();
-  assert.deepEqual([first.staged!.place, first.station, first.cut], [EXIT.long[0].place, { s: 0, name: 'Traboule-Miel' }, true]);
+  assert.deepEqual([first.staged!.place, first.station, first.cut], [EXIT.long[0].place, LYON, true]);
   const inn = end();
-  assert.deepEqual([inn.rest, inn.s, inn.station], ['coffee', 0, { s: 0, name: 'Traboule-Miel' }]);
+  assert.deepEqual([inn.rest, inn.s, inn.station], ['coffee', 0, LYON]);
   for (const button of ['Nuit', 'Boucle-d’Ambre', 'Courte']) { press(button); const again = next(); assert.deepEqual([again.staged!.place, again.cut], [EXIT.long[0].place, true], button); }
   assert.deepEqual(chosen(), ['Boucle-d’Ambre', 'Nuit', 'Courte']);
   const night = end();
