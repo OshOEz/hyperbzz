@@ -64,6 +64,9 @@ fois : 49° au km 152,5, avant l'aqueduc de Louveciennes, et 45° au km 140,3, �
 | Carreau le plus lourd | `561_6929`, à Rouen : 303 Ko |
 | Durées | ligne : 2 min 6 s, les données déjà téléchargées ; carreaux : faits en cinq fois, durée totale non relevée |
 
+Trois carreaux ont reçu une correction d'un point de relief, 0,7 à 1,2 m, pour joindre leur bord à celui du voisin : `564_6918`, `590_6886` et `617_6878`. Le service
+de l'IGN avait donné deux altitudes au même point. Le budget et les images datent d'avant ; un point déplacé ne change aucun compte de triangles.
+
 LiDAR HD : il manque par taches dans 22 carreaux, le long de la Seine, et le MNS corrélé y répond partout. Les kilomètres et les parts sont dans
 `referentiel/lignes/rouen-paris/sources.md`.
 
@@ -116,7 +119,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - L'adoucissement des virages de plus de 30°, plutôt qu'un nouveau dessin. La route y a perdu 0,2 km ; les kilomètres de la feuille de route ont été refaits, les
   lieux par `make.py trace`, les bornes des tronçons d'après les lieux voisins.
 - Laisser le départ tel quel et le dire, au lieu de refaire la ligne sans accord.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre ni un bâtiment corrigé à la main pour cacher les défauts ci-dessus.
 
 ## Doutes
 

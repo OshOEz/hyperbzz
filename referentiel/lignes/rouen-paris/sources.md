@@ -47,4 +47,13 @@ fabriqués par les autres lignes de Paris : ils gardent les sources dites pour `
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+Faites à la main, le 2026-12-28 : pour trois points partagés par deux carreaux, le service de l'IGN donne une altitude différente d'une requête à l'autre.
+Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se joignent. Les six carreaux sont de cette route.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `564_6918` | bord nord, 210 m à l'est du coin | 58,0 m | 59,2 m |
+| `590_6886` | bord est, 80 m au sud du coin nord-est | 66,9 m | 68,1 m |
+| `617_6878` | bord est, 600 m au sud du coin nord-est | 39,7 m | 40,4 m |
+
+La fabrique n'a annoncé aucun trou du relief.
