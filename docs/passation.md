@@ -491,7 +491,8 @@ Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de 
 
 `npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
 aussi (`&village=orange&heure=nuit&version=courte&acte=retour&vitesse=5`), et `npm run build && node outils/capture-animations.mjs --acte sortie`
-en fait des planches, sans vrai téléphone.
+en fait des planches, sans vrai téléphone. Un toucher, Échap ou « Passer » finit l'acte ; `prefers-reduced-motion` choisit la version calme. La gare
+(quai, enseigne, horloge à l'heure de France, porte « TIREZ ») est dans `moteur/src/scene/station.ts`, debout à chaque halte ; ses poses de jeu restent à faire.
 
 ### La météo et la saison dans le décor
 

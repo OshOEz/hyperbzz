@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
-import { Sprite, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { SkinnedMesh, Sprite, Vector3, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { AXIS, INN, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
@@ -11,7 +11,7 @@ import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
-import { placeAt } from './station.ts';
+import { DOOR, placeAt } from './station.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -131,9 +131,9 @@ test('at Valensole nothing changes', () => {
 
 const STATION = { s: S, name: null }, play = (cues = EXIT.long, at = 0, dt = 0) => show({ rest: 'coffee', station: STATION, staged: stagedAt(cues, at) }, dt, 'tunnel');
 test('an act places her, turns her, and frames her from the line', () => {
-  const place = placeAt(line, S, stagedAt(EXIT.long, 4.8).place);
+  const { place: spot, yaw } = stagedAt(EXIT.long, 4.8), place = placeAt(line, S, spot);
   play(EXIT.long, 4.8);
-  stands(things().bee, place); near(things().bee.rotation.y, yawOf(place) + Math.PI + Math.PI / 2); near(away(place), 6);
+  stands(things().bee, place); near(things().bee.rotation.y, yawOf(place) + Math.PI + yaw); near(away(place), 6);
   assert.equal(things().tube.visible, true); stands(things().tube, placeAt(line, S, AXIS));
   play(EXIT.long, 6.3, 0.02); near(things().bee.rotation.y, yawOf(place) + Math.PI + Math.PI / 2); // she turns by the cues alone
 });
@@ -162,6 +162,17 @@ test('the station is there at rest and in an act, hidden in the closed tube, and
   show({ rest: 'sleep' }, 0, 'tunnel'); assert.equal(seen(), true); // the landscape shows through the tube
   play(EXIT.long, 4.8); assert.equal(seen(), true);
   scene.show({ t: T, weather: CALM, pose: poseAt(line, line.length), hovers: false }, 'vision', 0); assert.equal(seen(), false);
+});
+test('on a phone the plate is read above her head', () => {
+  play(EXIT.long, 4.8); drawn.updateMatrixWorld(true);
+  const { bee, tube } = things(), { up, width, height } = DOOR.plate, page = (at: Vector3) => { const { x, y } = at.project(view); return [(x + 1) / 2 * 390, (1 - y) / 2 * 844]; };
+  const corners = [up - height / 2, up + height / 2].flatMap(y => [-width / 2, width / 2].map(along => page(tube.localToWorld(new Vector3(0.9 - Math.sqrt(4.2 ** 2 - (y - 0.45) ** 2), y, -DOOR.ahead - along)))));
+  const [across, down] = [0, 1].map(axis => corners.map(corner => corner[axis]));
+  let head = Infinity; // the top of her antennas
+  bee.traverse(o => { if (o instanceof SkinnedMesh) for (let i = 0; i < o.geometry.attributes.position.count; i++) head = Math.min(head, page(o.localToWorld(o.getVertexPosition(i, new Vector3())))[1]); });
+  assert.ok(Math.max(...across) - Math.min(...across) >= 90, `${across}`);
+  assert.ok(Math.min(...across) >= 0 && Math.max(...across) <= 390 && Math.min(...down) >= 0, `${across} ${down}`);
+  assert.ok(Math.max(...down) < head && head < 844, `the plate ends at ${Math.max(...down)} px, she begins at ${head}`);
 });
 
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {

@@ -1,13 +1,14 @@
-// The station: a place beside the line, where she leaves the tube and gets back in. The inn hangs under it.
+// The station: a place beside the line, where she leaves the tube and gets back in. The inn hangs under it, and the plate of the door beside.
 // An original drawing: the woods of the terrace, and the paper, the ink and the honey of style.css.
-import { CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial, PlaneGeometry, SRGBColorSpace, type BufferGeometry } from 'three/webgpu';
-import { texture } from 'three/tsl';
+import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial, PlaneGeometry, SRGBColorSpace, type BufferGeometry } from 'three/webgpu';
+import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Line } from '../../../commun/line.ts';
 import type { Place } from '../acts/act.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
+import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
 /** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. */
 export type Halt = { s: number; name: string | null };
@@ -30,7 +31,8 @@ export function handsAt(t: number): { hour: number; minute: number } {
   return { hour: (hours % 12 + minutes / 60) / 12 * 2 * Math.PI, minute: minutes / 60 * 2 * Math.PI };
 }
 
-const MIDDLE = 1.4; // metres ahead of the axis: the middle of the platform, and its door
+/** Metres from the axis of the station: a piece of the wall, on its left. The hinge is at the far edge, and the door opens inwards by `swing` radians. */
+export const DOOR = { ahead: 1.4, ...HOLE, swing: 100 * Math.PI / 180, plate: { up: 1.2, width: 1, height: 0.34 } } as const;
 const PAPER = '#e6e1f1', INK = '#2b1d4a', HONEY = '#ffd76a', STRAW = ['#8c7446', '#b39a62'];
 const TOP = -0.9, OUTER = -5.85, INNER = -3.45, AHEAD = 1.3; // metres: the top of the planks, their edges, and half their length
 const SIGN = { x: (OUTER + INNER) / 2, y: 0.9, z: -1.35, width: INNER - OUTER, height: 1.2 }, DIAL = { x: SIGN.x, y: 1.93, z: -1.35, radius: 0.36 }, SIDES = 12;
@@ -49,12 +51,40 @@ function* boards(): Generator<Box> {
   for (let i = 0; i < 3; i++) yield [DIAL.x, DIAL.y, DIAL.z - 0.03, DIAL.radius * 1.35, DIAL.radius * 1.35, 0.08, INK, i * Math.PI / 6];
   for (let i = 0; i < SIDES; i++) { const angle = (i + 0.5) / SIDES * 2 * Math.PI; yield [DIAL.x + Math.cos(angle) * DIAL.radius, DIAL.y + Math.sin(angle) * DIAL.radius, DIAL.z, 0.06, 0.2, 0.16, INK, angle]; }
 }
+// The door, in the axes of the tube: x to the right, y up, z behind. The leaf is counted from its hinge.
+const HINGE = { x: -3.28, z: -DOOR.ahead - DOOR.width / 2 };
+/** Metres right of the axis, where the wall is at a height; `within`: how far inside it. */
+const wallAt = (y: number, within = 0): number => MIDDLE[0] - Math.sqrt((RADIUS - within) ** 2 - (y - MIDDLE[1]) ** 2);
+/** A post that follows the curve of the wall, between two heights. */
+function* post(z: number, width: number, within: number, x0: number, colour: string, low: number = DOOR.low, high: number = DOOR.high): Generator<Box> {
+  const parts = 6, step = (high - low) / parts;
+  for (let i = 0; i < parts; i++) {
+    const [y, above] = [low + i * step, low + (i + 1) * step], [x, further] = [wallAt(y, within), wallAt(above, within)];
+    yield [(x + further) / 2 - x0, (y + above) / 2, z, 0.07, Math.hypot(further - x, step) + 0.012, width, colour, Math.atan2(x - further, step)];
+  }
+}
+function* frame(): Generator<Box> {
+  for (const side of [-1, 1]) yield* post(-DOOR.ahead + side * (DOOR.width / 2 + 0.05), 0.1, -0.03, 0, HONEY, DOOR.low - 0.08, DOOR.high + 0.08);
+  for (const y of [DOOR.low - 0.05, DOOR.high + 0.05]) yield [wallAt(y, -0.03), y, -DOOR.ahead, 0.1, 0.1, DOOR.width + 0.2, HONEY];
+}
+function* leaf(): Generator<Box> {
+  for (const z of [0.05, DOOR.width - 0.05]) yield* post(z, 0.08, 0.02, HINGE.x, INK, DOOR.low + 0.02, DOOR.high - 0.02);
+  for (const y of [DOOR.low + 0.05, DOOR.high - 0.05]) yield [wallAt(y, 0.02) - HINGE.x, y, DOOR.width / 2, 0.07, 0.08, DOOR.width - 0.04, INK];
+  const { up, width, height } = DOOR.plate, z = DOOR.width - 0.3, x = wallAt(-0.05) - HINGE.x;
+  yield [wallAt(up, 0.03) - HINGE.x, up, DOOR.width / 2, 0.02, height + 0.06, width + 0.06, INK, leaning(up)];
+  // The handle, near the free edge.
+  yield [x + 0.2, -0.05, z, 0.07, 0.62, 0.07, HONEY];
+  for (const y of [0.16, -0.26]) yield [x + 0.1, y, z, 0.2, 0.06, 0.06, HONEY];
+}
+/** Radians: how the wall leans at a height. */
+const leaning = (y: number): number => -Math.asin((y - MIDDLE[1]) / RADIUS);
+
 const hand = (angle: number, length: number, width: number, z: number): Box => { const out = length / 2 - 0.04; return [DIAL.x + Math.sin(angle) * out, DIAL.y + Math.cos(angle) * out, DIAL.z + z, width, length, 0.012, INK, -angle]; };
 const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); return [hand(hour, 0.24, 0.05, 0.035), hand(minute, 0.34, 0.032, 0.05)]; };
 
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
-const SHEET = { width: 512, height: 384 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_DIAL: Cut = [384, 256, 128, 128];
+const SHEET = { width: 512, height: 384 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 376, 128], ON_DIAL: Cut = [384, 256, 128, 128];
 function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);
@@ -80,6 +110,7 @@ function createWriting(signs: Signs) {
     write(signs.station.toUpperCase(), `700 *px ${LABELS}`, 112, 138, 74 + lower, 220, INK);
     ink.fillRect(272, 26 + lower, 214, 88); write(signs.platform, `700 *px ${LABELS}`, 72, 379, 74 + lower, 186, HONEY);
     if (name) { ink.fillStyle = HONEY; ink.fillRect(26, 132, 460, 4); write(name, `italic 700 *px ${PLACES}`, 84, 256, 192, 440, INK); }
+    write(signs.pull.toUpperCase(), `700 *px ${LABELS}`, 136, 188, 326, 340, INK);
     const [x, y, size] = ON_DIAL, middle = size / 2;
     ink.strokeStyle = INK;
     for (let i = 0; i < 12; i++) {
@@ -99,28 +130,45 @@ export function createStation(signs: Signs) {
   const group = new Group(), platform = new Group(), writing = createWriting(signs), wood = new MeshLambertNodeMaterial({ flatShading: true }), paper = new MeshBasicNodeMaterial();
   paper.colorNode = texture(writing.map).mul(U.light.mul(0.55).add(0.45)); // read at night too
   const list = [...boards()], boxes = joinery([...list, ...handsOf(0)], wood);
-  const boardsOfPaper = new Mesh(mergeGeometries([
+  const written = new Mesh(mergeGeometries([
     cutOut(new PlaneGeometry(SIGN.width - 0.12, SIGN.height - 0.12).translate(SIGN.x, SIGN.y, SIGN.z), ON_SIGN),
     cutOut(new CircleGeometry(DIAL.radius - 0.02, SIDES).translate(DIAL.x, DIAL.y, DIAL.z + 0.025), ON_DIAL),
   ]), paper);
   boxes.castShadow = boxes.receiveShadow = true;
-  platform.add(boxes, boardsOfPaper); group.add(platform);
+  platform.add(boxes, written);
+
+  // The door casts no shadow: two draw calls less, for a shadow in the air.
+  const door = new Group(), hinge = new Group(), glass = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false, fog: false }), { up, width, height } = DOOR.plate;
+  glass.colorNode = color('#cbbff0').mul(U.light.mul(0.75).add(0.25)); glass.opacity = 0.34;
+  const pane = new PlaneGeometry(DOOR.width, DOOR.high - DOOR.low, 1, 12).rotateY(Math.PI / 2).translate(0, (DOOR.high + DOOR.low) / 2, DOOR.width / 2), { position } = pane.attributes;
+  for (let i = 0; i < position.count; i++) position.setX(i, wallAt(position.getY(i)) - HINGE.x);
+  const panel = Object.assign(new Mesh(pane, glass), { name: 'panel', renderOrder: -1 }); // as the wall
+  const plate = new Mesh(cutOut(new PlaneGeometry(width, height), ON_PLATE).rotateY(Math.PI / 2).rotateZ(leaning(up)).translate(wallAt(up, 0.05) - HINGE.x, up, DOOR.width / 2), paper);
+  hinge.position.set(HINGE.x, 0, HINGE.z);
+  hinge.add(panel, plate, joinery([...leaf()], wood)); door.add(hinge, joinery([...frame()], wood));
+  group.add(platform, door);
+  const meshes: Mesh[] = [];
+  group.traverse(object => { if (object instanceof Mesh) meshes.push(object); });
   let minute = 0;
   return {
     group,
-    /** `t`: the instant of the clock. `door`: 0 shut, 1 open. */
-    show(line: Line, halt: Halt | null, t: number, door: number): void {
+    /** `t`: the instant of the clock. `open`: the door, 0 shut, 1 as far as it goes. */
+    show(line: Line, halt: Halt | null, t: number, open: number): void {
       group.visible = !!halt;
       if (!halt) return;
-      const at = placeAt(line, halt.s, [0, 0, MIDDLE]);
+      const at = placeAt(line, halt.s, [0, 0, DOOR.ahead]), axis = placeAt(line, halt.s, [0, 0, 0]);
       platform.position.set(at.x - origin.x, at.z, origin.y - at.y);
       platform.rotation.y = yawOf(at);
+      door.position.set(axis.x - origin.x, axis.z, origin.y - axis.y);
+      door.rotation.set(axis.pitch, yawOf(axis), 0, 'YXZ'); // with the tube
+      hinge.rotation.y = open * DOOR.swing;
       writing.say(halt.name);
       if (minute !== (minute = Math.floor(t / 60_000))) { handsOf(t).forEach((box, i) => setBox(boxes, list.length + i, box)); boxes.instanceMatrix.needsUpdate = true; }
     },
     dispose(): void {
-      boxes.geometry.dispose(); boxes.dispose(); boardsOfPaper.geometry.dispose(); writing.map.dispose();
-      for (const material of [wood, paper]) material.dispose();
+      for (const mesh of meshes) { mesh.geometry.dispose(); if (mesh instanceof InstancedMesh) mesh.dispose(); }
+      for (const material of [wood, paper, glass]) material.dispose();
+      writing.map.dispose();
     },
   };
 }

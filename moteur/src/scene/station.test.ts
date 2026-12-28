@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
-import type { InstancedMesh, Mesh } from 'three/webgpu';
+import { Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { poseAt, yawOf } from '../camera.ts';
-import { BEFORE, createStation, handsAt, placeAt } from './station.ts';
+import { BEFORE, DOOR, createStation, handsAt, placeAt } from './station.ts';
 
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a}, not ${b}`);
 test('a place is counted from the line: ahead along it, right and up from there', () => {
@@ -57,6 +57,27 @@ test('it stands beside its door, upright, and hides without a halt', () => {
   station.show(line, { s: 63_300, name: null }, DAY, 0);
   const at = placeAt(line, 63_300, [0, 0, 1.4]);
   assert.equal(group.visible, true); near(group.children[0].position.y, at.z, 'altitude'); near(group.children[0].rotation.y, yawOf(at), 'turn'); near(group.children[0].rotation.x, 0, 'pitch');
+  station.dispose();
+});
+test('the panel fills its hole when shut, and turns inwards', () => {
+  const station = createStation(SIGNS), [, door] = station.group.children, corners = (open: number) => {
+    station.show(line, { s: 224_000, name: null }, DAY, open); station.group.updateMatrixWorld(true);
+    const glass = door.getObjectByName('panel') as Mesh, { position } = glass.geometry.attributes;
+    return Array.from({ length: position.count }, (_, i) => door.worldToLocal(glass.localToWorld(new Vector3().fromBufferAttribute(position, i)))); // in the axes of the tube
+  };
+  const shut = corners(0), ahead = shut.map(({ z }) => -z), up = shut.map(({ y }) => y);
+  for (const { x, y } of shut) assert.ok(Math.abs(Math.hypot(x - 0.9, y - 0.45) - 4.2) < 0.01 && x < 0, `${x} ${y}`);
+  const edges = [Math.min(...ahead), Math.max(...ahead), Math.min(...up), Math.max(...up)], hole = [DOOR.ahead - DOOR.width / 2, DOOR.ahead + DOOR.width / 2, DOOR.low, DOOR.high];
+  edges.forEach((edge, i) => assert.ok(Math.abs(edge - hole[i]) < 0.01, `${edge}, not ${hole[i]}`));
+  const free = corners(1).filter((_, i) => ahead[i] < DOOR.ahead - DOOR.width / 2 + 0.01), middle = free.reduce((a, b) => (Math.abs(a.y - 0.45) < Math.abs(b.y - 0.45) ? a : b));
+  assert.ok(Math.abs(middle.x + 0.92) < 0.05 && Math.abs(-middle.z - 3.02) < 0.05, `${middle.x} ${-middle.z}`);
+  const axis = placeAt(line, 224_000, [0, 0, 0]);
+  near(door.position.y, axis.z, 'altitude'); near(door.rotation.x, axis.pitch, 'the slope of the tube');
+  station.dispose();
+});
+test('the plate says which way, inside', () => {
+  const station = createStation(SIGNS);
+  assert.ok(painted.includes('TIREZ'));
   station.dispose();
 });
 test('what it adds stays small', () => {
