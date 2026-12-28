@@ -12,7 +12,7 @@ Dans l'ordre d'arrivée. Une alvéole se remplit quand la chose est là, et pas 
 | `words` | Le petit script `start.ts` et les traductions | 1 |
 | `engine` | Le script du jeu, avec three.js (1,1 Mo, 320 ko compressés) | 1 |
 | `state` | La réponse du serveur ; « aucune ruche ici » en est une | 1 |
-| `line`, `places`, `plateau` | Le tracé, les communes, le plateau | 3 |
+| `line`, `places`, `plateau` | Le tracé ; les communes et les villages d'abeilles, deux fichiers pour une alvéole ; le plateau | 3 |
 | `card` | La carte graphique est ouverte | 1 |
 | `index` | La liste des carreaux | 1 |
 | `bee` | Le modèle de l'abeille (450 ko) et son squelette | 1 |
