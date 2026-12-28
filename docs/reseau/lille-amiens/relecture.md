@@ -58,3 +58,49 @@ trancher : les grands monuments écrasés dans le jeu, et 6 % de triangles de tr
 - `node outils/check.mjs` : vert dans le journal du traceur, pas relancé.
 - La route n'a pas été volée, et la cathédrale d'Amiens n'a pas été vue de près : aucune image après le km 152,6.
 - Le détour par les terrils est estimé sur la carte, pas dessiné.
+
+## Relecture des gares
+
+Relecture neuve de `villages.json`, de `sites.json`, de la partie « Les villages d'abeilles » de la feuille de route et de la partie « Les gares » du rapport.
+
+### Important
+
+Rien.
+
+### Mineur
+
+1. **Don, km 17,5** : la feuille de route pose le village « sur le plan d'eau de l'archipel de Don, au bord du canal des péniches ». Dans la BD TOPO, l'eau sous la gare
+   est le canal de la Deûle lui-même, son axe à 1 m de la ligne ; les étangs de l'archipel sont à côté. Écrire « sur le canal de la Deûle, élargi, au
+   bord de l'archipel de Don ». Le nom et la sorte n'en sont que plus justes.
+2. **Lorette, km 55,2** : la gare est dans la commune de Souchez, pas dans celle d'Ablain-Saint-Nazaire. La règle est tenue, puisque la ligne passe au plus près
+   d'Ablain au km 55,24 et que la basilique y est. À dire dans la feuille de route.
+3. **Corbie, km 135,9** : « ses moines copistes écrivaient aussi sur des tablettes de cire ». L'atelier de copie de l'abbaye est bien attesté ; les tablettes, à Corbie, ne
+   le sont par aucune source trouvée. Écrire que les copistes du Moyen Âge s'en servaient. Le nom peut rester.
+4. **Aveluy, km 113,5** : « entre l'Ancre et son étang » ne vaut que pour l'auberge et quatre maisons ; les trois autres sont sur l'autre rive, dont une au-dessus du
+   chemin, à 9 m. Le rapport le dit, pas la feuille de route. Les arbres y sont épars : c'est un rideau le long de l'eau, pas un bois.
+
+### Ce qui a été vérifié
+
+1. **Le contrôle** : « 8 villages, every check holds », code 0, sans note. `sites.json` est donc à jour. `--options` propose les huit sortes écrites, et les autres
+   sortes possibles du tableau sont les siennes.
+2. **Les communes**, par le point de chaque gare dans la BD TOPO : Lille, Don, Harnes, Arras, Bucquoy, Aveluy, Corbie et Amiens sont justes ; Lorette est le mineur 2.
+3. **Les lieux cités** : colonne de la Déesse à 30 m, étang du Brochet à 49 m et 300 m plus tôt, basilique de Lorette 700 m plus loin, beffroi d'Arras 340 m plus tôt,
+   abbatiale de Corbie 800 m plus tôt, place Notre-Dame à l'arrivée. Le terril est celui du lavoir de Fouquières. La tour-lanterne de Lorette existe, haute
+   de 52 m. Aucun village n'est au-dessus du monument qu'il cite.
+4. **Les noms** : uniques parmi les `villages.json` de tous les arbres et parmi les nœuds ; Lille et Amiens sont ceux de `noeuds-villages.json`, au caractère près. Aucun
+   lieu réel du même nom dans le géocodeur de l'IGN. Ni personne, ni marque. Chacun dit un trait du lieu.
+5. **Les sortes** : jamais deux de suite. Aucune route n'arrive à Lille ; `amiens-paris` n'a pas encore de villages et ne devra pas commencer par `stilts`.
+6. **La répartition** : en bas 50 %, entre deux 38 %, en l'air 13 %, sept sortes, `clearing` à 25 %. Tout est dans la fourchette : aucune phrase « Écart » n'est due. Les
+   écarts entre gares, de 17,5 à 22,4 km, sont justes.
+7. **Les huit vues**, regardées une à une. Aucun plancher dans un toit, dans l'eau ou dans un arbre par erreur. Lille : sur la place, hors des rues. Don et Corbie : tout
+   sur l'eau. Harnes : quatre planchers à 37 m du sol au moins, au-dessus des arbres du flanc. Lorette : dans la pente, l'auberge et une maison contre une haie,
+   que `turn` prend en compte. Arras : tout sur des toits. Bucquoy : en plein champ, l'auberge d'un côté du chemin, les maisons de l'autre.
+
+### Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu.
+- Le bourdon du beffroi d'Arras : aucune source trouvée ne le décrit. La feuille de route ne l'affirme pas, elle joue sur le mot.
+- La ligne de partage des eaux près de Bucquoy : déduite des sources du Cojeul et de l'Ancre, de part et d'autre, pas mesurée.
+- `node outils/check.mjs` n'a pas été relancé.
+
+Verdict des gares : **approuvée**
