@@ -70,3 +70,55 @@ Aucun.
 - Le compte des arbres dans l'eau et celui des bâtiments trop hauts n'ont pas été refaits.
 
 **À corriger.**
+
+## Seconde relecture
+
+**À corriger**, pour un seul défaut important, et neuf : à Serres (km 120,74), deux maisons du village sont dans des arbres. Il suffit de déplacer la gare de 30 m. Le défaut du Sautet est corrigé.
+
+### Critiques
+
+Aucun.
+
+### Importants
+
+1. **Km 120,74, Roche-en-Alvéoles (Serres) : deux maisons sont dans des couronnes d'arbres, et le rapport dit « aucun plancher mal posé ».** La maison 6 y est à 100 %, sous une cime 4,6 m plus haute que son plancher ;
+   la maison 5 à 56 %, sous une cime 5,3 m plus haute. La vue de dessus le montre. La vue au repos ne tourne que de 0° à 20°. La sorte `ledge` ne regarde pas les arbres : le contrôle reste donc vert. Les sept autres
+   villages n'ont pas ce défaut (à Ponsonnas, une couronne effleure un coin de la maison 7).
+   - **Correction calculée : `"s": 120770`.** Aucun plancher n'y touche un arbre, `ledge` garde ses sept maisons, et la vue tourne de −180° à 10°. Les écarts deviennent 23,35 et 23,79 km. Les contrôles du lieu passent à
+     120760 et à 120780 (virage 0,9° et 2,1°, vide 15,1 et 24,5 m, zone 1 081 et 1 093 m). Entre 120690 et 120770, essayé tous les 5 m, c'est la seule place sans arbre.
+   - À refaire ensuite : `sites.json`, le contrôle, la vue de Serres, le kilomètre dans la feuille de route et la phrase du rapport. Avant la production : après, une gare ne bouge plus.
+
+### Mineurs
+
+1. **Km 12,75 à 13,06, et treize endroits plus courts : l'abeille vole dans des arbres dessinés**, alors que le rapport dit « aucun vol dans les arbres ». L'axe de la ligne est sous une cime sur 336 m en tout, dont environ 210 m
+   sur ces 310 m du Drac, jusqu'à 13,5 m trop bas (km 12,95). Deux images prises aux km 12,8 et 12,94 le montrent : elle passe entre des arbres debout dans l'eau. Les autres : km 89,6, 108,8,
+   115,3, 129,6 à 129,8, 142,7 à 142,8 et 158 à 158,1. Seize des dix-sept endroits sont dans l'eau. La ligne est juste : au LiDAR HD, elle garde 5,5 m partout. C'est le moteur qui sème les arbres d'un bois dans tout son
+   contour, rivière comprise ; `annecy-grenoble` a le même défaut sur 92 m et `roanne-lyon` sur 58 m. Rien à redessiner : l'écrire dans le rapport, avec la mesure, au même passage que la correction de Serres.
+2. **Km 60,6, Retenue-de-Nectar : la gare est dans la commune d'Ambel**, pas dans celle de Pellafol, que la ligne ne retrouve qu'au km 61,3. La règle des 3 km le permet, et le contrôle l'accepte. « Ambel » serait plus juste ;
+   à défaut, le dire dans la feuille de route.
+3. **Km 58,4 : il reste 94 m au-dessus du décor**, et 695 m de vol à plus de 45 m entre les km 57,6 et 58,6. C'est la marche du barrage, prise à 15 % de pente. À noter seulement.
+4. **Les mineurs de la première relecture restent**, et le rapport les dit : Laffrey et Ponsonnas (118 et 120 m dans mon calcul), les deux quasi-demi-tours, l'arrivée jamais vue, les défauts du moteur.
+
+### Ce que j'ai vérifié
+
+1. **Le barrage du Sautet, corrigé.** Le vol culmine à 791 m, au lieu de 881 ; l'écart au décor est de 94 m au plus, au lieu de 161. Entre les km 57 et 59,5, la marge au LiDAR HD est de 5,5 m au moins. Les images des km 58,1, 58,4,
+   58,5 et 58,8 montrent la gorge, puis le versant, puis le lac : ni trou, ni marche, ni arbre traversé. Le mur ne se voit pas, et c'est dit.
+2. **Saint-Disdier (km 70,2 à 70,8).** Ligne écartée de 17 m au plus, vol relevé de 5,7 m au plus. Aucun toit touché, marge de 5,5 m au moins, images des km 70,4 et 70,6 regardées.
+3. **La ligne entière**, relue tous les 5 m dans les carreaux : aucun carreau absent, aucun toit traversé, pente de 15 % au plus, vol de 219 à 1 457 m, 3 084 m de montée. Hors des deux passages refaits, elle n'a pas bougé de plus de
+   0,1 m sur la carte ; en hauteur, de 2,5 m au plus, au km 155.
+4. **Les images et les nombres.** `make.py trace` : aucun reproche, mêmes nombres. Les images gardées de la première version (km 28,4, 56,1, 69 et 146,2) sont à des endroits où la ligne est la même à 0,4 m près.
+   Emplacements, carreaux, poids et lieux recomptés : justes. Le budget est celui du journal du traceur, fait après la dernière ligne : 0 vue au-dessus, 384 662 triangles et 139 appels.
+5. **Les villages.** Contrôle vert : « every check holds », et une note, les 743 m de Grenoble, que le rapport dit. Huit sortes, une fois chacune, celles que l'outil propose ; répartition 50, 38 et 13 %. Aucune sorte deux fois de suite,
+   ni après `annecy-grenoble`, qui finit en corniche. `sisteron-valensole` n'a pas encore de villages. Les communes sont vraies : relues à l'IGN au point de chaque gare, une seule diffère, celle du mineur 2.
+   Les noms sont uniques parmi tous les `villages.json` des routes en cours, sans nom de personne ni de marque. Les huit vues de dessus sont regardées.
+6. **Les nœuds**, par `raccords.py` : 27° à Grenoble, 4° à Sisteron. Les deux sont sous 30°, et le rapport les dit.
+7. **Le diff avec `dev`** : des ajouts seulement, 515 fichiers, tous dans les dossiers permis (493 carreaux, un carré lointain, les deux dossiers de la route). Aucun conflit avec `dev`. Ni chemin personnel, ni nom de personne vivante.
+
+### Ce que je n'ai pas vérifié
+
+- `check.mjs` et le budget n'ont pas été relancés : je n'ai lu que leurs journaux.
+- La gare à 120770 n'est que calculée : ni `sites.json` refait, ni vue de dessus.
+- Les villages n'ont pas été vus dans le jeu, ni la route en mouvement, ni l'arrivée à Sisteron.
+- Les six lieux ajoutés n'ont été relus que par le contrôle du tracé, qui les retrouve à l'IGN.
+
+**À corriger.**
