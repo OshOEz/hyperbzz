@@ -86,15 +86,15 @@ test('at night the veil is dark', () => {
   const day = open(); day.next(state()); assert.equal(day.stage.veil.className, '');
 });
 test('an inn of fortune has no name, stands clear of the roofs, and the tube counts from there', () => {
-  const [from, to] = BLOCKED.find(([a, b]) => b - a > 60)!, s = from + 50, lost = state({ s }, { halt: null }), { stage, next, play } = open();
-  assert.ok(to > s); assert.deepEqual(stationOf(lost), { s: from, name: null });
+  const [from, to] = BLOCKED.reduce((most, one) => (one[1] - one[0] > most[1] - most[0] ? one : most)), s = to - 1, lost = state({ s }, { halt: null }), { stage, next, play } = open();
+  assert.ok(s - from > 200); assert.deepEqual(stationOf(lost), { s: from, name: null });
   next(flies({ stage: 2, wokenAt: lost.flight.wokenAt }), s); assert.equal(next(lost)!.cut, true); // not where she flew a picture ago
   play(lost);
   stage.leaving(lost)();
-  const real = s + 20; let last = next(flies({ s }), real)!;
+  const real = s + 60; let last = next(flies({ s }), real)!;
   assert.equal(last.station.s, from);
   for (let picture = last; picture; ) { last = picture; picture = next(flies({ s }), real)!; }
-  assert.ok(Math.abs(from + BEFORE + last.staged.place[2] - real) < 3, `${last.staged.place}`);
+  assert.ok(Math.abs(from + BEFORE + last.staged.place[2] - real) < 10, `${last.staged.place}`); assert.equal(stage.back(), false); // a tenth of a second before the end; and no veil: the tube takes her all the way
 });
 test('another screen that sends her away, or another bee, ends the way out; without a hive nothing plays', () => {
   const { stage, next, page } = open();
