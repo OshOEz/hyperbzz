@@ -91,13 +91,13 @@ nom, les ponts de Sommières (km 42) et l'arrivée de la Durance dans le Rhône 
 | 67,6 | Temple de Diane, à Nîmes | 60 m | L'entrée dans Nîmes, au bord du jardin |
 | 67,7 | Jardin de la Fontaine | 119 m | Les bassins et les terrasses, au pied du mont Cavalier |
 | 67,9 | Tour Magne | 92 m | La tour antique au-dessus de la ville |
-| 68,3 | Castellum de Nîmes | 289 m | Le bassin où arrivait l'eau du pont du Gard : la route remonte cette eau jusqu'au pont |
+| 68,3 | Castellum de Nîmes | 289 m | Le bassin antique où arrivait l'eau passée par le pont du Gard |
 | 68,6 | Maison Carrée | 0 m | Le temple, survolé : c'est l'étape « Nîmes » |
 | 69,1 | Arènes de Nîmes | 62 m | L'amphithéâtre, contourné |
 | 69,4 | Cathédrale Notre-Dame de Nîmes | 127 m | La cathédrale au milieu de la vieille ville |
 | 69,6 | Porte d'Auguste | 16 m | La porte de la ville romaine |
 | 70,2 | Château de Silhol, au mont Duplan | 38 m | La sortie de la ville par sa colline |
-| 82,2 | Pont Saint-Nicolas | 17 m | Le pont à l'entrée des gorges, après la garrigue |
+| 82,2 | Pont Saint-Nicolas | 17 m | Le pont, au bout de la plongée : on entre dans les gorges du Gardon |
 | 88,8 | Chapelle Saint-Vérédème | 73 m | La chapelle au fond des gorges, sous les falaises |
 | 93,1 | Église Saint-Vincent de Collias | 286 m | Le village à la sortie des gorges |
 | 97,7 | Château Saint-Privat | 198 m | Le château dans son parc, à l'intérieur d'un méandre |
