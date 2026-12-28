@@ -142,8 +142,8 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
     lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (25 appels et 28 790 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
   - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
-  - **Limite connue : le kilomètre 235,156.** Sur moins de 8 m de ligne, la vue tournée à un angle précis montait à 461 271 triangles. La tenue et la terrasse ont maigri de 5 920 triangles depuis, soit
-    environ 455 350 par soustraction, encore 1,2 % de trop : **pas recompté à cet angle**. Compté à chaque mètre de 235,150 à 235,162, tous les 10 degrés, rien ne dépasse, au pire 448 227. D'autres
+  - **Limite connue : le kilomètre 235,156.** Sur moins de 8 m de ligne, la vue tournée à un angle précis montait à 461 271 triangles, puis à 455 351 à 114 degrés une fois la tenue et la terrasse maigries. Recompté
+    tous les demi-degrés le 2026-12-28, l'eau au loin comprise : **457 017 à 114,5 degrés**, sur ordinateur, pendant qu'un carreau change de niveau, 1,6 % de trop. Tous les 10 degrés, à chaque mètre de 235,150 à 235,162, le compte ne le voyait pas. D'autres
     pointes aussi étroites sont possibles là où un arbre ou un bâtiment change de forme. **À faire après la mise en ligne** : mettre ce lieu dans le test, compter à un pas plus fin aux changements de forme, et regagner le dépassement.
   - **Recoupé dans un navigateur** : à six vues, la carte graphique reçoit 9 500 à 10 500 triangles et 3 à 4 appels de moins que le compte, qui garde de la place pour la
     pluie et pour seize nuages.
