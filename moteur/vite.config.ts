@@ -2,7 +2,10 @@ import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } f
 import { dirname, join, normalize } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, type Plugin } from 'vite';
+import { t, type Texts } from '../commun/i18n.ts';
 import type { TileIndex } from '../commun/tile.ts';
+import en from '../traductions/en.json' with { type: 'json' };
+import fr from '../traductions/fr.json' with { type: 'json' };
 
 const DATA = join(import.meta.dirname, '../referentiel');
 const LINE = 'lignes/lyon-valensole';
@@ -31,6 +34,18 @@ const landscape = (page: boolean): Plugin => ({
   },
 });
 
+/** `{{fr some.key}}` in a page: the words of the translations, for what must be read before any script. */
+const words: Plugin = { name: 'hyperbzz-words', transformIndexHtml: html => html.replace(/\{\{(fr|en) ([\w.]+)\}\}/g, (_, language: 'fr' | 'en', key: string) => t({ fr, en }[language] as Texts, key)) };
+
+/** Asks for the engine as soon as the page is read: start.ts only calls it once it runs itself, a round trip later. */
+const preload: Plugin = {
+  name: 'hyperbzz-preload',
+  transformIndexHtml: { order: 'post', handler(html, { bundle }) {
+    const main = html.includes('id="loading"') && Object.values(bundle ?? {}).find(file => file.type === 'chunk' && file.name === 'main');
+    return main && main.type === 'chunk' ? [main.fileName, ...main.imports].filter(file => !html.includes(file)).map(file => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `./${file}` }, injectTo: 'head' as const })) : [];
+  } },
+};
+
 export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
   base: './', // the built site must open from any folder (choix de l'agent)
@@ -39,5 +54,5 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1200, // kB: three.js alone is over the default 500 (choix de l'agent)
     rolldownOptions: { input: ['index.html', 'admin.html'].map(page => join(import.meta.dirname, page)) }, // the game, and the maintainer's panel
   },
-  plugins: [landscape(mode === 'page')],
+  plugins: [landscape(mode === 'page'), words, preload],
 }));

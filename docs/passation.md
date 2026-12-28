@@ -50,7 +50,7 @@ compilés au premier dessin, et le système.
 - la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
   qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
   « Copier les mesures » l'emporte ;
-- shader warm-up : tout est compilé derrière « Le décor se charge… », et un carreau n'apparaît qu'une fois ses meshes prêts.
+- shader warm-up : tout est compilé derrière l'écran de chargement, et un carreau n'apparaît qu'une fois ses meshes prêts.
   L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
 - un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
 
@@ -1004,6 +1004,19 @@ Choix de l'agent, à corriger au besoin :
 - les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
 - le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
+### L'écran de chargement
+
+Demandé par OshOEz, qui a choisi « Le rayon précis » (« Ok c bis 1 ») : dix-neuf alvéoles se remplissent en spirale, « Hyperbzz » au-dessus, un
+mot court dessous. Fait sur `feat/chargement`, relu, corrections faites, **jamais vu sur un téléphone**. Tout est dans la
+[conception](superpowers/specs/2026-12-28-chargement-design.md) : ce que vaut chaque alvéole, ce qui n'a pas de mesure, les choix de l'agent.
+
+- **Une alvéole pleine est une chose arrivée**, jamais une durée. Le reste des carreaux du décor arrive ensuite, comme avant : le rayon ne les compte pas.
+- **Pour ajouter une étape** : une ligne dans `CELLS` (`moteur/src/ui/loading.ts`), le total reste 19, et `arrived('…')` là où elle finit.
+- **« Panne de miel. »** et « Recharger » remplacent le message d'échec sur fond violet, au premier chargement comme plus tard. « Aucun moteur 3D » reste
+  tel quel : recharger n'y changerait rien. La bascule Texture / Poly et le retour de la carte graphique gardent « Le décor se charge… ».
+- **En images** : `npm run build && node outils/capture.mjs --page chargement` suit les dix-neuf alvéoles, puis trois fichiers absents et un fichier suspendu.
+- `moteur/src/start.ts` est maintenant le premier script du jeu : petit, il apporte les mots pendant que le moteur 3D arrive.
+
 ### Les essais
 
 Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
@@ -1292,6 +1305,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
+- **L'écran de chargement** : ni Safari, ni un téléphone, ni un vrai lecteur d'écran. Sa fluidité n'est mesurée que dans Chromium, sur un Mac.
 - **Sur un vrai téléphone, seuls l'essai E1, l'essai semi-réaliste et le moteur du lot 4 ont été mesurés**, sur un
   iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
   l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
