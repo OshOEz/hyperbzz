@@ -27,8 +27,8 @@ const SUN = '<path class="honey" d="M7 21a8 8 0 0 1 16 0Z" /><path d="M2 21H28M7
 const icon = (name: string, drawing = '') => `<svg class="icon ${name}" viewBox="0 0 30 30" aria-hidden="true">${drawing}</svg>`;
 const value = (name: string, inside: string) => `<button type="button" class="value ${name}" data-why="${name}">${inside}</button>`;
 
-/** `weather`: where she is. `halt`: the name of the village where she rests or where she flies to, null when there is none. */
-export type Outlook = { weather: Weather; halt: string | null };
+/** `weather`: where she is. `halt`: the name of the village where she rests or where she flies to, null when there is none. `windUnknown`: nobody knows the wind, and nothing is made up of it. */
+export type Outlook = { weather: Weather; halt: string | null; windUnknown?: boolean };
 
 /** What the deck writes of the commune she is over, counted from the edge where she enters it. The map has the same title. */
 export function placeWords(texts: Texts, lang: Language, places: Place[], s: number): Record<'over' | 'commune' | 'department', string> {
@@ -80,7 +80,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
 
   return {
     band, sheet: why,
-    show(reading, { weather, halt }, localNow) {
+    show(reading, { weather, halt, windUnknown = false }, localNow) {
       const s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
       const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
       setOver(where.over); setCommune(where.commune); setDepartment(where.department);
@@ -88,14 +88,14 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
 
       const side = windSide(weather, heading);
       setSum(words.sum); setTotal(words.total);
-      setWind(side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: whole(weather.windSpeed) }));
+      setWind(windUnknown ? say('deck.wind.unknown') : side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: whole(weather.windSpeed) }));
       // The top of the rose is ahead of her, not north (E11, section 4): the card turns, and its letters stay upright.
       const degrees = Math.round(heading);
       if (degrees !== turned) {
         turned = degrees; turnCard(`rotate(${-degrees})`);
         points.forEach((point, i) => { point.setAttribute('transform', `rotate(${i * 90}) translate(0 -47.5) rotate(${degrees - i * 90})`); });
       }
-      turnWind(`rotate(${Math.round(weather.windFrom + 180 - heading)})`); hideWind(side === 'none' ? 'hidden' : 'visible');
+      turnWind(`rotate(${Math.round(weather.windFrom + 180 - heading)})`); hideWind(windUnknown || side === 'none' ? 'hidden' : 'visible');
 
       setMarker(words.left); setLeft(say('deck.left', { km: words.left })); setHalt(words.halt);
 

@@ -50,7 +50,7 @@ compilés au premier dessin, et le système.
 - la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
   qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
   « Copier les mesures » l'emporte ;
-- shader warm-up : tout est compilé derrière « Le décor se charge… », et un carreau n'apparaît qu'une fois ses meshes prêts.
+- shader warm-up : tout est compilé derrière l'écran de chargement, et un carreau n'apparaît qu'une fois ses meshes prêts.
   L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
 - un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
 
@@ -439,8 +439,8 @@ Choix de l'agent, à corriger au besoin :
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
-- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo de `WEIGHT_LIMIT`. Depuis la reprise de `feat/reseau`, le test du
-  référentiel tient cette limite ligne par ligne, pas sur le total : avec trois lignes, le panneau affiche « 160 Mo sur 100 Mo », en alerte (« Le réseau de routes ») ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, donné comme une information : aucune limite, ni barre, ni alerte (OshOEz,
+  2026-12-28 ; « Le réseau de routes, avant la suite ») ;
 - la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
@@ -711,9 +711,8 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
 
 - **la page de couverture du panneau liste les trois lignes** : Chartres – Paris (114 km, 358 carreaux), Lyon – Valensole (318 km, 1 041 carreaux)
   et Paris – Sens (156 km, 511 carreaux), soit 1 902 carreaux et 305 carrés lointains, et dessine leurs couloirs. Rien ne déborde à 390 px ;
-- **le poids publié s'affiche « 160 Mo sur 100 Mo », barre pleine et en alerte** : le panneau compare le total des trois lignes à `WEIGHT_LIMIT`
-  (`commun/tile.ts`), que l'essai du référentiel ne tient que ligne par ligne (89,0, 42,3 et 30,2 Mo). Aucun essai n'échoue. La limite n'est pas
-  changée : ce qu'elle doit borner est une question ouverte (« Le réseau de routes, avant la suite », plus bas) ;
+- **le poids publié est de 160 Mo** pour les trois lignes (89,0, 42,3 et 30,2 Mo, des carreaux communs comptés dans chacune). Depuis, OshOEz a
+  retiré la limite de poids : le panneau affiche « 160 Mo », seul (« Le réseau de routes, avant la suite », plus bas) ;
 - **le jeu en ligne ne change pas** : les 1 227 fichiers de `lyon-valensole` (la ligne, ses 1 041 carreaux, ses 179 carrés lointains) sont identiques
   à l'octet à ceux de `dev`, et sans `?ligne=` la page demande les mêmes fichiers qu'avant. Seules deux lignes de `moteur/src/main.ts` diffèrent ;
 - `?ligne=paris-sens` ouvre le décor de la ligne, sans ruchée ni serveur, sans erreur ; `?ligne=une-ligne-qui-n-existe-pas` affiche « Le décor n'a
@@ -995,21 +994,25 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
 
 - **L'essayer tout de suite** : `npm run dev`, puis `?page=plateau`. Ni arrivée ni beau temps à attendre, trois façons de voler, et par façon
   le temps volé et le nombre de touchers.
-- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie refusée, la Sortie, le vol de nuit, un
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie par 5 °C, le vol de nuit, un
   vol par façon avec de vrais touchers, et un demi-tour au bord.
-- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », ou pourquoi elle attend, avec les vraies valeurs : « Dehors, 5 °C. Elle
-  attend une éclaircie. » Le serveur décide (`POST /api/out`, 409 si elle attend) et retient l'heure de la première Sortie :
-  colonne `out_at` de l'abeille, **base en version 3** (4 depuis le lot 13). La page ne demande plus rien ensuite : les sœurs suivantes volent, et leur `out_at` reste
-  vide. **Seule la première Sortie de la ruchée attend.** Dès qu'une sœur est sortie, le bouton « Plateau »
-  ouvre le vol à toute heure et par tous les temps, pour de bon : pendant qu'une autre voyage, et après son arrivée.
-- **Un ciel inconnu ne laisse pas sortir** : si le service météo ne répond pas et que la prévision gardée est finie, la première Sortie
-  attend, et la page ne propose rien. Le voyage, lui, continue par temps calme, comme avant.
+- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », et l'écran le temps qu'il fait : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle
+  peut sortir. » **Depuis le 2026-12-28, rien ne la retient**, ni la température, ni la pluie, ni le vent. OshOEz : « Frustrant j'ai une abeille arrivée mais
+  elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
+  et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
+  est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
+- **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
+  l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
+  restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
+  retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
+  suivante**, dans `serveur/world.ts` et `commun/api.ts`). Dès qu'une sœur est sortie, le bouton « Plateau » ouvre le vol
+  pour de bon : pendant qu'une autre voyage, et après son arrivée. Les sœurs suivantes volent, et leur `out_at` reste vide.
 - **Rien du vol n'est envoyé** : pendant un vol, le serveur n'a reçu que la lecture habituelle de l'état.
 - **Changer de pilotage** : `FREE.scheme` dans `free/settings.ts`. Les trois boutons le remplacent pour ce téléphone, le temps que l'essai tranche.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `commun/plateau.ts` | La forme de `plateau.json`, et ce qui la retient dans le tube |
+| `commun/plateau.ts` | La forme de `plateau.json` |
 | `fabrique/make.py plateau <ligne>` | Les 5 × 5 carreaux autour du bout de la ligne, et `plateau.json` |
 | `moteur/src/free/` | `settings` (les réglages), `pilot` (le vol, traduit d'E9), `controls` (les trois commandes), `free` (le tout, image par image) |
 | `moteur/src/build/top.ts` | La plus haute chose tous les 4 m : sol, toits, arbres. Les ponts n'y sont pas : elle peut les traverser |
@@ -1021,9 +1024,8 @@ Choix de l'agent, à corriger au besoin :
 - le cap de départ de `plateau.json` part du nord géographique, comme toute la ligne ; la fabrique fait la conversion ;
 - elle repart toujours du bout de la ligne, et « Rentrer » ramène à la vue tunnel ;
 - la caméra du vol est droit derrière elle, celle d'E9 : celle de la ligne, de côté, sortirait son chemin d'un téléphone tenu droit ;
-- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée : sinon un hiver bloquerait les voyages ;
+- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée ;
 - sur la page d'essai, le temps d'une façon de voler part du premier toucher : lire la page ne compte pas pour la première ;
-- la température affichée dans un refus ne montre jamais 10 °C : 9,8 °C s'écrit 9 ;
 - au bord, la page le dit : « Le bord du plateau : elle fait demi-tour. » ;
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
@@ -1031,26 +1033,8 @@ Choix de l'agent, à corriger au besoin :
 village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
 budget de 450 000 et 150. Sur 25 152 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et plus serré autour des lieux tendus, aucune ne dépasse (2026-12-28) : 364 075 et 115 au pire au téléphone, 438 065 et 139 sur ordinateur. Avant que la tenue maigrisse, un pas plus fin autour du pire lieu donnait 445 230 et 145 ; pas refait depuis. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
-**Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
-première Sortie attend un temps volable ». Deux lectures, sans recommandation :
-
-- **celle de la ruchée**, en place : le joueur attend une seule fois. Une sœur arrivée en décembre sort aussitôt, même sous la pluie : elle n'a
-  pas de belle journée à elle ;
-- **celle de chaque abeille** : chacune attend son beau jour, et l'arrivée garde son suspense. Le plateau, déjà ouvert, peut se refermer tout
-  un hiver à l'arrivée d'une sœur. Les sœurs qui volent déjà n'ont pas d'heure de sortie dans la base : si ce choix vient plus tard, elles
-  seraient retenues à nouveau, jusqu'à leur beau jour.
-
-**À confirmer aussi : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Avec le bouton, l'hiver ne bloque pas les voyages ;
-sans lui, le joueur attend l'éclaircie avant de relancer une abeille.
-
-**Point ouvert, à trancher par OshOEz : les rafales et l'orage.** La règle de la Sortie (section 10.1 : jour, 10 °C, sans pluie, moins de
-24 km/h de vent) ne regarde ni les rafales ni le code du temps : un orage annoncé avec 0 mm de pluie laisse sortir. Trois options, sans
-recommandation :
-
-- **garder la règle** : rien à faire ; elle peut sortir sous un ciel « orage », ou avec 23 km/h de vent et 60 km/h de rafales ;
-- **ajouter l'orage** : une condition dans `commun/plateau.ts`, un mot dans les deux traductions, un test. Quelques sorties de moins l'été ;
-- **ajouter les rafales** : la même chose, plus un seuil à choisir, qu'aucune source du projet ne donne : E5 ne parle que du vent moyen. En pays
-  de mistral, l'attente s'allonge.
+**À confirmer par OshOEz : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Sa raison, un hiver qui bloquerait les voyages, est tombée
+le 2026-12-28 avec l'attente ; le bouton reste, sans gêner.
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
 
@@ -1124,6 +1108,19 @@ Choix de l'agent, à corriger au besoin :
 - les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
 - le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
+### L'écran de chargement
+
+Demandé par OshOEz, qui a choisi « Le rayon précis » (« Ok c bis 1 ») : dix-neuf alvéoles se remplissent en spirale, « Hyperbzz » au-dessus, un
+mot court dessous. Fait sur `feat/chargement`, relu, corrections faites, **jamais vu sur un téléphone**. Tout est dans la
+[conception](superpowers/specs/2026-12-28-chargement-design.md) : ce que vaut chaque alvéole, ce qui n'a pas de mesure, les choix de l'agent.
+
+- **Une alvéole pleine est une chose arrivée**, jamais une durée. Le reste des carreaux du décor arrive ensuite, comme avant : le rayon ne les compte pas.
+- **Pour ajouter une étape** : une ligne dans `CELLS` (`moteur/src/ui/loading.ts`), le total reste 19, et `arrived('…')` là où elle finit.
+- **« Panne de miel. »** et « Recharger » remplacent le message d'échec sur fond violet, au premier chargement comme plus tard. « Aucun moteur 3D » reste
+  tel quel : recharger n'y changerait rien. La bascule Texture / Poly et le retour de la carte graphique gardent « Le décor se charge… ».
+- **En images** : `npm run build && node outils/capture.mjs --page chargement` suit les dix-neuf alvéoles, puis trois fichiers absents et un fichier suspendu.
+- `moteur/src/start.ts` est maintenant le premier script du jeu : petit, il apporte les mots pendant que le moteur 3D arrive.
+
 ### Les essais
 
 Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
@@ -1146,6 +1143,7 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 - **Les villages (lot 1) et les animations de la gare (lot A)** sont sur `feat/animations`, qui a repris `dev` le 2026-12-28 : lot « villes » (PR #32), réglages (PR #29), panneau refait (PR #30) et réseau de
   routes (PR #34). Pas poussée, sans PR. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
+- **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -1306,9 +1304,9 @@ ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 **Le réseau** : la PR de `feat/reseau` vers `dev` a reçu une relecture de sûreté (le jeu en ligne ne change pas ; aucun défaut bloquant). OshOEz a
-demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que le panneau affiche « 160 Mo sur 100 Mo » et que
-`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. **Restent à trancher par lui** : ce que borne
-`WEIGHT_LIMIT` (et où vivront les carreaux quand le réseau grandira), l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
+demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que
+`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. Il a aussi retiré la limite de poids ce jour-là. **Restent à trancher par lui** :
+où vivront les carreaux quand le réseau grandira, l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
 à l'image, et si `?ligne=` reste ouvert à tous (« Le réseau de routes »).
 
 Ensuite, ou en parallèle :
@@ -1348,17 +1346,13 @@ libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reporté
 
 ### Le réseau de routes, avant la suite
 
-**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
-des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
-
-**Que borne `WEIGHT_LIMIT` ?** Le plan du lot 6 l'a posée pour la seule ligne d'alors (`Σ taille < 100 Mo`) ; la conception du panneau en fait
-la limite du « référentiel publié », et le commentaire de `commun/tile.ts` dit « tous les carreaux publiés ». Aucun document n'en donne la raison.
+**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. Le total publié est
+de 159,6 Mo pour trois lignes ; `npm test` et le panneau l'affichent.
 Ce que le poids coûte vraiment : 160,8 Mo de `referentiel/` dans l'image du conteneur, dans chaque version envoyée et dans chaque copie de travail
-(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur. Trois options, sans recommandation :
+(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur.
 
-- **par ligne**, comme l'essai aujourd'hui : le panneau doit alors comparer chaque ligne à la limite, et sa barre du total disparaît ou change de sens ;
-- **pour tout le réseau** : l'essai échoue dès aujourd'hui, et il faut relever la limite ou sortir les carreaux du dépôt avant la route suivante ;
-- **deux limites**, une par ligne et une pour le total : un chiffre de plus à choisir.
+**Tranché : le poids publié n'a plus de limite** (OshOEz, 2026-12-28). Celle du lot 6 avait été posée au début, sans savoir où on allait ; elle n'est
+plus d'actualité avec toutes les routes du réseau. Aucune autre valeur ne la remplace : ni les essais ni le panneau ne jugent le poids.
 
 ### Les questions du plan et d'E10
 
@@ -1391,8 +1385,6 @@ qu'aucune réponse ne vient.
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
-| 25 | La première Sortie attend-elle aussi la fin d'un orage, ou de fortes rafales ? | Aucune : trois options et leur coût | « Le vol libre au plateau », plus haut |
-| 26 | La première Sortie qui attend le beau temps est-elle celle de la ruchée, ou celle de chaque abeille ? | Aucune : celle de la ruchée est en place, choix de l'agent principal à confirmer. « Chaque abeille » retiendrait à nouveau les sœurs qui volent déjà | « Le vol libre au plateau », plus haut |
 | 27 | Une sœur peut-elle partir avant que la première soit sortie du tube ? | Aucune : oui, aujourd'hui, choix de l'agent à confirmer | « Le vol libre au plateau », plus haut |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 
@@ -1426,6 +1418,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
+- **L'écran de chargement** : ni Safari, ni un téléphone, ni un vrai lecteur d'écran. Sa fluidité n'est mesurée que dans Chromium, sur un Mac.
 - **Sur un vrai téléphone, seuls l'essai E1, l'essai semi-réaliste et le moteur du lot 4 ont été mesurés**, sur un
   iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
   l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu

@@ -5,8 +5,7 @@ import { FRESH, LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws
 import { advance, depart, forecast, hasCoffee, type Flight, type WeatherLookup } from '../commun/flight.ts';
 import { pointAt, type Line, type Place, type Spot, type Village } from '../commun/line.ts';
 import { communeOver } from '../commun/moments.ts';
-import { canGoOut } from '../commun/plateau.ts';
-import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
+import { HOUR, sunTimes } from '../commun/sun.ts';
 import { stopsFrom, villageAt, villagesAhead } from '../commun/villages.ts';
 import { CALM, cellOf, groundSpeed, headwind, type Weather } from '../commun/weather.ts';
 import { createLog } from './log.ts';
@@ -24,7 +23,7 @@ export interface World {
   depart(hiveId: number, village: unknown): Promise<{ left: boolean; state: State } | null>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
-  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival, or as long as no bee of the hive has come out and the sky holds her back, or is not known. */
+  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival. Neither the weather nor the hour ever holds her back. */
   out(hiveId: number): Promise<{ out: boolean; state: State }>;
   /** The logbook of the bee that travels, or of the last one that did, the first line first. */
   log(hiveId: number): Promise<LogLine[]>;
@@ -96,24 +95,22 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     await held.saveSheet(id, sheet);
     return sheet;
   }
-  /** To read once the bee is caught up: she may have just arrived. Null too while nobody has come out and the sky there is unknown: calm air stands in for the journey, never for the first way out. */
+  /** To read once the bee is caught up: she may have just arrived. */
   async function plateauOf(held: Held, hive: number, t: number): Promise<State['plateau']> {
     const last = await held.arrived(hive), { lon, lat } = line.points.at(-1)!;
-    const cell = cellOf(lon, lat);
-    if (!last || (last.outAt === null && !weather.at(cell, t))) return null;
-    return { sister: last.sister, outAt: last.outAt, weather: lookup(cell, t), elevation: sunAt(lon, lat, t).elevation };
+    return last && { sister: last.sister, outAt: last.outAt, weather: lookup(cellOf(lon, lat), t), elevation: 90 }; // shortcut: a page opened before the way out was free takes a missing sun for the night, and keeps her in; remove `elevation` at the next release after this one
   }
   async function describe(held: Held, hive: number, t: number): Promise<State> {
     const { id, pseudo, outfit, sister, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);
     const { lon, lat, heading } = pointAt(line, flight.s), cell = cellOf(lon, lat);
-    const flying = flight.phase === 'flying', sky = lookup(cell, flying ? flight.t : t), { sunrise, sunset } = sunTimes(lon, lat, t);
+    const flying = flight.phase === 'flying', at = flying ? flight.t : t, sky = lookup(cell, at), { sunrise, sunset } = sunTimes(lon, lat, t);
     const horizon = t + WIND_HOURS * HOUR, landings = (await held.events(hive)).filter(e => e.kind !== 'wake');
     const hours = Array.from({ length: WIND_HOURS }, (_, i) => (Math.floor(t / HOUR) + i) * HOUR);
     return {
       now: t, pseudo, sister, lineVersion: line.version, pace, tookOffAt: tookOffAt ?? flight.wokenAt, // the first step has yet to write the event
       flight, halt: villageAt(villages, flight.destination ?? flight.s), coffee: flight.phase === 'resting' && hasCoffee(line, flight, t),
       stops: stopsFrom(line, villages, flight, t, lookup, horizon).map(stop => ({ ...stop, visited: landings.some(({ s }) => Math.abs(s - stop.s) < NEAR) })),
-      speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, sunrise, sunset, outfit,
+      speed: flying ? groundSpeed(sky, heading) : 0, weather: sky, skyKnown: !!weather.at(cell, at), sunrise, sunset, outfit,
       forecast: forecast(line, flight, lookup, horizon),
       plateau,
       wind48: hours.flatMap(hour => { const wind = weather.at(cell, hour); return wind ? { t: hour, along: -headwind(wind, heading) } : []; }),
@@ -169,9 +166,9 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       return store.withHive(hive, async held => {
         const t = now();
         await catchUp(held, hive, t);
-        const there = await plateauOf(held, hive, t), out = !!there && (there.outAt !== null || canGoOut(there.weather, there.elevation));
-        if (out) await held.goOut((await held.arrived(hive))!.id, t);
-        return { out, state: await describe(held, hive, t) };
+        const last = await held.arrived(hive);
+        if (last) await held.goOut(last.id, t);
+        return { out: !!last, state: await describe(held, hive, t) };
       });
     },
     async log(hive) {

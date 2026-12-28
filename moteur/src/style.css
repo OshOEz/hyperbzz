@@ -169,7 +169,7 @@ dialog.paper dl { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1
 dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
-body[data-replay] > :not(canvas, #engine, #replay, #recentre, #minimap, dialog.map) { display: none !important; }
+body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, #minimap, dialog.map) { display: none !important; }
 #replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
@@ -264,7 +264,7 @@ body:not([data-act]) #act { pointer-events: none; }
 #act button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
-body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { display: none !important; }
+body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, dialog) { display: none !important; }
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
 #free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
 #free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
@@ -359,6 +359,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 .postmark { float: right; width: 9rem; margin: 0 0 0 0.5rem; rotate: -8deg; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; }
 .postmark text { fill: var(--ink-soft); stroke: none; font: 700 10.5px var(--labels); letter-spacing: 0.08em; text-anchor: middle; }
 .postmark .arc { stroke: none; }
+.arrival .outside:not(:empty) { margin-top: 0.4rem; }
 .stub { display: inline-block; margin-top: 0.6rem !important; padding: 0.3rem 0.8rem; border: var(--line); border-style: dashed solid; background: var(--honey); font-weight: 700; }
 
 /* What waits by the road: the ring is in the picture, and this is the finger's side of it (pages/game.ts puts it there at each picture). */

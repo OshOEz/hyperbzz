@@ -17,7 +17,7 @@ import { createStage, stationOf } from './stage.ts';
 const NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' };
 /** At noon, two hours after she landed at Sarras. */
 const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State => ({
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
+  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
   forecast: { landsAt: NOW - 2 * HOUR, landsS: S }, plateau: null, wind48: [], ...over,
   flight: { phase: 'resting', s: S, t: NOW - 2 * HOUR, stage: 2, wokenAt: NOW - 4 * HOUR, destination: null, free: false, energy: 60, ...flight },
 });

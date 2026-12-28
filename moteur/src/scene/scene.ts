@@ -29,6 +29,7 @@ import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } 
 import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel, type Held } from './tunnel.ts';
+import type { Arrived, Step } from '../ui/loading.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -145,11 +146,13 @@ const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no 
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
-/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. */
-export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs): Promise<GameScene> {
-  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
+/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. `arrived`: told of each thing once it is there. */
+export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs, arrived: Arrived = () => {}): Promise<GameScene> {
+  const told = (step: Step) => <T>(found: T) => { arrived(step); return found; };
+  const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`).then(told('index')), loadBee(root => compile(root)).then(told('bee'))]);
   const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
-  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version]) => decodeFar(await readData(`lointain/${key}.json`, version))))).map(grids => farBlock(grids, materials.far));
+  let come = 0;
+  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version], _, all) => { const file = await readData<Parameters<typeof decodeFar>[0]>(`lointain/${key}.json`, version); arrived('far', ++come / all.length); return decodeFar(file); }))).map(grids => farBlock(grids, materials.far));
   scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
@@ -279,6 +282,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   scene.add(warm.group);
   await compile(scene);
   renderer.render(scene, camera);
+  arrived('warm');
   warm.group.visible = false; // kept: freeing it would free the shaders
   // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
