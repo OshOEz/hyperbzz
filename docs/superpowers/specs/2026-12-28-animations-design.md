@@ -402,7 +402,7 @@ au serveur avant « Partir vers… ».
 la position d'auberge d'aujourd'hui, un calcul de `outils/budget-tour.mjs` donne, vue habituelle, téléphone droit : 415 000 triangles et 101 appels à Lyon,
 447 000 et 90 à Vienne, 220 000 et 120 à Villelaure, et **497 000 et 82 à Orange**, déjà au-dessus. Sur ordinateur, sept villages dépassent déjà
 450 000. Règle construite : pendant tout acte et au repos, un seul carreau complet au lieu de trois, plus ceux à moins de 60 m sur un écran droit ; là où les autres pèsent plus de 285 000 triangles, et aux auberges de fortune, rien de
-détaillé au-delà de 950 m ; les trois carreaux reviennent en vol (`LEAN`, `moteur/src/budget.ts`). Un cadrage qui dépasse encore se change, pas le budget.
+détaillé au-delà de 950 m ; les trois carreaux reviennent en vol (`LEAN`, `moteur/src/budget.ts`). Depuis le lot « villes », aucun village n'atteint ces 285 000 et le budget tient partout, tenue comprise. Un cadrage qui dépasse encore se change, pas le budget.
 
 **Téléphone à 390 px.** À 5 m, l'écran droit ne montre que 2,7 m de large : c'est pourquoi la porte se filme de trois quarts dos, avec la plaque **au-dessus** d'elle, et
 non de profil. La flèche passe sous les deux lignes de la barre. Le bon et le billet défilent si le clavier est ouvert.
