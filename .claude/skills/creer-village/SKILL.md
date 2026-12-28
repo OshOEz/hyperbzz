@@ -26,8 +26,8 @@ L'artefact « Suivi des villages 3D » montre à OshOEz où en est chaque villag
 1. Dans `villages-3d.json`, sur la ligne du village : `done` = dernière étape finie sans trou (une étape faite en avance s'écrit dans `note`) ; `doing: true` tant qu'une étape est en cours ; `waits: "…"` quand il ne reste que des étapes
    qui attendent une décision d'OshOEz, retiré dès qu'elle est prise ; à la fin de l'étape 2, `fixed: "site"` et le point exact du lieu (une halte garde `fixed: "halt"`).
 2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Les autres fichiers restent.
-3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; les mêmes vont dans
-   `moteur/public/villages/` pour la page admin.
+3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; pour la page admin,
+   copie-les dans `moteur/public/villages/` sous le nom `<NN-nom>-jour.webp` et `-nuit.webp`, sans `-jeu-`.
 4. Commite le JSON avec l'étape. La page elle-même est `suivi/index.html`, dans ce dossier.
 
 ### Enchaîner sans s'arrêter
