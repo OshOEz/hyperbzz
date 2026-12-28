@@ -73,3 +73,5 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 
 ## La carto en masse, sur le Mac mini
 
+- 2026-12-28 14:36 — installation faite, contrôle vert. OshOEz lève le plafond de cinq routes de front et retire la limite de 100 Mo (PR #37, fusionnée). Vingt premières routes de la file repérées (idée, fils, lieux, dans l'IGN) ; 23 nœuds posés, en relecture. Dessin commencé : sisteron-valensole, gap-sisteron, rouen-paris, marseille-manosque, grenoble-sisteron, annecy-grenoble. Limite d'usage du compte atteinte une fois, vers midi.
+- 2026-12-28 14:36 — **À TRANCHER** : la mer. `ground_tile` (`fabrique/line.py`) refuse un carré de 1 km qui touche la mer (`relief: no data`). Mesuré : à moins de 1 km du nœud, 4 carrés refusés sur 9 à Dieppe, 5 sur 7 au Havre, 5 sur 8 à Nice ; 0 à Marseille et à Toulon. Recommandé : la mer à 0 m, comme dans `far.py`. En attendant, `dieppe-rouen`, `le-havre-rouen` et `nice-valensole` ne se fabriquent pas ; le reste avance.
