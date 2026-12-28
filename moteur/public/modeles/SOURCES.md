@@ -8,7 +8,7 @@
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; celle de l'auberge refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-comtat-*.glb`, 4 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des trois maisons refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-comtat-*.glb`, 6 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des trois maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -61,4 +61,6 @@ node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 8
 node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 2000 --height 4
 node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 2000 --height 7 --turn 270
 node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 2000 --height 6.9 --turn 270
+node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 4000 --height 9.7
+node batiment.mjs rempart.glb      village-comtat-rempart.glb      --triangles 3000 --height 4.6
 ```
