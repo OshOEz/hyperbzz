@@ -48,7 +48,9 @@ Le plus long silence va de l'île Sainte-Lucie à Narbo Via, 15,6 km le long de 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
 | 0 | Le Castillet | 19 m | La porte fortifiée de Perpignan, au départ |
+| 0 | Cathédrale Saint-Jean-Baptiste | 250 m | La cathédrale de Perpignan, dans la vieille ville, au départ |
 | 0,9 | Palais des Rois de Majorque | 66 m | Le palais dans sa citadelle, contourné par le nord |
+| 1,2 | Église Notre-Dame-la-Real | 171 m | L'église du quartier de la Real, au nord du palais |
 | 1,3 | Église des Carmes | 11 m | La vieille ville |
 | 1,6 | Église Saint-Jacques | 29 m | L'église, sur la hauteur de son quartier |
 | 2,8 | Pont Alfred Sauvy | 43 m | L'arrivée sur la Têt |
@@ -74,6 +76,7 @@ Le plus long silence va de l'île Sainte-Lucie à Narbo Via, 15,6 km le long de 
 | 57,2 | Cap Romarin | 94 m | La hauteur au-dessus des salins |
 | 58,6 | Cap de Roc | 284 m | La garrigue, puis la descente vers Port-la-Nouvelle |
 | 60,5 | Pont du Roussillon | 268 m | Le bord ouest de Port-la-Nouvelle |
+| 61,5 | Église de Port-la-Nouvelle | 283 m | L'église de la ville, juste avant la passerelle ; sans nom à l'IGN, le nom est de l'agent |
 | 61,7 | Passerelle Charles le Goux de la Berchère | 25 m | La passerelle, là où le canal entre dans les étangs |
 | 63,6 | Île de la Nadière | 239 m | L'île de l'étang de Bages |
 | 65,2 | Île Sainte-Lucie | 32 m | L'île boisée, entre deux étangs |
@@ -83,3 +86,27 @@ Le plus long silence va de l'île Sainte-Lucie à Narbo Via, 15,6 km le long de 
 | 82 | Église Saint-Sébastien | 276 m | L'église, à droite, au-dessus des toits |
 | 82,1 | Pont des Marchands | 67 m | Le pont bâti de maisons, au-dessus de la Robine, à gauche de la place |
 | 82,1 | Cathédrale Saint-Just et Saint-Pasteur | 133 m | Le chœur, derrière le palais des Archevêques |
+
+## Les villages d'abeilles
+
+Cinq villages, tous choisis par l'agent. Les noms de Perpignan et de Narbonne sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Castillet-de-Miel | Perpignan | `clearing` | `roofs` | Au sol de la place de la Victoire, au bord de la Bassa, à côté du Castillet |
+| 15 | Salanque-au-Nectar | Torreilles | `barge` | `clearing`, `stilts` | Sur l'Agly, 500 m après la chapelle de Juhegues ; la Salanque est la plaine de vergers et de jardins qu'on vient de traverser |
+| 30 | Moulin-à-Pollen | Salses-le-Château | `ledge` | `clearing` | Au pied des Corbières, juste avant le pont dels Molins, le « pont des moulins » en catalan ; le fort est 2,1 km plus tôt |
+| 45,1 | Cap-des-Essaims | Leucate | `air` | `clearing`, `ledge` | Suspendu entre la falaise et la mer, 1,2 km après le phare : le sol tombe de 42 m autour |
+| 61,7 | Passerelle-de-Propolis | Port-la-Nouvelle | `stilts` | `clearing`, `barge` | Sur l'eau du port, au bord du quai, à côté de la passerelle Charles le Goux de la Berchère, avant les étangs |
+| 82,1 | Miel-de-Robine | Narbonne | arrivée | | La place de l'Hôtel-de-Ville ; premier village de `narbonne-montpellier` |
+
+Les écarts entre deux villages : 15 ; 15 ; 15 ; 16,6 ; 20,4 km. Cinq villages plutôt que quatre : la mer et la montagne ont ainsi chacune le leur.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `barge`, `stilts`) | 3 villages, 60 % | un au moins |
+| Entre deux (`ledge`) | 1 village, 20 % | un au moins |
+| En l'air | 1 village, 20 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |

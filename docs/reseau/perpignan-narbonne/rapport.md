@@ -16,7 +16,7 @@ L'idée : remonter le chapelet des étangs, entre les Corbières et la mer.
 | Plus long passage tout droit | 1 900 m, sur l'étang de Leucate, vers le km 33 | 2 000 m |
 | Part qui suit un fil | 69 % hors des villes, 68 % avec elles | 60 % au moins |
 | Traversées de ville | 4,1 km, soit 5 % : Perpignan (km 0 à 2,8), Narbonne (km 80,8 à 82,1) | 20 % |
-| Lieux remarquables | 36, en 32 endroits : un tous les 2,6 km | un tous les 15 km |
+| Lieux remarquables | 39, en 32 endroits : un tous les 2,6 km | un tous les 15 km |
 | Plus long passage sans lieu | 15,6 km, de l'île Sainte-Lucie à Narbo Via, le long de la Robine | 30 km |
 
 Les fils : le canal de la Robine 21 %, l'étang de Leucate 16 %, l'étang de la Palme 11 %, l'étang de Bages et de Sigean 11 %, la Têt 8 %, la côte du cap
@@ -107,6 +107,32 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 exact, mais cela clignotera pendant treize minutes. Un remède possible, dans le jeu ou dans la fabrique : n'afficher une commune qu'après quelques centaines de mètres. À
 trancher par l'agent principal. Le long du cap Leucate, la ligne sort de la commune et y rentre 60 fois environ, mais le nom reste « Leucate » : rien ne se voit.
 
+## Les gares
+
+Cinq villages d'abeilles et l'arrivée à Narbonne, dans `villages.json` ; leurs places, calculées, dans `sites.json` (2 Ko). Le tableau est dans
+`referentiel/lignes/perpignan-narbonne/feuille-de-route.md`. `node outils/villages.mjs perpignan-narbonne --controle` : « 5 villages, every check holds ».
+
+- **Répartition** : trois villages en bas (60 %), un entre deux (20 %), un en l'air (20 %) ; cinq sortes différentes, chacune une fois. La règle pour quatre à
+  sept villages est tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 45 %, 41 % et 14 %.
+- **Écarts** : 15 020 m trois fois, puis 16,6 et 20,4 km. Les trois premiers touchent presque la limite basse de 15 km : une de ces gares ne peut reculer que
+  de 20 m sans déplacer les suivantes.
+- **À la première gare**, ni le virage (0°) ni la zone de vol (1 067 m) n'a donné de note.
+- **Ce qui n'a pas tenu** : pas de gare devant le fort de Salses (km 27,9). Il aurait fallu un village entre les km 3 et 13 ou aucun avant lui, et
+  les deux écarts sortent de la limite de 15 à 25 km. Le village est au km 30, au pont dels Molins ; le fort est 2,1 km derrière. Pas de gare non plus sur l'étang de
+  Leucate : autour du km 36,8, l'abeille vole à 5,5 m de l'eau, l'outil n'y trouve la place d'aucune sorte.
+- **Les cinq vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Salses, la passerelle fait 19 m, la plus longue de la route, et une route passe à
+  une vingtaine de mètres des maisons. À Perpignan, les maisons sont sur la place même. À Leucate, le village n'a que trois maisons.
+- **Pour les routes voisines** : le premier village de `narbonne-montpellier` ne doit pas être sur pilotis (`stilts`), puisque celui de Port-la-Nouvelle l'est. Il n'est
+  pas encore posé. Aucune route du réseau n'arrive à Perpignan.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du phare, du fort ou du Castillet. La commune citée est celle dont l'IGN donne un point à
+  moins de 3 km le long de la ligne ; que la gare soit dans ses limites exactes n'a pas été contrôlé. Le sens de « Molins » et la plaine de la Salanque viennent des
+  connaissances générales de l'agent. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Sorte neuve proposée** : aucune.
+
+**Trois lieux ajoutés**, demandés par la relecture : la cathédrale Saint-Jean-Baptiste et Notre-Dame-la-Real à Perpignan, l'église de Port-la-Nouvelle. Ils sont dans la feuille de
+route et, par leur clé de l'IGN, dans `fils.json`. `make.py trace`, relancé, les retrouve : 39 lieux au lieu de 36, toujours en 32 endroits ; toutes les autres mesures sont les
+mêmes. Il place Notre-Dame-la-Real à 171 m, pour 174 dans la relecture. Le tracé, la ligne et les carreaux n'ont pas changé.
+
 ## Choix de l'agent
 
 - Tout le tracé, et d'abord le passage par les étangs et le cap Leucate, à l'est de l'autoroute et de la voie ferrée.
@@ -140,6 +166,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - `referentiel/SOURCES.md` : le paragraphe `perpignan-narbonne/`, depuis `referentiel/lignes/perpignan-narbonne/sources.md` ; les totaux de `carreaux/` (+ 259) et de
   `lointain/` (+ 66), moins ce que les routes voisines auront déjà apporté.
+- `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Perpignan → Narbonne, à passer à l'état fait ; 82,1 km tracés pour 57,3 inscrits.
 - `docs/passation.md` : l'état de la route, et les communes qui clignotent le long de la Robine.
 - Les traductions : les noms des lieux, si le jeu les affiche.

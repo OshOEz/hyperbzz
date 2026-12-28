@@ -11,7 +11,9 @@
 ],
 "landmarks": [
 {"name": "Le Castillet", "layer": "zone_d_habitation", "key": "PAIHABIT0000002008547662"},
+{"name": "Cathédrale Saint-Jean-Baptiste", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000038468802"},
 {"name": "Palais des Rois de Majorque", "layer": "zone_d_habitation", "key": "PAIHABIT0000002200131239"},
+{"name": "Église Notre-Dame-la-Real", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000038468807"},
 {"name": "Église des Carmes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000038468803"},
 {"name": "Église Saint-Jacques", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000038468806"},
 {"name": "Pont Alfred Sauvy", "layer": "construction_lineaire", "key": "CONSLINE0000000038513523"},
@@ -37,6 +39,7 @@
 {"name": "Cap Romarin", "layer": "detail_orographique", "key": "PAIOROGR0000000079947705"},
 {"name": "Cap de Roc", "layer": "detail_orographique", "key": "PAIOROGR0000000079947599"},
 {"name": "Pont du Roussillon", "layer": "construction_lineaire", "key": "CONSLINE0000000229346659"},
+{"name": "Église de Port-la-Nouvelle", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950652"},
 {"name": "Passerelle Charles le Goux de la Berchère", "layer": "construction_lineaire", "key": "CONSLINE0000000080043979"},
 {"name": "Île de la Nadière", "layer": "detail_orographique", "key": "PAIOROGR0000000079947262"},
 {"name": "Île Sainte-Lucie", "layer": "detail_orographique", "key": "PAIOROGR0000000079947155"},

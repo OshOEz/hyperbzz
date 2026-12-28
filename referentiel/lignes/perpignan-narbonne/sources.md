@@ -8,6 +8,8 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau et de la côte, adouci, et des points de passage près des lieux remarquables et sur les étangs | BD TOPO |
 | `fils.json` | Les cours d'eau, les étangs et la côte suivis, et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | BD TOPO |
+| `villages.json` | Les villages d'abeilles, inventés pour Hyperbzz (choix de l'agent), posés sur de vrais lieux ; le dernier est le bout de la ligne | `lieux.json` |
+| `sites.json` | Les places de chaque village, calculées depuis les carreaux par `node outils/villages.mjs perpignan-narbonne` | BD TOPO, RGE ALTI, MNH LiDAR HD, RPG |
 
 Les deux bouts sont les nœuds `perpignan` et `narbonne` de `noeuds.json`, recopiés tels quels.
 
