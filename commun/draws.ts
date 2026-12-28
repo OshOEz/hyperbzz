@@ -1,4 +1,5 @@
 // When something waits by the road, and where (rules of the game, section 7.1). Pure: the server draws, the phone only shows.
+import { OBJECTS_A_DAY } from './dosage.ts';
 import type { Spot } from './line.ts';
 import { HOUR, MINUTE, dayOf } from './sun.ts';
 
@@ -8,7 +9,7 @@ export type Drawn = 'object' | 'nothing';
 export const FRESH: DrawState = { lastDraw: null, lastSeen: null, active: 0, empty: 0, today: 0, day: '' };
 
 const APART = 30 * MINUTE, AWAY = 2 * MINUTE, IDLE = 5 * MINUTE; // milliseconds
-const EMPTY = 3, A_DAY = 3;                                       // draws in a row, objects
+const EMPTY = 3;                                                  // draws in a row without an object
 const SOONEST = 20_000, LATEST = 3 * MINUTE;                      // from the draw to the first spot that may serve
 export const EARLY = 30_000, LATE = 20_000;                       // around the instant she passes
 
@@ -18,7 +19,7 @@ export function draw(d: DrawState, now: number, gestureAgo: number, random: () =
   const state = { ...d, lastSeen: now, day, today: d.day === day ? d.today : 0, active: d.active + (!opening && gestureAgo < IDLE ? since : 0) };
   const due = gestureAgo < IDLE && (d.lastDraw === null || state.active >= APART || (opening && now - d.lastDraw >= APART)); // two signals lost look like an opening: nobody is there all the same
   if (!due) return { state, drawn: null, delay: 0 };
-  const chance = random(), drawn: Drawn = state.today >= A_DAY ? 'nothing' : d.lastDraw === null || d.empty >= EMPTY || chance < 1 / 3 ? 'object' : 'nothing';
+  const chance = random(), drawn: Drawn = state.today >= OBJECTS_A_DAY ? 'nothing' : d.lastDraw === null || d.empty >= EMPTY || chance < 1 / 3 ? 'object' : 'nothing';
   return {
     state: { ...state, lastDraw: now, active: 0, ...(drawn === 'object' ? { empty: 0, today: state.today + 1 } : { empty: d.empty + 1 }) },
     drawn, delay: SOONEST + random() * (LATEST - SOONEST),

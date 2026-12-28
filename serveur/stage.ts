@@ -57,7 +57,7 @@ export function writeLog(places: Place[], villages: Village[], stages: Stage[], 
       const sky = skyClass(sample.weather.code);
       if (j && sky !== skyClass(samples[j - 1].weather.code)) add('sky', sample, undefined, 1e9 * (RAREST_FIRST.length - RAREST_FIRST.indexOf(sky))); // over any town; a storm falls after a clear sky
     });
-    for (const find of finds) add('find', noted(find), find.item); // three a day at most
+    for (const find of finds) add('find', noted(find), find.item); // few: the draws cap them by the day
     const top = samples.reduce((a, b) => (b.speed > a.speed ? b : a));
     if (top.speed > fastest) { fastest = top.speed; add('record', top); }
     if (!end) return;

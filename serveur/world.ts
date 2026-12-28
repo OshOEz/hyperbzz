@@ -155,7 +155,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       await ready(hive);
       const sent = await store.withHive(hive, async held => {
         const t = now(), { sister, flight, draws: { day, today } } = await catchUp(held, hive, t), over = flight.phase === 'arrived';
-        if (over) await held.addBee(hive, sister + 1, line.version, newborn(t), { ...FRESH, day, today }); // three objects a day are for the hive
+        if (over) await held.addBee(hive, sister + 1, line.version, newborn(t), { ...FRESH, day, today }); // the objects of the day are counted for the hive
         return over;
       });
       await ready(hive); // the new one is back at the start: the cells of the whole line

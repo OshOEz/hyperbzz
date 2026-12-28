@@ -271,7 +271,7 @@ test('nothing appears that would still be in reach when her flight ends', async 
   };
   assert.deepEqual([(await last(30))?.spot.id, await last(10)], ['tree-0', null]);
 });
-test('three objects a day for the hive: a sister does not start again', async () => {
+test('the object of the day is for the hive: a sister does not start again', async () => {
   const { clock, touch, arrive, sister, store, glimmer } = await flying();
   clock.set(glimmer.passesAt); await touch(glimmer.id);
   await arrive();

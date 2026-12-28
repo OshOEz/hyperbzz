@@ -48,7 +48,8 @@ port peut donc tomber juste à côté du trait.
 
 ## `villes.json`
 
-Les 36 villes de la collection. Seuils lus sur `geo.api.gouv.fr` (population municipale) le 2026-12-28, coordonnées reprises de `reseau.json`.
+Les 36 villes de la collection. Seuils : plus de 150 000 habitants pour `main`, de 100 000 à 150 000 pour `rare` ; Ajaccio est dans `main` par choix. Population municipale lue
+sur `geo.api.gouv.fr` le 2026-12-28, coordonnées reprises de `reseau.json`.
 
 ## `lignes/lyon-valensole/`
 
