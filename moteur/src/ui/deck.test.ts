@@ -26,6 +26,9 @@ test('in flight, the deck counts from the hour of the server, not from the one o
   assert.deepEqual(words(last, 'Valensole', HOUR), { sum: '25 + 11 =', total: '36 km/h', left: '164', halt: 'Vers Valensole', sun: 'Elle arrive dans 2\u00a0h\u00a012', energy: 'Énergie 100' });
   assert.equal(words(sent, null).halt, ''); // her village has moved since: the hour still says when she lands
 });
+test('over her halt, until the server says that she has landed, she has no speed, and no wind explains it', () => {
+  const { sum, total } = words({ ...reading, speed: 0 }, 'Arc-en-Cire'); assert.deepEqual([sum, total], ['', '0 km/h']);
+});
 test('at rest she has no speed, and the deck says at which inn', () => {
   const resting: Reading = { ...reading, speed: 0, flight: { ...flight, phase: 'resting' } };
   assert.deepEqual(words(resting, 'Arc-en-Cire', HOUR), { sum: '', total: '0 km/h', left: '200', halt: 'À l’auberge : Arc-en-Cire', sun: 'Elle se repose', energy: 'Énergie 100' });

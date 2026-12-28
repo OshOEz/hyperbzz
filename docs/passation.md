@@ -659,7 +659,8 @@ villages n'y est pas : les deux partent ensemble.
 - à ×60, « Fop » ne se voit jamais, le voile coupe : pour le voir, la page d'essai, ou une vitesse de 4 (calculé, pas joué) ;
 - `main.ts:93` : le guetteur d'images lentes ignore le paysage derrière la fiche et les actes, donc Poly n'y est pas proposé ;
 - hors réseau, elle reste figée 4 s avant l'acte, le temps d'attendre un décor qui ne vient pas ;
-- à l'heure prévue, la page attend que le serveur dise qu'elle est posée : elle vole sur place, deux secondes le plus souvent, quinze au pire si le serveur ne répond pas ;
+- à l'heure prévue, la page attend que le serveur dise qu'elle est posée : elle vole sur place au-dessus de sa halte, à 0 km/h, ses ailes et le décor vivent.
+  D'habitude cela ne se voit presque pas ; 2 s si une lecture vient d'avoir lieu, 15 s au pire si le serveur ne répond pas sans que la connexion tombe ; ensuite la page se dit hors réseau et la sortie joue ;
 - vue tournée au repos, le mur du chalet peut tout cacher ; « Recentrer » en sort ;
 - la fierté devant « POUSSEZ » se lit « elle examine la porte » ;
 - **la rencontre avec `origin/feat/villes`** annonce neuf conflits (`scene.ts`, `build/index.ts`, `ground.ts`, trois outils…). Deux découpes par boîte, `boxOf` ici et `inView` là-bas : garder la leur. Deux compteurs, `cost.fake.ts` et

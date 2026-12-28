@@ -5,7 +5,7 @@ import type { State } from '../../commun/api.ts';
 import { energyAt, type Flight } from '../../commun/flight.ts';
 import { HOUR } from '../../commun/sun.ts';
 import { CALM } from '../../commun/weather.ts';
-import { liveS, stateAt, type Reading } from './live.ts';
+import { airAt, liveS, stateAt, type Reading } from './live.ts';
 
 const serverNow = Date.parse('2026-06-21T12:00:30Z');
 // As `advance` leaves it: the last whole minute, half a minute before the server answered.
@@ -49,9 +49,17 @@ test('landed without the server: at rest where she went, the gauge down by the k
 });
 test('while the server can be asked, she is about to land until it says that she has: the hour that was forecast may move', () => {
   const there = stateAt(flying, receivedAt, receivedAt + 9 * HOUR, line, false);
-  assert.deepEqual(there, { ...flying, now: landsAt - 1 });
+  assert.deepEqual([there.now, there.speed, there.flight.phase, there.flight.destination, there.flight.s, Math.round(there.flight.energy)], [landsAt - 1, 0, 'flying', 170_000, 170_000, 20]); // she hovers there, and the deck says so
+  assert.equal(liveS({ serverNow: there.now, receivedAt: 0, flight: there.flight, speed: there.speed, landsAt }, 0, line), 170_000);
   const later = stateAt({ ...flying, forecast: { landsAt: landsAt + HOUR, landsS: 170_000 } }, receivedAt, receivedAt + landsAt - serverNow, line, false);
   assert.deepEqual([later.flight.phase, later.now], ['flying', landsAt]);
+});
+test('the air goes on while the page waits for the server, so her wings beat; until then it is that of the hour', () => {
+  const air = (later: number) => airAt(flying, receivedAt, receivedAt + later), wait = 9 * HOUR;
+  assert.equal(air(HOUR), stateAt(flying, receivedAt, receivedAt + HOUR, line, false).now);
+  assert.equal(stateAt(flying, receivedAt, receivedAt + wait + 2000, line, false).now, stateAt(flying, receivedAt, receivedAt + wait, line, false).now);
+  assert.equal(air(wait + 2000) - air(wait), 2000);
+  assert.equal(airAt({ ...flying, pace: 600 }, receivedAt, receivedAt + 5), receivedAt + 5); // in a trial the clouds would race
 });
 test('a flight that costs nothing still costs nothing when she lands without the server', () => {
   const there = stateAt({ ...flying, flight: { ...flying.flight, free: true } }, receivedAt, receivedAt + 9 * HOUR, line);

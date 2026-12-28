@@ -44,7 +44,7 @@ export function journeyWords(texts: Texts, lang: Language, line: Line, reading: 
   const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0');
   return {
-    sum: flying ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
+    sum: flying && speed ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
     total: say('deck.speed', { speed: flying ? total : 0 }),
     left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
     halt: there ? say('deck.there') : halt !== null ? say(flying ? 'deck.bound' : 'deck.inn', { name: halt }) : flying ? '' : say('deck.camp'),

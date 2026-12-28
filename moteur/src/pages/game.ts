@@ -9,7 +9,7 @@ import { CALM } from '../../../commun/weather.ts';
 import { createStage, stationOf } from '../acts/stage.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
-import { liveS, stateAt } from '../live.ts';
+import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
 import { createPresence } from '../presence.ts';
 import { readData, type GameScene, type Moment, type View } from '../scene/scene.ts';
@@ -157,7 +157,7 @@ export async function openGame(texts: Texts): Promise<{ line: Line; director: Di
           moment.show('', false);
           return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }) };
         }
-        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = state.pace === 1 ? undefined : localNow; // in a trial the clouds would race
+        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow);
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
         if (flown) return Object.assign(flown, { outfit });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
