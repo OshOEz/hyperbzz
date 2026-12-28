@@ -272,8 +272,9 @@ def holes(keys, folder):
         high, top = read(f"canopy-{key}"), read(f"mns-canopy-{key}") if surface else None
         if lidar and not high or surface and not top:
             unknown += 1
-        elif top:  # an all-empty raster is not kept
-            origin = fill(high or array("f", [-9999]) * len(top), top, tile.ground_tile(x * KM, y * KM), tile.RIM)
+        elif top or any(0 in row for row in tile.heights(json.loads(text)["relief"])):  # over the sea, an empty metre is no hole
+            void = array("f", [-9999]) * (len(top or high or ()) or (KM + 2 * tile.RIM) ** 2)  # an all-empty raster is not kept
+            origin = fill(high or void, top or void, tile.ground_tile(x * KM, y * KM), tile.RIM)
             shares.append((key, origin.count(NOTHING) / len(origin)))
         else:  # a tile that cites no canopy and has no raw file is a hole
             shares.append((key, high.count(-9999.0) / len(high) if high else 1))

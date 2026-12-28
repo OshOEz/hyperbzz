@@ -168,6 +168,31 @@ Limites connues :
   fissure (aucun cas dans les carrés publiés) ; là où un trou touche une gorge, son fond serait relevé jusqu'à ses parois (aucun cas non plus) ;
 - les carrés du sud qui touchent la mer ne sont pas refaits : ils sortent identiques.
 
+**La mer, dans les carreaux de 1 km.** Le RGE ALTI n'a pas de donnée au large : le service rend -99999, et au bord un mélange de ce vide et du sol
+voisin (de -15 à -48 m à Dieppe, plus bas encore plus près du vide). **OshOEz a décidé le 2026-12-28 que la mer compte comme 0 m.** Règle, dans
+`fabrique/line.py` (`drown`), pour un carreau qui a au moins une altitude négative :
+
+- **est en mer un point hors de toute commune** (ADMIN EXPRESS), dans un carreau à moins de 5 km d'une `limite_terre_mer` de la BD TOPO. Une altitude
+  négative y devient 0 m : le vide, les points mélangés, et l'eau du port du Havre, que l'IGN mesure à -3 m. Une altitude positive reste ;
+- **la règle vaut aussi pour les 20 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus (Dieppe, Nice, Le Havre) ;
+- **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, comme la fissure du carreau `770_6279` à Montpellier.
+
+Choix de l'agent : les communes, parce que leur contour dit de quel côté est la terre, ce qu'un trait de côte ne dit pas, et qu'un carreau de pleine mer
+n'en a aucune ; le trait de côte, pour qu'un trou au-delà d'une frontière de terre ne passe pas pour la mer ; les 5 km et les 20 m. Coût : une
+demande pour un carreau qui a une altitude négative, deux s'il est près d'une côte, aucune pour les autres. Chaque point est jugé sur sa seule place : deux
+carreaux voisins donnent la même altitude à leur bord commun. C'est aussi pourquoi un carreau sans vide, mais avec de l'eau de mer sous 0 m, est corrigé.
+Là où le LiDAR HD est vide en mer, rien ne dépasse de l'eau, et le MNS corrélé n'y est pas cru : il y voit des vagues.
+
+Aucun carreau publié ne change : le plus bas est à 21,4 m. Refaits le 2026-12-28, `851_6328`, `647_6861`, `852_6328` et `705_6806` (celui de la fissure)
+sortent identiques, octet par octet.
+
+Limites connues :
+
+- **la mer n'est pas une surface d'eau** : la BD TOPO n'en donne pas. Le carreau ne porte qu'un sol à 0 m ;
+- les bassins des ports sont dans une commune et gardent l'altitude de l'IGN : vers -4 m à Dieppe, -3 m au Havre, à côté d'une mer à 0 m ;
+- le LiDAR HD voit les bateaux et les grues : ils deviennent des arbres isolés, sur la mer comme dans les ports ;
+- un trou à la fois à moins de 5 km de la côte et de l'autre côté d'une frontière (Menton, Hendaye) passerait pour la mer : aucun cas.
+
 | Dossier | Contenu | Sources |
 |---|---|---|
 | `carreaux/<x>_<y>.json` | 1 km × 1 km : relief, bâti, eau, cultures, bois, haies, routes, arbres isolés | RGE ALTI, BD TOPO, RPG, MNH LiDAR HD, MNS corrélé |
@@ -184,7 +209,7 @@ Transformations :
   entière. Il vient de son contour, pas de la photo : les vrais rangs n'ont pas été mesurés ;
 - arbres repérés dans le modèle de hauteur (plus de 3 m) : listés un par un hors des bois et des haies,
   comptés dedans ;
-- en mer, le relief lointain est à 0 m ; un point sans donnée parmi les terres est lu entre ses voisins (plus haut).
+- la mer est à 0 m, de près comme au loin ; au lointain, un point sans donnée parmi les terres est lu entre ses voisins (plus haut).
 
 **Trous du LiDAR HD.** Le modèle de hauteur est vide par endroits : aucun arbre n'y est connu, et les bois et les haies y ont
 zéro arbre. Le carreau `837_6361` est vide en entier, `837_6360` presque, `837_6362` aux quatre cinquièmes. Il en manque de 3
