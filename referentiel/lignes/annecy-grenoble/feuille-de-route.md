@@ -129,3 +129,29 @@ l'IGN et du choix de l'agent. À Chambéry, le passage au sud du château, du km
 | 129,2 | Collégiale Saint-André, Grenoble | 195 m | La vieille ville, de l'autre côté du quai |
 | 129,2 | Musée dauphinois, Grenoble | 170 m | Un ancien couvent sur la pente de la Bastille, au-dessus du quai |
 | 129,2 | Cathédrale Notre-Dame de Grenoble | 292 m | La cathédrale au milieu des toits, de l'autre côté de l'Isère |
+
+## Les villages d'abeilles
+
+Sept villages, tous choisis par l'agent, et sept sortes différentes. Les noms d'Annecy et de Grenoble sont ceux fixés pour tout le réseau. Les sortes sont
+celles que propose `outils/villages.mjs --options`, sans aucun écart. Un village est à côté du lieu qu'il cite, jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Lac-aux-Essaims | Annecy | `canopy` | `clearing`, `stilts` | Dans les grands arbres, au bord de l'eau, au départ du pont des Amours |
+| 18,2 | Seuil-du-Nectar | Leschaux | `clearing` | aucune | Dans les prés, 200 m après le col de Leschaux : le seuil des Bauges |
+| 33,3 | Abîme-de-Miel | Cusy | `air` | aucune | Suspendu à plus de 80 m au-dessus du Chéran, environ 250 m après le pont de l'Abîme |
+| 53,9 | Radeau-de-Propolis | Tresserve | `barge` | `stilts` | Sur le lac du Bourget, au large du château de Bon Port ; la propolis est la colle des abeilles |
+| 69,3 | Duché-de-Miel | Chambéry | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits de la vieille ville, environ 150 m avant le château des ducs de Savoie |
+| 88,1 | Échelles-de-Cire | Saint-Christophe-sur-Guiers | `mast` | aucune | Au bord du Guiers Vif, au pied de la falaise du Grand Goulet, à l'entrée de la plaine des Échelles : on y descend de 109 m |
+| 106,4 | Cloître-aux-Alvéoles | Saint-Pierre-de-Chartreuse | `ledge` | `canopy` | Accroché à la pente boisée, environ 450 m après le monastère : des cellules, comme dans une ruche |
+| 129,2 | Trois-Massifs-de-Miel | Grenoble | arrivée | | Le pont Saint-Laurent ; premier village de `grenoble-sisteron` |
+
+Les écarts entre deux villages : 18,2 ; 15,0 ; 20,6 ; 15,4 ; 18,8 ; 18,3 ; 22,9 km.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `barge`, `mast`) | 3, soit 43 % | un au moins |
+| Entre deux (`canopy`, `roofs`, `ledge`) | 3, soit 43 % | un au moins |
+| En l'air | 1, soit 14 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 7 | trois au moins |

@@ -182,8 +182,34 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 | Des arbres dans l'eau, Grenoble qui s'arrête trop tôt, le ruban clair de l'Isère, le monastère en immeuble | Défauts du moteur ou de la fabrique, dans la liste ci-dessus |
 | La feuille de route disait que rien ne venait du moteur | Corrigé, d'après les images |
 
+## Les gares
+
+Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
+`referentiel/lignes/annecy-grenoble/feuille-de-route.md`. **`node outils/villages.mjs annecy-grenoble --controle` reste rouge, pour une seule faute, à
+Annecy** : « annecy: 5.3 m of void under the station, 5.5 at least ».
+
+- **Ce qui n'a pas tenu : la première gare.** Il manque 23 cm de vide. Sur les 494 points que l'outil regarde autour de la gare, un seul est en faute : la cime
+  d'un arbre de 28,5 m, à 10,5 m à gauche et 5 m en avant (5,27 m de vide). La gare ne peut pas glisser, elle est au premier point de la route, et la sorte n'y
+  change rien. Le tracé, les carreaux et le seuil n'ont pas été touchés. `outils/villages.test.mjs` demande la même chose à toute ligne qui a des villages :
+  `node outils/check.mjs` est donc rouge aussi. **À trancher par l'agent principal** : que l'outil signale ce vide sans refuser à la première gare,
+  comme il le fait déjà pour le virage et la zone de vol, ou que la ligne monte de 25 cm sur ses premiers mètres.
+- **Signalé sans refus, à Annecy aussi** : 801 m jusqu'au bord des carreaux, au lieu de 900.
+- **Répartition** : en bas trois, entre deux trois, en l'air un ; sept sortes différentes. Tout est dans la règle. Les sortes sont celles que l'outil propose, sans écart.
+- **Écarts** : de 15,0 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
+  ne dépasse le minimum que de 20 m.
+- **Les sept vues de dessus ont été regardées.** À Annecy, les maisons 1 et 2 sont au-dessus du chemin de la rive, et l'auberge déborde un peu sur l'eau. À
+  Chambéry, les maisons 5 et 7 sont sous le tube, sur le même toit que l'auberge. Aux Échelles, il n'y a que quatre maisons, entre des arbres, et le trajet
+  jusqu'au sol fait 109 m. Au monastère, les planchers sont au ras de la pente, là où les carreaux dessinent des arbres serrés. Ailleurs, rien à dire.
+- **Pour la route voisine** : le premier village de `grenoble-sisteron` ne doit pas être accroché à une pente (`ledge`), puisque celui du monastère l'est.
+  Aucune route n'arrive à Annecy.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
+  que la gare soit dans ses limites exactes n'a pas été contrôlé. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Sorte neuve proposée** : aucune.
+
 ## Doutes
 
+- **Des cimes dans le vol.** Au km 116,0, après le col de Porte, l'abeille traverse sur 16 m la cime d'un ou deux sapins dessinés, jusqu'à 3,2 m au-dessus
+  du vol, et elle en frôle un au km 85,4 : le moteur place au hasard les arbres des bois.
 - Le château des ducs, étape de la route, passe hors de la vue ordinaire : voir « À Chambéry ».
 - Au km 70,7, l'abeille n'est qu'à 3,8 m au-dessus d'un toit dessiné. Rien n'est touché, mais c'est moins que les 5,5 m que la fabrique garde sur les toits mesurés.
 - Les gorges du Sierroz (km 46,9) et la gorge du Chéran (km 33) se devinent plus qu'elles ne se voient : la forêt couvre la fente, l'abeille passe au-dessus.
@@ -203,6 +229,8 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - `referentiel/SOURCES.md` : le paragraphe `annecy-grenoble/`, depuis `referentiel/lignes/annecy-grenoble/sources.md` ; les totaux de `carreaux/` et de
   `lointain/` (+ 412 et + 53).
+- `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` de `annecy-grenoble/` : « villages inventés pour Hyperbzz ; places calculées depuis les
+  carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Annecy → Chambéry et Chambéry → Grenoble, à passer à l'état fait ; 69,0 et 60,2 km tracés.
 - `docs/passation.md` : l'état de la route, et les défauts du moteur, d'abord les toits des bâtiments larges ; et ce que la caméra ne montre pas à droite d'une ligne.
 - Les traductions : les noms des lieux, si le jeu les affiche.
