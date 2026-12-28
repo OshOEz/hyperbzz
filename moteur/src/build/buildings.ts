@@ -66,7 +66,7 @@ export function shapeOf(ground: Ground, { kind, height, rings: [ring] }: { kind:
 const inside = (ring: P[], x: number, z: number) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) odd = !odd; } return odd; };
 const BLOCK = 25, BESIDE = 0.8; // metres: the squares where neighbours are looked for, and how far in front of a wall
 /** Whether another building hides a whole wall, as in a row of houses: it stands right against it, and goes as high, at five points along it. */
-function hiddenBy(ground: Ground, list: Local['buildings']) {
+function hiddenBy(ground: Ground, list: { kind: string; height: number; rings: P[][] }[]) {
   const squares = new Map<string, { ring: P[]; holes: P[][]; roof: (p: P) => number; owner: object }[]>();
   for (const building of list) {
     const { rings: [ring, ...holes] } = building, { roof } = shapeOf(ground, building), xs = ring.map(p => Math.floor(p[0] / BLOCK)), zs = ring.map(p => Math.floor(p[1] / BLOCK));
@@ -88,11 +88,12 @@ function hiddenBy(ground: Ground, list: Local['buildings']) {
  * uv of a wall with openings: (openings along the wall, storeys); its foot on a slope is a few storeys below 0. Without: (metres along the wall, -50). Of a roof of tiles: (metres along the ridge, -100 less the metres down the slope).
  */
 export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, plain?: Plain): void {
-  const raised = plain ? list.filter(({ height, rings: [ring] }) => area(ring) >= SMALL || height >= LOW) : list, hidden = hiddenBy(ground, raised);
+  const raised = !plain ? list.map(building => ({ ...building, all: building.rings })) : list.filter(({ height, rings: [ring] }) => area(ring) >= SMALL || height >= LOW).map(({ rings: [ring, ...holes], ...building }) =>
+    ({ ...building, all: [ring], rings: [outlineFrom(ring, plain), ...holes.filter(r => area(r) >= SMALL).map(r => simplify(r, plain.off))] }));
+  const hidden = hiddenBy(ground, raised); // by its neighbours as they are drawn: a plainer one may stand back
   for (const building of raised) {
-    const { rings: all } = building;
-    const rings = plain ? [outlineFrom(all[0], plain), ...all.slice(1).filter(r => area(r) >= SMALL).map(r => simplify(r, plain.off))] : all;
-    const [ring] = rings, { style, low, mean, eave, pitch, half, side, along, roof } = shapeOf(ground, { ...building, rings }), cx = all[0].reduce((sum, p) => sum + p[0], 0) / all[0].length, cz = all[0].reduce((sum, p) => sum + p[1], 0) / all[0].length, heap = sheet.at(cx, cz);
+    const { all, rings } = building;
+    const [ring] = rings, { style, low, mean, eave, pitch, half, side, along, roof } = shapeOf(ground, building), cx = all[0].reduce((sum, p) => sum + p[0], 0) / all[0].length, cz = all[0].reduce((sum, p) => sum + p[1], 0) / all[0].length, heap = sheet.at(cx, cz);
     const rnd = mulberry32(Math.round(cx * 2) * 7919 + Math.round(cz * 2)), pick = (colours: string[]) => new Color(colours[Math.floor(rnd() * colours.length)]).multiplyScalar(0.94 + rnd() * 0.12); // from the true outline: the same colours near and far
     const wall = pick(style.walls), tiles = pick(style.roof), slope = Math.hypot(1, pitch), tiled = style.roof === TILES;
     const point = ([x, z]: P, y: number, c: Color, u = 0, v = -50) => { put(heap, x, y, z, c); if (sheet.layer === 'building') heap.uv.push(u, v); };
