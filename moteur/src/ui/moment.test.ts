@@ -9,7 +9,7 @@ import { emptyCups, momentAction, nextSunrise, phaseOf, restOf } from './moment.
 
 const { sunrise, sunset } = sunTimes(line.points[0].lon, line.points[0].lat, Date.parse('2026-06-21T12:00Z'));
 const at = (now: number, flight: Partial<Flight> = {}): State => ({
-  now, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise, sunset, waitsSince: sunrise, lostKm: 0, outfit: [], plateau: null, wind48: [],
+  now, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, skyKnown: true, sunrise, sunset, waitsSince: sunrise, lostKm: 0, outfit: [], plateau: null, wind48: [],
   flight: { phase: 'resting', s: 0, t: now, stage: 1, wokenAt: sunrise - DAY, landing: 'sunset', energy: 100, ...flight },
   forecast: { landsAt: sunset, landsS: 200_000, stagesLeft: 1 },
 });
@@ -23,7 +23,7 @@ test('the moment button follows the table of the rules, 5.4', () => {
   assert.equal(momentAction(at(night), { sheet: true }), 'sheet');
   assert.equal(momentAction(at(night)), 'sleep');
   assert.equal(momentAction(at(sunrise - HOUR)), 'sleep');
-  const plateau = { sister: 1, outAt: null, weather: CALM, elevation: 20 }, there = (now: number, plateau: State['plateau'], sister = 1) => ({ ...at(now, { phase: 'arrived' }), sister, plateau });
+  const plateau = { sister: 1, outAt: null, weather: CALM }, there = (now: number, plateau: State['plateau'], sister = 1) => ({ ...at(now, { phase: 'arrived' }), sister, plateau });
   for (const now of [day, night]) {
     assert.equal(momentAction(there(now, plateau), { sheet: true }), 'out');
     assert.equal(momentAction(there(now, { ...plateau, outAt: now })), 'sister');
