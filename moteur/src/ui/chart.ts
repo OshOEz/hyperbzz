@@ -5,7 +5,7 @@ import { gridConvergence, pointAt, type Line, type Place } from '../../../commun
 
 type Point = { x: number; y: number };
 /** `s`: where she comes over it, as `communeAt` counts; `at`: where she passes closest, and where it is drawn. */
-export type Town = Point & { name: string; s: number; at: number; population: number };
+export type Town = Point & { name: string; s: number; at: number; population: number; /** It is a village of bees: a hive stands before its name. */ hive?: true };
 /** Prepared once for a line: `points` one every 500 m, in Lambert-93 metres. `towns`: each commune once, where she first passes closest, the ends of the line first and then the biggest. `landmarks`: the ones worth announcing, along the line. */
 export type Chart = { points: (Point & { s: number })[]; towns: Town[]; landmarks: Town[] };
 /** What a map shows: the point of the ground at (cx, cy) in its picture, the direction of its top, in degrees from the north of the grid, and the metres in a pixel. */
@@ -16,6 +16,7 @@ const THIN = 5; // points of the line, 100 m apart
 const APART = 10_000; // metres (choix de l'agent): a landmark has no bigger commune this near it along the line
 const AROUND = 36_000, AHEAD = 25_000; // metres (choix de l'agent): the side of the small map, and what the big one shows ahead of her
 const MARGIN = 30; // pixels, around the whole line, or what she can reach
+export const HIVE_WIDE = 22; // pixels: the hive before a name, and the space after it
 const TOUCH = 28; // pixels (choix de l'agent): how far from a halt a finger still finds it
 
 export function prepare(line: Line, places: Place[]): Chart {
@@ -65,7 +66,7 @@ export function stopNear(stops: Stop[], frame: Frame, line: Line, at: Point): st
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 /** A name: its town at (x, y), and the middle of its text, at `side` of it. */
-export type Label = Point & { name: string; tx: number; ty: number; anchor: 'start' | 'middle' | 'end' };
+export type Label = Point & { name: string; tx: number; ty: number; anchor: 'start' | 'middle' | 'end'; hive: boolean };
 const meet = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 export const around = ({ x, y }: Point, reach: number): Box => ({ left: x - reach, right: x + reach, top: y - reach, bottom: y + reach });
 
@@ -75,7 +76,7 @@ export function namesIn({ points, towns }: Chart, frame: Frame, size: number, ta
   const inside = ({ left, top, right, bottom }: Box) => left >= 2 && top >= 2 && right <= width - 2 && bottom <= height - 2;
   const way = points.map(p => toPicture(matrix, p));
   for (const town of towns) {
-    const at = toPicture(matrix, town), { x, y } = at, wide = town.name.length * size * 0.5, dot = around(at, 4), gap = taken.some(box => meet(box, dot)) ? 17 : size * 0.6;
+    const at = toPicture(matrix, town), { x, y } = at, wide = town.name.length * size * 0.5 + (town.hive ? HIVE_WIDE : 0), dot = around(at, 4), gap = taken.some(box => meet(box, dot)) ? 17 : size * 0.6;
     if (!inside(dot) || full.some(box => meet(box, dot))) continue;
     const box = (left: number, top: number): Box => ({ left, top, right: left + wide, bottom: top + tall });
     const room = [
@@ -84,7 +85,7 @@ export function namesIn({ points, towns }: Chart, frame: Frame, size: number, ta
     ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).sort((a, b) => a.hidden - b.hidden)[0];
     if (!room) continue;
     const { box: taking, tx, ty, anchor } = room;
-    full.push(taking, dot); out.push({ name: town.name, x, y, tx, ty, anchor });
+    full.push(taking, dot); out.push({ name: town.name, x, y, tx, ty, anchor, hive: !!town.hive });
   }
   return out;
 }

@@ -143,6 +143,13 @@ test('a halt that is picked says what it takes and what will be left, the coffee
   halts()[3].click();
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
 });
+test('a hive stands before the name of a village, and before no commune', () => {
+  const inn = choosing(); inn.map.open(); inn.choose();
+  const hives = (node: typeof inn.dialog) => node.all('g').filter(g => g.attributes.class === 'hive').length;
+  assert.equal(hives(inn.dialog), inn.names().length);
+  const { show, button, dialog, turn, names } = shown(); show(); button.click(); turn.click();
+  assert.deepEqual([hives(dialog), names().length > 2], [1, true]); // the halt she flies to, among the towns
+});
 test('the head of the choice says the coffee, for what it gives, and an inn of fortune by its commune', () => {
   const seen = (what: Partial<Offer>) => { const { map, choose, seen } = choosing({ ...offer, ...what }); map.open(); choose(); return seen(); };
   assert.equal(seen({ coffee: true })[2], '64 de nectar : 64 km de portée, 10 de plus avec le café');
