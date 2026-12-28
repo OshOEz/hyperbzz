@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
-import { line } from '../build/cost.fake.ts';
+import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { BLOCKED } from './blocked.ts';
 import { airAtRest, stretches } from './room.fake.ts';
 import { clearAt } from './station.ts';

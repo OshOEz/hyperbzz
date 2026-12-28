@@ -26,12 +26,15 @@ const TRIES = 3; // failures in a row before a tile is given up until the page o
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
 const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
-const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 374 casters, would make that picture long too
-const ASLEEP = 2000; // milliseconds: a longer interval is a sleep, not a slow machine (choix de l'agent)
+const CAP = 64; // the most in one picture after a stop (choix de l'agent): a whole tile, up to 80 casters, would make that picture long too
+// Milliseconds: from there on an interval is a sleep, not a slow machine (choix de l'agent). The step is sharp: the heaviest tile, 80 casters, takes
+// one picture at 1999 ms a picture, and two at 2000.
+const ASLEEP = 2000;
 
 /** How many casters go through the shadow map in this picture. `since` the last picture, and `before`: the interval before that one, in
  * milliseconds. A long interval after a short one, or after a sleep, is a stop, and capped. Two long ones are taken for a slow machine, whose
- * tiles the cap would starve: two stops in a row raise it too, to half their milliseconds. */
+ * tiles the cap would starve: two stops in a row raise it too, to half their milliseconds. A machine that takes `ASLEEP` or more for every
+ * picture is not told from a sleep: it stays at the cap. */
 export const castersAt = (since: number, before: number): number => Math.ceil(Math.min(CASTERS * since, Math.max(CAP, before < ASLEEP ? CASTERS * before : 0)));
 
 /** What the stream asks of the scene. `Built` comes from the worker, `Tile` is what the graphics card draws. */
@@ -86,8 +89,10 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
       this.asked.delete(answer.key);
       if ('error' in answer) this.fail(answer.key, answer.error, now);
     }
-    for (const w of wanted) {
+    const leaving = wanted.some(w => w.level === 1 && this.held.get(w.key)?.wanted.level === 0 && this.failed.get(w.key)?.until !== Infinity); // full, and no longer wanted so
+    for (const w of leaving ? [...wanted].sort((a, b) => b.level - a.level) : wanted) {
       if (this.asked.size >= ON_THEIR_WAY) break;
+      if (leaving && w.level === 0 && this.held.has(w.key)) continue; // its level 1 is on show: it waits for the other to leave, so that the picture never holds one full tile too many
       if (this.asked.has(w.key) || this.has(w) || now < (this.failed.get(w.key)?.until ?? 0)) continue;
       this.asked.set(w.key, w);
       this.steps.order(w);
@@ -96,8 +101,12 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
   }
   /** Tiles being fetched, built or compiled, the oldest order first. */
   get preparing(): Wanted[] { return [...this.asked.values()]; }
-  /** Tiles still to come, without those given up. */
+  /** Tiles still to come at the level wanted, without those given up. Another level of them may be on show. */
   get pending(): number { return this.wanted.filter(w => !this.has(w) && this.failed.get(w.key)?.until !== Infinity).length; }
+  /** Tiles of which nothing is on show, those given up included: the far relief is bare there. */
+  get absent(): number { return this.wanted.filter(w => !this.held.has(w.key)).length; }
+  /** True when every tile is on show at the level wanted: never while one is given up. */
+  get complete(): boolean { return this.wanted.every(w => this.has(w)); }
   dispose(): void {
     this.held.forEach(tile => this.steps.free(tile));
     if (this.coming) this.steps.free(this.coming.tile);

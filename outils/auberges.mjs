@@ -1,7 +1,7 @@
 // Looks for where no inn of fortune may hang: its floor, or the view at rest around it, would touch a roof or a tree. Writes moteur/src/scene/blocked.ts.
 //   node outils/auberges.mjs     under a minute. To run again when the line, its tiles, the place of the inn or the reach of the view change: moteur/src/scene/blocked.test.ts then fails.
 import { writeFileSync } from 'node:fs';
-import { line } from '../moteur/src/build/cost.fake.ts';
+import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { stretches } from '../moteur/src/scene/room.fake.ts';
 
 const blocked = stretches();

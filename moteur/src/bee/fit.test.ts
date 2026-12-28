@@ -5,7 +5,7 @@ import test from 'node:test';
 import { Box3, DoubleSide, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
 import type { Accessory } from '../../../commun/api.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
-import { DRESSED } from '../build/cost.fake.ts';
+import { DRESSED } from '../build/views.ts';
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
 
 /** The share of an item that may be under her skin, for each anchor: a hat holds her head, a pot only touches her hand. */

@@ -3,11 +3,12 @@ import { PerspectiveCamera } from 'three';
 import type { Grid } from '../../../commun/tile.ts';
 import { tileKey } from '../../../commun/tile.ts';
 import { INN } from '../acts/act.ts';
-import { available, line, tileOf } from '../build/cost.fake.ts';
 import { buildTop } from '../build/index.ts';
+import { openViews } from '../build/views.ts';
 import { ALONG, FARTHEST, RESTING_LOW, follow, origin } from '../camera.ts';
 import { placeAt } from './station.ts';
 
+const { available, line, tileOf } = openViews('lyon-valensole');
 const REACH = 60; // metres that a tile tells about beyond its edges, see build/top.ts
 const tops = new Map<string, Grid | null>();
 const topOf = (key: string): Grid | null => tops.get(key) ?? tops.set(key, available.has(key) ? buildTop(tileOf(key)) : null).get(key)!;

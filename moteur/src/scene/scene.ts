@@ -1,8 +1,7 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  Box3, BufferAttribute, BufferGeometry, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, NeutralToneMapping,
-  PerspectiveCamera, Raycaster, Scene, Sphere, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
+  Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
@@ -13,14 +12,14 @@ import { AXIS, INN, type Staged } from '../acts/act.ts';
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
-import { boxOf, detailOf, meshShown, type BuiltTile, type InstanceData, type MeshData, type Shape } from '../build/index.ts';
+import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
-import { farTile, strideAt } from './far.ts';
+import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createPrecipitation } from './precipitation.ts';
@@ -28,6 +27,7 @@ import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
 import { createTerrace } from './terrace.ts';
+import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel, type Held } from './tunnel.ts';
 
 /**
@@ -79,8 +79,8 @@ export interface GameScene {
   readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
   readonly news: News;
-  /** Tiles still to come. */
-  readonly pending: number;
+  /** Tiles still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
+  readonly pending: number; readonly absent: number; readonly complete: boolean;
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
   dispose(): void;
@@ -113,62 +113,22 @@ function openWorkshop(deliver: (answer: Answer) => void) {
   };
 }
 
-/* ---------- a tile on the graphics card ---------- */
-type Shapes = Record<Shape, [BufferGeometry, BufferGeometry]>;
-type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
-type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, [Planted, Planted]][] };
-
-function raise({ key, level, meshes, instances }: BuiltTile, materials: Materials, shapes: Shapes): Shown {
-  const group = new Group();
-  const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
-    Object.assign(mesh, { matrixAutoUpdate: false, castShadow: casts, receiveShadow: true });
-    group.add(mesh);
-    return mesh;
-  };
-  return {
-    wanted: { key, level }, group,
-    meshes: meshes.map(data => {
-      const geometry = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(data.position, 3))
-        .setAttribute('color', new BufferAttribute(data.color, 4, true));
-      const [x, y, z, r] = data.sphere;
-      if (data.uv) geometry.setAttribute('uv', new BufferAttribute(data.uv, 2));
-      if (data.flow) geometry.setAttribute('flow', new BufferAttribute(data.flow, 4));
-      geometry.boundingSphere = new Sphere(new Vector3(x, y, z), r);
-      return [data, still(new Mesh(geometry, materials[data.layer]), data.layer === 'building')];
-    }),
-    plants: instances.map(data => {
-      const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
-      const pair = shapes[data.shape].map(shape => {
-        const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
-          instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
-        });
-        return still(mesh, !row);
-      });
-      return [data, pair as [Planted, Planted]];
-    }),
-  };
-}
-function free({ group, meshes, plants }: Shown): void {
-  group.removeFromParent();
-  for (const [, mesh] of meshes) mesh.geometry.dispose();
-  for (const [, pair] of plants) { for (const mesh of pair) mesh.dispose(); pair[0].instanceData.dispose(); } // the shapes are shared
-}
+/* ---------- the warm-up ---------- */
 /** One speck of every kind, so that every shader is compiled before the first picture and not when the first river comes. */
 function specks(): BuiltTile {
   const cell = () => ({ x: 0, z: 0, half: 1, top: 0 }),
     position = () => Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0),
-    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1];
+    color = () => new Uint8Array(12).fill(255), sphere = (): MeshData['sphere'] => [0, 0, 0, 1], box = (): MeshData['box'] => [1, 1, 1];
   return {
     key: '', level: 0,
     meshes: [
-      { layer: 'ground', cell: cell(), sphere: sphere(), box: [[0, 0, 0], [0, 0, 0]], from: 0, position: position(), color: color() },
-      { layer: 'sheet', cell: cell(), sphere: sphere(), box: [[0, 0, 0], [0, 0, 0]], from: 0, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'building', cell: cell(), sphere: sphere(), box: [[0, 0, 0], [0, 0, 0]], from: 0, position: position(), color: color(), uv: new Float32Array(6) },
-      { layer: 'water', cell: cell(), sphere: sphere(), box: [[0, 0, 0], [0, 0, 0]], from: 0, position: position(), color: color(), flow: new Float32Array(12) },
+      { layer: 'ground', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color() },
+      { layer: 'sheet', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'building', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), uv: new Float32Array(6) },
+      { layer: 'water', cell: cell(), sphere: sphere(), box: box(), from: 0, until: Infinity, first: 0, count: 3, position: position(), color: color(), flow: new Float32Array(12) },
     ],
-    instances: (['row', 'broadleaf'] as const).map(shape => ({
-      shape, cell: cell(), sphere: sphere(),
+    instances: (['row', 'broadleaf', 'shade'] as const).map(shape => ({
+      shape, cell: cell(), sphere: sphere(), box: box(),
       matrices: Float32Array.of(0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 1),
       data: new Float32Array(4),
     })),
@@ -189,7 +149,7 @@ const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (
 export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
   const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
-  const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
+  const far = farBlocks(await Promise.all(Object.entries(index.far).map(async ([key, version]) => decodeFar(await readData(`lointain/${key}.json`, version))))).map(grids => farBlock(grids, materials.far));
   scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
@@ -197,12 +157,12 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.mesh));
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
-  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), seen = new Matrix4(), inWorld = new Box3(), dressedAt = new Vector3(NaN);
+  const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), projected = new Matrix4(), dressedAt = new Vector3(NaN);
   let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture.
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
@@ -250,9 +210,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     free,
   }), { held } = stream;
 
-  const settle = (group: Group | Mesh, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
+  const settle = (group: Group, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
-  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.mesh, f.x, f.y); };
+  const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
 
   const heightAt = (x: number, y: number) => top?.height(x, y) ?? NaN;
   /** How far the view is under what stands there, and 1 m above it. */
@@ -322,7 +282,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   warm.group.visible = false; // kept: freeing it would free the shaders
   // One speck stays, with nothing to draw: three.js leaves the shadow map alone when nothing in the picture receives shadows, as before the first tile.
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
-  for (const root of [sky.group, bee.group, ...far.map(f => f.mesh)]) watch(root);
+  for (const root of [sky.group, bee.group, ...far.map(f => f.group)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
   const tops = new Map<string, { resolve(top: Grid): void; reject(error: Error): void }>();
   const workshop = openWorkshop(answer => {
@@ -345,24 +305,25 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
-      for (const f of far) f.mesh.visible = outside;
+      for (const f of far) f.group.visible = outside;
       const lean = acting || atInn(moment);
-      heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until she flies
+      heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
       wanted = wantedTiles(middle.x, middle.y, available, lean ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {
         dressedAt.copy(here);
-        for (const f of far) f.dress(strideAt(Math.hypot(Math.max(0, Math.abs(pose.x - f.x - 8000) - 8000), Math.max(0, Math.abs(pose.y - f.y - 8000) - 8000))), held);
+        for (const f of far) f.dress(pose, held);
       }
-      // Frustum culling by box, tighter than that of three.js, which takes the spheres.
-      frustum.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+      frustum.setFromProjectionMatrix(projected.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+      for (const f of far) f.look(frustum);
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
-        for (const [data, mesh] of meshes) mesh.visible = meshShown(data, eye) && (mesh.castShadow || frustum.intersectsBox(boxOf(data, group.position, inWorld))); // what casts a shadow may be behind the view
-        for (const [data, [near, distant]] of plants) { const detail = detailOf(data, eye); near.visible = detail === 0; distant.visible = detail === 1; }
+        const sight = { eye, view: frustum, shadows: sky.shadows, dx: group.position.x, dz: group.position.z };
+        for (const [data, mesh] of meshes) { const look = meshLook(data, sight); show(mesh, look); mesh.geometry.setDrawRange(look.first, look.count); }
+        for (const [data, all] of plants) plantLook(data, sight).forEach((look, i) => show(all[i], look));
       }
       const placed = performance.now();
       draw(began);
@@ -371,12 +332,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     touch(x, y) {
       if (!outside) return false;
       ray.setFromCamera(finger.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), camera);
-      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, pair]) => (data.shape === 'row' ? [] : pair.filter(mesh => mesh.visible)))),
+      const trees = [...held.values()].flatMap(({ plants }) => plants.flatMap(([data, all]) => (data.shape === 'row' ? [] : all.filter(mesh => mesh.visible && mesh.layers.isEnabled(0))))),
         hit = ray.intersectObjects<Planted>(trees, false)[0];
       if (!hit) return false;
-      const { instanceData } = hit.object; // shared by both levels of detail
-      instanceData.setZ(hit.instanceId!, U.clock.value);
-      instanceData.needsUpdate = true;
+      shake(hit.object, hit.instanceId!, U.clock.value);
       return true;
     },
     turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? RESTING_LOW : undefined); },
@@ -395,12 +354,14 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     },
     get news() { return news; },
     get pending() { return wanted.length ? stream.pending : available.size; },
+    get absent() { return stream.absent; },
+    get complete() { return stream.complete; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
       free(warm); disposeItem(swatch);
-      for (const f of far) f.mesh.geometry.dispose();
+      for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
       sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); find.dispose();

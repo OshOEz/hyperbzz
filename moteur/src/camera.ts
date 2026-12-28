@@ -22,8 +22,8 @@ export function rebase(x: number, y: number): boolean {
 const BACK = 5.2; // metres
 /**
  * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen; on the lowest ones she
- * does from the usual place already. Farthest: the line passes
- * 5.5 m over all that lies within 10 m of it, so at 9 m the view of her flight is still clear; for that of her rest see `RESTING_LOW`. The budget of the pictures is exceeded in some towns from 5.2 m already, and by 1 % more at worst from there (outils/budget-tour.mjs).
+ * does from the usual place already. Farthest: the line passes 5.5 m over all that lies within 10 m of it, so at 9 m the view of her flight is still clear; for that of her rest see `RESTING_LOW`.
+ * The budget of the pictures is counted from both ends, every 20 m and every 10 degrees: outils/budget.mjs, outils/budget-tour.mjs.
  */
 const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
 export const FARTHEST = 9;

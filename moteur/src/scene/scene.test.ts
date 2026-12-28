@@ -3,12 +3,12 @@ import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
 import { Box3, Frustum, Matrix4, SkinnedMesh, Sprite, Vector3, type BufferAttribute, type Camera, type InstancedMesh, type Mesh, type Object3D, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import index from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
 import { AXIS, INN, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
 import { JOIN, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { BUDGET } from '../budget.ts';
-import { available } from '../build/cost.fake.ts';
 import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
@@ -230,13 +230,13 @@ test('an act and the rest that follows hold one whole tile, and the ones right u
   published = true; t.after(() => { published = false; });
   const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
   t.after(() => other.dispose());
-  for (const [s, limits, name] of [[281_000, leanLimits(false, true), 'Passe-du-Dard'], [224_000, leanLimits(true, true), 'Pollen-les-Melons'], [242_000, leanLimits(true, true), 'Rive-Bourdonnante'], [281_000, leanLimits(true, true), null]] as const) { // the last one, an inn of fortune
+  for (const [s, limits, name] of [[281_000, leanLimits(false, true), 'Passe-du-Dard'], [94_000, leanLimits(true, true), 'Pollen-les-Melons'], [242_000, leanLimits(false, true), 'Rive-Bourdonnante'], [281_000, leanLimits(true, true), null]] as const) { // km 94: the heaviest place of the line, where no village is; the last one, an inn of fortune
     const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, AXIS);
     const picture = (staged?: Moment['staged'], rest: Moment['rest'] = staged && 'coffee') => { other.show({ s, t: T, weather: CALM, rest, station: { s, name }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
     const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); picture(staged); return [...held].sort(); };
     const all = await settle(); assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
     picture(act); if (name !== 'Rive-Bourdonnante') assert.ok(other.pending > 0, 'the act has to wait for it'); // there, all it needs is on show already
-    const wants = wantedTiles(x, y, available, limits).map(({ key, level }) => [key, level]).sort();
+    const wants = wantedTiles(x, y, new Set(Object.keys(index.tiles)), limits).map(({ key, level }) => [key, level]).sort();
     assert.deepEqual(await settle(act), wants); picture(act); assert.deepEqual([...held].sort(), wants); // lighter now, and nothing comes back
     picture(undefined, 'coffee'); assert.equal(other.pending, 0); assert.deepEqual([...held].sort(), wants); // she sits, and nothing changes
     assert.deepEqual(await settle(), all);
@@ -279,6 +279,17 @@ test('Texture draws the same meshes as Poly, triangle for triangle, with no more
     return { triangles, materials: materials.size, meshes: meshes.sort() };
   };
   const poly = await look(false);
-  assert.ok(poly.triangles > 300_000 && poly.meshes.length > 100, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
+  assert.ok(poly.triangles > 200_000 && poly.meshes.length > 40, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
   assert.deepEqual(await look(true), poly);
+});
+test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {
+  published = true; t.after(() => { published = false; });
+  const pictures: Set<string>[] = [], casting = (root: Object3D) => { const found = new Set<string>(); root.traverseVisible(object => { const { material, castShadow } = object as InstancedMesh; if (material && castShadow) found.add([material].flat()[0].uuid); }); return found; };
+  const other = await (await import('./scene.ts')).createScene({ ...renderer, render(root: Object3D) { pictures.push(casting(root)); drawn = root as Scene; } } as unknown as WebGPURenderer, line, false, SIGNS), moment = { s: 185_300, t: T, weather: CALM };
+  const [warm] = pictures;
+  for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
+  const cold = [...casting(drawn)].filter(material => !warm.has(material));
+  other.dispose();
+  assert.ok(warm.size > 2);
+  assert.deepEqual(cold, []);
 });

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Line } from '../../commun/line.ts';
-import { Arrivals, FrameTimes, LongFrames, stretchAt } from './bench.ts';
-import type { News } from './scene/scene.ts';
+import fr from '../../traductions/fr.json' with { type: 'json' };
+import { Arrivals, FrameTimes, LongFrames, createBench, stretchAt } from './bench.ts';
+import type { GameScene, News } from './scene/scene.ts';
+import { fakePage } from './ui/dom.fake.ts';
 
 test('median, 95th percentile, longest and slow frames of a flight', () => {
   const times = new FrameTimes();
@@ -19,11 +21,11 @@ test('the share of a flight during which tiles were missing is a share of its ti
 });
 test('each opening of the engine says how long the tiles took to be all there, without the time asleep', () => {
   const arrivals = new Arrivals();
-  arrivals.drawn(500, false); // not opened: nothing to say
+  arrivals.drawn(500, true); // not opened: nothing to say
   arrivals.opened(1000);
-  arrivals.drawn(2000, true); arrivals.slept(60_000); arrivals.drawn(81_000, false); arrivals.drawn(82_000, false);
-  arrivals.slept(60_000); arrivals.drawn(200_000, true); arrivals.drawn(201_000, false); // a tile that comes in flight is not an opening
-  arrivals.opened(300_000); arrivals.opened(400_000); arrivals.drawn(418_500, false); // lost again before they came
+  arrivals.drawn(2000, false); arrivals.slept(60_000); arrivals.drawn(81_000, true); arrivals.drawn(82_000, true);
+  arrivals.slept(60_000); arrivals.drawn(200_000, false); arrivals.drawn(201_000, true); // a tile that comes in flight is not an opening
+  arrivals.opened(300_000); arrivals.opened(400_000); arrivals.drawn(418_500, true); // lost again before they came
   assert.deepEqual(arrivals.seconds, [20, 18.5]);
 });
 
@@ -68,4 +70,43 @@ test('the measure flies the last six kilometres, or six from the kilometre asked
   assert.deepEqual(at('315'), [315_000, 2805]);
   for (const beyond of ['400', 'Infinity']) assert.deepEqual(at(beyond), [316_804.8, 1000]);
   for (const wrong of ['-3', 'Lyon', '']) assert.deepEqual(at(wrong), [0, 6000]);
+});
+
+/** The measurement page without a browser, and a scene that says what is on show. A picture every two seconds: the table is written at each one. */
+function fakeBench(t: test.TestContext) {
+  const { page } = fakePage(), heard: (() => void)[] = [], scene = { onMainThread: false, news: nothing, pending: 0, absent: 0, complete: true };
+  let clock = 1000;
+  t.mock.method(performance, 'now', () => clock); t.mock.method(Date, 'now', () => clock);
+  Object.assign(page, { documentElement: { lang: 'fr' }, addEventListener: (type: string, listener: () => void) => { if (type === 'visibilitychange') heard.push(listener); } });
+  Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 });
+  const bench = createBench(fr, { length: 317_804.8 } as Line, 0, null);
+  return {
+    bench,
+    picture(news: Partial<typeof scene> = {}) {
+      Object.assign(scene, news); clock += 2000;
+      bench.next(2); bench.drawn!(scene as unknown as GameScene, 2, { triangles: 1, drawCalls: 1 });
+    },
+    sleep(ms: number) { for (const hidden of [true, false]) { page.hidden = hidden; for (const listener of heard) listener(); clock += hidden ? ms : 0; } },
+    says: () => page.body.textContent,
+    share: () => page.body.all('tr').map(row => row.textContent).find(text => text.startsWith(fr['bench.missing']))!.slice(fr['bench.missing'].length),
+  };
+}
+test('the page counts the time with tiles absent, not that with a tile about to change level', t => {
+  const { bench, picture, share } = fakeBench(t);
+  bench.engine!('webgl2');
+  picture(); picture(); // the first one settles, and is not counted
+  for (let i = 0; i < 3; i++) picture({ pending: 1, complete: false });
+  assert.match(share(), /^0,0.%/);
+  picture({ pending: 1, absent: 1 });
+  assert.match(share(), /^20,0.%/);
+});
+test('the page says after how long everything was there, without the time asleep, and never for a scenery with a tile given up', t => {
+  const { bench, picture, sleep, says } = fakeBench(t);
+  bench.engine!('webgl2');
+  picture({ pending: 1, absent: 1, complete: false });
+  sleep(60_000);
+  picture({ pending: 0 }); // given up
+  assert.doesNotMatch(says(), /Décor complet/);
+  picture({ absent: 0, complete: true });
+  assert.match(says(), /Décor complet après : 6,0 s/);
 });
