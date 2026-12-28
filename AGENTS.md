@@ -1,3 +1,7 @@
+> **Sur la branche `reprise-carto`, tu es le chef de la cartographie. Lis `docs/carto/CHEF.md` et commence sans attendre de consigne.**
+> Seule exception : si un autre agent t'a lancé avec une tâche (traceur, relecteur), fais cette tâche, pas celle du chef.
+> Cet encadré ne doit jamais entrer dans `dev` : `reprise-carto` ne se fusionne nulle part.
+
 # Hyperbzz — consignes pour les agents
 
 Hyperbzz est un jeu web contemplatif et open source : une abeille 3D traverse la France par
