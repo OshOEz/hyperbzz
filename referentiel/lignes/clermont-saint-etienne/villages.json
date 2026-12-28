@@ -1,0 +1,11 @@
+[
+  { "id": "clermont", "s": 0, "name": "Cratère-au-Miel", "place": "Clermont-Ferrand", "kind": "canopy" },
+  { "id": "martres-de-veyre", "s": 24620, "name": "Source-aux-Butineuses", "place": "Les Martres-de-Veyre", "kind": "stilts" },
+  { "id": "mauzun", "s": 48120, "name": "Donjon-de-Propolis", "place": "Mauzun", "kind": "ledge" },
+  { "id": "olliergues", "s": 72920, "name": "Dore-en-Miel", "place": "Olliergues", "kind": "canopy" },
+  { "id": "pierre-sur-haute", "s": 93260, "name": "Chaume-aux-Pollens", "place": "Job", "kind": "clearing" },
+  { "id": "essertines", "s": 111560, "name": "Balcon-aux-Alvéoles", "place": "Essertines-en-Châtelneuf", "kind": "air" },
+  { "id": "saint-romain-le-puy", "s": 128660, "name": "Pic-du-Dard", "place": "Saint-Romain-le-Puy", "kind": "roofs" },
+  { "id": "grangent", "s": 148800, "name": "Barrage-de-Cire", "place": "Chambles", "kind": "barge" },
+  { "id": "saint-etienne", "s": 165413.1, "name": "Puits-de-Propolis", "place": "Saint-Étienne", "end": true }
+]
