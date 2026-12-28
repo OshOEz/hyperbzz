@@ -1,5 +1,5 @@
 // Draws the icon of the game, « Sa tête », into moteur/public/: `node outils/icone.mjs`. Provisional: OshOEz wants another one later.
-// favicon.svg is the whole drawing. The two PNG are the drawing redone for 16 px. The iPhone one is opaque and square: iOS rounds it.
+// favicon.svg and the PNG of 32 px are the whole drawing, the PNG of 16 px the one redone for that size. The iPhone one is opaque and square: iOS rounds it.
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,10 +16,12 @@ const head = `<path d="M24 16Q23 10 18 7M40 16Q41 10 46 7" fill="none" stroke="$
 const small = `<rect width="16" height="16" rx="3.5" fill="${LAVENDER}"/><path fill="${INK}" d="M4 3H5V4H11V3H12V4L14 6L15 8V12L12 15H4L1 12V8L2 6L4 4Z"/><path fill="${HONEY}" d="M3 1H5V3H3ZM11 1H13V3H11ZM4 5H7L8 6L9 5H12L14 8V12L12 14H4L2 12V8Z"/><path fill="${INK}" d="M4 7H6V11H4ZM10 7H12V11H10Z"/><path fill="#fff" d="M5 7H6V8H5ZM11 7H12V8H11Z"/>`;
 const svg = (box, inner, size = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box} ${box}"${size && ` width="${size}" height="${size}"`}>${inner}</svg>`;
 
-writeFileSync(new URL('favicon.svg', OUT), `${svg(64, `<rect width="64" height="64" rx="14" fill="${LAVENDER}"/><g transform="translate(3.2 4.4) scale(.9)">${head}</g>`)}\n`);
+const whole = `<rect width="64" height="64" rx="14" fill="${LAVENDER}"/><g transform="translate(3.2 4.4) scale(.9)">${head}</g>`;
+
+writeFileSync(new URL('favicon.svg', OUT), `${svg(64, whole)}\n`);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 for (const [name, size, box, inner] of [
-  ['favicon-16.png', 16, 16, small], ['favicon-32.png', 32, 16, small],
+  ['favicon-16.png', 16, 16, small], ['favicon-32.png', 32, 64, whole],
   ['apple-touch-icon.png', 180, 180, `<rect width="180" height="180" fill="${LAVENDER}"/><g transform="translate(22.8 25) scale(2.1)">${head}</g>`],
 ]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
