@@ -15,11 +15,13 @@ import { placeAt } from './station.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez' };
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {
     self: globalThis, innerWidth: 390, innerHeight: 844, matchMedia: () => ({ matches: true }),
-    document: { baseURI: new URL('../../public/', import.meta.url).href, createElementNS: () => ({ ...image }) },
+    document: { baseURI: new URL('../../public/', import.meta.url).href, createElementNS: () => ({ ...image }), fonts: { load: async () => [] },
+      createElement: () => ({ getContext: () => new Proxy({ measureText: () => ({ width: 1 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) }) }) },
     fetch: async (asked: string | Request) => {
       const url = typeof asked === 'string' ? asked : asked.url;
       if (published && url.includes('/referentiel/')) {
@@ -31,7 +33,7 @@ before(async () => {
     ProgressEvent: class extends Event {},
   });
   renderer = { shadowMap: {}, compileAsync: async () => {}, render(root: Object3D, camera: Camera) { drawn = root as Scene; view = camera; } } as unknown as WebGPURenderer;
-  scene = await (await import('./scene.ts')).createScene(renderer, line);
+  scene = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
 });
 after(() => scene.dispose());
 
@@ -83,7 +85,7 @@ test('while she waits on the terrace no zoom takes the view through its wall', t
 });
 test('nor does it for who takes the motion: the view stops there at once, and she never sits down in front of a nearer one', async t => {
   const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
-  const lively = await (await import('./scene.ts')).createScene(renderer, line).finally(() => Object.assign(globalThis, { matchMedia }));
+  const lively = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS).finally(() => Object.assign(globalThis, { matchMedia }));
   t.after(() => lively.dispose());
   const show = (rest?: 'coffee') => { lively.show({ s: S, t: T, weather: CALM, rest }, 'vision', 1 / 60); return away(rest && placeAt(line, S, INN)); };
   show('coffee'); lively.zoom(0.1);
@@ -100,7 +102,7 @@ test('the free flight has the zoom and not the turn, and both its ways in and ou
 });
 
 /** What the scene holds, in the order it was given. */
-const things = () => { const [, , bee, tube, inn, , , ...rest] = drawn.children; return { bee, tube, inn, rest }; };
+const things = () => { const [, , bee, tube, inn, , , station, ...rest] = drawn.children; return { bee, tube, inn, station, rest }; };
 const stands = ({ position }: Object3D, { x, y, z }: Pose) => [position.x - (x - origin.x), position.y - z, position.z - (origin.y - y)].forEach(gap => near(gap, 0));
 test('she rests outside the tube, seen from the same place, and flies on the line', () => {
   show({ rest: 'coffee' }); stands(things().bee, placeAt(line, S, INN)); stands(things().inn, placeAt(line, S, INN)); near(away(placeAt(line, S, INN)), 5.2);
@@ -109,7 +111,7 @@ test('she rests outside the tube, seen from the same place, and flies on the lin
 });
 test('at rest the card shows the landscape through the tube; in flight it shows the tube alone', async t => {
   published = true; t.after(() => { published = false; });
-  const other = await (await import('./scene.ts')).createScene(renderer, line), moment = { s: line.length - 1100, t: T, weather: CALM };
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS), moment = { s: line.length - 1100, t: T, weather: CALM };
   t.after(() => other.dispose());
   for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
   const seen = (rest: 'sleep' | undefined, view: 'tunnel' | 'vision') => { other.show({ ...moment, rest }, view, 0); const { tube, rest: land } = things(); return [tube.visible, land.filter(o => o.visible).length > 5]; }; // tiles and relief
@@ -152,13 +154,22 @@ test('the tube stays on the ground until it takes her, then goes with her', () =
   const staged = stagedAt(JOIN.quick, 60), taken = (ahead: number) => { show({ station: STATION, speed: 25, staged: { ...staged, place: [0, 0, ahead] } }, 0.02, 'tunnel'); return things().tube; };
   stands(taken(0), placeAt(line, S, AXIS)); stands(taken(12), placeAt(line, S, [0, 0, 12]));
 });
+test('the station is there at rest and in an act, hidden in the closed tube, and gone in the free flight', () => {
+  const seen = () => things().station.visible;
+  show({ rest: 'coffee' }); assert.equal(seen(), true);
+  show({ s: S + 20 }, 0.02); assert.equal(seen(), true); // behind her
+  show({ s: S + 20 }, 0.02, 'tunnel'); assert.equal(seen(), false);
+  show({ rest: 'sleep' }, 0, 'tunnel'); assert.equal(seen(), true); // the landscape shows through the tube
+  play(EXIT.long, 4.8); assert.equal(seen(), true);
+  scene.show({ t: T, weather: CALM, pose: poseAt(line, line.length), hovers: false }, 'vision', 0); assert.equal(seen(), false);
+});
 
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
   /** All that the picture and its shadow map may draw, over the lavender of the plateau and with its real tiles. */
   const look = async (textured: boolean) => {
-    const other = await createScene(renderer, line, textured), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {

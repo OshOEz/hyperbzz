@@ -25,7 +25,7 @@ import { U, aerialPerspective, createMaterials, setAir, type Materials } from '.
 import { createPrecipitation } from './precipitation.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
-import { BEFORE, placeAt, type Halt } from './station.ts';
+import { BEFORE, createStation, placeAt, type Halt, type Signs } from './station.ts';
 import { createTerrace } from './terrace.ts';
 import { createTunnel } from './tunnel.ts';
 
@@ -184,18 +184,19 @@ const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no 
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
-/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. */
-export async function createScene(renderer: WebGPURenderer, line: Line, textured = false): Promise<GameScene> {
+/** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. */
+export async function createScene(renderer: WebGPURenderer, line: Line, textured: boolean, signs: Signs): Promise<GameScene> {
   const [index, bee] = await Promise.all([readData<TileIndex>(`lignes/${line.id}/carreaux.json`), loadBee(root => compile(root))]);
   const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
   const far = await Promise.all(Object.entries(index.far).map(async ([key, version]) => farTile(decodeFar(await readData(`lointain/${key}.json`, version)), materials.far)));
   scene.fogNode = aerialPerspective(textured);
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
+  const station = createStation(signs); // the same
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, ...far.map(f => f.mesh));
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.mesh));
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -285,6 +286,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long });
     terrace.show(standing && placeAt(line, standing.s, INN), rest === 'coffee' && !acts);
+    station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(true); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
@@ -310,7 +312,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   // nobody sees compiles them.
   const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
   warm.group.add(swatch);
-  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee' }, 0);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee' }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -394,7 +396,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       for (const f of far) f.mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); find.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); find.dispose();
     },
   };
 }

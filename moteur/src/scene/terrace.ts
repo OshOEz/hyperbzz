@@ -10,9 +10,11 @@ import { mulberry32 } from '../build/ground.ts';
 import { origin, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 
-type Box = [x: number, y: number, z: number, width: number, height: number, depth: number, colour: string, tilt?: number];
+/** A plank: its middle and its size in metres, and how far it turns around z, in radians. */
+export type Box = [x: number, y: number, z: number, width: number, height: number, depth: number, colour: string, tilt?: number];
 const FLOOR = -1.25, SEAT = -0.78; // metres from her place: what she sits on is where her poses put the ground
-const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236', WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
+export const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236';
+const WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
 const LEFT = -1.95, RIGHT = 1.65, AHEAD = -3.3, BACK = 1.5; // the edges of the floor
 const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
 
@@ -40,6 +42,15 @@ function* boards(): Generator<Box> {
   yield [TABLE.x, (FLOOR + TABLE.y) / 2 - 0.03, TABLE.z, 0.09, TABLE.y - FLOOR - 0.05, 0.09, DARK];
 }
 
+const at = new Matrix4(), turn = new Quaternion(), upright = new Vector3(0, 0, 1);
+export const setBox = (boxes: InstancedMesh, i: number, [x, y, z, w, h, d, , tilt = 0]: Box): void => { boxes.setMatrixAt(i, at.compose(new Vector3(x, y, z), turn.setFromAxisAngle(upright, tilt), new Vector3(w, h, d))); };
+/** Planks in one draw call, each with its own colour. */
+export function joinery(list: Box[], wood: MeshLambertNodeMaterial): InstancedMesh {
+  const boxes = new InstancedMesh(new BoxGeometry(1, 1, 1), wood, list.length);
+  list.forEach((box, i) => { setBox(boxes, i, box); boxes.setColorAt(i, new Color(box[6])); });
+  return boxes;
+}
+
 /** A full cup with its handle. Its bottom is at the origin. */
 function cupShape(): BufferGeometry {
   const paint = (geometry: BufferGeometry, colour: string) => {
@@ -54,11 +65,7 @@ const WISPS = 14; // of steam
 /** `calm`: the player asked for less motion, so the steam does not drift. */
 export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), china = new MeshLambertNodeMaterial({ flatShading: true, vertexColors: true, side: DoubleSide });
-  const list = [...boards()], boxes = new InstancedMesh(new BoxGeometry(1, 1, 1), wood, list.length), at = new Matrix4(), turn = new Quaternion(), upright = new Vector3(0, 0, 1);
-  list.forEach(([x, y, z, w, h, d, colour, tilt = 0], i) => {
-    boxes.setMatrixAt(i, at.compose(new Vector3(x, y, z), turn.setFromAxisAngle(upright, tilt), new Vector3(w, h, d)));
-    boxes.setColorAt(i, new Color(colour));
-  });
+  const boxes = joinery([...boards()], wood);
 
   // The panes: the sky by day, a lamp behind them at night.
   const pane = new MeshBasicNodeMaterial();

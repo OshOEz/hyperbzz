@@ -452,6 +452,8 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 |---|---|
 | Keyframe interpolation (ease-in, ease-out, ease-in-out) | La sortie du tube et le retour : un tableau de repères dit où elle est, son cap, sa pose et le cadrage ; tout glisse de l'un à l'autre |
 | Orbit camera à cibles successives | Pendant un acte, chaque repère donne l'angle et la distance de la vue autour d'elle ; la vue garde le cap de la ligne quand elle se tourne |
+| GPU instancing à couleur par exemplaire | Le quai, les poteaux, le paillasson, l'horloge et ses aiguilles : des boîtes aux bois de l'auberge, un seul appel de dessin |
+| Canvas texture en texture atlas | L'enseigne et le cadran : écrits une fois avec les lettres du jeu dans une seule image de 512 × 384, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
 
