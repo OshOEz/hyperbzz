@@ -13,9 +13,9 @@ export const request: Ask = async (method, path, body) => {
   return { status: response.status, body: response.status === 204 ? null : await response.json() }; // a page in place of JSON: there is no server behind it
 };
 
-/** Milliseconds until the state is worth reading again: a minute, or less when she lands or the sun rises or sets before. */
-export function nextRead({ now, pace, flight: { phase }, forecast, sunrise, sunset }: State): number {
-  const turns = phase === 'flying' ? [forecast.landsAt] : phase === 'resting' ? [sunrise, sunset] : [];
+/** Milliseconds until the state is worth reading again: a minute, or less when she lands or the sun rises before. */
+export function nextRead({ now, pace, flight: { phase }, forecast, sunrise }: State): number {
+  const turns = phase === 'flying' ? [forecast.landsAt] : phase === 'resting' ? [sunrise] : [];
   return Math.max(SOON, Math.min(MINUTE, ...turns.filter(t => t > now).map(t => t - now + 1)) / pace);
 }
 

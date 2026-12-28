@@ -35,9 +35,9 @@ test('one read at a time, then one every minute, dated by the clock of the phone
   await tick(MINUTE - 1); assert.equal(asked.length, 1);
   await tick(1); assert.equal(asked.length, 2);
 });
-test('the next read comes with the sunset, the landing or the sunrise, and sooner when the server runs faster', () => {
+test('the next read comes with the landing or the sunrise, and sooner when the server runs faster', () => {
   assert.equal(nextRead(resting), MINUTE);
-  assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), 10_001);
+  assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), MINUTE); // nothing changes for her when the sun sets
   assert.equal(nextRead({ ...resting, now: resting.sunrise - 10_000 }), 10_001);
   assert.equal(nextRead({ ...flying, now: flying.forecast.landsAt - 30_000 }), 30_001);
   assert.equal(nextRead({ ...flying, pace: 10 }), MINUTE / 10);
