@@ -144,3 +144,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 00:33 — clermont-saint-etienne : relue de nouveau, approuvée ; huit villages, deux communes corrigées. PR vers `dev`, puis production. Rapport, villages et relecture de rouen-paris commencés.
 - 2026-12-29 00:39 — carcassonne-narbonne en ligne (PR #75, production #76). Douze routes en ligne.
 - 2026-12-29 00:41 — limoges-clermont fabriquée (218,3 km). limoges-clermont : 1 toits traversés, 17 m ; 1 resteraient avec un faîte à 5 m.
+- 2026-12-29 00:42 — limoges-clermont fabriquée (218,3 km), puis écartée de 38 m d'un toit au km 217,34 et relancée.
