@@ -86,3 +86,66 @@ mêmes, et le même poids (19,9 Mo, 0,24 Mo par km).
 - Les voisines `toulouse-carcassonne` et `narbonne-montpellier` ne sont pas dans `dev` : les écarts aux nœuds sont à remesurer si elles changent.
 
 **Approuvée.**
+
+## Relecture des gares
+
+Cinq villages et l'arrivée, relus le 2026-12-29 au commit `862311a5` : `villages.json`, `sites.json`, la partie « Les villages d'abeilles » de la feuille de route et le rapport. Le reste de la route
+n'a pas été relu. Les communes, les noms, les sortes et la répartition sont bons ; il manque une partie au rapport, et la gare de Fontfroide est à revoir.
+
+### Critique
+
+Aucun.
+
+### Important
+
+1. **Le rapport ne dit pas un mot des villages.** Le cahier (§ 7.6) y demande leur nombre, la répartition, ce qui n'a pas tenu, la ligne pour `SOURCES.md` (« villages inventés pour Hyperbzz ; places calculées
+   depuis les carreaux par `outils/villages.mjs` ») et le résultat du contrôle. Y ajouter aussi que le premier village de `narbonne-montpellier` ne doit pas être accroché à une pente (`ledge`), puisque celui de
+   Fontfroide l'est ; `perpignan-narbonne` y interdit déjà `barge`.
+2. **Fontfroide, km 66,58 : des planchers sont dans les arbres, et la raison donnée pour la place de la gare est fausse.**
+   - La place de la ruche est couverte à 40 % par une couronne dont la cime est 6,8 m plus haut qu'elle ; la maison 5 à 19 % (3,9 m plus haut), la maison 3 à 4 % (8,1 m). La sorte `ledge` ne regarde pas les arbres : le
+     contrôle ne dit rien, et personne ne l'a signalé.
+   - La feuille de route écarte le km 66,68 parce qu'« un arbre bouche une partie de la vue au repos ». C'est vrai aussi au km 66,58 : `turn` y vaut −180° à 30°, contre −170° à 50° au km 66,68. La
+     vraie raison est ailleurs : au km 66,68, quatre maisons et l'auberge sont dans les arbres, l'auberge à 44 %.
+   - **À 66520, aucun plancher n'est dans un arbre.** `ledge` y tient, avec sept maisons, et tous les contrôles du lieu passent (virage 0,1°, zone 1 479 m). La vue s'y tourne de −50° à 180°. Les écarts deviennent
+     15,44 et 15,35 km, et l'abbaye est 60 m plus loin. Déplacer la gare, relancer l'outil, regarder la vue et récrire la phrase ; sinon, dire les arbres dans le rapport. À faire avant la production : ensuite, une
+     gare ne bouge plus.
+
+### Mineur
+
+1. **Carcassonne : la maison 7 est seule sur l'autre rive de l'Aude**, perchée sur un arbre, 5 m plus haut que les autres. La sorte le permet. La feuille de route dit « la rive » : écrire « les deux rives ».
+2. **Deux noms voisins se ressemblent** : Méandre-des-Essaims est le dernier village de `toulouse-carcassonne`, Défilé-des-Essaims le deuxième d'ici ; seul Carcassonne les sépare. C'est permis.
+3. **La colonne « Autres sortes possibles »** ne cite l'air qu'à Monze. L'outil le permet aux cinq gares : le dire une fois pour toutes, ou l'ôter de Monze.
+
+### Ce qui a été vérifié
+
+| Point | Résultat |
+|---|---|
+| `--controle` | Vert : « 5 villages, every check holds », code 0, sans aucune note |
+| `check.mjs` | Relancé : vert, 6 185 fichiers |
+| Les communes | Demandées au point de la ligne le plus proche de chaque gare, à 20 m au plus : Carcassonne, Monze, Lagrasse, Ferrals-les-Corbières et Narbonne, à Fontfroide comme à l'arrivée. Toutes justes |
+| Les lieux cités | Relus dans la BD TOPO : le pont Vieux (17 m du km 0), Notre-Dame du Carla (239 m du km 35,6), le pont du Diable (km 34,3), l'abbaye de Fontfroide (72 m du km 66,8). Noms et kilomètres sont justes |
+| Le défilé de Monze | Vrai : au km 18,5, le fond est à 112 m, entre 249 m et 178 m à 300 m de part et d'autre. Le village est après, là où le fond s'élargit |
+| Les écarts entre gares | 20,4 ; 15,22 ; 15,46 ; 15,5 ; 15,29 km : tous entre 15 et 25 |
+| Les noms | Uniques parmi tous les `villages.json` des autres routes. Carcassonne et Narbonne ont le nom fixé pour leur nœud. Le moteur de lieux de l'IGN n'en connaît aucun, une recherche sur le web non plus pour les quatre inventés ici. Ni personne, ni marque connue |
+| Ce qu'ils racontent | Les créneaux de la Cité, le défilé de l'Alaric, le pont du Diable, l'Orbieu, la « source froide » de Fontfroide, la Robine : de vrais traits |
+| Les sortes | Celles que propose `--options`, toutes différentes. `toulouse-carcassonne` finit par `ledge`, on repart ici par `canopy` : pas de suite. `narbonne-montpellier` n'a pas encore de villages |
+| La fourchette | En bas 2, entre deux 2, en l'air 1, cinq sortes : dans la règle de quatre à sept villages. Aucune phrase « Écart … : » n'est due, et le tableau met l'obtenu en face de la règle |
+
+Les cinq vues `--image`, écrites de nouveau et regardées une à une ; ce que couvrent les planchers a aussi été mesuré dans les carreaux :
+
+| Village | Ce qu'on voit |
+|---|---|
+| Créneaux-de-Propolis | Tout est posé 0,3 m au-dessus des cimes, comme la sorte le veut. L'auberge déborde un peu sur l'eau, 12 m plus bas, la maison 5 sur une rue, 7,8 m plus bas |
+| Défilé-des-Essaims | Tout est sur un sol nu, ni bois, ni toit, ni eau |
+| Dard-du-Diable | L'auberge et trois maisons, à 23,5 m du sol au moins et 15 m au-dessus des cimes |
+| Alvéoles-d’Orbieu | Tout est sur l'Orbieu, 2,2 m au-dessus : c'est voulu pour des pilotis. Aucun arbre dessous. La maison 7 est sous le tube, 30 m plus bas |
+| Source-au-Nectar | Dans la pente, à côté de la route, jamais dessus. Deux maisons et la ruche sont en partie dans les arbres (important 2) |
+
+### Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu : ni les planchers, ni la vue au repos, ni ce qu'on y voit de la Cité ou de l'abbaye.
+- La vue `--image` du km 66,52 n'a pas été écrite : seuls les nombres y ont été calculés.
+- Le sens de « Fontfroide » a été jugé de mémoire. Aucun registre de marques n'a été consulté.
+- L'unicité des noms et la suite des sortes valent pour les routes qui ont leurs villages aujourd'hui.
+
+**À corriger.**
