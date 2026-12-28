@@ -72,7 +72,7 @@ const tree = (shape: Stand['shape'], x = 500): Stand => ({ shape, x, z: -500, he
 /** The mean colour of a crown at the instant set by `on`: as a tree, near and less near, then as the facets that stand for it beyond 250 m. */
 function crowns(stand: Stand): number[][] {
   const [{ shape, data }] = treeInstances(flat, [stand], () => 0.5), sheet = new Sheet('ground', 1000), mean = (list: number[][]) => [0, 1, 2].map(k => list.reduce((sum, c) => sum + c[k], 0) / list.length);
-  canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand], sheet);
+  canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand], sheet, false);
   const leaves = (color: ArrayLike<number>) => facets(color).filter(([r, g, b]) => g > r && g > b); // the bark is brown
   return [
     ...treeShapes()[shape as Stand['shape']].map(near => mean(leaves(near.getAttribute('color').array).map(color => colourAt(materials.tree, { color, instanceData: [...data], normal: [1, 0, 0] })))),

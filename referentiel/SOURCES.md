@@ -28,6 +28,24 @@ surface vue par les photos aériennes de la BD ORTHO, moins le sol du RGE ALTI a
 - Il est moins fin que le LiDAR HD : sur cinq carreaux qui ont les deux, la hauteur médiane des bois diffère de 0 à 2 m. Il peut se
   tromper sur l'eau, les vignes et les labours.
 
+## `reseau.json` et `france.json`
+
+`reseau.json` est la **seule source** de l'avancement du réseau de France : les villes, les routes numérotées, leurs tronçons, et l'état
+de chaque tronçon. Il se corrige à la main, dans la PR qui fait avancer un tronçon : `todo` (à faire), `traced` (tracé), `built`
+(fabriqué), `reviewed` (relu), `online` (en ligne).
+
+- **Routes** : numéros, noms, villes et kilomètres repris le 2026-12-27 de la page « Réseau des abeilles », dessinée pour Hyperbzz. Le
+  script qui l'écrivait, `geo.py`, n'est pas dans le dépôt et n'a pas été retrouvé. L'état y était porté par route ; il l'est ici par
+  tronçon.
+- **Kilomètres** : mesurés pour Lyon – Valensole, Chartres – Paris et Paris – Sens. Ailleurs, une estimation : la distance droite plus
+  5 %, l'écart mesuré sur Lyon – Valensole. À remplacer quand la ligne est tracée.
+- **Chemin** : une ligne droite d'une ville à la suivante, pas la vraie ligne, qui est dans `lignes/`.
+- **Villes** : chefs-lieux d'ADMIN EXPRESS COG, édition 2026, longitude et latitude au millième de degré.
+
+`france.json` est le contour de la métropole, en anneaux fermés de longitudes et de latitudes : les régions d'ADMIN EXPRESS COG CARTO PE,
+édition 2026, téléchargées le 2026-12-27 et réunies, tracé simplifié à 1,5 km, îles de moins de 60 km² écartées (choix de l'agent). Un
+port peut donc tomber juste à côté du trait.
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.

@@ -41,11 +41,18 @@ test('a picture after a stop or a sleep prepares few shadows', () => {
   assert.deepEqual([castersAt(187, 20_000), castersAt(500, 20_000)], [64, 64]); // the second picture after a sleep
   assert.equal(castersAt(180, 187), 90); // two stops in a row look like a slow machine
 });
-test('a machine slow at every picture gets its tiles in two of them; long and short intervals in turn wait for eleven at most', () => {
-  /** Pictures that the heaviest tile of the line, 374 casters, waits for. The intervals come round again and again. */
-  const pictures = (...intervals: number[]) => { let left = 374, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
-  assert.deepEqual([330, 500, 1000, 1500].map(interval => pictures(interval)), [3, 2, 1, 1]);
-  for (const long of [130, 500, 2000]) assert.ok(Math.max(pictures(long, 17), pictures(17, long)) <= 11, String(long)); // there the cap holds, as if it never rose
+/** Pictures that the heaviest tile of the line, 80 casters, waits for. The intervals come round again and again. */
+const pictures = (...intervals: number[]) => { let left = 80, n = 0; while (left > 0) { left -= castersAt(intervals[(n + 1) % intervals.length], intervals[n % intervals.length]); n++; } return n; };
+test('a machine slow at every picture gets its tiles in one', () => {
+  assert.deepEqual([250, 330, 500, 1500].map(interval => pictures(interval)), [1, 1, 1, 1]);
+});
+test('long and short intervals in turn wait for three pictures when the long one reaches the cap, one more when it does not', () => {
+  for (const long of [130, 500, 2000]) assert.ok(Math.max(pictures(long, 17), pictures(17, long)) <= 3, String(long)); // there the cap holds, as if it never rose
+  assert.deepEqual([pictures(100, 17), pictures(130, 8)], [4, 4]); // nothing is capped below 128 ms, and a shorter picture prepares less
+});
+test('two seconds are still a slow machine, or already a sleep', () => {
+  assert.deepEqual([castersAt(1999, 1999), castersAt(2000, 2000)], [1000, 64]);
+  assert.deepEqual([pictures(1999), pictures(2000)], [1, 2]);
 });
 
 /** A stream whose worker and compiler answer when the test says so. */
@@ -143,6 +150,23 @@ test('after three failures a tile is given up, said once, and nothing waits for 
   assert.deepEqual([ordered.length, stream.pending, said.length], [3, 0, 1]);
   assert.match(String(said[0]), /tile a: 404/);
 });
+test('a tile that waits for its other level is not absent, and one given up stays so', async () => {
+  const { stream, ordered, compiling } = fakeStream(), { warn } = console, says = () => [stream.pending, stream.absent, stream.complete];
+  const fail = (wanted: Wanted, from: number) => { for (let i = 0; i < 3; i++) { stream.update([wanted], from + i * 6000); stream.answer({ ...wanted, error: '404' }); stream.update([wanted], from + i * 6000); } };
+  stream.update([FAR], 0);
+  assert.deepEqual(says(), [1, 1, false]); // nothing on show yet
+  stream.answer(FAR); stream.update([FAR], 0); compiling[0].done(); await settled(); stream.update([FAR], 0);
+  assert.deepEqual(says(), [0, 0, true]);
+  stream.update([NEAR], 0);
+  assert.deepEqual(says(), [1, 0, false]); // on show at level 1, wanted at level 0
+  console.warn = () => {};
+  try {
+    fail(NEAR, 0);
+    assert.deepEqual([ordered.length, ...says()], [4, 0, 0, false]); // given up, but its level 1 stays there
+    fail({ key: 'b', level: 1 }, 30_000);
+    assert.deepEqual(says(), [0, 1, false]); // given up: the bare relief stays there
+  } finally { console.warn = warn; }
+});
 test('failures in a row count, not those before a success', async () => {
   const { stream, ordered, compiling, shown } = fakeStream();
   for (const at of [0, 6000]) { stream.update([FAR], at); stream.answer({ ...FAR, error: 'offline' }); stream.update([FAR], at); }
@@ -181,4 +205,22 @@ test('every tile on its way is in preparation, from the order until it is shown 
   assert.deepEqual(stream.preparing, wanted.slice(1));
   stream.answer({ ...wanted[1], error: 'offline' }); stream.update(wanted, 0);
   assert.deepEqual(stream.preparing, wanted.slice(2));
+});
+test('a full tile is ordered once the one it takes the place of has left: the picture never holds four', async () => {
+  const { stream, ordered, compiling } = fakeStream(), full = (...keys: string[]): Wanted[] => [...keys].map(key => ({ key, level: 0 })), asked: string[] = [];
+  let most = 0, fails = 0;
+  const settle = async (wanted: Wanted[]) => {
+    for (let i = 0; i < 20; i++) {
+      stream.update(wanted, clock += 1000);
+      most = Math.max(most, [...stream.held.values()].filter(tile => tile.wanted.level === 0).length);
+      for (const w of ordered.splice(0)) { asked.push(`${w.key}${w.level}`); stream.answer(fails-- > 0 ? { ...w, error: 'no network' } : w); }
+      for (const { done } of compiling.splice(0)) done();
+      await settled();
+    }
+  };
+  let clock = 0;
+  await settle([...full('a', 'b', 'c'), { key: 'd', level: 1 }]);
+  asked.length = 0; fails = 1; // the level 1 that lets the old one leave comes at the second try only
+  await settle([...full('b', 'c', 'd'), { key: 'a', level: 1 }]);
+  assert.deepEqual([asked, most, stream.complete], [['a1', 'a1', 'd0'], 3, true]);
 });

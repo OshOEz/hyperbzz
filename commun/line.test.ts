@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { communeAt, gridConvergence, lineAsked, pointAt, type Line, type Place } from './line.ts';
+import { communeAt, gridConvergence, lambert93, lineAsked, pointAt, type Line, type Place } from './line.ts';
 
 const corner = (s: number, x: number, heading: number) => ({ s, x, y: 0, z: x, lon: x, lat: 0, heading });
 const small: Line = { id: 'small', version: 1, length: 150, points: [corner(0, 0, 350), corner(100, 10, 20), corner(150, 20, 20)] };
@@ -79,5 +79,11 @@ for (const id of readdirSync(lines).filter(name => existsSync(new URL(`${name}/l
       assert.ok(gap < 0.2, `${gap} at ${p.s} m`);
     });
     assert.equal(gridConvergence(700_000, 6_500_000), 0);
+  });
+
+  test(`${id}: Lambert-93, as fabrique/geometry.py counts it: the origin of EPSG:2154, and the line to the last metre`, () => {
+    const [x, y] = lambert93(3, 46.5);
+    assert.ok(Math.hypot(x - 700_000, y - 6_600_000) < 0.01);
+    for (const point of line.points.filter((_, i) => i % 100 === 0)) { const [x, y] = lambert93(point.lon, point.lat); assert.ok(Math.hypot(x - point.x, y - point.y) < 1, `${point.s}`); }
   });
 }

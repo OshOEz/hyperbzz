@@ -430,6 +430,21 @@ sont venues après cette mesure :
 | Shader warm-up (pipeline precompilation) | Les render pipelines sont compilés avant la première image, et un carreau n'entre dans l'image qu'une fois ses meshes prêts |
 | Long-frame log | La page de mesure note chaque image de plus de 50 ms, avec ce qui vient d'apparaître |
 
+Techniques ajoutées pour que les villes tiennent dans le budget (choix de l'agent), le 2026-12-27, pas encore mesurées sur un
+téléphone :
+
+| Technique | Usage dans le jeu |
+|---|---|
+| Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
+| Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
+| Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
+| Hierarchical culling | Les cellules de 250 m d'un carré de 500 m se dessinent d'un seul appel dès qu'il est à 250 m, sur les mêmes tableaux de la carte graphique |
+| Draw range culling, sur une courbe de Hilbert | Les cellules d'un grand mesh se suivent dans ses tableaux comme des voisines ; l'image n'en dessine que de la première en vue à la dernière, en un seul appel. De même, le sol d'une cellule et la canopée qui remplace ses arbres au loin sont dans une même géométrie : de près, seul le début est dessiné |
+| Hidden surface removal | Un mur entièrement caché par la maison voisine n'est pas construit, ni les facettes à l'intérieur d'un nuage ou d'une couronne |
+| Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère, dans l'image comme dans la shadow map ; un nuage hors du champ n'est pas dessiné |
+| Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |
+
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |
@@ -459,6 +474,14 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Palette lookup | Saison : un nombre par sommet ou par arbre dit ce qui pousse là, persistant, caduc ou herbe ; les feuillages caducs roussissent puis se dénudent, les conifères et la lavande gardent leur couleur |
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
+
+Techniques des cartes du panneau du mainteneur, le 2026-12-27 (choix de l'agent), en SVG, pas essayées sur un téléphone :
+
+| Technique | Usage dans le panneau |
+|---|---|
+| Semantic zoom | Le fond est mis à l'échelle d'un bloc ; les points et les noms sont replacés en pixels à chaque geste, et gardent leur taille |
+| Grid-based point clustering | Les abeilles à moins de 30 pixels l'une de l'autre deviennent une pastille ; le regroupement ne dépend que de l'échelle, pas du déplacement |
+| Greedy label placement | Chaque nom prend la première des huit places libres autour de son point, les plus utiles d'abord ; sans place, il n'est pas écrit |
 
 Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
 

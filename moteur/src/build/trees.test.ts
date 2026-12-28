@@ -9,7 +9,7 @@ const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51
 test('each tree says what the season does to it, the same near and far: 0 for an evergreen, a share between for what loses its leaves', () => {
   for (const shape of ['conifer', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
     const sheet = new Sheet('ground', 1000), [{ data }] = treeInstances(flat, [stand(shape, x)], () => 0.5);
-    canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand(shape, x)], sheet);
+    canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand(shape, x)], sheet, false);
     const far = new Set(sheet.meshes()[0].color.filter((_, i) => i % 4 === 3));
     assert.equal(far.size, 1);
     assert.ok(Math.abs([...far][0] / 255 - data[3]) < 1 / 255, `${shape}: ${data[3]} near, ${[...far][0] / 255} far`);
@@ -19,7 +19,7 @@ test('each tree says what the season does to it, the same near and far: 0 for an
 test('so do the closed woods and the hedges, seen from afar', () => {
   const ring = [[100, -400], [400, -400], [400, -100], [100, -100]], growths = (wood: string | null) => {
     const sheet = new Sheet('ground', 1000), woods = wood ? [{ kind: wood, rings: [ring], height: 12, trees: 2000 }] : [], hedges = wood ? [] : [{ line: ring, height: 6, trees: 0 }];
-    canopy(flat, { woods, hedges } as unknown as Local, [], sheet);
+    canopy(flat, { woods, hedges } as unknown as Local, [], sheet, false);
     return [...sheet.meshes()[0].color.filter((_, i) => i % 4 === 3)].map(v => v / 255);
   };
   assert.ok(growths('Forêt fermée de conifères').every(v => v === 0));
