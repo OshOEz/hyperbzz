@@ -132,6 +132,30 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
    `gap-sisteron` et `sisteron-valensole` signalent le même défaut.
 4. **Un barrage en dents de scie** au Pas du Riot (km 10,8) : sa crête est sans doute plus étroite que la maille du relief (non vérifié).
 
+## Les gares
+
+Quatre villages, plus l'arrivée : Puits-de-Propolis (km 0, `clearing`), Cire-des-Neiges (km 16, `roofs`), Lacets-de-Miel (km 31,4, `barge`), Crêt-du-Pollen
+(km 47,1, `ledge`), puis Gradins-Dorés, à Vienne. Le tableau et les raisons sont dans la feuille de route. `node outils/villages.mjs saint-etienne-vienne --controle` : « 4 villages, every check holds ».
+
+**Répartition** : 50 % en bas, 50 % entre deux, rien en l'air, quatre sortes différentes. Dans la fourchette. Un seul écart à la proposition de l'outil :
+`barge` au lieu de `air`, sur la retenue du Dorlay.
+
+**Ce qui n'a pas tenu, ou se paie :**
+
+- **Les écarts sont courts** : 16 ; 15,4 ; 15,7 et 15,1 km, pour 15 au moins. Ni la troisième ni la quatrième gare ne peut bouger de plus de quelques centaines de mètres.
+- Le crêt de la Perdrix (km 21,2) et la chartreuse de Sainte-Croix-en-Jarez (km 41,1) n'ont pas de village. Avec trois villages au lieu de quatre, ils
+  en auraient eu un, mais pas la retenue du Dorlay.
+- Au Bessat, l'auberge déborde un peu du toit : 5 m de vide sous son coin le plus haut. Au Crêt-du-Pollen, la maison 6 touche une haie et la passerelle fait 13 m. Vu
+  de dessus seulement (`--image`), pas dans le jeu.
+- Le radeau est à 100 m du barrage, au plus large de la retenue. Le ruban clair du cours d'eau, signalé plus haut au km 30,5, n'a pas été cherché ici.
+- `clermont-saint-etienne` n'a pas encore de villages : son dernier, avant Saint-Étienne, ne devra pas être `clearing`.
+- La neige du Bessat et les lacets de la vallée du Dorlay viennent de la culture générale de l'agent, pas d'une source vérifiée.
+
+Aucune sorte neuve proposée, aucun emblème.
+
+À reporter dans `referentiel/SOURCES.md` : « `saint-etienne-vienne/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les
+carreaux par `outils/villages.mjs` ». Dans `reseau.json` : état fait, 62,2 km.
+
 ## Choix de l'agent
 
 - Tout le tracé, et d'abord le passage par les crêts du Pilat au lieu de la vallée du Gier : plus courte (49 km) et plus facile, elle est celle de

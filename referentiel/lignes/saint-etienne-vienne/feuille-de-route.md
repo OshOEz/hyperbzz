@@ -97,3 +97,30 @@ bâtiment mais pas son nom ; celui d'ici vient de la place, du quartier ou de la
 | 62,2 | Église Saint-André-le-Haut | 151 m | L'église au pied de la colline de Pipet, à gauche |
 | 62,2 | Église Saint-Maurice de Vienne | 257 m | La grande église, vue de l'arrivée, vers le sud |
 | 62,2 | Temple d'Auguste et de Livie | 112 m | Le temple romain au milieu de sa place, vu de l'arrivée |
+
+## Les villages d'abeilles
+
+Quatre villages, tous choisis par l'agent. Les noms de Saint-Étienne et de Vienne sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite,
+jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Puits-de-Propolis | Saint-Étienne | `clearing` | `canopy` | Au sol de la place Jean-Jaurès, entre ses arbres, la cathédrale Saint-Charles à 110 m |
+| 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 300 m avant l'église : la neige l'hiver, le dernier hameau habité avant les crêts |
+| 31,4 | Lacets-de-Miel | La Terrasse-sur-Dorlay | `barge` | `stilts` | Posé sur l'eau de la retenue du Dorlay, 100 m avant le barrage ; la vallée tissait des tresses et des lacets. La place est sur la commune de Doizieux, La Terrasse commence 230 m plus loin |
+| 47,1 | Crêt-du-Pollen | Longes | `ledge` | `clearing` | Accroché à la pente du crêt de la Magdeleine, 320 m avant son sommet : le dernier crêt avant le plateau et le Rhône |
+| 62,2 | Gradins-Dorés | Vienne | arrivée | | Le temple d'Auguste et de Livie ; deuxième village de `lyon-valensole` |
+
+Les écarts entre deux villages : 16 ; 15,4 ; 15,7 ; 15,1 km. Ils sont au bas de la fourchette (15 à 25 km) : trois villages auraient suffi. Le quatrième permet de
+s'arrêter sur la seule grande eau de la route où un radeau tient, et de donner un village à chaque paysage : la ville, le haut plateau, le lac, la crête.
+
+**La sorte qui s'écarte de la proposition de l'outil** : à la retenue du Dorlay, il proposait `air`. Le lac est la raison d'être de cette gare, et Gradins-Dorés, à
+l'arrivée, est déjà en l'air : `barge`.
+
+| | Obtenu | Règle pour 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `barge`) | 2 | un au moins |
+| Entre deux (`roofs`, `ledge`) | 2 | un au moins |
+| En l'air | 0 | un au plus |
+| Une même sorte | 1 fois | deux fois au plus |
+| Sortes différentes | 4 | trois au moins |
