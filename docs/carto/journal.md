@@ -128,3 +128,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 21:50 — dijon-chalon fabriquée (98,0 km). dijon-chalon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-28 21:57 — correctif du panneau (PR #70) et perpignan-narbonne avec ses cinq villages (PR #71) dans `dev`, puis en production (PR #72), déploiement réussi. Onze routes sur 53 en ligne.
 - 2026-12-28 21:57 — chalon-lyon fabriquée (180,2 km). chalon-lyon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-28 22:16 — troyes-auxerre fabriquée (107,2 km). troyes-auxerre : 1 toits traversés, 7 m ; 1 resteraient avec un faîte à 5 m.
