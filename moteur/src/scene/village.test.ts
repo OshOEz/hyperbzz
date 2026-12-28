@@ -18,8 +18,8 @@ import { createVillage, piecesOf } from './village.ts';
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'villelaure');
 
 holdsTo('clearing');
-test('only the clearings right under the platform are drawn yet', () => {
-  assert.deepEqual((villages as Village[]).filter(village => haltOf(village, sites).site).map(({ id }) => id), ['lyon', 'villelaure']);
+test('only the clearings are drawn yet', () => {
+  assert.deepEqual((villages as Village[]).filter(village => haltOf(village, sites).site).map(({ id }) => id), ['lyon', 'entraigues', 'villelaure']);
   const [lyon] = villages as Village[];
   assert.deepEqual([haltOf({ ...lyon, kind: 'mast' }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
   assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon });

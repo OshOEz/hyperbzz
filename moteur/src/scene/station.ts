@@ -23,7 +23,7 @@ export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites):
   return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site } : { s, name };
 }
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
-export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready && !(village.id === 'entraigues') ? villageAt(village, sites) : { s: village.s, name: village.name });
+export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
 /** Where the station of a halt at `s` stands: there, or a little before where the inn would hang in a roof or a tree. A village is never moved. */
 export const clearAt = (s: number): number => BLOCKED.find(([from, to]) => s > from && s < to)?.[0] ?? s;
 /** Metres from the halt to the axis of its station: what she takes to brake. */

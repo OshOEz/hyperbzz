@@ -1,6 +1,6 @@
 // The way out: she brakes, opens the door of the station and goes down to the inn. Data, read by `stagedAt`; the durations and the places are held by act.test.ts.
 import type { Kind, Site } from '../../../commun/kinds.ts';
-import { ABOARD, ASTERN, AXIS, BESIDE, DECK, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, byInn, innOf, riding, type Cue, type ExitVersion, type Place, type Version } from './act.ts';
+import { ASTERN, AXIS, DECK, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, between, brinks, byInn, flies, innOf, reaches, riding, roundInn, type Cue, type ExitVersion, type Place, type Version } from './act.ts';
 import { GAGS } from './gags/index.ts';
 
 const TOUCH: Place = [-2.6, 0, 0.7], HANDLE: Place = [-2.6, 0, 0.32], GIVES: Place = [-2.4, 0, 0.32], OUT_OF_THE_WAY: Place = [-2.12, 0, -0.1], BACKED: Place = [-2, 0, -1], OVER: Place = [-7.5, -2.9, -0.3];
@@ -48,26 +48,30 @@ export const EXIT: Record<ExitVersion, Cue[]> = { ...TABLES, first: TABLES.short
 export function exitOf(version: ExitVersion, site?: Site, kind?: Kind): Cue[] {
   const all = EXIT[version];
   if (!site?.ride) return all;
-  const { top, foot, high } = aboard(site), down = (cue: Cue): Cue => ({ ...cue, lift: 1 }), there = (place: Place) => (place === INN ? innOf(site) : byInn(site, place));
+  const { top, foot, high } = aboard(site), round = roundInn(site), down = (cue: Cue): Cue => ({ ...cue, lift: 1 }), there = (place: Place) => (place === INN ? innOf(site) : byInn(site, place));
   if (version === 'calm') return all.map(cue => (cue.place === LOW ? { ...down(cue), place: there(LOW), say: cue.say && 'act.exit.at' } : cue));
-  const from = all.findIndex(({ place }) => place === ASTERN), door = all.slice(0, from), last = all.slice(from + 1), out = door.at(-1)!.at, stands = { yaw: 2.6, posture: 'hover' as const, view: ABOARD }, way: Cue[] = [];
+  const from = all.findIndex(({ place }) => place === ASTERN), door = all.slice(0, from), last = all.slice(from + 1), out = door.at(-1)!.at, stands = { yaw: 2.6, posture: 'hover' as const, view: round.aboard }, way: Cue[] = [];
   door[from - 1] = { ...door[from - 1], say: undefined }; // she is not outside, under the station: she goes down to it
-  let landed: number;
+  /** From where she is down there to behind the inn. */
+  const around = (at: number, places: Place[]) => { for (const place of places) { at += flies(between(way.at(-1)!.place, place)); way.push(down({ ...stands, at, place })); } return at; };
+  let at: number;
   if (version === 'quick') { // she dives from the platform, and the carrier comes after her, empty
-    const lasts = RIDES.dive(high), begins = out + 0.45;
-    landed = begins + lasts;
+    const [first, ...others] = round.dive, late = flies(between(first, others[0] ?? there(LOW)));
+    at = out;
+    for (const place of brinks(site)) { at += Math.max(0.45, flies(between(way.at(-1)?.place ?? DECK, place))); way.push({ ...stands, at, place }); } // a moment over the void, then down
+    way.at(-1)!.say = 'act.exit.ride';
+    const lasts = RIDES.dive(between(way.at(-1)!.place, first)); at += lasts;
     way.push(
-      { ...stands, at: begins, place: ASTERN, say: 'act.exit.ride' }, // a moment over the void, then down
-      { ...stands, at: landed, place: there(BESIDE), ride: true, lift: lasts / (lasts + 0.45), winch: 'in', say: 'act.exit.at' });
+      { ...stands, at, place: first, ride: true, lift: lasts / (lasts + late), winch: 'in', say: 'act.exit.at' });
+    at = around(at, others);
   } else {
-    const gag = version === 'first' && kind ? GAGS[kind]?.(site, out) : undefined, begins = out + 0.5;
-    landed = gag?.landed ?? begins + RIDES.ride(high);
+    const gag = version === 'first' && kind ? GAGS[kind]?.(site, out) : undefined, begins = out + reaches(top);
+    at = gag?.landed ?? begins + RIDES.ride(high);
     way.push(...gag?.way ?? [
       { ...stands, at: begins, place: top, posture: riding(kind), say: 'act.exit.ride' },
-      { ...stands, at: landed, place: foot, ride: true as const, lift: 1, say: 'act.exit.at' }]);
-    landed += 0.75;
-    way.push(down({ ...stands, at: landed, place: there(BESIDE) }));
+      { ...stands, at, place: foot, ride: true as const, lift: 1, say: 'act.exit.at' }]);
+    at = around(at, round.places);
   }
-  const late = landed + 0.45 - last[0].at;
-  return [...door, ...way, ...last.map(cue => down({ ...cue, at: cue.at + late, place: there(cue.place) }))];
+  const late = at + flies(between(way.at(-1)!.place, there(LOW))) - last[0].at;
+  return [...door, ...way, ...last.map((cue, i) => down({ ...cue, at: cue.at + late, place: there(cue.place), view: i ? cue.view : round.near }))];
 }

@@ -622,12 +622,29 @@ posée à terre, au pied d'une tour : une cabine y descend pendant qu'un pot de 
 | Lyon | 223 690 et 93 | 265 986 et 97 | 246 292 et 95 |
 | Villelaure | 162 003 et 91 | 217 626 et 101 | 174 803 et 91 |
 
-- **Ce qui attend le lot V3** : deux clairières sur quatre, celles à passerelle (Saint-Paul-Trois-Châteaux et Entraigues), et les sept autres sortes. `haltOf` (`moteur/src/scene/station.ts`) décide de ce qui se dessine. Les sept maisons d'un
-  site n'en montrent que trois. Fenêtres, linge, emblème et icône viennent en V5.
+- **La suite** : « Les huit sortes de villages », plus bas.
 - **À montrer à OshOEz** : le gag fait-il sourire ?
 - **Pas vérifiés** : un vrai téléphone, WebGPU, un lecteur d'écran.
 
 Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighbours.ts` (l'habitante), `exitOf` et `joinOf` dans `moteur/src/acts/` (les actes, en fonctions du site).
+
+### Les huit sortes de villages, lot V3.0 : le socle
+
+**Construit sur `feat/village-suite`, pas poussé** ([plan](superpowers/plans/2026-12-28-village-v3-v5.md), partie V3.0). Les trois clairières sont dessinées : Lyon, Villelaure, et maintenant Entraigues, au bout de 32 m de passerelle. Les treize autres villages restent suspendus, comme avant, tant que leur sorte
+n'est pas prête.
+
+> **Décidé par OshOEz le 2026-12-28**, après avoir vu Lyon : « on va finir les villages comme ça et après on reviendra travailler sur leur complexité, leur beauté et les éléments (note ça pour plus tard). On avance ».
+>
+> **À reprendre plus tard**, donc pas maintenant : les seize emblèmes (E1 à E4 ; la ruche en paille en tient lieu), le deuxième geste d'habitante, l'éclairage de nuit du village (H), la ruche par étage et la sorte écrite (I). **On construit maintenant** les huit sortes, le grand mât et les gags par sorte (G1 à G3).
+
+- **Une sorte = un fichier**, `moteur/src/scene/kinds/<sorte>.ts`, et son gag, `moteur/src/acts/gags/<sorte>.ts`. `ready: true` la fait entrer dans le jeu. Le type `Look` (`kinds/index.ts`) dit ce qu'un fichier doit donner ; les pièces communes (alvéole, barre, poteaux, planches, passerelle, maison) sont dans `scene/planks.ts`,
+  la tour, la cabine et le pot de miel dans `kinds/clearing.ts`.
+- **L'essai d'une sorte** : un fichier `kinds/<sorte>.test.ts` qui appelle `holdsTo('<sorte>')` (`scene/village.fake.ts`), prête ou non. Il regarde tous les villages de la sorte : planchers tenus, abeille et vue qui ne touchent rien, au repos aussi, engin, durées, nombre de boîtes (280, 420 au grand mât).
+- **La voir** : `npm run build && node outils/capture-animations.mjs --village <id> --version courte --instants 4.6,5.5,6.5,8,9.5 --tour 0,90,-90`. `--tour` tourne la vue une fois qu'elle est assise.
+- **La vue tournée s'arrête** où un arbre la boucherait, ou là où l'engin descend : `turn` dans `sites.json`, à Roussillon, Valence, Entraigues, Mirabeau et Manosque.
+- **Saint-Paul-Trois-Châteaux est une cime**, posée à la main : sa clairière est un trou entre des arbres de 10 m. **À dire à OshOEz.**
+- **Écarts au plan** (choix de l'agent) : les plaques d'une sorte (`boards`) dépendent du site, comme le reste ; une passerelle en biais n'a pas de corde, seulement des poteaux coiffés de miel, car une boîte ne tourne qu'autour de `z` et la corde flottait en morceaux ; ses trois dernières planches sont ouvertes, c'est de là qu'elle plonge ; là où
+  la passerelle entre par un coin de la tour, ce poteau s'arrête sous ses pieds ; les clairières gardent trois maisons et n'ont pas de ruche en paille à la place de l'emblème (`homes` et `hive`, `kinds/clearing.ts`), pour que Lyon reste ce qu'OshOEz a vu.
 
 ### La page d'essai des animations
 

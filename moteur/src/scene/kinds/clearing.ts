@@ -1,6 +1,7 @@
 // The clearing: a tower of planks under the platform, a cabin and a pot of honey on its pulley, and the floors on short posts.
 import type { Site } from '../../../../commun/kinds.ts';
-import { AMBER, ASIDE, HONEY, INK, PAPER, bar, between, cell, planks, posts } from '../planks.ts';
+import { DECK } from '../../acts/act.ts';
+import { AMBER, ASIDE, HONEY, INK, PAPER, bar, cell, gangway, landing, paths, posts } from '../planks.ts';
 import { DARK, ROOF, WOOD, type Box } from '../terrace.ts';
 import type { Look } from './index.ts';
 
@@ -12,7 +13,11 @@ const WHEEL = (ASIDE + ROPES) / 2, HUB = 3.55; // the pulley: its middle, and me
 /** The tower from the edge of the platform down to the landing. `every`: metres from one frame to the next. `into`: how far its posts go under the landing. */
 export function* tower({ top: [x, high, ahead], foot: [, low] }: Ride, every = 3.5, into = 1.5): Generator<Box> {
   const z = -ahead, floors = Math.max(1, Math.round((high - low) / every)), step = (high - low) / floors, up = (i: number) => low + i * step - 0.2; // a frame lies under her feet, never before her
-  for (const dx of [-POST, POST]) for (const dz of [-POST, POST]) yield [x + dx, (high + OVER + low - into) / 2, z + dz, 0.16, high + OVER - low + into, 0.16, WOOD[1]];
+  const [right, along] = [DECK[0] - x, DECK[2] - ahead], far = Math.hypot(right, along);
+  for (const dx of [-POST, POST]) for (const dz of [-POST, POST]) {
+    const gate = dx * right - dz * along > 0 && Math.abs(dx * along + dz * right) < 0.8 * far, up = gate ? high : high + OVER; // where a gangway comes in by a corner, that post stops under her feet
+    yield [x + dx, (up + low - into) / 2, z + dz, 0.16, up - low + into, 0.16, WOOD[1]];
+  }
   for (let i = 0; i <= floors; i++) {
     for (const dz of [-POST, POST]) yield [x, up(i), z + dz, 2 * POST + 0.3, 0.14, 0.1, HONEY];
     for (const dx of [-POST, POST]) yield [x + dx, up(i), z, 0.1, 0.14, 2 * POST, HONEY];
@@ -40,9 +45,7 @@ export const CLEARING: Look = {
   homes: 3, hive: false, // shortcut: what stood here in lot V1, until OshOEz has seen the other kinds; without these two, all the homes and the hive come
   under: posts,
   own({ inn, ride, homes }) {
-    if (!ride) return between(homes);
-    const { foot } = ride;
-    return [...between(homes), ...tower(ride), ...planks([foot[0] - 0.4, foot[1] - 0.06, foot[2]], [inn.at[0] + 1.2, inn.at[1], inn.at[2] + 0.9], 1.3, 2.4)];
+    return ride ? [...paths(homes), ...tower(ride), ...landing(ride.foot, inn), ...gangway(ride.top)] : paths(homes);
   },
   carrier: CABIN, pot: POT,
   ropes({ ride }, lift) {

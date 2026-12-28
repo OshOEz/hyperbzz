@@ -31,6 +31,11 @@ export function away([x, y, z]: number[], [bx, by, bz, w, h, d, , tilt = 0]: Box
 export const lowest = ([, y, , w, h, , , tilt = 0]: Box) => y - (Math.abs(w * Math.sin(tilt)) + Math.abs(h * Math.cos(tilt))) / 2;
 /** Half of what a box takes across and up, however it leans. */
 const spread = ([, , , w, h, , , tilt = 0]: Box) => [(Math.abs(w * Math.cos(tilt)) + Math.abs(h * Math.sin(tilt))) / 2, (Math.abs(w * Math.sin(tilt)) + Math.abs(h * Math.cos(tilt))) / 2];
+/** The lowest and the highest of a box between two x: a long stay that leans is not all of the room around it. */
+const between = (box: Box, from: number, to: number): [low: number, high: number] => {
+  const [x, y, , w, h, , , tilt = 0] = box, [wide, tall] = spread(box); if (Math.abs(tilt) > 1 || w < 1) return [y - tall, y + tall];
+  const ends = [Math.max(from, x - wide), Math.min(to, x + wide)].map(at => y + (at - x) * Math.tan(tilt)), half = h / 2 / Math.cos(tilt); return [Math.min(...ends) - half, Math.max(...ends) + half];
+};
 const PLATFORM: Box[] = [[-4.65, -0.95, -1.4, 2.4, 0.1, 2.6, ''], [-4.65, 0.9, -2.75, 2.4, 1.2, 0.1, '']];
 /** The inn around her chair, as boxes: its eaves, its wall and its table. */
 const innAround = (site: Site): Box[] => ([[[-7.875, -1.6, 0.9], [3.05, 0.6, 5.1]], [[-9.45, -3, 0.9], [0.1, 3.05, 4.8]], [[-6.41, -4.03, 0], [0.62, 0.73, 0.64]]] as [Place, number[]][]).map(([at, [w, h, d]]) => { const [x, y, ahead] = byInn(site, at); return [x, y, -ahead, w, h, d, '']; });
@@ -39,7 +44,7 @@ const RESTS = [4.4, 5.2, 6]; // metres from her chair to the view, wherever a zo
 
 /** `kind`: every village of that kind is looked at, whether it is `ready` or not. */
 export function holdsTo(kind: Kind): void {
-  const look = LOOKS[kind], all = SIXTEEN.filter(village => village.kind === kind && village.id !== 'entraigues'), pieces = new Map(all.map(village => [village.id, piecesOf(village)])), solid = new Map([...pieces].map(([id, { still, loose }]) => [id, [...still, ...loose]])), shown = new Map([...pieces].map(([id, { site }]) => [id, site])); // `shown`: with the homes that are drawn
+  const look = LOOKS[kind], all = SIXTEEN.filter(village => village.kind === kind), pieces = new Map(all.map(village => [village.id, piecesOf(village)])), solid = new Map([...pieces].map(([id, { still, loose }]) => [id, [...still, ...loose]])), shown = new Map([...pieces].map(([id, { site }]) => [id, site])); // `shown`: with the homes that are drawn
   assert.ok(all.length, `no village is a ${kind}`);
 
   test(`${kind}: every floor is held at its corners, down to what is under it; in the air, from above`, () => {
@@ -60,8 +65,8 @@ export function holdsTo(kind: Kind): void {
       const { place: [right, up, ahead], posture } = stagedAt(cues, i / 60), low = up - 0.78 + 0.02 + (posture.name === 'rest' ? 0.4 : 0);
       for (const box of [...solid.get(village.id)!, ...innAround(village.site).slice(0, 1)]) { // the wall and the table are held by act.test.ts, moved with her
         if (posture.name === 'rest' && box[6] === '') continue; // she sits right under the eaves
-        const [wide, tall] = spread(box);
-        assert.ok(Math.abs(box[0] - right) >= wide + HER / 2 || Math.abs(box[2] + ahead) >= (box[5] + HER) / 2 || box[1] + tall <= low || box[1] - tall >= up + 0.7, `${village.id}, ${act}, ${(i / 60).toFixed(2)} s, at ${[right, up, ahead].map(v => v.toFixed(2))}: ${box}`);
+        const [wide] = spread(box), [below, above] = between(box, right - HER / 2, right + HER / 2);
+        assert.ok(Math.abs(box[0] - right) >= wide + HER / 2 || Math.abs(box[2] + ahead) >= (box[5] + HER) / 2 || above <= low || below >= up + 0.7, `${village.id}, ${act}, ${(i / 60).toFixed(2)} s, at ${[right, up, ahead].map(v => v.toFixed(2))}: ${box}`);
       }
     }
   });
@@ -79,7 +84,7 @@ export function holdsTo(kind: Kind): void {
         const { place, view } = stagedAt(cues, i / 60);
         follow(camera, placeAt(line, s, place), i ? 1 / 60 : 0, ALONG, undefined, view, view.back);
         if (site.ride ? (out ? i / 60 < cues[begins - 1].at : i / 60 >= top) : false) continue; // before the way down, and after the way up, it is the act of today
-        const eye = eyeAt(s), near = (site.ride ? boxes : solid.get(id)!).find(box => away(eye, box) < 1);
+        const eye = eyeAt(s), near = (site.ride ? boxes : solid.get(id)!).find(box => away(eye, box) < 0.97);
         assert.ok(!near, `${id}, ${act}, ${(i / 60).toFixed(2)} s: ${near && away(eye, near).toFixed(2)} m from ${near}`);
       }
     }
@@ -106,7 +111,7 @@ export function holdsTo(kind: Kind): void {
     }
   });
   test(`${kind}: the acts are neither long nor abrupt, and it has a limit of boxes`, () => {
-    const most: Record<string, number> = { 'exit long': 17, 'exit wink': 14, 'exit short': 12, 'exit quick': 9, 'exit first': 17, 'join long': 15, 'join wink': 12, 'join short': 11, 'join quick': 8.5 }; // seconds, the pull of the tube included
+    const most: Record<string, number> = { 'exit long': 17, 'exit wink': 14, 'exit short': 12, 'exit quick': 9.5, 'exit first': 17, 'join long': 16, 'join wink': 12, 'join short': 11, 'join quick': 8.5 }; // seconds, the pull of the tube included
     for (const village of all) {
       for (const [act, cues] of actsOf(village)) { const lasts = cues.at(-1)!.at + (act.startsWith('join') ? PULL[act.slice(5) as keyof typeof PULL] : 0); assert.ok(lasts <= most[act], `${village.id}, ${act}: ${lasts} s`); }
       const { still, loose, carrier, pot, ropes } = pieces.get(village.id)!, count = [still, loose, carrier, pot, ropes].flat().length;

@@ -1,6 +1,7 @@
 // Takes the pictures of an act, at chosen instants, on the trial page of the animations: one sheet for each village.
 //   npm run build && node outils/capture-animations.mjs --acte sortie|retour [--version longue|clin|courte|eclair|premiere|calme] [--village sarras]... [--heure jour|nuit]
-//     [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8]
+//     [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8] [--tour 0,90,-90]
+// --tour: then, once she sits, the same picture with the view turned by these degrees, positive to her right, as a finger does; it stops where the site says so.
 // --village tous: the sixteen villages with a station. Sheets go to fabrique/bruts/captures/animations/, which git ignores.
 // Every picture is 100 ms after the last one, whatever the machine takes. At an instant asked for, nothing is drawn until the picture is taken: a picture of no step would be a cut.
 // It fails on an error of the console, on an empty picture, on a shader compiled after the first picture, and on an act that goes over the budget of the engine. Needs a Chromium, as capture.mjs does.
@@ -11,7 +12,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const { values: options } = parseArgs({ options: { acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' } } });
+const { values: options } = parseArgs({ options: { acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' }, tour: { type: 'string' } } });
 const INSTANTS = { sortie: '2.4,4.9,7.2,8,9.2,10.4,11.2,12.8', retour: '1.75,3.6,4.7,5.9,7,8.4,9.3,10.5' }; // the beats of the long versions, above a village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/animations/');
@@ -20,6 +21,8 @@ const villages = options.village.includes('tous') ? known : options.village, ins
 for (const [name, values] of Object.entries({ acte: Object.keys(INSTANTS), version: ['longue', 'clin', 'courte', 'eclair', 'premiere', 'calme'], heure: ['jour', 'nuit'], ecran: Object.keys(SCREENS), rendu: ['texture', 'poly'], langue: ['fr', 'en'] })) if (!values.includes(options[name])) throw new Error(`--${name} wants ${values.join(', ')}`);
 if (villages.some((id) => !known.includes(id))) throw new Error(`--village wants tous, or ${known.join(', ')}`);
 if (!instants.every((at, i) => at >= 0 && (!i || at > instants[i - 1]))) throw new Error('--instants wants seconds in order, such as 2.4,4,4.8');
+const turns = (options.tour ?? '').split(',').filter(Boolean).map(Number);
+if (turns.some(Number.isNaN)) throw new Error('--tour wants degrees, such as 0,90,-90');
 mkdirSync(folder, { recursive: true });
 
 const server = await preview({ configFile: path('../moteur/vite.config.ts'), preview: { port: 0, host: '127.0.0.1' } });
@@ -79,7 +82,17 @@ for (const village of villages) {
       pictures.push((await page.screenshot({ timeout: 120_000 })).toString('base64'));
       await page.evaluate(() => { globalThis.held = false; });
     }
-    const [data, colours] = await page.evaluate(sheet, [pictures, instants.map((at) => `${at} s`), width, height]), { late, cost } = await page.evaluate(() => ({ late: globalThis.late, cost: document.body.dataset.cost }));
+    if (turns.length) await page.waitForFunction(() => document.body.dataset.at === '', null, { polling: 100, timeout: 180_000 }); // the act is over
+    for (const [i, degrees] of turns.entries()) {
+      const slides = (degrees - (i ? turns[i - 1] : 0)) * Math.PI / 180 / 0.0065, steps = Math.ceil(Math.abs(slides) / 150); // pixels: SLIDE in moteur/src/camera.ts
+      for (let k = 0; k < steps; k++) await page.evaluate((dx) => { // a finger, on the picture alone: the buttons are over it
+        const at = (type, x) => document.querySelector('canvas').dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, clientX: x, clientY: 200, bubbles: true }));
+        Element.prototype.setPointerCapture = () => {}; at('pointerdown', 195); at('pointermove', 195 + dx); at('pointerup', 195 + dx);
+      }, slides / steps);
+      await page.waitForTimeout(1500);
+      pictures.push((await page.screenshot({ timeout: 120_000 })).toString('base64'));
+    }
+    const [data, colours] = await page.evaluate(sheet, [pictures, [...instants.map((at) => `${at} s`), ...turns.map((degrees) => `${degrees}°`)], width, height]), { late, cost } = await page.evaluate(() => ({ late: globalThis.late, cost: document.body.dataset.cost }));
     if (colours < 8) report(`${name}: a picture is empty`);
     const [triangles, calls] = (cost ?? '').split(' ').map(Number);
     if (!(triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)) report(`${name}: ${triangles} triangles and ${calls} draw calls, over the budget`);

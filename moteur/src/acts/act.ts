@@ -26,7 +26,6 @@ export const CHAIR = 1.25, STANDS = 0.78;
 export const innOf = (site?: Site): Place => (site ? [site.inn.at[0], site.inn.at[1] + CHAIR, site.inn.at[2]] : INN);
 /** A place of the acts around INN, around the inn of the site. */
 export const byInn = (site: Site, place: Place): Place => { const inn = innOf(site); return place.map((v, axis) => inn[axis] + v - INN[axis]) as Place; };
-export const BESIDE: Place = [INN[0] + 2.6, INN[1] + 0.3, INN[2]]; // clear of the inn, on the side of the view
 export const ABOARD: Framing = { turn: -0.36, tilt: 0.2, back: 8 }; // from right behind her, between two posts of the tower and under its gable: from further right, the nearest post would hide her all the way down
 /** Seconds for metres of way: down in the carrier and up, beside it in a dive, and up when she is in a hurry. Over 60 m, a great mast. */
 export const RIDES = { ride: (high: number) => (high > 60 ? 3.5 : 1.2 + high / 24), climb: (high: number) => (high > 60 ? 4 : 1.2 + high / 24), dive: (high: number) => 1 + high / 150, rush: (high: number) => 1.3 + high / 100 };
@@ -36,6 +35,29 @@ export const riding = (kind?: Kind): PoseName => (kind === 'canopy' ? 'hang' : '
 export function aboard({ ride }: Site): { top: Place; foot: Place; high: number } {
   const { top, foot } = ride!, on = ([right, up, ahead]: Place): Place => [right, up + STANDS, ahead];
   return { top: on(top), foot: on(foot), high: Math.hypot(...top.map((v, axis) => v - foot[axis])) };
+}
+/** Metres from a place to another. */
+export const between = (a: Place, b: Place): number => Math.hypot(...a.map((v, axis) => v - b[axis]));
+/** Seconds to fly some metres from rest to rest: never over 0.34 m a picture. */
+export const flies = (metres: number): number => 0.4 + metres / 16;
+/** Seconds from the platform to a place at the top of the way, over the gangway if there is one. */
+export const reaches = (place: Place): number => Math.max(0.5, flies(between(DECK, place)));
+/** Where she dives from: over the void, beside the platform; from the end of a gangway, beside its last steps, where it has no post. */
+export function brinks(site: Site): Place[] {
+  const { top } = aboard(site), [first] = roundInn(site).dive, right = top[0] - DECK[0], ahead = top[2] - DECK[2], far = Math.hypot(right, ahead);
+  if (far < 4) return [[top[0] + 1.4, top[1] + 0.22, top[2] - 4]];
+  const k = 1 - 3 / far, last: Place = [DECK[0] + right * k, top[1] + 0.22, DECK[2] + ahead * k], side = Math.sign((first[0] - last[0]) * ahead - (first[2] - last[2]) * right) || 1;
+  return [last, [last[0] + side * ahead / far * 2.6, last[1], last[2] - side * right / far * 2.6]];
+}
+/** From the foot of the carrier to behind the inn, on the side where it lands, round the corner of the inn when that is in the way. `dive`: the same from the air, past what the carrier comes down along. `aboard`: how she is seen on the way, with the carrier too; `near`: behind the inn. */
+export function roundInn(site: Site): { places: Place[]; dive: Place[]; aboard: Framing; near: Framing } {
+  const { foot } = aboard(site), inn = innOf(site), at = (right: number, ahead: number): Place => [inn[0] + right, inn[1] + 0.3, inn[2] + ahead];
+  /** Where the landing is higher than the inn, off its planks before she goes down. */
+  const off = (places: Place[]): Place[] => { const [to] = places, far = Math.hypot(to[0] - foot[0], to[2] - foot[2]), k = 2.4 / far; return foot[1] - to[1] > 0.3 ? [[foot[0] + (to[0] - foot[0]) * k, foot[1], foot[2] + (to[2] - foot[2]) * k], ...places] : places; };
+  const left = [at(-2.75, 4.3), at(-2.75, -2.6)];
+  if (foot[0] < inn[0] - 0.4) return { places: off(left), dive: left, aboard: { turn: -1.3, tilt: 0.25, back: 8 }, near: { turn: -1.3, tilt: 0.25, back: 5.2 } }; // along its wall, seen from that side
+  const right = foot[0] - inn[0], ahead = foot[2] - inn[2], straight = right >= 1.9 && right - 2.6 < 0.43 * ahead; // or she would leave the tower through one of its posts
+  return { places: off(straight ? [at(2.6, 0)] : [at(2.6, Math.min(4.3, ahead)), at(2.6, 0)]), dive: [at(2.6, 0)], aboard: ABOARD, near: { turn: 0, tilt: 0.1, back: 5.2 } };
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);

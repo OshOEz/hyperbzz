@@ -49,4 +49,36 @@ export function* planks([x0, y0, a0]: Place, [x1, y1, a1]: Place, half0: number,
 }
 
 /** Planks from each home to the next one, where neither is much higher. */
-export const between = (homes: Floor[]): Box[] => homes.flatMap(({ at }, i) => (i && Math.abs(at[1] - homes[i - 1].at[1]) < 1.5 ? [...planks(homes[i - 1].at, at, 1.6, 1.6)] : []));
+export const paths = (homes: Floor[]): Box[] => homes.flatMap(({ at }, i) => (i && Math.abs(at[1] - homes[i - 1].at[1]) < 1.5 ? [...planks(homes[i - 1].at, at, 1.6, 1.6)] : []));
+/** Planks from where the carrier lands to the inn: straight behind it, beside it, or round the corner between the two. */
+export function landing(foot: Place, { at: inn }: Floor): Box[] {
+  const [right, , ahead] = foot.map((v, axis) => v - inn[axis]), half = 1.35, under: Place = [foot[0], foot[1] - 0.06, foot[2]];
+  const beside = right - half < 1.65 && right + half > -1.95, level = [Math.max(-1.5, ahead - half), Math.min(3.3, ahead + half)]; // the edges of the floor of the inn, see terrace.ts
+  if (beside || ahead - half < 3.3 - 0.8) {
+    if (beside) { const aside = Math.abs(foot[1] - inn[1]) > 0.5 ? 0.4 : 0; return [...planks([foot[0] - 0.4 - aside, under[1], foot[2]], [inn[0] + 1.2 - aside, inn[1], inn[2] + 0.9], 1.3, 2.4)]; } // `aside`: stairs keep out of her way
+    const along = inn[2] + (level[0] + level[1]) / 2; return [...planks([foot[0], under[1], along], [inn[0] - 0.15, inn[1], along], half, 1.8)];
+  }
+  const side = Math.sign(right), turn: Place = [inn[0] + (side > 0 ? 1.2 : -1.5), under[1], foot[2]]; // at the height of the landing, straight ahead of the inn
+  return [...planks(under, turn, half, -0.45), ...planks(turn, [turn[0], inn[1], inn[2] + 0.9], 0.45, 2.4)];
+}
+
+/** Between her way out, from DECK, and her way back, to the door: see acts/exit.ts and acts/join.ts. */
+const FROM = [-4.4, 1.3];
+const EDGE = -5.85, LEVEL = -0.9; // metres: the outer edge of the platform and the top of its planks, see station.ts
+/** From the edge of the platform to the top of the way, right under the way she flies, at the height of the planks. Nothing when that is right there. Askew, a box cannot follow it: every metre is a step of its own, a little further ahead or behind, with posts on both sides, but for the last three: she may dive from there. */
+export function* gangway(top: Place): Generator<Box> {
+  const right = top[0] - FROM[0], ahead = top[2] - FROM[1], starts = (EDGE - FROM[0]) / right, ends = 1 - 1.35 / Math.max(Math.abs(right), Math.abs(ahead)), from = [FROM[0] + right * starts, FROM[1] + ahead * starts], reach = [right, ahead].map(v => v * (ends - starts)), long = Math.hypot(...reach);
+  if (ends <= starts || long < 1.2) return;
+  const spans = Math.round(long), [dx, da] = reach.map(v => v / spans), across = Math.abs(dx) >= Math.abs(da), skew = Math.min(Math.abs(dx), Math.abs(da)), half = skew * 0.95 + 0.75; // `half`: she passes between the ropes of two steps at once
+  /** On the step `i`, `side` metres from its middle: a box as long as the step along the way, or as wide as asked. */
+  const box = (i: number, side: number, up: number, tall: number, wide: number, colour: string, long = Math.max(Math.abs(dx), Math.abs(da)) - 0.03): Box => {
+    const x = from[0] + dx * (i + 0.5), z = -(from[1] + da * (i + 0.5)); return across ? [x, up, z + side, long, tall, wide, colour] : [x + side, up, z, wide, tall, long, colour];
+  };
+  for (let i = 0; i < spans; i++) {
+    const level = LEVEL + (top[1] - LEVEL) * (i + 0.5) / spans; // the line climbs along it
+    yield box(i, 0, level - 0.04, 0.08, 2 * half, WOOD[i % 3]);
+    if (skew < 0.05 && i % 3 === 2 && (i < spans - 3 || spans < 6)) for (const side of [-half, half]) yield box(i, side, level + 0.85, 0.045, 0.045, HONEY, 3); // straight, a rope from post to post; askew nothing could hold one, and each post has a cap
+    if (i % 3 === 2 && (i < spans - 3 || spans < 6)) for (const side of [-half, half]) { yield box(i, side, level + 0.4, 1, 0.07, DARK, 0.07); if (skew >= 0.05) yield box(i, side, level + 0.92, 0.09, 0.15, HONEY, 0.15); }
+    if (across && i > 4 && i % 6 === 4) { const [x, , z, wide] = box(i, 0, 0, 0, 0, ''), left = right < 0 ? wide / 2 : -wide / 2; yield bar(x + left, level - 0.4, -3, 2, z, 0.05, INK); } // a stay to the wall of the tube, see tunnel.ts; the nearest would be too steep to pass
+  }
+}
