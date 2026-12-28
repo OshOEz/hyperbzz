@@ -54,7 +54,7 @@ et le pic de Bure, à l'est du Festre.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0 | Cathédrale Notre-Dame de Grenoble | 292 m | La vieille ville, de l'autre côté de l'eau ; on part en lui tournant le dos |
+| 0 | Cathédrale Notre-Dame de Grenoble | 292 m | La vieille ville, rive gauche, juste derrière le départ |
 | 0 | Pont Saint-Laurent | 44 m | Le départ : l'Isère au pied de la Bastille |
 | 0,4 | Fort Rabot | 252 m | Le fort au bas de la montagne, rive droite |
 | 0,8 | Porte de France | 118 m | La porte de la ville au bord de l'Isère |
