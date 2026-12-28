@@ -8,12 +8,20 @@ from collections import defaultdict
 from fabrique import tile
 from fabrique.geometry import simplify
 from fabrique.ign import grid
-from fabrique.line import KM
+from fabrique.line import KM, mend
 
 FORMAT = "hyperbzz-far/1"
 SIDE, STEP = 16 * KM, 250
 REACH = 48 * KM  # choice of the agent: the horizon of the E1 and Valensole trials
 Z_STEP = 1  # metres
+# Decided on 2026-12-27: the lowest ground of mainland France is a pond near Fos, about -10 m, and nothing is under -15 m. Lower is a point the
+# IGN has no data for: the service sends -84 to -695 m there. Cost if wrong: the bottom of a quarry under -15 m is smoothed away, far off.
+MISSING = -15  # metres
+# Beside such a point, the service blends it with the ground: heights that look possible, far under their neighbours. Measured on the squares
+# of paris-sens: these sit 62 and 64 m under both ends of a line through them, true ground beside the same holes 22 m at most, and one inner
+# point in 4,000 of the Paris basin more than 40 m. Choice of the agent, halfway. Cost if wrong: where a hole touches a gorge, its floor is
+# raised to its walls, one point after the other.
+BLEND = 40  # metres
 # For the map of the game (choices of the agent): what stays readable when a screen is 40 to 200 km high.
 LEVELS = (200, 400, 800, 1200, 1600, 2000, 2400)  # metres
 COARSE, SHORTEST, ROUGH = 1 * KM, 8 * KM, 150  # metres: between two heights, the length of a line worth drawing, how far it may be simplified
@@ -27,9 +35,37 @@ def build(x, y):
     x0, y0, name = x * KM, y * KM, f"far-{x}_{y}"
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, SIDE, SIDE, STEP, STEP // 2, f"{name}.bil")
     cols = SIDE // STEP + 1
-    rows = [[v if v > -100 else 0 for v in z[r:r + cols]] for r in range(0, len(z), cols)]  # no data out at sea
+    repair(z, cols)
+    rows = [[v if v >= MISSING else 0 for v in z[r:r + cols]] for r in range(0, len(z), cols)]  # no ground known around: the open sea
     return {"format": FORMAT, "crs": "EPSG:2154", "origin": [x0, y0], "size": [SIDE, SIDE],
             "sources": tile.rge_alti(x0, y0, SIDE, name), "relief": tile.relief(rows, STEP, Z_STEP)}
+
+
+def repair(z, cols):
+    """Reads, in place, the points without data between their neighbours: a missing point is not the sea. Then the points blended with
+    them, one after the other from each hole that could be filled: the sea fills nothing, and a point with no hole beside it is never touched."""
+    asked = [i for i, v in enumerate(z) if v < MISSING]
+    mend(z, cols, MISSING)
+    filled = seen = {i for i in asked if z[i] >= MISSING}
+    while filled:
+        beside = {i + a for i in filled for a in (-cols - 1, -cols, -cols + 1, -1, 1, cols - 1, cols, cols + 1)} - seen
+        blended = {i: z[i] for i in beside if 0 <= i < len(z) and z[i] >= MISSING and pit(z, i, cols) > BLEND}
+        for i in blended:
+            z[i] = MISSING - 1
+        mend(z, cols, MISSING)
+        filled = {i for i in blended if z[i] >= MISSING}
+        for i in blended.keys() - filled:  # no ground on both sides to read it from: as the service gave it, not the sea
+            z[i] = blended[i]
+        seen = seen | blended.keys()
+
+
+def pit(z, i, cols):
+    """How far an inner point lies under both ends of a line through it, along the row, the column or a diagonal: the deepest of the four.
+    0 on the rim: the next square does not see the same holes, and would not join."""
+    r, c = divmod(i, cols)
+    if not (0 < r < cols - 1 and 0 < c < cols - 1):
+        return 0
+    return max((low - z[i] for a in (cols, 1, cols + 1, cols - 1) if (low := min(z[i - a], z[i + a])) >= MISSING), default=0)
 
 
 def check(doc):

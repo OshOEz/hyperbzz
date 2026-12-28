@@ -9,12 +9,15 @@ from itertools import accumulate
 from statistics import mean
 
 from fabrique.geometry import inside, lambert93, meet, simplify
-from fabrique.ign import features, grid
+from fabrique.ign import NO_DATA, features, grid
 
 STEP = 10  # metres between two samples of the surface
 KEEP = 10  # samples per point of the line
 KM = 1000
-NO_CANOPY = 20.0  # metres above the ground, where the LiDAR layer is empty
+NO_CANOPY = 20.0  # metres above the ground, where nothing tells the canopy
+LIDAR, SURFACE, NOTHING = range(3)  # what tells the canopy of a metre: the LiDAR HD, the correlated surface model, or neither
+SUNK = 10  # choice of the agent: metres under the ground from which a surface is no surface, but the service blending heights with its -9999
+CRACK = 2  # choice of the agent: points of the relief, 5 m apart, that may be missing in a row and are read between their neighbours
 ORDINARY = ("Indifférenciée", "Industriel, agricole ou commercial", "Serre", "Silo")
 WIDTHS = {"Entre 15 et 50 m": 15, "Plus de 50 m": 50}
 RUNNING = ("Ecoulement naturel", "Ecoulement canalisé", "Canal")  # surfaces already told as watercourses
@@ -25,6 +28,8 @@ quoted = lambda texts: ",".join(f"'{t}'" for t in texts)
 
 def resample(points, step):
     """One point every `step` metres along the trace, plus its very end."""
+    points = [p for i, p in enumerate(points) if i == 0 or p[:2] != points[i - 1][:2]]  # written twice, a point goes nowhere
+    assert len(points) > 1, "a trace needs two different points"
     flat = [lambert93(lon, lat) for lon, lat, _ in points]
     ends = [0, *accumulate(math.dist(a, b) for a, b in zip(flat, flat[1:]))]
     total = round(ends[-1], 1)
@@ -62,19 +67,60 @@ def samples(line):
 @lru_cache(maxsize=8)
 def ground_tile(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")
+    mend(z, KM // 5 + 1)
     assert min(z) > -50, f"relief: no data in {x0}_{y0}"
     return z
 
 
+def mend(z, side, below=-50):
+    """Fills, in place, the thin cracks that the service leaves where two surveys meet: its -9999, blended with the heights around.
+    A hole wider than CRACK stays, and so does one at the edge of the tile: they stop the building."""
+    missing = {i for i, v in enumerate(z) if v < below}
+    for i in missing:
+        for step, place in (side, i // side), (1, i % side):
+            before = next((k for k in range(1, CRACK + 1) if k <= place and i - k * step not in missing), None)
+            after = next((k for k in range(1, CRACK + 1) if place + k < side and i + k * step not in missing), None)
+            if before and after and before + after <= CRACK + 1:
+                z[i] = (z[i - before * step] * after + z[i + after * step] * before) / (before + after)
+                break
+
+
+def canopy(x0, y0, half, name):
+    """Height of trees and roofs above the ground, metre by metre, and what tells it (LIDAR, SURFACE, NOTHING).
+    The IGN's correlated surface model, drawn from aerial photos, fills the holes of the LiDAR HD and nothing else."""
+    high = grid("IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", x0, y0, KM, KM, 1, half, name)
+    origin = bytearray(len(high))
+    if min(high) < NO_DATA:
+        origin = fill(high, grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES.MNS", x0, y0, KM, KM, 1, half, f"mns-{name}"), ground_tile(x0, y0), half)
+    return high, origin
+
+
+def fill(high, top, z, half):
+    """Fills the empty metres of a canopy, in place, with the surface less the ground. Gives what tells each metre."""
+    origin = bytearray(len(high))
+    for i, v in enumerate(high):
+        if v < NO_DATA:
+            r, c = divmod(i, KM + 2 * half)
+            above = top[i] - between(z, (c + 0.5 - half) / 5, (r + 0.5 - half) / 5)
+            origin[i] = NOTHING if above < -SUNK else SURFACE
+            if origin[i] == SURFACE:
+                high[i] = max(0, above)
+    return origin
+
+
 @lru_cache(maxsize=8)
 def canopy_tile(x0, y0):
-    return grid("IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", x0, y0, KM, KM, 1, 0, f"mnh-{x0}_{y0}.bil")
+    return canopy(x0, y0, 0, f"mnh-{x0}_{y0}.bil")
 
 
 def ground_at(x, y):
-    """RGE ALTI on a 5 m grid, read between its points."""
     x0, y0 = int(x // KM) * KM, int(y // KM) * KM
-    z, u, v = ground_tile(x0, y0), (x - x0) / 5, (y0 + KM - y) / 5
+    return between(ground_tile(x0, y0), (x - x0) / 5, (y0 + KM - y) / 5)
+
+
+def between(z, u, v):
+    """RGE ALTI on a 5 m grid, read between its points: u columns from the west, v rows from the north.
+    A little out of the tile, the slope of its edge goes on."""
     c, r = min(int(u), 199), min(int(v), 199)
     u, v, i = u - c, v - r, r * 201 + c
     return (z[i] * (1 - u) + z[i + 1] * u) * (1 - v) + (z[i + 201] * (1 - u) + z[i + 202] * u) * v
@@ -83,22 +129,34 @@ def ground_at(x, y):
 def canopy_at(x, y):
     """Height of trees and roofs above the ground."""
     x0, y0 = int(x // KM) * KM, int(y // KM) * KM
-    v = canopy_tile(x0, y0)[min(int(y0 + KM - y), KM - 1) * KM + int(x - x0)]
-    return v if v > -100 else NO_CANOPY
+    v = canopy_tile(x0, y0)[0][metre(x - x0, y - y0)]
+    return v if v > NO_DATA else NO_CANOPY
 
 
-def surface(line):
-    """Every STEP metres, the highest point down to the next sample, over a 20 m wide band."""
-    dots = list(samples(line))
-    out = []
-    for i, (x, y, _) in enumerate(dots):
+def metre(x, y):
+    """Where a raster of a tile, one value per metre, holds a point."""
+    return min(int(KM - y), KM - 1) * KM + int(x)
+
+
+def band(line):
+    """Every STEP metres, its s and all the metres down to the next sample, 20 m wide."""
+    for i, (x, y, s) in enumerate(samples(line)):
         a = line[min(i // KEEP, len(line) - 2)]
         b = line[min(i // KEEP, len(line) - 2) + 1]
         d = math.dist((a["x"], a["y"]), (b["x"], b["y"]))
         ux, uy = (b["x"] - a["x"]) / d, (b["y"] - a["y"]) / d
-        spots = [(x + ux * f - uy * o, y + uy * f + ux * o) for f in range(STEP + 1) for o in range(-10, 11)]
-        out.append(max(ground_at(*p) + canopy_at(*p) for p in spots))
-    return out
+        yield s, [(x + ux * f - uy * o, y + uy * f + ux * o) for f in range(STEP + 1) for o in range(-10, 11)]
+
+
+def surface(line):
+    """Every STEP metres, the highest point of the band."""
+    return [max(ground_at(*p) + canopy_at(*p) for p in dots) for _, dots in band(line)]
+
+
+def canopy_origins(line):
+    """Every STEP metres, its s and what tells the canopy of the band, with the tile: {(LIDAR, SURFACE or NOTHING, corner in km)}."""
+    return [(s, {(canopy_tile(i * KM, j * KM)[1][metre(x - i * KM, y - j * KM)], (i, j))
+                 for x, y in dots for i, j in [(int(x // KM), int(y // KM))]}) for s, dots in band(line)]
 
 
 def flight_profile(surface, step, clear=5.5, slope=0.15, keep=10):

@@ -11,8 +11,8 @@ import base64, json, math, re, statistics, struct, zlib
 from array import array
 
 from fabrique.geometry import area, clip_line, clip_ring, long_axis, simplify, spans
-from fabrique.ign import features, get, grid
-from fabrique.line import KM, ground_tile
+from fabrique.ign import features, get
+from fabrique.line import KM, LIDAR, SURFACE, canopy, ground_tile
 
 FORMAT = "hyperbzz-tile/1"
 TREE_MIN = 3.0  # metres: below, the canopy model is mostly crops, vines and noise
@@ -24,6 +24,8 @@ Z_STEP = 0.1
 # shortcut: written by hand, one edition for the whole country, because the objects come without theirs; change them, here and in
 # referentiel/SOURCES.md, before building tiles once IGN has published new ones (BD TOPO every quarter, RPG every year)
 BD_TOPO, RPG = "BD TOPO, IGN, 2026-09-15", "RPG 2025, ASP et IGN, 2026-09-29"
+UNDATED = "édition non datée par le service"
+MNH, MNS = "MNH LiDAR HD, IGN, ", f"MNS corrélé, IGN, {UNDATED}"  # what a tile cites for its canopy, and make.py reads back
 WFS = {
     "buildings": "BDTOPO_V3:batiment", "water_lines": "BDTOPO_V3:troncon_hydrographique",
     "water_areas": "BDTOPO_V3:surface_hydrographique", "crops": "RPG.LATEST:parcelles_graphiques",
@@ -57,18 +59,22 @@ def build(x, y):
     x0, y0, name = x * KM, y * KM, f"{x}_{y}"
     raw = {layer: objects(layer, features(source, within(x0, y0, KM, "geom" if layer == "crops" else "geometrie"),
                                           f"{layer}-{name}"), x0, y0) for layer, source in WFS.items()}
-    canopy = grid("IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", x0, y0, KM, KM, 1, RIM, f"canopy-{name}.bil")
-    plant(raw, canopy)
+    high, origin = canopy(x0, y0, RIM, f"canopy-{name}.bil")
+    plant(raw, high)
     # never cut: a building belongs to the tile that holds its middle. Its neighbours needed its roof until here
     raw["buildings"] = [(a, rings) for a, rings in raw["buildings"]
                         if all(0 <= statistics.fmean(p[i] for p in rings[0]) < KM for i in (0, 1))]
     z = ground_tile(x0, y0)
     fine = [z[r:r + KM // 5 + 1] for r in range(0, len(z), KM // 5 + 1)]
     step = 10 if relief_error(fine, 2) <= CLIFF else 5
-    flown = features("IGNF_LIDAR-HD_METADONNEE:metadata", f"coordonnees_nw='{x:04}-{y + 1:04}'", f"lidar-{name}", "date_edition")
-    lidar = sorted({f["properties"]["date_edition"][:10] for f in flown})
+    wide = KM + 2 * RIM
+    told = set().union(*(origin[r * wide + RIM:r * wide + RIM + KM] for r in range(RIM, RIM + KM)))  # the rim is cited by the neighbours
+    lidar = []
+    if LIDAR in told:
+        flown = features("IGNF_LIDAR-HD_METADONNEE:metadata", f"coordonnees_nw='{x:04}-{y + 1:04}'", f"lidar-{name}", "date_edition")
+        lidar = sorted({f["properties"]["date_edition"][:10] for f in flown}) or [UNDATED]  # this list may be late on the rasters
     doc = {"format": FORMAT, "crs": "EPSG:2154", "origin": [x0, y0], "size": [KM, KM], "xy_step": XY_STEP, "height_step": HEIGHT_STEP,
-           "sources": [BD_TOPO, *rge_alti(x0, y0, KM, name), *(f"MNH LiDAR HD, IGN, {day}" for day in lidar), RPG],
+           "sources": [BD_TOPO, *rge_alti(x0, y0, KM, name), *(MNH + day for day in lidar), *[MNS] * (SURFACE in told), RPG],
            "relief": relief(coarser(fine, step // 5), step, Z_STEP), **quantized(raw)}
     faithful(raw, doc)
     return doc
@@ -393,7 +399,7 @@ def picture(tiles):
         svg.append("</g>")
     captions = ["Nord en haut. Violet : lavande. Jaune : autres cultures. Vert : bois et haies. Olive : vergers. Points : arbres isolés. Rouge : bâti.",
                 "Bleu : eau, en pointillé si intermittente. Blanc : routes. Brun : chemins. Teinte et ombre du fond : relief. Dessous : photo aérienne IGN.",
-                "Données transformées : IGN (BD TOPO®, RGE ALTI®, MNH LiDAR HD, BD ORTHO®) et RPG (ASP, IGN), Licence Ouverte 2.0. Sans caution de l'IGN ni de l'ASP."]
+                "Données transformées : IGN (BD TOPO®, RGE ALTI®, MNH LiDAR HD, MNS corrélé, BD ORTHO®) et RPG (ASP, IGN), Licence Ouverte 2.0. Sans caution de l'IGN ni de l'ASP."]
     svg += [f'<text x="20" y="{h + 100 + 110 * i}">{text}</text>' for i, text in enumerate(captions)]
     svg.append(f'<image y="{h + 420}" width="{w}" height="{h}" {inline("jpeg", photo)}/></svg>')
     return "\n".join(svg) + "\n"
