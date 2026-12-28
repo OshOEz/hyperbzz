@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fabrique import far, tile
-from fabrique.geometry import area, convergence, long_axis, spans
+from fabrique.geometry import area, convergence, inside, long_axis, spans
 from fabrique import line, make
 from fabrique.make import make_ground, make_plateau, make_relief, make_tiles, read_tiles, versions
 
@@ -38,9 +38,9 @@ def stream(line, way):
             {"type": "LineString", "coordinates": line})
 
 
-def world(ground=hills, tops=(), told=None, **layers):
+def world(ground=hills, tops=(), told=None, sea=None, **layers):
     """Every answer of the IGN services, from shapes written here. tops: (x, y, height) in the canopy model.
-    told: what tells the canopy of a metre, from its place in the tile; the LiDAR if not given."""
+    told: what tells the canopy of a metre, from its place in the tile; the LiDAR if not given. sea: whether a place is in it; None far from any coast."""
     def features(layer, where, name, only=""):
         kind = name.split("-")[0]
         found = {"departments": [({"code_insee": "04"}, None)], "lidar": [({"date_edition": "2025-04-02Z"}, None)]} | layers
@@ -59,7 +59,8 @@ def world(ground=hills, tops=(), told=None, **layers):
                 out[r * wide + c] = v
         return out, bytearray(told(c - half, KM + half - 1 - r) if told else line.LIDAR for r in range(wide) for c in range(wide))
     ground_tile = lambda x0, y0: [ground(x0 + 5 * c, y0 + KM - 5 * r) for r in range(201) for c in range(201)]
-    return patch.multiple(tile, features=features, canopy=canopy, ground_tile=ground_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
+    sea_tile = lambda x0, y0: sea and {(c, r) for r in range(201) for c in range(201) if sea(x0 + 5 * c, y0 + 5 * r)}
+    return patch.multiple(tile, features=features, canopy=canopy, ground_tile=ground_tile, sea_tile=sea_tile, get=lambda *a, **k: FEED), patch.object(far, "grid", grid)
 
 
 def build(x=940, y=6308, **given):
@@ -70,6 +71,95 @@ def build(x=940, y=6308, **given):
 
 def read(doc, layer):
     return tile.decode(doc)[layer]
+
+
+def basin(ring, nature=tile.HARBOUR):
+    return {"nature": nature, "persistance": "Permanent"}, polygon(ring)
+
+
+def seas(doc):
+    return [rings for a, rings in read(doc, "water_areas") if a == {"kind": tile.SEA_KIND, "persistence": "Permanent"}]
+
+
+class Sea(unittest.TestCase):
+    """The sea as a surface of water. What is in it, point by point, is told by drown(), which has its own tests."""
+
+    def coast(self, sea, x=940, y=6308, height=0.5, **given):
+        return build(x, y, sea=sea, ground=lambda x, y: 0 if sea(x, y) else height, **given)
+
+    def test_a_square_of_open_sea_is_one_surface_with_four_corners(self):
+        self.assertEqual([sorted(ring) for (ring,) in seas(self.coast(lambda x, y: True))], [[(0, 0), (0, KM), (KM, 0), (KM, KM)]])
+
+    def test_the_sea_stops_at_the_foot_of_a_quay(self):
+        (ring,), = seas(self.coast(lambda x, y: x >= 940500))
+        self.assertEqual(len(ring), 4)
+        self.assertTrue(495 < min(x for x, _ in ring) <= 500, ring)
+
+    def test_a_slanted_coast_has_no_steps(self):
+        (ring,), = seas(self.coast(lambda x, y: (x - 940000) + 0.7 * (y - 6308000) >= 900))
+        self.assertLessEqual(len(ring), 7)
+        for x, y in ring:
+            if 0 < x < KM and 0 < y < KM:
+                self.assertLess(abs(x + 0.7 * y - 900) / math.hypot(1, 0.7), 5)
+
+    def test_the_water_climbs_no_wall(self):
+        wavy = lambda x, y: (x - 940000) + 0.7 * (y - 6308000) + 40 * math.sin(y / 50) >= 900
+        for sea in wavy, lambda x, y: not wavy(x, y), lambda x, y: math.dist((x, y), (940500, 6308500)) > 60:
+            doc = self.coast(sea, height=8)
+            back = tile.decode(doc)
+            wet = [(x, KM - row - 0.5) for rings in seas(doc) for row, a, b in spans(rings, KM, KM) if row % 3 == 0 for x in range(a, b, 3)]
+            self.assertGreater(len(wet), 30000)
+            self.assertLess(sum(line.height((0, 0), back, x + 0.5, y) > 0.5 for x, y in wet) / len(wet), 0.0005)
+
+    def test_an_island_stays_land(self):
+        land = lambda x, y: math.dist((x, y), (940500, 6308500)) < 60
+        (outer, hole), = seas(self.coast(lambda x, y: not land(x, y)))
+        self.assertEqual(abs(area(outer)), KM * KM)
+        self.assertAlmostEqual(abs(area(hole)) / (math.pi * 60 ** 2), 1, delta=0.15)
+        self.assertLess(area(outer) * area(hole), 0)
+
+    def test_the_relief_is_finer_beside_the_sea(self):
+        quay = lambda x, y: 0 if x >= 940505 else 4
+        self.assertEqual([len(read(build(ground=quay, sea=sea), "relief")) for sea in (None, lambda x, y: x >= 940505, lambda x, y: False)], [101, 201, 101])
+
+    def test_a_rock_stays_land(self):
+        (_, rock), = seas(self.coast(lambda x, y: (x, y) != (940500, 6308500), height=3))
+        self.assertTrue(inside((500, 500), [rock + rock[:1]]))
+
+    def test_two_seas_of_a_square_are_two_surfaces(self):
+        found = seas(self.coast(lambda x, y: x <= 940300 or x >= 940700))
+        self.assertEqual([len(rings) for rings in found], [1, 1])
+
+    def test_a_basin_of_the_bd_topo_is_not_told_twice_and_meets_the_sea(self):
+        (ring,), = seas(self.coast(lambda x, y: x <= 940700, water_areas=[basin(box(940502, 6308303, 941000, 6308603))]))
+        told = lambda x, y: 502 < x and 303 < y < 603
+        wet = {(x + 0.5, KM - row - 0.5) for row, a, b in spans([ring], KM, KM) for x in range(a, b)}
+        both = sum(told(*p) for p in wet)
+        self.assertTrue(0 < both <= 700 * tile.SEAM + 10, both)  # the seam, along 200 + 300 + 200 m
+        dry = [(x, y) for x in range(698) for y in range(KM) if (x + 0.5, y + 0.5) not in wet and not told(x + 0.5, y + 0.5)]
+        self.assertLess(len(dry), 5)  # no bare ground between the two, but at a corner of the basin
+
+    def test_a_basin_that_leaves_the_square_leaves_no_strip_of_sea_on_its_edge(self):
+        port = basin(box(940502, 6308303, 941200, 6309100))
+        self.assertEqual(seas(self.coast(lambda x, y: x >= 940600 and y >= 6308400, water_areas=[port])), [])
+
+    def test_no_tree_stands_in_the_sea_nor_in_a_harbour(self):
+        port, river = basin(box(940100, 6308100, 940200, 6308200)), basin(box(940100, 6308700, 940200, 6308720), "Ecoulement naturel")
+        wood = [({"nature": "Bois"}, polygon(box(940400, 6308400, 940600, 6308600)))]
+        boats, trees = [(940150.5, 6308150.5, 8), (940800.5, 6308500.5, 12), (940550.5, 6308500.5, 9)], [(940150.5, 6308710.5, 8), (940300.5, 6308150.5, 7), (940450.5, 6308500.5, 10)]
+        doc = self.coast(lambda x, y: x >= 940500, water_areas=[port, river], woods=wood, tops=boats + trees)
+        self.assertEqual(read(doc, "trees"), [(150.5, 710.5, 8), (300.5, 150.5, 7)])
+        self.assertEqual(read(doc, "woods")[0][0]["trees"], 1)
+
+    def test_two_squares_join_on_their_edge(self):
+        coast = lambda x, y: y - 6308000 <= 400 + 0.4 * (x - 940700) + 30 * math.sin(x / 60)
+        west, east = (seas(self.coast(coast, x))[0][0] for x in (940, 941))
+        self.assertEqual(max(y for x, y in west if x == KM), max(y for x, y in east if x == 0))
+
+    def test_without_the_sea_nothing_changes(self):
+        given = {"water_areas": [basin(box(940100, 6308100, 940200, 6308200))], "tops": [(940150.5, 6308150.5, 8)]}
+        self.assertEqual((seas(build(**given)), len(read(build(**given), "trees"))), ([], 1))
+        self.assertEqual(seas(build(sea=lambda x, y: False, **given)), [])  # a coast is near, the square has no sea
 
 
 class Build(unittest.TestCase):
