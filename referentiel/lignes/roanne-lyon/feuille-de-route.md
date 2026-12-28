@@ -35,7 +35,7 @@ un fil les traverse, elles sont jugées comme le reste.
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. Quand l'IGN ne donne pas
 de nom, celui du tableau est fait avec le nom de l'endroit sur sa carte. La route passe aussi, sans que cela compte, la ligne de partage des eaux
 (km 48,7) et le confluent du ruisseau de Charbonnières et de l'Yzeron (km 92,9) : l'IGN ne leur donne pas de nom. Ce qu'on voit est tiré de la carte de
-l'IGN, pas encore d'une vue du moteur.
+l'IGN. Le jeu ne le montre pas toujours : les vestiges de l'aqueduc romain (km 95 et 96,4) ne sont pas dessinés.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
