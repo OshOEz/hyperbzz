@@ -34,6 +34,13 @@ class Geometry(unittest.TestCase):
         self.assertFalse(inside((5, 5), rings))
         self.assertFalse(inside((12, 5), rings))
 
+    def test_outlines_turn_around_what_is_wet(self):
+        self.assertEqual([set(ring) for ring in outlines({(0, 0)})], [{((0, 0), p) for p in ((1, 0), (0, 1), (-1, 0), (0, -1))}])
+        block = {(x, y) for x in range(5) for y in range(5)}
+        middles = [[((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in ring] for ring in outlines(block - {(2, 2)})]
+        self.assertEqual(sorted(map(area, middles)), [-0.5, 24.5])  # a hole runs the other way
+        self.assertEqual(len(outlines({(0, 0), (1, 1)})), 1)  # two wet points across a cell are joined
+
 
 if __name__ == "__main__":
     unittest.main()
