@@ -21,6 +21,9 @@ export function duration(ms: number): string {
   return minutes < perHour ? `${minutes} min` : `${Math.floor(minutes / perHour)} h ${two(minutes % perHour)}`;
 }
 
+/** A wait, never said too short: up to the next minute, and no line ends inside it. */
+export const atLeast = (ms: number): string => duration(Math.ceil(ms / MINUTE) * MINUTE).replaceAll(' ', '\u00a0');
+
 /** The speed flown, taken apart: her cruise speed and what the wind really adds, in whole km/h. */
 export function speedSum(speed: number): { base: 25; wind: number; total: number } {
   const total = Math.round(speed);
