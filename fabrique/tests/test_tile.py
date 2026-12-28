@@ -84,8 +84,8 @@ def seas(doc):
 class Sea(unittest.TestCase):
     """The sea as a surface of water. What is in it, point by point, is told by drown(), which has its own tests."""
 
-    def coast(self, sea, x=940, y=6308, **given):
-        return build(x, y, sea=sea, ground=lambda x, y: 0 if sea(x, y) else 4, **given)
+    def coast(self, sea, x=940, y=6308, height=0.5, **given):
+        return build(x, y, sea=sea, ground=lambda x, y: 0 if sea(x, y) else height, **given)
 
     def test_a_square_of_open_sea_is_one_surface_with_four_corners(self):
         self.assertEqual([sorted(ring) for (ring,) in seas(self.coast(lambda x, y: True))], [[(0, 0), (0, KM), (KM, 0), (KM, KM)]])
@@ -101,6 +101,15 @@ class Sea(unittest.TestCase):
         for x, y in ring:
             if 0 < x < KM and 0 < y < KM:
                 self.assertLess(abs(x + 0.7 * y - 900) / math.hypot(1, 0.7), 5)
+
+    def test_the_water_climbs_no_wall(self):
+        wavy = lambda x, y: (x - 940000) + 0.7 * (y - 6308000) + 40 * math.sin(y / 50) >= 900
+        for sea in wavy, lambda x, y: not wavy(x, y), lambda x, y: math.dist((x, y), (940500, 6308500)) > 60:
+            doc = self.coast(sea, height=8)
+            back = tile.decode(doc)
+            wet = [(x, KM - row - 0.5) for rings in seas(doc) for row, a, b in spans(rings, KM, KM) if row % 3 == 0 for x in range(a, b, 3)]
+            self.assertGreater(len(wet), 30000)
+            self.assertLess(sum(line.height((0, 0), back, x + 0.5, y) > 0.5 for x, y in wet) / len(wet), 0.0005)
 
     def test_an_island_stays_land(self):
         land = lambda x, y: math.dist((x, y), (940500, 6308500)) < 60
