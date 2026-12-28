@@ -39,7 +39,9 @@
 {"name": "Pont des Charrettes", "layer": "construction_lineaire", "key": "CONSLINE0000000080040268"},
 {"name": "Pont de Carcassonne", "layer": "construction_lineaire", "key": "CONSLINE0000000080040255"},
 {"name": "Église Saint-Paul de Narbonne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950588"},
-{"name": "Pont Voltaire", "layer": "construction_lineaire", "key": "CONSLINE0000000080040067"},
+{"name": "Église Notre-Dame de Lamourguier", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000226414354"},
+{"name": "Passerelle Victor Hugo", "layer": "construction_lineaire", "key": "CONSLINE0000000080040249"},
+{"name": "Église Saint-Sébastien", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950565"},
 {"name": "Cathédrale Saint-Just", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079950562"},
 {"name": "Palais des Archevêques", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000079951613"},
 {"name": "Pont des Marchands", "layer": "construction_lineaire", "key": "CONSLINE0000000080040252"}

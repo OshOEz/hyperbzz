@@ -3,12 +3,12 @@
 **L'idée** : aller d'une abbaye à l'autre par la montagne. On quitte la Cité par l'Aude, on contourne l'Alaric, et de ruisseau en rivière on traverse
 les Corbières par Lagrasse et Fontfroide, en franchissant entre les deux un col que l'IGN nomme le Pas de l'Abeille.
 
-80,6 km, soit 1,54 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne. C'est la route
+81,9 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne. C'est la route
 sèche et montagneuse du Languedoc : la plaine, l'Aude jusqu'au bout et le canal du Midi ont été écartés, parce que les routes voisines ont déjà le canal et les étangs.
 
 - **Départ** : le pont Vieux de Carcassonne, sur l'Aude, au pied de la Cité. On monte aussitôt vers les remparts, puis on revient à l'eau.
-- **Arrivée** : la place de l'Hôtel-de-Ville de Narbonne, devant le palais des Archevêques. On y vient par la Robine, prise au pont Voltaire et
-  quittée juste avant le pont des Marchands.
+- **Arrivée** : la place de l'Hôtel-de-Ville de Narbonne, devant le palais des Archevêques. On y vient par l'est, après une grande
+  boucle au sud de la vieille ville : le cap d'arrivée est à 28° de celui du départ vers Montpellier, et l'abeille passe d'une route à l'autre sans demi-tour.
 
 ## Les tronçons
 
@@ -28,10 +28,10 @@ sèche et montagneuse du Languedoc : la plaine, l'Aude jusqu'au bout et le canal
 | 63,2 | 66,6 | **Le ruisseau de Fontfroide**, vers l'amont : des vignes au vallon fermé où se cache l'abbaye |
 | 66,6 | 71,8 | Le massif de Fontfroide, la garrigue, le col d'Aussières. L'A61 est recoupée vers le km 71 |
 | 71,8 | 78,7 | **Le ruisseau du Veyret**, vers l'aval : un couloir entre des collines sèches, puis la plaine et les abords de Narbonne |
-| 78,7 | 80,6 | Narbonne : le pont de Carcassonne, Saint-Paul, la Robine au pont Voltaire, le palais des Archevêques et la cathédrale |
+| 78,7 | 81,9 | Narbonne : le pont de Carcassonne, Saint-Paul, Notre-Dame de Lamourguier, la Robine franchie à la passerelle Victor Hugo, puis un large virage à gauche par les quartiers de l'est, et le palais des Archevêques en face, la cathédrale à sa droite |
 
-Le contrôle compte comme suivis 69 % de la route, villes à part. Le plus long tout droit fait 1,6 km. La Robine, longée 300 m en pleine ville,
-n'est pas déclarée. Deux traversées de ville sont déclarées, 4,2 km en tout : Carcassonne (km 0 à 3) et Narbonne (km 79,4 à 80,6).
+Le contrôle compte comme suivis 69 % de la route, villes à part. Le plus long tout droit fait 1,6 km. La Robine, seulement
+franchie, n'est pas déclarée. Deux traversées de ville sont déclarées, 5,4 km en tout : Carcassonne (km 0 à 3) et Narbonne (km 79,4 à 81,9).
 
 Les pentes les plus raides, à regarder sur l'image de contrôle : la rive du Sou (km 35,3), les deux crêtes de part et d'autre de Lagrasse (km 38
 à 42,4), la sortie de Fontfroide (km 67,4) et la descente vers le Veyret (km 71,6).
@@ -72,8 +72,10 @@ sans nom les églises de Berriac, de Monze, de Pradelles-en-Val et de Ferrals : 
 | 70,7 | Col d'Aussières | 81 m | Le passage entre les collines, contre l'autoroute |
 | 75,6 | Pont des Charrettes | 114 m | Le pont sur le Veyret, avant la plaine |
 | 79,4 | Pont de Carcassonne | 21 m | Le pont au-dessus des voies ferrées, l'entrée de Narbonne |
-| 80 | Église Saint-Paul de Narbonne | 52 m | L'église, au sud de la Robine |
-| 80,3 | Pont Voltaire | 13 m | On prend la Robine vers l'aval |
-| 80,6 | Palais des Archevêques | 63 m | Le palais, sur la place de l'arrivée |
-| 80,6 | Pont des Marchands | 33 m | Le pont bâti de maisons, sur la Robine |
-| 80,6 | Cathédrale Saint-Just | 133 m | La cathédrale, derrière le palais |
+| 80 | Église Saint-Paul de Narbonne | 53 m | L'église, à gauche, au sud de la Robine |
+| 80,4 | Église Notre-Dame de Lamourguier | 76 m | L'église, à gauche, au bord de la vieille ville |
+| 80,9 | Passerelle Victor Hugo | 1 m | On franchit la Robine et on tourne à gauche |
+| 81,6 | Église Saint-Sébastien | 197 m | L'église, à droite, au-dessus des toits |
+| 81,9 | Palais des Archevêques | 82 m | Le palais et son donjon, sur la place de l'arrivée |
+| 81,9 | Pont des Marchands | 67 m | Le pont bâti de maisons, sur la Robine |
+| 81,9 | Cathédrale Saint-Just | 133 m | La cathédrale, derrière le palais |
