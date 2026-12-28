@@ -128,8 +128,14 @@ test('what a request does to a hive is undone with it; what it may fail to do do
   await store.withHive(hive, async held => {
     await held.save(id, { flight: flying, samples: [], events: [] });
     await assert.rejects(held.attempt(async () => { await held.saveSheet(id, sheet); await held.saveSheet(id, sheet); }), /duplicate key/);
+    await assert.rejects(held.attempt(async () => { // an attempt inside another: the outer one still undoes all of its own
+      await held.saveSheet(id, sheet);
+      await held.attempt(() => held.addItem(hive, 'hat', 'pet', T)); await assert.rejects(held.attempt(() => held.addItem(hive, 'hat', 'pet', T)), /duplicate key/);
+      throw new Error('late');
+    }), /late/);
     await held.goOut(id, T); await held.goOut(id, T + 1);
   });
+  assert.deepEqual(await store.items(hive), []);
   assert.deepEqual([(await beeOf(store, hive)).flight, await store.sheet(id, 1)], [flying, null]);
   await store.save(id, { flight: { ...flying, phase: 'arrived' }, samples: [], events: [] });
   assert.deepEqual(await store.arrived(hive), { id, sister: 1, outAt: T });
@@ -201,6 +207,8 @@ test('an item goes from one bee to the other, never to one that has arrived', as
   assert.deepEqual(await outfits(), [['hat'], ['bag'], ['hat']]);
   await store.wear(hive, 3, []);
   assert.deepEqual([await outfits(), await outfits(other)], [[['hat'], ['bag'], []], [['hat']]]);
+  await store.wear(hive, 2, ['bag', 'hat', 'boots']); await store.wear(hive, 3, ['hat']);
+  assert.deepEqual(await outfits(), [['hat'], ['bag', 'boots'], ['hat']]);
 });
 test('an object that waits by the road and came by another way: the stamp and the energy, no failure', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, flying), { id } = await beeOf(store, hive), find = { ...sample, item: 'hat', place: null };
@@ -229,8 +237,9 @@ test('the metres of all her bees: in the air, only those up to the last landing'
 test('the first town changes with its card and its outfit, until she flies', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), brest = { town: 'brest', outfit: ['bag'] };
   const now = async () => [(await store.bees(hive)).map(x => [x.town, x.outfit]), await store.cards(hive)];
+  await store.addCard(hive, 'nantes', 'talk', T + 1);
   await store.moveFirst(hive, brest);
-  const moved = [[['brest', ['bag']]], [{ town: 'brest', source: 'first', t: T }]];
+  const moved = [[['brest', ['bag']]], [{ town: 'brest', source: 'first', t: T }, { town: 'nantes', source: 'talk', t: T + 1 }]];
   assert.deepEqual(await now(), moved);
   await put(store, hive, 1, flying);
   await store.moveFirst(hive, lyon);

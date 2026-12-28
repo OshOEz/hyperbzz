@@ -159,7 +159,7 @@ function statements(db: Queries) {
         UPDATE bee SET energy = least($10, energy + $9) WHERE id = $3`, [hive, item, bee, t, s, speed, JSON.stringify(weather), place, energy, GAUGE]),
     /** All that the hive found, or one of its bees, the oldest first. */
     finds: (hive: number, only: number | null = null): Promise<Find[]> => db.query('SELECT t, s, speed, weather, item, place FROM find WHERE hive = $1 AND ($2::integer IS NULL OR bee = $2) ORDER BY t, bee, item', [hive, only]),
-    /** Dresses one bee, and takes these objects off the others still on their way. She who has arrived never changes. */
+    /** Dresses one bee, and takes these objects off the others still on their way. She who has arrived never changes, but they would lose theirs all the same: refuse her before. */
     wear: (hive: number, sister: number, items: string[]): Promise<void> =>
       none(`UPDATE bee SET outfit = CASE WHEN sister = $2 THEN $3::jsonb ELSE outfit - ARRAY(SELECT jsonb_array_elements_text($3::jsonb)) END WHERE hive = $1 AND phase <> 'arrived'`, [hive, sister, JSON.stringify(items)]),
     /** Another town for the first bee, with its card and its outfit. Changes nothing once she has flown. */
@@ -229,6 +229,7 @@ export async function openStore(db: Database, versions = VERSIONS) {
         async attempt(write) {
           await tx.query('SAVEPOINT attempt');
           try { await write(); } catch (error) { await tx.query('ROLLBACK TO SAVEPOINT attempt'); throw error; }
+          finally { await tx.query('RELEASE SAVEPOINT attempt'); } // one may hold another: the outer one must find its own
         },
       });
     }),
