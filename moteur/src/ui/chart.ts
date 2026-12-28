@@ -67,6 +67,8 @@ export function stopNear(stops: Stop[], frame: Frame, line: Line, at: Point): st
 export type Box = { left: number; top: number; right: number; bottom: number };
 /** A name: its town at (x, y), and the middle of its text, at `side` of it. */
 export type Label = Point & { name: string; tx: number; ty: number; anchor: 'start' | 'middle' | 'end'; hive: boolean };
+/** Pixels between two boxes. */
+const apart = (a: Box, b: Box) => Math.hypot(Math.max(a.left - b.right, 0, b.left - a.right), Math.max(a.top - b.bottom, 0, b.top - a.bottom));
 const meet = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 export const around = ({ x, y }: Point, reach: number): Box => ({ left: x - reach, right: x + reach, top: y - reach, bottom: y + reach });
 
@@ -78,12 +80,13 @@ export function namesIn({ points, towns }: Chart, frame: Frame, size: number, ta
   for (const town of towns) {
     const at = toPicture(matrix, town), { x, y } = at, wide = town.name.length * size * 0.5 + (town.hive ? HIVE_WIDE : 0), dot = around(at, 4), gap = taken.some(box => meet(box, dot)) ? 17 : size * 0.6;
     if (!inside(dot) || full.some(box => meet(box, dot))) continue;
+    const others = taken.filter(mark => !meet(mark, dot));
     const box = (left: number, top: number): Box => ({ left, top, right: left + wide, bottom: top + tall });
     const room = [
       { box: box(x + gap, y - tall / 2), tx: x + gap, ty: y, anchor: 'start' as const }, { box: box(x - gap - wide, y - tall / 2), tx: x - gap, ty: y, anchor: 'end' as const },
       { box: box(x - wide / 2, y + gap), tx: x, ty: y + gap + tall / 2, anchor: 'middle' as const }, { box: box(x - wide / 2, y - gap - tall), tx: x, ty: y - gap - tall / 2, anchor: 'middle' as const },
       ...[y - gap - tall, y + gap].flatMap(top => [{ box: box(x - wide, top), tx: x, ty: top + tall / 2, anchor: 'end' as const }, { box: box(x, top), tx: x, ty: top + tall / 2, anchor: 'start' as const }]), // in a corner
-    ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).sort((a, b) => a.hidden - b.hidden)[0];
+    ].filter(({ box }) => inside(box) && ![...taken, ...full].some(other => meet(box, other))).map(spot => ({ ...spot, misleads: others.some(mark => apart(mark, spot.box) <= apart(dot, spot.box) - 4), hidden: way.filter(p => meet(spot.box, around(p, 1))).length })).filter(({ misleads }) => !misleads || !town.hive || !out.length).sort((a, b) => Number(a.misleads) - Number(b.misleads) || a.hidden - b.hidden)[0]; // the name of a halt beside another one would mislead: the list has it. The first is the one that was picked, or where she goes
     if (!room) continue;
     const { box: taking, tx, ty, anchor } = room;
     full.push(taking, dot); out.push({ name: town.name, x, y, tx, ty, anchor, hive: !!town.hive });

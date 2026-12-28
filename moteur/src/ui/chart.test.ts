@@ -87,3 +87,13 @@ test('a line with a single commune, or none, still has its map', () => {
   assert.equal(nextTown(prepare(short, []), 0), null);
   assert.deepEqual(prepare(short, places.slice(0, 1)).landmarks.map(p => p.name), ['Lyon']);
 });
+test('no name of a halt stands nearer to another halt than to its own, but for the first, which always has one if there is room', () => {
+  for (const [w, h] of [[360, 198], [390, 272], [864, 800]]) for (const from of villages.slice(0, -1)) {
+    const frame = frameOf('reach', line, chart, from.s, w, h), matrix = matrixOf(frame), stops = villages.filter(v => v.s > from.s).map(({ name, s }) => ({ ...pointAt(line, s), name, s, at: s, population: 0, hive: true as const })), dots = stops.map(stop => toPicture(matrix, stop));
+    const names = namesIn({ ...chart, towns: stops }, frame, 16, [around(toPicture(matrix, pointAt(line, from.s)), 13), ...dots.map(dot => around(dot, 8))]);
+    for (const { name, x, y, tx, ty, anchor } of names.slice(1)) {
+      const wide = name.length * 8 + 22, left = tx - { start: 0, middle: wide / 2, end: wide }[anchor], away = (p: { x: number; y: number }) => Math.hypot(Math.max(left - p.x, 0, p.x - left - wide), Math.max(Math.abs(ty - p.y) - 9, 0));
+      for (const dot of dots) if (Math.hypot(dot.x - x, dot.y - y) > 12) assert.ok(away(dot) > away({ x, y }) - 6, `${from.name}, ${w} px: ${name}`);
+    }
+  }
+});
