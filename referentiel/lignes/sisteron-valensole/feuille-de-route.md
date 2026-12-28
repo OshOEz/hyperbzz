@@ -6,7 +6,7 @@ Valensole ne se découvre qu'au dernier moment, en sortant du ravin de Brunet.
 
 62,4 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
-- **Départ** : le pont de la Baume, sur la Durance, entre la citadelle de Sisteron et le rocher de la Baume. On part vers l'aval, au sud.
+- **Départ** : le pont de la Baume, sur la Durance, entre la citadelle de Sisteron et le rocher de la Baume. On part vers l'aval, au sud, la citadelle dans le dos.
 - **Arrivée** : le dernier point de `lyon-valensole`, à Valensole. Cette route-ci y arrive par le vallon du nord-est, après la vieille ville.
 
 ## Les tronçons
@@ -15,10 +15,10 @@ Valensole ne se découvre qu'au dernier moment, en sortant du ravin de Brunet.
 |---|---|---|
 | 0 | 11,9 | **La Durance**, vers l'aval : la cluse de Sisteron, le lac de Saint-Lazare et son barrage, le confluent du Jabron, puis celui du Vançon. Sur le lac, la ligne s'écarte vers la rive droite |
 | 11,9 | 16,4 | Le vieux Volonne et sa tour, la passerelle au-dessus de l'eau, Château-Arnoux, le bord du lac de l'Escale. La Durance est à côté |
-| 16,4 | 19,9 | **La Durance**, du barrage de l'Escale au confluent de la Bléone, dont on coupe la pointe |
+| 16,4 | 19,9 | **La Durance**, du barrage de l'Escale au confluent de la Bléone, dont on coupe la pointe ; l'usine de Saint-Auban est tout près |
 | 19,9 | 22,4 | **La Bléone**, vers l'amont, par le pont-canal, jusqu'au château de Malijai |
 | 22,4 | 25,3 | **Le canal E.D.F.**, vers l'aval, au pied de la montagne, jusqu'à son entrée sous la roche |
-| 25,3 | 28,3 | **Le pied des Pénitents**, pris dans leur longueur, puis un large virage au-dessus des Mées, autour du bout de la barre rocheuse. Pas un fil pour l'IGN |
+| 25,3 | 28,3 | **Le pied des Pénitents**, pris dans leur longueur, puis un large virage au-dessus des Mées, autour du bout de la barre rocheuse, presque un demi-tour. Pas un fil pour l'IGN |
 | 28,3 | 31,8 | **Le ravin de la Combe**, vers l'amont : on repart derrière les Pénitents et on monte dans la forêt domaniale |
 | 31,8 | 35,7 | Le plateau de Puimichel, sans fil : le bord est du parc solaire, Haut Val, les Mollières |
 | 35,7 | 36,9 | **Le ravin des Allemands**, vers l'aval |
@@ -43,7 +43,7 @@ voit » est lu sur la carte de l'IGN. Le départ, Volonne, les Pénitents, Puimi
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0 | Citadelle de Sisteron | 224 m | La citadelle sur son rocher, au-dessus de la cluse |
+| 0 | Citadelle de Sisteron | 224 m | Rien au départ : la citadelle est dans le dos de l'abeille, qui part vers le sud-est |
 | 0 | Pont de la Baume | 18 m | Le pont du départ, face au rocher de la Baume |
 | 3,2 | Barrage de Saint-Lazare | 69 m | Le bout du lac et ses vannes |
 | 13 | Église Saint-Martin de Volonne | 173 m | L'église, à l'écart au-dessus du bourg |

@@ -1,6 +1,6 @@
 # Rapport de `sisteron-valensole`
 
-**La route est prête.** Tracé, ligne, 191 carreaux, 60 carrés lointains et documents sont faits ; `make.py trace` ne reproche rien, `node outils/check.mjs`
+**La route est prête, avec un défaut du moteur à trancher aux Mées** (premier défaut de la liste). Tracé, ligne, 191 carreaux, 60 carrés lointains et documents sont faits ; `make.py trace` ne reproche rien, `node outils/check.mjs`
 est vert et aucune vue ne dépasse le budget du moteur.
 
 L'idée : descendre la Durance jusqu'aux Pénitents des Mées, puis passer derrière eux et finir de plateau en plateau, par les ravins, jusqu'à la lavande.
@@ -16,6 +16,10 @@ L'idée : descendre la Durance jusqu'aux Pénitents des Mées, puis passer derri
 | Lieux remarquables | 20, en 16 endroits : un tous les 3,9 km | un tous les 15 km |
 | Plus long passage sans lieu | 10,1 km, de la chapelle Saint-Roch des Mées (km 28) à Puimichel (km 38,1) | 30 km |
 | Plus fort virage du tracé | 27,9 degrés, au km 35,6 | 30 degrés (`commun/line.test.ts`) |
+
+Ce dernier nombre est l'angle entre deux segments du tracé, que des points rapprochés rendent petit. **Le demi-tour des Mées est plus serré** (km 27,4 à
+27,6) : sur la ligne, le cap y tourne de 52 degrés en 100 m et de 133 degrés en 300 m, contre 33 et 77 au plus sur les lignes déjà faites (mesures de la
+relecture). À 25 km/h, cela fait moins de 4 degrés par seconde.
 
 Les fils : la Durance 27 %, le ravin de la Combe 9 %, le canal E.D.F. 8 %, le torrent de Puimichel 8 %, le ravin du Vaudonnier 8 %, le ruisseau
 Notre-Dame 7 %, la Bléone 5 %, le Rancure 5 %, le ravin de l'Algérie 4 %, le ravin des Allemands 3 %.
@@ -41,6 +45,8 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 410 à 846 m, 
   16 m ; elle atteint 107 m au km 45,5, avant Entrevennes, 90 m au km 54,6, avant le bord du plateau, 85 m au km 32,7, où elle franchit un ravin, et
   76 m au km 13,4, après la tour de Volonne.
 - **Aucune plongée dans le décor** : le vol reste partout au-dessus de ce que la fabrique a relevé, 5,5 m au moins (km 9,2).
+- **Des cimes frôlées** : les arbres que le moteur sème dans un bois montent plus haut que ce relevé. Du km 18,31 au km 18,33, elle vole à 9 m du sol dans un
+  bois dessiné jusqu'à 9,2 m ; au km 34,3, il reste 2,3 m. Rien ne la traverse sur les images de la relecture.
 
 ## Ce qui est fabriqué
 
@@ -80,7 +86,7 @@ console.
 |---|---|
 | `km-000.jpg` (km 0,3) | Le départ sur la Durance, sous la montagne de la Baume ; la citadelle est dans le dos ; un ruban clair sur l'eau |
 | `km-021.jpg` (km 21,2) | La Bléone avant Malijai ; des arbres dans l'eau et un ruban clair |
-| `km-026.jpg` (km 26,3) | Les Pénitents des Mées, à gauche, et deux fausses tours au bout de la barre |
+| `km-026.jpg` (km 26,3) | Les Pénitents des Mées, à gauche ; image reprise après la correction : plus rien ne dépasse la crête, il reste une colonne étroite tout au bout de la barre |
 | `km-038.jpg` (km 37,9) | Puimichel, le village perché, et les premières lavandes au loin |
 | `km-050.jpg` (km 49,6) | L'endroit le plus lourd : la descente du Vaudonnier dans la forêt |
 | `km-053.jpg` (km 53) | Brunet, étagé au-dessus de l'Asse |
@@ -88,10 +94,16 @@ console.
 Les six autres : le lac de Saint-Lazare (km 2,9), Volonne (km 13,4), l'entrée de Château-Arnoux (km 14,5), Entrevennes (km 45,9), les lavandes du plateau de
 Valensole (km 56) et le vallon avant Valensole (km 61,3).
 
-Les défauts, tous hors de ce qu'une route a le droit de modifier :
+Les défauts. Le premier était en partie à la portée de la route, et c'est corrigé ; les autres viennent du moteur ou des données :
 
-1. **De fausses tours aux Mées** (km 27 à 27,1, visibles depuis le km 26,3) : sept petits bâtiments du carreau `938_6330`, au pied de la falaise, ont 31,5
-   à 58 m de haut, parce que la BD TOPO leur donne l'altitude du rocher au-dessus ; le carreau n'est pas retouché.
+1. **De fausses tours aux Mées, corrigées en partie** (km 27 à 27,1). La BD TOPO donnait 31,5 à 58 m à sept petits bâtiments au pied de la falaise. Ce rapport
+   disait ce défaut hors de portée : c'était faux, le carreau `938_6330` est propre à la route. Les sept ont maintenant la hauteur que mesure le LiDAR, 3 à
+   5,5 m (tableau dans `sources.md`). Leurs toits descendent de 9 à 37 m.
+   **À TRANCHER : des colonnes restent collées à la falaise**, regardées au km 26,9 : un mur lisse qui sort par le haut de l'image, et une tour d'une huitaine
+   d'étages. Les hauteurs n'y sont plus pour rien. Le moteur descend les murs jusqu'au coin de sol le plus bas et pose le toit au moins 2 m au-dessus du plus
+   haut (`shapeOf`, `moteur/src/build/buildings.ts`). Or le sol, au pas de 5 m, monte de 16 à 56 m sous ces emprises de 6 à 11 m : les murs font encore 19 à
+   58 m, contre 45 à 74 avant. Six voisins sont dans le même cas, avec 16 à 24 m de sol. Une route ne peut pas y toucher ; une piste, non
+   essayée : ne plus suivre le coin le plus haut quand le sol monte bien plus que le bâtiment.
 2. **Des rubans clairs sur la Durance et la Bléone** : le moteur dessine l'axe du cours d'eau à la même hauteur que la surface d'eau qui le contient, et les
    deux se mélangent (lu dans `moteur/src/build/ground.ts`, non essayé).
 3. **Des arbres dans l'eau** : 2 531 arbres isolés sur 71 373 (3,5 %) sont dans une surface d'eau de la BD TOPO, dont 1 810 dans une eau intermittente, des
@@ -104,7 +116,9 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - Tout le tracé, et d'abord le passage derrière les Pénitents, puis par Puimichel, Entrevennes et Brunet, au lieu de suivre la Durance jusqu'à Manosque.
 - L'adoucissement des virages, plutôt qu'un nouveau dessin.
 - Aucune traversée de ville déclarée.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- La hauteur de sept bâtiments des Mées, corrigée à la main dans `938_6330` ; aucun arbre ni bâtiment enlevé, aucun autre carreau retouché.
+- `lieux.json` garde les sept fausses hauteurs : la fabrique le tire du service de l'IGN, pas des carreaux, et une correction à la main serait perdue à la
+  prochaine ligne. Le jeu y lit des bâtiments de plus de 30 m : un instant du journal peut donc y gagner une note de 5 à tort (`commun/moments.ts`).
 - Les captures : trois montrent aussi un défaut (km 0,3, 21,2 et 26,3), pour qu'il soit jugé sur image.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
@@ -112,7 +126,10 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## Doutes
 
 - La longueur, 1,56 fois le vol d'oiseau, est près de la limite de 1,6.
-- Les Pénitents, le plus beau lieu de la route, portent les fausses tours : ramener ces sept hauteurs à 4 m suffirait, si l'agent principal l'accepte.
+- Les Pénitents, le plus beau lieu de la route, gardent des colonnes au km 26,9, tant que le moteur n'est pas changé.
+- D'autres hauteurs y semblent trop grandes (km 27,1 à 28,1) : 10,7 à 19,5 m pour 4,6 à 9,5 m mesurés par la relecture. Elles ne sont pas corrigées.
+- L'usine de Saint-Auban (km 17,5 à 19,5) a des bâtiments de 30 et 35 m à moins de 300 m de la ligne : la Durance oblige à passer là.
+- Le prieuré de Ganagobie est à plus de 5 km : la route le perd.
 - La citadelle de Sisteron, le premier lieu de la route, est derrière l'abeille au départ : `gap-sisteron` et `grenoble-sisteron`, qui y arrivent, la montreront mieux.
 - Aux km 45,5 et 54,6, elle vole à près de 100 m du décor : on perd le ras des arbres. C'est l'effet de la limite de pente de la fabrique.
 - L'église de Puimichel et le château d'Entrevennes sont à 4 m de la ligne : elle les survole, et les verra surtout avant et peu après.
@@ -122,6 +139,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
 - L'arrivée à Valensole, l'église et la chapelle n'ont pas été vues : la page de mesure ne part pas plus près du bout que le km 61,3.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
+- Le budget n'a pas été remesuré sur toute la route après la correction des sept hauteurs. Au km 26,3, la vue passe de 239 621 à 239 558 triangles.
 - Aucune photo aérienne n'a été comparée au jeu, et le parc solaire des Mées (vers le km 33) n'a pas été cherché dans les images.
 
 ## À reporter dans les fichiers communs
@@ -129,6 +147,6 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 - `referentiel/SOURCES.md` : le paragraphe `sisteron-valensole/`, depuis `referentiel/lignes/sisteron-valensole/sources.md` ; les totaux de `carreaux/` et
   `lointain/` (+ 177 et + 14, moins ce que les routes voisines auront déjà apporté).
 - `referentiel/reseau.json` : Sisteron → Valensole, à passer à l'état fait ; 62,4 km tracés pour 41,9 inscrits.
-- `docs/passation.md` : l'état de la route, les hauteurs fausses au pied des falaises, et les deux défauts de l'eau.
+- `docs/passation.md` : l'état de la route, les bâtiments étirés au pied des falaises, et les deux défauts de l'eau.
 - Les traductions : les noms des lieux, si le jeu les affiche.
 - `gap-sisteron` apporte aussi 8 des nouveaux carreaux et 12 des nouveaux carrés lointains : ils sont identiques dans les deux branches.

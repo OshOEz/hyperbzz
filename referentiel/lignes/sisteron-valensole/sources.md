@@ -31,8 +31,24 @@ LiDAR HD du 2025-04-02 et portent tous des arbres ; aucun ne cite le MNS corrél
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+La fabrique n'a annoncé aucun trou du relief. Un seul carreau est corrigé à la main, le 2026-12-28 (choix de l'agent) : `938_6330`, propre à cette route.
 
-**Des hauteurs fausses dans la BD TOPO, gardées telles quelles.** Aux Mées, au pied des Pénitents (carreau `938_6330`, km 27 à 27,1), sept petits
-bâtiments de 6 à 11 m de côté y ont une hauteur de 31,6 à 58 m. L'altitude de leur toit, lue sur photos aériennes (« Corrélation »), est celle de la falaise
-au-dessus d'eux ; quatre sont pourtant donnés pour un seul étage.
+Aux Mées, au pied des Pénitents (km 27 à 27,1), sept petits bâtiments de 6 à 11 m de côté ont dans la BD TOPO une hauteur de 31,6 à 58 m. L'altitude de leur
+toit, lue sur photos aériennes (« Corrélation »), est celle de la falaise au-dessus d'eux ; quatre sont pourtant donnés pour un seul étage. Leur hauteur
+est ramenée à celle que mesure le LiDAR HD, arrondie au demi-mètre, le pas du carreau, et jamais sous 3 m, un étage. Seule la hauteur change.
+
+| Bâtiment (clé de la BD TOPO) | Avant | Après | Mesure du LiDAR HD |
+|---|---|---|---|
+| `BATIMENT0000000320990866` | 46 m | 3 m | 2,8 m |
+| `BATIMENT0000000320990867` | 41,5 m | 3 m | 2,4 m |
+| `BATIMENT0000000320990868` | 46,5 m | 4 m | 4,2 m |
+| `BATIMENT0000000320990869` | 31,5 m | 3,5 m | 3,6 m |
+| `BATIMENT0000000320990870` | 53 m | 5,5 m | 5,5 m |
+| `BATIMENT0000000320990872` | 58 m | 4,5 m | 4,6 m |
+| `BATIMENT0000000320991608` | 36,5 m | 3,5 m | 3,4 m |
+
+La mesure est la médiane du MNS LiDAR HD sur l'emprise, moins la médiane du MNT LiDAR HD à moins de 6 m autour, tous deux lus au mètre le 2026-12-28 ; les
+points au-dessus de 430 m, sur la falaise, sont écartés. Le MNH du même LiDAR ne peut pas servir ici : son sol passe sur la falaise, et il
+rend des hauteurs négatives. La mesure reste approchée, à un mètre ou deux : elle tient sur 18 à 44 points par bâtiment.
+
+`lieux.json` garde les sept hauteurs de la BD TOPO : `make.py ligne` le tire du service de l'IGN, pas des carreaux, et les y remettrait.
