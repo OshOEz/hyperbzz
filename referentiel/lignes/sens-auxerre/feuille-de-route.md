@@ -86,6 +86,30 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. 40 lieux en 3
 
 La route passe aussi, sans qu'ils comptent, le confluent de l'Armançon (vers le km 41) et celui du Serein (km 44,7) : l'IGN ne leur donne pas de nom.
 
+## Les villages d'abeilles
+
+Quatre villages, tous choisis par l'agent. Les noms de Sens et d'Auxerre sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Pollen-sur-Yonne | Sens | `roofs` | `mast` | Sur les toits au bord de la place de la République, face à la cathédrale, à 90 m devant, un peu à gauche |
+| 21,7 | Chapelle-des-Butineuses | Saint-Julien-du-Sault | `mast` | `canopy` | Au pied de la colline de Vauguillain, 75 m sous la gare : c'est le grand mât de la route. La chapelle est à 220 m, en haut, à droite |
+| 45,1 | Serein-en-Nectar | Bonnard | `canopy` | `clearing` | Dans les arbres de la rive, juste après avoir quitté l'Yonne pour le Serein ; le moulin est 800 m plus loin |
+| 60,6 | Vaisseau-de-Cire | Pontigny | `air` | `clearing`, `stilts` | Suspendu à 20 m au-dessus des prés, l'abbatiale à 260 m devant, à droite : le grand vaisseau est à hauteur des yeux |
+| 79,5 | Horloge-de-Cire | Auxerre | arrivée | | Le pont Paul-Bert ; premier village d'`auxerre-chalon` |
+
+Les écarts entre deux villages : 21,7 ; 23,4 ; 15,6 ; 18,9 km. Quatre villages plutôt que cinq : à cinq, il fallait une gare à Villeneuve-sur-Yonne et une à
+Joigny, toutes au fond de la vallée, et plus aucune sur les hauteurs.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`mast`) | 1 village, 25 % | un au moins |
+| Entre deux (`roofs`, `canopy`) | 2 villages, 50 % | un au moins |
+| En l'air | 1 village, 25 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 4 | trois au moins |
+
 ## Ce qui a été écarté
 
 - **Chablis** : 20 km de plus, bien au-delà de 1,6 fois le vol d'oiseau. Le Serein est quitté à Pontigny.
