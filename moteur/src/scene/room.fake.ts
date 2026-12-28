@@ -23,6 +23,21 @@ export function airUnder(s: number): number {
   return least;
 }
 
+const STEP = 5, AIR = 0.5; // metres: between two places, and what must be left there, since the tops are known to 0.6 m
+/** The table of blocked.ts: where the inn, or the view at rest around it, would touch something. */
+export function stretches(): [from: number, to: number][] {
+  const blocked: [number, number][] = [];
+  let clear = 0, inside = false;
+  for (let s = 0; s < line.length; s += STEP) {
+    const { floor, view } = airAtRest(s), free = Math.min(floor, view) >= AIR;
+    if (free && inside) blocked.push([clear, s]);
+    if (free) clear = s;
+    inside = !free;
+  }
+  if (inside) blocked.push([clear, Math.ceil(line.length)]);
+  return blocked;
+}
+
 const UNDER_HER = 1.45, camera = new PerspectiveCamera(); // metres from her seat down to the lowest beam of the terrace, see terrace.ts
 /** Metres of air under the floor of the inn of a halt at `s`, and under the view at rest there, wherever a drag and a zoom may take it. */
 export function airAtRest(s: number): { floor: number; view: number } {

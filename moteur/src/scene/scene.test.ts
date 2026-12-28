@@ -230,9 +230,9 @@ test('an act and the rest that follows hold one whole tile, and in a town nothin
   published = true; t.after(() => { published = false; });
   const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
   t.after(() => other.dispose());
-  for (const [s, limits] of [[281_000, { ...USUAL, fullTiles: 1 }], [224_000, LEAN]] as const) { // Mirabeau, Cavaillon
+  for (const [s, limits, name] of [[281_000, { ...USUAL, fullTiles: 1 }, 'Passe-du-Dard'], [224_000, LEAN, 'Pollen-les-Melons'], [281_000, LEAN, null]] as const) { // the last one, an inn of fortune
     const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place);
-    const picture = (staged?: Moment['staged'], rest: Moment['rest'] = staged && 'coffee') => { other.show({ s, t: T, weather: CALM, rest, station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
+    const picture = (staged?: Moment['staged'], rest: Moment['rest'] = staged && 'coffee') => { other.show({ s, t: T, weather: CALM, rest, station: { s, name }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
     const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); picture(staged); return [...held].sort(); };
     const all = await settle(); assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
     picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');

@@ -25,6 +25,8 @@ const relief = new Map<string, number>(); // triangles of a square, by what cove
 const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape: Shape, detail: 0 | 1) => shapes[shape][detail].getAttribute('position').count / 3;
 const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 
+/** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
+export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
 /** `lift`: of the height of the screen, how far up the picture goes. `sun`: from the ground to the light, in the world. Without it the shadow map looks down from 69°: a square seen almost from above. */
 type Look = { aim?: Aim; back?: number; lift?: number; sun?: Vector3 };
 /** Triangles and draw calls of a settled view of her at `pose`. `held`: the tiles on show. */

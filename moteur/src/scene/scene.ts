@@ -347,7 +347,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.mesh.visible = outside;
       const lean = acting || atInn(moment);
-      heavy = lean && (heavy || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until she flies
+      heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until she flies
       wanted = wantedTiles(pose.x, pose.y, available, !lean ? undefined : heavy ? LEAN : { ...USUAL, fullTiles: LEAN.fullTiles });
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
