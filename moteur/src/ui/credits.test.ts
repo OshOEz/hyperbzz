@@ -11,14 +11,14 @@ const open = () => {
   const read = (text: string) => sheet.read(body => { body.appendChild(document.createElement('p')).textContent = text; });
   return { sheet, dialog, read, text: () => (sheet.body as unknown as FakeNode).textContent };
 };
-test('« Elle dort », left open for the night, is not over the bulletin in the morning', () => {
+test('what a value means, left open in flight, is not over the bulletin once she has landed', () => {
   const { sheet, dialog, read } = open(), follow = followMoment(sheet);
-  follow('sleep'); read('Elle dort.');
-  follow('sleep');
+  follow('vision'); read('Le vent la pousse.');
+  follow('vision');
   assert.equal(dialog.open, true); // it stays as long as it is true
-  follow('wake');
+  follow('sheet');
   assert.equal(dialog.open, false);
-  read('0123 4567'); follow('wake');
+  read('0123 4567'); follow('sheet');
   assert.equal(dialog.open, true);
 });
 test('a closed sheet keeps nothing of the secret number', () => {

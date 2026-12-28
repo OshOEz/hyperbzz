@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test, { after } from 'node:test';
 import { FRESH } from '../commun/draws.ts';
 import type { Flight } from '../commun/flight.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { freshDatabase, wire } from './database.fake.ts';
 import { createHttp } from './http.ts';
@@ -45,7 +46,7 @@ const SCHEMA = [`
   ) STRICT, WITHOUT ROWID;
 `];
 const T = Date.parse('2026-06-21T07:52:03.456Z'), PEPPER = 'a pepper for the tests, long enough', SECRET = '0123456789012345', SAMPLES = 2500;
-const sky = { ...CALM, windSpeed: 1 / 3 }, S = 0.1 + 0.2, draws = { ...FRESH, waitsSince: T }, sheet = { title: { stage: 1 }, note: 'Été, « à l’aube » 🐝' };
+const sky = { ...CALM, windSpeed: 1 / 3 }, S = 0.1 + 0.2, draws = { ...FRESH, lastSeen: T }, sheet = { title: { stage: 1 }, note: 'Été, « à l’aube » 🐝' };
 
 /** A hive with two bees, another whose first bee is older than the draws, and all that they lived. */
 function sqlite(name: string, version = 4) {
@@ -74,7 +75,7 @@ function sqlite(name: string, version = 4) {
   return { file, cwd, db };
 }
 const COUNTS = { hive: 2, bee: 3, sample: SAMPLES, event: 1, stage: 1, encounter: 1, find: 1, weather: 1 };
-const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, landing: null, energy: 100 };
+const newborn: Flight = { phase: 'resting', s: 0, t: T, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 };
 
 test('every row comes over as it was, the hashes to the letter, and the numbers go on after them', async () => {
   const { file, db: old } = sqlite('whole'), db = await freshDatabase(), store = await openStore(db);
@@ -83,7 +84,7 @@ test('every row comes over as it was, the hashes to the letter, and the numbers 
   const JSONS = ['outfit', 'draws', 'weather', 'sheet', 'hours'], from = new DatabaseSync(file, { readOnly: true });
   for (const table of Object.keys(COUNTS)) {
     const order = { hive: 'id', bee: 'id', encounter: 'id', weather: 'cell', find: 'item' }[table] ?? 'bee, 2';
-    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value])));
+    const was = from.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).all().map(row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, JSONS.includes(name) && value !== null ? JSON.parse(value as string) : value]))).map(row => (table === 'bee' ? { ...row, destination: null, free: false, ...(row.phase !== 'arrived' && { energy: 100 }) } : row)); // the villages came after SQLite, and every bee on her way starts again with a full gauge
     assert.deepEqual(await db.query(`SELECT * FROM ${table} ORDER BY ${order}`), was, table);
   }
   from.close();
@@ -92,12 +93,29 @@ test('every row comes over as it was, the hashes to the letter, and the numbers 
   await store.saveDraws(10, FRESH, { t: T, kind: 'object', item: 'sac', spot: 'a-spot' });
   assert.equal((await store.encounters(10))[0].id, 13);
 });
+test('the bees on their way when the file was copied: a full gauge for all, and a free flight to the next village, never backwards', async () => {
+  const { file, db: old } = sqlite('travelling'), db = await freshDatabase(), store = await openStore(db), clock = { t: T + 5 * 60_000 };
+  old.exec("INSERT INTO hive VALUES (8, 'a', 'Voyageuse', '[]'), (9, 'b', 'Dormeuse', '[]')");
+  const bee = old.prepare('INSERT INTO bee VALUES (?, ?, 1, 1, ?, ?, ?, 2, ?, ?, ?, NULL, NULL)');
+  bee.run(20, 8, 'flying', 61_000, T, T - 3 * 3_600_000, null, 40);
+  bee.run(21, 9, 'resting', 33_333, T, T - 3 * 3_600_000, 'energy', 0);
+  old.close();
+  await importSqlite(db, file);
+  const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 }), line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
+  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now: () => clock.t, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
+  const { flight } = await world.state(8), { flight: resting } = await world.state(9);
+  assert.deepEqual([flight.phase, flight.destination, flight.free, flight.energy], ['flying', 80_000, true, 100]); assert.ok(flight.s > 61_000);
+  assert.deepEqual([resting.phase, resting.s, resting.t, resting.energy], ['resting', 33_333, T, 100]);
+  clock.t += 2 * 3_600_000; await world.tick();
+  const { flight: landed } = await world.state(8);
+  assert.deepEqual([landed.phase, landed.s, landed.energy, landed.free], ['resting', 80_000, 100, false]);
+});
 test('a player of before comes back with the secret, and with the cookie the browser kept', async () => {
   const { file, db: old } = sqlite('player'), db = await freshDatabase(), store = await openStore(db);
   old.close();
   await importSqlite(db, file);
   const now = () => T, line = { id: 'straight', version: 1, length: 232_000, points: [{ s: 0, x: 0, y: 0, z: 0, lon: 4.832, lat: 45.7578, heading: 157 }, { s: 232_000, x: 0, y: 0, z: 0, lon: 5.98, lat: 43.84, heading: 157 }] };
-  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now, random: Math.random, line, places: [] });
+  const world = await createWorld({ store, source: async cell => ({ cell, start: T - T % 3_600_000 - 864e5, hours: Array(72).fill(CALM) }), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
   const server = createHttp({ store, world, pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await new Promise(done => server.once('listening', done));
   after(() => { server.close(); server.closeAllConnections(); });
