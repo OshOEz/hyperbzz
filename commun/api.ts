@@ -16,13 +16,14 @@ export type State = {
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
   speed: number;                                        // km/h over the ground, 0 when she does not fly
   weather: Weather;                                     // where she is: the one that gives `speed`
+  skyKnown: boolean;                                    // false when nobody knows that weather: `weather` is then a calm air that stands in for it
   sunrise: number;                                      // where she is, the solar day of `now`: past in the evening
   sunset: number;
   waitsSince: number;                                   // while she rests: today's sunrise, or her birth when it came later
   lostKm: number;                                       // not flown since then, by day
   outfit: string[];                                     // what the hive's bees wear: ids of referentiel/accessoires.json, one for each anchor
   forecast: { landsAt: number; landsS: number; stagesLeft: number }; // as woken now when she rests, at sunrise when it is night
-  plateau: { sister: number; outAt: number | null; weather: Weather; elevation: number } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line, and the sun's elevation there, in degrees. Null before an arrival, and while nobody has come out and that sky is unknown
+  plateau: { sister: number; outAt: number | null; weather: Weather; elevation?: 90 } | null; // the last bee of the hive that arrived, and when the first of the hive came out of the tube: the plateau is then open for good; the sky at the end of the line. `elevation`: read by older pages only, see `plateauOf`. Null before an arrival
   wind48: { t: number; along: number }[];               // hour by hour where she is, km/h, positive when it pushes; ends where the forecast does
 };
 

@@ -890,21 +890,25 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
 
 - **L'essayer tout de suite** : `npm run dev`, puis `?page=plateau`. Ni arrivée ni beau temps à attendre, trois façons de voler, et par façon
   le temps volé et le nombre de touchers.
-- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie refusée, la Sortie, le vol de nuit, un
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie par 5 °C, le vol de nuit, un
   vol par façon avec de vrais touchers, et un demi-tour au bord.
-- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », ou pourquoi elle attend, avec les vraies valeurs : « Dehors, 5 °C. Elle
-  attend une éclaircie. » Le serveur décide (`POST /api/out`, 409 si elle attend) et retient l'heure de la première Sortie :
-  colonne `out_at` de l'abeille, **base en version 3** (4 depuis le lot 13). La page ne demande plus rien ensuite : les sœurs suivantes volent, et leur `out_at` reste
-  vide. **Seule la première Sortie de la ruchée attend.** Dès qu'une sœur est sortie, le bouton « Plateau »
-  ouvre le vol à toute heure et par tous les temps, pour de bon : pendant qu'une autre voyage, et après son arrivée.
-- **Un ciel inconnu ne laisse pas sortir** : si le service météo ne répond pas et que la prévision gardée est finie, la première Sortie
-  attend, et la page ne propose rien. Le voyage, lui, continue par temps calme, comme avant.
+- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », et l'écran le temps qu'il fait : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle
+  peut sortir. » **Depuis le 2026-12-28, rien ne la retient**, ni la température, ni la pluie, ni le vent. OshOEz : « Frustrant j'ai une abeille arrivée mais
+  elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
+  et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
+  est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
+- **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
+  l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
+  restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
+  retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
+  suivante**, dans `serveur/world.ts` et `commun/api.ts`). Dès qu'une sœur est sortie, le bouton « Plateau » ouvre le vol
+  pour de bon : pendant qu'une autre voyage, et après son arrivée. Les sœurs suivantes volent, et leur `out_at` reste vide.
 - **Rien du vol n'est envoyé** : pendant un vol, le serveur n'a reçu que la lecture habituelle de l'état.
 - **Changer de pilotage** : `FREE.scheme` dans `free/settings.ts`. Les trois boutons le remplacent pour ce téléphone, le temps que l'essai tranche.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `commun/plateau.ts` | La forme de `plateau.json`, et ce qui la retient dans le tube |
+| `commun/plateau.ts` | La forme de `plateau.json` |
 | `fabrique/make.py plateau <ligne>` | Les 5 × 5 carreaux autour du bout de la ligne, et `plateau.json` |
 | `moteur/src/free/` | `settings` (les réglages), `pilot` (le vol, traduit d'E9), `controls` (les trois commandes), `free` (le tout, image par image) |
 | `moteur/src/build/top.ts` | La plus haute chose tous les 4 m : sol, toits, arbres. Les ponts n'y sont pas : elle peut les traverser |
@@ -916,9 +920,8 @@ Choix de l'agent, à corriger au besoin :
 - le cap de départ de `plateau.json` part du nord géographique, comme toute la ligne ; la fabrique fait la conversion ;
 - elle repart toujours du bout de la ligne, et « Rentrer » ramène à la vue tunnel ;
 - la caméra du vol est droit derrière elle, celle d'E9 : celle de la ligne, de côté, sortirait son chemin d'un téléphone tenu droit ;
-- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée : sinon un hiver bloquerait les voyages ;
+- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée ;
 - sur la page d'essai, le temps d'une façon de voler part du premier toucher : lire la page ne compte pas pour la première ;
-- la température affichée dans un refus ne montre jamais 10 °C : 9,8 °C s'écrit 9 ;
 - au bord, la page le dit : « Le bord du plateau : elle fait demi-tour. » ;
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
@@ -926,26 +929,8 @@ Choix de l'agent, à corriger au besoin :
 village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
 budget de 450 000 et 150. Sur 28 608 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et tous les 50 m autour des lieux où il reste moins de 60 000 triangles, aucune ne dépasse : 368 795 et 119 au pire au téléphone, 442 785 et 143 sur ordinateur. Autour de ce lieu, un pas plus fin donne le vrai pire connu : **445 230 et 145**. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
-**Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
-première Sortie attend un temps volable ». Deux lectures, sans recommandation :
-
-- **celle de la ruchée**, en place : le joueur attend une seule fois. Une sœur arrivée en décembre sort aussitôt, même sous la pluie : elle n'a
-  pas de belle journée à elle ;
-- **celle de chaque abeille** : chacune attend son beau jour, et l'arrivée garde son suspense. Le plateau, déjà ouvert, peut se refermer tout
-  un hiver à l'arrivée d'une sœur. Les sœurs qui volent déjà n'ont pas d'heure de sortie dans la base : si ce choix vient plus tard, elles
-  seraient retenues à nouveau, jusqu'à leur beau jour.
-
-**À confirmer aussi : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Avec le bouton, l'hiver ne bloque pas les voyages ;
-sans lui, le joueur attend l'éclaircie avant de relancer une abeille.
-
-**Point ouvert, à trancher par OshOEz : les rafales et l'orage.** La règle de la Sortie (section 10.1 : jour, 10 °C, sans pluie, moins de
-24 km/h de vent) ne regarde ni les rafales ni le code du temps : un orage annoncé avec 0 mm de pluie laisse sortir. Trois options, sans
-recommandation :
-
-- **garder la règle** : rien à faire ; elle peut sortir sous un ciel « orage », ou avec 23 km/h de vent et 60 km/h de rafales ;
-- **ajouter l'orage** : une condition dans `commun/plateau.ts`, un mot dans les deux traductions, un test. Quelques sorties de moins l'été ;
-- **ajouter les rafales** : la même chose, plus un seuil à choisir, qu'aucune source du projet ne donne : E5 ne parle que du vent moyen. En pays
-  de mistral, l'attente s'allonge.
+**À confirmer par OshOEz : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Sa raison, un hiver qui bloquerait les voyages, est tombée
+le 2026-12-28 avec l'attente ; le bouton reste, sans gêner.
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
 
@@ -1274,8 +1259,6 @@ qu'aucune réponse ne vient.
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
-| 25 | La première Sortie attend-elle aussi la fin d'un orage, ou de fortes rafales ? | Aucune : trois options et leur coût | « Le vol libre au plateau », plus haut |
-| 26 | La première Sortie qui attend le beau temps est-elle celle de la ruchée, ou celle de chaque abeille ? | Aucune : celle de la ruchée est en place, choix de l'agent principal à confirmer. « Chaque abeille » retiendrait à nouveau les sœurs qui volent déjà | « Le vol libre au plateau », plus haut |
 | 27 | Une sœur peut-elle partir avant que la première soit sortie du tube ? | Aucune : oui, aujourd'hui, choix de l'agent à confirmer | « Le vol libre au plateau », plus haut |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 

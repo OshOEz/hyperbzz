@@ -191,7 +191,7 @@ traductions/     fr.json  en.json
 | Tirages d'objets | **Serveur** | Présence active, aléa injecté | `draw` | 13 |
 | Objet touché à temps | **Serveur** | Heure de passage à l'emplacement | `canTouch` | 13 |
 | Neige au sol | Serveur, à la lecture de la météo : elle voyage avec elle, et le rejeu la retrouve | 240 h de météo passées | `snowDepths` | 11 |
-| Première Sortie | **Serveur** | Météo et soleil à Valensole | `canGoOut` | 14 |
+| Première Sortie | **Serveur** | Aucune condition depuis le 2026-12-28 ; avant : météo et soleil à Valensole, par `canGoOut`, retirée | — | 14 |
 | Vol libre | **Téléphone seul** : rien n'en dépend sur le serveur | Doigt, relief, toits, arbres | `pilot` | 14 |
 
 **Le pas du serveur** : une minute, calée sur la minute UTC. Il avance toutes les abeilles réveillées à
@@ -911,6 +911,8 @@ test('she cannot wear what the hive does not own', async () => assert.equal((awa
 ---
 
 ### Lot 14 : le vol libre au plateau → essai 4, première moitié
+
+**Depuis le 2026-12-28, rien ne retient plus la Sortie** (règles, 10.1) : `canGoOut`, l'attente d'un temps volable et le refus décrits ci-dessous sont retirés.
 
 OshOEz l'a décidé « dès le premier lot » (règles, 10.1 et 10.2). Le combat de l'essai 4 reste dehors.
 
