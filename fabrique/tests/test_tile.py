@@ -122,6 +122,10 @@ class Sea(unittest.TestCase):
         quay = lambda x, y: 0 if x >= 940505 else 4
         self.assertEqual([len(read(build(ground=quay, sea=sea), "relief")) for sea in (None, lambda x, y: x >= 940505, lambda x, y: False)], [101, 201, 101])
 
+    def test_a_rock_stays_land(self):
+        (_, rock), = seas(self.coast(lambda x, y: (x, y) != (940500, 6308500), height=3))
+        self.assertTrue(inside((500, 500), [rock + rock[:1]]))
+
     def test_two_seas_of_a_square_are_two_surfaces(self):
         found = seas(self.coast(lambda x, y: x <= 940300 or x >= 940700))
         self.assertEqual([len(rings) for rings in found], [1, 1])

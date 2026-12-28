@@ -24,7 +24,7 @@ FOOT = 1.0  # how far it goes from the last point in the sea to the next one, on
 WALL = 1.0  # from that height of the next point on, a quay or a cliff: the outline follows its foot, or the water would climb it, up to 4 m high
 STAIRS = 4.0  # elsewhere, how far it may be simplified: the steps of a straight coast on a 5 m grid are 3.7 deep at most
 SEAM = 1.0  # how far it goes into a water of the BD TOPO, for no ground to show between the two
-SPECK = 100  # square metres: a smaller sea, or a smaller island, is noise of the relief along a quay
+SPECK = 100  # square metres: a smaller sea is noise of the relief along a quay. A rock stays, however small
 QUAY = 1.0  # beside the sea, a worse relief error at 10 m calls for the 5 m step: the game lays the water on the relief, and would draw it up the quay
 XY_STEP = 0.5
 HEIGHT_STEP = 0.5  # for object heights and widths
@@ -179,7 +179,7 @@ def open_water(sea, relief, waters):
                 line += simplify(run, STAIRS)[:-1]
                 run = [p]
         line += simplify(run, STAIRS)[:-1]
-        if len(line) > 2 and abs(area(line)) >= SPECK:
+        if len(line) > 2 and (area(line) < 0 or area(line) >= SPECK):
             shores.append(line)
     lands = [ring for ring in shores if area(ring) < 0]
     return [[ring] + [land for land in lands if inside(land[0], [ring + ring[:1]])] for ring in shores if area(ring) > 0]

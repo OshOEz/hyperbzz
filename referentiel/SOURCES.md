@@ -192,8 +192,9 @@ sortent identiques, octet par octet.
 2026-12-28 que la fabrique l'ajoute, et n'y plante aucun arbre.** Règle, dans `fabrique/tile.py` (`open_water`) :
 
 - la surface `Mer`, `Permanent`, dans `water_areas`, est le contour des points du relief que `drown` met en mer, et d'eux seuls. Une île y est un trou.
-  Le contour s'arrête à 1 m du dernier point en mer, au pied du quai, et il est simplifié à 4 m près : les marches d'une côte droite, sur une grille de
-  5 m, en ont 3,7 au plus. Une mer ou une île de moins de 100 m² est laissée de côté ;
+  Le contour s'arrête à 1 m du dernier point en mer. Sur une côte basse, il est simplifié à 4 m près : les marches d'une côte droite, sur une grille de
+  5 m, en ont 3,7 au plus. Le long d'un quai ou d'une falaise de plus de 1 m, il suit le pied du relief sans y monter. Une mer de moins de 100 m² est
+  laissée de côté ;
 - **un bassin que la BD TOPO donne déjà n'est pas doublé** : le contour s'arrête à son bord, 1 m à l'intérieur pour qu'aucun sol ne paraisse entre les deux ;
 - sur le bord du carreau, le contour ne dépend que des points de ce bord : deux carreaux voisins se joignent ;
 - un carreau qui porte une surface `Mer` passe au pas de 5 m dès que celui de 10 m se trompe de plus de 1 m : le moteur pose l'eau sur le relief, et la
@@ -207,9 +208,10 @@ Limites connues :
 
 - **le moteur ne dessine l'eau que dans ses trois carreaux complets**, les plus proches de l'abeille (`BUDGET.fullTiles`). Plus loin, et dans les carrés
   lointains, dont le format n'a que le relief, la mer est encore un sol nu à 0 m. La fabrique n'y peut rien ;
-- une jetée que le relief ne voit pas est sous l'eau (les digues du Havre et de Toulon) ; un rocher de moins de 10 m environ aussi ;
+- une jetée que le relief ne voit pas est sous l'eau (les digues du Havre et de Toulon) ;
 - dans l'arsenal de Toulon (`938_6228`), le relief de l'IGN est flouté, jusqu'à -14,9 m : la mer y couvre aussi les quais entre les bassins de radoub ;
 - les grues, les phares et les parapets sur les quais et les digues restent des arbres isolés ;
+- au bord d'un bassin que la BD TOPO donne, l'eau suit le tracé de la BD TOPO et peut monter sur le quai, comme pour toute eau de l'intérieur ;
 - les bassins des ports sont dans une commune et gardent l'altitude de l'IGN : vers -4 m à Dieppe, -3 m au Havre, à côté d'une mer à 0 m ;
 - un trou à la fois à moins de 5 km de la côte et de l'autre côté d'une frontière (Menton, Hendaye) passerait pour la mer : aucun cas.
 
