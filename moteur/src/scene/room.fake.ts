@@ -2,13 +2,14 @@
 import { PerspectiveCamera } from 'three';
 import type { Grid } from '../../../commun/tile.ts';
 import { tileKey } from '../../../commun/tile.ts';
-import { INN } from '../acts/act.ts';
+import { INN, LOW, aboard, byInn, innOf, roundInn } from '../acts/act.ts';
 import { buildTop } from '../build/index.ts';
 import { openViews } from '../build/views.ts';
 import { ALONG, FARTHEST, RESTING_LOW, follow, origin } from '../camera.ts';
 import { placeAt } from './station.ts';
+import { SIXTEEN } from './village.fake.ts';
 
-const { available, line, tileOf } = openViews('lyon-valensole');
+const { available, builtOf, line, tileOf } = openViews('lyon-valensole');
 const REACH = 60; // metres that a tile tells about beyond its edges, see build/top.ts
 const tops = new Map<string, Grid | null>();
 const topOf = (key: string): Grid | null => tops.get(key) ?? tops.set(key, available.has(key) ? buildTop(tileOf(key)) : null).get(key)!;
@@ -49,4 +50,21 @@ export function airAtRest(s: number): { floor: number; view: number } {
     const { x, y, z } = camera.position; air.view = Math.min(air.view, y - topAt(x + origin.x, origin.y - z));
   }
   return air;
+}
+
+const PATH = 2.5; // metres from her way on the ground to a trunk (choix de l'agent)
+/** The table of cleared.ts: the trees that stand on her way from the foot of the carrier to her chair, in every village but those that are in the trees. */
+export function cleared(): Record<string, [x: number, z: number][]> {
+  const found: Record<string, [number, number][]> = {};
+  for (const { s, kind, site } of SIXTEEN) if (site.ride && kind !== 'canopy') {
+    const way = [aboard(site).foot, ...roundInn(site).places, byInn(site, LOW), innOf(site)].map(place => placeAt(line, s, place));
+    for (const key of new Set(way.flatMap(({ x, y }) => [-PATH, PATH].flatMap(dx => [-PATH, PATH].map(dy => tileKey(Math.floor((x + dx) / 1000), Math.floor((y + dy) / 1000))))))) if (available.has(key)) {
+      const [west, south] = key.split('_').map(km => Number(km) * 1000);
+      for (const { shape, matrices: m } of builtOf(key, 0).instances) if (shape !== 'row' && shape !== 'shade') for (let i = 0; i < m.length; i += 16) {
+        const x = west + m[i + 12], y = south - m[i + 14];
+        if (way.slice(1).some((b, k) => { const a = way[k], dx = b.x - a.x, dy = b.y - a.y, on = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a.x - on * dx, y - a.y - on * dy) < PATH; })) (found[key] ??= []).push([m[i + 12], m[i + 14]]);
+      }
+    }
+  }
+  return found;
 }
