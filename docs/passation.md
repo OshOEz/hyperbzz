@@ -134,7 +134,7 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
   écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
   en a besoin.
-- **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », dans `dev` ; compté de nouveau le 2026-12-28 avec les animations de la gare et l'eau au loin). Deux commandes comptent sans navigateur ce que dessine une vue,
+- **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », dans `dev` ; compté de nouveau le 2026-12-28 avec les animations de la gare et l'eau au loin, sans borne). Deux commandes comptent sans navigateur ce que dessine une vue,
   sur tous les cœurs de la machine, et **sortent en erreur avec les kilomètres** dès qu'une vue dépasse : `node outils/budget.mjs`, la vue habituelle tous les 20 m
   sur cinq écrans, et `node outils/budget-tour.mjs`, 144 vues tournées par lieu (tous les 10 degrés, à quatre hauteurs), tous les 20 m, sur trois écrans : une vingtaine de minutes. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
   Là où il reste moins de 9 000 triangles ou de 6 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
@@ -152,12 +152,12 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 
   | Écran | Avant le lot, compté de la même façon à midi et sans rien de plus | Vue habituelle | Vue tournée |
   |---|---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 348 376 et 118 | 358 910 et 123 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 | 363 557 et 124 | pas compté |
-  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 423 870 et 136 | 424 535 et 141 |
-  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 429 870 et 136 | 430 010 et 141 |
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 349 489 et 121 | 360 312 et 125 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 | 364 680 et 127 | pas compté |
+  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 425 107 et 138 | 428 062 et 143 |
+  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 431 107 et 138 | 433 625 et 143 |
 
-  Rien n'a changé dans `referentiel/`, ni le budget. En large, **aux seuls lieux comptés**, la marge est de 9 appels et d'environ 20 000 triangles sur la ligne ; en vol libre sur le plateau, de 11 appels et d'environ 12 000 triangles au pas de la commande. Entre deux lieux comptés, elle peut être nulle (la limite connue, plus haut) : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
+  Rien n'a changé dans `referentiel/`, ni le budget. En large, **aux seuls lieux comptés**, la marge est de 7 appels et d'environ 16 000 triangles sur la ligne ; en vol libre sur le plateau, de 7 appels et d'environ 12 000 triangles au pas de la commande. Entre deux lieux comptés, elle peut être nulle (la limite connue, plus haut) : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
   regardait qu'une direction tous les 30 degrés et un lieu tous les 100 m : il manquait des vues à 473 460 triangles, vers le kilomètre 303.
 - **Comment** (choix de l'agent, dans `moteur/src/build/`, `scene/` et `stream.ts` ; les techniques sont dans le lexique 7.1) :
   - le sol et la canopée d'une cellule se dessinent d'un seul appel, et les cellules d'un carré de 500 m aussi, dès qu'il est à 250 m. Rien ne change à l'image ;
@@ -290,7 +290,7 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
 - **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 20 m et 144 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
-  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 430 010 et 141 sur ordinateur, 358 910 et 123 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
+  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 433 625 et 143 sur ordinateur, 360 312 et 125 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
   `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde des lieux serrés. Un endroit dépasse entre deux lieux comptés, au kilomètre 235,156 (« La ligne entière », « Limite connue »).
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
@@ -628,20 +628,21 @@ couchant, gare, grésil et ombres compris, avec la tenue la plus lourde. **Depui
 
 | Quand | Téléphone droit | Téléphone couché | Ordinateur |
 |---|---|---|---|
-| Un acte, aux seize gares | 278 396 et 109 | 339 525 et 118 | 337 712 et 118 |
-| Le repos, aux seize gares, vue habituelle | 236 776 et 106 | 312 246 et 116 | 312 246 et 117 |
-| Le repos, vue tournée (huit directions) et reculée à 9 m | 231 969 et 106 | 304 458 et 116 | 304 458 et 117 |
+| Un acte, aux seize gares | 280 478 et 111 | 345 852 et 122 | 344 039 et 122 |
+| Le repos, aux seize gares, vue habituelle | 239 073 et 109 | 316 691 et 119 | 316 691 et 120 |
+| Le repos, vue tournée (huit directions) et reculée à 9 m | 235 999 et 109 | 309 649 et 119 | 309 649 et 120 |
 | Un acte à une auberge de fortune, 105 lieux | 233 153 et 99 | 279 392 et 113 | 279 392 et 113 |
 | Le repos à une auberge de fortune | 226 655 et 96 | 257 693 et 110 | 257 693 et 110 |
 
 Avant, habillée : 162 appels à Valence, et 41 auberges de fortune sur 105 au-dessus. Une auberge de fortune ne se rencontre plus que pour un vol commencé avant les villages.
 
+**L'eau des rivières et des lacs se voit aussi loin que son carreau** depuis le 2026-12-28, en vol comme à la gare. Une borne à 500 m l'arrêtait net dans un champ, trois kilomètres avant Tain. L'enlever coûte au pire
+6 400 triangles et 5 appels à une gare ; les tableaux comptent sans elle.
+
 Ce qui allège l'acte et le repos (`LEAN`, `moteur/src/budget.ts`) :
 
 - **un seul carreau complet, celui de la gare, pendant un acte et au repos** : rien ne change quand elle se lève, ni quand elle passe le bord d'un carreau en freinant. Sur un écran droit, tout carreau à moins de
   60 m de la gare est complet aussi ;
-- **l'eau des rivières et des lacs d'un carreau léger est dessinée quand il est à moins de 500 m de la vue** (`LOD.water`, choix de l'agent), en vol aussi. Au-delà, le fleuve redevient du sol. La borne gagne
-  2 à 3 appels et environ 1 200 triangles au pire de la vue habituelle ;
 - **rien de détaillé dont le centre est à plus de 950 m**, là où les autres carreaux pèsent plus de 285 000 triangles ensemble : plus aucun village n'y arrive (259 026 au plus, à Orange). La règle ne sert plus
   qu'aux auberges de fortune ;
 - **l'écharpe, les lunettes et les chaussures ne font plus d'ombre à part** : elle tombait dans la sienne. Quatre appels de moins, partout.
@@ -658,22 +659,22 @@ Le pire de chaque gare, **habillée**, triangles et appels :
 
 | Gare | Un acte, téléphone droit | Un acte, couché et ordinateur | Au repos, couché et ordinateur |
 |---|---|---|---|
-| Lyon | 205 227 et 83 | 241 064 et 90 | 215 697 et 86 |
-| Vienne | 278 396 et 85 | 339 525 et 104 | 312 246 et 97 |
-| Roussillon | 205 456 et 82 | 246 570 et 94 | 247 208 et 92 |
-| Sarras | 140 887 et 75 | 181 340 et 83 | 162 942 et 73 |
-| Tain | 190 076 et 90 | 215 127 et 95 | 180 435 et 81 |
-| Valence | 185 235 et 90 | 245 016 et 106 | 241 562 et 106 |
-| Loriol | 176 253 et 79 | 220 196 et 90 | 191 568 et 86 |
-| Montélimar | 240 368 et 100 | 270 194 et 93 | 205 040 et 78 |
-| Saint-Paul-Trois-Châteaux | 164 610 et 84 | 205 453 et 94 | 177 056 et 80 |
-| Orange | 217 059 et 86 | 267 101 et 96 | 264 847 et 95 |
-| Entraigues | 229 208 et 109 | 268 677 et 118 | 268 125 et 117 |
-| Cavaillon | 195 420 et 86 | 246 996 et 95 | 222 704 et 91 |
-| Mérindol | 180 679 et 79 | 158 861 et 69 | 149 434 et 65 |
-| Villelaure | 139 628 et 82 | 169 440 et 85 | 157 799 et 87 |
-| Mirabeau | 151 581 et 70 | 191 058 et 78 | 172 033 et 63 |
-| Manosque | 196 060 et 69 | 239 844 et 79 | 230 622 et 72 |
+| Lyon | 205 227 et 83 | 241 279 et 91 | 215 697 et 86 |
+| Vienne | 280 478 et 86 | 345 852 et 108 | 316 691 et 99 |
+| Roussillon | 205 456 et 82 | 246 592 et 94 | 247 486 et 93 |
+| Sarras | 143 241 et 76 | 184 641 et 84 | 166 265 et 76 |
+| Tain | 192 206 et 93 | 218 260 et 97 | 185 293 et 85 |
+| Valence | 190 733 et 92 | 250 826 et 110 | 243 336 et 109 |
+| Loriol | 176 273 et 80 | 223 440 et 93 | 191 790 et 89 |
+| Montélimar | 240 964 et 101 | 271 368 et 98 | 206 023 et 80 |
+| Saint-Paul-Trois-Châteaux | 170 156 et 87 | 213 690 et 97 | 179 251 et 82 |
+| Orange | 217 754 et 89 | 268 402 et 100 | 266 146 et 99 |
+| Entraigues | 232 002 et 111 | 274 673 et 122 | 274 121 et 120 |
+| Cavaillon | 196 533 et 87 | 249 237 et 97 | 223 839 et 93 |
+| Mérindol | 188 881 et 82 | 167 075 et 73 | 159 468 et 68 |
+| Villelaure | 139 729 et 84 | 169 566 et 88 | 157 887 et 90 |
+| Mirabeau | 156 370 et 70 | 201 695 et 79 | 182 674 et 66 |
+| Manosque | 196 243 et 71 | 240 183 et 81 | 230 860 et 74 |
 
 **Orange est au kilomètre 185,9** (choix de l'agent) : à 186,0, la ligne traverse le Théâtre antique, 11,7 m sous le haut de son mur. Il y a maintenant 25,6 m de vide sous la gare, et
 `station.test.ts` refuse toute gare de village à moins de 5,5 m d'un toit ou d'un arbre. Une abeille déjà posée à 186 000 y reste, à une auberge de fortune. Aucune en production tant que le lot 1 des
@@ -752,11 +753,11 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
 
   | Écran | Chartres → Paris | Paris → Sens |
   |---|---|---|
-  | Téléphone droit, 390 × 844 | 317 355 et 113 | 304 423 et 112 |
-  | Téléphone couché et ordinateur | 402 278 (km 112,1) et 126 | 374 381 (km 55,9) et 130 |
+  | Téléphone droit, 390 × 844 | 319 285 et 115 | 323 444 et 115 |
+  | Téléphone couché et ordinateur | 406 109 (km 112,1) et 128 | 400 698 (km 94,6) et 133 |
 
-  Vue tournée, 144 vues par lieu : au pire 443 163 et 135 sur Chartres → Paris (km 112,1), 421 825 et 143 sur Paris → Sens. **Un seul endroit dépasse, sur 10 m** : Paris → Sens, km 2,021 à 2,030, téléphone couché et
-  ordinateur, vue tournée, pendant qu'un carreau change de niveau, **452 998 triangles**, 0,7 % de trop, avec ou sans l'eau. `node outils/budget-tour.mjs` sort donc en erreur sur cette ligne, que le jeu n'emprunte pas encore. À régler avant qu'il l'emprunte.
+  Vue tournée, 144 vues par lieu : au pire 447 397 et 138 sur Chartres → Paris (km 112,1), 426 147 et 147 sur Paris → Sens. **Un seul endroit dépasse, sur 10 m** : Paris → Sens, km 2,021 à 2,030, téléphone couché et
+  ordinateur, vue tournée, pendant qu'un carreau change de niveau, **457 268 triangles**, 1,6 % de trop. `node outils/budget-tour.mjs` sort donc en erreur sur cette ligne, que le jeu n'emprunte pas encore. À régler avant qu'il l'emprunte.
 - Au nœud de Paris, `chartres-paris` arrive à 72,2 m et cette route part à 58,9 m : une marche de 13 m si l'on enchaîne les deux.
 
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
@@ -1043,7 +1044,7 @@ Choix de l'agent, à corriger au besoin :
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
 village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
-budget de 450 000 et 150. Sur 25 152 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et plus serré autour des lieux tendus, aucune ne dépasse (2026-12-28) : 364 075 et 115 au pire au téléphone, 438 065 et 139 sur ordinateur. Avant que la tenue maigrisse, un pas plus fin autour du pire lieu donnait 445 230 et 145 ; pas refait depuis. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
+budget de 450 000 et 150. Sur 25 152 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et plus serré autour des lieux tendus, aucune ne dépasse (2026-12-28) : 364 075 et 116 au pire au téléphone, 438 197 et 143 sur ordinateur. Avant que la tenue maigrisse, un pas plus fin autour du pire lieu donnait 445 230 et 145 ; pas refait depuis. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
 **À confirmer par OshOEz : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Sa raison, un hiver qui bloquerait les voyages, est tombée
 le 2026-12-28 avec l'attente ; le bouton reste, sans gêner.
@@ -1089,7 +1090,7 @@ sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangl
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire des lieux comptés de la ligne, 430 010 triangles sur 450 000 et 141 appels sur
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire des lieux comptés de la ligne, 433 625 triangles sur 450 000 et 143 appels sur
 150, avec une pointe connue à 461 271, tenue comprise, les mêmes dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
