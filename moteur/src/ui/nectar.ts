@@ -13,9 +13,11 @@ export const BIG_SIGN = drawing('sign big', '0 0 24 24', '<path class="drop" d="
 export const HIVE_PATHS = '<path d="M9.500 7.500C7 7.500 7.300 2 10.500 2H13.500C16.700 2 17 7.500 14.500 7.500Z" /><path d="M7.500 13.200C4.300 13.200 4.500 7.500 7.500 7.500H16.500C19.500 7.500 19.700 13.200 16.500 13.200Z" /><path d="M6 19C2.600 19 2.600 13.200 6 13.200H18C21.400 13.200 21.400 19 18 19ZM2 21.700H22" /><path class="door" d="M9.600 19V16.600A2.400 2.400 0 0 1 14.400 16.600V19Z" />';
 const HIVE_PICTURE = drawing('hive', '0 0 24 24', HIVE_PATHS);
 
+const written = new WeakMap<Element, string>(); // the letters of the page do not say which pictures are there
 /** Writes a text with its pictures, when it has changed. `said`: what a screen reader hears for the sign; '' where the word is already there. `sign`: `BIG_SIGN` beside big figures. */
 export function writeText(node: Element, text: string, said = '', sign = SIGN): void {
-  if (node.textContent === text.replaceAll(HIVE, '').replaceAll('¤', said)) return;
+  if (written.get(node) === text) return;
+  written.set(node, text);
   node.replaceChildren(...text.split(/([^ ]*¤|⌂[^ ]*)/).filter(Boolean).map(part => { // a number and its sign, a hive and its name: no line ends between them
     if (!/[¤⌂]/.test(part)) return part;
     const together = document.createElement('span'), picture = document.createElement('span'), money = part.endsWith('¤');

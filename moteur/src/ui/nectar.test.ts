@@ -35,6 +35,7 @@ test('a text shows its pictures, and says « de nectar » where it is asked to',
   write('Vers ⌂Arc-en-Cire'); assert.deepEqual([node.textContent, pictures()[0].innerHTML.includes('class="hive"')], ['Vers Arc-en-Cire', true]);
   write('71\u00a0¤', '', BIG_SIGN); assert.equal(pictures()[0].innerHTML, BIG_SIGN);
   assert.deepEqual((write('À portée : une halte, ⌂Arc-en-Cire. 24 km, 24\u00a0¤, déjà visité'), node.all('span').filter(({ className }) => className === 'together').map(({ textContent }) => textContent)), ['Arc-en-Cire.', '24\u00a0']); // what no line cuts
+  write('Valensole'); write('⌂Valensole'); assert.equal(pictures().length, 1); // the letters are the same, the picture is new
   write(''); assert.equal(node.textContent, '');
 });
 test('no text for the player speaks of energy or of points any more', () => {
