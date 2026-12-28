@@ -142,6 +142,28 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
+## Les gares
+
+Cinq villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
+`referentiel/lignes/roanne-lyon/feuille-de-route.md`. `node outils/villages.mjs roanne-lyon --controle` : « 5 villages, every check holds ».
+
+- **Répartition** : deux en bas (40 %), deux entre deux (40 %), un en l'air (20 %), cinq sortes différentes. La règle est tenue. Avec cette route, le réseau est à 41 % en bas, 45 % entre deux, 14 % en l'air.
+- **Deux sortes s'écartent de ce que l'outil propose**, au lieu d'une permise par le cahier. À Roanne, la barge et les pilotis sont refusés par
+  `outils/villages.test.mjs` (« roanne, turned by 0°, from 6 m: -7.64 m ») : la vue au repos tombe dans les faux arbres de 9,5 m que la fabrique a lus sur le
+  tablier du pont du Coteau. La gare d'un nœud et les carreaux ne bougent pas : il ne reste que l'air. Un seul village en l'air étant permis,
+  Saint-Priest-la-Roche passe de l'air aux pilotis. Le filtre des arbres sur les ponts permettrait de revenir à la barge et à l'air.
+- **Écarts** : de 16,3 à 24,7 km. Le contrôle n'a donné aucune note, pas même à la première gare. Le tracé n'a pas changé.
+- **Ce qui n'a pas tenu** : au km 86,84, l'outil préférait la pente aux arbres et la canopée n'offrait que huit places ; la gare est au km 86,7, où il y en a
+  seize. L'Arbresle (km 75,2) est écartée : la gare suivante aurait dû être au km 90,2 au moins, à moins de 15 km de Lyon. Tarare l'est aussi, au profit de Pontcharra.
+- **Les cinq vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. Une remarque : à Lacroix-Laval, une
+  maison est sous le tube, 23 m plus bas. À Roanne, le village en l'air n'a que trois maisons, comme ceux de `lyon-valensole`, et 9 à 11 m de vide au-dessous.
+- **L'outil laisse passer un défaut** : quand la vue au repos est bouchée au départ (`"turn":[0,0]` dans `sites.json`), `--controle` reste vert ; seul le
+  test le voit. À corriger dans l'outil, pas dans cette route.
+- **Pour les routes voisines** : une route qui arrive à Roanne ne doit pas finir par un village en l'air, puisque Port-Nectar en est un.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
+  que la gare soit dans ses limites exactes n'a pas été contrôlé. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Sorte neuve proposée** : aucune.
+
 ## Doutes
 
 - **L'idée de l'eau romaine** repose sur un ouvrage que le jeu ne montre pas. Elle ne tiendra dans le jeu que si l'aqueduc est un jour dessiné.
@@ -162,6 +184,8 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - `referentiel/SOURCES.md` : le paragraphe `roanne-lyon/`, depuis `referentiel/lignes/roanne-lyon/sources.md` ; les totaux de `carreaux/` et `lointain/`
   (+ 318 et + 35, moins ce que les routes voisines auront déjà apporté).
+- `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par
+  `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Roanne → Lyon, à passer à l'état fait ; 103 km tracés pour 69,3 inscrits.
 - `docs/passation.md` : l'état de la route et l'aqueduc qui ne se voit pas.
 - Les traductions : les noms des lieux, si le jeu les affiche.

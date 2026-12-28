@@ -82,3 +82,36 @@ l'IGN. Le jeu ne le montre pas toujours : les vestiges de l'aqueduc romain (km 9
 | 102,1 | Basilique Notre-Dame de Fourvière | 108 m | La basilique au bord de la colline, tout Lyon en bas |
 | 102,5 | Cathédrale Saint-Jean | 19 m | La cathédrale au pied de la colline, au bord de la Saône |
 | 102,6 | Pont Bonaparte | 136 m | Le pont, en aval, pendant qu'on passe la Saône |
+
+## Les villages d'abeilles
+
+Cinq villages, tous choisis par l'agent. Les noms de Roanne et de Lyon sont ceux fixés pour tout le réseau. Un village est à côté du monument qu'il
+annonce, jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Port-Nectar | Roanne | `air` | `stilts`, `barge` | Suspendu au-dessus de la Loire, à l'entrée de Roanne, au pont du Coteau |
+| 24,7 | Gorge-de-Miel | Saint-Priest-la-Roche | `stilts` | `barge`, `air` | Sur le lac, au fond des gorges, 200 m avant le château de la Roche et son rocher |
+| 41,7 | Viaduc-des-Essaims | Sainte-Colombe-sur-Gand | `clearing` | `air` | Dans un pré au fond du vallon du Bernand, 52 m sous la ligne, 200 m avant le viaduc de Pont Marteau |
+| 63,1 | Tour-d’Alvéoles | Vindry-sur-Turdine | `roofs` | `clearing`, `air` | Sur les toits de Pontcharra, au bord de la Turdine, entre l'église et la tour |
+| 86,7 | Futaie-de-Propolis | Marcy-l'Étoile | `canopy` | `clearing`, `roofs`, `ledge`, `air` | Dans les grands arbres, 200 m avant le château de Lacroix-Laval et son parc ; la propolis vient de la résine des arbres |
+| 103 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
+
+Les écarts entre deux villages : 24,7 ; 17 ; 21,4 ; 23,6 ; 16,3 km. Tarare et L'Arbresle n'ont pas de gare : un sixième village les aurait servies, mais
+il aurait fallu en serrer quatre à 15 km les uns des autres, loin de la tour de Pontcharra et de la vieille ville de L'Arbresle.
+
+| | Obtenu | Pour 4 à 7 villages |
+|---|---|---|
+| En bas (`stilts`, `clearing`) | deux | un au moins |
+| Entre deux (`roofs`, `canopy`) | deux | un au moins |
+| En l'air | un | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |
+
+**Deux sortes ne sont pas celles que propose l'outil**, et la seconde découle de la première. Il propose une barge à Roanne et l'air à Saint-Priest-la-Roche.
+À Roanne, sur l'eau, la vue au repos tombe dans un faux arbre : le tablier du pont du Coteau, que la fabrique a lu comme des arbres de 9,5 m dans la Loire.
+Le contrôle ne le dit pas, mais `outils/villages.test.mjs` le refuse, sur barge comme sur pilotis. Suspendu, le village passe au-dessus. Une route de cinq
+villages n'a droit qu'à un seul village en l'air : Saint-Priest-la-Roche passe donc sur pilotis. Le jour où les faux arbres des ponts seront filtrés, la
+barge et l'air reprendront leur place, si la route n'est pas encore en production.
+
+Avant Roanne, aucune route faite. Après Lyon, `lyon-valensole` commence par une clairière : aucune sorte ne se suit.
