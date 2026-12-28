@@ -15,7 +15,7 @@ import { openGame } from './pages/game.ts';
 import { createTrial } from './pages/plateau.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
-import { loading } from './start.ts';
+import { key, loading } from './start.ts';
 import { bindTouch } from './touch.ts';
 import { createNotice } from './ui/notice.ts';
 import { createRadio } from './ui/radio.ts';
@@ -135,7 +135,7 @@ try {
   const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') || query.has('ligne') ? 'vol' : '');
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (line) loading.arrived('line');
-  if (!line) { const game = await openGame(texts, loading.arrived); await play(game.line, game.director); } // the server says which version of the line it wants
+  if (!line) { const game = await openGame(texts, loading.arrived, key); await play(game.line, game.director); } // the server says which version of the line it wants
   else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), await readData<Sites>('lignes/lyon-valensole/sites.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);

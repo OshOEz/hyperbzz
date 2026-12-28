@@ -12,13 +12,14 @@ import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import { createStage, stationOf } from '../acts/stage.ts';
 import type { Director } from '../bench.ts';
 import { createFree } from '../free/free.ts';
+import { takeKey } from '../key.ts';
 import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
 import { createPresence } from '../presence.ts';
 import { haltOf } from '../scene/station.ts';
 import { readData, type GameScene, type Moment, type View } from '../scene/scene.ts';
 import { createArrival } from '../ui/arrival.ts';
-import { createBirth, writeNumber, wrong } from '../ui/birth.ts';
+import { adder, createBirth, wrong } from '../ui/birth.ts';
 import { createBulletin } from '../ui/bulletin.ts';
 import { createButtons } from '../ui/buttons.ts';
 import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
@@ -30,6 +31,7 @@ import { departed } from '../ui/halts.ts';
 import { createMap, offerOf } from '../ui/map.ts';
 import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
 import { createNews } from '../ui/notice.ts';
+import { writePassport } from '../ui/passport.ts';
 import type { Outline } from '../ui/place.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
@@ -40,7 +42,8 @@ const LINE = 'lignes/lyon-valensole';
 /** What the page shows for each thing to do: style.css reads it on the body. */
 const SCREENS: Partial<Record<MomentAction, string>> = { depart: 'waiting', sheet: 'waiting', out: 'arrived', sister: 'arrived' };
 
-export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: Line; director: Director & { view(): View } }> {
+/** `key`: of the passport whose link opened the page. */
+export async function openGame(texts: Texts, arrived: Arrived, key: string | null): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   await net.refresh(); // it says which version of the line to load
   if (!net.offline) arrived('state'); // a newcomer has no hive, and that is an answer
@@ -68,10 +71,10 @@ export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: 
   const deck = createDeck(texts, lang, line, places), trunk = createTrunk(texts, lang, net);
   const buttons = createButtons(texts, createCredits(texts), openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }), sheet = createSheet(texts), follow = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], () => readData<Outline>('france.json'));
-  const bulletin = createBulletin(texts, lang, async () => {
-    const secret = await net.secret();
-    if (secret) sheet.read(body => writeNumber(texts, body, secret)); else fail('offline');
-  });
+  const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
+    if (!secret || !net.player) { sorry(body, 'offline'); return; }
+    adder(body)('h2', say('passport.title')); writePassport(texts, body, { ...net.player, secret });
+  }));
   const arrival = createArrival(texts, lang, line, () => send(sendSister)), free = createFree(texts, plateau), stage = createStage(texts, sites);
   const map = createMap(texts, lang, line, places, { relief: () => readData(`${LINE}/relief.json`), log: net.log }, village => send(async () => {
     const before = now(), granted = before && stage.leaving(before), wrong = departed(await net.depart({ village }), net.state, village);
@@ -145,6 +148,10 @@ export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: 
     map.tell(busy ? say('news.wait') : text);
     news.tell(text);
   }
+
+  const openKey = async (key: string | null) => { if (key !== null) fail(await birth.open(key)); };
+  addEventListener('hashchange', () => openKey(takeKey())); // a link of a passport, in a page already open
+  await openKey(key);
 
   return {
     line,

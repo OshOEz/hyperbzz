@@ -86,6 +86,8 @@ test('the content security policy: this site only, but for the frame of the radi
     assert.match(policy, /^default-src 'none'; /);
     assert.match(policy, /; frame-src https:\/\/www\.youtube-nocookie\.com; /);
     assert.doesNotMatch(policy.replace(/ frame-src [^;]*;/, ''), /unsafe|\*|https?:/);
+    assert.match(policy, /; img-src 'self' blob:/); // the image of a passport
+    assert.equal(headers['permissions-policy'], undefined); // the camera and the position are then this site's own to ask for
     assert.deepEqual([headers['x-content-type-options'], headers['referrer-policy']], ['nosniff', 'no-referrer']);
   }
   for (const page of ['index.html', 'admin.html']) assert.doesNotMatch(readFileSync(join(import.meta.dirname, '../moteur', page), 'utf8'), /<style| style=| on\w+=|<script(?![^>]* src=)/);

@@ -15,6 +15,7 @@
 //   npm run build && node outils/capture.mjs --parcours carte
 //   npm run build && node outils/capture.mjs --parcours route [--langue en]
 //   npm run build && node outils/capture.mjs --parcours animations
+//   npm run build && node outils/capture.mjs --parcours passeport
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
@@ -47,6 +48,8 @@
 // --parcours route tells the way from one inn to the next, on a phone, in French or in English: the inn, the choice, the departure, the flight, the arrival, the sheet, the logbook, then the night and the longest bulletins. It fails on a hole left open in a sentence, and on a line cut by its box.
 // --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped,
 // the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
+// --parcours passeport is born on a phone that gives its position, saves the passport, and is born on a desktop that refuses it; there a link with the key of the first hive shows the one it would replace, and a new phone
+// opens the first hive again from the image alone. It checks that neither the position nor, in an address, the key is ever sent.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -60,7 +63,7 @@ import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -96,8 +99,8 @@ let expected = false; // true while the browser's own errors are the point of th
 const report = (text) => { if (expected || problems.has(text)) return; problems.add(text); console.error(text); };
 
 /** `at`: `depart`, in metres from the start of the last six kilometres, `km` on the whole line, or 'jeu', the game as a newcomer finds it. */
-async function open(screen, at, trial = options.page, held = options.page === 'demo') { // `held`: the picture opens with time standing still, see `paused`
-  const page = await (await browser.newContext({ ...SCREENS[screen], locale: options.langue === 'en' ? 'en-GB' : 'fr-FR' })).newPage();
+async function open(screen, at, trial = options.page, held = options.page === 'demo', more = {}) { // `held`: the picture opens with time standing still, see `paused`. `more`: what the browser allows
+  const page = await (await browser.newContext({ ...SCREENS[screen], ...more, locale: options.langue === 'en' ? 'en-GB' : 'fr-FR' })).newPage();
   page.on('console', async (m) => {
     if (/\/finds\/\d/.test(m.location().url) && /\b409\b/.test(m.text())) return; // `objet` loses an answer on purpose, and the browser logs the next one
     if (/given up/.test(m.text())) report(`${page.url()}: ${m.text()}`); // a tile given up is only a warning on a phone
@@ -428,7 +431,8 @@ if (options.page === 'rangee') {
   };
   const birth = async (pseudo) => {
     await page.waitForSelector('.birth input', { timeout: 120_000 });
-    await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth form').requestSubmit(); }, pseudo);
+    await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth fieldset .plain').click(); document.querySelector('.birth form').requestSubmit(); }, pseudo); // the list opens on the only open town
+    await page.waitForSelector('.identity'); await click('.birth .go'); await page.waitForSelector('.passport img:not([hidden])');
   };
   /** Puts both clocks at an instant, and has the page read the state. */
   const goTo = async (t) => {
@@ -442,8 +446,7 @@ if (options.page === 'rangee') {
   /** Through the birth, to the inn of the start. */
   const settles = async (pseudo) => {
     await birth(pseudo);
-    await page.waitForSelector('.number');
-    await click('.birth .go:last-of-type');
+    await click('.birth .done');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
   };
   const openChoice = async () => { await click('#moment button'); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 60_000 }); };
@@ -538,6 +541,50 @@ if (options.page === 'rangee') {
     await openChoice(); await told('nuit-choix', 'waiting', says('halts.pick')); await click('dialog.map .close');
     for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 203_600, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 185_900, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
     await checkShaders(page, 'route');
+  } else if (options.parcours === 'passeport') {
+    const HERE = { longitude: 4.8512, latitude: 45.7603 }, sent = [], hear = () => page.on('request', (asked) => sent.push([asked.url(), asked.postData() ?? '', JSON.stringify(asked.headers())])), kept = `${folder}passeport-image.png`;
+    /** A pseudo, « Me localiser », and what the list then says. */
+    const locates = async (pseudo, sentence, name) => {
+      await page.waitForSelector('.birth input', { timeout: 120_000 }); await picture(`${name}-pseudo`, 'birth', 'Me localiser', 3000);
+      await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth fieldset button').click(); }, pseudo);
+      await picture(`${name}-ville`, 'birth', sentence);
+      await page.evaluate(() => document.querySelector('.birth form').requestSubmit());
+      await page.waitForSelector('.identity'); await picture(`${name}-carte`, 'birth', 'Lucie[^]*Lyon[^]*Lumignon');
+      await click('.birth .go'); await page.waitForSelector('.passport img:not([hidden])'); await picture(`${name}-passeport`, 'birth', 'Enregistrer l’image');
+    };
+    const number = () => page.evaluate(() => document.querySelector('.number').textContent.replaceAll(' ', '')), foot = () => page.evaluate(() => { const panel = document.querySelector('.birth'); panel.scrollTop = panel.scrollHeight; });
+    await page.context().close();
+    page = await open('telephone', undefined, options.page, false, { geolocation: HERE, permissions: ['geolocation'] }); hear();
+    await locates('Miellette', 'La plus proche de toi : Lyon', 'telephone');
+    const secret = await number(), saved = page.waitForEvent('download');
+    await foot(); await picture('telephone-numero', 'birth', 'C’est gardé');
+    await click('.passport .go'); await (await saved).saveAs(kept);
+    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await click('.bulletin .plain'); await page.waitForSelector('dialog[open] .passport img:not([hidden])'); await picture('telephone-mon-passeport', 'waiting', 'Mon passeport');
+    await page.context().close();
+
+    page = await open('bureau'); hear(); // no permission: the browser refuses
+    await locates('Butineuse', 'Position refusée', 'bureau');
+    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    expected = true; // the browser logs the 409
+    await page.evaluate((secret) => { location.hash = `bzz=${secret}`; }, secret); await page.waitForSelector('.passport img:not([hidden])');
+    expected = false;
+    if (await page.evaluate(() => location.hash)) report('passeport: the key stays in the address');
+    if (await number() === secret) report('passeport: the passport on show is not the one of the hive that would be lost');
+    await foot(); await picture('bureau-garder', 'birth', 'Garder cette ruchée');
+    await click('.birth .done'); await picture('bureau-gardee', 'waiting', 'Ruchée de Butineuse', 2000);
+    await page.context().close();
+
+    page = await open('telephone'); hear();
+    await page.waitForSelector('.birth form ~ .plain', { timeout: 120_000 }); await click('.birth form ~ .plain'); await picture('telephone-rouvrir', 'birth', 'Importer l’image');
+    await page.setInputFiles('.birth input[type=file]', { name: 'autre.png', mimeType: 'image/png', buffer: readFileSync(path('../moteur/public/apple-touch-icon.png')) }); await picture('telephone-autre-image', 'birth', 'Aucun QR code');
+    await page.setInputFiles('.birth input[type=file]', kept); await picture('telephone-rouverte', 'waiting', 'Ruchée de Miellette', 3000);
+    await page.context().close();
+
+    page = await open('bureau', undefined, options.page, false, {}); await page.waitForSelector('.birth form ~ .plain', { timeout: 120_000 }); await click('.birth form ~ .plain'); await picture('bureau-rouvrir', 'birth', 'Importer l’image');
+    if (sent.some((asked) => asked.some((text) => /4\.85|45\.76/.test(text)))) report('passeport: the position was sent');
+    if (sent.some(([url, , headers]) => (url + headers).includes(secret))) report('passeport: the key was sent in an address or a header');
+    console.log(`passeport: ${sent.length} requests read, ${sent.filter(([, body]) => body.includes(secret)).length} with the key in its body`);
   } else if (options.parcours === 'objet') {
     const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
     const signal = async (t) => { const told = page.waitForResponse(/\/presence$/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
@@ -1216,7 +1263,7 @@ if (options.page === 'rangee') {
   } else {
   await birth('Miellette');
   await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue', 5000); // the number comes before the state, and the backdrop then follows the hour of this machine
-  await click('.birth .go:last-of-type');
+  await click('.birth .done');
   await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
   const said = () => page.evaluate(() => document.querySelector('#moment button').textContent), until = async (hour) => { while (new Date(game.now()).getUTCHours() !== hour) await new Promise((done) => setTimeout(done, 200)); };
   /** At the next inn: opens the sheet of the stage, and closes it. */
