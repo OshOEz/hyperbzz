@@ -29,9 +29,9 @@ Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l
   Des points qui se couvrent se regroupent en une pastille qui porte leur nombre ; s'approcher les sépare.
 - **Se déplacer** : glisser, pincer, molette ; des boutons « + », « − », « France », « La ligne » pour qui n'a que le clavier.
 - **Toucher une abeille ouvre sa fiche** (OshOEz), posée sur la carte, qu'on ferme par son bouton ou par Échap :
-  - son pseudo, son numéro de sœur, son état, depuis quand ;
+  - son pseudo, son numéro de sœur, son état (en vol, posée, arrivée), depuis quand ; posée, à quelle auberge ; en vol, vers quel village ;
   - où elle est : le kilomètre, la commune survolée ou la plus proche ;
-  - son énergie, sa vitesse du moment et le vent, son étape ;
+  - son énergie (au repos, la jauge du moment, qui remonte), sa vitesse du moment et le vent, son étape ;
   - la dernière visite de son joueur, sa date de naissance ;
   - ce qu'elle a trouvé et ce qu'elle porte ;
   - sa trace des dernières quarante-huit heures, dessinée sur la carte ;
@@ -47,7 +47,7 @@ Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l
 - **La couverture réelle** : pour chaque ligne présente dans le référentiel, l'emprise de ses carreaux fabriqués, dessinée sur la
   même carte. On voit le couloir tel qu'il existe, pas seulement le tracé prévu.
 - **Les chiffres** : kilomètres par état, en une barre et en nombres ; nombre de carreaux et de carrés lointains ; poids du
-  référentiel publié, avec sa limite (100 Mo).
+  référentiel publié, sans limite ni alerte (OshOEz, 2026-12-28).
 - **La liste des routes**, tronçon par tronçon : de, vers, kilomètres, état. Elle dit tout ce que la carte dessine.
 
 ### 2.3 « Le serveur »
@@ -91,9 +91,8 @@ Réfléchi, écarté pour cette fois :
   fiche prend le focus à son ouverture et le rend à sa fermeture. « Moins de mouvement » : la carte saute, elle ne glisse pas.
 - **Le panneau tient avec beaucoup de ruchées** : le rapport envoie au plus les 2 000 abeilles les plus récemment actives, les
   compteurs portent sur toutes ; le détail d'une abeille se demande à part, quand on ouvre sa fiche.
-- **Le lot « villages abeilles » arrive** (`feat/villages-abeilles`) : il change les états (plus de « attend le Réveil » ni de
-  « posée pour la nuit », mais « posée », avec une destination et une jauge qui baisse). Le panneau affiche l'état que le serveur
-  donne, sans supposer la règle : un état de plus ou de moins ne doit demander que des mots, pas du code.
+- **Les états sont ceux du vol, et il n'y en a que trois** (lot « villages abeilles », 2026-12-28) : en vol, posée, arrivée. « Attend le
+  Réveil » et « posée pour la nuit » n'existent plus : une abeille part à toute heure, et sa jauge remonte au repos.
 
 ## 5. Ce qui est laissé au constructeur
 

@@ -3,6 +3,10 @@
 État au 2026-12-28. Ce document transmet ce que la conception a appris et qui ne figure
 pas dans le document d'orientations. Tiens-le à jour quand l'état du projet change.
 
+> **Avant de fusionner `dev` dans `main` : sauvegarder la base.** Depuis le 2026-12-28, `dev` porte le mode « villages abeilles », qui ajoute deux
+> colonnes à la table des abeilles. La fusion dans `main` déploie toute seule, et une migration ne se défait qu'avec une sauvegarde d'avant.
+> Les étapes sont dans [exploitation](exploitation.md). La sauvegarde est un geste d'OshOEz : aucun agent n'a les accès.
+
 ## Où on en est
 
 | Étape | État |
@@ -10,7 +14,7 @@ pas dans le document d'orientations. Tiens-le à jour quand l'état du projet ch
 | 1. Grandes orientations | Faites, validées par OshOEz le 2026-12-26 |
 | 2. Dépôt public et cadre de contribution | Faits |
 | 3. Explorations E1 à E10 | E2, E3, E4, E5, E7 et E8 terminées, recommandations à valider. E1 : l'essai tient 60 i/s sur l'iPhone d'OshOEz en WebGPU, même avec quatre fois les pixels de la page ; mesure par technique faite, seul le GTAO fait tomber la cadence ; appareil plus ancien, Android et repli WebGL2 à mesurer. E6 : choix d'OshOEz faits, 3D des 20 accessoires de départ et des 37 modèles du combat faite et validée ; robot Méca, Exo en corps entier et six armures en pièces faits et validés, avec leur rendu métallique. E10 (la course au souffle) : faite, recommandations à valider, **jamais essayée sur un téléphone**. E9 (le combat et les commandes de vol) : en cours. L'agent a lancé E9 plus tôt que prévu, et E10 sans attendre le oui d'OshOEz (choix de l'agent) |
-| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués |
+| 4. Règles du jeu | [Direction et règles principales](superpowers/specs/2026-12-26-hyperbzz-regles-design.md) décidées par OshOEz le 2026-12-26 : « Elle vole sans toi ». Aucune question n'attend de réponse, hors celles qu'il a reportées ; les choix de l'agent y sont marqués. **La boucle a changé le 2026-12-27** : [les villages abeilles](superpowers/specs/2026-12-27-villages-abeilles-design.md), décidés par OshOEz, l'emportent sur ces règles. Leur lot 1, la route, est construit, avec la jauge de nectar et les animations de la gare, sur `feat/ensemble`, **pas encore joué par OshOEz** (« L'auberge, le choix et l'arrivée », plus bas) ; les lots 2 à 4 (fouiller, les rencontres, les hauts lieux) sont à faire |
 | 5. Premier chantier : la ligne depuis Lyon | Choisi par OshOEz le 2026-12-26, à la place d'une première tranche près de Valensole. Le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md) est écrit, en quatorze lots (le vol libre au plateau est le lot 14), **pas encore validé**. Lots 1 (le socle), 2 (le tracé et la ligne, 318 km), 3 (les carreaux des 6 derniers kilomètres), 4 (le moteur au fil du vol), 5 (le voyage calculé) et 6 (les carreaux de toute la ligne) faits sur `feat/ligne-lyon`, 7 (la vue tunnel et le tableau de vol), 8 (le serveur) et 9 (le matin et l'arrivée) réunis sur `feat/matin`, **pas encore montrés à OshOEz** ; du lot 10 (la mise en ligne), le code et le document sont faits sur `feat/mise-en-ligne`, et le jeu tourne en production avec Coolify. Le code des lots 1 à 10 est réuni sur `feat/mise-en-ligne`. Le lot 12 (le carnet, la Feuille d'étape et ses cinq moments) est fait sur `feat/carnet`, relu, et réuni au panneau du mainteneur ; ses corrections ne sont pas encore relues, **rien n'est montré à OshOEz** (« Le carnet et la Feuille d'étape », plus bas). Le lot 13 (les objets au bord du chemin et le Sac à dos) est fait sur `feat/objets`, relu, corrections comprises, **rien n'est montré à OshOEz** (« Les objets au bord du chemin et le Sac à dos », plus bas) ; le lot 14 (la Sortie et le vol libre) est fait sur `feat/plateau`, **jamais essayé sur un téléphone, rien n'est montré à OshOEz** (« Le vol libre au plateau », plus bas) ; le lot 11 (la météo et la saison) est fait sur `feat/meteo`, relu, ses corrections pas encore, **pas montré à OshOEz** (« La météo et la saison dans le décor », plus bas) ; le budget du moteur tient dans toutes les vues comptées (« La ligne entière », plus bas) ; le lot 4 est mesuré sur un iPhone, deux seuils sur trois sont tenus (« La mesure du moteur », plus bas) ; le travail sur les images longues (ombres préparées par tranches, vue bornée, journal de la page de mesure) est fait et réuni sur `dev`, **son effet n'est pas mesuré sur un téléphone** |
 | 6. Extensions | À faire |
 | 7. Combat, après l'exploration E9 | Rencontré sur le chemin (OshOEz). Un premier lot au rythme, en déplacement automatique, le combat complet ensuite. E9 est faite ([résultat](explorations/e9-combat.md)), jamais jouée sur un téléphone ; elle couvre le cercle qui se resserre et trois pilotages du vol libre. La 3D de ses modèles est faite et validée par OshOEz ; le robot Méca et l'Exo s'y ajoutent, validés eux aussi |
@@ -20,7 +24,7 @@ L'état de chaque exploration et le lien vers son résultat sont dans le tableau
 du [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md).
 
 Le jeu a son socle depuis le lot 1 : TypeScript 7, Vite 8, traductions, tests et contrôle des types dans
-`outils/check.mjs`. Depuis le lot 9, sa page est **le jeu**, et il lui faut le serveur (« Le matin et l'arrivée », plus bas).
+`outils/check.mjs`. Depuis le lot 9, sa page est **le jeu**, et il lui faut le serveur (« L'auberge, le choix et l'arrivée », plus bas).
 Sans serveur, `npm ci`, puis `npm run dev`, et l'une de ces adresses : `?page=mesure` ouvre la page de mesure, et
 `?page=mesure&km=120` l'ouvre au kilomètre 120 ; son curseur va ensuite partout, de Lyon à Valensole. `?page=demo` ouvre la
 démonstration, `?page=plateau` le vol libre, `?depart=3600` l'abeille en vol sur les 6 derniers kilomètres, 3 600 m plus loin. `?moteur=webgl` force le repli.
@@ -50,7 +54,7 @@ compilés au premier dessin, et le système.
 - la page de mesure tient un journal des images longues : l'instant, le kilomètre, les carreaux en préparation et ceux
   qui viennent d'apparaître, ce qui est dessiné pour la première fois, et les retours de veille. Il s'affiche à la fin, et
   « Copier les mesures » l'emporte ;
-- shader warm-up : tout est compilé derrière « Le décor se charge… », et un carreau n'apparaît qu'une fois ses meshes prêts.
+- shader warm-up : tout est compilé derrière l'écran de chargement, et un carreau n'apparaît qu'une fois ses meshes prêts.
   L'ancien niveau, ou le relief lointain, reste en place d'ici là ;
 - un carreau qui échoue trois fois de suite est abandonné jusqu'à la réouverture du décor ; le relief lointain reste à sa place.
 
@@ -134,16 +138,16 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 - **Les emplacements d'objets** : 1 140 (871 arbres, 167 toits, 102 berges), soit un tous les 208 m en médiane. **Le plus grand
   écart est de 2 272 m**, à partir du kilomètre 309,7, soit cinq minutes et demie à 25 km/h ; quinze écarts dépassent 1 km. Le lot 13
   en a besoin.
-- **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », `feat/villes`). Deux commandes comptent sans navigateur ce que dessine une vue,
+- **Le budget du moteur tient dans toutes les vues comptées** (lot « villes », dans `dev` ; compté de nouveau le 2026-12-28 avec les animations de la gare et l'eau au loin, sans borne). Deux commandes comptent sans navigateur ce que dessine une vue,
   sur tous les cœurs de la machine, et **sortent en erreur avec les kilomètres** dès qu'une vue dépasse : `node outils/budget.mjs`, la vue habituelle tous les 20 m
   sur cinq écrans, et `node outils/budget-tour.mjs`, 144 vues tournées par lieu (tous les 10 degrés, à quatre hauteurs), tous les 20 m, sur trois écrans : une vingtaine de minutes. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
   Là où il reste moins de 9 000 triangles ou de 6 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
   - **Ce que le compte contient** : le zoom, de la distance habituelle, d'aussi près et d'aussi loin (9 m) qu'il va ; `node outils/budget-tour.mjs --recul 7` compte à une seule distance ; les ombres de l'heure la plus lourde (le vrai volume de la shadow map, toutes les demi-heures des deux solstices et d'un équinoxe,
-    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, un objet au bord du chemin et la tenue la plus lourde (30 appels et 34 710 triangles à eux
+    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (25 appels et 28 790 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
   - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
-  - **Limite connue : un endroit dépasse encore.** Au kilomètre 235,156, sur moins de 8 m de ligne (environ une seconde de vol), la vue tournée à un angle précis monte à **461 271 triangles**
-    avec la tenue la plus lourde, le tube et la terrasse, soit 2,5 % de trop ; 451 361 avec la seule tenue, 426 561 sans ajout. Les commandes le sautent, et un balayage à 4 m et 10 degrés aussi. D'autres
+  - **Limite connue : le kilomètre 235,156.** Sur moins de 8 m de ligne, la vue tournée à un angle précis montait à 461 271 triangles, puis à 455 351 à 114 degrés une fois la tenue et la terrasse maigries. Recompté
+    tous les demi-degrés le 2026-12-28, l'eau au loin comprise : **457 017 à 114,5 degrés**, sur ordinateur, pendant qu'un carreau change de niveau, 1,6 % de trop. Tous les 10 degrés, à chaque mètre de 235,150 à 235,162, le compte ne le voyait pas. D'autres
     pointes aussi étroites sont possibles là où un arbre ou un bâtiment change de forme. **À faire après la mise en ligne** : mettre ce lieu dans le test, compter à un pas plus fin aux changements de forme, et regagner le dépassement.
   - **Recoupé dans un navigateur** : à six vues, la carte graphique reçoit 9 500 à 10 500 triangles et 3 à 4 appels de moins que le compte, qui garde de la place pour la
     pluie et pour seize nuages.
@@ -152,12 +156,12 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 
   | Écran | Avant le lot, compté de la même façon à midi et sans rien de plus | Vue habituelle | Vue tournée |
   |---|---|---|---|
-  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 354 296 et 123 | 364 830 et 128 |
-  | Téléphone droit, 390 × 651 | 747 559 et 164 | 369 477 et 127 | pas compté |
-  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 429 790 et 141 | 430 455 et 144 |
-  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 435 790 et 141 | 435 930 et 145 |
+  | Téléphone droit, 390 × 844 | 745 639 triangles, 150 appels | 349 489 et 121 | 360 312 et 125 |
+  | Téléphone droit, 390 × 651 | 747 559 et 164 | 364 680 et 127 | pas compté |
+  | Téléphone couché, 844 × 390 | 1 040 917 et 202 | 425 107 et 138 | 428 062 et 143 |
+  | Ordinateur, 1280 × 800 | 1 040 917 et 202 | 431 107 et 138 | 433 625 et 143 |
 
-  Rien n'a changé dans `referentiel/`, ni le budget. En large, **aux seuls lieux comptés**, la marge est de 5 appels et d'environ 14 000 triangles sur la ligne ; en vol libre sur le plateau, de 5 appels et d'environ 4 800 triangles, au pas fin. Entre deux lieux comptés, elle peut être nulle (la limite connue, plus haut) : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
+  Rien n'a changé dans `referentiel/`, ni le budget. En large, **aux seuls lieux comptés**, la marge est de 7 appels et d'environ 16 000 triangles sur la ligne ; en vol libre sur le plateau, de 7 appels et d'environ 12 000 triangles au pas de la commande. Entre deux lieux comptés, elle peut être nulle (la limite connue, plus haut) : **tout ajout au décor doit repasser par ces commandes.** Jusqu'au 2026-12-28, le compte ne
   regardait qu'une direction tous les 30 degrés et un lieu tous les 100 m : il manquait des vues à 473 460 triangles, vers le kilomètre 303.
 - **Comment** (choix de l'agent, dans `moteur/src/build/`, `scene/` et `stream.ts` ; les techniques sont dans le lexique 7.1) :
   - le sol et la canopée d'une cellule se dessinent d'un seul appel, et les cellules d'un carré de 500 m aussi, dès qu'il est à 250 m. Rien ne change à l'image ;
@@ -201,20 +205,19 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
 Depuis le lot 5, le voyage se calcule à partir du soleil et du vent (`commun/sun.ts`, `weather.ts`, `flight.ts`), par
 le même code pour le serveur et pour le téléphone, et la scène suit le vrai soleil. **La démonstration** montre une
 journée de vol en moins d'une minute : `?page=demo`, ou `#demo`, qui marche aussi sur la page privée. Elle
-part seule, un 21 juin au lever du soleil, du kilomètre 89,2 (choix de l'agent) :
+part seule, un 21 juin au lever du soleil, de Cavaillon, au kilomètre 224, la jauge pleine (choix de l'agent) :
 
-- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle part à 14 km/h, tombe à 5 km/h en début
-  d'après-midi, repart, et se pose au coucher à 1,4 km de Valensole.
-- « Sans vent » : elle arrive à Valensole vers 15 h, et la page montre le soleil descendre jusqu'à la nuit.
+- « Vent de face » : la météo enregistrée à Lyon le 18 décembre 2026. Elle arrive à Valensole vers 10 h 30.
+- « Sans vent » : elle arrive trois quarts d'heure plus tôt, vers 9 h 43. Dans les deux cas, la page montre ensuite le soleil passer jusqu'à la nuit.
 - Un bouton passe de l'une à l'autre ; sans y toucher, elles se suivent. Hors des 6 derniers kilomètres, qui seuls avaient un
   décor au lot 5, le mode vision montre la ligne vue du dessus.
 - L'horloge a trois vitesses, affichées à côté de l'heure (choix de l'agent) : ×4 800 sur la carte, ×30 au-dessus du décor,
-  ×2 400 une fois posée. OshOEz trouvait la carte trop longue : le vol en 3D dure maintenant 24 secondes avec le vent et
-  29 sans vent, sur des journées de 38 et 47 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
+  ×4 000 une fois arrivée. OshOEz trouvait la carte trop longue : le vol en 3D dure 33 secondes avec le vent et
+  29 sans vent, sur des journées de 47 et 43 secondes. Le vent de l'image reste celui de l'entrée dans le décor.
 - À ×30, elle traverse un carreau en 5 secondes. À 2 ou 3 images par seconde, comme en rendu logiciel, les carreaux n'arrivent pas à temps et
   l'on voit surtout le relief lointain. `node outils/capture.mjs --page demo` arrête donc la journée avant chaque image du décor, jusqu'à ce que
   tous les carreaux soient là : il vérifie ce que la démonstration montre, pas qu'une machine lente la suit.
-- Posée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
+- Arrivée, elle garde sa pose de vol : la terrasse, le café et le sommeil ne sont que dans le jeu.
 
 ### Les deux vues et le tableau de vol
 
@@ -258,8 +261,7 @@ recouvre, la petite carte, « Recentrer », le bouton du moment et la propositio
 - sur un ordinateur, la rangée est en bas à droite de l'écran, sur l'image, et non plus sur la carte : c'est le prix du même endroit dans les deux vues ;
 - « Sac à dos » et l'accessoire « Sac à dos de randonnée » se rencontrent sur le tampon et dans le panneau du sac. Le code dit toujours `trunk`.
 
-À l'arrêt, `stagesLeft` compte les étapes après celle qu'elle ferait en partant maintenant, comme `forecast` ; le
-tableau de vol en ajoute une. Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
+Une ligne qui traverse un nouveau département demande son nom dans `traductions/`
 (`department.<code>`), et un test le vérifie.
 
 Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'historique qu'E4 n'avait pas pu joindre a répondu.
@@ -292,7 +294,7 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   montre l'attente à Lyon, avant le premier départ.
 - **Il manque** un moyen de tourner la vue au clavier : seuls le zoom et « Recentrer » s'y atteignent.
 - **Le budget** (450 000 triangles, 150 appels) tient dans les vues tournées comptées, un lieu tous les 20 m et 144 vues par lieu, avec le tube, la terrasse, un objet et une tenue, à
-  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 435 930 et 145 sur ordinateur, 364 830 et 128 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
+  l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va : au pire 433 625 et 143 sur ordinateur, 360 312 et 125 au téléphone droit. Avant l'allègement des villes, une vue tournée au moins dépassait à 991 lieux sur 1 272 sur ordinateur, à 212 au téléphone droit.
   `node outils/budget-tour.mjs` refait le compte et échoue si une vue dépasse ; un test regarde des lieux serrés. Un endroit dépasse entre deux lieux comptés, au kilomètre 235,156 (« La ligne entière », « Limite connue »).
 
 - **Le vérifier** : `npm run build && node outils/capture.mjs --parcours vue`, et `--parcours objet` pour l'objet qui reprend la vue.
@@ -300,7 +302,7 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
 ### Le serveur
 
 Depuis le lot 8, `serveur/` garde chaque ruchée dans une base PostgreSQL, rattrape l'abeille d'après la vraie météo et répond
-au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, réveiller, faire partir une sœur. Un arrêt ne fait
+au jeu : créer ou rouvrir une ruchée, redonner le numéro secret, lire l'état, faire partir l'abeille vers une halte, faire partir une sœur. Un arrêt ne fait
 rien perdre : au redémarrage, elle est là où elle aurait été.
 
 - **Le lancer** : copier `.env.exemple` en `.env`, y tirer un poivre, puis `node --env-file=.env serveur/main.ts`. Il n'écoute
@@ -418,9 +420,10 @@ les tronçons n'ont pas tous le même état est dite « en cours » (choix de l'
 `carreaux.json`, apparaît d'elle-même sur la carte de couverture. **La carte des abeilles, elle, ne connaît que Lyon → Valensole**, comme le serveur : quand des abeilles voleront
 sur une autre ligne, il faudra y revenir (`moteur/src/pages/ground.ts` lit ses fichiers, `bees.ts` place chaque abeille par son `s`).
 
-**Pour le lot des villages** : la carte et les compteurs vont par `phase` (en vol, posée, arrivée), les mots par `status`. Un état sans mot
-`admin.one.…` se dit par sa phase. L'énergie affichée est celle de la base : une fois la jauge qui remonte au repos en place, passer par
-`energyAt` dans `serveur/admin.ts`.
+**Les états sont ceux du vol**, `Flight['phase']` : en vol, posée, arrivée. Compteurs, carte, liste et fiche vont par eux, avec un mot
+`admin.one.…` pour chacun. Une abeille posée dit depuis quand elle se repose, et à quelle auberge, ou « auberge de fortune » hors d'un
+village ; en vol, vers quel village (`halt`). Son énergie au repos est celle du moment, calculée par `energyAt` : la base garde celle de
+l'atterrissage. En vol, elle a une minute de retard au plus, comme sa position.
 
 **Écarts à la conception, faute de donnée :**
 
@@ -434,14 +437,14 @@ Choix de l'agent, à corriger au besoin :
 
 - une page à part, et non `?page=…` : seule une adresse à elle peut répondre 404 quand le panneau est éteint ;
 - **la date de naissance d'une ruchée n'est pas dans la base** : elle disparaît au premier envol. Le panneau compte alors depuis cet envol,
-  et le dit. Une ruchée née un soir et réveillée le lendemain passe donc d'« hier » à « aujourd'hui » ;
+  et le dit. Une ruchée née un soir et partie le lendemain passe donc d'« hier » à « aujourd'hui » ;
 - une seule abeille par ruchée, la dernière née, désignée par le rang de sa ruchée dans la base, le même que dans le journal ;
 - la météo passe en alerte quand une abeille vole et qu'elle n'a pas été lue depuis plus de quatre heures : le serveur la relit toutes les
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
-- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo de `WEIGHT_LIMIT`. Depuis la reprise de `feat/reseau`, le test du
-  référentiel tient cette limite ligne par ligne, pas sur le total : avec trois lignes, le panneau affiche « 160 Mo sur 100 Mo », en alerte (« Le réseau de routes ») ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, donné comme une information : aucune limite, ni barre, ni alerte (OshOEz,
+  2026-12-28 ; « Le réseau de routes, avant la suite ») ;
 - la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
@@ -463,7 +466,7 @@ Choix de l'agent, à corriger au besoin :
 | Bannir un réseau | Une demi-journée : une liste dans la base, un contrôle à chaque demande | Bloque tous ceux qui partagent l'adresse ; garder des adresses est une donnée personnelle |
 | Déplacer une abeille | Une demi-journée : écrire la place et un événement | Un voyage qui n'a pas été volé ; le joueur ne sait pas pourquoi |
 | Écrire un message aux joueurs | Une journée : une table, un bandeau, deux langues | Un texte faux est lu par tous ; il faut pouvoir le retirer |
-| Garder la date de naissance et le temps perdu total | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
+| Garder la date de naissance | Une demi-journée : une migration de la base | Une migration ne se défait qu'avec une sauvegarde d'avant ; les ruchées déjà parties n'auront pas leur vraie date |
 | Relancer la lecture de la météo | Une à deux heures | Consomme le quota d'Open-Meteo |
 | Renommer un pseudo | Deux à trois heures | Touche à ce que le joueur a choisi, sans le prévenir |
 | Supprimer une ruchée | Une demi-journée, confirmation comprise | Définitif, sauf à restaurer une sauvegarde, donc à perdre ce que les autres ont fait depuis |
@@ -472,39 +475,79 @@ Vérifié dans Chrome, en 1 280 et en 390 px, un et deux doigts simulés, sur tr
 carte sur un Mac). Pas vérifiés : un vrai téléphone, Safari, un lecteur d'écran, le panneau derrière un vrai frontal,
 le serveur avec des milliers de vraies ruchées.
 
-### Le matin et l'arrivée
+### L'auberge, le choix et l'arrivée
 
-Depuis le lot 9, le jeu va de la naissance de la ruchée à l'arrivée, puis au départ d'une sœur. Un seul bouton dit la chose à
-faire maintenant : L'Envol, Le Réveil, Voir le paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
+Depuis le lot 1 des villages (2026-12-27), le joueur choisit chaque halte. L'abeille y vole seule, de jour comme de nuit, s'y pose et s'y
+repose jusqu'à ce qu'il la fasse repartir. Un seul bouton dit la chose à faire maintenant : « L'Envol : choisis une halte », puis Choisir la prochaine halte, Voir le
+paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
 
 - **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
-- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours matin` joue trois jours en cinq minutes, avec un
-  vrai serveur dix minutes par seconde trop rapide, et prend huit images dans `fabrique/bruts/captures/`.
+- **Le voir en entier** : `npm run build`, puis `node outils/capture.mjs --parcours route`, avec `--langue en` pour la page anglaise :
+  d'une auberge à la suivante, sur un téléphone. `--parcours matin` joue tout le voyage, jusqu'à la sœur ; `--parcours auberge` le
+  bulletin, `--parcours carte` le choix.
 
-| Fichier, dans `moteur/src/` | Ce qu'il fait |
+**Les règles**, et tout le dosage dans `commun/dosage.ts`, à régler en jouant : une jauge de 0 à 100, 1 point par kilomètre, 10 points par heure
+de repos, 10 pour le café du premier départ après le lever du soleil, 10 pour un objet trouvé. Le vent change la durée d'un vol, jamais son prix.
+On n'avance que vers Valensole, et un départ ne s'annule pas.
+
+**Le joueur lit « Nectar »**, un nombre suivi de son signe (la goutte au N à la plume), dans un rayon de dix alvéoles : dix nectars chacune, et des hachures
+pour ce que le vol coûtera. Une ruche en paille précède chaque nom de village. OshOEz a choisi ces dessins sur maquette, les mots sont un choix de l'agent
+([conception](superpowers/specs/2026-12-28-jauge-nectar-design.md)). Dans le code, l'API et la base, la jauge s'appelle toujours `energy`. Dans
+`traductions/`, `¤` tient la place du signe et `⌂` celle de la ruche : un texte qui en porte s'écrit par `writeText`, jamais par `textContent`.
+
+**Les villages** sont dans `referentiel/lignes/lyon-valensole/villages.json`, seize avec leur auberge, et Valensole au bout. **Leurs seize noms sont validés par OshOEz**
+(« ok », le 2026-12-28) ; leurs places restent un choix de l'agent. **En changer un** : sa ligne dans ce fichier (`s` en mètres depuis Lyon, `name` son nom, `place` le vrai lieu), puis
+`node --test commun/villages.test.ts`. Une abeille posée à l'ancienne place y reste, à une auberge de fortune ; une abeille en vol va
+jusqu'à la place prévue à son départ.
+
+| Fichier | Ce qu'il fait |
 |---|---|
-| `net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
-| `pages/game.ts` | Relie le serveur, la scène et les écrans |
-| `ui/birth.ts`, `bulletin.ts`, `arrival.ts`, `moment.ts` | La naissance et le numéro secret, le Bulletin de vol, l'arrivée, le bouton |
-| `scene/terrace.ts` | La terrasse, dessinée par le code. Le modèle 3D du chalet remplacera ce fichier et rien d'autre |
+| `commun/dosage.ts`, `commun/villages.ts` | Les nombres à régler ; les villages, devant elle ou sous elle |
+| `commun/flight.ts` | La règle : `depart`, `advance`, et `energyAt`, la jauge d'un instant. Au repos, elle ne s'écrit jamais : un serveur éteint ne perd rien |
+| `serveur/world.ts` | `POST /api/depart` ; la reprise, à leur première lecture, des abeilles d'avant les villages |
+| `moteur/src/net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
+| `moteur/src/pages/game.ts` | Relie le serveur, la scène et les écrans |
+| `moteur/src/ui/bulletin.ts`, `halts.ts` | Le bulletin de l'auberge ; la liste des haltes sous la grande carte |
+| `moteur/src/ui/nectar.ts` | Le rayon, le signe du nectar, la ruche des villages, et `writeText`, qui les met dans les phrases |
+| `moteur/src/ui/birth.ts`, `arrival.ts`, `moment.ts` | La naissance et le numéro secret, l'arrivée, le bouton |
+| `moteur/src/scene/terrace.ts` | L'auberge : le chalet et sa terrasse, dessinés par le code. Un modèle 3D remplacera ce fichier et rien d'autre |
 
-La terrasse ajoute 2 956 triangles et 8 appels de dessin au-dessus du décor, 10 900 et 9 dans la vue tunnel, où les ombres sont
-alors calculées. La vue la plus chargée mesurée en fait 252 884 et 69, sur 450 000 et 150 permis. Le compte du
+La terrasse ajoute quelques milliers de triangles et moins de dix appels de dessin (2 956 et 8 au lot 9, avec des tasses vides retirées depuis). Le compte du
 budget contient la terrasse, où qu'elle se pose (« La ligne entière », plus haut).
 
 Choix de l'agent, à corriger au besoin :
 
 - un appareil qui a déjà eu une ruchée demande d'abord son numéro secret ; ce numéro se relit en touchant « Ruchée de … » ;
-- le premier matin compte comme les autres (règles, section 5.1) : `waitsSince`, donné par le serveur, dit depuis quand elle attend,
-  et les tasses, la durée et les kilomètres perdus en viennent. Née en plein jour, elle ne perd rien d'affiché la première heure ;
 - les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
-- à l'arrivée, elle vole sur place, sans terrasse. Il n'y a pas de fête : le lot 14 n'apporte que la Sortie ;
+- la Feuille d'étape passe avant le choix, tant que cet appareil ne l'a pas lue ; la petite carte mène droit au choix ;
+- le café n'annonce que ce qu'il rend vraiment : rien à jauge pleine ;
+- les kilomètres d'une étape sont arrondis vers le haut, au choix comme sur la Feuille : jamais moins que ce qu'elle dépense ;
+- sous « Partir vers … », « Sans retour : un départ ne s'annule pas. » ;
+- à l'arrivée, elle vole sur place, sans terrasse. Il n'y a pas de fête ;
 - le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
 - si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
 
-Limites connues : la page privée n'a pas de serveur, donc ne montre pas le jeu. Sur un écran de 320 × 568, le Bulletin de vol cache
-presque toute la terrasse. Les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. Un réveil après épuisement,
-de jour, est accepté par le serveur alors que le bouton dit d'attendre le lever.
+Limites connues :
+
+- **une page restée ouverte pendant la mise à jour doit être rechargée**, et rien ne le dit au joueur : elle affiche « NaN » ([exploitation](exploitation.md), « La mise à
+  jour des villages abeilles ») ;
+- une étape finie avant les villages, en pleine nature, se lit au carnet « Elle arrive à l'auberge : Cavaillon », avec sa commune : la phrase suppose une
+  auberge. Elle ne touche que les voyages en cours à la mise à jour, et s'éteint avec eux ;
+- **au café, son visage et sa tasse tiennent entre le bandeau et le bulletin** à 360, 390 et 430 px de large (`UNDER_PAPER`, `moteur/src/scene/scene.ts`, et son essai). Sur un écran de 752 px de haut ou moins, la ligne de l'autoradio passe
+  pour cela entre « Au-dessus de » et la rose, au lieu de pousser le bandeau (choix de l'agent). Avec le bulletin le plus long, un écran de 640 px de haut
+  n'a plus un pixel de reste : le haut de sa tête passe sous le bandeau. Sur 320 × 568, le bulletin cache presque toute la terrasse, et l'abeille ;
+- sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
+- « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
+  un lecteur d'écran ;
+- depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans : elle n'a plus de pilotis. À Lyon et à Villelaure, elle est à terre (« Le village sous la gare ») ;
+- à 667 × 375 (petit téléphone couché), le vent du bulletin passe sur les phrases : c'était déjà le cas avant la jauge ;
+- le signe et la ruche n'ont été vus ni sur un vrai téléphone, ni sous Safari ou Firefox, ni par un vrai lecteur d'écran. Le nectar ne sert qu'à voler : si on
+  veut un jour le dépenser autrement, c'est à décider avec OshOEz ;
+- la page privée n'a pas de serveur, donc ne montre pas le jeu.
+
+**Avant la mise en production** : fusionner `dev` dans `main` déploie tout seul, donc **la sauvegarde de la base se fait avant cette fusion**. Les sept étapes sont dans
+[exploitation](exploitation.md), « La mise à jour des villages abeilles ». La migration et huit départs simultanés ont été éprouvés sur un vrai PostgreSQL 16 ; restent
+une copie de la base de production et PostgreSQL 17.
 
 **Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas
 connecté pendant un essai local : pas vérifié, et sans effet derrière le frontal en HTTPS. Pas vérifiés non plus : un vrai
@@ -512,11 +555,11 @@ téléphone, WebGPU, un lecteur d'écran.
 
 ### Le carnet et la Feuille d'étape
 
-Depuis le lot 12, le soir, le bouton du moment ouvre la **Feuille d'étape** : les villes, les kilomètres, les vitesses, le vent et cinq
+Depuis le lot 12, le bouton du moment ouvre la **Feuille d'étape**, à chaque arrivée dans un village depuis le 2026-12-27 : les deux villages, les kilomètres, les vitesses, le vent et cinq
 moments. « Carnet », dans la vue tunnel, ouvre le **Carnet de bord** : douze lignes par jour au plus. Toucher un moment ou une ligne
 redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ramène au présent.
 
-- **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole un jour, ouvre la feuille et le carnet, rejoue un
+- **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole une étape, ouvre la feuille et le carnet, rejoue un
   moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
   arrêtée, en WebGL 2 et en rendu logiciel.
 - **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
@@ -533,17 +576,18 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 Choix de l'agent, à corriger au besoin :
 
 - la feuille n'a ni carte ni prévision du lendemain ;
-- « Une pointe », et non « La pointe » : les moments sont écartés d'au moins 20 minutes et 10 km, donc la vraie vitesse maximale, trop
+- « Une pointe », et non « La pointe » : les moments sont écartés d'au moins un cinquième de l'étape, 20 minutes et 10 km au plus, donc la vraie vitesse maximale, trop
   près de l'envol, peut céder sa place. La feuille donne le maximum à part ;
 - la feuille et le carnet s'ouvrent dès le toucher, sur « Un instant… » ; fermés avant la réponse, ils ne se rouvrent pas ;
 - le carnet nomme les communes de plus de 5 000 habitants, chaque département une fois par voyage, et un record par jour, au-dessus
   de 30 km/h. S'il y a trop de lignes, les villes les moins peuplées tombent d'abord ;
+- la ville du départ n'est pas nommée de nouveau, sauf si elle part d'un village posé avant son centre : Gradins-Dorés, puis « Elle survole Vienne » ;
 - la feuille est écrite à l'atterrissage et gardée ; le carnet est recalculé à chaque ouverture ;
 
 **Règles contre plan, à trancher à l'essai 2 : le titre de la feuille.** L'exemple des règles, section 6.4, est « Étape 2 — de la
-Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis « Lyon – Pertuis ». Deux options :
+Bourgogne à la Drôme ». La feuille écrit « Étape 2 », puis les deux villages, « Tuile-Rousse – Essaim-du-Midi ». Deux options :
 
-- **des lieux**, comme aujourd'hui : rien à faire, et cela vaut pour toute route future ;
+- **des villages**, comme aujourd'hui : rien à faire, et cela vaut pour toute route future ;
 - **des territoires** : deux formes par département dans les traductions (« de la Drôme », « à la Drôme »), pour chaque département
   de chaque route.
 
@@ -558,6 +602,194 @@ Limites connues :
   étapes, et la règle préfère le genre le plus rare. À juger à l'essai 2.
 
 Pas vérifiés : un vrai téléphone, WebGPU, un lecteur d'écran, un voyage de plusieurs jours à l'écran.
+
+### Les animations de la gare, dans le jeu
+
+**Le lot A est construit et branché.** Quand elle arrive dans un village, on la voit sortir du tube par la porte de la gare et descendre à sa chaise ; quand le joueur choisit sa halte, elle pose sa tasse d'un
+geste, se lève, monte au quai, et le tube l'aspire jusqu'à sa vraie place. Le départ est demandé au serveur avant l'acte, qui n'y change rien : position, énergie et requêtes sont les mêmes avec, sans, ou passé.
+
+- **Quand la sortie joue** : à l'arrivée vue en direct, et au premier regard après une arrivée que personne n'a vue. Une fois par arrivée et par appareil (`hyperbzz.acts` dans le stockage). Rechargée au milieu, la
+  page la montre à l'auberge. Jamais pour une naissance, à Valensole, dans un rejeu, ni par-dessus une feuille ouverte : elle attend que l'image soit libre.
+- **Quelle version** : la longue avec le gag la première fois, puis la courte, l'éclair dès la cinquième, le clin d'œil une étape sur six. Au retour, l'étirement est pour le premier départ du jour.
+- **Poser la tasse ajoute 0,5 s** à tout départ de jour (choix de l'agent) : l'éclair passe de 3,4 à 3,9 s. Son bras est plus court que le chemin : elle la lance, et la tasse fait les derniers 50 cm en l'air.
+- **Le voir en vrai sans attendre une heure** : `npm run build`, puis
+  `HYPERBZZ_PEPPER=un-secret-local-de-trente-deux-signes HYPERBZZ_SPEED=60 HYPERBZZ_SCENARIO=vent-de-dos node serveur/main.ts`, et `http://127.0.0.1:8787/` dans Chrome : une heure de vol passe en une minute. À cette
+  vitesse le retour finit par le voile : la vraie abeille est déjà à plus de 300 m. Sans `HYPERBZZ_SPEED` et `HYPERBZZ_SCENARIO`, on voit l'aspiration entière.
+- **L'autoradio** : pendant un acte, « Radio off » s'efface comme le reste ; si une station joue, son titre reste, pour que le son continue (choix de l'agent).
+- **Les images** : `npm run build && node outils/capture.mjs --parcours animations`. Les autres parcours passent les actes par Échap.
+
+Le code : `moteur/src/acts/stage.ts` (quand un acte joue), `seen.ts` (ce que l'appareil a vu), `play.ts` (le lecteur).
+
+### Le village sous la gare, lot V1
+
+**Construit sur `feat/village`, pas poussé** ([conception](superpowers/specs/2026-12-28-village-design.md), [plan](superpowers/plans/2026-12-28-village-v1-v2.md)). Sous Lyon et sous Villelaure, l'auberge est
+posée à terre, au pied d'une tour : une cabine y descend pendant qu'un pot de miel remonte. Autour, trois maisons-ruches et une habitante qui balaie. Le lot V3 a fait les quatorze autres gares ; une auberge de fortune est comme avant.
+
+- **Personne n'arrive à Lyon** : dans le jeu, on y voit le départ, et la descente à Villelaure. Tout se voit sur la page d'essai, `?page=animations`.
+- **Le gag de la clairière**, « Première fois » (`&version=premiere`) : « Défense de voler », la cabine part sans elle, elle plonge et la rattrape. Il joue à la première rencontre de la sorte, mais jamais à la toute première
+  arrivée, qui garde « TIREZ ». `hyperbzz.acts` note les sortes rencontrées (`kinds`) ; une ancienne entrée sans ce champ garde ses comptes.
+- **Au repos dans un village**, la vue ne descend pas sous l'abeille et ne recule qu'à 6 m : à 8 m, il y a la tour.
+- **Écarts au plan** (choix de l'agent) : la vue de la descente vient de droit derrière, car un montant la cachait ; la tour monte 4 m au-dessus du quai, pour que la plaque se lise au-dessus de sa tête ; ses croix sont sur la face du fond
+  seulement ; en version éclair, elle s'arrête un instant au-dessus du vide avant de plonger ; en remontant, elle fait face à la vue ; l'habitante se tient à côté de sa porte.
+- **Le budget** : le village coûte 5 appels et 5 228 triangles au plus, plaque, habitante et ombres comprises (`costOf`, `moteur/src/build/views.ts`, tenu par un essai). Au pire des trois écrans, avec la tenue la plus lourde :
+
+| | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes, trajet compris |
+|---|---|---|---|
+| Lyon | 223 690 et 93 | 265 986 et 97 | 246 292 et 95 |
+| Villelaure | 162 003 et 91 | 217 626 et 101 | 174 803 et 91 |
+
+- **La suite** : « Les seize villages », plus bas.
+- **À montrer à OshOEz** : le gag fait-il sourire ?
+- **Pas vérifiés** : un vrai téléphone, WebGPU, un lecteur d'écran.
+
+Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighbours.ts` (l'habitante), `exitOf` et `joinOf` dans `moteur/src/acts/` (les actes, en fonctions du site).
+
+### Les seize villages, lot V3
+
+**Construit sur `feat/village-suite`** ([plan](superpowers/plans/2026-12-28-village-v3-v5.md), V3 et V4 ; la descente de 8 s de Mirabeau n'est pas faite). Il y a un village sous chacune des seize gares, dans leurs huit sortes : elle y descend, s'y repose et en repart. Seule une auberge de fortune pend encore seule sous le tube.
+
+> **Décidé par OshOEz le 2026-12-28**, après avoir vu Lyon : « on va finir les villages comme ça et après on reviendra travailler sur leur complexité, leur beauté et les éléments (note ça pour plus tard). On avance ».
+>
+> **À reprendre plus tard**, donc pas maintenant : les seize emblèmes (E1 à E4 ; la ruche en paille en tient lieu), le deuxième geste d'habitante, l'éclairage de nuit du village (H), la ruche par étage et la sorte écrite (I). Les huit sortes et le grand mât sont faits. **Les gags sont repoussés aussi** (OshOEz, le 2026-12-28 : « pas d'autres gags on verra ca plus tard egalement »), et le dessin ira à un agent spécialisé (« le dessin sera fait plus tard par un agent qui sera specialisé la dessus »).
+
+- **Une sorte = un fichier**, `moteur/src/scene/kinds/<sorte>.ts`, et son gag, `moteur/src/acts/gags/<sorte>.ts`. `ready: true` la fait entrer dans le jeu. Le type `Look` (`kinds/index.ts`) dit ce qu'un fichier doit donner ; les pièces communes (alvéole, barre, poteaux, planches, passerelle, maison) sont dans `scene/planks.ts`,
+  la tour, la cabine et le pot de miel dans `kinds/clearing.ts`.
+- **L'essai d'une sorte** : un fichier `kinds/<sorte>.test.ts` qui appelle `holdsTo('<sorte>')` (`scene/village.fake.ts`), prête ou non. Il regarde tous les villages de la sorte : planchers tenus, abeille et vue qui ne touchent rien, au repos aussi, engin, durées, nombre de boîtes (280, 420 au grand mât).
+- **La voir** : `npm run build && node outils/capture-animations.mjs --village <id> --version courte --instants 4.6,5.5,6.5,8,9.5 --tour 0,90,-90`. `--tour` tourne la vue une fois qu'elle est assise.
+- **La vue tournée s'arrête** où un arbre la boucherait, ou là où l'engin descend : `turn` dans `sites.json`, à Roussillon, Valence, Entraigues, Mirabeau et Manosque.
+- **Saint-Paul-Trois-Châteaux est une cime**, posée à la main : sa clairière est un trou entre des arbres de 10 m. **À dire à OshOEz.**
+- **Écarts au plan** (choix de l'agent) : les plaques d'une sorte (`boards`) dépendent du site, comme le reste ; une passerelle en biais n'a pas de corde, seulement des poteaux coiffés de miel, car une boîte ne tourne qu'autour de `z` et la corde flottait en morceaux ; ses trois dernières planches sont ouvertes, c'est de là qu'elle plonge ; là où
+  la passerelle entre par un coin de la tour, ce poteau s'arrête sous ses pieds ; les clairières gardent trois maisons et n'ont pas de ruche en paille à la place de l'emblème (`homes` et `hive`, `kinds/clearing.ts`), pour que Lyon reste ce qu'OshOEz a vu.
+- **Aucun arbre sur son chemin** : à Mérindol et à Mirabeau, un arbre se dressait entre l'engin et l'auberge. **Choix de l'agent** : un arbre à moins de 2,5 m de son chemin au sol n'est pas dessiné, partout sauf dans les cimes. La liste, deux arbres en tout, est `moteur/src/scene/cleared.ts`, écrite par `node outils/auberges.mjs` ;
+  `scene/trees.test.ts` vérifie, dans tous les actes des seize, qu'elle ne traverse aucun arbre et qu'aucun ne la cache.
+- **Les planchers posés sur des toits** suivent la vraie pente : la règle ne connaît qu'une hauteur moyenne, et des tuiles sortaient du plancher à Montélimar et à Manosque. `outils/villages.mjs` les remonte jusqu'à 0,2 m au-dessus du toit que le jeu dessine ; ils ne bougent pas de côté.
+- **La plaque « Défense de voler »** est aussi sur la tour de Loriol ; seule une clairière a un gag.
+- **Le budget sous les seize**, avec leurs vraies boîtes : triangles et appels, au pire de trois écrans et de quatre heures, avec la tenue la plus lourde. Limite : 450 000 et 150. **Rien ne casse : le pire est à 350 190 triangles (Vienne) et 125 appels (Entraigues), pendant un acte.** À refaire : `TELL=1 node --test moteur/src/acts/budget.test.ts` (2 min) ;
+  avec `READY=all`, chaque village compte au plafond de boîtes de sa sorte.
+
+| Village | Repos | Repos, vue tournée tous les 10°, à 6 m | Actes |
+|---|---|---|---|
+| Lyon | 223 690 et 93 | 269 688 et 100 | 246 507 et 96 |
+| Vienne | 321 029 et 104 | 328 622 et 109 | 350 190 et 113 |
+| Roussillon | 240 225 et 97 | 274 703 et 99 | 254 008 et 98 |
+| Sarras | 171 669 et 79 | 220 793 et 103 | 186 949 et 88 |
+| Tain-l'Hermitage | 195 085 et 92 | 241 369 et 104 | 225 548 et 101 |
+| Valence | 250 192 et 113 | 276 554 et 115 | 254 282 et 114 |
+| Loriol-sur-Drôme | 209 207 et 98 | 236 900 et 102 | 230 780 et 98 |
+| Montélimar | 238 882 et 105 | 281 360 et 107 | 278 281 et 105 |
+| Saint-Paul-Trois-Châteaux | 186 563 et 86 | 218 831 et 102 | 220 761 et 101 |
+| Orange | 273 482 et 103 | 300 400 et 116 | 273 258 et 104 |
+| Entraigues-sur-la-Sorgue | 265 591 et 122 | 265 591 et 124 | 280 885 et 125 |
+| Cavaillon | 228 465 et 98 | 271 924 et 110 | 253 863 et 102 |
+| Mérindol | 203 833 et 88 | 258 667 et 113 | 212 103 et 87 |
+| Villelaure | 161 299 et 94 | 216 834 et 102 | 174 137 et 95 |
+| Mirabeau | 213 002 et 71 | 257 652 et 99 | 233 271 et 84 |
+| Manosque | 237 268 et 78 | 291 594 et 109 | 249 710 et 88 |
+
+**À reprendre plus tard** (OshOEz) : le dessin des villages, par un agent spécialisé ; les gags des sept autres sortes, dont la descente de 8 s de Mirabeau ; les seize emblèmes (la ruche en paille en tient lieu) ; davantage d'habitantes ; les villages éclairés la nuit ; le vol de nuit.
+
+**Ce qui est laid, pour l'agent du dessin** (vu sur les planches, téléphone et ordinateur) :
+
+- **Partout** : une boîte (`Box`) ne tourne qu'autour de `z`. Il en manque une inclinable autour de `x` : les câbles des cimes, le rail de Mérindol et les passerelles en biais sont en marches d'escalier. La nuit, aucune maison n'a de lumière, le village est presque noir.
+- **Mérindol** : au repos sur un téléphone, aucune maison ne se voit ; sur un ordinateur, un bout de toit à gauche. La cabine est un gros bloc jaune.
+- **Entraigues** : de même, l'immeuble du coin remplit la vue du repos et les maisons-ruches sont hors du cadre. La passerelle de 32 m a l'air de dalles qui flottent.
+- **Roussillon, Valence, Saint-Paul** : les feuilles sous les planchers sont des cubes vert vif qui ne ressemblent pas aux arbres ; à Roussillon, le câble est épais. À Valence, un immeuble bouche la vue pendant qu'elle tourne autour de l'auberge.
+- **Mirabeau** : les maisons du mât se voient peu dans la descente normale sur téléphone.
+- **Manosque** : au repos, le panier est posé devant l'habitante. **Orange et Tain** : peu de maisons dans le cadre, la ville domine.
+- **Sarras** : le pont est un grand aplat orange. **Loriol et Lyon** se ressemblent : la même tour. **Vienne et Cavaillon** se confondent, au décor près ; la plaque « Attention à la marche » est coupée par le bord de l'écran.
+
+### La page d'essai des animations
+
+`npm run dev`, puis `http://localhost:5173/?page=animations` : la sortie du tube et le retour, à rejouer par boutons ; l'adresse choisit
+aussi (`&village=orange&heure=nuit&version=courte&acte=retour&vitesse=5`), et `npm run build && node outils/capture-animations.mjs --acte sortie`
+en fait des planches, sans vrai téléphone. Un toucher, Échap ou « Passer » finit l'acte ; `prefers-reduced-motion` choisit la version calme. La gare
+(quai, enseigne, horloge à l'heure de France, porte « TIREZ », « POUSSEZ » au dos) est dans `moteur/src/scene/station.ts`, debout à chaque halte ; le jeu de l'abeille est dans `moteur/src/bee/poses.ts`.
+
+**Le budget** (450 000 triangles, 150 appels de dessin), compté par `moteur/src/acts/budget.test.ts` avec le compteur du vol (`moteur/src/build/views.ts`), au pire de quatre heures, dont le soleil
+couchant, gare, grésil et ombres compris, avec la tenue la plus lourde. **Depuis la rencontre avec le lot « villes », rien ne dépasse, et l'essai n'accepte plus aucune exception** :
+
+| Quand | Téléphone droit | Téléphone couché | Ordinateur |
+|---|---|---|---|
+| Un acte, aux seize gares | 284 816 et 115 | 350 190 et 124 | 348 377 et 125 |
+| Le repos, aux seize gares, vue habituelle | 243 411 et 116 | 321 029 et 121 | 321 029 et 122 |
+| Le repos, vue tournée tous les 10° et reculée à 6 m | 256 462 et 116 | 328 622 et 124 | 328 622 et 124 |
+| Un acte à une auberge de fortune, 105 lieux | 233 153 et 99 | 279 392 et 113 | 279 392 et 113 |
+| Le repos à une auberge de fortune | 226 655 et 96 | 257 693 et 110 | 257 693 et 110 |
+
+Avant, habillée : 162 appels à Valence, et 41 auberges de fortune sur 105 au-dessus. Une auberge de fortune ne se rencontre plus que pour un vol commencé avant les villages.
+
+**L'eau des rivières et des lacs se voit aussi loin que son carreau** depuis le 2026-12-28, en vol comme à la gare. Une borne à 500 m l'arrêtait net dans un champ, trois kilomètres avant Tain. L'enlever coûte au pire
+6 400 triangles et 5 appels à une gare ; les tableaux comptent sans elle.
+
+Ce qui allège l'acte et le repos (`LEAN`, `moteur/src/budget.ts`) :
+
+- **un seul carreau complet, celui de la gare, pendant un acte et au repos** : rien ne change quand elle se lève, ni quand elle passe le bord d'un carreau en freinant. Sur un écran droit, tout carreau à moins de
+  60 m de la gare est complet aussi ;
+- **rien de détaillé dont le centre est à plus de 950 m**, là où les autres carreaux pèsent plus de 285 000 triangles ensemble : plus aucun village n'y arrive (259 026 au plus, à Orange). La règle ne sert plus
+  qu'aux auberges de fortune ;
+- **l'écharpe, les lunettes et les chaussures ne font plus d'ombre à part** : elle tombait dans la sienne. Quatre appels de moins, partout.
+
+**`LEAN` n'est plus nécessaire au budget.** Essayé sans lui, avec les trois carreaux complets du vol et tout le décor : au pire 342 162 triangles et 129 appels, tenue la plus lourde comprise. L'enlever rendrait
+leurs arbres et leurs fenêtres aux carreaux voisins (ci-dessous), et plus rien ne changerait entre le vol et la gare. **À décider par OshOEz** ; laissé en place, parce que le village au sol va changer ce point de vue.
+
+**Ce que `LEAN` coûte à l'image**, pendant un acte et tout le repos :
+
+- au téléphone couché et sur ordinateur, au bord d'un carreau (Mérindol 11 m, Villelaure, Montélimar et Tain 43 à 58 m), les arbres proches du carreau voisin restent des losanges ;
+- partout, les ruisseaux de 4 m de large manquent dans les carreaux voisins.
+
+Le pire de chaque gare, **habillée**, triangles et appels :
+
+| Gare | Un acte, téléphone droit | Un acte, couché et ordinateur | Au repos, couché et ordinateur |
+|---|---|---|---|
+| Lyon | 205 227 et 83 | 241 279 et 91 | 215 697 et 86 |
+| Vienne | 280 478 et 86 | 345 852 et 108 | 316 691 et 99 |
+| Roussillon | 205 456 et 82 | 246 592 et 94 | 247 486 et 93 |
+| Sarras | 143 241 et 76 | 184 641 et 84 | 166 265 et 76 |
+| Tain | 192 206 et 93 | 218 260 et 97 | 185 293 et 85 |
+| Valence | 190 733 et 92 | 250 826 et 110 | 243 336 et 109 |
+| Loriol | 176 273 et 80 | 223 440 et 93 | 191 790 et 89 |
+| Montélimar | 240 964 et 101 | 271 368 et 98 | 206 023 et 80 |
+| Saint-Paul-Trois-Châteaux | 170 156 et 87 | 213 690 et 97 | 179 251 et 82 |
+| Orange | 217 754 et 89 | 268 402 et 100 | 266 146 et 99 |
+| Entraigues | 232 002 et 111 | 274 673 et 122 | 274 121 et 120 |
+| Cavaillon | 196 533 et 87 | 249 237 et 97 | 223 839 et 93 |
+| Mérindol | 188 881 et 82 | 167 075 et 73 | 159 468 et 68 |
+| Villelaure | 139 729 et 84 | 169 566 et 88 | 157 887 et 90 |
+| Mirabeau | 156 370 et 70 | 201 695 et 79 | 182 674 et 66 |
+| Manosque | 196 243 et 71 | 240 183 et 81 | 230 860 et 74 |
+
+**Orange est au kilomètre 185,9** (choix de l'agent) : à 186,0, la ligne traverse le Théâtre antique, 11,7 m sous le haut de son mur. Il y a maintenant 25,6 m de vide sous la gare, et
+`station.test.ts` refuse toute gare de village à moins de 5,5 m d'un toit ou d'un arbre. Une abeille déjà posée à 186 000 y reste, à une auberge de fortune. Aucune en production tant que le lot 1 des
+villages n'y est pas : les deux partent ensemble.
+
+**Au repos, ni l'auberge ni la vue ne touchent rien** (choix de l'agent). Dehors, elle est 7,5 m à côté de la ligne et 3,2 m plus bas, là où plus rien ne garantit le vide :
+
+- la vue au repos descend moins bas qu'en vol (`RESTING_LOW`, −0,1 rad au lieu de −0,25). Cela suffit aux seize gares, Entraigues comprise ;
+- **sur 4,2 % de la ligne, une auberge de fortune se pose un peu avant l'endroit où l'abeille s'arrête**, 205 m au plus : son plancher ou la vue y auraient touché un toit ou un arbre. Les 309 tronçons sont dans
+  `moteur/src/scene/blocked.ts`, écrits par `node outils/auberges.mjs` (moins d'une minute), à relancer si la ligne, ses carreaux ou la place de l'auberge changent : `blocked.test.ts` échoue sinon. Sa vraie
+  position ne change pas.
+
+**À montrer à OshOEz** :
+
+- le jeu lui-même : la porte qu'elle pousse alors qu'il est écrit « TIREZ » ; au retour, « POUSSEZ », et elle en est fière ;
+- au premier regard après une longue absence, la sortie joue quand même, d'un toucher on la passe ;
+- au retour, elle pousse la porte au lieu de la tirer : elle s'ouvre vers l'intérieur du tube ;
+- au repos, l'enseigne et l'horloge sont hors du cadre : on les voit en tournant la vue, ou pendant un acte ;
+- l'arrivée finit assise, sans choix à l'écran, tant que l'exploration n'existe pas ;
+- en vue paysage, sans tube, la porte se dresse seule dans le vide.
+
+**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses.
+
+**Limites connues, pour plus tard** :
+
+- à ×60, « Fop » ne se voit jamais, le voile coupe : pour le voir, la page d'essai, ou une vitesse de 4 (calculé, pas joué) ;
+- `main.ts:93` : le guetteur d'images lentes ignore le paysage derrière la fiche et les actes, donc Poly n'y est pas proposé ;
+- hors réseau, elle reste figée 4 s avant l'acte, le temps d'attendre un décor qui ne vient pas ;
+- à l'heure prévue, la page attend que le serveur dise qu'elle est posée : elle vole sur place au-dessus de sa halte, à 0 km/h, ses ailes et le décor vivent.
+  D'habitude cela ne se voit presque pas ; 2 s si une lecture vient d'avoir lieu, 15 s au pire si le serveur ne répond pas sans que la connexion tombe ; ensuite la page se dit hors réseau et la sortie joue ;
+- vue tournée au repos, le mur du chalet peut tout cacher ; « Recentrer » en sort ;
+- la fierté devant « POUSSEZ » se lit « elle examine la porte » ;
+- la rencontre avec le lot « villes » est faite : une seule découpe par boîte, `inView`, et un seul compteur, `moteur/src/build/views.ts`.
 
 ### Le réseau de routes
 
@@ -574,16 +806,13 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
 
 - **la page de couverture du panneau liste les trois lignes** : Chartres – Paris (114 km, 358 carreaux), Lyon – Valensole (318 km, 1 041 carreaux)
   et Paris – Sens (156 km, 511 carreaux), soit 1 902 carreaux et 305 carrés lointains, et dessine leurs couloirs. Rien ne déborde à 390 px ;
-- **le poids publié s'affiche « 160 Mo sur 100 Mo », barre pleine et en alerte** : le panneau compare le total des trois lignes à `WEIGHT_LIMIT`
-  (`commun/tile.ts`), que l'essai du référentiel ne tient que ligne par ligne (89,0, 42,3 et 30,2 Mo). Aucun essai n'échoue. La limite n'est pas
-  changée : ce qu'elle doit borner est une question ouverte (« Le réseau de routes, avant la suite », plus bas) ;
+- **le poids publié est de 160 Mo** pour les trois lignes (89,0, 42,3 et 30,2 Mo, des carreaux communs comptés dans chacune). Depuis, OshOEz a
+  retiré la limite de poids : le panneau affiche « 160 Mo », seul (« Le réseau de routes, avant la suite », plus bas) ;
 - **le jeu en ligne ne change pas** : les 1 227 fichiers de `lyon-valensole` (la ligne, ses 1 041 carreaux, ses 179 carrés lointains) sont identiques
   à l'octet à ceux de `dev`, et sans `?ligne=` la page demande les mêmes fichiers qu'avant. Seules deux lignes de `moteur/src/main.ts` diffèrent ;
 - `?ligne=paris-sens` ouvre le décor de la ligne, sans ruchée ni serveur, sans erreur ; `?ligne=une-ligne-qui-n-existe-pas` affiche « Le décor n'a
   pas pu s'ouvrir… » ; un nom qui n'est pas fait de lettres et de tirets ouvre le vol d'essai sur `lyon-valensole`, pas le jeu ;
-- **le budget reste dépassé à Paris** : 875 591 triangles au km 0,2 pour 450 000 permis (tableau plus bas), compté avant le lot « villes » et
-  **pas recompté depuis**. Une fois en production, `?ligne=paris-sens` et `?ligne=chartres-paris` sont des adresses publiques : un téléphone qui
-  les ouvre à Paris dessine cette vue ;
+- **le budget tient sur les deux lignes**, sauf 10 m vers le km 2,03 de Paris → Sens, vue tournée ; compté le 2026-12-28 avec le lot « villes » (tableau plus bas) ;
 - **`reseau.json` dit Chartres → Paris « relu »** (114 km relus, sur le panneau), alors que ce document ne dit nulle part qu'elle a été relue à l'image :
   à confirmer ou à remettre à « fabriqué » par OshOEz ;
 - **l'image du conteneur porte tout `referentiel/`** : 160,8 Mo, contre 89,6 Mo sur `dev`. L'image n'a pas été construite pour l'essai.
@@ -594,6 +823,12 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
   manquant lui aussi (choix de l'agent pour les 40 m). Neuf carrés sont refaits, dont quatre de `chartres-paris` ; refaits à part, tous les
   carrés de `lyon-valensole` sortent identiques, l'étang sous le niveau de la mer près de Fos compris. Reste faux : quatre points du carré
   `704_6736`, qu'aucun trou ne touche. Le détail et les limites sont dans [`SOURCES.md`](../referentiel/SOURCES.md), « Les trous du relief lointain ».
+- **La mer compte comme 0 m**, décidé par OshOEz le 2026-12-28 : les carreaux de Dieppe, du Havre et de Nice se fabriquent (`drown`, dans
+  `fabrique/line.py`). Est en mer un point hors de toute commune, près d'un trait de côte ; un trou dans les terres arrête toujours la fabrique.
+  La fissure de Montpellier (`770_6279` et `771_6279`), de trois points de large, est comblée (`mend_wide`). Aucun carreau publié ne change. **La mer est aussi une surface
+  d'eau, `Mer`, et rien n'y pousse** (décidé le même jour ; `open_water`, dans `fabrique/tile.py`) : la BD TOPO n'en donne aucune en mer. **Reste à
+  trancher : de loin, elle est encore un sol nu.** Le moteur ne dessine l'eau que dans ses trois carreaux complets, les plus proches ; au-delà, il faudrait
+  toucher à `moteur/`. Règle, mesures et limites : [`SOURCES.md`](../referentiel/SOURCES.md), « La mer, dans les carreaux de 1 km ».
 - **Le LiDAR HD manque de Moret à Sens**, un tiers de la route : les arbres y viennent du MNS corrélé, qui ne distingue pas un arbre d'un
   pont ou d'un bateau. Au confluent de Montereau (km 118,5), l'image du moteur montre des arbres dans l'eau et sur un pont. Sur l'image de
   contrôle du tracé, le dessus des arbres est en dents de scie après le km 105, et le vol le suit. Le MNS lui-même manque sur 9,7 % du carreau
@@ -601,19 +836,16 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
 - **Vu aux six images du moteur** (km 0,5, 26, 62, 84,5, 118,5 et 147, sur ordinateur, aucune erreur de console) : aucun trou ni marche du sol.
   Vaux-le-Vicomte (km 62) est dessiné comme des immeubles ordinaires, et l'abeille y vole dans les cimes : un houppier remplit le bas de l'image.
   Au Grand Canal (km 84,5), un arbre passe entre elle et la caméra. Les arcades de l'aqueduc de la Vanne (km 147) ne sont pas dessinées.
-- **Elle dépasse le budget plus que Chartres**, calcul tous les 100 m, pour 450 000 triangles et 150 appels de dessin. Comme à Chartres, le
-  dépassement revient à l'allègement des villes (`feat/villes`) :
+- **Le budget tient en vue habituelle, sur les deux lignes du réseau**, compté le 2026-12-28 avec le lot « villes » par `node outils/budget.mjs` : vue habituelle, tous les 20 m, tenue la plus lourde et ombres comprises. Avant ce lot,
+  Paris → Sens montait à 875 591 triangles et 183 appels, Chartres → Paris à 967 542 et 175.
 
-  | Vue | Pire | Vues au-dessus, sur 1 565 |
+  | Écran | Chartres → Paris | Paris → Sens |
   |---|---|---|
-  | Ordinateur et téléphone couché, triangles | **875 591** au km 0,2, à Paris | 387 |
-  | Ordinateur et téléphone couché, appels | **183** au km 149,5, avant Sens | 166 |
-  | Téléphone droit, triangles | **667 458** au km 0,1 | 86 |
-  | Téléphone droit, appels | 142 au km 30,8 | 0 |
+  | Téléphone droit, 390 × 844 | 319 285 et 115 | 323 444 et 115 |
+  | Téléphone couché et ordinateur | 406 109 (km 112,1) et 128 | 400 698 (km 94,6) et 133 |
 
-  Les vues au-dessus sont surtout de Paris à Melun (km 0 à 60 : 298 des 387), puis de Moret à La Grande-Paroisse (km 100 à 110) et à Sens. Le
-  carreau le plus lourd, tout au plus fin, est `682_6818` : 1 920 212 triangles. Calcul fait avant le carré lointain `704_6800`, et sans la reprise du tronc : à refaire après le lot « villes ».
-  Dans le moteur, l'image du km 0,5 compte 711 151 triangles et 172 appels ; les cinq autres lieux sont sous le budget.
+  Vue tournée, 144 vues par lieu : au pire 447 397 et 138 sur Chartres → Paris (km 112,1), 426 147 et 147 sur Paris → Sens. **Un seul endroit dépasse, sur 10 m** : Paris → Sens, km 2,021 à 2,030, téléphone couché et
+  ordinateur, vue tournée, pendant qu'un carreau change de niveau, **457 268 triangles**, 1,6 % de trop. `node outils/budget-tour.mjs` sort donc en erreur sur cette ligne, que le jeu n'emprunte pas encore. À régler avant qu'il l'emprunte.
 - Au nœud de Paris, `chartres-paris` arrive à 72,2 m et cette route part à 58,9 m : une marche de 13 m si l'on enchaîne les deux.
 
 - `referentiel/lignes/noeuds.json` donne les points que les routes partagent. Paris est le point zéro des routes de France.
@@ -651,40 +883,8 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
   1,9 km. Quand l'IGN publiera le LiDAR : supprimer les carreaux que `make.py carreaux` annonce, puis relancer `ligne` et `carreaux`,
   jamais `--refaire`. Lyon → Valensole n'est pas refaite avec le MNS.
 - **Les monuments sont dessinés comme des immeubles**, et les aqueducs, ponts et statues sont absents des carreaux.
-- **Le budget de triangles est dépassé en ville**, pour 450 000 permis. Le pic dépend du pas du calcul, et 100 m est le plus fin essayé :
-
-  | Tracé | Pas | Téléphone | Ordinateur |
-  |---|---|---|---|
-  | D'avant le 2026-12-27 | 1 km | 671 148 au km 112 | 950 632 au km 112 |
-  | D'avant le 2026-12-27 | 500 m | 735 520 au km 113,5 | |
-  | Actuel | 500 m | 711 091 au km 103 | 887 599 au km 108,5 |
-  | Actuel, à partir du km 100 | 100 m | 727 822 au km 113,8 | 967 542 au km 112,1 |
-
-  **Chartres le dépasse aussi**, du km 0 au km 22, et les arbres venus du MNS l'aggravent. Pire vue, pour 450 000 triangles et 150 appels de dessin :
-
-  | Vue | Avant les arbres, tous les 500 m | Avec eux, tous les 500 m | Avec eux, tous les 100 m |
-  |---|---|---|---|
-  | Ordinateur et téléphone couché, triangles | 539 833 | 627 818 | **656 163** au km 0,4 ; 20 vues sur 221 au-dessus |
-  | Ordinateur et téléphone couché, appels | 146 | 166 | **174** au km 9,1 ; 30 vues sur 221 au-dessus |
-  | Téléphone droit, triangles | 404 908 | 468 997 | **501 555** au km 0,3 ; 5 vues sur 221 au-dessus |
-  | Téléphone droit, appels | 111 | 128 | 134 |
-
-  Ces calculs datent d'avant la météo dans le décor. Avec la pluie, refaits après la reprise du tronc : 2 000 triangles et un appel de plus
-  partout, soit 658 163 et 175 au pire, et 33 vues au-dessus en appels.
-
-  **Les arbres restent** (choix de l'agent principal, à confirmer par OshOEz) : ils sont la vérité du lieu, et la ville seule dépassait déjà le
-  budget en triangles. Trois allègements ont été calculés tous les 500 m, puis écartés : aucun ne ramène l'ordinateur dans le budget.
-
-  | Allègement | Ordinateur | Téléphone droit | Appels, ordinateur |
-  |---|---|---|---|
-  | Un arbre isolé sur deux | 590 686 | 441 869 | 166 |
-  | 500 arbres isolés au plus par carreau | 579 804 | 435 901 | 166 |
-  | Aucun arbre isolé de Chartres à Maintenon | 554 134 | 416 157 | 166 |
-
-  Le dépassement revient à l'allègement des villes (`feat/villes`), et à qui fera entrer cette route dans le jeu. **`npm test` n'en voit
-  rien** : il ne mesure que les six derniers kilomètres de Lyon → Valensole.
-
-  Lyon → Valensole le dépasse aussi dans ses villes. Aucune des deux routes n'est essayée sur téléphone.
+- **Le budget tient en ville** depuis le lot « villes » (tableau de Paris → Sens, plus haut). **Les arbres venus du MNS restent** (choix de l'agent principal, à confirmer par OshOEz) : ils sont la vérité du lieu.
+  `npm test` ne compte que Lyon → Valensole. Aucune des deux routes n'est essayée sur téléphone.
 
 ### La météo et la saison dans le décor
 
@@ -761,8 +961,8 @@ n'apparaît, jusqu'à ce que d'autres modèles existent. Pour changer d'avis : l
 
 | Lecture des règles, 6.5 | Ce que voit le joueur |
 |---|---|
-| **Retenue** : « ce que le joueur a fait passe devant » | Son premier objet, trouvé quelques minutes après l'Envol, est sur la feuille, juste après le Réveil : deux moments presque au même endroit. Trois objets remplissent la feuille : ni pointe, ni ciel rare, ni lieu |
-| L'autre : un objet trop près du Réveil cède sa place | Cinq moments bien répartis, mais le premier objet n'y est presque jamais ; il reste dans la ligne « Trouvé au bord du chemin » |
+| **Retenue** : « ce que le joueur a fait passe devant » | Son premier objet, trouvé quelques minutes après l'Envol, est sur la feuille, juste après le départ : deux moments presque au même endroit. Trois objets remplissent la feuille : ni pointe, ni ciel rare, ni lieu |
+| L'autre : un objet trop près du départ cède sa place | Cinq moments bien répartis, mais le premier objet n'y est presque jamais ; il reste dans la ligne « Trouvé au bord du chemin » |
 
 Les autres moments, et les combats à venir, gardent leurs distances, y compris avec un objet.
 
@@ -776,8 +976,8 @@ Les autres moments, et les combats à venir, gardent leurs distances, y compris 
 
 Autres choix de l'agent, à corriger au besoin :
 
-- un tirage a une chance sur trois de donner un objet, une sur trois une embuscade, une sur trois rien. L'embuscade compte comme « rien » et
-  s'écrit dans la base, sans se montrer, jusqu'au lot du combat ;
+- un tirage a une chance sur trois de donner un objet, et sinon rien. Il n'y a plus d'embuscade en vol depuis le 2026-12-27 : son tiers ne donne
+  rien, et les objets restent aussi fréquents. Les rencontres iront dans les hautes herbes des villages (lot 3 des villages) ;
 - sans geste depuis cinq minutes, aucun tirage, même quand des signaux se perdent : les règles, 8.5, passent avant le plan, pour qui deux minutes sans
   signal étaient une ouverture ;
 - s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
@@ -844,7 +1044,7 @@ Choix de l'agent, à corriger au besoin :
 - le canotier passe de 1,05 à 1,35, le jetpack de 1,1 à 0,8.
 
 **Le budget, avec la tenue et l'objet.** Le compte du budget les contient depuis le lot « villes », ombres comprises : l'objet et son anneau, 3 appels de dessin et
-3 206 triangles au plus ; une tenue complète, 20 appels et 24 800 triangles. Il tient partout sur la ligne et au plateau (« La ligne entière », plus haut) : il n'y a plus rien à décider. La page de
+3 206 triangles au plus ; une tenue complète, 16 appels et 20 080 triangles depuis que trois familles ne font plus d'ombre. Il tient partout sur la ligne et au plateau (« La ligne entière », plus haut) : il n'y a plus rien à décider. La page de
 mesure et `node outils/capture.mjs --webgpu` ne voient toujours ni objet ni tenue.
 
 Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteur d'écran, le geste d'un vrai doigt sur une cible qui bouge.
@@ -852,8 +1052,12 @@ Pas vérifiés : un vrai téléphone, un objet ou une tenue en WebGPU, un lecteu
 ### La carte du voyage
 
 OshOEz a demandé une « mini map sur l'écran de vision », et « quand on clique dessus on a la map en mode gps ». Une petite carte se tient en haut à
-gauche du paysage. Touchée, elle ouvre en plein écran la carte qui guide : l'abeille au tiers bas, son cap vers le haut, la commune survolée, la prochaine ville et sa
+gauche du paysage. Touchée en vol, elle ouvre en plein écran la carte qui guide : l'abeille au tiers bas, son cap vers le haut, la commune survolée, la prochaine ville et sa
 distance, ce qui reste jusqu'à Valensole, l'heure où elle se pose. Un bouton passe de « Suivre » à « Toute la ligne », avec les étapes.
+
+**À l'auberge, la même grande carte sert à choisir la prochaine halte** (OshOEz, 2026-12-27) : les villages à une jauge pleine devant elle, pleins s'ils sont à
+portée, vides sinon, et dessous une liste de vrais boutons : le lieu, la distance, la durée avec le vent prévu, le nectar, et ce qu'il manque aux autres. Toucher
+un point de la carte ou une ligne choisit le même village ; « Partir vers … » la fait partir (`moteur/src/ui/halts.ts`).
 
 - **La voir** : `npm run build && node outils/capture.mjs --parcours carte`.
 - **Le poids** : aucune dépendance, aucun objet 3D, aucun service extérieur. Du SVG, regardé une fois par seconde quand le paysage est visible, et redessiné
@@ -874,7 +1078,7 @@ Choix de l'agent, à corriger au besoin :
   marche aussi sur une ligne de hameaux ;
 - « Toute la ligne » ne nomme que ces villes ; les courbes de niveau s'y effacent vers 40 km de la ligne, là où le relief connu s'arrête ;
 - une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
-- les étapes sont les lieux où elle a dormi, d'après le carnet, et celui de ce soir, en jaune. Les suivantes ne sont pas connues de la page ;
+- les étapes sont les lieux où elle a dormi, d'après le carnet, et la halte où elle va, en jaune, avec le nom de son village à la place de celui de la commune ;
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
   d'animations » n'a donc rien à changer ;
 - arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
@@ -891,21 +1095,25 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
 
 - **L'essayer tout de suite** : `npm run dev`, puis `?page=plateau`. Ni arrivée ni beau temps à attendre, trois façons de voler, et par façon
   le temps volé et le nombre de touchers.
-- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie refusée, la Sortie, le vol de nuit, un
+- **Le voir en entier** : `npm run build && node outils/capture.mjs --parcours plateau` joue la Sortie par 5 °C, le vol de nuit, un
   vol par façon avec de vrais touchers, et un demi-tour au bord.
-- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », ou pourquoi elle attend, avec les vraies valeurs : « Dehors, 5 °C. Elle
-  attend une éclaircie. » Le serveur décide (`POST /api/out`, 409 si elle attend) et retient l'heure de la première Sortie :
-  colonne `out_at` de l'abeille, **base en version 3** (4 depuis le lot 13). La page ne demande plus rien ensuite : les sœurs suivantes volent, et leur `out_at` reste
-  vide. **Seule la première Sortie de la ruchée attend.** Dès qu'une sœur est sortie, le bouton « Plateau »
-  ouvre le vol à toute heure et par tous les temps, pour de bon : pendant qu'une autre voyage, et après son arrivée.
-- **Un ciel inconnu ne laisse pas sortir** : si le service météo ne répond pas et que la prévision gardée est finie, la première Sortie
-  attend, et la page ne propose rien. Le voyage, lui, continue par temps calme, comme avant.
+- **La Sortie** : à l'arrivée, le bouton du moment dit « Sortir du tube », et l'écran le temps qu'il fait : « Dehors, 9 °C, pluie, 12 km/h de vent. Elle
+  peut sortir. » **Depuis le 2026-12-28, rien ne la retient**, ni la température, ni la pluie, ni le vent. OshOEz : « Frustrant j'ai une abeille arrivée mais
+  elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
+  et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
+  est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
+- **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
+  l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
+  restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
+  retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
+  suivante**, dans `serveur/world.ts` et `commun/api.ts`). Dès qu'une sœur est sortie, le bouton « Plateau » ouvre le vol
+  pour de bon : pendant qu'une autre voyage, et après son arrivée. Les sœurs suivantes volent, et leur `out_at` reste vide.
 - **Rien du vol n'est envoyé** : pendant un vol, le serveur n'a reçu que la lecture habituelle de l'état.
 - **Changer de pilotage** : `FREE.scheme` dans `free/settings.ts`. Les trois boutons le remplacent pour ce téléphone, le temps que l'essai tranche.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `commun/plateau.ts` | La forme de `plateau.json`, et ce qui la retient dans le tube |
+| `commun/plateau.ts` | La forme de `plateau.json` |
 | `fabrique/make.py plateau <ligne>` | Les 5 × 5 carreaux autour du bout de la ligne, et `plateau.json` |
 | `moteur/src/free/` | `settings` (les réglages), `pilot` (le vol, traduit d'E9), `controls` (les trois commandes), `free` (le tout, image par image) |
 | `moteur/src/build/top.ts` | La plus haute chose tous les 4 m : sol, toits, arbres. Les ponts n'y sont pas : elle peut les traverser |
@@ -917,36 +1125,17 @@ Choix de l'agent, à corriger au besoin :
 - le cap de départ de `plateau.json` part du nord géographique, comme toute la ligne ; la fabrique fait la conversion ;
 - elle repart toujours du bout de la ligne, et « Rentrer » ramène à la vue tunnel ;
 - la caméra du vol est droit derrière elle, celle d'E9 : celle de la ligne, de côté, sortirait son chemin d'un téléphone tenu droit ;
-- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée : sinon un hiver bloquerait les voyages ;
+- « Faire partir une sœur » reste possible avant la Sortie, en petit, sur l'écran d'arrivée ;
 - sur la page d'essai, le temps d'une façon de voler part du premier toucher : lire la page ne compte pas pour la première ;
-- la température affichée dans un refus ne montre jamais 10 °C : 9,8 °C s'écrit 9 ;
 - au bord, la page le dit : « Le bord du plateau : elle fait demi-tour. » ;
 - les flèches pilotent quelle que soit la façon choisie, et Échap rentre.
 
 **Mesure** (calculée par `node outils/budget-plateau.mjs`, quelques minutes ; une image par seconde pendant trois minutes au-dessus du
 village, la pluie et une tenue complète comprises, à l'heure la plus lourde, d'aussi près et d'aussi loin que le zoom va) : 241 718 triangles et 97 appels de dessin au plus au format téléphone, 286 557 et 110 sur ordinateur, pour un
-budget de 450 000 et 150. Sur 28 608 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et tous les 50 m autour des lieux où il reste moins de 60 000 triangles, aucune ne dépasse : 368 795 et 119 au pire au téléphone, 442 785 et 143 sur ordinateur. Autour de ce lieu, un pas plus fin donne le vrai pire connu : **445 230 et 145**. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
+budget de 450 000 et 150. Sur 25 152 vues par écran, un cap tous les 15 degrés, tous les 250 m sur tout le plateau et plus serré autour des lieux tendus, aucune ne dépasse (2026-12-28) : 364 075 et 116 au pire au téléphone, 438 197 et 143 sur ordinateur. Avant que la tenue maigrisse, un pas plus fin autour du pire lieu donnait 445 230 et 145 ; pas refait depuis. La commande échoue si une vue dépasse. Les images par seconde d'un vrai téléphone ne sont pas connues.
 
-**Choix de l'agent principal, à confirmer par OshOEz : la première Sortie est celle de la ruchée.** Les règles, section 10.2, disent « Seule la
-première Sortie attend un temps volable ». Deux lectures, sans recommandation :
-
-- **celle de la ruchée**, en place : le joueur attend une seule fois. Une sœur arrivée en décembre sort aussitôt, même sous la pluie : elle n'a
-  pas de belle journée à elle ;
-- **celle de chaque abeille** : chacune attend son beau jour, et l'arrivée garde son suspense. Le plateau, déjà ouvert, peut se refermer tout
-  un hiver à l'arrivée d'une sœur. Les sœurs qui volent déjà n'ont pas d'heure de sortie dans la base : si ce choix vient plus tard, elles
-  seraient retenues à nouveau, jusqu'à leur beau jour.
-
-**À confirmer aussi : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Avec le bouton, l'hiver ne bloque pas les voyages ;
-sans lui, le joueur attend l'éclaircie avant de relancer une abeille.
-
-**Point ouvert, à trancher par OshOEz : les rafales et l'orage.** La règle de la Sortie (section 10.1 : jour, 10 °C, sans pluie, moins de
-24 km/h de vent) ne regarde ni les rafales ni le code du temps : un orage annoncé avec 0 mm de pluie laisse sortir. Trois options, sans
-recommandation :
-
-- **garder la règle** : rien à faire ; elle peut sortir sous un ciel « orage », ou avec 23 km/h de vent et 60 km/h de rafales ;
-- **ajouter l'orage** : une condition dans `commun/plateau.ts`, un mot dans les deux traductions, un test. Quelques sorties de moins l'été ;
-- **ajouter les rafales** : la même chose, plus un seuil à choisir, qu'aucune source du projet ne donne : E5 ne parle que du vent moyen. En pays
-  de mistral, l'attente s'allonge.
+**À confirmer par OshOEz : « Faire partir une sœur » avant la Sortie.** Personne ne l'a demandé. Sa raison, un hiver qui bloquerait les voyages, est tombée
+le 2026-12-28 avec l'attente ; le bouton reste, sans gêner.
 
 Pas vérifiés : un vrai téléphone (la prise en main, les images par seconde, un appel qui coupe un geste), WebGPU, un lecteur d'écran.
 
@@ -989,7 +1178,7 @@ sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangl
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 
-**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire des lieux comptés de la ligne, 435 930 triangles sur 450 000 et 145 appels sur
+**La suite, et son prix**, d'après l'[essai](explorations/beta-semi-realiste.md) et le budget actuel (au pire des lieux comptés de la ligne, 433 625 triangles sur 450 000 et 143 appels sur
 150, avec une pointe connue à 461 271, tenue comprise, les mêmes dans les deux rendus) :
 
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
@@ -1020,6 +1209,19 @@ Choix de l'agent, à corriger au besoin :
 - les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
 - le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
+### L'écran de chargement
+
+Demandé par OshOEz, qui a choisi « Le rayon précis » (« Ok c bis 1 ») : dix-neuf alvéoles se remplissent en spirale, « Hyperbzz » au-dessus, un
+mot court dessous. Relu, corrections faites, dans `dev`, **jamais vu sur un téléphone**. Tout est dans la
+[conception](superpowers/specs/2026-12-28-chargement-design.md) : ce que vaut chaque alvéole, ce qui n'a pas de mesure, les choix de l'agent.
+
+- **Une alvéole pleine est une chose arrivée**, jamais une durée. Celle des communes attend aussi les villages, lus en même temps. Le reste des carreaux du décor arrive ensuite, comme avant : le rayon ne les compte pas.
+- **Pour ajouter une étape** : une ligne dans `CELLS` (`moteur/src/ui/loading.ts`), le total reste 19, et `arrived('…')` là où elle finit.
+- **« Panne de miel. »** et « Recharger » remplacent le message d'échec sur fond violet, au premier chargement comme plus tard. « Aucun moteur 3D » reste
+  tel quel : recharger n'y changerait rien. La bascule Texture / Poly et le retour de la carte graphique gardent « Le décor se charge… ».
+- **En images** : `npm run build && node outils/capture.mjs --page chargement` suit les dix-neuf alvéoles, puis trois fichiers absents et un fichier suspendu.
+- `moteur/src/start.ts` est maintenant le premier script du jeu : petit, il apporte les mots pendant que le moteur 3D arrive.
+
 ### Les essais
 
 Le dossier `explorations/` contient huit essais jetables ; un neuvième, `e9-combat/`, est en cours.
@@ -1040,7 +1242,13 @@ Les pages sont privées, visibles d'OshOEz seul.
 
 ### Où est le travail
 
-- **Le lot « villes »** (tenir le budget du moteur dans toutes les vues) est sur `feat/villes`, tirée de `dev`, pas encore fusionnée. Relu, qualité approuvée, bon pour la production, avec une limite connue au kilomètre 235,156 (« La ligne entière »). La branche contient le lot « réglages » (Texture, Paramètres, sac, zoom ; PR #29) et le nouveau panneau du mainteneur (PR #30), entrés dans `dev`.
+- **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux, `feat/village-a`, `-b` et `-c` (les huit sortes) et `dev` (jusqu'à la PR #47) : **c'est elle qui compte**, les autres ne servent plus. Pas poussée.
+- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. Rien n'est construit, et rien ne commence avant la fin des chantiers en cours (section 1 du plan) ; trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
+- **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
+  refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
+  **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
+- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). **Son lecteur YouTube reste invisible** (PR #41) : OshOEz l'a tranché le 2026-12-28, en sachant que YouTube demande un lecteur visible et peut refuser de jouer ; ne pas le « corriger ». `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
+- **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
   séparés par sujet. La [PR #4](https://github.com/OshOEz/hyperbzz/pull/4) vers `dev` est
@@ -1114,7 +1322,7 @@ Toutes d'OshOEz. La liste complète est dans la section 4 du
 [document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), le détail
 dans les [règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md).
 
-1. **Le voyage.** L'abeille vole sans le joueur. Au coucher du soleil, elle se pose seule. Le
+1. **Le voyage** (remplacé le 2026-12-27 par les [villages abeilles](superpowers/specs/2026-12-27-villages-abeilles-design.md) pour le coucher, le matin et le temps perdu). L'abeille vole sans le joueur. Au coucher du soleil, elle se pose seule. Le
    matin, elle ne repart que s'il se reconnecte ; s'il revient plus tard, elle repart à ce moment-là et le
    temps est perdu. En l'attendant, elle prend un café sur la terrasse d'un petit chalet. À Valensole,
    elle sort du tube et il la pilote en vol libre, dès le premier lot. La lavande est toujours violette,
@@ -1123,7 +1331,8 @@ dans les [règles du jeu](superpowers/specs/2026-12-26-hyperbzz-regles-design.md
    pas à chaque fois : il n'y a ni lieu fixe, ni combat manqué. Ils se jouent au rythme : un cercle se
    resserre vers le cercle optimal, on touche au bon moment, avec une tolérance, sinon l'adversaire
    frappe ; les coups réussis font des combos. Chaque coup reçu fait baisser une jauge d'énergie,
-   nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Armures et accessoires sont
+   nécessaire pour avancer ; à zéro, l'abeille se couche en pleine journée. Remplacé le 2026-12-27 : les rencontres sont dans les hautes
+   herbes des villages, plus sur le chemin, et l'énergie se dépense au kilomètre. Armures et accessoires sont
    du butin.
 3. **Les mini-jeux.** Pas de bouton pour accélérer pour l'instant : des boosts se gagnent dans des
    mini-jeux entre amis en ligne. Il y en a trois, et celui qu'on gagne est tiré au hasard. Le premier
@@ -1164,6 +1373,13 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 ## Prochaine action
 
+**D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
+
+1. OshOEz regarde les seize villages, de jour, sur `?page=animations` ou en jouant (leurs noms sont validés depuis le 2026-12-28) ;
+2. il joue quelques haltes sur son téléphone, puis règle le dosage (`commun/dosage.ts`) ;
+3. avant la production, [exploitation](exploitation.md), « La mise à jour des villages abeilles » ;
+4. ensuite, le lot 2 : le vol libre près des villages, les coffres et la nourriture. Le lot 3 attend son essai du combat, le lot 4 son choix des hauts lieux.
+
 **Pour OshOEz, sur son téléphone, quand il veut :**
 
 0. **l'essai 4, première moitié** : `?page=plateau` sur son téléphone, trois minutes par façon de voler. Laquelle garde-t-il ? A-t-il pu raser un
@@ -1187,15 +1403,15 @@ La PR #6, de `dev` vers `main` (la première mise en ligne), attend aussi son ac
 
 **Pour l'agent, sans attendre :** OshOEz a délégué le 2026-12-26. Les lots 1 à 9 (le socle, la ligne, les carreaux, le moteur au
 fil du vol, le voyage calculé, toute la ligne, la vue tunnel et le tableau de vol, le serveur, le matin et l'arrivée) et le code du
-lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. Le lot « villes » (le budget du moteur, « La ligne entière ») est sur `feat/villes`, relu et approuvé. **Prochaine action : le réunir à `dev`, puis il part en production avec le lot « réglages » (PR #29) et le nouveau panneau (PR #30).** Après la mise en ligne, traiter la limite connue
+lot 10 sont faits, les lots 11 à 14 aussi, réunis à `dev`. **Prochaine action : relire `feat/ensemble`, puis la réunir à `dev`.** Après la mise en ligne, traiter la limite connue
 du kilomètre 235,156 (« La ligne entière »). L'essai 2 vient
 ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon » ou « pas bon », et les seuils se règlent là-dessus. La suite est dans le [plan](superpowers/plans/2026-12-26-ligne-lyon-valensole.md). Si la mesure sur l'iPhone passe sous les
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 **Le réseau** : la PR de `feat/reseau` vers `dev` a reçu une relecture de sûreté (le jeu en ligne ne change pas ; aucun défaut bloquant). OshOEz a
-demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que le panneau affiche « 160 Mo sur 100 Mo » et que
-`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. **Restent à trancher par lui** : ce que borne
-`WEIGHT_LIMIT` (et où vivront les carreaux quand le réseau grandira), l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
+demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que
+`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. Il a aussi retiré la limite de poids ce jour-là. **Restent à trancher par lui** :
+où vivront les carreaux quand le réseau grandira, l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
 à l'image, et si `?ligne=` reste ouvert à tous (« Le réseau de routes »).
 
 Ensuite, ou en parallèle :
@@ -1216,10 +1432,10 @@ de l'agent. Le détail est dans le document cité, pas ici.
 Les numéros ne changent pas : d'autres documents les citent. Tranchées par les règles du jeu, le
 2026-12-26, et retirées des tableaux :
 
-- **2** : pas de haltes (OshOEz). Dire au joueur que l'endurance est inventée, dans une fiche « vrai ou
+- **2** : pas de haltes (OshOEz), **remplacée le 2026-12-27** par les villages abeilles, où le joueur choisit ses haltes. Dire au joueur que l'endurance est inventée, dans une fiche « vrai ou
   faux », est un choix de l'agent ;
-- **3** : l'abeille se pose au coucher du soleil (OshOEz) ;
-- **20** : les adversaires sont sur le chemin (OshOEz) : des frelons, puis leur Reine (choix de
+- **3** : l'abeille se pose au coucher du soleil (OshOEz), **remplacée le 2026-12-27** : elle se pose au village choisi, à toute heure ;
+- **20** : les adversaires sont sur le chemin (OshOEz), **remplacée le 2026-12-27** : ils sont dans les hautes herbes des villages : des frelons, puis leur Reine (choix de
   l'agent) ;
 - **21** : un sceau à usage unique débloque le pack (OshOEz) ;
 - **23** : on commence par la ligne depuis Lyon (OshOEz).
@@ -1235,17 +1451,13 @@ libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reporté
 
 ### Le réseau de routes, avant la suite
 
-**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
-des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
-
-**Que borne `WEIGHT_LIMIT` ?** Le plan du lot 6 l'a posée pour la seule ligne d'alors (`Σ taille < 100 Mo`) ; la conception du panneau en fait
-la limite du « référentiel publié », et le commentaire de `commun/tile.ts` dit « tous les carreaux publiés ». Aucun document n'en donne la raison.
+**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. Le total publié est
+de 159,6 Mo pour trois lignes ; `npm test` et le panneau l'affichent.
 Ce que le poids coûte vraiment : 160,8 Mo de `referentiel/` dans l'image du conteneur, dans chaque version envoyée et dans chaque copie de travail
-(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur. Trois options, sans recommandation :
+(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur.
 
-- **par ligne**, comme l'essai aujourd'hui : le panneau doit alors comparer chaque ligne à la limite, et sa barre du total disparaît ou change de sens ;
-- **pour tout le réseau** : l'essai échoue dès aujourd'hui, et il faut relever la limite ou sortir les carreaux du dépôt avant la route suivante ;
-- **deux limites**, une par ligne et une pour le total : un chiffre de plus à choisir.
+**Tranché : le poids publié n'a plus de limite** (OshOEz, 2026-12-28). Celle du lot 6 avait été posée au début, sans savoir où on allait ; elle n'est
+plus d'actualité avec toutes les routes du réseau. Aucune autre valeur ne la remplace : ni les essais ni le panneau ne jugent le poids.
 
 ### Les questions du plan et d'E10
 
@@ -1278,8 +1490,6 @@ qu'aucune réponse ne vient.
 | 13 | Peut-on pousser et presser les nuages, alors que la météo est réelle ? | Oui, comme un jeu : quelques secondes, sans effet sur l'abeille | E7, section 8 |
 | 14 | Les oiseaux accompagnent-ils l'abeille ? | Par moments | E7, section 8 |
 | 15 | Les dix captures de la référence peuvent-elles entrer dans le dépôt public ? | Non, sa licence est inconnue ; Git les ignore | E7, section 8 |
-| 25 | La première Sortie attend-elle aussi la fin d'un orage, ou de fortes rafales ? | Aucune : trois options et leur coût | « Le vol libre au plateau », plus haut |
-| 26 | La première Sortie qui attend le beau temps est-elle celle de la ruchée, ou celle de chaque abeille ? | Aucune : celle de la ruchée est en place, choix de l'agent principal à confirmer. « Chaque abeille » retiendrait à nouveau les sœurs qui volent déjà | « Le vol libre au plateau », plus haut |
 | 27 | Une sœur peut-elle partir avant que la première soit sortie du tube ? | Aucune : oui, aujourd'hui, choix de l'agent à confirmer | « Le vol libre au plateau », plus haut |
 | 22 | Le GTAO (ombres douces dans les creux) reste-t-il éteint par défaut sur téléphone ? Il fait passer l'iPhone de 60 à 34 i/s à 6 Mpx | Oui ; l'alléger et le mesurer à nouveau si son effet manque | E1, quatrième relevé |
 
@@ -1313,6 +1523,7 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
 
 ## Ce qui n'est pas vérifié
 
+- **L'écran de chargement** : ni Safari, ni un téléphone, ni un vrai lecteur d'écran. Sa fluidité n'est mesurée que dans Chromium, sur un Mac.
 - **Sur un vrai téléphone, seuls l'essai E1, l'essai semi-réaliste et le moteur du lot 4 ont été mesurés**, sur un
   iPhone récent, en WebGPU. Ni Android, ni un appareil plus ancien, ni l'atelier des armures, ni
   l'assemblage, ni la géolocalisation. Le reste a été vu dans un Chromium sans écran, en rendu
@@ -1336,6 +1547,9 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   À 6,00 Mpx, la passe 2 coûte donc plus cher que la passe 1 ; la cause n'est pas établie. La passe 1
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
+- **Les villages abeilles** : aucune valeur du dosage n'a été jouée sur plusieurs jours ; ni vrai téléphone, ni lecteur d'écran ; aucune recherche d'un lieu
+  réel qui porterait déjà le nom d'un village ; ni Safari, ni WebGPU ; la
+  migration sur une copie de la production et sur PostgreSQL 17 (éprouvée sur PostgreSQL 16, avec huit départs simultanés).
 - **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
   les commandes de vol, au lot 14, viennent d'E9 et n'ont jamais été tenues en main.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet

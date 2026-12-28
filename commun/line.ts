@@ -1,4 +1,6 @@
 // A line is one point every 100 m, plus its very end. Lambert-93 metres, heading in degrees from true north.
+import type { Emblem, Kind } from './kinds.ts';
+
 export type LinePoint = { s: number; x: number; y: number; z: number; lon: number; lat: number; heading: number };
 export type Line = { id: string; version: number; length: number; points: LinePoint[] };
 // s: where she enters it; at: where she passes closest
@@ -8,6 +10,8 @@ export type Place = {
 };
 /** Where an object may wait, 15 to 60 m from the line and in sight of it. s: where she passes closest; z: the eave of the roof, the top of the tree, the ground of the bank. */
 export type Spot = { id: string; s: number; x: number; y: number; z: number; kind: 'roof' | 'tree' | 'bank' };
+/** A halt of the line, with its inn; the last one of a line is its end, which has none. `name`: made up. `place`: the real commune it stands on. Both are proper names: never translated. `kind` and `emblem`: see kinds.ts; the end has none. */
+export type Village = { id: string; s: number; name: string; place: string; kind?: Kind; emblem?: Emblem; end?: true };
 
 /** The line named in the address (?ligne=), or the first one. It ends up in a path: letters and hyphens only. */
 export const lineAsked = (asked: string | null): string => (asked && /^[a-z]+(-[a-z]+)*$/.test(asked) ? asked : 'lyon-valensole');

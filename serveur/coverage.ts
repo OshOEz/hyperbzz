@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Coverage } from '../commun/api.ts';
 import type { Line, Place } from '../commun/line.ts';
-import { WEIGHT_LIMIT, type TileIndex } from '../commun/tile.ts';
+import type { TileIndex } from '../commun/tile.ts';
 
 /** A line without tiles is not there yet. */
 export function coverageOf(data = join(import.meta.dirname, '../referentiel')): Coverage {
@@ -15,5 +15,5 @@ export function coverageOf(data = join(import.meta.dirname, '../referentiel')): 
     return { id, from: communes.reduce((a, b) => (b.s < a.s ? b : a)).name!, to: communes.reduce((a, b) => (b.at > a.at ? b : a)).name!, km: read<Line>(id, 'ligne.json').length / 1000, tiles: keys };
   });
   const weigh = (folder: string, keys: Set<string>) => [...keys].reduce((sum, key) => sum + statSync(join(data, folder, `${key}.json`)).size, 0);
-  return { lines, tiles: tiles.size, far: far.size, bytes: weigh('carreaux', tiles) + weigh('lointain', far), limit: WEIGHT_LIMIT };
+  return { lines, tiles: tiles.size, far: far.size, bytes: weigh('carreaux', tiles) + weigh('lointain', far) };
 }

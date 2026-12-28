@@ -32,9 +32,6 @@ export type Tile = {
   trees: { x: number; y: number; height: number }[];
 };
 
-/** Bytes that all the published tiles and far squares may weigh. The tests hold it, and the maintainer's panel shows it. */
-export const WEIGHT_LIMIT = 100e6;
-
 /** Name of a tile from its south-west corner, in kilometres. */
 export const tileKey = (x: number, y: number): string => `${x}_${y}`;
 

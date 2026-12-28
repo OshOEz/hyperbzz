@@ -7,8 +7,8 @@ import { createNet, nextRead, type Answer } from './net.ts';
 
 const NOW = Date.parse('2026-06-21T12:00Z'), PHONE = NOW - 7 * HOUR;
 const resting: State = {
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, waitsSince: NOW, lostKm: 0, outfit: [], plateau: null, wind48: [],
-  flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, landing: null, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000, stagesLeft: 1 },
+  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: null, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 7 * HOUR, outfit: [], halt: null, stops: [], coffee: false, plateau: null, wind48: [],
+  flight: { phase: 'resting', s: 0, t: NOW, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 }, forecast: { landsAt: NOW + 7 * HOUR, landsS: 170_000 },
 };
 const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
 
@@ -35,9 +35,9 @@ test('one read at a time, then one every minute, dated by the clock of the phone
   await tick(MINUTE - 1); assert.equal(asked.length, 1);
   await tick(1); assert.equal(asked.length, 2);
 });
-test('the next read comes with the sunset, the landing or the sunrise, and sooner when the server runs faster', () => {
+test('the next read comes with the landing or the sunrise, and sooner when the server runs faster', () => {
   assert.equal(nextRead(resting), MINUTE);
-  assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), 10_001);
+  assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), MINUTE); // nothing changes for her when the sun sets
   assert.equal(nextRead({ ...resting, now: resting.sunrise - 10_000 }), 10_001);
   assert.equal(nextRead({ ...flying, now: flying.forecast.landsAt - 30_000 }), 30_001);
   assert.equal(nextRead({ ...flying, pace: 10 }), MINUTE / 10);
@@ -86,31 +86,34 @@ test('the number opens the hive again; a wrong one says so', async () => {
   await last().answer({ status: 204, body: null }); await last().answer(ok(flying));
   assert.deepEqual([await right, net.hive, net.state, asked.length], [null, 'open', flying, 5 - 1]);
 });
-test('two touches on the wake-up are one request, and "already awake" is not an error', async () => {
-  const { net, asked, last } = setup();
+test('two touches are one request, with the village; a 409 brings the state and is no error', async () => {
+  const { net, asked, last } = setup(), orange = { village: 'orange' };
   net.refresh(); await last().answer(ok(resting));
-  const touches = [net.wake(), net.wake()];
-  assert.equal(asked.length, 2);
+  const touches = [net.depart(orange), net.depart(orange)];
+  assert.deepEqual(asked.slice(1).map(({ route, body }) => ({ route, body })), [{ route: 'POST depart', body: orange }]);
   await last().answer(ok(flying));
   assert.deepEqual([await Promise.all(touches), net.state], [[null, null], flying]);
-  const late = net.wake(); await last().answer({ status: 409, body: { ...resting, now: NOW + 9 * HOUR } }); // from another tab, at night
+  const late = net.depart({ village: 'valensole' }); assert.deepEqual(last().body, { village: 'valensole' }); // a new question once the first one has its answer
+  await last().answer({ status: 409, body: { ...resting, now: NOW + 9 * HOUR } });
   assert.deepEqual([await late, net.state!.now], [null, NOW + 9 * HOUR]);
+  const gone = net.depart({ village: 'atlantis' }); await last().answer({ status: 400, body: { error: 'bad-village' } });
+  assert.equal(await gone, 'bad-village');
 });
-test('a read that left before the wake-up does not put her back on her chair', async () => {
+test('a read that left before the departure does not put her back at the inn', async () => {
   const { net, asked, last } = setup();
   net.refresh(); await last().answer(ok(resting));
   net.refresh(); const slow = last();
-  net.wake(); await last().answer(ok(flying));
+  net.depart({ village: 'orange' }); await last().answer(ok(flying));
   await slow.answer(ok(resting));
   assert.equal(net.state, flying);
   assert.equal(asked.length, 3);
 });
-test('a wake-up without a network says so, and is not sent again by itself', async () => {
+test('a departure without a network says so, and is not sent again by itself', async () => {
   const { net, asked, tick, last } = setup();
   net.refresh(); await last().answer(ok(resting));
-  const lost = net.wake(); await last().answer(null);
+  const lost = net.depart({ village: 'orange' }); await last().answer(null);
   assert.deepEqual([await lost, net.offline, net.state], ['offline', true, resting]);
-  await tick(2000); assert.deepEqual(asked.map(({ route }) => route), ['GET state', 'POST wake', 'GET state']);
+  await tick(2000); assert.deepEqual(asked.map(({ route }) => route), ['GET state', 'POST depart', 'GET state']);
 });
 test('a birth gives the number, a hive already there stops it', async () => {
   const { net, last } = setup();

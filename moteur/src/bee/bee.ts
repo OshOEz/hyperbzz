@@ -1,14 +1,16 @@
 // The bee: a model on the house skeleton, with poses and wings written by code. Her head points to +z.
 import { Group, Quaternion, SkinnedMesh, type Material, type Mesh, type Object3D } from 'three';
 import { addWings, beatWings, createWardrobe, hang, loader } from './gear.ts';
-import { POSES, inFlight } from './poses.ts';
+import { POSES, inFlight, type PoseName } from './poses.ts';
 import { Rig, type RigInfo } from './rig.ts';
 
 const MODEL = 'modeles/abeille-r3a-athlete-t3', SCALE = 1.5; // the model is 1 m tall: far bigger than a real bee
 
 /** Awake on the terrace, asleep under its eaves, or at the end of the line. */
 export type Rest = 'coffee' | 'sleep' | 'arrived';
-type Bee = { group: Group; carry(cup: Object3D): void; wear(items: string[]): void; update(seconds: number, dt: number, roll: number, wind: number, rest?: Rest): void; dispose(): void };
+/** The pose of an act. `at`: seconds since it began. `long`: how much the tube stretches her, 1 for none. `look`: where the pot of honey is, for a ride: -1 far below her, 1 far above. */
+export type Played = { name: PoseName; at: number; long: number; look?: number };
+type Bee = { group: Group; carry(cup: Object3D): void; wear(items: string[]): void; update(seconds: number, dt: number, roll: number, wind: number, rest?: Rest, played?: Played): void; dispose(): void };
 const RESTING = { coffee: 'coffee', sleep: 'sleep', arrived: 'hover' } as const;
 /** `prepare`: compiles what she puts on before it shows. `calm`: the player asked for less motion, so she holds her cup and does not drink. */
 export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Promise<Bee> {
@@ -24,7 +26,7 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
   holder.position.y = -info.joints.pelvis[1] - 0.2; // the path goes through the bee, not under her feet
   holder.add(rig.object); group.add(holder); group.scale.setScalar(SCALE);
 
-  let pose: keyof typeof POSES = 'cruise', board = false, cup: Object3D | null = null;
+  let pose: PoseName = 'cruise', board = false, cup: Object3D | null = null;
   const level = new Quaternion();
   return {
     group,
@@ -37,16 +39,18 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
     },
     /** Ids of the catalogue, one for each anchor. */
     wear: wardrobe.wear,
-    /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. `rest`: absent when she flies. */
-    update(seconds, dt, roll, wind, rest) {
-      const next = rest ? RESTING[rest] : inFlight(pose, roll, dt), riding = wardrobe.anchors.underfoot.children.length > 0;
+    /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. `rest`: absent when she flies. `played`: in place of both. */
+    update(seconds, dt, roll, wind, rest, played) {
+      const next = played?.name ?? (rest ? RESTING[rest] : inFlight(pose, roll, dt)), riding = !played && wardrobe.anchors.underfoot.children.length > 0;
       if (next !== pose || riding !== board || !dt) { pose = next; board = riding; rig.fade(dt ? POSES[pose].fade : 0); }
-      rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : seconds, { speed: 0.45, wind, roll, info, board }), dt);
+      rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : played && POSES[pose].once ? played.at : seconds, { speed: 0.45, wind, roll, info, board, look: played?.look }), dt);
       beatWings(wings, seconds, rig.now, wardrobe.room);
-      wardrobe.anchors.underfoot.visible = !rest; // she sits, sleeps and waits without her board
+      const long = played?.long ?? 1, across = SCALE / Math.sqrt(long);
+      group.scale.set(across, across, SCALE * long); // squash and stretch: she keeps her volume
+      wardrobe.anchors.underfoot.visible = !rest && !played; // she sits, sleeps, waits and acts without her board
       const { handL, handR } = wardrobe.anchors, held: Object3D[] = [handL, handR];
-      handL.visible = pose !== 'coffee' && pose !== 'sleep'; // the table of the terrace is on that side
-      if (cup) { handR.visible = pose !== 'coffee'; cup.visible = pose === 'coffee'; held.push(cup); }
+      handL.visible = !played && pose !== 'coffee' && pose !== 'sleep'; // the table of the terrace is on that side
+      if (cup) { handR.visible = !played && pose !== 'coffee'; cup.visible = pose === 'coffee'; held.push(cup); }
       for (const object of held) if (object.visible) object.quaternion.copy(object.parent!.getWorldQuaternion(level).invert()).multiply(group.getWorldQuaternion(level)); // level, whatever her arm does
     },
     dispose() {

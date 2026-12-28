@@ -1,0 +1,19 @@
+[
+  { "id": "lyon", "s": 0, "name": "Traboule-Miel", "place": "Lyon", "kind": "clearing", "emblem": "passage" },
+  { "id": "vienne", "s": 25000, "name": "Gradins-Dorés", "place": "Vienne", "kind": "air", "emblem": "stands" },
+  { "id": "roussillon", "s": 44100, "name": "Tuile-Rousse", "place": "Roussillon", "kind": "canopy", "emblem": "tile" },
+  { "id": "sarras", "s": 63300, "name": "Boucle-d’Ambre", "place": "Sarras", "kind": "barge", "emblem": "ring" },
+  { "id": "tain", "s": 78300, "name": "Vigne-Bourdonne", "place": "Tain-l'Hermitage", "kind": "roofs", "emblem": "grapes" },
+  { "id": "valence", "s": 96100, "name": "Essaim-du-Midi", "place": "Valence", "kind": "canopy", "emblem": "sundial" },
+  { "id": "loriol", "s": 114100, "name": "Gué-des-Butineuses", "place": "Loriol-sur-Drôme", "kind": "stilts", "emblem": "boots" },
+  { "id": "montelimar", "s": 137900, "name": "Nougat-la-Ruche", "place": "Montélimar", "kind": "roofs", "emblem": "nougat" },
+  { "id": "trois-chateaux", "s": 162200, "name": "Trois-Alvéoles", "place": "Saint-Paul-Trois-Châteaux", "kind": "canopy", "emblem": "cells" },
+  { "id": "orange", "s": 185900, "name": "Arc-en-Cire", "place": "Orange", "kind": "roofs", "emblem": "arch" },
+  { "id": "entraigues", "s": 203600, "name": "Entre-deux-Nectars", "place": "Entraigues-sur-la-Sorgue", "kind": "clearing", "emblem": "fountains" },
+  { "id": "cavaillon", "s": 224000, "name": "Pollen-les-Melons", "place": "Cavaillon", "kind": "air", "emblem": "melon" },
+  { "id": "merindol", "s": 242000, "name": "Rive-Bourdonnante", "place": "Mérindol", "kind": "ledge", "emblem": "bell" },
+  { "id": "villelaure", "s": 262300, "name": "Château-Propolis", "place": "Villelaure", "kind": "clearing", "emblem": "keep" },
+  { "id": "mirabeau", "s": 281000, "name": "Passe-du-Dard", "place": "Mirabeau", "kind": "mast", "emblem": "sting" },
+  { "id": "manosque", "s": 301600, "name": "Mont-Nectar", "place": "Manosque", "kind": "roofs", "emblem": "pots" },
+  { "id": "valensole", "s": 317804.8, "name": "Valensole", "place": "Valensole", "end": true }
+]

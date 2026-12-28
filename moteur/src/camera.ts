@@ -22,7 +22,7 @@ export function rebase(x: number, y: number): boolean {
 const BACK = 5.2; // metres
 /**
  * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen; on the lowest ones she
- * does from the usual place already. Farthest: the line passes 5.5 m over all that lies within 10 m of it, so at 9 m the view is still clear.
+ * does from the usual place already. Farthest: the line passes 5.5 m over all that lies within 10 m of it, so at 9 m the view of her flight is still clear; for that of her rest see `RESTING_LOW`.
  * The budget of the pictures is counted from both ends, every 20 m and every 10 degrees: outils/budget.mjs, outils/budget-tour.mjs.
  */
 const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
@@ -47,7 +47,9 @@ export function aimAt(pose: Pose, { x, y, z }: { x: number; y: number; z: number
   return { turn: within(left - Math.sign(left) * ASIDE, -FURTHEST, FURTHEST) - ALONG.side, tilt: within(down - UNDER, ALONG.tilt, STEEPEST) - ALONG.tilt };
 }
 
-// Radians above her, and radians for a pixel of the drag: those of the first trials (E1). At 5.2 m from her the view touches nothing: the line passes 5.5 m over the highest thing within 10 m of it.
+// Radians above her, and radians for a pixel of the drag: those of the first trials (E1). In flight the view touches nothing: the line passes 5.5 m over the highest thing within 10 m of it, and the view is
+// 9 m from her at most. At rest she is outside, 7.5 m beside the line and 3.2 m lower: the view goes less low there, and no station stands where it would touch something, see scene/blocked.ts.
+export const RESTING_LOW = -0.1;
 const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
 /** The view that the player turns around her with a drag. It stays as he left it until it is centred, or until something new has to be seen. `calm`: he asked for less motion, so it comes back at once. */
 export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
@@ -56,19 +58,19 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
-    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. */
-    drag(dx: number, dy: number): void {
+    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. `low`: radians above her, no lower than that here. `turns`: radians, how far the view may go around her to both sides; all around without it. */
+    drag(dx: number, dy: number, low = LOWEST, turns?: [left: number, right: number]): void {
       const at: Aim = (camera.userData.aim ??= { ...STRAIGHT }), turn = at.turn + dx * SLIDE.turn, tilt = at.tilt + dy * SLIDE.tilt;
-      at.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
-      at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(LOWEST - ALONG.tilt, tilt));
+      at.turn = turns ? Math.min(turns[1], Math.max(turns[0], turn)) : Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
+      at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(low - ALONG.tilt, tilt));
       held = { ...at };
     },
     /** Metres from her, undefined as long as he has not zoomed. Apart from the aim: a view that is only nearer still turns by itself towards what waits by the road. */
     get back(): number | undefined { return back && Math.max(nearest(camera), back); },
     get moved(): boolean { return !!(held || back); },
-    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. */
-    zoom(by: number, floor = 0): void {
-      const now: number = camera.userData.back ?? BACK, next = Math.min(FARTHEST, Math.max(nearest(camera), floor, now * by));
+    /** `by`: what multiplies the distance as it is now. `floor`: metres, no nearer than that here. `most`: no further. */
+    zoom(by: number, floor = 0, most = FARTHEST): void {
+      const now: number = camera.userData.back ?? BACK, next = Math.min(most, Math.max(nearest(camera), floor, now * by));
       if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
     },
     centre,

@@ -2,6 +2,7 @@
 // shortcut: remove once production has been migrated, with its test and HYPERBZZ_IMPORT_SQLITE. The only place that still touches node:sqlite.
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { GAUGE } from '../commun/dosage.ts';
 import type { Database } from './database.ts';
 
 // node:sqlite warns that it is experimental when it loads: that warning alone is silenced, whatever the command line.
@@ -39,6 +40,7 @@ export async function importSqlite(db: Database, file: string): Promise<Record<s
           for (let i = 0; i < rows.length; i += CHUNK) await tx.query(`INSERT INTO ${table} (${names}) SELECT ${names} FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb)`, [JSON.stringify(rows.slice(i, i + CHUNK))]);
           counts[table] = rows.length;
         }
+        await tx.query("UPDATE bee SET energy = $1 WHERE phase <> 'arrived'", [GAUGE]); // what the migration to the villages did, before these rows came
         for (const table of ['hive', 'bee', 'encounter']) await tx.query(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), max(id)) FROM ${table} HAVING max(id) IS NOT NULL`); // the next number follows those that came with the rows
         return counts;
       });

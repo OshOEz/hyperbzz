@@ -9,6 +9,7 @@ import test, { after, afterEach, beforeEach, mock } from 'node:test';
 import type { AdminReport, BeeDetail } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
+import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { BEES, countInHour, createAdmin, perDay } from './admin.ts';
 import { coverageOf } from './coverage.ts';
@@ -39,8 +40,8 @@ afterEach(() => mock.restoreAll());
 async function setup({ key = KEY, front = '' } = {}) {
   const clock = { t: MORNING }, now = () => clock.t, sky = { down: false };
   const database = await freshDatabase(), store = await openStore(database), scenario = recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now);
-  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [] });
-  const admin = createAdmin({ key, now, store, world, line, build: '20260621-075200-abc1234' });
+  const world = await createWorld({ store, source: async cell => { if (sky.down) throw new Error('fetch failed'); return scenario(cell); }, now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
+  const admin = createAdmin({ key, now, store, world, line, villages: villagesEvery(line, 20_000), build: '20260621-075200-abc1234' });
   const server = createHttp({ store, world, pepper: PEPPER, now, front, admin, site: openSite({ '/': join(root, 'dist') }) }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -137,15 +138,15 @@ test('a session that is closed is closed on the server too, and the others stay'
   assert.deepEqual([status, set], [204, 'admin=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict']);
   assert.deepEqual([(await call('GET /api/admin/report', undefined, cookie)).status, (await call('GET /api/admin/report', undefined, other)).status], [401, 200]);
 });
-const newborn = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, landing: null, energy: 100 } as const;
+const newborn = { phase: 'resting', s: 0, t: MORNING, stage: 0, wokenAt: null, destination: null, free: false, energy: 100 } as const;
 test('the report: every hive once, in the state she is in, the last active first', async () => {
   const { signIn, report, clock, store, world } = await setup(), cookie = await signIn(), day = (n: number) => MORNING - n * DAY;
   const old = await store.addHive('a', 'Doyenne', 1, { ...newborn, phase: 'arrived', s: line.length, t: day(8), stage: 1, wokenAt: day(9) });
   await store.save(1, { flight: (await store.bee(old)).flight, samples: [], events: [{ kind: 'wake', t: day(9), s: 0 }, { kind: 'arrived', t: day(8), s: line.length }] });
   await store.addBee(old, 2, 1, { ...newborn, t: day(2) }); // the sister counts, not the one that has arrived, and the hive keeps its age
-  await store.addHive('b', 'Butineuse', 1, { ...newborn, t: day(3) });
+  await store.addHive('b', 'Butineuse', 1, { ...newborn, s: 33_000, t: day(3) }); // an inn of fortune
   const flying = await world.create('c', 'Miellette');
-  await world.wake(flying);
+  await world.depart(flying, 'v1');
   clock.t += 30 * MINUTE; await world.tick();
   await store.addHive('d', '<b>Zoé</b>', 1, { ...newborn, phase: 'arrived', s: line.length, t: day(1), stage: 2, wokenAt: day(1) });
   const { now, server, bees, counts, births, arrivals } = await report(cookie);
@@ -153,14 +154,16 @@ test('the report: every hive once, in the state she is in, the last active first
   assert.deepEqual([server.build, server.lineVersion, server.startedAt], ['20260621-075200-abc1234', 1, MORNING]);
   assert.ok(server.size > 0);
   assert.deepEqual(counts, { total: 4, here: 0, flying: 1, resting: 2, arrived: 1, today: 1, week: 3 });
-  assert.deepEqual(bees.map(({ id, pseudo, sister, phase, status, flown }) => [id, pseudo, sister, phase, status, flown]), [
-    [flying, 'Miellette', 1, 'flying', 'flying', true], [4, '<b>Zoé</b>', 1, 'arrived', 'arrived', true], [old, 'Doyenne', 2, 'resting', 'waiting', true], [2, 'Butineuse', 1, 'resting', 'waiting', false]]);
+  assert.deepEqual(bees.map(({ id, pseudo, sister, phase, halt, flown }) => [id, pseudo, sister, phase, halt, flown]), [
+    [flying, 'Miellette', 1, 'flying', 'Village 1', true], [4, '<b>Zoé</b>', 1, 'arrived', 'End', true], [old, 'Doyenne', 2, 'resting', 'Village 0', true], [2, 'Butineuse', 1, 'resting', null, false]]);
   assert.deepEqual(bees.map(({ since, seenAt }) => [since, seenAt]), [[MORNING, MORNING], [day(1), day(1)], [day(2), day(9)], [day(3), day(3)]]);
   assert.ok(bees[0].s > 1000);
   assert.deepEqual([births.length, births.at(-1), births.at(-2), births.at(-10)], [30, { day: '2026-06-21', count: 1 }, { day: '2026-06-20', count: 1 }, { day: '2026-06-12', count: 1 }]);
   assert.deepEqual(arrivals.filter(({ count }) => count), [{ day: '2026-06-13', count: 1 }]); // told by the events: the one that has none is not guessed
   clock.t = Date.parse('2026-06-22T01:00Z'); await world.tick();
-  assert.deepEqual((await report(await signIn())).bees.map(({ status }) => status).sort(), ['arrived', 'night', 'night', 'night']);
+  const night = await report(await signIn()); // she has landed; the night itself changes nothing
+  assert.deepEqual([night.counts.flying, night.counts.resting, night.counts.arrived], [0, 3, 1]);
+  assert.deepEqual(night.bees.filter(({ phase }) => phase === 'resting').map(({ since }) => since), [(await store.bee(flying)).flight.t, day(2), day(3)]); // each one since she landed there, or was born
 });
 test('a player is here for five minutes after each request, whatever the bee does; the visits of before the start come from the database', async () => {
   const { call, clock, signIn, report, store } = await setup(), made = await call('POST /api/hive', { pseudo: 'Miellette' }), player = { Cookie: made.set!.split(';')[0] };
@@ -185,21 +188,29 @@ test('one bee: where she was for two days, what she found and wears, and the air
   const { signIn, bee, clock, store, world, call } = await setup(), cookie = await signIn(), hive = await world.create('a', 'Miellette');
   const born = await bee(cookie, hive);
   assert.deepEqual([born.stage, born.speed, born.weather, born.trace, born.finds, born.outfit, born.flown], [0, 0, null, [], [], [], false]); // no weather was ever asked for: it is not said to be calm
-  await world.wake(hive); clock.t += 30 * MINUTE; await world.tick();
+  await world.depart(hive, 'v2'); clock.t += 30 * MINUTE; await world.tick();
   const { id } = await store.bee(hive);
   await store.addSample(id, { t: MORNING - 2 * DAY, s: 0, speed: 25, weather: CALM });
   await store.addFind(hive, id, { item: 'acc-bob', t: clock.t, s: 5000, speed: 25, weather: CALM, place: 'Lyon' }, 10);
   await store.wear(hive, ['acc-bob']);
-  const { trace, finds, outfit, weather, speed, stage, energy, pseudo, status, s } = await bee(cookie, hive);
-  assert.deepEqual([pseudo, status, stage, energy, outfit, finds], ['Miellette', 'flying', 1, 100, ['acc-bob'], [{ item: 'acc-bob', t: clock.t, place: 'Lyon' }]]);
+  const { trace, finds, outfit, weather, speed, stage, energy, pseudo, phase, halt, s } = await bee(cookie, hive);
+  assert.deepEqual([pseudo, phase, halt, stage, energy, outfit, finds], ['Miellette', 'flying', 'Village 2', 1, 100, ['acc-bob'], [{ item: 'acc-bob', t: clock.t, place: 'Lyon' }]]);
   assert.deepEqual([trace.length, trace[0].t, trace[0].s], [7, MORNING, 0]); // take-off, then each five minutes; not the one of two days ago
   assert.ok(weather!.windSpeed > 0 && speed > 5 && speed < 25 && s > trace.at(-1)!.s, `${speed}`); // against the wind
   for (const unknown of ['99', '999999999']) assert.deepEqual([(await call(`GET /api/admin/bees/${unknown}`, undefined, cookie)).status], [404]);
   for (const wrong of ['0', 'x', '1%20', '-1', '9999999999']) assert.equal((await call(`GET /api/admin/bees/${wrong}`, undefined, cookie)).status, 404);
 });
+test('the gauge of a bee at rest is the one of now, not the one she landed with', async () => {
+  const { signIn, bee, clock, store } = await setup(), hive = await store.addHive('a', 'Miellette', 1, { ...newborn, s: 40_000, stage: 1, energy: 20 }), gauge = async () => { const { energy, since, halt } = await bee(await signIn(), hive); return [energy, since, halt]; };
+  clock.t += 3 * HOUR;
+  assert.deepEqual(await gauge(), [50, MORNING, 'Village 2']);
+  clock.t += 6 * HOUR;
+  assert.deepEqual(await gauge(), [100, MORNING, 'Village 2']);
+  assert.equal((await store.bee(hive)).flight.energy, 20);
+});
 test('to read the panel writes nothing', async () => {
   const { signIn, bee, report, call, clock, store, world, database } = await setup(), hive = await world.create('a', 'Miellette'), cookie = await signIn();
-  await world.wake(hive); clock.t += HOUR;
+  await world.depart(hive, 'v5'); clock.t += HOUR;
   const all = async () => Promise.all(['hive', 'bee', 'sample', 'event', 'stage', 'find', 'encounter'].map(table => database.query(`SELECT * FROM ${table}`))), before = await all();
   await report(cookie); await bee(cookie, hive); await call('GET /api/admin/coverage', undefined, cookie);
   assert.deepEqual(await all(), before);
@@ -209,7 +220,7 @@ test('the coverage: each line that has tiles, by the towns at its ends, and what
   const { call, signIn } = await setup(), told = JSON.parse((await call('GET /api/admin/coverage', undefined, await signIn())).text), one = told.lines.find(({ id }: { id: string }) => id === 'lyon-valensole');
   assert.deepEqual([one.from, one.to, Math.round(one.km), one.tiles.length], ['Lyon', 'Valensole', 318, 1041]);
   assert.ok(one.tiles.every((key: string) => /^\d+_\d+$/.test(key)));
-  assert.ok(told.tiles >= 1041 && told.far >= 179 && told.bytes > 80e6 && told.limit === 100e6);
+  assert.ok(told.tiles >= 1041 && told.far >= 179 && told.bytes > 80e6);
 });
 test('two lines that share a tile count it once, and a folder without tiles is no line yet', () => {
   const data = join(root, 'referentiel'), write = (file: string, content: unknown) => { mkdirSync(join(data, file, '..'), { recursive: true }); writeFileSync(join(data, file), JSON.stringify(content)); };
@@ -220,12 +231,12 @@ test('two lines that share a tile count it once, and a folder without tiles is n
   }
   write('lignes/c-d/trace.json', {}); write('lignes/noeuds.json', {});
   for (const file of ['carreaux/1_1', 'carreaux/1_2', 'lointain/0_0']) write(`${file}.json`, 'abc'); // five bytes each
-  assert.deepEqual(coverageOf(data), { lines: [{ id: 'a-b', from: 'a', to: 'b', km: 2, tiles: ['1_1', '1_2'] }, { id: 'b-c', from: 'b', to: 'c', km: 2, tiles: ['1_2'] }], tiles: 2, far: 1, bytes: 15, limit: 100e6 });
+  assert.deepEqual(coverageOf(data), { lines: [{ id: 'a-b', from: 'a', to: 'b', km: 2, tiles: ['1_1', '1_2'] }, { id: 'b-c', from: 'b', to: 'c', km: 2, tiles: ['1_2'] }], tiles: 2, far: 1, bytes: 15 });
 });
 test('neither a number, nor its hash, nor the key, nor an address of a player is in an answer', async () => {
   const { call, signIn, clock } = await setup({ front: '127.0.0.1' }), from = { 'X-Forwarded-For': '203.0.113.7' };
   const made = await call('POST /api/hive', { pseudo: 'Miellette' }, from), { secret } = JSON.parse(made.text);
-  await call('POST /api/wake', undefined, { ...from, Cookie: made.set!.split(';')[0] });
+  await call('POST /api/depart', { village: 'v1' }, { ...from, Cookie: made.set!.split(';')[0] });
   await call('POST /api/admin/session', { key: 'wrong' }, from);
   note('a fault for 203.0.113.7 and for [2001:db8:1:2::9]:4711');
   clock.t += MINUTE;
@@ -249,7 +260,7 @@ test('the weather: when it was last read, and since when it fails', async () => 
   const { signIn, report, world, clock, sky } = await setup(), weather = async () => (await report(await signIn())).server.weather;
   assert.deepEqual(await weather(), { readAt: null, failingSince: null });
   const hive = await world.create('hash', 'Miellette');
-  await world.wake(hive);
+  await world.depart(hive, 'v5');
   assert.deepEqual(await weather(), { readAt: MORNING, failingSince: null });
   sky.down = true; clock.t += 4 * HOUR; await world.tick();
   const broken = clock.t;
