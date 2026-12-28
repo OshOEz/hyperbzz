@@ -94,6 +94,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
    **Compare aussi chaque pièce au même bâtiment sur la photo d'ambiance** : nombre de baies et d'étages, longueur, toit. Si elle s'en écarte nettement, refais-la de la même façon avant la 3D :
    34 crédits en tout, contre 64 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
+   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
@@ -109,6 +110,10 @@ Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, ma
 2. Donne à chaque pièce de `decor.json` l'échelle du plan (`scale`). Sans vrai terrain pour tout tenir : `shrink` dans le relevé, le plus proche de 1 possible, puis un nouveau calcul.
 3. Règle les points de « Ce qui ne passe pas ». Ordre à garder quand tout ne tient pas : qui cache qui, les vides, les angles, puis les distances. Un écart au plan s'écrit dans la fiche avec sa raison.
 4. Recopie places, angles et tracés dans `decor.json`, puis prends la vue au cadrage `place` du plan et compare-la à `overlay.png`.
+   - `scale` prend un nombre, ou trois : largeur, hauteur, profondeur. `up` lève une pièce, à poser sur une `terrace` de la même hauteur (`size`).
+   - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`.
+   - `on` fait grandir l'objet avec sa pièce : pose sans `on` ce qui garde sa taille (banc, pots, charrette).
+   - `tint`, dans la fiche de style, rapproche un modèle des couleurs de la photo. L'heure compte autant : essaie `soleil@6` à `soleil@9`.
 
 ### 4 et 5. Poser et éclairer
 
