@@ -1,6 +1,6 @@
 // Where she is between two answers of the server.
 import type { State } from '../../commun/api.ts';
-import type { Flight } from '../../commun/flight.ts';
+import { energyAt, type Flight } from '../../commun/flight.ts';
 import type { Line } from '../../commun/line.ts';
 
 /**
@@ -22,14 +22,15 @@ export function liveS(r: Reading, localNow: number, line: Line): number {
 
 /**
  * An answer of the server as it stands now: older, and landed or arrived once the hour that was forecast is past. The server will say it again;
- * without a network, this is all the player gets.
+ * without a network, this is all the player gets. `alone`: false while the server can be asked. She then hovers where she lands until it says that she has: a new wind may have moved the hour, and an arrival is shown once.
  */
-export function stateAt(state: State, receivedAt: number, localNow: number, line: Line): State {
-  const now = state.now + Math.max(0, localNow - receivedAt) * state.pace, { flight, forecast: { landsAt, landsS, stagesLeft } } = state;
+export function stateAt(state: State, receivedAt: number, localNow: number, line: Line, alone = true): State {
+  const now = state.now + Math.max(0, localNow - receivedAt) * state.pace, { flight, forecast: { landsAt, landsS } } = state;
   if (flight.phase !== 'flying' || now < landsAt) return { ...state, now };
-  const there = landsS >= line.length;
-  return {
-    ...state, now, speed: 0, flight: { ...flight, phase: there ? 'arrived' : 'resting', s: landsS, t: landsAt, landing: there ? null : 'sunset' },
-    forecast: { landsAt, landsS, stagesLeft: Math.max(0, stagesLeft - 1) }, // at rest, the stage she would start now is not counted
-  };
+  const there: State = { ...state, now, speed: 0, flight: { ...flight, s: landsS, t: landsAt, energy: energyAt(flight, landsAt, landsS) } };
+  if (!alone) return { ...there, now: landsAt - 1 };
+  return { ...there, flight: { ...there.flight, phase: landsS >= line.length ? 'arrived' : 'resting', destination: null, free: false } };
 }
+
+/** The instant that the wind, the clouds and her wings follow: that of the server's clock, which goes on while `stateAt` waits. The phone's in a trial, where the clouds would race. */
+export const airAt = ({ now, pace }: State, receivedAt: number, localNow: number): number => (pace === 1 ? now + Math.max(0, localNow - receivedAt) : localNow);
