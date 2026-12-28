@@ -25,8 +25,8 @@ Ensérune, la cathédrale de Béziers, le volcan d'Agde et le mont Saint-Clair.
 | 42,1 | 65 | **Le canal du Midi** : Villeneuve, Cers, Portiragnes, Roque Haute, l'ouvrage du Libron, Vias. De petits écarts dans les vignes cassent les biefs droits |
 | 65 | 70,9 | Agde, ville de basalte, puis le mont Saint-Loup, son volcan. Pas de fil |
 | 70,9 | 75,3 | **Le canal du Midi** et **l'étang du Bagnas**, jusqu'à la fin du canal, au phare des Onglous |
-| 75,3 | 87,3 | **L'étang de Thau**, par sa rive nord-ouest : Marseillan, puis Mèze |
-| 87,3 | 92,5 | La traversée de l'étang, cap sur le mont Saint-Clair, jusqu'au rocher de Roquerols. Cinq kilomètres d'eau, pas de fil |
+| 75,3 | 87,3 | **L'étang de Thau**, par sa rive nord-ouest : Marseillan, puis Mèze, les parcs à coquillages alignés au large |
+| 87,3 | 92,5 | La traversée de l'étang, cap sur le mont Saint-Clair, jusqu'au rocher de Roquerols. Cinq kilomètres d'eau, d'abord au-dessus des parcs, pas de fil |
 | 92,5 | 96 | La pointe du Barrou, puis le flanc nord du mont Saint-Clair |
 | 96 | 100 | Sète par ses ponts, puis **le canal de la Peyrade** |
 | 100 | 106,5 | **Le canal du Rhône à Sète** : l'Îlou, Frontignan |
@@ -55,7 +55,7 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 | 0,1 | Palais des Archevêques, à Narbonne | 55 m | Les tours du palais, sur la place du départ |
 | 0,4 | Pont de la Concorde | 16 m | La Robine entre ses quais |
 | 1,3 | Jardin médiéval du Moulin du Gua | 78 m | La sortie de Narbonne, au fil du canal |
-| 13,3 | Pont des Quatorze Mestres | 95 m | Le premier pont du canal d'Atterrissement, après l'Aude |
+| 13,3 | Pont des Quatorze Mestres | 95 m | Un pont sur le canal d'Atterrissement, dans les vignes |
 | 17,1 | Pont du Gailhousty | 7 m | Le canal d'Atterrissement, pris dans sa longueur |
 | 21,7 | Pont de Cazol | 6 m | Le bord de l'ancien étang de Capestang |
 | 23,2 | Collégiale Saint-Étienne, à Capestang | 7 m | La collégiale, seule verticale de la plaine : c'est elle qui guide depuis l'étang |
@@ -70,7 +70,7 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 | 47,4 | Église Saint-Étienne, à Villeneuve-lès-Béziers | 180 m | Le village au bord du canal |
 | 49,1 | Pont de Cers | 19 m | Un pont du canal, au milieu des vignes |
 | 52,3 | Église Saint-Félix, à Portiragnes | 178 m | Le village sur sa butte, au-dessus du canal |
-| 59,1 | Pont des Écluses | 157 m | Le canal à un kilomètre et demi de la mer |
+| 59,1 | Pont des Écluses | 157 m | Le canal, à l'approche du Libron |
 | 63,7 | Pont des Trois Arches | 57 m | L'arrivée sur Agde |
 | 65,8 | Château Laurens, à Agde | 91 m | Le château dans son parc, entre l'Hérault et le canal |
 | 66,3 | Cathédrale Saint-Étienne, à Agde | 48 m | La cathédrale de basalte, noire, au bord de l'Hérault |
