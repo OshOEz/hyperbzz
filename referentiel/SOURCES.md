@@ -60,6 +60,7 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
 | `relief.json` | Les courbes de niveau de la carte du jeu, à moins de 48 km de la ligne : l'altitude, un point en hectomètres Lambert-93, puis des écarts. Tiré de `lointain/` par `make.py relief`, sans téléchargement : une moyenne par kilomètre, sept altitudes de 200 à 2 400 m, les courbes de moins de 8 km écartées (choix de l'agent) | RGE ALTI |
 | `villages.json` | Les villages abeilles, inventés pour Hyperbzz, posés sur de vrais lieux ; le dernier est le bout de la ligne | `lieux.json` |
+| `sites.json` | Les places d'un village sous sa gare : l'auberge, l'engin qui descend, les maisons, l'emblème, en mètres depuis la gare. Calculées depuis les carreaux par `node outils/villages.mjs <ligne>`, jamais écrites à la main : à relancer quand un carreau ou la plantation des arbres change | BD TOPO, RGE ALTI, MNH LiDAR HD, RPG |
 
 Éditions le long de la ligne :
 

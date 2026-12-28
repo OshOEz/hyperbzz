@@ -164,7 +164,7 @@
   {"from":"Annecy","to":"Chambéry","km":42.4,"state":"todo"},
   {"from":"Chambéry","to":"Grenoble","km":46.9,"state":"todo"}]},
  {"number":25,"name":"Le Gapençais","legs":[
-  {"from":"Gap","to":"Sisteron","km":44.0,"state":"todo"}]},
+  {"from":"Gap","to":"Sisteron","km":61.9,"state":"reviewed"}]},
  {"number":26,"name":"La Corse","legs":[
   {"from":"Ajaccio","to":"Bastia","km":110.2,"state":"todo"},
   {"from":"Bastia","to":"Nice","km":218.8,"state":"todo"}]}

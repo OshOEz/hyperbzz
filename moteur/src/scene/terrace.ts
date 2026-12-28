@@ -6,27 +6,30 @@ import {
 } from 'three/webgpu';
 import { attribute, color, float, fract, mix, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SEATED } from '../acts/act.ts';
+import { CHAIR as SITS, SEATED } from '../acts/act.ts';
 import { mulberry32 } from '../build/ground.ts';
 import { origin, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 
 /** A plank: its middle and its size in metres, and how far it turns around z, in radians. */
 export type Box = [x: number, y: number, z: number, width: number, height: number, depth: number, colour: string, tilt?: number];
-const FLOOR = -1.25, SEAT = -0.78; // metres from her place: what she sits on is where her poses put the ground
-export const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236';
-const WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
+const FLOOR = -SITS, SEAT = -0.78; // metres from her place: what she sits on is where her poses put the ground
+export const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236', ROOF = ['#6d5a8c', '#7d6a9c'];
+const WALL = ['#e6d3b1', '#dcc7a2'];
 const LEFT = -1.95, RIGHT = 1.65, AHEAD = -3.3, BACK = 1.5; // the edges of the floor
 const HIND = -0.34, TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
 
 /** Her seat and its four legs. She faces the view, so its back legs are the furthest ahead. */
 const CHAIR: Box[] = [[0, SEAT - 0.04, -0.05, 0.8, 0.08, 0.72, WOOD[1]], ...[-0.32, 0.32].flatMap(x => [HIND, 0.24].map((z): Box => [x, (FLOOR + SEAT) / 2 - 0.04, z, 0.07, SEAT - FLOOR - 0.08, 0.07, DARK]))];
 
+/** From the beam of the eaves to the wall of the tube. */
+const STAYS = [AHEAD + 0.15, BACK - 0.15].map((z): Box => [2.775, 1.6, z, 3.7, 0.06, 0.06, DARK, 0.163]);
+
 function* boards(): Generator<Box> {
   const planks = 16, step = (BACK - AHEAD) / planks;
   for (let i = 0; i < planks; i++) yield [(LEFT + RIGHT) / 2, FLOOR - 0.03, AHEAD + (i + 0.5) * step, RIGHT - LEFT, 0.06, step - 0.025, WOOD[(i * 7) % 3]];
   for (const x of [LEFT + 0.1, RIGHT - 0.1]) yield [x, FLOOR - 0.13, (AHEAD + BACK) / 2, 0.12, 0.14, BACK - AHEAD, DARK];
-  for (const z of [AHEAD + 0.15, BACK - 0.15]) yield [2.775, 1.6, z, 3.7, 0.06, 0.06, DARK, 0.163]; // the stays, from the beam of the eaves to the wall of the tube
+  yield* STAYS;
   // The wall of the chalet, on the side away from the view, with its door and its window.
   for (let i = 0; i < 8; i++) yield [LEFT, FLOOR + 0.19 + i * 0.38, (AHEAD + BACK) / 2, 0.1, 0.38, BACK - AHEAD, WALL[i % 2]];
   yield [LEFT + 0.07, FLOOR + 0.98, -0.5, 0.05, 1.96, 0.86, DARK];
@@ -71,7 +74,8 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), china = new MeshLambertNodeMaterial({ flatShading: true, vertexColors: true, side: DoubleSide });
   const planks = [...boards()], boxes = joinery(planks, wood), chair = planks.indexOf(CHAIR[0]), foot = new Vector3(0, FLOOR, HIND), tip = new Matrix4();
   const settled = CHAIR.map((_, i) => { const box = new Matrix4(); boxes.getMatrixAt(chair + i, box); return box; });
-  let tipped = 0;
+  const stays = planks.indexOf(STAYS[0]);
+  let tipped = 0, hangs = true;
 
   // The panes: the sky by day, a lamp behind them at night.
   const pane = new MeshBasicNodeMaterial();
@@ -103,14 +107,19 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. */
-    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0): void {
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. `hung`: false on the ground, where no stay holds it. */
+    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0, hung = true): void {
       held = !at || !dt || calm ? Number(holds) : Math.min(1, Math.max(0, held + (holds ? dt : -dt) / PASS));
       const steaming = held === 1;
       group.visible = !!at;
       steam.visible = !!at && steaming;
       stood.visible = !steaming;
       if (!at) return;
+      if (hung !== hangs) {
+        hangs = hung;
+        STAYS.forEach((box, i) => { if (hung) setBox(boxes, stays + i, box); else boxes.setMatrixAt(stays + i, new Matrix4().makeScale(0, 0, 0)); });
+        boxes.instanceMatrix.needsUpdate = true;
+      }
       if (tilt !== tipped) {
         tipped = tilt;
         // Around the feet of its back legs.
@@ -119,7 +128,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
         boxes.instanceMatrix.needsUpdate = true;
       }
       group.position.set(at.x - origin.x, at.z, origin.y - at.y);
-      group.rotation.y = yawOf(at);
+      group.rotation.set(0, yawOf(at), 0);
       if (steaming) { cup.localToWorld(mouth.value.set(0, 0.12, 0)); return; }
       cup.visible = false;
       const near = Math.min(1, held / 0.6), k = near * near * (3 - 2 * near); // it goes with her hand, then it is in the air for 0.3 s: her arm is shorter than the way to the table

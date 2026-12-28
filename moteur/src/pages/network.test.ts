@@ -70,8 +70,9 @@ test('a route touched in the list opens its card, Escape closes it', () => {
   assert.equal(card.hidden, true);
 });
 test('no two names of the map are written one over the other, and each reads with its own dot', () => {
-  for (const [width, height] of [[880, 640], [390, 560]]) {
-    const size = { width, height }, view = fit(boxOf((france as Point[][]).flat().map(spot)), size, { top: 14, right: 14, bottom: 14, left: 14 }, 60), { names, badges } = namesOf(network, ([x, y]) => [x * view.k + view.x, y * view.k + view.y], size, [], 1);
+  const finished: Network = { ...network, routes: network.routes.map(route => ({ ...route, legs: route.legs.map(leg => ({ ...leg, state: 'online' as const })) })) }; // the more is made, the less room there is
+  for (const [width, height, told] of [[880, 640, network], [390, 560, network], [880, 640, finished], [390, 560, finished]] as const) {
+    const size = { width, height }, view = fit(boxOf((france as Point[][]).flat().map(spot)), size, { top: 14, right: 14, bottom: 14, left: 14 }, 60), { names, badges } = namesOf(told, ([x, y]) => [x * view.k + view.x, y * view.k + view.y], size, [], 1);
     const over = names.flatMap((a, i) => names.slice(i + 1).filter(b => a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3]).map(b => `${a.text} ${b.text}`));
     assert.deepEqual(over, []);
     const gap = ([x0, y0, x1, y1]: number[], [x, y]: number[]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
