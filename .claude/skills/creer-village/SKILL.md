@@ -85,7 +85,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 ### 3. Faire les bâtiments
 
-1. Regarde si une pièce est coupée au bord de l'image : elle est à refaire avant la 3D, avec `image_to_image` de Meshy et la photo d'ambiance en référence ; lis le prix dans `get_balance`.
+1. Regarde si une pièce est coupée : un bord tranché droit, même loin du bord de l'image, car les dessins rognés ont été recentrés. Un pied tranché bien à plat se pose au sol tel quel ; sinon elle est à refaire avant la 3D, avec `image_to_image` de Meshy, depuis la photo d'ambiance recadrée sur le bâtiment (12 crédits).
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
