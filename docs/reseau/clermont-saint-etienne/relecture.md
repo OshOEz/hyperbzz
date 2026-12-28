@@ -74,3 +74,77 @@ le relief, juste sous la ligne, et l'épingle de Vertolaye.
 - La place exacte de Chambles : prise de mémoire, elle ne sert qu'à l'ordre de grandeur.
 
 **À corriger.**
+
+# Seconde relecture
+
+Relu le 2026-12-29, sur le commit `0a88e31b`. **Verdict : approuvée.** Aucun défaut critique, aucun défaut important. Les kilomètres sont ceux de la route refaite : après le km 82,
+0,7 de moins que plus haut.
+
+## Les défauts de la première relecture
+
+| Défaut | État | Mesure |
+|---|---|---|
+| Critique, km 10,14 : le trou du relief | **Corrigé** | `710_6511`, rang y = 6 511 995 : 482,3 ; 482,5 ; 482,5 ; 482,6 m, entre 482,1 et 482,8 m aux rangs voisins. Les images des km 10,03 et 10,1 ne montrent plus de fosse. Les deux points suivants restent 2 à 2,5 m trop hauts : couture dite dans `sources.md`, invisible dans ces images |
+| Important, km 82,3 : l'épingle de Vertolaye | **Corrigé** | Une seule courbe, toujours du même côté : 23 degrés en 100 m au plus, de s = 81 900 à 82 700. L'abeille ne revient plus près de son passage : le seul endroit qui le fait encore est un méandre de la Dore (km 74,1 à 74,7) |
+| Mineurs 3 à 6 | Corrigés | Les deux usines et Pierre sur Haute sont dites dans la feuille de route ; la tour du Crêt Maréchal est retirée |
+| Mineurs 1, 2, 7 et 8 | Restent, et le rapport le dit | Voir plus bas |
+| Mineur 9 : `reseau.json` | Reste à écrire | Au chef, avec 165,4 km |
+| Mineur 10 : les gares | Fait | Huit villages, relus plus bas |
+
+## Critique
+
+Aucun.
+
+## Important
+
+Aucun.
+
+## Mineur
+
+1. **Km 88,9 à 92,5 : la montée loin du sol**, 230 m au plus haut (km 91,45). Inchangé.
+2. **Km 98,1 : la cascade de Chorsin**, survolée à 193 m du sol. La feuille de route le dit maintenant.
+3. **Km 153 à 164 : la partie la plus faible.** Inchangé, dit dans la feuille de route.
+4. **Km 89,2 à 104,3 : les nuages à hauteur de vol.** Défaut du moteur.
+5. **Km 91,4 à 95,7 : 4 309 m sans emplacement d'objet.** Recompté. Le village du km 93,3 le coupe. À l'agent principal de dire si c'est trop.
+6. **Km 0 : le village de Clermont est serré.** La maison 6 déborde du toit et n'a que 0,3 m de vide au point le plus bas ; la passerelle fait 18 m, au-dessus des arbres de la rue. Les tests
+   passent. C'est à regarder dans le jeu en premier.
+7. **Km 24,6 et 148,8 : deux gares sont juste de l'autre côté de la limite de la commune citée**, qui suit la rivière : la première est à Mirefleurs, à 1 m des Martres-de-Veyre ; la seconde à
+   Saint-Just-Saint-Rambert, à 80 m de Chambles. La règle (la commune à moins de 3 km le long de la ligne) est tenue ; rien à refaire.
+8. **`km-030.jpg` montre encore « 166,1 km »** dans son panneau. Le rapport le dit ; ni la vue ni le kilomètre n'ont changé.
+
+## Les gares et les villages, lus en entier
+
+- `villages.mjs --controle` : « 8 villages, every check holds ». Les écarts vont de 16,6 à 24,8 km. 38 % en bas, 50 % entre deux, 13 % en l'air, sept sortes : dans la fourchette. Un seul écart à la
+  proposition de l'outil, à Clermont, et sa raison est écrite.
+- **Les sortes** : jamais deux fois la même de suite. Le dernier village est `barge`, le premier de `saint-etienne-vienne` est `clearing`. À Clermont, aucune route finie n'arrive encore : le dernier
+  village de `limoges-clermont` ne devra pas être `roofs`.
+- **Les noms** : uniques parmi les 102 noms de toutes les routes, faites ou en cours. Aucun n'est un nom de lieu habité ou de lieu-dit de la BD TOPO, aucun ne porte un nom de personne ou de marque. L'arrivée
+  recopie bien le premier village de `saint-etienne-vienne`.
+- **Les communes** : demandées à l'IGN au point de chaque gare. Sept sur neuf sont la commune même, arrivée comprise ; les deux autres sont au point 7.
+- **Les huit vues de dessus**, refaites et regardées : aucun plancher dans un autre, dans un mur ou sur une route qu'il boucherait. La seule remarque est au point 6.
+
+## Ce que j'ai vérifié
+
+- **Les nœuds** (`raccords.py`) : 5 degrés à `clermont` (119 puis 124), 14 degrés à `saint-etienne` (158 puis 172). Sous 30 degrés ; le rapport les dit.
+- **`make.py trace`** ne reproche rien et redonne les nombres du rapport : 165,4 km, 1,53 fois le vol d'oiseau, 1 850 m tout droit au plus, 70 % sur les fils, 9,4 km de ville, 51 lieux en 49 endroits,
+  10,8 km au plus sans lieu. Aucun lieu n'est manqué dans les passages refaits.
+- **Le vol**, recalculé tous les 5 m sur toute la route : de 5,5 m (km 151,6) à 230 m du sol, 35 m de médiane, 15 % de pente au plus, 4 111 m de montée. Aucun arbre isolé à moins de 5 m sous la ligne. Dans un
+  bois, elle ne passe sous la hauteur médiane qu'au Petit Mauzun (km 46,3), de 0,6 m. Aucun toit traversé. La seule marche du sol est le barrage de Grangent (38 m, km 148,7).
+- **Les passages refaits**, comparés à l'ancienne ligne : la courbe de Vertolaye passe de 26 à 40 m du sol, et à 10 m au moins au-dessus des arbres ; à Saint-Rambert (km 142,8 à 143,5), de 21 à 56 m. Ailleurs, la ligne n'a
+  bougé que de 29 m au plus.
+- **Les trous du relief**, cherchés de nouveau dans les 491 carreaux : aucun. Les six creux ou pics de plus de 25 m sont le barrage et des pentes raides au bord d'un carreau.
+- **Les images** : cinq des six sont les captures faites après la reprise, au bit près, et leur panneau dit 165,4 km. La carte et le contrôle sont ceux de la route actuelle.
+- **Le budget**, recompté du km 81,5 au km 84 : 0 vue au-dessus, 338 785 triangles et 135 appels au plus.
+- **Les nombres** : carreaux (491, dont 481 nouveaux), lointain (93, dont 36), poids (34,7 Mo), sources et dates, emplacements (574) : justes.
+- **Le diff** avec `origin/dev` : 537 fichiers, tous ajoutés, tous permis par la section 7 du chef. Aucun chemin personnel, aucun nom de machine, aucun nom de personne hors des noms de lieux de l'IGN. La fusion se
+  fait sans conflit.
+- **`node outils/check.mjs`** : vert.
+
+## Ce que je n'ai pas vérifié
+
+- La route n'a pas été volée d'un bout à l'autre, et aucun village n'a été vu dans le jeu.
+- Je n'ai pas refait d'image : j'ai regardé celles du traceur. L'arrivée, après le km 164,3, n'a pas été vue.
+- Le budget hors du km 81,5 au km 84 : lu dans le journal du traceur, fait après la reprise.
+- Le nombre d'arbres dans l'eau et la plus petite marge au-dessus des murs : ceux du rapport.
+
+**Approuvée.**
