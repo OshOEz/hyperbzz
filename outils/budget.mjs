@@ -10,6 +10,7 @@ if (!(step > 0)) throw new Error('--pas wants metres, such as 20');
 let wrong = 0;
 for (const id of LINES) {
   const { length } = JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/ligne.json`, import.meta.url), 'utf8'));
+  if (!(Number(de) * 1000 < length)) { console.log(`${id}: ends before kilometre ${de}, not counted`); continue; }
   wrong += await countLine({ id, from: Number(de) * 1000, to: Math.min(length, Number(a) * 1000), step });
 }
 conclude(wrong);
