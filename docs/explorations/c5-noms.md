@@ -1,10 +1,27 @@
 # C5 — Les noms des 36 abeilles (recherche R8)
 
-Date : 2026-12-28. Statut : proposé, à trancher par OshOEz. La liste jugée est la section 8 de la
+Date : 2026-12-28. Statut : **remplacé pour les prénoms**, voir la section 0. La liste jugée est la section 8 de la
 [conception](../superpowers/specs/2026-12-28-collection-abeilles-design.md), que ce document ne modifie pas.
 Les verdicts et les propositions sont des « choix de l'agent ».
 
 **Ce n'est pas un avis juridique** : aucun registre de marques n'a été consulté.
+
+## 0. La liste retenue
+
+OshOEz a accepté les deux phrases réécrites, puis demandé de refaire **les 36 prénoms** : parmi les plus donnés entre 1992 et 2005, pas des
+prénoms de grand-mère. Ils sortent des cent premiers prénoms de filles de ces années-là, au
+[fichier des prénoms de l'Insee](https://www.insee.fr/fr/statistiques/7633685) (édition 2022), sauf Flo, choisie par OshOEz. La répartition est un choix de l'agent.
+
+Paris Flo, Marseille Mélissa, Lyon Lucie, Toulouse Aurore, Nice Lisa, Nantes Élodie, Montpellier Pauline, Strasbourg Noémie, Bordeaux Valentine, Lille Maëva, Rennes Fanny, Toulon Océane, Reims Emma, Saint-Étienne Amélie, Le Havre Marie, Dijon Éloïse, Angers Chloé, Grenoble Elsa, Nîmes Romane, Ajaccio Laetitia, Aix-en-Provence Manon, Clermont-Ferrand Sarah, Le Mans Audrey, Brest Solène, Tours Margot, Amiens Ophélie, Annecy Coralie, Limoges Anaïs, Metz Clémence, Perpignan Célia, Besançon Justine, Rouen Alice, Orléans Laura, Caen Mathilde, Mulhouse Charlotte, Nancy Jade.
+
+- **Écartés à la vérification** : Clara et Amandine (des abeilles de livres pour enfants), Juliette à Bordeaux et Léa à Grenoble (personnes connues du
+  même métier), Morgane à Rennes, Julie à côté de Mélissa et Marine à Toulon (à éviter).
+- **À savoir** : deux albums en anglais, peu connus, ont une abeille ou un bourdon nommé Emma. Elsa est aussi une reine des neiges : aucun
+  costume ni aucune phrase ne doit y renvoyer.
+- **Pas cherché, métier et ville** : Marseille, Nice, Montpellier, Strasbourg, Saint-Étienne, Tours, Perpignan, Rouen, Orléans, Mulhouse. Aucun registre de
+  marques consulté.
+
+**Les sections 1 à 3 jugent l'ancienne liste.** Elles restent pour les phrases, les métiers et les précautions par ville.
 
 ## 1. La réponse courte
 

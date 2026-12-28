@@ -76,7 +76,7 @@ Aucune des 35 abeilles n'y passe. Ne les commence qu'une fois la section 3 finie
 
 ## 6. Ce qui ne change pas
 
-- **La route 2** (`sens-auxerre`, `auxerre-chalon`, `chalon-lyon`) reste à l'autre machine, sauf si OshOEz te dit le contraire. Elle est devenue la plus attendue : sans elle, Paris, Rouen, Amiens, Lille, Le Havre, Reims et Dijon, et tout l'est derrière Dijon et Besançon, ne rejoignent pas Valensole.
+- **La route 2** (`sens-auxerre`, `auxerre-chalon`, `chalon-lyon`) : confiée au Mac mini par OshOEz le 2026-12-28, avant toutes les autres. Voir [2026-12-28-route-2-mac-mini.md](2026-12-28-route-2-mac-mini.md).
 - Le cahier du traceur, la relecture par un agent neuf, une branche et une PR par route, jamais de fusion par toi, jamais de poussée sur `dev` ni sur `main`.
 - Les villages et leurs gares : tu n'en poses et n'en proposes toujours aucun.
 - La ligne `ARRÊT` en tête de `file.md` t'arrête toujours.

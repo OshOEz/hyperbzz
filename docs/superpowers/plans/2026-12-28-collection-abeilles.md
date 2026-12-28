@@ -13,7 +13,7 @@
 - **La couche 1 est détaillée** tâche par tâche : [collection-couche-1-joueur.md](2026-12-28-collection-couche-1-joueur.md). Ses règles ne dépendent d'aucune maquette.
 - **Les couches 2 à 7 ont ici leurs tâches, leurs entrées et leurs sorties**, pas encore leurs essais ligne à ligne. Leur plan détaillé s'écrit au début de chacune : l'écrire aujourd'hui, ce serait deviner des maquettes qu'OshOEz n'a pas choisies et des mesures qui n'existent pas (choix de l'agent).
 - Une tâche = un sous-agent ou un ticket Escouade, puis une relecture par un agent neuf.
-- **◆ marque ce qui attend OshOEz.** Les onze rendez-vous qui bloquent la suite sont en section 11.
+- **◆ marque ce qui attend OshOEz.** Les dix rendez-vous qui bloquent la suite sont en section 11.
 
 ```text
  Prérequis ─► 1 Le joueur ─► 2 Les écrans ─┐
@@ -56,8 +56,8 @@ Chaque ligne est une mission pour un agent. Il écrit `docs/explorations/<nom>.m
 **R3, R7 et R8 sont faites (2026-12-28) :**
 
 - **[R3, les raccords](../../explorations/c3-jonctions.md)** : pas de longueur fixe. On remonte la ligne la plus basse à 15 % de pente, on ne descend jamais l'autre ; virage de 60° au plus au nœud. Les tracés doivent donc arriver dans le bon sens : [consigne pour la cartographie](2026-12-28-caps-aux-noeuds.md). À remesurer dès que de vraies lignes arrivent.
-- **[R7, le poids](../../explorations/c6-poids.md)** : rester dans git ◆. Toute la France y ferait 0,5 Go (1,7 Go décompressée). Seuil pour changer : 1 Go, contre 0,07 aujourd'hui.
-- **[R8, les noms](../../explorations/c5-noms.md)** : 22 abeilles bonnes, 14 à changer ◆ (12 prénoms, 2 phrases).
+- **[R7, le poids](../../explorations/c6-poids.md)** : rester dans git (accepté par OshOEz le 2026-12-28). Toute la France y ferait 0,5 Go (1,7 Go décompressée). Seuil pour changer : 1 Go, contre 0,07 aujourd'hui.
+- **[R8, les noms](../../explorations/c5-noms.md)** : deux phrases réécrites et 36 prénoms refaits à la demande d'OshOEz, parmi les cent plus donnés de 1992 à 2005.
 
 ## 3. Couche 1 : le joueur
 
@@ -77,7 +77,7 @@ Tout se dessine avec de fausses données (`moteur/src/ui/player.fake.ts`, un `Pl
 | 2.6 L'album et la carte d'identité | `ui/album.ts`, `ui/identity.ts` | 36 cases, cinq états, plus « Bientôt, par la mer » pour Ajaccio ; faire partir depuis la carte | Les états se distinguent sans la couleur |
 | 2.7 Le profil et les badges | `ui/profile.ts`, `ui/badges.ts` | Niveau, reste à faire, totaux, badges | Une capture d'écran du profil ne contient aucune clé |
 | 2.8 Le passeport | `ui/passport.ts`, `ui/scan.ts` | L'image, « Enregistrer », « Partager », « Scanner », « Importer une image » | La clé est après `#`, effacée de l'adresse dès sa lecture ; ouvrir une autre collection demande un oui ; essayé sur les deux téléphones de R1 ◆ |
-| 2.9 Le Sac | `ui/trunk.ts` | Tenue par abeille, « Porté par Josette », l'avertissement, le sac vide | Prendre un objet à une autre demande un oui |
+| 2.9 Le Sac | `ui/trunk.ts` | Tenue par abeille, « Porté par Mélissa », l'avertissement, le sac vide | Prendre un objet à une autre demande un oui |
 | 2.10 Les deux langues et les parcours | `traductions/`, `outils/capture.mjs` | Un parcours par écran, au téléphone et en grand, en français et en anglais | `check.mjs` et tous les parcours verts ; clavier et lecteur d'écran parcourus |
 
 **Dépendances nouvelles, à confirmer par R1 :** `jsqr` 1.4.0 (Apache 2.0) et `uqr` 0.1.3 (MIT), chargées seulement à l'ouverture du passeport.
@@ -139,7 +139,7 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 | 29 à 35 | Tours, Le Mans, Angers, Nantes, Rennes, Caen, Brest | 885 |
 
 - **La file de cartographie appartient à un autre chantier** (`docs/carto/file.md`, sur `reprise-carto`). La consigne qui la change est [2026-12-28-ordre-des-routes.md](2026-12-28-ordre-des-routes.md) : les douze routes déjà commencées se finissent, puis 28 routes dans cet ordre. OshOEz l'a transmise le 2026-12-28.
-- **La route 2 (Sens → Lyon) est la plus attendue** : Paris, Rouen, Amiens, Lille, Le Havre, Reims, Dijon et tout l'est en dépendent. Elle est réservée à l'autre machine, et aucune branche n'existait le 2026-12-28 ◆.
+- **La route 2 (Sens → Lyon) passe en premier**, sur le Mac mini (OshOEz, 2026-12-28) : Paris, Rouen, Amiens, Lille, Le Havre, Reims, Dijon et tout l'est en dépendent. [Consigne](2026-12-28-route-2-mac-mini.md).
 - **Après le lancement**, aucune des 35 villes n'en a besoin : Dieppe → Rouen, Poitiers → Tours, La Rochelle → Bordeaux, Bayonne → Pau → Toulouse, et la Corse. Gap → Sisteron est dans le même cas, mais déjà en fabrication : elle se finit.
 
 **Une ville est ouverte quand**, dans l'ordre :
@@ -177,15 +177,14 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 
 1. Jouer le lot 1 des villages, qui est dans `dev`.
 2. Confirmer que la production est passée sur PostgreSQL.
-3. Quelle machine fait la route 2 (Sens → Lyon).
-4. Les 14 abeilles à changer (R8), et laisser les carreaux dans git (R7).
-5. Une copie de la base de production (couche 1).
-6. L'essai du passeport sur ses téléphones (R1).
-7. Les maquettes et le style des badges (2.1).
-8. Rebrancher Meshy, puis les planches des abeilles (couche 5).
-9. Les noms des villages, route par route (couche 6).
-10. La partie jouée (4.5).
-11. Le oui du lancement (7.6).
+3. Relire les 36 nouveaux prénoms.
+4. Une copie de la base de production (couche 1).
+5. L'essai du passeport sur ses téléphones (R1).
+6. Les maquettes et le style des badges (2.1).
+7. Rebrancher Meshy, puis les planches des abeilles (couche 5).
+8. Les noms des villages, route par route (couche 6).
+9. La partie jouée (4.5).
+10. Le oui du lancement (7.6).
 
 ## 12. Ce que ce plan ne sait pas
 

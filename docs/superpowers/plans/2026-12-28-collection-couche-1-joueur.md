@@ -66,26 +66,26 @@ export function nearestTown(towns: Town[], lon: number, lat: number): Town;
 | `id` | `bee` | `item` | région | | `id` | `bee` | `item` | région |
 |---|---|---|---|---|---|---|---|---|
 | **main** | | | | | **rare** | | | |
-| `paris` | Odette | `zinc-roof-hat` | 11 | | `aix-en-provence` | Mireille | `paint-palette` | 93 |
-| `marseille` | Josette | `petanque-balls` | 93 | | `clermont-ferrand` | Ginette | `firefighter-helmet` | 84 |
-| `lyon` | Clarisse | `lyon-candle` | 84 | | `le-mans` | Sylvie | `racing-helmet` | 52 |
-| `toulouse` | Paulette | `space-pack` | 76 | | `brest` | Soazig | `yellow-rain-hat` | 53 |
-| `nice` | Carmen | `sunscreen-nose` | 93 | | `tours` | Blanche | `paper-crown` | 24 |
-| `nantes` | Philomène | `acc-lunettes-aviateur` | 52 | | `amiens` | Julie | `diving-helmet` | 32 |
-| `montpellier` | Inès | `school-bag` | 76 | | `annecy` | Perrine | `snorkel` | 84 |
-| `strasbourg` | Liesel | `string-lights` | 44 | | `limoges` | Suzanne | `cheek-bandage` | 75 |
-| `bordeaux` | Aliénor | `monocle` | 75 | | `metz` | Odile | `detective-hat` | 44 |
-| `lille` | Martine | `sticker-suitcase` | 32 | | `perpignan` | Montserrat | `windsock` | 76 |
-| `rennes` | Nolwenn | `pocket-guitar` | 53 | | `besancon` | Églantine | `wind-up-key` | 27 |
-| `toulon` | Capucine | `captain-cap` | 93 | | `rouen` | Micheline | `earmuffs` | 28 |
-| `reims` | Colette | `stinger-cork` | 44 | | `orleans` | Violette | `watering-can` | 24 |
-| `saint-etienne` | Huguette | `tool-belt` | 84 | | `caen` | Mathilde | `kite` | 28 |
-| `le-havre` | Simone | `hard-hat` | 28 | | `mulhouse` | Edwige | `tube-pass` | 44 |
-| `dijon` | Bernadette | `acc-pot-miel` | 27 | | `nancy` | Désirée | `ladybug-brooch` | 44 |
-| `angers` | Apolline | `dandelion-parasol` | 52 | | | | | |
-| `grenoble` | Josiane | `snow-goggles` | 84 | | | | | |
-| `nimes` | Flavia | `overalls` | 76 | | | | | |
-| `ajaccio` | Letizia | `duck-swim-ring` | 94 | | | | | |
+| `paris` | Flo | `zinc-roof-hat` | 11 | | `aix-en-provence` | Manon | `paint-palette` | 93 |
+| `marseille` | Mélissa | `petanque-balls` | 93 | | `clermont-ferrand` | Sarah | `firefighter-helmet` | 84 |
+| `lyon` | Lucie | `lyon-candle` | 84 | | `le-mans` | Audrey | `racing-helmet` | 52 |
+| `toulouse` | Aurore | `space-pack` | 76 | | `brest` | Solène | `yellow-rain-hat` | 53 |
+| `nice` | Lisa | `sunscreen-nose` | 93 | | `tours` | Margot | `paper-crown` | 24 |
+| `nantes` | Élodie | `acc-lunettes-aviateur` | 52 | | `amiens` | Ophélie | `diving-helmet` | 32 |
+| `montpellier` | Pauline | `school-bag` | 76 | | `annecy` | Coralie | `snorkel` | 84 |
+| `strasbourg` | Noémie | `string-lights` | 44 | | `limoges` | Anaïs | `cheek-bandage` | 75 |
+| `bordeaux` | Valentine | `monocle` | 75 | | `metz` | Clémence | `detective-hat` | 44 |
+| `lille` | Maëva | `sticker-suitcase` | 32 | | `perpignan` | Célia | `windsock` | 76 |
+| `rennes` | Fanny | `pocket-guitar` | 53 | | `besancon` | Justine | `wind-up-key` | 27 |
+| `toulon` | Océane | `captain-cap` | 93 | | `rouen` | Alice | `earmuffs` | 28 |
+| `reims` | Emma | `stinger-cork` | 44 | | `orleans` | Laura | `watering-can` | 24 |
+| `saint-etienne` | Amélie | `tool-belt` | 84 | | `caen` | Mathilde | `kite` | 28 |
+| `le-havre` | Marie | `hard-hat` | 28 | | `mulhouse` | Charlotte | `tube-pass` | 44 |
+| `dijon` | Éloïse | `acc-pot-miel` | 27 | | `nancy` | Jade | `ladybug-brooch` | 44 |
+| `angers` | Chloé | `dandelion-parasol` | 52 | | | | | |
+| `grenoble` | Elsa | `snow-goggles` | 84 | | | | | |
+| `nimes` | Romane | `overalls` | 76 | | | | | |
+| `ajaccio` | Laetitia | `duck-swim-ring` | 94 | | | | | |
 
 - [ ] **Étape 1 : écrire les essais** dans `commun/towns.test.ts`
 

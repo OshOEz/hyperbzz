@@ -159,7 +159,7 @@ Dans l'ordre : elle arrive ; sa carte est tamponnée « Arrivée » ; son objet 
 
 ### 5.9 Refaire une ville
 
-- **D'une ville déjà ramenée, une sœur peut toujours repartir** : Josette arrivée, sa sœur part. Elle compte pour les kilomètres, les badges et les cartes, pas pour l'album.
+- **D'une ville déjà ramenée, une sœur peut toujours repartir** : Mélissa arrivée, sa sœur part. Elle compte pour les kilomètres, les badges et les cartes, pas pour l'album.
 - **Une sœur ne rapporte pas de second objet fétiche.** Elle part avec celui de sa ville s'il est libre dans le sac, sinon sans. Le joueur l'habille comme il veut.
 - Sans cette règle, le jeu se bloquerait : une fois les 20 arrivées, plus aucune abeille en route, donc plus aucune rencontre pour trouver les rares.
 
@@ -202,7 +202,7 @@ villages, temps de vol) et le passeport. Elle n'est visible que du joueur ; il p
 
 - **Ajaccio arrive avec le jet-ski, pas avant** (OshOEz, contre la recommandation d'un ferry). Le lancement ne l'attend pas.
 - Son trajet sera Ajaccio → Bastia par la montagne, puis Bastia → Nice par la mer (219 km, plus de deux jauges pleines, sans village), puis Valensole. La traversée est le jet-ski ; elle aura sa conception (section 14).
-- D'ici là : ni route tracée en Corse, ni carte d'Ajaccio, ni objet fétiche fabriqué. Letizia est écrite et attend.
+- D'ici là : ni route tracée en Corse, ni carte d'Ajaccio, ni objet fétiche fabriqué. Laetitia est écrite et attend.
 
 ## 6. Les écrans
 
@@ -216,7 +216,7 @@ L'habillage est celui des règles, section 6.7. Les croquis disent quoi, pas com
 | Le dialogue, le niveau, la roulette | Nouveaux | — |
 | L'album et la carte d'identité | Nouveaux | — |
 | Le profil, les badges, le passeport | Nouveaux | Le numéro secret y déménage |
-| Le Sac à dos | Modifié | « Porté par Josette » ; tenue par abeille ; vide au début |
+| Le Sac à dos | Modifié | « Porté par Mélissa » ; tenue par abeille ; vide au début |
 | La carte | Modifiée | Toutes ses abeilles, et le trajet de chacune |
 | La Feuille d'étape, le Carnet | Modifiés | Le nom de l'abeille ; cartes et niveaux gagnés |
 | Le Rucher à Valensole | Nouveau : il est dans les règles, jamais construit | Ses abeilles arrivées y vivent, dans leur tenue d'arrivée, cinq au plus à l'écran, tirées à chaque visite (OshOEz) |
@@ -225,22 +225,22 @@ L'habillage est celui des règles, section 6.7. Les croquis disent quoi, pas com
 ```text
  LA NAISSANCE                        LE JEU
 ┌──────────────────────────┐        ┌──────────────────────────────┐
-│ Ton pseudo               │        │ (Josette) (Odette !) (+)     │  ← bande des portraits
+│ Ton pseudo               │        │ (Mélissa) (Flo !) (+)        │  ← bande des portraits
 │ [ Miellette            ] │        │                              │    « ! » : elle attend
 │                          │        │         [ l'abeille ]        │
 │ Ta grande ville          │        │                              │
 │ [ Me localiser ]         │        │  Vers Rive-Bourdonnante      │
 │  Marseille · 1 jour      │        │  31 km/h · énergie 64        │
-│ Choisir moi-même         │        │        [ Voir Odette ]       │
+│ Choisir moi-même         │        │        [ Voir Flo ]          │
 └──────────────────────────┘        └──────────────────────────────┘
 
  L'ALBUM                             LE PROFIL
 ┌──────────────────────────┐        ┌──────────────────────────────┐
 │ Les 20          7 / 20   │        │ Miellette                    │
-│ [Josette] [Clarisse] [?] │        │ ⬡ VOYAGEUSE     Niveau 2     │
-│ [Odette ▸ en route]  [?] │        │ ▓▓▓▓▓░░░░░  820 / 1 500 km   │
+│ [Mélissa] [Lucie] [?]    │        │ ⬡ VOYAGEUSE     Niveau 2     │
+│ [Flo ▸ en route]  [?]    │        │ ▓▓▓▓▓░░░░░  820 / 1 500 km   │
 │ Les rares       1 / 16   │        │ 7 abeilles · 12 objets       │
-│ [Mireille] [?] [?] [?]   │        │ Badges ⬡ ⬡ ⬡ ◌ ◌ ◌ ◌ ◌       │
+│ [Manon] [?] [?] [?]      │        │ Badges ⬡ ⬡ ⬡ ◌ ◌ ◌ ◌ ◌       │
 │                          │        │ [ Album ] [ Mon passeport ]  │
 └──────────────────────────┘        └──────────────────────────────┘
 ```
@@ -275,12 +275,12 @@ soit 69 phrases par langue. S'y ajoutent 36 réponses à « Elle est comment ? �
 « juste pour l'odeur ». Le premier dialogue ajoute l'explication : on trouve d'autres cartes en parlant et en fouillant.
 
 > « Oh, une **Voyageuse** ! Trop bien ! Moi, je suis bloquée ici depuis trois semaines. J'avais dit “juste un café”.
-> Ah, mais j'y pense ! Tu pourrais aller aider mon amie Josette, à **Marseille** ? Elle rêve d'aller butiner la lavande, mais elle a peur de rater l'arrêt. Tiens, sa carte !
+> Ah, mais j'y pense ! Tu pourrais aller aider mon amie Mélissa, à **Marseille** ? Elle rêve d'aller butiner la lavande, mais elle a peur de rater l'arrêt. Tiens, sa carte !
 > Il y en a plein d'autres comme elle. Parle aux gens, fouille les villages. »
 >
-> **[ J'y vais ! ]**  **[ Elle est comment, Josette ? ]**
+> **[ J'y vais ! ]**  **[ Elle est comment, Mélissa ? ]**
 
-- « Une **Globe-butineuse**, ici ?! Moi, j'attends ma correspondance depuis mardi. Je ne sais plus quel mardi. Dis, mon amie Martine, à **Lille**, a fait sa valise il y a deux ans… »
+- « Une **Globe-butineuse**, ici ?! Moi, j'attends ma correspondance depuis mardi. Je ne sais plus quel mardi. Dis, mon amie Maëva, à **Lille**, a fait sa valise il y a deux ans… »
 - « Une **Cheffe de ligne** ! Je me tiens droite. Je suis coincée ici, j'ai perdu mon ticket. Je l'ai peut-être mangé. Au fait, tu passes par **Strasbourg** ? »
 - « Attends… la **Légende de la ligne** ?! Je peux toucher ton sac ? Bon. J'ai une cousine à **Ajaccio**, et elle ne sait pas nager. » (avec le jet-ski)
 
@@ -288,53 +288,53 @@ Les deux réponses mènent à la carte : rien ne se rate. Une abeille sans carte
 
 ## 8. Les 36 abeilles
 
-Première écriture, à corriger par OshOEz. Les objets viennent du catalogue des 200, qui ne grandit donc pas ; ils sortent du butin ordinaire. **Fait** : le modèle existe.
+Première écriture, à corriger par OshOEz. **Les prénoms** sont tirés des cent plus donnés aux filles en France de 1992 à 2005 (fichier des prénoms de l'Insee), à sa demande du 2026-12-28, sauf Flo, qu'il a choisie pour Paris ; leur répartition par ville est un choix de l'agent. Les objets viennent du catalogue des 200, qui ne grandit donc pas ; ils sortent du butin ordinaire. **Fait** : le modèle existe.
 
 ### Les 20
 
 | Ville | Nom | Métier et caractère | Objet fétiche | Fabrication |
 |---|---|---|---|---|
-| Paris | Odette | Concierge. Sait tout sur tout le monde, surtout le faux | Chapeau toit de Paris | Meshy |
-| Marseille | Josette | Docker. « Je porte tout, sauf la responsabilité. » | Boules de pétanque | code |
-| Lyon | Clarisse | Guide des traboules, perdue depuis mardi | Lumignon | code |
-| Toulouse | Paulette | Astronaute, en attente de fusée | Sac de sortie spatiale | Meshy |
-| Nice | Carmen | Bronzeuse professionnelle, à l'ombre | Crème solaire sur le nez | code |
-| Nantes | Philomène | Pilote de grandes machines, sans permis | Lunettes d'aviateur | **Fait** |
-| Montpellier | Inès | Étudiante, onzième année | Cartable | code |
-| Strasbourg | Liesel | Prépare Noël dès février | Guirlande lumineuse | code |
-| Bordeaux | Aliénor | Goûteuse de nectar. Trouve des notes de pneu | Monocle | code |
-| Lille | Martine | Brocanteuse. Valise prête depuis deux ans | Valise à autocollants | code |
-| Rennes | Nolwenn | Bassiste. Ne connaît qu'un morceau, très long | Guitare de poche | code |
-| Toulon | Capucine | Capitaine, a le mal de mer | Casquette de capitaine | Meshy |
-| Reims | Colette | Déboucheuse de bouteilles, avec le dard | Bouchon de sécurité | code |
-| Saint-Étienne | Huguette | Inventrice. Trois brevets, zéro mode d'emploi | Ceinture à outils | Meshy |
-| Le Havre | Simone | Architecte. Ne dessine que des carrés | Casque de chantier | Meshy |
-| Dijon | Bernadette | Moutardière. Jure que ce n'est pas du miel | Pot de miel | **Fait** |
-| Angers | Apolline | Fleuriste, allergique | Ombrelle pissenlit | code |
-| Grenoble | Josiane | Monitrice de snowboard, descend à pied | Masque de ski | Meshy |
-| Nîmes | Flavia | Couturière. Tout en jean, même les rideaux | Salopette | code |
-| Ajaccio | Letizia | Dort beaucoup, ne sait pas nager | Bouée canard | Meshy |
+| Paris | Flo | Concierge. Sait tout sur tout le monde, surtout le faux | Chapeau toit de Paris | Meshy |
+| Marseille | Mélissa | Docker. « Je porte tout. Même la conversation. » | Boules de pétanque | code |
+| Lyon | Lucie | Guide des traboules, perdue depuis mardi | Lumignon | code |
+| Toulouse | Aurore | Astronaute, en attente de fusée | Sac de sortie spatiale | Meshy |
+| Nice | Lisa | Bronzeuse professionnelle, à l'ombre | Crème solaire sur le nez | code |
+| Nantes | Élodie | Pilote de grandes machines, sans permis | Lunettes d'aviateur | **Fait** |
+| Montpellier | Pauline | Étudiante, onzième année | Cartable | code |
+| Strasbourg | Noémie | Prépare Noël dès février | Guirlande lumineuse | code |
+| Bordeaux | Valentine | Goûteuse de nectar. Trouve des notes de pneu | Monocle | code |
+| Lille | Maëva | Brocanteuse. Valise prête depuis deux ans | Valise à autocollants | code |
+| Rennes | Fanny | Guitariste. Ne connaît qu'un morceau, très long | Guitare de poche | code |
+| Toulon | Océane | Capitaine, a le mal de mer | Casquette de capitaine | Meshy |
+| Reims | Emma | Déboucheuse de bouteilles, avec le dard | Bouchon de sécurité | code |
+| Saint-Étienne | Amélie | Inventrice. Trois brevets, zéro mode d'emploi | Ceinture à outils | Meshy |
+| Le Havre | Marie | Architecte. Ne dessine que des carrés | Casque de chantier | Meshy |
+| Dijon | Éloïse | Moutardière. Jure que ce n'est pas du miel | Pot de miel | **Fait** |
+| Angers | Chloé | Fleuriste, allergique | Ombrelle pissenlit | code |
+| Grenoble | Elsa | Monitrice de snowboard, descend à pied | Masque de ski | Meshy |
+| Nîmes | Romane | Couturière. Tout en jean, même les rideaux | Salopette | code |
+| Ajaccio | Laetitia | Stratège. A un plan pour tout, sauf pour la mer : elle ne sait pas nager | Bouée canard | Meshy |
 
 ### Les 16 rares
 
 | Ville | Nom | Métier et caractère | Objet fétiche | Fabrication |
 |---|---|---|---|---|
-| Aix-en-Provence | Mireille | Peintre d'une seule montagne, quatre-vingts fois | Palette de peintre | code |
-| Clermont-Ferrand | Ginette | Surveille les volcans, au cas où | Casque de pompier | Meshy |
-| Le Mans | Sylvie | Pilote. Tourne en rond, mais vite | Casque intégral | Meshy |
-| Brest | Soazig | Météo. « Il ne pleut pas, il fait frais. » | Chapeau de pluie jaune | Meshy |
-| Tours | Blanche | Châtelaine remplaçante | Couronne en papier doré | code |
-| Amiens | Julie | Exploratrice, vingt mille lieues sans bagage | Casque de scaphandrier | Meshy |
-| Annecy | Perrine | Plongeuse de lac, là où elle a pied | Masque et tuba | code |
-| Limoges | Suzanne | Porcelainière, très maladroite | Pansement sur la joue | code |
-| Metz | Odile | Détective. Cherche un dragon | Casquette de détective | Meshy |
-| Perpignan | Montserrat | Mesure le vent en tombant | Manche à air | code |
-| Besançon | Églantine | Horlogère, toujours en retard | Clé de jouet mécanique | code |
-| Rouen | Micheline | Sonneuse de cloches. « Pardon ? » | Cache-oreilles | code |
-| Orléans | Violette | Jardinière. Parle aux plantes, attend les réponses | Arrosoir | Meshy |
+| Aix-en-Provence | Manon | Peintre d'une seule montagne, quatre-vingts fois | Palette de peintre | code |
+| Clermont-Ferrand | Sarah | Surveille les volcans, au cas où | Casque de pompier | Meshy |
+| Le Mans | Audrey | Pilote. Tourne en rond, mais vite | Casque intégral | Meshy |
+| Brest | Solène | Météo. « Il ne pleut pas, il fait frais. » | Chapeau de pluie jaune | Meshy |
+| Tours | Margot | Châtelaine remplaçante | Couronne en papier doré | code |
+| Amiens | Ophélie | Exploratrice, vingt mille lieues sans bagage | Casque de scaphandrier | Meshy |
+| Annecy | Coralie | Plongeuse de lac, là où elle a pied | Masque et tuba | code |
+| Limoges | Anaïs | Porcelainière, très maladroite | Pansement sur la joue | code |
+| Metz | Clémence | Détective. Cherche un dragon | Casquette de détective | Meshy |
+| Perpignan | Célia | Mesure le vent en tombant | Manche à air | code |
+| Besançon | Justine | Horlogère, toujours en retard | Clé de jouet mécanique | code |
+| Rouen | Alice | Sonneuse de cloches. « Pardon ? » | Cache-oreilles | code |
+| Orléans | Laura | Jardinière. Parle aux plantes, attend les réponses | Arrosoir | Meshy |
 | Caen | Mathilde | Factrice des plages. Son courrier s'envole | Cerf-volant | code |
-| Mulhouse | Edwige | Contrôleuse. A perdu son propre billet | Passe de l'hyperloop | code |
-| Nancy | Désirée | Bijoutière, tout en courbes | Broche coccinelle | code |
+| Mulhouse | Charlotte | Contrôleuse. A perdu son propre billet | Passe de l'hyperloop | code |
+| Nancy | Jade | Bijoutière, tout en courbes | Broche coccinelle | code |
 
 **À faire pour le lancement : 33 objets**, 12 par Meshy (240 à 276 crédits, au coût estimé de 20 à 23 pièce) et 21 par le code ; la bouée canard attend le jet-ski. Le dernier solde relevé est de 1 594 crédits, le 2026-12-26 ; Meshy est à rebrancher.
 
@@ -454,9 +454,9 @@ Pour le constructeur. Les noms sont indicatifs.
 ## 13. Les joueurs actuels
 
 - **Ils gardent tout** : numéro secret, pseudo, abeilles, objets, y compris les 20 donnés, qui deviennent les leurs pour de bon.
-- Toutes leurs abeilles viennent de Lyon. **Une abeille arrivée ouvre Clarisse comme « arrivée »** ; les suivantes sont ses sœurs. Celle qui vole continue. Le Lumignon entre dans leur sac.
+- Toutes leurs abeilles viennent de Lyon. **Une abeille arrivée ouvre Lucie comme « arrivée »** ; les suivantes sont ses sœurs. Celle qui vole continue. Le Lumignon entre dans leur sac.
 - **Chaque arrivée passée donne une carte des 20**, comme si la règle avait toujours existé.
-- Ils ont déjà les lunettes d'aviateur (Nantes) et le pot de miel (Dijon). À l'arrivée de Philomène et de Bernadette, ils reçoivent un objet de butin à la place.
+- Ils ont déjà les lunettes d'aviateur (Nantes) et le pot de miel (Dijon). À l'arrivée d'Élodie et d'Éloïse, ils reçoivent un objet de butin à la place.
 - Leur niveau est calculé sur les kilomètres déjà volés. Les scènes de niveau dues se jouent une fois, avec leurs cartes.
 - Une ruchée qui n'a jamais volé choisit sa ville comme un nouveau joueur.
 - La conversion s'essaie d'abord sur une copie, avec une sauvegarde : elle ne se défait pas autrement.
@@ -491,13 +491,13 @@ Voulus par OshOEz, hors de ce chantier. Chacun aura sa conception ; voici ce que
 |---|---|---|---|
 | R1 | Le passeport marche-t-il sur un vrai iPhone et un Android : caméra, image importée, enregistrement, partage ? | Couche 2 | Safari sur iPhone n'a pas de lecteur de QR code actif par défaut : il faut une bibliothèque. Pistes sans dépendance : `jsqr` 1.4.0 (Apache 2.0, plus mise à jour depuis 2021) pour lire, `uqr` 0.1.3 (MIT) pour dessiner |
 | R2 | Combien de temps prend le saut d'une abeille à l'autre, et que montrer pendant ce temps ? | Couche 2 | Non mesuré |
-| R3 | L'assemblage de deux lignes : marche, cap, objets, villages à la jonction | Couche 3 | 13 m d'écart à Paris ; Manosque est le premier raccord utile |
+| R3 | L'assemblage de deux lignes : marche, cap, objets, villages à la jonction | Couche 3 | **Faite** : [c3-jonctions.md](../../explorations/c3-jonctions.md) |
 | R4 | Le coût réel en météo avec 35 trajets et cinq abeilles par joueur | Couche 3 | Le calcul de la section 12 |
 | R5 | Comment distinguer 36 abeilles avec un seul modèle : teintes, rayures, tailles | Couche 5 | Un seul modèle, « l'athlète », choisi par OshOEz |
 | R6 | Les 33 objets fétiches : images Meshy, essais des plus risqués par le code | Couche 5 | La voie et la difficulté sont dans le [catalogue](../../explorations/e6-accessoires.md) ; 16 des 21 faits par le code y sont dits « risqués » |
-| R7 | Où ranger 1,4 à 1,8 Go de carreaux | Couche 6 | Question ouverte dans la passation |
+| R7 | Où ranger 1,3 à 1,7 Go de carreaux | Couche 6 | **Faite** : ils restent dans git (accepté par OshOEz), [c6-poids.md](../../explorations/c6-poids.md) |
 | R9 | Cinq abeilles habillées au plateau de Valensole tiennent-elles dans le budget de rendu ? | Couche 2 | Les règles (10.3) limitent à cinq ; non mesuré |
-| R8 | Les noms : marques, personnes réelles, clichés blessants | Couche 5 | Aucun nom n'a été vérifié |
+| R8 | Les noms : marques, personnes réelles, clichés blessants | Couche 5 | **Faite** : [c5-noms.md](../../explorations/c5-noms.md), puis les 36 prénoms refaits |
 
 ## 16. Contraintes
 
@@ -547,6 +547,14 @@ badges ; ce que montre la carte quand deux abeilles sont proches.
 | Le rythme | On règle en jouant | oui |
 | Les 36 personnages | Le ton est bon, on garde cette base | oui |
 | La conception | Validée ; écrire le plan détaillé | oui |
+
+### Ses réponses sur les recherches (2026-12-28, 16 h 39)
+
+| Question | Sa réponse |
+|---|---|
+| Les 14 abeilles à changer | Oui pour les phrases ; puis **les 36 prénoms sont à refaire** : parmi les plus donnés entre 1992 et 2005, pas des prénoms de grand-mère |
+| La route Sens → Lyon | Le Mac mini, en priorité |
+| Où ranger les carreaux | Dans git |
 
 ## 20. Sources des recherches du 2026-12-28
 
