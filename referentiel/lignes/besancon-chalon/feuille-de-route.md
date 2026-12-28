@@ -6,10 +6,10 @@ puis le Doubs se donne à son tour à la Saône, à Verdun, et c'est elle qui m�
 Une part de l'eau de la Loue est du Doubs, perdu sous terre bien en amont : c'est un fait connu, mais il ne vient pas des données de l'IGN, et la
 source de la Loue n'est pas sur la route.
 
-158,5 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+158,6 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Battant, à Besançon. On part vers l'aval, au sud-ouest, dans le sens du Doubs.
-- **Arrivée** : le pont Saint-Laurent, à Chalon-sur-Saône, par la Saône, au cap 250°. `chalon-lyon` en repart au cap 232° : le virage est de 18°.
+- **Arrivée** : le pont Saint-Laurent, à Chalon-sur-Saône, par la Saône, au cap 251°. `chalon-lyon` en repart au cap 232° : le virage est de 19°.
 
 ## Les tronçons
 
@@ -34,12 +34,15 @@ source de la Loue n'est pas sur la route.
 | 90,6 | 102,4 | **Le Doubs**, large et libre, entre ses bancs de graviers : Peseux, Longwy, Petit-Noir |
 | 102,4 | 124,9 | La Bresse, d'un château et d'un étang à l'autre : Neublans, Pierre-de-Bresse, Terrans, les étangs de la Chênaie, de la Gruyère et de Pontoux. Les grands méandres de Longepierre et de Navilly sont coupés |
 | 124,9 | 133,9 | **Le Doubs** : Saunières, Sermesse, jusqu'au **confluent de la Saône**, à Verdun |
-| 133,9 | 158,5 | **La Saône**, vers l'aval : Chauvort, Gergy, Verjux, Allériot, puis Chalon |
+| 133,9 | 158,6 | **La Saône**, vers l'aval : Chauvort, Gergy, Verjux, Allériot, puis Chalon |
 
-Le contrôle compte comme suivis les 67 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins : le Doubs 41 %, la
+Le contrôle compte comme suivis les 67 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins : le Doubs 42 %, la
 Saône 16 %, la Loue 7 %, la Clauge 5 %. Aucun tronçon ne dépasse 2 km tout droit.
 
-Trois traversées de ville sont déclarées, 8,9 km en tout : Besançon (km 0 à 5,9), Dole (km 71,2 à 73,2), Chalon (km 157,6 à 158,5).
+Trois traversées de ville sont déclarées, 8,9 km en tout : Besançon (km 0 à 5,9), Dole (km 71,2 à 73,2), Chalon (km 157,6 à 158,6).
+
+Le tracé ne passe à moins de 30 m d'aucun pylône, d'aucune antenne et d'aucun bâtiment de plus de 40 m de la BD TOPO. Il croise des lignes à haute
+tension, qu'on ne peut pas contourner, à 97 m au moins des pylônes : km 23,3, 74,9, 118,6, 130,6, 130,7, 131,7 et 156,8 (deux lignes côte à côte).
 
 Écarté : la haute boucle de la Loue par Quingey et Port-Lesney, 18 km de plus, qui sortait la route de la limite de 1,6.
 
@@ -82,27 +85,27 @@ aussi, sans qu'ils comptent, le confluent de la Loue et du Doubs (km 83,4) et ce
 | 71,8 | Hôtel-Dieu de Dole | 12 m | Le grand toit au bord du canal |
 | 72,3 | Parc de Scey | 30 m | Le bord du Doubs |
 | 73,2 | Pont de la Corniche | 163 m | La sortie de Dole |
-| 74,2 | Église de Crissey | 167 m | Le village sur la rive gauche |
-| 77,5 | Île Bridée | 158 m | Les bras morts et les îles, sous Choisey |
-| 82,4 | Île Varlois | 150 m | Juste avant le confluent de la Loue |
-| 86 | Île Cholet | 241 m | Un ancien méandre, après l'île du Girard |
-| 92 | Île de Pic à Poc | 129 m | Les bancs de graviers de Peseux |
-| 99,6 | Château de Beauvoisin | 226 m | Le château face à la rivière |
-| 103,5 | Église de Neublans | 238 m | L'église au bord du coteau |
-| 103,6 | Château de Neublans | 166 m | Le château, d'où l'on voit toute la plaine du Doubs |
-| 108 | Chapelle de Grandmont | 94 m | La chapelle au milieu des champs |
-| 109,6 | Château de Pierre-de-Bresse | 199 m | Le château, ses douves et son parc |
+| 74,1 | Église de Crissey | 209 m | Le village sur la rive gauche |
+| 77,5 | Île Bridée | 159 m | Les bras morts et les îles, sous Choisey |
+| 82,4 | Île Varlois | 149 m | Juste avant le confluent de la Loue |
+| 86,1 | Île Cholet | 241 m | Un ancien méandre, après l'île du Girard |
+| 92,1 | Île de Pic à Poc | 130 m | Les bancs de graviers de Peseux |
+| 99,7 | Château de Beauvoisin | 223 m | Le château face à la rivière |
+| 103,5 | Église de Neublans | 295 m | L'église au bord du coteau |
+| 103,6 | Château de Neublans | 221 m | Le château, d'où l'on voit toute la plaine du Doubs |
+| 108 | Chapelle de Grandmont | 68 m | La chapelle au milieu des champs |
+| 109,6 | Château de Pierre-de-Bresse | 267 m | Le château, ses douves et son parc |
 | 111,3 | Château de la Marcouse | 165 m | Le château à la sortie du bourg |
 | 113,5 | Château de Terrans | 19 m | Le château, pris dans l'axe |
-| 115,2 | Étang de la Chênaie | 104 m | Les étangs dans les bois |
-| 121,1 | Étang de la Gruyère | 6 m | L'étang traversé |
-| 122,7 | Grand Étang de Pontoux | 54 m | Le dernier étang, pris dans sa longueur |
+| 115,3 | Étang de la Chênaie | 104 m | Les étangs dans les bois |
+| 121,1 | Étang de la Gruyère | 7 m | L'étang traversé |
+| 122,8 | Grand Étang de Pontoux | 54 m | Le dernier étang, pris dans sa longueur |
 | 124,3 | Église de Pontoux | 39 m | Le retour sur le Doubs |
-| 127,9 | Église de Sermesse | 170 m | Le village entre deux méandres |
+| 127,9 | Église de Sermesse | 173 m | Le village entre deux méandres |
 | 133,2 | Église de Verdun-sur-le-Doubs | 79 m | Le bourg, à la pointe des deux rivières |
-| 133,6 | Île du Château, à Verdun | 94 m | L'île au confluent du Doubs et de la Saône |
-| 141,7 | Monument Boucicaut | 291 m | À Verjux, près du pont |
+| 133,6 | Île du Château, à Verdun | 93 m | L'île au confluent du Doubs et de la Saône |
+| 141,7 | Monument Boucicaut | 292 m | À Verjux, près du pont |
 | 157,6 | Pont de Bourgogne | 34 m | Le pont à haubans, l'entrée de Chalon |
-| 158,4 | Cathédrale Saint-Vincent de Chalon | 202 m | Les deux tours, au-dessus du quai |
-| 158,5 | Tour du Doyenné | 190 m | La tour, à la pointe de l'île Saint-Laurent |
-| 158,5 | Pont Saint-Laurent | 51 m | L'arrivée |
+| 158,5 | Cathédrale Saint-Vincent de Chalon | 201 m | Les deux tours, au-dessus du quai |
+| 158,6 | Tour du Doyenné | 190 m | La tour, à la pointe de l'île Saint-Laurent |
+| 158,6 | Pont Saint-Laurent | 51 m | L'arrivée |
