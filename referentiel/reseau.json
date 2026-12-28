@@ -161,8 +161,8 @@
   {"from":"Toulon","to":"Brignoles","km":49.1,"state":"reviewed"},
   {"from":"Brignoles","to":"Valensole","km":75.2,"state":"reviewed"}]},
  {"number":24,"name":"La Savoie","legs":[
-  {"from":"Annecy","to":"Chambéry","km":42.4,"state":"todo"},
-  {"from":"Chambéry","to":"Grenoble","km":46.9,"state":"todo"}]},
+  {"from":"Annecy","to":"Chambéry","km":68.9,"state":"reviewed"},
+  {"from":"Chambéry","to":"Grenoble","km":60.3,"state":"reviewed"}]},
  {"number":25,"name":"Le Gapençais","legs":[
   {"from":"Gap","to":"Sisteron","km":61.9,"state":"reviewed"}]},
  {"number":26,"name":"La Corse","legs":[
