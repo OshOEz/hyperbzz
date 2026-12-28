@@ -8,7 +8,9 @@ import type { Flight } from '../../../commun/flight.ts';
 import type { Place } from '../../../commun/line.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
 import type { Reading } from '../live.ts';
-import { journeyWords, placeWords } from './deck.ts';
+import { CALM } from '../../../commun/weather.ts';
+import { createDeck, journeyWords, placeWords } from './deck.ts';
+import { fakePage, type FakeNode } from './dom.fake.ts';
 
 const serverNow = Date.parse('2026-06-21T12:00:30Z'), receivedAt = serverNow - 9 * HOUR; // a phone nine hours late
 const flight: Flight = { phase: 'flying', s: 117_804.8, t: serverNow, stage: 1, wokenAt: serverNow - 4 * HOUR, destination: null, free: false, energy: 100 };
@@ -42,4 +44,13 @@ test('the gauge lives: it climbs at rest, goes down by the kilometre, and never 
   assert.equal(energy({ phase: 'resting', t: serverNow - HOUR, energy: 44 }, HOUR), '64\u00a0¤');
   assert.equal(energy({ phase: 'resting', energy: 63.9 }), '63\u00a0¤');
   assert.equal(energy({ destination: 203_600, energy: 80 }, 20 * MINUTE), '68\u00a0¤'); // 12 km at 36 km/h
+});
+test('the comb of the deck holds what its figure says', () => {
+  const { page } = fakePage(), create = page.createElement, parts = new Map<string, FakeNode>();
+  const part = (selector: string) => { if (!parts.has(selector)) parts.set(selector, Object.assign(create('i'), { getAttribute: () => null })); return parts.get(selector)!; }; // the fake page does not read `innerHTML`
+  page.createElement = tag => { const node = create(tag); if (tag === 'header') node.querySelector = () => null; if (tag === 'section') node.querySelector = part; if (/header|section/.test(tag)) node.querySelectorAll = selector => (selector === '.value' ? [] : ['N', 'E', 'S', 'W'].map(part)); return node; };
+  try {
+    createDeck(fr, 'fr', line, places as Place[]).show({ ...reading, flight: { ...flight, energy: 64 } }, { weather: CALM, halt: null }, receivedAt);
+    assert.deepEqual([part('.energy-now').textContent, part('.energy').all('svg')[0].innerHTML.split('class="honey"').length - 1], ['64\u00a0', 7]);
+  } finally { page.createElement = create; }
 });

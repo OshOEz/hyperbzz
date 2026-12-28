@@ -140,7 +140,10 @@ test('a halt that is picked says what it takes and what will be left, the coffee
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
   halts()[1].click(); // Cavaillon, 38 km
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['38 de nectar pour y aller, il en restera 36 avec le café', '74']);
+  const hatched = () => meter().all('svg')[0].innerHTML.split('url(#').length - 1;
+  assert.equal(hatched(), 5); // from 74 down to 36
   halts()[3].click();
+  assert.equal(hatched(), 0);
   assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
 });
 test('the head and the list give one price, and what is left is never less than nothing', () => {
@@ -154,6 +157,8 @@ test('a hive stands before the name of a village, and before no commune', () => 
   const inn = choosing(); inn.map.open(); inn.choose();
   const hives = (node: typeof inn.dialog) => node.all('g').filter(g => g.attributes.class === 'hive').length;
   assert.equal(hives(inn.dialog), inn.names().length);
+  const drawn = (node: typeof inn.dialog) => node.all('span').filter(span => span.innerHTML.includes('class="hive"')).length;
+  assert.deepEqual([drawn(inn.dialog.all('p').find(p => p.className === 'commune')!), inn.halts().map(drawn)], [1, stops.map(() => 1)]); // the head, and each halt of the list
   const { show, button, dialog, turn, names } = shown(); show(); button.click(); turn.click();
   assert.deepEqual([hives(dialog), names().length > 2], [1, true]); // the halt she flies to, among the towns
 });

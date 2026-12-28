@@ -4,7 +4,8 @@ import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { State, Stop } from '../../../commun/api.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
-import { drawWind, innWords, windRuns } from './bulletin.ts';
+import { createBulletin, drawWind, innWords, windRuns } from './bulletin.ts';
+import { fakePage, type FakeNode } from './dom.fake.ts';
 
 const from = Date.parse('2026-06-21T07:00Z'), hours = (...along: number[]) => along.map((v, i) => ({ t: from + i * HOUR, along: v }));
 
@@ -62,4 +63,14 @@ test('one halt in reach, none, or none that is known', () => {
   assert.equal(reach(far, 72 * MINUTE - 1), 'Aucune halte à portée. ⌂Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0min\u00a0de\u00a0repos.');
   assert.equal(reach(far, 72 * MINUTE), 'À portée : une halte, ⌂Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
   assert.equal(reach([]), ''); // landed without the server
+});
+test('the comb of the inn holds what its sentence says', () => {
+  const { page } = fakePage(), create = page.createElement;
+  page.createElement = tag => { const node = create(tag); if (tag === 'section') node.append(...['h2', 'button', 'p', 'p', 'p', 'h3', 'svg', 'p'].map(create)); return node; }; // the fake page does not read `innerHTML`
+  try {
+    const { panel, show } = createBulletin(fr, 'fr', () => {}), node = panel as unknown as FakeNode;
+    show({ ...state, pseudo: 'Miellette', sister: 1, wind48: hours(6), sunrise: from, sunset: from + 14 * HOUR } as unknown as State);
+    const meter = node.all('div').find(({ className }) => className === 'meter')!;
+    assert.deepEqual([meter.attributes['aria-valuenow'], meter.all('svg')[0].innerHTML.split('class="honey"').length - 1], ['64', 7]);
+  } finally { page.createElement = create; }
 });

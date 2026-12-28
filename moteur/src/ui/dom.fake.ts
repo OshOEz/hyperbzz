@@ -20,14 +20,14 @@ class FakeNode extends EventTarget {
   getBoundingClientRect() { return { left: 0, top: 0, width: 390, height: 600 }; }
   scrollIntoView() { page.shown = this; }
   /** `innerHTML` is not read: two nodes stand for what a drawing holds. */
-  querySelectorAll() { return [new FakeNode('text'), new FakeNode('text')]; }
+  querySelectorAll(_selector?: string) { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }
   click(at: { clientX?: number; clientY?: number } = {}) { if (!this.disabled) this.onclick?.({ target: this, ...at }); }
   submit() { this.onsubmit?.({ preventDefault() {} }); }
-  querySelector(tag: string) { return this.all(tag)[0] ?? null; }
+  querySelector(tag: string): FakeNode | null { return this.all(tag)[0] ?? null; }
   /** Every node below that has this tag. */
   all(tag: string): FakeNode[] { return this.children.flatMap(c => (typeof c === 'string' ? [] : [...(c.tag === tag ? [c] : []), ...c.all(tag)])); }
 }

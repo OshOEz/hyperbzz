@@ -58,7 +58,7 @@ export function createBulletin(texts: Texts, lang: Language, openNumber: () => v
   title.textContent = say('title'); wind.textContent = say('wind');
   hive.onclick = openNumber;
   const meter = createMeter(t(texts, 'nectar.name')), said = t(texts, 'nectar.said');
-  gauge.after(meter.box);
+  coffee.before(meter.box);
   let drawn: State['wind48'] | null = null;
   return {
     panel,
