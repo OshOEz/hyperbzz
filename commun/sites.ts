@@ -1,6 +1,6 @@
 // What stands under a place of a line, which kinds of village it allows, where their floors go, and which kind each station takes.
 // The trees are given, as the engine plants them: outils/villages.mjs fetches them. The game never calls this: it reads sites.json.
-import type { Kind, Place } from './kinds.ts';
+import { KINDS, LEVELS, type Kind, type Place } from './kinds.ts';
 import { gridConvergence, pointAt, type Line } from './line.ts';
 import { tileKey, type Point, type Tile } from './tile.ts';
 
@@ -220,4 +220,94 @@ export function dropAround(t: Terrain, s: number): number {
     if (ground !== undefined) { low = Math.min(low, ground); high = Math.max(high, ground); }
   }
   return high - low;
+}
+
+/* ---------- the kind of each village ---------- */
+export type Station = { id: string; options: Pick<Option, 'kind' | 'gangway' | 'ride'>[]; drop: number };
+type Count = Partial<Record<Kind, number>>;
+/** From the rarest ground to the commonest: it decides between equals. */
+const RARE: Kind[] = ['ledge', 'barge', 'stilts', 'canopy', 'roofs', 'clearing'];
+const MASTS = 10; // on the whole network; one a line
+/** Villages of one kind at most, on a line of `n`. */
+const capOf = (n: number) => (n >= 8 ? Math.floor(n * 0.3) : n >= 4 ? 2 : 1);
+
+/** The kind of each station of a line, in the order of the journey. The same stations always give the same kinds. `network`: villages of each kind on the other lines. `before`: the last kind of every line that ends where this one begins. `after`: the first kind of the line that begins where it ends. `told`: where a rule had to give way. */
+export function choose(stations: Station[], network: Count = {}, before: Kind[] = [], after: Kind[] = []): { kinds: Kind[]; told: string[] } {
+  const n = stations.length, cap = capOf(n), kinds: (Kind | null)[] = stations.map(() => null), told: string[] = [];
+  const all = Object.values(network).reduce((a, b) => a + b, 0), shareOf = (kind: Kind) => (all ? (network[kind] ?? 0) / all : 0);
+  const count = (kind: Kind) => kinds.filter(k => k === kind).length;
+  const around = (i: number): (Kind | null)[] => [...(i ? [kinds[i - 1]] : before), ...(i + 1 < n ? [kinds[i + 1]] : after)];
+  /** What a station allows, the great mast apart: that one is kept for the longest ride. */
+  const allowed = stations.map(({ options }) => options.filter(o => o.kind !== 'mast'));
+
+  // 1. The great mast: the longest ride of the line.
+  const rides = stations.map(({ options }) => options.find(o => o.kind === 'mast')?.ride ?? 0), longest = Math.max(0, ...rides);
+  if (longest && (network.mast ?? 0) < MASTS) kinds[rides.indexOf(longest)] = 'mast';
+
+  // 2. In the air: where nothing else holds, then where the ground falls the most, up to one village in eight.
+  allowed.forEach((options, i) => { if (!kinds[i] && !options.length) kinds[i] = 'air'; });
+  for (const i of stations.map((_, i) => i).sort((a, b) => stations[b].drop - stations[a].drop)) {
+    if (count('air') >= Math.round(n / 8)) break;
+    if (!kinds[i] && allowed[i].length > 1 && !around(i).includes('air')) kinds[i] = 'air';
+  }
+
+  // 3. The others, in the order of the journey.
+  stations.forEach(({ id }, i) => {
+    if (kinds[i]) return;
+    const only = i + 1 < n && !kinds[i + 1] && allowed[i + 1].length === 1 ? allowed[i + 1][0].kind : null;
+    const free = allowed[i].filter(o => !around(i).includes(o.kind)), good = free.filter(o => o.kind !== only && count(o.kind) < cap);
+    if (!good.length) told.push(`${id}: ${free.length ? 'over the cap, or as the next one' : 'the same as its neighbour'}`);
+    const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + o.gangway / 24 + 4 * shareOf(o.kind);
+    const list = good.length ? good : free.length ? free : allowed[i];
+    kinds[i] = [...list].sort((a, b) => note(a) - note(b) || RARE.indexOf(a.kind) - RARE.indexOf(b.kind))[0].kind;
+  });
+  return { kinds: kinds as Kind[], told };
+}
+
+/** `levels`: per cent. `wrong`: over a limit, a station has to move. `told`: between the range and the limit, a sentence is due in the road book. Each one begins with what it is about: a level, a kind, or « kinds ». */
+export type Balance = { levels: Record<'low' | 'middle' | 'high', number>; wrong: string[]; told: string[] };
+const levelsOf = (kinds: Kind[]) => {
+  const at = (level: string) => (kinds.length ? Math.round(kinds.filter(kind => LEVELS[kind] === level).length / kinds.length * 100) : 0);
+  return { low: at('low'), middle: at('middle'), high: at('high') };
+};
+const timesOf = (kinds: Kind[]) => KINDS.map(kind => ({ kind, times: kinds.filter(k => k === kind).length }));
+/** Per cent, of eight villages and more: the range, and the limit. */
+const RANGES = { low: { from: 35, to: 50, least: 0, most: 60 }, middle: { from: 35, to: 55, least: 25, most: 100 }, high: { from: 5, to: 15, least: 0, most: 100 } } as const;
+function ranges(levels: Balance['levels'], out: Balance) {
+  for (const [level, { from, to, least, most }] of Object.entries(RANGES)) {
+    const share = levels[level as keyof typeof levels];
+    if (share < least || share > most) out.wrong.push(`${level}: ${share} %, ${share < least ? `under ${least}` : `over ${most}`}`);
+    else if (share < from || share > to) out.told.push(`${level}: ${share} %, not ${from} to ${to}`);
+  }
+}
+
+/** The kinds of a line, in the order of the journey, against the ranges of the conception (docs/superpowers/specs/2026-12-28-village-design.md, section 4). `before` and `after`: as in `choose`. */
+export function balance(kinds: Kind[], before: Kind[] = [], after: Kind[] = []): Balance {
+  const n = kinds.length, times = timesOf(kinds), levels = levelsOf(kinds), out: Balance = { levels, wrong: [], told: [] };
+  const most = capOf(n), least = n >= 8 ? 5 : n >= 4 ? 3 : n, different = times.filter(t => t.times).length;
+  if (n >= 8) ranges(levels, out);
+  else if (n >= 4) {
+    for (const level of ['low', 'middle'] as const) if (!levels[level]) out.wrong.push(`${level}: none, one at least`);
+    if (kinds.filter(kind => kind === 'air').length > 1) out.wrong.push('high: more than one');
+  } else if (levels.high) out.told.push('high: none, unless nothing else holds there');
+  for (const { kind, times: some } of times) {
+    if (kind === 'mast' && some > 1) out.wrong.push(`mast: ${some}, one a line`);
+    else if (kind !== 'air' && some > most) out.told.push(`${kind}: ${some} of ${n}, ${most} at most`);
+  }
+  if (different < least) out.told.push(`kinds: ${different} different, ${least} at least`);
+  kinds.forEach((kind, i) => { if (i ? kinds[i - 1] === kind : before.includes(kind)) out.wrong.push(`${kind}: twice in a row, at village ${i + 1}`); });
+  if (n && after.includes(kinds[n - 1])) out.wrong.push(`${kinds[n - 1]}: twice in a row, with the first village of the next line`);
+  return out;
+}
+const SMALL = 40; // villages: a network with fewer is told, never wrong
+/** Every line together. */
+export function balanceOfNetwork(lines: Kind[][]): Balance {
+  const kinds = lines.flat(), levels = levelsOf(kinds), out: Balance = { levels, wrong: [], told: [] };
+  ranges(levels, out);
+  for (const { kind, times } of timesOf(kinds)) {
+    if (!times) out.told.push(`${kind}: none yet`);
+    else if (kind === 'mast' && times > MASTS) out.wrong.push(`mast: ${times}, ${MASTS} at most`);
+    else if (times / kinds.length > 0.25) out.told.push(`${kind}: ${times} of ${kinds.length}, a quarter at most`);
+  }
+  return kinds.length < SMALL ? { levels, wrong: [], told: [...out.wrong, ...out.told] } : out;
 }
