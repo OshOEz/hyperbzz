@@ -49,7 +49,7 @@ Sisteron sont assez petites pour être jugées comme le reste.
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. Ce qu'on voit est écrit
-d'après la carte et les données de l'IGN, et complété de mémoire par l'agent : à vérifier sur les captures. On aperçoit aussi, trop loin pour compter, l'Obiou, à l'ouest de la Souloise,
+d'après la carte et les données de l'IGN, et complété de mémoire par l'agent : seuls les lieux des images du rapport ont été regardés dans le jeu. On aperçoit aussi, trop loin pour compter, l'Obiou, à l'ouest de la Souloise,
 et le pic de Bure, à l'est du Festre.
 
 | Km | Lieu | Distance | Ce qu'on voit |
@@ -81,7 +81,7 @@ et le pic de Bure, à l'est du Festre.
 | 46,6 | Barrage de Saint-Pierre-Cognet | 0 m | Le barrage dans sa gorge |
 | 49,7 | Retenue de Saint-Pierre-Cognet | 141 m | Le lac étroit, remonté sur plusieurs kilomètres |
 | 57,5 | Gorges du Drac | 20 m | La gorge sous le Sautet |
-| 58,8 | Barrage du Sautet | 2 m | Le grand barrage, puis le lac et l'Obiou derrière |
+| 58,8 | Barrage du Sautet | 2 m | Le grand barrage, puis le lac et l'Obiou derrière ; aujourd'hui vu de plus de 100 m trop haut (voir le rapport) |
 | 63,9 | Pont du Mas | 1 m | La queue du lac, l'entrée de la Souloise |
 | 65,9 | Passerelle la Tardivière | 12 m | La Souloise dans les bois |
 | 67,7 | La Grande Gillarde | 65 m | La résurgence qui sort du pied de la montagne |
