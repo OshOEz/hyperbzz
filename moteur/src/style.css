@@ -400,13 +400,15 @@ dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
   .map .row { margin-top: auto; }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { right: auto; width: calc(min(26rem, 40vw) - var(--left) - var(--right)); }
 }
+/* A small phone on its side: one column still, and no height to lose. */
+@media (max-width: 43.99rem) and (max-height: 30rem) { .sheet .rest { grid-column: 1; } .sheet .energy { grid-area: 1 / 2; } }
+@media (max-height: 30rem) { .map .meter { display: none; } } /* the figures say it, and the map and the list need the room */
 /* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
   [data-view=tunnel] #recentre { right: calc(44vw + 0.5rem); }
   [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
-  .map .meter { display: none; } /* the figures say it, and the list needs the room */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
 }
