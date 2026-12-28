@@ -2,6 +2,7 @@
 import type { Player, SendRefusal } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
+import { daysFrom } from '../journeys.ts';
 import { adder, wrong } from './birth.ts';
 import { calendarDay, type Language } from './format.ts';
 import { medal, nameOf } from './portraits.ts';
@@ -28,7 +29,7 @@ export function writeIdentity(texts: Texts, lang: Language, body: HTMLElement, t
   const standing = standingOf(player, town), known = standing !== 'unknown', refusal = refusalOf(player, town), count = new Intl.NumberFormat(lang);
   const add = adder(body), card = add('div'), put = adder(card);
   card.className = `identity ${standing}`; card.innerHTML = medal(known ? town.bee : '?');
-  put('b', known ? town.bee : t(texts, 'identity.nobody')); put('i', known ? town.name : t(texts, `region.${town.region}`));
+  put('b', known ? town.bee : t(texts, 'identity.nobody')); put('i', known ? [town.name, daysFrom(texts, town.id)].filter(Boolean).join(', ') : t(texts, `region.${town.region}`));
   put('small', standingWords(texts, town, standing));
   if (known) {
     for (const part of ['job', 'age', 'words']) if (Object.hasOwn(texts, `bee.${town.id}.${part}`)) put('p', t(texts, `bee.${town.id}.${part}`)); // written one bee after the other

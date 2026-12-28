@@ -13,7 +13,7 @@ import type { Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { openServer, type Database } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
@@ -37,7 +37,7 @@ const towns = [town('lyon', 'pot'), town('b', 'pet-b'), town('shut', 'pet-shut',
 
 async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
-  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000), towns, accessories });
+  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 20_000)), towns, accessories });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -156,7 +156,7 @@ test('a number too large for the database is a number that nobody has, and nothi
 test('a hive is born in an open town only', async () => {
   const { call, store } = await setup();
   for (const town of ['nowhere', 'shut', '__proto__', 7, null, undefined]) { const { status, body, set } = await call('POST /api/hive', { pseudo: 'Miellette', town }); assert.deepEqual([status, body, set], [400, { error: 'bad-town' }, null]); }
-  assert.deepEqual(await store.hives(), []);
+  assert.deepEqual(await store.flock(), []);
 });
 test('a birth refused for its town is none of the ten of the hour: a page opened before the towns does not close the door to its whole network', async () => {
   const { call } = await setup(), born = async (town?: string) => (await call('POST /api/hive', { pseudo: 'Miellette', town })).status;
@@ -410,6 +410,7 @@ test('the server refuses to start without a pepper, without a database in produc
   assert.match(nobody, /the database 127\.0\.0\.1:1\/game does not open: .*ECONNREFUSED/); assert.doesNotMatch(nobody, /a-password|a-user/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
+  assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_TRIAL: '1' }), /HYPERBZZ_TRIAL.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
   for (const OPEN_METEO_URL of ['https://user:a-key@meteo.example/v1/forecast', 'https://a-key@meteo.example/v1', 'a-key']) {
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });

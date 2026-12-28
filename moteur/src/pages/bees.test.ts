@@ -2,25 +2,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AdminReport, BeeDetail, PanelBee } from '../../../commun/api.ts';
 import { FILTERS } from '../../../commun/bees.ts';
-import type { Line, Place } from '../../../commun/line.ts';
+import { communeOver } from '../../../commun/moments.ts';
 import type { Network } from '../../../commun/network.ts';
 import { DAY, HOUR, MINUTE } from '../../../commun/sun.ts';
+import type { Town } from '../../../commun/towns.ts';
 import { CALM } from '../../../commun/weather.ts';
 import france from '../../../referentiel/france.json' with { type: 'json' };
-import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
-import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import network from '../../../referentiel/reseau.json' with { type: 'json' };
+import towns from '../../../referentiel/villes.json' with { type: 'json' };
+import { readJourneys } from '../../../serveur/journeys.ts';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage, type FakeNode } from '../ui/dom.fake.ts';
 import type { Point } from './atlas.ts';
 import { createBees, factsOf, matches, type Ground } from './bees.ts';
 import { createWords } from './words.ts';
 
-const NOW = Date.parse('2026-06-21T12:00Z'), ground: Ground = { places: places as Place[], line: line as Line, network: network as unknown as Network, france: france as Point[][] };
-const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, pseudo, sister: 1, phase: 'resting', halt: null, s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
+const NOW = Date.parse('2026-06-21T12:00Z'), journeys = readJourneys(), { line } = journeys.get('lyon')!, ground: Ground = { journeys, towns: towns as Town[], network: network as unknown as Network, france: france as Point[][] };
+const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, hive: id + 10, town: 'lyon', pseudo, sister: 1, phase: 'resting', halt: null, s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
 const detail = (one: PanelBee, more: Partial<BeeDetail> = {}): BeeDetail => ({ ...one, now: NOW, stage: 2, energy: 71.6, speed: 0, weather: { ...CALM, windSpeed: 20, windFrom: 350 }, outfit: [], finds: [], trace: [], ...more });
 const report = (bees: PanelBee[], now = NOW): AdminReport => ({
-  now, bees, births: [], arrivals: [], server: { build: null, lineVersion: 1, startedAt: NOW, size: 1, weather: { readAt: null, failingSince: null }, wrongKeys: 0, log: [] },
+  now, bees, births: [], arrivals: [], server: { build: null, startedAt: NOW, size: 1, weather: { readAt: null, failingSince: null }, wrongKeys: 0, log: [] },
   counts: Object.fromEntries(Object.entries(FILTERS).map(([name, one]) => [name, bees.filter(x => one(x, now)).length])) as AdminReport['counts'],
 });
 const flock = [bee(1, 'Éloïse', { phase: 'flying', halt: 'Arc-en-Cire', visitAt: NOW - MINUTE }), bee(2, '<b>Zoé</b>', { sister: 3 }), bee(3, 'Doyenne', { phase: 'arrived', halt: 'Valensole', s: line.length }), bee(4, 'Miellette', { seenAt: NOW - HOUR, since: NOW - 2 * HOUR, flown: false, s: 0, halt: 'Traboule-Miel' })];
@@ -97,7 +98,7 @@ test('bees at the very same place: a touch on them lists them, and one can be ch
   assert.ok(card().textContent.includes('Une') && !card().textContent.includes('Deux'));
 });
 test('without the line, the list still tells everything', () => {
-  const { rows, view } = setup(flock, { ...ground, line: null });
+  const { rows, view } = setup(flock, { ...ground, journeys: new Map() });
   assert.ok(rows().length === 4 && view.textContent.includes(fr['admin.lineMissing']));
 });
 test('what the card says of her', () => {
@@ -118,6 +119,20 @@ test('what the card says of her', () => {
 });
 test('three states: at rest, since when and at which inn; in flight, to which village; arrived', async () => {
   const { rows, card } = setup(), row = (nth: number) => rows()[nth].all('span')[0].textContent, status = async (nth: number) => { rows()[nth].click(); await settle(); return card().all('p').find(({ className }) => className === 'status')!.textContent.replaceAll('\u00a0', ' '); };
-  assert.deepEqual([0, 1, 2, 3].map(row), ['en vol, km 20, vers Arc-en-Cire, Chuzelles', 'posée, km 40, auberge de fortune, Cheyssieu', 'arrivée, km 317, Valensole', 'posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
-  assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune, sœur n° 3', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
+  assert.deepEqual([0, 1, 2, 3].map(row), ['Lucie (Lyon), sœur n° 1, en vol, km 20, vers Arc-en-Cire, Chuzelles', 'Lucie (Lyon), sœur n° 3, posée, km 40, auberge de fortune, Cheyssieu', 'Lucie (Lyon), sœur n° 1, arrivée, km 317, Valensole', 'Lucie (Lyon), sœur n° 1, posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
+  assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
+});
+test('two bees of one hive on two journeys: each one is on her own, under her own name', async () => {
+  const s = 30_000, pair = [bee(1, 'Éloïse', { s, hive: 7 }), bee(2, 'Éloïse', { s, hive: 7, town: 'saint-etienne', sister: 2 })], { rows, card, all } = setup(pair), { bee: name } = towns.find(({ id }) => id === 'saint-etienne')!;
+  assert.match(rows()[1].textContent, new RegExp(`${name} \\(Saint-Étienne\\), sœur n° 2`));
+  const at = all('div', 'stage')[0].all('g').filter(one => one.attributes.class === 'bee').map(one => one.attributes.transform);
+  assert.ok(at.length === 2 && at[0] !== at[1], at.join()); // the same metre, two places
+  rows()[1].click(); await settle();
+  assert.ok(card().textContent.includes(`Éloïse, ${name}`) && card().textContent.includes('Éloïse, n° 7'));
+  assert.ok(card().textContent.includes(communeOver(journeys.get('saint-etienne')!.places, s)!));
+});
+test('a bee whose journey could not be read is in the list, and not on the map', () => {
+  const { rows, all, view } = setup([bee(1, 'Une'), bee(2, 'Deux', { town: 'saint-etienne' })], { ...ground, journeys: new Map([['lyon', journeys.get('lyon')!]]) });
+  assert.deepEqual([rows().length, all('div', 'stage')[0].all('g').filter(one => one.attributes.class === 'bee').length], [2, 1]);
+  assert.ok(view.textContent.includes(fr['admin.lineMissing']));
 });

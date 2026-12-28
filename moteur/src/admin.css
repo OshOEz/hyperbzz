@@ -83,6 +83,7 @@ body { background: var(--paper); }
 
 /* The card, laid on the map. */
 .card { position: absolute; top: 0.9rem; right: 4.4rem; width: 21.5rem; max-height: calc(100% - 1.8rem); overflow: auto; padding: 0.7rem 0.9rem 0.9rem; border: var(--line); border-radius: 4px; background: var(--card); overflow-wrap: anywhere; }
+.stage .card:not([hidden]) { display: block; margin: 0; } /* style.css has a card of the collection */
 .card h2 { padding-right: 2.6rem; }
 .admin .card .shut { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.75rem; padding: 0; border-color: transparent; background: none; font-size: 1.9rem; line-height: 1; }
 .card .head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.3rem; }
@@ -149,6 +150,8 @@ body { background: var(--paper); }
 .stage svg .badge.online + .digits { fill: #fff; }
 .rows { position: relative; }
 .made { padding: 0.6rem 0.7rem; }
+.made .town { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.12rem 0; }
+.made .town span { color: var(--ink-soft); }
 .admin :is(.line, .route) { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 0 0.6rem; width: 100%; padding: 0.35rem 0.6rem; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 500; line-height: 1.2; }
 .admin .line { margin-top: 0.3rem; padding: 0.35rem 0.5rem; border: var(--line); border-radius: 4px; background: #fff; }
 .admin .route { grid-template-columns: 1.7rem minmax(0, 1fr); }
@@ -165,7 +168,7 @@ body { background: var(--paper); }
 .card > ul:not(.rows) { margin: 0.5rem -0.6rem 0; }
 
 /* « Le serveur ». */
-.signs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; margin: 0.7rem 0 !important; }
+.signs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin: 0.7rem 0 !important; }
 .signs div { padding: 0.5rem 0.8rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--card); line-height: 1.25; }
 .signs :is(dt, dd) { color: var(--ink-soft); }
 .signs .figure { color: var(--ink); font-size: 1.75rem; font-weight: 700; line-height: 1.15; }

@@ -1,6 +1,7 @@
 // Where a hive begins, or opens again: a pseudo and a town, her card, then the passport to keep; or a passport kept before (conception of the collection, sections 5 and 6).
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
+import { daysFrom } from '../journeys.ts';
 import type { Net } from '../net.ts';
 import { postmark } from './arrival.ts';
 import type { Language } from './format.ts';
@@ -115,12 +116,12 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
     return null;
   }
   /** She is born: her identity card, the first of the album. */
-  function giveCard({ name, bee, item }: Town, secret: string): void {
+  function giveCard({ id, name, bee, item }: Town, secret: string): void {
     begin('card');
     const card = add('div'), put = adder(card), stamp = put('div'), next = add('button', say('card.next'));
     card.className = 'identity'; stamp.setAttribute('aria-hidden', 'true'); // the town is written beside it
     stamp.innerHTML = postmark('card-arc', name.toUpperCase(), Date.now(), lang);
-    put('b', bee); put('i', name); put('p', say('card.item', { item: t(texts, `item.${item}`) }));
+    put('b', bee); put('i', [name, daysFrom(texts, id)].filter(Boolean).join(', ')); put('p', say('card.item', { item: t(texts, `item.${item}`) }));
     next.className = 'go'; next.onclick = () => givePassport(secret);
   }
   function givePassport(secret: string): void {

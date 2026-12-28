@@ -29,8 +29,8 @@ export type Replay = {
   /** After each picture: the tiles it still waited for. */
   drawn(pending: number): void;
 };
-/** style.css reads `data-replay` on the body, and leaves only the picture and this bar. */
-export function createReplay(texts: Texts, line: Line, villages: Village[], sites: Sites): Replay {
+/** style.css reads `data-replay` on the body, and leaves only the picture and this bar. `road`: read at each use, another bee flies another one. */
+export function createReplay(texts: Texts, road: { line: Line; villages: Village[] }, sites: Sites): Replay {
   const bar = document.createElement('section'), add = <K extends 'p' | 'button'>(tag: K) => bar.appendChild(document.createElement(tag));
   const told = add('p'), leave = add('button'), status = add('p');
   let shown: { sample: Sample; landed: boolean } | null = null, seconds = 0, waited = 0, ready = false, cut = false;
@@ -57,7 +57,7 @@ export function createReplay(texts: Texts, line: Line, villages: Village[], site
       if (!shown) return null;
       const step = Math.min(since, 1); // a page that slept goes on where it was
       if (ready) seconds += step; else waited += step;
-      const moment = replayAt(line, shown.sample, shown.landed, seconds), village = shown.landed && moment.rest !== 'arrived' ? villageAt(villages, moment.s) : null;
+      const moment = replayAt(road.line, shown.sample, shown.landed, seconds), village = shown.landed && moment.rest !== 'arrived' ? villageAt(road.villages, moment.s) : null;
       if (village) moment.station = haltOf(village, sites);
       if (cut) { cut = false; moment.cut = true; }
       return moment;

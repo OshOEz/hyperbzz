@@ -22,7 +22,7 @@ export type State = {
   pseudo: string;                                       // typed by a player: shown through `textContent` only
   sister: number;                                       // her rank in the hive, from 1
   town: string;                                         // where she comes from: an id of referentiel/villes.json
-  lineVersion: number;                                  // the line the server uses now: the page must draw the same one. The server does not start when a bee on her way flies on another
+  lineVersion: number;                                  // of her journey, the one of `town` in referentiel/trajets.json: the page must draw the same one. The server does not start when a bee on her way flies on another
   pace: number;                                         // how many times faster than real the server's clock runs: 1, more in a trial
   tookOffAt: number | null;                             // her first take-off, null before it
   flight: Flight;                                       // in flight, `flight.t` can be a minute behind `now`: go on from it at `speed`
@@ -89,16 +89,18 @@ export type LogLine = {
   t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
 
-/** A bee as the maintainer's panel shows her: the last one born of her hive. */
+/** A bee as the maintainer's panel shows her. */
 export type PanelBee = {
-  id: number;                                           // the rank of her hive in the database, as in the journal: neither its secret number nor its hash
-  pseudo: string;                                       // typed by a player: shown through `textContent` only
+  id: number;                                           // her rank among all the bees of the database
+  hive: number;                                         // the rank of her hive there, as in the journal: neither its secret number nor its hash
+  town: string;                                         // where she comes from: an id of referentiel/villes.json, and of her journey
+  pseudo: string;                                       // of her hive, typed by a player: shown through `textContent` only
   sister: number;
   phase: Flight['phase'];
   halt: string | null;                                  // the name of the village where she is, or where she flies to; null at an inn of fortune
   s: number;
   since: number;                                        // when she took off, or arrived; at rest, since when she rests: she landed there then, or was born
-  seenAt: number;                                       // the birth of the hive, or its first take-off once `flown`: the database keeps no more
+  seenAt: number;                                       // her birth, or her first take-off once `flown`: the database keeps no more
   flown: boolean;
   visitAt: number | null;                               // the last visit known of her player: any request since the server started, or a signal in flight before that. Null: none is known
 };
@@ -108,7 +110,7 @@ export type BeeDetail = PanelBee & {
   stage: number; energy: number;                        // `energy`: the gauge of `now`, which climbs while she rests
   speed: number; weather: Weather | null;               // over the ground, in km/h; the air where she is, null when nobody read it: she then flies as in calm air
   outfit: string[];
-  finds: Pick<Find, 't' | 'item' | 'place'>[];          // all those of the hive, the oldest first
+  finds: Pick<Find, 't' | 'item' | 'place'>[];          // all hers, the oldest first
   trace: Pick<Sample, 't' | 's' | 'speed'>[];           // what she flew in the last forty-eight hours
 };
 /** `day`: a date in France, 2026-06-21. */
@@ -118,7 +120,6 @@ export type AdminReport = {
   now: number;
   server: {
     build: string | null;                               // the version in service, null when nobody told it
-    lineVersion: number;
     startedAt: number;
     size: number;                                       // bytes of the database
     weather: { readAt: number | null; failingSince: number | null }; // the last answer of Open-Meteo, and the first of the failures since
@@ -127,7 +128,7 @@ export type AdminReport = {
   };
   counts: Record<Filter, number>;                       // of all the bees
   bees: PanelBee[];                                     // the last active first, two thousand at most
-  births: DayCount[]; arrivals: DayCount[];             // thirty days, today the last: the hives by `seenAt`, and every bee that reached the end
+  births: DayCount[]; arrivals: DayCount[];             // thirty days, today the last: the hives by the first `seenAt` of their bees, and every bee that reached the end
 };
 /** `tiles`: the squares of one kilometre, by the Lambert-93 kilometres of their south-west corner, 652_6859. `bytes`: of all the tiles and the far squares. */
 export type Coverage = { lines: { id: string; from: string; to: string; km: number; tiles: string[] }[]; tiles: number; far: number; bytes: number };

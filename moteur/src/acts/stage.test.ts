@@ -4,6 +4,7 @@ import type { Player, State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Sites } from '../../../commun/kinds.ts';
+import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -28,7 +29,7 @@ const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State =
 const flies = (flight: Partial<Flight> = {}) => state({ phase: 'flying', t: NOW, stage: 3, wokenAt: NOW, destination: 80_000, ...flight }, { speed: 25 });
 /** A stage over a landscape that is all there. `play`: pictures at 10 per second until the act is over, and their number. */
 function open(calm = false) {
-  const { page } = fakePage(), stage = createStage(fr, sites, calm);
+  const { page } = fakePage(), stage = createStage(fr, { line }, sites, calm);
   const next = (now: State, s = now.flight.s, idle = true, seconds = 0.1) => { const picture = stage.next(now, s, idle, seconds); stage.drawn(0); return picture; };
   const play = (now: State, s?: number) => { for (let i = 0; i < 300; i++) if (!next(now, s)) return i; throw new Error('it never ends'); };
   return { page, stage, next, play };
@@ -43,7 +44,7 @@ test('an arrival plays when she lands under the eyes of the player, from the ver
 });
 test('and at the first look after one that nobody saw: then it cuts. Never twice, even in a page loaded again in its middle', () => {
   const { next } = open(); assert.equal(next(state())!.cut, true);
-  const again = createStage(fr, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
+  const again = createStage(fr, { line }, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
 });
 test('never for a birth, never at the end of the line, and never over something else: it waits, and plays once the picture is free', () => {
   assert.equal(open().next(state({ stage: 0, wokenAt: null })), null);
@@ -90,8 +91,8 @@ test('at night the veil is dark', () => {
   const day = open(); day.next(state()); assert.equal(day.stage.veil.className, '');
 });
 test('an inn of fortune has no name, stands clear of the roofs, and the tube counts from there', () => {
-  const [from, to] = BLOCKED.reduce((most, one) => (one[1] - one[0] > most[1] - most[0] ? one : most)), s = to - 1, lost = state({ s }, { halt: null }), { stage, next, play } = open();
-  assert.ok(s - from > 200); assert.deepEqual(stationOf(lost, sites), { s: from, name: null });
+  const [from, to] = BLOCKED['lyon-valensole'].reduce((most, one) => (one[1] - one[0] > most[1] - most[0] ? one : most)), s = to - 1, lost = state({ s }, { halt: null }), { stage, next, play } = open();
+  assert.ok(s - from > 200); assert.deepEqual(stationOf(lost, sites, line), { s: from, name: null });
   next(flies({ stage: 2, wokenAt: lost.flight.wokenAt }), s); assert.equal(next(lost)!.cut, true); // not where she flew a picture ago
   play(lost);
   stage.leaving(lost)();

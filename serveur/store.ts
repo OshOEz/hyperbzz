@@ -54,6 +54,8 @@ export const VERSIONS = [[
 
 /** `pseudo`: the one of the hive. `sister`: her rank in it, from 1. `rewarded`: her arrival has given what it had to. */
 export type Bee = { id: number; pseudo: string; town: string; outfit: string[]; sister: number; lineVersion: number; flight: Flight; rewarded: boolean };
+/** A bee as the maintainer's panel counts her. */
+type Member = Pick<Bee, 'id' | 'town' | 'pseudo' | 'sister' | 'flight'> & { hive: number; seenAt: number; lastSeen: number | null };
 /** What a bee is born with. */
 export type Born = { town: string; outfit: string[] };
 /** What a draw put on her way. An ambush has neither item nor spot: none is drawn since the villages, and the old ones stay here, unread. */
@@ -118,12 +120,12 @@ function statements(db: Queries) {
     setLevel: (hive: number, level: number): Promise<void> => none('UPDATE hive SET level = $2 WHERE id = $1', [hive, level]),
     /** `quiet`: the talks in a row without a card. */
     setQuiet: (hive: number, quiet: number): Promise<void> => none('UPDATE hive SET quiet = $2 WHERE id = $1', [hive, quiet]),
-    /** Every hive with its last bee, the newest hive first, or `only` one. `seenAt`: its birth, as long as no bee of the hive has flown; then the first take-off, which is an event a minute later. `lastSeen`: as in `DrawState`. */
-    async hives(only: number | null = null): Promise<{ id: number; pseudo: string; sister: number; seenAt: number; lastSeen: number | null; flight: Flight }[]> {
-      const rows = await db.query<Flight & { id: number; pseudo: string; sister: number; seenAt: number; lastSeen: number | null }>(`SELECT hive.id, pseudo, sister, (draws->>'lastSeen')::bigint AS "lastSeen", ${FLIGHT},
-        coalesce((SELECT min(event.t) FROM event JOIN bee AS any_bee ON any_bee.id = event.bee WHERE any_bee.hive = hive.id), woken_at, t) AS "seenAt"
-        FROM hive JOIN bee ON bee.hive = hive.id WHERE sister = (SELECT max(sister) FROM bee AS any_bee WHERE any_bee.hive = hive.id) AND ($1::integer IS NULL OR hive.id = $1) ORDER BY hive.id DESC`, [only]);
-      return rows.map(({ id, pseudo, sister, seenAt, lastSeen, ...flight }) => ({ id, pseudo, sister, seenAt, lastSeen, flight }));
+    /** Every bee of every hive, the newest hive and its last bee first, or `only` one. `seenAt`: her birth, as long as she has not flown; then her first take-off, which is an event a minute later. `lastSeen`: as in `DrawState`, of her player. */
+    async flock(only: number | null = null): Promise<Member[]> {
+      const rows = await db.query<Flight & Omit<Member, 'flight'>>(`SELECT bee.id, hive, town, pseudo, sister, (draws->>'lastSeen')::bigint AS "lastSeen", ${FLIGHT},
+        coalesce((SELECT min(event.t) FROM event WHERE event.bee = bee.id), woken_at, t) AS "seenAt"
+        FROM bee JOIN hive ON hive.id = bee.hive WHERE $1::integer IS NULL OR bee.id = $1 ORDER BY hive DESC, sister DESC`, [only]);
+      return rows.map(({ id, hive, town, pseudo, sister, seenAt, lastSeen, ...flight }) => ({ id, hive, town, pseudo, sister, seenAt, lastSeen, flight }));
     },
     /** When bees reached the end of the line, all hives together. */
     arrivals: async (since: number): Promise<number[]> => (await db.query<{ t: number }>("SELECT t FROM event WHERE kind = 'arrived' AND t >= $1", [since])).map(row => row.t),
@@ -131,8 +133,8 @@ function statements(db: Queries) {
     size: async (): Promise<number> => (await db.query<{ size: number }>('SELECT pg_database_size(current_database()) AS size'))[0].size,
     /** The bees in the air, all hives together. */
     flying: (): Promise<{ hive: number; sister: number }[]> => db.query("SELECT hive, sister FROM bee WHERE phase = 'flying' ORDER BY id"),
-    /** The versions of the line that the bees still on their way were measured on. */
-    linesFlown: async (): Promise<number[]> => (await db.query<{ version: number }>("SELECT DISTINCT line_version AS version FROM bee WHERE phase <> 'arrived' ORDER BY version")).map(row => row.version),
+    /** The journeys that the bees still on their way were measured on, each one by its town and its version. */
+    linesFlown: (): Promise<{ town: string; version: number }[]> => db.query("SELECT DISTINCT town, line_version AS version FROM bee WHERE phase <> 'arrived' ORDER BY town, version"),
     /** What `advance` gives. */
     save: (bee: number, { flight, samples, events }: { flight: Flight; samples: Sample[]; events: FlightEvent[] }): Promise<void> =>
       none(`WITH flown AS (${ADD_SAMPLES}),
@@ -141,6 +143,8 @@ function statements(db: Queries) {
     addSample: (bee: number, sample: Sample): Promise<void> => none(ADD_SAMPLES, [bee, JSON.stringify([sample])]),
     samples,
     events: (hive: number): Promise<FlightEvent[]> => db.query('SELECT kind, event.t, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = $1 ORDER BY event.t, kind, sister', [hive]),
+    /** Where the bees of a hive have landed, each place in metres of the journey of that bee. */
+    landings: (hive: number): Promise<{ town: string; s: number }[]> => db.query("SELECT DISTINCT town, event.s FROM event JOIN bee ON bee.id = event.bee WHERE hive = $1 AND kind <> 'wake'", [hive]),
     /** All that one bee has flown. */
     journey: async (bee: number): Promise<{ samples: Sample[]; events: FlightEvent[] }> => ({ samples: await samples(bee), events: await db.query('SELECT kind, t, s FROM event WHERE bee = $1 ORDER BY t, kind', [bee]) }),
     /** Written once for each stage, and never again. */
@@ -163,10 +167,10 @@ function statements(db: Queries) {
     wear: (hive: number, sister: number, items: string[]): Promise<void> =>
       none(`UPDATE bee SET outfit = CASE WHEN sister = $2 THEN $3::jsonb ELSE outfit - ARRAY(SELECT jsonb_array_elements_text($3::jsonb)) END WHERE hive = $1 AND phase <> 'arrived'`, [hive, sister, JSON.stringify(items)]),
     /** Another town for the first bee, with its card and its outfit: a card already there stays as it came. Changes nothing once she has flown. */
-    moveFirst: (hive: number, { town, outfit }: Born): Promise<void> =>
-      none(`WITH moved AS (UPDATE bee SET town = $2, outfit = $3 WHERE hive = $1 AND sister = 1 AND stage = 0 RETURNING hive, t),
+    moveFirst: (hive: number, { town, outfit }: Born, lineVersion: number): Promise<void> =>
+      none(`WITH moved AS (UPDATE bee SET town = $2, outfit = $3, line_version = $4 WHERE hive = $1 AND sister = 1 AND stage = 0 RETURNING hive, t),
         gone AS (DELETE FROM card USING moved WHERE card.hive = moved.hive AND source = 'first' AND card.town <> $2)
-        INSERT INTO card (hive, town, source, t) SELECT hive, $2, 'first', t FROM moved ON CONFLICT DO NOTHING`, [hive, town, JSON.stringify(outfit)]),
+        INSERT INTO card (hive, town, source, t) SELECT hive, $2, 'first', t FROM moved ON CONFLICT DO NOTHING`, [hive, town, JSON.stringify(outfit), lineVersion]),
     /** Metres of all her bees, each one up to where she last landed. */
     landedMetres: async (hive: number): Promise<number> => (await db.query<{ metres: number }>(`SELECT coalesce(sum(CASE WHEN phase <> 'flying' THEN s
       ELSE (SELECT event.s FROM event WHERE event.bee = bee.id AND kind = 'landed' ORDER BY event.t DESC LIMIT 1) END), 0) AS metres FROM bee WHERE hive = $1`, [hive]))[0].metres,

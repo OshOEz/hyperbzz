@@ -42,7 +42,10 @@ test('without network a portrait changes nothing; when it goes during the change
   assert.deepEqual([passing.step, dark()], ['asked', false]); // no state yet: the page keeps the last picture, in the light
   passing.pass(1); mock.timers.tick(200); passing.drawn();
   assert.deepEqual([wrong.length, net.sister, passing.step, dark()], [1, 1, 'asked', false]);
-  net.offline = false; net.state = {} as State; passing.drawn();
+  net.offline = false; net.state = {} as State; passing.drawn(false);
+  assert.equal(passing.step, 'asked'); // her journey is still on its way
+  passing.drawn();
   assert.equal(passing.step, null);
+  passing.hide(); assert.deepEqual([passing.step, dark()], ['asked', true]);
   mock.timers.reset();
 });

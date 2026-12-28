@@ -4,7 +4,7 @@ import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, 
 import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
-import type { Line, Village } from '../../../commun/line.ts';
+import { partsOf, type Line, type Village } from '../../../commun/line.ts';
 import type { Place } from '../acts/act.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
@@ -25,7 +25,10 @@ export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites):
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
 /** Where the station of a halt at `s` stands: there, or a little before where the inn would hang in a roof or a tree. A village is never moved. */
-export const clearAt = (s: number): number => BLOCKED.find(([from, to]) => s > from && s < to)?.[0] ?? s;
+export function clearAt(line: Line, s: number): number {
+  const part = partsOf(line).findLast(part => part.s <= s)!, shift = part.s - part.from, blocked = BLOCKED[part.id]?.find(([from, to]) => s - shift > from && s - shift < to); // each table counts along its own line
+  return blocked ? blocked[0] + shift : s;
+}
 /** Metres from the halt to the axis of its station: what she takes to brake. */
 export const BEFORE = 9;
 

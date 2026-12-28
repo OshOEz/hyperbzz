@@ -1,7 +1,6 @@
 // The geometry of the map of her journey: what it shows, from where, and where the names go. Pure, and the same for any line.
-import type { Stop } from '../../../commun/api.ts';
 import { GAUGE, PER_KM } from '../../../commun/dosage.ts';
-import { gridConvergence, pointAt, type Line, type Place } from '../../../commun/line.ts';
+import { gridConvergence, partsOf, pointAt, type Line, type Place } from '../../../commun/line.ts';
 
 type Point = { x: number; y: number };
 /** `s`: where she comes over it, as `communeAt` counts; `at`: where she passes closest, and where it is drawn. */
@@ -18,7 +17,9 @@ const AROUND = 36_000, AHEAD = 25_000; // metres (choix de l'agent): the side of
 const MARGIN = 30; // pixels, around the whole line, or what she can reach
 export const HIVE_WIDE = 22; // pixels: the hive before a name, and the space after it
 const ALONE = 32; // pixels (choix de l'agent): how far from a picked halt without its name the other names stay
-const TOUCH = 28; // pixels (choix de l'agent): how far from a halt a finger still finds it
+const TOUCH = 28; // pixels (choix de l'agent): how far from a halt, or a bee, a finger still finds it
+
+const thin = (points: Line['points']) => points.filter((_, i, { length }) => i % THIN === 0 || i === length - 1).map(({ s, x, y }) => ({ s, x, y }));
 
 export function prepare(line: Line, places: Place[]): Chart {
   const communes = places.filter(p => p.kind === 'commune').sort((a, b) => a.at - b.at), first = communes[0], last = communes.at(-1);
@@ -26,10 +27,21 @@ export function prepare(line: Line, places: Place[]): Chart {
   const towns = once.map(({ name, s, at, population = 0 }) => { const { x, y } = pointAt(line, at); return { name: name!, s, at, population, x, y }; });
   const end = ({ at }: Town) => at === first?.at || at === last?.at;
   return {
-    points: line.points.filter((_, i, { length }) => i % THIN === 0 || i === length - 1).map(({ s, x, y }) => ({ s, x, y })),
+    points: thin(line.points),
     towns: towns.toSorted((a, b) => Number(end(b)) - Number(end(a)) || b.population - a.population),
     landmarks: towns.filter(p => p.at === last?.at || !towns.some(q => Math.abs(q.at - p.at) < APART && q.population > p.population)),
   };
+}
+
+/** The ways of the other bees, beside the one on show: a line that two of them fly is there once. */
+export function waysBeside(shown: Line, others: Line[]): Chart['points'][] {
+  const drawn = new Map(partsOf(shown).map(({ id, from }) => [id, from])); // by line, the metre from which it is drawn, down to its end
+  return others.flatMap(line => partsOf(line).flatMap(({ id, s, from }, i, all) => {
+    const until = drawn.get(id) ?? Infinity, end = Math.min(all[i + 1]?.s ?? Infinity, s + until - from);
+    if (from >= until) return [];
+    drawn.set(id, from);
+    return [thin(line.points.filter(p => p.s >= s && p.s <= end))];
+  }));
 }
 
 /** The next landmark, and the metres to its edge along the line; null once she is over the last one. */
@@ -58,11 +70,11 @@ export function matrixOf({ x, y, up, scale, cx, cy }: Frame): number[] {
 }
 export const toPicture = ([a, b, c, d, e, f]: number[], { x, y }: Point): Point => ({ x: a * x + c * y + e, y: b * x + d * y + f });
 
-/** The halt that a touch at `at` finds: the nearest one in the picture, null when all are too far from it. */
-export function stopNear(stops: Stop[], frame: Frame, line: Line, at: Point): string | null {
+/** What a touch at `at` finds, a halt or a bee: the nearest one in the picture, null when all are too far from it. */
+export function touched<T extends Point>(spots: T[], frame: Frame, at: Point): T | null {
   const matrix = matrixOf(frame), away = (p: Point) => Math.hypot(p.x - at.x, p.y - at.y);
-  const drawn = stops.map(({ id, s }) => ({ id, ...toPicture(matrix, pointAt(line, s)) })).filter(p => p.x >= 0 && p.y >= 0 && p.x <= frame.width && p.y <= frame.height && away(p) <= TOUCH);
-  return drawn.sort((a, b) => away(a) - away(b))[0]?.id ?? null;
+  const near = spots.map(spot => ({ spot, p: toPicture(matrix, spot) })).filter(({ p }) => p.x >= 0 && p.y >= 0 && p.x <= frame.width && p.y <= frame.height && away(p) <= TOUCH);
+  return near.sort((a, b) => away(a.p) - away(b.p))[0]?.spot ?? null;
 }
 
 export type Box = { left: number; top: number; right: number; bottom: number };

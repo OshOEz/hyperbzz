@@ -6,7 +6,7 @@ import type { Player, State } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, sunTimes } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { createHttp } from './http.ts';
 import { freshDatabase } from './database.fake.ts';
@@ -21,7 +21,7 @@ const towns: Town[] = [{ id: 'lyon', name: 'Lyon', tier: 'main', lon: 4.832, lat
 async function setup(t = MORNING) {
   const clock = { t }, now = () => clock.t, store = await openStore(await freshDatabase());
   const source = async (cell: string) => ({ cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => CALM) });
-  const server = createHttp({ store, world: await createWorld({ store, source, now, random: Math.random, line, places: [], villages: villagesEvery(line, 25_000), towns }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
+  const server = createHttp({ store, world: await createWorld({ store, source, now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 25_000)), towns }), pepper: PEPPER, now }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
   const { port } = server.address() as AddressInfo;
