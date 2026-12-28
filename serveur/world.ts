@@ -8,7 +8,7 @@ import { communeOver } from '../commun/moments.ts';
 import { canGoOut } from '../commun/plateau.ts';
 import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
 import { stopsFrom, villageAt, villagesAhead } from '../commun/villages.ts';
-import { CALM, cellOf, groundSpeed, headwind } from '../commun/weather.ts';
+import { CALM, cellOf, groundSpeed, headwind, type Weather } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
 import type { Bee, Encounter, Held, Store } from './store.ts';
@@ -40,6 +40,8 @@ export interface World {
   finds(hiveId: number): Promise<Find[]>;
   /** Dresses the bees of the hive, all of them. Anything can come in `items`: gives the code of the refusal, and then nothing changes. */
   wear(hiveId: number, items: unknown): Promise<'bad-outfit' | 'not-owned' | null>;
+  /** The air at a point of the line, null when it was not read: asks for nothing. */
+  sky(s: number, t: number): Weather | null;
   /** When the weather was last read, and since when it cannot be. */
   weather(): { readAt: number | null; failingSince: number | null };
 }
@@ -240,6 +242,7 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       await store.wear(hive, worn.map(x => x.id));
       return null;
     },
+    sky(s, t) { const { lon, lat } = pointAt(line, s); return weather.at(cellOf(lon, lat), t); },
     weather: weather.health,
   };
 }

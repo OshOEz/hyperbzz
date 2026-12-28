@@ -1,4 +1,5 @@
 // What the server answers and the phone reads.
+import type { Filter } from './bees.ts';
 import type { Flight, Sample } from './flight.ts';
 import type { Spot, Village } from './line.ts';
 import type { ChosenMoment } from './moments.ts';
@@ -63,29 +64,45 @@ export type LogLine = {
 
 /** `waiting`: by day, for her player to wake her. `night`: until the sun rises. */
 export type BeeStatus = 'waiting' | 'flying' | 'night' | 'arrived';
-/** What the maintainer's panel reads. Never a secret number, its hash, or the address of a player. Instants as above. */
+/** A bee as the maintainer's panel shows her: the last one born of her hive. */
+export type PanelBee = {
+  id: number;                                           // the rank of her hive in the database, as in the journal: neither its secret number nor its hash
+  pseudo: string;                                       // typed by a player: shown through `textContent` only
+  sister: number;
+  phase: Flight['phase'];                               // how the map draws her, and what the counts go by
+  status: BeeStatus;                                    // the word that says it: one more, or one less, only asks for words
+  s: number;
+  since: number;                                        // when she took off, landed, arrived, or was born
+  seenAt: number;                                       // the birth of the hive, or its first take-off once `flown`: the database keeps no more
+  flown: boolean;
+  visitAt: number | null;                               // the last visit known of her player: any request since the server started, or a signal in flight before that. Null: none is known
+};
+/** What her card asks for when it opens. */
+export type BeeDetail = PanelBee & {
+  now: number;
+  stage: number; energy: number;
+  speed: number; weather: Weather | null;               // over the ground, in km/h; the air where she is, null when nobody read it: she then flies as in calm air
+  outfit: string[];
+  finds: Pick<Find, 't' | 'item' | 'place'>[];          // all those of the hive, the oldest first
+  trace: Pick<Sample, 't' | 's' | 'speed'>[];           // what she flew in the last forty-eight hours
+};
+/** `day`: a date in France, 2026-06-21. */
+export type DayCount = { day: string; count: number };
+/** What the maintainer's panel reads each minute. Never a secret number, its hash, or the address of a player. Instants as above. */
 export type AdminReport = {
   now: number;
   server: {
-    build: string | null;                               // the version in service, null when the deploy tool did not put it there
+    build: string | null;                               // the version in service, null when nobody told it
     lineVersion: number;
     startedAt: number;
     size: number;                                       // bytes of the database
     weather: { readAt: number | null; failingSince: number | null }; // the last answer of Open-Meteo, and the first of the failures since
     wrongKeys: number;                                  // in the last hour, from everybody
-    log: { t: number; text: string }[];                 // the oldest first, addresses masked
+    log: { t: number; text: string; error: boolean }[]; // the oldest first, addresses masked
   };
-  hives: {
-    total: number; today: number; week: number;         // by `seenAt`: today in Paris, and in the last seven days
-    lastActivity: number | null;                        // a birth, a wake-up, a landing or an arrival
-    phases: Record<BeeStatus, number>;                  // one bee for each hive: the last one born
-    recent: {
-      pseudo: string;                                   // typed by a player: shown through `textContent` only
-      sister: number; status: BeeStatus; s: number;
-      seenAt: number;                                   // the birth of the hive, or its first take-off once `flown`: the database keeps no more
-      flown: boolean;
-      waitsSince: number | null;                        // while she waits
-    }[];                                                // the newest first
-  };
-  line: { length: number; counts: number[] };           // metres, and the bees in each ten kilometres
+  counts: Record<Filter, number>;                       // of all the bees
+  bees: PanelBee[];                                     // the last active first, two thousand at most
+  births: DayCount[]; arrivals: DayCount[];             // thirty days, today the last: the hives by `seenAt`, and every bee that reached the end
 };
+/** `tiles`: the squares of one kilometre, by the Lambert-93 kilometres of their south-west corner, 652_6859. `bytes`: of all the tiles and the far squares, against the `limit` of the repository. */
+export type Coverage = { lines: { id: string; from: string; to: string; km: number; tiles: string[] }[]; tiles: number; far: number; bytes: number; limit: number };
