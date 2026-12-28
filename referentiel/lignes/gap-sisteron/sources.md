@@ -5,7 +5,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 | Fichier | Contenu | Sources |
 |---|---|---|
-| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
+| `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci jusqu'à ne plus tourner de plus de 30 degrés d'un point au suivant, et des points de passage près des lieux remarquables | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
 
@@ -16,7 +16,7 @@ Les deux bouts sont les nœuds `gap` et `sisteron` de `noeuds.json`, recopiés t
 - **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 204 carreaux.
 - **RGE ALTI**, par département : 05, le 2024-01-15, dans 87 carreaux ; 04, le 2024-02-02, dans 150 carreaux. La Durance fait la limite des deux
   départements : 33 carreaux portent les deux.
-- **MNH LiDAR HD** : le 2025-02-20, de Gap au km 8,3 (27 carreaux) ; le 2025-04-02, du km 8,3 à Sisteron (177 carreaux). **Il ne manque
+- **MNH LiDAR HD** : le 2025-02-20, de Gap au km 8,2 (27 carreaux) ; le 2025-04-02, du km 8,2 à Sisteron (177 carreaux). **Il ne manque
   nulle part** : le MNS corrélé ne sert pas, et aucun carreau n'est sans hauteur d'arbres.
 - **Relief lointain**, RGE ALTI. En plus du 04 et du 05 : 73, le 2020-10-15 ; 13, le 2022-12-16 ; 26, 38 et 84, le 2024-01-15 ; 06 et 83,
   le 2024-02-02.
