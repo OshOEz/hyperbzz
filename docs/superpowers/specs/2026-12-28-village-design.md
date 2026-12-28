@@ -1,6 +1,6 @@
 # Le village : huit façons de se poser sous une gare — conception révisée (2026-12-28)
 
-**État : troisième version. OshOEz a tranché toutes les questions et demandé le plan ; un relecteur « constructeur » a dit « oui après corrections », elles sont faites. Rien n'est construit.** Ce qui est entre guillemets et attribué à
+**État : troisième version. OshOEz a tranché toutes les questions et demandé le plan ; un relecteur « constructeur » a dit « oui après corrections », elles sont faites. La règle et l'outil (lot V2) sont construits ; leurs écarts à ce document, tous des choix de l'agent, sont inscrits ici, en section 2 (« Ce que la construction a changé »).** Ce qui est entre guillemets et attribué à
 OshOEz vient de lui ; tout le reste est un **choix de l'agent**, avec le coût de l'autre option quand il y en a une. Les fichiers et lignes cités sont ceux de
 `feat/animations` à `3adc3db`, après sa réunion avec `dev`, sauf dans l'annexe. Les mesures viennent de scripts hors du dépôt, sur les vrais carreaux, avec les fonctions du moteur. L'essai de la règle, hors du dépôt lui aussi, est repris dans le plan (`docs/superpowers/plans/2026-12-28-village-v1-v2.md`).
 
@@ -68,8 +68,8 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 | `mast` | comme `clearing` | 100 % | idem | trajet de plus de 60 m |
 | `stilts` | eau, sans bâti, route ni arbre | 100 % | eau + 2,2 m | — |
 | `barge` | comme `stilts` | 100 % | eau + 0,6 m (le pont) | 60 m de large au moins, au plus étroit |
-| `roofs` | bâti | 60 % | toit le plus haut + 0,3 m | 6 m d'écart au plus entre les toits sous l'auberge |
-| `canopy` | arbre, sans bâti ni eau | 50 % | cime la plus haute + 0,3 m | 14 m d'écart au plus sous l'auberge |
+| `roofs` | bâti | 60 % | toit le plus haut + 0,3 m | 6 m d'écart au plus entre les toits, sous **chaque** plancher |
+| `canopy` | arbre, sans bâti ni eau | 50 % | cime la plus haute + 0,3 m | 14 m d'écart au plus, sous **chaque** plancher |
 | `ledge` | ni bâti, ni route, ni eau | 100 % | sol le plus haut + 0,3 m | 2,6 m de dénivelé **au moins** sous l'auberge |
 
 **Les places**, dans les axes de la gare (à droite, en haut, devant) :
@@ -78,10 +78,25 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 |---|---|
 | L'arrivée de l'engin, 2,8 × 2,8 m | Sous le bord du quai (7,4 m à gauche, 1,4 m devant), puis tous les 2 m jusqu'à **36 m**, à gauche seulement. La première qui convient est gardée |
 | La passerelle | En ligne droite, à la hauteur du quai, 1,5 m au moins au-dessus de tout ce qu'elle survole |
-| L'auberge, 4,5 × 5,7 m | 4 à 10 m derrière l'arrivée, de 6 m à sa gauche à 4 m à sa droite ; la plus proche de (7,5 m derrière, 1,5 m à gauche) ; 3,6 m au moins sous le quai |
+| L'auberge, 4,5 × 5,7 m | 4 à 10 m derrière l'arrivée, de 6 m à sa gauche à 4 m à sa droite ; la plus proche de (7,5 m derrière, 1,5 m à gauche) ; 3,6 m au moins sous le quai ; **jamais sur l'arrivée de l'engin** |
 | La vue au repos | L'œil, à 4,6 m derrière sa chaise et 2,5 m à droite, 0,4 m au moins au-dessus de tout |
 | Les maisons, 3,2 × 3,2 m | 8 à 28 m devant l'auberge, dans un éventail de 1,3 rad de chaque côté ; à 5,5 m les unes des autres, à 4,2 m de l'arrivée ; 14 m au plus au-dessus ou au-dessous d'elle ; **3,2 m au moins sous le quai**. **Quatre au moins** |
+| Sous le tube | Un plancher qui passe sous le tube (de 3,3 m à gauche à 5,1 m à droite de la ligne) est à 7,9 m au moins sous la ligne |
 | Le trajet | 60 m au plus, sauf `mast` |
+
+**Ce que la construction a changé** (V2, 2026-12-28 ; choix de l'agent, les seize sortes n'en changent pas) :
+
+| Écart | Pourquoi |
+|---|---|
+| L'écart entre deux toits ou deux cimes vaut sous tout plancher, plus seulement sous l'auberge | À Valence, à Tain et à Roussillon, presque toutes les maisons avaient un bord au-dessus de 10 à 25 m de vide. Reste 2 m au plus sous les maisons des toits, 10 m à Roussillon |
+| Aucun plancher à moins de 7,9 m sous le tube | À Manosque, il restait 0,35 m entre un toit et le tube : la plus haute maison fait 3,6 m, le tube descend à 3,75 m |
+| L'auberge ne se pose pas sur l'arrivée de l'engin | De 4 à 10 m derrière, elle pouvait la chevaucher de 1,2 m : la cabine serait tombée dans la terrasse |
+| Une sorte n'est permise que si l'auberge, trois maisons **et l'emblème** ont leur place | Une option sur trente environ n'en avait pas. Roussillon y perd les toits, Loriol la clairière |
+| Le lampion a ses places fixes, et la gare ne le permet que si elles ne touchent rien, à 0,5 m près | La règle proposait un village en l'air là où il aurait touché un arbre ou un toit |
+| Les lampions : 15 % des villages au plus, dès 8 villages | À 12, l'arrondi en donnait deux (17 %), hors de la fourchette |
+| La phrase due commence par « Écart <mot> : » | Sinon l'outil la confond avec le tableau des villages, qui nomme déjà toutes les sortes |
+| L'emblème est unique sur tout le réseau ; sans lui, la ruche en paille | Les seize d'aujourd'hui sont pris par Lyon → Valensole |
+| Un seul grand mât par ligne : le contrôle refuse le second | La règle le disait, le contrôle le tient |
 
 ### Les croquis
 
@@ -137,26 +152,26 @@ neige l'hiver ; une dune ; une écluse, où tout le village monte et descend ; u
 
 ## 3. Les seize villages
 
-Gares à leur place d'aujourd'hui. « Trajet » : hauteur que l'engin descend. « Passerelle » : du quai au départ de l'engin. « Aussi possibles » : les autres sortes permises, avec leur passerelle.
+Gares à leur place d'aujourd'hui. « Trajet » : hauteur que l'engin descend. « Passerelle » : du quai au départ de l'engin. « Aussi possibles » : les autres sortes permises, avec leur passerelle. Mesures de l'outil construit : `node outils/villages.mjs lyon-valensole --options`.
 
 | # | Village | Sorte | Trajet | Passerelle | Aussi possibles | Pourquoi, selon la règle de la section 4 |
 |---|---|---|---|---|---|---|
 | 1 | Lyon, *Traboule-Miel* | **clairière** | 30 m | 0 m | aucune | Seule possible |
-| 2 | Vienne, *Gradins-Dorés* | **lampion** | — | — | cime 4, vire 0 | La plus belle pente de la ligne après Mirabeau : 114 m. C'est aussi le choix d'OshOEz |
-| 3 | Roussillon, *Tuile-Rousse* | **cime** | 19 | 20 | clairière 0, toits 22 | Pas encore servie |
+| 2 | Vienne, *Gradins-Dorés* | **lampion** | — | — | cime 9, vire 0 | La plus belle pente de la ligne après Mirabeau : 114 m. C'est aussi le choix d'OshOEz |
+| 3 | Roussillon, *Tuile-Rousse* | **cime** | 17 | 22 | clairière 0 | Pas encore servie |
 | 4 | Sarras, *Boucle-d'Ambre* | **péniche** | 6 | 0 | pilotis 0 | Le terrain le plus rare |
-| 5 | Tain, *Vigne-Bourdonne* | **toits** | 29 | 12 | clairière 2, cime 4 | Pas encore servis |
-| 6 | Valence, *Essaim-du-Midi* | **cime** | 15 | 0 | clairière 12, toits 17 | Droit sous le quai |
-| 7 | Loriol, *Gué-des-Butineuses* | **pilotis** | 30 | 0 | péniche 0, cime 26, clairière 30 | Pas encore servis |
-| 8 | Montélimar, *Nougat-la-Ruche* | **toits** | 12 | 2 | clairière 12 | Presque sous le quai |
-| 9 | St-Paul-Trois-Châteaux, *Trois-Alvéoles* | **clairière** | 23 | 4 | cime 2 | La cime a servi deux fois, la clairière une |
-| 10 | Orange, *Arc-en-Cire* | **toits** | 24 | 0 | clairière 17 | La clairière précède |
-| 11 | Entraigues, *Entre-deux-Nectars* | **clairière** | 18 | **32** | toits 10 | Les toits précèdent ; le nom aime la longue passerelle |
+| 5 | Tain, *Vigne-Bourdonne* | **toits** | 28 | 13 | clairière 2, cime 3 | Pas encore servis |
+| 6 | Valence, *Essaim-du-Midi* | **cime** | 15 | 2 | clairière 7, toits 17 | Presque sous le quai |
+| 7 | Loriol, *Gué-des-Butineuses* | **pilotis** | 30 | 0 | péniche 0, cime 26 | Pas encore servis |
+| 8 | Montélimar, *Nougat-la-Ruche* | **toits** | 12 | 3 | clairière 12 | Presque sous le quai |
+| 9 | St-Paul-Trois-Châteaux, *Trois-Alvéoles* | **clairière** | 23 | 4 | cime 4 | La cime a servi deux fois, la clairière une |
+| 10 | Orange, *Arc-en-Cire* | **toits** | 24 | 0 | clairière 17, cime 8 | La clairière précède |
+| 11 | Entraigues, *Entre-deux-Nectars* | **clairière** | 18 | **32** | toits 12 | Les toits précèdent ; le nom aime la longue passerelle |
 | 12 | Cavaillon, *Pollen-les-Melons* | **lampion** | — | — | grand mât, 85 m | Tout est à plus de 60 m dessous, et le mât est à Mirabeau |
 | 13 | Mérindol, *Rive-Bourdonnante* | **vire** | 18 | 22 | pilotis 0, péniche 0, clairière 30 | Pas encore servie ; seule vire de la ligne |
 | 14 | Villelaure, *Château-Propolis* | **clairière** | 17 | 0 | aucune | Seule possible |
 | 15 | Mirabeau, *Passe-du-Dard* | **grand mât** | **122** | 8 | aucune | Le plus long trajet de la ligne. C'est aussi le choix d'OshOEz |
-| 16 | Manosque, *Mont-Nectar* | **toits** | 6 | 0 | clairière 18 | Droit sous le quai |
+| 16 | Manosque, *Mont-Nectar* | **toits** | 7 | 0 | clairière 18 | Droit sous le quai |
 
 **L'équilibre.** En bas : 7 (44 %). Entre deux : 7 (44 %). En l'air : 2 (12 %). Huit sortes sur huit, jamais deux fois la même de suite, clairière et toits quatre fois sur seize (25 %).
 
@@ -180,11 +195,11 @@ Le réseau fera 5 755 km en 26 routes et 70 tronçons (`referentiel/reseau.json`
 **La règle qui choisit**, sans jugement de goût : la même entrée donne toujours la même sortie. *n* est le nombre de villages de la ligne.
 
 1. **Réserver le grand mât** : la gare au plus long trajet de plus de 60 m. Un par ligne, dix sur le réseau.
-2. **Réserver les lampions**, *n* / 8 arrondi (2 pour 16, 1 pour 4 à 11, 0 pour 3 et moins) : d'abord les gares où rien d'autre ne tient ; puis, pour compléter, **celles où le sol tombe le plus** dans un rayon de 150 m, à deux conditions : la gare permet au moins deux autres sortes (grand mât à part), et aucune voisine n'est déjà en l'air. C'est ainsi qu'on est en l'air *exprès* : là où la vue vaut le vide.
+2. **Réserver les lampions**, *n* / 8 arrondi, et 15 % de *n* au plus dès 8 villages (2 pour 14 à 19, 1 pour 4 à 13, 0 pour 3 et moins) : d'abord les gares où rien d'autre ne tient ; puis, parmi celles où un lampion a la place, pour compléter, **celles où le sol tombe le plus** dans un rayon de 150 m, à deux conditions : la gare permet au moins deux autres sortes (grand mât à part), et aucune voisine n'est déjà en l'air. C'est ainsi qu'on est en l'air *exprès* : là où la vue vaut le vide.
 3. **Les autres, dans le sens du voyage.** Retirer la sorte du voisin d'avant (au premier village : la dernière sorte de **toutes** les routes qui finissent à ce nœud), celle du voisin d'après s'il est déjà fixé ou n'en permet qu'une (au dernier : la première sorte de la route suivante, si elle existe), et celles au plafond (30 % de *n* pour 8 villages et plus ; deux fois de 4 à 7 ; une fois sinon). Puis prendre **la plus petite note** :
    note = fois déjà servie sur la ligne + passerelle en mètres / 24 + 4 × sa part du réseau. *Vingt-quatre mètres de passerelle pèsent autant qu'un village de la même sorte.*
 4. **À égalité**, le terrain le plus rare : vire, péniche, pilotis, cime, toits, clairière.
-5. S'il ne reste rien à l'étape 3, on lève le plafond, puis l'interdit du voisin, et l'outil l'écrit.
+5. S'il ne reste rien à l'étape 3, on lève le plafond, puis l'interdit du voisin (d'abord celui d'après, qui n'a pas d'autre sorte, puis celui d'avant), et l'outil l'écrit.
 
 **Une main peut passer outre une fois par ligne**, pour un lieu ou un nom qui appelle une autre sorte permise, avec une phrase dans la feuille de route. Lyon → Valensole n'en a pas besoin : les deux choix d'OshOEz, Vienne en l'air et Mirabeau en tour, sortent de la règle.
 
@@ -280,7 +295,7 @@ décor défile. Un repère gagne `ride?: true`. Hors trajet, le seuil de 0,4 m r
 
 ## 6. Consignes pour le traceur
 
-*À recopier telle quelle, sans les « > », à la fin du cahier du traceur. Elle s'applique aussi aux lignes déjà fabriquées qui n'ont pas de gares.*
+*La version à jour, accordée à l'outil construit, est `docs/carto/gares-et-villages.md` : c'est elle qui va dans le cahier du traceur. Celle-ci garde l'intention. Elle s'applique aussi aux lignes déjà fabriquées qui n'ont pas de gares.*
 
 > ## 7. Les gares et les villages d'une route
 >

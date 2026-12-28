@@ -27,17 +27,21 @@ nouveautés). Une réflexion globale et non locale ».
 3. **Combien de gares** : divise la longueur par 25 km et arrondis au-dessus ; c'est le nombre d'écarts, donc de villages, le premier compris. Exception : une route de 25 à 30 km n'a qu'un écart, d'un seul tenant. Une route de 28 km a un village ; de 44 km, deux ; de 114 km, cinq au moins. Tu peux en mettre plus, tant qu'aucun
    écart ne descend sous 15 km. `--options`, sur une route sans `villages.json`, donne les deux bornes : « chartres-paris has no villages.json yet. 114.2 km: 5 to 7 villages, the first at 0 ».
 4. Chaque gare est près d'un lieu qui vaut le détour, choisi parmi tes lieux remarquables : confluence, pont, château, relief, bord d'une ville. À côté du monument, jamais au-dessus : on doit le voir. La commune citée passe à moins de 3 km le long de la ligne.
+
+   **Découpe d'abord, cherche ensuite.** Pose des repères au crayon avant de lancer `--autour`. Exemple, 114,2 km : cinq villages, donc cinq écarts de 22,8 km en moyenne, soit des repères à 0 ; 22,8 ; 45,7 ; 68,5 ; 91,4, et le bout à 114,2. Tire chaque repère vers ton lieu remarquable le plus proche : Maintenon (22), Rambouillet (45),
+   Chevreuse (68), Versailles (92). Vérifie les écarts, dernier compris : 22 ; 23 ; 23 ; 24 ; 22,2, tous entre 15 et 25. Alors seulement, lance `--autour` à chacun. Plus la moyenne est près de 25, moins tu as de jeu : prends un village de plus si une gare te bloque.
 5. **Choisis la gare en regardant ce qu'il y a dessous** : `node outils/villages.mjs <id> --autour <s>` essaie tous les 20 m, jusqu'à 1 km de part et d'autre, et donne pour chaque endroit les sortes permises et les contrôles qui passent. Préfère celui qui en permet plusieurs, et celle qui manque à ta route. Le long d'un fleuve, écarte-toi parfois
    de l'eau : sinon toute la route est sur pilotis. Ce qu'il répond :
 
    ```text
    Named near 60.0 km: Melun (commune, 57446), Maincy (commune, 60753).
-   *    59180  void  12.7  turn  4.6  zone 1194  drop  14  clearing, canopy
-        59200  void  39.1  turn  5.1  zone 1190  drop  13  clearing, canopy
+   *    59180  void  12.7  turn  4.6  zone 1194  drop  14  clearing, canopy, air
+        59200  void  39.1  turn  5.1  zone 1190  drop  13  clearing, canopy, air
    ```
 
-   Le nombre après l'étoile est `s`, à recopier dans `villages.json`. **`*`** : tous les contrôles du lieu passent et le sol porte autre chose que l'air ; ici, à 59200, la ligne tourne trop. `void` : le vide sous la gare, en mètres. `turn` : le virage, en degrés. `zone` : mètres jusqu'au bord des carreaux. `drop` : de combien le sol
-   tombe autour, à 150 m ; un grand nombre fait un beau village en l'air. En tête, ce qui porte un nom à côté, avec le `s` où la ligne en passe le plus près : pour une commune, c'est ce nombre qui doit être à moins de 3 km de ta gare. L'écart entre deux gares n'est pas contrôlé ici.
+   Le nombre après l'étoile est `s`, à recopier dans `villages.json`. `air`, à la fin d'une ligne, dit qu'un village en l'air y a la place. **`*`** : tous les contrôles du lieu passent et le sol porte autre chose que l'air ; ici, à 59200, la ligne tourne trop. `void` : le vide sous la gare, en mètres. `turn` : le virage, en degrés. `zone` : mètres jusqu'au bord des carreaux. `drop` : de combien le sol
+   tombe autour, à 150 m ; un grand nombre fait un beau village en l'air. En tête, ce qui porte un nom à côté, avec le `s` où la ligne en passe le plus près : pour une commune, c'est ce nombre qui doit être à moins de 3 km de ta gare. **Une commune n'a parfois qu'un seul point**, même très étendue : Versailles n'a que 93001, alors que la ligne y entre dès 86592. Une gare à 88000, pourtant dans la commune, est donc refusée : rapproche-la de ce point, ou cite une
+   autre commune de la liste. L'écart entre deux gares n'est pas contrôlé ici.
 6. **Une fois la route en production, une gare ne bouge plus** : des abeilles y dorment.
 
 ### 7.2 Choisir la sorte de chaque village
@@ -62,10 +66,13 @@ nouveautés). Une réflexion globale et non locale ».
    Emblems still free: nothing.
    ```
 
-   « the rule gave way at … » : le terrain n'a pas permis de tenir la règle à cette gare. « NO SITE » : la sorte proposée, en l'air, toucherait quelque chose. Dans les deux cas, déplace la gare.
+   « the rule gave way at … » : le terrain n'a pas permis de tenir la règle à cette gare. Déplace-la, ou sa voisine.
+
+   **Quand l'air n'a pas de place** (« no room in the air », ou pas de `air` dans `--autour`) : un arbre ou un toit monte jusqu'aux planchers suspendus. Prends une sorte du sol s'il y en a une ; l'outil n'y propose jamais `air`. S'il n'y en a pas non plus (« nothing holds there, not even in the air »), ou si tu tiens à un
+   village en l'air, glisse la gare de 20 à 100 m : le plus souvent cela suffit (à 66040 sur `chartres-paris`, 20 m).
 2. Recopie sa proposition. Tu peux t'en écarter **une fois par route**, pour une autre sorte permise, si le lieu ou le nom l'appelle : écris pourquoi dans la feuille de route. L'outil ne compte pas ces écarts : `--options` les montre (« villages.json says … »), à toi de n'en faire qu'un.
 3. Regarde la répartition qu'il affiche. Vise la fourchette. Entre la fourchette et la limite, cela passe si une phrase de la feuille de route dit pourquoi. Au-delà de la limite (« OVER THE LIMIT »), déplace une gare (7.1, point 5), jamais le seuil.
-   **La phrase a une forme fixe**, sinon le contrôle ne la voit pas : une ligne de `feuille-de-route.md` qui commence par `Écart <mot> :`, suivi de la raison. Le contrôle te donne le mot : `low` (en bas), `middle` (entre deux), `high` (en l'air), une sorte, ou `kinds` (sortes différentes). Exemple : `Écart low : la vallée est nue du
+   **La phrase a une forme fixe**, sinon le contrôle ne la voit pas : une ligne de `feuille-de-route.md` qui commence par `Écart <mot> :`, suivi de la raison, en trois mots au moins (le gras et la minuscule sont acceptés). Le contrôle te donne le mot : `low` (en bas), `middle` (entre deux), `high` (en l'air), une sorte, ou `kinds` (sortes différentes). Exemple : `Écart low : la vallée est nue du
    km 60 au km 110, il n'y a ni bois ni toits sous la ligne.` La ligne du réseau (« The network with this line ») est pour information.
 
 | Villages sur la route | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
@@ -104,18 +111,18 @@ sorte existante. L'agent principal tranche.
 
 ### 7.5 Les contrôles
 
-`node outils/villages.mjs <id> --controle` refuse, pour chaque gare :
+`node outils/villages.mjs <id> --controle` refuse, pour chaque gare, et dit laquelle (« twice in a row, at valence: move the station, or take another kind that holds there ») :
 
 | Contrôle | Seuil |
 |---|---|
-| Première gare et bout | à `s` = 0 ; à la longueur exacte de la ligne |
+| Première gare et bout | à `s` = 0 ; à la longueur exacte de la ligne ; `"end"` sur la dernière entrée, et elle seule |
 | Écart avec la suivante | 15 à 25 km ; jusqu'à 30 si la route n'a qu'un écart |
 | Commune citée | à moins de 3 km le long de la ligne |
 | Vide sous la gare, de 2 m à droite à 10,5 m à gauche | 5,5 m au moins |
 | Virage, sur les 40 m autour | 5° au plus (signalé seulement à la première gare) |
 | Zone de vol libre : du village au bord des carreaux présents | 900 m au moins (signalé seulement à la première gare) |
 | Sorte | permise par le terrain ; jamais deux de suite ; plafonds et limites tenus ; hors de la fourchette, une phrase « Écart … : » dans la feuille de route |
-| `id`, nom, emblème | uniques, sauf la dernière entrée ; emblème connu |
+| `id`, nom, emblème | un nom à chaque entrée ; uniques sur le réseau, sauf la dernière entrée ; emblème connu |
 | `sites.json` | à jour |
 
 « note, not refused » : à recopier dans le rapport, sans plus. Puis `node outils/check.mjs`.
