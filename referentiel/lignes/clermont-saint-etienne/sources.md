@@ -30,4 +30,11 @@ La route est dans le Puy-de-Dôme (63), puis dans la Loire (42). Elle passe de l
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+Une altitude a été corrigée à la main, le 2026-12-28 : pour un point partagé par deux carreaux, le service de l'IGN en a donné deux, à 0,1 m l'une de l'autre. Le carreau de
+l'ouest prend celle de son voisin, `774_6502`, pour que les bords se joignent. La règle est celle de `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `773_6502` | bord est, 540 m au sud du coin nord-est | 923,5 m | 923,4 m |
+
+La fabrique n'a annoncé aucun trou du relief.

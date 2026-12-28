@@ -75,7 +75,8 @@ Là où le terrain tombe ou monte plus vite que 15 %, elle s'éloigne du sol. Le
 | Durées | ligne : 38 s la dernière fois, données déjà là ; carreaux : environ deux heures en plusieurs essais, coupés par des 502 passagères de l'IGN |
 
 - **LiDAR HD** partout, sauf dans une partie de sept carreaux, comblée par le MNS corrélé : km 93 à 93,9, km 119,5 à 120,5, km 152,2 à 152,5. Aucun arbre inconnu,
-  aucun trou du relief, aucun carreau retouché à la main.
+  aucun trou du relief.
+- **Une altitude corrigée à la main**, dans `773_6502` : 923,5 m devient 923,4 m, sur son bord est. L'IGN avait rendu deux valeurs pour ce point, et `check.mjs` refusait le joint.
 - **Avec `saint-etienne-vienne`**, 10 carreaux et 41 carrés lointains sont communs, autour de Saint-Étienne : leurs empreintes sont les mêmes dans les deux routes.
 - **Le plus grand écart sans emplacement d'objet est de 4 343 m, à partir du km 92** : dix minutes de vol à 25 km/h, sur la montée puis les chaumes nues de Pierre sur Haute, où il n'y a presque ni arbre
   isolé, ni toit, ni berge. Deux autres : 3 586 m à partir du km 85,1 et 3 258 m à partir du km 54,4. À l'agent principal de dire si c'est trop.
@@ -128,7 +129,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 - `saint-etienne-vienne` repart de la même place : les deux routes ne partagent que le nœud.
 - L'épingle du km 82,4 est laissée telle quelle, et dite.
 - Les captures : `km-096.jpg` montre surtout un défaut, pour qu'il soit jugé sur image. Ni Clermont ni le Pont du Diable n'y sont.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre, ni un bâtiment retouché pour cacher les défauts ci-dessus.
 
 ## Doutes
 
@@ -151,7 +152,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `clermont-saint-etienne/`, depuis `referentiel/lignes/clermont-saint-etienne/sources.md` ; les totaux de `carreaux/` et `lointain/`
-  (+ 495 et + 61, moins ce que les routes voisines auront déjà apporté).
+  (+ 495 et + 61, moins ce que les routes voisines auront déjà apporté) ; la ligne `773_6502` au tableau des corrections.
 - `referentiel/reseau.json` : Clermont-Ferrand → Saint-Étienne, à passer à l'état fait ; 166,1 km tracés pour 113,4 inscrits.
 - `docs/passation.md` : l'état de la route, et les nuages à hauteur de vol sur les routes de montagne.
 - Les traductions : les noms des lieux, si le jeu les affiche.
