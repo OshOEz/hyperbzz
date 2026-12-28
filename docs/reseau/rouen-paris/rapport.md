@@ -65,7 +65,7 @@ fois : 49° au km 152,5, avant l'aqueduc de Louveciennes, et 45° au km 140,3, �
 | Durées | ligne : 2 min 6 s, les données déjà téléchargées ; carreaux : faits en cinq fois, durée totale non relevée |
 
 Trois carreaux ont reçu une correction d'un point de relief, 0,7 à 1,2 m, pour joindre leur bord à celui du voisin : `564_6918`, `590_6886` et `617_6878`. Le service
-de l'IGN avait donné deux altitudes au même point. Le budget et les images datent d'avant ; un point déplacé ne change aucun compte de triangles.
+de l'IGN avait donné deux altitudes au même point. Le budget et les images datent d'avant et n'ont pas été refaits pour ces trois points.
 
 LiDAR HD : il manque par taches dans 22 carreaux, le long de la Seine, et le MNS corrélé y répond partout. Les kilomètres et les parts sont dans
 `referentiel/lignes/rouen-paris/sources.md`.
