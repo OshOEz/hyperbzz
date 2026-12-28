@@ -1,9 +1,9 @@
 // Counts what the free flight over the plateau draws, against the budget of a picture: node outils/budget-plateau.mjs (a few minutes).
 // Three minutes of flight over the densest houses, one view a second, then 1,600 views all over the plateau; each on a phone and on a desktop.
 // Calculated, nothing is drawn. It fails on nothing: the plateau goes over in places, see docs/passation.md.
-// shortcut: `wanted` is the count of moteur/src/build/build.test.ts for another view; when one changes, change the other.
+// shortcut: `wanted` is the count of moteur/src/build/cost.fake.ts for another view; when one changes, change the other.
 import { readFileSync } from 'node:fs';
-import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
+import { Box3, Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
 import { decodeFar, decodeTile, tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { FREELY, follow, frame, origin, rebase } from '../moteur/src/camera.ts';
@@ -12,7 +12,7 @@ import { DROPS } from '../moteur/src/scene/materials.ts';
 import { SHADOW } from '../moteur/src/scene/sky.ts';
 import { wantedTiles } from '../moteur/src/stream.ts';
 import { rowShapes } from '../moteur/src/build/crops.ts';
-import { buildTile, buildTop, detailOf, meshShown } from '../moteur/src/build/index.ts';
+import { boxOf, buildTile, buildTop, detailOf, meshShown } from '../moteur/src/build/index.ts';
 import { treeShapes } from '../moteur/src/build/trees.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
 import { startOf } from '../moteur/src/free/free.ts';
@@ -30,7 +30,7 @@ const BEE = 8100, SKY = 1280 + 7 * 80 * 26 + 2 * DROPS; // drawn in every view: 
 
 /** What one picture draws from `pose`: triangles and draw calls, with the same choices as the scene and the culling of three.js, shadows included. */
 function wanted(pose, width, height) {
-  const camera = new PerspectiveCamera(60, 1, 1, 90_000), frustum = new Frustum(), ball = new Sphere();
+  const camera = new PerspectiveCamera(60, 1, 1, 90_000), frustum = new Frustum(), ball = new Sphere(), box = new Box3();
   rebase(pose.x, pose.y); frame(camera, width, height); follow(camera, pose, 0, FREELY, ({ x, y, z }) => top.height(x + origin.x, origin.y - z) + 1 - y || 0); camera.setViewOffset(width, height, 0, LIFT * height, width, height); camera.updateMatrixWorld();
   frustum.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const look = camera.getWorldDirection(new Vector3()).setY(0).normalize().multiplyScalar(SHADOW.reach * SHADOW.ahead), focus = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y).add(look);
@@ -44,7 +44,7 @@ function wanted(pose, width, height) {
   const tilesThere = wantedTiles(pose.x, pose.y, available), covered = new Set(tilesThere.map(w => w.key));
   for (const { key, level } of tilesThere) {
     const tile = builtOf(key, level), [kx, ky] = key.split('_').map(Number), dx = kx * 1000 - origin.x, dz = origin.y - ky * 1000, eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-    for (const m of tile.meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
+    for (const m of tile.meshes) if (meshShown(m, eye) && (m.layer === 'building' || frustum.intersectsBox(boxOf(m, new Vector3(dx, 0, dz), box)))) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
     for (const i of tile.instances) { const detail = detailOf(i, eye); if (detail >= 0) draw(i.sphere, dx, dz, triangles(i.shape, detail) * (i.matrices.length / 16), i.shape !== 'row'); }
   }
   for (const { x, y, z } of far) {

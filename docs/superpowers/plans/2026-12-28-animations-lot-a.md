@@ -27,7 +27,8 @@ Ce que la conception affirme et que le code dément :
 1. **Le repli du budget change.** « Un seul carreau complet au lieu de trois » n'allège pas : un carreau de niveau 1 est un seul mesh, jamais
    découpé au cadre. Calculé à la caméra habituelle : Lyon passe de 415 000 à 479 000 triangles, Orange de 497 000 à 579 000. Le repli devient **un
    carreau complet et une portée de 1 000 m** au lieu de 2 500 (au-delà, le relief lointain) : calculé à chaque repère des deux actes longs,
-   aux seize villages, téléphone droit et couché, ordinateur : 435 000 triangles et 130 appels au plus. Il reste la place de la gare. **À montrer.**
+   aux seize villages, téléphone droit et couché, ordinateur : 435 000 triangles et 130 appels au plus. Il reste la place de la gare. **À montrer.** *Changé à la
+   construction : le repli vaut pour tout acte, dès sa première image ; voir `docs/passation.md`.*
 2. **La porte s'ouvre vers l'intérieur : du quai, on la pousse.** La conception écrit « elle tire » au retour, ce qui est impossible. Au retour,
    pose `push`, et la porte cède du premier coup : elle a appris. La plaque « TIREZ » n'est qu'à l'intérieur. **À montrer.**
 3. **Le centre de la porte est 1,4 m devant l'axe de la gare.** À l'aplomb de l'axe, le battant de 2,4 m la balayait. Elle se range derrière la

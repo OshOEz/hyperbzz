@@ -115,12 +115,18 @@ export type Sphere = [number, number, number, number];
 /** A square of the tile. Its distance to the eye chooses the level of detail; `top` is the highest thing in it. */
 export type Cell = { x: number; z: number; half: number; top: number };
 export type Layer = 'ground' | 'sheet' | 'water' | 'building';
+/** The lowest corner and the highest. A piece of ground is wide and flat: its sphere reaches the view even from behind it, this does not. */
+export type Box = [low: number[], high: number[]];
 /** Non-indexed triangles. `from`: drawn only when the cell is at least that far, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
-export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; from: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
+export type MeshData = { layer: Layer; cell: Cell; sphere: Sphere; box: Box; from: number; position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array };
 
-export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
+function boxAround(position: ArrayLike<number>, stride = 3, first = 0): Box {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   for (let i = first; i < position.length; i += stride) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], position[i + k]); high[k] = Math.max(high[k], position[i + k]); }
+  return [low, high];
+}
+export function sphereAround(position: ArrayLike<number>, stride = 3, first = 0, margin = 0): Sphere {
+  const [low, high] = boxAround(position, stride, first);
   const [x, y, z] = low.map((v, k) => (v + high[k]) / 2);
   return [x, y, z, Math.hypot(high[0] - x, high[1] - y, high[2] - z) + margin];
 }
@@ -143,10 +149,10 @@ export class Sheet {
   }
   meshes(from = 0): MeshData[] {
     return [...this.heaps.values()].map(({ cell, position, color, uv, flow }) => {
-      const sphere = sphereAround(position);
+      const sphere = sphereAround(position), box = boxAround(position);
       for (let i = 1; i < position.length; i += 3) cell.top = Math.max(cell.top, position[i]);
       return {
-        layer: this.layer, cell, sphere, from, position: Float32Array.from(position), color: Uint8Array.from(color),
+        layer: this.layer, cell, sphere, box, from, position: Float32Array.from(position), color: Uint8Array.from(color),
         ...(uv.length && { uv: Float32Array.from(uv) }), ...(flow.length && { flow: Float32Array.from(flow) }),
       };
     });

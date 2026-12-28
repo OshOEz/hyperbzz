@@ -1,5 +1,5 @@
 // A tile, from what stands where to triangles. Pure: the Web Worker, the main thread and the tests call the same function.
-import type { Color } from 'three';
+import type { Box3, Color, Vector3 } from 'three';
 import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData } from './crops.ts';
@@ -69,6 +69,9 @@ export function detailOf({ shape, cell }: InstanceData, eye: Eye): 0 | 1 | -1 {
   if (away({ ...cellAt(cell.x, cell.z, CELL), top: Infinity }, eye) >= LOD.canopy) return -1;
   return d < LOD.nearTree ? 0 : 1;
 }
+
+/** Where a mesh is, for a tile set down at `at`. */
+export const boxOf = ({ box: [low, high] }: MeshData, at: Vector3, out: Box3): Box3 => { out.min.fromArray(low); out.max.fromArray(high); return out.translate(at); };
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
 export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>

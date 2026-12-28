@@ -3,15 +3,16 @@
 //     [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8]
 // --village tous: the sixteen villages with a station. Sheets go to fabrique/bruts/captures/animations/, which git ignores.
 // Every picture is 100 ms after the last one, whatever the machine takes. At an instant asked for, nothing is drawn until the picture is taken: a picture of no step would be a cut.
-// It fails on an error of the console, on an empty picture, and on a shader compiled after the first picture. Needs a Chromium, as capture.mjs does.
+// It fails on an error of the console, on an empty picture, on a shader compiled after the first picture, and on an act that goes over the budget of the engine. Needs a Chromium, as capture.mjs does.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { BUDGET } from '../moteur/src/budget.ts';
 
 const { values: options } = parseArgs({ options: { acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' } } });
-const INSTANTS = { sortie: '2.4,4,4.8,5.8,7,9.4,10.6', retour: '1.2,1.9,2.6,5.2,5.8,6.6' }; // those of the conception, in the long versions
+const INSTANTS = { sortie: '2.4,4,4.9,5.85,7.2,8.6,9.7,10.9', retour: '1.75,2.5,5.1,5.7,6.7,7.1,7.5,8.5' }; // the beats of the long versions
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/animations/');
 const known = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/villages.json'), 'utf8')).map(({ id }) => id).slice(0, -1); // the end of the line has no station
@@ -80,6 +81,8 @@ for (const village of villages) {
     }
     const [data, colours] = await page.evaluate(sheet, [pictures, instants.map((at) => `${at} s`), width, height]), { late, cost } = await page.evaluate(() => ({ late: globalThis.late, cost: document.body.dataset.cost }));
     if (colours < 8) report(`${name}: a picture is empty`);
+    const [triangles, calls] = (cost ?? '').split(' ').map(Number);
+    if (!(triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)) report(`${name}: ${triangles} triangles and ${calls} draw calls, over the budget`);
     if (late) report(`${name}: ${late} shader(s) compiled after the first picture`);
     writeFileSync(`${folder}${name}.png`, Buffer.from(data, 'base64'));
     console.log(`${folder}${name}.png, at most ${cost?.replace(' ', ' triangles and ')} draw calls`);

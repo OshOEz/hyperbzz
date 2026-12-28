@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
-import { SkinnedMesh, Sprite, Vector3, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { Box3, Frustum, Matrix4, SkinnedMesh, Sprite, Vector3, type BufferAttribute, type Camera, type InstancedMesh, type Mesh, type Object3D, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { AXIS, INN, stagedAt } from '../acts/act.ts';
 import { EXIT } from '../acts/exit.ts';
 import { JOIN } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
+import { BUDGET, LEAN } from '../budget.ts';
+import { available } from '../build/cost.fake.ts';
 import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 import { DOOR, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
+import { wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -186,6 +189,30 @@ test('on a phone the plate is read above her head', () => {
   assert.ok(Math.max(...across) - Math.min(...across) >= 90, `${across}`);
   assert.ok(Math.min(...across) >= 0 && Math.max(...across) <= 390 && Math.min(...down) >= 0, `${across} ${down}`);
   assert.ok(Math.max(...down) < head && head < 844, `the plate ends at ${Math.max(...down)} px, she begins at ${head}`);
+});
+
+test('an act holds a leaner landscape from its first picture on, and the rest that follows takes all of it back', async t => {
+  published = true; t.after(() => { published = false; });
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS), s = line.length - 1100, held = new Map<string, number>();
+  t.after(() => other.dispose());
+  const picture = (staged?: Moment['staged']) => { other.show({ s, t: T, weather: CALM, rest: 'coffee', station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
+  const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); return [...held].sort(); };
+  const act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place), all = await settle();
+  assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
+  picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');
+  assert.deepEqual(await settle(act), wantedTiles(x, y, available, LEAN).map(({ key, level }) => [key, level]).sort());
+  assert.deepEqual(await settle(), all);
+});
+test('a tile of one mesh that is behind the view is not drawn', async t => {
+  published = true; t.after(() => { published = false; });
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS), moment = { s: line.length - 3100, t: T, weather: CALM };
+  t.after(() => other.dispose());
+  for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
+  drawn.updateMatrixWorld(true);
+  const frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices((view as PerspectiveCamera).projectionMatrix, view.matrixWorldInverse));
+  const single = things().rest.filter(({ children }) => children.length === 1 && (children[0] as Mesh).geometry.attributes.position.count > 1000).map(({ children: [mesh] }) => ({ shown: mesh.visible, inside: frustum.intersectsBox(new Box3().setFromBufferAttribute((mesh as Mesh).geometry.attributes.position as BufferAttribute).applyMatrix4(mesh.matrixWorld)) }));
+  assert.ok(single.length > 5 && single.some(({ shown }) => shown) && single.some(({ shown }) => !shown), `${single.length}`);
+  for (const { shown, inside } of single) assert.equal(shown, inside);
 });
 
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {

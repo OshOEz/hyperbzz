@@ -2,15 +2,15 @@
 //   node outils/budget-tour.mjs [--de 0] [--a 6] [--pas 250] [--recul 9]     from one kilometre to another, a place every so many metres
 // --recul: metres from her, as a zoom puts the view; its usual distance when absent.
 // For each kilometre and each screen: the worst of the usual view, then the worst of the 48 turned ones, in triangles / draw calls. It fails on nothing: see docs/passation.md.
-// shortcut: `drawn` is the count of moteur/src/build/build.test.ts for a turned view, settled tiles only; once that count can be imported, give it the turn and keep only the loop below.
+// shortcut: `drawn` is the count of moteur/src/build/cost.fake.ts for a turned view, settled tiles only; that count can now be imported: keep only the loop below when this file is next changed.
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
+import { Box3, Frustum, Matrix4, PerspectiveCamera, Sphere, Vector3 } from 'three';
 import { decodeFar, decodeTile, tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { ALONG, createOrbit, follow, frame, origin, poseAt, rebase } from '../moteur/src/camera.ts';
 import { rowShapes } from '../moteur/src/build/crops.ts';
-import { buildTile, detailOf, meshShown } from '../moteur/src/build/index.ts';
+import { boxOf, buildTile, detailOf, meshShown } from '../moteur/src/build/index.ts';
 import { treeShapes } from '../moteur/src/build/trees.ts';
 import { farIndex, strideAt } from '../moteur/src/scene/far.ts';
 import { DROPS } from '../moteur/src/scene/materials.ts';
@@ -35,7 +35,7 @@ const shapes = { ...treeShapes(), row: rowShapes() }, triangles = (shape, detail
 
 /** Every view from one place of the line: the usual one first, for each screen. */
 function drawn(s) {
-  const pose = poseAt(line, s), ball = new Sphere(), views = [];
+  const pose = poseAt(line, s), ball = new Sphere(), box = new Box3(), views = [];
   rebase(pose.x, pose.y);
   const near = wantedTiles(pose.x, pose.y, available), covered = new Set(near.map((w) => w.key));
   const tiles = near.map(({ key, level }) => { const [x, y] = key.split('_').map(Number); return { ...builtOf(key, level), dx: x * 1000 - origin.x, dz: origin.y - y * 1000 }; });
@@ -59,7 +59,7 @@ function drawn(s) {
     };
     for (const { meshes, instances, dx, dz } of tiles) {
       const eye = { x: camera.position.x - dx, y: camera.position.y, z: camera.position.z - dz };
-      for (const m of meshes) if (meshShown(m, eye)) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
+      for (const m of meshes) if (meshShown(m, eye) && (m.layer === 'building' || frustum.intersectsBox(boxOf(m, new Vector3(dx, 0, dz), box)))) draw(m.sphere, dx, dz, m.position.length / 9, m.layer === 'building');
       for (const i of instances) { const detail = detailOf(i, eye); if (detail >= 0) draw(i.sphere, dx, dz, triangles(i.shape, detail) * (i.matrices.length / 16), i.shape !== 'row'); }
     }
     for (const part of relief) draw(...part);
