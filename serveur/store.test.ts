@@ -150,7 +150,7 @@ test('a hive of before the collection keeps everything', async () => {
     (1, 1, 3, 'arrived', 317984, $1, 4, $1, NULL, 12.5, $1, $2, NULL, false), (1, 2, 3, 'flying', 40000, $1::bigint + 9, 2, $1::bigint + 5, 'far', 61.25, NULL, $3, 61000.5, true), (2, 1, 3, 'resting', 0, $1, 0, NULL, NULL, 100, NULL, NULL, NULL, false)`,
   [T, JSON.stringify({ ...draws, empty: 1 }), JSON.stringify(draws)]);
   await db.query('INSERT INTO sample (bee, t, s, speed, weather) VALUES (1, $1, $2, $3, $4)', [sample.t, sample.s, sample.speed, JSON.stringify(sample.weather)]);
-  await db.query("INSERT INTO event (bee, t, kind, s) VALUES (1, $1, 'landed', 90000), (1, $1::bigint + 1, 'arrived', 317984), (2, $1::bigint + 2, 'landed', 10000), (2, $1::bigint + 3, 'landed', 20000)", [T]);
+  await db.query("INSERT INTO event (bee, t, kind, s) VALUES (1, $1::bigint - 5, 'wake', 0), (1, $1, 'landed', 90000), (1, $1::bigint + 1, 'arrived', 317984), (2, $1::bigint + 2, 'landed', 10000), (2, $1::bigint + 3, 'landed', 20000)", [T]);
   await db.query(`INSERT INTO stage (bee, stage, sheet) VALUES (1, 1, '{"km": 90}')`);
   await db.query("INSERT INTO encounter (bee, t, kind, item, spot) VALUES (1, $1, 'object', 'acc-botte', 'tree'), (1, $1, 'ambush', NULL, NULL)", [T]);
   await db.query("INSERT INTO find (hive, item, bee, t, s, speed, weather, place) VALUES (1, 'acc-botte', 1, $1, $2, $3, $4, 'Vienne')", [T, sample.s, sample.speed, JSON.stringify(sample.weather)]);
@@ -161,13 +161,13 @@ test('a hive of before the collection keeps everything', async () => {
   ].map(text => db.query(text)));
   const was = await kept(), store = await openStore(db);
   log.mock.restore();
-  assert.deepEqual(was.map(rows => rows.length), [2, 3, 1, 4, 1, 2, 1, 1]);
+  assert.deepEqual(was.map(rows => rows.length), [2, 3, 1, 5, 1, 2, 1, 1]);
   assert.deepEqual(await kept(), was);
   assert.deepEqual((await store.bees(1)).map(x => [x.sister, x.town, x.outfit, x.rewarded]), [[1, 'lyon', ['acc-beret'], false], [2, 'lyon', ['acc-beret'], false]]);
   assert.deepEqual([await store.hive(1), await store.hive(2)], [{ pseudo: 'Miellette', level: 1, quiet: 0, draws }, { pseudo: 'Butineuse', level: 1, quiet: 0, draws: FRESH }]);
   const found = await store.items(1), given = await store.items(2);
   assert.deepEqual([found.length, given.length, given.filter(item => !CATALOGUE.has(item)), found.filter(item => !given.includes(item)), given.includes('acc-beret')], [21, 20, [], ['acc-botte'], true]);
-  assert.deepEqual([await store.cards(1), await store.cards(2)], [[{ town: 'lyon', source: 'first', t: T }], [{ town: 'lyon', source: 'first', t: T }]]);
+  assert.deepEqual([await store.cards(1), await store.cards(2)], [[{ town: 'lyon', source: 'first', t: T - 5 }], [{ town: 'lyon', source: 'first', t: T }]]);
   assert.deepEqual([await store.landedMetres(1), await store.landedMetres(2)], [317_984 + 20_000, 0]);
   assert.deepEqual((await store.hives()).map(x => [x.id, x.sister, x.lastSeen]), [[2, 1, null], [1, 2, T]]);
   assert.deepEqual([await store.scenes(1), await store.talks(1), await store.tallies(1)], [[], 0, []]);
@@ -265,7 +265,7 @@ test('the level, the quiet talks, the reward, the cards and the objects are thos
 });
 test('a scene waits until it is seen, in the hive it belongs to', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), other = await store.addHive('other', 'Miellette', lyon, 1, newborn);
-  const told: Told[] = [{ kind: 'arrived', sister: 1, town: 'lyon', item: null, first: true }, { kind: 'level', level: 2, gift: { card: 'brest' } }, { kind: 'wheel', gift: null }];
+  const told: Told[] = [{ kind: 'arrived', sister: 1, town: 'lyon', item: null, first: true }, { kind: 'level', sister: 1, stage: 1, level: 2, gift: { card: 'brest' } }, { kind: 'wheel', sister: 1, stage: 1, gift: null }];
   for (const one of told) await store.addScene(hive, T, one);
   const scenes = await store.scenes(hive);
   assert.deepEqual(scenes.map(({ id, ...scene }) => scene), told.map(one => ({ t: T, ...one })));

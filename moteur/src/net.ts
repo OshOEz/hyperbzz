@@ -1,5 +1,6 @@
 // The only place that talks to the server. It keeps the last answer, and asks again when something may have changed.
 import type { Find, Glimmer, LogLine, Player, SendRefusal, StageSheet, State } from '../../commun/api.ts';
+import type { Gift } from '../../commun/gifts.ts';
 import { MINUTE } from '../../commun/sun.ts';
 
 export type Answer = { status: number; body: unknown };
@@ -19,12 +20,17 @@ export function nextRead({ now, pace, flight: { phase }, forecast, sunrise }: St
   return Math.max(SOON, Math.min(MINUTE, ...turns.filter(t => t > now).map(t => t - now + 1)) / pace);
 }
 
+/** Something has happened to one of her bees since the player was read: a departure, a landing, a word heard. */
+const behind = ({ now, sister, talk, flight: { phase } }: State, { bees }: Player): boolean =>
+  bees.some(bee => (bee.sister === sister ? bee.phase !== phase || bee.talk !== (talk === 'waits') : bee.landsAt !== null && bee.landsAt <= now));
+
 export type Net = ReturnType<typeof createNet>;
 /** `hidden`: nobody is looking at the page, so nothing is read. */
 export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   let state: State | null = null, receivedAt = 0, hive: 'unknown' | 'none' | 'open' = 'unknown', version: number | null = null, outdated: number | null = null;
   let player: Player | null = null, sister: number | null = null, met = 0; // `sister`: the rank of the bee on show, null until the player is known. `met`: as `held`, for the player
   let glimmer: Glimmer | null = null, epoch = 0, dressing: Promise<unknown> = Promise.resolve(); // `epoch`: an answer about what waits for her counts only if it is still the same
+  const seen = new Set<number>(); // the scenes this page has played: a player read meanwhile may still have them
   let failures = 0, sent = 0, held = 0, timer: ReturnType<typeof setTimeout> | undefined;
 
   /** Null when no answer came, or one that is not the game's. */
@@ -60,13 +66,16 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     held = order; hive = 'open';
     if (version !== null && news.lineVersion !== version) { outdated = news.lineVersion; return; }
     outdated = null; state = news; receivedAt = Date.now();
+    if (player && behind(news, player)) readPlayer();
   }
   /** The same for the player. The first time, she says which bee to show: the last one on her way, or else the last one. */
   function meet(news: Player, order: number): void {
     if (order < met) return;
-    met = order; hive = 'open'; player = news;
+    met = order; hive = 'open'; player = { ...news, scenes: news.scenes.filter(({ id }) => !seen.has(id)) };
+    for (const { id } of news.scenes) if (seen.has(id)) tellSeen(id); // the server has not heard it, or not yet: twice does no harm
     sister ??= (news.bees.findLast(bee => bee.phase !== 'arrived') ?? news.bees.at(-1)!).sister;
   }
+  const tellSeen = (id: number) => call('POST', `scenes/${id}/seen`);
   /** What went wrong with request number `order`. Without a valid cookie there is no hive any more. */
   function failed(answer: Answer | null, order: number): string {
     if (answer?.status === 401 && order >= held) { player = null; sister = null; state = null; glimmer = null; epoch++; outdated = null; hive = 'none'; }
@@ -85,10 +94,11 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     meet(answer.body as Player, order);
     return null;
   }
+  /** `canLeave` comes with time alone: no event tells it, so the player is read with the state while a bee rests without it. */
   function plan(): void {
     clearTimeout(timer);
     if (hive === 'none' && !failures) return; // nothing to read until a hive opens
-    timer = setTimeout(() => { if (!hidden()) refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
+    timer = setTimeout(() => { if (hidden()) return; if (!failures && player?.bees.some(bee => bee.phase === 'resting' && !bee.canLeave)) readPlayer(); refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
   }
   /** The same question about the same bee, asked while the first one waits for its answer, is the first one. */
   const once = (ask: (body?: object) => Promise<string | null>) => {
@@ -142,15 +152,17 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
       return told.refused;
     },
     /** The player is back, or the network is: reads at once, unless it has just been done. */
-    look(): void { if (!hidden() && (failures || (hive !== 'none' && Date.now() - receivedAt > SOON))) refresh(); },
+    look(): void { if (!hidden() && (failures || (hive !== 'none' && Date.now() - receivedAt > SOON))) { refresh(); if (player) readPlayer(); } },
     /** `replace`, here and below: the player knows that this phone will forget the hive it has. */
     async open(secret: string, replace = false): Promise<string | null> {
       const answer = await call('POST', 'session', { secret, replace });
-      return answer?.status === 204 ? opened() : codeOf(answer);
+      if (answer?.status !== 204) return codeOf(answer);
+      opened(); // not waited for: the phone holds this hive now, even when its first read fails
+      return null;
     },
-    /** From Lyon, the only open town. The number comes at once: the first state can take long. */
-    async create(pseudo: string, replace = false): Promise<{ secret: string } | { error: string }> {
-      const answer = await call('POST', 'hive', { pseudo, town: 'lyon', replace });
+    /** `town`: where her first bee is born. The number comes at once: the first state can take long. */
+    async create(pseudo: string, town: string, replace = false): Promise<{ secret: string } | { error: string }> {
+      const answer = await call('POST', 'hive', { pseudo, town, replace });
       if (answer?.status !== 201) return { error: codeOf(answer) };
       opened();
       return answer.body as { secret: string };
@@ -184,6 +196,20 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     },
     /** All that the hive found, the first one first. */
     finds: () => read<Find[]>('finds'),
+    /** The page has played this scene: it does not come back, even before the server knows. */
+    saw(id: number): void {
+      seen.add(id);
+      if (player) player = { ...player, scenes: player.scenes.filter(scene => scene.id !== id) };
+      tellSeen(id);
+    },
+    /** Hears the bee of the inn, then reads the player again: a card may have come. Gives what she had, or the code of what went wrong. */
+    async talk(): Promise<{ gift: Gift | null } | string> {
+      const mine = epoch, answer = await call('POST', `bees/${sister}/talk`);
+      if (answer?.status !== 200) { if (answer) refresh(); return codeOf(answer); }
+      if (state && mine === epoch) { state = { ...state, talk: 'told' }; held = ++sent; } // a state asked before does not know it
+      await readPlayer();
+      return answer.body as { gift: Gift | null };
+    },
     /** The logbook of the bee, and the sheet of one of her stages; or the code of what went wrong. */
     log: () => read<LogLine[]>(`bees/${sister}/log`),
     sheet: (stage: number) => read<StageSheet>(`bees/${sister}/stages/${stage}`),

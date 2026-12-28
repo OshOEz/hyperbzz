@@ -13,7 +13,7 @@ const resting: State = {
 const flying: State = { ...resting, speed: 25, flight: { ...resting.flight, phase: 'flying', stage: 1, wokenAt: NOW } };
 
 const NOBODY: Answer = { status: 401, body: { error: 'no-hive' } };
-const bee = (sister: number, phase: Brief['phase'] = 'resting'): Brief => ({ sister, town: 'lyon', nth: sister, phase, km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false });
+const bee = (sister: number, phase: Brief['phase'] = 'resting'): Brief => ({ sister, town: 'lyon', nth: sister, phase, km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false, canLeave: false });
 /** A player who has these bees. */
 const player = (...bees: Brief[]): Player => ({ now: NOW, pace: 1, pseudo: 'Miellette', level: 1, km: 0, nextAt: 100, hours: 0, villages: 0, seats: 1, bees, cards: [], items: [], scenes: [], badges: [], canMove: false });
 
@@ -27,7 +27,7 @@ function setup() {
   const tick = async (ms: number) => { mock.timers.tick(ms); await settle(); };
   const last = () => asked.at(-1)!;
   /** The hive of this browser opens: its player, then the bee on show. */
-  const opens = async (state: State, bees = [bee(1)]) => { net.refresh(); await last().answer(ok(player(...bees))); await last().answer(ok(state)); };
+  const opens = async (state: State, bees = [bee(1, state.flight.phase)]) => { net.refresh(); await last().answer(ok(player(...bees))); await last().answer(ok(state)); };
   return { net, asked, page, tick, last, opens };
 }
 const ok = (body: unknown): Answer => ({ status: 200, body });
@@ -38,7 +38,7 @@ test('one read at a time, then one every minute, dated by the clock of the phone
   const { net, asked, tick, last } = setup();
   assert.equal(net.refresh(), net.refresh());
   assert.deepEqual([asked.length, asked[0].route, net.hive], [1, 'GET player', 'unknown']);
-  await last().answer(ok(player(bee(1))));
+  await last().answer(ok(player({ ...bee(1), canLeave: true })));
   assert.deepEqual([asked.length, last().route, net.sister, net.state], [2, 'GET bees/1', 1, null]);
   await tick(300); await last().answer(ok(resting));
   assert.deepEqual([net.state, net.receivedAt, net.hive, net.offline], [resting, PHONE + 300, 'open', false]);
@@ -53,17 +53,17 @@ test('the next read comes with the landing or the sunrise, and sooner when the s
   assert.equal(nextRead({ ...flying, pace: 10 }), MINUTE / 10);
   assert.equal(nextRead({ ...flying, pace: 600 }), 2000); // never more often
 });
-test('a phone that slept for hours reads once on its return', async () => {
+test('a phone that slept for hours reads its bee and its player once on its return', async () => {
   const { net, asked, page, tick, last, opens } = setup();
   await opens(flying);
   page.hidden = true;
   await tick(5 * HOUR); assert.equal(asked.length, 2);
   page.hidden = false;
-  net.look(); net.look();
-  assert.equal(asked.length, 3);
-  await last().answer(ok(flying));
+  net.look();
+  assert.deepEqual(asked.slice(2).map(({ route }) => route), ['GET bees/1', 'GET player']);
+  await asked[2].answer(ok(flying)); await last().answer(ok(player(bee(1, 'flying'))));
   net.look(); // a second event of the same return
-  assert.equal(asked.length, 3);
+  assert.equal(asked.length, 4);
 });
 test('without a network the last state stays, and it tries again less and less often', async () => {
   const { net, asked, tick, last, opens } = setup();
@@ -76,7 +76,7 @@ test('without a network the last state stays, and it tries again less and less o
     await tick(1); assert.equal(asked.length, before + 1, `${wait} s`);
     await last().answer(wait === 4 ? { status: 502, body: null } : null); // a front end without its server is no better
   }
-  net.look(); await last().answer(ok(resting)); // the browser says the network is back
+  net.look(); await asked.at(-2)!.answer(ok(resting)); // the browser says the network is back
   assert.deepEqual([net.offline, net.state], [false, resting]);
 });
 test('without a cookie there is no hive: nothing is created, nothing is asked again', async () => {
@@ -93,7 +93,7 @@ test('the number opens the hive again; a wrong one says so', async () => {
   const wrong = net.open('1234'); await last().answer({ status: 401, body: { error: 'unknown-secret' } });
   assert.deepEqual([await wrong, net.hive], ['unknown-secret', 'none']);
   const right = net.open('1234 5678'); assert.deepEqual([last().route, last().body], ['POST session', { secret: '1234 5678', replace: false }]);
-  await last().answer({ status: 204, body: null }); await last().answer(ok(player(bee(1)))); await last().answer(ok(flying));
+  await last().answer({ status: 204, body: null }); await last().answer(ok(player(bee(1, 'flying')))); await last().answer(ok(flying));
   assert.deepEqual([await right, net.hive, net.state, asked.length], [null, 'open', flying, 5]);
 });
 test('a number never takes the place of another hive before the player has said so', async () => {
@@ -123,7 +123,7 @@ test('a read that left before the departure does not put her back at the inn', a
   net.depart({ village: 'orange' }); await last().answer(ok(flying));
   await slow.answer(ok(resting));
   assert.equal(net.state, flying);
-  assert.equal(asked.length, 4);
+  assert.deepEqual(asked.slice(4).map(({ route }) => route), ['GET player']); // she has left: the player is read again
 });
 test('a departure without a network says so, and is not sent again by itself', async () => {
   const { net, asked, tick, last, opens } = setup();
@@ -135,27 +135,27 @@ test('a departure without a network says so, and is not sent again by itself', a
 test('a birth gives the number, a hive already there stops it', async () => {
   const { net, last } = setup();
   net.refresh(); await last().answer(NOBODY);
-  const stopped = net.create('Miellette'); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'lyon', replace: false });
+  const stopped = net.create('Miellette', 'paris'); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'paris', replace: false });
   await last().answer({ status: 409, body: { error: 'has-hive' } });
   assert.deepEqual([await stopped, net.hive], [{ error: 'has-hive' }, 'none']);
-  const born = net.create('Miellette', true); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'lyon', replace: true });
+  const born = net.create('Miellette', 'paris', true); assert.deepEqual(last().body, { pseudo: 'Miellette', town: 'paris', replace: true });
   await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(ok(player(bee(1)))); await last().answer(ok(resting));
   assert.deepEqual([await born, net.hive, net.state], [{ secret: '0123456789012345' }, 'open', resting]);
 });
 test('a hive that is born stays open when the next read fails, and a birth that fails is followed by a read', async () => {
   const { net, asked, tick, last } = setup();
   net.refresh(); await last().answer(NOBODY);
-  const lost = net.create('Miellette'); await last().answer(null);
+  const lost = net.create('Miellette', 'paris'); await last().answer(null);
   assert.deepEqual([await lost, net.offline], [{ error: 'offline' }, true]);
   await tick(2000); await last().answer(NOBODY);
   assert.deepEqual([asked.length, net.offline, net.hive], [3, false, 'none']);
-  const born = net.create('Miellette'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
+  const born = net.create('Miellette', 'paris'); await last().answer({ status: 201, body: { secret: '0123456789012345' } }); await last().answer(null);
   assert.deepEqual([await born, net.hive, net.state, net.offline], [{ secret: '0123456789012345' }, 'open', null, true]);
 });
 test('a birth gives the number before the state is read', async () => {
   const { net, last, asked } = setup();
   net.refresh(); await last().answer(NOBODY);
-  let born: unknown; net.create('Miellette').then(answer => { born = answer; });
+  let born: unknown; net.create('Miellette', 'paris').then(answer => { born = answer; });
   await last().answer({ status: 201, body: { secret: '0123456789012345' } });
   assert.deepEqual([born, net.hive, net.state, asked.at(-1)!.route], [{ secret: '0123456789012345' }, 'open', null, 'GET player']);
 });
@@ -163,7 +163,8 @@ test('an answer that left before the birth or the opening closes nothing, and sh
   for (const [send, done] of [['create', { status: 201, body: { secret: '0123456789012345' } }], ['open', { status: 204, body: null }]] as const) for (const late of [NOBODY, ok(player(bee(3)))]) {
     const { net, asked, last } = setup();
     net.refresh(); const slow = last(); // without a cookie, or with the one before
-    net[send]('1234'); await last().answer(done);
+    if (send === 'create') net.create('1234', 'paris'); else net.open('1234');
+    await last().answer(done);
     assert.deepEqual(asked.map(({ route }) => route), ['GET player', send === 'create' ? 'POST hive' : 'POST session', 'GET player']); // its own read
     await slow.answer(late);
     assert.deepEqual([net.hive, net.player, net.sister, asked.length], ['open', null, null, 3], `${send}, ${late.status}`);
@@ -172,7 +173,7 @@ test('an answer that left before the birth or the opening closes nothing, and sh
   }
 });
 test('a state measured on another line is never shown', async () => {
-  const { net, tick, last, opens } = setup(), moved = { ...flying, lineVersion: 2 };
+  const { net, asked, tick, last, opens } = setup(), moved = { ...flying, lineVersion: 2 };
   await opens(flying);
   net.ride(1);
   assert.deepEqual([net.state, net.outdated], [flying, null]);
@@ -180,7 +181,7 @@ test('a state measured on another line is never shown', async () => {
   assert.deepEqual([net.state, net.outdated], [flying, 2]);
   net.ride(2); // the page has the new line now, and what it held was measured on the old one
   assert.deepEqual([net.state, net.outdated], [null, 1]);
-  net.look(); await tick(MINUTE); await last().answer(ok(moved));
+  net.look(); await asked.findLast(({ route }) => route === 'GET bees/1')!.answer(ok(moved));
   assert.deepEqual([net.state, net.outdated], [moved, null]);
 });
 test('a cookie lost while the line changes: no hive, and nothing about the line keeps the birth closed', async () => {
@@ -223,7 +224,7 @@ test('what waited for one hive never shows in another', async () => {
   const { net, last, asked } = await glowing();
   net.presence(0);
   const late = last();
-  net.create('Autre'); await last().answer({ status: 201, body: { secret: '1' } });
+  net.create('Autre', 'paris'); await last().answer({ status: 201, body: { secret: '1' } });
   assert.equal(net.glimmer, null);
   await late.answer(ok({ glimmer }));
   assert.equal(net.glimmer, null);
@@ -290,7 +291,7 @@ test('to watch another bee forgets the one before, and an answer about her comes
   assert.equal(last().route, 'POST bees/2/depart'); // not the departure of the other one
   await slow.answer(ok(flying)); await signal.answer(ok({ glimmer })); await touch.answer(ok(flying));
   assert.deepEqual([net.state, net.glimmer], [null, null]);
-  await asks.answer(ok({ ...resting, sister: 2 }));
+  await asks.answer(ok({ ...resting, sister: 2, flight: { ...resting.flight, phase: 'arrived' } }));
   assert.equal(net.state!.sister, 2);
   assert.equal(asked.filter(({ route }) => route === 'GET player').length, 1);
 });
@@ -335,6 +336,45 @@ test('another tab has opened a hive with fewer bees: the page goes to it, and is
   await last().answer(ok(player(bee(1)))); await last().answer(ok(resting));
   assert.deepEqual([net.sister, net.state, net.offline], [1, resting, false]);
 });
+test('the player is read again when something has happened to one of her bees, and not otherwise', async () => {
+  const { net, asked, last, tick, opens } = setup(), reads = () => asked.filter(({ route }) => route === 'GET player').length, away = { ...bee(2, 'flying'), landsAt: NOW + 5 * MINUTE };
+  await opens(flying, [bee(1, 'flying'), away]);
+  await tick(MINUTE); await last().answer(ok({ ...flying, now: NOW + MINUTE }));
+  assert.equal(reads(), 1);
+  await tick(MINUTE); await last().answer(ok({ ...flying, now: NOW + 5 * MINUTE })); // the other one has landed
+  assert.deepEqual([reads(), last().route], [2, 'GET player']);
+  await last().answer(ok(player(bee(1, 'flying'), { ...bee(2), canLeave: true })));
+  await tick(MINUTE); await last().answer(ok({ ...resting, talk: 'waits' })); // this one too, and someone is there
+  assert.deepEqual([reads(), net.state!.talk], [3, 'waits']);
+  await last().answer(ok(player({ ...bee(1), talk: true, canLeave: true }, { ...bee(2), canLeave: true })));
+  await tick(MINUTE); await last().answer(ok({ ...resting, talk: 'waits' }));
+  assert.equal(reads(), 3);
+});
+test('a scene played does not come back, and is told again to a server that has not heard it', async () => {
+  const { net, asked, last, opens } = setup(), scenes = [1, 2].map(id => ({ id, t: NOW, kind: 'wheel' as const, sister: 1, stage: 1, gift: null })), told = () => asked.filter(({ route }) => route === 'POST scenes/1/seen').length;
+  await opens(resting);
+  net.readPlayer(); await last().answer(ok({ ...player(bee(1)), scenes }));
+  net.saw(1);
+  assert.deepEqual([net.player!.scenes, last().route], [scenes.slice(1), 'POST scenes/1/seen']);
+  await last().answer(null);
+  net.readPlayer(); await last().answer(ok({ ...player(bee(1)), scenes }));
+  assert.deepEqual([net.player!.scenes, told()], [scenes.slice(1), 2]);
+  await last().answer({ status: 204, body: null });
+  net.readPlayer(); await last().answer(ok({ ...player(bee(1)), scenes: scenes.slice(1) }));
+  assert.deepEqual([net.player!.scenes, told()], [scenes.slice(1), 2]);
+});
+test('a talk is heard once, then the player is read again; an older state does not bring it back', async () => {
+  const { net, asked, last, opens } = setup(), waits: State = { ...resting, talk: 'waits' }, gift = { card: 'marseille' };
+  await opens(waits, [{ ...bee(1), talk: true }]);
+  net.refresh(); const older = last(), said = net.talk();
+  assert.equal(last().route, 'POST bees/1/talk');
+  await last().answer(ok({ gift, first: true }));
+  assert.deepEqual([net.state!.talk, last().route], ['told', 'GET player']);
+  await last().answer(ok({ ...player(bee(1)), items: ['acc-bob'] })); await older.answer(ok(waits));
+  assert.deepEqual([(await said as { gift: unknown }).gift, net.state!.talk, net.player!.items], [gift, 'told', ['acc-bob']]);
+  const gone = net.talk(); await last().answer({ status: 409, body: { error: 'nobody' } });
+  assert.deepEqual([await gone, asked.at(-1)!.route], ['nobody', 'GET bees/1']);
+});
 test('the player is read again when asked for; without a network the last one stays', async () => {
   const { net, last, opens } = setup();
   await opens(flying);
@@ -342,4 +382,17 @@ test('the player is read again when asked for; without a network the last one st
   assert.deepEqual([await read, net.player!.items, net.state], [null, ['acc-botte'], flying]);
   const lost = net.readPlayer(); await last().answer(null);
   assert.deepEqual([await lost, net.player!.items], ['offline', ['acc-botte']]);
+});
+test('« peut partir » comes with time alone: the player is read with the state while a bee rests without it', async () => {
+  const { asked, tick, last, opens } = setup();
+  await opens(resting);
+  await tick(MINUTE); assert.deepEqual(asked.slice(2).map(({ route }) => route), ['GET player', 'GET bees/1']);
+  await asked[2].answer(ok(player({ ...bee(1), canLeave: true }))); await last().answer(ok(resting));
+  await tick(MINUTE); assert.deepEqual(asked.slice(4).map(({ route }) => route), ['GET bees/1']); // nothing more to wait for
+});
+test('a hive that has opened is open, even when the read that follows is lost', async () => {
+  const { net, last } = setup(), open = net.open('1234 5678 9012 3456', true);
+  await last().answer({ status: 204, body: null });
+  assert.equal(last().route, 'GET player'); await last().answer(null);
+  assert.deepEqual([await open, net.hive, net.offline], [null, 'open', true]);
 });

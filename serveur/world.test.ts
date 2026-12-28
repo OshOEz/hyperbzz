@@ -318,9 +318,20 @@ test('two bees fly at once, each on her own way', async () => {
   const { now, bees, level, seats, km, nextAt, pseudo, canMove, villages: seen } = await world.player(hive), [one, two] = [(await world.state(hive, 1))!, (await world.state(hive, 2))!];
   assert.deepEqual([one, two].map(state => [state.sister, state.town, state.flight.phase, state.halt!.id, state.talk, Math.round(state.flight.s / 1000)]), [[1, 'a', 'flying', 'v5', null, 50], [2, 'b', 'flying', 'v3', null, 25]]);
   assert.deepEqual(bees, [one, two].map(({ flight, forecast }, i) => ({
-    sister: i + 1, town: 'ab'[i], nth: 1, phase: 'flying', km: flight.s / 1000, halt: ['Village 5', 'Village 3'][i], landsAt: forecast.landsAt, energy: flight.energy, outfit: [`pet-${'ab'[i]}`], arrivedAt: null, talk: false,
+    sister: i + 1, town: 'ab'[i], nth: 1, phase: 'flying', km: flight.s / 1000, halt: ['Village 5', 'Village 3'][i], landsAt: forecast.landsAt, energy: flight.energy, outfit: [`pet-${'ab'[i]}`], arrivedAt: null, talk: false, canLeave: false,
   })));
   assert.deepEqual([now, pseudo, level, seats, nextAt, canMove, seen, Math.round(km)], [clock.t, 'Miellette', 2, 2, 1500, false, 0, 75]);
+});
+test('the player knows which bee can leave: one who rests, with a halt in reach now', async () => {
+  const { world, hive, store, clock } = await hiveWith({ cards: ['b'], level: 2 }), can = async () => (await world.player(hive)).bees.map(bee => bee.canLeave);
+  await world.send(hive, 'b');
+  assert.deepEqual(await can(), [true, true]);
+  const { id, flight } = (await store.bee(hive, 1))!;
+  await store.save(id, { flight: { ...flight, s: 20_000, stage: 1, energy: 0, t: clock.t, wokenAt: clock.t }, samples: [], events: [] });
+  await world.depart(hive, 2, 'v5'); clock.advance(MINUTE);
+  assert.deepEqual([await can(), (await world.state(hive, 1))!.stops.some(stop => stop.inReach)], [[false, false], false]);
+  clock.advance(2 * HOUR);
+  assert.deepEqual([await can(), (await world.state(hive, 1))!.stops.some(stop => stop.inReach)], [[true, false], true]);
 });
 test('what the player has, and what her bees have done', async () => {
   const { world, hive, store, clock, arrive } = await hiveWith({ cards: ['c'], items: ['hat'], level: 5 }), born = await world.player(hive);
@@ -332,7 +343,7 @@ test('what the player has, and what her bees have done', async () => {
   assert.deepEqual([landed.phase, landed.halt, landed.landsAt, Math.round(landed.energy)], ['resting', 'Village 2', null, 64]); // 60 at the landing, and 24 minutes of rest
   await arrive(1); await world.send(hive, 'a'); await world.send(hive, 'c');
   await store.addTally(2, 1, { hours: 2, night: 90, rain: 1, tailwind: 9 }); await store.addTalk(1, 1, null, true);
-  await store.addScene(hive, clock.t, { kind: 'level', level: 2, gift: null });
+  await store.addScene(hive, clock.t, { kind: 'level', sister: 1, stage: 1, level: 2, gift: null });
   const player = await world.player(hive), badge = Object.fromEntries(player.badges.map(({ id, value, rank, next }) => [id, [value, rank, next]]));
   assert.deepEqual(player.bees.map(bee => [bee.sister, bee.town, bee.nth, bee.phase, bee.arrivedAt]), [[1, 'a', 1, 'arrived', clock.t], [2, 'a', 2, 'resting', null], [3, 'c', 1, 'resting', null]]);
   assert.deepEqual([player.hours, player.villages, player.km, player.canMove, player.scenes.map(({ kind }) => kind)], [3.5, 1, 232, false, ['level', 'arrived', 'wheel']]);
@@ -415,9 +426,9 @@ test('the pet object of a bee on her way is hers alone', async () => {
   await world.depart(hive, 1, 'v5');
   await world.send(hive, 'b');
   assert.deepEqual(await outfits(), [['hat'], ['pet-b']]);
-  assert.equal(await world.wear(hive, 1, ['pet-b']), 'not-owned');
+  assert.equal(await world.wear(hive, 1, ['pet-b']), 'reserved');
   assert.equal(await world.wear(hive, 2, []), null);
-  assert.equal(await world.wear(hive, 1, ['pet-b']), 'not-owned'); // hers, even in the trunk
+  assert.equal(await world.wear(hive, 1, ['pet-b']), 'reserved'); // hers, even in the trunk
   assert.equal(await world.wear(hive, 2, ['pet-b']), null);
   await arrive(2);
   assert.equal(await world.wear(hive, 1, ['pet-b']), null);

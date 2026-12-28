@@ -115,7 +115,7 @@ test('a hive reads its own stages and its own logbook, never those of another', 
 test('a sister begins with an empty logbook', async () => {
   const { clock, hive } = await setup(), { get, leave, sister } = await hive('Miellette');
   for (const village of ['v1', 'v2', 'v3', 'v4', 'end']) { await leave(village); clock.t += DAY; }
-  assert.equal((await get<LogLine[]>('log')).body.at(-1)!.kind, 'arrived');
+  assert.equal((await get<LogLine[]>('log')).body.findLast(line => line.sample)!.kind, 'arrived'); // then what she won
   assert.equal(await sister(), 2);
   assert.deepEqual([(await get('log')).body, (await get('stages/1')).status], [[], 404]);
 });
@@ -213,20 +213,26 @@ test('an arrived bee does not rest: her journey is over', () => {
 test('twelve lines a day at most: the least peopled towns fall first, then the plainest skies', () => {
   const towns = [town('Lyon', 0, 500_000), ...Array.from({ length: 14 }, (_, i) => town(`T${i}`, 12_000 + i * 12_000, 6_000 + ((i * 5) % 14) * 1_000))];
   const cities = told(writeLog(towns, [], journey(flown()), NOON)).filter(x => x.startsWith('city')).map(x => x.slice(5));
-  const biggest = towns.slice(1).sort((a, b) => b.population! - a.population!).slice(0, 10).map(p => p.name).sort();
+  const biggest = towns.slice(1).sort((a, b) => b.population! - a.population!).slice(0, 11).map(p => p.name).sort();
   assert.deepEqual(cities.toSorted(), biggest);
   const codes = [1, 3, 61, 3, 1, 95, 1, 3], restless = writeLog(towns, [], journey(flown({ sky: h => codes[Math.floor(h * 2) % 8] })), NOON);
-  assert.equal(restless.length, 12);
+  assert.equal(restless.length, 13); // the landing comes on top
   assert.deepEqual([...new Set(told(restless).map(x => x.split(' ')[0]))], ['wake', 'sky', 'landed']);
   assert.equal(restless.filter(l => l.sample!.weather.code === 95 && l.kind === 'sky').length, 2); // both storms are kept
 });
 test('two stages of one day share its twelve lines', () => {
   const towns = [town('Lyon', 0, 500_000), ...Array.from({ length: 20 }, (_, i) => town(`T${i}`, 5_000 + i * 5_000, 6_000 + i * 1_000))];
-  assert.equal(writeLog(towns, [], journey(flown({ hours: 2 }), flown({ t: NOON + 3 * HOUR, from: 50_000, hours: 2 })), NOON).length, 12);
+  assert.equal(writeLog(towns, [], journey(flown({ hours: 2 }), flown({ t: NOON + 3 * HOUR, from: 50_000, hours: 2 })), NOON).length, 12 + 2);
+});
+test('a full day still tells every landing and all that it brought', () => {
+  const flights = Array.from({ length: 8 }, (_, i) => flown({ t: NOON - 9 * HOUR + i * 75 * MINUTE, from: i * 25_000, hours: 1 })), gains = Array.from({ length: 8 }, (_, i) => ({ kind: 'item' as const, stage: i + 1, name: 'acc-bob', t: null }));
+  flights[7].events[1].kind = 'arrived';
+  const kinds = told(writeLog([], [], journey(...flights), NOON, gains));
+  assert.deepEqual(['landed', 'arrived', 'item acc-bob'].map(kind => kinds.filter(one => one === kind).length), [7, 1, 8]);
 });
 test('the real line, one long day of June: twelve lines at most, all of them with a name of the line', () => {
   const PLACES = realPlaces as Place[], [stage] = journey(flown({ t: NOON - 8 * HOUR, hours: 12 })), lines = writeLog(PLACES, [], [stage], NOON), names = new Set(PLACES.flatMap(p => [p.name, p.department]));
-  assert.ok(lines.length <= 12 && lines.length > 6, String(lines.length));
+  assert.ok(lines.length <= 13 && lines.length > 6, String(lines.length));
   for (const { kind, name } of lines) assert.ok(name && names.has(name), `${kind}: ${name}`);
   const { title, km, hours } = writeSheet(realLine as Line, PLACES, [], 1, stage.samples, [], () => []);
   assert.deepEqual([title.from, Math.round(km), hours], ['Lyon', 300, 12]);

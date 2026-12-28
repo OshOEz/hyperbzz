@@ -5,7 +5,7 @@ import { tallyOf } from '../commun/badges.ts';
 import { lootOf } from '../commun/gifts.ts';
 import type { Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
-import { DAY, HOUR } from '../commun/sun.ts';
+import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import type { Town } from '../commun/towns.ts';
 import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
@@ -45,7 +45,7 @@ async function setup({ km = 232, from = 'a', random = () => 0, weather = CALM, e
 test('the first arrival: her object, the second level, two cards', async () => {
   const { store, hive, fly, told, sources, idOf, world } = await setup({ km: 50 });
   const state = await fly(1, 'end');
-  assert.deepEqual(await told(), [{ kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'wheel', gift: { card: 'c' } }]);
+  assert.deepEqual(await told(), [{ kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'level', sister: 1, stage: 1, level: 2, gift: { card: 'b' } }, { kind: 'wheel', sister: 1, stage: 1, gift: { card: 'c' } }]);
   assert.deepEqual([await store.items(hive), await sources(), (await store.hive(hive)).level, (await store.bee(hive, 1))!.rewarded], [['hat'], ['arrival', 'first', 'level'], 2, true]);
   // one who stayed at the end of the line has the card of the level to tell
   assert.deepEqual([state.talk, await store.talk(await idOf(1), 1)], ['waits', { gift: { card: 'b' }, spoken: false }]);
@@ -68,7 +68,7 @@ test('a level is won where she lands, not in the air', async () => {
   clock.t += 2 * HOUR;
   const landed = await world.player(hive);
   assert.deepEqual([landed.level, landed.seats, landed.bees[0].phase, landed.bees[0].talk, (await world.state(hive, 1))!.talk], [2, 2, 'resting', true, 'waits']);
-  assert.deepEqual([await told(), await store.talk(await idOf(1), 2)], [[{ kind: 'level', level: 2, gift: { card: 'b' } }], { gift: { card: 'b' }, spoken: false }]);
+  assert.deepEqual([await told(), await store.talk(await idOf(1), 2)], [[{ kind: 'level', sister: 1, stage: 2, level: 2, gift: { card: 'b' } }], { gift: { card: 'b' }, spoken: false }]);
 });
 test('two bees land at the same instant past a threshold: one level, one card', async () => {
   const { world, store, hive, clock, add, put, told, sources } = await setup();
@@ -84,7 +84,7 @@ test('two levels at one landing: two scenes, two cards, and the first one to tel
   await put(1, { s: 1_500_000, stage: 3 });
   await add('b'); await put(2, { s: 10, stage: 1, t: clock.t + 1 }); // landed later, and caught up before her
   await settle({ bee: await idOf(1), stage: 3 });
-  assert.deepEqual([await told(), await store.talk(await idOf(1), 3), await store.talk(await idOf(2), 1)], [[{ kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'level', level: 3, gift: { card: 'c' } }], { gift: { card: 'b' }, spoken: false }, null]);
+  assert.deepEqual([await told(), await store.talk(await idOf(1), 3), await store.talk(await idOf(2), 1)], [[{ kind: 'level', sister: 1, stage: 3, level: 2, gift: { card: 'b' } }, { kind: 'level', sister: 1, stage: 3, level: 3, gift: { card: 'c' } }], { gift: { card: 'b' }, spoken: false }, null]);
 });
 test('a level due with nobody just landed: the last one that landed tells it, or the scene alone', async () => {
   const { store, hive, clock, put, add, settle, idOf, told } = await setup();
@@ -111,7 +111,7 @@ test('a sister brings a card, not an object', async () => {
   await fly(1, 'end');
   assert.equal((await world.send(hive, 'a')).sent, 2);
   await fly(2, 'end');
-  assert.deepEqual((await told()).slice(3), [{ kind: 'arrived', sister: 2, town: 'a', item: null, first: false }, { kind: 'wheel', gift: { card: 'lyon' } }]);
+  assert.deepEqual((await told()).slice(3), [{ kind: 'arrived', sister: 2, town: 'a', item: null, first: false }, { kind: 'wheel', sister: 2, stage: 1, gift: { card: 'lyon' } }]);
   assert.deepEqual([await store.items(hive), (await store.cards(hive)).length], [['hat'], 4]);
 });
 test('the hive of before the collection: three arrivals, three cards, one level each time it is due', async () => {
@@ -119,8 +119,8 @@ test('the hive of before the collection: three arrivals, three cards, one level 
   await store.addItem(hive, 'bag', 'road', MORNING);
   for (const [i, sister] of [1, 2, 3].entries()) { if (i) await add('lyon'); await arrive(sister, MORNING + sister); }
   clock.t += DAY;
-  const player = await world.player(hive), arrived = (sister: number) => ({ kind: 'arrived', sister, town: 'lyon', item: sister === 1 ? 'pot' : null, first: sister === 1 }), wheel = (card: string) => ({ kind: 'wheel', gift: { card } });
-  const scenes = [arrived(1), { kind: 'level', level: 2, gift: { card: 'a' } }, wheel('b'), arrived(2), wheel('c'), arrived(3), wheel('d')];
+  const player = await world.player(hive), arrived = (sister: number) => ({ kind: 'arrived', sister, town: 'lyon', item: sister === 1 ? 'pot' : null, first: sister === 1 }), wheel = (sister: number, card: string) => ({ kind: 'wheel', sister, stage: 4, gift: { card } });
+  const scenes = [arrived(1), { kind: 'level', sister: 1, stage: 4, level: 2, gift: { card: 'a' } }, wheel(1, 'b'), arrived(2), wheel(2, 'c'), arrived(3), wheel(3, 'd')];
   assert.deepEqual([player.level, player.km, await told(), await sources()], [2, 954, scenes, ['arrival', 'arrival', 'arrival', 'first', 'level']]);
   assert.deepEqual([player.scenes.length, player.cards.length, player.items], [7, 5, ['bag', 'pot']]); // the answer that gives them shows them
   assert.deepEqual([await store.talk(await idOf(3), 4), player.bees.map(bee => bee.talk)], [{ gift: { card: 'a' }, spoken: false }, [false, false, true]]);
@@ -142,7 +142,7 @@ test('two bees arrive between two catch-ups: served in the order they arrived, w
   clock.t += 2 * HOUR;
   assert.deepEqual((await store.bees(hive)).map(bee => bee.flight.phase), ['flying', 'flying']); // nobody has looked yet
   await world.send(hive, 'nowhere'); // catches both up in one call, and settles nothing of its own
-  const scenes = [{ kind: 'arrived', sister: 2, town: 'b', item: 'pet-b', first: true }, { kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'wheel', gift: { card: 'c' } }, { kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'wheel', gift: { card: 'lyon' } }];
+  const scenes = [{ kind: 'arrived', sister: 2, town: 'b', item: 'pet-b', first: true }, { kind: 'level', sister: 2, stage: 2, level: 2, gift: { card: 'b' } }, { kind: 'wheel', sister: 2, stage: 2, gift: { card: 'c' } }, { kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'wheel', sister: 1, stage: 2, gift: { card: 'lyon' } }];
   assert.deepEqual(await told(), scenes);
   assert.deepEqual([await store.talk(await idOf(1), 2), await store.talk(await idOf(2), 2)], [{ gift: { card: 'b' }, spoken: false }, null]); // the last to arrive tells the level
   await world.player(hive);
@@ -166,7 +166,7 @@ test('a reward that fails at an arrival leaves nothing of itself, and the next c
   assert.equal(log.mock.callCount(), 1);
   assert.match(String(log.mock.calls[0].arguments), /^reward, hive 1: Error: no luck/);
   log.mock.restore();
-  const scenes = [{ kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'level', level: 2, gift: { card: 'b' } }, { kind: 'wheel', gift: { card: 'c' } }];
+  const scenes = [{ kind: 'arrived', sister: 1, town: 'a', item: 'hat', first: true }, { kind: 'level', sister: 1, stage: 1, level: 2, gift: { card: 'b' } }, { kind: 'wheel', sister: 1, stage: 1, gift: { card: 'c' } }];
   for (let i = 0; i < 2; i++) {
     await world.player(hive);
     assert.deepEqual([await told(), await store.items(hive), await sources(), (await store.hive(hive)).level, (await store.bee(hive, 1))!.rewarded, await store.talk(await idOf(1), 1)], [scenes, ['hat'], ['arrival', 'first', 'level'], 2, true, { gift: { card: 'b' }, spoken: false }]);
@@ -176,7 +176,7 @@ test('every card is hers: the wheel gives an object, then nothing', async () => 
   const { store, hive, fly, told, world } = await setup({ km: 50, level: 5 });
   for (const id of ['b', 'c', 'lyon', 'd', 'r']) await store.addCard(hive, id, 'talk', MORNING);
   await fly(1, 'end'); await world.send(hive, 'a'); await fly(2, 'end');
-  assert.deepEqual([(await told()).filter(({ kind }) => kind === 'wheel'), await store.items(hive)], [[{ kind: 'wheel', gift: { item: 'bag' } }, { kind: 'wheel', gift: null }], ['bag', 'hat']]);
+  assert.deepEqual([(await told()).filter(({ kind }) => kind === 'wheel'), await store.items(hive)], [[{ kind: 'wheel', sister: 1, stage: 1, gift: { item: 'bag' } }, { kind: 'wheel', sister: 2, stage: 1, gift: null }], ['bag', 'hat']]);
 });
 test('a reward that fails leaves the landing, and comes next time', async () => {
   const log = mock.method(console, 'error', () => {}), draws = { broken: true }, random = () => { if (draws.broken) { draws.broken = false; throw new Error('no luck'); } return 0; };
@@ -188,7 +188,7 @@ test('a reward that fails leaves the landing, and comes next time', async () => 
   assert.match(String(log.mock.calls[0].arguments), /^reward, hive 1: Error: no luck/);
   assert.ok((await store.sheet(await idOf(1), 1))!.km === 100); // written on its own
   log.mock.restore();
-  assert.deepEqual([(await world.player(hive)).level, await told(), await store.talk(await idOf(1), 1)], [2, [{ kind: 'level', level: 2, gift: { card: 'b' } }], { gift: { card: 'b' }, spoken: false }]);
+  assert.deepEqual([(await world.player(hive)).level, await told(), await store.talk(await idOf(1), 1)], [2, [{ kind: 'level', sister: 1, stage: 1, level: 2, gift: { card: 'b' } }], { gift: { card: 'b' }, spoken: false }]);
 });
 test('someone to talk to at each inn: the same words however often', async () => {
   const { world, store, hive, clock, fly, put, sources } = await setup({ random: () => 0.99, every: 10, level: 5 }), says = async () => (await world.state(hive, 1))!.talk;
@@ -208,6 +208,20 @@ test('someone to talk to at each inn: the same words however often', async () =>
   await put(1, { s: 220_000, stage: 21, energy: 100 });
   await fly(1, 'end');
   assert.deepEqual([await world.talk(hive, 1), await says()], [null, null]); // no inn at the end of the line, and no level this time
+});
+test('the logbook of a bee tells what she won, seen or not, at the landing that gave it, and nothing of the others', async () => {
+  const { world, hive, clock, store, fly, add } = await setup({ km: 200 }), won = async (sister: number) => (await world.log(hive, sister))!.filter(({ kind }) => ['level', 'card', 'item'].includes(kind)).map(({ kind, name, stage, t, sample }) => [kind, name, stage, t, sample]);
+  const first = (await fly(1, 'v4')).flight.t; clock.t += MINUTE;
+  assert.deepEqual(await world.talk(hive, 1), { gift: { card: 'r' }, first: true }); // a rare one, at the inn
+  const met = clock.t; clock.t += 10 * HOUR;
+  const second = (await fly(1, 'v8')).flight.t; await world.talk(hive, 1); // she tells the card of the level: once in the logbook
+  clock.t += 10 * HOUR;
+  const last = (await fly(1, 'end')).flight.t, expected = [['card', 'r', 1, met, null], ['level', '2', 2, second, null], ['card', 'b', 2, second, null], ['item', 'hat', 3, last, null], ['card', 'c', 3, last, null]];
+  assert.ok(first < met);
+  assert.deepEqual(await won(1), expected);
+  for (const { id } of await store.scenes(hive)) await world.sawScene(hive, id);
+  await add('b');
+  assert.deepEqual([await won(1), await won(2)], [expected, []]);
 });
 test('a scene that was seen does not come back', async () => {
   const { world, hive, fly } = await setup({ km: 50 });

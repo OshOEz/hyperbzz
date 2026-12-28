@@ -39,7 +39,7 @@ export const VERSIONS = [[
   'ALTER TABLE hive DROP COLUMN outfit',
   "CREATE UNIQUE INDEX bee_town ON bee (hive, town) WHERE phase <> 'arrived'", // two touches cannot send the same bee twice
   'CREATE TABLE card (hive integer NOT NULL REFERENCES hive, town text NOT NULL, source text NOT NULL, t bigint NOT NULL, PRIMARY KEY (hive, town))',
-  "INSERT INTO card SELECT hive, 'lyon', 'first', min(t) FROM bee GROUP BY hive",
+  `INSERT INTO card SELECT hive, 'lyon', 'first', coalesce((SELECT min(event.t) FROM event JOIN bee AS any_bee ON any_bee.id = event.bee WHERE any_bee.hive = bee.hive), min(woken_at), min(t)) FROM bee GROUP BY hive`, // the birth is not kept: her first take-off, as in `hives`
   'CREATE TABLE owned (hive integer NOT NULL REFERENCES hive, item text NOT NULL, source text NOT NULL, t bigint NOT NULL, PRIMARY KEY (hive, item))',
   "INSERT INTO owned SELECT hive, item, 'road', t FROM find",
   // What every hive had from the start, written out: the catalogue may change, not this entry.
@@ -181,14 +181,17 @@ function statements(db: Queries) {
     /** Her arrival has given what it had to. */
     reward: (bee: number): Promise<void> => none('UPDATE bee SET rewarded = true WHERE id = $1', [bee]),
     addScene: (hive: number, t: number, told: Told): Promise<void> => none('INSERT INTO scene (hive, t, told) VALUES ($1, $2, $3)', [hive, t, JSON.stringify(told)]),
-    /** Those not seen, the oldest first. */
-    scenes: async (hive: number): Promise<Scene[]> => (await db.query<{ id: number; t: number; told: Told }>('SELECT id, t, told FROM scene WHERE hive = $1 AND NOT seen ORDER BY id', [hive])).map(({ id, t, told }) => ({ id, t, ...told })),
+    /** Those not seen, or `all` of them, the oldest first. */
+    scenes: async (hive: number, all = false): Promise<Scene[]> => (await db.query<{ id: number; t: number; told: Told }>('SELECT id, t, told FROM scene WHERE hive = $1 AND ($2 OR NOT seen) ORDER BY id', [hive, all])).map(({ id, t, told }) => ({ id, t, ...told })),
     sawScene: (hive: number, id: number): Promise<void> => none('UPDATE scene SET seen = true WHERE hive = $1 AND id = $2', [hive, id]),
     /** What the bee of the inn has for her at this stage. Null when nothing is written yet. */
     talk: async (bee: number, stage: number): Promise<{ gift: Gift | null; spoken: boolean } | null> => (await db.query<{ gift: Gift | null; spoken: boolean }>('SELECT gift, spoken FROM talk WHERE bee = $1 AND stage = $2', [bee, stage]))[0] ?? null,
     /** Once written, `gift` never changes, and what was spoken stays so. */
     addTalk: (bee: number, stage: number, gift: Gift | null, spoken: boolean): Promise<void> =>
       none('INSERT INTO talk (bee, stage, gift, spoken) VALUES ($1, $2, $3, $4) ON CONFLICT (bee, stage) DO UPDATE SET spoken = talk.spoken OR excluded.spoken', [bee, stage, gift && JSON.stringify(gift), spoken]),
+    /** The cards that were given to a bee by those she talked to, with the stage. Those of a level have a scene of their own. */
+    cardsTold: (bee: number): Promise<{ stage: number; town: string; t: number }[]> => db.query(
+      `SELECT talk.stage, card.town, card.t FROM talk JOIN bee ON bee.id = talk.bee JOIN card ON card.hive = bee.hive AND card.town = gift->>'card' WHERE bee.id = $1 AND spoken AND source = 'talk' ORDER BY talk.stage`, [bee]),
     /** How many were spoken. */
     talks: async (hive: number): Promise<number> => (await db.query<{ n: number }>('SELECT count(*) AS n FROM talk JOIN bee ON bee.id = talk.bee WHERE hive = $1 AND spoken', [hive]))[0].n,
     tallies: (hive: number): Promise<({ bee: number; stage: number } & Tally)[]> => db.query('SELECT tally.bee, tally.stage, hours, night, rain, tailwind FROM tally JOIN bee ON bee.id = tally.bee WHERE hive = $1 ORDER BY sister, tally.stage', [hive]),
