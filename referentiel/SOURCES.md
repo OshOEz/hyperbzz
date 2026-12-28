@@ -59,6 +59,7 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `plateau.json` | Le terrain du vol libre : son centre et sa taille, et la Sortie, au bout de la ligne, tournée vers la parcelle de lavande la plus proche. `heading` depuis le nord géographique. Fait par `make.py plateau` | `ligne.json` ; RPG |
 | `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
 | `relief.json` | Les courbes de niveau de la carte du jeu, à moins de 48 km de la ligne : l'altitude, un point en hectomètres Lambert-93, puis des écarts. Tiré de `lointain/` par `make.py relief`, sans téléchargement : une moyenne par kilomètre, sept altitudes de 200 à 2 400 m, les courbes de moins de 8 km écartées (choix de l'agent) | RGE ALTI |
+| `villages.json` | Les villages abeilles, inventés pour Hyperbzz, posés sur de vrais lieux ; le dernier est le bout de la ligne | `lieux.json` |
 
 Éditions le long de la ligne :
 
@@ -111,6 +112,9 @@ cathédrale et la place de la République (BD TOPO).
 - **Relief lointain** : les 93 carrés à moins de 48 km sont publiés. Cinq avaient des points sans donnée, lus depuis entre leurs voisins : voir
   « Les trous du relief lointain », plus bas.
 - **Une fissure du relief**, large d'un point, au carreau `705_6806` : l'altitude y est lue entre ses voisines (`mend`, dans `fabrique/line.py`).
+- **Une fissure de trois points, à cheval sur deux carreaux**, à Montpellier (`770_6279` et `771_6279`, 15 m de large sur 85 m de haut) : un carreau
+  qui garde un point vide est relu avec 15 m de ses voisins, et la fissure y est comblée jusqu'à trois points de large (`mend_wide`). Les deux carreaux
+  lisent les mêmes points : 0,0 m d'écart à leur bord. Plus large, c'est un trou, et la fabrique s'arrête.
 
 ## `carreaux/` et `lointain/`
 
@@ -177,7 +181,7 @@ voisin (de -15 à -48 m à Dieppe, plus bas encore plus près du vide). **OshOEz
   mer : c'est ce que l'IGN envoie à Marseille et à Toulon. Une altitude positive reste ;
 - **la règle vaut aussi pour les 35 premiers mètres de terre** le long de cette mer : le vide y entre de 15 m au plus à Dieppe, à Nice et au Havre, de
   30 m à La Rochelle ;
-- **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, comme la fissure du carreau `770_6279` à Montpellier.
+- **un trou plus loin dans les terres est dans une commune : il arrête toujours la fabrique**, sauf une fissure de trois points au plus.
 
 Choix de l'agent : les communes, parce que leur contour dit de quel côté est la terre, ce qu'un trait de côte ne dit pas, et qu'un carreau de pleine mer
 n'en a aucune ; le trait de côte, pour qu'un trou au-delà d'une frontière de terre ne passe pas pour la mer ; les 5 km et les 35 m. Coût : une

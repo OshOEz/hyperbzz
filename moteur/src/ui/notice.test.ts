@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage } from './dom.fake.ts';
-import { createNotice } from './notice.ts';
+import { createNews, createNotice } from './notice.ts';
 
 test('a notice says its lines to a screen reader, and goes with the first button pressed', () => {
   const { page } = fakePage(), pressed: string[] = [], { show, hide } = createNotice(fr), box = page.body.all('aside')[0];
@@ -29,4 +29,12 @@ test('a notice waits for an open sheet to close: under it, nobody would hear it 
   sheet.close(); assert.equal(box.hidden, false);
   hide(); sheet.showModal(); show(['look.fell'], []); hide(); sheet.close(); assert.equal(box.hidden, true); // what it said is over
   sheet.showModal(); show(['look.fell'], []); show(['offer.slow'], []); sheet.close(); assert.equal(box.all('p').map(one => one.textContent).join(), 'L’affichage saccade sur cet appareil. Passer en mode Poly ?'); // the last one alone
+});
+test('the news of the page are said in a place that never leaves it, only empty: a status that comes with its words is not read aloud', () => {
+  const { page } = fakePage(), { line, tell } = createNews();
+  document.body.append(line);
+  const shown = page.body.all('p')[0], seen = () => [shown.textContent, shown.hidden, shown.attributes.role];
+  assert.deepEqual(seen(), ['', false, 'status']);
+  tell('Pas de réseau.'); assert.deepEqual(seen(), ['Pas de réseau.', false, 'status']);
+  tell(''); assert.deepEqual(seen(), ['', false, 'status']);
 });

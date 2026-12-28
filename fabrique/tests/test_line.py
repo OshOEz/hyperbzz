@@ -67,6 +67,36 @@ class Raster(unittest.TestCase):
         self.assertEqual(min(broken(*three)), -4000)  # a hole, not a crack
         self.assertEqual(min(broken(*((0, c) for c in range(7)))), -4000)  # nothing on the other side: the next tile would not join
 
+    def relief(self, x0, missing, asked=None):
+        """ground_tile() at (x0, 0) over a plain that rises 1 m per point eastwards from x = 0, where the points `missing`, in metres, are lost."""
+        def grid(layer, x, y, w, h, step, half, name):
+            if asked is not None:
+                asked.append(w)
+            points = [(x + step * c, y + h - step * r) for r in range(h // step + 1) for c in range(w // step + 1)]
+            return array("f", [-30000 if p in missing else 100 + p[0] / 5 for p in points])
+        maker.levelled.cache_clear()
+        self.addCleanup(maker.levelled.cache_clear)
+        with patch.object(maker, "grid", grid), patch.object(maker, "drown", lambda *a: None):
+            return maker.ground_tile(x0, 0)
+
+    def test_a_crack_of_three_points_across_two_squares_is_mended_the_same_on_both(self):
+        crack = {(x, y) for x in (1000, 1005, 1010) for y in range(400, 460, 5)}  # Montpellier: the first column is the edge that they share
+        west, east = self.relief(0, crack), self.relief(1000, crack)
+        for z, first in (west, 100), (east, 300):
+            for i, v in enumerate(z):
+                self.assertAlmostEqual(v, first + i % 201, 3)
+        self.assertEqual([west[r * 201 + 200] for r in range(201)], [east[r * 201] for r in range(201)])
+
+    def test_a_wider_hole_still_stops_the_building(self):
+        for first in (400, 1000):  # inside the square, and from its edge
+            with self.assertRaisesRegex(AssertionError, "no data"):
+                self.relief(0 if first == 400 else 1000, {(first + k, y) for k in (0, 5, 10, 15) for y in range(400, 460, 5)})
+
+    def test_a_square_without_a_wide_crack_asks_the_relief_once(self):
+        asked = []
+        self.relief(0, {(500, 500), (505, 500)}, asked)
+        self.assertEqual(asked, [1000])
+
     def test_ground_is_read_between_the_points_of_the_5_m_grid(self):
         z = [1000 - 5 * r + c for r in range(201) for c in range(201)]  # first row = north: +1 m per metre north, +0.2 east
         with patch.object(maker, "ground_tile", lambda x0, y0: z if (x0, y0) == (3000, 7000) else None):
@@ -147,7 +177,10 @@ class Sea(unittest.TestCase):
             shapes = communes if "commune" in layer else [None] * coast
             return [{"id": str(i), "properties": {}, "geometry": g} for i, g in enumerate(shapes)]
         points = [(x0 + 5 * c, 8000 - 5 * r) for r in range(201) for c in range(201)]
-        with patch.object(maker, "grid", lambda *_: array("f", [height(*p) for p in points])), patch.object(maker, "features", features):
+
+        def grid(layer, x, y, w, h, *_):
+            return array("f", [height(x + 5 * c, y + h - 5 * r) for r in range(h // 5 + 1) for c in range(w // 5 + 1)])
+        with patch.object(maker, "grid", grid), patch.object(maker, "features", features):
             z, self.sea = maker.levelled.__wrapped__(x0, 7000)
             return dict(zip(points, z)), asked
 
