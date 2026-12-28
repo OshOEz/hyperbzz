@@ -1,13 +1,15 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { existsSync, readFileSync } from 'node:fs';
 import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
+import type { Sites } from '../../../commun/kinds.ts';
+import { gridConvergence, pointAt, type Line, type Village } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
 import { ALONG, FREELY, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
 import { farBlocks, farDressed, farParts, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
+import { haltOf } from '../scene/station.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
@@ -22,6 +24,8 @@ const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * C
 export const OUTFIT = { calls: 16, triangles: 20_080 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
 /** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
 export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
+/** The village under a station, with its board and its neighbour, shadows included: the heaviest of those that are drawn. */
+export const VILLAGE = { calls: 5, triangles: 5_228 };
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
 export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
 /** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
@@ -62,8 +66,10 @@ export function openViews(id: string) {
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
-  const villages = new URL(`../../../referentiel/lignes/${id}/villages.json`, import.meta.url), halts = (existsSync(villages) ? read(`lignes/${id}/villages.json`) as { s: number }[] : []).map(({ s }) => pointAt(line, s));
-  const beside = ({ x, y }: Pose) => (halts.some(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND) ? { calls: EXTRAS.calls + STATION.calls, triangles: EXTRAS.triangles + STATION.triangles } : EXTRAS);
+  const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
+  const halts = known<Village[]>('villages.json', []).map(village => ({ ...pointAt(line, village.s), site: haltOf(village, sites).site }));
+  const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) }), besides = { station: total(EXTRAS, STATION), village: total(EXTRAS, STATION, VILLAGE) };
+  const beside = ({ x, y }: Pose) => { const halt = halts.find(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND); return halt ? besides[halt.site ? 'village' : 'station'] : EXTRAS; };
   const sunsAt = (pose: Pose) => (sunny?.pose === pose ? sunny : sunny = { pose, suns: sunsOver(pose) }).suns;
 
   /**

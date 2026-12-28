@@ -9,8 +9,10 @@ import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' 
 import { byInn, stagedAt, type Cue, type Place } from '../acts/act.ts';
 import { exitOf } from '../acts/exit.ts';
 import { joinOf } from '../acts/join.ts';
+import { VILLAGE } from '../build/views.ts';
 import { ALONG, follow, origin } from '../camera.ts';
 import { haltOf, placeAt } from './station.ts';
+import { createNeighbours } from './neighbours.ts';
 import { type Box } from './terrace.ts';
 import { HOMES, createVillage, piecesOf } from './village.ts';
 
@@ -119,4 +121,14 @@ test('nothing is written to the graphics card while the lift stands still', () =
   const [{ s, name, site }] = REAL, village = createVillage(new MeshBasicNodeMaterial()), { instanceMatrix } = village.group.children[0] as InstancedMesh, version = (lift: number) => { village.show(line, { s, name, site }, lift); return instanceMatrix.version; };
   const first = version(0); assert.deepEqual([version(0), version(0)], [first, first]); assert.equal(version(0.3), first + 1); assert.equal(version(0.3), first + 1);
   village.dispose();
+});
+test('what it adds is what the budget counts, and stays small', () => {
+  const village = createVillage(new MeshBasicNodeMaterial()), neighbours = createNeighbours(true), cost = ({ s, name, site }: (typeof REAL)[number]) => {
+    let calls = 0, triangles = 0; village.show(line, { s, name, site }, 0); neighbours.show(line, { s, name, site }, 0);
+    for (const root of [village.group, neighbours.group]) root.traverseVisible(object => { const { geometry, castShadow, count = 1 } = object as InstancedMesh; if (!geometry) return; const times = castShadow ? 2 : 1; calls += times; triangles += times * count * (geometry.index ?? geometry.attributes.position).count / 3; });
+    return { calls, triangles };
+  }, all = REAL.map(cost);
+  assert.deepEqual({ calls: Math.max(...all.map(({ calls }) => calls)), triangles: Math.max(...all.map(({ triangles }) => triangles)) }, VILLAGE);
+  assert.ok(VILLAGE.calls <= 6 && VILLAGE.triangles < 7000, JSON.stringify(VILLAGE));
+  village.dispose(); neighbours.dispose();
 });

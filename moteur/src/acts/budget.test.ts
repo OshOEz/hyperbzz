@@ -3,36 +3,39 @@ import assert from 'node:assert/strict';
 import { setMaxListeners } from 'node:events';
 import test from 'node:test';
 import { PerspectiveCamera } from 'three';
-import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+import type { Site, Sites } from '../../../commun/kinds.ts';
+import sites from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
+import known from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
-import { pointAt } from '../../../commun/line.ts';
+import { pointAt, type Village } from '../../../commun/line.ts';
 import { sunAt, sunTimes } from '../../../commun/sun.ts';
 import { BUDGET, LEAN } from '../budget.ts';
 import { buildTile, type BuiltTile } from '../build/index.ts';
-import { DRESSED, openViews } from '../build/views.ts';
+import { DRESSED, VILLAGE, openViews } from '../build/views.ts';
 import { ALONG, FARTHEST, follow, type Pose } from '../camera.ts';
-import { clearAt, placeAt } from '../scene/station.ts';
+import { clearAt, haltOf, placeAt } from '../scene/station.ts';
 import { leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { fakePage } from '../ui/dom.fake.ts';
-import { AXIS, INN, type ExitVersion, type Version } from './act.ts';
-import { EXIT } from './exit.ts';
-import { JOIN, PULL } from './join.ts';
+import { AXIS, INN, innOf, type ExitVersion, type Version } from './act.ts';
+import { EXIT, exitOf } from './exit.ts';
+import { PULL, joinOf } from './join.ts';
 import { createPlayer } from './play.ts';
 
 const VIEWS: [number, number][] = [[390, 844], [844, 390], [1280, 800]], OWN = { triangles: 8200, calls: 14 }; // the station with its door, the terrace with its cup, the tube: what the engine draws over this count, checked at Valence and Montélimar, and one call of room, since a picture of Valence drew one more
 const DAY = Date.UTC(2026, 5, 21, 8), NIGHT = Date.UTC(2026, 5, 21, 22), STEP = 0.1; // seconds
 
+const STATIONS = (known as Village[]).slice(0, -1).map(village => ({ id: village.id, ...haltOf(village, sites as unknown as Sites) }));
 const { line, available, tileOf, builtOf, drawnFrom } = openViews('lyon-valensole');
 type Look = { aim: { turn: number; tilt: number }; back: number };
 type Seen = { at: number; pose: Pose; look: Look };
 /** Of a settled view of her. `lift`: of the height of the screen, how far up the picture goes. */
-const cost = (pose: Pose, [width, height]: [number, number], { aim, back }: Look, suns: ReturnType<typeof sunsAt>, held: Wanted[], lift = 0): Cost =>
-  drawnFrom(pose, [width, height], { held, suns, extras: OWN, aim: camera => { follow(camera, pose, 0, ALONG, undefined, aim, back); camera.setViewOffset(width, height, 0, lift * height, width, height); } });
+const cost = (pose: Pose, [width, height]: [number, number], { aim, back }: Look, suns: ReturnType<typeof sunsAt>, held: Wanted[], site?: Site, lift = 0): Cost =>
+  drawnFrom(pose, [width, height], { held, suns, extras: site ? { triangles: OWN.triangles + VILLAGE.triangles, calls: OWN.calls + VILLAGE.calls } : OWN, aim: camera => { follow(camera, pose, 0, ALONG, undefined, aim, back); camera.setViewOffset(width, height, 0, lift * height, width, height); } });
 /** An act as the scene draws it at 25 km/h: the pull of the tube is in it, and the view is eased. */
-function played(s: number, act: 'exit' | 'join', version: ExitVersion, every: number): Seen[] {
+function played(s: number, act: 'exit' | 'join', version: ExitVersion, every: number, site?: Site): Seen[] {
   setMaxListeners(0, fakePage().page as unknown as EventTarget);
   const player = createPlayer(fr), camera = new PerspectiveCamera(60, 1, 1, 90_000), seen: Seen[] = [];
-  player.start({ ...(act === 'exit' ? { cues: EXIT[version], pull: 0 } : { cues: JOIN[version as Version], pull: PULL[version as Version] }), stills: version === 'calm' }, null); player.next(0); player.drawn(0);
+  player.start({ ...(act === 'exit' ? { cues: exitOf(version, site), pull: 0 } : { cues: joinOf(version as Version, site), pull: PULL[version as Version] }), stills: version === 'calm' }, null); player.next(0); player.drawn(0);
   for (let i = 0; ; i++) {
     const picture = player.next(i ? STEP : 0, 25 / 3.6 * i * STEP - 9);
     if (!picture) return seen;
@@ -60,23 +63,23 @@ class Worst {
 const overs = (all: [string, Worst][]) => Object.fromEntries(all.map(([id, worst]): [string, [number, number]] => [id, worst.over()]).filter(([, over]) => over.some(Boolean)));
 const tell = (all: [string, Worst][], worn: Cost) => { if (process.env.TELL) for (const [id, { triangles, calls }] of all) console.log(`| ${id} | ${VIEWS.map((_, i) => `${(triangles[i] + worn.triangles).toLocaleString('fr')} et ${calls[i] + worn.calls}`).join(' | ')} |`); }; // the table of docs/passation.md
 /** Both acts at one place. */
-function acts(s: number, fortune: boolean, versions: ExitVersion[]): Worst {
+function acts(s: number, fortune: boolean, versions: ExitVersion[], site?: Site): Worst {
   const worst = new Worst(DRESSED.act), suns = sunsAt(s), held = heldAt(s, fortune);
-  for (const act of ['exit', 'join'] as const) for (const version of versions) if (act === 'exit' || version !== 'first') for (const { pose, look } of played(s, act, version, version === 'long' && versions.length > 1 ? 1 : 3)) {
-    VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i]), i));
+  for (const act of ['exit', 'join'] as const) for (const version of versions) if (act === 'exit' || version !== 'first') for (const { pose, look } of played(s, act, version, version === 'long' && versions.length > 1 ? 1 : 3, site)) {
+    VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i], site), i));
   }
   return worst;
 }
 
 test('she rests within the budget, whatever she wears, at every station, on every screen, at any hour; also when the player turns the view and sends it as far as it goes, and at an inn of fortune', () => {
-  const at = (s: number, looks: { aim: { turn: number; tilt: number }; back: number }[], fortune = false) => {
-    const worst = new Worst(DRESSED.rest), suns = sunsAt(s), pose = placeAt(line, s, INN), held = heldAt(s, fortune);
-    for (const look of looks) VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i], view[0] < view[1] ? 0.2 : 0), i));
+  const at = (s: number, looks: { aim: { turn: number; tilt: number }; back: number }[], fortune = false, site?: Site) => {
+    const worst = new Worst(DRESSED.rest), suns = sunsAt(s), pose = placeAt(line, s, innOf(site)), held = heldAt(s, fortune);
+    for (const look of looks) VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i], site, view[0] < view[1] ? 0.2 : 0), i));
     return worst;
   };
-  const usually = [{ aim: { turn: 0, tilt: 0 }, back: 5.2 }], turned = Array.from({ length: 8 }, (_, k) => ({ aim: { turn: k * Math.PI / 4, tilt: 0 }, back: FARTHEST })), stations = villages.slice(0, -1);
-  const rests = stations.map(({ id, s }): [string, Worst] => [id, at(s, usually)]), round = stations.map(({ id, s }): [string, Worst] => [id, at(s, turned)]);
-  tell(rests, DRESSED.rest);
+  const usually = [{ aim: { turn: 0, tilt: 0 }, back: 5.2 }], turned = Array.from({ length: 8 }, (_, k) => ({ aim: { turn: k * Math.PI / 4, tilt: 0 }, back: FARTHEST })), below = Array.from({ length: 36 }, (_, k) => ({ aim: { turn: k * Math.PI / 18, tilt: 0 }, back: 6 })); // in a village the view goes no further, see scene.ts
+  const rests = STATIONS.map(({ id, s, site }): [string, Worst] => [id, at(s, usually, false, site)]), round = STATIONS.map(({ id, s, site }): [string, Worst] => [id, at(s, site ? below : turned, false, site)]);
+  tell(rests, DRESSED.rest); tell(round.map(([id, worst]) => [`${id}, turned`, worst]), DRESSED.rest);
   assert.deepEqual(overs(rests), {});
   assert.deepEqual(overs(round), {});
   assert.deepEqual(overs(FORTUNE.map(s => [String(s), at(s, usually, true)])), {});
@@ -85,7 +88,7 @@ test('she rests within the budget, whatever she wears, at every station, on ever
 const FORTUNE = Array.from({ length: Math.floor(line.length / 3000) }, (_, i) => clearAt(i * 3000 + 1));
 test('the rivers and the lakes near her are drawn, at every station, on every screen', () => {
   let shores = 0;
-  for (const { id, s } of villages.slice(0, -1)) {
+  for (const { id, s } of STATIONS) {
     const { x, y } = placeAt(line, s, INN);
     for (const held of heldAt(s, false)) for (const key of available) {
       const [i, j] = key.split('_').map(Number), east = x - i * 1000, south = j * 1000 - y;
@@ -100,7 +103,7 @@ test('the rivers and the lakes near her are drawn, at every station, on every sc
   assert.ok(shores >= 3 * 6, `${shores}`);
 });
 test('both acts keep to the budget, at every station, on every screen, by day, by night and at sunset, in every version, whatever she wears', () => {
-  const stations = villages.slice(0, -1).map(({ id, s }) => ({ id, s, heavy: heavyAt(s, false) })), all = stations.map(({ id, s }): [string, Worst] => [id, acts(s, false, Object.keys(EXIT) as ExitVersion[])]);
+  const stations = STATIONS.map(({ id, s, site }) => ({ id, s, site, heavy: heavyAt(s, false) })), all = stations.map(({ id, s, site }): [string, Worst] => [id, acts(s, false, Object.keys(EXIT) as ExitVersion[], site)]);
   tell(all, DRESSED.act);
   assert.deepEqual(overs(all), {});
   assert.deepEqual(stations.filter(({ heavy }) => heavy), []); // they all keep their landscape as far as in flight
