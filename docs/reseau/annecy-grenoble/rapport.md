@@ -199,7 +199,7 @@ Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs
 - **Pour la route voisine** : le premier village de `grenoble-sisteron` ne doit pas être accroché à une pente (`ledge`), puisque celui du monastère l'est.
   Aucune route n'arrive à Annecy.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
-  que la gare soit dans ses limites exactes n'a pas été contrôlé. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+  la relecture a fait corriger celle de l'Abîme, qui est Gruffy et non Cusy. Au monastère, cinq maisons sur sept sont sous les couronnes des arbres dessinés.
 - **Sorte neuve proposée** : aucune.
 
 ## Doutes

@@ -139,7 +139,7 @@ celles que propose `outils/villages.mjs --options`, sans aucun écart. Un villag
 |---|---|---|---|---|---|
 | 0 | Lac-aux-Essaims | Annecy | `canopy` | `clearing`, `stilts` | Dans les grands arbres, au bord de l'eau, au départ du pont des Amours |
 | 18,2 | Seuil-du-Nectar | Leschaux | `clearing` | aucune | Dans les prés, 200 m après le col de Leschaux : le seuil des Bauges |
-| 33,3 | Abîme-de-Miel | Cusy | `air` | aucune | Suspendu à plus de 80 m au-dessus du Chéran, environ 250 m après le pont de l'Abîme |
+| 33,3 | Abîme-de-Miel | Gruffy | `air` | aucune | Suspendu à plus de 80 m au-dessus du Chéran, environ 250 m après le pont de l'Abîme |
 | 53,9 | Radeau-de-Propolis | Tresserve | `barge` | `stilts` | Sur le lac du Bourget, au large du château de Bon Port ; la propolis est la colle des abeilles |
 | 69,3 | Duché-de-Miel | Chambéry | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits de la vieille ville, environ 150 m avant le château des ducs de Savoie |
 | 88,1 | Échelles-de-Cire | Saint-Christophe-sur-Guiers | `mast` | aucune | Au bord du Guiers Vif, au pied de la falaise du Grand Goulet, à l'entrée de la plaine des Échelles : on y descend de 109 m |
