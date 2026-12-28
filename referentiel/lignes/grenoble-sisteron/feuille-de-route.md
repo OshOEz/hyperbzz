@@ -47,6 +47,8 @@ Pierre-Châtel sont longés moins longtemps : ce sont de vrais passages, mais il
 sommet des données (voir `sources.md`) la ferait monter à 881 m. Ici elle remonte la gorge, puis franchit le barrage vers 790 m : le mur est plus raide que les 15 % de son
 vol, et elle prend donc de la hauteur dès le km 57,5. Juste avant lui, elle est à 88 m du décor au plus.
 
+**À l'entrée de Saint-Disdier** (km 70,2 à 70,8), la ligne passe jusqu'à 17 m à gauche de l'axe : tout droit, elle traversait un bâtiment plus haut que son vol.
+
 **Deux virages très serrés sont voulus**, presque des demi-tours en 200 m. Ils restent serrés, même adoucis :
 
 - **aux Étroits** (km 76,2), le cap tourne de 90° puis de 79°, d'une corde de 100 m à la suivante : elle passe la fente de la Souloise, puis revient vers les prés du Dévoluy ;
@@ -78,6 +80,7 @@ et le pic de Bure, à l'est du Festre.
 | 19,5 | Château de Vizille | 48 m | Le château, survolé, puis son parc dans toute sa longueur |
 | 19,6 | Parc animalier du domaine de Vizille | 42 m | Le parc du château : on le longe sur 1,5 km |
 | 21,6 | Pont de Mésage | 159 m | On repasse la Romanche au pied de la rampe |
+| 22,5 | Église de Saint-Pierre-de-Mésage | 3 m | L'église et son cimetière, survolés au bas de la rampe |
 | 27,4 | Statue de Napoléon, à Laffrey | 31 m | La prairie de la Rencontre, au bord du lac |
 | 28,1 | Grand Lac de Laffrey | 59 m | Le premier des lacs, traversé dans sa longueur |
 | 29,7 | Belvédère Olivier Messiaen | 89 m | La langue de terre entre deux lacs |
@@ -96,11 +99,13 @@ et le pic de Bure, à l'est du Festre.
 | 67,6 | Les Petites Gillardes | 59 m | Les premières sources, juste avant la grande |
 | 67,7 | La Grande Gillarde | 65 m | La résurgence qui sort du pied de la montagne |
 | 69,1 | Défilé de la Souloise | 3 m | Les deux murailles de la gorge |
+| 70,7 | Église du village de Saint-Disdier | 56 m | L'église d'en bas, à droite, au bord de la Souloise |
 | 70,8 | La Mère Église | 264 m | La vieille église seule sur le versant, à Saint-Disdier |
 | 75,9 | Pont de Giers | 10 m | Juste avant les Étroits |
 | 76,2 | Les Étroits | 33 m | La fente où passe toute la Souloise |
 | 79,9 | Col de Rioupes | 35 m | On change de vallon, l'Obiou et le Grand Ferrand à l'ouest |
 | 84,8 | Col du Festre | 38 m | Le point haut de la route, 1 441 m ; le massif de Bure à l'est |
+| 87,9 | Église de La Cluse | 25 m | Le hameau au pied de la descente du Festre, là où l'on trouve le Béoux |
 | 91,7 | Défilé de Potrachon | 29 m | Le Béoux serré entre deux falaises |
 | 91,7 | Le Haut Étroit | 70 m | Le même passage : la porte du haut |
 | 95,4 | Le Bas Étroit | 83 m | La dernière porte du Dévoluy |
@@ -114,10 +119,10 @@ et le pic de Bure, à l'est du Festre.
 | 120,9 | Église Saint-Arey de Serres | 45 m | Le village en gradins contre son rocher |
 | 125 | Barrage de Saint-Sauveur | 15 m | Le lac de barrage du Buëch |
 | 132,1 | Poste-musée d'Eyguians | 174 m | Le village, sur la rive gauche |
-| 138,7 | Église Saint-Martin de Laragne | 15 m | L'église du bourg, presque survolée |
+| 138,7 | Église Saint-Martin de Laragne | 14 m | L'église du bourg, presque survolée |
 | 138,8 | Château de Laragne | 111 m | Le bourg et ses vergers |
 | 146,4 | Pont roman de la Méouge | 19 m | Le pont de pierre à la bouche des gorges |
-| 148,3 | Chapelle Saint-Eutrope, à Antonaves | 43 m | La chapelle au-dessus du village |
+| 148,3 | Chapelle Saint-Eutrope, à Antonaves | 44 m | La chapelle au-dessus du village |
 | 162,2 | Château de Sainte-Euphémie | 191 m | Les derniers méandres du Buëch |
-| 164 | Citadelle de Sisteron | 209 m | La citadelle sur sa crête, vue d'en bas |
+| 164 | Citadelle de Sisteron | 208 m | La citadelle sur sa crête, vue d'en bas |
 | 164,1 | Pont de la Baume | 19 m | La fin : la cluse, entre la citadelle et le rocher de la Baume |
