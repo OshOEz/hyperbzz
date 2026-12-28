@@ -118,13 +118,13 @@ qu'il cite, jamais au-dessus.
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Cratère-au-Miel | Clermont-Ferrand | `roofs` | | Sur les toits qui bordent la place de la Victoire, la cathédrale à 72 m de la ligne |
-| 24,6 | Source-aux-Butineuses | Les Martres-de-Veyre | `stilts` | `barge` | Sur l'Allier, 80 m avant la source des Roches ; le puy de Saint-Romain vient ensuite |
+| 24,6 | Source-aux-Butineuses | Mirefleurs | `stilts` | `barge` | Sur l'Allier, 80 m avant la source des Roches ; le puy de Saint-Romain vient ensuite |
 | 48,1 | Donjon-de-Propolis | Mauzun | `ledge` | `clearing` | Accroché à la pente, 200 m avant la forteresse en ruine |
 | 72,9 | Dore-en-Miel | Olliergues | `canopy` | `clearing`, `ledge` | Dans les arbres du bord de la Dore, 180 m avant l'église et le bourg |
 | 93,3 | Chaume-aux-Pollens | Job | `clearing` | | Posé sur les chaumes, à 1 626 m, 140 m avant le sommet de Pierre sur Haute : le plus haut village de la route |
 | 111,6 | Balcon-aux-Alvéoles | Essertines-en-Châtelneuf | `air` | `canopy`, `ledge` | Suspendu au-dessus des gorges du Vizézy, qui tombent de 116 m autour ; la chapelle Saint-Étienne est 440 m plus loin |
 | 128,7 | Pic-du-Dard | Saint-Romain-le-Puy | `roofs` | | Sur le grand toit d'une usine, à 20 m du sol, au pied du pic, qui se dresse droit devant |
-| 148,8 | Barrage-de-Cire | Chambles | `barge` | `stilts`, `ledge` | Posé sur le lac, 100 m après le barrage de Grangent, face aux deux châteaux |
+| 148,8 | Barrage-de-Cire | Saint-Just-Saint-Rambert | `barge` | `stilts`, `ledge` | Posé sur le lac, 100 m après le barrage de Grangent, face aux deux châteaux |
 | 165,4 | Puits-de-Propolis | Saint-Étienne | arrivée | | La place Jean-Jaurès ; premier village de `saint-etienne-vienne` |
 
 Les écarts entre deux villages : 24,6 ; 23,5 ; 24,8 ; 20,3 ; 18,3 ; 17,1 ; 20,1 ; 16,6 km. Sept villages auraient suffi. Le huitième permet d'en donner un à

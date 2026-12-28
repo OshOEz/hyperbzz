@@ -1,6 +1,6 @@
 # Rapport de `clermont-saint-etienne`
 
-La route est faite, relue, corrigée, puis refaite : ligne, 491 carreaux, 93 carrés lointains, huit villages, documents. `make.py trace` ne reproche rien, les deux nœuds sont bien
+La route est faite, relue, corrigée, refaite, puis relue de nouveau et approuvée : ligne, 491 carreaux, 93 carrés lointains, huit villages, documents. `make.py trace` ne reproche rien, les deux nœuds sont bien
 pris, aucun toit n'est traversé et aucune vue ne dépasse le budget du moteur. Ce que l'agent principal doit savoir :
 
 1. **Des nuages sur la ligne, du km 89,2 au km 104,3.** Le moteur les pose entre 1 050 et 1 500 m d'altitude, et l'abeille y vole. C'est le moteur, pas la route.
@@ -110,7 +110,7 @@ Huit villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | Km | Village | Sorte |
 |---|---|---|
 | 0 | Cratère-au-Miel, à Clermont-Ferrand | `roofs` |
-| 24,6 | Source-aux-Butineuses, aux Martres-de-Veyre | `stilts` |
+| 24,6 | Source-aux-Butineuses, à Mirefleurs | `stilts` |
 | 48,1 | Donjon-de-Propolis, à Mauzun | `ledge` |
 | 72,9 | Dore-en-Miel, à Olliergues | `canopy` |
 | 93,3 | Chaume-aux-Pollens, à Pierre sur Haute | `clearing` |
@@ -188,7 +188,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 - Que les noms de villages ne soient pas déjà ceux de vrais lieux : aucune recherche n'a été faite.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
 - Aucune photo aérienne n'a été comparée au jeu.
-- La nouvelle version de la route n'a pas été relue ; `relecture.md` parle de la précédente, ses kilomètres après 82 sont trop grands de 0,7.
+- Après la seconde relecture, seules les communes de deux villages ont changé (Mirefleurs au km 24,6, Saint-Just-Saint-Rambert au km 148,8) : les gares n'ont pas bougé.
 
 ## À reporter dans les fichiers communs
 
