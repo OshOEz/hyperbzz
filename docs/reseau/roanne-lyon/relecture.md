@@ -143,3 +143,55 @@ Aucun.
 - À Roanne, aucune route n'arrive encore : l'angle au départ (212°) n'est comparé à rien.
 
 **Approuvée.**
+
+# Relecture des gares
+
+**Verdict : à corriger.** Les cinq gares, leurs sortes et leurs noms peuvent rester comme ils sont. Deux affirmations sont fausses, dans la feuille de route et dans le rapport : elles se
+corrigent sans toucher à `villages.json` ni à `sites.json`. Seuls les villages ont été relus ici.
+
+## Les défauts
+
+### Important
+
+1. **À Roanne, l'auberge est au-dessus du pont du Coteau, et les documents disent le contraire.** La feuille de route écrit qu'un village est « à côté du monument qu'il annonce, jamais
+   au-dessus » ; le rapport, qu'il y a « 9 à 11 m de vide au-dessous ». Sur la photo aérienne de l'IGN, l'auberge tombe sur le tablier ; les trois maisons sont juste en amont, sur l'eau.
+   Dans les carreaux, les faux arbres du tablier montent à 277,6 m et le plancher de l'auberge est à 278,7 m : **1,1 m** les sépare. Les 10,57 m de `sites.json` vont jusqu'à l'eau.
+   Le premier point est un nœud, il ne bouge pas, et l'air est la seule sorte qui tienne (mineur 1) : c'est le texte qui doit dire cette exception, avec sa mesure.
+2. **Le viaduc de Pont Marteau, qui donne son nom à Viaduc-des-Essaims, n'est pas celui de l'autoroute.** La feuille de route le décrit ainsi, au km 41,9 : « L'autoroute au-dessus du
+   vallon du Bernand ». D'après la BD TOPO et la photo aérienne, c'est un viaduc étroit, en travers du vallon, qui porte une petite voie et passe **par-dessus** l'A89. La ligne le
+   franchit au km 41,85, 6,4 m au-dessus de son tablier (537,1 m contre 530,7 m), 170 m après la gare. Le nom reste juste. À reprendre : la ligne du km 41,9, et « avec deux viaducs »
+   (tronçon du km 37,7 au km 43,1), qui compte celui-ci pour l'autoroute.
+
+### Mineur
+
+1. **Deux sortes s'écartent de la proposition de l'outil**, une seule est permise par route. C'est dit et expliqué, et la mesure a été refaite : à Roanne, la vue au repos est
+   7,64 m sous les faux arbres avec la barge, 6,04 m avec les pilotis ; dans l'air, elle passe 1,71 m au-dessus. Le plafond d'un seul village en l'air écarte ensuite l'air à
+   Saint-Priest-la-Roche. À l'agent principal de l'accepter ; cette relecture le conseille.
+2. **Futaie-de-Propolis est posée dans La Tour-de-Salvagny**, pas dans Marcy-l'Étoile, la commune citée. La règle est tenue (la ligne touche Marcy-l'Étoile 85 m plus loin). À dire dans
+   le rapport, qui le laissait non vérifié.
+3. **Futaie-de-Propolis est à côté d'une voie ferrée** : 7 m entre la voie et le milieu du plancher le plus proche, et un grand bâtiment tout près. Aucun plancher n'est posé dessus.
+   La feuille de route ne parle que des arbres.
+4. À Futaie-de-Propolis, la maison 1 a 9,9 m de vide au-dessous ; les autres, 0,3 m. L'outil l'admet ; à regarder dans le jeu.
+5. `--image` ne dessine pas les faux arbres posés sur l'eau : la vue de Roanne montre une Loire vide. C'est un défaut de l'outil, pas de cette route.
+
+## Ce qui a été vérifié
+
+1. **Le contrôle** : `--controle` répond « 5 villages, every check holds », code 0. `outils/villages.test.mjs` : 25 tests sur 25.
+2. **Les communes**, par la position de chaque auberge dans la BD TOPO : Roanne, Saint-Priest-la-Roche, Sainte-Colombe-sur-Gand et Vindry-sur-Turdine sont justes ; pour la cinquième, voir le mineur 2.
+3. **Les lieux**, sur la photo aérienne : le château de la Roche est environ 230 m après sa gare, l'église de Pontcharra avant la sienne, le château de Lacroix-Laval à 170 m environ de la sienne.
+4. **Les noms** : aucun doublon avec les `villages.json` des autres routes présentes sur la machine. Port-Nectar et Traboule-Miel sont ceux fixés pour les nœuds. Aucun nom de personne ni de
+   marque. Chacun raconte un trait du lieu : le port, les gorges, le viaduc, la tour, les grands arbres. Le géocodeur de l'IGN ne trouve aucun lieu portant l'un de ces cinq noms.
+5. **Les sortes** : air, pilotis, clairière, toits, canopée, puis la clairière de `lyon-valensole` : aucune ne se suit. Aucune route faite n'arrive à Roanne.
+6. **La répartition** : deux en bas, deux entre deux, un en l'air, cinq sortes. Tout est dans la fourchette : aucune phrase « Écart … : » n'est due.
+7. **Les cinq vues `--image`**, regardées une à une. La Roche : sept maisons sur l'eau, loin des rives. Pont Marteau : sol dégagé ; les maisons 5 et 7 frôlent un petit arbre. Pontcharra : tout est sur
+   les toits, la maison 7 déborde un peu sur un arbre de la berge. Lacroix-Laval : tout est sur les arbres. Aucun plancher n'est dans un toit, un arbre ou l'eau.
+
+## Ce qui n'est pas vérifié
+
+- Les villages n'ont pas été vus dans le jeu : ni l'auberge de Roanne au ras des faux arbres, ni la vue au repos.
+- La hauteur réelle du tablier du pont du Coteau : la BD TOPO ne la donne pas. Seuls les faux arbres ont été mesurés.
+- La tour de Pontcharra n'a pas été cherchée sur la photo.
+- L'unicité des noms avec les routes dont le `villages.json` n'existe pas encore.
+- `node outils/check.mjs` n'a pas été relancé.
+
+**À corriger.**
