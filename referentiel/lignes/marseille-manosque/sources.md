@@ -33,7 +33,8 @@ Dix-sept carreaux portent la surface `Mer`, à 0 m, faite par la fabrique selon 
 
 ## Carreaux
 
-339 carreaux, dont 258 nouveaux ; les 81 autres, du km 76,6 à Manosque, sont ceux de `lyon-valensole`, inchangés. 77 carrés lointains, dont 19 nouveaux.
+339 carreaux, dont 258 nouveaux ; les 81 autres, du km 76,6 à Manosque, sont ceux de `lyon-valensole`, inchangés. 77 carrés lointains, dont 8 nouveaux : les 69
+autres sont déjà dans `dev`, avec les lignes voisines.
 
 ## Corrections
 
