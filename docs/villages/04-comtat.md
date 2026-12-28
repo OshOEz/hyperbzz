@@ -1,10 +1,9 @@
 # L'Enclos du Mistral (04-comtat) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étape 1 faite et étape 3 faite aux deux tiers le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, à choisir à l'étape 2 entre Orange, Avignon et Cavaillon. Ce que la photo exige est dans « Le lieu »
-- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons faites d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose}.glb`, vus sur leurs quatre côtés. 144 crédits dépensés
-- **Manquent** : la Tour de la Porte et le tronçon de rempart. Leurs images sont prêtes (`tour-opaque.png`, `rempart-opaque.png`) ; le contrôle automatique a refusé les deux lancements en 3D, 60 crédits. L'étape 3 n'est pas finie sans eux
+- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -14,12 +13,12 @@ Ouvertes de jour et de nuit, bords mesurés au pixel (images de 1 024 px). Aucun
 | Pièce | Bord droit, à gauche et à droite | Face à la photo | Image retenue | Crédits |
 |---|---|---|---|---|
 | 01 Auberge de l'Enclos | 8 %, 17 % | la même : trois arches, trois volets, deux jours, contreforts, cour | la pièce | 30 |
-| 02 Tour de la Porte | 46 %, 43 % : les arêtes du fût | porte absente, une seule meurtrière, fût deux fois trop mince, ni base évasée ni plateforme | refaite deux fois, `tour-opaque.png` | 8, et 30 à venir |
+| 02 Tour de la Porte | 46 %, 43 % : les arêtes du fût | porte absente, une seule meurtrière, fût deux fois trop mince, ni base évasée ni plateforme | refaite deux fois, `tour-opaque.png` | 8 + 30 |
 | 03 Maison maraîchère | 54 %, 56 % : les angles des murs | un seul étage et un toit à quatre pans ; la maison rose de la photo a deux étages et un pignon | refaite, `maison-rose-opaque.png` | 4 + 30 |
-| 04 Tronçon de rempart | 75 %, 55 % : le bout du mur, voulu | tour presque droite et crénelée, deux niches carrées ; sur la photo la tour est un cône tronqué sans créneaux et le mur est nu | refaite, `rempart-opaque.png` | 4, et 30 à venir |
+| 04 Tronçon de rempart | 75 %, 55 % : le bout du mur, voulu | tour presque droite et crénelée, deux niches carrées ; sur la photo la tour est un cône tronqué sans créneaux et le mur est nu | refaite, `rempart-opaque.png` | 4 + 30 |
 | Maison haute, en pierre, deux étages | — | la photo en montre quatre | faite, `maison-haute-opaque.png` | 4 + 30 |
 | Maison basse, en pierre, un étage | — | la photo en montre sept ou huit | faite, `maison-basse-opaque.png` | 4 + 30 |
-| **Total** | | | | **144 dépensés**, 60 à venir |
+| **Total** | | | | **204** |
 
 Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 crédits au lieu de 12), depuis la photo recadrée. La première tour sortait trop trapue (1,6 fois sa largeur au lieu de 2). Le détourage avait rendu un mur et un volet de la maison rose
 à moitié transparents ; leur couleur a été remise par calcul.
@@ -32,14 +31,18 @@ Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 créd
 | `village-comtat-maison-basse.glb` | 8,30 × 4,00 × 4,52 m | 2 000 (2 000) | 590 Ko | 1,75 m |
 | `village-comtat-maison-haute.glb` | 10,28 × 7,00 × 5,88 m | 1 992 (2 000) | 467 Ko | 1,6 m |
 | `village-comtat-maison-rose.glb` | 8,54 × 6,90 × 9,64 m | 1 998 (2 000) | 467 Ko | 1,6 m |
+| `village-comtat-tour.glb` | 3,43 × 9,70 × 3,47 m, plateforme comprise | 4 000 (4 000) | 658 Ko | 1,9 m |
+| `village-comtat-rempart.glb` | 12,25 × 4,60 × 3,20 m | 3 000 (3 000) | 495 Ko | aucune |
 
-Les façades regardent +Z : les arches de l'auberge, le long mur à porte des deux maisons de pierre, le pignon à porte de la maison rose. Les hauteurs comptent les cheminées. Ce qui s'écarte encore de la photo :
+Les façades regardent +Z : les arches de l'auberge, le long mur à porte des deux maisons de pierre, le pignon à porte de la maison rose, la porte de la tour, la face extérieure du rempart (tour ronde à gauche). Les hauteurs comptent les cheminées. Ce qui s'écarte encore de la photo :
 
 - **Auberge** : rien de visible. Fond des arches à z 3,6 à 4,1, façade à z 5,4. Le dos et le côté gauche, que la photo ne montre pas, ont des volets.
 - **Maison basse** : pierres plus grosses et plus rondes que sur la photo. Dos et côté droit sans ouverture. Faible.
 - **Maison haute** : les tuiles ocre et mêlées de l'image sont devenues brunes et régulières ; la seconde cheminée est un pan de mur mal formé ; le chapeau de la première flotte de quelques centimètres. Dos et pignon droit : des fenêtres peintes, sans relief,
   à tourner vers le rempart. Moyen.
 - **Maison rose** : même toit trop brun, chapeau de cheminée à peine décollé. Faible.
+- **Tour** : les quatre faces sont bonnes, une meurtrière en haut de chacune, la porte sur une seule. Pierre plus brune que sur la photo. Le bord de la plateforme est à 9,7 m : le mât du n° 3 part de là. Faible.
+- **Rempart** : la tour ronde va de x −6,1 à −3 et avance jusqu'à z 1,6 ; la face du mur est à z −0,3, son bout droit, plat, à x 6,1. Assises plus grosses et plus brunes que sur la photo. Le dos a un chemin de ronde, et la moitié de la tour ronde y dépasse. Faible.
 - Les maisons sont creuses : une porte ou une fenêtre ouverte laisse voir le mur du fond (maison haute, porte à x 2,4 et fenêtre à x −1). Un `lit` derrière chacune les ferme.
 
 ## Le lieu : ce que la photo exige
@@ -76,12 +79,12 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Auberge carrée à cour, trois arches, contreforts d'angle, toit de tuiles rouges | centre (650–1 020, 285–445) | jour | absent | fort | réutiliser | modèle `auberge`, une fois, l'angle droit vers la vue | non | à faire |
-| 2 | Tour de la Porte : carrée, base évasée, mâchicoulis, créneaux, deux meurtrières, porte cintrée | premier plan, à droite (1 050–1 215, 265–635) | jour | absent | fort | réutiliser | modèle `tour` à lancer depuis `tour-opaque.png`, 4 000 triangles, environ 10 m : la porte y fait un cinquième de la hauteur | non | attend l'accord pour 30 crédits |
+| 2 | Tour de la Porte : carrée, base évasée, mâchicoulis, créneaux, deux meurtrières, porte cintrée | premier plan, à droite (1 050–1 215, 265–635) | jour | absent | fort | réutiliser | modèle `tour`, refait d'après la photo, une fois, la porte sur la route | non | à faire |
 | 3 | Plateforme de bois au sommet, mât et boule de lumière | sur le n° 2 (1 135, 250–300) | jour et nuit | absent | fort | code | la plateforme est dans l'image de la tour ; un mât de 0,9 m en `rod` et une ampoule `bulbs`, qui devient de nuit une lanterne à toit pointu | oui | à faire |
 | 4 | Couloir aérien : file de points de lumière sur un fil, de la tour au ciel | du n° 3 au coin haut droit | jour et nuit | absent | fort | code | une vingtaine d'ampoules sur une corde droite, de plus en plus serrées et petites ; c'est la voie d'envol des abeilles, à raccorder à la voie du jeu si l'étape 2 le permet | non | à faire |
-| 5 | Seconde tour, plus haute et plus mince, même couronne, quatre rangs de meurtrières, porte cintrée au pied, sur le ciel | milieu gauche, au fond (512–580, 162–335) | jour | absent | fort | réutiliser | modèle `tour` avec `scale` étiré d'environ 1,2 en hauteur, sa plateforme cachée par la distance ; pas de modèle de plus | oui | attend le n° 2 |
-| 6 | Enceinte fermée, crénelée, en ovale d'environ 60 × 45 m | tout autour | jour | absent | fort | réutiliser | modèle `rempart` à lancer depuis `rempart-opaque.png`, 3 000 triangles : une tour et 12 m de mur environ, onze fois, soit 33 000 triangles. Trop cher : garder le modèle pour les cinq tronçons de devant, genre `rampart` (code) derrière, un mur de 0,8 m d'épaisseur et ses merlons | oui | attend l'accord pour 30 crédits |
-| 7 | Tours rondes en cône tronqué, sans créneaux, plus larges au pied, un rien plus hautes que le mur | sept, devant et sur les côtés (75, 170, 365, 605, 970, 1 420, 1 440) | jour | absent | fort | réutiliser | dans le modèle du n° 6 | non | attend le n° 6 |
+| 5 | Seconde tour, plus haute et plus mince, même couronne, quatre rangs de meurtrières, porte cintrée au pied, sur le ciel | milieu gauche, au fond (512–580, 162–335) | jour | absent | fort | réutiliser | modèle `tour` avec `scale` étiré d'environ 1,2 en hauteur, sa plateforme cachée par la distance ; pas de modèle de plus | oui | à faire |
+| 6 | Enceinte fermée, crénelée, en ovale d'environ 60 × 45 m | tout autour | jour | absent | fort | réutiliser | modèle `rempart`, refait d'après la photo : une tour et 9 m de mur, onze fois au moins, soit 33 000 triangles. Trop cher : garder le modèle pour les cinq tronçons de devant, genre `rampart` (code) derrière, un mur de 0,8 m d'épaisseur et ses merlons | oui | à faire |
+| 7 | Tours rondes en cône tronqué, sans créneaux, plus larges au pied, un rien plus hautes que le mur | sept, devant et sur les côtés (75, 170, 365, 605, 970, 1 420, 1 440) | jour | absent | fort | réutiliser | dans le modèle du n° 6 | non | à faire |
 | 8 | Tours du fond : quatre carrées, une ronde | fond (230, 430, 795, 1 065, 1 355) | jour | absent | moyen | code | blocs évasés de 2 × 2 × 4,5 m et leur rebord ; un tronc de cône pour la ronde | non | à faire |
 | 9 | Chemin de ronde et corniche claire, vus du dedans | dos du mur du fond, à gauche surtout | jour | absent | moyen | code | dans le genre `rampart` : une saillie de 0,5 m sous les merlons, côté cour | non | à faire |
 | 10 | Maison rose, pignon vers la droite, volets verts, chaînes d'angle | gauche (302–488, 350–468) | jour | absent | fort | réutiliser | modèle `maison-rose`, une fois | non | à faire |
@@ -175,7 +178,7 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 |---|---|---|
 | Taille | L'enceinte fait environ 60 × 45 m, le cercle du village 17 m | La photo a le droit de dépasser ; la plaine doit être plate sur toute l'emprise |
 | Échelle | Sur la photo, les portes des maisons sont un peu plus petites que celle de la tour | L'Architecte règle `scale` par pièce ; ne pas descendre sous 1,6 m pour une porte |
-| Pierre | L'auberge est plus claire et plus grise que les maisons de pierre | Teinter vers `#D7C9AD` |
+| Pierre | L'auberge est plus claire et plus grise que les maisons, la tour et le rempart, trop bruns | Teinter vers `#D7C9AD` |
 | Budget | Auberge, deux tours, treize maisons et onze tronçons à 3 000 : environ 75 000 triangles avant l'habillage | Rempart du fond en code (n° 6) ; maisons lointaines d'un seul modèle |
 
 ## Plus tard, par Meshy
@@ -190,10 +193,9 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 - Aucun lieu n'a été mesuré. Le côté du Ventoux et le sens du mistral viennent de la culture générale, pas des carreaux.
 - Les tailles, les nombres et les 60 × 45 m sont lus à l'œil.
 - Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
-- La tour et le rempart n'existent qu'en image : la 3D peut les déformer.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire et quatre bâtiments, le 2026-12-29 | | | |
+| Aucun : inventaire et six modèles, le 2026-12-29 | | | |
