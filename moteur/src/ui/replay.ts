@@ -2,7 +2,9 @@
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { isDay, type Sample } from '../../../commun/flight.ts';
 import type { Line, Village } from '../../../commun/line.ts';
+import type { Sites } from '../../../commun/kinds.ts';
 import { villageAt } from '../../../commun/villages.ts';
+import { haltOf } from '../scene/station.ts';
 import type { Moment } from '../scene/scene.ts';
 
 /** Replays a sample. `landed`: her flight ended there. `words`: what the player touched. */
@@ -28,7 +30,7 @@ export type Replay = {
   drawn(pending: number): void;
 };
 /** style.css reads `data-replay` on the body, and leaves only the picture and this bar. */
-export function createReplay(texts: Texts, line: Line, villages: Village[]): Replay {
+export function createReplay(texts: Texts, line: Line, villages: Village[], sites: Sites): Replay {
   const bar = document.createElement('section'), add = <K extends 'p' | 'button'>(tag: K) => bar.appendChild(document.createElement(tag));
   const told = add('p'), leave = add('button'), status = add('p');
   let shown: { sample: Sample; landed: boolean } | null = null, seconds = 0, waited = 0, ready = false, cut = false;
@@ -56,7 +58,7 @@ export function createReplay(texts: Texts, line: Line, villages: Village[]): Rep
       const step = Math.min(since, 1); // a page that slept goes on where it was
       if (ready) seconds += step; else waited += step;
       const moment = replayAt(line, shown.sample, shown.landed, seconds), village = shown.landed && moment.rest !== 'arrived' ? villageAt(villages, moment.s) : null;
-      if (village) moment.station = { s: village.s, name: village.name };
+      if (village) moment.station = haltOf(village, sites);
       if (cut) { cut = false; moment.cut = true; }
       return moment;
     },
