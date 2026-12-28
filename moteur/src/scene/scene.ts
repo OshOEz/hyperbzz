@@ -304,7 +304,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     sky.update(air, camera, here);
     // At rest and in an act the tube and its rings stand still, until it takes her: then it goes with her, and the rings still stand on the ground.
     const still = !!seated || (!!staged && !(staged.place[2] > 0 && !staged.place[0])), axis = standing ? standing.s + BEFORE : 0, under = still ? axis : staged ? axis + staged.place[2] : s;
-    return { pose, tube: still ? placeAt(line, standing!.s, AXIS) : pose, held: standing && looks ? { door: axis + DOOR.ahead - under, s: under, set: still ? 1 : 0, wave: staged?.wave ?? null } : undefined };
+    return { pose, tube: still ? placeAt(line, standing!.s, AXIS) : pose, held: standing && looks ? { door: axis + DOOR.ahead - under, s: under, set: still ? 1 : 0, wave: staged?.wave ?? null, out: Math.min(1, Math.max(0, (-(staged ? staged.place : seated ? INN : AXIS)[0] - 2.5) / 2)) } : undefined };
   }
 
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that

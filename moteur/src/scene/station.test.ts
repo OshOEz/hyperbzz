@@ -26,9 +26,9 @@ beforeEach(() => {
   const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string) => { painted.push(text); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
   Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: () => letters } }, configurable: true });
 });
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
 /** The words of the sign, without those of the plate on the door. */
-const read = () => { const words = painted.filter(text => text !== 'TIREZ'); painted = []; return words; };
+const read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ'); painted = []; return words; };
 
 test('the clock tells the hour of France, summer and winter', () => {
   const summer = handsAt(DAY), winter = handsAt(Date.UTC(2026, 11, 21, 7, 30)), evening = handsAt(Date.UTC(2026, 5, 21, 19, 30)), midnight = handsAt(Date.UTC(2026, 5, 20, 22, 0));
@@ -75,9 +75,11 @@ test('the panel fills its hole when shut, and turns inwards', () => {
   near(door.position.y, axis.z, 'altitude'); near(door.rotation.x, axis.pitch, 'the slope of the tube');
   station.dispose();
 });
-test('the plate says which way, inside', () => {
-  const station = createStation(SIGNS);
-  assert.ok(painted.includes('TIREZ'));
+test('the plate says which way on each side of the door, and rattles when the door is knocked', () => {
+  const station = createStation(SIGNS), plate = station.group.getObjectByName('plate')!, askew = (open: number) => { station.show(line, { s: 1000, name: null }, DAY, open); return Math.abs(plate.rotation.x); };
+  assert.ok(painted.includes('TIREZ') && painted.includes('POUSSEZ'));
+  assert.equal(askew(0), 0);
+  for (const open of [0.005, 0.5, 1]) assert.ok(askew(open) > 0.1 && askew(open) < 0.2, `${askew(open)}`); // it hangs back as long as the door turns, and never jumps
   station.dispose();
 });
 test('what it adds stays small', () => {

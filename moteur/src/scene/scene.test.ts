@@ -15,7 +15,7 @@ import { DOOR, placeAt } from './station.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez' };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez' };
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {
@@ -131,9 +131,9 @@ test('at Valensole nothing changes', () => {
 
 const STATION = { s: S, name: null }, play = (cues = EXIT.long, at = 0, dt = 0) => show({ rest: 'coffee', station: STATION, staged: stagedAt(cues, at) }, dt, 'tunnel');
 test('an act places her, turns her, and frames her from the line', () => {
-  const { place: spot, yaw } = stagedAt(EXIT.long, 4.8), place = placeAt(line, S, spot);
+  const { place: spot, yaw, view: { back } } = stagedAt(EXIT.long, 4.8), place = placeAt(line, S, spot);
   play(EXIT.long, 4.8);
-  stands(things().bee, place); near(things().bee.rotation.y, yawOf(place) + Math.PI + yaw); near(away(place), 6);
+  stands(things().bee, place); near(things().bee.rotation.y, yawOf(place) + Math.PI + yaw); near(away(place), back);
   assert.equal(things().tube.visible, true); stands(things().tube, placeAt(line, S, AXIS));
   play(EXIT.long, 6.3, 0.02); near(things().bee.rotation.y, yawOf(place) + Math.PI + Math.PI / 2); // she turns by the cues alone
 });

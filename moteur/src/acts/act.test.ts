@@ -39,7 +39,7 @@ test('the acts last what the conception says', () => {
   const versions = [...PLAYED, 'calm'] as const;
   assert.deepEqual((['long', 'short', 'quick'] as const).map(version => EXIT[version].find(({ place }) => place === LOW)!.at), [9.4, 5.2, 3.6]);
   [10.6, 7.2, 6.4, 4.8, 2.4].forEach((end, i) => near(EXIT[versions[i]].at(-1)!.at, end, `exit ${versions[i]}`));
-  [8, 5.6, 4.6, 3.4, 2.4].forEach((end, i) => near(JOIN[versions[i]].at(-1)!.at + PULL[versions[i]], end, `join ${versions[i]}`));
+  [8.4, 5.6, 4.6, 3.4, 2.4].forEach((end, i) => near(JOIN[versions[i]].at(-1)!.at + PULL[versions[i]], end, `join ${versions[i]}`));
 });
 test('each act begins where the other ends: on the line, 9 m before the axis, or on her chair', () => {
   const turned = (a: number, b: number) => near(Math.cos(a - b), 1, 'cosine of the turn');

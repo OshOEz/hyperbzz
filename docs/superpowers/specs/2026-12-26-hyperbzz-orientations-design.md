@@ -452,10 +452,11 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 |---|---|
 | Keyframe interpolation (ease-in, ease-out, ease-in-out) | La sortie du tube et le retour : un tableau de repères dit où elle est, son cap, sa pose et le cadrage ; tout glisse de l'un à l'autre |
 | Orbit camera à cibles successives | Pendant un acte, chaque repère donne l'angle et la distance de la vue autour d'elle ; la vue garde le cap de la ligne quand elle se tourne |
+| Pose-to-pose animation, fondue par quaternion slerp | Son jeu d'acteur : pousser, lire, tirer, être fière, s'étirer, vérifier que personne n'a vu, être prise par le tube. Chaque pose a son horloge et s'écrit en temps : elle se prépare, elle le fait, elle reste là un instant |
 | GPU instancing à couleur par exemplaire | Le quai, les poteaux, le paillasson, l'horloge et ses aiguilles : des boîtes aux bois de l'auberge, un seul appel de dessin |
-| Canvas texture en texture atlas | L'enseigne, le cadran et la plaque de la porte : écrits une fois avec les lettres du jeu dans une seule image de 512 × 384, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
+| Canvas texture en texture atlas | L'enseigne, le cadran et les deux côtés de la plaque de la porte, « TIREZ » dedans et « POUSSEZ » dehors : écrits une fois avec les lettres du jeu dans une seule image de 512 × 512, repeinte quand les lettres arrivent ou quand le village change ; éclaircie la nuit pour se lire |
 | Alpha mask rectangulaire dans l'`opacityNode` | Le trou de la porte dans la paroi du tube, seulement là où une gare est debout |
-| Vertex displacement par un uniform, et distance fade aux deux bouts | À la gare, le tube recule de 20 m, quatre intervalles d'anneaux exactement, pour continuer derrière elle ; ses deux bouts s'effacent |
+| Vertex displacement par un uniform, et distance fade aux deux bouts | À la gare, le tube recule de 20 m, quatre intervalles d'anneaux exactement, pour continuer derrière elle ; ses deux bouts s'effacent, et son verre s'éclaircit quand elle est dehors |
 
 Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas encore mesurées sur un téléphone :
 

@@ -19,15 +19,16 @@ const SET_BACK = 4 * RINGS.gap; // metres: whole gaps, so no ring is seen to jum
 /**
  * While it stands at a station. `door`: metres ahead of the group where its hole is. `s`: metres of the line under the group, which hold the rings to the ground.
  * `set`: 1 when it reaches 20 m further back and both its ends fade. `wave`: metres ahead that the light of the rings has reached.
+ * `out`: 1 when she is outside, and the wall is before her and the country: its glass clears.
  */
-export type Held = { door: number; s: number; set: 0 | 1; wave: number | null }; // shortcut: `wave` is not drawn, until the tube takes her with its light
+export type Held = { door: number; s: number; set: 0 | 1; wave: number | null; out: number }; // shortcut: `wave` is not drawn, until the tube takes her with its light
 
 /** Metres the rings have come towards her, less whole gaps. `speed` in km/h. */
 export const scrolled = (phase: number, speed: number, seconds: number): number => (phase + speed / 3.6 * seconds) % RINGS.gap;
 
 /** `calm`: the player asked for less motion, so the rings stand still. */
 export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const group = new Group(), phase = uniform(0), bend = uniform(0), closed = uniform(1), set = uniform(0), hole = uniform(NOWHERE); // bend: radians per metre to the right. closed: 1 in the tunnel view, 0 over the landscape
+  const group = new Group(), phase = uniform(0), bend = uniform(0), closed = uniform(1), set = uniform(0), hole = uniform(NOWHERE), clear = uniform(0); // bend: radians per metre to the right. closed: 1 in the tunnel view, 0 over the landscape
   const ahead = positionLocal.z.negate(), near = max(positionView.z.negate(), 0.1); // metres ahead of her, and from the lens
 
   /** Vertex displacement: a parabola in place of the circle of the turn. */
@@ -45,7 +46,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
   glass.positionNode = bent(ahead.sub(setBack));
   glass.colorNode = mix(lit, color('#f1ebff'), line.mul(0.5));
   // Over the landscape the wall only shows at the edges of the picture, where it is close to the lens.
-  glass.opacityNode = mix(float(1.5).div(near).min(0.34).add(line.mul(0.18)), float(0.72).add(line.mul(0.2)), closed).mul(fade).mul(whole);
+  glass.opacityNode = mix(float(1.5).div(near).min(0.34).add(line.mul(0.18)), float(0.72).add(line.mul(0.2)), closed).mul(fade).mul(whole).mul(clear.mul(0.8).oneMinus());
 
   const hoop = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false, fog: false });
   hoop.positionNode = bent(ahead.sub(phase).sub(setBack));
@@ -63,6 +64,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
     group,
     get phase(): number { return phase.value; },
     get bend(): number { return bend.value; },
+    get clear(): number { return clear.value; },
     /** Metres ahead of the group. */
     get hole(): number { return hole.value; },
     /**
@@ -73,7 +75,7 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
       group.visible = view !== 'vision';
       closed.value = view === 'tunnel' ? 1 : 0;
       if (held && (held.set || !calm)) phase.value = held.s % RINGS.gap; else if (!calm) phase.value = scrolled(phase.value, speed, dt);
-      set.value = held?.set ?? 0; hole.value = held?.door ?? NOWHERE;
+      set.value = held?.set ?? 0; hole.value = held?.door ?? NOWHERE; clear.value = held?.out ?? 0;
       bend.value = -pose.bank / BANK / (2 * REACH); // back from her bank to the turn of the line
       group.position.set(pose.x - origin.x, pose.z, origin.y - pose.y);
       group.quaternion.setFromEuler(turn.set(pose.pitch, yawOf(pose), 0));

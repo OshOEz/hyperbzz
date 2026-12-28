@@ -1,7 +1,7 @@
 // For the tests and the measures: the bee of the game, dressed by the game's own code, without a browser. It draws nothing.
 import { readFileSync } from 'node:fs';
 import { Mesh, SkinnedMesh, Texture, Triangle, Vector3 } from 'three';
-import { loadBee, type Rest } from './bee.ts';
+import { loadBee, type Played, type Rest } from './bee.ts';
 import { loader } from './gear.ts';
 
 const at = (url: string) => { const file = readFileSync(new URL(url)); return file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer; };
@@ -29,7 +29,7 @@ export async function openBee() {
       for (const end = Date.now() + 10_000; prepared < items.length; await new Promise(done => setTimeout(done, 1))) if (Date.now() > end) throw new Error(`${items}: never hung`);
       await new Promise(done => setTimeout(done, 0));
     },
-    pose(seconds = 2.025, roll = 0, rest?: Rest): void { bee.update(seconds, 0, roll, 0.3, rest); bee.group.updateMatrixWorld(true); },
+    pose(seconds = 2.025, roll = 0, rest?: Rest, played?: Played): void { bee.update(seconds, 0, roll, 0.3, rest, played); bee.group.updateMatrixWorld(true); },
     /** The meshes of what she wears, as they show. */
     worn(): Mesh[] { const all: Mesh[] = []; bee.group.traverseVisible(o => { if (o instanceof Mesh && !own.has(o)) all.push(o); }); return all; },
   };

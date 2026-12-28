@@ -22,7 +22,7 @@ export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose 
 }
 
 /** The words on the boards, already in the language of the player. */
-export type Signs = { station: string; platform: string; pull: string };
+export type Signs = { station: string; platform: string; pull: string; push: string };
 
 const PARIS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 /** The hands of the clock at an instant, in France: radians, clockwise from noon. */
@@ -32,7 +32,7 @@ export function handsAt(t: number): { hour: number; minute: number } {
 }
 
 /** Metres from the axis of the station: a piece of the wall, on its left. The hinge is at the far edge, and the door opens inwards by `swing` radians. */
-export const DOOR = { ahead: 1.4, ...HOLE, swing: 100 * Math.PI / 180, plate: { up: 1.2, width: 1, height: 0.34 } } as const;
+export const DOOR = { ahead: 1.4, ...HOLE, swing: 100 * Math.PI / 180, plate: { up: 1.2, width: 1.06, height: 0.4 } } as const;
 const PAPER = '#e6e1f1', INK = '#2b1d4a', HONEY = '#ffd76a', STRAW = ['#8c7446', '#b39a62'];
 const TOP = -0.9, OUTER = -5.85, INNER = -3.45, AHEAD = 1.3; // metres: the top of the planks, their edges, and half their length
 const SIGN = { x: (OUTER + INNER) / 2, y: 0.9, z: -1.35, width: INNER - OUTER, height: 1.2 }, DIAL = { x: SIGN.x, y: 1.93, z: -1.35, radius: 0.36 }, SIDES = 12;
@@ -70,8 +70,7 @@ function* frame(): Generator<Box> {
 function* leaf(): Generator<Box> {
   for (const z of [0.05, DOOR.width - 0.05]) yield* post(z, 0.08, 0.02, HINGE.x, INK, DOOR.low + 0.02, DOOR.high - 0.02);
   for (const y of [DOOR.low + 0.05, DOOR.high - 0.05]) yield [wallAt(y, 0.02) - HINGE.x, y, DOOR.width / 2, 0.07, 0.08, DOOR.width - 0.04, INK];
-  const { up, width, height } = DOOR.plate, z = DOOR.width - 0.3, x = wallAt(-0.05) - HINGE.x;
-  yield [wallAt(up, 0.03) - HINGE.x, up, DOOR.width / 2, 0.02, height + 0.06, width + 0.06, INK, leaning(up)];
+  const z = DOOR.width - 0.3, x = wallAt(-0.05) - HINGE.x;
   // The handle, near the free edge.
   yield [x + 0.2, -0.05, z, 0.07, 0.62, 0.07, HONEY];
   for (const y of [0.16, -0.26]) yield [x + 0.1, y, z, 0.2, 0.06, 0.06, HONEY];
@@ -84,7 +83,7 @@ const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); ret
 
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
-const SHEET = { width: 512, height: 384 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 376, 128], ON_DIAL: Cut = [384, 256, 128, 128];
+const SHEET = { width: 512, height: 512 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
 function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);
@@ -110,7 +109,10 @@ function createWriting(signs: Signs) {
     write(signs.station.toUpperCase(), `700 *px ${LABELS}`, 112, 138, 74 + lower, 220, INK);
     ink.fillRect(272, 26 + lower, 214, 88); write(signs.platform, `700 *px ${LABELS}`, 72, 379, 74 + lower, 186, HONEY);
     if (name) { ink.fillStyle = HONEY; ink.fillRect(26, 132, 460, 4); write(name, `italic 700 *px ${PLACES}`, 84, 256, 192, 440, INK); }
-    write(signs.pull.toUpperCase(), `700 *px ${LABELS}`, 136, 188, 326, 340, INK);
+    for (const [word, [x, y, w, h]] of [[signs.pull, ON_PLATE], [signs.push, ON_BACK]] as const) {
+      ink.fillStyle = INK; ink.fillRect(x, y, w, h); ink.fillStyle = PAPER; ink.fillRect(x + 10, y + 10, w - 20, h - 20);
+      write(word.toUpperCase(), `700 *px ${LABELS}`, 118, x + w / 2, y + h / 2 + 6, w - 44, INK);
+    }
     const [x, y, size] = ON_DIAL, middle = size / 2;
     ink.strokeStyle = INK;
     for (let i = 0; i < 12; i++) {
@@ -143,7 +145,10 @@ export function createStation(signs: Signs) {
   const pane = new PlaneGeometry(DOOR.width, DOOR.high - DOOR.low, 1, 12).rotateY(Math.PI / 2).translate(0, (DOOR.high + DOOR.low) / 2, DOOR.width / 2), { position } = pane.attributes;
   for (let i = 0; i < position.count; i++) position.setX(i, wallAt(position.getY(i)) - HINGE.x);
   const panel = Object.assign(new Mesh(pane, glass), { name: 'panel', renderOrder: -1 }); // as the wall
-  const plate = new Mesh(cutOut(new PlaneGeometry(width, height), ON_PLATE).rotateY(Math.PI / 2).rotateZ(leaning(up)).translate(wallAt(up, 0.05) - HINGE.x, up, DOOR.width / 2), paper);
+  // The plate hangs by the middle of its upper edge: "pull" inside, "push" on the back.
+  const side = (within: number, turn: number, cut: Cut) => cutOut(new PlaneGeometry(width, height), cut).rotateY(turn * Math.PI / 2).translate(within, -height / 2, 0);
+  const plate = Object.assign(new Mesh(mergeGeometries([side(0.05, 1, ON_PLATE), side(-0.03, -1, ON_BACK)]), paper), { name: 'plate' });
+  plate.position.set(wallAt(up + height / 2) - HINGE.x, up + height / 2, DOOR.width / 2); plate.rotation.order = 'ZXY'; plate.rotation.z = leaning(up);
   hinge.position.set(HINGE.x, 0, HINGE.z);
   hinge.add(panel, plate, joinery([...leaf()], wood)); door.add(hinge, joinery([...frame()], wood));
   group.add(platform, door);
@@ -162,6 +167,7 @@ export function createStation(signs: Signs) {
       door.position.set(axis.x - origin.x, axis.z, origin.y - axis.y);
       door.rotation.set(axis.pitch, yawOf(axis), 0, 'YXZ'); // with the tube
       hinge.rotation.y = open * DOOR.swing;
+      plate.rotation.x = Math.min(open, 0.005) * 28; // it swings on its hook as soon as the door stirs
       writing.say(halt.name);
       if (minute !== (minute = Math.floor(t / 60_000))) { handsOf(t).forEach((box, i) => setBox(boxes, list.length + i, box)); boxes.instanceMatrix.needsUpdate = true; }
     },

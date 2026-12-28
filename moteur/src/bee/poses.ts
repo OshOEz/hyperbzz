@@ -90,9 +90,74 @@ function coffee(t: number, wish: Wish): BodyPose {
   };
 }
 
-const played = { fade: 0.3, at: hover, once: true } as const; // shortcut: the poses of the acts all hover, until each one gets its own play
+// The poses of the acts: played once, `t` from their own start. Key poses, and the way from one to the next (pose-to-pose animation): she gathers, she does it, she stays there a moment.
+const blend = (a: Triple, b: Triple, k: number) => a.map((v, i) => mix(v, b[i], k)) as Triple;
+const limb = (a: Triple[], b: Triple[], k: number) => a.map((way, i) => blend(way, b[i], k));
+/** From 0 to 1, `lasts` seconds from `from`. */
+const during = (t: number, from: number, lasts: number) => smooth((t - from) / lasts);
+/** A limb given in the axes of the world, for a body that leans `pitch` radians forward. */
+const level = (pitch: number, ways: Triple[]) => ways.map(([x, y, z]): Triple => [x, y * Math.cos(pitch) + z * Math.sin(pitch), z * Math.cos(pitch) - y * Math.sin(pitch)]);
+/** What a knock leaves in her head: 1 at once, then a rebound that dies. */
+const knock = (t: number, at: number) => t < at ? 0 : Math.exp(-9 * (t - at)) * Math.cos(20 * (t - at));
+
+/** Two tries. She draws back, puts both hands on it and waits: nothing. Then all of her, head down and feet kicking: nothing. */
+function push(t: number): BodyPose {
+  const out = during(t, 0.14, 0.2), strain = during(t, 0.8, 0.16), tremble = strain * 0.03 * Math.sin(38 * t), lean = mix(-0.2, 0.32, out) + 0.38 * strain, shock = 0.3 * knock(t, 0.35) + 0.35 * knock(t, 0.95);
+  const arm = level(lean, limb([[0.75, -0.7, -0.6], [0.1, 0.35, 1]], [[0.42, 0.02, 1], [0.12, 0.12, 1]], out)).map(([x, y, z]): Triple => [x, y + tremble, z]);
+  const leg = (side: number): Triple[] => { const kick = strain * 0.5 * Math.sin(21 * t + side); return [[0.2, -1, -0.05 - 0.75 * strain + kick], [0.12, -1, -0.4 - 0.7 * strain + kick], [0.12, -0.6, 0.7]]; };
+  return {
+    height: 0.24, tilt: turn(X, lean), head: [-0.7 * lean + 0.3 * strain + tremble - shock, 0, 0], abdomen: [-0.25 * strain, 0, 0], antennaL: [-0.15 - 0.6 * strain + 2 * shock, 0, 0], antennaR: [-0.15 - 0.6 * strain + 2 * shock, 0, 0],
+    armL: arm, armR: mirror(arm), legL: leg(0), legR: mirror(leg(Math.PI)), flap: 1 + 0.6 * strain,
+  };
+}
+/** Both hands on the handle, on her right, then all her weight behind them, feet first. */
+function pull(t: number): BodyPose {
+  const back = during(t, 0.12, 0.36), lean = mix(0.34, -0.42, back);
+  const arm = (side: number) => level(lean, limb([[side * 0.4 - 0.7, -0.05, 0.8], [side * -0.1 - 0.7, 0, 0.8]], [[side * 0.85, -0.45, -0.35], [side * -0.2 - 0.3, 0.1, 1]], back)), leg = level(lean, limb([[0.2, -1, -0.1], [0.1, -1, -0.5], [0.12, -0.5, 0.86]], [[0.3, -0.75, 0.8], [0.2, -0.6, 0.9], [0.12, 0.7, 0.7]], back));
+  return { ...hover(t), height: 0.24, tilt: turn(X, lean), torso: [0, 0, 0], head: [-0.6 * lean, 0, 0], antennaL: [0.5 * back, 0, 0], antennaR: [0.5 * back, 0, 0], armL: arm(1), armR: arm(-1), legL: leg, legR: mirror(leg), flap: 1 + 0.5 * back };
+}
+/** The time of the gag: her head goes up to the plate, on her right, one antenna falls 0.2 s later, and nothing else moves. */
+function puzzled(t: number): BodyPose {
+  const up = during(t, 0.05, 0.22), falls = during(t, 0.36, 0.13), arm: Triple[] = [[0.4, -1, 0.12], [0.12, -1, 0.2]];
+  return { ...hover(0), tilt: turn(X, 0), torso: [0, 0, 0], head: [-0.6 * up, -0.35 * up, -0.22 * up], antennaL: [-0.1 * up, 0, 0], antennaR: [0.75 * falls, 0, 1.15 * falls], armL: arm, armR: mirror(arm) };
+}
+/** The same plate, from the other side: her head goes up to it, she nods, and her chest comes out, both antennas up and her fists on her hips. */
+function proud(t: number): BodyPose {
+  const up = during(t, 0, 0.12), nod = during(t, 0.14, 0.09) - during(t, 0.24, 0.12), out = during(t, 0.2, 0.16), arm = limb([[0.75, -0.62, 0.05], [0.42, -0.8, 0.45]], [[1, -0.35, -0.25], [-0.3, -1, 0.3]], out);
+  return { ...hover(0), tilt: turn(X, -0.12 * out), torso: [-0.22 * out, 0, 0], head: [-0.42 * up + 0.7 * nod, 0, 0], antennaL: [-0.35 * out, 0, -0.3 * out], antennaR: [-0.35 * out, 0, 0.3 * out], armL: arm, armR: mirror(arm) };
+}
+/** Up from a curl, arms, then wings, then antennas; on her toes; too far: she goes over backwards, both arms round and round, and catches herself. */
+function stretch(t: number): BodyPose {
+  const rise = during(t, 0.15, 0.7), open = during(t, 0.25, 0.8), toes = during(t, 0.95, 0.4) * (1 - during(t, 1.4, 0.12)), over = during(t, 1.42, 0.26) - during(t, 1.84, 0.28), rebound = during(t, 1.92, 0.14) - during(t, 2.06, 0.14), crouch = 1 - rise;
+  const reel = during(t, 1.4, 0.14) - during(t, 1.98, 0.2), round = 17 * (t - 1.4);
+  const arm = (side: number): Triple[] => {
+    const up = limb([[0.45, -0.75, 0.55], [-0.5, 0.35, 0.8]], [[0.95, 0.75, -0.1], [0.3 - 0.12 * toes, 1, -0.05]], open), wheel: Triple = [0.75, Math.cos(round + side), Math.sin(round + side)], caught = during(t, 1.98, 0.2);
+    return limb(limb(up, [wheel, wheel], reel), [[1, 0.05, 0.1], [1, 0.3, 0.15]], caught);
+  };
+  const leg = (kick: number): Triple[] => limb([[0.2, -1, 0.04 + 0.85 * crouch], [0.08, -1, -0.04 - 0.75 * crouch], [0.12, -0.28 * toes, 1]], [[0.3, -0.35, 1], [0.15, -0.2, 1], [0.12, 0.7, 0.7]], kick);
+  const up = during(t, 0.95, 0.3), antenna: Triple = [mix(1.1, -0.2, up) - 0.5 * over + 0.9 * rebound, 0, 0];
+  return {
+    standing: true, height: 0.03 * toes, tilt: turn(X, -0.12 * over), torso: [0.5 * crouch - 0.14 * open * (1 - during(t, 1.7, 0.4)) - 0.26 * over + 0.16 * rebound, 0, 0],
+    head: [0.45 * crouch - 0.34 * open * (1 - during(t, 1.42, 0.2)) + 0.4 * over, 0, 0.12 * over], abdomen: [0.3 * crouch, 0, 0], antennaL: antenna, antennaR: antenna,
+    armL: arm(0), armR: mirror(arm(Math.PI)), legL: leg(0), legR: mirror(leg(over)), flap: 0.12 + 0.9 * reel, fold: 1 - during(t, 0.4, 0.7),
+  };
+}
+/** Hands behind her back. Her left, her right: nobody. Then only, she looks ahead again and her antennas lie down. */
+function glance(t: number): BodyPose {
+  const calm = during(t, 0.66, 0.2), look = during(t, 0.02, 0.18) - 2 * during(t, 0.38, 0.17) + during(t, 0.8, 0.16), arm: Triple[] = [[0.6, -0.75, -0.4], [-0.1, -0.55, -0.8]];
+  return {
+    ...stand(0), torso: [-0.04, 0.22 * look, 0], head: [0.06, 0.68 * look, 0],
+    antennaL: [mix(0.7, 0, calm), 0, mix(-0.5, 0, calm)], antennaR: [mix(-0.5, 0, calm), 0, 0], armL: arm, armR: mirror(arm),
+  };
+}
+/** Her antennas point where she is about to go; then her head follows, and her arms. */
+function taken(t: number): BodyPose {
+  const first = during(t, 0, 0.2), then = during(t, 0.25, 0.25), pose = hover(t), arm = limb(pose.armL!, [[0.5, -0.2, 1], [0.3, 0, 1]], then), antenna: Triple = [1.35 * first + 0.08 * first * Math.sin(40 * t), 0, 0];
+  return { ...pose, head: blend(pose.head!, [0.3, 0, 0], then), antennaL: antenna, antennaR: antenna, armL: arm, armR: mirror(arm) };
+}
+
 /** All poses. `t` in seconds; `fade`: the crossfade towards it, in seconds. `once`: played from its start, by its own clock. */
-export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
+export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'wave' | 'hold' | 'land' | 'push' | 'pull' | 'puzzled' | 'proud' | 'stretch' | 'glance' | 'taken', { fade: number; at(t: number, wish: Wish): BodyPose; once?: true }> = {
   cruise: { fade: 0.7, at: flight },
   hover: { fade: 0.7, at: hover },
   turn: {
@@ -148,6 +213,7 @@ export const POSES: Record<'cruise' | 'hover' | 'turn' | 'sleep' | 'coffee' | 'w
       return { ...pose, legL: leg, legR: mirror(leg), armL: arm, armR: mirror(arm) };
     },
   },
-  push: played, pull: played, puzzled: played, stretch: played, glance: played, taken: played,
+  push: { fade: 0.25, at: push, once: true }, pull: { fade: 0.25, at: pull, once: true }, puzzled: { fade: 0.3, at: puzzled, once: true },
+  proud: { fade: 0.2, at: proud, once: true }, stretch: { fade: 0.5, at: stretch, once: true }, glance: { fade: 0.2, at: glance, once: true }, taken: { fade: 0.2, at: taken, once: true },
 };
 export type PoseName = keyof typeof POSES;

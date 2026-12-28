@@ -122,6 +122,7 @@
   "station.sign": "Station",
   "station.platform": "Platform A",
   "station.pull": "Pull",
+  "station.push": "Push",
   "deck.over": "Above",
   "deck.overDu": "Above",
   "deck.overDes": "Above",
