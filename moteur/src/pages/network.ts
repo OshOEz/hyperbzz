@@ -104,10 +104,8 @@ export function createCoverage(words: Words, { network, france }: Ground, read: 
     (opener && opener !== document.body ? opener : items.get(last!)!.button).focus({ preventScroll: true });
   }
 
-  function tell({ lines: known, tiles, far, bytes, limit }: Coverage): void {
-    words.facts(facts, [[say('tiles'), figure(tiles)], [say('far'), figure(far)], [say('weight'), say('weightOf', { weight: weight(bytes), limit: weight(limit) })]]);
-    const meter = make(land, 'div', '', bytes > limit ? 'meter over' : 'meter');
-    make(meter, 'i').style.width = `${Math.min(100, bytes / limit * 100)}%`;
+  function tell({ lines: known, tiles, far, bytes }: Coverage): void {
+    words.facts(facts, [[say('tiles'), figure(tiles)], [say('far'), figure(far)], [say('weight'), weight(bytes)]]);
     const boxes = known.map(({ tiles }) => tiles.map(squareOf));
     known.forEach(({ from, to, km, tiles }, i) => {
       corridors('path', '', { class: 'tiles', d: boxes[i].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('') });
