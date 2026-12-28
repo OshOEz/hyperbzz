@@ -160,3 +160,21 @@ Le lieu convient à toutes les routes de `file.md` dans les 27 cas. À savoir po
 26 points sur 27 sont bons. Avant de pousser : déplacer `bourges`, corriger les textes de `metz`, `orleans` et `bayonne`.
 
 **à corriger**
+
+## Reprise après corrections
+
+Relu le 2026-12-28 : seulement ce qui a changé entre `851f4f0` et `2358311`.
+
+- **`bourges`** : le point est bien 2.39878, 47.08162, à 47 m de l'ancien. Remesuré : dans la surface de la place, à 7,8 m du bord ; premier bâtiment à
+  16,9 m ; cathédrale à 37 m ; commune de Bourges. LiDAR : 0 m au point, 2,2 m au plus à moins de 16 m, comme le dit le rapport. Les 9 carreaux de relief à
+  moins de 1 km sont lus.
+- **Textes** : `metz`, `orleans` et `bayonne` sont corrigés comme proposé, pareils dans `noeuds.json` et dans le rapport. `caen` est resté tel quel : son
+  texte était juste, la remarque était au choix.
+- **Reste du fichier** : quatre lignes changées, aucun autre point déplacé ; 55 clés, celles de `file.md` ; lignes d'`origin/dev` identiques à l'octet.
+- **Rapport** : les huit exceptions y sont. Les 17 carreaux d'Ajaccio, de Bastia, de Brest et de La Rochelle, refusés aujourd'hui, sont tous acceptés par le
+  code de la PR 42 (essayé sur `0f4d2c5`). Elle n'est pas encore fusionnée : d'ici là, ces quatre nœuds restent bloqués à la fabrication.
+- **Mineur, sans effet sur les points** : à `mulhouse`, le rapport dit 7 m au point ; je lis 1,4 m au point et 10,2 m à moins de 5 m. C'est le bord d'un arbre.
+
+Toujours pas vérifié : aucun tracé ni aucun vol n'a été essayé depuis ces nœuds.
+
+**Verdict final du second lot : approuvée**

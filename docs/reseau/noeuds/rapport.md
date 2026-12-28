@@ -118,7 +118,7 @@ des 50 nœuds (23 par le relecteur) ; seuls ceux-ci sont touchés :
 - **Le Havre, Nice et Montpellier** : le sol et la hauteur au point n'ont pas pu être lus, leur propre carreau étant refusé. Ajaccio et Bastia ont été
   lus sur une petite fenêtre par le relecteur : sol à 6,0 m et 4,7 m, rien au point.
 - **Orléans** : l'IGN nomme le pont « Pont Royal » et la rue qui le franchit « Pont George V ».
-- **Mulhouse** : le LiDAR lit 7 m au point : un arbre, sans doute.
+- **Mulhouse** : au bord d'un arbre : 1,4 m au point selon le relecteur (7 m à la première mesure), 10,2 m à moins de 5 m.
 - **Troyes, Reims, Strasbourg** : le point est à 26, 35 et 41 m d'une façade de cathédrale ; le vol n'y a pas été essayé.
 - **Brest** : une partie du port militaire est masquée sur la photo aérienne, au sud-ouest du nœud.
 - **Moulins** : la cathédrale est à 850 m, à rejoindre par un détour si la route la veut.
