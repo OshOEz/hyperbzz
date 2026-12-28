@@ -56,14 +56,15 @@ export function lettering({ width, height }: Size, taken: Box[] = []) {
   const boxes = [...taken], lines: Box[] = [], dots: Point[] = [], names: Name[] = [], around = ([x, y]: Point, r: number): Box => [x - r, y - r, x + r, y + r];
   const over = (box: Box, others: Box[]) => others.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3]);
   const free = (box: Box) => box[0] >= EDGE && box[1] >= EDGE && box[2] <= width - EDGE && box[3] <= height - EDGE && !over(box, boxes);
-  function write(text: string, dot: Point, size: number, wide: number, corners: [...Point, Anchor][]): boolean {
-    const found = corners.map(([x, y, anchor]) => ({ anchor, box: [x, y, x + wide, y + size * TALL] as Box })).find(({ box: one }) => free(one) && !over(one, lines) && dots.every(other => gap(one, other) >= gap(one, dot))); // nearer to another dot, it would be read as that town's name
+  function write(text: string, dot: Point, size: number, wide: number, corners: [...Point, Anchor][], must: boolean): boolean {
+    const spots = corners.map(([x, y, anchor]) => ({ anchor, box: [x, y, x + wide, y + size * TALL] as Box })).filter(({ box: one }) => free(one) && dots.every(other => gap(one, other) >= gap(one, dot))); // nearer to another dot, it would be read as that town's name
+    const found = spots.find(({ box: one }) => !over(one, lines)) ?? (must ? spots[0] : undefined); // over a line, it still reads: better than no name
     if (found) { const { anchor, box } = found; boxes.push(box); names.push({ text, dot, size, anchor, x: anchor === 'start' ? box[0] : anchor === 'end' ? box[2] : (box[0] + box[2]) / 2, y: box[1] + size * 0.72, box }); }
     return !!found;
   }
   return {
     names,
-    /** No name will cover this line, seen on the screen. */
+    /** No name will cover this line, seen on the screen, while it has room elsewhere. */
     along(points: Point[]): void {
       let last: Point | null = null;
       for (const point of points) { // a box each few pixels
@@ -79,7 +80,7 @@ export function lettering({ width, height }: Size, taken: Box[] = []) {
     town(text: string, dot: Point, r: number, size: number, kept = false): boolean {
       const [x, y] = dot, wide = text.length * size * LETTER, tall = size * TALL, right = x + r + 3, left = x - r - 3 - wide, middle = x - wide / 2, up = y - r - 1 - tall, down = y + r + 1;
       if (!kept && (!free(around(dot, r)) || names.some(name => gap(name.box, dot) < gap(name.box, name.dot)))) return false;
-      const written = write(text, dot, size, wide, [[right, y - tall / 2, 'start'], [left, y - tall / 2, 'end'], [right - 3, up, 'start'], [right - 3, down, 'start'], [middle, down, 'middle'], [middle, up, 'middle'], [left + 3, up, 'end'], [left + 3, down, 'end']]);
+      const written = write(text, dot, size, wide, [[right, y - tall / 2, 'start'], [left, y - tall / 2, 'end'], [right - 3, up, 'start'], [right - 3, down, 'start'], [middle, down, 'middle'], [middle, up, 'middle'], [left + 3, up, 'end'], [left + 3, down, 'end']], kept);
       if (written && !kept) this.keep(dot, r);
       return written;
     },

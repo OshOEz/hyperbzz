@@ -1,0 +1,8 @@
+[
+  { "id": "roanne", "s": 0, "name": "Port-Nectar", "place": "Roanne", "kind": "air" },
+  { "id": "la-roche", "s": 24700, "name": "Gorge-de-Miel", "place": "Saint-Priest-la-Roche", "kind": "stilts" },
+  { "id": "pont-marteau", "s": 41680, "name": "Viaduc-des-Essaims", "place": "Sainte-Colombe-sur-Gand", "kind": "clearing" },
+  { "id": "pontcharra", "s": 63060, "name": "Tour-d’Alvéoles", "place": "Vindry-sur-Turdine", "kind": "roofs" },
+  { "id": "lacroix-laval", "s": 86700, "name": "Futaie-de-Propolis", "place": "La Tour-de-Salvagny", "kind": "canopy" },
+  { "id": "lyon", "s": 103003.2, "name": "Traboule-Miel", "place": "Lyon", "end": true }
+]
