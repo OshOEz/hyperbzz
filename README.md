@@ -3,8 +3,8 @@
 Un jeu web contemplatif : ton abeille traverse la France par un hyperloop à abeilles,
 jusqu'à la lavande du plateau de Valensole.
 
-> **État du projet : en conception.** Les orientations sont fixées, rien n'est encore
-> jouable. Les idées sont les bienvenues dès maintenant.
+> **État du projet : jouable, en développement.** Une abeille peut déjà naître et voler, de
+> halte en halte, de Lyon à Valensole. Le départ de Paris et le combat restent à faire.
 
 ## L'idée
 
