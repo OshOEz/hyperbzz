@@ -31,7 +31,9 @@ Regarde la photo entière, puis écris dans la fiche, section « L'organisation 
    (plateforme, porte), qui donne l'angle. Les noms `foot-*` suivent ce qui sort le plus du mur : si le modèle a des contreforts, prends l'angle du mur en `points`.
 6. Une maison de la photo sans modèle à elle prend le modèle le plus ressemblant : une ligne par maison, avec un nom à elle. Rien ne ressemble : contour au sol et hauteur dans `ground`, avec un nom nouveau.
 7. `horizon` : la hauteur où finirait une plaine ou la mer, pas la crête des montagnes. Avec des collines, prends le milieu entre leur pied et leur crête : il ne fait que guider le calcul.
-8. Le sol du jeu est presque plat : calcule sur un sol plat. Si un bâtiment ou un objet est posé sur une terrasse ou en contrebas, et que la photo dit de combien, donne-lui `up`.
+8. Un village plat se calcule sur un sol plat. Un village en étages ou en pente : donne `up` à chaque bâtiment et à chaque élément, et décris chaque niveau (contour, hauteur, falaise, eau) dans une
+   section « Le relief » : le terrain du jeu sera modelé d'après elle. L'erreur en pixels ne juge pas les hauteurs. Compte les marches (0,15 à 0,25 m), les étages, les murs de soutènement, puis vérifie :
+   portes de 1,6 à 1,9 m, volées de 25 à 40°, aucun bâtiment en surplomb. Tu peux alors dépasser trois calculs. Le cercle de 17 m et `shrink` n'ont pas de sens pour ces villages.
 
 ## 3. Calculer et contrôler
 

@@ -26,6 +26,9 @@ test('a pixel of the ground, and what stands on it, come back in metres', () => 
   const step = project(turned, [5, 1.5, -8]), high = project(turned, [5, 4.5, -8]);
   assert.ok(Math.abs(tallAt(turned, [step[0], step[1], high[1]], 1.5) - 3) < 0.05);
   assert.equal(groundAt(turned, [700, 10]), null);
+  const [a, b] = project(turned, [6, 20, -30]), ridge = groundAt(turned, [a, b], 20); // over the eye
+  assert.ok(Math.hypot(ridge[0] - 6, ridge[1] + 30) < 1e-6);
+  assert.equal(groundAt(turned, [700, 800], 20), null);
 });
 
 test('gives the framing of the game', () => {

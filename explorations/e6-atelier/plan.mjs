@@ -34,10 +34,10 @@ function ray({ yaw, pitch, focal, width, height }, [px, py]) {
   const side = (px - width / 2) / focal, v = (height / 2 - py) / focal, ahead = Math.cos(pitch) + v * Math.sin(pitch), over = v * Math.cos(pitch) - Math.sin(pitch);
   return [ahead * Math.sin(yaw) + side * Math.cos(yaw), over, side * Math.sin(yaw) - ahead * Math.cos(yaw)];
 }
-/** [right, front] of a pixel of the ground, or null from the horizon up. */
+/** [right, front] of a pixel of what is level at `up`, or null where it cannot be: over the horizon for what is under the eye, under it for what is above. */
 export function groundAt(camera, px, up = 0) {
   const [x, y, z] = ray(camera, px), t = (up - camera.up) / y;
-  return y < -1e-4 ? [camera.right + x * t, camera.front + z * t] : null;
+  return Math.abs(y) > 1e-4 && t > 0 ? [camera.right + x * t, camera.front + z * t] : null;
 }
 /** How tall is what stands on the pixel [x, foot] and ends at [x, top]. */
 export function tallAt(camera, [x, foot, top], up = 0) {
@@ -165,9 +165,9 @@ async function main(file, folder) {
   for (const body of bodies) { body.scale *= k; body.sides = body.sides.map((v) => v * k); }
   const marks = buildings.flatMap(({ name, points }, i) => points.map(({ mark, at, px, check }) => { const [x, y] = project(camera, stand(bodies[i], at)); return { of: name, mark, check: Boolean(check), px, seen: [round(x), round(y)], miss: round(Math.hypot(x - px[0], y - px[1])) }; }));
   const rms = (list) => (list.length ? round(Math.sqrt(list.reduce((s, m) => s + m.miss ** 2, 0) / list.length)) : null);
-  const metresFrom = (up) => (px) => { const at = groundAt(camera, px, up); if (!at) throw new Error(`pixel [${px}] au-dessus de l'horizon : il n'est pas sur le sol`); return at.map((v) => round(v)); };
+  const metresFrom = (up) => (px) => { const at = groundAt(camera, px, up); if (!at) throw new Error(`pixel [${px}] : rien à cette hauteur (${round(up)} m) ne peut y être vu, l'œil est à ${round(camera.up)} m`); return at.map((v) => round(v)); };
   const ground = (survey.ground ?? []).map((item) => {
-    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
+    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind, ...(up && { up: round(up) }) }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
     if (tall) out.size = round(tallAt(camera, tall, up)); else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0], up)[j] - groundAt(camera, wide[1], up)[j]))); else if (size !== undefined) out.size = size;
     if (rows) { const [a, b] = rows.map((px) => groundAt(camera, px, up)); out.rows = (Math.round(Math.atan2(a[0] - b[0], b[1] - a[1]) / RAD) + 180) % 180; }
     if (line) out.line = line.map(metres);
