@@ -1,7 +1,7 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { gridConvergence, type Line } from '../../../commun/line.ts';
+import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
 import { decodeFar, decodeTile, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
@@ -20,6 +20,8 @@ export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], 
 const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 /** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
 export const OUTFIT = { calls: 16, triangles: 20_080 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
+/** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
+export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
 export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
 /** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
@@ -60,6 +62,8 @@ export function openViews(id: string) {
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
+  const villages = new URL(`../../../referentiel/lignes/${id}/villages.json`, import.meta.url), halts = (existsSync(villages) ? read(`lignes/${id}/villages.json`) as { s: number }[] : []).map(({ s }) => pointAt(line, s));
+  const beside = ({ x, y }: Pose) => (halts.some(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND) ? { calls: EXTRAS.calls + STATION.calls, triangles: EXTRAS.triangles + STATION.triangles } : EXTRAS);
   const sunsAt = (pose: Pose) => (sunny?.pose === pose ? sunny : sunny = { pose, suns: sunsOver(pose) }).suns;
 
   /**
@@ -67,7 +71,7 @@ export function openViews(id: string) {
    * have around her. `held`: the tiles on show, when not those wanted. Triangles and calls may come from two suns: `sun` is that of the most calls.
    * `past`: when no light can take the picture past that, the shadows are left out: the count is then lower, and never past it.
    */
-  function drawnFrom(pose: Pose, [width, height]: number[], { held, aim = camera => follow(camera, pose, 0), suns = sunsAt(pose), extras = EXTRAS, past }: Options = {}): Count {
+  function drawnFrom(pose: Pose, [width, height]: number[], { held, aim = camera => follow(camera, pose, 0), suns = sunsAt(pose), extras = beside(pose), past }: Options = {}): Count {
     const camera = new PerspectiveCamera(60, 1, 1, 90_000), view = new Frustum(), bee = new Vector3(), L = new Vector3();
     rebase(pose.x, pose.y); frame(camera, width, height); aim(camera); camera.updateMatrixWorld();
     view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));

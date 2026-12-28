@@ -3,6 +3,7 @@ import test, { beforeEach } from 'node:test';
 import { Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+import { STATION } from '../build/views.ts';
 import { poseAt, yawOf } from '../camera.ts';
 import { airUnder } from './room.fake.ts';
 import { BEFORE, DOOR, createStation, handsAt, placeAt } from './station.ts';
@@ -95,12 +96,13 @@ test('the plate says which way on each side of the door, and rattles when the do
   for (const open of [0.005, 0.5, 1]) assert.ok(askew(open) > 0.1 && askew(open) < 0.2, `${askew(open)}`); // it hangs back as long as the door turns, and never jumps
   station.dispose();
 });
-test('what it adds stays small', () => {
+test('what it adds stays small, and is what the budget counts', () => {
   const station = createStation(SIGNS); let triangles = 0, calls = 0;
   station.group.traverse(object => {
     const { geometry, castShadow, count = 1 } = object as InstancedMesh; if (!(object as Mesh).isMesh) return;
     const times = castShadow ? 2 : 1; calls += times; triangles += times * count * (geometry.index ?? geometry.attributes.position).count / 3;
   });
   assert.ok(triangles <= 6000 && calls <= 11, `${triangles} triangles, ${calls} calls`);
+  assert.deepEqual({ calls, triangles }, STATION);
   station.dispose();
 });

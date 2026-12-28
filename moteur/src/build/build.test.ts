@@ -3,12 +3,14 @@ import test from 'node:test';
 import { DoubleSide, Frustum, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Sphere, Triangle, Vector3 } from 'three';
 import { pointAt } from '../../../commun/line.ts';
 import type { Accessory } from '../../../commun/api.ts';
+import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import { openBee } from '../bee/bee.fake.ts';
 import { FARTHEST, origin, poseAt } from '../camera.ts';
 import { BUDGET } from '../budget.ts';
 import { createFind } from '../scene/find.ts';
 import { createTerrace } from '../scene/terrace.ts';
+import { BEFORE } from '../scene/station.ts';
 import { createTunnel } from '../scene/tunnel.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
@@ -19,7 +21,7 @@ import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
-import { EXTRAS, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
+import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
 const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
@@ -292,6 +294,10 @@ const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 22
 test('the heaviest places of the line stay in budget, on a phone and on a desktop, as near and as far as a zoom goes, also while a level takes the place of another', () => {
   const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
+});
+test('and where she leaves a village, with its station still in the picture', () => {
+  const left = villages.slice(0, -1).flatMap(({ id, s }) => [BEFORE, 39, LEFT_BEHIND].flatMap(d => SCREENS.map(screen => ({ id, d, screen: screen.join(' × '), ...drawn(s + d, screen) }))));
+  assert.deepEqual(left.filter(overBudget), []);
 });
 const AROUND = [...TURNED, { turn: 175 * Math.PI / 180, tilt: 0 }];
 test('and when the view is turned around her, where it is the heaviest', () => {
