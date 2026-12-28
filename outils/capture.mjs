@@ -2,6 +2,7 @@
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km [--ecran telephone] | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --page rangee
+//   npm run build && node outils/capture.mjs --page chargement
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
@@ -24,6 +25,7 @@
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
 // --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
 // at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
+// --page chargement follows the loading screen: every cell in its turn, then a script, a line and a bee that are missing, and a file that hangs for 20 s. Each time the game must open in the end.
 // --rendu texture, or poly, with any of the others: every page opens with that look of the landscape; Texture when it is absent. The address says it, so a slow machine is offered nothing.
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
@@ -139,6 +141,7 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
+  await page.waitForSelector('#loading', { state: 'hidden', timeout: 5000 }).catch(() => report(`the loading screen still covers the game: ${page.url()}`));
   return page;
 }
 /** Pictures of a phone on one sheet, read from left to right. */
@@ -282,6 +285,39 @@ if (options.page === 'rangee') {
     }
     await page.context().close();
   }
+} else if (options.page === 'chargement') {
+  const start = async (block) => {
+    const page = await (await browser.newContext({ ...SCREENS.telephone, locale: 'fr-FR' })).newPage();
+    page.on('pageerror', (e) => report(e.stack ?? e.message));
+    await page.addInitScript(() => { globalThis.cells = []; new MutationObserver(() => { const done = document.querySelector('#loading')?.dataset.done; if (done && done !== cells.at(-1)) cells.push(done); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-done'] }); });
+    await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    if (block) await page.route(...block);
+    await page.goto(new URL('?rendu=poly', site).href);
+    return page;
+  };
+  const opens = (page, name) => page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 120_000 }).then(() => page.waitForSelector('#loading', { state: 'hidden', timeout: 5000 })).catch(() => report(`${name}: the game never shows`));
+  const whole = await start();
+  await opens(whole, 'whole');
+  const cells = await whole.evaluate(() => cells.join(' ')), every = Array.from({ length: 19 }, (_, i) => i + 1).join(' ');
+  if (cells !== every) report(`the cells filled as ${cells}, not one by one`);
+  await whole.context().close();
+  for (const [name, files] of Object.entries({ script: '**/assets/main-*.js', line: '**/ligne.json*', bee: '**/abeille-*.glb' })) { // caught by start.ts, by main.ts, and by keepOpen
+    const page = await start([files, (route) => route.abort()]);
+    if (!await page.locator('#loading [role=alert]', { hasText: 'Panne de miel' }).waitFor({ timeout: 60_000 }).then(() => true, () => false)) report(`${name} is missing, and the page does not say so`);
+    await page.unroute(files);
+    await page.locator('#loading button').click();
+    await opens(page, `${name}, once reloaded`);
+    await page.context().close();
+  }
+  let release; // a file that hangs, then comes after all
+  const page = await start(['**/carreaux.json*', async (route) => { await new Promise((done) => { release = done; }); await route.continue(); }]), late = page.locator('#loading .late [lang=fr] a');
+  await page.waitForTimeout(15_000);
+  if (await late.isVisible()) report('the way out shows before 20 s');
+  await late.waitFor({ timeout: 30_000 }).catch(() => report('a file hangs, and the page offers no way out'));
+  await page.screenshot({ path: `${folder}chargement-suspendu.png` });
+  release();
+  await opens(page, 'a late file');
+  console.log(`chargement: ${cells}`);
 } else if (options['perte-gpu']) {
   const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
