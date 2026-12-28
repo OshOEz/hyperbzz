@@ -67,26 +67,35 @@ def samples(line):
 
 
 # choice of the agent: whole squares of the national 1 km grid, so that the tiles share the relief downloads
-@lru_cache(maxsize=8)
 def ground_tile(x0, y0):
+    return levelled(x0, y0)[0]
+
+
+def sea_tile(x0, y0):
+    """The points of the relief that are in the sea, as (column, row) from the south-west corner. None for a square far from any coast."""
+    return levelled(x0, y0)[1]
+
+
+@lru_cache(maxsize=8)
+def levelled(x0, y0):
     z = grid("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", x0, y0, KM, KM, 5, 2.5, f"relief-{x0}_{y0}.bil")
-    drown(z, x0, y0)
+    sea = drown(z, x0, y0)
     mend(z, KM // 5 + 1)
     if min(z) < -50:
         mend_wide(z, x0, y0)
     assert min(z) > -50, f"relief: no data in {x0}_{y0}"
-    return z
+    return z, sea
 
 
 def drown(z, x0, y0):
-    """Decided on 2026-12-28: the sea is 0 m. Raises to it, in place, what is lower out of every commune, or less than BEACH from there, near a
-    coast: the void, the heights that the service blends with it, a harbour measured at -3 m. Each point is judged on its own place, so two
-    squares agree on their shared edge. A hole of the land is in a commune: it stays, and stops the building."""
-    if min(z) >= 0:
-        return
+    """Decided on 2026-12-28: the sea is 0 m. Raises to it, in place, what is not above it out of every commune, or less than BEACH from there, near a
+    coast: the void, the heights that the service blends with it, a harbour measured at -3 m, or a sea sent at 0. Each point is judged on its own place, so two
+    squares agree on their shared edge. A hole of the land is in a commune: it stays, and stops the building. Gives the points raised, see sea_tile()."""
+    if min(z) > 0:
+        return None
     name = f"{x0 // KM}_{y0 // KM}.sea"
     if not features("BDTOPO_V3:limite_terre_mer", within(x0 - COAST, y0 - COAST, KM + 2 * COAST), f"coast-{name}", "niveau"):
-        return
+        return None
     cols, more = KM // 5 + 1, BEACH // 5  # points of the square on a side, and of the beach around it
     wide = cols + 2 * more
     land = bytearray(wide * wide)
@@ -96,11 +105,14 @@ def drown(z, x0, y0):
             rings = [[((c[0] - x0) / 5 + more + 0.5, (c[1] - y0) / 5 + more + 0.5) for c in ring[:-1]] for ring in part]
             for row, left, right in spans(rings, wide, wide):
                 land[row * wide + left:row * wide + right] = b"\1" * (right - left)
+    sea = set()
     for i, v in enumerate(z):
-        if v < 0:
+        if v <= 0:
             r, c = divmod(i, cols)
             if any(0 in land[k * wide + c:k * wide + c + 2 * more + 1] for k in range(r, r + 2 * more + 1)):
                 z[i] = 0.0
+                sea.add((c, cols - 1 - r))
+    return sea
 
 
 def within(x0, y0, side, column="geometrie"):
