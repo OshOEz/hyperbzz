@@ -124,3 +124,37 @@ Brouilly, plus à l'ouest, a été écartée : elle ajoutait 8 km.
 | 179,1 | Église Saint-Vincent de Lyon | 116 m | Les quais de la presqu'île |
 | 179,8 | Cathédrale Saint-Jean de Lyon | 138 m | La cathédrale, au pied de Fourvière |
 | 179,9 | Pont Bonaparte | 64 m | Le dernier pont, avant Bellecour |
+
+## Les villages d'abeilles
+
+Dix villages, tous choisis par l'agent. Les noms de Chalon et de Lyon sont ceux fixés pour tout le réseau. Mâcon n'en a pas : elle est à
+12 km de Solutré, trop près pour deux villages, et la roche l'emporte.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Nectar-sur-Saône | Chalon-sur-Saône | `stilts` | `barge`, `air` | Sur l'eau, en aval du pont Saint-Laurent, au départ |
+| 21,7 | Ormaie-de-Miel | Ormes | `canopy` | `air` | Dans les arbres de la rive gauche, 240 m après l'église d'Ormes |
+| 42,2 | Rempart-au-Miel | Martailly-lès-Brancion | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du château de Brancion, là où le versant tombe de 66 m |
+| 65,7 | Abbatiale-de-Cire | Cluny | `roofs` | `clearing`, `canopy`, `air` | Sur les toits de la vieille ville, entre l'abbaye (260 m avant) et le clocher Saint-Marcel |
+| 83,3 | Proue-de-Miel | Solutré-Pouilly | `ledge` | `air` | Accroché à la pente, juste sous la roche de Solutré, dressée comme une proue au-dessus des vignes |
+| 99,3 | Gravière-au-Nectar | Varennes-lès-Mâcon | `barge` | `stilts`, `air` | Sur le lac de la gravière du château de Varennes, à côté de la Saône |
+| 114,9 | Grappe-de-Miel | Fleurie | `mast` | `ledge`, `air` | Dans les vignes, 61 m sous la ligne, 640 m avant la colline de la Madone : le grand mât de la route. Une grappe de raisin, une grappe d'abeilles |
+| 131,8 | Île-aux-Alvéoles | Montmerle-sur-Saône | `stilts` | `barge`, `air` | Sur la Saône, entre la grande île et la chapelle des Minimes |
+| 149,1 | Méandre-de-Cire | Saint-Bernard | `roofs` | `clearing`, `air` | Sur les toits du village, 620 m avant le château de Saint-Bernard et la grande boucle |
+| 164,2 | Neuve-Alvéole | Neuville-sur-Saône | `barge` | `stilts`, `air` | Sur l'eau, 200 m après le pont de Neuville, là où la vallée se resserre |
+| 180,2 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
+
+Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 17,6 ; 16 ; 15,6 ; 16,9 ; 17,3 ; 15,1 ; 16 km.
+
+| | Obtenu | Pour 8 villages et plus |
+|---|---|---|
+| En bas (`stilts`, `barge`, `mast`) | 50 % | 35 à 50 % |
+| Entre deux (`canopy`, `roofs`, `ledge`) | 40 % | 35 à 55 % |
+| En l'air | 10 % | 5 à 15 % |
+| Une même sorte | 20 % | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
+**Une sorte n'est pas celle que propose l'outil** : à Saint-Bernard, il propose une clairière. La Saône impose déjà l'eau à quatre gares ; une clairière de plus aurait
+mis six villages sur dix en bas. Les toits du village tiennent mieux la règle, et la passerelle n'y fait que 3 m au lieu de 18.
+
+Après Lyon, `lyon-valensole` commence par une clairière : aucune sorte ne se suit. Les trois routes qui arrivent à Chalon ne doivent pas finir par `stilts`.
