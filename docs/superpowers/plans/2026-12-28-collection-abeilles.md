@@ -133,7 +133,7 @@ Peut commencer dès la fin de la couche 1. Va dans `dev` au fil de l'eau.
 | 22 à 28 | Rouen, Le Havre, Amiens, Lille, Reims, Bordeaux, Orléans | 1 180 |
 | 29 à 35 | Tours, Le Mans, Angers, Nantes, Rennes, Caen, Brest | 885 |
 
-- **La file de cartographie appartient à un autre chantier** (`docs/carto/file.md`, sur `reprise-carto`). La consigne qui la change est [2026-12-28-ordre-des-routes.md](2026-12-28-ordre-des-routes.md) : les douze routes déjà commencées se finissent, puis 28 routes dans cet ordre. OshOEz la transmet.
+- **La file de cartographie appartient à un autre chantier** (`docs/carto/file.md`, sur `reprise-carto`). La consigne qui la change est [2026-12-28-ordre-des-routes.md](2026-12-28-ordre-des-routes.md) : les douze routes déjà commencées se finissent, puis 28 routes dans cet ordre. OshOEz l'a transmise le 2026-12-28.
 - **La route 2 (Sens → Lyon) est la plus attendue** : Paris, Rouen, Amiens, Lille, Le Havre, Reims, Dijon et tout l'est en dépendent. Elle est réservée à l'autre machine, et aucune branche n'existait le 2026-12-28 ◆.
 - **Après le lancement**, aucune des 35 villes n'en a besoin : Dieppe → Rouen, Poitiers → Tours, La Rochelle → Bordeaux, Bayonne → Pau → Toulouse, et la Corse. Gap → Sisteron est dans le même cas, mais déjà en fabrication : elle se finit.
 
