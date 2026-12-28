@@ -68,15 +68,15 @@ def build(x, y):
                                           f"{layer}-{name}"), x0, y0) for layer, source in WFS.items()}
     high, origin = canopy(x0, y0, RIM, f"canopy-{name}.bil")
     sea = sea_tile(x0, y0)
-    if sea is not None:
-        raw["water_areas"] += [((SEA_KIND, "Permanent"), rings) for rings in open_water(sea, [rings for _, rings in raw["water_areas"]])]
+    open_sea = open_water(sea or (), [rings for _, rings in raw["water_areas"]])
+    raw["water_areas"] += [((SEA_KIND, "Permanent"), rings) for rings in open_sea]
     plant(raw, high, [] if sea is None else [rings for (kind, _), rings in raw["water_areas"] if kind in (SEA_KIND, HARBOUR)])
     # never cut: a building belongs to the tile that holds its middle. Its neighbours needed its roof until here
     raw["buildings"] = [(a, rings) for a, rings in raw["buildings"]
                         if all(0 <= statistics.fmean(p[i] for p in rings[0]) < KM for i in (0, 1))]
     z = ground_tile(x0, y0)
     fine = [z[r:r + KM // 5 + 1] for r in range(0, len(z), KM // 5 + 1)]
-    step = 10 if relief_error(fine, 2) <= (QUAY if sea else CLIFF) else 5
+    step = 10 if relief_error(fine, 2) <= (QUAY if open_sea else CLIFF) else 5
     wide = KM + 2 * RIM
     told = set().union(*(origin[r * wide + RIM:r * wide + RIM + KM] for r in range(RIM, RIM + KM)))  # the rim is cited by the neighbours
     lidar = []
@@ -142,8 +142,9 @@ def open_water(sea, waters):
     """The surfaces of the sea, from its points on the 5 m relief: their outline, without the `waters` that the BD TOPO already tells.
     On the edge of the square it only depends on the points of that edge: two squares join."""
     n, told = KM // 5, set()
+    on = lambda v: (v - (v <= 0) + (v >= KM)) / 5 + 0.5  # a water cut by the edge of the square holds the points of that edge
     for rings in waters:
-        for row, left, right in spans([[(x / 5 + 0.5, y / 5 + 0.5) for x, y in ring] for ring in rings], n + 1, n + 1):
+        for row, left, right in spans([[(on(x), on(y)) for x, y in ring] for ring in rings], n + 1, n + 1):
             told |= {(c, n - row) for c in range(left, right)}
     edges = [(a, b) for rings in waters for ring in rings for a, b in zip(ring, ring[1:] + ring[:1])]
 
@@ -155,7 +156,7 @@ def open_water(sea, waters):
         return (p[0] + (q[0] - p[0]) * far / 5, p[1] + (q[1] - p[1]) * far / 5), out or met
 
     shores = []
-    for ring in outlines(sea - told):
+    for ring in outlines(set(sea) - told):
         ring = [place(*side) for side in ring]
         first = next((i for i, (_, kept) in enumerate(ring) if kept), 0)
         ring = ring[first:] + ring[:first + 1]

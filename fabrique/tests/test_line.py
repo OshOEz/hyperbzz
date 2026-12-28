@@ -155,6 +155,11 @@ class Sea(unittest.TestCase):
         z, _ = self.ground(lambda x, y: -99999, communes=[])
         self.assertEqual(set(z.values()), {0})
 
+    def test_a_sea_that_the_ign_sends_at_0_m_is_the_sea_too(self):
+        # as it does at Marseille and Toulon, without a void nor a height under 0
+        z, _ = self.ground(lambda x, y: 0 if x > 4500 else self.plain(x, y))
+        self.assertEqual({4000 + 5 * c for c, r in self.sea}, set(range(4505, 5001, 5)))
+
     def test_on_the_shore_no_blended_height_leaves_a_pit(self):
         # what the service sends from the land to the sea: true ground, the last points mixed with the void, the void; further, a harbour measured at -3 m
         edge = {4485: 21, 4490: -15, 4495: -48, 4500: -6000}

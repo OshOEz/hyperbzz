@@ -85,10 +85,10 @@ def levelled(x0, y0):
 
 
 def drown(z, x0, y0):
-    """Decided on 2026-12-28: the sea is 0 m. Raises to it, in place, what is lower out of every commune, or less than BEACH from there, near a
-    coast: the void, the heights that the service blends with it, a harbour measured at -3 m. Each point is judged on its own place, so two
+    """Decided on 2026-12-28: the sea is 0 m. Raises to it, in place, what is not above it out of every commune, or less than BEACH from there, near a
+    coast: the void, the heights that the service blends with it, a harbour measured at -3 m, or a sea sent at 0. Each point is judged on its own place, so two
     squares agree on their shared edge. A hole of the land is in a commune: it stays, and stops the building. Gives the points raised, see sea_tile()."""
-    if min(z) >= 0:
+    if min(z) > 0:
         return None
     name = f"{x0 // KM}_{y0 // KM}.sea"
     if not features("BDTOPO_V3:limite_terre_mer", within(x0 - COAST, y0 - COAST, KM + 2 * COAST), f"coast-{name}", "niveau"):
@@ -104,7 +104,7 @@ def drown(z, x0, y0):
                 land[row * wide + left:row * wide + right] = b"\1" * (right - left)
     sea = set()
     for i, v in enumerate(z):
-        if v < 0:
+        if v <= 0:
             r, c = divmod(i, cols)
             if any(0 in land[k * wide + c:k * wide + c + 2 * more + 1] for k in range(r, r + 2 * more + 1)):
                 z[i] = 0.0

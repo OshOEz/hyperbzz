@@ -126,6 +126,10 @@ class Sea(unittest.TestCase):
         dry = [(x, y) for x in range(698) for y in range(KM) if (x + 0.5, y + 0.5) not in wet and not told(x + 0.5, y + 0.5)]
         self.assertLess(len(dry), 5)  # no bare ground between the two, but at a corner of the basin
 
+    def test_a_basin_that_leaves_the_square_leaves_no_strip_of_sea_on_its_edge(self):
+        port = basin(box(940502, 6308303, 941200, 6309100))
+        self.assertEqual(seas(self.coast(lambda x, y: x >= 940600 and y >= 6308400, water_areas=[port])), [])
+
     def test_no_tree_stands_in_the_sea_nor_in_a_harbour(self):
         port, river = basin(box(940100, 6308100, 940200, 6308200)), basin(box(940100, 6308700, 940200, 6308720), "Ecoulement naturel")
         wood = [({"nature": "Bois"}, polygon(box(940400, 6308400, 940600, 6308600)))]
