@@ -40,7 +40,15 @@ Aucun arbre n'est inconnu : le MNS corrélé répond partout où le LiDAR HD se 
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief. Deux défauts des données sont gardés tels quels.
+Deux, à la main, le 2026-12-28 : pour deux points partagés par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau de l'ouest ou du
+sud prend celle de son voisin, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `913_6446` | bord est, 405 m au sud du coin nord-est | 287,4 m | 288,5 m |
+| `928_6409` | bord nord, 395 m à l'est du coin | 994,0 m | 996,3 m |
+
+La fabrique n'a annoncé aucun trou du relief. Deux défauts des données sont gardés tels quels.
 
 - **Le barrage du Sautet est compté deux fois** (carreau `929_6417`, km 58,7 à 58,8). Au même endroit, le RGE ALTI donne le haut du barrage comme sol, à
   758 m, et le MNH LiDAR HD donne 118 m de hauteur au-dessus du fond de la gorge. La fabrique ajoute les deux : 876 m, au lieu de 767 m environ, sur une

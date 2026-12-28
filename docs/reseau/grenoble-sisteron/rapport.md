@@ -126,7 +126,8 @@ Aucun trou dans le relief, aucun bâtiment flottant, aucune erreur de console.
 - L'adoucissement des virages, plutôt qu'un nouveau dessin.
 - Grenoble, seule traversée de ville déclarée.
 - Laisser le tracé tel quel au Sautet et dire la faute, au lieu de refaire la ligne sans accord.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus. Deux altitudes seulement sont corrigées, au bord de
+  `913_6446` et de `928_6409`, pour que ces carreaux se joignent à leurs voisins : voir `sources.md`.
 
 ## Doutes
 
