@@ -197,7 +197,7 @@ export function optionsAt(t: Terrain, s: number): Option[] {
       if (widthAt(t, s, found.foot) >= REACH.barge) add('barge', { ...found, ride: found.ride + DECK, foot: down(found.foot), inn: down(found.inn), homes: found.homes.map(down) });
     }
   }
-  return out;
+  return out.filter(option => siteOf(t, s, option));
 }
 
 /** The narrowest way across the water that holds a place, in metres. */
@@ -259,8 +259,7 @@ export function choose(stations: Station[], network: Count = {}, before: Kind[] 
     const only = i + 1 < n && !kinds[i + 1] && allowed[i + 1].length === 1 ? allowed[i + 1][0].kind : null;
     const free = allowed[i].filter(o => !around(i).includes(o.kind)), good = free.filter(o => o.kind !== only && count(o.kind) < cap);
     if (!good.length) told.push(`${id}: ${free.length ? 'over the cap, or as the next one' : 'the same as its neighbour'}`);
-    /** The gangway in whole metres: a few centimetres decide nothing. */
-    const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + Math.round(o.gangway) / 24 + 4 * shareOf(o.kind);
+    const note = (o: { kind: Kind; gangway: number }) => count(o.kind) + o.gangway / 24 + 4 * shareOf(o.kind);
     const list = good.length ? good : free.length ? free : allowed[i];
     kinds[i] = [...list].sort((a, b) => note(a) - note(b) || RARE.indexOf(a.kind) - RARE.indexOf(b.kind))[0].kind;
   });
@@ -323,8 +322,8 @@ const bearing = ([right, , ahead]: Place, r: number, a: number) => Math.atan2(r 
 /** 0: seen from her chair, on a phone too; 1: on a desktop, or cut by the edge; 2: not seen. The wall of the inn hides what is left of -29; a phone shows as far as -11, a desktop as far as 9. */
 const rank = (degrees: number) => (degrees >= -24 && degrees <= -13 ? 0 : degrees > -28 && degrees <= 8 ? 1 : 2);
 
-/** The places of a village on one of the kinds that hold at its station. The homes that she sees from her chair come first. */
-export function siteOf(t: Terrain, s: number, option: Option): Site {
+/** The places of a village on one of the kinds that hold at its station. The homes that she sees from her chair come first. Null when three of them and an emblem do not fit. */
+export function siteOf(t: Terrain, s: number, option: Option): Site | null {
   const { kind, top, foot, inn } = option, g = GROUND_OF[kind as keyof typeof GROUND_OF], over = g.floor - (kind === 'barge' ? DECK : 0), quay = quayOf(t, s);
   const local = ([right, up, ahead]: Place): Place => [cm(right), cm(up - t.map(s, 0, ahead).z), cm(ahead)];
   const floorAt = (right: number, ahead: number, size: Size): Floor & { up: number } | null => {
@@ -354,8 +353,7 @@ export function siteOf(t: Terrain, s: number, option: Option): Site {
   for (let i = 0; i < 3; i++) build(take(HOME, 5.5, 6) ?? take(HOME, 5.5));
   const emblem = take(EMBLEM, 4.5, 4) ?? take(EMBLEM, 4.5), under = floorAt(inn[0], inn[2], INN);
   while (homes.length < 7) { const home = take(HOME, 5.5); if (!home) break; homes.push(home); }
-  if (!under || !emblem || homes.length < 3) throw new Error(`${s} m: ${kind} holds, but not three homes and an emblem`);
-  return { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem };
+  return under && emblem && homes.length >= 3 ? { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem } : null;
 }
 
 /** In the air: the inn where the one of today hangs, 1.25 m under her chair, three homes and the emblem on their wires (choix de l'agent). */
