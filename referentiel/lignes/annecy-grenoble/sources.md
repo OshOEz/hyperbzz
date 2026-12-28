@@ -41,3 +41,5 @@ Une correction faite à la main, le 2026-12-28 : pour un point partagé par deux
 | `919_6475` | bord nord, 410 m à l'est du coin | 937,5 m | 936,0 m |
 
 La fabrique n'a annoncé aucun trou du relief.
+
+Une altitude de vol relevée à la main, le 2026-12-28 : les deux premiers points de `ligne.json` (s = 0 et 100 m) passent de 481,82 à 482,12 m, pour laisser 5,5 m de vide au-dessus de la cime d'un arbre, sous la première gare. À refaire si la ligne est refabriquée.

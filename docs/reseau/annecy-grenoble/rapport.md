@@ -185,14 +185,10 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## Les gares
 
 Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
-`referentiel/lignes/annecy-grenoble/feuille-de-route.md`. **`node outils/villages.mjs annecy-grenoble --controle` reste rouge, pour une seule faute, à
-Annecy** : « annecy: 5.3 m of void under the station, 5.5 at least ».
+`referentiel/lignes/annecy-grenoble/feuille-de-route.md`. `node outils/villages.mjs annecy-grenoble --controle` est vert.
 
-- **Ce qui n'a pas tenu : la première gare.** Il manque 23 cm de vide. Sur les 494 points que l'outil regarde autour de la gare, un seul est en faute : la cime
-  d'un arbre de 28,5 m, à 10,5 m à gauche et 5 m en avant (5,27 m de vide). La gare ne peut pas glisser, elle est au premier point de la route, et la sorte n'y
-  change rien. Le tracé, les carreaux et le seuil n'ont pas été touchés. `outils/villages.test.mjs` demande la même chose à toute ligne qui a des villages :
-  `node outils/check.mjs` est donc rouge aussi. **À trancher par l'agent principal** : que l'outil signale ce vide sans refuser à la première gare,
-  comme il le fait déjà pour le virage et la zone de vol, ou que la ligne monte de 25 cm sur ses premiers mètres.
+- **La première gare a demandé de relever le vol.** Il manquait 23 cm de vide au-dessus de la cime d'un arbre de 28,5 m, à 10,5 m à gauche et 5 m en avant. La gare ne peut pas glisser :
+  les deux premiers points de la ligne montent de 30 cm, à la main (`sources.md`). Ni le tracé, ni les carreaux, ni le seuil n'ont été touchés.
 - **Signalé sans refus, à Annecy aussi** : 801 m jusqu'au bord des carreaux, au lieu de 900.
 - **Répartition** : en bas trois, entre deux trois, en l'air un ; sept sortes différentes. Tout est dans la règle. Les sortes sont celles que l'outil propose, sans écart.
 - **Écarts** : de 15,0 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
