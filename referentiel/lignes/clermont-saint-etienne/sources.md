@@ -7,7 +7,8 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 |---|---|---|
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
-| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | BD TOPO, RGE ALTI |
+| `feuille-de-route.md` | Les tronçons, les lieux et les villages, pour le lecteur | BD TOPO, RGE ALTI |
+| `villages.json`, `sites.json` | Les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
 
 Les deux bouts sont les nœuds `clermont` et `saint-etienne` de `noeuds.json`, recopiés tels quels.
 
@@ -19,14 +20,15 @@ La route est dans le Puy-de-Dôme (63), puis dans la Loire (42). Elle passe de l
 - **RGE ALTI**, par département : 63, le 2021-01-22 (281 carreaux) ; 42, le 2024-01-15 (215 carreaux). Cinq carreaux, à cheval sur la limite, citent les deux.
 - **MNH LiDAR HD** : le 2025-02-27 (23 carreaux), le 2025-07-24 (161), le 2025-08-06 (104) et le 2025-09-15 (203).
 - **MNS corrélé**, édition non datée par le service : il comble le LiDAR HD dans une partie de sept carreaux, `762_6505`, `762_6506`, `762_6507`, `763_6507`,
-  `784_6501`, `784_6502` et `798_6484`. Le long de la ligne : du km 92,3 au km 93,2, juste avant Pierre sur Haute ; du km 118,8 au km 119,8, à Savigneux ;
-  du km 151,6 au km 151,9, sur le lac de Grangent. Aucun carreau n'est sans hauteur d'arbres.
+  `784_6501`, `784_6502` et `798_6484`. Le long de la ligne : du km 92,4 au km 93,3, juste avant Pierre sur Haute ; du km 118,8 au km 119,9, à Savigneux ;
+  du km 151,5 au km 151,8, sur le lac de Grangent. Aucun carreau n'est sans hauteur d'arbres.
 - **Relief lointain**, RGE ALTI. En plus du 63 et du 42 : 19, le 2019-09-09 ; 23, le 2021-01-13 ; 15, le 2022-09-29 ; 43, le 2022-12-16 ; 69, le 2023-07-28 ;
   03, le 2023-08-10 ; 07, 26 et 38, le 2024-01-15.
 
 ## Carreaux
 
-491 carreaux, tous nouveaux, et 93 carrés lointains, dont 61 nouveaux. Les 32 autres carrés lointains sont ceux d'une ligne déjà dans `dev`, inchangés.
+491 carreaux, dont 481 nouveaux, et 93 carrés lointains, dont 36 nouveaux. Les 10 autres carreaux et les 57 autres carrés lointains sont ceux de lignes déjà
+dans `dev`, inchangés : les 10 carreaux sont ceux de `saint-etienne-vienne`, autour de Saint-Étienne.
 
 ## Corrections
 
