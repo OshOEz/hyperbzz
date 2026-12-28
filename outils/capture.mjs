@@ -246,24 +246,26 @@ if (options.page === 'rangee') {
     const [width, height] = size.split(' × ').map(Number), page = await (await browser.newContext({ viewport: { width, height }, locale })).newPage(), texts = JSON.parse(readFileSync(path(`../traductions/${locale.slice(0, 2)}.json`), 'utf8'));
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; Object.defineProperty(navigator, 'gpu', { value: undefined }); }); // no engine: the page stays as it is put
     await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' })); // its place is read, nothing is played
     await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
     await page.goto(site);
     await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
-    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
+    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer']], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
       const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
         await document.fonts.ready;
         document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
         const [moment, notice] = ['#moment', '#notice'].map((id) => document.querySelector(id)), write = (parent, tag, text) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
-        document.querySelector('#recentre').hidden = false; moment.hidden = notice.hidden = !told;
+        document.querySelector('#recentre').hidden = false; moment.hidden = !told; notice.hidden = !(told?.length > 1);
+        if (!document.querySelector('#player') === notice.hidden) { const radio = document.querySelector('#radio'); radio.value = notice.hidden ? 'christmas' : 'off'; radio.dispatchEvent(new Event('change')); } // its longest name, and the player of the radio, but with a notice: small screens have no room for both, and a notice does not stay
         if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i).filter(Boolean)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
-        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #moment, #notice, .band')].map((node) => [node.id || 'band', node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #radio, #player, #moment, #notice, .band')].map((node) => [node.id || node.classList[0], node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
         document.querySelector('#plateau').hidden = !plateau;
         const card = read(); document.querySelector('#vision').click();
         const landscape = read(); document.querySelector('#vision').click();
         document.querySelector('#plateau').hidden = !plateau;
         return [card, landscape];
       }, [game, plateau, told?.map((key) => texts[key])]);
-      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
+      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1] ?? told[0]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
       console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
       for (const id of ['vision', 'trunk']) {
         const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
@@ -276,10 +278,11 @@ if (options.page === 'rangee') {
         if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
         const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
         if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
-        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom) report(`${name}: « ${id} » and « ${other} » overlap`);
+        // On purpose, see style.css: the player of the radio is over the band of the smallest phones, and the room of its line for the finger is over the top of every band.
+        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom && !(id === 'band' && (other === 'radio' || (other === 'player' && height <= 576)))) report(`${name}: « ${id} » and « ${other} » overlap`);
       }
       if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
-        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1]}` : ''}-${view}.png` });
+        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1] ?? told[0]}` : ''}-${view}.png` });
         await page.evaluate(() => document.querySelector('#vision').click());
       }
     }

@@ -14,8 +14,9 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 // `blob:`: the picture inside the model of the bee.
+// `frame-src`: the player of the radio (moteur/src/ui/radio.ts).
 // shortcut: `data:` was for the empty icon the pages had before their real one; take it away once every journey of outils/capture.mjs is seen without it.
-const POLICY = "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const POLICY = "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const YEAR = 'public, max-age=31536000, immutable', ASK = 'no-cache'; // the second: kept, never used without asking
 
 const compress = promisify(brotliCompress);
