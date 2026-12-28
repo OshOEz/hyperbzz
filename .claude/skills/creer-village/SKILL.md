@@ -48,15 +48,12 @@ village : il a pu changer.
 
 ## Avant le deuxième village
 
-Le moteur sait poser **un village d'arrivée, au sol, par ligne**. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
+Le moteur sait poser, au sol, l'arrivée d'une ligne et des villages de halte (`halt` dans `decor.json`), chacun avec sa palette (`Style`) et des pièces à l'échelle voulue (`scale`), à 5 km au moins l'un de l'autre. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
 Ce tableau bloque l'étape 4 et les suivantes, jamais les étapes 1 à 3.
 
 | Si le village est… | Il faut d'abord |
 |---|---|
 | une halte d'une ligne | Une conception validée par OshOEz : planchers en hauteur de `sites.json`, terrasse, maisons-ruches à retirer |
-| le deuxième d'une même ligne | `decor.json` en liste, avec un champ qui désigne celui de l'arrivée (il règle le cap de sortie du tube) |
-| d'une autre pierre ou d'un autre toit | Une palette dans `Style` (`build/styles.ts`), à la place des couleurs écrites dans `build/dressing.ts`, et la limite de triangles dans la fiche de la pièce |
-| chargé dans le même voyage qu'un autre | Libérer un village au-delà de 3 km, et partager les modèles par fichier : chacun prend environ 47 Mo de textures |
 
 ## Les étapes
 
