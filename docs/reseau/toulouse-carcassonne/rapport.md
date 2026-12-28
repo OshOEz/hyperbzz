@@ -81,6 +81,7 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 | Carreau le plus lourd | `574_6279`, à Toulouse : 277 Ko |
 
 - **En commun avec `carcassonne-narbonne`**, pas encore dans `dev` : 10 carreaux et 42 carrés lointains, identiques à l'octet dans les deux branches. La seconde fusionnée ne les comptera plus.
+- **Une correction à la main** : un point du bord est de `615_6257`, 279,7 m porté à 280,5 m, l'altitude de son voisin, pour que les deux carreaux se joignent.
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans sept carreaux de la Montagne Noire. Autour du lac des Cammazes, trois carreaux ont une partie sans arbre connu (9 à
   16 %). Le détail est dans `referentiel/lignes/toulouse-carcassonne/sources.md`.
 - **Durées** : la ligne a pris cinq minutes, le 2026-12-28. Les carreaux ont été finis à 19 h 35 après plusieurs reprises, l'IGN répondant mal (une erreur 400, puis des délais
@@ -135,12 +136,14 @@ Sept villages d'abeilles et l'arrivée à Carcassonne, dans `villages.json` ; le
 
 - **Répartition** : trois villages en bas (43 %), trois entre deux (43 %), un en l'air (14 %) ; six sortes différentes, `canopy` deux fois. La règle pour quatre à sept villages est
   tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 44 %, 42 % et 13 %.
-- **Écarts** : 22,3 ; 25,0 ; 15,1 ; 15,1 ; 19,8 ; 15,3 ; 18,7 km. Le deuxième touche presque la limite haute (24 980 m), et trois autres la limite basse.
+- **Écarts** : 22,3 ; 25,0 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,6 km. Le deuxième touche presque la limite haute (24 980 m), et trois autres la limite basse.
 - **Ce qui n'a pas tenu** : pas de gare aux lacs des Cammazes et du Lampy, à l'abbaye de Villelongue ni à Montolieu, tous à moins de 15 km de Saint-Ferréol ou de Saissac. Saissac a été
   préféré pour son éperon : le sol tombe de 135 m autour. À Naurouze, le village est 400 m avant l'obélisque, sur l'eau, et non à son pied : plus loin, l'écart dépasserait 25 km.
+- **Une gare déplacée de 100 m** : à 112 560 m, à Moussoulens, la vue au repos, tournée de 40 degrés, entrait de 5,6 m dans un arbre. `--controle` ne le voyait pas ; le test de
+  `check.mjs` l'a refusé. À 112 660 m, elle reste à 1,5 m au moins au-dessus de tout. Les six autres gares passent le même test.
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Montgiscard, une maison est du côté du canal, au-dessus d'un arbre de la berge. À Naurouze, deux
-  maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Saissac, le
-  village en l'air n'a que trois maisons, au-dessus des toits du bourg.
+  maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Moussoulens, la
+  passerelle, de 26 m, traverse la Rougeanne : c'est la plus longue de la route. À Saissac, le village en l'air n'a que trois maisons, au-dessus des toits du bourg.
 - **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `ledge` ; le premier de `carcassonne-narbonne`, lu dans son arbre, est un `canopy` : jamais
   deux fois la même sorte.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du pont Neuf, de l'obélisque ou du château. L'absence d'un lieu réel du même nom n'a pas été cherchée.
@@ -173,7 +176,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `toulouse-carcassonne/`, depuis `referentiel/lignes/toulouse-carcassonne/sources.md` ; les totaux de `carreaux/` (+ 407) et de
-  `lointain/` (+ 66), moins ce que `carcassonne-narbonne` aura déjà apporté.
+  `lointain/` (+ 66), moins ce que `carcassonne-narbonne` aura déjà apporté ; la ligne de `615_6257` dans le tableau des corrections.
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Toulouse → Carcassonne, à passer à l'état fait ; 131,2 km tracés pour 89,7 inscrits.
 - `docs/passation.md` : l'état de la route, et les communes qui clignotent le long du Laudot.

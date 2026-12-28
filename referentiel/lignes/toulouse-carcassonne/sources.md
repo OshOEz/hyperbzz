@@ -39,4 +39,11 @@ Dix carreaux et 42 carrés lointains, autour de Carcassonne, sont aussi ceux de 
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main.
+Une, à la main, le 2026-12-28 : pour un point partagé par deux carreaux, à 1,5 km de la ligne, au km 71,2, le service de l'IGN a donné deux altitudes. Le carreau de l'ouest prend
+celle de son voisin, `616_6257`, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`. Les deux carreaux sont de cette route.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `615_6257` | bord est, 800 m au sud du coin nord-est | 279,7 m | 280,5 m |
+
+La fabrique n'a annoncé aucun trou du relief.
