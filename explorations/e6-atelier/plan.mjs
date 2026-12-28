@@ -8,6 +8,7 @@
 //   "buildings": [{ "name": "auberge", "model": "village-valensole-auberge", "up": 0, "marks": { "foot-front-left": [x, y], … }, "checks": { … }, "points": [{ "at": [x, height, z] of the model, "px": [x, y], "check": true }] }],
 //   "ground": [{ "kind": "wall", "note": "…", "sure": "seen" | "guessed", "line": [[x, y], …], "spots": [[x, foot y, top y], …], "tall": [x, foot y, top y], "wide": [[x, y], [x, y]], "rows": [[x, y], [x, y]], "size": 1 }],
 //   "colours": [{ "name": "mur de l'auberge", "zone": [[x, y], …] }] }
+// `horizon_sure`: true where the picture shows a true horizon, of a plain or of the sea: the fit then holds to it.
 // `shrink`: makes the whole plan smaller, heights and camera included; the picture stays the same. `middle`: the pixel of the ground that becomes [0, 0].
 // `up`: metres from the ground of the village to that of this building, or of this thing on the ground, before `shrink`, where the picture shows a slope. `fov`: degrees, for a picture taken from far away through a long lens; without it, that of the game.
 // Marks are used by the fit, checks only measure it. A mark is `foot|roof|top`-`front|back`-`left|right`, left and right as one looks at the front of the building. `foot`: its walls at the ground. `roof`: the low corners of its roof, absent where it has none. `top`: the ends of its ridge.
@@ -84,14 +85,14 @@ const stand = ({ right, front, turn, sides, up = 0 }, [x, y, z]) => {
 };
 
 /** The camera, where each building stands, its scale and how its sides compare with those of its model. `buildings`: { up, points: [{ at, px, check }] }. `fov`: degrees, from top to bottom. */
-export function fit({ width, height, horizon, buildings, fov = GAME_FOV }) {
+export function fit({ width, height, horizon, sure, buildings, fov = GAME_FOV }) {
   const used = buildings.map(({ points }) => points.filter(({ check }) => !check));
   used.forEach((points, i) => { if (points.length < 3) throw new Error(`${buildings[i].name} : ${points.length} repère(s) pour le calcul, trois au moins`); });
   const focal = height / 2 / Math.tan(fov * RAD / 2), cameraOf = ([up, pitch]) => ({ right: 0, front: 0, yaw: 0, up: Math.exp(up), pitch, focal, width, height });
   const bodyOf = (v, i) => { const [right, front, turn, scale, ...sides] = v.slice(2 + i * 7, 9 + i * 7); return { right, front, turn, scale: Math.exp(scale), sides: sides.map((k) => Math.exp(scale + k)), up: buildings[i].up }; };
   const missesOf = (v) => {
     const camera = cameraOf(v), skyline = height / 2 - camera.focal * Math.tan(camera.pitch);
-    return [horizon === undefined ? 0 : (skyline - horizon) / SIGMA.horizon,
+    return [horizon === undefined ? 0 : (skyline - horizon) / (sure ? 1 : SIGMA.horizon),
       ...used.flatMap((points, i) => { const body = bodyOf(v, i); return [...points.flatMap(({ at, px }) => { const [x, y] = project(camera, stand(body, at)); return [(x - px[0]) / SIGMA.mark, (y - px[1]) / SIGMA.mark]; }), Math.log(body.scale) / SIGMA.scale, ...body.sides.map((k) => Math.log(k / body.scale) / SIGMA.side)]; })];
   };
   let best;
@@ -146,7 +147,7 @@ function colourOf({ data, info }, ring) {
   return { middle: hex(0.4, 0.6), dark: hex(0, 0.1), light: hex(0.9, 1) };
 }
 
-const KEYS = { survey: ['picture', 'fov', 'horizon', 'middle', 'shrink', 'buildings', 'ground', 'colours'], building: ['name', 'model', 'up', 'marks', 'checks', 'points', 'note'], ground: ['kind', 'note', 'sure', 'line', 'spots', 'tall', 'wide', 'rows', 'size', 'up'], colour: ['name', 'zone'] };
+const KEYS = { survey: ['picture', 'fov', 'horizon', 'horizon_sure', 'middle', 'shrink', 'buildings', 'ground', 'colours'], building: ['name', 'model', 'up', 'marks', 'checks', 'points', 'note'], ground: ['kind', 'note', 'sure', 'line', 'spots', 'tall', 'wide', 'rows', 'size', 'up'], colour: ['name', 'zone'] };
 const known = (thing, kind) => { for (const key of Object.keys(thing)) if (!KEYS[kind].includes(key)) throw new Error(`« ${key} » inconnu dans ${thing.name ?? thing.kind ?? 'le relevé'} ; connus : ${KEYS[kind].join(', ')}`); return thing; };
 
 async function main(file, folder) {
@@ -156,7 +157,7 @@ async function main(file, folder) {
     const named = (list, check) => Object.entries(list).map(([mark, px]) => { if (!all[mark]) throw new Error(`${name} : repère « ${mark} » inconnu ; connus : ${Object.keys(all).join(', ')}`); return { mark, at: all[mark], px, check }; });
     return { name, model, up, all, size, points: [...named(marks, false), ...named(checks, true), ...points.map((p) => ({ mark: `[${p.at}]`, ...p }))] };
   }));
-  const { camera, bodies } = fit({ width, height, horizon: survey.horizon, fov: survey.fov, buildings }), round = (v, n = 1) => Number(v.toFixed(n)) + 0;
+  const { camera, bodies } = fit({ width, height, horizon: survey.horizon, sure: survey.horizon_sure, fov: survey.fov, buildings }), round = (v, n = 1) => Number(v.toFixed(n)) + 0;
   // The middle of the village becomes the origin; its front looks at the camera.
   const [xs, zs] = [bodies.map((b) => b.right), bodies.map((b) => b.front)], middle = survey.middle ? groundAt(camera, survey.middle) : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
   // The whole village made smaller around its middle, camera included, gives the same picture.
@@ -184,7 +185,7 @@ async function main(file, folder) {
     ...bodies.flatMap(({ scale }, i) => (scale / k < 0.5 || scale / k > 2 ? [`${buildings[i].name} : échelle ${round(scale, 2)}, peu croyable : repère mal lu, ou photo au téléobjectif (essaie \`fov\` 30 puis 20)`] : [])),
     ...(reach > 17 ? [`les bâtiments vont à ${round(reach)} m du centre : \`"shrink": ${Math.floor(17 / reach * k * 100) / 100}\` les ferait tenir dans 17 m, avec des portes plus basses d'autant`] : []),
     ...(survey.ground ?? []).filter(({ spots, size }) => size === undefined && spots?.some((p) => p.length < 3)).map(({ kind, note }) => `${kind} (${note ?? 'sans note'}) : sans sommet ni \`size\`, sa taille de 1 n'est pas mesurée`),
-    ...ground.filter((g) => g.farthest > 45).map(({ item, note, farthest }) => `${item.kind} (${note ?? 'sans note'}) : à ${farthest} m, au-delà de 45`),
+    ...[ground.filter((g) => g.farthest > 45)].flatMap((far) => (far.length ? [`${far.length} éléments au-delà de 45 m : ${far.map(({ item, note, farthest }) => `${item.kind} ${note ?? ''} ${Math.round(farthest)} m`).join(' ; ')}`] : [])),
   ];
   const plan = {
     camera: { place: placeOf(camera), fov: round(2 * Math.atan(height / 2 / camera.focal) / RAD), horizon: round(skyline) },
