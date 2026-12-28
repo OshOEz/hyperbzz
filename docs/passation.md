@@ -438,7 +438,7 @@ le serveur avec des milliers de vraies ruchées.
 ### L'auberge, le choix et l'arrivée
 
 Depuis le lot 1 des villages (2026-12-27), le joueur choisit chaque halte. L'abeille y vole seule, de jour comme de nuit, s'y pose et s'y
-repose jusqu'à ce qu'il la fasse repartir. Un seul bouton dit la chose à faire maintenant : L'Envol ou Choisir la prochaine halte, Voir le
+repose jusqu'à ce qu'il la fasse repartir. Un seul bouton dit la chose à faire maintenant : « L'Envol : choisis une halte », puis Choisir la prochaine halte, Voir le
 paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
 
 - **L'ouvrir** : le serveur comme ci-dessus, `npm run dev`, puis `http://localhost:5173`, sans rien après l'adresse.
@@ -476,24 +476,28 @@ Choix de l'agent, à corriger au besoin :
 - les jours du voyage sont ceux du calendrier, le premier et le dernier compris ;
 - la Feuille d'étape passe avant le choix, tant que cet appareil ne l'a pas lue ; la petite carte mène droit au choix ;
 - le café n'annonce que ce qu'il rend vraiment : rien à jauge pleine ;
+- les kilomètres d'une étape sont arrondis vers le haut, au choix comme sur la Feuille : jamais moins que ce qu'elle dépense ;
+- sous « Partir vers … », « Sans retour : un départ ne s'annule pas. » ;
 - à l'arrivée, elle vole sur place, sans terrasse. Il n'y a pas de fête ;
 - le bouton ignore les 700 ms qui suivent un changement, pour qu'un double toucher ne fasse pas deux choses ;
 - si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
 
 Limites connues :
 
-- **une page restée ouverte pendant la mise à jour doit être rechargée**, et rien ne le dit au joueur ([exploitation](exploitation.md), « La mise à
+- **une page restée ouverte pendant la mise à jour doit être rechargée**, et rien ne le dit au joueur : elle affiche « NaN » ([exploitation](exploitation.md), « La mise à
   jour des villages abeilles ») ;
 - une étape finie avant les villages, en pleine nature, se lit au carnet « Elle arrive à l'auberge : Cavaillon », avec sa commune : la phrase suppose une
   auberge. Elle ne touche que les voyages en cours à la mise à jour, et s'éteint avec eux ;
 - à 390 px, le bulletin cache presque toute la table quand il annonce le café ; sur un écran de 320 × 568, presque toute la terrasse ;
-- sur la grande carte d'un téléphone, un village très proche d'un autre peut n'avoir son nom que dans la liste ;
+- sur la grande carte d'un téléphone, un village peut n'avoir son nom que dans la liste, faute de place : Passe-du-Dard, vu d'Orange ;
+- « Aucune halte à portée » écrit le nom du village avec un caractère invisible (U+2060) après chaque trait d'union, pour ne pas le couper : pas essayé avec
+  un lecteur d'écran ;
 - les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. L'auberge n'a pas été regardée à chacun des seize villages ;
 - la page privée n'a pas de serveur, donc ne montre pas le jeu.
 
-**Avant la mise en production** : une sauvegarde de la base juste avant, puis ce que liste [exploitation](exploitation.md), « La mise à jour des
-villages abeilles » : la migration n'a pas tourné sur une copie de la base de production, et deux demandes au même instant n'ont été éprouvées que
-sur PGlite, qui exécute les requêtes une par une.
+**Avant la mise en production** : fusionner `dev` dans `main` déploie tout seul, donc **la sauvegarde de la base se fait avant cette fusion**. Les sept étapes sont dans
+[exploitation](exploitation.md), « La mise à jour des villages abeilles ». La migration et huit départs simultanés ont été éprouvés sur un vrai PostgreSQL 16 ; restent
+une copie de la base de production et PostgreSQL 17.
 
 **Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas
 connecté pendant un essai local : pas vérifié, et sans effet derrière le frontal en HTTPS. Pas vérifiés non plus : un vrai
@@ -757,7 +761,7 @@ Choix de l'agent, à corriger au besoin :
   marche aussi sur une ligne de hameaux ;
 - « Toute la ligne » ne nomme que ces villes ; les courbes de niveau s'y effacent vers 40 km de la ligne, là où le relief connu s'arrête ;
 - une ville est posée sur la ligne, là où elle passe au plus près : `lieux.json` ne donne pas sa position ;
-- les étapes sont les lieux où elle a dormi, d'après le carnet, et la halte où elle va, en jaune ;
+- les étapes sont les lieux où elle a dormi, d'après le carnet, et la halte où elle va, en jaune, avec le nom de son village à la place de celui de la commune ;
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
   d'animations » n'a donc rien à changer ;
 - arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
@@ -1204,7 +1208,8 @@ Ajouts proposés au lexique 7.1, non reportés : partie « À ajouter au lexique
   ne mesurait pas le temps GPU, et celui de la passe 2 est un temps écoulé, pas un travail. La passe 3
   n'est pas mesurée.
 - **Les villages abeilles** : aucune valeur du dosage n'a été jouée sur plusieurs jours ; ni vrai téléphone, ni lecteur d'écran ; aucune recherche d'un lieu
-  réel qui porterait déjà le nom d'un village ; la migration sur une copie de la production, et deux demandes au même instant sur un vrai PostgreSQL.
+  réel qui porterait déjà le nom d'un village ; ni Safari, ni WebGPU ; la
+  migration sur une copie de la production et sur PostgreSQL 17 (éprouvée sur PostgreSQL 16, avec huit départs simultanés).
 - **Les règles du jeu** : rien n'a été joué, c'est une conception sur papier. Le combat au doigt et
   les commandes de vol, au lot 14, viennent d'E9 et n'ont jamais été tenues en main.
 - **La course au souffle E10** : ni le micro d'un téléphone, ni deux téléphones face à face, ni le trajet

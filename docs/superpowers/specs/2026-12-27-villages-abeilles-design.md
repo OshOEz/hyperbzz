@@ -276,7 +276,7 @@ Il a ensuite demandé : le plan, puis la construction par des sous-agents, en au
 ## 11. Ce qui n'est pas vérifié
 
 - Aucune des valeurs du dosage n'a été jouée : le lot 1 les applique telles quelles.
-- La migration sur une copie de la base de production, et deux demandes au même instant sur un vrai PostgreSQL ([exploitation](../../exploitation.md), « La mise
+- La migration sur une copie de la base de production, et sur PostgreSQL 17 ([exploitation](../../exploitation.md), « La mise
   à jour des villages abeilles »).
 - L'auberge à chacun des seize villages, et sur un vrai téléphone.
 - Les noms inventés : aucune recherche d'un lieu réel qui porterait déjà l'un d'eux.
