@@ -3,39 +3,30 @@
 <head>
 <meta charset="utf-8">
 <title>Suivi des villages 3D</title>
-<meta name="claude:search" content="Tableau de suivi des vingt villages d'abeilles en 3D du jeu Hyperbzz. On clique sur un village pour voir où il sera sur la carte de France, sa photo d'ambiance et, s'il est construit, ses images dans le jeu. Chaque village déplie ses neuf étapes de construction, et un numéro d'ordre choisit ceux à construire ensuite.">
+<meta name="claude:search" content="Tableau de suivi des vingt villages d'abeilles en 3D du jeu Hyperbzz. On clique sur un village pour voir en grand son image dans le jeu s'il est construit, de jour ou de nuit, avec sa photo objectif à côté, ou sa photo objectif seule. Chaque village déplie ses neuf étapes de construction, et un numéro d'ordre trie la liste et choisit ceux à construire ensuite.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15112a);--ink:light-dark(#211a3d,#f1eefb);--soft:light-dark(#5d5480,#b5abd8);--band:light-dark(#44348a,#2a2057);--sea:light-dark(#e4def6,#1e1839);--land:light-dark(#fff,#3a3066);--line:light-dark(#d5cdec,#41366f);--lav:light-dark(#6a52c4,#a793f2);--honey:#ffb81c;--done:light-dark(#2d7a4b,#7fd6a0);--stop:light-dark(#b3261e,#ff9d92)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15112a);--ink:light-dark(#211a3d,#f1eefb);--soft:light-dark(#5d5480,#b5abd8);--sea:light-dark(#e4def6,#1e1839);--line:light-dark(#d5cdec,#41366f);--lav:light-dark(#6a52c4,#a793f2);--honey:#ffb81c;--done:light-dark(#2d7a4b,#7fd6a0);--stop:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--band);color:#fff;padding:24px max(16px,4vw)}
-h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px}h2{font-size:26px;line-height:1.15;margin:0}h3{font-size:17px;margin:0 0 8px}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px}h2{font-size:26px;line-height:1.15;margin:0}
 p{margin:0}button,input,summary{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--honey);outline-offset:2px}
-#queue{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-#queue:empty{display:none}
-#queue button{min-height:44px;border:0;border-radius:22px;background:#fff;color:#211a3d;padding:4px 16px 4px 6px;display:flex;align-items:center;gap:8px;font-weight:600;text-align:left}
-#queue b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--honey);color:#211a3d;display:grid;place-items:center}
-#saved{margin-top:10px;font-size:15px}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(16px,4vw) 48px;max-width:1500px;margin:auto}
-#panel{display:grid;gap:16px;align-content:start;scroll-margin-top:12px}
-@media(min-width:960px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;align-self:start}}
-#map{position:relative;background:var(--sea);border-radius:14px;overflow:hidden}
-#map svg{display:block;width:100%;height:clamp(320px,52vh,520px)}
-#map>button{position:absolute;right:12px;top:12px}
+#saved{font-size:15px;margin-top:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(16px,4vw) 48px;max-width:1900px;margin:auto}
+#panel{display:grid;gap:14px;align-content:start;scroll-margin-top:12px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) minmax(340px,400px)}#panel{position:sticky;top:24px;align-self:start}}
+#view{position:relative;display:grid;gap:8px}
+#view figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--sea)}
+#view img{display:block;width:100%}
+#view figcaption{position:absolute;left:12px;bottom:12px;background:#211a3dd9;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
+.corner{position:absolute;z-index:1;top:12px;display:flex;gap:6px}.corner.l{left:12px}.corner.r{right:12px}
+@media(min-width:600px){#view.both{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .act{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 14px;font-weight:600}
 .act[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:light-dark(#fff,#15112a)}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.soft{color:var(--soft)}
-figure{margin:0;position:relative}figure img{display:block;width:100%;border-radius:12px;background:var(--sea)}
-figcaption{margin-top:6px;font-size:15px;color:var(--soft)}
-.pin{position:absolute;left:50%;top:0;width:100%;aspect-ratio:16/9;transform:translateX(-50%);display:grid;place-items:center;pointer-events:none}
-.pin i{width:46px;height:46px;border:4px solid var(--honey);border-radius:50%;box-shadow:0 0 0 2px #211a3d}
-.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-#list{display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
+#list{overflow-anchor:none;display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
 #list>li{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #list>li.on{border-color:var(--lav);box-shadow:0 0 0 2px var(--lav)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -54,26 +45,20 @@ summary::-webkit-details-marker{display:none}summary::after{content:"▾";margin
 .steps b{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;line-height:1}
 .steps .y b{background:var(--done);border-color:var(--done);color:var(--bg)}.steps .n b{background:var(--honey);border-color:var(--honey);color:#211a3d}
 .steps small{display:block;font-size:14px;color:var(--soft)}
-svg text{font:600 14px Outfit,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
-svg .in{fill:#211a3d;stroke:none;font-weight:700;font-size:13px}
-svg g.v{cursor:pointer}
+.soft{color:var(--soft)}
 </style>
 </head>
 <body>
-<header>
-<h1>Suivi des villages 3D</h1>
-<p id="sum">Chargement…</p>
-<ol id="queue"></ol>
-<p id="saved" role="status">Chargement de l’ordre…</p>
-</header>
 <main>
 <section id="panel" aria-live="polite">
-<div id="map"><svg role="img" aria-label="Carte de France des villages"></svg><button class="act" id="all" type="button">Toute la France</button></div>
-<div id="sheet"></div>
+<div id="view"></div>
+<div><h2 id="name"></h2><p class="soft" id="about"></p></div>
 </section>
 <section>
-<h2>Les vingt villages</h2>
-<p class="soft">Donne un numéro aux villages à construire ensuite : 1 passe en premier. Efface le numéro pour retirer un village.</p>
+<h1>Villages 3D</h1>
+<p class="soft" id="sum">Chargement…</p>
+<p class="soft">Numérote les villages à construire ensuite : 1 passe en premier. Efface le numéro pour le retirer.</p>
+<p id="saved" role="status">Chargement de l’ordre…</p>
 <ul id="list"></ul>
 </section>
 </main>
@@ -92,15 +77,12 @@ const STEPS = [
   ['Contrôler et montrer', 'les contrôles passent, photo et jeu côte à côte'],
 ];
 const $ = id => document.getElementById(id), esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const slug = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^A-Za-z]+/g, '-').toLowerCase();
 const json = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} : ${r.status}`); return r.json(); };
-const [villages, net, france] = await Promise.all(['villages.json', 'reseau.json', 'france.json'].map(json)).catch(e => { $('sum').textContent = `La liste ne se charge pas (${e.message}). Recharge la page.`; throw e; });
-const byId = new Map(villages.map(v => [v.id, v])), legs = net.routes.flatMap(r => r.legs);
+const villages = await json('villages.json').catch(e => { $('sum').textContent = `La liste ne se charge pas (${e.message}). Recharge la page.`; throw e; });
+const byId = new Map(villages.map(v => [v.id, v]));
 const state = v => v.waits ? 'x' : v.done === 9 ? 'y' : v.doing || v.done ? 'n' : 'r';
 const LABEL = { x: 'bloqué', y: 'fini', n: 'en cours', r: 'à faire' };
-const road = name => legs.some(l => (l.from === name || l.to === name) && l.state !== 'todo');
-const COLOUR = { x: 'var(--stop)', y: 'var(--done)', n: 'var(--honey)', r: 'var(--lav)' };
-let chosen = null, wide = false, night = false, at = 0, order = [], ready = false, ref = null;
+let chosen = null, night = false, both = false, order = [], ready = false, ref = null;
 
 const count = s => villages.filter(v => state(v) === s).length;
 $('sum').textContent = `${count('y')} fini, ${count('n')} en cours, ${count('r')} à faire${count('x') ? `, ${count('x')} bloqué` : ''}.`;
@@ -114,48 +96,26 @@ $('list').innerHTML = villages.map(v => {
   <ol class="steps">${STEPS.map(([name, when], i) => `<li class="${step(i)}"><b aria-hidden="true">${sign[step(i)]}</b><span>${name}<small>${when}</small></span><em>${word[step(i)]}</em></li>`).join('')}</ol></details></li>`;
 }).join('');
 
-// The map: degrees, narrowed at 46.5° north. Good enough to show where a village stands; the game itself is in Lambert-93.
-const flat = ([lon, lat]) => [lon * 0.688, -lat], svg = $('map').querySelector('svg');
-function draw() {
-  const w = svg.clientWidth, h = svg.clientHeight, v = byId.get(chosen), near = v && !wide;
-  const pts = (near ? v.places.map(p => p.at) : france.flat()).map(flat), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, k = Math.min((w - 90) / Math.max(near ? 1.1 : 0, Math.max(...xs) - Math.min(...xs)), (h - 70) / Math.max(near ? 1.1 : 0, Math.max(...ys) - Math.min(...ys)));
-  const px = p => { const [x, y] = flat(p); return [(w / 2 + (x - cx) * k).toFixed(1), (h / 2 + (y - cy) * k).toFixed(1)]; }, path = l => 'M' + l.map(p => px(p).join(' ')).join('L');
-  let out = france.map(r => `<path d="${path(r)}Z" fill="var(--land)" stroke="var(--line)"/>`).join('');
-  out += legs.map(l => `<path d="${path([net.towns[l.from], net.towns[l.to]])}" fill="none" stroke="var(--lav)" ${l.state === 'todo' ? 'stroke-width="1.5" stroke-dasharray="2 6" opacity=".5"' : 'stroke-width="3" opacity=".6"'}/>`).join('');
-  const last = [...villages].sort((a, b) => (a.id === chosen) - (b.id === chosen));
-  out += last.map(one => { const on = one.id === chosen, rank = order.indexOf(one.id) + 1;
-    return `<g class="v" data-id="${esc(one.id)}"><title>${esc(one.name)}</title>${one.places.map((p, i) => { const mark = rank && !i, [x, y] = px(p.at), r = mark ? 11 : on ? 8 : 6, c = rank ? 'var(--honey)' : COLOUR[state(one)];
-      return `<circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${p.fixed || rank ? c : 'var(--land)'}" stroke="${on ? 'var(--ink)' : c}" stroke-width="3"/>${mark ? `<text class="in" x="${x}" y="${+y + 4.5}" text-anchor="middle">${rank}</text>` : ''}`; }).reverse().join('')}</g>`; }).join('');
-  if (v) out += v.places.map(p => { const [x, y] = px(p.at), left = x > w - 130; return `<text x="${+x + (left ? -17 : 17)}" y="${+y + 5}" text-anchor="${left ? 'end' : 'start'}">${esc(p.name)}</text>`; }).join('');
-  svg.innerHTML = out; $('all').hidden = !v; $('all').textContent = wide ? 'Revenir au village' : 'Toute la France';
-}
-
-function sheet() {
-  const v = byId.get(chosen); if (!v) return;
-  const p = v.places[at], built = v.done >= 7, mode = night ? 'nuit' : 'jour';
-  const where = p.fixed === 'site' ? `Place exacte choisie, près de ${p.name}.` : p.fixed ? `La halte de ${p.name} existe déjà sur la ligne : le village s’y accrochera.` : `Place exacte pas encore choisie, autour de ${p.name}. ${road(p.name) ? 'Une route y passe déjà.' : 'La route n’est pas encore construite.'}`;
-  $('sheet').innerHTML = `<div style="display:grid;gap:14px"><div><h2>${esc(v.name)}</h2><p class="soft">${esc(v.region)}, ${LABEL[state(v)]}${v.places.length > 1 ? `, ${v.places.length} lieux possibles` : ''}</p></div>
-  ${v.note ? `<p>${esc(v.note)}</p>` : ''}
-  <div class="row">${v.places.map((one, i) => `<button type="button" class="act" data-place="${i}" aria-pressed="${i === at}">${esc(one.name)}</button>`).join('')}</div>
-  ${p.fixed ? `<figure><img src="img/lieu-${slug(p.name)}.jpg" width="960" height="540" style="height:auto" alt="Vue aérienne de l’emplacement"><span class="pin"><i></i></span><figcaption>${esc(where)} Vue de 960 m de large, photo © IGN.</figcaption></figure>` : `<p>${esc(where)}</p>`}
-  <div class="row"><button type="button" class="act" data-night="0" aria-pressed="${!night}">Jour</button><button type="button" class="act" data-night="1" aria-pressed="${night}">Nuit</button></div>
-  <div class="two">${built ? `<figure><img src="img/${esc(v.id)}-jeu-${mode}.webp" alt="Le village dans le jeu, de ${mode}"><figcaption>Dans le jeu</figcaption></figure>` : ''}<figure><img src="img/${esc(v.id)}-${mode}.webp" alt="Photo d’ambiance du village, de ${mode}"><figcaption>${built ? 'La photo à atteindre' : 'La photo à atteindre, pas encore construit'}</figcaption></figure></div></div>`;
+function show() {
+  const v = byId.get(chosen), built = v.done >= 7, mode = night ? 'nuit' : 'jour', goal = `<figure><img src="img/${esc(v.id)}-${mode}.webp" alt="Photo objectif du village, de ${mode}"><figcaption>Objectif${built ? '' : ', pas encore construit'}</figcaption></figure>`;
+  $('view').className = built && both ? 'both' : '';
+  $('view').innerHTML = `<div class="corner l"><button type="button" class="act" id="mode">${night ? 'Voir le jour' : 'Voir la nuit'}</button></div>
+  ${built ? `<div class="corner r"><button type="button" class="act" id="goal" aria-pressed="${both}">Objectif</button></div><figure><img src="img/${esc(v.id)}-jeu-${mode}.webp" alt="Le village dans le jeu, de ${mode}"><figcaption>Dans le jeu</figcaption></figure>${both ? goal : ''}` : goal}`;
+  $('name').textContent = v.name; $('about').textContent = `${v.region}, ${LABEL[state(v)]}. ${v.note ?? ''}`;
 }
 
 function choose(id, move) {
   if (!byId.has(id)) return;
   document.querySelector('#list .on')?.classList.remove('on');
-  chosen = id; wide = false; at = Math.max(0, byId.get(id).places.findIndex(p => p.fixed));
-  $(`li-${id}`).classList.add('on');
-  draw(); sheet(); $('panel').scrollTop = 0;
+  chosen = id; $(`li-${id}`).classList.add('on'); show();
   if (move) { if (location.hash.slice(1) !== id) location.hash = id; if (innerWidth < 960) $('panel').scrollIntoView({ block: 'start' }); }
 }
 
 function showOrder() {
-  $('queue').innerHTML = order.map((id, i) => `<li><button type="button" data-id="${esc(id)}"><b>${i + 1}</b>${esc(byId.get(id).name)}</button></li>`).join('');
   for (const input of document.querySelectorAll('[data-n]')) { input.disabled = !ready; const rank = order.indexOf(input.dataset.n) + 1; if (input !== document.activeElement) input.value = rank || ''; }
-  draw();
+  if (document.activeElement?.dataset.n) return; // never move the field someone is typing in
+  const sorted = [...order, ...villages.map(v => v.id).filter(id => !order.includes(id))], rows = [...$('list').children];
+  if (rows.some((row, i) => row.id !== `li-${sorted[i]}`)) $('list').append(...sorted.map(id => $(`li-${id}`)));
 }
 const told = () => order.length ? 'Ordre enregistré. Le travail suit ces numéros, sans s’arrêter entre deux villages.' : 'Aucun numéro pour l’instant : donnes-en un dans la liste.';
 let saving = Promise.resolve();
@@ -170,16 +130,14 @@ function rank(input) {
 }
 
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-id],[data-place],[data-night],#all'); if (!b) return;
-  if (b.id === 'all') { wide = !wide; draw(); }
-  else if (b.dataset.id) choose(b.dataset.id, true);
-  else if (b.dataset.place) { at = +b.dataset.place; sheet(); $('sheet').querySelector(`[data-place="${at}"]`).focus({ preventScroll: true }); }
-  else { night = b.dataset.night === '1'; sheet(); $('sheet').querySelector(`[data-night="${+night}"]`).focus({ preventScroll: true }); }
+  const b = e.target.closest('[data-id],#mode,#goal'); if (!b) return;
+  if (b.dataset.id) { choose(b.dataset.id, true); return; }
+  if (b.id === 'mode') night = !night; else both = !both;
+  show(); $(b.id).focus({ preventScroll: true });
 });
 $('list').addEventListener('change', e => { if (e.target.dataset.n) rank(e.target); });
 $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.n) e.target.blur(); });
 addEventListener('hashchange', () => choose(location.hash.slice(1)));
-const watch = new ResizeObserver(draw); watch.observe(svg);
 choose(byId.has(location.hash.slice(1)) ? location.hash.slice(1) : (villages.find(v => state(v) === 'n') ?? villages[0]).id);
 
 const lost = 'L’ordre ne se charge pas : les numéros sont bloqués. Recharge la page.', timer = setTimeout(() => { if (!ready) $('saved').textContent = lost; }, 10000);
