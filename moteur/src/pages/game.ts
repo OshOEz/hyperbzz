@@ -19,6 +19,7 @@ import { createButtons } from '../ui/buttons.ts';
 import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
+import type { Arrived, Step } from '../ui/loading.ts';
 import { writeLogbook } from '../ui/logbook.ts';
 import { createMap } from '../ui/map.ts';
 import { createMoment, momentAction, nextSunrise, phaseOf, restOf, type MomentAction } from '../ui/moment.ts';
@@ -31,10 +32,12 @@ const LINE = 'lignes/lyon-valensole';
 /** What the page shows for each thing to do: style.css reads it on the body. */
 const SCREENS: Partial<Record<MomentAction, string>> = { wake: 'waiting', out: 'arrived', sister: 'arrived' };
 
-export async function openGame(texts: Texts): Promise<{ line: Line; director: Director & { view(): View } }> {
+export async function openGame(texts: Texts, arrived: Arrived): Promise<{ line: Line; director: Director & { view(): View } }> {
   const net = createNet(), lang = document.documentElement.lang as Language, say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   await net.refresh(); // it says which version of the line to load
-  const [line, places, plateau] = await Promise.all([readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined), readData<Place[]>(`${LINE}/lieux.json`), readData<Plateau>(`${LINE}/plateau.json`)]);
+  if (!net.offline) arrived('state'); // a newcomer has no hive, and that is an answer
+  const told = async <T>(step: Step, what: Promise<T>) => { const found = await what; arrived(step); return found; };
+  const [line, places, plateau] = await Promise.all([told('line', readData<Line>(`${LINE}/ligne.json`, net.state ? String(net.state.lineVersion) : undefined)), told('places', readData<Place[]>(`${LINE}/lieux.json`)), told('plateau', readData<Plateau>(`${LINE}/plateau.json`))]);
   net.ride(line.version);
   document.addEventListener('visibilitychange', net.look);
   addEventListener('online', net.look);
