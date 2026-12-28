@@ -1,8 +1,8 @@
 # Les Trois Restanques (02-coteaux) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3 et 4 (le plan seulement) faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, entre Tain-l'Hermitage et Valence ; à choisir à l'étape 2. Trois lieux sont déjà notés dans [lieux.md](lieux.md), les vignes de Gervans en tête
+- **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 447 020), km 74,3 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : Tour des Terrasses, d'après la pièce ; auberge, maison longue, cabanon et escalier refaits d'après la photo ; `village-coteaux-{auberge,tour,maison-longue,cabanon,escalier}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
 - **Dernière comparaison** : aucune
 
@@ -60,7 +60,19 @@ Toutes les façades regardent +Z. Aucun trou vu.
 
 ## Le lieu : ce que la photo exige
 
-À vérifier à l'étape 2 sur les vrais carreaux ; `lieux.md` a déjà mesuré Gervans, Crozes et l'Hermitage avec une liste proche de celle-ci.
+**Lieu retenu : les vignes de Gervans** (choix de l'agent), lieu A de [lieux.md](lieux.md) : façade à 15°, regard à 195°. Ce que la photo exige est plus bas ; ce que Gervans n'a pas, mesuré contre le plan de l'Architecte :
+
+| La photo | Gervans, d'après `lieux.md` | À faire |
+|---|---|---|
+| Coteau qui monte de 24 m entre le premier rang de vigne (−2,6) et la crête (21 à 26), en 60 m de profondeur | dénivelé 16,5 m dans 17 m, 34 m dans 45 m ; monte de 42 m à gauche | rien d'autre que les terrasses : la pente est la bonne |
+| Sept niveaux, murs de 0,8 à 2,1 m | aucune terrasse notée | les modeler, section « Le relief » |
+| Fleuve à 200 m à droite, qui file vers le fond, large de 125 à 150 m | Rhône à 760 m, 54 m plus bas, large de 170 à 270 m | rapprocher la rive de 550 m environ, ou accepter un fleuve plus loin et plus mince |
+| Autre rive : quai planté, plaine, bourg à clocher à 1,1 km | non décrite, un seul bâtiment dans le champ | n° 41 à 43, à construire |
+| Collines : la plus haute à 4° au-dessus de la plaine, les autres de 2 à 3° | +264 m à 9 km, soit 1,7° | plus de deux fois trop basses : les relever, ou les rapprocher |
+| Verger d'amandiers, oliviers, cyprès | vraies vignes sur 59 % du champ | n° 28 à 33, à planter |
+| Bord de la voie | voie à 869 m ; Tain passe au km 74,3, Sarras au km 59,2 | ligne à courber, conséquences dans `lieux.md` |
+
+Non vérifié par l'Architecte : aucune mesure n'a été refaite sur les carreaux.
 
 1. **Un coteau raide qui monte vers la gauche et vers le fond**, coupé en terrasses : sept niveaux visibles (plus bas).
 2. **Un grand fleuve à droite**, bien plus bas, qui part du bord droit et s'enfonce vers le centre en tournant à gauche.
@@ -71,7 +83,7 @@ Toutes les façades regardent +Z. Aucun trou vu.
 
 ### Les niveaux visibles
 
-De bas en haut, lus à l'œil. Entre parenthèses, les pixels de la photo de 1 536 px. **À mesurer par l'Architecte**, hauteurs comprises.
+De bas en haut, lus à l'œil à l'étape 1. Entre parenthèses, les pixels de la photo de 1 536 px. Les hauteurs et les contours mesurés sont dans « Le relief », qui remplace cette table en cas d'écart.
 
 | Niveau | Ce qu'il porte | Ce qui le tient |
 |---|---|---|
@@ -90,15 +102,154 @@ puis cinq marches à travers le mur jusqu'au portail (755–820, 482–505). Au-
 
 ## L'organisation
 
-*À écrire par l'Architecte (étape 4).*
+Écrit par l'Architecte le 2026-12-29, sur la photo de jour ; la nuit a servi pour les lampes et les marches.
+
+- **Ce qui commande** : l'auberge, long volume clair au centre, posée sur une terrasse que tient un mur droit. Au-dessus et loin derrière, la tour est seule sur le ciel ; au-dessous, les murs de pierre rayent tout le coteau.
+- **La diagonale** : l'escalier, seule ligne oblique, du bas centre au milieu droit. Il coupe les murs du bas et finit au pied du bastion, bout arrondi de la terrasse de l'auberge.
+- **Côtés** : à gauche le coteau monte et ferme ; à droite le vide, la pente boisée, le fleuve en contrebas et la plaine. Devant, le verger blanc ferme tout l'avant, plus bas que le premier mur.
+- **Vide central** : la grande terrasse de vigne, entre le long mur et la cour ; rien n'y dépasse 1,5 m.
+
+Liaisons :
+
+- la cour dallée relie la maison longue, la loggia et le portail ; deux oliviers la coupent ; un parapet la borde et cache le pied de la loggia ;
+- quelques marches passent entre le mur de la cour et le bastion, du portail au pied du mur ;
+- l'escalier part du verger, longe le bout du long mur, arrive au niveau 3 ; de là une volée monte droit au palier du cabanon de droite, une autre, basse et courbe, tourne à gauche vers le bastion ;
+- le sentier pavé part du pied de l'escalier, longe le bord du niveau 2 et bute sur le pignon du cabanon bas, à mi-hauteur : la porte de ce cabanon est une terrasse plus bas ;
+- l'auberge cache le pied du cabanon de derrière, le bout droit des murs 6 et 7 et tout ce qui les relie à droite ; les oliviers cachent le pied de presque tous les murs.
+
+**Caché** : le pied du long mur et du verger, le dos de tous les bâtiments, l'accès à la tour et aux cabanons d'en haut. **Supposé** : que les murs 6 et 7 finissent derrière l'auberge ; que le cabanon de derrière est sur la crête, plus loin que la tour ;
+que la pente à droite descend sans marche jusqu'au fleuve.
 
 ## Le plan
 
-*À écrire par l'Architecte (étape 4).*
+- **Relevé** : `docs/villages/releves/02-coteaux.json` ; depuis `explorations/e6-atelier` : `node plan.mjs ../../docs/villages/releves/02-coteaux.json ../../fabrique/bruts/plans/02-coteaux`
+- **Erreur** : 5,1 px sur les repères, 5,6 px sur les contrôles, 5,2 en médiane. Aucun repère au-delà de 15 px. Un repère de la tour a été renommé : l'arête du socle vue à (466, 268) est l'angle avant gauche du modèle, pas son milieu
+- **Cadrage de la photo** (`--place`) : `3.2,39.9,10,4.6,2.4`, champ 41,8°, celui du jeu : la photo remplit toute l'image. La hauteur 10 se compte depuis le niveau 0
+- **Deux horizons dans la photo** : le village en a un à 384,7 px (les gouttières de la loggia et de la maison longue y sont à plat, vers 388 px) ; le fleuve et la plaine en ont un autre, vers 345 px. Relevé à 312, comme le veut la consigne pour des
+  collines. Le plan suit celui du village. **Au cadrage de la photo, le fleuve, la plaine et les collines tomberont donc environ 40 px plus bas que sur l'image**
+- **Limite de cette erreur** : elle ne juge pas les hauteurs. Une dizaine de calculs, tous pour les choisir
+- **Niveau 0** : le pied de l'escalier. `[0 ; 0]` est 3,4 m devant le milieu de l'auberge. Tailles en largeur × hauteur × profondeur, en mètres
+
+| Bâtiment | Place [droite ; devant] | Sol (`up`) | Angle | `scale` | Taille du modèle | Taille sur la photo | Hauteur du plan | Hauteur à donner | Écart retenu, et pourquoi |
+|---|---|---|---|---|---|---|---|---|---|
+| auberge (`auberge`) | [0 ; −3,4] | 6,5 | 47° | 1,03 | 17,6 × 6,1 × 8,5 | 20,9 × 6,4 × 7,5 | 6,3 | 6,2 | aucun ; portes de 1,65 m (loggia) et 2,3 m (portail). Sur la photo elle est 17 % plus longue et 12 % moins profonde : `scale` [1,19 ; 1,05 ; 0,88] colle mieux que 1,03 |
+| tour (`tour`) | [−17,2 ; −39,6] | 18 | 51° | 1,01 | 5,4 × 16 × 6,2 | 5,3 × 16 × 6,5 | 16,2 | 16 | aucun ; porte du haut de 1,65 m. Distance tirée de sa seule taille |
+| maison longue (`maison-longue`) | [−21,9 ; −7,3] | 6,7 | 66° | 1,1 | 5,6 × 3,6 × 4,2 | 5,8 × 4,2 × 4,6 | 3,9 | 3,6 | porte de 1,98 m au chiffre du plan, 1,8 m à 3,6 m de haut. Sur la photo les murs sont plus hauts et le toit plus plat |
+| cabanon haut (`cabanon`) | [−32,6 ; −38,4] | 20,5 | 62° | 0,98 | 4,7 × 4 × 5,1 | 4,7 × 3,9 × 5 | 3,9 | 4 | porte de 1,55 m, 1,6 m à 4 m. Distance choisie pour cette taille |
+| cabanon de derrière (`cabanon`) | [3,5 ; −53,5] | 15 | 43° | 0,99 | 4,7 × 4 × 5,1 | 4,8 × 3,9 × 5,1 | 4 | 4 | même chose ; pied caché par le toit de l’auberge |
+| cabanon de droite (`cabanon`) | [15,4 ; −7,7] | 5 | 49° | 0,75 | 4,7 × 4 × 5,1 | 3,6 × 3 × 3,7 | 3 | 4, voir plus bas | **porte de 1,2 m** au chiffre du plan |
+| cabanon du bas (`cabanon`) | [23,1 ; −2,5] | −1,6 | 43° | 0,9 | 4,7 × 4 × 5,1 | 4 × 3,5 × 4,9 | 3,6 | 4 | porte de 1,4 m ; pignon 20 % plus large que la façade sur la photo |
+| escalier (`escalier`) | [8,1 ; 5,2] | 0 | 31° | 1,29 | 5,8 × 3,2 × 1,6 | 9,8 × 4,1 × 1,7 | 4,1 | 4,1 | 17 marches de 0,24 m ; `scale` [1,69 ; 1,29 ; 1,03] : le modèle est trop raide de 6° |
+
+« Hauteur à donner » est une proposition de l'Architecte. Aucun modèle n'est en miroir : façade à droite, pignon ou loggia à gauche, partout comme sur la photo ; toutes les façades regardent l'avant droit, vers le fleuve.
+
+**Ce qui ne passe pas** (propositions de l'Architecte, choix de l'agent ; les chiffres du plan ne sont pas changés) :
+
+| Constat | Arrangement proposé |
+|---|---|
+| **Hors du cercle de 17 m** : les bâtiments vont à 56,7 m, à cause du cabanon de derrière, de la tour et du cabanon haut ; les cinq autres tiennent dans 26 m | Pas de `shrink` : 0,29 donnerait des portes de 0,5 m. Modeler 30 m autour du centre, plus 60 m vers l'arrière gauche. La photo gagne |
+| **Porte du cabanon de droite : 1,2 m**, du cabanon bas : 1,4 m | Échelle [0,85 ; 1 ; 0,85] pour celui de droite, [0,95 ; 1 ; 1,05] pour celui du bas, l'angle avant gauche gardé à sa place : portes de 1,6 m ; à l'image, 33 % et 11 % plus hauts. À 3,5 m de haut (porte de 1,4 m), celui de droite ne serait que 17 % plus haut |
+| **La tour et les deux cabanons du fond** : distance tirée de leur taille, rien ne la confirme | Les garder : c'est la distance qui donne des portes de 1,6 m sans changer l'image. Pour réduire le sol à modeler, les avancer sur la même ligne de vue en les rapetissant : la porte baisse d'autant |
+| **L'auberge touche presque son parapet** : 1 m environ à l'angle avant gauche de la loggia | Le garder : la photo pose le pilier contre le mur. Le parapet, 0,7 m au-dessus de la cour à cet endroit, cache le pied de la loggia comme sur l'image |
+| **Horizon relevé à 312 px, retrouvé à 384,7** | Voir plus haut. Si le fleuve disparaît derrière la pente, le relever ou l'élargir plutôt que pencher la vue |
+| **L'escalier n'a aucun pied de mur relevé** : son pied est dans le verger | Distance donnée par ses marches ; il bute bien sur le bout du long mur. Reculer ce mur de 0,5 m s'il mord dans la volée |
+| **Pente de l'escalier** : le modèle monte à 32°, la photo à 26° | L'échelle à trois nombres du tableau. Les volées courtes passent par le genre `stairs` |
+| **Arbres et broussailles au-delà de 45 m** : cyprès (50 à 56 m), chênes de la crête (53 à 69 m), bas de la pente (46 m) | Ils dessinent la ligne de ciel et la rive : les garder, en version simple |
+| **Rien ne se place bien à hauteur d'œil dans l'outil** (hauteur 10) : un pixel y vaut plus de 2 m | Niveaux 6 et 7, pente à droite et crête calculés à part, même caméra, distance supposée : fin du bloc JSON, et « Le relief » |
+| **Décision écrite** : `sites.json` place à Tain une auberge et sept maisons presque de plain-pied, à 29 m sous le tube ; la photo a sept bâtiments étagés sur 22 m, et aucun engin | La photo gagne. L'engin et sa table : sur la cour, à gauche du portail, ou sur le palier du cabanon de droite ; à trancher avec le lieu |
+
+## Le relief
+
+À modeler avant toute place. Hauteurs en mètres au-dessus du pied de l'escalier (0) ; axes [droite ; devant], et la hauteur en troisième nombre quand elle varie. Les contours vus sont dans le bloc JSON, genre `level`.
+
+**D'où viennent les hauteurs.** Une photo n'en donne aucune seule. Trois sources, dans cet ordre : la **taille des portes et de l'auberge**, qui fixe l'œil 3,5 m au-dessus de la cour ; les **marches comptées**, quinze à dix-sept dans la grande volée, six dans la volée haute ; la **hauteur vue des murs**.
+Tout le versant peut être 15 % plus haut ou plus bas : l'image resterait la même.
+
+| Niveau | Hauteur | Comment | Sûr ? |
+|---|---|---|---|
+| 0 bis, vigne du coin droit | **−2,6**, descend à −3 vers l'avant | son mur, 0,9 m vu | mesuré, à 0,4 près |
+| Verger, devant | de +1,2 à gauche à −2,3 à droite | taille des amandiers, 3 m | supposé, à 1 près |
+| 1, bande de vigne et esplanade du cabanon bas | **−1,6** | mur du niveau 2, 2,1 m vu au bout droit | mesuré, à 0,4 près |
+| Pied de l'escalier | **0** | niveau de référence | — |
+| 2, oliveraie et sentier pavé | **0,6** | deux ou trois marches au-dessus du pied | mesuré, à 0,2 près |
+| 3, grande terrasse ; à droite, palier et vigne | **4,1** ; 4,4 sur le bord gauche, 4,9 au pied du mur suivant | 15 marches vues, 17 dans le modèle, de 0,24 m | mesuré, à 0,4 près |
+| Palier haut et terrasse du cabanon de droite | **5,2** ; 5 sous le cabanon | 6 marches de 0,18 m | mesuré, à 0,3 près |
+| 4, banquette | **5,8** à gauche, **6,2** sous la loggia, où elle n'a plus que 1 m de large | mur de la cour, 0,9 m vu | mesuré, à 0,3 près |
+| 5, cour, auberge ; maison longue à 6,7 | **6,5** | bastion de 1,3 m au-dessus du palier haut, plus 3 ou 4 marches au portail | mesuré, à 0,3 près |
+| 6, deux rangs de vigne | **11** au bord, 13 au pied du mur suivant | ligne de vue juste au-dessus de l'œil, distance supposée | supposé, à 1 près |
+| 7, vigne palissée | **16,4** au bord à gauche, 15,6 à droite ; 18 à l'arrière | même méthode | supposé, à 2 près |
+| Pied de la tour | **18** | sa taille de 16 m | supposé, à 2 près |
+| Cabanon haut ; cabanon de derrière | **20,5** ; **15** | leur porte de 1,6 m | supposé, à 3 près |
+| Crête | 26 à gauche, 21 derrière la tour, 16 derrière le cabanon de derrière | ligne de ciel, distance supposée | supposé, à 3 près |
+
+Aucun bâtiment n'est en surplomb. Trois niveaux ont un arrière caché, à prolonger :
+
+- **niveau 5** (supposé) : [−19,7 ; 2,6] [−11,6 ; 4,1] [−6,5 ; 6,5] [−3,8 ; 8] [2,7 ; 7,3] [6,7 ; 5,5] [9,8 ; 2,2] [10,4 ; −0,3] [10,8 ; −8,5] [4,5 ; −15] [−10,5 ; −1,5] [−16 ; −9,5] [−24,5 ; −12] [−27 ; −6]. Il porte l'auberge et la maison longue en entier ;
+- **niveau 1** : 6 m de plus derrière le cabanon bas, jusqu'à [20 ; −3] et [24 ; −7] ;
+- **palier haut** : 6 m de plus derrière le cabanon de droite, jusqu'à [13 ; −12] et [20 ; −11].
+
+**Les murs de soutènement**, dessus, de bas en haut. Hauteur vue au-dessus du feuillage ; la vraie est plus grande. Pierre sèche, dessus plat, sans pente.
+
+| Mur | Hauteur | Tracé du dessus |
+|---|---|---|
+| Niveau 1 | 0,9 m | dans le bloc JSON |
+| Niveau 2 | 1,5 m à gauche, 2,1 m à droite | dans le bloc JSON |
+| Niveau 3, le plus long | 1,7 à 2 m vus ; le sol devant est entre 3 à gauche et 1,3 à droite | [−9,5 ; 15,2 ; 4,4] [−7,9 ; 14,5 ; 4,4] [−4,6 ; 13,1 ; 4,4] [−2 ; 11,6 ; 4,35] [1,1 ; 9,4 ; 4,2] [4,7 ; 6,7 ; 4,1] [9,1 ; 4,4 ; 4,1] |
+| Niveau 3, à droite | 1 m | dans le bloc JSON |
+| Niveau 4 | 1,5 m à gauche, 0,8 m à droite | [−15,5 ; 9,3 ; 5,7] [−13,1 ; 9,7 ; 5,7] [−10 ; 9,4 ; 5,8] [−7 ; 8,6 ; 6] [−2,5 ; 8,9 ; 6,2] [1,3 ; 7,9 ; 6,2] |
+| Cour : il dépasse la cour de 0,3 à 0,7 m | 0,9 m vu | [−19,7 ; 2,6 ; 6,8] [−11,6 ; 4,1 ; 6,9] [−6,5 ; 6,5 ; 7,1] [−3,8 ; 8 ; 7,2] [2,7 ; 7,3 ; 7,2] |
+| Bastion, suite du précédent après les marches | 1,3 m, plus 0,5 m au bout droit | dans le bloc JSON |
+| Niveau 6, de la maison longue à la loggia ; la suite est cachée | 1,7 m | [−30 ; −11,1 ; 11,2] [−27,2 ; −12,1 ; 11,2] [−20,8 ; −13,1 ; 11] [−18,1 ; −15,1 ; 11] [−15,3 ; −17,1 ; 10,9] |
+| Niveau 6, à droite de l'auberge | 1,4 m | [5,9 ; −17,1 ; 11,4] [8,3 ; −18,1 ; 11,4] [11,2 ; −18,1 ; 11,4] |
+| Niveau 7 | 1,7 m | [−33,8 ; −17,1 ; 16,4] [−28,3 ; −19,1 ; 16,3] [−24,6 ; −21,1 ; 16,3] [−19,8 ; −24,1 ; 16] [−16,1 ; −27,1 ; 15,9] [−12,1 ; −30,1 ; 15,8] [−7,7 ; −34,1 ; 15,6] |
+
+Les tracés de cette table suivent la hauteur point par point ; ils remplacent les tronçons du bloc JSON, où l'outil n'admet qu'une hauteur par trait et laisse des sauts de 1 à 2 m.
+
+**Entre les murs** : le niveau 3 monte de 0,5 m vers l'arrière, le 6 de 2 m, le 7 de 2 à 4 m (13°). Derrière la cour, entre 6,7 et 9, un talus caché par l'auberge et la maison longue.
+
+**Ligne de ciel**, de gauche à droite : [−57,4 ; −50,1 ; 26,1] [−50,3 ; −50,1 ; 25,3] [−41,4 ; −48,1 ; 24,6] [−30,6 ; −48,1 ; 23,3] [−23 ; −47,1 ; 21,9] [−15 ; −47,1 ; 21] [−8,8 ; −52,1 ; 19,7] [−2,4 ; −54,1 ; 18,2] [7,2 ; −56,1 ; 16,1]. Lande de buissons, pente naturelle, aucun mur.
+
+**Pente à droite de l'auberge** : trois rangs de vigne à 11,8, 9,3 et 7,7, puis des arbres ; elle descend du niveau 6 vers le cabanon de droite. Sous les cabanons, versant boisé : 0 à [30 ; −14], −2,5 à [32 ; −9], −3 à [45 ; −34], −5 à [38 ; −13], puis jusqu'au fleuve.
+
+**Les volées.** Le bloc JSON donne la première et la dernière marche de chacune.
+
+| Volée | De → à | Marches | Pente |
+|---|---|---|---|
+| Grande | 0 → 4,1 | 15 vues, une ou deux dans le verger | 26°, 8,4 m de long, 1,7 m de large |
+| Haute | 4,1 → 5,2 | 6 | 31°, 1,5 m de large |
+| Basse, tournante | 4,2 → 4,8 | 4 | courbe, à gauche, vers le pied du bastion ; ses deux dernières marches se perdent dans les blocs |
+| Portail | 6 → 6,5 | 3 ou 4 | douce, 1,4 m de large, entre le parapet et le bastion |
+
+**L'eau** (40). Placée avec l'horizon du paysage (345 px) et le niveau du Rhône à Gervans, 54 m sous le village ; à −34, tout est un tiers plus près. L'ordre et la direction comptent, pas les mètres.
+
+- Rive proche : [204 ; −256] [205 ; −322] [202 ; −427] [247 ; −722] [378 ; −1277]. Une pointe boisée la cache au fond.
+- Rive lointaine : [327 ; −436] [352 ; −539] [378 ; −630] [429 ; −865] [464 ; −1041] [523 ; −1352].
+- Donc un fleuve presque droit, dans le sens de la vue, à 200 m à droite, large de 125 à 150 m ; il ne tourne à gauche qu'au-delà de 1,3 km. De la cour à la rive, le versant descend de 60 m en 200 m, 17° en moyenne.
+- Sur l'autre rive : quai et file d'arbres ronds au bord même, champs, puis le bourg vers [640 ; −1090]. Au-delà, collines en trois plans : à gauche 2,8° au-dessus de la plaine, au centre droit 4°, devant elles 2,5°.
+
+**Ce que le jeu doit savoir faire** : des étages à plusieurs hauteurs et des murs dont le dessus monte. Non vérifié dans le moteur.
 
 ## Les matières
 
-*À mesurer par l'Architecte (étape 4).* La fiche PDF donne cette palette : granit chaud `#A09786`, terre cuite `#A46047`, vert vigne `#667347`, fleur de verger `#EEE5D9`, bleu du Rhône `#637783`.
+Couleurs lues sur la photo de jour ; elles contiennent sa lumière, un soleil bas venu de l'avant droit. Tailles tirées du plan, à 20 % près. La fiche PDF donne de son côté granit chaud `#A09786`, terre cuite `#A46047`, vert vigne `#667347`, fleur de verger `#EEE5D9`, bleu du Rhône `#637783`.
+
+| Surface | Moyenne, sombre, claire | De quoi elle est faite | Ce que le modèle montre d'autre |
+|---|---|---|---|
+| Auberge, murs | soleil `#ccaa81`, `#83613f`, `#efd9b8` ; ombre `#625448`, `#47382b`, `#75685b` | moellons de 0,2 à 0,6 m en assises à peu près droites, joints creux ; encadrements et arcs en pierre de taille lisse ; bandeau à l'étage ; corbeaux sous la gouttière tous les 0,5 m | mêmes parties ; pierre plus grise, plus pâle |
+| Auberge, toit | `#8a613d`, `#5a311a`, `#ceab76` ; loggia à l'ombre `#57453c`, `#3f2e26`, `#6f5e4f` | tuiles canal en rangs de 0,2 m, brunes ; plaques de mousse jaune-vert de 0,5 à 2 m, surtout au centre droit | rouge brique uni, sans mousse |
+| Tour | droite `#a28b72`, `#645243`, `#e6cda9` ; gauche `#4e4b46`, `#342e29`, `#63625a` | petits moellons de 0,1 à 0,3 m presque noyés, trous carrés de 0,2 m tous les 1 à 2 m ; trois cordons | assises régulières de 0,3 m, sans trous |
+| Tour, socle | `#bb9d7c`, `#584429`, `#e7cfaf` | blocs bruts de 0,5 à 1,5 m, l'escalier posé dessus | mur taluté appareillé |
+| Maison longue, murs | soleil `#e7c396`, `#aa7f52`, `#fcedcc` ; pignon `#534a41`, `#392e23`, `#645d57` | moellons de 0,2 à 0,5 m, chaînes d'angle ; linteaux d'une pièce | plus gris, joints plus marqués |
+| Toits des petites maisons | longue `#8c5531`, `#502510`, `#e4b080` ; droite `#ad6e4a`, `#4f3220`, `#d29164` ; bas `#9d613d`, `#643019`, `#dbaa7f` | tuiles canal, tuiles claires isolées, rive à deux rangs | plus rouges ; plus ondulées sur la maison longue |
+| Cabanons, murs | haut `#dfbb91`, `#a88358`, `#f4d9b2` ; bas `#e8c194`, `#9b744a`, `#fbe1b8` ; pignon `#75614f`, `#59442d`, `#8a7864` | celui du bas : grosses pierres de 0,3 à 0,7 m, joints clairs au ras ; celui du haut : enduit et moellons mêlés | un seul modèle pour les quatre, moellons de 0,2 à 0,4 m |
+| Bois | portail `#513521`, `#261a10`, `#725237` ; volet `#a86f40`, `#623819`, `#b77f50` ; porte `#a66c3c`, `#58391f`, `#be8350` | planches verticales ; portail presque noir, volets et portes miel | portes des cabanons plus grises |
+| Murs de soutènement | cour `#b79268`, `#62462a`, `#e7c79d` ; long mur `#7a6349`, `#352718`, `#d5b589` ; bastion `#c49e73`, `#482e15`, `#edcda1` ; niveau 2 `#a07e55`, `#3c2b16`, `#d8b786` ; niveau 7 `#a78661`, `#5f452b`, `#e7c79d` | pierre sèche de 0,2 à 0,5 m, assises irrégulières, joints noirs ; couronnement de pierres plates arrondies de 0,5 à 0,8 m ; gros blocs de 1 m au pied du bastion | pas de modèle ; genre `wall` |
+| Escalier | dessus `#ccb196`, `#684f3c`, `#ebd0b6` ; contremarches `#695645`, `#4c3b2d`, `#c9b49b` ; mur `#e2bd92`, `#9f7952`, `#f4d7ad` | marches de deux ou trois blocs, nez arrondi ; mur en blocs taillés de 0,3 à 0,5 m | marches plus nettes, plus brunes |
+| Sols de pierre | cour `#616568`, `#524f4d`, `#76797c` ; sentier `#726762`, `#312f1d`, `#ae947f` ; esplanade `#d5b290`, `#675525`, `#e7c9a6` | grandes dalles lisses, grises à l'ombre, sans joint visible à cette distance ; sentier en pavés plats de 0,3 à 0,6 m, herbe entre eux | pas de modèle ; genres `yard` et `path` |
+| Terrasses de vigne | herbe `#55502d`, `#313019`, `#938258` ; terre du coin droit `#886339`, `#44351c`, `#bf9663` ; feuilles `#4e441c`, `#22200c`, `#afa76b` | niveaux 3, 4 et 6 : herbe rase, sèche au bord des murs ; coin droit : terre ocre nue ; feuilles vert sombre, bouts jaunes ; ceps bruns tous les 1 à 1,5 m, de 1,1 à 1,5 m de haut en tout | pas de modèle |
+| Arbres | olivier `#6f6540`, `#252211`, `#ada479` ; amandier `#c7a274`, `#634720`, `#f8e8cf` ; cyprès `#353410`, `#0e1407`, `#827731` ; lande `#756235`, `#383017`, `#beac81` | oliviers gris-vert de 2,5 à 4 m ; amandiers en fleurs denses de 2,5 à 3,3 m, bois noir ; lande dorée et brune | pas de modèle |
+| Fleuve | milieu `#9ab2c9`, `#8eabc7`, `#a4b8cc` ; loin `#8eaac6`, `#89a6c3`, `#96afc9` | eau lisse, sans vague | pas de modèle |
+| Lointain | champ `#66767d`, `#445e73`, `#a29a87` ; bourg `#77727c`, `#435a72`, `#c1a79f` ; collines devant `#6b8eb3`, `#668bb0`, `#7493b6`, au fond `#90adcc`, `#88a9cb`, `#98b2cf` | la distance bleuit tout ; murs du bourg rose clair | pas de modèle |
 
 ## Les éléments
 
@@ -197,7 +348,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 ## Les places
 
-Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la photo impose :
+Ce que la photo impose :
 
 - le coteau monte vers la gauche et vers le fond ; le fleuve est à droite, en bas ;
 - l'auberge est au centre, au niveau 5, vue par son angle avant gauche ; elle coupe la pente et cache le pied du cabanon de derrière ;
@@ -207,8 +358,152 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 - les cabanons s'échelonnent du haut gauche au bas droit ; le dernier est le plus proche de l'œil ;
 - le verger blanc ferme tout l'avant, plus bas que le premier mur.
 
+Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `spots`, le troisième nombre est la hauteur de l'objet. Le premier mot de chaque nom est le numéro de l'élément. `up` est la hauteur du sol au-dessus du niveau 0 ; absent, c'est 0. Les bâtiments sont dans « Le plan ».
+
+- « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
+- « Distance supposée » : à hauteur d'œil ou plus haut, calculé hors de l'outil. Ces entrées ont `points3` : [droite, devant, hauteur du sol], puis la taille pour un arbre ou une lampe. La direction est juste, la distance à 10 m près.
+- Genres sans forme dans `build/dressing.ts`, ou à vérifier : `level` (un étage du relief), `stairs`, `vineyard`, `wicker`, `oak`. Un `stairs` est la première ou la dernière marche d'une volée, pas un tracé.
+- Pour un mur de soutènement, `up` est la hauteur de son **dessus** : il descend de `size` à partir de là.
+- Pas de place au sol : n° 3, 7, 15, 19, 37 (partout au pied des murs), 38, 39, 41 à 48, 50 à 52, 54, 56, 61 à 65 ; n° 40 à 45 : directions dans « Le relief ».
+- Les pots et massifs de la façade ont été avancés de 2 à 3 m : sur la photo le pied de l'auberge est plus haut que là où le plan le met.
+
 ```json
-{}
+{
+"niveau 0 bis, vigne du coin droit (vu)": {"kind":"level","up":-2.6,"line":[[13.9,7.2],[16.9,6],[20.8,3.1],[26.6,-0.9],[28.3,-1.7],[30.4,0.5],[24.2,9.6],[19.5,9.9],[14.9,9.9]]},
+"niveau 1, bande de vigne et esplanade du cabanon bas (vu)": {"kind":"level","up":-1.6,"line":[[8,8.9],[11.9,8.9],[12.9,8.4],[16.3,6.3],[20.5,3.8],[25.8,0.4],[27,-2.7],[26.3,-2.4],[23.2,0.4],[19.5,0.9],[15.1,3.4],[11.8,4.8],[8.9,5.6]]},
+"niveau 2, oliveraie et sentier (vu)": {"kind":"level","up":0.6,"line":[[5.8,8.5],[7.3,7.8],[9.5,6.8],[11.4,6.4],[14.7,4.5],[16.8,3.2],[19.3,1.4],[20.4,-2.2],[17.3,-1.2],[14.7,-1.2],[11.3,1.1],[8.4,4.5]]},
+"niveau 3, grande terrasse de vigne sous l’auberge (vu)": {"kind":"level","up":4.1,"line":[[-8.4,13.2],[-6.8,12.2],[-5,11.6],[-2.2,10.4],[1.1,9],[4.8,6.8],[9.2,4.4],[9.2,2.4],[6.5,-0.4],[3,0.6],[-2.3,2.8],[-6.7,5.9],[-10.1,8.8]]},
+"niveau 3, moitié droite : palier de l’escalier et vigne du cabanon de droite (vu)": {"kind":"level","up":4.1,"line":[[10.8,3.4],[12.8,2.4],[16.3,1.5],[19.5,0.8],[21.5,-3.1],[18.7,-4.5],[15.7,-1.2],[13.7,-0.4],[12.7,1.5]]},
+"niveau 4, banquette sous la cour, 5,8 à gauche et 6,2 sous la loggia (vu)": {"kind":"level","up":6,"line":[[-14.2,11.5],[-12,11.8],[-9.4,10.9],[-7,8.6],[-2.8,7.3],[1.2,6.3],[1.1,5.2],[-3.2,5.2],[-11.2,5.2],[-17.7,5.2]]},
+"palier haut et terrasse du cabanon de droite (vu)": {"kind":"level","up":5.2,"line":[[10,0.1],[10.8,-0.2],[12.4,-0.9],[14.4,-0.9],[16.1,-2.5],[18.3,-3.9],[19,-6.5],[12.8,-6.5],[11.2,-3.5]]},
+"8 mur du niveau 1, dessus (vu)": {"kind":"wall","up":-1.6,"size":0.9,"line":[[12.1,8.9],[12.9,8.4],[16.3,6.3],[20.5,3.8],[25.8,0.4]]},
+"8 mur du niveau 2, dessus, de l’escalier à l’olivier (vu)": {"kind":"wall","up":0.6,"size":1.5,"line":[[4.7,8.9],[5.8,8.5],[7.3,7.8],[9.5,6.8],[11.4,6.4]]},
+"8 mur du niveau 2, dessus, de l’olivier au cabanon bas (vu)": {"kind":"wall","up":0.6,"size":2.1,"line":[[11.4,6.4],[14.7,4.5],[16.8,3.2],[19.3,1.4]]},
+"8 long mur du niveau 3, dessus, à gauche (vu)": {"kind":"wall","up":4.4,"size":1.7,"line":[[-7.8,14.5],[-6.3,13.7],[-4.6,13.1],[-2,11.9]]},
+"8 long mur du niveau 3, dessus, jusqu’à l’escalier (vu)": {"kind":"wall","up":4.1,"size":2,"line":[[1.1,9],[4.8,6.8],[9.2,4.4]]},
+"8 long mur du niveau 3, prolongé à gauche derrière les fleurs (supposé)": {"kind":"wall","up":4.4,"size":2,"line":[[-9.5,15.2],[-7.8,14.5]]},
+"8 mur du niveau 3 à droite, dessus (vu)": {"kind":"wall","up":4.1,"size":1,"line":[[12.8,2.4],[14.8,1.9],[19.5,0.8]]},
+"8 mur du niveau 4, dessus, partie nue (vu)": {"kind":"wall","up":5.8,"size":1.5,"line":[[-15.1,10],[-12.7,10.4],[-10,9.4]]},
+"8 mur du niveau 4, dessus, derrière la vigne (vu)": {"kind":"wall","up":6,"size":0.8,"line":[[-9.4,10.9],[-7,8.6],[-5.4,8.2]]},
+"8 mur du niveau 4, dessus, sous la loggia (vu)": {"kind":"wall","up":6.2,"size":0.8,"line":[[-3.5,9.1],[-2.5,8.9],[1.3,8]]},
+"8 petit mur du palier haut, dessus (vu)": {"kind":"wall","up":5.2,"size":1,"line":[[12.4,-0.9],[14.4,-0.9]]},
+"8 muret derrière le cabanon de droite et ses pots (vu)": {"kind":"wall","up":5.2,"size":0.4,"line":[[16.1,-3.5],[17.2,-3.5],[18.3,-3.9]]},
+"8 mur de la cour, dessus, moitié gauche : un parapet, 0,4 m au-dessus du sol (vu)": {"kind":"wall","up":6.9,"size":0.9,"line":[[-19,3.8],[-11.6,4.2]]},
+"8 mur de la cour, dessus, moitié droite : un parapet, 0,7 m au-dessus du sol (vu)": {"kind":"wall","up":7.2,"size":0.9,"line":[[-6.1,7.7],[-3.8,8],[2.8,7.3]]},
+"9 bastion, dessus : parapet de 0,7 m (vu)": {"kind":"wall","up":7.2,"size":1.3,"line":[[4.2,5.9],[4.9,5.9],[6.7,5.5],[8.7,3.9],[9.8,2.2],[10.4,-0.3],[9.4,-3.1]]},
+"9 bloc bas entre le bastion et le palier (vu)": {"kind":"wall","up":5.2,"size":0.7,"line":[[9.4,0.1],[10.8,0.1]]},
+"10 grande volée, première marche (vu)": {"kind":"stairs","line":[[3.4,8],[4.5,8.4]]},
+"10 grande volée, dernière marche (vu)": {"kind":"stairs","up":4.1,"line":[[10.7,3.4],[11.3,3.6]]},
+"11 volée haute, première marche (vu)": {"kind":"stairs","up":4.1,"line":[[11.5,2.2],[12.6,1.7]]},
+"11 volée haute, dernière marche (vu)": {"kind":"stairs","up":5.2,"line":[[10.8,0.6],[12.2,-0.2]]},
+"12 volée basse, première marche (vu)": {"kind":"stairs","up":4.2,"line":[[10,1],[11,0.8]]},
+"12 volée basse, dernière marche (supposé)": {"kind":"stairs","up":4.8,"line":[[9.4,0.8],[10.1,0.3]]},
+"12 marches du portail, première (vu)": {"kind":"stairs","up":6,"line":[[3.8,3.5],[5.1,3.2]]},
+"12 marches du portail, dernière (vu)": {"kind":"stairs","up":6.5,"line":[[3,-0.1],[4.3,-0.5]]},
+"12 sentier de terre, de la volée basse à la vigne du niveau 3 (vu)": {"kind":"path","up":4.1,"size":3.3,"line":[[10.5,2.4],[9.4,3],[8.4,4]]},
+"12 passage du portail au palier haut, au pied du bastion (supposé)": {"kind":"path","up":5.6,"size":1,"line":[[4.4,3.7],[6.4,4.7],[8.6,4.7]]},
+"13 cour dallée, de la maison longue à la loggia et au portail (vu)": {"kind":"yard","up":6.5,"line":[[-20.5,-9.2],[-17.3,-5.8],[-13.4,-0.1],[-8.4,6.2],[-3.9,7.6],[2.7,7.6],[4.2,5.6],[6.8,-2.7],[2.5,1.5],[-1.4,5.3],[-4.4,7],[-9.1,2.9],[-14.5,-5.8],[-19.4,-10.5]]},
+"14 sentier pavé, de l’escalier au cabanon bas (vu)": {"kind":"path","up":0.6,"size":3.5,"line":[[9.7,6.6],[11.9,5.6],[14.4,3.5],[16.8,1.1],[19.2,-1]]},
+"14 esplanade du cabanon bas (vu)": {"kind":"yard","up":-1.6,"line":[[20.2,3.7],[20.8,1.6],[23.2,0.4],[26.2,-2.3],[27,-2.4],[25.8,0.3],[22.8,2.4]]},
+"sol dallé en haut de la volée haute (vu)": {"kind":"yard","up":5.2,"line":[[10.8,0.6],[12.2,-0.2],[12.5,-1.5],[10.3,-0.5]]},
+"16 fauteuil au bout de la loggia (vu)": {"kind":"wicker","up":6.7,"spots":[[-6.5,1.8,0.9]]},
+"16 salon sous la baie de façade (vu)": {"kind":"wicker","up":6.7,"spots":[[-4.7,0.2,0.8],[-4,-0.3,0.7],[-3.2,1,0.7]]},
+"16 deux fauteuils au fond, à gauche (supposé)": {"kind":"wicker","up":6.7,"spots":[[-9.6,-1.2,0.7]]},
+"17 jarres de la loggia (vu)": {"kind":"pot","up":6.7,"spots":[[-7.5,1,0.7],[-10,-1.2,0.7]]},
+"17 pots de la façade, à gauche du portail (vu)": {"kind":"pot","up":6.5,"spots":[[-1.3,4,0.4],[-0.8,3.3,0.3],[0.4,2.2,0.3],[1,1.5,0.4]]},
+"17 pots entre le portail et les fenêtres (vu)": {"kind":"pot","up":6.5,"spots":[[3.6,-1.4,0.4],[3.9,-1.4,0.3],[4.2,-1.8,0.4],[6,-3.7,0.4],[6.4,-4.2,0.4]]},
+"17 deux grandes jarres du bastion (vu)": {"kind":"pot","up":6.5,"spots":[[7.3,-3.7,0.9],[9,-4.7,0.6]]},
+"18 massifs au pied de la façade (vu)": {"kind":"bush","up":6.5,"spots":[[-1,3.6,1.5],[-0.6,3.3,0.7],[0.1,2.6,0.9],[0.4,2.2,0.6],[3.8,-1.4,0.4],[6,-3.7,0.5],[5,-2.7,0.4]]},
+"20 pots devant la maison longue (vu)": {"kind":"pot","up":6.7,"spots":[[-19.2,-5.2,0.4],[-17.1,-4.7,0.5],[-16.2,-3.6,0.5],[-16.7,-5.8,0.9]]},
+"20 buisson contre la maison longue (vu)": {"kind":"bush","up":6.7,"spots":[[-19.9,-4.7,1.1],[-17.5,-3.1,0.4]]},
+"21 buissons du cabanon de droite (vu)": {"kind":"bush","up":5.1,"spots":[[13.6,-3,1.1],[13,-4.4,1.1],[15.5,-3.7,0.8]]},
+"21 pots du cabanon de droite (vu)": {"kind":"pot","up":5.1,"spots":[[16.6,-4.1,0.3],[17.4,-4.4,0.6]]},
+"21 buissons du cabanon bas (vu)": {"kind":"bush","up":-1.6,"spots":[[23.5,0.4,0.8]]},
+"21 pots du cabanon bas (vu)": {"kind":"pot","up":-1.6,"spots":[[25.3,-0.6,0.5],[25.9,-0.8,0.7]]},
+"22 grimpante jaune, à gauche du cabanon bas (vu)": {"kind":"vine","up":-1.6,"spots":[[20.3,0.9,2.8]]},
+"23 massifs gris-rose au pied de l’escalier (vu)": {"kind":"bush","up":0.6,"spots":[[9.2,5.9,0.9],[10.1,5.2,1.3],[11,4.7,0.9]]},
+"23 massif gris près de la première marche (supposé)": {"kind":"bush","up":0.5,"spots":[[3.2,8.9,0.9]]},
+"24 rochers de l’oliveraie (vu)": {"kind":"cairn","up":0.6,"spots":[[14.5,2.8,0.6],[15.3,2.4,0.5]]},
+"23 rosier dressé entre les rochers (vu)": {"kind":"bush","up":0.6,"spots":[[14.7,1.1,1.2]]},
+"25 niveau 4, un rang (vu)": {"kind":"vineyard","up":6,"size":1.1,"line":[[-14.3,9.9],[-12.2,8.9],[-10.5,7.5],[-7.8,6.3]]},
+"25 niveau 3, rang avant (vu)": {"kind":"vineyard","up":4.5,"size":1.4,"line":[[-7.6,13.9],[-6.5,13.7],[-4.7,12.8],[-2.6,11.1],[0.5,9.6],[3.6,7.9],[5.8,6.8]]},
+"25 niveau 3, rang arrière (supposé)": {"kind":"vineyard","up":4.9,"size":1.4,"line":[[-7.6,12.9],[-7.3,12.3],[-5.5,11.6],[-3.3,12.5],[0.1,9.8],[3.3,9.3],[7.2,7.5]]},
+"27 vigne du coin droit, rang 1 (vu)": {"kind":"vineyard","up":-2.5,"size":1.4,"line":[[15.9,8.4],[20.7,5.4],[26.5,1.3]]},
+"27 vigne du coin droit, rang 2 (vu)": {"kind":"vineyard","up":-2.7,"size":1.4,"line":[[17.9,8.6],[23.2,4.7],[28.7,0.4]]},
+"27 vigne du coin droit, rang 3 (vu)": {"kind":"vineyard","up":-2.9,"size":1.4,"line":[[20.2,8.6],[24,6.1],[29.2,1.9]]},
+"27 vigne du coin droit, rang 4 (supposé)": {"kind":"vineyard","up":-3,"size":1.4,"line":[[23.3,8.6],[26.7,6]]},
+"25 bande du niveau 1 (vu)": {"kind":"vineyard","up":-1.6,"size":1.5,"line":[[9.6,8.1],[12,8.7],[14.7,6.6],[17.1,5],[21.3,2]]},
+"25 vigne du cabanon de droite, rang avant (vu)": {"kind":"vineyard","up":4.2,"size":1.4,"line":[[15.9,0.8],[18,-0.5],[20.4,-1.8]]},
+"25 vigne du cabanon de droite, rang arrière (supposé)": {"kind":"vineyard","up":4.3,"size":1.4,"line":[[16.7,-3],[18.9,-3.9],[21.3,-5.5]]},
+"28 devant le long mur (vu)": {"kind":"olive","up":1.3,"spots":[[2.3,9.5,3.1]]},
+"28 oliveraie du niveau 2 (vu)": {"kind":"olive","up":0.6,"spots":[[11.9,4.5,3],[16.5,1.1,3.3]]},
+"28 devant le mur du niveau 2 (vu)": {"kind":"olive","up":-1.6,"spots":[[11.9,8.8,3.4]]},
+"28 cour, entre la maison longue et la loggia (vu)": {"kind":"olive","up":6.5,"spots":[[-12.5,-1,4],[-10,0.7,2.5]]},
+"28 au-dessus de la maison longue (supposé)": {"kind":"olive","up":13.1,"spots":[[-26,-11.3,2.9]]},
+"28 sur le bastion (vu)": {"kind":"olive","up":6.5,"spots":[[9.8,-3.7,2.8]]},
+"28 devant le petit mur du palier haut (vu)": {"kind":"olive","up":4.1,"spots":[[14.5,0.6,1.7]]},
+"28 à droite du cabanon de droite (supposé)": {"kind":"olive","up":4.6,"spots":[[19.9,-10.2,2.7]]},
+"36 bord gauche, deux masses (supposé)": {"kind":"olive","up":7,"spots":[[-24.3,-1.6,5.7]]},
+"35 pente à droite (supposé)": {"kind":"olive","spots":[[25.1,-12,2.7],[29.5,-14.5,2.4]]},
+"35 pente à droite, plus bas (supposé)": {"kind":"olive","up":-2.5,"spots":[[32.1,-10.8,3.4],[31.6,-7.3,3]]},
+"35 broussailles de la pente (supposé)": {"kind":"bush","up":1.5,"spots":[[29.3,-30.4,3.1],[32.3,-33.2,2.3],[31,-25.6,2.3],[27.5,-14.3,3.4]]},
+"35 broussailles, plus bas (supposé)": {"kind":"bush","up":-1,"spots":[[36.7,-21.5,3.6],[37,-17.2,2.6],[35.7,-11.2,1.6],[25.2,3.9,1.1],[27.9,2.3,1.5]]},
+"29 verger, à gauche (vu)": {"kind":"almond","up":1.2,"spots":[[-2,17.8,2.9],[-3.1,16.4,2.7]]},
+"29 verger, à gauche, pied caché (supposé)": {"kind":"almond","up":1.2,"spots":[[-3.9,17.3,2.6],[-0.8,17.3,2.4]]},
+"29 verger, au centre et à droite (vu)": {"kind":"almond","up":-2,"spots":[[6.2,12.1,3]]},
+"29 verger, au centre et à droite, pied caché ou sous le bord (supposé)": {"kind":"almond","up":-2.3,"spots":[[4.1,10.6,3.3],[8.6,12.4,3],[10.1,13,2.8],[12.3,13.5,2.1],[15.7,13.5,1.8],[18.3,13.5,1.6]]},
+"30 arbre blanc isolé (supposé)": {"kind":"almond","up":13.3,"spots":[[-28.8,-8.4,2]]},
+"31 buissons jaunes et verts du verger (supposé)": {"kind":"bush","spots":[[1.5,15.4,3.3],[0.1,14.8,2.7]]},
+"31 buissons à gauche, au pied du mur du niveau 4 (supposé)": {"kind":"bush","up":4.2,"spots":[[-9.2,16.9,1.5],[-8,16.1,2]]},
+"31 buisson contre le long mur, à gauche (supposé)": {"kind":"bush","up":3,"spots":[[-4.6,14.4,0.9]]},
+"31 buisson contre le long mur, au milieu (supposé)": {"kind":"bush","up":2,"spots":[[0,11.2,1]]},
+"31 buisson contre le long mur, près de l’escalier (supposé)": {"kind":"bush","up":1.5,"spots":[[5.4,7,1.7]]},
+"32 deux à gauche de la tour (supposé)": {"kind":"cypress","up":21,"spots":[[-24.5,-35.6,3.6],[-26.2,-44.6,6.6]]},
+"32 à droite de la tour (supposé)": {"kind":"cypress","up":16.3,"spots":[[-0.4,-50.5,6.6]]},
+"32 deux au-dessus du fleuve (supposé)": {"kind":"cypress","spots":[[37.3,-31.3,3],[38.3,-31.3,3.1]]},
+"32 au-dessus du fleuve, plus bas (supposé)": {"kind":"cypress","up":-3,"spots":[[45.2,-33.8,3.2]]},
+"32 bord droit (supposé)": {"kind":"cypress","up":-5,"spots":[[38.5,-12.6,2.9]]},
+"33 crête, à gauche (supposé)": {"kind":"oak","up":25,"spots":[[-52.1,-45.6,3.1]]},
+"33 crête, près du cabanon haut (supposé)": {"kind":"oak","up":22.6,"spots":[[-41.4,-41.6,4.8],[-41.7,-36.1,2.5],[-40.6,-45,4.2]]},
+"33 crête, à droite de la tour (supposé)": {"kind":"oak","up":19.5,"spots":[[-8.6,-52.3,2.9]]},
+"33 crête, près du cyprès (supposé)": {"kind":"oak","up":17.3,"spots":[[-3.5,-52.1,3.9],[-2,-55.2,4.2]]},
+"4 blocs éboulés au pied de la tour (vu)": {"kind":"rubble","up":18,"size":1,"line":[[-19.6,-34.7],[-19,-38.5],[-17.8,-39.2],[-14.2,-37.8]]},
+"57 mur du niveau 4 (vu)": {"kind":"lamp","up":5.8,"size":0.3,"spots":[[-11.6,9.6,0.3]]},
+"57 long mur du niveau 3, à gauche (vu)": {"kind":"lamp","up":4.4,"size":0.3,"spots":[[-8,14.1,0.3],[-4.6,12.9,0.3]]},
+"57 long mur du niveau 3, à droite (vu)": {"kind":"lamp","up":4.1,"size":0.3,"spots":[[-1.2,10,0.3],[4.4,6.6,0.3]]},
+"57 mur du niveau 3 à droite (vu)": {"kind":"lamp","up":4.1,"size":0.3,"spots":[[14.8,1.5,0.3],[18.5,0.1,0.3],[20.4,-1.7,0.3]]},
+"57 et 60 niveau 1 (vu)": {"kind":"lamp","up":-1.6,"size":0.3,"spots":[[16.2,5.7,0.3],[11.2,8.5,0.3],[18.3,4,0.3]]},
+"58 grande volée, bas (vu)": {"kind":"lamp","up":0.6,"size":0.3,"spots":[[5.5,8.3,0.3]]},
+"58 grande volée, milieu (vu)": {"kind":"lamp","up":2.4,"size":0.3,"spots":[[7.8,7.8,0.3]]},
+"58 grande volée, haut (vu)": {"kind":"lamp","up":3,"size":0.3,"spots":[[9.1,6.8,0.3]]},
+"58 pied du mur, près de la volée (supposé)": {"kind":"lamp","up":3.2,"size":0.3,"spots":[[9.3,3.7,0.3]]},
+"58 volée basse (vu)": {"kind":"lamp","up":4.4,"size":0.3,"spots":[[10.6,1.9,0.3]]},
+"58 volée haute (vu)": {"kind":"lamp","up":4.7,"size":0.3,"spots":[[13.1,-1.6,0.3]]},
+"59 oliveraie et sentier (vu)": {"kind":"lamp","up":0.6,"size":0.3,"spots":[[8.4,6.8,0.3],[11.6,5.5,0.3]]},
+"60 vigne du bas (vu)": {"kind":"lamp","up":-2.9,"size":0.3,"spots":[[19.6,9.2,0.3]]},
+"49 pied de la tour (vu)": {"kind":"lamp","up":18,"size":0.3,"spots":[[-18,-37.2,0.3],[-16.1,-38.5,0.3]]},
+"53 pied du portail et du pilier (vu)": {"kind":"lamp","up":6.5,"size":0.3,"spots":[[3.1,-0.5,0.3],[-2,4.9,0.3]]},
+"55 coin de la maison longue (vu)": {"kind":"lamp","up":6.7,"size":0.3,"spots":[[-20.7,-3.1,0.3]]},
+"8 mur du niveau 6, dessus (distance supposée)": {"kind":"wall","size":1.7,"points3":[[-30,-11.1,11.2],[-27.2,-12.1,11.2],[-20.8,-13.1,11],[-18.1,-15.1,11],[-15.3,-17.1,10.9]]},
+"8 mur du niveau 6, à droite de l’auberge, dessus (distance supposée)": {"kind":"wall","size":1.4,"points3":[[5.9,-17.1,11.4],[8.3,-18.1,11.4],[11.2,-18.1,11.4]]},
+"8 mur du niveau 7, dessus (distance supposée)": {"kind":"wall","size":1.7,"points3":[[-33.8,-17.1,16.4],[-28.3,-19.1,16.3],[-24.6,-21.1,16.3],[-19.8,-24.1,16],[-16.1,-27.1,15.9],[-12.1,-30.1,15.8],[-7.7,-34.1,15.6]]},
+"25 niveau 6, rang avant (distance supposée)": {"kind":"vineyard","size":1.5,"points3":[[-29.6,-13.1,12.1],[-27.2,-14.1,11.6],[-20,-15.1,11.4],[-15.6,-18.1,11.3]]},
+"25 niveau 6, rang arrière (distance supposée)": {"kind":"vineyard","size":1.5,"points3":[[-27.6,-16.6,13.1],[-20.9,-18.6,13],[-14.6,-21.6,12.9],[-8.5,-24.1,13]]},
+"26 niveau 7, rang palissé avant, piquets de 1,9 m (distance supposée)": {"kind":"vineyard","size":1.9,"points3":[[-34,-19.1,17.3],[-30.4,-20.1,17],[-27.8,-21.6,16.8],[-22.4,-25.1,16.8],[-16.7,-29.1,16.3]]},
+"26 niveau 7, rang palissé arrière (distance supposée)": {"kind":"vineyard","size":1.9,"points3":[[-29.7,-27.1,18.1],[-26.2,-30.1,18],[-21.1,-33.1,17.7]]},
+"26 niveau 7, au pied de la tour (distance supposée)": {"kind":"vineyard","size":1.4,"points3":[[-13.8,-32.1,16.3],[-10.3,-34.1,16.1],[-5.6,-38.1,15.8],[-0.6,-42.1,15.7]]},
+"25 pente à droite de l’auberge, rang du haut (distance supposée)": {"kind":"vineyard","size":1.6,"points3":[[6.1,-20.1,11.8],[10.5,-20.1,11.7]]},
+"25 pente à droite, rang du milieu (distance supposée)": {"kind":"vineyard","size":1.6,"points3":[[10.7,-22.1,9.3],[15.1,-22.1,9.3]]},
+"25 pente à droite, rang du bas (distance supposée)": {"kind":"vineyard","size":1.6,"points3":[[11.5,-20.1,7.7],[13.9,-23.1,7.7],[19.4,-26.1,7.6]]},
+"34 lande de la crête, à gauche (distance supposée)": {"kind":"bush","size":1.2,"points3":[[-45.3,-32.1,20.9],[-40.9,-33.1,21.1],[-35.4,-36.1,21.1],[-40.4,-46.1,24.2],[-51.1,-50.1,25.6],[-57.4,-50.1,25.7]]},
+"34 lande, des cyprès à la tour (distance supposée)": {"kind":"bush","size":1.2,"points3":[[-29.7,-40.1,20.3],[-20.7,-38.1,18.9],[-23.3,-48.1,22],[-30.6,-48.1,23.3]]},
+"34 lande, de la tour au cyprès (distance supposée)": {"kind":"bush","size":1.2,"points3":[[-14.6,-40.1,18.2],[-9.2,-44.1,17.8],[-2.8,-48.1,17],[-2.4,-54.1,18.4],[-8.8,-52.1,19.9],[-15,-47.1,21.2]]},
+"32 cyprès, pente à droite de l’auberge (distance supposée)": {"kind":"cypress","points3":[[18.6,-28.1,8.6,2.2]]},
+"35 arbres de la pente, à droite de l’auberge (distance supposée)": {"kind":"olive","points3":[[15.6,-26.1,9.1,2.9],[21,-20.1,6.6,2.2]]},
+"57 mur du niveau 7 (distance supposée)": {"kind":"lamp","points3":[[-25.5,-21.1,16.4,0.3],[-22.5,-22.6,16.2,0.3],[-15.4,-27.6,15.9,0.3]]},
+"57 mur du niveau 6 (distance supposée)": {"kind":"lamp","points3":[[-19.6,-14.1,11.1,0.3],[-17.2,-15.6,11,0.3]]},
+"crête, ligne de ciel (distance supposée)": {"kind":"level","points3":[[-57.4,-50.1,26.1],[-50.3,-50.1,25.3],[-41.4,-48.1,24.6],[-30.6,-48.1,23.3],[-23,-47.1,21.9],[-15,-47.1,21],[-8.8,-52.1,19.7],[-2.4,-54.1,18.2],[7.2,-56.1,16.1]]}
+}
 ```
 
 ## Ce qui jure, sans être un manque
@@ -230,8 +525,9 @@ Aucune place n'est écrite : elles se mesurent aux étapes 2 et 4. Ce que la pho
 ## Ce qui n'est pas vérifié
 
 - Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
-- Les niveaux, les tailles et les nombres sont lus à l'œil, sans hauteur : l'Architecte les mesure.
-- Les lieux de `lieux.md` n'ont pas été confrontés à cette liste.
+- Dans « Les éléments », les tailles et les nombres sont lus à l'œil ; ceux du plan et du relief les remplacent.
+- Les hauteurs du plan : voir la colonne « Sûr ? » du relief. Rien n'a été comparé aux vrais carreaux de Gervans.
+- La tour, le cabanon haut, celui de derrière, les niveaux 6 et 7 et la crête : direction mesurée, distance supposée.
 - Le rendu des vignes du moteur n'a pas été regardé ; le n° 25 suppose qu'il n'en a pas en rangs.
 
 ## Les tours
