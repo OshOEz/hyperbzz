@@ -1,4 +1,4 @@
-// The published data as the game reads it, on the real lines: every tile is there, light enough, and can be read.
+// The published data as the game reads it, on the real lines: every tile is there and can be read.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import test from 'node:test';
 import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
-import { decodeFar, decodeTile, tileKey, WEIGHT_LIMIT, type TileIndex } from './tile.ts';
+import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
@@ -20,26 +20,22 @@ for (const id of lines) {
   const plateau = existsSync(join(DATA, 'lignes', id, 'plateau.json')) ? read<Plateau>(`lignes/${id}/plateau.json`) : null, around: string[] = [];
   if (plateau) for (let x = plateau.x - plateau.w / 2; x < plateau.x + plateau.w / 2; x += 1000) for (let y = plateau.y - plateau.d / 2; y < plateau.y + plateau.d / 2; y += 1000) around.push(tileKey(x / 1000, y / 1000));
 
-  test(`${id}: every square less than 1 km from the line, or of its plateau, has a tile that can be read, and all of them weigh less than 100 MB`, () => {
+  test(`${id}: every square less than 1 km from the line, or of its plateau, has a tile that can be read`, () => {
     const near = new Set(around);
     for (const { x, y } of line.points) for (let i = Math.floor(x / 1000) - 1; i <= Math.floor(x / 1000) + 1; i++) for (let j = Math.floor(y / 1000) - 1; j <= Math.floor(y / 1000) + 1; j++) {
       if (Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - y, 0, y - j * 1000 - 1000)) < 1000) near.add(tileKey(i, j));
     }
     assert.deepEqual(Object.keys(index.tiles).sort(), [...near].sort());
     for (const key of near) published.add(`${key}.json`);
-    let bytes = 0;
     for (const key of near) {
-      const raw = text(`carreaux/${key}.json`), { ground } = decodeTile(JSON.parse(raw));
-      bytes += Buffer.byteLength(raw);
+      const { ground } = decodeTile(read(`carreaux/${key}.json`));
       assert.equal(tileKey(ground.x / 1000, ground.y / 1000), key);
       assert.ok(ground.z.every(Number.isFinite), key);
     }
     for (const key of Object.keys(index.far)) {
-      const raw = text(`lointain/${key}.json`), grid = decodeFar(JSON.parse(raw));
-      bytes += Buffer.byteLength(raw);
+      const grid = decodeFar(read(`lointain/${key}.json`));
       assert.equal(tileKey(grid.x / 1000, grid.y / 1000), key);
     }
-    assert.ok(bytes < WEIGHT_LIMIT, `${bytes} bytes`);
   });
 
   if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender`, () => {
@@ -88,7 +84,7 @@ test('no tile is published that no line needs', () => {
   assert.deepEqual(readdirSync(join(DATA, 'carreaux')).sort(), [...published].sort());
 });
 
-// The limit above is for each line. What the whole network may weigh is not decided: the total is told, not judged.
+// No limit on the weight: it is told, not judged.
 test('the weight of all the lines together', t => {
   const bytes = ['carreaux', 'lointain'].flatMap(folder => readdirSync(join(DATA, folder)).map(file => statSync(join(DATA, folder, file)).size)).reduce((a, b) => a + b);
   t.diagnostic(`${(bytes / 1e6).toFixed(1)} MB of tiles for ${lines.length} lines: ${lines.join(', ')}`);

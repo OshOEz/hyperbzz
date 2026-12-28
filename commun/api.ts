@@ -92,5 +92,5 @@ export type AdminReport = {
   bees: PanelBee[];                                     // the last active first, two thousand at most
   births: DayCount[]; arrivals: DayCount[];             // thirty days, today the last: the hives by `seenAt`, and every bee that reached the end
 };
-/** `tiles`: the squares of one kilometre, by the Lambert-93 kilometres of their south-west corner, 652_6859. `bytes`: of all the tiles and the far squares, against the `limit` of the repository. */
-export type Coverage = { lines: { id: string; from: string; to: string; km: number; tiles: string[] }[]; tiles: number; far: number; bytes: number; limit: number };
+/** `tiles`: the squares of one kilometre, by the Lambert-93 kilometres of their south-west corner, 652_6859. `bytes`: of all the tiles and the far squares. */
+export type Coverage = { lines: { id: string; from: string; to: string; km: number; tiles: string[] }[]; tiles: number; far: number; bytes: number };

@@ -440,8 +440,8 @@ Choix de l'agent, à corriger au besoin :
   trois heures, pour les abeilles en vol. Sans abeille en vol, la carte dit seulement depuis quand elle n'a pas été lue ;
 - la carte s'ouvre sur la ligne, pas sur la France : les abeilles y sont, et s'y séparent déjà ;
 - des abeilles que même l'agrandissement le plus fort ne sépare pas (à Lyon avant le départ, à Valensole) s'ouvrent en une liste ;
-- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, face aux 100 Mo de `WEIGHT_LIMIT`. Depuis la reprise de `feat/reseau`, le test du
-  référentiel tient cette limite ligne par ligne, pas sur le total : avec trois lignes, le panneau affiche « 160 Mo sur 100 Mo », en alerte (« Le réseau de routes ») ;
+- le poids publié est celui des carreaux et des carrés lointains de toutes les lignes, donné comme une information : aucune limite, ni barre, ni alerte (OshOEz,
+  2026-12-28 ; « Le réseau de routes, avant la suite ») ;
 - la version est celle de l'outil d'envoi, ou à défaut `HYPERBZZ_COMMIT`, que porte l'image du conteneur ;
 - aucune adresse dans les lignes de connexion, comme dans le reste du journal ;
 - une clé refusée s'écrit dans le journal du serveur, mais le panneau n'en montre que le nombre depuis une heure : sinon, un inconnu
@@ -574,9 +574,8 @@ refait, le lot « villes », les réglages) et sa PR vers `dev` est ouverte, pas
 
 - **la page de couverture du panneau liste les trois lignes** : Chartres – Paris (114 km, 358 carreaux), Lyon – Valensole (318 km, 1 041 carreaux)
   et Paris – Sens (156 km, 511 carreaux), soit 1 902 carreaux et 305 carrés lointains, et dessine leurs couloirs. Rien ne déborde à 390 px ;
-- **le poids publié s'affiche « 160 Mo sur 100 Mo », barre pleine et en alerte** : le panneau compare le total des trois lignes à `WEIGHT_LIMIT`
-  (`commun/tile.ts`), que l'essai du référentiel ne tient que ligne par ligne (89,0, 42,3 et 30,2 Mo). Aucun essai n'échoue. La limite n'est pas
-  changée : ce qu'elle doit borner est une question ouverte (« Le réseau de routes, avant la suite », plus bas) ;
+- **le poids publié est de 160 Mo** pour les trois lignes (89,0, 42,3 et 30,2 Mo, des carreaux communs comptés dans chacune). Depuis, OshOEz a
+  retiré la limite de poids : le panneau affiche « 160 Mo », seul (« Le réseau de routes, avant la suite », plus bas) ;
 - **le jeu en ligne ne change pas** : les 1 227 fichiers de `lyon-valensole` (la ligne, ses 1 041 carreaux, ses 179 carrés lointains) sont identiques
   à l'octet à ceux de `dev`, et sans `?ligne=` la page demande les mêmes fichiers qu'avant. Seules deux lignes de `moteur/src/main.ts` diffèrent ;
 - `?ligne=paris-sens` ouvre le décor de la ligne, sans ruchée ni serveur, sans erreur ; `?ligne=une-ligne-qui-n-existe-pas` affiche « Le décor n'a
@@ -1193,9 +1192,9 @@ ensuite, sur les vraies étapes d'OshOEz : pour chaque moment, il répond « bon
 seuils, baisser dans cet ordre : `fullTiles`, la longueur des rangs, le pas du relief de niveau 1.
 
 **Le réseau** : la PR de `feat/reseau` vers `dev` a reçu une relecture de sûreté (le jeu en ligne ne change pas ; aucun défaut bloquant). OshOEz a
-demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que le panneau affiche « 160 Mo sur 100 Mo » et que
-`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. **Restent à trancher par lui** : ce que borne
-`WEIGHT_LIMIT` (et où vivront les carreaux quand le réseau grandira), l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
+demandé le 2026-12-28 qu'elle parte en production, pour voir la couverture sur le panneau, en sachant que
+`?ligne=` ouvre à qui écrit l'adresse deux lignes non relues à l'image, dont Paris au-dessus du budget. Il a aussi retiré la limite de poids ce jour-là. **Restent à trancher par lui** :
+où vivront les carreaux quand le réseau grandira, l'état « relu » de Chartres → Paris dans `reseau.json`, qui n'a pas eu de relecture
 à l'image, et si `?ligne=` reste ouvert à tous (« Le réseau de routes »).
 
 Ensuite, ou en parallèle :
@@ -1235,17 +1234,13 @@ libre arrive dès le premier lot (OshOEz). Les questions 1 et 4 restent reporté
 
 ### Le réseau de routes, avant la suite
 
-**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. La limite de 100 Mo
-des tests vaut pour chaque ligne ; le total publié, 159,6 Mo pour trois lignes, n'a pas de limite, et `npm test` l'affiche.
-
-**Que borne `WEIGHT_LIMIT` ?** Le plan du lot 6 l'a posée pour la seule ligne d'alors (`Σ taille < 100 Mo`) ; la conception du panneau en fait
-la limite du « référentiel publié », et le commentaire de `commun/tile.ts` dit « tous les carreaux publiés ». Aucun document n'en donne la raison.
+**Où vivent les données du réseau quand la France est entière ?** Une route pèse environ 270 Ko par kilomètre. Le total publié est
+de 159,6 Mo pour trois lignes ; `npm test` et le panneau l'affichent.
 Ce que le poids coûte vraiment : 160,8 Mo de `referentiel/` dans l'image du conteneur, dans chaque version envoyée et dans chaque copie de travail
-(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur. Trois options, sans recommandation :
+(le dépôt, lui, pèse 72 Mio compressé, toutes branches comprises), et la part compressée des fichiers demandés dans la mémoire du serveur.
 
-- **par ligne**, comme l'essai aujourd'hui : le panneau doit alors comparer chaque ligne à la limite, et sa barre du total disparaît ou change de sens ;
-- **pour tout le réseau** : l'essai échoue dès aujourd'hui, et il faut relever la limite ou sortir les carreaux du dépôt avant la route suivante ;
-- **deux limites**, une par ligne et une pour le total : un chiffre de plus à choisir.
+**Tranché : le poids publié n'a plus de limite** (OshOEz, 2026-12-28). Celle du lot 6 avait été posée au début, sans savoir où on allait ; elle n'est
+plus d'actualité avec toutes les routes du réseau. Aucune autre valeur ne la remplace : ni les essais ni le panneau ne jugent le poids.
 
 ### Les questions du plan et d'E10
 
