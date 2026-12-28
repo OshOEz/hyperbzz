@@ -396,12 +396,14 @@ OshOEz a demandé le 2026-12-26 un panneau d'administration, puis, le 2026-12-27
 carte de ses abeilles, le détail au toucher, une page de couverture de la cartographie. La
 [conception](superpowers/specs/2026-12-27-panneau-design.md) est écrite et **construite, réunie à `dev` par la PR #30, pas encore vue par
 OshOEz**. La page `/admin.html` lit, et ne change rien. Elle est éteinte sans la clé `HYPERBZZ_ADMIN`
-([exploitation](exploitation.md), « Le panneau du mainteneur »). Trois vues, par leur adresse :
+([exploitation](exploitation.md), « Le panneau du mainteneur »). Quatre vues, par leur adresse :
 
 - **`#abeilles`** : les compteurs, qui filtrent ; la carte, qui se déplace et s'agrandit ; la fiche d'une abeille et sa trace de 48 h ;
   la liste, avec sa recherche ;
 - **`#cartographie`** : le réseau tronçon par tronçon, les carreaux fabriqués de chaque ligne de `referentiel/lignes/`, les kilomètres
   par état, le poids publié ;
+- **`#villages`** : les vingt villages d'abeilles à faire en 3D, leurs lieux sur la carte, leur état et leurs neuf étapes, d'après
+  `referentiel/villages-3d.json`. À partir de sept étapes, la fiche montre `moteur/public/villages/<id>-jour.webp` et `-nuit.webp` ;
 - **`#serveur`** : la santé et ses alertes, dont le nombre se voit depuis les autres vues ; les nouvelles ruchées et les arrivées des trente
   derniers jours ; le journal, qui se filtre ; « Fermer ma session ».
 
@@ -411,8 +413,8 @@ OshOEz**. La page `/admin.html` lit, et ne change rien. Elle est éteinte sans l
 | `commun/bees.ts` | Les sept façons de compter : le serveur compte et la page filtre avec les mêmes |
 | `moteur/admin.html`, `moteur/src/admin.ts`, `admin.css` | Une page à part, sans three.js : les joueurs ne la chargent pas |
 | `moteur/src/pages/admin.ts`, `ground.ts` | La clé, les onglets, la lecture chaque minute tant qu'on regarde ; les fichiers du référentiel, et ce qui en manque |
-| `moteur/src/pages/atlas.ts` | La carte des deux premières vues : projection Lambert-93, gestes, regroupement des points, place des noms, fiche |
-| `moteur/src/pages/bees.ts`, `network.ts`, `health.ts` | Les trois vues |
+| `moteur/src/pages/atlas.ts` | La carte des trois premières vues : projection Lambert-93, gestes, regroupement des points, place des noms, fiche |
+| `moteur/src/pages/bees.ts`, `network.ts`, `villages.ts`, `health.ts` | Les quatre vues |
 
 **`referentiel/reseau.json` est la seule source de l'avancement du réseau**, à tenir à jour dans la PR qui fait changer un tronçon d'état
 (`todo`, `traced`, `built`, `reviewed`, `online`). Le script de l'ancienne page « Réseau des abeilles » n'a pas été retrouvé. Une route dont

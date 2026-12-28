@@ -10,6 +10,6 @@ export async function readGround(get: (path: string) => Promise<Response> = fetc
       return await response.json();
     } catch (error) { console.error(error); return none; }
   };
-  const [places, line, network, france] = await Promise.all([read<Ground['places']>('lignes/lyon-valensole/lieux', []), read<Ground['line']>('lignes/lyon-valensole/ligne', null), read<Ground['network']>('reseau', null), read<Ground['france']>('france', [])]);
-  return { places, line, network, france };
+  const [places, line, network, france, villages] = await Promise.all([read<Ground['places']>('lignes/lyon-valensole/lieux', []), read<Ground['line']>('lignes/lyon-valensole/ligne', null), read<Ground['network']>('reseau', null), read<Ground['france']>('france', []), read<Ground['villages']>('villages-3d', [])]);
+  return { places, line, network, france, villages };
 }

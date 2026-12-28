@@ -18,7 +18,7 @@ const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(answer: Coverage | string = told, map: Network | null = network) {
   fakePage();
   let asked = 0;
-  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { places: [], line: null, network: map, france: france as Point[][] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
+  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { places: [], line: null, network: map, france: france as Point[][], villages: [] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
   const paths = (name: string) => view.all('path').filter(one => one.attributes.class?.split(' ')[0] === name && one.attributes.d.length > 10);
   return { made, view, next, asked: () => asked, paths, roads: () => view.all('li').filter(({ className }) => className === 'road') };
 }

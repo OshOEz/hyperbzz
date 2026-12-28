@@ -46,6 +46,12 @@ de chaque tronçon. Il se corrige à la main, dans la PR qui fait avancer un tro
 édition 2026, téléchargées le 2026-12-27 et réunies, tracé simplifié à 1,5 km, îles de moins de 60 km² écartées (choix de l'agent). Un
 port peut donc tomber juste à côté du trait.
 
+## `villages-3d.json`
+
+Les villages d'abeilles à faire en 3D : leurs lieux possibles et leur avancement, `done` étapes sur les neuf du skill `creer-village`.
+Il se corrige à la main, à chaque étape finie ; le panneau du mainteneur le montre, le jeu ne le lit pas. Une ville citée a les
+coordonnées de `reseau.json` ; `fixed` dit une place plus précise, une halte d'une ligne (`halt`) ou le lieu choisi (`site`).
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.

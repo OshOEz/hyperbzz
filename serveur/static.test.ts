@@ -21,6 +21,7 @@ write('secret.txt', 'outside');
 write('dist/index.html', '<!DOCTYPE html>');
 write('dist/assets/index-CWbcUlUq.js', 'let a = 1;'.repeat(50));
 write('dist/polices/a.woff2', 'font');
+write('dist/villages/a.webp', 'picture');
 write('dist/.env', 'HYPERBZZ_PEPPER=x');
 write('data/carreaux/1_2.json', tile);
 after(() => rmSync(folder, { recursive: true }));
@@ -74,8 +75,10 @@ test('the page is never kept, what vite names after its content is', async () =>
   }
   const script = await get('/assets/index-CWbcUlUq.js');
   assert.deepEqual([script.headers['content-type'], script.headers['cache-control']], ['text/javascript; charset=utf-8', YEAR]);
-  const font = await get('/polices/a.woff2', { 'Accept-Encoding': 'br' });
-  assert.deepEqual([font.headers['content-type'], font.headers['content-encoding'], font.headers['cache-control']], ['font/woff2', undefined, ASK]); // already compressed
+  for (const [path, type] of [['/polices/a.woff2', 'font/woff2'], ['/villages/a.webp', 'image/webp']]) {
+    const { headers } = await get(path, { 'Accept-Encoding': 'br' });
+    assert.deepEqual([headers['content-type'], headers['content-encoding'], headers['cache-control']], [type, undefined, ASK]); // already compressed
+  }
   const { status, headers, body } = await get('/', {}, 'HEAD');
   assert.deepEqual([status, headers['content-length'], body.length], [200, '15', 0]);
 });

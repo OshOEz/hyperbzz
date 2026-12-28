@@ -5,6 +5,7 @@ import { t } from '../../../commun/i18n.ts';
 import { pointAt, type Line, type Place } from '../../../commun/line.ts';
 import { communeOver } from '../../../commun/moments.ts';
 import type { Network } from '../../../commun/network.ts';
+import type { Village3d } from '../../../commun/villages3d.ts';
 import { wrong } from '../ui/birth.ts';
 import { windSide } from '../ui/format.ts';
 import { boxOf, cluster, createAtlas, flat, lettering, pathOf, spot, type Point, type Scene } from './atlas.ts';
@@ -12,7 +13,7 @@ import { drawer, make, SVG } from './draw.ts';
 import type { Words } from './words.ts';
 
 /** What the page draws and does not ask the server for, null or empty when it could not be read. `france`: its outline, closed rings of longitudes and latitudes. */
-export type Ground = { places: Place[]; line: Line | null; network: Network | null; france: Point[][] };
+export type Ground = { places: Place[]; line: Line | null; network: Network | null; france: Point[][]; villages: Village3d[] };
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 export const matches = (pseudo: string, query: string): boolean => plain(pseudo).includes(plain(query));

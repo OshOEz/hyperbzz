@@ -16,7 +16,7 @@ import type { Point } from './atlas.ts';
 import { createBees, factsOf, matches, type Ground } from './bees.ts';
 import { createWords } from './words.ts';
 
-const NOW = Date.parse('2026-06-21T12:00Z'), ground: Ground = { places: places as Place[], line: line as Line, network: network as unknown as Network, france: france as Point[][] };
+const NOW = Date.parse('2026-06-21T12:00Z'), ground: Ground = { places: places as Place[], line: line as Line, network: network as unknown as Network, france: france as Point[][], villages: [] };
 const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, pseudo, sister: 1, phase: 'resting', halt: null, s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
 const detail = (one: PanelBee, more: Partial<BeeDetail> = {}): BeeDetail => ({ ...one, now: NOW, stage: 2, energy: 71.6, speed: 0, weather: { ...CALM, windSpeed: 20, windFrom: 350 }, outfit: [], finds: [], trace: [], ...more });
 const report = (bees: PanelBee[], now = NOW): AdminReport => ({

@@ -8,6 +8,7 @@ import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
 import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
+import { STEPS, type Village3d } from './villages3d.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
@@ -122,8 +123,21 @@ test('the network: every leg joins two known towns, end to end, with its kilomet
     });
   }
 });
+const odd = ([x, y]: number[]) => france.flatMap(ring => ring.slice(1).map((b, i) => [ring[i], b])).filter(([a, b]) => (a[1] > y) !== (b[1] > y) && x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])).length % 2;
+/** Inside the outline, or on its shore. */
+const ashore = ([x, y]: number[]) => [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]].some(([dx, dy]) => odd([x + dx, y + dy]));
 test('the outline of France is closed, and every town of the network is inside, or on its shore', () => {
-  const odd = ([x, y]: number[]) => france.flatMap(ring => ring.slice(1).map((b, i) => [ring[i], b])).filter(([a, b]) => (a[1] > y) !== (b[1] > y) && x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])).length % 2;
   for (const ring of france) assert.deepEqual(ring[0], ring.at(-1));
-  assert.deepEqual(Object.entries(network.towns).filter(([, [x, y]]) => ![[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]].some(([dx, dy]) => odd([x + dx, y + dy]))).map(([name]) => name), []);
+  assert.deepEqual(Object.entries(network.towns).filter(([, at]) => !ashore(at)).map(([name]) => name), []);
+});
+test('the villages in 3D: twenty, each with its own name, its places in France, and how far it is made', () => {
+  const villages = read<Village3d[]>('villages-3d.json');
+  for (const key of ['id', 'name'] as const) assert.equal(new Set(villages.map(village => village[key])).size, 20, key);
+  for (const { id, name, region, places, done, doing, waits, note } of villages) {
+    assert.match(id, /^[a-z0-9-]+$/); // it names its pictures
+    assert.ok(name && region && places.length, id);
+    for (const { name, at, fixed } of places) assert.ok(name && ashore(at) && [undefined, 'halt', 'site'].includes(fixed), `${id}: ${name}`);
+    assert.ok(Number.isInteger(done) && done >= 0 && done <= STEPS && !(doing && done === STEPS), `${id}: ${done} steps`);
+    assert.ok([undefined, true].includes(doing) && [waits, note].every(text => text === undefined || (typeof text === 'string' && text)), id);
+  }
 });
