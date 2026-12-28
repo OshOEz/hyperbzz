@@ -1,7 +1,7 @@
 # Rapport de `sisteron-valensole`
 
-**La route est prête, avec un défaut du moteur à trancher aux Mées** (premier défaut de la liste). Tracé, ligne, 191 carreaux, 60 carrés lointains et documents sont faits ; `make.py trace` ne reproche rien, `node outils/check.mjs`
-est vert et aucune vue ne dépasse le budget du moteur.
+**La route est prête, avec un défaut du moteur à trancher aux Mées** (premier défaut de la liste). Tracé, ligne, 191 carreaux, 60 carrés
+lointains et documents sont faits ; `make.py trace` ne reproche rien, `node outils/check.mjs` est vert et aucune vue ne dépasse le budget du moteur.
 
 L'idée : descendre la Durance jusqu'aux Pénitents des Mées, puis passer derrière eux et finir de plateau en plateau, par les ravins, jusqu'à la lavande.
 

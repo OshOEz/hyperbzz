@@ -43,7 +43,7 @@ voit » est lu sur la carte de l'IGN. Le départ, Volonne, les Pénitents, Puimi
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0 | Citadelle de Sisteron | 224 m | Rien au départ : la citadelle est dans le dos de l'abeille, qui part vers le sud-est |
+| 0 | Citadelle de Sisteron | 224 m | Rien au départ : la citadelle est dans le dos de l'abeille, qui part vers le sud-sud-est |
 | 0 | Pont de la Baume | 18 m | Le pont du départ, face au rocher de la Baume |
 | 3,2 | Barrage de Saint-Lazare | 69 m | Le bout du lac et ses vannes |
 | 13 | Église Saint-Martin de Volonne | 173 m | L'église, à l'écart au-dessus du bourg |
