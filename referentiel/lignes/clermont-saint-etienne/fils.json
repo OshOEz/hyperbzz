@@ -55,7 +55,6 @@
 {"name": "Crêt Tharraud", "layer": "detail_orographique", "key": "PAIOROGR0000000011980230"},
 {"name": "Château de la Roare", "layer": "zone_d_habitation", "key": "PAIHABIT0000002200127178"},
 {"name": "Château de Roche-la-Molière", "layer": "zone_d_habitation", "key": "PAIHABIT0000000249387015"},
-{"name": "Tour du Crêt Maréchal", "layer": "batiment", "key": "BATIMENT0000002006947966"},
 {"name": "Mont Salson", "layer": "detail_orographique", "key": "PAIOROGR0000000011980228"},
 {"name": "Les Jumeaux de Michon", "layer": "detail_orographique", "key": "PAIOROGR0000002102059362"},
 {"name": "Couriot, musée de la Mine", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011983182"},
@@ -65,5 +64,6 @@
 ],
 "towns": [
 ["Cathédrale Notre-Dame de l'Assomption", "Château de la Prugne"],
-["Château de la Roare", "Cathédrale Saint-Charles de Saint-Étienne"]
+["Château de la Roare", "Château de Roche-la-Molière"],
+["Mont Salson", "Cathédrale Saint-Charles de Saint-Étienne"]
 ]}
