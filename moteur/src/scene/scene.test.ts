@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises';
 import test, { after, before } from 'node:test';
 import { Sprite, type Camera, type InstancedMesh, type Object3D, type Scene, type WebGPURenderer } from 'three/webgpu';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import { AXIS, INN } from '../acts/act.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { FARTHEST, origin, poseAt, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
+import { placeAt } from './station.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -73,7 +75,7 @@ test('the zoom is for the landscape: the tunnel view keeps its own distance, and
 });
 test('while she waits on the terrace no zoom takes the view through its wall', t => {
   t.after(() => scene.recentre());
-  show({ rest: 'coffee' }); scene.zoom(0.1); show({ rest: 'coffee' }, 0.02); near(away(), 4.4);
+  show({ rest: 'coffee' }); scene.zoom(0.1); show({ rest: 'coffee' }, 0.02); near(away(placeAt(line, S, INN)), 4.4);
   show({}, 0.02); near(away(), 4.4); // she leaves, and the view does not come nearer by itself
   scene.zoom(0.1); show({}, 0.02); assert.ok(away() < 2.7); // in flight it may
 });
@@ -81,7 +83,7 @@ test('nor does it for who takes the motion: the view stops there at once, and sh
   const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
   const lively = await (await import('./scene.ts')).createScene(renderer, line).finally(() => Object.assign(globalThis, { matchMedia }));
   t.after(() => lively.dispose());
-  const show = (rest?: 'coffee') => { lively.show({ s: S, t: T, weather: CALM, rest }, 'vision', 1 / 60); return away(); };
+  const show = (rest?: 'coffee') => { lively.show({ s: S, t: T, weather: CALM, rest }, 'vision', 1 / 60); return away(rest && placeAt(line, S, INN)); };
   show('coffee'); lively.zoom(0.1);
   for (let i = 0; i < 60; i++) near(show('coffee'), 4.4);
   show(); lively.zoom(0.1); assert.ok(show() < 2.7);
@@ -93,6 +95,34 @@ test('the free flight has the zoom and not the turn, and both its ways in and ou
   scene.turn(200, 0); free(); assert.equal(scene.turned, false);
   scene.zoom(9); free(); near(away(pose), FARTHEST); assert.equal(scene.turned, true);
   show({}, 0.02); near(away(), 5.2); assert.equal(scene.turned, false);
+});
+
+/** What the scene holds, in the order it was given. */
+const things = () => { const [, , bee, tube, inn, , , ...rest] = drawn.children; return { bee, tube, inn, rest }; };
+const stands = ({ position }: Object3D, { x, y, z }: Pose) => [position.x - (x - origin.x), position.y - z, position.z - (origin.y - y)].forEach(gap => near(gap, 0));
+test('she rests outside the tube, seen from the same place, and flies on the line', () => {
+  show({ rest: 'coffee' }); stands(things().bee, placeAt(line, S, INN)); stands(things().inn, placeAt(line, S, INN)); near(away(placeAt(line, S, INN)), 5.2);
+  show({ rest: 'coffee' }, 0, 'tunnel'); stands(things().tube, placeAt(line, S, AXIS));
+  show({}); stands(things().bee, poseAt(line, S)); near(away(), 5.2);
+});
+test('at rest the card shows the landscape through the tube; in flight it shows the tube alone', async t => {
+  published = true; t.after(() => { published = false; });
+  const other = await (await import('./scene.ts')).createScene(renderer, line), moment = { s: line.length - 1100, t: T, weather: CALM };
+  t.after(() => other.dispose());
+  for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
+  const seen = (rest: 'sleep' | undefined, view: 'tunnel' | 'vision') => { other.show({ ...moment, rest }, view, 0); const { tube, rest: land } = things(); return [tube.visible, land.filter(o => o.visible).length > 5]; }; // tiles and relief
+  assert.deepEqual([seen('sleep', 'tunnel'), seen(undefined, 'tunnel'), seen('sleep', 'vision')], [[true, true], [true, false], [false, true]]);
+});
+test('the inn stays behind her until she is 60 m away, and a cut takes it at once', () => {
+  const inn = (metres: number, dt = 0.02) => { show({ s: S + metres }, dt); return things().inn.visible; };
+  show({ rest: 'coffee' });
+  assert.deepEqual([inn(20), inn(68), inn(70), inn(20)], [true, true, false, false]); // gone for good
+  show({ rest: 'coffee' }, 0.02); stands(things().inn, placeAt(line, S, INN));
+  assert.equal(inn(20, 0), false);
+});
+test('at Valensole nothing changes', () => {
+  show({ s: line.length, rest: 'arrived' }, 0, 'tunnel');
+  assert.equal(things().inn.visible, false); stands(things().bee, poseAt(line, line.length));
 });
 
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {

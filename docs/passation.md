@@ -431,7 +431,7 @@ Choix de l'agent, à corriger au besoin :
 - si le système demande moins d'animations, la vapeur ne monte plus et elle garde sa tasse à la main.
 
 Limites connues : la page privée n'a pas de serveur, donc ne montre pas le jeu. Sur un écran de 320 × 568, le Bulletin de vol cache
-presque toute la terrasse. Les pilotis font 40 m : au-dessus d'une vallée plus profonde, ils pendraient. Un réveil après épuisement,
+presque toute la terrasse. Depuis le lot A des animations, l'auberge est dehors, 7,5 m à gauche du tube et 3,2 m plus bas, suspendue par deux haubans. Un réveil après épuisement,
 de jour, est accepté par le serveur alors que le bouton dit d'attendre le lever.
 
 **Le cookie** est `Secure`. Chromium l'accepte sur `http://127.0.0.1`. Safari devrait le refuser sans HTTPS, donc n'y resterait pas

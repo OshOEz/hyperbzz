@@ -1,18 +1,17 @@
 // The terrace where she waits, drawn by code until the real chalet has a 3D model: that model replaces this file, and nothing else.
-// An original drawing. Local axes: x to the right of the line, y up, z behind her; her path goes through the origin, and stays free ahead of her.
+// An original drawing. Local axes: x to the right of the line, y up, z behind her; she sits at the origin. It hangs under the tube, on its left.
 import {
   BoxGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
   Quaternion, Sprite, SpriteNodeMaterial, TorusGeometry, Vector3, type BufferGeometry,
 } from 'three/webgpu';
 import { attribute, color, float, fract, mix, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Rest } from '../bee/bee.ts';
 import { mulberry32 } from '../build/ground.ts';
 import { origin, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 
 type Box = [x: number, y: number, z: number, width: number, height: number, depth: number, colour: string, tilt?: number];
-const FLOOR = -1.25, SEAT = -0.78; // metres from her path: what she sits on is where her poses put the ground
+const FLOOR = -1.25, SEAT = -0.78; // metres from her place: what she sits on is where her poses put the ground
 const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236', WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
 const LEFT = -1.95, RIGHT = 1.65, AHEAD = -3.3, BACK = 1.5; // the edges of the floor
 const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
@@ -20,10 +19,8 @@ const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
 function* boards(): Generator<Box> {
   const planks = 16, step = (BACK - AHEAD) / planks;
   for (let i = 0; i < planks; i++) yield [(LEFT + RIGHT) / 2, FLOOR - 0.03, AHEAD + (i + 0.5) * step, RIGHT - LEFT, 0.06, step - 0.025, WOOD[(i * 7) % 3]];
-  for (const x of [LEFT + 0.1, RIGHT - 0.1]) {
-    yield [x, FLOOR - 0.13, (AHEAD + BACK) / 2, 0.12, 0.14, BACK - AHEAD, DARK];
-    for (const z of [AHEAD + 0.15, BACK - 0.15]) yield [x, FLOOR - 20.1, z, 0.16, 40, 0.16, DARK]; // the stilts: shortcut: 40 m, over a deeper valley they hang; the model will have its own
-  }
+  for (const x of [LEFT + 0.1, RIGHT - 0.1]) yield [x, FLOOR - 0.13, (AHEAD + BACK) / 2, 0.12, 0.14, BACK - AHEAD, DARK];
+  for (const z of [AHEAD + 0.15, BACK - 0.15]) yield [2.775, 1.6, z, 3.7, 0.06, 0.06, DARK, 0.163]; // the stays, from the beam of the eaves to the wall of the tube
   // The wall of the chalet, on the side away from the view, with its door and its window.
   for (let i = 0; i < 8; i++) yield [LEFT, FLOOR + 0.19 + i * 0.38, (AHEAD + BACK) / 2, 0.1, 0.38, BACK - AHEAD, WALL[i % 2]];
   yield [LEFT + 0.07, FLOOR + 0.98, -0.5, 0.05, 1.96, 0.86, DARK];
@@ -85,19 +82,16 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   steam.count = WISPS; steam.frustumCulled = false;
   steam.geometry = steam.geometry.clone().setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: WISPS * 4 }, mulberry32(7)), 4)) as typeof steam.geometry;
 
-  const place = { x: NaN, y: 0, z: 0, yaw: 0 }; // where she last sat, on the map
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. The terrace stays where it is when she leaves, until the view has gone past it; a cut (`dt` 0) takes it away. */
-    show(pose: Pose, rest: Rest | undefined, dt: number): void {
-      if (rest === 'coffee' || rest === 'sleep') Object.assign(place, { x: pose.x, y: pose.y, z: pose.z, yaw: yawOf(pose) });
-      else if (!dt || !(Math.hypot(pose.x - place.x, pose.y - place.y) < 60)) place.x = NaN;
-      group.visible = !Number.isNaN(place.x);
-      steam.visible = rest === 'coffee';
-      if (!group.visible) return;
-      group.position.set(place.x - origin.x, place.z, origin.y - place.y);
-      group.rotation.y = place.yaw;
-      if (steam.visible) cup.localToWorld(mouth.value.set(0, 0.12, 0));
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. */
+    show(at: Pose | null, steaming: boolean): void {
+      group.visible = !!at;
+      steam.visible = !!at && steaming;
+      if (!at) return;
+      group.position.set(at.x - origin.x, at.z, origin.y - at.y);
+      group.rotation.y = yawOf(at);
+      if (steaming) cup.localToWorld(mouth.value.set(0, 0.12, 0));
     },
     dispose(): void {
       for (const mesh of [boxes, window, cup]) mesh.geometry.dispose();
