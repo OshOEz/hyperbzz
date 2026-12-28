@@ -102,7 +102,7 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 .sign.big { width: 23px; height: 23px; }
 .big .drop { stroke-width: 1.7; }
 .hive { fill: var(--honey); stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.together .hive { width: 1.2em; height: 1.2em; margin-right: 0.2em; vertical-align: -0.2em; }
+.together .hive { width: 1.2em; height: 1.2em; margin: -0.2em 0.2em -0.2em 0; /* the line keeps its height */ vertical-align: -0.2em; }
 .hive .door { fill: var(--ink); stroke-width: 0.6; }
 .chart .hive path { fill: var(--honey); stroke: var(--ink); }
 .chart .hive .door { fill: var(--ink); }
