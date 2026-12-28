@@ -476,6 +476,14 @@ Techniques de la météo et de la saison, au lot 11 (choix de l'agent), pas enco
 | Emissive, sans bloom | Fenêtres allumées après le coucher du soleil, deux sur cinq |
 | Vertex animation par le vent | Le vent moyen penche les arbres et les rangs, les rafales font les vagues |
 
+Techniques des cartes du panneau du mainteneur, le 2026-12-27 (choix de l'agent), en SVG, pas essayées sur un téléphone :
+
+| Technique | Usage dans le panneau |
+|---|---|
+| Semantic zoom | Le fond est mis à l'échelle d'un bloc ; les points et les noms sont replacés en pixels à chaque geste, et gardent leur taille |
+| Grid-based point clustering | Les abeilles à moins de 30 pixels l'une de l'autre deviennent une pastille ; le regroupement ne dépend que de l'échelle, pas du déplacement |
+| Greedy label placement | Chaque nom prend la première des huit places libres autour de son point, les plus utiles d'abord ; sans place, il n'est pas écrit |
+
 Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première version, le 2026-12-27 (choix de l'agent), pas encore mesurées sur un téléphone :
 
 | Technique | Usage dans le jeu |

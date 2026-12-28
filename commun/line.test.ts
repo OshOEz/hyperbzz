@@ -3,7 +3,7 @@ import test from 'node:test';
 import places from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import trace from '../referentiel/lignes/lyon-valensole/trace.json' with { type: 'json' };
-import { communeAt, gridConvergence, pointAt, type Line, type Place } from './line.ts';
+import { communeAt, gridConvergence, lambert93, pointAt, type Line, type Place } from './line.ts';
 
 const corner = (s: number, x: number, heading: number) => ({ s, x, y: 0, z: x, lon: x, lat: 0, heading });
 const small: Line = { id: 'small', version: 1, length: 150, points: [corner(0, 0, 350), corner(100, 10, 20), corner(150, 20, 20)] };
@@ -73,4 +73,9 @@ test('a heading minus the convergence is a direction on the Lambert-93 grid', ()
   }).sort((p, q) => p - q);
   assert.ok(gaps[Math.floor(gaps.length * 0.9)] < 0.2, String(gaps[Math.floor(gaps.length * 0.9)])); // the tenth left is the bends
   assert.equal(gridConvergence(700_000, 6_500_000), 0);
+});
+test('Lambert-93, as fabrique/geometry.py counts it: the origin of EPSG:2154, and the line to the last metre', () => {
+  const [x, y] = lambert93(3, 46.5);
+  assert.ok(Math.hypot(x - 700_000, y - 6_600_000) < 0.01);
+  for (const point of line.points.filter((_, i) => i % 100 === 0)) { const [x, y] = lambert93(point.lon, point.lat); assert.ok(Math.hypot(x - point.x, y - point.y) < 1, `${point.s}`); }
 });
