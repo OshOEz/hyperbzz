@@ -71,8 +71,8 @@ test('canopy: half of the floor in the crowns; 14 m between two tops under the i
   near(options(trees(() => true, () => 10)).canopy!.inn[1], 110.3);
 });
 test('ledge: 2.7 m of slope under the inn, not 2.5', () => {
-  const slope = (rise: number): Made => ({ ground: (_, ahead) => 100 - ahead * rise / 5.7 });
-  assert.deepEqual(kinds(slope(2.7)), ['ledge']); assert.deepEqual(kinds(slope(2.5)), []);
+  const slope = (rise: number): Made => ({ ground: (_, ahead) => 100 + ahead * rise / 5.7 }); // down behind her: the other way the view would be in the slope
+  assert.deepEqual(kinds(slope(-2.7)), []); assert.deepEqual(kinds(slope(2.7)), ['ledge']); assert.deepEqual(kinds(slope(2.5)), []);
 });
 
 test('the gangway: a landing 34 m away is found, not one at 38; it goes 1.5 m over all it crosses', () => {
@@ -102,9 +102,22 @@ test('the homes are 14 m above or below the inn at most', () => {
   const far: Point[] = [[-20, 14], [-12, 14], [-4, 14], [-12, 22]], below = (metres: number) => options(island(far, { ground: (_, ahead) => (ahead >= 10 ? 100 - metres : 100) }));
   assert.equal(below(13.9).clearing?.homes.length, 4); assert.equal(below(14.1).clearing, undefined);
 });
-test('the view at rest is 0.4 m over all that is under it', () => {
+test('the view at rest is over all that is under it, 0.3 m over the chair at least', () => {
   const behind = (height: number) => options(island(places, { trees: metres((i, j) => i > -16 && i < 0 && j > -16 && j < -10).map(([x, y]) => ({ x: x + 0.5, y: y + 0.5, r: 0.5, height })) }));
-  assert.ok(behind(2.25).clearing); assert.equal(behind(2.35).clearing, undefined); // the floor is at 0.15, the eye 2.55 over it
+  assert.ok(behind(1.65).clearing); assert.equal(behind(1.75).clearing, undefined); // the floor is at 0.15, and nothing may reach 1.55 over it
+});
+/** One tree, `away` metres from the chair of the inn that stands right behind the carrier, where the view is once it has turned by some degrees. */
+const inn: Point = [-9.4, -6.6], pole = (degrees: number, away: number): Tree => { const way = 0.5 + degrees * Math.PI / 180; return { x: inn[0] + away * Math.sin(way), y: inn[1] - away * Math.cos(way), r: 1, height: 9 }; };
+const alone = (trees: Tree[]) => { const t = made({ trees, basins: [box(-400, -12.5), box(-6.3, 400, -400, -1), box(-400, 400, -400, -8.6)] }), option = optionsAt(t, S).find(o => o.kind === 'clearing'); return { option, site: option && siteOf(t, S, option) }; }; // dry under that inn, and ahead
+test('an inn whose view is free straight ahead but shut 20 or 40 degrees aside is refused, not one that is shut at 90', () => {
+  const at = (option?: Option) => option && option.inn.filter((_, axis) => axis !== 1).map(v => Math.round(v * 10) / 10);
+  const [here, ...others] = [[pole(90, 6)], [], ...[-40, -20, 20, 40].map(degrees => [pole(degrees, 5.2)])].map(trees => at(alone(trees).option));
+  assert.deepEqual([here, others[0]], [inn, inn]); for (const other of others.slice(1)) assert.notDeepEqual(other, inn);
+});
+test('the view turns until a tree, and all around on bare ground', () => {
+  const turn = (...trees: Tree[]) => alone(trees).site!.turn;
+  assert.equal(turn(), undefined); assert.ok(!('turn' in alone([]).site!));
+  assert.deepEqual(turn(pole(150, 6)), [-180, 130]); assert.deepEqual(turn(pole(-100, 6), pole(150, 6)), [-80, 130]); assert.deepEqual(turn(pole(180, 6)), [-160, 160]);
 });
 test('under the tube, no floor is less than 7.9 m down; beside it, 3.2 m under the quay is enough', () => {
   const under = (up: number) => { const t = made({ basins: [box(-400, 400)], up }), option = optionsAt(t, S).find(o => o.kind === 'stilts')!; return siteOf(t, S, option)!.homes.filter(({ at: [right] }) => right + HOME[1] > -3.3); };

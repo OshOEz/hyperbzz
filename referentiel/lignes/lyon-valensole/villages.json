@@ -7,7 +7,7 @@
   { "id": "valence", "s": 96100, "name": "Essaim-du-Midi", "place": "Valence", "kind": "canopy", "emblem": "sundial" },
   { "id": "loriol", "s": 114100, "name": "Gué-des-Butineuses", "place": "Loriol-sur-Drôme", "kind": "stilts", "emblem": "boots" },
   { "id": "montelimar", "s": 137900, "name": "Nougat-la-Ruche", "place": "Montélimar", "kind": "roofs", "emblem": "nougat" },
-  { "id": "trois-chateaux", "s": 162200, "name": "Trois-Alvéoles", "place": "Saint-Paul-Trois-Châteaux", "kind": "clearing", "emblem": "cells" },
+  { "id": "trois-chateaux", "s": 162200, "name": "Trois-Alvéoles", "place": "Saint-Paul-Trois-Châteaux", "kind": "canopy", "emblem": "cells" },
   { "id": "orange", "s": 185900, "name": "Arc-en-Cire", "place": "Orange", "kind": "roofs", "emblem": "arch" },
   { "id": "entraigues", "s": 203600, "name": "Entre-deux-Nectars", "place": "Entraigues-sur-la-Sorgue", "kind": "clearing", "emblem": "fountains" },
   { "id": "cavaillon", "s": 224000, "name": "Pollen-les-Melons", "place": "Cavaillon", "kind": "air", "emblem": "melon" },

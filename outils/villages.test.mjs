@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PerspectiveCamera } from 'three';
 import { balanceOfNetwork, choose, EMBLEM, HOME, INN, LANDING } from '../commun/sites.ts';
+import { innOf } from '../moteur/src/acts/act.ts';
+import { ALONG, RESTING_LOW, follow, origin } from '../moteur/src/camera.ts';
+import { placeAt } from '../moteur/src/scene/station.ts';
 import { allLines, around, aroundSaid, checksAt, faultsOf, halts, imageOf, openLine, optionsSaid, sheet, siteAt, sitesOf, stationsOf, wantedOn } from './villages.mjs';
 
 const lyon = openLine('lyon-valensole'), kindsOf = ({ villages }) => halts(villages).map(({ kind }) => kind);
 const opened = allLines().filter(({ villages }) => villages).map(({ id }) => (id === lyon.id ? lyon : openLine(id)));
 
-test('the rule alone gives back the sixteen kinds of the conception, and has nothing to tell', () => {
+test('the rule alone gives back the sixteen kinds of the conception, and has nothing to tell; one village stands apart, by hand', () => {
   const kinds = ['clearing', 'air', 'canopy', 'barge', 'roofs', 'canopy', 'stilts', 'roofs', 'clearing', 'roofs', 'clearing', 'air', 'ledge', 'clearing', 'mast', 'roofs'];
-  assert.deepEqual(choose(stationsOf(lyon)), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds);
+  assert.deepEqual(choose(stationsOf(lyon)), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => (lyon.villages[i].id === 'trois-chateaux' ? 'canopy' : kind))); // its clearing is a hole between trees: see the road book
 });
 
 /** Five villages of another line, made up: what holds for the real ones must hold for the next ones too. Their kinds are those of the rule. */
@@ -36,6 +40,19 @@ for (const open of [...opened, chartres]) {
     }
   });
 }
+
+/* ---------- the view at rest, as the scene places it ---------- */
+test('wherever the player turns the view of her on her chair, as far as the site lets it go, it is over all that stands there', () => {
+  const camera = new PerspectiveCamera();
+  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
+    const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180];
+    for (let turn = left; turn <= right; turn += 2) for (const above of [site.ride ? 0 : RESTING_LOW, ALONG.tilt]) for (const back of [4.4, 5.2, 6]) {
+      follow(camera, chair, 0, ALONG, undefined, { turn: turn * Math.PI / 180, tilt: above - ALONG.tilt }, back);
+      const { x, y, z } = camera.position, { top } = open.terrain.at(x + origin.x, origin.y - z);
+      assert.ok(y > top, `${id}, turned by ${turn}°, from ${back} m: ${(y - top).toFixed(2)} m`);
+    }
+  }
+});
 
 test('the network balances', () => { assert.deepEqual(balanceOfNetwork(opened.map(kindsOf)).wrong, []); });
 
@@ -68,7 +85,7 @@ test('--controle: void, turn and edge; the last two are only noted at the first 
   refused({ ...lyon, line: bent }, /^vienne: the line turns by/);
 });
 test('--controle: out of range, a sentence of the road book is enough; over the limit, none is', () => {
-  const wet = { ...lyon, roadBook: '' }, five = spoiled({ roussillon: { kind: 'clearing' }, valence: { kind: 'clearing' }, montelimar: { kind: 'clearing' } }, wet);
+  const wet = { ...lyon, roadBook: '' }, five = spoiled({ roussillon: { kind: 'clearing' }, valence: { kind: 'clearing' }, montelimar: { kind: 'clearing' }, 'trois-chateaux': { kind: 'clearing' } }, wet);
   refused(five, /^low: 63 %, over 60/, /^clearing: 7 of 16, 4 at most. Allowed if feuille-de-route.md says why, in a line that begins with « Écart clearing : »/);
   const told = (roadBook) => faultsOf({ ...five, roadBook }).faults.filter((fault) => /^clearing: 7 of|^low/.test(fault)).length;
   assert.equal(told('**Écart clearing :** la vallée est nue.'), 1); assert.equal(told('**écart clearing** : la vallée est nue.'), 1);

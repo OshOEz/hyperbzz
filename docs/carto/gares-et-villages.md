@@ -60,7 +60,7 @@ nouveautés). Une réflexion globale et non locale ».
 1. Écris `villages.json` sans les sortes, puis lance `node outils/villages.mjs <id> --options` : il mesure chaque gare et propose une sorte pour toutes (deuxième colonne ; ensuite, ce que le terrain permet : la passerelle, le trajet, les maisons qui tiendraient). Il tient compte des lignes déjà faites, de toutes les routes qui finissent à ton premier nœud et de celle qui part du dernier.
 
    ```text
-   vienne          air       drop 114 m   canopy (gangway 7, ride 14.3, 10 homes)  ledge (gangway 0, ride 31.4, 29 homes)
+   vienne          air       drop 114 m   canopy (gangway 9, ride 14.3, 8 homes)  ledge (gangway 0, ride 32.0, 31 homes)
    The rule: 16 villages, low 44 %, between 44 %, in the air 13 %. In range.
    The network with this line: low 44 %, between 44 %, in the air 13 %. In range.
    Emblems still free: nothing.
@@ -106,7 +106,7 @@ sorte existante. L'agent principal tranche.
 - `id` : lettres minuscules et tirets. `s` : mètres le long de la ligne ; `0` pour la première, et pour la dernière le `length` de `ligne.json`, au chiffre près. `place` : la commune, telle que l'IGN l'écrit.
 - **La dernière entrée est le bout de la route** (`"end": true`, sans `kind` ni `emblem`) : on y arrive, on n'y dort pas. Elle recopie `id`, `name` et `place` du premier village de la route suivante. Elle seule échappe à la règle « unique sur le réseau », et le contrôle vérifie qu'elle est identique à ce premier village dès qu'il existe. Si
   la route suivante n'est pas encore faite, invente ces trois valeurs : elle les reprendra.
-- `sites.json`, à côté, est écrit par `node outils/villages.mjs <id>`. Ne le modifie jamais à la main. Relance la commande dès que tu changes une gare, une sorte, la ligne ou un carreau.
+- `sites.json`, à côté, est écrit par `node outils/villages.mjs <id>`. Il porte les places des planchers et, là où un arbre bouche la vue au repos derrière elle, `turn` : de combien de degrés le joueur peut la tourner. Ne le modifie jamais à la main. Relance la commande dès que tu changes une gare, une sorte, la ligne ou un carreau.
 - Dans `feuille-de-route.md`, un tableau : km, nom, commune, sorte, autres sortes possibles, pourquoi. Et la répartition obtenue, en face de la fourchette.
 
 ### 7.5 Les contrôles

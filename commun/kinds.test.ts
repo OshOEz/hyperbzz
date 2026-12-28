@@ -25,9 +25,9 @@ for (const id of readdirSync(lines).filter(name => existsSync(new URL(`${name}/v
     }
   });
 }
-test('Lyon to Valensole has the eight kinds, seven villages low, seven between and two in the air, never twice the same in a row; its two villages of the first lot are there', () => {
+test('Lyon to Valensole has the eight kinds, six villages low, eight between and two in the air, never twice the same in a row; its two villages of the first lot are there', () => {
   const kinds = read<Village[]>('lyon-valensole/villages.json').slice(0, -1).map(({ kind }) => kind as Kind), at = (level: string) => kinds.filter(kind => LEVELS[kind] === level).length;
-  assert.deepEqual([new Set(kinds).size, at('low'), at('middle'), at('high')], [8, 7, 7, 2]);
+  assert.deepEqual([new Set(kinds).size, at('low'), at('middle'), at('high')], [8, 6, 8, 2]);
   assert.ok(kinds.every((kind, i) => kind !== kinds[i - 1]));
   const sites = read<Sites>('lyon-valensole/sites.json'); assert.ok(sites.lyon && sites.villelaure);
 });

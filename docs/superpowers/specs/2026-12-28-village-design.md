@@ -9,7 +9,7 @@ OshOEz vient de lui ; tout le reste est un **choix de l'agent**, avec le coût d
 - **Aucune gare ne bouge. C'est le village qui s'adapte à ce qu'il y a dessous** : une clairière, un toit, une cime, l'eau, une pente, le vide.
 - **Huit sortes, un seul jeu de pièces** : la même auberge, les mêmes maisons-ruches, les mêmes planches. Ce qui change : ce qui porte, et l'engin qui descend.
 - **Un seul engin, cinq habits** : une nacelle et un pot de miel en contrepoids, sur un trajet. Cabine, panier à linge, poignée de tyrolienne, wagonnet, bac.
-- **La règle vaut pour toute la France** : sur 194 lieux des trois lignes fabriquées, 182 permettent autre chose que « en l'air ». Appliquée seule aux seize villages, elle redonne exactement le tableau de la section 3.
+- **La règle vaut pour toute la France** : sur 194 lieux des trois lignes fabriquées, 182 permettent autre chose que « en l'air ». Appliquée seule aux seize villages, elle redonne le tableau de la section 3, sauf Saint-Paul-Trois-Châteaux, posé à la main (lot V3).
 - **Mirabeau** a la plus haute tour, et c'est la tour elle-même qui est habitée. Gare en place, **122 m** (tranché par OshOEz ; section 7).
 - **Deux ou trois vraies abeilles** dans chaque village, d'un modèle léger fait par le code : 2 appels de dessin pour toutes.
 
@@ -79,7 +79,8 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 | L'arrivée de l'engin, 2,8 × 2,8 m | Sous le bord du quai (7,4 m à gauche, 1,4 m devant), puis tous les 2 m jusqu'à **36 m**, à gauche seulement. La première qui convient est gardée |
 | La passerelle | En ligne droite, à la hauteur du quai, 1,5 m au moins au-dessus de tout ce qu'elle survole |
 | L'auberge, 4,5 × 5,7 m | 4 à 10 m derrière l'arrivée, de 6 m à sa gauche à 4 m à sa droite ; la plus proche de (7,5 m derrière, 1,5 m à gauche) ; 3,6 m au moins sous le quai ; **jamais sur l'arrivée de l'engin** |
-| La vue au repos | L'œil, à 4,6 m derrière sa chaise et 2,5 m à droite, 0,4 m au moins au-dessus de tout |
+| La vue au repos | L'œil, à 5,2 m de sa chaise, droit derrière elle comme la vue habituelle et tourné de 20 et 40° de chaque côté, avec 0,7 m autour : rien ne monte à plus de 0,3 m au-dessus de la chaise |
+| `turn` | À 6 m d'elle, tous les 10°, avec la même marge : jusqu'où la vue peut tourner de chaque côté avant qu'un arbre la bouche. Absent, elle tourne partout |
 | Les maisons, 3,2 × 3,2 m | 8 à 28 m devant l'auberge, dans un éventail de 1,3 rad de chaque côté ; à 5,5 m les unes des autres, à 4,2 m de l'arrivée ; 14 m au plus au-dessus ou au-dessous d'elle ; **3,2 m au moins sous le quai**. **Quatre au moins** |
 | Sous le tube | Un plancher qui passe sous le tube (de 3,3 m à gauche à 5,1 m à droite de la ligne) est à 7,9 m au moins sous la ligne |
 | Le trajet | 60 m au plus, sauf `mast` |
@@ -97,6 +98,9 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 | La phrase due commence par « Écart <mot> : » | Sinon l'outil la confond avec le tableau des villages, qui nomme déjà toutes les sortes |
 | L'emblème est unique sur tout le réseau ; sans lui, la ruche en paille | Les seize d'aujourd'hui sont pris par Lyon → Valensole |
 | Un seul grand mât par ligne : le contrôle refuse le second | La règle le disait, le contrôle le tient |
+| La vue au repos se vérifie dans cinq directions, plus en un point, et de plus bas | Saint-Paul : à 5 m d'elle, la vue était dans un arbre pour 20 directions sur 36. Les seize sortes n'en changent pas ; Montélimar n'a plus de clairière, et celles de Valence, de Tain et d'Orange s'éloignent |
+| `turn` : la vue s'arrête où un arbre la bouche (lot V3) | À Roussillon, Entraigues et Mirabeau, 5 à 8 directions sur 36, toutes derrière elle |
+| Saint-Paul-Trois-Châteaux est une cime, posée à la main (lot V3) | Sa clairière est un trou entre des arbres de 10 m. L'écart permis une fois par ligne ; sa phrase est dans la feuille de route |
 
 ### Les croquis
 
@@ -160,20 +164,20 @@ Gares à leur place d'aujourd'hui. « Trajet » : hauteur que l'engin descend. �
 | 2 | Vienne, *Gradins-Dorés* | **lampion** | — | — | cime 9, vire 0 | La plus belle pente de la ligne après Mirabeau : 114 m. C'est aussi le choix d'OshOEz |
 | 3 | Roussillon, *Tuile-Rousse* | **cime** | 17 | 22 | clairière 0 | Pas encore servie |
 | 4 | Sarras, *Boucle-d'Ambre* | **péniche** | 6 | 0 | pilotis 0 | Le terrain le plus rare |
-| 5 | Tain, *Vigne-Bourdonne* | **toits** | 28 | 13 | clairière 2, cime 3 | Pas encore servis |
-| 6 | Valence, *Essaim-du-Midi* | **cime** | 15 | 2 | clairière 7, toits 17 | Presque sous le quai |
-| 7 | Loriol, *Gué-des-Butineuses* | **pilotis** | 30 | 0 | péniche 0, cime 26 | Pas encore servis |
-| 8 | Montélimar, *Nougat-la-Ruche* | **toits** | 12 | 3 | clairière 12 | Presque sous le quai |
-| 9 | St-Paul-Trois-Châteaux, *Trois-Alvéoles* | **clairière** | 23 | 4 | cime 4 | La cime a servi deux fois, la clairière une |
-| 10 | Orange, *Arc-en-Cire* | **toits** | 24 | 0 | clairière 17, cime 8 | La clairière précède |
+| 5 | Tain, *Vigne-Bourdonne* | **toits** | 28 | 13 | clairière 22, cime 3 | Pas encore servis |
+| 6 | Valence, *Essaim-du-Midi* | **cime** | 15 | 2 | clairière 12, toits 17 | Presque sous le quai |
+| 7 | Loriol, *Gué-des-Butineuses* | **pilotis** | 30 | 0 | péniche 0, cime 26, clairière 30 | Pas encore servis |
+| 8 | Montélimar, *Nougat-la-Ruche* | **toits** | 12 | 3 | aucune | Seule possible |
+| 9 | St-Paul-Trois-Châteaux, *Trois-Alvéoles* | **cime** | 15 | 4 | clairière 7 | **Posée à la main** : la règle dit clairière, mais c'est un trou entre des arbres de 10 m |
+| 10 | Orange, *Arc-en-Cire* | **toits** | 24 | 0 | clairière 22, cime 8 | La cime précède |
 | 11 | Entraigues, *Entre-deux-Nectars* | **clairière** | 18 | **32** | toits 12 | Les toits précèdent ; le nom aime la longue passerelle |
 | 12 | Cavaillon, *Pollen-les-Melons* | **lampion** | — | — | grand mât, 85 m | Tout est à plus de 60 m dessous, et le mât est à Mirabeau |
 | 13 | Mérindol, *Rive-Bourdonnante* | **vire** | 18 | 22 | pilotis 0, péniche 0, clairière 30 | Pas encore servie ; seule vire de la ligne |
 | 14 | Villelaure, *Château-Propolis* | **clairière** | 17 | 0 | aucune | Seule possible |
 | 15 | Mirabeau, *Passe-du-Dard* | **grand mât** | **122** | 8 | aucune | Le plus long trajet de la ligne. C'est aussi le choix d'OshOEz |
-| 16 | Manosque, *Mont-Nectar* | **toits** | 7 | 0 | clairière 18 | Droit sous le quai |
+| 16 | Manosque, *Mont-Nectar* | **toits** | 7 | 0 | clairière 20 | Droit sous le quai |
 
-**L'équilibre.** En bas : 7 (44 %). Entre deux : 7 (44 %). En l'air : 2 (12 %). Huit sortes sur huit, jamais deux fois la même de suite, clairière et toits quatre fois sur seize (25 %).
+**L'équilibre.** En bas : 6 (38 %). Entre deux : 8 (50 %). En l'air : 2 (12 %). Huit sortes sur huit, jamais deux fois la même de suite ; toits quatre fois (25 %), clairière et cime trois.
 
 **L'emblème** de chacun, un objet de 2 à 3 m, sérieux et un peu absurde :
 
@@ -480,8 +484,8 @@ C'est **la même ruche en paille** que celle qui précède les noms dans la conc
 export type Kind = 'clearing' | 'mast' | 'stilts' | 'barge' | 'roofs' | 'canopy' | 'ledge' | 'air';
 /** In the axes of the station: right, up, ahead, as `Place` in acts/act.ts. `at`: the middle of a floor, `up` being its top. `air`: metres from there down to what is under it: the ground, a roof, or the surface of the water, whose depth is not known. */
 type Floor = { at: Place; air: number };
-/** `ride`: where the carrier hangs and where it lands; absent in the air. `homes`: three to seven, those of the view at rest first. */
-export type Site = { inn: Floor; ride?: { top: Place; foot: Place }; homes: Floor[]; emblem: Floor };
+/** `ride`: where the carrier hangs and where it lands; absent in the air. `homes`: three to seven, those of the view at rest first. `turn`: degrees that the view at rest may turn, to her left (0 or less) and to her right, before a tree stands in it; absent, all around. */
+export type Site = { inn: Floor; ride?: { top: Place; foot: Place }; homes: Floor[]; emblem: Floor; turn?: [left: number, right: number] };
 ```
 
 - **Sa chaise** est à 1,25 m au-dessus du plancher de l'auberge (`FLOOR`, `terrace.ts:16`) : `INN` devient `[inn.at[0], inn.at[1] + 1.25, inn.at[2]]`.

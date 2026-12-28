@@ -125,6 +125,19 @@ function holds(t: Terrain, s: number, g: Ground, right: number, ahead: number, s
 const TUBE = { west: -3.3, east: 5.1, under: 7.9 };
 const offTube = (t: Terrain, s: number, right: number, ahead: number, [west, east]: Size, up: number) => right + east <= TUBE.west || right + west >= TUBE.east || t.map(s, 0, ahead).z - up >= TUBE.under;
 
+/** Of the view at rest: metres from her chair, the usual ones and the most; radians to her side; and metres from the floor of the inn up to what may stand under it: the chair, 1.25, and 0.3 to spare. As ALONG in moteur/src/camera.ts. */
+const EYE = { usual: 5.2, most: 6, side: 0.5, over: 1.55 };
+/** Is the view free, `away` metres from the chair and turned by some degrees, with 0.7 m around it? `up`: altitude that nothing there may reach. */
+const sees = (t: Terrain, s: number, right: number, ahead: number, up: number, degrees: number, away: number) => {
+  const way = EYE.side + degrees * Math.PI / 180;
+  return [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(([r, a]) => (t.under(s, right + away * Math.sin(way) + r, ahead - away * Math.cos(way) + a)?.top ?? Infinity) < up);
+};
+/** How far the view may turn on both sides, every 10 degrees; undefined when it may turn all around. */
+function turnOf(t: Terrain, s: number, right: number, ahead: number, up: number): Site['turn'] {
+  const far = (way: number) => { let k = 0; while (k < 18 && sees(t, s, right, ahead, up, way * (k + 1) * 10, EYE.most)) k++; return k * 10; }, left = far(-1), to = far(1);
+  return left === 180 && to === 180 ? undefined : [-left || 0, to];
+}
+
 /** A kind that holds at a station. Metres; `up` is here an altitude. `gangway`: from the quay to the carrier. `homes`: some that would hold, only to be counted: the places of a site are those of `siteOf`. */
 export type Option = { kind: Kind; gangway: number; ride: number; top: Place; foot: Place; inn: Place; homes: Place[] };
 
@@ -164,8 +177,7 @@ function placeOn(t: Terrain, s: number, g: Ground): Omit<Option, 'kind'> | null 
       if (off >= least || cross(da, dr)) continue;
       const floor = floorAt(r, a, INN);
       if (floor === null || quay - floor < REACH.inn) continue;
-      const eye = t.under(s, r + 2.5, a - 4.6); // of the view at rest
-      if (!eye || floor + 2.55 - eye.top < 0.4) continue;
+      if (![-40, -20, 0, 20, 40].every(degrees => sees(t, s, r, a, floor + EYE.over, degrees, EYE.usual))) continue; // the view at rest, and a little around
       inn = [r, floor, a]; least = off;
     }
     return inn;
@@ -369,7 +381,8 @@ export function siteOf(t: Terrain, s: number, option: Option): Site | null {
   for (let i = 0; i < 3; i++) build(take(HOME, 5.5, 6) ?? take(HOME, 5.5));
   const emblem = take(EMBLEM, 4.5, 4) ?? take(EMBLEM, 4.5), under = floorAt(inn[0], inn[2], INN);
   while (homes.length < 7) { const home = take(HOME, 5.5); if (!home) break; homes.push(home); }
-  return under && emblem && homes.length >= 3 ? { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem } : null;
+  const turn = turnOf(t, s, inn[0], inn[2], inn[1] + EYE.over);
+  return under && emblem && homes.length >= 3 ? { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem, ...(turn && { turn }) } : null;
 }
 
 /** In the air: the inn where the one of today hangs, 1.25 m under her chair, three homes and the emblem on their wires (choix de l'agent). */
