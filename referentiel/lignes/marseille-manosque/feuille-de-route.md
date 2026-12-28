@@ -1,0 +1,93 @@
+# Marseille → Aix-en-Provence → Manosque
+
+**L'idée** : quitter la mer et remonter l'eau que Marseille boit, du Vieux-Port au canal de Marseille, par-dessus l'aqueduc de Roquefavour, puis
+par l'Arc et les deux barrages au pied de la Sainte-Victoire, jusqu'à la Durance d'où cette eau vient.
+
+106,1 km, soit 1,55 fois le vol d'oiseau : 47,5 km de Marseille à Aix-en-Provence, 58,6 km d'Aix à Manosque. Tout ce tracé est un choix de l'agent.
+Les kilomètres se comptent le long de la ligne. Que le canal prenne son eau dans la Durance est un savoir général : l'IGN montre le canal et la
+rivière, pas leur histoire.
+
+- **Départ** : le quai des Belges, au fond du Vieux-Port.
+- **Étape** : Aix-en-Provence, à la tour de l'Horloge (km 47,5).
+- **Arrivée** : le point « Manosque » de la ligne `lyon-valensole`, à côté de l'église Notre-Dame de Romigier.
+
+## Les tronçons
+
+| De | À | Le fil suivi |
+|---|---|---|
+| 0 | 3,5 | Marseille : la montée à Notre-Dame de la Garde, la descente sur Saint-Victor, l'entrée du Vieux-Port, la Major |
+| 3,5 | 6,5 | **La côte des bassins du port**, par l'intérieur des quais : la Joliette, Arenc, le bassin de radoub |
+| 6,5 | 12 | Les quartiers au-dessus du port : la Calade, Mirabeau, Mourepiane, l'Estaque |
+| 12 | 18,3 | La chaîne de la Nerthe : on quitte la mer par les vallons, le hameau de la Nerthe, puis Les Pennes-Mirabeau |
+| 18,3 | 21,1 | **Le ruisseau de la Marthe**, vers l'amont, depuis sa source nommée |
+| 21,1 | 27,6 | Le passage vers le plateau de l'Arbois, puis, dès le km 21,9, **le vallon de Baume Baragne**, vers l'aval, jusqu'au bassin du Réaltor |
+| 27,6 | 33,6 | **Le canal de Marseille**, à contre-courant (à moins de 400 m dès le km 24,1), au bord du plateau de l'Arbois, jusque sur l'aqueduc de Roquefavour |
+| 33,6 | 44,5 | **L'Arc**, vers l'amont, pris sous l'aqueduc : Saint-Pons, Les Milles, la Pioline |
+| 44,5 | 49,9 | Aix-en-Provence : le Jas de Bouffan, le pavillon de Vendôme, la cathédrale, la tour de l'Horloge, Saint-Jean-de-Malte |
+| 49,9 | 52,6 | **L'Arc**, vers l'amont, du pont des Trois Sautets à la Cause |
+| 52,6 | 64,8 | **La Cause**, vers l'amont : Le Tholonet, la gorge et le barrage Zola, **le lac du Bimont** (km 57,5 à 62), Vauvenargues, la Sainte-Victoire à droite |
+| 64,8 | 78 | La montagne de Concors, le plus haut de la route (environ 760 m) : le Montauron, le Grand Sambuc, Concors, puis Jouques. Le plus long passage sans fil |
+| 78 | 94,1 | **La Durance**, vers l'amont : le défilé et le pont de Mirabeau, Saint-Paul, le barrage de Cadarache, le confluent du Verdon |
+| 94,1 | 95 | La traversée de la plaine, de la rivière au pied des collines |
+| 95 | 105,9 | **Le canal de Manosque**, au flanc des collines : Corbières, Sainte-Tulle, Pierrevert |
+| 105,9 | 106,1 | L'entrée dans la vieille ville de Manosque |
+
+Le contrôle compte comme suivis les 74 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
+droite fait 1 550 m. La côte se déclare ici par un morceau sans nom de la couche `limite_terre_mer` : elle n'est suivie qu'en ville, où rien n'est
+compté, et la route passe sans elle.
+
+Deux traversées de ville sont déclarées, 15,4 km en tout, soit 14,5 % de la route : Marseille (km 1,2 à 12) et Aix-en-Provence (km 45,9 à 50,5).
+
+Entre l'entrée du Vieux-Port et Arenc (km 2 à 5), la route reste un peu en retrait de l'eau : à l'ouest, sur la rade, le relief de l'IGN est vide,
+et la fabrique a besoin d'un kilomètre de relief de chaque côté de la ligne.
+
+Du km 79 au km 90 environ, la route remonte la même Durance que la ligne `lyon-valensole` : des carreaux y sont communs.
+
+## Les lieux remarquables
+
+La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La route passe
+aussi, sans qu'ils comptent, le confluent du Verdon (vers le km 91,5), que l'IGN ne nomme pas, et longe la Sainte-Victoire, dont le sommet nommé est à 2 km.
+Ce qu'on voit est lu sur la carte et le relief de l'IGN, pas encore dans le moteur.
+
+| Km | Lieu | Distance | Ce qu'on voit |
+|---|---|---|---|
+| 1,2 | Notre-Dame de la Garde | 106 m | La basilique sur sa colline, la ville et la rade en dessous |
+| 2 | Abbaye Saint-Victor | 62 m | L'abbaye au-dessus de la rive sud du Vieux-Port |
+| 2,6 | Fort Saint-Jean | 286 m | Le fort, à gauche, quand on traverse l'entrée du port |
+| 3,1 | Cathédrale de la Major | 75 m | La cathédrale entre le Panier et les quais |
+| 5,8 | Pont de la Grande Bigue | 176 m | Le pont du bassin de radoub, au milieu du port |
+| 7,7 | Parc de la Calade | 137 m | Un parc au-dessus des voies du port |
+| 8,5 | Parc de la Corniche Séon | 181 m | Le parc en hauteur, les bassins à gauche |
+| 11,2 | Parc Vernazza | 226 m | Le parc, juste avant l'Estaque |
+| 12 | Église de l'Estaque | 17 m | Le quartier au pied de la Nerthe : on quitte la mer |
+| 14,3 | Chapelle Notre-Dame de la Nerthe | 104 m | La chapelle du hameau, sur les hauteurs |
+| 18,2 | Église Saint-Blaise des Pennes-Mirabeau | 130 m | Le vieux village |
+| 18,6 | Source de la Marthe | 129 m | Le début du ruisseau |
+| 19,5 | Pont de Vallot | 5 m | Un petit pont dans le vallon |
+| 26,5 | Bassin du Réaltor | 235 m | La grande retenue du canal de Marseille, longée par l'ouest |
+| 33,3 | Aqueduc de Roquefavour | 109 m | L'aqueduc en travers de la vallée de l'Arc : on arrive dessus, on repart à ses pieds |
+| 36,6 | Pont de Saint-Pons | 34 m | Le pont sur l'Arc |
+| 41,7 | Château de la Pioline | 52 m | Le château au bord de l'Arc |
+| 45,9 | Bastide du Jas de Bouffan | 112 m | La bastide et son parc, à l'entrée d'Aix |
+| 47 | Pavillon de Vendôme | 5 m | Le pavillon dans son jardin |
+| 47,4 | Cathédrale Saint-Sauveur | 83 m | La cathédrale, en haut de la vieille ville |
+| 47,5 | Tour de l'Horloge | 0 m | Le beffroi d'Aix, étape de la route |
+| 48,2 | Église Saint-Jean-de-Malte | 52 m | L'église, de l'autre côté du cours Mirabeau |
+| 50,5 | Pont des Trois Sautets | 18 m | Le petit pont où l'on retrouve l'Arc |
+| 54,7 | Château du Tholonet | 86 m | Le château à l'entrée de la gorge |
+| 55,6 | Barrage Zola | 11 m | Le premier barrage, dans la gorge de la Cause |
+| 57,9 | Barrage du Bimont | 45 m | Le second barrage, et le lac qui s'ouvre derrière |
+| 64,2 | Château de Vauvenargues | 37 m | Le château sur sa butte, le versant nord de la Sainte-Victoire en face |
+| 65,3 | Le Montauron | 117 m | Le premier sommet de la montée |
+| 67,7 | Le Grand Sambuc | 75 m | Le sommet, au milieu des bois |
+| 69 | Chapelle Sainte-Consorce | 26 m | La chapelle, sous la crête |
+| 69,3 | Concors | 128 m | Le point le plus haut de la route |
+| 74,8 | Église Saint-Pierre de Jouques | 76 m | Le village au-dessus du Réal |
+| 76,9 | Notre-Dame de Consolation | 29 m | La chapelle, avant la descente sur la Durance |
+| 82 | Pont de Mirabeau | 29 m | Le pont au plus étroit du défilé |
+| 82,2 | Chapelle Sainte-Madeleine | 79 m | La chapelle au bout du pont, au pied du rocher |
+| 85,4 | Église de Saint-Paul-lès-Durance | 276 m | Le village, sur la rive gauche |
+| 89,7 | Viaduc de la Durance | 46 m | Le viaduc de l'autoroute au travers de la rivière |
+| 90,2 | Barrage de Cadarache | 53 m | Le barrage et sa retenue, juste avant le confluent du Verdon |
+| 96,6 | Chapelle Saint-Brice de Corbières | 191 m | La chapelle au-dessus du canal |
+| 106,1 | Église Notre-Dame de Romigier | 69 m | L'église de la vieille ville de Manosque, au bout de la route |
