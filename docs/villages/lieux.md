@@ -1,0 +1,178 @@
+# Les vrais lieux qui ressemblent aux photos
+
+Pour chaque village d'abeilles, sauf La Confluence des Arches, le vrai lieu le plus proche de sa photo d'ambiance de jour. OshOEz (2026-12-28) : la photo passe avant le lieu actuel, une halte peut
+bouger. **Tous les lieux ci-dessous sont des choix de l'agent**, à corriger au besoin ; rien n'est encore déplacé dans les données.
+
+**Comment c'est mesuré.** Les carreaux IGN des lignes construites, lus avec le décodeur du moteur ; un point tous les 20 à 50 m, à 2 km de la voie au plus, 48 directions de regard par point, une note par exigence de la photo ; puis une
+image sommaire du relief et des champs pour les finalistes. Coordonnées en Lambert-93 ; « façade » et « regard » : 0° au nord, 90° à l'est ; « voie » : distance au point le plus proche de la ligne. Les cultures sont celles du registre parcellaire, qui change
+chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : proposé de mémoire, sans carreau.
+
+## Synthèse
+
+| Village | Lieu retenu | Ligne, km | Voie | Façade | Ressemblance | Halte | À modeler d'abord |
+|---|---|---|---|---|---|---|---|
+| 06 Valensole | bord ouest du plateau (936 700 ; 6 310 060) | `lyon-valensole` 314,8 | 597 m | 165° | **forte** | l'arrivée recule de 3 km ; Manosque −1,8 km | la falaise claire de gauche |
+| 05 Durance | défilé de Mirabeau (915 100 ; 6 291 340) | `lyon-valensole` 281,7 | 111 m | 210° | **forte** | Mirabeau +0,7 km | une Durance plus large, les terrasses, la barre rocheuse |
+| 04 Comtat | champ de melons de Bédarrides (853 463 ; 6 327 912) | `lyon-valensole` 200,2 | 545 m | 217° | **forte** | Entraigues −3,4 km ; Orange −0,7 km | l'enceinte, l'étang et le rocher du fond |
+| 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
+| 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
+| 10 Beffroi | langue de terre du canal de la Deûle (692 430 ; 7 048 030) | `lille-amiens` 19,6 | 41 m | 195° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
+| 08 Tuffeau | plateau de blé au-dessus de l'Eure (595 425 ; 6 826 575) | `chartres-paris` 13,5 | 289 m | 240° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe |
+| 17 Alpes | rive du lac à Sisteron (934 500 ; 6 348 980) | `gap-sisteron` 61,4 | 687 m | 75° | moyenne | aucune halte | les sommets enneigés |
+| 19 Calanque | lac d'Esparron (937 375 ; 6 297 675) | `toulon-valensole` 104,2 | 271 m | 262° | moyenne | aucune halte | la mer à la place de l'autre rive |
+| 09 Doubs | coteau de l'Yonne (718 645 ; 6 792 915) | `paris-sens` 151,1 | 200 m | 150° | faible à moyenne | aucune halte | le second bras d'eau, les falaises d'en face |
+| 07 Zinc | forêt de l'étang de la Tour (620 015 ; 6 843 705) | `chartres-paris` 53,6 | 98 m | 180° | **forte** | aucune halte | la clairière et l'allée, à ouvrir dans le bois |
+| 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
+| 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
+| 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
+| 11 Craie | falaises de Varengeville | Dieppe–Rouen, à construire | | | forte, non mesuré | | |
+| 13 Bocage | bocage de Segré | Rennes–Angers, à construire | | | moyenne à forte, non mesuré | | |
+| 12 Granit | côte de Porspoder | Brest–Rennes, à construire | | | forte, non mesuré | | |
+| 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
+| 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
+
+**L'écart entre haltes tient.** Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
+Orange 185,2 ; Entraigues 200,2 ; Cavaillon 224 ; Mérindol 242 ; Villelaure 262,3 ; Mirabeau 281,7 ; Manosque 299,8 ; Valensole 314,8. Tous les écarts vont de 15 à 25 km, comme l'essai de `commun/villages.test.ts` le demande ; cinq sont à 15 ou 15,1 km et trois à 25 : il ne reste presque aucune marge.
+
+**La voie, elle, ne passe pas toujours à côté.** Une halte est posée à quelques dizaines de mètres de la voie, et la cabine descend à la verticale. Quand la colonne « voie » dépasse 50 m, il faut courber la ligne jusqu'au village : sa longueur change, donc
+le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04 ; chaque section donne aussi un second lieu, souvent plus près. L'idéal est de courber la ligne une seule fois, pour tous les villages retenus.
+
+## 06 Valensole : bouger
+
+**La photo exige** : 1. un plateau de blé et de lavande en bandes ; 2. à gauche, une vallée profonde et une falaise claire au bord du plateau ; 3. derrière, de hautes collines bleues sur tout l'horizon ; 4. aucune autre maison en vue.
+
+**Le lieu actuel (939 378 ; 6 308 808) n'en remplit aucun entièrement** : dans l'axe de la photo, l'horizon est plat (0,1° au plus), 23 bâtiments sont à moins de 300 m dans le champ, la lavande n'y fait que 7 % du sol à 600 m, et il n'y a aucun talus raide à moins de 1,5 km.
+
+| Mesuré | **A. (936 700 ; 6 310 060)** | B. (945 220 ; 6 314 900) | C. (938 700 ; 6 311 020) |
+|---|---|---|---|
+| Ligne et voie | `lyon-valensole` km 314,8, 597 m | `sisteron-valensole` km 54,6, 1 295 m | `lyon-valensole` km 316,6, 1 805 m |
+| Façade, regard | 165°, 345° | 270°, 90° | 172°, 352° |
+| Altitude, dénivelé dans 17 et 45 m | 582 m ; 1,1 et 5 m | 673 m ; 0,6 et 4,6 m | 602 m ; 1 et 2,2 m |
+| Cultures dans 45 m ; dans le champ, à 600 m | blé dur, un peu de lavande ; lavande 41 %, bois 54 % | lavande ; lavande et plantes aromatiques 49 %, bois 32 % | blé dur et lavande ; blé 24 %, bois 29 % |
+| Vallée à gauche | −149 m | −251 m | −93 m |
+| Falaise à gauche | talus raide de 31 m, à 1,3 km, dans le champ | bord raide de 38 m, à 90 m, juste hors du champ | talus de 32 m, à 1 km |
+| Collines derrière | +1 076 m à 32 km (montagne de Lure), 1,9° | +920 m à 17 km, 3° | +941 m à 30 km, 1,7° |
+| Bâtiments | aucun dans 45 m ni dans le champ ; le plus proche à 180 m | aucun à moins de 920 m | aucun à moins de 600 m |
+
+- **Recommandation : bouger en A.** Le blé devant, la lavande derrière, le vallon boisé à gauche et la montagne au fond y sont déjà, dans l'ordre de la photo, et sur la ligne en service.
+- **B ressemble encore plus** (vrai bord de plateau, montagnes plus hautes), mais il est à 8 km de l'arrivée, sur une ligne qui n'est pas en service. C'est le lieu à prendre le jour où l'arrivée peut changer de route.
+- **C est le repli** : dans la zone de vol libre actuelle, à 2,2 km de la sortie du tube, sans toucher à la ligne ; mais la vallée y est moins profonde et la lavande presque hors champ.
+- **Ce que A demande** : finir la ligne au km 314,8 ; Manosque au km 299,8 au plus ; recentrer la zone de 5 × 5 km de `plateau.json`, dont le bord ouest passe 300 m trop à l'est (douze carreaux à fabriquer) ; ramener là les arrivées de
+  `sisteron-valensole` et de `toulon-valensole`, pas encore en service ; prévoir les abeilles déjà arrivées. Garder la fin actuelle et ne déplacer que le village le mettrait à 3 km de la sortie du tube : il n'y serait plus en vue.
+- **À modeler** : une vraie falaise claire de 40 à 60 m sur le talus de gauche, le bois à éclaircir au bord, les bandes de blé et de lavande de devant, les amandiers.
+
+## 05 Durance
+
+**La photo exige** : 1. un versant rocheux raide à droite, où le village monte ; 2. un fleuve à gauche, environ 50 m plus bas, qui s'éloigne ; 3. une crête à falaise sur l'autre rive ; 4. des collines bleues au fond.
+
+- **A. Défilé de Mirabeau (915 100 ; 6 291 340)**, km 281,7, voie à 111 m, façade 210°, regard 30°. Dénivelé 18,6 m dans 17 m, 54 m dans 45 m. La Durance est à gauche dans le champ, à 140 à 180 m, 49 m plus bas ; versant de 28 m à droite, barre de 35 m à
+  30 m sous le village ; collines de +200 m à 5 km. Bois partout, aucun bâtiment à moins de 250 m. **La vue tracée est presque la photo.** Halte Mirabeau : de 281,0 à 281,7 (19,4 km après Villelaure, 19,9 avant Manosque) ; aucune autre ne bouge.
+- **B. (916 700 ; 6 291 220)**, km 283,1, voie à 675 m, façade 165°, regard 345°. Vraies barres de 49 m à 30 m du village, vallée 103 m plus bas, collines de +634 m à 20 km ; mais la rivière est à 400 m et plus. Halte +2,1 km, écarts tenus.
+- **Manque en A** : la rivière en eau ne fait que 30 à 50 m de large (la photo : 150 m environ) ; la roche nue, les oliviers et les terrasses.
+
+## 04 Comtat
+
+**La photo exige** : 1. une plaine ouverte et plate ; 2. des rangs de melons devant ; 3. une haute chaîne claire au fond à droite ; 4. aucune ville proche ; 5. un étang au loin à gauche et un rocher à droite.
+
+- **A. (853 463 ; 6 327 912)**, km 200,2, voie à 545 m, façade 217°, regard 37°. **Un vrai champ de melons de 6,4 ha** : il couvre les 45 m et 39 % du champ de la photo. Dénivelé 0,1 m dans 45 m. Le Ventoux est à droite de l'image, +1 697 m à 33 km, 3°. Aucun
+  bâtiment dans 45 m, le plus proche à 169 m ; quelques fermes au loin. Halte Entraigues : de 203,6 à 200,2 ; Orange au km 185,2 au plus (−0,7). Le village 04 passe donc à la halte d'Entraigues.
+- **B. (856 375 ; 6 320 975)**, km 207,7, voie à 61 m, façade 202°, regard 22°. Blé dur, dénivelé 0,3 m, Ventoux à +1 513 m et 2,6°, maisons à 150 m. Seule Entraigues bouge (+4,1 km), écarts tenus. À prendre si l'on ne veut pas courber la voie.
+- **Manque** : l'étang, le rocher, les pins couchés par le vent. À Cavaillon et à Mérindol, le Luberon est trop proche et trop bâti pour cette image.
+
+## 02 Coteaux
+
+**La photo exige** : 1. une pente de vignes en terrasses qui monte à gauche ; 2. un grand fleuve à droite, 50 à 80 m plus bas, qui s'éloigne ; 3. une plaine et des collines sur l'autre rive ; 4. presque pas de maisons.
+
+- **A. Gervans (844 340 ; 6 447 020)**, km 74 à 74,3, voie à 869 m, façade 15°, regard 195°. Vraies vignes dans 45 m et sur 59 % du champ ; dénivelé 16,5 m dans 17 m, 34 m dans 45 m ; la pente monte de 42 m à gauche ; Rhône à droite, à 760 m, 54 m plus bas, large de 170 à
+  270 m ; collines de +264 m à 9 km. Un bâtiment dans le champ, à 72 m au plus près. Tain passe à 74,3 et Sarras à 59,2 : c'est la limite des 15 km avec Roussillon.
+- **B. Crozes (844 260 ; 6 445 180)**, km 75,7, voie à 142 m, façade 22°, regard 202°. Rhône à 100 m, large de 200 m, coteau rocheux de 58 m à gauche : même composition, mais au pied du coteau, 11 m au-dessus de l'eau, sans vigne. Tain −2,6 km ; Sarras à 60,7 au plus.
+- **Écarté** : la colline de l'Hermitage (844 140 ; 6 443 660), au-dessus de Tain : belles vignes, mais la ville remplit la vue. À Valence, la pente de Soyons n'a ni vigne ni voie proche.
+- **Manque en A** : le fleuve est trois fois plus loin que sur la photo ; terrasses, escalier, amandiers.
+
+## 03 Montélimar
+
+**La photo exige** : 1. un coteau sec qui monte à gauche ; 2. un vallon ouvert à droite, avec lavande et cyprès ; 3. des collines rondes au fond, l'une avec un village perché ; 4. ni eau ni ville.
+
+- **A. Malataverne (837 820 ; 6 376 780)**, km 147,1, voie à 1 058 m, façade 285°, regard 105°. Lavande et pré dans 45 m, dénivelé 7,4 m ; le bois monte de 16 m à gauche, le vallon descend de 82 m à droite ; colline bâtie à +148 m, à 4 km, comme le village perché. Trois bâtiments dans le
+  champ, le premier à 121 m. Demande Montélimar à 147,1, Loriol à 122,1 et Valence à 97,1.
+- **B. La Garde-Adhémar (839 820 ; 6 369 100)**, km 154,8, voie à 946 m, façade 210°, regard 30°. Lavande sur 23 % du champ, collines de +231 m à 5 km, aucun bâtiment à moins de 190 m ; mais la pente est presque nulle (4 m à gauche). Le village prendrait la halte de Trois-Châteaux
+  (−7,4 km, à 154,8), et Orange passerait entre 178,6 et 179,8.
+- **Près de la halte actuelle**, rien ne ressemble : le meilleur point (839 860 ; 6 388 220), km 135,6, est un champ de lavande sans coteau, en vue de la ville.
+- **Manque en A** : le bois de gauche est fermé, la photo montre une garrigue claire ; murets, cyprès, lavande sur la pente.
+
+## 10 Beffroi
+
+**La photo exige** : 1. deux canaux au moins qui se rejoignent, avec une écluse ; 2. de l'eau devant, à gauche, et une longue ligne droite à droite ; 3. un pays plat et vert jusqu'à l'horizon.
+
+- **A. (692 430 ; 7 048 030)**, km 19,6, voie à 41 m, façade 195°, regard 15°. Une langue de terre entre le canal de la Deûle, à 15 m, large de 50 à 90 m, et un étang, à 16 m : de l'eau sur les quatre côtés. Dénivelé 2,9 m dans 17 m, horizon à 0°. Aucun
+  bâtiment à moins de 426 m. Halte Don : de 17,5 à 19,6 (19,6 km après Lille, 16,7 avant Harnes) ; rien d'autre ne bouge.
+- **B. (696 510 ; 7 051 230)**, km 14,2, voie à 40 m, façade 195°. Canal large de 60 m à droite, second bras de 20 m à gauche, blé et prés au fond. Un bâtiment dans le champ. Mais 14,2 km après Lille : sous les 15 km, à rouvrir ou à écarter.
+- **Manque** : l'écluse entre les deux eaux, les quais de pierre, le bief étroit de gauche ; un tiers du champ est boisé.
+
+## 08 Tuffeau
+
+**La photo exige** : 1. du blé tout autour, jusqu'au pied des murs ; 2. un rideau de forêt continu au fond ; 3. un horizon presque plat ; 4. une butte de roche claire, à droite, qui porte la tour.
+
+- **A. (595 425 ; 6 826 575)**, km 13,5, voie à 289 m, façade 240°, regard 60°. Blé tendre dans 45 m et sur 49 % du champ ; bois sur 39 %, sur un coteau de +34 m à 1,3 km, donc continu à l'horizon ; dénivelé 3,5 m dans 45 m. Aucun bâtiment à moins de 197 m. En
+  Eure-et-Loir, dans la région du village.
+- **B. (619 275 ; 6 842 575)**, km 52,3, voie à 28 m, façade 225°, regard 45°. Orge et colza dans 45 m, bois sur 52 % du champ, dénivelé 0,3 m, aucun bâtiment à moins de 332 m. Le plus simple à poser, mais en Île-de-France et trop près du lieu du village 07.
+- **Manque** : la butte, la rampe et le balcon, qui sont l'œuvre du village.
+
+## 17 Alpes
+
+**La photo exige** : 1. un lac au pied des rochers, devant et à droite ; 2. un versant raide de sapins à gauche ; 3. un cirque de sommets enneigés au fond à droite.
+
+- **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
+- **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
+- **C. Lac d'Annecy, vers Talloires, non mesuré** (Annecy–Chambéry, à construire) : lac large, versant boisé, hautes parois. Probablement plus ressemblant que A et B ; aucun glacier n'y est en vue.
+- **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
+
+## 19 Calanque
+
+**La photo exige** : 1. la mer libre à droite et au fond ; 2. une pointe de calcaire blanc, avec une anse turquoise devant ; 3. un versant de roche blanche à gauche ; 4. des terrasses à 10 à 20 m au-dessus de l'eau.
+
+`toulon-valensole` quitte la rade aussitôt : aucun point retenu par le calcul, à 2 km de la voie, n'a la mer en vue avec de la roche. Le plus proche est le lac d'Esparron, sur le Verdon.
+
+- **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
+- **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
+- **C. Calanque de Sormiou, non mesuré** : la photo même, avec la vraie mer. Marseille–Aix-en-Provence, à construire, devrait partir de là. **C'est le lieu à viser** ; A n'est bon que si le village vient avant cette route.
+
+## 09 Doubs
+
+**La photo exige** : 1. un éperon rocheux entre un grand méandre à droite et un bras d'eau à gauche ; 2. des falaises calcaires sur l'autre rive ; 3. des vignes en pente ; 4. des collines boisées partout.
+
+- **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
+- **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
+- **C. Le Doubs entre Laissey et Besançon, non mesuré** (Mulhouse–Besançon, à construire) : méandres, falaises et éperons, donc une ressemblance forte. **À attendre** plutôt que de poser ce village sur `paris-sens`.
+
+## 07 Zinc
+
+**La photo exige** : 1. une forêt de chênes sans fin, de tous côtés ; 2. un sol plat pour une allée de 100 m au moins ; 3. un horizon boisé, à peine ondulé ; 4. aucune autre maison.
+
+- **A. (620 015 ; 6 843 705)**, km 53,6, voie à 98 m, façade 180°, regard 0°. Bois sur 100 % des 45 m et 98 % du champ ; dénivelé 0,9 m dans 45 m ; versants boisés de +45 m derrière, comme la forêt qui remonte sur la photo ; aucun bâtiment à moins de 373 m ; eau à 112 m.
+- **B. (618 885 ; 6 843 465)**, km 52,8, voie à 852 m, façade 315°, regard 135°. Dénivelé 0,1 m, bois 100 %, aucun bâtiment à moins de 597 m ; l'horizon est plat.
+- La fiche [07-zinc](07-zinc.md) cherchait une place déjà libre, dans le parc de Rambouillet. Avec la règle « la photo gagne », on peut ouvrir la clairière dans le bois : ces deux lieux sont plus boisés et plus seuls. **Rambouillet reste le bon choix, déplacé de 9 km vers le nord-est.**
+- **Manque** : tout ce qui est planté droit ; il faut enlever les arbres du village et de l'allée.
+
+## Villages sans ligne construite : non mesuré
+
+Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coordonnées en degrés, à 1 km près environ.
+
+| Village | La photo exige | 1re zone | 2e zone |
+|---|---|---|---|
+| 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Guebwiller** (7,21 ; 47,91) : vignes très pentues sur murs de grès rose, forêt au-dessus | Andlau (7,42 ; 48,39), sous les châteaux |
+| 18 Occitanie | étang à gauche avec îlots, garrigue rocheuse à droite, chaîne basse au loin | **Peyriac-de-Mer**, étang de Bages-Sigean (2,96 ; 43,09) | Leucate, côté étang (3,03 ; 42,91) |
+| 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
+| 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
+| 13 Bocage | petite rivière sous un pont, haies, prés plats, ardoise | **Segré**, vallée de l'Oudon (−0,87 ; 47,69) : bocage et pays d'ardoise | Asnières-sur-Vègre (−0,24 ; 47,89) : vrai pont ancien, mais loin des lignes prévues |
+| 12 Granit | côte de granit, anse, bruyère, deux phares en mer | **Porspoder** (−4,77 ; 48,51), le phare du Four au large | pointe Saint-Mathieu (−4,77 ; 48,33) |
+| 16 Volcan | lac rond au fond d'un cratère, crête nue, volcans à l'horizon | **Gour de Tazenat** (2,99 ; 45,98) ; ses bords sont boisés, à dégarnir | lac Pavin (2,89 ; 45,50) |
+| 20 Corse | éperon rocheux sur la mer, golfe avec une ville et un port à droite, montagnes derrière | **Crêtes de la Parata**, à l'ouest d'Ajaccio (8,63 ; 41,91) | Notre-Dame de la Serra, au-dessus de Calvi (8,73 ; 42,55), loin de la ligne prévue |
+
+## Ce qui n'est pas vérifié
+
+- Aucun lieu n'a été regardé dans le moteur ni sur une photo aérienne : seulement les chiffres et une vue sommaire faite des mêmes carreaux. Budget de triangles, ombres et soleil sur la façade : non regardés.
+- L'écart exact au cadrage de la photo : l'angle de vue horizontal a été pris à 60° pour toutes.
+- De un à trois carreaux manquent à moins de 1 km autour de 02 A, 03 A et B, 04 A, 06 A à C, 08 A et 17 A : le relief lointain y remplace le détail.
+- Les courbes à donner à la voie, leurs pentes, les longueurs nouvelles et leur effet sur les abeilles en route.
+- Un nom de lieu est celui de la commune la plus proche sur la ligne ou du paysage voisin ; il n'a pas été contrôlé sur une carte.
