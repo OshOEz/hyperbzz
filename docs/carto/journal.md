@@ -81,3 +81,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-28 16:26 — ordre de la file changé par OshOEz, pour la collection d'abeilles. L'ancien ordre reste en archive au bas de `file.md`.
 - 2026-12-28 16:26 — virages : `make.py trace` ne contrôle pas les virages de plus de 30°, que `commun/line.test.ts` refuse après la fabrication. Les 15 tracés en avaient ; ils sont adoucis (27 m d'écart au plus, sauf 91 m à grenoble-sisteron et 172 m à toulon-valensole, où un demi-tour est retiré) et leurs lignes se refont. Les carreaux déjà faits sont gardés.
 - 2026-12-28 16:26 — `dev` est repris dans toutes les branches de route (PR #42, #43, #44, #45). Eau de mer : PR #47 ouverte.
+- 2026-12-28 16:39 — route 2, La Saône (Sens → Auxerre → Chalon → Lyon) : donnée au Mac mini par OshOEz. L'autre machine n'y avait rien commencé. File et consignes mises à jour ; poser d'abord les nœuds `auxerre` et `chalon`.

@@ -21,17 +21,20 @@ kilomètres sont estimés (la distance droite plus 5 %), un vrai tracé est plus
 - 2026-12-28 : la cartographie en masse part sur un autre Mac mini, en parallèle.
 - 2026-12-28 : nouvel ordre, pour la collection d'abeilles : d'abord les routes qui relient une des 35 villes de départ à Valensole, la plus proche du réseau en premier. Dieppe, Poitiers, La Rochelle, Pau, Bayonne et la Corse passent après le lancement.
 
-## L'autre machine : la route 2, La Saône
+## La route 2, La Saône : reprise par le Mac mini, à faire en premier
 
-**Le Mac mini n'y touche pas.** Elle écrit elle-même les nœuds `auxerre` et `chalon`.
+**Donnée au Mac mini par OshOEz le 2026-12-28.** L'autre machine n'y a rien commencé : ni tracé, ni branche, ni carreau. Seul Paris → Sens est fait, dans `dev`.
 
 | Ordre | Route | Tronçons | Km estimés | Note |
 |---|---|---|---|---|
-| 1 | `sens-auxerre` | Sens → Auxerre | 52,1 | L'Yonne |
-| 2 | `auxerre-chalon` | Auxerre → Chalon-sur-Saône | 156,1 | Le Morvan ou le canal de Bourgogne, à choisir |
-| 3 | `chalon-lyon` | Chalon-sur-Saône → Mâcon → Lyon | 118,3 (55,8 + 62,5) | La Saône |
+| 1 | `chalon-lyon` | Chalon-sur-Saône → Mâcon → Lyon | 118,3 (55,8 + 62,5) | La Saône ; ouvre Dijon et Besançon |
+| 2 | `auxerre-chalon` | Auxerre → Chalon-sur-Saône | 156,1 | Le Morvan ou le canal de Bourgogne, au choix du traceur |
+| 3 | `sens-auxerre` | Sens → Auxerre | 52,1 | L'Yonne ; relie enfin Paris, et tout ce qui y mène, à Valensole |
 
-## Le Mac mini : tout le reste
+- **D'abord les deux nœuds `auxerre` et `chalon`**, que personne n'a posés : même méthode que `CHEF.md`, section 3, sur une petite branche `feat/reseau-noeuds-saone`, avec sa PR vers `dev`.
+- **L'ordre et la priorité sont un choix de l'agent** : ces trois routes passent avant les 28 du tableau, parce que Paris, Rouen, Amiens, Lille, Chartres, Dijon et Besançon n'atteignent Valensole que par elles. Les routes déjà commencées se finissent d'abord. OshOEz peut les déplacer.
+
+## Le Mac mini : la suite
 
 **Ordre changé par OshOEz le 2026-12-28, pour la collection d'abeilles** : le but du jeu devient de mener à Valensole des abeilles parties de 35 villes. Une
 route compte si elle ouvre une de ces villes, et la plus proche de ce qui est déjà relié à Valensole passe d'abord. La consigne entière est
@@ -109,7 +112,7 @@ Par la branche `feat/reseau-noeuds`, avant la première route (`CHEF.md`, sectio
 - **47 nœuds à choisir**, chacun un lieu qui a du sens (parvis, pont, confluent, port) : `agen`, `ajaccio`, `amiens`, `angers`, `annecy`, `bastia`, `bayonne`, `besancon`, `bordeaux`, `bourges`, `brest`, `caen`, `carcassonne`, `clermont`, `dieppe`, `dijon`, `gap`, `grenoble`, `la-rochelle`, `le-havre`, `le-mans`, `lille`, `limoges`, `marseille`, `metz`, `montpellier`, `moulins`, `mulhouse`, `nancy`, `nantes`, `narbonne`, `nice`, `orleans`, `pau`, `perpignan`, `poitiers`, `reims`, `rennes`, `roanne`, `rouen`, `saint-etienne`, `sisteron`, `strasbourg`, `toulon`, `toulouse`, `tours`, `troyes`.
 - **3 points de `lyon-valensole`**, recopiés de son `trace.json` : `vienne`, `manosque`, et `avignon`, qui est un raccord à 11 km de la ville
   (cahier, section 1).
-- Déjà posés : `chartres`, `paris`, `sens`, `lyon`, `valensole`. À l'autre machine : `auxerre`, `chalon`.
+- Déjà posés : `chartres`, `paris`, `sens`, `lyon`, `valensole`. À poser par le Mac mini avec la route 2 : `auxerre`, `chalon`.
 
 Les villes d'étape (Grasse, Castellane, Aix-en-Provence, Brignoles, Chambéry, Nîmes, Béziers) ne sont pas des nœuds : aucune autre route n'y passe.
 

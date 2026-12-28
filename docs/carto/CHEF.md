@@ -15,7 +15,7 @@ Chemins de ce document : **`<kit>`** est la racine de ce clone, sur `reprise-car
 - Un carreau dit ce qu'il y a et où, jamais comment le dessiner : le dessin est au moteur, dans le navigateur.
 - Le **réseau** prévu fait 5 755 km : 26 routes numérotées, 70 tronçons (`referentiel/reseau.json`). Tout mène à Valensole.
 - **588 km sont faits** : Lyon → Valensole (318 km, en ligne), Chartres → Paris (114 km), Paris → Sens (156 km). Les deux dernières sont dans `dev`.
-- Une autre machine garde la route 2, La Saône. Toi, tu prends tout le reste : 46 routes, 4 621 km, dans l'ordre de [`file.md`](file.md).
+- Tu prends toutes les routes, dans l'ordre de [`file.md`](file.md). La route 2, La Saône, d'abord réservée à une autre machine, est à toi depuis le 2026-12-28 : rien n'y était commencé.
 - Les kilomètres à faire sont estimés presque en ligne droite : un vrai tracé est souvent un tiers plus long.
 - Ce qu'OshOEz attend d'une route, avec ses mots : « pas de tout droit, suis des fleuves, des vallées de montagne, passe par des monuments ».
   Une route a une idée à elle, suit l'eau, passe au-dessus de ce qu'on reconnaît du ciel.
@@ -62,8 +62,8 @@ l'écriraient en parallèle se contrediraient. La toute première branche les po
    Corrige **avant** de pousser : après, un nœud ne bouge plus.
 4. Contrôle, commit, push, PR vers `dev` (« Réseau : les nœuds du réseau »), journal. **N'attends pas sa fusion** : chaque branche de route reprend celle des nœuds (section 5).
 
-Après cela, aucune route ne modifie `noeuds.json`. Un nœud posé ne bouge plus. `auxerre` et `chalon` appartiennent à l'autre machine : elle les
-écrit avec la route 2. Une route qui en a besoin attend qu'ils soient dans `origin/dev`, et tu prends la suivante.
+Après cela, aucune route ne modifie `noeuds.json`. Un nœud posé ne bouge plus. Restent `auxerre` et `chalon`, à poser
+de la même façon avant la route 2 (`file.md`) ; les branches qui en ont besoin reprennent celle de ces nœuds, sans attendre sa fusion.
 
 ## 4. Combien de routes de front
 
