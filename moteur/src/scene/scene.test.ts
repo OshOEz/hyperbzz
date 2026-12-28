@@ -341,21 +341,23 @@ test('Texture draws the same meshes as Poly, triangle for triangle, with no more
   const { createScene } = await import('./scene.ts');
   /** All that the picture and its shadow map may draw, over the lavender of the plateau, beside its village and with its real tiles. */
   const look = async (textured: boolean) => {
-    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length - 600, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [], village: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {
       const { geometry, material, count = 1, castShadow } = object as InstancedMesh;
       if (!geometry) return;
+      if (['earth', 'solid'].includes(object.name)) village.push(object.name);
       const each = (geometry.index ?? geometry.attributes.position).count / 3 * count;
       triangles += each; materials.add([material].flat()[0].uuid);
       meshes.push(`${[material].flat()[0].type} ${object.parent!.children.indexOf(object)} ${each} ${castShadow}`);
     });
     other.dispose();
-    return { triangles, materials: materials.size, meshes: meshes.sort() };
+    return { triangles, materials: materials.size, meshes: meshes.sort(), village: village.sort() };
   };
   const poly = await look(false);
   assert.ok(poly.triangles > 200_000 && poly.meshes.length > 40, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
+  assert.deepEqual(poly.village, ['earth', 'solid']); // the village of the plateau is there, its ground too
   assert.deepEqual(await look(true), poly);
 });
 test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {

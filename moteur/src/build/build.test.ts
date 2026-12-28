@@ -23,7 +23,7 @@ import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping, raiseVillages } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -348,6 +348,15 @@ test('the heaviest view of the six kilometres stays in budget', () => {
 test('and so do its draw calls', () => {
   const views = mostOf('calls');
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
+});
+test('and so do the heaviest views around the village, found by outils/budget-villages.mjs', () => {
+  const west = 938_000, south = 6_307_000, keys = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${938 + i}_${6307 + j}`)), top = raiseVillages(joinTops(west, south, 3000, 3000, keys.map(key => buildTop(tileOf(key)))));
+  const views = [[939_488, 6_308_748, 265, 3], [939_118, 6_308_998, 125, 8], [939_128, 6_308_998, 125, 3], [939_118, 6_308_988, 100, 3]].map(([x, y, heading, up]) => {
+    const pose = { x, y, z: top.height(x, y) + up, heading, pitch: 0, bank: 0 }, screen = [1280, 800];
+    return heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT });
+  });
+  assert.ok(Math.min(...views.map(({ triangles }) => triangles)) > 420_000, 'the village is counted');
+  assert.deepEqual(views.filter(overBudget), []);
 });
 test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
   const PREPARED = 2000; // milliseconds from an order to its tile

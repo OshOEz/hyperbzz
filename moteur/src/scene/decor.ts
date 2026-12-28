@@ -1,13 +1,14 @@
 // A village of ours at the end of a line, in models: asked for from afar, shown once all of it is compiled. Where things stand: build/decor.ts. What dresses it: build/dressing.ts. How each style looks: build/styles.ts.
 import {
   Box3, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh,
-  RepeatWrapping, SRGBColorSpace, type Material, type MeshStandardMaterial, type Object3D, type Texture,
+  RepeatWrapping, SRGBColorSpace, type Frustum, type Material, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three/webgpu';
 import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { decodeTile, type Grid, type RawTile } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
-import { NEAR, REACH, placed, raiseTops, type Placed } from '../build/decor.ts';
+import { NEAR, REACH, around, ball, placed, raiseTops, type Placed } from '../build/decor.ts';
 import { Ground, type MeshData } from '../build/ground.ts';
+import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
 import type { Dressed } from '../worker.ts';
@@ -46,8 +47,8 @@ const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built:
 export type Hamlet = ReturnType<typeof createDecor>;
 /** `calm`: the player asked for less motion, so the sails stand still. */
 export function createDecor(decor: Decor, { read, dress, prepare, settle, built, calm }: Steps) {
-  const group = new Group(), key = tileOf(decor), [kx, ky] = key.split('_').map(v => Number(v) * 1000), kept: { dispose(): void }[] = [], sails: { mesh: InstancedMesh; at: Matrix4[] }[] = [];
-  let asked = false, coming = false, closed = false, failures = 0, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = 0;
+  const group = new Group(), key = tileOf(decor), [kx, ky] = key.split('_').map(v => Number(v) * 1000), kept: { dispose(): void }[] = [], sails: { mesh: InstancedMesh; at: Matrix4[] }[] = [], casters: { mesh: Mesh; data: ReturnType<typeof ball>; near: number }[] = [];
+  let asked = false, coming = false, closed = false, failures = 0, away = Infinity, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = 0;
   group.visible = false;
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
@@ -76,40 +77,48 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
     if (closed) return;
     const ground = new Ground(decodeTile(tile).ground), boxes = Object.fromEntries(models.map(({ name, body }) => [name, new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute)])), pieces = placed(decor, ground, name => boxes[name]);
     for (const { name, body, sail, hub } of models) {
-      const at = pieces.filter(piece => piece.name === name).map(({ x, y, z, yaw }) => new Matrix4().makeRotationY(yaw).setPosition(x, y, z));
-      add(body.geometry, body.material, at);
+      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw }) => new Matrix4().makeRotationY(yaw).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
+      casters.push({ mesh: add(body.geometry, body.material, at), ...casts });
       if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeTranslation(...hub!))) });
+      if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();
     const { meshes: dressed, crowns } = await dress(pieces);
     if (closed) return;
     for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built), { name }));
+    if (dressed.solid) casters.push({ mesh: group.getObjectByName('solid') as Mesh, data: ball(dressed.solid.sphere), near: NEAR.shade });
     await prepare(group);
-    if (!closed) stands = { ground, all: [...pieces, ...crowns] };
+    if (closed) return;
+    stands = { ground, all: [...pieces, ...crowns] }; coming = false;
   }
 
-  const clear = () => { group.clear(); sails.length = 0; for (const thing of kept.splice(0)) thing.dispose(); };
-  /** As a tile that fails: see stream.ts. */
-  const failed = (error: unknown) => {
+  const clear = () => { group.clear(); sails.length = casters.length = 0; for (const thing of kept.splice(0)) thing.dispose(); };
+  /** As a tile that fails, see stream.ts: it is on its way until it comes or is given up. */
+  const ask = () => { if (!closed) open().catch(error => {
     if (closed) return;
     clear();
-    if (++failures < TRIES) setTimeout(() => { asked = false; }, RETRY); else console.warn(`the village of ${key} is given up after ${TRIES} failures`, error); // the land goes without it until the scene opens again
-  };
+    if (++failures < TRIES) return void setTimeout(ask, RETRY);
+    coming = false; console.warn(`the village of ${key} is given up after ${TRIES} failures`, error); // the land goes without it until the scene opens again
+  }); };
 
   return {
     group,
-    /** Whether it is on its way. */
+    /** Whether it is on its way, between two tries too. */
     get pending() { return coming; },
     /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. */
     show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number): void {
-      const away = Math.hypot(at.x - decor.x, at.y - decor.y);
-      if (!asked && away < REACH.load) { asked = coming = true; open().catch(failed).finally(() => { coming = false; }); }
+      away = Math.hypot(at.x - decor.x, at.y - decor.y);
+      if (!asked && away < REACH.load) { asked = coming = true; ask(); }
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, stands.ground, stands.all); }
       if (!group.visible) return;
-      for (const mesh of group.children) if (mesh.name) { mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0); if (mesh.name === 'solid') mesh.castShadow = away < NEAR.shade; }
+      for (const mesh of group.children) if (mesh.name) mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0);
       settle(group, kx, ky);
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
+    },
+    /** Once the view is placed: only what may cast into it goes through the shadow map, as a tile (build/index.ts). */
+    look(view: Frustum, shadows: Shadows): void {
+      if (group.visible) for (const { mesh, data, near } of casters) mesh.castShadow = away < near && shadowInView(view, shadows, data, group.position.x, group.position.z);
     },
     dispose(): void { closed = true; group.removeFromParent(); clear(); },
   };

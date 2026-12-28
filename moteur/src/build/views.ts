@@ -1,6 +1,6 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { existsSync, readFileSync } from 'node:fs';
-import { Box3, Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Sphere as Ball, Vector3 } from 'three';
+import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line, type Village } from '../../../commun/line.ts';
@@ -15,7 +15,7 @@ import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { DECORS, NEAR, REACH, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { DECORS, NEAR, REACH, around, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
 import { Ground, type Sphere, type Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
@@ -74,13 +74,12 @@ export function modelOf(file: string): Bounds & { triangles: number } {
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
 function hamletOf(decor: Decor, ground: Ground) {
   const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
-  const add = (points: Vector3[], margin: number, count: number, casts: boolean) => { const { center, radius } = new Box3().setFromPoints(points).getBoundingSphere(new Ball()), r = radius + margin; meshes.push({ data: { sphere: [center.x, center.y, center.z, r], box: [r, r, r] }, count, casts }); };
   for (const name of new Set(pieces.map(piece => piece.name))) {
-    const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], points = mine.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]));
-    for (const model of spins ? [file, spins.file] : [file]) add(points, 4, modelOf(model).triangles * mine.length, true); // the sails go 4 m past the tower
+    const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], data = around(mine);
+    for (const model of spins ? [file, spins.file] : [file]) meshes.push({ data, count: modelOf(model).triangles * mine.length, casts: true });
   }
   const { meshes: dressed, crowns } = dress(decor, ground, pieces);
-  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: name === 'solid', name: name as keyof typeof NEAR });
+  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: ball(data.sphere), count: data.count / 3, casts: name === 'solid', name: name as keyof typeof NEAR });
   return { decor, ground, all: [...pieces, ...crowns], meshes };
 }
 

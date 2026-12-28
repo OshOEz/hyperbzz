@@ -360,6 +360,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       }
       frustum.setFromProjectionMatrix(projected.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
       for (const f of far) f.look(frustum);
+      for (const hamlet of hamlets) hamlet.look(frustum, sky.shadows);
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);

@@ -25,9 +25,9 @@ test('a village that does not come is asked for again as a tile is: three times,
   assert.deepEqual([read.mock.callCount(), village.pending], [0, false]); // too far
   for (let n = 1; n <= TRIES + 1; n++) {
     show(1900);
-    while (village.pending) await tick();
+    for (let i = 0; i < 10; i++) await tick();
     show(100);
-    assert.deepEqual([read.mock.callCount(), warn.mock.callCount(), village.group.visible], [Math.min(n, TRIES), n < TRIES ? 0 : 1, false]);
+    assert.deepEqual([read.mock.callCount(), warn.mock.callCount(), village.pending, village.group.visible], [Math.min(n, TRIES), n < TRIES ? 0 : 1, n < TRIES, false]); // on its way between two tries too
     t.mock.timers.tick(RETRY);
   }
   village.dispose();
