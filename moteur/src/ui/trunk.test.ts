@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Find, Player, State } from '../../../commun/api.ts';
+import type { Brief, Find, Player, State } from '../../../commun/api.ts';
 import { CALM } from '../../../commun/weather.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import towns from '../../../referentiel/villes.json' with { type: 'json' };
@@ -15,10 +15,10 @@ const MAY = Date.parse('2026-05-03T12:00Z'), RAIN = { ...CALM, code: 63 };
 const boots: Find = { t: MAY, s: 150_000, speed: 25, weather: RAIN, item: 'acc-botte', place: 'Montélimar' };
 const settle = () => new Promise(done => setImmediate(done));
 
-/** A trunk over a player who has `items`, some of them found by the road; null: no player. `wear` answers `refusal`, `readPlayer` answers `lost`. */
-function setup(finds: Find[] | string = [boots], refusal: string | null = null, items: string[] | null = ['acc-bob', 'acc-beret', 'acc-botte'], lost: string | null = null) {
+/** A trunk over a player who has `items`, some of them found by the road; null: no player. `wear` answers `refusal`, `readPlayer` answers `lost`. The first of `bees` is on show. */
+function setup(finds: Find[] | string = [boots], refusal: string | null = null, items: string[] | null = ['acc-bob', 'acc-beret', 'acc-botte'], lost: string | null = null, bees: Partial<Brief>[] = []) {
   const { page } = fakePage(), asked: string[][] = [], state = { outfit: ['acc-bob'] } as State;
-  const net = { state, player: null as Player | null, async readPlayer() { net.player = items && { items } as Player; return lost; }, finds: async () => finds, async wear(items: string[]) { asked.push(items); if (!refusal) state.outfit = items; return refusal; } };
+  const net = { state, sister: 1, player: null as Player | null, async readPlayer() { net.player = items && { items, bees } as Player; return lost; }, finds: async () => finds, async wear(items: string[]) { asked.push(items); if (!refusal) { state.outfit = items; for (const bee of bees.slice(1)) bee.outfit = bee.outfit!.filter(id => !items.includes(id)); } return refusal; } };
   const trunk = createTrunk(fr, 'fr', net as unknown as Net), shown = () => page.body.all('button').filter(b => b.className === 'item');
   return { page, trunk, asked, items: shown, item: (name: string): FakeNode => shown().find(b => b.textContent.includes(name))! };
 }
@@ -67,6 +67,31 @@ test('a server that refuses or does not answer is told, in words', async () => {
   const gone = setup([], null, null); // another hive has opened meanwhile, and nobody knows its player yet
   gone.trunk.open(); await settle();
   assert.deepEqual([gone.items().length, gone.page.body.textContent.includes(fr['error.server'])], [0, true]);
+});
+const lucie = { sister: 1, town: 'lyon', nth: 1, phase: 'resting', outfit: ['acc-bob'] } as const, flo = { sister: 2, town: 'paris', nth: 1, phase: 'flying', outfit: ['zinc-roof-hat', 'acc-botte'] } as const;
+const bees = (first: Partial<Brief> = {}) => [{ ...lucie, ...first }, flo].map(bee => ({ ...bee, outfit: [...bee.outfit!] })) as Brief[];
+test('what another bee wears says so, and is taken after a yes only', async () => {
+  const { page, trunk, asked, item } = setup([], null, ['acc-bob', 'acc-botte'], null, bees()), answer = (words: string) => page.body.all('button').find(b => b.textContent === words)!;
+  trunk.open(); await settle();
+  assert.ok(page.body.textContent.includes('Tu habilles Lucie.') && item('Bottes').textContent.includes('Porté par Flo'));
+  item('Bottes').click(); item('Bottes').click();
+  assert.deepEqual([asked, page.body.all('p').filter(p => p.textContent === 'Flo le porte en ce moment. Le lui prendre ?').length], [[], 1]);
+  answer(fr['trunk.leave']).click(); await settle(); assert.deepEqual(asked, []);
+  item('Bottes').click(); answer(fr['trunk.take']).click(); await settle();
+  assert.deepEqual([asked, item('Bottes').ariaPressed, item('Bottes').textContent.includes('Porté par')], [[['acc-bob', 'acc-botte']], 'true', false]);
+});
+test('the object of a bee on her first journey is hers: she can take it off and on, nobody else can wear it', async () => {
+  const { page, trunk, asked, item } = setup([], null, [], null, bees());
+  trunk.open(); await settle();
+  assert.ok(page.body.textContent.includes(fr['trunk.empty']) && !page.body.textContent.includes(fr['trunk.hint']));
+  assert.match(page.body.textContent, /À trouver : 198/);
+  item('Chapeau toit de Paris').click(); await settle(); assert.deepEqual(asked, []);
+  item('Lumignon').click(); await settle(); assert.deepEqual(asked, [['acc-bob', 'lyon-candle']]);
+});
+test('a bee who has arrived keeps her outfit', async () => {
+  const { page, trunk, asked, item } = setup([], null, ['acc-beret'], null, bees({ phase: 'arrived' }));
+  trunk.open(); await settle(); item('Béret').click(); await settle();
+  assert.deepEqual([asked, page.body.textContent.includes(fr['error.arrived'])], [[], true]);
 });
 test('the stamp of a find opens the trunk in one touch', async () => {
   const { page, trunk, items } = setup();
