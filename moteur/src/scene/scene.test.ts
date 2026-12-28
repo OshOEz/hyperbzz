@@ -12,6 +12,7 @@ import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 import { DOOR, placeAt } from './station.ts';
+import { RINGS } from './tunnel.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -153,6 +154,13 @@ test('the end of the exit is the picture of the rest that follows', () => {
 test('the tube stays on the ground until it takes her, then goes with her', () => {
   const staged = stagedAt(JOIN.quick, 60), taken = (ahead: number) => { show({ station: STATION, speed: 25, staged: { ...staged, place: [0, 0, ahead] } }, 0.02, 'tunnel'); return things().tube; };
   stands(taken(0), placeAt(line, S, AXIS)); stands(taken(12), placeAt(line, S, [0, 0, 12]));
+});
+test('wherever she halts, no ring crosses the opening of the door', () => {
+  for (const s of [63_300, 63_303, 63_301.2]) {
+    show({ s, station: { s, name: null }, rest: 'coffee', staged: stagedAt(EXIT.long, 6) });
+    const { phase } = things().tube.userData, rings = Array.from({ length: 21 }, (_, i) => RINGS.behind - 5 * i + 20 + phase).map(z => -z); // metres ahead of the axis, 20 m further back than usual
+    assert.ok(rings.every(ahead => Math.abs(ahead - DOOR.ahead) > DOOR.width / 2), `${s}: a ring at ${rings.find(ahead => Math.abs(ahead - DOOR.ahead) <= DOOR.width / 2)} m`);
+  }
 });
 test('the station is there at rest and in an act, hidden in the closed tube, and gone in the free flight', () => {
   const seen = () => things().station.visible;

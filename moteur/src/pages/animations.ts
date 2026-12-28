@@ -33,7 +33,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], query:
     const { cues, pull } = chosen.act === 'exit' ? { cues: EXIT, pull: 0 } : { cues: JOIN, pull: PULL[chosen.version] };
     now = HOURS[chosen.hour]; flown = 0; cost = [0, 0];
     for (const mark of marks) mark();
-    player.start({ cues: cues[chosen.version], stills: chosen.version === 'calm', pull }, chosen.village.name, () => from?.focus()); // the act hid it
+    player.start({ cues: cues[chosen.version], stills: chosen.version === 'calm', pull, dark: chosen.hour === 'night' }, chosen.village.name, () => from?.focus()); // the act hid it
   };
   const button = (row: HTMLElement, text: string, choose: () => void) => {
     const made = row.appendChild(document.createElement('button'));

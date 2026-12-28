@@ -112,6 +112,7 @@
   "acts.join": "The way back",
   "act.skip": "Skip",
   "act.exit.brake": "She stops in the tube.",
+  "act.exit.push": "She pushes. The plate says: pull.",
   "act.exit.door": "She opens the door.",
   "act.exit.out": "She is outside, below {name}.",
   "act.exit.camp": "She is outside.",

@@ -112,6 +112,7 @@
   "acts.join": "Le retour",
   "act.skip": "Passer",
   "act.exit.brake": "Elle s’arrête dans le tube.",
+  "act.exit.push": "Elle pousse. La plaque dit : tirez.",
   "act.exit.door": "Elle ouvre la porte.",
   "act.exit.out": "Elle est dehors, sous {name}.",
   "act.exit.camp": "Elle est dehors.",

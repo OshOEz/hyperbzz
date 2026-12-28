@@ -4,6 +4,7 @@ import { ASTERN, AXIS, INN, INSIDE, LEFT, LOW, SEATED, WAY, type Cue, type Place
 const TOUCH: Place = [-2.6, 0, 0.7], HANDLE: Place = [-2.6, 0, 0], GIVES: Place = [-2.35, 0, -0.5], BACKED: Place = [-2, 0, -1], DECK: Place = [-5, 0.1, 1.4], OVER: Place = [-7.5, -2.9, -0.3];
 // At the door she is seen from three quarters behind: from right behind, her body hides her arms. While she pulls, the view goes round to the platform: on a phone the door would swing out of the picture.
 const AT_DOOR = { turn: 0.45, tilt: 0.12, back: 6.2 }, PULLED = { turn: 0.45, tilt: 0.15, back: 7.2 }, AJAR = { turn: 0.4, tilt: 0.15, back: 7.4 }, OPEN = { turn: 0.2, tilt: 0.42, back: 7 }, DOWN = { turn: -0.6, tilt: 0.25, back: 9 };
+const FACING = { turn: 0.55, tilt: 0.1, back: 7 }; // the still picture of the tube shows the door she is about to open
 const LAND = { turn: -0.6, tilt: 0, back: 9.5 }, UNDER = { turn: 0, tilt: -0.1, back: 5.2 }; // she, the inn and the station in one picture; then the view comes down before her: from above, the eaves would hide her face
 const brake = (stop: number): Cue[] => [
   { at: 0, place: [0, 0, -9], yaw: 0, posture: 'cruise', view: WAY, say: 'act.exit.brake' },
@@ -23,7 +24,7 @@ const leave = (inside: number, deck: number, astern: number, low: number): Cue[]
 const against = (at: number, right: number, door = 0): Cue => ({ at, place: [right, 0, TOUCH[2]], yaw: LEFT, posture: 'push', view: AT_DOOR, door });
 /** Twice she takes a run at it, the second time a longer one, and leans on it with all her weight: the door only rattles, and its plate. Then she steps back, and turns to the plate. */
 const gag: Cue[] = [
-  against(3, -2.4), against(3.15, -2.2), { ...against(3.35, -2.6, 0.005), ease: 'in' }, against(3.45, -2.55), against(3.55, -2.55, 0.003), against(3.65, -2.55),
+  { ...against(3, -2.4), say: 'act.exit.push' }, against(3.15, -2.2), { ...against(3.35, -2.6, 0.005), ease: 'in' }, against(3.45, -2.55), against(3.55, -2.55, 0.003), against(3.65, -2.55),
   against(3.8, -2.1), { ...against(3.95, -2.6, 0.005), ease: 'in' }, against(4.03, -2.6), against(4.11, -2.6, 0.004), against(4.19, -2.6), against(4.27, -2.6, 0.003), against(4.35, -2.6),
   { ...against(4.4, -2.58), posture: 'puzzled' }, ...[4.65, 5].map((at): Cue => ({ ...against(at, -2.3), yaw: LEFT - 0.2, posture: 'puzzled' }))];
 export const EXIT: Record<Version, Cue[]> = {
@@ -32,8 +33,8 @@ export const EXIT: Record<Version, Cue[]> = {
   short: [...brake(2), ...pull(2.4, 3), ...leave(3.5, 4, 4.6, 5.2)],
   quick: [...brake(1.6), ...pull(1.8, 2.1), ...leave(2.4, 2.7, 3.15, 3.6)],
   calm: [
-    { at: 0, place: AXIS, yaw: 0, posture: 'hover', view: WAY, say: 'act.exit.brake' },
-    { at: 0.6, place: AXIS, yaw: 0, posture: 'hover', view: WAY, say: 'act.exit.door' },
-    { at: 1.2, place: LOW, yaw: SEATED, posture: 'hover', view: DOWN, say: 'act.exit.out' },
-    { at: 2.4, place: LOW, yaw: SEATED, posture: 'hover', view: DOWN }],
+    { at: 0, place: AXIS, yaw: LEFT - 0.4, posture: 'hover', view: FACING, say: 'act.exit.brake' },
+    { at: 0.6, place: AXIS, yaw: LEFT - 0.4, posture: 'hover', view: FACING, say: 'act.exit.door' },
+    { at: 1.2, place: LOW, yaw: SEATED, posture: 'hover', view: LAND, say: 'act.exit.out' },
+    { at: 2.4, place: LOW, yaw: SEATED, posture: 'hover', view: LAND }],
 };

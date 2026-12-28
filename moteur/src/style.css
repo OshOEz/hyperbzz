@@ -230,6 +230,7 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 /* An act: the picture alone, and a button at the bottom. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
 body[data-act] > :not(canvas, #engine, #act, #veil) { display: none !important; }
 #veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+#veil.dark { background: var(--ink); } /* a pale one would be a flash */
 #act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }
 body:not([data-act]) #act { pointer-events: none; }
 #act button { min-width: 7rem; min-height: var(--row); padding: 0 0.9rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1.0625rem/1.2 var(--labels); touch-action: manipulation; }

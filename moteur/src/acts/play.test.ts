@@ -123,7 +123,18 @@ test('each beat is said once', () => {
   const { player } = under({ cues: EXIT.long }), words = wordsOf(player), said = [words.textContent];
   Object.defineProperty(words, 'textContent', { set: (text: string) => { said.push(text); }, get: () => said.at(-1) });
   while (player.next(0.1));
-  assert.deepEqual(said, ['Elle s’arrête dans le tube.', 'Elle ouvre la porte.', 'Elle est dehors, sous Traboule-Miel.']);
+  assert.deepEqual(said, ['Elle s’arrête dans le tube.', 'Elle pousse. La plaque dit : tirez.', 'Elle ouvre la porte.', 'Elle est dehors, sous Traboule-Miel.']);
+});
+test('skipped, or after a sleep, it still says where she is', () => {
+  for (const leave of [(player: Player) => { player.skip(); while (player.next(0.1)); }, (player: Player) => { player.next(1.2); }]) {
+    const { player } = under({ cues: EXIT.long });
+    player.next(0.8); leave(player);
+    assert.deepEqual([player.on, wordsOf(player).textContent], [false, 'Elle est dehors, sous Traboule-Miel.']);
+  }
+});
+test('at night the veil is dark', () => {
+  const { player } = under({ dark: true }); assert.equal(player.veil.className, 'dark');
+  player.start(act(), null); assert.equal(player.veil.className, '');
 });
 test('the last words are said too, and are still there once the act is over', () => {
   const { player } = under({ cues: JOIN.calm, stills: true });

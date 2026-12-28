@@ -20,11 +20,11 @@ test('a place is counted from the line: ahead along it, right and up from there'
 });
 
 /** A page whose canvases note the words they are given. The letters of its fonts come when `arrive` is called. */
-let painted: string[] = [], arrive = () => {};
+let painted: string[] = [], arrive = () => {}, lost = false;
 beforeEach(() => {
-  painted = [];
+  painted = []; lost = false;
   const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string) => { painted.push(text); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
-  Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: () => letters } }, configurable: true });
+  Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: (font: string) => font.startsWith('italic') && lost ? Promise.reject(new Error('no network')) : letters } }, configurable: true });
 });
 const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
 /** The words of the sign, without those of the plate on the door. */
@@ -49,6 +49,14 @@ test('the sign waits for its letters', async () => {
   assert.deepEqual(read(), words);
   arrive(); await new Promise(done => setTimeout(done));
   assert.deepEqual(read(), words);
+  station.dispose();
+});
+test('letters that never come do not hold back the others', async () => {
+  lost = true;
+  const station = createStation(SIGNS);
+  station.show(line, { s: 301_600, name: 'Passe-du-Dard' }, DAY, 0);
+  read(); arrive(); await new Promise(done => setTimeout(done));
+  assert.deepEqual(read(), ['GARE', 'Quai A', 'Passe-du-Dard']);
   station.dispose();
 });
 test('it stands beside its door, upright, and hides without a halt', () => {

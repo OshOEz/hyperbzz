@@ -17,7 +17,7 @@ export const HOLE = { low: -0.9, high: 1.5, width: 2.4 };
 const NOWHERE = 1e6; // metres: no wall goes there
 const SET_BACK = 4 * RINGS.gap; // metres: whole gaps, so no ring is seen to jump
 /**
- * While it stands at a station. `door`: metres ahead of the group where its hole is. `s`: metres of the line under the group, which hold the rings to the ground.
+ * While it stands at a station. `door`: metres ahead of the group where its hole is. `s`: metres of the line from the halt to the group, which hold the rings to the ground, at the same places around the door at every halt.
  * `set`: 1 when it reaches 20 m further back and both its ends fade. `wave`: metres ahead that the light of the rings has reached.
  * `out`: 1 when she is outside, and the wall is before her and the country: its glass clears.
  */
@@ -74,7 +74,8 @@ export function createTunnel(calm = matchMedia('(prefers-reduced-motion: reduce)
     show(view: View, pose: Pose, speed: number, dt: number, held?: Held): void {
       group.visible = view !== 'vision';
       closed.value = view === 'tunnel' ? 1 : 0;
-      if (held && (held.set || !calm)) phase.value = held.s % RINGS.gap; else if (!calm) phase.value = scrolled(phase.value, speed, dt);
+      if (held && (held.set || !calm)) phase.value = (held.s % RINGS.gap + RINGS.gap) % RINGS.gap; else if (!calm) phase.value = scrolled(phase.value, speed, dt);
+      group.userData.phase = phase.value; // read by scene.test.ts
       set.value = held?.set ?? 0; hole.value = held?.door ?? NOWHERE; clear.value = held?.out ?? 0;
       bend.value = -pose.bank / BANK / (2 * REACH); // back from her bank to the turn of the line
       group.position.set(pose.x - origin.x, pose.z, origin.y - pose.y);

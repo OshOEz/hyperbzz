@@ -41,6 +41,10 @@ test('three villages, day or night, five versions, two acts: each button replays
   assert.deepEqual([away.rest, away.speed], [undefined, 25]);
   assert.ok(away.s > 63_300 + 9 && later.s > away.s, `${away.s} ${later.s}`);
 });
+test('the veil of a night is dark', () => {
+  const { page, press } = open('heure=nuit'), veil = page.body.all('div').find(({ id }) => id === 'veil')!;
+  assert.equal(veil.className, 'dark'); press('Jour'); assert.equal(veil.className, '');
+});
 test('the address chooses', () => {
   const { chosen, next, end } = open('village=orange&heure=nuit&version=courte&acte=retour&vitesse=5'), { s, name } = villages.find(({ id }) => id === 'orange')!;
   assert.deepEqual(chosen(), ['Nuit', 'Courte']); // Orange has no button

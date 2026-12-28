@@ -124,7 +124,7 @@ function createWriting(signs: Signs) {
     map.needsUpdate = true;
   };
   paint();
-  Promise.all([`700 10px ${LABELS}`, `italic 700 10px ${PLACES}`].map(font => document.fonts.load(font))).then(paint, () => {}); // without them, those of the device stay
+  Promise.allSettled([`700 10px ${LABELS}`, `italic 700 10px ${PLACES}`].map(font => document.fonts.load(font))).then(paint); // without one of them, that of the device stays
   return { map, say(now: string | null) { if (now !== name) { name = now; paint(); } } };
 }
 
