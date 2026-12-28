@@ -118,7 +118,7 @@
   {"from":"Grenoble","to":"Sisteron","km":117.0,"state":"todo"},
   {"from":"Sisteron","to":"Valensole","km":62.4,"state":"reviewed"}]},
  {"number":9,"name":"Le Nord","legs":[
-  {"from":"Lille","to":"Amiens","km":103.6,"state":"todo"},
+  {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
   {"from":"Amiens","to":"Paris","km":121.2,"state":"todo"}]},
  {"number":10,"name":"La Seine","legs":[
   {"from":"Le Havre","to":"Rouen","km":75.5,"state":"todo"},
