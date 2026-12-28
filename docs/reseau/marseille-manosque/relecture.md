@@ -97,3 +97,72 @@ Marseille, `raccords.py` ne donne aucun raccord. Les deux bouts sont exactement 
 - Les comptes d'arbres dans l'eau (4 038 et 2 738) ; ceux des arbres de 40 m et plus (83, dont 52 à Marseille) sont justes.
 - Le vol d'un bout à l'autre, un vrai téléphone, la nuit et la pluie.
 - `node outils/check.mjs`, non relancé : le chef le lance en poussant.
+
+# Seconde relecture
+
+**Verdict : approuvée.** Aucun défaut critique, aucun important, trois mineurs nouveaux. L'abeille passe maintenant par-dessus l'aqueduc de Roquefavour.
+
+Relu le 2026-12-28 sur `6d6c9af4`, seulement ce qui a bougé. Les kilomètres sont ceux de la ligne actuelle : 0,4 de plus qu'au-dessus, après le km 34.
+
+## Critiques
+
+Aucun.
+
+## Importants
+
+Aucun. **L'important de la première relecture est corrigé.** Distance de la ligne à l'axe de l'ouvrage (402 m dans la BD TOPO), et hauteur au-dessus de lui :
+
+| Km | Distance à l'axe | Au-dessus de l'ouvrage | Au-dessus du sol |
+|---|---|---|---|
+| 33,1 | 3,8 m | 17,0 m | 40 m |
+| 33,15 | 2,0 m | 15,1 m | 96 m |
+| 33,2 | 0,2 m | 13,1 m | 89 m |
+| 33,3 | 0,0 m | 12,1 m | 80 m |
+| 33,4 | 1,3 m | 13,4 m | 50 m |
+| 33,45 | 16 m | 13,2 m | 24 m |
+
+## Mineurs
+
+1. **Km 33,41 à 33,5 : « à 4 m près » et « d'un bout à l'autre » sont un peu trop forts** (`rapport.md`, `feuille-de-route.md`). C'est vrai du km 33,1 au km 33,4. La
+   ligne tourne ensuite avant la fin : elle est à 7 m de l'axe au km 33,42, passe à 22 m du bout nord et à 19 m du bout sud. Toute la partie haute de
+   l'ouvrage est bien survolée. Rien à redessiner ; à écrire « du km 33,1 au km 33,4 ».
+2. **Km 33,4 à 33,8 : un virage de 138 degrés en 400 m**, 41 degrés en 100 m au plus. C'est moins serré que Notre-Dame de la Garde (87 degrés en 100 m), et le
+   rapport le dit. C'est le prix du survol.
+3. **Le rapport laisse `reseau.json` « à reporter ».** Depuis le 2026-12-28, la section 7 permet à la route d'y écrire ses propres tronçons (47,9 et 58,5 km). À faire
+   par qui ouvre la PR.
+
+Les mineurs de la première relecture : le vol sous les cimes, le palais Longchamp, les km 5 à 11 et la portée de la limite de 30 degrés sont maintenant dits dans le
+rapport ; la Vieille Charité (147 m) et la fondation Vasarely (234 m) sont dans la feuille de route ; la branche contient tout `dev`. Restent, connus et dits : le
+passage sans fil du km 65,2 au km 78,4, le toit rasé à 1,9 m (km 3,8), et ce qui vient des carreaux et du moteur.
+
+## Ce qui a été vérifié
+
+- **Le contrôle.** `make.py trace` relancé : aucun reproche, et tous les nombres du rapport (106,4 km, 1,56 fois, 1 550 m, 74 et 66 %, 15,4 km de villes, 42 lieux
+  en 39 endroits, 9,5 km). Plus fort virage de `trace.json` : 27,6 degrés.
+- **Le passage refait, km 32,7 à 34,2.** Recalculé tous les 10 m : ni trou, ni marche, 15 m pour 100 m au plus. L'abeille n'y est jamais sous les cimes d'un
+  bois ; l'arbre isolé le plus proche est à 12,6 m sous elle (km 34,14), et elle ne survole aucun bâtiment. Avant le km 32,6, la ligne est inchangée ; après
+  le km 34, le tracé est le même.
+- **La route entière.** Sol à 5,7 m au plus près (km 93,35), arbre isolé à 5,3 m, 340 m sous les cimes aux quatre endroits dits, 206 m de haut au km 71 : égal
+  au rapport.
+- **Le budget**, recompté au pas de 100 m, aucune vue au-dessus. Les pires vues du rapport se retrouvent au chiffre près.
+
+| Kilomètres | Triangles, au plus | Appels, au plus |
+|---|---|---|
+| 32 à 35 | 299 278 (km 34,1) | 121 (km 34,1) |
+| 76,8 à 77,4 | 371 772 (km 77,1) | 124 (km 77,1) |
+| 99 à 99,8 | 322 755 (km 99,2) | 134 (km 99,4) |
+| 104 à 105 | 374 468 (km 104,3) | 116 (km 104,8) |
+
+- **Les images.** `km-033`, `km-060`, `km-064` et `km-104` montrent « sur 106,4 » : elles sont de la ligne actuelle. `km-002` et `km-005` sont de l'ancienne, à un
+  endroit qui n'a pas bougé ; le rapport le dit. La carte et l'image de contrôle sont à jour. Cinq autres images ont été regardées (km 33,1, 33,4, 33,7, 34,2 et
+  93,8) : ni trou, ni bâtiment flottant. Au km 33,4, le canal en dents de scie est bien tel que le rapport le décrit.
+- **Le raccord.** À Manosque, 62 degrés contre 56 : **6 degrés**, sous 30. Aucun raccord à Marseille.
+- **Les fichiers.** Des ajouts seulement : 258 carreaux, 8 carrés lointains, les deux dossiers de la route. Rien d'interdit par la section 7, aucun chemin
+  personnel. `bilan.py` donne les mêmes dates et le même poids, 27,2 Mo.
+- **Les tests** `commun/line.test.ts` et `commun/referentiel.test.ts` : 81 sur 81, dont le cap ramené de 360 à 0 (km 88,1).
+
+## Ce qui n'est pas vérifié
+
+- Le budget hors de ces kilomètres, les comptes d'arbres dans l'eau, le vol d'un bout à l'autre, un vrai téléphone, la nuit et la pluie.
+- `node outils/check.mjs`, non relancé : il passe au moment de pousser.
+- Aucune image nouvelle n'a été prise : celles du traceur ont été relues.
