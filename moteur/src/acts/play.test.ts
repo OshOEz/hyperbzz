@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage } from '../ui/dom.fake.ts';
-import { WAY, stagedAt } from './act.ts';
+import { VEIL, WAY, stagedAt } from './act.ts';
 import { EXIT } from './exit.ts';
 import { JOIN, PULL } from './join.ts';
-import { createPlayer, type Act } from './play.ts';
+import { createPlayer, type Act, type Player } from './play.ts';
 
 const act = (over: Partial<Act> = {}): Act => ({ cues: EXIT.quick, stills: false, pull: 0, ...over });
 /** A player under way, over a landscape that is all there, and how many times it said it was done. */
@@ -53,8 +54,10 @@ test('at 5 km/h she waits for herself, then the tube takes her', () => {
 test('too far for the tube: over 300 m at the moment it takes her, it cuts', () => {
   const { player, ends } = under({ cues: JOIN.quick, pull: PULL.quick }), end = JOIN.quick.at(-1)!.at;
   for (let i = 1; i / 10 < end - 0.01; i++) assert.ok(player.next(0.1, 301));
-  assert.equal(player.next(0.1, 301), null);
-  assert.deepEqual([ends.count, player.back(), player.back()], [1, true, false]);
+  assert.ok(player.next(0.1, 301)); // the veil goes up
+  assert.ok(player.next(0.24, 301)); assert.equal(ends.count, 0);
+  assert.equal(player.next(0.01, 301), null);
+  assert.deepEqual([ends.count, player.veil.style.opacity, player.back(), player.back()], [1, '1', true, false]);
 });
 test('stills are cut one from the other, and from what follows', () => {
   const { player } = under({ cues: EXIT.calm, stills: true }), cuts: number[] = [];
@@ -65,4 +68,80 @@ test('stopped, it leaves at once, without a word', () => {
   const { page, player, ends } = under();
   player.stop();
   assert.deepEqual([player.next(0.1), ends.count, 'act' in page.body.dataset, player.back()], [null, 0, false, true]);
+});
+
+const press = (page: EventTarget, key: string) => page.dispatchEvent(Object.assign(new Event('keydown'), { key }));
+const buttonOf = (player: Player) => player.box.querySelector('button')!, wordsOf = (player: Player) => player.box.querySelector('p')!;
+test('a touch, Escape or the button skips: the veil goes up, then the act is over, at the same place', () => {
+  const ways: ((player: Player, page: EventTarget) => void)[] = [player => player.box.click(), (_, page) => press(page, 'Escape'), player => buttonOf(player).click()];
+  for (const way of ways) {
+    const { page, player, ends } = under(), veil = () => Number(player.veil.style.opacity);
+    for (let i = 0; i < 20; i++) player.next(0.1);
+    way(player, page);
+    assert.ok(player.next(VEIL / 2)); assert.ok(Math.abs(veil() - 0.5) < 1e-9, `${veil()}`);
+    way(player, page); // a second one does nothing
+    assert.equal(player.next(VEIL / 2), null);
+    assert.deepEqual([veil(), ends.count, player.back(), player.back(), player.on, 'act' in page.body.dataset], [1, 1, true, false, false, false]);
+    way(player, page); assert.equal(player.next(VEIL), null);
+    assert.deepEqual([veil(), ends.count, player.back()], [0, 1, false]);
+  }
+});
+test('skipped at its very end, it still waits for the veil', () => {
+  const { player, ends } = under(), end = EXIT.quick.at(-1)!.at;
+  while (player.at < end - 0.1) player.next(0.05);
+  player.skip();
+  assert.ok(player.next(0.2)); assert.equal(ends.count, 0);
+  assert.equal(player.next(0.05), null); assert.deepEqual([ends.count, player.back()], [1, true]);
+});
+test('the end of a double touch does not skip', () => {
+  const { player } = under();
+  player.next(0.5); player.box.click(); buttonOf(player).click(); player.next(0.25);
+  assert.ok(player.on && player.veil.style.opacity === '0');
+  player.next(0.05); player.box.click(); player.next(0.25);
+  assert.equal(player.on, false);
+});
+test('a page that slept ends the act', () => {
+  const { player, ends } = under();
+  player.next(0.1);
+  assert.equal(player.next(1.2), null);
+  assert.deepEqual([ends.count, player.back(), player.veil.style.opacity], [1, true, '0']);
+});
+test('stills: a picture holds, the veil goes from one place to the next, and none of it glides', () => {
+  const { player } = under({ cues: EXIT.calm, stills: true }), seen: { at: number; place: string; cut: boolean; veil: number }[] = [];
+  for (let i = 1; i < 200; i++) {
+    const picture = player.next(1 / 60);
+    if (!picture) break;
+    seen.push({ at: i / 60, place: String(picture.staged.place), cut: picture.cut, veil: Number(player.veil.style.opacity) });
+  }
+  const veil = (at: number) => seen.find(p => p.at > at - 1e-6)!.veil;
+  assert.equal(new Set(seen.map(({ place }) => place)).size, 2);
+  assert.deepEqual(seen.filter(({ cut }) => cut).map(({ at }) => at.toFixed(2)), ['1.20']); // `under` had the first one
+  assert.ok(veil(1.2) > 0.99 && veil(0.6) === 0 && veil(1.1) > 0 && veil(1.3) > 0 && veil(1.8) === 0, `${veil(1.2)}`); // two cues share the first place
+  assert.deepEqual([Number(player.veil.style.opacity) > 0.99, player.back()], [true, true]);
+});
+test('each beat is said once', () => {
+  const { player } = under({ cues: EXIT.long }), words = wordsOf(player), said = [words.textContent];
+  Object.defineProperty(words, 'textContent', { set: (text: string) => { said.push(text); }, get: () => said.at(-1) });
+  while (player.next(0.1));
+  assert.deepEqual(said, ['Elle s’arrête dans le tube.', 'Elle ouvre la porte.', 'Elle est dehors, sous Traboule-Miel.']);
+});
+test('the last words are said too, and are still there once the act is over', () => {
+  const { player } = under({ cues: JOIN.calm, stills: true });
+  while (player.next(0.1));
+  assert.deepEqual([wordsOf(player).textContent, player.box.hidden, buttonOf(player).hidden], ['Elle est repartie.', false, true]);
+});
+test('without a name it says so', () => {
+  fakePage();
+  const player = createPlayer(fr);
+  player.start(act(), null); player.next(0); player.drawn(0);
+  while (player.next(0.1));
+  assert.equal(wordsOf(player).textContent, 'Elle est dehors.');
+});
+test('the button has the focus while it plays', () => {
+  const { page, player } = under();
+  assert.ok(page.activeElement); assert.equal(page.activeElement, buttonOf(player) as unknown);
+});
+test('its words are in both languages', () => {
+  const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('act.')).sort(), used = [EXIT, JOIN].flatMap(cues => Object.values(cues).flat()).flatMap(({ say }) => say ?? []);
+  assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp'])].sort(), keys(fr));
 });

@@ -20,7 +20,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], query:
   const asked = <T extends string>(name: string, known: Record<string, T>, usual: T): T => { const word = query.get(name) ?? ''; return Object.hasOwn(known, word) ? known[word] : usual; };
   const chosen = {
     village: villages.find(({ id }) => id === query.get('village')) ?? villages[0],
-    hour: asked<keyof typeof HOURS>('heure', ADDRESS.hour, 'day'), version: asked<Version>('version', ADDRESS.version, 'long'), act: asked<'exit' | 'join'>('acte', ADDRESS.act, 'exit'),
+    hour: asked<keyof typeof HOURS>('heure', ADDRESS.hour, 'day'), version: asked<Version>('version', ADDRESS.version, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'long'), act: asked<'exit' | 'join'>('acte', ADDRESS.act, 'exit'),
   };
   const speed = Number(query.get('vitesse')) || 25, player = createPlayer(texts); // km/h
   let now = 0, flown = 0, cost = [0, 0];
@@ -53,7 +53,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], query:
   const plays = page.appendChild(document.createElement('div'));
   plays.className = 'plays';
   for (const [text, act] of named(Object.values(ADDRESS.act))) button(plays, text, () => { chosen.act = act; });
-  document.body.append(page, player.box);
+  document.body.append(page, player.veil, player.box);
   replay();
 
   return {

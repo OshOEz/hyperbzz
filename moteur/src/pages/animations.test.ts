@@ -11,8 +11,9 @@ import type { GameScene, Moment } from '../scene/scene.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
+Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
 function open(address = '') {
-  const { page } = fakePage(), director = createActs(fr, line, villages as Village[], new URLSearchParams(address)), buttons = page.body.all('button');
+  const { page } = fakePage(), director = createActs(fr, line, villages as Village[], new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
   const next = (seconds = 0.1) => { const moment = director.next(seconds) as Moment; director.drawn!({ pending: 0 } as GameScene, seconds, { triangles: 1000, drawCalls: 10 }); return moment; };
   /** Plays the act to its end, and gives the picture after it. */
   const end = () => { for (let i = 0; i < 200; i++) { const moment = next(); if (!moment.staged) return moment; } throw new Error('it never ends'); };
@@ -57,4 +58,14 @@ test('it writes the instant and the cost of the act, for the pictures', () => {
 test('its words are in both languages', () => {
   const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('acts.')).sort();
   assert.equal(keys(fr).length, 13); assert.deepEqual(keys(en), keys(fr));
+});
+test('less motion: the calm version is chosen, unless the address says another one', t => {
+  const { matchMedia } = globalThis; t.after(() => Object.assign(globalThis, { matchMedia }));
+  Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
+  assert.deepEqual([open().chosen()[2], open('version=eclair').chosen()[2]], ['Calme', 'Éclair']);
+});
+test('after an act the focus is on the button that began it', () => {
+  const { page, press, end, buttons } = open();
+  press('Le retour'); assert.equal(page.activeElement!.textContent, 'Passer');
+  end(); assert.equal(page.activeElement, buttons.find(b => b.textContent === 'Le retour'));
 });

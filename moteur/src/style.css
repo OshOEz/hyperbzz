@@ -227,8 +227,13 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 #acts .plays button { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
 #acts button:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; box-shadow: 0 0 0 3px var(--ink); }
 
-/* An act: the picture alone. */
+/* An act: the picture alone, and a button at the bottom. All of the screen takes the finger. `#act` stays when it is over, for the last words of its screen reader. */
 body[data-act] > :not(canvas, #engine, #act, #veil) { display: none !important; }
+#veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+#act { position: fixed; z-index: 1; inset: 0; display: grid; place-items: end center; box-sizing: border-box; padding: 0 var(--right) var(--bottom) var(--left); touch-action: manipulation; }
+body:not([data-act]) #act { pointer-events: none; }
+#act button { min-width: 7rem; min-height: var(--row); padding: 0 0.9rem; border: var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: 700 1.0625rem/1.2 var(--labels); touch-action: manipulation; }
+#act button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* The free flight: the picture, and one strip at the top. The rest of the screen is for the thumb. */
 body[data-free] > :not(canvas, #engine, #free, #notice, #recentre, dialog) { display: none !important; }

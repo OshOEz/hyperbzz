@@ -1,16 +1,22 @@
 // Plays an act over the landscape, on the clock of the pictures. It has the shape of ui/replay.ts: the scene draws what `next` gives until it gives null.
-import type { Texts } from '../../../commun/i18n.ts';
-import { AXIS, WAY, pulled, stagedAt, type Cue, type Staged } from './act.ts';
+import { t, type Texts } from '../../../commun/i18n.ts';
+import { AXIS, VEIL, WAY, pulled, stagedAt, veilAt, type Cue, type Staged } from './act.ts';
 
 /** `stills`: the player asked for less motion, so each cue is a still picture. `pull`: seconds that the tube takes, after the last cue, to bring her to where she truly is; 0 for none. */
 export type Act = { cues: Cue[]; stills: boolean; pull: number };
 export type Picture = { staged: Staged; cut: boolean };
 export type Player = {
-  box: HTMLElement; readonly on: boolean;
+  /** Covers the screen during an act, and takes the finger. */
+  box: HTMLElement;
+  /** Over the picture and under the box. */
+  veil: HTMLElement;
+  readonly on: boolean;
   /** Seconds of the act, 0 while it waits for the landscape. */
   readonly at: number;
   /** `name`: of the village, for the words. `done`: called once, when it ends by itself. */
   start(act: Act, name: string | null, done?: () => void): void;
+  /** The veil goes up, then the act is over, as if it had played. */
+  skip(): void;
   /** At once: the hive is gone. */
   stop(): void;
   /** `real`: metres past the axis of the station, where she truly is. Null when it is the present's turn. */
@@ -22,36 +28,56 @@ export type Player = {
 };
 
 const PATIENCE = 4; // seconds before it starts on a landscape that is not all there
+const DOUBLE = 0.7; // seconds: a touch as early as that is the end of the double touch that began the act, as in ui/moment.ts
 const TOO_FAR = 300; // metres: more than the tube can make her go through before the end
 
-/** style.css reads `data-act` on the body, and leaves only the picture and the box. */
-export function createPlayer(_texts: Texts): Player { // shortcut: an empty box, until the act has a button and says its words
-  const box = document.createElement('section');
-  let act: Act | null = null, done: (() => void) | undefined, seconds = 0, waited = 0, ready = false, cut = false, before = '', takenAt = NaN;
-  box.id = 'act'; box.hidden = true;
-  const leave = (cuts: boolean) => { act = null; cut = cuts; box.hidden = true; delete document.body.dataset.act; };
-  const end = (cuts: boolean) => { leave(cuts); done?.(); return null; };
+/** style.css reads `data-act` on the body, and leaves only the picture, the veil and the box. */
+export function createPlayer(texts: Texts): Player {
+  const box = document.createElement('section'), veil = document.createElement('div'), button = box.appendChild(document.createElement('button')), words = box.appendChild(document.createElement('p'));
+  let act: Act | null = null, done: (() => void) | undefined, village: string | null = null, seconds = 0, waited = 0, ready = false, cut = false, before = '', takenAt = NaN;
+  let said = 0, left = NaN, since = VEIL; // `said`: cues begun. `left`: seconds before the veil is up and the act over, NaN when nobody skips. `since`: seconds since it was over
+  box.id = 'act'; veil.id = 'veil'; button.type = 'button'; button.hidden = true; button.textContent = t(texts, 'act.skip');
+  words.className = 'unseen'; words.setAttribute('role', 'status'); // it stays in the page after the act: a screen reader says nothing of what is hidden, and the last words come at the end
+  const show = (opacity: number) => { veil.style.opacity = String(opacity); };
+  const leave = (cuts: boolean, veiled = false) => { act = null; cut = cuts; button.hidden = true; delete document.body.dataset.act; since = veiled ? 0 : VEIL; show(veilAt(since)); };
+  const end = (cuts: boolean, veiled = false) => { leave(cuts, veiled); done?.(); return null; };
+  const say = ({ cues }: Act) => {
+    for (; cues[said] && cues[said].at <= seconds; said++) { const key = cues[said].say; if (key) words.textContent = t(texts, key === 'act.exit.out' && !village ? 'act.exit.camp' : key, { name: village ?? '' }); }
+  };
+  /** Of stills: from one place to the next, and at the end. */
+  const between = ({ cues }: Act) => Math.max(...cues.map(({ at, place }, i) => i === cues.length - 1 || (i && String(place) !== String(cues[i - 1].place)) ? veilAt(seconds - at) : 0));
+  const skip = () => { if (act && Number.isNaN(left)) left = VEIL; };
+  box.onclick = button.onclick = () => { if (seconds + waited >= DOUBLE) skip(); };
+  addEventListener('keydown', ({ key }) => { if (key === 'Escape') skip(); });
+  show(0);
   return {
-    box,
+    box, veil, skip,
     get on() { return !!act; },
     get at() { return seconds; },
-    start(next, _name, whenDone) {
-      act = next; done = whenDone; seconds = waited = 0; ready = false; cut = true; takenAt = NaN;
-      box.hidden = false; document.body.dataset.act = '';
+    start(next, name, whenDone) {
+      act = next; done = whenDone; village = name; seconds = waited = said = 0; ready = false; cut = true; takenAt = left = NaN;
+      show(0); button.hidden = false; document.body.dataset.act = '';
+      button.focus();
     },
     stop() { if (act) leave(true); },
-    next(since, real = 0) {
-      if (!act) return null;
-      const { cues, stills, pull } = act, last = cues.at(-1)!.at, step = Math.min(since, 1);
+    next(passed, real = 0) {
+      if (!act) { if (since < VEIL) show(veilAt(since += passed)); return null; }
+      if (ready && passed > 1) return end(true); // the page slept
+      const { cues, stills, pull } = act, last = cues.at(-1)!.at, step = Math.min(passed, 1);
       if (ready) seconds += step; else waited += step;
+      say(act);
+      left -= step;
+      if (left < 1e-9) return end(true, true);
+      const skipped = !Number.isNaN(left);
       let staged = stagedAt(cues, seconds, stills);
       if (seconds >= last) {
-        if (!pull) return end(stills);
-        if (real >= 0 && Number.isNaN(takenAt)) { if (real > TOO_FAR) return end(true); takenAt = seconds; }
+        if (!pull && !skipped) return end(stills, stills);
+        if (pull && real >= 0 && Number.isNaN(takenAt)) { if (real > TOO_FAR) skip(); else takenAt = seconds; }
         const taken = seconds - takenAt; // NaN: the tube would take her before she is truly at the door, so she waits
-        if (taken >= pull) return end(false);
+        if (taken >= pull && !skipped) return end(false);
         if (taken >= 0) staged = { ...staged, place: [AXIS[0], AXIS[1], pulled(taken, pull, real)], posture: { name: 'cruise', at: taken }, view: WAY, wave: null };
       }
+      show(Math.max(skipped ? veilAt(left) : 0, stills ? between(act) : 0));
       const place = String(staged.place), cuts = cut || (stills && place !== before);
       cut = false; before = place;
       return { staged, cut: cuts };
