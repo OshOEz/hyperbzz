@@ -1,4 +1,4 @@
-// The page of the animations: the way out of the tube and the way back, at four villages, by day or by night, each in its six versions. A trial page: nothing of it is kept.
+// The page of the animations: the way out of the tube and the way back, at one village of each kind, by day or by night, each in its six versions. A trial page: nothing of it is kept.
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Village } from '../../../commun/line.ts';
@@ -10,7 +10,7 @@ import { JULY, type Director } from '../bench.ts';
 import type { Moment, View } from '../scene/scene.ts';
 import { BEFORE, haltOf } from '../scene/station.ts';
 
-const SHOWN = ['lyon', 'villelaure', 'sarras', 'mirabeau']; // both villages on the ground, then an inn over water, and the highest of them all (choix de l'agent)
+const SHOWN = ['lyon', 'loriol', 'sarras', 'montelimar', 'valence', 'merindol', 'vienne', 'mirabeau']; // one of each kind; the others by the address (choix de l'agent)
 const HOURS = { day: Date.UTC(2026, 5, 21, 8), night: Date.UTC(2026, 5, 21, 22) };
 /** What the address may say, and the key of its words: `&heure=nuit&version=courte&acte=retour`. */
 const ADDRESS = {
@@ -31,7 +31,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], sites:
   title.textContent = t(texts, 'acts.title');
   const marks: (() => void)[] = [];
   const replay = (from?: HTMLElement) => {
-    const { village, version } = chosen, { site } = haltOf(village, sites), back = version === 'first' ? 'short' : version, act = chosen.act === 'exit' ? { cues: exitOf(version, site), pull: 0 } : { cues: joinOf(back, site), pull: PULL[back] };
+    const { village, version } = chosen, { site, kind } = haltOf(village, sites), back = version === 'first' ? 'short' : version, act = chosen.act === 'exit' ? { cues: exitOf(version, site, kind), pull: 0 } : { cues: joinOf(back, site, kind), pull: PULL[back] };
     now = HOURS[chosen.hour]; flown = 0; cost = [0, 0];
     for (const mark of marks) mark();
     player.start({ ...act, stills: version === 'calm', dark: chosen.hour === 'night' }, village.name, () => from?.focus()); // the act hid it

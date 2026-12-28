@@ -80,7 +80,7 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 | La passerelle | En ligne droite, à la hauteur du quai, 1,5 m au moins au-dessus de tout ce qu'elle survole |
 | L'auberge, 4,5 × 5,7 m | 4 à 10 m derrière l'arrivée, de 6 m à sa gauche à 4 m à sa droite ; la plus proche de (7,5 m derrière, 1,5 m à gauche) ; 3,6 m au moins sous le quai ; **jamais sur l'arrivée de l'engin** |
 | La vue au repos | L'œil, à 5,2 m de sa chaise, droit derrière elle comme la vue habituelle et tourné de 20 et 40° de chaque côté, avec 0,7 m autour : rien ne monte à plus de 0,3 m au-dessus de la chaise |
-| `turn` | À 6 m d'elle, tous les 10°, avec la même marge : jusqu'où la vue peut tourner de chaque côté avant qu'un arbre la bouche. Absent, elle tourne partout |
+| `turn` | À 6 m d'elle, tous les 10°, avec la même marge : jusqu'où la vue peut tourner de chaque côté avant qu'un arbre la bouche, ou qu'elle entre là où l'engin descend. Absent, elle tourne partout |
 | Les maisons, 3,2 × 3,2 m | 8 à 28 m devant l'auberge, dans un éventail de 1,3 rad de chaque côté ; à 5,5 m les unes des autres, à 4,2 m de l'arrivée ; 14 m au plus au-dessus ou au-dessous d'elle ; **3,2 m au moins sous le quai**. **Quatre au moins** |
 | Sous le tube | Un plancher qui passe sous le tube (de 3,3 m à gauche à 5,1 m à droite de la ligne) est à 7,9 m au moins sous la ligne |
 | Le trajet | 60 m au plus, sauf `mast` |
@@ -99,7 +99,7 @@ le moteur le plante (les instances de `buildTile`, sans les formes `row` et `sha
 | L'emblème est unique sur tout le réseau ; sans lui, la ruche en paille | Les seize d'aujourd'hui sont pris par Lyon → Valensole |
 | Un seul grand mât par ligne : le contrôle refuse le second | La règle le disait, le contrôle le tient |
 | La vue au repos se vérifie dans cinq directions, plus en un point, et de plus bas | Saint-Paul : à 5 m d'elle, la vue était dans un arbre pour 20 directions sur 36. Les seize sortes n'en changent pas ; Montélimar n'a plus de clairière, et celles de Valence, de Tain et d'Orange s'éloignent |
-| `turn` : la vue s'arrête où un arbre la bouche (lot V3) | À Roussillon, Entraigues et Mirabeau, 5 à 8 directions sur 36, toutes derrière elle |
+| `turn` : la vue s'arrête où un arbre la bouche (lot V3) | À Roussillon, Entraigues et Mirabeau, un arbre bouche 5 à 8 directions sur 36, toutes derrière elle. À Entraigues, Valence et Manosque, l'auberge est si près de l'arrivée que la vue passerait entre les montants de la tour |
 | Saint-Paul-Trois-Châteaux est une cime, posée à la main (lot V3) | Sa clairière est un trou entre des arbres de 10 m. L'écart permis une fois par ligne ; sa phrase est dans la feuille de route |
 
 ### Les croquis

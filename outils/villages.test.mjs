@@ -50,6 +50,8 @@ test('wherever the player turns the view of her on her chair, as far as the site
       follow(camera, chair, 0, ALONG, undefined, { turn: turn * Math.PI / 180, tilt: above - ALONG.tilt }, back);
       const { x, y, z } = camera.position, { top } = open.terrain.at(x + origin.x, origin.y - z);
       assert.ok(y > top, `${id}, turned by ${turn}°, from ${back} m: ${(y - top).toFixed(2)} m`);
+      const way = ALONG.side + turn * Math.PI / 180, { inn: { at: inn }, ride } = site; // and it stays out of what the carrier comes down along
+      if (ride) assert.ok(Math.max(Math.abs(inn[0] + back * Math.sin(way) - ride.foot[0]), Math.abs(inn[2] - back * Math.cos(way) - ride.foot[2])) > 1.6, `${id}, turned by ${turn}°, from ${back} m: at the carrier`);
     }
   }
 });

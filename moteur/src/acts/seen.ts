@@ -28,7 +28,7 @@ export function createSeen() {
       if (!kept) note({ landed: rests && now - t > OLD ? wokenAt : null });
       return rests && kept!.landed !== wokenAt;
     },
-    /** Notes the arrival and counts it: to call when the act starts, not when it ends. `kind`: of the village under the station, if there is one to see; it is met once its own act plays, and by nothing else. */
+    /** Notes the arrival and counts it: to call when the act starts, not when it ends. `kind`: of the village under the station, if it has a gag to show: a kind without one is not noted, so that its gag still plays the day it comes; it is met once its own act plays, and by nothing else. */
     exit({ stage, wokenAt }: Flight, calm: boolean, kind?: Kind): ExitVersion {
       const seen = kept?.exits ?? 0, kinds = kept?.kinds ?? [], version = exitVersion({ seen, stage, calm, met: !kind || kinds.includes(kind) });
       note({ exits: seen + 1, landed: wokenAt, ...(version === 'first' && { kinds: [...kinds, kind!] }) });

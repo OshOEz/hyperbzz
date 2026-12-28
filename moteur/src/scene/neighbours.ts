@@ -58,7 +58,7 @@ export function createNeighbours(calm = matchMedia('(prefers-reduced-motion: red
       group.visible = !!home;
       if (!halt || !home) return;
       const at = placeAt(line, halt.s, home.at);
-      group.position.set(at.x - origin.x, at.z, origin.y - at.y); group.rotation.y = yawOf(placeAt(line, halt.s, AXIS)); // as the floor, see village.ts
+      group.position.set(at.x - origin.x, at.z, origin.y - at.y); group.rotation.set(0, yawOf(placeAt(line, halt.s, AXIS)), 0); // as the floor, see village.ts
       greets.value = Math.min(1, Math.max(0, (lift - 0.8) / 0.15));
     },
     dispose(): void { her.geometry.dispose(); cloth.dispose(); },

@@ -5,6 +5,7 @@ import type { Sites } from '../../../commun/kinds.ts';
 import { BEFORE, clearAt, haltOf, type Halt } from '../scene/station.ts';
 import { restOf } from '../ui/moment.ts';
 import { exitOf } from './exit.ts';
+import { GAGS } from './gags/index.ts';
 import { PULL, joinOf, withCup } from './join.ts';
 import { createPlayer, type Act, type Picture } from './play.ts';
 import { createSeen } from './seen.ts';
@@ -26,7 +27,7 @@ export function createStage(texts: Texts, sites: Sites, calm = matchMedia('(pref
     leaving(state: State): () => void {
       const rest = restOf(state), at = stationOf(state, sites), stage = state.flight.stage + 1;
       return () => {
-        const version = seen.join(stage, state.coffee || rest === 'sleep', calm), cues = joinOf(version, at.site);
+        const version = seen.join(stage, state.coffee || rest === 'sleep', calm), cues = joinOf(version, at.site, at.kind);
         flown = null;
         start(at, { cues: rest === 'coffee' && !calm ? withCup(cues) : cues, pull: PULL[version], dark: rest === 'sleep', cuts: calm }, '#vision');
       };
@@ -39,7 +40,7 @@ export function createStage(texts: Texts, sites: Sites, calm = matchMedia('(pref
       if (!player.on && idle && lands) {
         const at = stationOf(state, sites), cuts = calm || !live || at.s !== flight.s;
         flown = flight.wokenAt;
-        start(at, { cues: exitOf(seen.exit(flight, calm, at.site && at.kind), at.site), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment:not([hidden]) button, #vision');
+        start(at, { cues: exitOf(seen.exit(flight, calm, at.kind && GAGS[at.kind] && at.kind), at.site, at.kind), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment:not([hidden]) button, #vision');
       }
       live = idle && flight.phase === 'flying';
       const picture = player.next(seconds, s - station.s - BEFORE);

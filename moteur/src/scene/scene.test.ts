@@ -7,8 +7,8 @@ import index from '../../../referentiel/lignes/lyon-valensole/carreaux.json' wit
 import type { Sites } from '../../../commun/kinds.ts';
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import { AXIS, INN, innOf, stagedAt } from '../acts/act.ts';
-import { EXIT } from '../acts/exit.ts';
-import { JOIN, withCup } from '../acts/join.ts';
+import { EXIT, exitOf } from '../acts/exit.ts';
+import { JOIN, joinOf, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
 import { BUDGET } from '../budget.ts';
 import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
@@ -21,7 +21,7 @@ import { leanLimits, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler' };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' };
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {
@@ -116,6 +116,47 @@ test('with a site she rests at its inn, on the ground, seen from no lower than s
   assert.equal(stays(), 2); // it stands: nothing holds it from above
   show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
   show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
+});
+test('at rest the view stops where a tree would stand in it, even when the flight left it there', t => {
+  t.after(() => scene.recentre());
+  const site = { ...(known as unknown as Sites).lyon, turn: [-90, 60] as [number, number] }, station = { s: 0, name: 'Traboule-Miel', kind: 'clearing' as const, site }, seat = placeAt(line, 0, innOf(site));
+  /** Degrees around her, to her right from right behind her. */
+  const turned = () => { show({ s: 0, rest: 'coffee', station }); const angle = Math.atan2(view.position.x - (seat.x - origin.x), view.position.z - (origin.y - seat.y)) - yawOf(seat); return Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 180 / Math.PI - 0.5 * 180 / Math.PI); };
+  show({}); scene.turn(400, 0); show({}); assert.ok(Math.abs(turned() - 60) <= 1, `${turned()}`); // 149 degrees in flight
+  scene.turn(400, 0); assert.ok(Math.abs(turned() - 60) <= 1); scene.turn(-2000, 0); assert.ok(Math.abs(turned() + 90) <= 1, `${turned()}`);
+});
+test('a village in the air keeps the low view and the stays of an inn that hangs alone, but not its far view', t => {
+  t.after(() => scene.recentre());
+  const site = (known as unknown as Sites).vienne, s = 25_000, rest = { s, rest: 'coffee' as const, station: { s, name: 'Gradins-Dorés', kind: 'air' as const, site } }, seat = placeAt(line, s, innOf(site));
+  show(rest); stands(things().bee, placeAt(line, s, INN)); scene.turn(0, -9000); show(rest, 0.02); assert.ok(Math.abs(Math.asin((view.position.y - seat.z) / away(seat)) + 0.1) < 0.05);
+  scene.zoom(9); show(rest, 0.02); near(away(seat), 6);
+});
+test('on a boat she, her inn, the village and its neighbour roll as one, only once she sits; neither the view nor the station does, nor anything with less motion', async t => {
+  const { matchMedia } = globalThis; Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+  const lively = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS).finally(() => Object.assign(globalThis, { matchMedia }));
+  const { LOOKS } = await import('./kinds/index.ts'), kept = LOOKS.clearing.roll;
+  LOOKS.clearing.roll = { angle: 0.02, seconds: 5 };
+  t.after(() => { LOOKS.clearing.roll = kept; lively.dispose(); });
+  const site = (known as unknown as Sites).lyon, station = { s: 0, name: 'Traboule-Miel', kind: 'clearing' as const, site }, cues = exitOf('quick', site, 'clearing'), end = cues.at(-1)!.at, pivot = placeAt(line, 0, site.inn.at);
+  const up = (o: Object3D) => new Vector3(0, 1, 0).applyQuaternion(o.quaternion), lean = (o: Object3D) => up(o).angleTo(new Vector3(0, 1, 0));
+  const picture = (on: GameScene, moment: Partial<Moment>, dt = 1 / 30) => {
+    on.show({ s: 0, t: T, weather: CALM, rest: 'coffee', station, ...moment }, 'vision', dt);
+    const { bee, inn, station: gate, rest } = things(), [village, neighbour] = rest as Object3D[]; return { bee, inn, gate, village, neighbour, eye: view.position.clone() };
+  };
+  picture(lively, { staged: stagedAt(cues, end) }, 0);
+  for (let i = 0; i < 60; i++) assert.equal(lean(picture(lively, { staged: stagedAt(cues, end) }).inn), 0); // not yet
+  let most = 0, last = 0, eye: Vector3 | null = null;
+  for (let i = 0; i < 300; i++) {
+    const { bee, inn, gate, village, neighbour, eye: now } = picture(lively, {}), angle = lean(inn); if (!i) assert.ok(angle < 0.001, `it begins at once: ${angle}`);
+    for (const other of [bee, village, neighbour]) assert.ok(Math.abs(lean(other) - angle) < 1e-6 && up(other).angleTo(up(inn)) < 1e-6);
+    assert.ok(lean(gate) < 1e-6 && Math.abs(angle - last) < 0.0015, `${i}: from ${last} to ${angle}`);
+    const spot = new Vector3(pivot.x - origin.x, pivot.z, origin.y - pivot.y); near(inn.position.distanceTo(spot), 1.25); // around the floor of the inn
+    if (i > 200) { if (eye) assert.ok(now.distanceTo(eye) < 1e-6); eye = now; }
+    most = Math.max(most, angle); last = angle;
+  }
+  assert.ok(most > 0.0195 && most < 0.0201, `${most}`);
+  const leaves = joinOf('quick', site, 'clearing'); for (let i = 0; i < 15; i++) last = lean(picture(lively, { staged: stagedAt(leaves, i / 30) }).inn); assert.equal(last, 0); // flat before she leaves
+  assert.equal(lean(picture(scene, {}, 0).inn), 0); for (let i = 0; i < 100; i++) assert.equal(lean(picture(scene, {}).inn), 0); // `scene` was opened with less motion
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
   const s = 186_001;

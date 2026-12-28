@@ -1,8 +1,9 @@
 // The way out: she brakes, opens the door of the station and goes down to the inn. Data, read by `stagedAt`; the durations and the places are held by act.test.ts.
-import type { Site } from '../../../commun/kinds.ts';
-import { ABOARD, ASTERN, AXIS, BESIDE, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, byInn, innOf, type Cue, type ExitVersion, type Place, type Version } from './act.ts';
+import type { Kind, Site } from '../../../commun/kinds.ts';
+import { ABOARD, ASTERN, AXIS, BESIDE, DECK, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, byInn, innOf, riding, type Cue, type ExitVersion, type Place, type Version } from './act.ts';
+import { GAGS } from './gags/index.ts';
 
-const TOUCH: Place = [-2.6, 0, 0.7], HANDLE: Place = [-2.6, 0, 0.32], GIVES: Place = [-2.4, 0, 0.32], OUT_OF_THE_WAY: Place = [-2.12, 0, -0.1], BACKED: Place = [-2, 0, -1], DECK: Place = [-5, 0.1, 1.4], OVER: Place = [-7.5, -2.9, -0.3];
+const TOUCH: Place = [-2.6, 0, 0.7], HANDLE: Place = [-2.6, 0, 0.32], GIVES: Place = [-2.4, 0, 0.32], OUT_OF_THE_WAY: Place = [-2.12, 0, -0.1], BACKED: Place = [-2, 0, -1], OVER: Place = [-7.5, -2.9, -0.3];
 // At the door she is seen from three quarters behind: from right behind, her body hides her arms. While she pulls, the view goes round to the platform: on a phone the door would swing out of the picture.
 const AT_DOOR = { turn: 0.45, tilt: 0.12, back: 6.2 }, PULLED = { turn: 0.45, tilt: 0.15, back: 7.2 }, AJAR = { turn: 0.4, tilt: 0.15, back: 7.4 }, OPEN = { turn: 0.2, tilt: 0.42, back: 7 }, DOWN = { turn: -0.6, tilt: 0.25, back: 9 };
 const FACING = { turn: 0.55, tilt: 0.1, back: 7 }; // the still picture of the tube shows the door she is about to open
@@ -43,8 +44,8 @@ const TABLES: Record<Version, Cue[]> = {
 };
 export const EXIT: Record<ExitVersion, Cue[]> = { ...TABLES, first: TABLES.short }; // without a village under her there is nothing to meet
 
-/** The way out above a village: the table of today up to the platform, then the way down, then how she sits, around the inn of the site. Without a site, that very table. */
-export function exitOf(version: ExitVersion, site?: Site): Cue[] {
+/** The way out above a village: the table of today up to the platform, then the way down, then how she sits, around the inn of the site. Without a way down, that very table. `first`: the gag of the kind, or the plain ride when it has none. */
+export function exitOf(version: ExitVersion, site?: Site, kind?: Kind): Cue[] {
   const all = EXIT[version];
   if (!site?.ride) return all;
   const { top, foot, high } = aboard(site), down = (cue: Cue): Cue => ({ ...cue, lift: 1 }), there = (place: Place) => (place === INN ? innOf(site) : byInn(site, place));
@@ -59,16 +60,11 @@ export function exitOf(version: ExitVersion, site?: Site): Cue[] {
       { ...stands, at: begins, place: ASTERN, say: 'act.exit.ride' }, // a moment over the void, then down
       { ...stands, at: landed, place: there(BESIDE), ride: true, lift: lasts / (lasts + 0.45), winch: 'in', say: 'act.exit.at' });
   } else {
-    const lasts = RIDES.ride(high), begins = out + (version === 'first' ? 1.2 : 0.5), floats: Place = [top[0], top[1] + 0.42, top[2]];
-    landed = begins + lasts;
-    if (version === 'first') way.push( // the shares of the two halves make their speeds meet: 0.37 of the way in 0.37 of the time
-      { ...stands, at: out + 0.5, place: floats },
-      { ...stands, at: begins, place: floats, posture: 'puzzled', say: 'act.exit.left' },
-      { ...stands, at: begins + lasts * 0.37, place: floats, posture: 'cruise', ride: true, lift: 0.37, winch: 'in' },
-      { ...stands, at: landed, place: foot, ride: true, lift: 1, winch: 'out', say: 'act.exit.at' });
-    else way.push(
-      { ...stands, at: begins, place: top, posture: 'ride', say: 'act.exit.ride' },
-      { ...stands, at: landed, place: foot, ride: true, lift: 1, say: 'act.exit.at' });
+    const gag = version === 'first' && kind ? GAGS[kind]?.(site, out) : undefined, begins = out + 0.5;
+    landed = gag?.landed ?? begins + RIDES.ride(high);
+    way.push(...gag?.way ?? [
+      { ...stands, at: begins, place: top, posture: riding(kind), say: 'act.exit.ride' },
+      { ...stands, at: landed, place: foot, ride: true as const, lift: 1, say: 'act.exit.at' }]);
     landed += 0.75;
     way.push(down({ ...stands, at: landed, place: there(BESIDE) }));
   }

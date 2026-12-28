@@ -1,5 +1,5 @@
 // An act: a table of cues on the clock of the pictures, and what holds between two of them (keyframe interpolation). Pure: it knows neither the page nor the scene.
-import type { Site } from '../../../commun/kinds.ts';
+import type { Kind, Site } from '../../../commun/kinds.ts';
 import type { PoseName } from '../bee/poses.ts';
 import type { Aim } from '../camera.ts';
 
@@ -9,15 +9,16 @@ export type Framing = Aim & { back: number };
 /**
  * What holds at an instant; `posture` and `say` begin there. `yaw`: radians from the line, positive to her left. `door`: 0 shut, 1 open by 100°. `chair`: radians, tipped backwards.
  * `wave`: metres ahead that the light of the rings has reached. `ease`: how she comes to this cue, both ends slow when absent.
+ * `prop`: where a gag has what it moves, 0 when absent: see `loose` in scene/kinds/index.ts.
  * `lift`: where the carrier of the village is, 0 up and 1 down. `winch`: how it comes to this cue, as `ease` when absent. `ride`: she comes to this cue along the way of the carrier, or falls beside it: the landscape goes by, and the view with her.
  */
-export type Cue = { at: number; place: Place; yaw: number; posture: PoseName | 'rest'; view: Framing; door?: number; chair?: number; wave?: number; ease?: 'in' | 'out'; say?: string; lift?: number; winch?: 'in' | 'out'; ride?: true };
+export type Cue = { at: number; place: Place; yaw: number; posture: PoseName | 'rest'; view: Framing; door?: number; chair?: number; wave?: number; ease?: 'in' | 'out'; say?: string; prop?: number; lift?: number; winch?: 'in' | 'out'; ride?: true };
 /** `posture.at`: seconds since it began. `long`: how much the tube stretches her, 1 for none. */
-export type Staged = { place: Place; yaw: number; posture: { name: PoseName | 'rest'; at: number }; view: Framing; door: number; chair: number; wave: number | null; long: number; lift: number };
+export type Staged = { place: Place; yaw: number; posture: { name: PoseName | 'rest'; at: number }; view: Framing; door: number; chair: number; wave: number | null; long: number; prop: number; lift: number };
 
 export const LEFT = Math.PI / 2, SEATED = Math.PI + 0.3, RIGHT = 1.5 * Math.PI, ROUND = 2 * Math.PI; // yaws: she always turns to her left, once round in all
 export const WAY: Framing = { turn: 0, tilt: 0, back: 5.2 }; // the usual view
-export const AXIS: Place = [0, 0, 0], INSIDE: Place = [-2.1, 0, 1.4], ASTERN: Place = [-6, 0.1, -2.6], LOW: Place = [-6.6, -2.9, -3.2], INN: Place = [-7.5, -3.2, 0];
+export const AXIS: Place = [0, 0, 0], DECK: Place = [-5, 0.1, 1.4], INSIDE: Place = [-2.1, 0, 1.4], ASTERN: Place = [-6, 0.1, -2.6], LOW: Place = [-6.6, -2.9, -3.2], INN: Place = [-7.5, -3.2, 0];
 
 /** Metres: from the floor of the inn up to her place on her chair, and from what she stands on up to her place. */
 export const CHAIR = 1.25, STANDS = 0.78;
@@ -27,12 +28,14 @@ export const innOf = (site?: Site): Place => (site ? [site.inn.at[0], site.inn.a
 export const byInn = (site: Site, place: Place): Place => { const inn = innOf(site); return place.map((v, axis) => inn[axis] + v - INN[axis]) as Place; };
 export const BESIDE: Place = [INN[0] + 2.6, INN[1] + 0.3, INN[2]]; // clear of the inn, on the side of the view
 export const ABOARD: Framing = { turn: -0.36, tilt: 0.2, back: 8 }; // from right behind her, between two posts of the tower and under its gable: from further right, the nearest post would hide her all the way down
-/** Seconds for metres of way: in the carrier, beside it in a dive, and back up when she is in a hurry. */
-export const RIDES = { ride: (high: number) => 1.2 + high / 24, dive: (high: number) => 1 + high / 150, rush: (high: number) => 1.3 + high / 100 };
-/** Where she stands in the carrier, at both ends of its way, and metres between the two. */
+/** Seconds for metres of way: down in the carrier and up, beside it in a dive, and up when she is in a hurry. Over 60 m, a great mast. */
+export const RIDES = { ride: (high: number) => (high > 60 ? 3.5 : 1.2 + high / 24), climb: (high: number) => (high > 60 ? 4 : 1.2 + high / 24), dive: (high: number) => 1 + high / 150, rush: (high: number) => 1.3 + high / 100 };
+/** How she rides: she hangs from the handle of a cable, and stands in all the others. */
+export const riding = (kind?: Kind): PoseName => (kind === 'canopy' ? 'hang' : 'ride');
+/** Where she stands in the carrier, at both ends of its way, and the metres of that way, aslant or not. */
 export function aboard({ ride }: Site): { top: Place; foot: Place; high: number } {
   const { top, foot } = ride!, on = ([right, up, ahead]: Place): Place => [right, up + STANDS, ahead];
-  return { top: on(top), foot: on(foot), high: top[1] - foot[1] };
+  return { top: on(top), foot: on(foot), high: Math.hypot(...top.map((v, axis) => v - foot[axis])) };
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -47,7 +50,7 @@ export function stagedAt(cues: Cue[], seconds: number, stills = false): Staged {
   return {
     place: from.place.map((v, axis) => mix(v, to.place[axis])) as Place, yaw: mix(from.yaw, to.yaw), posture: { name: from.posture, at: Math.max(0, seconds - cues[first].at) },
     view: { turn: mix(from.view.turn, to.view.turn), tilt: mix(from.view.tilt, to.view.tilt), back: mix(from.view.back, to.view.back) },
-    door: mix(from.door ?? 0, to.door ?? 0), chair: mix(from.chair ?? 0, to.chair ?? 0), wave: from.wave === undefined || to.wave === undefined ? null : mix(from.wave, to.wave), long: 1,
+    door: mix(from.door ?? 0, to.door ?? 0), chair: mix(from.chair ?? 0, to.chair ?? 0), wave: from.wave === undefined || to.wave === undefined ? null : mix(from.wave, to.wave), long: 1, prop: mix(from.prop ?? 0, to.prop ?? 0),
     lift: mix(from.lift ?? 0, to.lift ?? 0, EASE[to.winch ?? to.ease ?? 'both'](gone)),
   };
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setMaxListeners } from 'node:events';
 import test from 'node:test';
 import { PerspectiveCamera } from 'three';
-import type { Site, Sites } from '../../../commun/kinds.ts';
+import type { Kind, Site, Sites } from '../../../commun/kinds.ts';
 import sites from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -32,10 +32,10 @@ type Seen = { at: number; pose: Pose; look: Look };
 const cost = (pose: Pose, [width, height]: [number, number], { aim, back }: Look, suns: ReturnType<typeof sunsAt>, held: Wanted[], site?: Site, lift = 0): Cost =>
   drawnFrom(pose, [width, height], { held, suns, extras: site ? { triangles: OWN.triangles + VILLAGE.triangles, calls: OWN.calls + VILLAGE.calls } : OWN, aim: camera => { follow(camera, pose, 0, ALONG, undefined, aim, back); camera.setViewOffset(width, height, 0, lift * height, width, height); } });
 /** An act as the scene draws it at 25 km/h: the pull of the tube is in it, and the view is eased. */
-function played(s: number, act: 'exit' | 'join', version: ExitVersion, every: number, site?: Site): Seen[] {
+function played(s: number, act: 'exit' | 'join', version: ExitVersion, every: number, site?: Site, kind?: Kind): Seen[] {
   setMaxListeners(0, fakePage().page as unknown as EventTarget);
   const player = createPlayer(fr), camera = new PerspectiveCamera(60, 1, 1, 90_000), seen: Seen[] = [];
-  player.start({ ...(act === 'exit' ? { cues: exitOf(version, site), pull: 0 } : { cues: joinOf(version as Version, site), pull: PULL[version as Version] }), stills: version === 'calm' }, null); player.next(0); player.drawn(0);
+  player.start({ ...(act === 'exit' ? { cues: exitOf(version, site, kind), pull: 0 } : { cues: joinOf(version as Version, site, kind), pull: PULL[version as Version] }), stills: version === 'calm' }, null); player.next(0); player.drawn(0);
   for (let i = 0; ; i++) {
     const picture = player.next(i ? STEP : 0, 25 / 3.6 * i * STEP - 9);
     if (!picture) return seen;
@@ -63,9 +63,9 @@ class Worst {
 const overs = (all: [string, Worst][]) => Object.fromEntries(all.map(([id, worst]): [string, [number, number]] => [id, worst.over()]).filter(([, over]) => over.some(Boolean)));
 const tell = (all: [string, Worst][], worn: Cost) => { if (process.env.TELL) for (const [id, { triangles, calls }] of all) console.log(`| ${id} | ${VIEWS.map((_, i) => `${(triangles[i] + worn.triangles).toLocaleString('fr')} et ${calls[i] + worn.calls}`).join(' | ')} |`); }; // the table of docs/passation.md
 /** Both acts at one place. */
-function acts(s: number, fortune: boolean, versions: ExitVersion[], site?: Site): Worst {
+function acts(s: number, fortune: boolean, versions: ExitVersion[], site?: Site, kind?: Kind): Worst {
   const worst = new Worst(DRESSED.act), suns = sunsAt(s), held = heldAt(s, fortune);
-  for (const act of ['exit', 'join'] as const) for (const version of versions) if (act === 'exit' || version !== 'first') for (const { pose, look } of played(s, act, version, version === 'long' && versions.length > 1 ? 1 : 3, site)) {
+  for (const act of ['exit', 'join'] as const) for (const version of versions) if (act === 'exit' || version !== 'first') for (const { pose, look } of played(s, act, version, version === 'long' && versions.length > 1 ? 1 : 3, site, kind)) {
     VIEWS.forEach((view, i) => worst.see(cost(pose, view, look, suns, held[i], site), i));
   }
   return worst;
@@ -103,7 +103,7 @@ test('the rivers and the lakes near her are drawn, at every station, on every sc
   assert.ok(shores >= 3 * 6, `${shores}`);
 });
 test('both acts keep to the budget, at every station, on every screen, by day, by night and at sunset, in every version, whatever she wears', () => {
-  const stations = STATIONS.map(({ id, s, site }) => ({ id, s, site, heavy: heavyAt(s, false) })), all = stations.map(({ id, s, site }): [string, Worst] => [id, acts(s, false, Object.keys(EXIT) as ExitVersion[], site)]);
+  const stations = STATIONS.map(({ id, s, site, kind }) => ({ id, s, site, kind, heavy: heavyAt(s, false) })), all = stations.map(({ id, s, site, kind }): [string, Worst] => [id, acts(s, false, Object.keys(EXIT) as ExitVersion[], site, kind)]);
   tell(all, DRESSED.act);
   assert.deepEqual(overs(all), {});
   assert.deepEqual(stations.filter(({ heavy }) => heavy), []); // they all keep their landscape as far as in flight

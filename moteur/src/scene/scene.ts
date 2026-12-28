@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 // Draws one moment of a flight: the tiles around the bee, streamed as she goes, the far relief, the sky and her.
 import {
-  Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
+  Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Quaternion, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import type { Site } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
@@ -22,6 +22,7 @@ import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
+import { LOOKS } from './kinds/index.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
@@ -146,6 +147,7 @@ const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the 
 const LEFT_BEHIND = 60; // metres past the axis of a station: the view has gone past it, and it may go
 const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no nearer view may go through its wall or its eaves while she waits there (choix de l'agent)
 const WITHIN = 6; // metres: in a village the view goes no further from her, the tower is at 8 (choix de l'agent)
+const SWAYS = { grows: 2, stops: 0.4 }; // seconds: a boat begins to roll once she sits, and lies still before she leaves her chair (choix de l'agent)
 const NAKED: string[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
@@ -169,7 +171,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), projected = new Matrix4(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, low = RESTING_LOW, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `low`: radians above her, no lower while she rests. `standing`: the station in the picture.
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, low = RESTING_LOW, top: Grid | null = null, standing: Halt | null = null, rolling = 0, turns: [left: number, right: number] | undefined; // `floor`: metres, no nearer to her than that. `low`: radians above her, no lower while she rests. `standing`: the station in the picture. `turns`: radians, how far the view may go around her. `rolling`: how much of its roll a boat has, 0 to 1.
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -231,6 +233,15 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     if (atInn(moment)) return { s: clearAt(moment.s), name: null };
     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
   };
+  /** Rigid sway: gives what turns an object with a boat, around the axis of the line through the floor of its inn. Null when nothing rolls. */
+  const swayOf = (seated: boolean, dt: number): ((object: Object3D) => void) | null => {
+    const roll = standing?.site && LOOKS[standing.kind!].roll;
+    rolling = !roll || calm ? 0 : dt ? Math.min(1, Math.max(0, rolling + (seated ? dt / SWAYS.grows : -dt / SWAYS.stops))) : Number(seated);
+    if (!roll || !rolling) return null;
+    const { x, y, z } = placeAt(line, standing!.s, standing!.site!.inn.at), about = new Vector3(x - origin.x, z, origin.y - y), heading = yawOf(placeAt(line, standing!.s, AXIS));
+    const by = new Quaternion().setFromAxisAngle(new Vector3(Math.sin(heading), 0, Math.cos(heading)), rolling * roll.angle * Math.sin(2 * Math.PI * U.clock.value / roll.seconds));
+    return object => { object.position.sub(about).applyQuaternion(by).add(about); object.quaternion.premultiply(by); };
+  };
   /** Puts her, the view, the sun and the air where they are at one moment. Gives her pose, that of the tube, and what holds it while a station stands. */
   function set(moment: Moment | FreeMoment, dt: number, looks = false): { pose: Pose; tube: Pose; held?: Held } {
     const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged } = free ? {} as Partial<Moment> : moment;
@@ -251,18 +262,21 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     bee.group.position.copy(here);
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
+    const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site); // her cup waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated ? 1 : 0;
-    village.show(line, looks ? standing : null, lowered); neighbours.show(line, looks ? standing : null, lowered);
+    village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
+    if (sway) for (const { group } of [terrace, village, neighbours]) sway(group);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
-    low = seated?.site ? 0 : RESTING_LOW; // on the ground, no lower than she is
+    low = seated?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
+    turns = seated?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
     const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
-    const aim = staged ? staged.view : mine && !dressing ? { ...mine, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
@@ -284,7 +298,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
   const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
   warm.group.add(swatch);
-  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, site: NEARBY } }, 0, true);
+  set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, kind: 'clearing', site: NEARBY } }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
   await compile(scene);
@@ -348,7 +362,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       shake(hit.object, hit.instanceId!, U.clock.value);
       return true;
     },
-    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? low : undefined); },
+    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? low : undefined, turns); },
     zoom(by) { if (outside && !acting) orbit.zoom(by, floor, standing?.site && floor ? WITHIN : undefined); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),

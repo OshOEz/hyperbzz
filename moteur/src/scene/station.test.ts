@@ -6,7 +6,7 @@ import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' 
 import { STATION } from '../build/views.ts';
 import { poseAt, yawOf } from '../camera.ts';
 import { airUnder } from './room.fake.ts';
-import { BEFORE, DOOR, createStation, handsAt, placeAt } from './station.ts';
+import { BEFORE, DOOR, ON_BOARD, createStation, handsAt, placeAt } from './station.ts';
 
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a}, not ${b}`);
 test('a place is counted from the line: ahead along it, right and up from there', () => {
@@ -32,9 +32,9 @@ beforeEach(() => {
   const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string) => { painted.push(text); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
   Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: (font: string) => font.startsWith('italic') && lost ? Promise.reject(new Error('no network')) : letters } }, configurable: true });
 });
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
-/** The words of the sign, without those of the plate on the door and of the board on the tower. */
-const read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ' && !['DÉFENSE', 'DE', 'VOLER'].includes(text)); painted = []; return words; };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
+/** The words of the sign, without those of the plate on the door and of the boards of the villages. */
+const boards = [SIGNS.nofly, SIGNS.step, SIGNS.floor0, SIGNS.floor1, SIGNS.floor2, SIGNS.floor3].flatMap(words => words.toUpperCase().split(' ')), read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ' && !boards.includes(text)); painted = []; return words; };
 
 test('the clock tells the hour of France, summer and winter', () => {
   const summer = handsAt(DAY), winter = handsAt(Date.UTC(2026, 11, 21, 7, 30)), evening = handsAt(Date.UTC(2026, 5, 21, 19, 30)), midnight = handsAt(Date.UTC(2026, 5, 20, 22, 0));
@@ -95,6 +95,11 @@ test('the plate says which way on each side of the door, and rattles when the do
   assert.equal(askew(0), 0);
   for (const open of [0.005, 0.5, 1]) assert.ok(askew(open) > 0.1 && askew(open) < 0.2, `${askew(open)}`); // it hangs back as long as the door turns, and never jumps
   station.dispose();
+});
+test('every board has its own place on the sheet, off that of the sign and of the plates', () => {
+  createStation(SIGNS).dispose(); for (const word of boards) assert.ok(painted.includes(word), word);
+  const cuts = [[0, 0, 512, 256], [0, 256, 340, 256], [384, 256, 128, 128], ...Object.values(ON_BOARD)];
+  cuts.forEach(([x, y, w, h], i) => { assert.ok(x + w <= 512 && y + h <= 1024); for (const [u, v, p, q] of cuts.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${[x, y]} over ${[u, v]}`); });
 });
 test('what it adds stays small, and is what the budget counts', () => {
   const station = createStation(SIGNS); let triangles = 0, calls = 0;

@@ -13,7 +13,7 @@ import type { GameScene, Moment } from '../scene/scene.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
-const sites = known as unknown as Sites, LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', site: sites.lyon };
+const sites = known as unknown as Sites, LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon };
 function open(address = '', calm = false) {
   const { page } = fakePage(); Object.assign(globalThis, { matchMedia: () => ({ matches: calm }) });
   const director = createActs(fr, line, villages as Village[], sites, new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
@@ -23,9 +23,9 @@ function open(address = '', calm = false) {
   return { page, director, next, end, buttons, press: (text: string) => { const button = buttons.find(b => b.textContent === text); assert.ok(button, text); button.click(); }, chosen: () => buttons.filter(b => b.attributes['aria-pressed'] === 'true').map(b => b.textContent) };
 }
 
-test('four villages, day or night, six versions, two acts: each button replays at once', () => {
+test('one village of each kind, day or night, six versions, two acts: each button replays at once', () => {
   const { buttons, chosen, next, end, press, director } = open();
-  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Château-Propolis', 'Boucle-d’Ambre', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Première fois', 'Calme', 'La sortie', 'Le retour']);
+  assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Gué-des-Butineuses', 'Boucle-d’Ambre', 'Nougat-la-Ruche', 'Essaim-du-Midi', 'Rive-Bourdonnante', 'Gradins-Dorés', 'Passe-du-Dard', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Première fois', 'Calme', 'La sortie', 'Le retour']);
   assert.deepEqual(chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
   assert.equal(director.view(), 'vision-tube');
   const first = next();
@@ -59,7 +59,7 @@ test('the address chooses', () => {
 test('the first time of a kind: the carrier leaves without her above a village, and the short act plays where there is none', () => {
   const lyon = open('version=premiere'), said = lyon.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(lyon.chosen(), ['Traboule-Miel', 'Jour', 'Première fois']);
   for (let i = 0; i < 100; i++) { lyon.next(); heard.add(said.textContent); }
-  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.lyon) !== EXIT.short);
+  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.lyon, 'clearing') !== EXIT.short);
   const sarras = open('version=premiere&village=sarras'); let last = 0; for (; sarras.next().staged; last++); assert.ok(Math.abs(last / 10 - EXIT.short.at(-1)!.at) < 0.3, `${last}`);
 });
 test('it writes the instant and the cost of the act, for the pictures', () => {

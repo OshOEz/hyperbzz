@@ -138,7 +138,7 @@ test('she lands at Villelaure and rides down; she leaves Lyon and rides up', () 
   assert.deepEqual([up.staged.place, up.staged.lift, up.station.site], [innOf(sites.lyon), 1, sites.lyon]);
 });
 test('the first arrival of all is long, the next one at a new kind is its own, and only then is it met', () => {
-  const { next, play } = open(), long = (flight: Partial<Flight>) => { const now = at('villelaure', flight); next(now); return play(now) / 10; }, end = (version: 'long' | 'first' | 'short') => exitOf(version, sites.villelaure).at(-1)!.at;
+  const { next, play } = open(), long = (flight: Partial<Flight>) => { const now = at('villelaure', flight); next(now); return play(now) / 10; }, end = (version: 'long' | 'first' | 'short') => exitOf(version, sites.villelaure, 'clearing').at(-1)!.at;
   for (const [i, version] of (['long', 'first', 'short'] as const).entries()) { const lasts = long({ stage: i + 1, wokenAt: NOW - (9 - i) * HOUR }); assert.ok(Math.abs(lasts - end(version)) < 0.3, `${version}: ${lasts} s, not ${end(version)}`); }
 });
 test('the tube still takes her to where she truly is, though the way back is longer', () => {

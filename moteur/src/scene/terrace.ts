@@ -128,7 +128,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
         boxes.instanceMatrix.needsUpdate = true;
       }
       group.position.set(at.x - origin.x, at.z, origin.y - at.y);
-      group.rotation.y = yawOf(at);
+      group.rotation.set(0, yawOf(at), 0);
       if (steaming) { cup.localToWorld(mouth.value.set(0, 0.12, 0)); return; }
       cup.visible = false;
       const near = Math.min(1, held / 0.6), k = near * near * (3 - 2 * near); // it goes with her hand, then it is in the air for 0.3 s: her arm is shorter than the way to the table

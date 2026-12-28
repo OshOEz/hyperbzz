@@ -125,16 +125,17 @@ function holds(t: Terrain, s: number, g: Ground, right: number, ahead: number, s
 const TUBE = { west: -3.3, east: 5.1, under: 7.9 };
 const offTube = (t: Terrain, s: number, right: number, ahead: number, [west, east]: Size, up: number) => right + east <= TUBE.west || right + west >= TUBE.east || t.map(s, 0, ahead).z - up >= TUBE.under;
 
-/** Of the view at rest: metres from her chair, the usual ones and the most; radians to her side; and metres from the floor of the inn up to what may stand under it: the chair, 1.25, and 0.3 to spare. As ALONG in moteur/src/camera.ts. */
-const EYE = { usual: 5.2, most: 6, side: 0.5, over: 1.55 };
+/** Of the view at rest: metres from her chair, the usual ones, the most, and all that a zoom takes; radians to her side; and metres from the floor of the inn up to what may stand under it: the chair, 1.25, and 0.3 to spare. As ALONG in moteur/src/camera.ts. */
+const EYE = { usual: 5.2, most: 6, near: [4.4, 5.2, 6], side: 0.5, over: 1.55 };
 /** Is the view free, `away` metres from the chair and turned by some degrees, with 0.7 m around it? `up`: altitude that nothing there may reach. */
 const sees = (t: Terrain, s: number, right: number, ahead: number, up: number, degrees: number, away: number) => {
   const way = EYE.side + degrees * Math.PI / 180;
   return [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(([r, a]) => (t.under(s, right + away * Math.sin(way) + r, ahead - away * Math.cos(way) + a)?.top ?? Infinity) < up);
 };
-/** How far the view may turn on both sides, every 10 degrees; undefined when it may turn all around. */
-function turnOf(t: Terrain, s: number, right: number, ahead: number, up: number): Site['turn'] {
-  const far = (way: number) => { let k = 0; while (k < 18 && sees(t, s, right, ahead, up, way * (k + 1) * 10, EYE.most)) k++; return k * 10; }, left = far(-1), to = far(1);
+/** How far the view may turn on both sides, every 10 degrees, before something tall stands in it, or what the carrier comes down along; undefined when it may turn all around. `landing`: metres from the chair. */
+function turnOf(t: Terrain, s: number, right: number, ahead: number, up: number, [across, along]: [right: number, ahead: number]): Site['turn'] {
+  const off = (degrees: number) => EYE.near.every(away => { const way = EYE.side + degrees * Math.PI / 180; return Math.max(Math.abs(away * Math.sin(way) - across), Math.abs(-away * Math.cos(way) - along)) >= LANDING[1] + 0.5; });
+  const far = (way: number) => { let k = 0; while (k < 18 && off(way * (k + 1) * 10) && sees(t, s, right, ahead, up, way * (k + 1) * 10, EYE.most)) k++; return k * 10; }, left = far(-1), to = far(1);
   return left === 180 && to === 180 ? undefined : [-left || 0, to];
 }
 
@@ -381,7 +382,7 @@ export function siteOf(t: Terrain, s: number, option: Option): Site | null {
   for (let i = 0; i < 3; i++) build(take(HOME, 5.5, 6) ?? take(HOME, 5.5));
   const emblem = take(EMBLEM, 4.5, 4) ?? take(EMBLEM, 4.5), under = floorAt(inn[0], inn[2], INN);
   while (homes.length < 7) { const home = take(HOME, 5.5); if (!home) break; homes.push(home); }
-  const turn = turnOf(t, s, inn[0], inn[2], inn[1] + EYE.over);
+  const turn = turnOf(t, s, inn[0], inn[2], inn[1] + EYE.over, [foot[0] - inn[0], foot[2] - inn[2]]);
   return under && emblem && homes.length >= 3 ? { inn: { at: under.at, air: under.air }, ride: { top: local(top), foot: local(foot) }, homes, emblem, ...(turn && { turn }) } : null;
 }
 

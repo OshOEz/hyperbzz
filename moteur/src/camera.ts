@@ -58,10 +58,10 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
-    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. `low`: radians above her, no lower than that here. */
-    drag(dx: number, dy: number, low = LOWEST): void {
+    /** `dx` and `dy` in pixels: the landscape goes with the finger, from the view as it is now. `low`: radians above her, no lower than that here. `turns`: radians, how far the view may go around her to both sides; all around without it. */
+    drag(dx: number, dy: number, low = LOWEST, turns?: [left: number, right: number]): void {
       const at: Aim = (camera.userData.aim ??= { ...STRAIGHT }), turn = at.turn + dx * SLIDE.turn, tilt = at.tilt + dy * SLIDE.tilt;
-      at.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
+      at.turn = turns ? Math.min(turns[1], Math.max(turns[0], turn)) : Math.atan2(Math.sin(turn), Math.cos(turn)); // the way back never goes twice around her
       at.tilt = Math.min(HIGHEST - ALONG.tilt, Math.max(low - ALONG.tilt, tilt));
       held = { ...at };
     },
