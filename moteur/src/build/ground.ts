@@ -157,12 +157,14 @@ export type Layer = 'ground' | 'sheet' | 'water' | 'building';
 /** Non-indexed triangles. `from` and `until`: drawn only when the cell is at least that far, and nearer than that, in metres. uv: see scene/materials.ts. flow: velocity x and z in m/s, depth, fall. */
 /**
  * `box`: its half sides, around the middle of the sphere. `first` and `count`: its vertices, in arrays that other meshes of the tile may share. `joined`: a larger cell
- * around this one, and how far it is from there on drawn as one mesh, in the place of this one. `only`: a mesh that the shadow map leaves out, or that only it takes.
+ * around this one, and how far it is from there on drawn as one mesh, in the place of this one. `only`: a mesh that the shadow map leaves out, or that only it takes. `parts`: its cells, in the order of the arrays.
  */
 export type MeshData = {
   layer: Layer; cell: Cell; joined?: { cell: Cell; from: number }; only?: 'picture' | 'shadow'; sphere: Sphere; box: Triple; from: number; until: number; first: number; count: number;
-  position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array;
+  position: Float32Array; color: Uint8Array; uv?: Float32Array; flow?: Float32Array; parts?: Part[];
 };
+/** A stretch of a mesh, and what it holds: see `rangeInView`. */
+export type Part = { first: number; count: number; sphere: Sphere; box: Triple };
 
 export function boxAround(position: ArrayLike<number>, stride = 3, first = 0, end = position.length): { middle: Triple; half: Triple } {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
@@ -218,11 +220,11 @@ export class Sheet {
       const [x, z] = key.split('|').map(Number), { position: p, cell } = heap, whole = new Sheet(this.layer, this.side);
       if (p.length / 9 < few) { whole.heaps.set(key, heap); return whole.meshes(0, until); }
       for (let i = 0; i < p.length; i += 9) {
-        const name = `${p[i] + p[i + 3] + p[i + 6] > 3 * x}|${p[i + 2] + p[i + 5] + p[i + 8] > 3 * z}`, quarter = whole.heaps.get(name) ?? { cell, position: [], color: [], uv: [], flow: [] };
+        const east = p[i] + p[i + 3] + p[i + 6] > 3 * x, south = p[i + 2] + p[i + 5] + p[i + 8] > 3 * z, name = `${x + (east ? 10 : -10)}|${z + (south ? 10 : -10)}`, quarter = whole.heaps.get(name) ?? { cell, position: [], color: [], uv: [], flow: [] };
         whole.heaps.set(name, quarter); carry(heap, i / 3, quarter);
       }
-      const parts = whole.nested(2 * cell.half, 0, until), picture = parts.pop()!;
-      return parts.length ? [{ ...picture, only: 'picture' as const }, ...parts.map(({ joined: _, ...part }) => ({ ...part, only: 'shadow' as const }))] : [picture];
+      const [picture] = whole.nested(2 * cell.half, 0, until);
+      return picture.parts ? [{ ...picture, only: 'picture' as const }, ...picture.parts.map(part => ({ ...picture, parts: undefined, ...part, only: 'shadow' as const }))] : [picture];
     });
   }
   get triangles(): number { let sum = 0; for (const { position } of this.heaps.values()) sum += position.length / 9; return sum; }
@@ -232,29 +234,50 @@ export class Sheet {
       return { layer: this.layer, cell, from, until, first: 0, count: lists.position.length / 3, ...boundsAt(lists.position), ...packed(lists) };
     });
   }
-  /**
-   * The same where the cells of each square of `side` metres become one mesh, and one draw call, when that square is `from` metres away: hierarchical culling over the same
-   * arrays. `distant`: what each cell shows with its own triangles once it is that far itself, in the same draw call.
-   */
-  nested(side: number, from: number, until = Infinity, distant?: Sheet): MeshData[] {
-    const squares = new Map<string, { cell: Cell; heaps: [Heap, Heap?][] }>();
+  /** The cells of each square of `side` metres, one after the other along a Hilbert curve: neighbours are near each other in the arrays too. */
+  private squares(side: number): { cell: Cell; heaps: { key: string; x: number; z: number; heap: Heap }[] }[] {
+    const squares = new Map<string, ReturnType<typeof this.squares>[number]>();
     for (const [key, heap] of this.heaps) {
-      const cell = cellAt(heap.cell.x, heap.cell.z, side), name = `${cell.x}|${cell.z}`, square = squares.get(name) ?? { cell, heaps: [] };
-      squares.set(name, square); square.heaps.push([heap, distant?.heaps.get(key)]);
+      const [x, z] = key.split('|').map(Number), cell = cellAt(x, z, side), name = `${cell.x}|${cell.z}`, square = squares.get(name) ?? { cell, heaps: [] };
+      squares.set(name, square); square.heaps.push({ key, x, z, heap });
     }
-    return [...squares.values()].flatMap(({ cell: square, heaps }) => {
-      const parts: Pick<MeshData, 'cell' | 'from' | 'until' | 'first' | 'count'>[] = [];
+    for (const { heaps } of squares.values()) heaps.sort((a, b) => alongHilbert(a.x / SIDE, a.z / SIDE + 1) - alongHilbert(b.x / SIDE, b.z / SIDE + 1));
+    return [...squares.values()];
+  }
+  /**
+   * One mesh for each square of `side` metres, that the picture draws from the first of its cells in view to the last one (draw range culling). `alone`: its cells are
+   * meshes of their own until the square is `from` metres away (hierarchical culling over the same arrays), and what each shows once it is that far itself, in the same draw
+   * call: nothing more than its own triangles, or those of `distant` too.
+   */
+  nested(side: number, from: number, until = Infinity, { alone = false, distant }: { alone?: boolean; distant?: Sheet } = {}): MeshData[] {
+    return this.squares(side).flatMap(({ cell: square, heaps }) => {
+      const small: Pick<MeshData, 'cell' | 'from' | 'until' | 'first' | 'count'>[] = [], ranges: { first: number; count: number }[] = [];
       let end = 0;
-      for (const [own, far] of heaps) {
-        const { cell } = own, first = end, middle = first + own.position.length / 3;
+      for (const { key, heap: own } of heaps) {
+        const { cell } = own, far = distant?.heaps.get(key), first = end, middle = first + own.position.length / 3;
         end = middle + (far?.position.length ?? 0) / 3;
-        if (far) parts.push({ cell, from: 0, until: from, first, count: middle - first });
-        parts.push({ cell, from: far ? from : 0, until, first, count: end - first });
+        ranges.push({ first, count: end - first });
+        if (far) small.push({ cell, from: 0, until: from, first, count: middle - first });
+        small.push({ cell, from: far ? from : 0, until, first, count: end - first });
       }
-      const arrays = packed(...heaps.flatMap(([own, far]) => (far ? [own, far] : [own]))), joined = { cell: square, from }, mesh = (part: (typeof parts)[number], more?: object): MeshData => ({ layer: this.layer, ...part, ...more, ...boundsAt(arrays.position, part.first, part.count), ...arrays });
-      return heaps.length === 1 ? parts.map(part => mesh(part)) : [...parts.map(part => mesh(part, { joined })), mesh({ cell: square, from, until, first: 0, count: end })];
+      const arrays = packed(...heaps.flatMap(({ key, heap }) => { const far = distant?.heaps.get(key); return far ? [heap, far] : [heap]; }));
+      const mesh = (part: (typeof small)[number], more?: object): MeshData => ({ layer: this.layer, ...part, ...more, ...boundsAt(arrays.position, part.first, part.count), ...arrays });
+      if (alone && heaps.length === 1) return small.map(part => mesh(part));
+      const parts = ranges.map(range => ({ ...range, ...boundsAt(arrays.position, range.first, range.count) })), whole = mesh({ cell: square, from, until, first: 0, count: end }, parts.length > 1 ? { parts } : undefined);
+      return alone ? [...small.map(part => mesh(part, { joined: { cell: square, from } })), whole] : [whole];
     });
   }
+}
+/** How far along a Hilbert curve over a square a point of it is: `x` and `y` from 0 to 1. Any quarter of the square, and any quarter of a quarter, is one stretch of the curve. */
+export function alongHilbert(x: number, y: number): number {
+  const n = 16;
+  let i = clamp(Math.floor(x * n), 0, n - 1), j = clamp(Math.floor(y * n), 0, n - 1), d = 0;
+  for (let s = n / 2; s > 0; s /= 2) {
+    const right = i & s ? 1 : 0, down = j & s ? 1 : 0;
+    d += s * s * ((3 * right) ^ down);
+    if (!down) { if (right) { i = n - 1 - i; j = n - 1 - j; } [i, j] = [j, i]; }
+  }
+  return d;
 }
 /** Adds to a heap the triangle of another one that starts at vertex `v`. */
 function carry(from: Heap, v: number, to: Heap): void {

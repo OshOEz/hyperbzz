@@ -14,13 +14,14 @@ import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Grid, type Point } from '../../../commun/tile.ts';
 import { buildings } from './buildings.ts';
-import { Ground, SIDE, Sheet, area, localise } from './ground.ts';
+import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
-import { LOD, buildTile, inView, meshShown, plantCasts, type BuiltTile } from './index.ts';
-import { treeShapes } from './trees.ts';
-import { EXTRAS, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, overBudget, placed } from './views.ts';
+import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
+import { joinTops } from './top.ts';
+import { cloudShape, treeShapes } from './trees.ts';
+import { EXTRAS, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, swapping } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
 const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
@@ -88,15 +89,33 @@ test('objects stand on the ground at both steps of the relief', () => {
   }
 });
 
-test('level 1 is a small share of the triangles, without rows: one mesh, and four in a town that is not far, to leave out what is beside the view', () => {
-  for (const key of ['939_6308', '938_6309', '935_6310']) {
+test('level 1 is a small share of the triangles, without rows, in one mesh', () => {
+  for (const key of ['939_6308', '938_6309', '935_6310', ...TOWNS]) {
     const near = builtOf(key, 0), far = builtOf(key, 1);
-    assert.deepEqual([seenFrom(far.meshes, -10).length, far.instances.length], [key === '939_6308' ? 4 : 1, 0]);
-    assert.ok(weight(seenFrom(far.meshes, -10)) < 0.7 * weight(nearest(near.meshes)), key);
+    assert.deepEqual([far.meshes.length, far.instances.length], [1, 0]);
+    assert.ok(weight(far.meshes) < 0.7 * weight(nearest(near.meshes)), key);
   }
-  for (const key of TOWNS) {
-    const { meshes } = builtOf(key, 1), [close, away] = [-10, -5000].map(x => seenFrom(meshes, x));
-    assert.deepEqual([close.length, away.length, weight(close)], [4, 1, weight(away)]);
+});
+
+test('of a mesh of several cells the picture draws one stretch, that holds every corner in view, and far less than the whole', () => {
+  const camera = new PerspectiveCamera(46, 1.6, 1, 90_000), view = new Frustum(), point = new Vector3();
+  let drawn = 0, whole = 0;
+  for (const mesh of [...builtOf('844_6339', 1).meshes, ...builtOf('844_6339', 0).meshes].filter(({ parts }) => parts)) for (let turn = 0; turn < 12; turn++) {
+    camera.position.set(500, 90, -500); camera.rotation.set(-0.2, turn * Math.PI / 6, 0, 'YXZ'); camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse));
+    const range = rangeInView(view, mesh.parts!, 0, 0) ?? { first: 0, count: 0 }, { position: p } = mesh;
+    assert.equal(mesh.parts!.reduce((sum, { first, count }) => { assert.equal(first, sum); return sum + count; }, 0), mesh.count);
+    for (let v = 0; v < mesh.count; v++) if ((v < range.first || v >= range.first + range.count) && view.containsPoint(point.fromArray(p, 3 * v))) assert.fail(`turn ${turn}: a corner of the ${mesh.layer} is in view and left out`);
+    drawn += range.count; whole += mesh.count;
+  }
+  assert.ok(drawn < 0.65 * whole, `${drawn} of ${whole}`);
+});
+test('any quarter of a square is one stretch of its curve', () => {
+  const at = Array.from({ length: 256 }, (_, k) => alongHilbert((k % 16 + 0.5) / 16, (Math.floor(k / 16) + 0.5) / 16));
+  assert.equal(new Set(at).size, 256);
+  for (const size of [8, 4, 2]) for (let j = 0; j < 16; j += size) for (let i = 0; i < 16; i += size) {
+    const mine = Array.from({ length: size * size }, (_, k) => at[(j + Math.floor(k / size)) * 16 + i + k % size]);
+    assert.equal(Math.max(...mine) - Math.min(...mine), size * size - 1);
   }
 });
 
@@ -178,11 +197,27 @@ test('a single tree is three triangles at level 1, as high as the tree, and tree
   assert.ok(tops.some(([a, b, c]) => Math.hypot(a - x + ground.x, c - ground.y + y) < 0.01 && Math.abs(b - ground.height(x, y) - height) < 0.5));
 });
 
-test('a near tree is 90 triangles at most, but where a tile is light: it has its branches there', () => {
-  const size = (shape: { getAttribute(name: string): { count: number } }) => shape.getAttribute('position').count / 3;
-  for (const [shape, [near, , whole]] of Object.entries(treeShapes())) assert.ok(size(near) <= 90 && (!whole || shape === 'shrub' || size(whole) > 130), shape);
-  const trees = (key: string) => builtOf(key, 0).instances.filter(i => !['row', 'shrub', 'shade'].includes(i.shape));
-  assert.ok(trees('844_6339').every(i => !i.whole) && trees('939_6309').some(i => i.whole));
+test('a near tree has its branches, a far one is a crown on a trunk, and what casts for both is plainer still', () => {
+  const { shade, shrub: _, ...trees } = treeShapes(), size = (shape: { getAttribute(name: string): { count: number } }) => shape.getAttribute('position').count / 3;
+  for (const [shape, [near, far]] of Object.entries(trees)) assert.ok(size(near) > 130 && size(near) <= 200 && size(far) < 30 && size(shade[0]) < size(far), shape);
+});
+test('the trees of a crowded cell lose their branches 24 m away, the others 40 m away', () => {
+  const cell = { x: 0, z: -500, half: 62.5, top: 0 }, of = (trees: number, d: number) => detailOf({ shape: 'broadleaf', cell, matrices: { length: trees * 16 } } as InstanceData, { x: 62.5 + d, y: 0, z: -500 });
+  assert.deepEqual([of(20, 31), of(20, 39), of(20, 41), of(120, 23), of(120, 31)], [0, 0, 1, 0, 1]);
+});
+test('nothing is missing from a tree or a cloud whose hidden facets are left out: from outside, one always meets the front of a facet', () => {
+  const ray = new Raycaster(), from = new Vector3(), middle = new Vector3();
+  for (const [name, shape, triangles] of [['cloud', cloudShape(), 560], ['broadleaf', treeShapes().broadleaf[0], 180], ['fruit', treeShapes().fruit[0], 160]] as const) {
+    const mesh = new Mesh(shape, new MeshBasicMaterial({ side: DoubleSide })), count = shape.getAttribute('position').count / 3;
+    shape.computeBoundingBox(); shape.boundingBox!.getCenter(middle);
+    assert.ok(count < triangles, `${name}: ${count}`);
+    for (let i = 0; i < 1500; i++) {
+      const y = 1 - (2 * i + 1) / 1500, a = i * 2.399963, r = Math.sqrt(1 - y * y), way = new Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      from.set(Math.sin(i), Math.sin(i * 1.7) * 0.5, Math.cos(i * 2.3)).multiplyScalar(name === 'cloud' ? 0.8 : 0.15).add(middle).addScaledVector(way, 6);
+      const [first] = (ray.set(from, way.clone().negate()), ray.intersectObject(mesh));
+      if (first && first.point.y > 0.35 * (name === 'cloud' ? -9 : 1)) assert.ok(first.face!.normal.dot(way) > -1e-3, `${name}, ray ${i}`);
+    }
+  }
 });
 test('a shade casts for the trees, wherever they are drawn one by one, and a shrub for itself, when it is near', () => {
   assert.deepEqual((['broadleaf', 'shrub', 'row', 'shade'] as const).map(shape => [plantCasts(shape, 0), plantCasts(shape, 1)]), [[false, false], [true, false], [false, false], [true, true]]);
@@ -193,16 +228,6 @@ test('a shade casts for the trees, wherever they are drawn one by one, and a shr
 test('from afar the walls keep their windows: at night they are lit one by one, as near', () => {
   const lit = (from: number) => builtOf('849_6428', 0).meshes.filter(m => m.layer === 'building' && m.from === from && m.only !== 'shadow').reduce((sum, { uv }) => sum + uv!.filter((v, i) => i % 2 === 1 && v > 0).length, 0);
   assert.ok(lit(0) > 1000 && lit(LOD.building) > 1000, `${lit(0)} near, ${lit(LOD.building)} from afar`);
-});
-
-test('the trunk of a near tree goes into its crown', () => {
-  const { broadleaf, broadleafWide, conifer } = treeShapes(); // the fruit tree has its branches
-  for (const [shape, [near]] of Object.entries({ broadleaf, broadleafWide, conifer })) {
-    const p = near.getAttribute('position'), trunk = Array.from({ length: 6 * 3 }, (_, i) => new Vector3().fromBufferAttribute(p, i)), top = Math.max(...trunk.map(v => v.y));
-    const axis = trunk.filter(v => v.y > top - 1e-3).reduce((sum, v, _, all) => sum.addScaledVector(v, 1 / all.length), new Vector3());
-    const [first] = new Raycaster(axis, new Vector3(0, 1, 0)).intersectObject(new Mesh(near, new MeshBasicMaterial({ side: DoubleSide })));
-    assert.ok(first && first.face!.normal.y > 0, shape); // the first leaves above its top are seen from inside
-  }
 });
 
 test('a cell with fewer than thirty trees of one shape gives them to a cell twice as wide', () => {
@@ -262,8 +287,15 @@ test('the heaviest places of the line stay in budget, on a phone and on a deskto
   const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
 });
+const AROUND = [...TURNED, { turn: 175 * Math.PI / 180, tilt: 0 }];
 test('and when the view is turned around her, where it is the heaviest', () => {
-  const over = [167.5, 169.05, 169.15, 169.25, 169.35, 169.45, 185.3, 187.5, 218.1, 234.2, 267.715, 302.8].flatMap(km => TURNED.map((aim, turn) => { const pose = poseAt(line, km * 1000); return { km, turn, ...drawnZoomed(pose, VIEWS.desktop[0], { held: swapping(km * 1000, 100) ?? undefined, aim }) }; })).filter(overBudget);
+  const over = [95.4, 167.5, 169.05, 169.25, 169.45, 185.3, 187.5, 218.1, 218.2, 234.2, 267.715, 223.58, 235.13, 302.6, 302.8, 302.94, 302.96, 303.48].flatMap(km => [undefined, swapping(km * 1000, 100)].flatMap(held => (held === null ? [] :
+    [VIEWS.desktop[0], VIEWS.phone[2]].map(screen => ({ km, screen: screen.join(' × '), ...drawnZoomed(poseAt(line, km * 1000), screen, { held, aims: AROUND }) }))))).filter(overBudget);
+  assert.deepEqual(over, []);
+});
+test('and in the free flight, over the heaviest places of the plateau', () => {
+  const top = joinTops(940_000, 6_307_000, 2000, 3000, [0, 1].flatMap(i => [0, 1, 2].map(j => buildTop(tileOf(`${940 + i}_${6307 + j}`))))), screen = VIEWS.desktop[0];
+  const over = [[941_875, 6_308_125, 285], [941_625, 6_308_125, 285], [941_650, 6_308_250, 290], [941_750, 6_308_250, 290]].map(([x, y, heading]) => { const pose = { x, y, z: top.height(x, y) + 8, heading, pitch: 0, bank: 0 }; return { x, y, ...heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT }) }; }).filter(overBudget);
   assert.deepEqual(over, []);
 });
 test('the count looks from as near and as far as a zoom goes', () => {
@@ -295,14 +327,14 @@ test('what the count adds to the landscape is what the scene may add: her outfit
   assert.deepEqual([Math.max(resting.calls, flying.calls), Math.max(resting.triangles, flying.triangles)], [EXTRAS.calls, EXTRAS.triangles]);
 });
 
-const heaviest = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));
+const mostOf = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));
 
 test('the heaviest view of the six kilometres stays in budget', () => {
-  const views = heaviest('triangles'); // instances count for what they draw
+  const views = mostOf('triangles'); // instances count for what they draw
   assert.ok(Math.min(...views) > 0 && Math.max(...views) <= BUDGET.triangles, String(Math.max(...views)));
 });
 test('and so do its draw calls', () => {
-  const views = heaviest('calls');
+  const views = mostOf('calls');
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
 });
 test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {

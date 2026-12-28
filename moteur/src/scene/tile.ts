@@ -1,6 +1,6 @@
 // A tile on the graphics card, from its triangles to its objects, and back.
 import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, Sphere, Vector3 } from 'three/webgpu';
-import { meshCasts, plantCasts, shapesOf, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape } from '../build/index.ts';
+import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape } from '../build/index.ts';
 import type { Wanted } from '../stream.ts';
 import type { Materials } from './materials.ts';
 import { SHADOW } from './sky.ts';
@@ -28,7 +28,7 @@ export function raise({ key, level, meshes, instances }: BuiltTile, materials: M
     }),
     plants: instances.map(data => {
       const matrices = new InstancedBufferAttribute(data.matrices, 16), info = new InstancedBufferAttribute(data.data, 4), [x, y, z, r] = data.sphere, row = data.shape === 'row';
-      const all = shapesOf(data, shapes).map((shape, k) => {
+      const all = shapes[data.shape].map((shape, k) => {
         const mesh = Object.assign(new InstancedMesh(shape, row ? materials.row : materials.tree, 0), {
           instanceMatrix: matrices, instanceData: info, count: matrices.count, boundingSphere: new Sphere(new Vector3(x, y, z), r),
         });

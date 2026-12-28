@@ -2,14 +2,14 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
 import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, boundsOf, type Cell, type Ground, type Local, type P, type Sheet, type Sphere, type Triple } from './ground.ts';
 
-/** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). `whole`: the near trees have every branch, see treeShapes. */
+/** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). */
 /** The last one only casts shadows: see `withShades` in trees.ts. */
 export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub' | 'shade';
-export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Triple; matrices: Float32Array; data: Float32Array; whole?: boolean };
+export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Triple; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
-const THIN = 450; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent)
+const THIN = 800; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent)
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };

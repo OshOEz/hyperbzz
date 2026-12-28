@@ -69,7 +69,7 @@ export function createSky(materials: Materials, textured = false, calm = matchMe
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.camera.layers.enable(SHADOW.layer);
 
-  const dome = new Mesh(new IcosahedronGeometry(500, 3), materials.sky);
+  const dome = new Mesh(new IcosahedronGeometry(500, 0), materials.sky); // twenty facets do: each point of the picture works out its own direction
   dome.frustumCulled = false; dome.renderOrder = -10;
 
   const clouds = new InstancedMesh(cloudShape(), materials.cloud, CLOUDS);

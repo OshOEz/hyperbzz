@@ -296,7 +296,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
         const sight = { eye, view: frustum, shadows: sky.shadows, dx: group.position.x, dz: group.position.z };
-        for (const [data, mesh] of meshes) show(mesh, meshLook(data, sight));
+        for (const [data, mesh] of meshes) { const look = meshLook(data, sight); show(mesh, look); mesh.geometry.setDrawRange(look.first, look.count); }
         for (const [data, all] of plants) plantLook(data, sight).forEach((look, i) => show(all[i], look));
       }
       const placed = performance.now();

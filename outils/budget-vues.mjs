@@ -14,12 +14,11 @@ const SCREENS = Object.entries(VIEWS).flatMap(([format, screens]) => screens.map
 
 /** The heaviest views from `from` to `to`, in metres: one for each place, screen and moment. `turned`: the worst of those turned around her. Each from as near and as far as a zoom goes, or from `zooms`. */
 function countStretch({ id, from, to, step, turned, zooms }) {
-  const { line, drawnZoomed, swapping } = openViews(id), views = [], aims = turned ? TURNED : [undefined], screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
+  const { line, drawnZoomed, swapping } = openViews(id), views = [], aims = turned ? TURNED : undefined, screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
   const at = (s) => {
     const pose = poseAt(line, s), tile = tileKey(Math.floor(pose.x / 1000), Math.floor(pose.y / 1000)), left = swapping(s, LINGERS);
     return [[SETTLED], ...(left ? [[SWAPS, left]] : [])].flatMap(([when, held]) => screens.map(({ screen, size }) => {
-      const all = aims.map((aim) => drawnZoomed(pose, size, { held, aim, zooms }));
-      return { km: s / 1000, tile, screen, when, triangles: Math.max(...all.map((v) => v.triangles)), calls: Math.max(...all.map((v) => v.calls)) };
+      return { km: s / 1000, tile, screen, when, ...drawnZoomed(pose, size, { held, aims, zooms }) };
     }));
   };
   const near = turned ? 10 : 1, tight = (here) => here.some((view) => !overBudget(view) && (view.triangles > BUDGET.triangles - LEFT.triangles || view.calls > BUDGET.drawCalls - LEFT.calls));
