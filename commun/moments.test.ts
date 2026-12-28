@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import realLine from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realPlaces from '../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
-import { advance, wake, type Flight, type Sample } from './flight.ts';
+import { advance, depart, type Flight, type Sample } from './flight.ts';
 import type { Line, Place } from './line.ts';
 import { chooseMoments, placeNote, skyClass, type StageInput } from './moments.ts';
 import { DAY, MINUTE } from './sun.ts';
@@ -72,23 +72,23 @@ test('30 km/h is still flat, a little more is not', () => {
   assert.ok(slots(day({ speed: () => 30.1 })).includes('peak'));
 });
 
-test('never two within 10 km or 20 minutes, except around a find, which always has its place', () => {
+test('never two within a fifth of the stage, 10 km and 20 minutes at most, except around a find, which always has its place', () => {
   for (const stage of randomDays(500)) {
     const before = structuredClone([stage.samples, stage.finds]), chosen = chooseMoments(stage);
     assert.ok(chosen.length >= 1 && chosen.length <= 5);
     assert.deepEqual(chosen.filter(m => m.slot === 'find').map(m => m.t), stage.finds.map(x => x.t)); // three at most, in flight order
-    for (const [a, b] of pairs(chosen.filter(m => m.slot !== 'find'))) assert.ok(Math.abs(a.s - b.s) >= 10_000 && Math.abs(a.t - b.t) >= 20 * MINUTE);
+    const first = stage.samples[0], last = stage.samples.at(-1)!, apart = Math.min(10_000, (last.s - first.s) / 5), apartTime = Math.min(20 * MINUTE, (last.t - first.t) / 5);
+    for (const [a, b] of pairs(chosen.filter(m => m.slot !== 'find'))) assert.ok(Math.abs(a.s - b.s) >= apart && Math.abs(a.t - b.t) >= apartTime);
     assert.deepEqual(chosen, chosen.toSorted((a, b) => a.t - b.t));
     assert.deepEqual([chosen.at(-1)!.slot, chosen.at(-1)!.t], ['landing', stage.samples.at(-1)!.t]);
     assert.ok(chosen.every(m => m.note >= 0 && m.note <= 10 && Number.isInteger(m.t)));
     assert.deepEqual([chooseMoments(stage), stage.samples, stage.finds], [chosen, ...before]); // same input, same output, input untouched
   }
 });
-test('exactly 10 km and 20 minutes is far enough; closer, only the landing stays', () => {
-  const hop = (s: number, t: number) => slots({ ...flatDay, samples: [flatDay.samples[0], { ...flatDay.samples[0], s, t: T0 + t }] });
-  assert.deepEqual(hop(10_000, 20 * MINUTE), ['wake', 'landing']);
-  assert.deepEqual(hop(9_999, 40 * MINUTE), ['landing']);
-  assert.deepEqual(hop(20_000, 20 * MINUTE - 1), ['landing']);
+test('on a short stage the moments keep a fifth of it between them, 10 km and 20 minutes at most', () => {
+  const short = day({ minutes: 48, speed: m => (m === 20 ? 40 : 25), places: [commune(6_000, 14_000)] }); // 20 km in 45 minutes
+  assert.deepEqual(slots(short), ['wake', 'highest', 'peak', 'place', 'landing']);
+  for (const [a, b] of pairs(chooseMoments(short))) assert.ok(Math.abs(a.s - b.s) >= 4_000 && Math.abs(a.t - b.t) >= 9 * MINUTE);
 });
 test('the lower note gives way, to the next one of its slot', () => {
   const speed = (m: number) => (m === 240 ? 40 : m === 360 ? 36 : 25); // minute 240: kilometre 100
@@ -206,10 +206,8 @@ test('places before the wake-up or after the landing are not seen', () => {
   assert.equal(chosenIn({ ...stage, samples: stage.samples.slice(5) }, 'place').place, 'Seen');
   assert.deepEqual(slots(day({ ...fullPlan, places: [commune(150_000, 210_000)] })).sort(), ['highest', 'landing', 'peak', 'sky', 'wake']); // none seen: the slot is flat
 });
-test('a stage of under 10 km has its landing alone, and no sample no moment', () => {
-  assert.deepEqual(slots(day({ ...fullPlan, minutes: 20, sky: () => STORM, places: [commune(150_000, 4_000)] })), ['landing']);
-  assert.deepEqual(slots(day({ minutes: 0 })), ['landing']);
-  assert.deepEqual(slots({ ...flatDay, samples: [] }), []);
+test('one sample is one moment, and none is none', () => {
+  assert.deepEqual([slots(day({ minutes: 0 })), slots({ ...flatDay, samples: [] })], [['landing'], []]);
 });
 test('a stage with no place at all has its other moments', () => {
   const chosen = chooseMoments(day({ ...fullPlan, places: [] }));
@@ -223,12 +221,12 @@ test('a hole of two hours in the samples: a place inside is still seen, on the w
 });
 
 const LINE = realLine as Line, PLACES = realPlaces as Place[];
-test('a real December stage, from kilometre 60 at 11:00 in Paris to sunset', () => {
-  const start = Date.parse('2026-12-21T10:00Z'), rested: Flight = { phase: 'resting', s: 60_000, t: start, stage: 1, wokenAt: null, landing: 'sunset', energy: 100 };
-  const woken = wake(LINE, rested, start);
-  assert.ok('flight' in woken);
-  const { samples, flight } = advance(LINE, woken.flight, start + DAY, (_, t) => ({ ...CALM, windSpeed: 8, windFrom: 350, code: t > start + 200 * MINUTE ? RAIN : CLEAR }));
-  assert.ok(flight.landing === 'sunset' && flight.s < LINE.length, String(flight.s));
+test('a real December stage, from kilometre 60 at 11:00 in Paris, a full gauge away', () => {
+  const start = Date.parse('2026-12-21T10:00Z'), rested: Flight = { phase: 'resting', s: 60_000, t: start, stage: 1, wokenAt: null, destination: null, free: false, energy: 100 };
+  const sent = depart(LINE, rested, 160_000, start);
+  assert.ok('flight' in sent);
+  const { samples, flight } = advance(LINE, sent.flight, start + DAY, (_, t) => ({ ...CALM, windSpeed: 8, windFrom: 350, code: t > start + 100 * MINUTE ? RAIN : CLEAR }));
+  assert.deepEqual([flight.phase, flight.s], ['resting', 160_000]);
   const chosen = chooseMoments({ line: LINE, samples, places: PLACES, finds: [], fights: [], past: () => hours([CLEAR, 200], [RAIN, 40]) });
   assert.deepEqual(chosen.map(m => m.slot).sort(), ['landing', 'peak', 'place', 'sky', 'wake']);
   assert.deepEqual(chosen, chosen.toSorted((a, b) => a.t - b.t));
@@ -236,10 +234,10 @@ test('a real December stage, from kilometre 60 at 11:00 in Paris to sunset', () 
   for (const m of chosen) assert.ok(m.place && names.has(m.place), `${m.slot}: ${m.place}`);
   assert.ok(PLACES.some(p => p.at === place.s && placeNote(p) === place.note && p.kind === place.kind));
 });
-test('calm stages from every 5 km of the real line: water is not the only kind of place', t => {
+test('calm stages of 100 km from every 5 km of the real line: water is not the only kind of place', t => {
   const start = Date.parse('2026-12-21T09:00Z'), kinds: Record<string, number> = {}; // 14 of them show the relief of kilometre 76.6: all 14 fly over it, and no other one is noted 10
   for (let s = 0; s < LINE.length; s += 5_000) {
-    const { samples } = advance(LINE, { phase: 'flying', s, t: start, stage: 1, wokenAt: start, landing: null, energy: 100 }, start + DAY, () => CALM);
+    const { samples } = advance(LINE, { phase: 'flying', s, t: start, stage: 1, wokenAt: start, destination: Math.min(LINE.length, s + 100_000), free: false, energy: 100 }, start + DAY, () => CALM);
     const place = chooseMoments({ line: LINE, samples, places: PLACES, finds: [], fights: [], past: () => hours([CLEAR, 240]) }).find(m => m.slot === 'place');
     if (place) assert.ok(place.s >= s && place.s <= samples.at(-1)!.s && PLACES.some(p => p.at === place.s && p.kind === place.kind), `from ${s}: ${place.s}`); // of its own stage, shown where it is
     if (place) kinds[String(place.kind)] = (kinds[String(place.kind)] ?? 0) + 1;
