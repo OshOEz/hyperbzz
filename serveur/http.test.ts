@@ -410,6 +410,7 @@ test('the server refuses to start without a pepper, without a database in produc
   assert.match(nobody, /the database 127\.0\.0\.1:1\/game does not open: .*ECONNREFUSED/); assert.doesNotMatch(nobody, /a-password|a-user/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
+  assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_TRIAL: '1' }), /HYPERBZZ_TRIAL.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
   for (const OPEN_METEO_URL of ['https://user:a-key@meteo.example/v1/forecast', 'https://a-key@meteo.example/v1', 'a-key']) {
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
