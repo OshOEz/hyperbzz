@@ -495,11 +495,12 @@ en fait des planches, sans vrai téléphone. Un toucher, Échap ou « Passer » 
 (quai, enseigne, horloge à l'heure de France, porte « TIREZ », « POUSSEZ » au dos) est dans `moteur/src/scene/station.ts`, debout à chaque halte ; le jeu de l'abeille est dans `moteur/src/bee/poses.ts`.
 
 **Le budget pendant les actes** (450 000 triangles, 150 appels) tient aux seize gares, aux trois formats, de jour et de nuit, dans les dix versions, vue adoucie et aspiration
-comprises : `moteur/src/acts/budget.test.ts` le compte, et l'outil de planches échoue si l'image vraie le dépasse. Deux moyens :
+comprises : `moteur/src/acts/budget.test.ts` le compte, et l'outil de planches échoue si l'image vraie le dépasse. Trois moyens (`LEAN`, `moteur/src/budget.ts`) :
 
-- **pendant un acte, un seul carreau complet et rien de détaillé dont le centre est à plus de 1 km** (`LEAN`, `moteur/src/budget.ts`), le relief lointain au-delà. Choix de l'agent, contre le
-  plan qui ne le faisait qu'au-dessus de 85 % du budget : 855 à 939 cas sur 960 y passaient de toute façon, et ceux qui y passaient au milieu dépassaient encore pendant que les carreaux
-  arrivaient. Dès la première image, qui attend déjà son décor, rien ne change sous les yeux du joueur. **À montrer** ;
+- **un seul carreau complet pendant un acte**, partout : c'est ce qui tient les appels de dessin. La première image attend déjà son décor, donc rien ne change sous les yeux du joueur ;
+- **en ville, rien de détaillé dont le centre est à plus de 1 km**, le relief lointain au-delà : quand les carreaux d'un seul mesh pèsent plus de 400 000 triangles ensemble, soit dix gares sur seize.
+  Choix de l'agent, contre le plan qui le décidait sur une image à 85 % du budget : la vue change trop vite, l'image d'après une coupe dépassait encore. Les six gares marquées * gardent leur
+  décor à 2,5 km : à Mirabeau, dans la gorge, le bord du relief lointain faisait un mur gris à 1 km. **À montrer** ;
 - **une découpe au cadre par boîte** au lieu de la sphère de three.js, en vol aussi : un carreau de niveau 1 est un seul mesh, que sa sphère faisait dessiner même derrière la vue.
   L'image est la même. Les nombres de « La ligne entière » datent d'avant.
 
@@ -510,18 +511,18 @@ Le pire de chaque gare, triangles et appels, objets de la gare compris :
 | Lyon | 324 689 et 81 | 329 529 et 97 | 329 529 et 98 |
 | Vienne | 353 733 et 106 | 371 284 et 135 | 371 284 et 136 |
 | Roussillon | 405 651 et 97 | 405 404 et 119 | 420 497 et 119 |
-| Sarras | 193 937 et 81 | 213 545 et 105 | 213 545 et 105 |
+| Sarras * | 288 248 et 82 | 329 350 et 108 | 329 350 et 108 |
 | Tain | 303 696 et 102 | 350 837 et 126 | 350 837 et 126 |
 | Valence | 315 291 et 112 | 357 774 et 149 | 359 226 et 149 |
-| Loriol | 204 927 et 94 | 225 514 et 124 | 225 514 et 125 |
+| Loriol * | 268 795 et 97 | 330 695 et 129 | 330 695 et 131 |
 | Montélimar | 372 893 et 110 | 404 975 et 140 | 404 335 et 140 |
-| Saint-Paul-Trois-Châteaux | 212 076 et 103 | 229 422 et 124 | 229 422 et 124 |
+| Saint-Paul-Trois-Châteaux * | 292 998 et 106 | 341 432 et 128 | 341 432 et 128 |
 | Orange (km 185,9) | 431 412 et 81 | 448 770 et 98 | 448 770 et 101 |
 | Entraigues | 285 075 et 112 | 311 190 et 135 | 312 830 et 135 |
 | Cavaillon | 359 250 et 89 | 380 031 et 113 | 380 031 et 113 |
-| Mérindol | 251 103 et 102 | 314 083 et 140 | 313 303 et 139 |
-| Villelaure | 130 886 et 84 | 149 681 et 113 | 149 681 et 113 |
-| Mirabeau | 185 026 et 63 | 205 054 et 76 | 205 054 et 76 |
+| Mérindol * | 336 206 et 106 | 447 253 et 145 | 447 253 et 144 |
+| Villelaure * | 213 656 et 87 | 264 485 et 117 | 264 485 et 117 |
+| Mirabeau * | 257 079 et 68 | 300 658 et 80 | 300 658 et 80 |
 | Manosque | 380 152 et 71 | 385 292 et 81 | 385 292 et 81 |
 
 **Le repos et le vol dépassent encore par endroits**, avec leurs trois carreaux complets. Au repos derrière la fiche, qui dessine le paysage depuis ce lot : sur téléphone droit, Vienne (499 568 triangles),

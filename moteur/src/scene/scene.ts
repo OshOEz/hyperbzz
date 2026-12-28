@@ -18,7 +18,7 @@ import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
-import { TileStream, castersAt, wantedTiles, type Wanted } from '../stream.ts';
+import { TileStream, USUAL, castersAt, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Order } from '../worker.ts';
 import { farTile, strideAt } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
@@ -203,7 +203,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), seen = new Matrix4(), inWorld = new Box3(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture.
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, top: Grid | null = null, standing: Halt | null = null; // `floor`: metres, no nearer to her than that. `standing`: the station in the picture.
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -345,7 +345,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.mesh.visible = outside;
-      wanted = wantedTiles(pose.x, pose.y, available, acting ? LEAN : undefined);
+      heavy = acting && (heavy || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].position.length / 9, 0) > LEAN.heavy); // until the act ends
+      wanted = wantedTiles(pose.x, pose.y, available, !acting ? undefined : heavy ? LEAN : { ...USUAL, fullTiles: LEAN.fullTiles });
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {

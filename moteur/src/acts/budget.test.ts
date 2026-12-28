@@ -8,14 +8,14 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { gridConvergence, pointAt } from '../../../commun/line.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { BUDGET, LEAN } from '../budget.ts';
-import { available, line, pictureCost } from '../build/cost.fake.ts';
+import { available, builtOf, line, pictureCost } from '../build/cost.fake.ts';
 import { ALONG, follow, type Pose } from '../camera.ts';
 import { createMaterials, U } from '../scene/materials.ts';
 import { createSky } from '../scene/sky.ts';
 import { placeAt } from '../scene/station.ts';
-import { wantedTiles } from '../stream.ts';
+import { USUAL, wantedTiles } from '../stream.ts';
 import { fakePage } from '../ui/dom.fake.ts';
-import type { Version } from './act.ts';
+import { AXIS, type Version } from './act.ts';
 import { EXIT } from './exit.ts';
 import { JOIN, PULL } from './join.ts';
 import { createPlayer } from './play.ts';
@@ -25,7 +25,6 @@ const DAY = Date.UTC(2026, 5, 21, 8), NIGHT = Date.UTC(2026, 5, 21, 22), STEP = 
 
 const sky = createSky(createMaterials(false), false, true);
 const lightAt = (s: number, t: number): Vector3 => { const { x, y, lon, lat } = pointAt(line, s), { elevation, azimuth } = sunAt(lon, lat, t); sky.setSun(elevation, azimuth, gridConvergence(x, y)); return U.sunDir.value.clone(); };
-const lights: Record<string, Vector3> = {};
 type Seen = { at: number; pose: Pose; look: { aim: { turn: number; tilt: number }; back: number } };
 /** An act as the scene draws it at 25 km/h: the pull of the tube is in it, and the view is eased. */
 function played(s: number, act: 'exit' | 'join', version: Version): Seen[] {
@@ -41,16 +40,22 @@ function played(s: number, act: 'exit' | 'join', version: Version): Seen[] {
   }
 }
 
-test('lean, both acts keep to the budget, at every station, on every screen, by day and by night, in every version', () => {
-  const over: string[] = [], most = VIEWS.map(([width, height]) => ({ view: `${width} × ${height}`, triangles: 0, calls: 0 }));
-  for (const { s } of villages.slice(0, -1)) for (const act of ['exit', 'join'] as const) for (const version of Object.keys(EXIT) as Version[]) for (const { at, pose, look } of played(s, act, version)) for (const t of [DAY, NIGHT]) {
-    const sun = (lights[`${s} ${t}`] ??= lightAt(s, t)), held = wantedTiles(pose.x, pose.y, available, LEAN);
-    VIEWS.forEach((view, i) => {
-      const cost = pictureCost(pose, view, { ...look, sun }, held), triangles = cost.triangles + OWN.triangles, calls = cost.calls + OWN.calls;
-      most[i].triangles = Math.max(most[i].triangles, triangles); most[i].calls = Math.max(most[i].calls, calls);
-      if (triangles > BUDGET.triangles || calls > BUDGET.drawCalls) over.push(`${act} ${version} at ${s} m, ${at.toFixed(1)} s, ${most[i].view}, ${t === DAY ? 'day' : 'night'}: ${triangles} and ${calls}`);
-    });
+test('both acts keep to the budget, at every station, on every screen, by day and by night, in every version', () => {
+  const over: string[] = [], light: string[] = [], most = VIEWS.map(([width, height]) => ({ view: `${width} × ${height}`, triangles: 0, calls: 0 }));
+  for (const { id, s } of villages.slice(0, -1)) {
+    const suns = [DAY, NIGHT].map(t => lightAt(s, t)), { x, y } = placeAt(line, s, AXIS), usual = { ...USUAL, fullTiles: LEAN.fullTiles };
+    const heavy = wantedTiles(x, y, available, usual).reduce((sum, { key, level }) => sum + (level && builtOf(key, 1).meshes[0].position.length / 9), 0) > LEAN.heavy; // as in scene.ts
+    if (!heavy) light.push(id);
+    for (const act of ['exit', 'join'] as const) for (const version of Object.keys(EXIT) as Version[]) for (const { at, pose, look } of played(s, act, version)) {
+      const held = wantedTiles(pose.x, pose.y, available, heavy ? LEAN : usual);
+      for (const [night, sun] of suns.entries()) VIEWS.forEach((view, i) => {
+        const cost = pictureCost(pose, view, { ...look, sun }, held), triangles = cost.triangles + OWN.triangles, calls = cost.calls + OWN.calls;
+        most[i].triangles = Math.max(most[i].triangles, triangles); most[i].calls = Math.max(most[i].calls, calls);
+        if (triangles > BUDGET.triangles || calls > BUDGET.drawCalls) over.push(`${id}, ${act} ${version}, ${at.toFixed(1)} s, ${most[i].view}, ${night ? 'night' : 'day'}: ${triangles} and ${calls}`);
+      });
+    }
   }
   assert.deepEqual(over, []);
   for (const { view, triangles } of most) assert.ok(triangles > 0.8 * BUDGET.triangles, `${view}: ${triangles}`); // it has seen heavy ones
+  assert.deepEqual(light, ['sarras', 'loriol', 'trois-chateaux', 'merindol', 'villelaure', 'mirabeau']);
 });

@@ -15,7 +15,7 @@ import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 import { DOOR, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
-import { wantedTiles } from '../stream.ts';
+import { USUAL, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -191,17 +191,20 @@ test('on a phone the plate is read above her head', () => {
   assert.ok(Math.max(...down) < head && head < 844, `the plate ends at ${Math.max(...down)} px, she begins at ${head}`);
 });
 
-test('an act holds a leaner landscape from its first picture on, and the rest that follows takes all of it back', async t => {
+test('an act holds one whole tile from its first picture on, and in a town nothing far either; the rest that follows takes all of it back', async t => {
   published = true; t.after(() => { published = false; });
-  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS), s = line.length - 1100, held = new Map<string, number>();
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
   t.after(() => other.dispose());
-  const picture = (staged?: Moment['staged']) => { other.show({ s, t: T, weather: CALM, rest: 'coffee', station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
-  const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); return [...held].sort(); };
-  const act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place), all = await settle();
-  assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
-  picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');
-  assert.deepEqual(await settle(act), wantedTiles(x, y, available, LEAN).map(({ key, level }) => [key, level]).sort());
-  assert.deepEqual(await settle(), all);
+  for (const [s, limits] of [[281_000, { ...USUAL, fullTiles: 1 }], [224_000, LEAN]] as const) { // Mirabeau, Cavaillon
+    const held = new Map<string, number>(), act = stagedAt(EXIT.long, 4.8), { x, y } = placeAt(line, s, act.place);
+    const picture = (staged?: Moment['staged']) => { other.show({ s, t: T, weather: CALM, rest: 'coffee', station: { s, name: null }, staged }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
+    const settle = async (staged?: Moment['staged']) => { for (picture(staged); other.pending; picture(staged)) await new Promise(done => setTimeout(done, 5)); picture(staged); return [...held].sort(); };
+    const all = await settle(); assert.equal(all.filter(([, level]) => !level).length, BUDGET.fullTiles);
+    picture(act); assert.ok(other.pending > 0, 'the act has to wait for it');
+    const wants = wantedTiles(x, y, available, limits).map(({ key, level }) => [key, level]).sort();
+    assert.deepEqual(await settle(act), wants); picture(act); assert.deepEqual([...held].sort(), wants); // lighter now, and nothing comes back
+    assert.deepEqual(await settle(), all);
+  }
 });
 test('a tile of one mesh that is behind the view is not drawn', async t => {
   published = true; t.after(() => { published = false; });

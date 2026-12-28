@@ -7,7 +7,7 @@ export type Wanted = { key: string; level: 0 | 1 };
 
 /** `reach`: metres, from the place to the centre of a tile. */
 export type Limits = { fullTiles: number; reach: number };
-const USUAL: Limits = { fullTiles: BUDGET.fullTiles, reach: 2500 }; // choix de l'agent
+export const USUAL: Limits = { fullTiles: BUDGET.fullTiles, reach: 2500 }; // choix de l'agent
 
 /** (x, y) in Lambert-93 metres. Nearest first: the tile under the place always comes first. */
 export function wantedTiles(x: number, y: number, available: Set<string>, { fullTiles, reach } = USUAL): Wanted[] {

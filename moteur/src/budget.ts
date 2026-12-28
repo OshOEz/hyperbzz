@@ -1,4 +1,7 @@
 // Choix de l'agent, from what E1 held at 60 frames per second on the maintainer's iPhone.
 export const BUDGET = { triangles: 450_000, drawCalls: 150, fullTiles: 3, pixels: 1_500_000 };
-/** During an act, whose views would go over nearly everywhere: fewer whole tiles, and nearer. From its first picture, which waits for them, so that nothing changes before the eyes of the player. A tile of level 1 is one mesh that no view cuts, so fewer whole tiles alone would draw more. */
-export const LEAN = { fullTiles: 1, reach: 1000 };
+/**
+ * During an act: one whole tile, which holds the draw calls. Where the other tiles weigh over `heavy` triangles together, none of them over `reach` metres either: a tile of level 1 is one mesh, that the view takes or leaves.
+ * Not everywhere, since in a gorge the edge of the far relief shows from so near. Between the six light villages and the ten heavy ones nothing weighs from 342,000 to 476,000 (choix de l'agent).
+ */
+export const LEAN = { fullTiles: 1, reach: 1000, heavy: 400_000 };
