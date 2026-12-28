@@ -4,7 +4,7 @@ import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { State, Stop } from '../../../commun/api.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
-import { innWords, windRuns } from './bulletin.ts';
+import { drawWind, innWords, windRuns } from './bulletin.ts';
 
 const from = Date.parse('2026-06-21T07:00Z'), hours = (...along: number[]) => along.map((v, i) => ({ t: from + i * HOUR, along: v }));
 
@@ -14,6 +14,15 @@ test('the hours that push and those that brake, in runs', () => {
     { side: 'none', from: from + 5 * HOUR, to: from + 7 * HOUR }, { side: 'push', from: from + 7 * HOUR, to: from + 8 * HOUR },
   ]);
   assert.deepEqual(windRuns([]), []);
+});
+
+test('no hour of the wind strip is cut by its edge: « 8:00 » would be read for « 18:00 »', () => {
+  for (let shift = 0; shift < 6; shift++) {
+    const wind48 = Array.from({ length: 48 }, (_, i) => ({ t: from + (shift + i) * HOUR, along: 5 })), drawn = drawWind(en, { wind48, sunrise: from, sunset: from + 12 * HOUR } as State);
+    const at = [...drawn.matchAll(/<text x="([\d.]+)"/g)].map(([, x]) => Number(x));
+    assert.equal(at.length, 8);
+    assert.ok(Math.min(...at) >= 13 && Math.max(...at) <= 336 - 13, `${at}`); // « 18:00 » is 25 wide at most
+  }
 });
 
 const now = Date.parse('2026-06-21T09:00Z');

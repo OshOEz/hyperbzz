@@ -116,7 +116,7 @@
   "deck.longitude": "{at} E",
   "deck.marker": "left",
   "deck.left": "{km} km.",
-  "deck.bound": "To {name}",
+  "deck.bound": "Heading for {name}",
   "deck.inn": "At the inn: {name}",
   "deck.camp": "A makeshift inn",
   "deck.there": "She is in Valensole",

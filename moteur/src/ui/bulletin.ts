@@ -35,7 +35,7 @@ export function innWords(texts: Texts, { now, halt, stops, coffee, flight }: Sta
 
 const COLUMN = 7, AXIS = 46, TALLEST = 28; // in the drawing, which is as wide as 48 hours
 /** Hour by hour: up it pushes, down it brakes, grey where it is night. */
-function drawWind(texts: Texts, { wind48, sunrise, sunset }: State): string {
+export function drawWind(texts: Texts, { wind48, sunrise, sunset }: State): string {
   const strongest = (way: 1 | -1) => Math.max(0, ...wind48.map(({ along }) => along * way)), scale = TALLEST / Math.max(10, strongest(1), strongest(-1)), bottom = AXIS + TALLEST;
   const legend = (key: string, way: 1 | -1) => { const speed = Math.round(strongest(way)); return speed ? t(texts, key, { speed }) : t(texts, `${key}Never`); };
   const night = (at: number) => ![0, 1, 2].some(day => at >= sunrise + day * DAY && at <= sunset + day * DAY); // tomorrow's sun is a minute or two off
@@ -43,7 +43,7 @@ function drawWind(texts: Texts, { wind48, sunrise, sunset }: State): string {
     const x = i * COLUMN, side = sideOf(along), height = Math.max(1.5, Math.abs(along) * scale), hour = clock(at, 'en').slice(0, 2);
     return `${night(at + HOUR / 2) ? `<rect class="night" x="${x}" y="${AXIS - TALLEST}" width="${COLUMN}" height="${2 * TALLEST}" />` : ''}
       ${side === 'none' ? '' : `<rect class="${side}" x="${x + 1}" y="${side === 'push' ? AXIS - height : AXIS}" width="${COLUMN - 2}" height="${height}" />`}
-      ${Number(hour) % 6 ? '' : `<path d="M${x} ${bottom}v4" /><text x="${Math.min(Math.max(x, 8), 48 * COLUMN - 12)}" y="${bottom + 15}" text-anchor="middle">${t(texts, 'bulletin.hour', { hour: Number(hour) })}</text>`}`;
+      ${Number(hour) % 6 ? '' : `<path d="M${x} ${bottom}v4" /><text x="${Math.min(Math.max(x, 13), 48 * COLUMN - 13)}" y="${bottom + 15}" text-anchor="middle">${t(texts, 'bulletin.hour', { hour: Number(hour) })}</text>`}`;
   });
   return `${columns.join('')}<path d="M0 ${AXIS}H${48 * COLUMN}" /><text class="side" y="12">${legend('bulletin.push', 1)}</text><text class="side" y="${bottom + 32}">${legend('bulletin.brake', -1)}</text>`;
 }
