@@ -134,6 +134,37 @@ et reste à comparer aux captures.
 | 174,2 | Pont Notre-Dame | 1 m | Le grand bras de la Seine, retrouvée |
 | 174,5 | Cathédrale Notre-Dame de Paris | 116 m | La façade, en face, au bout de la route |
 
+## Les villages d'abeilles
+
+Dix villages et le bout de la route, dans `villages.json` ; les places des planchers sont calculées dans `sites.json`. Écarts, dans l'ordre : 17,3 ; 16,3 ;
+19,3 ; 23,2 ; 16,7 ; 15,1 ; 16,5 ; 15 ; 18,6 et 16,6 km. Les gares, les noms et les sortes sont des choix de l'agent ; le premier nom et celui du bout sont ceux des nœuds.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Cent-Clochers-de-Miel | Rouen | `clearing` | `roofs` | Le parvis, devant la cathédrale. Le nœud : la gare n'a pas été choisie |
+| 17,3 | Marée-de-Miel | Pont-de-l'Arche | `canopy` | `clearing` | Dans les arbres d'une langue de terre, entre deux eaux. La marée remonte la Seine jusqu'au barrage de Poses, un peu plus loin |
+| 33,6 | Roue-à-Nectar | Andé | `stilts` | `barge`, `canopy` | Sur la Seine, 60 m après le moulin d'Andé et sa roue |
+| 52,8 | Gaillard-Essaim | Les Andelys | `air` | `clearing`, `canopy`, `ledge` | Suspendu au flanc de l'éperon de Château-Gaillard ; le sol tombe de 84 m autour |
+| 76,1 | Tourelles-de-Cire | Vernon | `barge` | `stilts`, `canopy` | Au milieu de la Seine, juste après le vieux pont et le château des Tourelles |
+| 92,7 | Boves-au-Miel | La Roche-Guyon | `clearing` | aucune | Un pré, avec le château et sa falaise 400 m devant. Une bove est une cave creusée dans la craie |
+| 107,8 | Miel-la-Jolie | Mantes-la-Jolie | `stilts` | `clearing`, `barge` | Au bord de la Seine, la collégiale devant soi |
+| 124,3 | Deux-Bras-de-Nectar | Meulan-en-Yvelines | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits de Meulan, juste après l'île entre les deux bras de la Seine |
+| 139,3 | Villa-des-Butineuses | Poissy | `ledge` | `clearing`, `roofs`, `canopy` | Sur la pente, 60 m avant la villa Savoye |
+| 157,9 | Roseraie-au-Pollen | Rueil-Malmaison | `canopy` | `clearing` | Dans les arbres du parc de la Malmaison, connu pour ses roses |
+| 174,5 | Lutèce-en-Nectar | Paris | le bout | | On y arrive ; on dort dans le premier village de la route suivante |
+
+La répartition, en face de la fourchette pour huit villages et plus :
+
+| | Obtenu | Fourchette |
+|---|---|---|
+| En bas (`clearing`, `stilts`, `barge`) | 5, soit 50 % | 35 à 50 % |
+| Entre deux (`canopy`, `roofs`, `ledge`) | 4, soit 40 % | 35 à 55 % |
+| En l'air (`air`) | 1, soit 10 % | 5 à 15 % |
+| Une même sorte | 2 au plus, soit 20 % | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
+Les dix sortes sont celles que l'outil propose, sans écart. Aucun emblème : la liste des emblèmes libres est vide.
+
 ## Un lieu laissé de côté
 
 **Le château de Gaillon**, à 2,5 km du km 61,5, dans la partie la plus monotone du fleuve. La route est à 1,55 fois le vol d'oiseau et la limite est à 1,6 :

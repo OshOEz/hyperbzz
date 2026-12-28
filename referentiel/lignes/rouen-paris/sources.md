@@ -1,31 +1,33 @@
 # Sources de `rouen-paris`
 
-Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes fichiers et les mêmes transformations que les autres lignes : voir
+Données téléchargées le 2026-12-28 et, pour le nouveau départ de Rouen, le 2026-12-29, par la même fabrique, avec les mêmes fichiers et les mêmes transformations que les autres lignes : voir
 `referentiel/SOURCES.md`. Toutes viennent de l'IGN, sous Licence Ouverte 2.0. Le RPG est publié par l'ASP et l'IGN, sous la même licence.
 
 | Fichier | Contenu | Sources |
 |---|---|---|
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe de la Seine et de l'Epte, et des points de passage près des lieux remarquables ; ses virages de plus de 30 degrés sont adoucis | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
-| `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `villages.json` | Les dix gares et les noms de leurs villages, inventés pour Hyperbzz (choix de l'agent) ; les communes citées | BD TOPO |
+| `sites.json` | Les places des planchers, calculées depuis les carreaux par `outils/villages.mjs` | Celles des carreaux |
+| `feuille-de-route.md` | Les tronçons, les lieux et les villages, pour le lecteur | Aucune |
 
 Les deux bouts sont les nœuds `rouen` et `paris` de `noeuds.json`, recopiés tels quels.
 
 ## Éditions et dates
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 580 carreaux.
-- **RGE ALTI**, par département, dans l'ordre de la route : 76, le 2020-10-20 (jusqu'au km 15,1) ; 27, le 2022-12-21 (du km 12,9 au km 93) ; 78, le
-  2019-12-09 (du km 76,5 au km 157,8) ; 95, le 2019-12-09 (du km 90,7 au km 100,6) ; 92, le 2020-07-30 (du km 155,6 au km 164,7) ; 75, le 2020-07-30
-  (à partir du km 162,3). Les bornes se chevauchent, parce qu'un carreau peut toucher deux départements.
-- **MNH LiDAR HD** : le 2024-11-26 dans 332 carreaux (jusqu'au km 101,7), le 2025-06-05 dans 179 (du km 84,6 au km 154,4), le 2025-06-06 dans 69 (du
-  km 154,5 à la fin).
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 581 carreaux.
+- **RGE ALTI**, par département, dans l'ordre de la route : 76, le 2020-10-20 (jusqu'au km 15,4) ; 27, le 2022-12-21 (du km 13,2 au km 93,3) ; 78, le
+  2019-12-09 (du km 76,8 au km 158,1) ; 95, le 2019-12-09 (du km 91 au km 100,9) ; 92, le 2020-07-30 (du km 155,9 au km 165) ; 75, le 2020-07-30
+  (à partir du km 162,6). Les bornes se chevauchent, parce qu'un carreau peut toucher deux départements.
+- **MNH LiDAR HD** : le 2024-11-26 dans 333 carreaux (jusqu'au km 102), le 2025-06-05 dans 179 (du km 84,9 au km 154,7), le 2025-06-06 dans 69 (du
+  km 154,8 à la fin).
 - **Relief lointain**, RGE ALTI, 99 carrés. En plus des six départements de la route : 80, le 2019-07-09 ; 60, le 2019-07-22 ; 93, le 2020-02-24 ;
   94, le 2020-03-05 ; 28, le 2021-01-13 ; 77 et 91, le 2021-03-03 ; 14 et 45, le 2023-01-03 ; 61, le 2023-01-12.
 
 ## Le LiDAR HD manque par taches, le long de la Seine
 
-La hauteur des arbres et des toits y vient par endroits du **MNS corrélé**, une édition que le service ne date pas. Sous la ligne : du km 21,1 au
-km 23,1, du km 41,6 au km 42,6, du km 48,1 au km 48,7, du km 49,6 au km 50,1, du km 57,5 au km 58,9, du km 113,8 au km 114 et du km 125,6 au km 126,8.
+La hauteur des arbres et des toits y vient par endroits du **MNS corrélé**, une édition que le service ne date pas. Sous la ligne : du km 21,4 au
+km 23,4, du km 41,9 au km 42,9, du km 48,4 au km 49, du km 49,9 au km 50,4, du km 57,8 au km 59,2, du km 114,1 au km 114,3 et du km 125,9 au km 127,1.
 En tout, 22 carreaux. Part de chaque carreau, bord de 3 m compris :
 
 | Carreau | Part | Carreau | Part | Carreau | Part |
@@ -43,7 +45,7 @@ fabriqués par les autres lignes de Paris : ils gardent les sources dites pour `
 
 ## Carreaux
 
-580 carreaux, dont 561 nouveaux, et 99 carrés lointains, dont 38 nouveaux.
+581 carreaux, dont 562 nouveaux, et 99 carrés lointains, dont 38 nouveaux.
 
 ## Corrections
 
