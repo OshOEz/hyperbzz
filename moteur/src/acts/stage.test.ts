@@ -11,13 +11,15 @@ import { BLOCKED } from '../scene/blocked.ts';
 import { BEFORE } from '../scene/station.ts';
 import { createNet } from '../net.ts';
 import { fakePage } from '../ui/dom.fake.ts';
+import { SIXTEEN } from '../scene/village.fake.ts';
 import { INN, innOf } from './act.ts';
+import { GAGS } from './gags/index.ts';
 import { EXIT, exitOf } from './exit.ts';
 import { JOIN, PULL, joinOf, withCup } from './join.ts';
 import { createStage, stationOf } from './stage.ts';
 
-const sites = known as unknown as Sites, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras', kind: 'barge' as const };
-/** At noon, two hours after she landed at Sarras. */
+const sites = known as unknown as Sites, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' }; // without a kind: a station with no village under it
+/** At noon, two hours after she landed there. */
 const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State => ({
   now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
   forecast: { landsAt: NOW - 2 * HOUR, landsS: S }, plateau: null, wind48: [], ...over,
@@ -137,6 +139,16 @@ test('she lands at Villelaure and rides down; she leaves Lyon and rides up', () 
   other.stage.leaving(born)(); const up = other.next(away, 1)!;
   assert.deepEqual([up.staged.place, up.staged.lift, up.station.site], [innOf(sites.lyon), 1, sites.lyon]);
 });
+test('under each of the sixteen stations she lands down in the village and sits at its inn, and leaves from there', () => {
+  for (const { id, s, name, kind, site } of SIXTEEN) {
+    const landed = state({ s }, { halt: { id, s, name, place: '', kind } }), { stage, next, play } = open(); let last = next(landed)!;
+    assert.deepEqual([last.station.site!.inn, last.station.kind], [site.inn, kind], id);
+    for (let picture: typeof last | null = last; picture; picture = next(landed)) last = picture;
+    const seat = site.ride ? innOf(site) : INN; assert.ok(Math.hypot(...last.staged.place.map((v, axis) => v - seat[axis])) < 0.2 && last.staged.lift === (site.ride ? 1 : 0), `${id}: ${last.staged.place}`);
+    stage.leaving(landed)(); const up = next(flies({ s }), s + 1)!; assert.deepEqual([up.staged.place, up.station.name], [seat, name], id); play(flies({ s }), s + 60);
+  }
+});
+test('only a clearing has a gag: the board that forbids to fly plays nothing on another tower', () => { assert.deepEqual(Object.entries(GAGS).flatMap(([kind, gag]) => (gag === undefined ? [] : [kind])), ['clearing']); });
 test('the first arrival of all is long, the next one at a new kind is its own, and only then is it met', () => {
   const { next, play } = open(), long = (flight: Partial<Flight>) => { const now = at('villelaure', flight); next(now); return play(now) / 10; }, end = (version: 'long' | 'first' | 'short') => exitOf(version, sites.villelaure, 'clearing').at(-1)!.at;
   for (const [i, version] of (['long', 'first', 'short'] as const).entries()) { const lasts = long({ stage: i + 1, wokenAt: NOW - (9 - i) * HOUR }); assert.ok(Math.abs(lasts - end(version)) < 0.3, `${version}: ${lasts} s, not ${end(version)}`); }

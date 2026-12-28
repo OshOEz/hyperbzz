@@ -1207,7 +1207,7 @@ if (options.page === 'rangee') {
   /** At the next inn: opens the sheet of the stage, and closes it. */
   const readSheet = async () => { await page.waitForFunction(() => /La Feuille/.test(document.querySelector('#moment button').textContent), null, { polling: 100, timeout: 400_000 }); await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); };
   await leaveFor();
-  await picture('vol', 'deck', '(3[01]|2[89])\\d km\\.');
+  await picture('vol', 'deck', '(3[01]|2\\d)\\d km\\.');
   await readSheet();
   await picture('etape', 'waiting', 'Étape 1[^]*à revoir');
   await closeSheet();

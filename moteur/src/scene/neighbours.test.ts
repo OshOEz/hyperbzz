@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, Vector3 } from 'three/webgpu';
+import { Mesh, Vector3, type MeshLambertNodeMaterial } from 'three/webgpu';
 import type { Sites } from '../../../commun/kinds.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import { origin } from '../camera.ts';
+import { U } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
+import { colourAt } from './shader.fake.ts';
 import { placeAt } from './station.ts';
 
 const site = (known as unknown as Sites).lyon, HALT = { s: 0, name: 'Traboule-Miel', kind: 'clearing' as const, site };
@@ -28,6 +30,17 @@ test('she stands on the floor of the first home, before its door, and more to th
   assert.ok(points.every(({ x, z }) => Math.hypot(x + origin.x - home.x, origin.y - z - home.y) < 2.2), 'over the edge');
   const ways = [her.getWorldDirection(new Vector3()), new Vector3(inn.x - origin.x - at.x, 0, origin.y - inn.y - at.z).normalize()]; assert.ok(ways[0].dot(ways[1]) > 0.5, `${ways[0].dot(ways[1])}`);
   dispose();
+});
+test('she sweeps, and raises her antennas when the carrier is nearly down; asked for less motion she holds her broom, and greets all the same', () => {
+  for (const calm of [false, true]) {
+    const { group, show, dispose } = createNeighbours(calm), her = group.children[0] as Mesh, { position, limb } = her.geometry.attributes, { positionNode } = her.material as MeshLambertNodeMaterial, kept = U.clock.value;
+    /** Where a corner goes: the first whose share of the gesture is this one. */
+    const goes = (share: number, clock: number, lift: number) => { U.clock.value = clock; show(line, HALT, lift); const i = Array.from({ length: limb.count }, (_, k) => k).findLast(k => limb.getW(k) === share)!; return colourAt({ colorNode: positionNode }, { color: [], position: [position.getX(i), position.getY(i), position.getZ(i)], limb: [limb.getX(i), limb.getY(i), limb.getZ(i), share] }); };
+    const far = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i])), broom = far(goes(1, 0.5, 0), goes(1, 1.5, 0));
+    assert.ok(calm ? broom === 0 : broom > 0.1, `less motion ${calm}: ${broom} m`); assert.equal(far(goes(0, 0.5, 0), goes(0, 1.5, 1)), 0); // her feet stay
+    const [low, late, up] = [0, 0.75, 1].map(lift => goes(-1, 0.5, lift)); assert.ok(far(low, late) === 0 && up[1] - low[1] > 0.02, `${low} ${up}`);
+    U.clock.value = kept; dispose();
+  }
 });
 test('nobody without a village', () => {
   const { group, show, dispose } = createNeighbours(true);

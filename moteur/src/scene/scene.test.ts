@@ -6,7 +6,7 @@ import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { 
 import index from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
 import type { Sites } from '../../../commun/kinds.ts';
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
-import { AXIS, INN, innOf, stagedAt } from '../acts/act.ts';
+import { AXIS, INN, STANDS, innOf, stagedAt } from '../acts/act.ts';
 import { EXIT, exitOf } from '../acts/exit.ts';
 import { JOIN, joinOf, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
@@ -17,7 +17,9 @@ import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
 import { DOOR, clearAt, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
+import { LOOKS } from './kinds/index.ts';
 import { SIXTEEN } from './village.fake.ts';
+import { piecesOf } from './village.ts';
 import { leanLimits, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
@@ -117,6 +119,14 @@ test('with a site she rests at its inn, on the ground, seen from no lower than s
   assert.equal(stays(), 2); // it stands: nothing holds it from above
   show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
   show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
+});
+test('the carrier is down while she rests, up when she leaves the platform, and under her feet all the way', () => {
+  const [lyon] = SIXTEEN, { s, site } = lyon, station = { ...lyon }, { still, loose } = piecesOf(lyon), first = still.length + loose.length, at = new Matrix4(), cues = exitOf('short', site, 'clearing');
+  /** Metres: the floor of the carrier, over the axis of the station. */
+  const floor = (moment: Partial<Moment>) => { show({ s, rest: 'coffee', station, ...moment }); const [village] = things().rest as Object3D[]; (village.children[0] as InstancedMesh).getMatrixAt(first, at); return at.elements[13] - LOOKS.clearing.carrier[0][1]; };
+  const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.1, `${a} m, not ${b}`); // the line climbs along the village
+  close(floor({}), site.ride!.foot[1]); close(floor({ staged: stagedAt(cues, 0) }), site.ride!.top[1]);
+  const rides = cues.findIndex(({ ride }) => ride), [from, to] = [cues[rides - 1].at, cues[rides].at], staged = stagedAt(cues, (from + to) / 2); close(floor({ staged }), staged.place[1] - STANDS); assert.ok(staged.lift > 0.4 && staged.lift < 0.6);
 });
 test('at rest the view stops where a tree would stand in it, even when the flight left it there', t => {
   t.after(() => scene.recentre());

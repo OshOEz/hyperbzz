@@ -26,10 +26,10 @@ test('no station is in a building: at least 5.5 m of air under the line, whereve
 });
 
 /** A page whose canvases note the words they are given. The letters of its fonts come when `arrive` is called. */
-let painted: string[] = [], arrive = () => {}, lost = false;
+let painted: string[] = [], spots: [text: string, x: number, y: number][] = [], arrive = () => {}, lost = false;
 beforeEach(() => {
-  painted = []; lost = false;
-  const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string) => { painted.push(text); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
+  painted = []; spots = []; lost = false;
+  const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string, x: number, y: number) => { painted.push(text); spots.push([text, x, y]); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
   Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: (font: string) => font.startsWith('italic') && lost ? Promise.reject(new Error('no network')) : letters } }, configurable: true });
 });
 const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
@@ -98,6 +98,7 @@ test('the plate says which way on each side of the door, and rattles when the do
 });
 test('every board has its own place on the sheet, off that of the sign and of the plates', () => {
   createStation(SIGNS).dispose(); for (const word of boards) assert.ok(painted.includes(word), word);
+  const [x0, y0, w0, h0] = ON_BOARD.nofly; assert.deepEqual(spots.filter(([, x, y]) => x > x0 && x < x0 + w0 && y > y0 && y < y0 + h0).map(([text]) => text), ['DÉFENSE', 'DE', 'VOLER']); // one under the other, on their own board
   const cuts = [[0, 0, 512, 256], [0, 256, 340, 256], [384, 256, 128, 128], ...Object.values(ON_BOARD)];
   cuts.forEach(([x, y, w, h], i) => { assert.ok(x + w <= 512 && y + h <= 1024); for (const [u, v, p, q] of cuts.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${[x, y]} over ${[u, v]}`); });
 });

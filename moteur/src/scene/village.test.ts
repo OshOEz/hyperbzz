@@ -18,10 +18,11 @@ import { createVillage, piecesOf } from './village.ts';
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'villelaure');
 
 holdsTo('clearing');
-test('only the clearings are drawn yet', () => {
-  assert.deepEqual((villages as Village[]).filter(village => haltOf(village, sites).site).map(({ id }) => id), ['lyon', 'entraigues', 'villelaure']);
+test('every kind is drawn, and there is a village under each of the sixteen stations; none without a kind or a site', () => {
+  assert.deepEqual(KINDS.filter(kind => !LOOKS[kind].ready), []);
+  assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
   const [lyon] = villages as Village[];
-  assert.deepEqual([haltOf({ ...lyon, kind: 'mast' }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
+  assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
   assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon });
 });
 test('a kind that slides starts at the edge of the platform, wherever its site puts the top of the way; nothing else moves', () => {
