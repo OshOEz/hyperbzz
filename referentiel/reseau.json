@@ -116,7 +116,7 @@
   {"from":"Castellane","to":"Valensole","km":44.4,"state":"todo"}]},
  {"number":8,"name":"La route des Alpes","legs":[
   {"from":"Grenoble","to":"Sisteron","km":117.0,"state":"todo"},
-  {"from":"Sisteron","to":"Valensole","km":41.9,"state":"todo"}]},
+  {"from":"Sisteron","to":"Valensole","km":62.4,"state":"reviewed"}]},
  {"number":9,"name":"Le Nord","legs":[
   {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
   {"from":"Amiens","to":"Paris","km":121.2,"state":"todo"}]},
@@ -158,8 +158,8 @@
  {"number":22,"name":"Le Roussillon","legs":[
   {"from":"Perpignan","to":"Narbonne","km":57.3,"state":"todo"}]},
  {"number":23,"name":"Le Var","legs":[
-  {"from":"Toulon","to":"Brignoles","km":35.1,"state":"todo"},
-  {"from":"Brignoles","to":"Valensole","km":50.6,"state":"todo"}]},
+  {"from":"Toulon","to":"Brignoles","km":49.1,"state":"reviewed"},
+  {"from":"Brignoles","to":"Valensole","km":75.2,"state":"reviewed"}]},
  {"number":24,"name":"La Savoie","legs":[
   {"from":"Annecy","to":"Chambéry","km":42.4,"state":"todo"},
   {"from":"Chambéry","to":"Grenoble","km":46.9,"state":"todo"}]},
