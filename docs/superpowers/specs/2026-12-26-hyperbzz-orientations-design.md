@@ -93,6 +93,7 @@ Hors périmètre pour l'instant :
 | Vitesse | 25 km/h en vol, vitesse réelle d'une abeille (à vérifier ; confirmée par [E5](../../explorations/e5-vitesse-abeille.md), résultat du 2026-12-26, non validé) | Vitesse d'un vrai hyperloop |
 | Nuit | L'abeille s'arrête et dort quand il fait nuit là où elle est. Elle se pose seule au coucher du soleil (OshOEz, 2026-12-26) | Nombre d'heures de vol fixe |
 | Météo réelle | Elle règle le ciel et la vitesse, jamais l'arrêt complet | Météo qui cloue l'abeille au sol |
+| Sortie du tube (2026-12-28) | Une abeille arrivée sort tout de suite, quels que soient la température, la pluie, la neige et le vent. OshOEz : « Frustrant j'ai une abeille arrivée mais elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». Choix de l'agent : la nuit et un ciel inconnu ne la retiennent pas non plus. La météo reste montrée, elle ne décide plus de rien ([règles](2026-12-26-hyperbzz-regles-design.md), 10.1) | Jusqu'au 2026-12-28 : la première Sortie de la ruchée attendait le jour, 10 °C, un ciel sans pluie et moins de 24 km/h de vent |
 | Vent (2026-12-26) | Le vent entier : vitesse au sol = 25 km/h + vent dans l'axe, jamais moins de 5 km/h ([E4](../../explorations/e4-meteo.md), section 8) | La moitié du vent, entre 10 et 40 km/h ([E5](../../explorations/e5-vitesse-abeille.md), section 9), que l'agent recommandait |
 | Toucher le décor | Tout reste dans le navigateur du joueur | Trace par abeille ; monde partagé |
 | Autres abeilles | Présence légère : positions, compteur, arrivées. Depuis le 2026-12-26, le temps réel est ouvert pour les mini-jeux entre amis en ligne (OshOEz) | Solo ; temps réel, écarté jusqu'au 2026-12-26 et qui le reste hors des mini-jeux |
@@ -139,7 +140,8 @@ restent des questions ouvertes.
 Le rôle de l'hyperloop (choix de Claude) : il ne sert pas à aller vite mais à rendre le
 voyage possible. Il abrite l'abeille (une vraie abeille ne vole ni sous la pluie ni sous
 10 °C environ) et la guide sur des centaines de kilomètres (une vraie abeille s'éloigne
-d'environ 3 km de sa ruche).
+d'environ 3 km de sa ruche). Ce fait explique le tube, il n'est plus une règle : depuis le
+2026-12-28, l'abeille arrivée sort par tous les temps (section 4, « Sortie du tube »).
 
 Ordres de grandeur, distances en ligne droite jusqu'à Valensole : Lyon 232 km, Bordeaux
 535 km, Paris 624 km, Lille 787 km, Brest 953 km. À 25 km/h de jour seulement, Paris prend

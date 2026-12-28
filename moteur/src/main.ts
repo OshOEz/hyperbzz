@@ -13,9 +13,12 @@ import { openGame } from './pages/game.ts';
 import { createTrial } from './pages/plateau.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
+import { loading } from './start.ts';
 import { bindTouch } from './touch.ts';
 import { createNotice } from './ui/notice.ts';
+import { createRadio } from './ui/radio.ts';
 
+loading.arrived('engine'); // this file, with three.js
 const query = new URLSearchParams(location.search), status = document.querySelector<HTMLElement>('#engine')!;
 visitLook(query.get('rendu')); // `?rendu=texture` or `?rendu=poly`, for this visit
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
@@ -52,9 +55,11 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   let engine: Awaited<ReturnType<typeof createRenderer>>;
   try { engine = await createRenderer(canvas); } catch (error) {
     console.error(error);
-    say(last.moment ? 'scene.failed' : 'engine.none'); // a browser that has drawn once can: the card is not back
+    if (last.moment) loading.fail(); // a browser that has drawn once can: the card is not back
+    else { loading.leave(); say('engine.none'); } // to load the page again would change nothing
     return false;
   }
+  loading.arrived('card');
   const { renderer, backend } = engine;
   const resize = () => fitToWindow(renderer);
   const textured = isTexture(), opening = watchOpening(textured && !isForced(), opened);
@@ -71,7 +76,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured), opening.failed]);
+    const scene = await Promise.race([made = createScene(renderer, line, textured, loading.arrived), opening.failed]);
     unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
@@ -87,6 +92,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
         scene.show(last.moment, viewOf(director), seconds > 1 || last.moment.cut ? 0 : seconds);
       } catch (error) { if (!opening.on) throw error; opening.fail(error as Error); return; }
       opening.drawn();
+      loading.finish();
       const { triangles, drawCalls } = renderer.info.render; // read at once: the counters start again with the next picture
       director.drawn?.(scene, seconds, { triangles, drawCalls });
       const landscape = 'view' in document.body.dataset && ('pose' in last.moment || viewOf(director) !== 'tunnel'); // not on the pages of the tests, which only measure
@@ -110,14 +116,13 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
 /** A phone takes the graphics card back when the page sleeps, and another look is another set of shaders: then everything opens again, where she is now. */
 async function play(line: Line, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
-  if (strip) strip.after(notice.box, recentre); else document.body.append(recentre); // under what the page says at the top
+  if (strip) strip.after(notice.box, recentre, createRadio(texts)); else document.body.append(recentre); // under what the page says at the top
   await keepOpen(opened => open(line, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
-    failed: () => say('scene.failed'),
+    failed: loading.fail,
   });
 }
 
-say('scene.loading');
 try {
   /** The measure, under the weather of one of the skies: `&ciel=pluie`, for the cost of what falls (choix de l'agent). */
   const bench = (line: Line): Director => {
@@ -127,9 +132,10 @@ try {
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
   const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') || query.has('ligne') ? 'vol' : '');
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
-  if (!line) { const game = await openGame(texts); await play(game.line, game.director); } // the server says which version of the line it wants
+  if (line) loading.arrived('line');
+  if (!line) { const game = await openGame(texts, loading.arrived); await play(game.line, game.director); } // the server says which version of the line it wants
   else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
 } catch (error) {
   console.error(error);
-  say('scene.failed');
+  loading.fail();
 }

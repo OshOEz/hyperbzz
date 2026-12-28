@@ -20,6 +20,7 @@ class FakeNode extends EventTarget {
   querySelectorAll() { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
+  blur() { page.activeElement = null; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }
   click() { this.onclick?.({ target: this }); }

@@ -2,6 +2,7 @@
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km [--ecran telephone] | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
 //   npm run build && node outils/capture.mjs --page rangee
+//   npm run build && node outils/capture.mjs --page chargement
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
@@ -24,16 +25,17 @@
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
 // --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
 // at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
+// --page chargement follows the loading screen: every cell in its turn, then a script, a line and a bee that are missing, and a file that hangs for 20 s. Each time the game must open in the end.
 // --rendu texture, or poly, with any of the others: every page opens with that look of the landscape; Texture when it is absent. The address says it, so a slow machine is offered nothing.
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
 // an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
-// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
+// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (nobody comes out); then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
-// --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours plateau plays an arrival: the way out in the cold, then the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
@@ -139,6 +141,7 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
   if (at === 'jeu') { await page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 180_000 }); await page.waitForTimeout(3000); }
   else if (whole) await page.waitForSelector('#stage:not([hidden])', { timeout: 180_000 }); // the journey waits for each of its screens
   else await ready(page);
+  await page.waitForSelector('#loading', { state: 'hidden', timeout: 5000 }).catch(() => report(`the loading screen still covers the game: ${page.url()}`));
   return page;
 }
 /** Pictures of a phone on one sheet, read from left to right. */
@@ -243,24 +246,26 @@ if (options.page === 'rangee') {
     const [width, height] = size.split(' × ').map(Number), page = await (await browser.newContext({ viewport: { width, height }, locale })).newPage(), texts = JSON.parse(readFileSync(path(`../traductions/${locale.slice(0, 2)}.json`), 'utf8'));
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; Object.defineProperty(navigator, 'gpu', { value: undefined }); }); // no engine: the page stays as it is put
     await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' })); // its place is read, nothing is played
     await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
     await page.goto(site);
     await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
-    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
+    for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer']], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
       const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
         await document.fonts.ready;
         document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
         const [moment, notice] = ['#moment', '#notice'].map((id) => document.querySelector(id)), write = (parent, tag, text) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
-        document.querySelector('#recentre').hidden = false; moment.hidden = notice.hidden = !told;
+        document.querySelector('#recentre').hidden = false; moment.hidden = !told; notice.hidden = !(told?.length > 1);
+        if (!document.querySelector('#player') === notice.hidden) { const radio = document.querySelector('#radio'); radio.value = notice.hidden ? 'christmas' : 'off'; radio.dispatchEvent(new Event('change')); } // its longest name, and the player of the radio, but with a notice: small screens have no room for both, and a notice does not stay
         if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i).filter(Boolean)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
-        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #moment, #notice, .band')].map((node) => [node.id || 'band', node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #radio, #player, #moment, #notice, .band')].map((node) => [node.id || node.classList[0], node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
         document.querySelector('#plateau').hidden = !plateau;
         const card = read(); document.querySelector('#vision').click();
         const landscape = read(); document.querySelector('#vision').click();
         document.querySelector('#plateau').hidden = !plateau;
         return [card, landscape];
       }, [game, plateau, told?.map((key) => texts[key])]);
-      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
+      const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1] ?? told[0]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
       console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
       for (const id of ['vision', 'trunk']) {
         const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
@@ -273,15 +278,49 @@ if (options.page === 'rangee') {
         if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
         const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
         if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
-        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom) report(`${name}: « ${id} » and « ${other} » overlap`);
+        // On purpose, see style.css: the player of the radio is over the band of the smallest phones, and the room of its line for the finger is over the top of every band.
+        for (const [other, l, t, r, b] of row.slice(i + 1)) if (left < r && l < right && top < b && t < bottom && !(id === 'band' && (other === 'radio' || (other === 'player' && height <= 576)))) report(`${name}: « ${id} » and « ${other} » overlap`);
       }
       if (locale === 'fr-FR') for (const view of ['card', 'landscape']) {
-        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1]}` : ''}-${view}.png` });
+        await page.screenshot({ path: `${folder}rangee-${size.replaceAll(' × ', 'x')}-${game}${plateau ? '-plateau' : ''}${told ? `-${told[1] ?? told[0]}` : ''}-${view}.png` });
         await page.evaluate(() => document.querySelector('#vision').click());
       }
     }
     await page.context().close();
   }
+} else if (options.page === 'chargement') {
+  const start = async (block) => {
+    const page = await (await browser.newContext({ ...SCREENS.telephone, locale: 'fr-FR' })).newPage();
+    page.on('pageerror', (e) => report(e.stack ?? e.message));
+    await page.addInitScript(() => { globalThis.cells = []; new MutationObserver(() => { const done = document.querySelector('#loading')?.dataset.done; if (done && done !== cells.at(-1)) cells.push(done); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-done'] }); });
+    await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+    if (block) await page.route(...block);
+    await page.goto(new URL('?rendu=poly', site).href);
+    return page;
+  };
+  const opens = (page, name) => page.waitForSelector('body[data-game=birth] #stage:not([hidden])', { timeout: 120_000 }).then(() => page.waitForSelector('#loading', { state: 'hidden', timeout: 5000 })).catch(() => report(`${name}: the game never shows`));
+  const whole = await start();
+  await opens(whole, 'whole');
+  const cells = await whole.evaluate(() => cells.join(' ')), every = Array.from({ length: 19 }, (_, i) => i + 1).join(' ');
+  if (cells !== every) report(`the cells filled as ${cells}, not one by one`);
+  await whole.context().close();
+  for (const [name, files] of Object.entries({ script: '**/assets/main-*.js', line: '**/ligne.json*', bee: '**/abeille-*.glb' })) { // caught by start.ts, by main.ts, and by keepOpen
+    const page = await start([files, (route) => route.abort()]);
+    if (!await page.locator('#loading [role=alert]', { hasText: 'Panne de miel' }).waitFor({ timeout: 60_000 }).then(() => true, () => false)) report(`${name} is missing, and the page does not say so`);
+    await page.unroute(files);
+    await page.locator('#loading button').click();
+    await opens(page, `${name}, once reloaded`);
+    await page.context().close();
+  }
+  let release; // a file that hangs, then comes after all
+  const page = await start(['**/carreaux.json*', async (route) => { await new Promise((done) => { release = done; }); await route.continue(); }]), late = page.locator('#loading .late [lang=fr] a');
+  await page.waitForTimeout(15_000);
+  if (await late.isVisible()) report('the way out shows before 20 s');
+  await late.waitFor({ timeout: 30_000 }).catch(() => report('a file hangs, and the page offers no way out'));
+  await page.screenshot({ path: `${folder}chargement-suspendu.png` });
+  release();
+  await opens(page, 'a late file');
+  console.log(`chargement: ${cells}`);
 } else if (options['perte-gpu']) {
   const page = await open('telephone', { depart: PLACES[1] });
   for (const time of ['first', 'second']) {
@@ -300,7 +339,7 @@ if (options.page === 'rangee') {
   // A third loss, and no card any more: the page must say so. The browser's own errors are expected here.
   expected = true;
   await page.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; globalThis.card.getExtension('WEBGL_lose_context').loseContext(); });
-  const told = await page.locator('#engine', { hasText: 'pas pu s’ouvrir' }).waitFor({ timeout: 30_000 }).then(() => true, () => false);
+  const told = await page.locator('#loading', { hasText: 'pas pu s’ouvrir' }).waitFor({ timeout: 30_000 }).then(() => true, () => false);
   expected = false;
   if (!told) report('no engine after a loss, and the page does not say so');
   console.log(`perte-gpu: ${seen} colours and ${loops} animation loop(s) after two losses`);
@@ -848,13 +887,7 @@ if (options.page === 'rangee') {
     const { id, flight } = await store.bee(1);
     await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
     await read();
-    await picture('refusee', 'arrived', 'Dehors, 5 °C\\. Elle attend une éclaircie', 8000);
-    await click('#moment button');
-    await picture('pourquoi', 'arrived', 'Pour sa première sortie');
-    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
-    sky.now = { ...CALM, temperature: 18 }; clock.t += 3 * HOUR;
-    await read(); await read(); // the forecast before is served once more
-    await picture('sortie', 'arrived', 'Sortir du tube');
+    await picture('sortie', 'arrived', 'Sortir du tube[^]*Dehors, 5 °C, [^]*Elle peut sortir', 8000);
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
     await click('#moment button');
     await page.waitForSelector('body[data-free]', { timeout: 60_000 });
@@ -929,7 +962,7 @@ if (options.page === 'rangee') {
   await picture('matin', 'waiting', 'levé depuis [2-9] h');
   await click('#moment button');
   await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
-  await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
+  await picture('arrivee', 'arrived', 'Sortir du tube[^]*Elle est arrivée à');
   await click('.arrival .plain'); await click('.arrival .plain');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   await checkShaders(page, 'matin');

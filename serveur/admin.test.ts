@@ -209,7 +209,7 @@ test('the coverage: each line that has tiles, by the towns at its ends, and what
   const { call, signIn } = await setup(), told = JSON.parse((await call('GET /api/admin/coverage', undefined, await signIn())).text), one = told.lines.find(({ id }: { id: string }) => id === 'lyon-valensole');
   assert.deepEqual([one.from, one.to, Math.round(one.km), one.tiles.length], ['Lyon', 'Valensole', 318, 1041]);
   assert.ok(one.tiles.every((key: string) => /^\d+_\d+$/.test(key)));
-  assert.ok(told.tiles >= 1041 && told.far >= 179 && told.bytes > 80e6 && told.limit === 100e6);
+  assert.ok(told.tiles >= 1041 && told.far >= 179 && told.bytes > 80e6);
 });
 test('two lines that share a tile count it once, and a folder without tiles is no line yet', () => {
   const data = join(root, 'referentiel'), write = (file: string, content: unknown) => { mkdirSync(join(data, file, '..'), { recursive: true }); writeFileSync(join(data, file), JSON.stringify(content)); };
@@ -220,7 +220,7 @@ test('two lines that share a tile count it once, and a folder without tiles is n
   }
   write('lignes/c-d/trace.json', {}); write('lignes/noeuds.json', {});
   for (const file of ['carreaux/1_1', 'carreaux/1_2', 'lointain/0_0']) write(`${file}.json`, 'abc'); // five bytes each
-  assert.deepEqual(coverageOf(data), { lines: [{ id: 'a-b', from: 'a', to: 'b', km: 2, tiles: ['1_1', '1_2'] }, { id: 'b-c', from: 'b', to: 'c', km: 2, tiles: ['1_2'] }], tiles: 2, far: 1, bytes: 15, limit: 100e6 });
+  assert.deepEqual(coverageOf(data), { lines: [{ id: 'a-b', from: 'a', to: 'b', km: 2, tiles: ['1_1', '1_2'] }, { id: 'b-c', from: 'b', to: 'c', km: 2, tiles: ['1_2'] }], tiles: 2, far: 1, bytes: 15 });
 });
 test('neither a number, nor its hash, nor the key, nor an address of a player is in an answer', async () => {
   const { call, signIn, clock } = await setup({ front: '127.0.0.1' }), from = { 'X-Forwarded-For': '203.0.113.7' };
