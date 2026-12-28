@@ -698,8 +698,8 @@ if (options.page === 'rangee') {
     await focus('depart', 'vision');
     if (String(asked(began)) !== 'POST /api/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
 
-    const landing = await lands(), before = game.heard.length; await stops([0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]); await arrives(landing);
-    const home = await film('arrivee-telephone', [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]); story.push(home[2], home[4], home[5]);
+    const landing = await lands(), before = game.heard.length; const seen = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7, 10.1, 10.4, 10.7, 10.8]; await stops(seen); await arrives(landing); // the last ones: she must be in the picture when the sheet comes back
+    const home = await film('arrivee-telephone', seen); story.push(home[2], home[4], home[5]);
     await focus('arrivee', 'moment');
     if (asked(before).length) report(`an arrival asked ${asked(before)}`);
     await picture('bulletin', 'waiting', `${texts['moment.sheet']}[^]*À l’auberge : Gradins-Dorés`, 2500);

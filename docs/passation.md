@@ -581,43 +581,52 @@ plus lourde de chaque place.
 
 | Quand | Téléphone droit | Téléphone couché | Ordinateur |
 |---|---|---|---|
-| Un acte, aux seize gares | Tient, habillée aussi | Tient nue, sauf 2 appels de trop à Valence ; habillée, 12 à Valence, 1 à Montélimar, Entraigues et Mérindol | Comme couché |
+| Un acte, aux seize gares | Tient, habillée aussi | Tient nue, sauf 2 appels de trop à Valence ; habillée, 12 à Valence, 1 à Montélimar et Entraigues | Comme couché |
 | Le repos, aux seize gares, vue habituelle | Tient, habillée aussi | Tient nue ; habillée, 10 appels de trop à Valence | Comme couché |
 | Le repos, vue tournée et reculée à 9 m | Triangles : 5 % de trop au plus | 5 % de trop au plus (Orange, Roussillon, Manosque) | Comme couché |
-| Un acte à une auberge de fortune, 105 lieux | Compté avec les autres écrans : au pire des trois, 21 lieux dépassent nue et 39 habillée, de 47 607 et 59 679 triangles, de 30 et 40 appels au plus | Idem | Idem |
-| Le repos à une auberge de fortune | Au pire des trois écrans, 9 lieux dépassent, de 17 appels au plus | Idem | Idem |
-| Le vol, un lieu par kilomètre, de jour | 11 lieux sur 318 dépassent, au pire 713 102 triangles (Valence) ; habillée, 15 | 89 sur 318, au pire 778 909 triangles et 195 appels ; habillée, 143 | 88 et 145 |
+| Un acte à une auberge de fortune, 105 lieux | Compté avec les autres écrans : au pire des trois, 21 lieux dépassent nue et 41 habillée, de 50 309 et 62 381 triangles, de 31 et 41 appels au plus | Idem | Idem |
+| Le repos à une auberge de fortune | Au pire des trois écrans, 9 lieux dépassent, de 18 appels au plus | Idem | Idem |
+| Le vol, un lieu par kilomètre, de jour | 11 lieux sur 318 dépassent, au pire 713 102 triangles (Valence) ; habillée, 17 | 102 sur 318, au pire 779 334 triangles et 199 appels ; habillée, 155. L'eau au loin y a ajouté 13 lieux et 4 appels au pire | 103 et 155 |
 
 **Le vol reste à décider par OshOEz** (« Le budget, avec la tenue et l'objet », plus bas, et la tâche « alléger les villes »). Une auberge de fortune ne se rencontre plus que pour un vol commencé avant les villages.
 
 Ce qui fait tenir l'acte et le repos (`LEAN`, `moteur/src/budget.ts`) :
 
-- **un seul carreau complet, pendant un acte et au repos** : rien ne change quand elle se lève, le décor de l'acte est déjà là ;
-- **rien de détaillé dont le centre est à plus de 950 m**, le relief lointain au-delà, là où les autres carreaux pèsent plus de 300 000 triangles ensemble (treize gares sur seize), et à toute auberge de fortune. Les
+- **un seul carreau complet, celui de la gare, pendant un acte et au repos** : rien ne change quand elle se lève, ni quand elle passe le bord d'un carreau en freinant. **Sur un écran droit, tout carreau à moins de
+  60 m de la gare est complet aussi** : cela y tient partout, habillée (150 appels à Montélimar) ;
+- **l'eau des rivières et des lacs est dans tous les carreaux**, un appel de dessin par carreau qui en a, en vol aussi : avant, à Mérindol, la Durance devenait des champs dès qu'elle se posait ;
+- **rien de détaillé dont le centre est à plus de 950 m**, le relief lointain au-delà, là où les autres carreaux pèsent plus de 285 000 triangles ensemble (treize gares sur seize), et à toute auberge de fortune. Les
   trois gares marquées * gardent leur décor à 2,5 km ; à Mirabeau, dans la gorge, le bord du relief faisait un mur gris. Regardé à 282, 273 et 93 km : pas de mur gris. À Sarras et à Villelaure, les reliefs au fond perdent leurs bois.
   **Choix de l'agent, à montrer à OshOEz**, au repos surtout, où il a le temps de regarder ;
 - **une découpe au cadre par boîte**, en vol aussi ;
 - **l'écharpe, les lunettes et les chaussures ne font plus d'ombre à part** : elle tombait dans la sienne. Quatre appels de moins, partout.
 
+**Ce que ce budget coûte à l'image**, pendant un acte et tout le repos :
+
+- au téléphone couché et sur ordinateur, au bord d'un carreau (Mérindol 11 m, Villelaure, Montélimar et Tain 43 à 58 m), les arbres proches du carreau voisin restent des losanges, sans fenêtres aux maisons. Le garder
+  complet coûterait 158 appels à Tain, 167 à Mérindol, 196 à Montélimar, habillée ; il tiendrait à Villelaure (136), laissé de côté pour ne pas y faire une exception ;
+- partout, les ruisseaux de 4 m de large manquent dans les carreaux voisins ;
+- au-delà de 950 m, treize gares sur seize perdent leurs toits et leurs bois.
+
 Le pire de chaque gare, **habillée**, triangles et appels :
 
 | Gare | Un acte, téléphone droit | Un acte, couché et ordinateur | Au repos, couché et ordinateur |
 |---|---|---|---|
-| Lyon | 340 704 et 96 | 345 596 et 112 | 293 055 et 111 |
+| Lyon | 344 370 et 97 | 349 262 et 113 | 296 196 et 112 |
 | Vienne | 365 805 et 118 | 384 636 et 147 | 359 531 et 136 |
 | Roussillon | 378 163 et 107 | 393 009 et 129 | 379 882 et 124 |
-| Sarras | 207 241 et 97 | 214 281 et 120 | 176 578 et 92 |
-| Tain | 315 768 et 113 | 368 341 et 137 | 243 069 et 98 |
+| Sarras | 194 177 et 98 | 214 399 et 121 | 183 119 et 94 |
+| Tain | 262 954 et 128 | 368 341 et 137 | 245 952 et 99 |
 | Valence | 327 751 et 123 | 371 309 et **162** | 319 870 et **160** |
-| Loriol * | 282 817 et 108 | 342 956 et 143 | 318 498 et 128 |
-| Montélimar | 384 965 et 122 | 424 961 et **151** | 336 095 et 107 |
-| Saint-Paul-Trois-Châteaux * | 306 426 et 120 | 355 388 et 144 | 312 492 et 116 |
-| Orange (km 185,9) | 376 617 et 96 | 399 459 et 116 | 379 999 et 112 |
+| Loriol * | 296 192 et 110 | 350 162 et 145 | 332 140 et 132 |
+| Montélimar | 297 606 et 150 | 429 021 et **151** | 344 980 et 108 |
+| Saint-Paul-Trois-Châteaux * | 315 556 et 123 | 366 432 et 147 | 321 622 et 118 |
+| Orange (km 185,9) | 376 617 et 96 | 399 481 et 116 | 380 021 et 113 |
 | Entraigues | 249 661 et 125 | 277 416 et **151** | 271 550 et 142 |
-| Cavaillon | 371 408 et 103 | 392 813 et 125 | 379 592 et 118 |
-| Mérindol | 263 175 et 113 | 326 155 et **151** | 155 010 et 95 |
-| Villelaure | 144 389 et 102 | 163 824 et 129 | 160 240 et 114 |
-| Mirabeau * | 271 107 et 80 | 315 752 et 92 | 260 328 et 85 |
+| Cavaillon | 371 408 et 103 | 394 113 et 126 | 379 806 et 119 |
+| Mérindol | 267 715 et 128 | 171 793 et 104 | 163 188 et 96 |
+| Villelaure | 138 916 et 108 | 163 824 et 129 | 160 240 et 114 |
+| Mirabeau * | 301 232 et 84 | 350 529 et 95 | 295 105 et 90 |
 | Manosque | 352 341 et 82 | 374 177 et 92 | 345 079 et 86 |
 
 Au repos, avant : Orange 663 559 triangles sur ordinateur, 499 983 au téléphone droit ; Roussillon 191 appels.
@@ -637,14 +646,24 @@ villages n'y est pas : les deux partent ensemble.
 
 - le jeu lui-même : la porte qu'elle pousse alors qu'il est écrit « TIREZ » ; au retour, « POUSSEZ », et elle en est fière ;
 - en ville, le décor au-delà d'un kilomètre se simplifie pendant un acte **et au repos** : des toits au loin deviennent du relief nu, et reviennent quand elle vole ;
-- la première image après la sortie : la fiche revient d'un coup et la cache, puis la vue remonte en une seconde ;
 - au premier regard après une longue absence, la sortie joue quand même, d'un toucher on la passe ;
 - au retour, elle pousse la porte au lieu de la tirer : elle s'ouvre vers l'intérieur du tube ;
 - au repos, l'enseigne et l'horloge sont hors du cadre : on les voit en tournant la vue, ou pendant un acte ;
 - l'arrivée finit assise, sans choix à l'écran, tant que l'exploration n'existe pas ;
 - en vue paysage, sans tube, la porte se dresse seule dans le vide.
 
-**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses. Une étape rejouée du carnet montre encore une gare sans nom.
+**Pas vérifiés** : un vrai téléphone, WebGPU, la fluidité en temps réel (les planches sont prises image par image, en WebGL 2 logiciel), un vrai lecteur d'écran, les tenues pendant les poses.
+
+**Limites connues, pour plus tard** :
+
+- à ×60, « Fop » ne se voit jamais, le voile coupe : pour le voir, la page d'essai, ou une vitesse de 4 (calculé, pas joué) ;
+- `main.ts:93` : le guetteur d'images lentes ignore le paysage derrière la fiche et les actes, donc Poly n'y est pas proposé ;
+- hors réseau, elle reste figée 4 s avant l'acte, le temps d'attendre un décor qui ne vient pas ;
+- à l'heure prévue, la page attend que le serveur dise qu'elle est posée : elle vole sur place, deux secondes le plus souvent, quinze au pire si le serveur ne répond pas ;
+- vue tournée au repos, le mur du chalet peut tout cacher ; « Recentrer » en sort ;
+- la fierté devant « POUSSEZ » se lit « elle examine la porte » ;
+- **la rencontre avec `origin/feat/villes`** annonce neuf conflits (`scene.ts`, `build/index.ts`, `ground.ts`, trois outils…). Deux découpes par boîte, `boxOf` ici et `inView` là-bas : garder la leur. Deux compteurs, `cost.fake.ts` et
+  `views.ts` : n'en garder qu'un. `LEAN.heavy` est à remesurer, les listes de `acts/budget.test.ts` à réécrire d'après la mesure, et l'eau du niveau 1 à garder : leur niveau 1 n'en a pas non plus.
 
 ### La météo et la saison dans le décor
 

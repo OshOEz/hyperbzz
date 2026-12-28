@@ -248,7 +248,7 @@ Réglé à l'image après la première écriture (choix de l'agent) ; les vrais 
 | 4,3–5,25 | Au dos de la plaque, « POUSSEZ ». Elle lit, hoche la tête, bombe le torse : cette fois, c'est juste | De trois quarts, la plaque et son torse dans l'image | `proud` (nouvelle) | La plaque dit « POUSSEZ » de ce côté | Passer |
 | 5,25–6,4 | Elle pousse la porte des deux mains, qui cède du premier coup, et entre dans l'axe | Suit dans le tube, sur sa gauche | `push` → `hover` → `taken` | La porte se referme derrière elle | Passer |
 | 6,4–6,8 | Les anneaux s'allument, couleur miel, un à un, vers l'avant. Ses antennes sont tirées les premières | De profil : on voit ses antennes | `taken`, antennes à l'horizontale | Onde de lumière dans l'`opacityNode` des anneaux (emissive pulse) | Passer |
-| 6,8–8,9 | **Fop.** Elle se tasse 0,2 s, puis le tube l'aspire comme un pneumatique ; elle s'étire d'un tiers en partant, puis le vol normal reprend | Elle reste sur place pendant qu'elle part, jusqu'à 16 m, puis la rattrape | `cruise`, squash and stretch sur l'axe avant | Les anneaux défilent à sa vitesse réelle | Passer |
+| 6,8–8,9 | **Fop.** Elle se tasse 0,2 s, puis le tube l'aspire comme un pneumatique ; elle s'étire d'un tiers en partant, puis le vol normal reprend | Elle reste sur place pendant qu'elle part, jusqu'à 12 m, puis la rattrape | `cruise`, squash and stretch sur l'axe avant | Les anneaux défilent à sa vitesse réelle | Passer |
 
 - **Le raccord exact.** Le serveur l'a fait partir au toucher : pendant l'acte elle a parcouru une cinquantaine de mètres. L'aspiration l'amène, en accélérant puis
   en freinant, **à sa position réelle**, qui n'est jamais modifiée. La plus petite vitesse est 5 km/h (`commun/weather.ts:64`) : si la vraie abeille
@@ -401,7 +401,7 @@ au serveur avant « Partir vers… ».
 **Le budget.** L'ensemble ajoute **6 000 triangles et 12 appels de dessin au plus** (visé, à compter par un test). Le décor n'a pas partout cette place : à
 la position d'auberge d'aujourd'hui, un calcul de `outils/budget-tour.mjs` donne, vue habituelle, téléphone droit : 415 000 triangles et 101 appels à Lyon,
 447 000 et 90 à Vienne, 220 000 et 120 à Villelaure, et **497 000 et 82 à Orange**, déjà au-dessus. Sur ordinateur, sept villages dépassent déjà
-450 000. Règle construite : pendant tout acte et au repos, un seul carreau complet au lieu de trois ; là où les autres pèsent plus de 300 000 triangles, et aux auberges de fortune, rien de
+450 000. Règle construite : pendant tout acte et au repos, un seul carreau complet au lieu de trois, plus ceux à moins de 60 m sur un écran droit ; là où les autres pèsent plus de 285 000 triangles, et aux auberges de fortune, rien de
 détaillé au-delà de 950 m ; les trois carreaux reviennent en vol (`LEAN`, `moteur/src/budget.ts`). Un cadrage qui dépasse encore se change, pas le budget.
 
 **Téléphone à 390 px.** À 5 m, l'écran droit ne montre que 2,7 m de large : c'est pourquoi la porte se filme de trois quarts dos, avec la plaque **au-dessus** d'elle, et

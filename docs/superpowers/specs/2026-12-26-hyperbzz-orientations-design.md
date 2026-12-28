@@ -465,7 +465,7 @@ Techniques de la gare (choix de l'agent), pas encore mesurées sur un téléphon
 | Near-lens distance fade | Pendant un acte, un anneau du tube à moins de 9 m de l'objectif s'efface : il barrerait l'image |
 | Squash and stretch | Pendant l'aspiration, l'abeille se tasse un instant, puis s'allonge d'un tiers sur son axe avant et s'amincit d'autant ; la vue part en retard et la rattrape |
 | Frustum culling par bounding box | Un morceau de sol, d'eau ou de route, ou un carreau de niveau 1, n'est pas dessiné quand sa boîte est hors du cadre ; three.js seul prend la sphère, bien plus large. Ce qui porte une ombre garde la sphère. En vol aussi |
-| Level of detail plus court pendant un acte et au repos | Un seul carreau complet, et là où le décor pèse, le relief lointain dès 950 m |
+| Level of detail plus court pendant un acte et au repos | Un seul carreau complet, plus ses voisins à moins de 60 m sur un écran droit, et là où le décor pèse, le relief lointain dès 950 m. Au loin, l'eau garde sa surface, posée sur un relief au pas de 20 m |
 | Interpolation de position le long d'un arc | La tasse, lancée de sa main à la table quand elle part, et reprise quand elle s'assied |
 | Instance matrix réécrite | La chaise qui penche : les cinq boîtes du siège tournent autour des pieds arrière, sans mesh de plus |
 
