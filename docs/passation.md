@@ -711,7 +711,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
-- **Le budget est plein** : 448 859 triangles sur 450 000 au pire près du village, sur ordinateur. Tout ajout y remplace quelque chose.
+- **Le budget est presque plein** : 444 913 triangles sur 450 000 au pire près du village, sur ordinateur, soit 5 087 de marge, mesurés sur une grille fine jusqu'à 420 m (`outils/budget-villages.mjs`). Tout ajout y remplace quelque chose.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
