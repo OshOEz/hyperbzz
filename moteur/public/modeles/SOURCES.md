@@ -6,6 +6,7 @@
 | `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-zinc-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; celle de l'auberge refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -30,4 +31,13 @@ node batiment.mjs auberge.glb  village-confluence-auberge.glb  --triangles 8000 
 node batiment.mjs tour.glb     village-confluence-tour.glb     --triangles 4000 --height 14
 node batiment.mjs maison.glb   village-confluence-maison.glb   --triangles 2000 --height 4.6
 node batiment.mjs traboule.glb village-confluence-traboule.glb --triangles 3000 --height 3.2
+```
+
+Ceux des Pavillons de Zinc, avec les mêmes réglages :
+
+```
+node batiment.mjs auberge.glb   village-zinc-auberge.glb   --triangles 8000 --height 6.3
+node batiment.mjs tour.glb      village-zinc-tour.glb      --triangles 6000 --height 15
+node batiment.mjs maison.glb    village-zinc-maison.glb    --triangles 3000 --height 5
+node batiment.mjs orangerie.glb village-zinc-orangerie.glb --triangles 3000 --height 3.8
 ```
