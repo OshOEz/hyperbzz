@@ -4,8 +4,7 @@ import { FRESH, LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws
 import { advance, forecast, lostKm, wake, type Flight, type WeatherLookup } from '../commun/flight.ts';
 import { pointAt, type Line, type Place, type Spot } from '../commun/line.ts';
 import { communeOver } from '../commun/moments.ts';
-import { canGoOut } from '../commun/plateau.ts';
-import { HOUR, sunAt, sunTimes } from '../commun/sun.ts';
+import { HOUR, sunTimes } from '../commun/sun.ts';
 import { CALM, cellOf, groundSpeed, headwind, type Weather } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import { stagesOf, writeLog, writeSheet } from './stage.ts';
@@ -22,7 +21,7 @@ export interface World {
   wake(hiveId: number): Promise<State>;
   /** The next bee of the hive, at the start of the line. `sent` is false, and nothing changes, unless the last one has arrived. */
   sister(hiveId: number): Promise<{ sent: boolean; state: State }>;
-  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival, or as long as no bee of the hive has come out and the sky holds her back, or is not known. */
+  /** The last bee that arrived comes out of the tube. `out` is false, and nothing changes, before an arrival. Neither the weather nor the hour ever holds her back. */
   out(hiveId: number): Promise<{ out: boolean; state: State }>;
   /** The logbook of the bee that travels, or of the last one that did, the first line first. */
   log(hiveId: number): Promise<LogLine[]>;
@@ -96,12 +95,10 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
     await held.saveSheet(id, sheet);
     return sheet;
   }
-  /** To read once the bee is caught up: she may have just arrived. Null too while nobody has come out and the sky there is unknown: calm air stands in for the journey, never for the first way out. */
+  /** To read once the bee is caught up: she may have just arrived. */
   async function plateauOf(held: Held, hive: number, t: number): Promise<State['plateau']> {
     const last = await held.arrived(hive), { lon, lat } = line.points.at(-1)!;
-    const cell = cellOf(lon, lat);
-    if (!last || (last.outAt === null && !weather.at(cell, t))) return null;
-    return { sister: last.sister, outAt: last.outAt, weather: lookup(cell, t), elevation: sunAt(lon, lat, t).elevation };
+    return last && { sister: last.sister, outAt: last.outAt, weather: lookup(cellOf(lon, lat), t) };
   }
   async function describe(held: Held, hive: number, t: number): Promise<State> {
     const { id, pseudo, outfit, sister, bornAt, flight } = await catchUp(held, hive, t), plateau = await plateauOf(held, hive, t), tookOffAt = await held.tookOffAt(id);
@@ -164,9 +161,9 @@ export async function createWorld({ store, source, now, pace = 1, random, line, 
       return store.withHive(hive, async held => {
         const t = now();
         await catchUp(held, hive, t);
-        const there = await plateauOf(held, hive, t), out = !!there && (there.outAt !== null || canGoOut(there.weather, there.elevation));
-        if (out) await held.goOut((await held.arrived(hive))!.id, t);
-        return { out, state: await describe(held, hive, t) };
+        const last = await held.arrived(hive);
+        if (last) await held.goOut(last.id, t);
+        return { out: !!last, state: await describe(held, hive, t) };
       });
     },
     async log(hive) {

@@ -30,10 +30,10 @@
 // an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
-// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (the way out stays closed); then the first morning of a bee born at night.
+// --parcours matin plays a whole journey against a server ten minutes a second fast: birth, flight, sunset, morning, wake-up, arrival, sister (nobody comes out); then the first morning of a bee born at night.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
-// --parcours plateau plays an arrival: the way out refused in the cold, then granted, the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours plateau plays an arrival: the way out in the cold, then the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
@@ -848,13 +848,7 @@ if (options.page === 'rangee') {
     const { id, flight } = await store.bee(1);
     await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
     await read();
-    await picture('refusee', 'arrived', 'Dehors, 5 °C\\. Elle attend une éclaircie', 8000);
-    await click('#moment button');
-    await picture('pourquoi', 'arrived', 'Pour sa première sortie');
-    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
-    sky.now = { ...CALM, temperature: 18 }; clock.t += 3 * HOUR;
-    await read(); await read(); // the forecast before is served once more
-    await picture('sortie', 'arrived', 'Sortir du tube');
+    await picture('sortie', 'arrived', 'Sortir du tube[^]*Dehors, 5 °C, [^]*Elle peut sortir', 8000);
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
     await click('#moment button');
     await page.waitForSelector('body[data-free]', { timeout: 60_000 });
@@ -929,7 +923,7 @@ if (options.page === 'rangee') {
   await picture('matin', 'waiting', 'levé depuis [2-9] h');
   await click('#moment button');
   await picture('reveil', 'deck', 'Elle (se pose|arrive) dans');
-  await picture('arrivee', 'arrived', '(Dehors, |Sortir du tube)[^]*Elle est arrivée à'); // the sky decides, once the server has told it
+  await picture('arrivee', 'arrived', 'Sortir du tube[^]*Elle est arrivée à');
   await click('.arrival .plain'); await click('.arrival .plain');
   await picture('soeur', 'waiting', 'Sœur n° 2', 8000); // she sits down
   await checkShaders(page, 'matin');

@@ -313,6 +313,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 .postmark { float: right; width: 9rem; margin: 0 0 0 0.5rem; rotate: -8deg; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; }
 .postmark text { fill: var(--ink-soft); stroke: none; font: 700 10.5px var(--labels); letter-spacing: 0.08em; text-anchor: middle; }
 .postmark .arc { stroke: none; }
+.arrival .outside:not(:empty) { margin-top: 0.4rem; }
 .stub { display: inline-block; margin-top: 0.6rem !important; padding: 0.3rem 0.8rem; border: var(--line); border-style: dashed solid; background: var(--honey); font-weight: 700; }
 
 /* What waits by the road: the ring is in the picture, and this is the finger's side of it (pages/game.ts puts it there at each picture). */
