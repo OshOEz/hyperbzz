@@ -47,6 +47,13 @@ test('under reduced motion the ground does not move them either, once she flies 
   assert.deepEqual([phase(102, 1), phase(103, 0), phase(104, 0)], [2, 2, 2]);
   tunnel.dispose();
 });
+test('a light runs along the rings, only while the tube takes her', () => {
+  const tunnel = createTunnel(false), lit = (wave: number | null) => { tunnel.show('vision-tube', FLAT, 25, 0.1, { ...HELD, wave }); return tunnel.wave; };
+  const off = lit(null), near = lit(10), far = lit(30);
+  assert.ok(off >= 1e6); assert.equal(far - near, 20); assert.equal(lit(null), off);
+  tunnel.show('vision-tube', FLAT, 25, 0.1, { ...HELD, wave: 10 }); tunnel.show('vision-tube', FLAT, 25, 0.1); assert.equal(tunnel.wave, off);
+  tunnel.dispose();
+});
 test('its glass clears once she is outside', () => {
   const tunnel = createTunnel(false), clear = (held?: number) => { tunnel.show('vision-tube', FLAT, 25, 0.1, held === undefined ? undefined : { ...HELD, out: held }); return tunnel.clear; };
   assert.deepEqual([clear(1), clear(0.5), clear()], [1, 0.5, 0]);

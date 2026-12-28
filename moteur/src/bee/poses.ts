@@ -137,7 +137,7 @@ function stretch(t: number): BodyPose {
   const leg = (kick: number): Triple[] => limb([[0.2, -1, 0.04 + 0.85 * crouch], [0.08, -1, -0.04 - 0.75 * crouch], [0.12, -0.28 * toes, 1]], [[0.3, -0.35, 1], [0.15, -0.2, 1], [0.12, 0.7, 0.7]], kick);
   const up = during(t, 0.95, 0.3), antenna: Triple = [mix(1.1, -0.2, up) - 0.5 * over + 0.9 * rebound, 0, 0];
   return {
-    standing: true, height: 0.03 * toes, tilt: turn(X, -0.12 * over), torso: [0.5 * crouch - 0.14 * open * (1 - during(t, 1.7, 0.4)) - 0.26 * over + 0.16 * rebound, 0, 0],
+    standing: true, height: 0.03 * toes + 0.025 * over, tilt: turn(X, -0.12 * over), torso: [0.5 * crouch - 0.14 * open * (1 - during(t, 1.7, 0.4)) - 0.26 * over + 0.16 * rebound, 0, 0],
     head: [0.45 * crouch - 0.34 * open * (1 - during(t, 1.42, 0.2)) + 0.4 * over, 0, 0.12 * over], abdomen: [0.3 * crouch, 0, 0], antennaL: antenna, antennaR: antenna,
     armL: arm(0), armR: mirror(arm(Math.PI)), legL: leg(0), legR: mirror(leg(over)), flap: 0.12 + 0.9 * reel, fold: 1 - during(t, 0.4, 0.7),
   };

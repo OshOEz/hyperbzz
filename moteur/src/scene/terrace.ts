@@ -16,7 +16,10 @@ const FLOOR = -1.25, SEAT = -0.78; // metres from her place: what she sits on is
 export const WOOD = ['#c08a55', '#b57d4a', '#ab7343'], DARK = '#7a5236';
 const WALL = ['#e6d3b1', '#dcc7a2'], ROOF = ['#6d5a8c', '#7d6a9c'];
 const LEFT = -1.95, RIGHT = 1.65, AHEAD = -3.3, BACK = 1.5; // the edges of the floor
-const TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
+const HIND = -0.34, TABLE = { x: 1.08, y: FLOOR + 0.78, z: 0.02 };
+
+/** Her seat and its four legs. She faces the view, so its back legs are the furthest ahead. */
+const CHAIR: Box[] = [[0, SEAT - 0.04, -0.05, 0.8, 0.08, 0.72, WOOD[1]], ...[-0.32, 0.32].flatMap(x => [HIND, 0.24].map((z): Box => [x, (FLOOR + SEAT) / 2 - 0.04, z, 0.07, SEAT - FLOOR - 0.08, 0.07, DARK]))];
 
 function* boards(): Generator<Box> {
   const planks = 16, step = (BACK - AHEAD) / planks;
@@ -36,8 +39,7 @@ function* boards(): Generator<Box> {
   for (const z of [AHEAD + 0.1, -2.35, -1.45]) yield [RIGHT - 0.06, FLOOR + 0.42, z, 0.07, 0.84, 0.07, DARK];
   for (const y of [0.42, 0.84]) yield [RIGHT - 0.06, FLOOR + y, (AHEAD - 1.4) / 2, 0.06, 0.07, -1.4 - AHEAD, WOOD[0]];
   // Her seat, and the table.
-  yield [0, SEAT - 0.04, -0.05, 0.8, 0.08, 0.72, WOOD[1]];
-  for (const x of [-0.32, 0.32]) for (const z of [-0.34, 0.24]) yield [x, (FLOOR + SEAT) / 2 - 0.04, z, 0.07, SEAT - FLOOR - 0.08, 0.07, DARK];
+  yield* CHAIR;
   for (const [i, x] of [-0.2, 0, 0.2].entries()) yield [TABLE.x + x, TABLE.y - 0.025, TABLE.z, 0.19, 0.05, 0.6, WOOD[i]];
   yield [TABLE.x, (FLOOR + TABLE.y) / 2 - 0.03, TABLE.z, 0.09, TABLE.y - FLOOR - 0.05, 0.09, DARK];
 }
@@ -65,7 +67,9 @@ const WISPS = 14; // of steam
 /** `calm`: the player asked for less motion, so the steam does not drift. */
 export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), china = new MeshLambertNodeMaterial({ flatShading: true, vertexColors: true, side: DoubleSide });
-  const boxes = joinery([...boards()], wood);
+  const planks = [...boards()], boxes = joinery(planks, wood), chair = planks.indexOf(CHAIR[0]), foot = new Vector3(0, FLOOR, HIND), tip = new Matrix4();
+  const settled = CHAIR.map((_, i) => { const box = new Matrix4(); boxes.getMatrixAt(chair + i, box); return box; });
+  let tipped = 0;
 
   // The panes: the sky by day, a lamp behind them at night.
   const pane = new MeshBasicNodeMaterial();
@@ -77,6 +81,10 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   /** The cup she holds. The bee carries it, and shows it when she drinks. */
   const cup = new Mesh(cupShape().rotateY(Math.PI), china); // the handle on the side of her hand, clear of her face
   cup.castShadow = true; cup.frustumCulled = false;
+
+  /** The same cup, that waits on the table when her hands are empty. Without a shadow: a draw call less. */
+  const stood = Object.assign(new Mesh(cup.geometry, china), { name: 'cup', frustumCulled: false });
+  stood.position.set(TABLE.x - 0.12, TABLE.y, TABLE.z + 0.1); group.add(stood);
 
   // Steam: a particle system without any work for the processor. Each wisp rises from the cup, spreads and fades, then starts again.
   const vapour = new SpriteNodeMaterial({ transparent: true, depthWrite: false }), seed = attribute<'vec4'>('seed', 'vec4'), mouth = uniform(new Vector3());
@@ -91,11 +99,19 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. */
-    show(at: Pose | null, steaming: boolean): void {
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `tilt`: radians that her chair tips backwards. */
+    show(at: Pose | null, steaming: boolean, tilt = 0): void {
       group.visible = !!at;
       steam.visible = !!at && steaming;
+      stood.visible = !steaming;
       if (!at) return;
+      if (tilt !== tipped) {
+        tipped = tilt;
+        // Around the feet of its back legs.
+        tip.makeTranslation(foot).multiply(new Matrix4().makeRotationX(-tilt)).multiply(new Matrix4().makeTranslation(0, -foot.y, -foot.z));
+        settled.forEach((box, i) => boxes.setMatrixAt(chair + i, tilt ? new Matrix4().multiplyMatrices(tip, box) : box));
+        boxes.instanceMatrix.needsUpdate = true;
+      }
       group.position.set(at.x - origin.x, at.z, origin.y - at.y);
       group.rotation.y = yawOf(at);
       if (steaming) cup.localToWorld(mouth.value.set(0, 0.12, 0));

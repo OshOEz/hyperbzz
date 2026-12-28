@@ -3,7 +3,7 @@ import { ASTERN, AXIS, INN, INSIDE, LOW, RIGHT, ROUND, SEATED, WAY, type Cue, ty
 
 const DOORSTEP: Place = [-3.98, 0.1, 1.2];
 // From outside, the back of the plate is read over her shoulder. The view stays on that side until the tube takes her: from behind, her head would hide her antennas.
-const FACE = { turn: 0, tilt: -0.15, back: 5 }, RISE = { turn: 0, tilt: 0.2, back: 6 }, PLATE = { turn: -1.1, tilt: 0.05, back: 5.5 }, IN = { turn: -1.65, tilt: -0.12, back: 5 };
+const FACE = { turn: 0, tilt: -0.15, back: 5 }, RISE = { turn: 0, tilt: 0.2, back: 6 }, PLATE = { turn: -1.1, tilt: 0.05, back: 5.5 }, IN = { turn: -1.4, tilt: -0.12, back: 5 };
 const seat = (at: number, posture: Cue['posture'], chair = 0): Cue => ({ at, place: INN, yaw: SEATED, posture, view: FACE, chair });
 const step = (at: number, posture: Cue['posture']): Cue => ({ at, place: DOORSTEP, yaw: RIGHT, posture, view: PLATE });
 /** `posture`: how she comes to the door, with her hands already out unless she reads the plate first. */
@@ -15,9 +15,9 @@ const rise = (at: number, low: number, astern: number, there: number, posture: C
 const enter = (open: number, inside: number, axis: number, taken: number): Cue[] => [
   { ...step(open, 'hover'), door: 1, say: 'act.join.in' },
   { at: inside, place: INSIDE, yaw: RIGHT, posture: 'hover', view: IN, door: 1, ease: 'in' },
-  { at: axis, place: AXIS, yaw: ROUND, posture: 'taken', view: IN, door: 0.6, ease: 'out', wave: 0 },
-  { at: taken, place: AXIS, yaw: ROUND, posture: 'taken', view: IN, wave: 70, say: 'act.join.gone' }];
-const topple = [seat(1.4, 'stretch'), seat(1.8, 'stretch', 0.105)];
+  { at: axis, place: AXIS, yaw: ROUND, posture: 'taken', view: IN, door: 0.6, ease: 'out', wave: -8 },
+  { at: taken, place: AXIS, yaw: ROUND, posture: 'taken', view: IN, ease: 'in', wave: 20, say: 'act.join.gone' }];
+const topple: Cue[] = [seat(1.4, 'stretch'), seat(1.75, 'stretch', 0.105), { ...seat(2.05, 'stretch'), ease: 'in' }]; // the chair goes with her, and falls back on its feet
 export const JOIN: Record<Version, Cue[]> = {
   // On this side the plate says "push": she reads it, nods, and the door opens under her hands.
   long: [{ ...seat(0, 'stretch'), say: 'act.join.up' }, ...topple, seat(2.2, 'glance'), ...rise(3.2, 3.6, 3.95, 4.3, 'hover'), step(4.75, 'push'), step(5.05, 'push'), ...enter(5.33, 5.57, 5.87, 6.3)],

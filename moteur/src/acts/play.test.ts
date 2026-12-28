@@ -6,7 +6,7 @@ import { fakePage } from '../ui/dom.fake.ts';
 import { VEIL, WAY, stagedAt } from './act.ts';
 import { EXIT } from './exit.ts';
 import { JOIN, PULL } from './join.ts';
-import { createPlayer, type Act, type Player } from './play.ts';
+import { BEHIND, createPlayer, type Act, type Player } from './play.ts';
 
 const act = (over: Partial<Act> = {}): Act => ({ cues: EXIT.quick, stills: false, pull: 0, ...over });
 /** A player under way, over a landscape that is all there, and how many times it said it was done. */
@@ -37,19 +37,27 @@ test('it ends by itself, once', () => {
 });
 test('at 5 km/h she waits for herself, then the tube takes her', () => {
   const { player, ends } = under({ cues: JOIN.quick, pull: PULL.quick }), end = JOIN.quick.at(-1)!.at;
-  let real = -9, before = 0, waited = false, last = 0;
+  let real = -9, taken = -1 / 60, before = 0, waited = false, last = 0;
   for (let i = 1; i < 1200; i++) {
     real = -9 + 5 / 3.6 * i / 60;
     const picture = player.next(1 / 60, real);
     if (!picture) break;
-    const { place, view, posture } = picture.staged;
+    const { place, view, posture } = picture.staged; taken += real >= 0 && i / 60 > end ? 1 / 60 : 0;
     if (real < 0 && i / 60 > end) { waited = true; assert.deepEqual([place[2], posture.name], [0, 'taken']); }
-    if (place[2] > 0 && i / 60 > end) assert.deepEqual([place[0], place[1], posture.name, view], [0, 0, 'cruise', WAY]);
+    if (place[2] > 0 && i / 60 > end) assert.deepEqual([place[0], place[1], posture.name, view], [0, 0, 'cruise', taken < PULL.quick * 0.35 ? BEHIND : WAY], `${taken}`);
     assert.ok(place[2] >= before || i / 60 < end, `she goes back at ${i / 60}`);
     before = place[2]; last = Math.abs(place[2] - real);
   }
   assert.ok(waited && last < 0.05, `${last} m from where she is`);
   assert.deepEqual([player.on, ends.count, player.back()], [false, 1, false]);
+});
+test('the tube stretches her by a fifth half way, and gives her back as she was', () => {
+  const { player } = under({ cues: JOIN.long, pull: PULL.long }), end = JOIN.long.at(-1)!.at, seen: [number, number][] = [];
+  for (let i = 1; player.on; i++) { const picture = player.next(1 / 60, 50); if (picture) seen.push([i / 60, picture.staged.long]); }
+  const at = (t: number) => seen.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a))[1];
+  assert.ok(JOIN.quick.at(-1)!.wave! + 42 * PULL.quick > 67.5, 'the light has left the tube');
+  assert.ok(seen.every(([t, long]) => t > end + 1e-6 || long === 1), 'before');
+  assert.ok(Math.abs(at(end + PULL.long / 2) - 1.2) < 0.01 && Math.abs(at(end) - 1) < 0.02 && Math.abs(at(end + PULL.long) - 1) < 0.02, `${at(end + PULL.long / 2)}`);
 });
 test('too far for the tube: over 300 m at the moment it takes her, it cuts', () => {
   const { player, ends } = under({ cues: JOIN.quick, pull: PULL.quick }), end = JOIN.quick.at(-1)!.at;
