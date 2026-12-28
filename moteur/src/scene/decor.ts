@@ -6,15 +6,18 @@ import {
 import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { decodeTile, type Grid, type RawTile } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
-import { REACH, placed, raiseTops } from '../build/decor.ts';
-import { dress } from '../build/dressing.ts';
+import { NEAR, REACH, placed, raiseTops, type Placed } from '../build/decor.ts';
 import { Ground, type MeshData } from '../build/ground.ts';
 import { STYLES, type Model } from '../build/styles.ts';
+import { RETRY, TRIES } from '../stream.ts';
+import type { Dressed } from '../worker.ts';
 import { U, createBuilt } from './materials.ts';
 
 type Steps = {
   /** The raw tile of a key. */
   read(key: string): Promise<RawTile>;
+  /** What dresses it around its pieces: see build/dressing.ts. */
+  dress(pieces: Placed[]): Promise<Dressed>;
   /** Compiles all that a group holds, its shadows too, before it shows. */
   prepare(root: Object3D): Promise<void>;
   /** Puts a group at a Lambert-93 point, from the floating origin. */
@@ -33,7 +36,7 @@ function geometryOf({ position, color, uv, flow }: Pick<MeshData, 'position' | '
   const all = new InterleavedBuffer(flow, 4);
   return geometry.setAttribute('normal', new InterleavedBufferAttribute(all, 3, 0)).setAttribute('light', new InterleavedBufferAttribute(all, 1, 3)).setAttribute('corner', new InterleavedBufferAttribute(all, 2, 0));
 }
-const DRESSED: Record<string, (geometry: BufferGeometry, built: Built) => Mesh> = {
+const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built) => Mesh> = {
   earth: (geometry, { earth }) => Object.assign(new Mesh(geometry, earth), { receiveShadow: true, renderOrder: -1 }), // under all else that is blended: the pollen, the rain
   solid: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { castShadow: true, receiveShadow: true }),
   low: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
@@ -42,9 +45,9 @@ const DRESSED: Record<string, (geometry: BufferGeometry, built: Built) => Mesh> 
 
 export type Hamlet = ReturnType<typeof createDecor>;
 /** `calm`: the player asked for less motion, so the sails stand still. */
-export function createDecor(decor: Decor, { read, prepare, settle, built, calm }: Steps) {
+export function createDecor(decor: Decor, { read, dress, prepare, settle, built, calm }: Steps) {
   const group = new Group(), key = tileOf(decor), [kx, ky] = key.split('_').map(v => Number(v) * 1000), kept: { dispose(): void }[] = [], sails: { mesh: InstancedMesh; at: Matrix4[] }[] = [];
-  let asked = false, coming = false, closed = false, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = 0;
+  let asked = false, coming = false, closed = false, failures = 0, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = 0;
   group.visible = false;
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
@@ -78,11 +81,20 @@ export function createDecor(decor: Decor, { read, prepare, settle, built, calm }
       if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeTranslation(...hub!))) });
     }
     turnSails();
-    const { meshes: dressed, crowns } = dress(decor, ground, pieces);
-    for (const [name, look] of Object.entries(DRESSED)) if (name in dressed) group.add(Object.assign(look(keep(geometryOf(dressed[name as keyof typeof dressed]!)), built), { name }));
+    const { meshes: dressed, crowns } = await dress(pieces);
+    if (closed) return;
+    for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built), { name }));
     await prepare(group);
     if (!closed) stands = { ground, all: [...pieces, ...crowns] };
   }
+
+  const clear = () => { group.clear(); sails.length = 0; for (const thing of kept.splice(0)) thing.dispose(); };
+  /** As a tile that fails: see stream.ts. */
+  const failed = (error: unknown) => {
+    if (closed) return;
+    clear();
+    if (++failures < TRIES) setTimeout(() => { asked = false; }, RETRY); else console.warn(`the village of ${key} is given up after ${TRIES} failures`, error); // the land goes without it until the scene opens again
+  };
 
   return {
     group,
@@ -91,15 +103,15 @@ export function createDecor(decor: Decor, { read, prepare, settle, built, calm }
     /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. */
     show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number): void {
       const away = Math.hypot(at.x - decor.x, at.y - decor.y);
-      if (!asked && away < REACH.load) { asked = coming = true; open().catch(error => { if (!closed) console.warn(`the village of ${key} does not open`, error); }).finally(() => { coming = false; }); } // the land goes without it until the scene opens again
+      if (!asked && away < REACH.load) { asked = coming = true; open().catch(failed).finally(() => { coming = false; }); }
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, stands.ground, stands.all); }
       if (!group.visible) return;
-      const low = group.getObjectByName('low'); if (low) low.visible = away < REACH.low;
+      for (const mesh of group.children) if (mesh.name) { mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0); if (mesh.name === 'solid') mesh.castShadow = away < NEAR.shade; }
       settle(group, kx, ky);
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
     },
-    dispose(): void { closed = true; group.removeFromParent(); for (const thing of kept) thing.dispose(); },
+    dispose(): void { closed = true; group.removeFromParent(); clear(); },
   };
 }
 

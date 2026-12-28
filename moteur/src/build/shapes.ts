@@ -36,7 +36,7 @@ export function block(heap: Heap, at: Vector3, [w, h, d]: Triple, colour: Color 
   const foots = corners.map((_, i) => corners[i & 5]), tops = corners.map((_, i) => corners[i | 2]), rings = [foots, tops]; // from below, each point under its corner
   if (worn) rings.splice(1, 1, foots.map((p, i) => p.clone().lerp(tops[i], 0.62)), tops.map(p => p.clone().lerp(new Vector3(middle.x, p.y, middle.z), 0.2 + 0.12 * rnd())));
   for (let r = 1; r < rings.length; r++) for (const [a, b] of SIDES.slice(1, 5)) quad([rings[r - 1][a], rings[r - 1][b], rings[r][b], rings[r][a]], k => (r === 1 && k < 2 ? foot : 1));
-  quad(SIDES[0].map(i => rings.at(-1)![i]), () => 1);
+  quad(SIDES[0].map(i => rings.at(-1)![i & 5]), () => 1); // the points the sides end on: a worn edge has no crack
   if (under) quad(SIDES[5].map(i => corners[i]), () => foot);
 }
 /** A round stick, thinner at its end. */
@@ -78,7 +78,7 @@ export function bush(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: 
   leafage(heap, middle, new Vector3(wide, h * 0.5, wide), Math.round(9 + 4 * h), Math.max(0.3, h * 0.6), colours, rnd, 'leaf', 0.15);
   for (const k of [0, 1, 2]) { // shoots that make it lean and swell, no two alike
     const a = turn + k * 2.1 + rnd(), r = h * lerp(0.2, 0.34, rnd());
-    leafage(heap, middle.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.12, 0.34, rnd()), Math.sin(a) * wide * 0.85)), new Vector3(r, r * 1.1, r), 5, h * 0.5, colours, rnd, 'leaf', 0.2, round);
+    leafage(heap, middle.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.12, 0.34, rnd()), Math.sin(a) * wide * 0.85)), new Vector3(r, r * 1.1, r), 4, h * 0.55, colours, rnd, 'leaf', 0.2, round);
   }
 }
 /** A tree of the orchards: a short trunk that forks low, and sprigs around the end of each branch, so that the sky shows between them. */
@@ -91,7 +91,7 @@ export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark,
     for (const side of [-1, 1]) {
       const tip = way(lerp(0.24, 0.36, rnd()), lerp(0.6, 0.86, rnd()), side * lerp(0.3, 0.6, rnd()));
       rod(heap, elbow, tip, h * 0.016, h * 0.007, 3, bark, { shade: 0.75, sway: [0.15, 0.35] });
-      leafage(heap, tip, new Vector3(0.17, 0.13, 0.17).multiplyScalar(h), cards, h * 0.25, colours, rnd, sprig, 0.35, round);
+      leafage(heap, tip, new Vector3(0.17, 0.13, 0.17).multiplyScalar(h), cards, h * (0.13 + 1.08 / cards), colours, rnd, sprig, 0.35, round);
     }
   }
 }

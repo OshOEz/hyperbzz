@@ -92,13 +92,18 @@ const skyColour = (dir: Vec3): Vec3 => {
   const toSun = max(dot(dir, U.sunDir), 0);
   return mix(U.horizon, U.zenith, pow(max(dir.y, 0), 0.42)).add(U.sunGlow.mul(pow(toSun, 6).mul(0.16).add(pow(toSun, 60).mul(0.4)))).add(vec3(0.2, 0.2, 0.27).mul(U.flash));
 };
+/** How much air there is from the eye to here, 1 for 7.5 km near the ground, and what is left through it of each colour. A little thicker in Texture. */
+const through = (textured: boolean) => {
+  const d = positionWorld.sub(cameraPosition).length(), mean = max(positionWorld.y.add(cameraPosition.y).mul(0.5).sub(560), 0); // thins out above the plateau
+  const depth = d.div(textured ? 7500 / 1.3 : 7500).mul(exp(mean.div(-900)));
+  return { depth, keep: exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()) }; // fog takes every colour alike
+};
 /**
  * Aerial perspective, in place of Rayleigh scattering: exponential height fog with one extinction coefficient per colour
- * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene. A little thicker in Texture.
+ * channel (blue goes first), and an airlight that warms up towards the sun. Used as the fog of the scene.
  */
 export const aerialPerspective = (textured = false) => Fn(() => {
-  const ray = positionWorld.sub(cameraPosition), d = ray.length(), dir = ray.div(d), mean = max(positionWorld.y.add(cameraPosition.y).mul(0.5).sub(560), 0); // thins out above the plateau
-  const depth = d.div(textured ? 7500 / 1.3 : 7500).mul(exp(mean.div(-900))), keep = exp(vec3(0.62, 0.92, 1.35).mul(depth).add(d.mul(U.fog)).negate()); // fog takes every colour alike
+  const dir = normalize(positionWorld.sub(cameraPosition)), { depth, keep } = through(textured);
   const airlight = mix(U.haze, U.horizon, smoothstep(0.6, 3, depth)).add(U.sunGlow.mul(pow(max(dot(dir, U.sunDir), 0), 6)).mul(0.3));
   return vec4(mix(airlight, output.rgb, keep), output.a);
 })();
@@ -254,19 +259,20 @@ export function createBuilt() {
     /** Stones, planks and plants: their own normals, their sprigs cut out of one picture, and the light of the lamps carried by their corners (baked vertex lighting). */
     dressed: (() => {
       const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, picture = texture(sprigs), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y)).mul(SIZE);
-      const across = vec2(p.x.add(p.y.mul(0.7)), p.z.add(p.y.mul(0.9))), grit = texture(noise, across.div(0.7)), worn = texture(noise, across.div(2.3)).r.mul(0.7).add(grit.r.mul(0.7)).add(0.3), albedo = vertexColor().rgb.mul(picture.rgb).mul(worn);
+      const sharp = normalGeometry.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => texture(noise, way.div(1.1))); // triplanar mapping: the grain runs straight on every side
+      const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(grain.mul(1.4).add(0.3));
       material.colorNode = cloudShadow(snowed(albedo));
       material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)); // the mipmaps thin the leaves out: from afar they would vanish
-      material.normalNode = transformNormalToView(normalize(normalGeometry.add(vec3(grit.g.sub(0.5), 0, grit.b.sub(0.5)).mul(0.9)))); // the same on both sides of a leaf; pitted by the slopes of the noise
+      material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(0.9)))); // the same on both sides of a leaf; pitted by the slopes of the noise
       material.emissiveNode = color('#ffb347').mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
       material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;
     })(),
     /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
     glow: (() => {
-      const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
+      const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
       material.positionNode = positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz);
-      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night);
+      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
       return material;
     })(),
     dispose() { for (const thing of [noise, sprigs, this.earth, this.dressed, this.glow]) thing.dispose(); },

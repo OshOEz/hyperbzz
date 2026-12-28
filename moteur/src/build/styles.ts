@@ -14,7 +14,7 @@ export const STYLES: Record<string, Style> = {
     pieces: {
       auberge: { file: 'village-valensole-auberge.glb', lamps: [[0, 1.1, 3.6, 1.5], [-1.9, 1.9, 4.4, 2.5], [1.9, 1.9, 4.4, 2.5], [-4.9, 2, 4.45, 2], [6.1, 2, -0.4, 2.2]] },
       moulin: { file: 'village-valensole-moulin.glb', lamps: [[0, 2.6, 2.5, 2.4], [0, 5, 2.2, 4], [3.2, 10.9, -0.4, 1.8]], spins: { file: 'village-valensole-ailes.glb', hub: [-0.35, 11.72, 2.14], lamps: [] } },
-      maison: { file: 'village-valensole-maison.glb', lamps: [[-1.5, 1.9, 2.3, 1.7], [1, 1.7, 2.15, 1]] },
+      maison: { file: 'village-valensole-maison.glb', lamps: [[-1.5, 1.9, 2.3, 1.7], [1, 1.7, 2.15, 0.6]] },
       sechoir: { file: 'village-valensole-sechoir.glb', lamps: [[-1.4, 1.9, -1.4, 2.2], [1.4, 1.9, -1.4, 2.2], [0, 2.2, 0.4, 2.2]] },
     },
   },

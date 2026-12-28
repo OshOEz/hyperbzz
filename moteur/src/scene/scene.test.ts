@@ -339,9 +339,9 @@ test('a tile of one mesh that is behind the view is not drawn', async t => {
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
-  /** All that the picture and its shadow map may draw, over the lavender of the plateau and with its real tiles. */
+  /** All that the picture and its shadow map may draw, over the lavender of the plateau, beside its village and with its real tiles. */
   const look = async (textured: boolean) => {
-    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length - 600, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {

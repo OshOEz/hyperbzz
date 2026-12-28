@@ -1156,6 +1156,7 @@ if (options.page === 'rangee') {
     await page.waitForSelector('body[data-free]', { timeout: 60_000 });
     const before = game.heard.length;
     await said(page, 'Pose le pouce');
+    await picture('premiere', 'arrived', 'Pose le pouce'); // what she sees first, untouched
     const touch = await fingers(page);
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 610);
     await page.waitForTimeout(8000);

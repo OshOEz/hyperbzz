@@ -15,7 +15,7 @@ import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { DECORS, REACH, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { DECORS, NEAR, REACH, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
 import { Ground, type Sphere, type Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
@@ -73,14 +73,14 @@ export function modelOf(file: string): Bounds & { triangles: number } {
 }
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
 function hamletOf(decor: Decor, ground: Ground) {
-  const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; low?: boolean }[] = [];
+  const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
   const add = (points: Vector3[], margin: number, count: number, casts: boolean) => { const { center, radius } = new Box3().setFromPoints(points).getBoundingSphere(new Ball()), r = radius + margin; meshes.push({ data: { sphere: [center.x, center.y, center.z, r], box: [r, r, r] }, count, casts }); };
   for (const name of new Set(pieces.map(piece => piece.name))) {
     const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], points = mine.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]));
     for (const model of spins ? [file, spins.file] : [file]) add(points, 4, modelOf(model).triangles * mine.length, true); // the sails go 4 m past the tower
   }
   const { meshes: dressed, crowns } = dress(decor, ground, pieces);
-  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: name === 'solid', low: name === 'low' });
+  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: { ...data, box: [data.sphere[3], data.sphere[3], data.sphere[3]] }, count: data.count / 3, casts: name === 'solid', name: name as keyof typeof NEAR });
   return { decor, ground, all: [...pieces, ...crowns], meshes };
 }
 
@@ -134,10 +134,12 @@ export function openViews(id: string) {
       const x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
       for (const mesh of relief!.dressed[n]) { const range = rangeInView(view, mesh.parts, x, z); if (range) add(sum, range.count / 3); }
     });
-    for (const { decor, ground: { grid }, meshes } of hamlets) for (const { data, count, casts, low } of meshes) if (Math.hypot(pose.x - decor.x, pose.y - decor.y) < (low ? REACH.low : REACH.draw)) {
+    for (const { decor, ground: { grid }, meshes } of hamlets) for (const { data, count, casts, name } of meshes) {
+      const away = Math.hypot(pose.x - decor.x, pose.y - decor.y);
+      if (away >= (name ? NEAR[name] : REACH.draw)) continue;
       const dx = grid.x - origin.x, dz = origin.y - grid.y;
       if (inView(view, data, dx, dz)) add(sum, count);
-      if (casts) casters.push({ data, dx, dz, count });
+      if (casts && (!name || away < NEAR.shade)) casters.push({ data, dx, dz, count });
     }
     if (past && sum.calls + casters.length <= past.calls && casters.reduce((all, { count }) => all + count, sum.triangles) <= past.triangles) return { ...sum, sun: suns[0] };
     const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => {

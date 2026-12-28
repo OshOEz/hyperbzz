@@ -21,7 +21,7 @@ import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
-import { openTile, type Answer, type Order } from '../worker.ts';
+import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
 import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
@@ -232,9 +232,10 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
 
   const near = DECORS.filter(decor => available.has(tileOf(decor))), built = near.length ? createBuilt() : null, hamlets = near.map(decor => createDecor(decor, {
     read: key => readData<RawTile>(`carreaux/${key}.json`, index.tiles[key]), settle, built: built!, calm,
+    dress: async pieces => (await ask({ key: tileOf(decor), level: 'dress', url: urlOf(tileOf(decor)), decor, pieces }) as { dressed: Dressed }).dressed,
     async prepare(root) { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, // one at a time: each sends its pictures to the graphics card
   }));
-  scene.add(...hamlets.map(({ group }) => group));
+  for (const { group } of hamlets) scene.add(group);
 
   const heightAt = (x: number, y: number) => top?.height(x, y) ?? NaN;
   /** How far the view is under what stands there, and 1 m above it. */
@@ -323,14 +324,15 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
   for (const root of [sky.group, bee.group, ...far.map(f => f.group)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
-  const tops = new Map<string, { resolve(top: Grid): void; reject(error: Error): void }>();
+  const asked = new Map<string, { resolve(answer: Answer): void; reject(error: Error): void }>(); // what is not a tile of the stream
   const workshop = openWorkshop(answer => {
     const { order: { key, level } } = answer;
-    if (level !== 'top') stream.answer('built' in answer ? answer.built : { key, level, error: 'error' in answer ? answer.error : '' });
-    else if ('top' in answer) { const { x, y, step, cols, z } = answer.top; tops.get(key)?.resolve(new Grid(x, y, step, cols, z)); }
-    else tops.get(key)?.reject(new Error('error' in answer ? answer.error : ''));
+    if (level === 0 || level === 1) stream.answer('built' in answer ? answer.built : { key, level, error: 'error' in answer ? answer.error : '' });
+    else if ('error' in answer) asked.get(`${key}/${level}`)?.reject(new Error(answer.error));
+    else asked.get(`${key}/${level}`)?.resolve(answer);
   });
-  const topOf = (key: string) => new Promise<Grid>((resolve, reject) => { tops.set(key, { resolve, reject }); workshop.order({ key, level: 'top', url: urlOf(key) }); });
+  const ask = (order: Order) => new Promise<Answer>((resolve, reject) => { asked.set(`${order.key}/${order.level}`, { resolve, reject }); workshop.order(order); });
+  const topOf = async (key: string) => { const { x, y, step, cols, z } = (await ask({ key, level: 'top', url: urlOf(key) }) as { top: Grid }).top; return new Grid(x, y, step, cols, z); };
 
   return {
     show(moment, asked, dt) {
