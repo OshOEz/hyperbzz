@@ -31,7 +31,7 @@ Mousson, Liverdun et l'Avant-Garde.
 | 47,5 | 56,2 | Le plateau de Haye : Villers-en-Haye, Saizerais, Toulaire. Le seul long passage sans eau |
 | 56,2 | 62,2 | **La Moselle**, vers l'aval cette fois : la boucle de Liverdun, sous la ville haute |
 | 62,2 | 63 | Le flanc de l'Avant-Garde, sous les ruines du château |
-| 63 | 64,8 | **La Moselle**, à Pompey, jusqu'à la pointe où elle reçoit la Meurthe |
+| 63 | 64,8 | **La Moselle**, à Pompey, jusqu'à la pointe entre les deux rivières, un peu avant leur confluent |
 | 64,8 | 72,5 | **La Meurthe**, vers l'amont, avec le canal de la Marne au Rhin à côté : Frouard, Bouxières, Champigneulles, Malzéville |
 | 72,5 | 74,3 | Nancy : le canal, les Trois Maisons, la vieille ville, la place de la Carrière, la place Stanislas |
 
@@ -49,7 +49,7 @@ Deux traversées de ville sont déclarées, 3,1 km en tout : Pont-à-Mousson (km
 - **Les pylônes** : aucun à moins de 45 m. La route croise des lignes à haute tension en huit endroits, entre deux pylônes : km 7,4 ; 26,8 ; 29,7 ; 37,9 ; 44,1 (400 000 volts) ;
   53,3 ; 66,8 ; 70,6. Elle reste à l'ouest de celle qui longe la côte de Xon, et passe à l'ouest du poste électrique de Frouard.
 - **Les immeubles** : aucun de plus de 40 m à moins de 45 m. Le plus haut sous la ligne fait 27 m, à Metz (km 0,5).
-- **Les antennes** : 48 m au moins (km 4,5 ; 33,3 ; 54,5 ; 62,9 ; 67,4). Une cheminée au km 36,2, à 50 m. À Champigneulles, au km 70, la ligne passe sur la rivière, à
+- **Les antennes** : 45 m au moins (km 4,5 ; 33,3 ; 54,5 ; 62,9 ; 67,4). Une cheminée au km 36,2, à 50 m. À Champigneulles, au km 70, la ligne passe sur la rivière, à
   30 m au moins des mâts d'éclairage du stade.
 - **Les clochers et les flèches** : la cathédrale de Metz est à 260 m, les tours de Saint-Martin à 120 m, la flèche de Saint-Epvre à 118 m.
 - **Les trouées étroites dans les bois** : aucune. 23 % de la route survole des bois, surtout au-dessus de Toulaire et sous l'Avant-Garde.
