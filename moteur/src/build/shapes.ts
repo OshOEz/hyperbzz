@@ -144,17 +144,18 @@ export function knob(heap: Heap, middle: Vector3, r: number, colour: string | Co
   const p = ROUND.getAttribute('position'), paint = new Color(colour);
   for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiplyScalar(r).add(middle), n, FULL, FULL, paint, 0.8 + 0.2 * n.y); }
 }
-/** A tree of the orchards: a short trunk that forks low, and sprigs around the end of each branch, so that the sky shows between them. */
-export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark, cards }: { colours: Palette; sprig: Sprig; bark: string; cards: number }, rnd: Rnd): void {
-  const fork = at.clone().add(new Vector3((rnd() - 0.5) * 0.12 * h, h * lerp(0.2, 0.27, rnd()), (rnd() - 0.5) * 0.12 * h)), heart = at.clone().add(new Vector3(0, h * 0.55, 0)), round = from(heart, 0.3), limbs = 4, turn = rnd() * 7;
+/** A tree of the orchards: a short trunk that forks low, and sprigs around the end of each branch, so that the sky shows between them. `low`: never pruned, a round and full crown that starts near the ground. */
+export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark, cards, low = false }: { colours: Palette; sprig: Sprig; bark: string; cards: number; low?: boolean }, rnd: Rnd): void {
+  const fork = at.clone().add(new Vector3((rnd() - 0.5) * 0.12 * h, h * lerp(0.2, 0.27, rnd()) * (low ? 0.6 : 1), (rnd() - 0.5) * 0.12 * h)), heart = at.clone().add(new Vector3(0, h * 0.55, 0)), round = from(heart, 0.3), limbs = 4, turn = rnd() * 7;
   rod(heap, at.clone().setY(at.y - 0.15), fork, h * 0.05, h * 0.036, 6, bark, { shade: 0.85 });
+  if (low) core(heap, heart, new Vector3(0.3, 0.27, 0.3).multiplyScalar(h), new Color(colours[0]), 0.1);
   for (let i = 0; i < limbs; i++) {
-    const a = turn + (i + (rnd() - 0.5) * 0.5) / limbs * 2 * Math.PI, way = (reach: number, up: number, off = 0) => at.clone().add(new Vector3(Math.cos(a + off) * reach * h, up * h, Math.sin(a + off) * reach * h)), elbow = way(lerp(0.13, 0.2, rnd()), lerp(0.42, 0.52, rnd()));
+    const a = turn + (i + (rnd() - 0.5) * 0.5) / limbs * 2 * Math.PI, way = (reach: number, up: number, off = 0) => at.clone().add(new Vector3(Math.cos(a + off) * reach * h, up * h, Math.sin(a + off) * reach * h)), elbow = way(lerp(0.13, 0.2, rnd()), low ? lerp(0.26, 0.36, rnd()) : lerp(0.42, 0.52, rnd()));
     rod(heap, fork, elbow, h * 0.028, h * 0.018, 4, bark, { shade: 0.8, sway: [0, 0.15] });
     for (const side of [-1, 1]) {
-      const tip = way(lerp(0.24, 0.36, rnd()), lerp(0.6, 0.86, rnd()), side * lerp(0.3, 0.6, rnd()));
+      const tip = way(lerp(0.24, 0.36, rnd()), low ? lerp(side < 0 ? 0.36 : 0.62, side < 0 ? 0.56 : 0.86, rnd()) : lerp(0.6, 0.86, rnd()), side * lerp(0.3, 0.6, rnd()));
       rod(heap, elbow, tip, h * 0.016, h * 0.007, 3, bark, { shade: 0.75, sway: [0.15, 0.35] });
-      leafage(heap, tip, new Vector3(0.17, 0.13, 0.17).multiplyScalar(h), cards, h * (0.13 + 1.08 / cards), colours, rnd, sprig, 0.35, round);
+      leafage(heap, tip, new Vector3(0.17, low ? 0.15 : 0.13, 0.17).multiplyScalar(h), cards, h * (0.13 + 1.08 / cards), colours, rnd, sprig, 0.35, round);
     }
   }
 }
