@@ -8,6 +8,7 @@ import { gridConvergence, partsOf, pointAt, type Line } from '../../../commun/li
 import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
 import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
+import type { Coat } from '../../../commun/towns.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { AXIS, CHAIR, INN, innOf, type Place, type Staged } from '../acts/act.ts';
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
@@ -26,7 +27,7 @@ import { LOOKS } from './kinds/index.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
-import { RUCHER, createRucher, seesRucher } from './rucher.ts';
+import { RUCHER, createRucher, seesRucher, type Guest } from './rucher.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
@@ -43,13 +44,13 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `rest`: how she waits when she does not fly. For her coffee and her nights she is at the inn, outside the tube.
  * `station`: the one to show. Without it she still rests at one, unnamed, at `s` or a little before, see `clearAt`.
  * `staged`: an act places her from its station, and frames her; `rest` is then what follows it.
- * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
- * `guests`: the outfits of the arrived bees who are at the little hive, the same list as long as they are the same.
+ * `outfit`: what she wears, ids of the catalogue. `coat`: that of her town, the painted one without it. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
+ * `guests`: the arrived bees who are at the little hive, the same list as long as they are the same.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: string[][] };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; coat?: Coat; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: Guest[] };
 /** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'guests'> & { pose: Pose; hovers: boolean };
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'guests'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -169,7 +170,7 @@ const LEFT_BEHIND = 60; // metres past the axis of a station: the view has gone 
 const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no nearer view may go through its wall or its eaves while she waits there (choix de l'agent)
 const WITHIN = 6; // metres: in a village the view goes no further from her, the tower is at 8 (choix de l'agent)
 const SWAYS = { grows: 2, stops: 0.4 }; // seconds: a boat begins to roll once she sits, and lies still before she leaves her chair (choix de l'agent)
-const NAKED: string[] = [], NOBODY: string[][] = [];
+const NAKED: string[] = [], NOBODY: Guest[] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
 const around = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle)); // the short way round
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
@@ -371,7 +372,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       const free = 'pose' in moment, view = free ? 'vision' : moment.staged || (asked === 'tunnel' && atInn(moment)) ? 'vision-tube' : asked;
       outside = view !== 'tunnel';
       const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
-      bee.wear(moment.outfit ?? NAKED);
+      bee.wear(moment.outfit ?? NAKED, moment.coat);
       find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
