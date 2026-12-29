@@ -36,7 +36,7 @@ l'agent. Les kilomètres se comptent le long de la ligne.
 | 110,4 | 112,5 | Gréoux-les-Bains, au pied du château des Templiers |
 | 112,5 | 122,8 | **Le ruisseau Notre-Dame**, vers l'amont, entre deux bords du plateau |
 | 122,8 | 123,9 | Valensole par le sud : le clos de Villeneuve, puis l'église |
-| 123,9 | 127,2 | Le plateau, vers l'ouest, jusqu'à l'arrivée face au Moulin des Lavandes. Redessiné le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, devant le Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout |
+| 123,9 | 127,2 | Le plateau, vers l'ouest, jusqu'à l'arrivée avec le Moulin des Lavandes à main droite. Redessiné le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, au sud du Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout |
 
 Le contrôle compte comme suivis les 66 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Les onze fils
 déclarés comptent tous. La plus longue droite fait 1,85 km : aucune exception n'est demandée.

@@ -4,7 +4,7 @@
 lavande. La première moitié est une vallée large et claire. Aux Mées, on quitte la Durance pour un pays haut, vide, plissé de ravins, et le plateau de
 Valensole ne se découvre qu'au dernier moment, en montant de Brunet.
 
-62,2 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Depuis le km 53,5, il a été redessiné le 2026-12-29, pour finir au nouveau départ du vol libre, devant le Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout : il traverse le plateau au lieu de passer par la vieille ville. Le détour par elle aurait fait 1,67 fois le vol d'oiseau, au-delà de la limite de 1,6. Les kilomètres se comptent le long de la ligne.
+62,2 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Depuis le km 53,5, il a été redessiné le 2026-12-29, pour finir au nouveau départ du vol libre, au sud du Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout : il traverse le plateau au lieu de passer par la vieille ville. Le détour par elle aurait fait 1,67 fois le vol d'oiseau, au-delà de la limite de 1,6. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont de la Baume, sur la Durance, entre la citadelle de Sisteron et le rocher de la Baume. On part vers l'aval, au sud, la citadelle dans le dos.
 - **Arrivée** : le dernier point de `lyon-valensole`, à Valensole. Cette route-ci y arrive par l'est, à travers le plateau ; la vieille ville reste au nord.
@@ -28,7 +28,7 @@ Valensole ne se découvre qu'au dernier moment, en montant de Brunet.
 | 45,2 | 47,9 | Entrevennes : l'éperon, le château, la plaine de Notre-Dame |
 | 47,9 | 52,2 | **Le ravin du Vaudonnier**, vers l'aval, dans la forêt |
 | 52,2 | 53,5 | La vallée de l'Asse, traversée d'un bord à l'autre, puis la montée sur Brunet |
-| 53,5 | 62,2 | **Le plateau de Valensole**, sans fil : la montée au-dessus de Brunet, les bois et les champs, puis l'arrivée face au Moulin des Lavandes |
+| 53,5 | 62,2 | **Le plateau de Valensole**, sans fil : la montée au-dessus de Brunet, les bois et les champs, puis l'arrivée avec le Moulin des Lavandes à main droite |
 
 Le contrôle compte comme suivis 69 % de la route. Il y ajoute des passages proches d'un fil que ce tableau range « à côté », tant que le fil reste à
 moins de 400 m : la Durance devant Volonne, le canal sous les Pénitents. Le plus long tout droit fait 1,85 km. Aucune traversée de ville n'est déclarée.
