@@ -94,3 +94,28 @@ Le palais des Ducs est désigné par le musée des Beaux-Arts, qui l'occupe : c'
 | 97 | Pont de Bourgogne, à Chalon | 33 m | Le pont à haubans, à l'entrée de Chalon |
 | 97,9 | Cathédrale Saint-Vincent de Chalon | 202 m | Les deux tours, derrière le quai |
 | 98 | Pont Saint-Laurent | 51 m | Le pont où la route s'arrête |
+
+## Les villages d'abeilles
+
+Cinq villages, tous choisis par l'agent. Les noms de Dijon et de Chalon sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
+`outils/villages.mjs --options`, sans aucun écart.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Moutarde-au-Miel | Dijon | `clearing` | `roofs` | Au sol de la place de la Libération, devant le palais des Ducs |
+| 19,8 | Clos-des-Butineuses | Chambolle-Musigny | `air` | `clearing`, `ledge` | Suspendu à 40 m au-dessus des vignes, au bord du coteau, juste avant le château du Clos de Vougeot |
+| 44,3 | Vernis-de-Cire | Beaune | `roofs` | `clearing` | Sur les toits de la ville close, 200 m avant les Hospices et leurs tuiles vernissées |
+| 65,6 | Butte-au-Pollen | Bragny-sur-Saône | `canopy` | `clearing` | Dans les arbres, 400 m avant le mont Bernizet, la seule butte entre la Dheune et la Saône |
+| 81 | Verjus-au-Miel | Verjux | `barge` | `stilts` | Sur la Saône, 160 m après le pont de Verjux, à la hauteur du monument Boucicaut ; le nom joue sur celui du village |
+| 98 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
+
+Les écarts entre deux villages : 19,8 ; 24,5 ; 21,3 ; 15,4 ; 17 km. Cinq villages plutôt que quatre : la moyenne serait de 24,5 km, et aucune gare n'aurait
+plus de jeu. Il n'y en a pas au confluent du Doubs (km 73,5), le lieu le plus attendu : `besancon-chalon` y a déjà le sien, 1 km plus loin.
+
+| | Obtenu | Règle, de 4 à 7 villages |
+|---|---|---|
+| En bas (`clearing`, `barge`) | 2 villages, 40 % | un au moins |
+| Entre deux (`roofs`, `canopy`) | 2 villages, 40 % | un au moins |
+| En l'air | 1 village, 20 % | un au plus |
+| Une même sorte | une fois | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |
