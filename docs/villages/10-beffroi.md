@@ -380,7 +380,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
 - Dans une `line`, un troisième nombre est la hauteur de ce point. Pour `water`, il marque un bord de quai qui cache la ligne d'eau : l'eau reste à −2,2.
 - Pour un quai ou un mur « dessus », `up` est la hauteur du **dessus** : il descend de `size` à partir de là.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `water`, `quay`, `woodQuay`, `post`, `boat`, `bollard`, `band`, `table`, `planter`, `tree`, `stairs`, `winch`, `crane`, `house`.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `water`, `quay`, `woodQuay`, `boat`, `bollard`, `band`, `table`, `planter`, `winch`, `crane`, `house`.
 - La hauteur des bacs, des pots et des tables compte leurs fleurs ou leurs dossiers. Les six tables sont au premier tiers du porche, une par arche.
 - Au-delà de 45 m, l'erreur vaut 1 à 2 m par pixel ; pour le grand canal après 150 m, l'eau E et les arbres n° 47 et 48, seuls l'ordre et la direction comptent.
 - Pas de place au sol : n° 9, 10, 13, 14, 46, 49 à 65. Les lumières se posent sur les modèles.

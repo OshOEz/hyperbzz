@@ -298,7 +298,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
 - Pour un muret (n° 9, 10, 11, 13), `up` est la hauteur de son **dessus** : il descend de `size` à partir de là. Pour le n° 14 et tout le reste, c'est la hauteur du pied. Les tables du n° 17 sont données par le contour de leur plateau, à 0,75 m.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `block`, `table`, `crates`, `tuft`, `rock`. `annex` existe, mais il s'adosse à une pièce et ne prend pas de contour : celui du n° 5 est une place, pas une forme.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `block`, `table`, `crates` (prendre `crate`). `annex` existe, mais il s'adosse à une pièce et ne prend pas de contour : celui du n° 5 est une place, pas une forme.
 - Au-delà de 45 m, ou à plus de 1 m par pixel (n° 40) : seuls l'ordre et la direction comptent.
 - Pas de place au sol : n° 6, 29, 39, 41 à 44 (voir « Le relief »), 55 à 57. Les lumières se posent sur les modèles (n° 45 à 51) ou au pied des plantes du bloc : n° 52, les cyprès 3 à 9 ; n° 53, les n° 32, 31, 33, 34 et 13.
 
