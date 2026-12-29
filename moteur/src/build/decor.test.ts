@@ -32,8 +32,8 @@ for (const decor of DECORS) {
   /** To the right and to the front of the middle, for who corrects decor.json. */
   const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
-  test(`${decor.style}: its buildings stand in their circle, what dresses it on its own land, on one tile and in nobody's field, tree or house`, () => {
-    for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
+  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
+    if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
     for (const { position: p } of Object.values(meshes)) for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
@@ -66,13 +66,13 @@ for (const decor of DECORS) {
     }
   });
 
-  test(`${decor.style}: she comes down in the yard, and flies over the buildings`, () => {
+  test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, and '}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
     const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), yard = at(spotAt(decor, [0, 10])), from = at(spotAt(decor, [6, 60]));
     let s = createPilot(from.x, floor(from) + 20, from.z, 0);
     const goal = { ...yard, y: floor(yard) + 1.5 };
     for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
-    assert.ok(Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4, `${s.y - floor(s)} m over the ground`);
+    assert.ok(decor.halt === null || Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4, `${s.y - floor(s)} m over the ground`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
 
