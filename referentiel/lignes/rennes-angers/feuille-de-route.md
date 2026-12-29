@@ -44,6 +44,9 @@ l'antenne de Cesson, la cheminée de Châteaubourg, l'antenne et le clocher de S
 Sainte-Thérèse à Angers, l'antenne de Ménil, les pylônes de la Mayenne et de la Sarthe. Le plus proche est à 43 m, un pylône de 29 m au km 161,9. Trois croix de
 chemin restent à moins de 30 m de la ligne ; l'IGN n'en donne pas la hauteur.
 
+**À surveiller à la fabrication** : trois passages sous bois, celui du Pinel (km 52,8 à 53,9, environ), la corne de la forêt de La Guerche (km 69,6 à 70,9) et le bois de Bréon (km 105 à 106,3),
+où l'abeille peut se trouver sous la cime des arbres ; et deux éoliennes de 150 m au km 80, à 350 et 510 m de la ligne, avant l'étang de la Rincerie.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte.
