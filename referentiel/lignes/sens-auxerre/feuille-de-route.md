@@ -96,7 +96,7 @@ Quatre villages, tous choisis par l'agent. Les noms de Sens et d'Auxerre sont ce
 | 0 | Pollen-sur-Yonne | Sens | `roofs` | `mast` | Sur les toits au bord de la place de la République, face à la cathédrale, à 90 m devant, un peu à gauche |
 | 21,7 | Chapelle-des-Butineuses | Saint-Julien-du-Sault | `mast` | `canopy` | Au pied de la colline de Vauguillain, 75 m sous la gare : c'est le grand mât de la route. La chapelle est à 220 m, en haut, à droite |
 | 45,1 | Serein-en-Nectar | Bonnard | `canopy` | `clearing` | Dans les arbres de la rive, juste après avoir quitté l'Yonne pour le Serein ; le moulin est 800 m plus loin |
-| 60,6 | Vaisseau-de-Cire | Pontigny | `air` | `clearing`, `stilts` | Suspendu à 20 m au-dessus des prés, l'abbatiale à 260 m devant, à droite : le grand vaisseau est à hauteur des yeux |
+| 60,6 | Vaisseau-de-Cire | Pontigny | `air` | `clearing`, `stilts` | Suspendu à 20 m au-dessus des prés, l'abbatiale à 260 m devant, à droite, derrière quelques arbres |
 | 79,5 | Horloge-de-Cire | Auxerre | arrivée | | Le pont Paul-Bert ; premier village d'`auxerre-chalon` |
 
 Les écarts entre deux villages : 21,7 ; 23,4 ; 15,6 ; 18,9 km. Quatre villages plutôt que cinq : à cinq, il fallait une gare à Villeneuve-sur-Yonne et une à
