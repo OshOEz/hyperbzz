@@ -95,7 +95,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `rock` | `spots` : un rocher par point, de la hauteur dite ; ou `line` et `size` : une file. Il est dans le maillage du sol fin : même matière que la falaise, aucun appel de plus, pas d'ombre portée | 19 sous 0,65 m ; 67 jusqu'à 1,8 m ; 144 au-delà |
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
-| `tree` | un arbre à feuilles, seul | 180 |
+| `tree` | un arbre à feuilles, seul | 148 |
 | `post` | un piquet de bois | 18 |
 | `crate` | une caisse à claire-voie, de la largeur dite | 130 |
 | `tuft` | une touffe d'herbe sèche | 12 |

@@ -49,7 +49,7 @@ village : il a pu changer.
 
 ## Avant le deuxième village
 
-Le moteur sait poser, au sol, l'arrivée d'une ligne et des villages de halte (`halt` dans `decor.json`), chacun avec sa palette (`Style`) et des pièces à l'échelle voulue (`scale`), à 5 km au moins l'un de l'autre. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
+Le moteur sait poser, au sol, l'arrivée d'une ligne des villages de halte (`halt` dans `decor.json`) et des villages qui se voient seulement en vol (`"halt": null`), chacun avec sa palette (`Style`) et des pièces à l'échelle voulue (`scale`), à 5 km au moins l'un de l'autre. Pour aller plus loin, fais d'abord ce qui te concerne, puis retire la ligne d'ici.
 Ce tableau bloque l'étape 4 et les suivantes, jamais les étapes 1 à 3.
 
 | Si le village est… | Il faut d'abord |

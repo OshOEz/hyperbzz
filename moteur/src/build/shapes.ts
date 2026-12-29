@@ -69,12 +69,17 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
   }
 }
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
+/** A round flat top. */
+export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
+  const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
+  for (let k = 0; k < 8; k++) for (const p of [middle, rim(k), rim(k + 1)]) corner(heap, p, up, FULL, FULL, paint, 1);
+}
 /** What fills a plant behind its leaves. */
 function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: number): void {
   const p = CORE.getAttribute('position');
   for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiply(size).add(middle), n, FULL, FULL, colour, 0.55 + 0.25 * n.y, sway); }
 }
-const CORE = new IcosahedronGeometry(1, 0);
+const CORE = new IcosahedronGeometry(1, 0), ROUND = new IcosahedronGeometry(1, 1);
 
 /* ---------- what grows ---------- */
 type Leafy = { sprig: Sprig; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
@@ -105,6 +110,34 @@ export function bush(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: 
     leafage(heap, middle.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.12, 0.34, rnd()), Math.sin(a) * wide * 0.85)), new Vector3(r, r * 1.1, r), 4, h * 0.55, colours, rnd, 'leaf', 0.2, round);
   }
 }
+/** A plant cut in a ball of radius `r`: leaves so close that it hides what is behind it. */
+export function ball(heap: Heap, middle: Vector3, r: number, colours: Palette, rnd: Rnd): void {
+  core(heap, middle, new Vector3(r, r * 0.92, r).multiplyScalar(0.86), new Color(colours[0]), 0.05);
+  leafage(heap, middle, new Vector3(r, r * 0.95, r), Math.round(clamp(r * 34, 8, 44)), Math.max(0.2, r * 0.62), colours, rnd, 'leaf', 0.08);
+}
+/** An oak that stands alone: a full crown, wider than high, of lobes that hide its limbs. */
+export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());
+  rod(heap, at.clone().setY(at.y - 0.15), at.clone().lerp(heart, 0.62), h * 0.05, h * 0.036, 6, '#4f4130', { shade: 0.85 });
+  core(heap, heart, new Vector3(wide * 0.8, h * 0.27, wide * 0.8), new Color(colours[0]), 0.1);
+  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 22, h * 0.28, colours, rnd, 'leaf', 0.2, round);
+  for (let k = 0; k < 6; k++) { // no two lobes alike
+    const a = turn + k * 1.05 + rnd() * 0.5, r = h * lerp(0.15, 0.22, rnd()), lobe = heart.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.18, 0.2, rnd()), Math.sin(a) * wide * 0.85));
+    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 6, h * 0.21, colours, rnd, 'leaf', 0.25, round);
+  }
+}
+/** An oak of a wood, seen from above: its crown on a plain trunk, in about sixty triangles. */
+export function crown(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const wide = h * lerp(0.42, 0.56, rnd()), middle = at.clone().add(new Vector3(0, h * 0.62, 0)), round = from(middle, 0.3), [dark, light] = colours, dry = mixed(light, '#b8963c', rnd() * 0.25).getStyle();
+  rod(heap, at.clone().setY(at.y - 0.2), middle, h * 0.045, h * 0.03, 3, '#4f4130', { shade: 0.7 });
+  core(heap, middle, new Vector3(wide * 0.8, h * 0.3, wide * 0.8), new Color(dark), 0.1);
+  leafage(heap, middle, new Vector3(wide, h * 0.38, wide), 14, h * 0.38, [dark, dry], rnd, 'leaf', 0.15, round);
+}
+/** A ball of stone, on a pillar. */
+export function knob(heap: Heap, middle: Vector3, r: number, colour: string | Color): void {
+  const p = ROUND.getAttribute('position'), paint = new Color(colour);
+  for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiplyScalar(r).add(middle), n, FULL, FULL, paint, 0.8 + 0.2 * n.y); }
+}
 /** A tree of the orchards: a short trunk that forks low, and sprigs around the end of each branch, so that the sky shows between them. */
 export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark, cards }: { colours: Palette; sprig: Sprig; bark: string; cards: number }, rnd: Rnd): void {
   const fork = at.clone().add(new Vector3((rnd() - 0.5) * 0.12 * h, h * lerp(0.2, 0.27, rnd()), (rnd() - 0.5) * 0.12 * h)), heart = at.clone().add(new Vector3(0, h * 0.55, 0)), round = from(heart, 0.3), limbs = 4, turn = rnd() * 7;
@@ -119,21 +152,10 @@ export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark,
     }
   }
 }
-/** An oak that stands alone: a full crown, wider than high, of lobes that hide its limbs. */
-export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
-  const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());
-  rod(heap, at.clone().setY(at.y - 0.15), at.clone().lerp(heart, 0.62), h * 0.05, h * 0.036, 6, '#4f4130', { shade: 0.85 });
-  core(heap, heart, new Vector3(wide * 0.8, h * 0.27, wide * 0.8), new Color(colours[0]), 0.1);
-  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 26, h * 0.27, colours, rnd, 'leaf', 0.2, round);
-  for (let k = 0; k < 6; k++) { // no two lobes alike
-    const a = turn + k * 1.05 + rnd() * 0.5, r = h * lerp(0.15, 0.22, rnd()), lobe = heart.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.18, 0.2, rnd()), Math.sin(a) * wide * 0.85));
-    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 8, h * 0.19, colours, rnd, 'leaf', 0.25, round);
-  }
-}
-/** A narrow flame of leaves. */
-export function cypress(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
-  const top = at.clone().add(new Vector3(0, h, 0)), wide = (t: number) => h * 0.105 * Math.sin(Math.PI * lerp(0.2, 1, t)) ** 0.8;
-  rod(heap, at.clone().add(new Vector3(0, h * 0.03, 0)), top, h * 0.085, 0, 6, colours[0], { shade: 0.6, sway: [0, 0.4] });
+/** A narrow flame of leaves. `slim`: how wide it is for a metre of height, half of it. */
+export function cypress(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd, slim = 0.105): void {
+  const top = at.clone().add(new Vector3(0, h, 0)), wide = (t: number) => h * slim * Math.sin(Math.PI * lerp(0.2, 1, t)) ** 0.8;
+  rod(heap, at.clone().add(new Vector3(0, h * 0.03, 0)), top, h * slim * 0.81, 0, 6, colours[0], { shade: 0.6, sway: [0, 0.4] });
   for (let i = 0; i < 40; i++) {
     const t = (i + rnd()) / 40, a = i * 2.4 + rnd(), out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(0.2, 0.11, t), foot = at.clone().addScaledVector(out, wide(t) * 0.75).setY(at.y + h * t * 0.93 - size * 0.3);
     card(heap, foot, new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, size * 1.3, 0).addScaledVector(out, -size * 0.12), mixed(...colours, rnd()), rnd, { sprig: 'leaf', low: 0.65, high: 1, sway: [0.4 * t, 0.4 * t], round: p => p.clone().sub(at).setY(0).normalize().add(new Vector3(0, 0.25, 0)).normalize() });

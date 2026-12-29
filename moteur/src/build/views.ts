@@ -15,7 +15,7 @@ import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { DECORS, NEAR, REACH, around, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { DECORS, NEAR, REACH, around, awayFrom, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
 import type { Ground, Sphere, Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
@@ -135,7 +135,7 @@ export function openViews(id: string) {
       for (const mesh of relief!.dressed[n]) { const range = rangeInView(view, mesh.parts, x, z); if (range) add(sum, range.count / 3); }
     });
     for (const { decor, ground: { grid }, meshes } of hamlets) for (const { data, count, casts, name } of meshes) {
-      const away = Math.hypot(pose.x - decor.x, pose.y - decor.y);
+      const away = awayFrom(decor, pose);
       if (away >= (name ? NEAR[name] : REACH.draw)) continue;
       const dx = grid.x - origin.x, dz = origin.y - grid.y;
       if (inView(view, data, dx, dz)) add(sum, count);

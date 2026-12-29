@@ -32,8 +32,8 @@ for (const decor of DECORS) {
   /** To the right and to the front of the middle, for who corrects decor.json. */
   const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
-  test(`${decor.style}: its buildings stand in their circle, what dresses it on its own land, on one tile and in nobody's field, tree or house`, () => {
-    for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
+  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
+    if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     for (const [name, { position: p, uv }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
@@ -66,7 +66,7 @@ for (const decor of DECORS) {
     }
   });
 
-  test(`${decor.style}: she comes down in the yard, or on one of its levels, and flies over the buildings`, () => {
+  test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, or on one of its levels, and '}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
     const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), from = at(spotAt(decor, [6, 60]));
     const lands = (spot: Spot) => {
@@ -78,7 +78,7 @@ for (const decor of DECORS) {
     // A village on levels has its open places where its picture shows them: in the middle of a yard, or of a level.
     const middleOf = ({ at: [right, front] = [0, 0], turn = 0, line = [] }: Pick<Item, 'at' | 'turn' | 'line'>): Spot => { const a = turn * Math.PI / 180, [u, v] = [0, 1].map(k => line.reduce((sum, p) => sum + p[k]!, 0) / line.length); return [right + u * Math.cos(a) + v * Math.sin(a), front - u * Math.sin(a) + v * Math.cos(a)]; };
     const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => kind === 'yard' && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
-    assert.ok(open.some(lands), `nowhere to come down, among ${open.length} places`);
+    assert.ok(decor.halt === null || open.some(lands), `nowhere to come down, among ${open.length} places`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
 

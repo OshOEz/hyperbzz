@@ -42,8 +42,8 @@ for (const id of lines) {
     }
   });
 
-  test(`${id}: a village of ours stands at a halt that no other line has, each at its own, or alone at the end`, () => {
-    const at = listed<Decor>(id, 'decor.json').map(({ halt }) => halt);
+  test(`${id}: a village of ours stands at a halt that no other line has, each at its own, alone at the end, or at none`, () => {
+    const at = listed<Decor>(id, 'decor.json').map(({ halt }) => halt).filter(halt => halt !== null);
     assert.equal(new Set(at).size, at.length);
     for (const halt of at) if (halt) assert.deepEqual(lines.filter(one => listed<Village>(one, 'villages.json').some(village => village.id === halt)), [id], halt);
   });
@@ -52,7 +52,7 @@ for (const id of lines) {
     const last = line.points.at(-1)!, { start } = plateau;
     assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
     assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
-    const arrival = listed<Decor>(id, 'decor.json').find(({ halt }) => !halt);
+    const arrival = listed<Decor>(id, 'decor.json').find(({ halt }) => halt === undefined);
     if (arrival) {
       const { x, y } = arrival, seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
       return assert.ok(Math.abs(((start.heading + 7 - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not 7 degrees to the left of ${seen}`); // BESIDE of fabrique/make.py
