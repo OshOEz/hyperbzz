@@ -6,7 +6,7 @@ Loire, on se perd dans les étangs de Sologne, où un château s'appelle l'Abeil
 151,4 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Royal d'Orléans, vers le sud, au cap 176° : la route qui arrive à Orléans finit donc au mieux entre 146° et 206°.
-- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 126°. `bourges-moulins` repart au cap 135° : le virage est de **9°**. On
+- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 126°. `bourges-moulins` repart au cap 134° : le virage est de **8°**. On
   arrive par le nord-ouest, en passant le palais Jacques-Cœur : rien n'est ajouté pour tourner.
 
 ## Les tronçons
@@ -26,8 +26,8 @@ Loire, on se perd dans les étangs de Sologne, où un château s'appelle l'Abeil
 | 40 | 43 | Saint-Benoît-sur-Loire et les champs du Val |
 | 43 | 49,6 | **La Loire**, jusqu'à Sully |
 | 49,6 | 51 | Sully : le château, puis la sortie par l'est |
-| 51 | 54,6 | **Le Panama**, un ruisseau qui relie les étangs de la Petite Forêt |
-| 54,6 | 56,8 | Les étangs de la Caille et du Rotoy, puis des bois et des prés |
+| 51 | 54,6 | **Le Panama**, un ruisseau de la Petite Forêt, jusqu'au Grand Étang de la Caille |
+| 54,6 | 56,8 | Les étangs du Dessus et du Rotoy, puis des bois et des prés |
 | 56,8 | 62,9 | **La Sange**, vers l'amont, dans sa vallée étroite et boisée |
 | 62,9 | 66 | Les champs et les bois jusqu'à Grand Val |
 | 66 | 68,3 | **La Gravotte**, vers l'aval |
@@ -52,8 +52,8 @@ long passage sans fil fait 7,8 km, sur le plateau, entre la Verrerie et La Chape
 
 Deux traversées de ville sont déclarées, 7 km en tout : Orléans et Olivet (km 0 à 3,3), et Bourges (km 147,7 à 151,4).
 
-**Contournés** : l'antenne de Saint-Marceau, à Orléans, et la cheminée de Sandillon ; les pylônes de la voie ferrée, au km 8 (44 m), et de la ligne à haute tension
-au km 58,5 (68 m) ; les hautes tours du château de Sully ; les deux tours de la cathédrale de Bourges, laissées à gauche, à 32 m au plus près. Aucune autoroute n'est
+**Contournés** : l'antenne de Saint-Marceau, à Orléans (71 m), et la cheminée de Sandillon (84 m) ; les pylônes électriques, dont les plus proches sont au km 8 (44 m), au km 94,4
+(51 m) et au km 10,9 (58 m) ; l'antenne de 42 m du km 104,3, sur le plateau (60 m) ; celles de Bourges, au km 147,6 (76 m) et au km 149,6 (58 m) ; les hautes tours du château de Sully ; les deux tours de la cathédrale de Bourges, laissées à gauche, à 32 m au plus près. Aucune autoroute n'est
 croisée. La route coupe en revanche la D2020 et passe entre les grands immeubles de l'avenue Dauphine (28 à 29 m) : elle est au-dessus de la rue ou de leur bord.
 
 ## Les lieux remarquables
@@ -63,7 +63,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
 | 0 | Pont Royal d'Orléans | 5 m | Le pont et la Loire, la cathédrale derrière soi, sur la rive droite |
-| 0,7 | Église Saint-Marceau | 154 m | L'église du faubourg, au bout de l'avenue |
+| 0,7 | Église Saint-Marceau | 154 m | L'église du faubourg, à gauche, de l'autre côté de l'avenue |
 | 1,4 | Parc du Moins Roux | 63 m | Un peu de vert au milieu des toits |
 | 3,3 | Château du Poutyl, à Olivet | 208 m | Le château et son parc, sur l'autre rive du Loiret |
 | 6,9 | Château de la Source | 156 m | Le château au-dessus de son miroir d'eau |
@@ -71,7 +71,6 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 15 | Église de Sandillon | 101 m | Le bourg du Val, avant la levée |
 | 20,2 | Pont Val de Loire | 68 m | Un long pont, au-dessus des bancs de sable |
 | 23,1 | Église Saint-Étienne de Jargeau | 152 m | La petite ville derrière sa levée |
-| 30,6 | Temple de l'Amour | 222 m | La rotonde du parc de Châteauneuf |
 | 31,3 | Château de Châteauneuf-sur-Loire | 201 m | Le château, sa rotonde et son parc |
 | 32 | Tumulus de Châteauneuf | 95 m | La butte, au-dessus du fleuve |
 | 35,5 | Oratoire carolingien de Germigny-des-Prés | 193 m | La petite église carrée au milieu du village |
@@ -92,19 +91,19 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 92,6 | Château des Stuarts, à Aubigny-sur-Nère | 135 m | Le château et ses Grands Jardins, la vieille ville derrière |
 | 102,6 | Château de la Verrerie | 86 m | Le château au bord de l'eau, devant la forêt |
 | 102,8 | Étang de la Verrerie | 2 m | L'étang de la Nère, traversé |
-| 106,7 | L'Écheneau | 235 m | Le château au bout du plateau |
+| 106,7 | L'Écheneau | 235 m | Le château au bout du plateau, aperçu un instant entre les arbres |
 | 110,8 | Château des Gillons | 97 m | Le château, avant la descente |
 | 112,1 | Étang des Aunats | 3 m | Un petit étang sur le ruisseau des Courioux |
 | 113,4 | Château de Béthune, à La Chapelle-d'Angillon | 239 m | Le château et son donjon, au bord de l'étang |
 | 113,5 | Étang de La Chapelle-d'Angillon | 14 m | L'étang au pied du château |
-| 121,5 | La Retraite | 195 m | Le château au-dessus de la Petite Sauldre |
+| 121,5 | La Retraite | 195 m | Le château au-dessus de la Petite Sauldre, dans une trouée des arbres |
 | 127,2 | Étang des Marchandons | 75 m | La sortie de la forêt de Menetou |
 | 129,3 | Château de Menetou-Salon | 191 m | Le grand château et ses toits, à la lisière de la forêt |
 | 131,5 | Étang de Farges | au-dessus | Le premier étang du Moulon |
 | 143,2 | Église de Fussy | 261 m | Le village sur le coteau |
 | 144,9 | Feularde | 227 m | Le château, avant la ville |
-| 147,7 | Les Plaines du Moulon | 184 m | Le parc de la rivière, à l'entrée de Bourges |
-| 150,5 | Chapelle de l'Hôtel-Dieu | 68 m | La vieille ville commence |
+| 147,7 | Les Plaines du Moulon | 104 m | Le parc de la rivière, à l'entrée de Bourges |
+| 150,5 | Chapelle de l'Hôtel-Dieu | 67 m | La vieille ville commence |
 | 150,9 | Palais Jacques-Cœur | 70 m | Ses toits et ses tourelles, à droite |
 | 151,4 | Cathédrale Saint-Étienne de Bourges | 68 m | La façade aux cinq portails et les deux tours, à gauche |
 
@@ -112,8 +111,9 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 
 - la Loire entre Orléans et Bou, avec Combleux : l'autre chemin pour quitter la ville. La source du Loiret n'est qu'à Orléans ; la Loire, on la suit ensuite sur plus de 20 km ;
 - la cathédrale d'Orléans, à 750 m derrière le départ : la route qui arrive à Orléans peut la donner ;
-- Blancafort, son château et la suite du canal de la Sauldre, à 4,7 km du km 87 : il aurait fallu choisir entre Blancafort et Aubigny, et la Nère mène d'Aubigny droit à la Verrerie ;
+- Blancafort, son château et la suite du canal de la Sauldre, à 4,9 km du km 87 : il aurait fallu choisir entre Blancafort et Aubigny, et la Nère mène d'Aubigny droit à la Verrerie ;
 - Henrichemont et sa place carrée, à 3 km du km 123 : la route est déjà à 1,55 fois le vol d'oiseau, pour 1,6 permis ;
+- le Temple de l'Amour, dans le parc de Châteauneuf, à 222 m du km 30,6 : les arbres du parc le cachent à la ligne d'un bout à l'autre ;
 - les marais de Bourges, à l'est de la ville : l'arrivée doit se faire au cap 130°, donc par le nord-ouest.
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : le Loiret comme résurgence d'eau perdue par la Loire, la rotonde de Châteauneuf, la tour-porche

@@ -28,7 +28,6 @@
   {"name": "Église Saint-Aignan de Sandillon", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000224865722"},
   {"name": "Pont Val de Loire", "layer": "construction_surfacique", "key": "CONSSURF0000002500306121"},
   {"name": "Église Saint-Étienne de Jargeau", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000215498638"},
-  {"name": "Temple de l'Amour, à Châteauneuf-sur-Loire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000357301763"},
   {"name": "Château de Châteauneuf-sur-Loire", "layer": "zone_d_habitation", "key": "PAIHABIT0000002012425356"},
   {"name": "Tumulus de Châteauneuf-sur-Loire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000356840836"},
   {"name": "Oratoire carolingien de Germigny-des-Prés", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000357301769"},
