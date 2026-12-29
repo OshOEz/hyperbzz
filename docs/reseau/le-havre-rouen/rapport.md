@@ -57,8 +57,8 @@ pente de 15 % au plus. La hauteur médiane est de 13 m au-dessus du sol et de 10
 - **Dans les cimes** : au km 17,9, l'axe passe jusqu'à 1,3 m sous le haut d'un arbre, sur quelques mètres. Au bord des 18 m de large, une cime dépasse aussi au km 36,1 (4 m), au km 102,6 (5,6 m) et,
   de moins d'un mètre, aux km 72,7 et 111,2. Aucun toit.
 - **Les lignes à haute tension.** Rien ne monte à cause d'elles aux km 39,5, 44 et 79,5, où le vol reste à 6 à 12 m au-dessus de l'eau : l'abeille y passe sous les câbles, que le jeu ne dessine pas. Au
-  km 9 et du km 15 au km 18, le vol ondule entre 13 et 32 m sans rien d'anormal, ni au km 105,5. **Au km 97,8, il monte à 45 m** pour des arbres de 18 m au plus dessinés dessous : sans doute les
-  câbles, vus par le LiDAR à la fabrication. La bosse est douce et se vole.
+  km 9 et du km 15 au km 18, le vol ondule entre 13 et 32 m sans rien d'anormal, ni au km 105,5. **Du km 97,9 au km 98,1, il monte à 45 m** pour des « arbres » de 24 à 36 m,
+  isolés, à l'endroit où la ligne électrique croise la route : de vrais peupliers ou des câbles lus comme des arbres par le LiDAR, non tranché. La bosse est douce et se vole.
 - **Deux virages de plus de 30°** d'un segment de 100 m au suivant : 33° au km 32,6 et 33° au km 69,7.
 
 ## La marche d'eau, au km 25,93
@@ -170,7 +170,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - L'arrivée sur la place de la Cathédrale n'a pas été vue : la dernière image est au km 113,2.
 - Les villages ont été vus de dessus et mesurés, pas regardés dans le jeu. Leurs noms ont été comparés aux villages déjà écrits du réseau, pas à tous les vrais lieux.
 - Que le mascaret remontait la Seine et que la forêt de Brotonne est une hêtraie sont écrits de mémoire, comme la colonne « Ce qu'on voit » de la feuille de route.
-- Les câbles ne sont ni dans les carreaux ni dans le jeu : que la bosse du km 97,8 vienne d'eux est déduit de sa place.
+- Les câbles ne sont ni dans les carreaux ni dans le jeu : la nature des « arbres » du km 98 n'est pas tranchée.
 - Les images sont de jour, sans nuit ni pluie, en rendu logiciel. Aucune photo aérienne n'a été comparée au jeu.
 - `dieppe-rouen`, qui finit au même nœud, n'est pas encore faite : non comparée.
 
