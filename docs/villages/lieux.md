@@ -66,7 +66,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 
 | Village | Lieu retenu | Ligne, km | Voie | Façade | Ressemblance | Halte | À modeler d'abord |
 |---|---|---|---|---|---|---|---|
-| 06 Valensole | bord ouest du plateau (936 700 ; 6 310 060) | `lyon-valensole` 314,8 | 597 m | 165° | **forte** | l'arrivée recule de 3 km ; Manosque −1,8 km | la falaise claire de gauche |
+| 06 Valensole | bord ouest du plateau (936 700 ; 6 310 060) | `lyon-valensole` 314,8 | 597 m | 165° | **forte** | l'arrivée recule de 3 km ; Manosque −1,8 km | rien : le vrai paysage est gardé |
 | 05 Durance | défilé de Mirabeau (915 100 ; 6 291 340) | `lyon-valensole` 281,7 | 111 m | 210° | **forte** | Mirabeau +0,7 km | une Durance plus large, les terrasses, la barre rocheuse |
 | 04 Comtat | champ de melons de Bédarrides (853 463 ; 6 327 912) | `lyon-valensole` 200,2 | 545 m | 217° | **forte** | Entraigues −3,4 km ; Orange −0,7 km | l'enceinte, l'étang et le rocher du fond |
 | 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
@@ -111,7 +111,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **C est le repli** : dans la zone de vol libre actuelle, à 2,2 km de la sortie du tube, sans toucher à la ligne ; mais la vallée y est moins profonde et la lavande presque hors champ.
 - **Ce que A demande** : finir la ligne au km 314,8 ; Manosque au km 299,8 au plus ; recentrer la zone de 5 × 5 km de `plateau.json`, dont le bord ouest passe 300 m trop à l'est (douze carreaux à fabriquer) ; ramener là les arrivées de
   `sisteron-valensole` et de `toulon-valensole`, pas encore en service ; prévoir les abeilles déjà arrivées. Garder la fin actuelle et ne déplacer que le village le mettrait à 3 km de la sortie du tube : il n'y serait plus en vue.
-- **À modeler** : une vraie falaise claire de 40 à 60 m sur le talus de gauche, le bois à éclaircir au bord, les bandes de blé et de lavande de devant, les amandiers.
+- **À modeler** (la falaise claire et le bois du bord sont laissés tels quels : OshOEz garde le vrai paysage, 2026-12-29) : les bandes de blé et de lavande de devant, les amandiers.
 
 ## 05 Durance
 
