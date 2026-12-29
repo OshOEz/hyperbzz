@@ -17,6 +17,7 @@
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-granit-*.glb`, 6 fichiers | Images de la maison et de la digue fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la tour, de la longère et de la maison à pignon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et ardoises recolorées, galerie de la tour resserrée, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-volcan-*.glb`, 5 fichiers | Images de la tour et de l'enclos fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux maisons refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et bois recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -250,4 +251,19 @@ all.forEach((v, i) => { // metres, for a tower 12 m high: what goes beyond 1.6 m
   if (near !== r) p.setElement(i, [mid[0] + x * near / r, v[1], mid[1] + z * near / r]);
 });
 console.log(`rayon de la galerie : ${before.toFixed(2)} -> ${after.toFixed(2)} m`); await io.write(output, doc);
+```
+
+Ceux de la Couronne de Basalte, avec les mêmes réglages ; `teinte.mjs` éclaircit d'abord le basalte, presque noir au sortir de Meshy, et baisse ses joints :
+
+```
+node teinte.mjs auberge.glb      auberge-pierre.glb      all=86,80,75,0.45
+node teinte.mjs tour.glb         tour-pierre.glb         all=90,84,79,0.6
+node teinte.mjs maison.glb       maison-pierre.glb       all=92,84,77,0.7 red=112,64,38,0.7
+node teinte.mjs maison-basse.glb maison-basse-pierre.glb all=100,90,80,0.8 red=112,64,38,0.7
+node teinte.mjs enclos.glb       enclos-pierre.glb       all=84,77,71,0.8
+node batiment.mjs auberge-pierre.glb      village-volcan-auberge.glb      --triangles 8000 --height 10.5 --turn 90
+node batiment.mjs tour-pierre.glb         village-volcan-tour.glb         --triangles 5000 --height 12
+node batiment.mjs maison-pierre.glb       village-volcan-maison.glb       --triangles 3500 --height 6.4
+node batiment.mjs maison-basse-pierre.glb village-volcan-maison-basse.glb --triangles 2500 --height 4.6
+node batiment.mjs enclos-pierre.glb       village-volcan-enclos.glb       --triangles 4000 --height 3.8
 ```
