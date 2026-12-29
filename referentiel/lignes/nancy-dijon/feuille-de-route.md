@@ -142,3 +142,46 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 274,6 | Château de Montmusard | 152 m | Ce qui reste du grand château, dans Dijon |
 | 275,7 | Église Saint-Michel de Dijon | 154 m | La façade et ses deux tours, à gauche |
 | 275,9 | Église Notre-Dame de Dijon | 132 m | L'église au toit vernissé, derrière le palais |
+
+## Les villages d'abeilles
+
+Treize villages, tous choisis par l'agent. Les noms de Nancy et de Dijon sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite, jamais au-dessus. La
+commune est celle où la gare est posée.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Grilles-d’Alvéoles | Nancy | `clearing` | `roofs` | Sur la place Stanislas même, le grand sol nu entre les façades |
+| 25 | Deux-Eaux-de-Miel | Flavigny-sur-Moselle | `stilts` | `clearing`, `canopy` | Sur la Moselle, 270 m après le pont-canal : une eau passe par-dessus l'autre |
+| 48,8 | Fer-à-Cheval-au-Miel | Saxon-Sion | `air` | `mast` | Suspendu au-dessus de la plaine, 320 m après la basilique de Sion, au départ de la crête en fer à cheval ; le sol tombe de 52 m autour |
+| 73,8 | Vraine-au-Miel | Balléville | `canopy` | `clearing` | Dans la rangée d'arbres du bord de la Vraine, 1,6 km avant le pont de la Pêche |
+| 98 | Voix-des-Butineuses | Domrémy-la-Pucelle | `roofs` | `clearing` | Sur les toits du village, 130 m après l'église et la maison natale. Le nom fait penser aux voix de Domrémy |
+| 117,3 | Cachette-au-Nectar | Bazoilles-sur-Meuse | `stilts` | `clearing` | Sur la Meuse, juste avant le château : c'est par ici qu'elle se perd sous terre pour ressortir au km 112 |
+| 132,9 | Bourg-Perché-de-Cire | Bourmont-entre-Meuse-et-Mouzon | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits du bourg perché, 100 m après l'église ; le sol tombe de 70 m autour |
+| 149,6 | Pont-Bleu-au-Miel | Val-de-Meuse | `clearing` | | Dans les prés de Lénizeul, 440 m avant le Pont Bleu, qu'on découvre en repartant |
+| 164,6 | Trois-Mers-de-Nectar | Val-de-Meuse | `canopy` | `ledge` | Dans le bois qui monte à la crête, 700 m avant le Point Triple, d'où l'eau part vers trois mers |
+| 187,6 | Coutellerie-du-Dard | Langres | `ledge` | `clearing`, `roofs` | Accroché à la pente sous les remparts, 160 m avant la cathédrale ; le sol tombe de 45 m autour. Langres est la ville des couteaux |
+| 206,4 | Ponton-aux-Alvéoles | Villegusien-le-Lac | `barge` | `stilts` | Au milieu du lac de Villegusien |
+| 228,3 | Commanderie-de-Propolis | Saint-Maurice-sur-Vingeanne | `clearing` | `canopy` | Dans le pré, au bord de la Vingeanne, 180 m avant le château de la Romagne, ancienne commanderie |
+| 251,3 | Dame-de-Miel | Beire-le-Châtel | `canopy` | | Dans les arbres, 580 m avant le milieu de l'étang de Dame Alix |
+| 276 | Moutarde-au-Miel | Dijon | arrivée | | La place de la Libération ; premier village de `dijon-chalon` |
+
+Les écarts entre deux villages : 25 ; 23,9 ; 25 ; 24,2 ; 19,3 ; 15,6 ; 16,7 ; 15 ; 23 ; 18,8 ; 21,9 ; 23 ; 24,7 km. Douze villages auraient suffi ; le treizième permet de donner un village
+à Domrémy, à Bourmont et au Point Triple.
+
+**Un seul écart à la proposition de l'outil**, à Bourmont : il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente. `roofs` y tient, et va
+mieux au nom d'un bourg perché.
+
+| | Obtenu | Règle pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing` trois fois, `stilts` deux fois, `barge`) | 6, soit 46 % | 35 à 50 % |
+| Entre deux (`canopy` trois fois, `roofs` deux fois, `ledge`) | 6, soit 46 % | 35 à 55 % |
+| En l'air | 1, soit 8 % | 5 à 15 % |
+| Une même sorte | 3, soit 23 % | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
+Le dernier village est `canopy`, et le premier de `dijon-chalon` est `clearing` : jamais deux fois la même sorte de suite. La route qui arrivera de Metz à Nancy n'a pas encore ses
+villages : son dernier ne devra pas être `clearing`.
+
+**Pas de grand mât.** Il tenait à Sion, et l'outil l'y accepte ; mais le réseau en permet dix et il les a déjà.
+
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la coutellerie de Langres, les pertes de la Meuse à Bazoilles, l'ancienne commanderie de la Romagne.
