@@ -137,14 +137,14 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
 | 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
-| 73,6 | Haute-Plaine-au-Miel | Séranon | corniche (`ledge`) | `canopy` | Le bord boisé de la plaine perchée, au-dessus du Rieu Tort |
+| 73,7 | Haute-Plaine-au-Miel | Séranon | corniche (`ledge`) | `canopy` | Le bord boisé de la plaine perchée, au-dessus du Rieu Tort |
 | 94 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 250 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
 | 132,9 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
 | 147,9 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
 | 163,1 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 20 ; 20,1 ; 16,1 ; 17,4 ; 20,4 ; 19,1 ; 19,8 ; 15 et 15,2 km, tous entre 15 et 25.
+Les écarts : 20 ; 20,1 ; 16,1 ; 17,5 ; 20,3 ; 19,1 ; 19,8 ; 15 et 15,2 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|

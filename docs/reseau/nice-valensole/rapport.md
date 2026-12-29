@@ -83,6 +83,7 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 15 à 1 249 m,
   berge retenue, et les arbres d'un bois ne sont pas listés un par un.
 - **LiDAR HD comblé par le MNS corrélé** en sept endroits courts, du km 28,4 au km 48,5 et du km 111,3 au km 120,4 : le détail est dans `sources.md`.
 - **23 carreaux portent la mer.**
+- **Deux points du relief corrigés à la main**, dans `1002_6291` (0,4 m) et `1034_6292` (0,8 m), pour que deux bords se joignent : voir `sources.md`.
 
 ## Le budget du moteur
 
@@ -106,7 +107,7 @@ et les raisons sont dans `feuille-de-route.md`.
 | 20 | Nectar-du-Loup | Roquefort-les-Pins | `stilts` |
 | 40,1 | Essence-de-Pollen | Grasse | `roofs` |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | `canopy` |
-| 73,6 | Haute-Plaine-au-Miel | Séranon | `ledge` |
+| 73,7 | Haute-Plaine-au-Miel | Séranon | `ledge` |
 | 94 | Roc-aux-Essaims | Castellane | `canopy` |
 | 113,2 | Canyon-au-Nectar | Rougon | `air` |
 | 132,9 | Turquoise-au-Miel | Aiguines | `barge` |
@@ -115,8 +116,8 @@ et les raisons sont dans `feuille-de-route.md`.
 - **Répartition** : en bas 44 %, entre deux 44 %, en l'air 11 %, sept sortes différentes, aucune plus de deux fois. Tout est dans la fourchette, et aucune
   phrase « Écart » n'est nécessaire. Le réseau avec cette ligne : 44, 42 et 14 %.
 - **Un seul écart avec la proposition de l'outil** : les toits à Grasse, au lieu de la corniche. La raison est dans la feuille de route.
-- **Ce qui n'a pas tenu** : une gare à Séranon au km 72,2, près de Notre-Dame de Gratemoine, donnait une troisième clairière ; elle est passée au km 73,6, sur
-  la corniche. Celle de Castellane a été déplacée du km 93,98 au km 94,04 : une maison y tombait au ras de la route. Moustiers n'a pas de gare, à 6 km du
+- **Ce qui n'a pas tenu** : une gare à Séranon au km 72,2, près de Notre-Dame de Gratemoine, donnait une troisième clairière ; elle est passée au km 73,7, sur
+  la corniche. Au km 73,64, un test du dépôt refusait la vue tournée de 60°, dans un arbre, alors que `--controle` était vert : 60 m plus loin, elle passe. Celle de Castellane a été déplacée du km 93,98 au km 94,04 : une maison y tombait au ras de la route. Moustiers n'a pas de gare, à 6 km du
   lac ; Gourdon non plus, trop près de Grasse.
 - **Les neuf vues de dessus ont été regardées** : aucun plancher mal posé. Les trois gares les moins fournies sont Nectar-du-Loup (la place de 4 maisons),
   Essence-de-Pollen (5, avec une passerelle de 30 m) et Canyon-au-Nectar (3).
@@ -162,7 +163,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - Le tour de la colline du Château au départ, qui fait repasser à 200 m du point de départ.
 - Nice et Grasse non déclarées comme villes.
 - Les gares, leurs sortes et leurs noms, sauf les deux nœuds.
-- Ni un arbre, ni un bâtiment, ni un carreau enlevé ou corrigé pour cacher les défauts.
+- Ni un arbre, ni un bâtiment, ni un carreau enlevé pour cacher les défauts.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 

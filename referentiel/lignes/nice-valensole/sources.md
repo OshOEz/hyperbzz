@@ -49,4 +49,12 @@ autour de Valensole, avec `lyon-valensole`, `sisteron-valensole` et `toulon-vale
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main, et la fabrique n'a annoncé aucun trou du relief.
+Deux corrections faites à la main, le 2026-12-29 : pour deux points partagés par deux carreaux, le service de l'IGN a donné une altitude différente d'une
+requête à l'autre. Le carreau de l'ouest ou du sud prend celle de son voisin, pour que les bords se joignent.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `1002_6291` | bord est, 190 m au sud du coin nord-est | 431,7 m | 431,3 m |
+| `1034_6292` | bord nord, 310 m à l'est du coin | 10,3 m | 11,1 m |
+
+La fabrique n'a annoncé aucun trou du relief.
