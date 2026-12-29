@@ -124,9 +124,9 @@ Huit villages, tous choisis par l'agent, et le bout. Les noms de Reims et de Tro
 |---|---|---|---|---|---|
 | 0 | Bulles-de-Nectar | Reims | `clearing` | `roofs` | Au sol, sur le parvis, au pied de la cathédrale |
 | 21,7 | Cuvée-de-Nectar | Trépail | `mast` | `roofs`, `air` | 62 m sous la ligne, dans le village de vignerons, là où la forêt de Verzy tombe sur les vignes |
-| 46,7 | Jard-aux-Pollens | Châlons-en-Champagne | `canopy` | `clearing`, `air` | Dans les grands arbres, 100 m après la cathédrale. Le Jard est le grand jardin de la ville |
+| 46,7 | Jard-aux-Pollens | Châlons-en-Champagne | `canopy` | `clearing`, `air` | Dans les grands arbres du Petit Jard, 100 m après la cathédrale |
 | 68,1 | Marne-en-Miel | Ablancourt | `barge` | `stilts`, `canopy`, `air` | Sur l'étang du Bois Nolin, l'une des gravières que la Marne a remplies |
-| 86,1 | Peupliers-de-Propolis | Norrois | `stilts` | `clearing`, `canopy`, `air` | Au-dessus de la Marne, dans le pays des peupleraies ; les abeilles font la propolis avec leurs bourgeons. Le château est à 500 m |
+| 86,1 | Peupliers-de-Propolis | Norrois | `stilts` | `clearing`, `canopy`, `air` | Au-dessus de la Marne, dans le pays des peupleraies ; les abeilles font la propolis avec leurs bourgeons. Le château est à 550 m |
 | 102,9 | Torchis-de-Miel | Châtillon-sur-Broué | `roofs` | `clearing`, `canopy`, `air` | Sur les toits du village à pans de bois, derrière la digue du lac du Der |
 | 127,8 | Castel-aux-Essaims | Brienne-le-Château | `air` | `clearing`, `canopy` | Suspendu 30 m au-dessus du flanc de la butte, 200 m avant le château |
 | 149,7 | Anse-au-Nectar | Géraudot | `canopy` | `clearing`, `air` | Dans les arbres de la rive, entre les anses du lac d'Orient et l'église |
