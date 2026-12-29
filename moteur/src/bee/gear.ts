@@ -55,8 +55,8 @@ export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: numb
 export type Anchor = keyof typeof settings.anchors;
 /** `middle`: a height where the depth is halfway through her body. `ray`: onto her surface. `tip`: the end of a limb, along an axis. From the centre of a bee one unit tall. */
 type Rule = { bone: string; middle?: number; ray?: { from: number[]; to: number[] }; tip?: { axis: number; way: number; side?: number }; rotation?: number[]; mirror?: boolean };
-/** `wings`: how far this one pushes her wings aside, ahead and up, in heights of a bee. */
-type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
+/** `wings`: how far this one pushes her wings aside, ahead and up, in heights of a bee. `glove`: worn on her right hand, it follows her forearm, where what she holds stays level. */
+type Mounted = { centred?: boolean; glove?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
 const RULES: Record<string, Rule> = settings.anchors, MOUNTS: Record<string, Mounted> = settings.items;
 export const SIZE = 0.35; // of an anchor's unit, in heights of a bee
 const NO_ROOM = [0, 0, 0], CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
@@ -95,8 +95,9 @@ export async function loadItem(id: string, centred: boolean): Promise<Group> {
 /** Where an item goes, null when it has no model yet: it stays in the trunk. */
 export const anchorOf = (id: string): string | null => (Object.hasOwn(MOUNTS, id) ? CATALOGUE.get(id)!.anchor : null);
 /** Puts an item on the origin of its anchor, whose unit is `SIZE` heights of a bee. */
-function mounted(item: Object3D, { position, rotation, scale }: Mounted): Group {
+function mounted(item: Object3D, { position, rotation, scale, glove }: Mounted): Group {
   const mount = new Group().add(item);
+  mount.userData.glove = glove;
   mount.position.fromArray(position); turned(mount, rotation); mount.scale.fromArray(scale);
   return mount;
 }

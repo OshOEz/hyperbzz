@@ -1020,7 +1020,7 @@ réglages que le pilote. Poses, retouches et verdicts sont des choix de l'agent.
 | `cuddly-bear` | butin | `01a2c133-153d-770b-aa09-9c8515eee26f` | 1 048 | 49 Ko | 2, 1 | Le jeu cache ce que tient la main gauche au café et au sommeil |
 | `earflap-hat` | butin | `01a2c133-1c59-7311-8391-e60f30158671` | 1 048 | 44 Ko | 1, 1 |  |
 | `espadrilles` | butin | `01a2c133-2136-722b-8fa5-75ded369fcd9` | 1 048 | 45 Ko | 1, 1 |  |
-| `foam-hand` | butin | `01a2c133-2661-7383-b346-70c69ba7c6d6` | 1 038 | 39 Ko | 1, 1 |  |
+| `foam-hand` | butin | `01a2c133-2661-7383-b346-70c69ba7c6d6` | 1 038 | 39 Ko | 1, 1 | Enfilée au poignet, elle suit le bras (demande d'OshOEz) |
 | `mail-satchel` | butin | `01a2c133-2b4f-7664-9ace-793837c55d62` | 1 028 | 38 Ko | 1, 1 | Tournée de 120° ; les ailes cachent souvent les enveloppes |
 | `mushroom-hat` | butin | `01a2c133-3068-77e0-91b1-251e9e2742b1` | 1 044 | 42 Ko | 1, 1 |  |
 | `plush-slippers` | butin | `01a2c135-b172-7506-9984-204937e5a073` | 1 048 | 44 Ko | 1, 1 |  |

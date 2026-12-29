@@ -122,9 +122,19 @@ test('her wings beat clear of what she wears', async () => {
 
 test('what she holds stays level in every pose', async () => {
   const up = () => new Vector3(0, 1, 0).applyQuaternion(worn()[0].getWorldQuaternion(new Quaternion()).invert()); // seen from the item
-  for (const id of [...on('handL'), ...on('handR')]) {
+  for (const id of [...on('handL'), ...on('handR').filter(id => id !== 'foam-hand')]) {
     await dress([id]); pose();
     const flying = up();
     for (const [roll, rest] of [[0.5], [-0.5], [0, 'arrived']] as const) { pose(2.025, roll, rest); under(0.001, flying.angleTo(up()), `${id}, radians it tips by`); }
   }
+});
+
+test('the foam hand is worn: it turns with her forearm, and what she holds next is level again', async () => {
+  const turn = () => { const arm = body.skeleton.bones.find(bone => bone.name === 'foreArmR')!; return arm.getWorldQuaternion(new Quaternion()).invert().multiply(worn()[0].getWorldQuaternion(new Quaternion())); };
+  await dress(['foam-hand']); pose();
+  const flying = turn();
+  for (const [roll, rest] of [[0.5], [-0.5], [0, 'sleep']] as const) { pose(2.025, roll, rest); under(0.001, flying.angleTo(turn()), 'radians it turns on her arm'); }
+  await dress(['boombox']); pose(2.025, 0.5);
+  const held = turn(); pose(2.025, 0, 'sleep');
+  assert.ok(held.angleTo(turn()) > 0.1);
 });

@@ -31,7 +31,7 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
   holder.add(rig.object); group.add(holder); group.scale.setScalar(SCALE);
 
   let pose: PoseName = 'cruise', board = false, cup: Object3D | null = null;
-  const level = new Quaternion();
+  const level = new Quaternion(), along = wardrobe.anchors.handR.quaternion.clone(); // along her forearm, as fistR
   return {
     group,
     /** Puts a cup in her right hand, for her coffee. To call before the first `update`: she is in her rest pose. */
@@ -55,7 +55,8 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
       const { handL, handR } = wardrobe.anchors, held: Object3D[] = [handL, handR];
       handL.visible = !played && pose !== 'coffee' && pose !== 'sleep'; // the table of the terrace is on that side
       if (cup) { handR.visible = !played && pose !== 'coffee'; cup.visible = pose === 'coffee'; held.push(cup); }
-      for (const object of held) if (object.visible) object.quaternion.copy(object.parent!.getWorldQuaternion(level).invert()).multiply(group.getWorldQuaternion(level)); // level, whatever her arm does
+      for (const object of held) if (object === handR && handR.children[0]?.userData.glove) handR.quaternion.copy(along);
+      else if (object.visible) object.quaternion.copy(object.parent!.getWorldQuaternion(level).invert()).multiply(group.getWorldQuaternion(level)); // level, whatever her arm does
     },
     dispose() {
       wardrobe.dispose();
