@@ -17,6 +17,7 @@
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-craie-*.glb`, 5 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles de la tour, du pressoir, de la chaumière et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, chaumes recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -239,4 +240,18 @@ node batiment.mjs tour-replat.glb          village-estuaire-tour.glb          --
 node batiment.mjs maison-teinte.glb        village-estuaire-maison.glb        --triangles 4000 --height 4.4
 node batiment.mjs maison-haute-teinte.glb  village-estuaire-maison-haute.glb  --triangles 4000 --height 7.2
 node batiment.mjs maison-longue-teinte.glb village-estuaire-maison-longue.glb --triangles 4000 --height 6.8
+```
+
+Ceux des Pommiers de Craie, avec les mêmes réglages ; `tuiles.mjs --thatch` prend aussi le chaume presque gris de la chaumière :
+
+```
+node tuiles.mjs auberge.glb  auberge-chaume.glb  142,107,71,0,1
+node tuiles.mjs pressoir.glb pressoir-chaume.glb 140,106,70,0,1
+node tuiles.mjs maison.glb   maison-chaume.glb   128,98,69,0,1
+node tuiles.mjs --thatch chaumiere.glb chaumiere-chaume.glb 140,112,82,0,1
+node batiment.mjs auberge-chaume.glb   village-craie-auberge.glb   --triangles 8000 --height 8.8
+node batiment.mjs tour.glb             village-craie-tour.glb      --triangles 5000 --height 14
+node batiment.mjs chaumiere-chaume.glb village-craie-chaumiere.glb --triangles 4000 --height 6
+node batiment.mjs maison-chaume.glb    village-craie-maison.glb    --triangles 4000 --height 6.2
+node batiment.mjs pressoir-chaume.glb  village-craie-pressoir.glb  --triangles 5000 --height 5
 ```
