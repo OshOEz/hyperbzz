@@ -17,7 +17,7 @@ chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : p
 | 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
 | 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
-| 08 Tuffeau | lisière de bois dans la plaine à blé (594 750 ; 6 835 250), recalé par l’Architecte | `chartres-paris` 22,7 | 67 m | 210° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe, une clairière de prés |
+| 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
@@ -110,6 +110,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 **La photo exige** : 1. du blé tout autour, jusqu'au pied des murs ; 2. un rideau de forêt continu au fond ; 3. un horizon presque plat ; 4. une butte de roche claire, à droite, qui porte la tour.
 
+- **Posé le 2026-12-29 en (594 760 ; 6 835 230)**, façade 230°, à 22 m du lieu C, choix de l'agent : ses vrais champs, sa vraie forêt et son vrai chemin sont gardés.
 - **C. (594 750 ; 6 835 250)**, km 22,7, voie à 67 m, façade 210°, regard 30°. Retenu par l'Architecte le 2026-12-29, choix de l'agent, après avoir regardé les lieux depuis l'œil de la photo : la forêt y est continue, entre 154 et 205 m (135 à 220 sur la photo), et l'horizon plat ;
   en A, elle est à 316 m au moins, trouée à gauche, sous un coteau qui dépasse la corniche de la tour. Blé tendre partout autour, dénivelé 3,6 m sur 90 m, aucun bâtiment à moins de 253 m. La voie traverse le ciel de la vue. Détail dans [08-tuffeau.md](08-tuffeau.md).
 - **A. (595 425 ; 6 826 575)**, km 13,5, voie à 289 m, façade 240°, regard 60°. Blé tendre dans 45 m et sur 49 % du champ ; bois sur 39 %, sur un coteau de +34 m à 1,3 km, donc continu à l'horizon ; dénivelé 3,5 m dans 45 m. Aucun bâtiment à moins de 197 m. En
