@@ -8,14 +8,16 @@ import { createSheet } from './credits.ts';
 import type { Language } from './format.ts';
 import { TOWNS, nameOf, whereOf, writeCard } from './portraits.ts';
 
-const REASONS = 5, TURNS = 3, NONSENSE = 5; // how many of each there are in traductions/
+const REASONS = 20, TURNS = 8, NONSENSE = 30; // how many of each there are in traductions/
+/** What her friends say of the bee of a town, in the words of that town; the common ones while it has none. */
+const ofBee = (texts: Texts, town: string, part: 'friend' | 'about', values: Record<string, string>) => t(texts, Object.hasOwn(texts, `bee.${town}.${part}`) ? `bee.${town}.${part}` : `talk.${part}`, values);
 
 export type Talk = { level: number; sister: number; stage: number; arrived: boolean; gift: Gift | null; first: boolean };
 /** What she says, a paragraph at a time. `arrived`: she stayed at the end of the line. `first`: the first talk ever of this player. */
 export function talkWords(texts: Texts, lang: Language, { level, sister, stage, arrived, gift, first }: Talk): string[] {
-  const say = (key: string, values?: Record<string, string>) => t(texts, `talk.${key}`, values), nth = (of: number, step: number) => 1 + (sister * step + stage) % of;
-  const news = !gift ? say(`nonsense.${nth(NONSENSE, 3)}`) : `${say(`turn.${nth(TURNS, 2)}`)} ${'card' in gift ? say('friend', { name: nameOf(gift.card), where: whereOf(texts, lang, gift.card) }) : say('item', { item: t(texts, `item.${gift.item}`) })}`;
-  return [`${say(`hello.${level}`)} ${say(arrived ? 'reason.terminus' : `reason.${nth(REASONS, 2)}`)}`, news, ...(first ? [say('first')] : [])];
+  const say = (key: string, values?: Record<string, string>) => t(texts, `talk.${key}`, values), nth = (of: number, step: number) => 1 + (sister * step + stage) % of; // `step`: prime to `of`, and large: a bee says the words of the one before her many inns later. shortcut: her third neighbour is one inn away for the reasons, write more of them if five bees sound alike
+  const news = !gift ? say(`nonsense.${nth(NONSENSE, 11)}`) : `${say(`turn.${nth(TURNS, 3)}`)} ${'card' in gift ? ofBee(texts, gift.card, 'friend', { name: nameOf(gift.card), where: whereOf(texts, lang, gift.card) }) : say('item', { item: t(texts, `item.${gift.item}`) })}`;
+  return [`${say(`hello.${level}`)} ${say(arrived ? 'reason.terminus' : `reason.${nth(REASONS, 7)}`)}`, news, ...(first ? [say('first')] : [])];
 }
 
 /** `openCard`: opens the identity card of a town, from where its bee leaves. */
@@ -48,7 +50,7 @@ export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' 
         if (gift && 'card' in gift && TOWNS.has(gift.card)) {
           const name = nameOf(gift.card);
           answer(say('go'), () => { sheet.close(); openCard(gift.card); });
-          answer(say('who', { name }), () => give(gift.card, say('about', { name })), 'ask');
+          answer(say('who', { name }), () => give(gift.card, ofBee(texts, gift.card, 'about', { name })), 'ask');
         } else answer(say(gift ? 'thanks' : 'bye'), sheet.close);
       });
     },

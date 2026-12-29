@@ -1,6 +1,6 @@
 // All that is to be tuned by playing (conception of the villages, section 5.2). Points of energy; nowhere else in the code.
 export const GAUGE = 100, PER_KM = 1, REST_PER_HOUR = 10, COFFEE = 10, FIND = 10;
-// The collection (conception of the collection, section 5). Kilometres of all her bees, a chance, talks in a row, objects by the road for one player.
+// The collection (conception of the collection, section 5). Kilometres of all her bees, a chance, talks in a row, objects caught by the road for one player.
 export const LEVEL_KM = [0, 100, 1500, 4000, 10_000], RARE = 1 / 10, SURE_AFTER = 12, OBJECTS_A_DAY = 1;
 // Metres of weather read past the next halt, for a bee in flight: the first hour of her next stage, if she leaves again at once (choix de l'agent).
 export const WEATHER_AHEAD = 25_000;

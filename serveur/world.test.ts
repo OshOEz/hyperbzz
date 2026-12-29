@@ -451,6 +451,18 @@ test('one object a day for the player, whichever bee she looks at', async () => 
   await world.depart(hive, 2, 'v7'); clock.advance(MINUTE);
   assert.equal((await world.presence(hive, 2, 0))!.item, 'bag');
 });
+test('while an object waits for one bee, a draw puts nothing before her sister', async () => {
+  const spots: Spot[] = [18_000, 40_000].map(s => ({ id: `tree-${s}`, s, x: 0, y: 0, z: 0, kind: 'tree' })), { world, hive, store, clock } = await hiveWith({ cards: ['b'], level: 2, random: () => 0, spots }); // the first one is 43 minutes away
+  await world.send(hive, 'b');
+  await world.depart(hive, 1, 'v5'); await world.depart(hive, 2, 'v5'); clock.advance(MINUTE);
+  const glimmer = (await world.presence(hive, 1, 0))!;
+  clock.advance(31 * MINUTE);
+  assert.equal(await world.presence(hive, 2, 0), null);
+  assert.deepEqual([(await store.hive(hive)).draws.lastDraw, (await world.presence(hive, 1, 0))!.id, await store.encounters(2)], [clock.t, glimmer.id, []]); // the draw is spent, and the first object still waits
+  clock.t = glimmer.passesAt + 21_000; // missed
+  clock.advance(31 * MINUTE);
+  assert.equal((await world.presence(hive, 2, 0))!.spot.id, 'tree-40000');
+});
 test('the first town can change until she flies', async () => {
   const { world, hive, store, clock } = await hiveWith();
   for (const to of ['nowhere', 'shut', 7]) assert.equal((await world.firstTown(hive, to)).refused, 'bad-town');

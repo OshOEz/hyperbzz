@@ -66,7 +66,8 @@ test('a journey is corrected later: the villages where she landed stay visited, 
   const moved = { ...LYON, line: { ...LYON.line, version: 2 }, villages: LYON.villages.map(village => ({ ...village, s: village.s + 2000 })) }, later = await open(new Map(journeys).set('lyon', moved));
   const { villages, badges } = await later.player(hive), { value, rank } = badges.find(badge => badge.id === 'regular')!;
   assert.deepEqual([villages, value, rank], [10, 10, 1]);
-  assert.equal((await later.send(hive, 'saint-etienne')).sent, 2); // the levels gave her card
+  await store.addCard(hive, 'saint-etienne', 'talk', clock.t);
+  assert.equal((await later.send(hive, 'saint-etienne')).sent, 2);
   assert.equal((await later.state(hive, 2))!.stops.find(stop => stop.id === 'roussillon')!.visited, true);
 });
 test('in flight the weather is read up to the next halt and a little more; the rest of the way, when she lands', async () => {

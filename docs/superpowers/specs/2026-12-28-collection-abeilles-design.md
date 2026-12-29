@@ -151,7 +151,7 @@ prend un bon mois, les 36 environ deux mois. Avec deux départs par jour, deux f
 - Le sac est commun ; **la tenue est propre à chaque abeille**. Un objet existe en un exemplaire : l'équiper sur l'une l'enlève à l'autre, après un mot d'avertissement.
 - L'objet fétiche d'une abeille en voyage est à elle : on ne peut le prêter qu'après son arrivée. On peut en revanche lui ajouter d'autres objets.
 - L'album garde l'image d'une abeille arrivée, dans sa tenue de ce jour-là. Ses objets redeviennent libres.
-- **Un objet par jour et par joueur au bord du chemin**, au lieu de trois : sinon les 23 objets de butin qui existent partiraient en huit jours.
+- **Un objet par jour et par joueur au bord du chemin**, au lieu de trois : sinon les 23 objets de butin qui existent partiraient en huit jours. **Seul l'objet attrapé compte** (OshOEz, 2026-12-29) : un objet raté peut revenir plus loin le même jour, au rythme normal des tirages ; une fois qu'il en a attrapé un, plus rien jusqu'au lendemain, à l'heure française.
 
 ### 5.8 L'arrivée
 
@@ -350,7 +350,7 @@ Première écriture, à corriger par OshOEz. **Les prénoms** sont tirés des ce
 | « Une seule abeille de la ruchée voyage à la fois » (Agent) | De une à cinq, selon le niveau (OshOEz) |
 | « Au départ, l'abeille reçoit les 20 accessoires du lot 1 » | Le sac est vide (OshOEz) |
 | Une tenue pour toute la ruchée | Une tenue par abeille |
-| Trois objets par jour | Un par jour et par joueur |
+| Trois objets par jour | Un par jour et par joueur ; seul l'objet attrapé compte (OshOEz) |
 | La naissance : pseudo, puis abeille à habiller | Pseudo, ville, première carte |
 | L'étiquette du pot peut trahir la commune du joueur (E8, 6.2) | Sans objet : elle ne dit qu'une grande ville |
 | Le numéro secret se copie | Il devient aussi un passeport (OshOEz) |
@@ -555,6 +555,15 @@ badges ; ce que montre la carte quand deux abeilles sont proches.
 | Les 14 abeilles à changer | Oui pour les phrases ; puis **les 36 prénoms sont à refaire** : parmi les plus donnés entre 1992 et 2005, pas des prénoms de grand-mère |
 | La route Sens → Lyon | Le Mac mini, en priorité |
 | Où ranger les carreaux | Dans git |
+
+### Ses réponses sur le bilan des quatre couches (2026-12-29)
+
+| Question | Sa réponse |
+|---|---|
+| Le passeport scanné avec l'appareil photo | Garder le lien dans le QR code, même si la clé reste dans l'historique du navigateur |
+| L'objet du jour, vu mais pas attrapé | Ne compter que l'objet attrapé (section 5.7) |
+| La suite | Les textes et les conversations d'abord, puis les objets |
+| Les prochaines villes | Toulon, Grenoble et Annecy en priorité : [consigne](../plans/2026-12-29-villes-suivantes.md) |
 
 ## 20. Sources des recherches du 2026-12-28
 

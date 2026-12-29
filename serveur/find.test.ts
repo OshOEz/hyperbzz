@@ -93,14 +93,14 @@ test('three touches at once: one is given, the others are told so, and she eats 
   const answers = await Promise.all([touch(id), touch(id), touch(id)]);
   assert.deepEqual(answers.map(({ status }) => status).sort(), [200, 409, 409]);
   assert.deepEqual([answers[1].body, answers[2].body], [answers[0].body, answers[0].body]);
-  assert.deepEqual([await trunk(), await energy(store)], [[item], 60]);
+  assert.deepEqual([await trunk(), await energy(store), (await store.hive(1)).draws.today], [[item], 60, 1]);
 });
 test('signals at once from two windows: one draw, and the same object for all', async () => {
   const { clock, leave, presence, store } = await setup();
   await leave(); clock.t += MINUTE;
   const glimmers = await Promise.all(Array.from({ length: 5 }, () => presence()));
   assert.equal(new Set(glimmers.map(({ glimmer }) => glimmer?.id)).size, 1);
-  assert.deepEqual([(await store.encounters(1)).length, (await store.hive(1)).draws.today], [1, 1]);
+  assert.deepEqual([(await store.encounters(1)).length, (await store.hive(1)).draws.today], [1, 0]);
 });
 test('a touch counts from when it was asked, however long the weather takes', async () => {
   const { clock, slow, leave, presence, touch } = await setup();
@@ -110,6 +110,20 @@ test('a touch counts from when it was asked, however long the weather takes', as
   clock.set(passesAt); slow.until = passesAt + 25_000;
   const { status, body } = await touch(id);
   assert.deepEqual([status, body.t, clock.t], [200, passesAt, slow.until]);
+});
+test('one missed, another comes the same day; one caught, nothing more until the next', async () => {
+  const { clock, touch, presence, leave, store, glimmer } = await flying(), today = async () => (await store.hive(1)).draws.today;
+  clock.set(glimmer.passesAt + 21_000);
+  assert.deepEqual([(await touch(glimmer.id)).status, await today()], [410, 0]);
+  clock.t += 31 * MINUTE;
+  const second = (await presence()).glimmer!;
+  assert.notEqual(second.id, glimmer.id);
+  clock.set(second.passesAt);
+  assert.deepEqual([(await touch(second.id)).status, await today()], [200, 1]);
+  for (let i = 0; i < 4; i++) { clock.t += 31 * MINUTE; assert.equal((await presence()).glimmer, null); } // she still flies
+  assert.equal((await store.hive(1)).draws.lastDraw, clock.t);
+  clock.t = MORNING + DAY; await leave('v7'); clock.t += MINUTE;
+  assert.notEqual((await presence()).glimmer, null);
 });
 test('no draw while she rests', async () => {
   const { presence, store, clock, leave } = await setup();

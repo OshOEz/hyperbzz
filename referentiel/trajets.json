@@ -2,5 +2,10 @@
 { "id": "lyon", "version": 1, "parts": [{ "line": "lyon-valensole", "from": 0, "to": 317804.8 }] },
 { "id": "saint-etienne", "version": 1, "parts": [{ "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] },
 { "id": "marseille", "version": 1, "parts": [{ "line": "marseille-manosque", "from": 0, "to": 106427.5 }, { "line": "lyon-valensole", "from": 301600, "to": 317804.8 }] },
-{ "id": "clermont-ferrand", "version": 1, "parts": [{ "line": "clermont-saint-etienne", "from": 0, "to": 165413.1 }, { "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] }
+{ "id": "clermont-ferrand", "version": 1, "parts": [{ "line": "clermont-saint-etienne", "from": 0, "to": 165413.1 }, { "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] },
+{ "id": "montpellier", "version": 1, "parts": [{ "line": "montpellier-avignon", "from": 0, "to": 148910.9 }, { "line": "lyon-valensole", "from": 204783.2, "to": 317804.8 }] },
+{ "id": "nice", "version": 1, "parts": [{ "line": "nice-valensole", "from": 0, "to": 163644.5 }] },
+{ "id": "dijon", "version": 1, "parts": [{ "line": "dijon-chalon", "from": 0, "to": 97985.1 }, { "line": "chalon-lyon", "from": 0, "to": 180230.9 }, { "line": "lyon-valensole", "from": 0, "to": 317804.8 }] },
+{ "id": "besancon", "version": 1, "parts": [{ "line": "besancon-chalon", "from": 0, "to": 158558.9 }, { "line": "chalon-lyon", "from": 0, "to": 180230.9 }, { "line": "lyon-valensole", "from": 0, "to": 317804.8 }] },
+{ "id": "limoges", "version": 1, "parts": [{ "line": "limoges-clermont", "from": 0, "to": 218319.4 }, { "line": "clermont-saint-etienne", "from": 0, "to": 165413.1 }, { "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] }
 ]

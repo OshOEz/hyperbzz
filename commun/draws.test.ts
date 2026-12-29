@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import realLine from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import realSpots from '../referentiel/lignes/lyon-valensole/emplacements.json' with { type: 'json' };
-import { FRESH as fresh, canTouch, draw, pickSpot, type DrawState } from './draws.ts';
+import { FRESH as fresh, canTouch, caught, draw, pickSpot, type DrawState } from './draws.ts';
 import type { Spot } from './line.ts';
 import { DAY, HOUR, MINUTE } from './sun.ts';
 
@@ -47,9 +47,18 @@ test('an object one time in three, as before, and nothing else', () => {
   const kinds = Array.from({ length: 300 }, (_, i) => draw(due, T1, 0, () => (i + 0.5) / 300).drawn);
   assert.deepEqual([kinds.filter(k => k === 'object').length, kinds.filter(k => k === 'nothing').length], [100, 200]);
 });
-test('one object a day at most', () => {
+test('an object that was missed does not count: others come the same day, at the same pace', () => {
+  let { state, drawn } = draw(due, T1, 0, () => 0.2);
+  assert.deepEqual([drawn, state.today], ['object', 0]);
+  assert.equal(draw(state, T1 + 29 * MINUTE, 0, () => 0.2).drawn, null);
+  assert.equal(draw(state, T1 + 30 * MINUTE, 0, () => 0.99).drawn, 'nothing');
+  ({ state, drawn } = draw(state, T1 + 30 * MINUTE, 0, () => 0.2));
+  assert.deepEqual([drawn, state.today], ['object', 0]);
+});
+test('one object caught a day at most', () => {
   let { state, drawn } = draw(due, T1, 0, () => 0.2);
   assert.equal(drawn, 'object');
+  state = caught(state, T1 + MINUTE);
   for (let i = 1; i <= 6; i++) { // every draw left on that French day, even after three empty ones
     ({ state, drawn } = draw(state, T1 + i * HOUR, 0, () => 0.2));
     assert.equal(drawn, 'nothing', `draw ${i}`);
@@ -57,10 +66,11 @@ test('one object a day at most', () => {
   assert.equal(draw(state, T1 + DAY, 0, () => 0.2).drawn, 'object');
 });
 test('the day is the one of the French calendar, and the next one starts from zero', () => {
-  assert.deepEqual([draw(due, T1, 0, () => 0.2).state.today, draw({ ...due, today: 1, empty: 3 }, T1, 0, () => 0.2).drawn], [1, 'nothing']); // even after three empty draws
+  assert.deepEqual([caught(due, T1).today, draw({ ...due, today: 1, empty: 3 }, T1, 0, () => 0.2).drawn], [1, 'nothing']); // even after three empty draws
   const { drawn, state } = draw({ ...due, today: 1 }, T1 + DAY, 0, () => 0.2);
-  assert.deepEqual([drawn, state.today, state.day], ['object', 1, '2026-06-22']);
+  assert.deepEqual([drawn, state.today, state.day], ['object', 0, '2026-06-22']);
   assert.equal(draw({ ...due, today: 1 }, Date.parse('2026-06-21T22:30Z'), 0, () => 0.2).state.day, '2026-06-22'); // half past midnight in France
+  assert.deepEqual(caught({ ...due, today: 1 }, Date.parse('2026-06-21T22:00Z')), { ...due, today: 1, day: '2026-06-22' }); // drawn before midnight, caught after
 });
 test('the wait goes from 20 seconds to 3 minutes', () => {
   const delay = (r: number) => draw(due, T1, 0, () => r).delay;

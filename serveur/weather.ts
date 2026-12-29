@@ -1,6 +1,6 @@
 // One door for real and recorded weather, and what the server remembers of it.
 import { readFileSync } from 'node:fs';
-import { HOUR, MINUTE } from '../commun/sun.ts';
+import { DAY, HOUR, MINUTE } from '../commun/sun.ts';
 import { parseOpenMeteo, weatherAt, type Weather, type WeatherSeries } from '../commun/weather.ts';
 import { createLog } from './log.ts';
 import type { Store } from './store.ts';
@@ -45,6 +45,8 @@ const FRESH = 3 * HOUR, RETRY = 5 * MINUTE, AT_ONCE = 5; // E4, section 7; the l
 
 /** What this server allows itself in any lapse of this length. Open-Meteo gives 600 calls a minute and 5 000 an hour, for each IP address: the rest is a margin (choix de l'agent). */
 const BRAKE = [{ within: MINUTE, calls: 500 }, { within: HOUR, calls: 4500 }];
+/** The same between two midnights, UTC: Open-Meteo gives 10 000 a day (choix de l'agent). shortcut: only the last call for each cell is known after a restart, so a server started again counts too few; keep the count in the database if it happens on a busy day. */
+const DAILY = 9000;
 const AT_REST = 0.5; // the share of it that the bees at rest may use: what is left is for those in flight (choix de l'agent)
 
 /** The last forecast of each cell. Kept in the database, so a restart asks for nothing twice. */
@@ -54,11 +56,12 @@ export async function weatherCache({ store, source, now }: { store: Store; sourc
   const due = (cells: string[]) => cells.filter(cell => now() >= (notBefore.get(cell) ?? 0));
   let readAt = kept.reduce<number | null>((last, { fetchedAt }) => Math.max(last ?? 0, fetchedAt), null), failingSince: number | null = null;
   const jobs: { cells: string[]; flying: boolean; done: () => void }[] = []; // one group of calls at a time: the second caller finds the cells of the first
-  let calls = kept.map(({ fetchedAt }) => fetchedAt); // when each one left, those of before a restart included
+  let calls = kept.map(({ fetchedAt }) => fetchedAt); // when each one left, the last one for each cell before a restart included
   /** How many calls may leave now. */
   function left(flying: boolean): number {
-    calls = calls.filter(t => t > now() - HOUR);
-    return Math.min(...BRAKE.map(({ within, calls: most }) => Math.floor(most * (flying ? 1 : AT_REST)) - calls.filter(t => t > now() - within).length));
+    const midnight = now() - now() % DAY, room = (most: number, from: number) => Math.floor(most * (flying ? 1 : AT_REST)) - calls.filter(t => t >= from).length;
+    calls = calls.filter(t => t >= midnight || t > now() - HOUR);
+    return Math.min(room(DAILY, midnight), ...BRAKE.map(({ within, calls: most }) => room(most, now() - within + 1)));
   }
 
   async function ask(cell: string): Promise<boolean> {

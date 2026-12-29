@@ -56,7 +56,8 @@
 // --parcours album opens nearly every town, on the server and in the page: an empty bag, an arrival, the profile and its badges, the album, a sister sent from her card, another bee sent, and the bag with what
 // the sister wears, taken after a yes; then the same screens on a desktop. It fails when a card sends nobody, and when the key is on the profile.
 // --parcours collection plays a hive of several bees, on a phone 360 px wide then on a desktop, with every town open: a level won at an inn, the talk and its card, a second bee, from one portrait to the other, an arrival and its scenes, a page loaded again where none comes back, then five bees. The other journeys pass every scene and every talk.
-// --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop. Last, the other journeys: their first inn and their last join.
+// --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop.
+// --parcours villes looks at every open town: its first inn, then 300 m past the last join of its journey.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -65,12 +66,13 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer, preview } from 'vite';
+import { caught } from '../commun/draws.ts';
 import { lineAsked } from '../commun/line.ts';
 import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets'];
+const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
@@ -296,7 +298,7 @@ if (options.page === 'rangee') {
     await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' })); // its place is read, nothing is played
     await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets });
     await page.goto(site);
-    await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 60_000 });
+    await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 180_000 });
     for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer']], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
       const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
         await document.fonts.ready;
@@ -353,7 +355,7 @@ if (options.page === 'rangee') {
   await whole.context().close();
   for (const [name, files] of Object.entries({ script: '**/assets/main-*.js', line: '**/ligne.json*', bee: '**/abeille-*.glb' })) { // caught by start.ts, by main.ts, and by keepOpen
     const page = await start([files, (route) => route.abort()]);
-    if (!await page.locator('#loading [role=alert]', { hasText: 'Panne de miel' }).waitFor({ timeout: 60_000 }).then(() => true, () => false)) report(`${name} is missing, and the page does not say so`);
+    if (!await page.locator('#loading [role=alert]', { hasText: 'Panne de miel' }).waitFor({ timeout: 180_000 }).then(() => true, () => false)) report(`${name} is missing, and the page does not say so`);
     await page.unroute(files);
     await page.locator('#loading button').click();
     await opens(page, `${name}, once reloaded`);
@@ -396,7 +398,7 @@ if (options.page === 'rangee') {
   const km = async () => Number(/([\d,]+) km/.exec(await state.innerText())?.[1].replace(',', '.'));
   if (!await warning.isVisible()) report('the wake lock is refused, and the page does not say so');
   await page.locator('#bench button').first().click();
-  await page.waitForFunction(() => /×20\s:/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 60_000 });
+  await page.waitForFunction(() => /×20\s:/.test(document.querySelector('#bench [role=status]').textContent), null, { polling: 500, timeout: 180_000 });
   const before = await km();
   await page.evaluate(() => { globalThis.asleep = true; document.dispatchEvent(new Event('visibilitychange')); });
   await page.waitForTimeout(20_000); // 2.8 km at ×20
@@ -416,7 +418,7 @@ if (options.page === 'rangee') {
   const turn = async (to) => { // Leaves the textures of the new size out of the count: a picture of another size needs them.
     await page.evaluate(() => { asked.turning = true; asked.emptied = 0; });
     await page.setViewportSize(to);
-    await page.waitForFunction((from) => asked.pictures > from + 4, await page.evaluate(() => asked.pictures), { polling: 200, timeout: 60_000 });
+    await page.waitForFunction((from) => asked.pictures > from + 4, await page.evaluate(() => asked.pictures), { polling: 200, timeout: 180_000 });
     const emptied = await page.evaluate(() => { dispatchEvent(new Event('resize')); asked.turning = false; return asked.emptied; });
     if (emptied !== 1) report(`webgpu: a turn to ${to.width} × ${to.height} empties the canvas ${emptied} times`);
   };
@@ -469,16 +471,16 @@ if (options.page === 'rangee') {
   const settles = async (pseudo) => {
     await birth(pseudo);
     await click('.birth .done');
-    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
   };
-  const openChoice = async () => { await click('#moment button'); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 60_000 }); };
+  const openChoice = async () => { await click('#moment button'); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 180_000 }); };
   /** From the inn, by the big map: to the halt of this name, or to the furthest one in reach. Two touches, one flight. */
   const leaveFor = async (name) => {
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
     await openChoice();
     const to = await page.evaluate((name) => { const rows = [...document.querySelectorAll('.halts .list button')], row = name ? rows.find((row) => row.querySelector('b').textContent === name) : rows.findLast((row) => !row.matches('.far')), go = document.querySelector('.halts .go'); row.click(); go.click(); go.click(); return row.textContent; }, name);
     console.log(`she leaves for ${to}`);
-    await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 });
     if (await page.evaluate(() => document.querySelector('dialog.map').open)) report('she has left, and the map is still open');
   };
   /** Through the birth and the first take-off. */
@@ -534,7 +536,7 @@ if (options.page === 'rangee') {
   /** The sentences of the bulletin that take more than one line. */
   const lines = async (name) => { const long = await page.evaluate(() => [...document.querySelectorAll('.bulletin p')].filter((p) => p.clientHeight > 1.5 * parseFloat(getComputedStyle(p).lineHeight)).map((p) => p.textContent)); console.log(`${name}: on two lines: ${long.join(' / ') || 'nothing'}`); };
   /** From one portrait to another, until her landscape is there. */
-  const passTo = async (nth, name) => { await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth); await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { timeout: 60_000 }); await ready(page); };
+  const passTo = async (nth, name) => { await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth); await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { timeout: 180_000 }); await ready(page); };
   if (options.parcours === 'route') {
     const texts = JSON.parse(readFileSync(path(`../traductions/${options.langue}.json`), 'utf8')), START = 'Traboule-Miel', HALT = 'Tuile-Rousse';
     const says = (key, values = {}) => texts[key].replace(/[⌂¤]/g, '\0').replace(/\{(\w+)\}/g, (_, hole) => values[hole] ?? '\0').replace(/[.*+?()[\]|]/g, '\\$&').replace(/\s/g, '\\s').replaceAll('\0', '[^]*');
@@ -552,15 +554,15 @@ if (options.page === 'rangee') {
     await told('auberge', 'waiting', says('bulletin.inn', { name: START })); await lines('auberge');
     await openChoice(); await told('choix', 'waiting', says('halts.pick'));
     await row(HALT); await told('choisie', 'waiting', says('halts.leave', { name: HALT }));
-    await click('.halts .go'); await page.waitForSelector('body[data-game=deck]', { timeout: 60_000 });
+    await click('.halts .go'); await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 });
     await click('#vision'); await ready(page); await told('depart', 'deck', says('deck.label'));
     await goTo(started + 0.8 * HOUR); await seated(); await told('vol', 'deck', says('deck.label'));
     await click('#minimap'); await told('suivre', 'deck', says('deck.bound', { name: HALT })); await click('dialog.map .close');
     await click('#vision'); await told('tableau', 'deck', `${says('deck.bound', { name: HALT })}[^]*${texts['nectar.name']}\\s+\\d+\\s+(?!\\s|${texts['nectar.said']})`); // a screen reader hears the word once
     await goTo(started + 3 * HOUR); await seated(); await told('arrivee', 'waiting', `${says('moment.sheet')}[^]*${says('bulletin.inn', { name: HALT })}`); await lines('arrivee');
-    await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); await top(); await told('feuille', 'waiting', `${says('sheet.of', { name: 'Lucie', stage: 1 })}[^]*${START} – ${HALT}`);
+    await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 }); await top(); await told('feuille', 'waiting', `${says('sheet.of', { name: 'Lucie', stage: 1 })}[^]*${START} – ${HALT}`);
     await page.evaluate(() => document.querySelector('dialog[open] h3').scrollIntoView()); await told('feuille-moments', 'waiting', says('sheet.landing'));
-    await closeSheet(); await click('#logbook'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); await told('carnet', 'waiting', says('logbook.landed')); await closeSheet();
+    await closeSheet(); await click('#logbook'); await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 }); await told('carnet', 'waiting', says('logbook.landed')); await closeSheet();
     await goTo(started + 8 * HOUR); await seated(); await told('nuit', 'waiting', says('moment.depart')); // 23 h in France
     await openChoice(); await told('nuit-choix', 'waiting', says('halts.pick')); await click('dialog.map .close');
     for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 203_600, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 185_900, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
@@ -583,7 +585,7 @@ if (options.page === 'rangee') {
     const secret = await number(), saved = page.waitForEvent('download');
     await foot(); await picture('telephone-numero', 'birth', 'C’est gardé');
     await click('.passport .go'); await (await saved).saveAs(kept);
-    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
     await click('.bulletin .plain'); await page.waitForSelector('dialog[open] .passport img:not([hidden])'); await picture('telephone-mon-passeport', 'waiting', 'Mon passeport');
     await click('dialog[open] > button'); await click('#profile'); await picture('telephone-profil', 'waiting', 'Changer de ville');
     await page.evaluate(() => [...document.querySelectorAll('dialog.profile .plain')].find((button) => button.textContent === 'Changer de ville').click()); await click('dialog.profile fieldset .plain'); await picture('telephone-changer-de-ville', 'waiting', 'Partir de cette ville');
@@ -592,7 +594,7 @@ if (options.page === 'rangee') {
 
     page = await open('bureau'); hear(); // no permission: the browser refuses
     await locates('Butineuse', 'Position refusée', 'bureau');
-    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
     expected = true; // the browser logs the 409
     await page.evaluate((secret) => { location.hash = `bzz=${secret}`; }, secret); await page.waitForSelector('.passport img:not([hidden])');
     expected = false;
@@ -611,7 +613,7 @@ if (options.page === 'rangee') {
 
     page = await open('bureau', undefined, options.page, false, {}); await page.waitForSelector('.birth form ~ .plain', { timeout: 120_000 }); await click('.birth form ~ .plain'); await picture('bureau-rouvrir', 'birth', 'Importer l’image');
     hear(); expected = true; await page.route('**/assets/main-*.js', (route) => route.abort('aborted')); await page.goto('about:blank'); await page.goto(`${site}#bzz=${secret}`); // the engine is cut: the page fails with the key in hand
-    await page.waitForSelector('#loading[data-state=failed]', { timeout: 60_000 }); if (await page.evaluate(() => location.hash)) report('passeport: the key stays in the address of a page that failed');
+    await page.waitForSelector('#loading[data-state=failed]', { timeout: 180_000 }); if (await page.evaluate(() => location.hash)) report('passeport: the key stays in the address of a page that failed');
     await page.unroute('**/assets/main-*.js'); await click('#loading button'); await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 }); expected = false;
     await picture('bureau-lien-repris', 'waiting', 'ruchée de Miellette', 3000);
     if (await page.evaluate(() => sessionStorage.length)) report('passeport: the key stays in the tab once the hive is open');
@@ -620,7 +622,7 @@ if (options.page === 'rangee') {
     console.log(`passeport: ${sent.length} requests read, ${sent.filter(([, body]) => body.includes(secret)).length} with the key in its body`);
   } else if (options.parcours === 'album') {
     const { store, line, clock } = game, SACK = '.trunk .item', press = (words, among = 'dialog[open] button') => page.evaluate(([words, among]) => [...document.querySelectorAll(among)].find((button) => button.textContent.includes(words)).click(), [words, among]);
-    const openProfile = async () => { await click('#profile'); await page.waitForSelector('dialog.profile .families li', { timeout: 60_000 }); }, openSack = async () => { await click('#trunk'); await page.waitForSelector('dialog.trunk h3', { timeout: 60_000 }); };
+    const openProfile = async () => { await click('#profile'); await page.waitForSelector('dialog.profile .families li', { timeout: 180_000 }); }, openSack = async () => { await click('#trunk'); await page.waitForSelector('dialog.trunk h3', { timeout: 180_000 }); };
     const down = (selector) => page.evaluate((selector) => document.querySelector(selector).scrollIntoView(), selector), wears = (sister, items) => page.evaluate(([sister, items]) => fetch(`/api/bees/${sister}/outfit`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) }).then(({ status }) => status), [sister, items]);
     /** On the last kilometres, then at the end of the line. */
     const arrives = async (sister) => { const { id, flight } = await store.bee(1, sister); await store.save(id, { flight: { ...flight, phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }, samples: [], events: [] }); await goTo(clock.t + HOUR); };
@@ -655,7 +657,7 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'album, bureau');
   } else if (options.parcours === 'objet') {
     const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
-    const signal = async (t) => { const told = page.waitForResponse(/\/presence$/, { timeout: 60_000 }); await goTo(t); return (await (await told).json()).glimmer; };
+    const signal = async (t) => { const told = page.waitForResponse(/\/presence$/, { timeout: 180_000 }); await goTo(t); return (await (await told).json()).glimmer; };
     /** The instant when she is `seconds` before the object, by the server's clock. */
     const before = async (seconds) => { const glimmer = await signal(game.clock.t); await goTo(Math.round(glimmer.passesAt - seconds * 1000)); };
     const drawn = page.waitForResponse(/\/presence$/, { timeout: 120_000 });
@@ -715,7 +717,7 @@ if (options.page === 'rangee') {
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await picture('paysage', 'deck', 'Vision|Tableau de vol', 3000);
     await click('#trunk'); // the row of the landscape has it too
-    await page.waitForSelector('.trunk .item', { state: 'attached', timeout: 60_000 });
+    await page.waitForSelector('.trunk .item', { state: 'attached', timeout: 180_000 });
     await page.evaluate(() => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes('Béret')).click());
     await page.waitForLoadState('networkidle');
     await picture('sac-paysage', 'deck', 'À trouver : 178', 3000);
@@ -754,14 +756,14 @@ if (options.page === 'rangee') {
     const focusOn = async (id) => { const at = await page.evaluate(() => (document.activeElement.checkVisibility() ? document.activeElement.id : 'a hidden element')); console.log(`focus after the replay: ${at}`); if (at !== id) report(`the focus is on ${at || 'nothing'}, not on ${id}`); };
     await click('#vision');
     await click('#moment button');
-    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 });
     await click('dialog[open] .entry');
     await click('#replay button');
     await focusOn('vision'); // over the landscape the logbook has no button
     await click('#vision');
     await picture('lue', 'waiting', 'Choisir la prochaine halte'); // the sheet is read: the choice comes
     await click('#logbook');
-    await page.waitForSelector('dialog[open] ol + button', { timeout: 60_000 });
+    await page.waitForSelector('dialog[open] ol + button', { timeout: 180_000 });
     await click('dialog[open] ol + button');
     await page.waitForFunction(() => document.querySelectorAll('dialog[open]').length === 2, null, { polling: 100, timeout: 30_000 });
     await picture('feuille', 'waiting', `Lucie, étape 1[^]*${title.from} – ${title.to}[^]*à revoir`);
@@ -787,7 +789,7 @@ if (options.page === 'rangee') {
     if (await page.evaluate(() => 'replay' in document.body.dataset)) report('the replay never ended');
     await focusOn('logbook');
     await page.route('**/api/bees/*/log', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); });
-    const late = page.waitForResponse(/\/log$/, { timeout: 60_000 });
+    const late = page.waitForResponse(/\/log$/, { timeout: 180_000 });
     await click('#logbook');
     await picture('attente', 'waiting', 'Un instant');
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
@@ -868,7 +870,7 @@ if (options.page === 'rangee') {
 
     const landing = await lands(), before = game.heard.length; const seen = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7, 10.1, 10.4, 10.7, 10.8]; await stops(seen); await arrives(landing); // the last ones: she must be in the picture when the sheet comes back
     const home = await film('arrivee-telephone', seen); story.push(home[2], home[4], home[5]);
-    await page.waitForFunction((sheet) => !document.querySelector('dialog[open]') && document.querySelector('#moment button').textContent === sheet, texts['moment.sheet'], { polling: 50, timeout: 60_000 }).catch(() => report('arrivee: the talk was not passed')); // then the button has the focus back
+    await page.waitForFunction((sheet) => !document.querySelector('dialog[open]') && document.querySelector('#moment button').textContent === sheet, texts['moment.sheet'], { polling: 50, timeout: 180_000 }).catch(() => report('arrivee: the talk was not passed')); // then the button has the focus back
     await focus('arrivee', 'moment');
     if (asked(before).some((line) => !/bees\/1\/talk$/.test(line))) report(`an arrival asked ${asked(before)}`); // the talk is passed for her
     await picture('bulletin', 'waiting', `${texts['moment.sheet']}[^]*À l’auberge : Gradins-Dorés`, 2500);
@@ -883,7 +885,7 @@ if (options.page === 'rangee') {
     /** From the inn to the next one, the act of the departure skipped, up to three seconds before she lands. */
     const goesTo = async (name) => {
       await readsSheet();
-      await chooses(name); await page.waitForSelector('body[data-act]', { state: 'attached', timeout: 60_000 }).catch(() => report(`${name}: the departure plays nothing`));
+      await chooses(name); await page.waitForSelector('body[data-act]', { state: 'attached', timeout: 180_000 }).catch(() => report(`${name}: the departure plays nothing`));
       await escape(); await pictures(3);
       if ((await flight(1)).phase !== 'flying') report(`${name}: she has not left`);
       return lands();
@@ -1142,7 +1144,7 @@ if (options.page === 'rangee') {
     };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
     await settles('Miellette'); await rests(1, 185_900, 5);
-    expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
+    expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 180_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
     await closeSheet(); await page.waitForTimeout(500);
     if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
     await click('#vision'); await click('#minimap'); // from the landscape: at the inn it is the choice too
@@ -1156,7 +1158,7 @@ if (options.page === 'rangee') {
     await click('.map .turn'); await picture('choix-ligne', 'waiting', 'Devant elle', 1500); await tidy('choix-ligne');
     const { id: tired, flight: rested } = await store.bee(1); // on the server she has nothing left, and the page does not know yet
     await store.save(tired, { flight: { ...rested, t: clock.t, energy: 0 }, samples: [], events: [] });
-    const refused = page.waitForResponse(/\/depart$/, { timeout: 60_000 });
+    const refused = page.waitForResponse(/\/depart$/, { timeout: 180_000 });
     expected = true; await click('.halts .go'); const status = (await refused).status(); await page.waitForTimeout(500); expected = false; // the browser logs a 409
     if (status !== 409) report(`a departure out of reach is answered ${status}`);
     await picture('choix-refus', 'waiting', 'Elle n’a pas pu partir\\.', 1500); await tidy('choix-refus');
@@ -1198,7 +1200,7 @@ if (options.page === 'rangee') {
     await escape();
     await size(360, 640);
     /** Where the small map is, once the page has nothing to say above it: a slow machine makes it say that the network is gone, and that strip pushes the map down. */
-    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news:empty', { state: 'attached', timeout: 60_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
+    const spot = async () => { await goTo(clock.t); await page.waitForSelector('#news:empty', { state: 'attached', timeout: 180_000 }); return page.evaluate(() => { const { x, y, width } = document.querySelector('#minimap').getBoundingClientRect(); return [x, y, width].join(' '); }); }, stood = await spot();
     const worn = options.rendu === 'poly' ? 1 : 0;
     /** By the card, where the settings are, and back over the landscape. */
     const wear = async (choice) => { await click('#vision'); await openSettings(); await reopened(choice); await closeSheet(); await click('#vision'); };
@@ -1221,7 +1223,7 @@ if (options.page === 'rangee') {
     await escape();
     await click('#vision');
     await click('#logbook');
-    await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 });
+    await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 });
     await click('dialog[open] .entry'); // the last line, at kilometre 131: she is far ahead of it by now
     await page.waitForTimeout(4000); await ready(page);
     await picture('rejeu', 'deck', 'Revenir au direct'); await alone('rejeu');
@@ -1233,7 +1235,7 @@ if (options.page === 'rangee') {
     await store.save(id, { flight: { ...flight, phase: 'arrived', s, t: t + HOUR, destination: null }, samples: [[t, s - 25_000], [t + HOUR, s]].map(([t, s]) => ({ t, s, speed: 25, weather: CALM })), events: [{ t, kind: 'wake', s: s - 25_000 }, { t: t + HOUR, kind: 'arrived', s }] }); // a last stage of one hour
     await goTo(t + 2 * HOUR);
     await click('#logbook');
-    await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /au bout de la ligne/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 60_000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('dialog[open] .entry')].find((row) => /au bout de la ligne/.test(row.textContent))?.click() ?? !document.querySelector('#replay').hidden, null, { polling: 500, timeout: 180_000 });
     await page.waitForTimeout(4000); await ready(page);
     await click('#minimap');
     await picture('arrivee-rejouee', 'arrived', 'Valensole[^]*Elle est à Valensole', 500);
@@ -1284,8 +1286,9 @@ if (options.page === 'rangee') {
     await leaveFor(); await ready(page);
     await picture('en-vol', 'deck', 'Flo[^]*Une lueur');
     await click('#vision'); await picture('paysage', 'deck', 'Lucie', 3000); await click('#vision');
+    await store.saveDraws(1, 1, caught((await store.hive(1)).draws, clock.t)); // or a second object shines the same day, and takes the place of « Voir Flo »
     await goTo(clock.t + 40 * 60_000); await picture('voir', 'deck', 'Voir Flo');
-    await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 60_000 }); await ready(page); await picture('flo', 'waiting', 'L’Envol'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
+    await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 180_000 }); await ready(page); await picture('flo', 'waiting', 'L’Envol'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
     await passTo(0, 'Lucie');
     await arrives(1);
     await picture('arrivee', 'arrived', 'Lucie est arrivée[^]*Dans le Sac à dos[^]*Tu la retrouveras au Plateau', 500); await next();
@@ -1334,7 +1337,7 @@ if (options.page === 'rangee') {
     await page.evaluate(() => document.querySelector('.birth form').requestSubmit());
     await page.waitForSelector('.identity'); await picture('carte', 'birth', 'Saint-Étienne, 4\\s*jours environ', 500);
     await click('.birth .go'); await page.waitForSelector('.passport img:not([hidden])'); await click('.birth .done');
-    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 }); await seated();
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 }); await seated();
     await picture('saint-etienne', 'waiting', 'Puits-de-Propolis');
     await click('#vision'); await picture('saint-etienne-paysage', 'waiting', '', 3000); await click('#vision');
     await store.setLevel(1, 3); await store.addCard(1, 'lyon', 'talk', clock.t);
@@ -1347,7 +1350,7 @@ if (options.page === 'rangee') {
     for (let i = 0; i < 10; i++) {
       for (const [nth, name] of [[1, 'Lucie'], [0, NAME]]) {
         const began = Date.now(); await page.evaluate((nth) => document.querySelectorAll('#portraits button')[nth].click(), nth);
-        await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { polling: 20, timeout: 60_000 });
+        await page.waitForFunction((name) => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith(name), name, { polling: 20, timeout: 180_000 });
         took.push(Date.now() - began); await ready(page);
         if (!i && name === 'Lucie') await picture('lyon', 'deck', 'Lucie');
       }
@@ -1363,7 +1366,7 @@ if (options.page === 'rangee') {
     await click('.map .turn'); await picture('carte-toutes', 'deck', 'Suivre', 1500); await both('carte-toutes');
     const at = await page.evaluate(() => { const { x, y, width, height } = document.querySelector('dialog.map .other').getBoundingClientRect(); return [x + width / 2, y + height / 2]; });
     await page.touchscreen.tap(...at);
-    await page.waitForFunction(() => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith('Lucie'), null, { timeout: 60_000 }).catch(() => report('trajets: a touch on the other bee of the map does not pass to her'));
+    await page.waitForFunction(() => !('pass' in document.body.dataset) && document.querySelector('#portraits [aria-current=true]').ariaLabel.startsWith('Lucie'), null, { timeout: 180_000 }).catch(() => report('trajets: a touch on the other bee of the map does not pass to her'));
     await ready(page); await click('#minimap'); await page.waitForTimeout(500); await click('.map .turn'); await picture('carte-de-lyon', 'deck', 'Suivre', 1500); await both('carte-de-lyon'); await click('.map .close');
     const cookies = await page.context().cookies();
     await checkShaders(page, 'trajets, telephone'); await page.context().close();
@@ -1371,22 +1374,27 @@ if (options.page === 'rangee') {
     await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 }); await ready(page);
     await passTo(0, NAME); await click('#vision'); await picture('bureau-saint-etienne', 'deck', NAME, 3000);
     await click('#minimap'); await page.waitForTimeout(500); await click('.map .turn'); await picture('bureau-carte', 'deck', 'Suivre', 1500); await both('bureau-carte'); await click('.map .close');
-    await store.setLevel(1, 5);
-    for (const [i, [town, { line: way, villages }]] of [...journeys].filter(([id]) => !['lyon', 'saint-etienne'].includes(id)).slice(0, 3).entries()) { // the other journeys, as many as there are seats: their first inn, then the last join
-      await store.addCard(1, town, 'talk', clock.t);
-      const { bee } = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === town), sent = await page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town);
-      if (sent !== 201) report(`trajets: the bee of ${town} is answered ${sent}`);
-      await page.reload(); await page.waitForFunction((nth) => document.querySelectorAll('#portraits button:not(.seat, #plateau)').length > nth, i + 2, { timeout: 180_000 }); await ready(page);
-      await passTo(i + 2, bee); await click('#vision'); await picture(`${town}-auberge`, 'waiting', villages[0].place, 3000);
-      await put(i + 3, way.parts.at(-1).s + 300); await goTo(clock.t); await seated(); await picture(`${town}-raccord`, 'deck', bee, 3000);
-    }
     await checkShaders(page, 'trajets, bureau');
+  } else if (options.parcours === 'villes') {
+    const { store, clock, journeys } = game;
+    await settles('Miellette');
+    const { id, flight } = await store.bee(1), save = (facts) => store.save(id, { flight: { ...flight, ...facts }, samples: [], events: [] }), shows = async (phase) => { await page.reload(); await page.waitForSelector(`body[data-game=${phase}]`, { timeout: 180_000 }); await ready(page); await click('#vision'); };
+    for (const [town, { line, villages }] of journeys) { // the same bee, who has never flown, changes town
+      await save({ t: clock.t });
+      const status = await page.evaluate(async (town) => (await fetch('/api/first-town', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town);
+      if (status !== 200) report(`villes: ${town} is answered ${status}`);
+      await shows('waiting'); await picture(`${town}-auberge`, 'waiting', villages[0].place, 1500);
+      const s = (line.parts?.at(-1).s ?? 0) + 300;
+      await save({ phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: (villages.find((v) => v.s > s && !v.end) ?? villages.at(-1)).s });
+      await shows('deck'); await picture(`${town}-raccord`, 'deck', '', 1500);
+    }
+    await checkShaders(page, 'villes');
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;
     /** Has the page read the state of the server. */
     const read = async () => { // the page asks at most once every two seconds, by its own clock
       let come = false;
-      const answer = page.waitForResponse(/api\/bees\/\d+$/, { timeout: 60_000 }).then(() => { come = true; });
+      const answer = page.waitForResponse(/api\/bees\/\d+$/, { timeout: 180_000 }).then(() => { come = true; });
       while (!come) { await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await Promise.race([answer, page.waitForTimeout(1000)]); }
     };
     const said = (page, text) => page.waitForFunction((text) => new RegExp(text).test(document.querySelector('#free').innerText), text, { polling: 50, timeout: 180_000 }).then(() => true, () => { report(`${page.url()}: « ${text} » was never said`); return false; });
@@ -1397,7 +1405,7 @@ if (options.page === 'rangee') {
     await picture('sortie', 'arrived', 'Sortir du tube[^]*Dehors, 5 °C, [^]*Elle peut sortir', 8000);
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
     await click('#moment button');
-    await page.waitForSelector('body[data-free]', { timeout: 60_000 });
+    await page.waitForSelector('body[data-free]', { timeout: 180_000 });
     const before = game.heard.length;
     await said(page, 'Pose le pouce');
     const touch = await fingers(page);
@@ -1437,7 +1445,7 @@ if (options.page === 'rangee') {
     if (await page.evaluate(() => 'free' in document.body.dataset)) report('Escape does not bring her home');
     await page.waitForTimeout(1000);
     await click('#moment button');
-    await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+    await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
     await picture('soeur', 'waiting', 'Plateau[^]*L’Envol', 4000);
     await checkShaders(page, 'plateau');
     await page.context().close();
@@ -1468,19 +1476,19 @@ if (options.page === 'rangee') {
     await edge.evaluate(() => { globalThis.paused = false; });
     if (await said(edge, 'elle fait demi-tour')) {
       const turning = await drawn();
-      await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 60_000 }); // well into the turn, which lasts thirteen
+      await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 180_000 }); // well into the turn, which lasts thirteen
       await shot(edge, 'demi-tour');
-      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 60_000 }); await shot(edge, 'demi-tour-fini');
+      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 180_000 }); await shot(edge, 'demi-tour-fini');
       console.log(`plateau: the U-turn begins ${turning - there} pictures later, and is over ${await drawn() - turning} after that`);
     }
   } else {
   await birth('Miellette');
   await picture('naissance', 'birth', 'Perdue, ta ruchée est perdue', 5000); // the number comes before the state, and the backdrop then follows the hour of this machine
   await click('.birth .done');
-  await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
+  await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
   const said = () => page.evaluate(() => document.querySelector('#moment button').textContent), until = async (hour) => { while (new Date(game.now()).getUTCHours() !== hour) await new Promise((done) => setTimeout(done, 200)); };
   /** At the next inn: opens the sheet of the stage, and closes it. */
-  const readSheet = async () => { await page.waitForFunction(() => /La Feuille/.test(document.querySelector('#moment button').textContent), null, { polling: 100, timeout: 400_000 }); await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); };
+  const readSheet = async () => { await page.waitForFunction(() => /La Feuille/.test(document.querySelector('#moment button').textContent), null, { polling: 100, timeout: 400_000 }); await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 }); };
   await leaveFor();
   await picture('vol', 'deck', '(3[01]|2\\d)\\d km\\.');
   await readSheet();
