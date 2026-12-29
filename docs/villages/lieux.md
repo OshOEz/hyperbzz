@@ -82,9 +82,9 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
 | 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
 | 13 Bocage | vallée de l'Argos, à Chazé-sur-Argos (409 627 ; 6 734 670) | Rennes–Angers, à construire | | | forte, mesuré sans carreau | | les berges resserrées, les haies, les routes |
-| 12 Granit | côte de Porspoder | Brest–Rennes, à construire | | | forte, non mesuré | | |
-| 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
-| 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
+| 12 Granit | Les Rospects, au nord de la pointe Saint-Mathieu (124 853 ; 6 832 433) | Brest–Rennes, à construire | | | forte, mesuré sans carreau | | l'anse et la digue, plus bas que la vraie falaise |
+| 16 Volcan | gour de Tazenat, bord est (699 783 ; 6 542 086) | Limoges–Clermont-Ferrand, à construire | | | forte, mesuré sans carreau | | les bords à dégarnir, le mur rond |
+| 20 Corse | éperon entre Miomo et Lavasina, au nord de Bastia (1 228 832 ; 6 205 470) | Ajaccio–Bastia, à construire | | | forte, mesuré sans carreau | | le cap de granite, le maquis devant les maisons modernes |
 
 **L'écart entre haltes tient** (calcul fait avant de courber la ligne ; les vrais kilomètres sont dans « Fait »). Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
 Orange 185,2 ; Entraigues 200,2 ; Cavaillon 224 ; Mérindol 242 ; Villelaure 262,3 ; Mirabeau 281,7 ; Manosque 299,8 ; Valensole 314,8. Tous les écarts vont de 15 à 25 km, comme l'essai de `commun/villages.test.ts` le demande ; cinq sont à 15 ou 15,1 km et trois à 25 : il ne reste presque aucune marge.
@@ -229,9 +229,6 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 | 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
 | 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
 | 13 Bocage | petite rivière sous un pont, haies, prés plats, ardoise | **Segré**, vallée de l'Oudon (−0,87 ; 47,69) : bocage et pays d'ardoise | Asnières-sur-Vègre (−0,24 ; 47,89) : vrai pont ancien, mais loin des lignes prévues |
-| 12 Granit | côte de granit, anse, bruyère, deux phares en mer | **Porspoder** (−4,77 ; 48,51), le phare du Four au large | pointe Saint-Mathieu (−4,77 ; 48,33) |
-| 16 Volcan | lac rond au fond d'un cratère, crête nue, volcans à l'horizon | **Gour de Tazenat** (2,99 ; 45,98) ; ses bords sont boisés, à dégarnir | lac Pavin (2,89 ; 45,50) |
-| 20 Corse | éperon rocheux sur la mer, golfe avec une ville et un port à droite, montagnes derrière | **Crêtes de la Parata**, à l'ouest d'Ajaccio (8,63 ; 41,91) | Notre-Dame de la Serra, au-dessus de Calvi (8,73 ; 42,55), loin de la ligne prévue |
 
 ## Ce qui n'est pas vérifié
 

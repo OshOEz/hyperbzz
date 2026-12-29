@@ -725,6 +725,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Trois autres le même jour : [Granit](villages/12-granit.md), [Volcan](villages/16-volcan.md), [Corse](villages/20-corse.md), seize bâtiments, replat de chaque tour mesuré ; rien n'est posé.
   Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
@@ -1251,6 +1252,12 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
 | Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
+
+**Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
+arrondies, feuillues et découpées par le shader ([lexique](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 7.1), partout et sans réglage par
+village ; ni triangle, ni appel de dessin, ni texture de plus ; Poly ne change pas. Sur une puce Apple M4 Pro, avec quatre fois les pixels du jeu, l'image coûte 0 à
+1 % de plus sans la découpe, 6 à 10 % avec elle là où les arbres remplissent la vue, à 1 % près (`moteur=webgl`). **Jamais mesuré sur un téléphone.** La découpe tient dans `maskNode` et `maskShadowNode` de l'arbre
+(`moteur/src/scene/materials.ts`) : les ôter la retire seule. Restent à facettes : au-delà de 250 m, les pyramides et les bois fermés.
 
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.

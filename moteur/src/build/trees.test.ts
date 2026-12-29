@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Grid } from '../../../commun/tile.ts';
 import { DECORS } from './decor.ts';
 import { Ground, Sheet, mulberry32, type Local } from './ground.ts';
-import { canopy, treeInstances, type Stand } from './trees.ts';
+import { canopy, treeInstances, treeShapes, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
 
@@ -39,4 +39,15 @@ test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowd
   const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, trees = Array.from({ length: land!.crowd! + 1 }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
   const groups = (east: number) => treeInstances(new Ground(new Grid(x - 187.5 + east, y - 187.5, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer').length;
   assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(groups), [4, 4, 1]);
+});
+test('every corner of a crown says where it is in its ball of leaves, near and far, and wood that it has none', () => {
+  for (const [name, shapes] of Object.entries(treeShapes())) for (const shape of shapes) {
+    const crown = shape.getAttribute('crown'), color = shape.getAttribute('color');
+    assert.equal(crown.count, shape.getAttribute('position').count);
+    for (let i = 0; i < crown.count; i++) {
+      const out = Math.hypot(crown.getX(i), crown.getY(i), crown.getZ(i)), green = color.getY(i) > color.getX(i);
+      assert.ok(green ? out > 0.79 && out < 1.21 : out === 0, `${name}: ${out}`); // the jitter of a blob
+      assert.ok(crown.getW(i) > 0.3 && crown.getW(i) < 3, `${name}: ${crown.getW(i)}`);
+    }
+  }
 });

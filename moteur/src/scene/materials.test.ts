@@ -133,6 +133,12 @@ test(`${look}: grass pales in winter, it is not a crown: no russet, no bare twig
 });
 }
 
+test('Texture: the snow lies on top of a crown, whichever way its facets are turned, and not under it', () => {
+  const { tree } = createMaterials(true), light = (y: number) => { const [r, g, b] = colourAt(tree, { color: [0.05, 0.3, 0.05, 1], instanceData: [8, 0, 0, 0], normal: [1, 0, 0], position: [0, 0.55 + y * 0.3, 0], crown: [0, y, 0, 1] }); return Math.min(r, g, b); };
+  on(Date.UTC(2026, 0, 15), 30);
+  assert.ok(light(1) > 0.5 && light(-1) < 0.2, `${light(1)} above, ${light(-1)} under`);
+});
+
 test('Poly reads no picture of Texture, which adds one, and no other material', () => {
   const pictures = (materials: object) => new Set(Object.values(materials).flatMap(material => {
     const found: unknown[] = [];

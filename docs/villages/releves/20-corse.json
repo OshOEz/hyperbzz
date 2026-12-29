@@ -1,0 +1,53 @@
+{
+ "picture": "../../../explorations/e6-atelier/bruts/villages/20-corse/ambiance/20-corse-jour.png",
+ "horizon": 155,
+ "horizon_sure": true,
+ "middle": [480, 440],
+ "buildings": [
+  {"name":"auberge", "model":"village-corse-auberge", "up":4, "marks":{"foot-front-left":[212, 348], "foot-front-right":[473, 318], "foot-back-left":[99, 327], "roof-front-left":[210, 256], "roof-front-right":[478, 240]}, "checks":{"roof-back-left":[91, 268]}},
+  {"name":"tour", "model":"village-corse-tour", "up":3, "points":[{"at":[3.95, 9.95, 0.95], "px":[1334, 178]}, {"at":[3.95, 9.95, -1.65], "px":[1361, 177]}, {"at":[-1.09, 13.4, 0], "px":[1250, 101]}, {"at":[-1.09, 0, 0], "px":[1249, 386]}, {"at":[3.95, 8.9, 0.95], "px":[1334, 198], "check":true}], "note":"ronde : son angle se lit sur le replat"},
+  {"name":"sechoir", "model":"village-corse-sechoir", "up":0, "marks":{"foot-front-left":[382, 490], "foot-front-right":[507, 500], "foot-back-right":[592, 482], "roof-front-left":[370, 441], "roof-front-right":[508, 457]}, "checks":{"roof-back-right":[600, 434]}},
+  {"name":"maison-lauzes", "model":"village-corse-maison-lauzes", "up":0, "marks":{"foot-front-left":[178, 487], "foot-back-left":[126, 462], "roof-front-left":[177, 422], "roof-front-right":[325, 401]}, "checks":{"foot-front-right":[322, 460], "roof-back-left":[123, 405]}, "note":"la photo montre ses deux pignons à la fois, ce qu’aucune maison droite ne permet"},
+  {"name":"maison-tuiles", "model":"village-corse-maison-tuiles", "up":7, "marks":{"foot-front-left":[727, 275], "foot-front-right":[790, 295], "roof-front-left":[725, 237], "roof-front-right":[790, 241]}, "checks":{"roof-back-right":[869, 234]}}
+ ],
+ "ground": [
+  {"kind":"yard", "note":"1 terre-plein de l’auberge", "up":4, "line":[[60, 335], [212, 352], [470, 322], [475, 335], [330, 362], [215, 362], [100, 350]]},
+  {"kind":"wall", "note":"2 murets de pierre sèche sous l’auberge", "up":3, "sure":"guessed", "line":[[60, 350], [150, 372], [300, 360]], "tall":[150, 375, 360]},
+  {"kind":"stairs", "note":"3 escalier de l’auberge à la maison de lauzes", "up":0, "line":[[80, 455, 0], [130, 365, 3.6]], "wide":[[75, 410], [120, 405]]},
+  {"kind":"wall", "note":"2 muret du séchoir", "up":-0.5, "line":[[348, 478], [350, 500], [400, 512], [510, 512], [600, 498]], "tall":[400, 512, 493]},
+  {"kind":"path", "note":"4 chemin de la maison au séchoir", "up":0, "line":[[150, 490], [260, 485], [350, 470]], "wide":[[300, 478], [300, 500]]},
+  {"kind":"path", "note":"4 chemin du hameau", "up":6.5, "sure":"guessed", "line":[[600, 262], [680, 272], [740, 292], [790, 303], [850, 303]]},
+  {"kind":"stairs", "note":"3 marches sous le hameau", "up":5, "line":[[770, 328, 4.5], [785, 310, 6.2]]},
+  {"kind":"stairs", "note":"3 marches à droite du hameau", "up":4, "sure":"guessed", "line":[[1050, 385, 3], [1000, 345, 5.5]]},
+  {"kind":"path", "note":"5 sentier de la tour, bordé de pierres", "up":0, "sure":"guessed", "line":[[750, 585, -3], [870, 555, -2.5], [960, 515, -1.5], [1030, 450, 0.5], [1090, 400, 2.4], [1180, 392, 3]], "wide":[[935, 520], [975, 530]]},
+  {"kind":"fence", "note":"6 poteaux et corde du sentier", "up":-2.5, "sure":"guessed", "line":[[600, 540], [705, 560], [770, 568], [850, 552], [905, 545]], "tall":[705, 560, 540]},
+  {"kind":"fence", "note":"6 poteaux et corde autour de la tour", "up":3, "line":[[1090, 388], [1155, 392], [1262, 404], [1306, 400], [1350, 392]], "tall":[1262, 404, 382]},
+  {"kind":"house", "note":"7 maison à étage, toit de lauzes, à deux corps", "up":7.5, "sure":"guessed", "line":[[620, 257], [688, 263], [745, 250]], "tall":[688, 263, 203]},
+  {"kind":"house", "note":"7 petite maison à tuiles, à gauche", "up":7.5, "sure":"guessed", "line":[[526, 245], [565, 250], [615, 240]], "tall":[565, 250, 225]},
+  {"kind":"house", "note":"7 maison à tuiles, derrière", "up":8, "sure":"guessed", "line":[[745, 250], [825, 252], [865, 232]], "tall":[825, 240, 202]},
+  {"kind":"house", "note":"7 maison basse de lauzes, au milieu", "up":6.5, "sure":"guessed", "line":[[812, 292], [860, 300], [915, 290]], "tall":[860, 300, 270]},
+  {"kind":"house", "note":"7 deux petites maisons à tuiles, à droite", "up":6.5, "sure":"guessed", "line":[[868, 245], [910, 250], [948, 240]], "tall":[910, 250, 231]},
+  {"kind":"house", "note":"7 maison à tuiles, au bout", "up":6, "sure":"guessed", "line":[[925, 295], [972, 305], [1007, 300]], "tall":[972, 305, 249]},
+  {"kind":"house", "note":"7 maison de lauzes sous le hameau, et sa voisine", "up":3.5, "sure":"guessed", "line":[[862, 335], [895, 372], [942, 398], [1000, 388]], "tall":[942, 398, 337]},
+  {"kind":"chestnut", "note":"8 châtaigneraie, une douzaine d’arbres ronds", "up":1, "sure":"guessed", "spots":[[360, 440, 330], [430, 425, 335], [500, 410, 310], [560, 440, 320], [630, 440, 325], [690, 420, 290], [755, 445, 335], [500, 375, 300], [590, 360, 295]]},
+  {"kind":"bush", "note":"9 maquis : arbousier, ciste, lentisque", "up":-3, "sure":"guessed", "spots":[[90, 630, 545], [330, 620, 540], [240, 600, 500], [640, 520, 460], [870, 520, 475], [930, 490, 435], [1130, 560, 490], [870, 660, 555]]},
+  {"kind":"rock", "note":"10 grands blocs de granite orangé du cap", "up":-6, "sure":"guessed", "spots":[[1370, 560, 390], [1290, 640, 470], [1240, 864, 700], [1440, 720, 540]]}
+ ],
+ "colours": [
+  {"name":"toit de l’auberge", "zone":[[230, 225], [430, 225], [430, 243], [230, 243]]},
+  {"name":"mur de l’auberge, soleil", "zone":[[225, 275], [255, 275], [255, 325], [225, 325]]},
+  {"name":"mur de l’auberge, ombre", "zone":[[140, 275], [170, 275], [170, 315], [140, 315]]},
+  {"name":"toit de tuiles du hameau", "zone":[[755, 225], [805, 225], [805, 233], [755, 233]]},
+  {"name":"toit de lauzes", "zone":[[185, 385], [245, 385], [245, 405], [185, 405]]},
+  {"name":"tour", "zone":[[1215, 200], [1265, 200], [1265, 320], [1215, 320]]},
+  {"name":"châtaignes", "zone":[[440, 436], [520, 436], [520, 450], [440, 450]]},
+  {"name":"mur du séchoir", "zone":[[440, 470], [500, 470], [500, 490], [440, 490]]},
+  {"name":"châtaigniers", "zone":[[560, 320], [680, 320], [680, 390], [560, 390]]},
+  {"name":"maquis", "zone":[[100, 560], [260, 560], [260, 620], [100, 620]]},
+  {"name":"roche", "zone":[[1310, 500], [1370, 500], [1370, 600], [1310, 600]]},
+  {"name":"terre du sentier", "zone":[[900, 530], [950, 530], [950, 545], [900, 545]]},
+  {"name":"mer", "zone":[[60, 180], [120, 180], [120, 220], [60, 220]]},
+  {"name":"mer, côté baie", "zone":[[1060, 240], [1160, 240], [1160, 270], [1060, 270]]},
+  {"name":"montagnes", "zone":[[1100, 95], [1220, 95], [1220, 120], [1100, 120]]}
+ ]
+}
