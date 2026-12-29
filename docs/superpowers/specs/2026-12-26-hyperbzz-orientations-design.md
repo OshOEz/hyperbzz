@@ -467,7 +467,7 @@ téléphone :
 `realTrees` (`moteur/src/build/trees.ts`) sert au proche, au lointain, au vol libre, aux villages et au budget ; `real_trees` (`fabrique/line.py`) aux emplacements d'objets.
 Un essai vérifie qu'elles gardent les mêmes arbres.
 
-**Les arbres semés dans un bois ou une haie** suivent la même règle d'eau et de pont, pas celle de la hauteur, qui est une médiane (accordé par OshOEz le 2026-12-29). Le vol sous
+**Les arbres semés dans un bois ou une haie** suivent la même règle d'eau et de pont, pas celle de la hauteur, qui est une médiane (choix de l'agent : l'accord d'OshOEz portait sur les arbres dans l'eau et sur les ponts, sans parler des bois). Le vol sous
 une cime dessinée passe de 342 à 12 m sur `grenoble-sisteron`, de 64 à 0 sur `marseille-manosque`, de 166 à 136 sur `amiens-paris` ; il reste à 84 m sur `annecy-grenoble`, où il est
 sur la terre ferme : le moteur donne aux arbres d'un bois jusqu'à 1,15 fois la médiane du bois entier, plus que les vrais arbres sous la ligne. Pour un emplacement d'objet, un bois ne cache
 plus rien au-dessus de l'eau. **Reste à faire** : à partir de 250 m, les facettes d'un bois fermé et le ruban d'une haie passent encore au-dessus de l'eau (de 0,3 à 2,4 % de
