@@ -55,6 +55,27 @@ Deux traversées de ville sont déclarées, 3,1 km en tout : Pont-à-Mousson (km
 - **Les trouées étroites dans les bois** : aucune. 23 % de la route survole des bois, surtout au-dessus de Toulaire et sous l'Avant-Garde.
 - **Les trous du relief** : aucun. L'IGN a répondu pour les 240 carrés de 1 km qui bordent la route, étangs et Moselle compris.
 
+## Les gares et les villages d'abeilles
+
+Quatre villages, donc quatre écarts : 15,7 ; 19,2 ; 22,6 et 16,8 km. Quatre sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms
+sont un choix de l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Pierre-de-Miel | Metz | sur pilotis | en corniche, en l'air | Le nœud : la Moselle au Moyen Pont, face au Temple Neuf ; le nom dit la pierre jaune de la ville |
+| 15,7 | Gloriette-de-Cire | Corny-sur-Moselle | sur les toits | clairière, dans les arbres, en l'air | Sur un grand toit du village, 100 m après la Gloriette et 100 m avant l'église |
+| 34,9 | Lumière-de-Cire | Mousson | en l'air | clairière, dans les arbres, en corniche | Suspendu au flanc de la butte, 300 m après la chapelle de Lumière : 57 m de dénivelé à 150 m à la ronde, Pont-à-Mousson et la Moselle en bas |
+| 57,5 | Ville-Haute-au-Nectar | Liverdun | barge | clairière, sur pilotis, dans les arbres, en l'air | Sur la Moselle, dans la boucle, au pied de la ville haute et du château Corbin |
+| 74,3 | Grilles-d’Alvéoles | Nancy | le bout : on n'y dort pas | — | Le nœud : la place Stanislas |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 2 | 1 | 1 | une fois | 4 |
+| Règle, 4 à 7 villages | 1 au moins | 1 au moins | 1 au plus | deux fois au plus | 3 au moins |
+
+Pas de grand mât : le réseau en a déjà dix, son plafond. Prény (km 24), le plus beau perchoir de la vallée, n'a pas de village : avec Corny à 8 km et Mousson à 11, il aurait fallu
+abandonner les deux.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte.
