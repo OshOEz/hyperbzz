@@ -62,7 +62,7 @@ sont un choix de l'agent ; le premier village et le bout sont ceux que tout le r
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
-| 0 | Pierre-de-Miel | Metz | sur pilotis | en corniche, en l'air | Le nœud : la Moselle au Moyen Pont, face au Temple Neuf ; le nom dit la pierre jaune de la ville |
+| 0 | Pierre-de-Miel | Metz | sur pilotis | en corniche, en l'air | Le nœud : la Moselle au Moyen Pont, face au Temple Neuf ; le nom dit la pierre jaune de la ville, citée de mémoire |
 | 15,7 | Gloriette-de-Cire | Corny-sur-Moselle | sur les toits | clairière, dans les arbres, en l'air | Sur un grand toit du village, 100 m après la Gloriette et 100 m avant l'église |
 | 34,9 | Lumière-de-Cire | Mousson | en l'air | clairière, dans les arbres, en corniche | Suspendu au flanc de la butte, 300 m après la chapelle de Lumière : 57 m de dénivelé à 150 m à la ronde, Pont-à-Mousson et la Moselle en bas |
 | 57,5 | Ville-Haute-au-Nectar | Liverdun | barge | clairière, sur pilotis, dans les arbres, en l'air | Sur la Moselle, dans la boucle, au pied de la ville haute et du château Corbin |
