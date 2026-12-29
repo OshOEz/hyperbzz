@@ -71,6 +71,8 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
   }
 }
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
+/** A flat stone, from its rim in turn, seen from above. */
+export function slab(heap: Heap, rim: Vector3[], colour: Color): void { for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, UP, FULL, FULL, colour, 1); }
 /** A round flat top. */
 export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
   const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
