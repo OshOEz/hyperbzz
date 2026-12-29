@@ -649,6 +649,8 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - **Sa taille** : environ 1,5 m de large entre deux rebords de 0,6 m, 2,5 m de long, ouvert au bout, adossé à l'ouverture de la tour. Assez pour se poser, **pas pour une caméra derrière elle** : elle doit se tenir au-dessus ou devant.
 - **La vue du replat** : il s'ouvre au cap 324° sur le vrai bourg, le toit de l'auberge et le verger dessous, le Rhône à gauche.
 
+**Assise, le village est en face d'elle** : `faces` `[15, −15]`. Elle est au pied du verger ; au-dessus, l'auberge, ses arcs et la tour qui dépasse du toit. Regardé sur ordinateur et sur un téléphone droit, où la tour est au bord gauche.
+
 ### Ce qui reste, comparé à la photo
 
 Du plus gros au plus petit. Aucun ne demande un autre modèle, sauf le mobilier d'osier.
