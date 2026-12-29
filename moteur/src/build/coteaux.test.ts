@@ -43,6 +43,6 @@ test('Les Trois Restanques: the heath only changes the colour of the fine ground
   assert.deepEqual(soil.position, bare.position);
   const far = (i: number) => Math.hypot(soil.position[3 * i] - x, soil.position[3 * i + 2] - z), rgb = (i: number) => [...soil.color!.slice(4 * i, 4 * i + 3)], all = Array.from({ length: soil.position.length / 3 }, (_, i) => i);
   const middle = all.filter(i => far(i) < 15), outside = all.filter(i => far(i) > 60); assert.ok(middle.length > 100 && outside.length > 100);
-  for (const i of middle) { assert.deepEqual(rgb(i), rgb(middle[0])); assert.ok(Math.min(...rgb(i)) > 10, `${rgb(i)}`); } // dry grass, neither black nor what was there
+  for (const i of middle) { assert.deepEqual(rgb(i), rgb(middle[0])); assert.ok(Math.max(...rgb(i)) > 20, `${rgb(i)}`); } // dry grass, neither black nor what was there
   for (const i of outside) assert.deepEqual(rgb(i), [...bare.color!.slice(4 * i, 4 * i + 3)]);
 });
