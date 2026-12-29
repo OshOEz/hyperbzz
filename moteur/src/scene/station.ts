@@ -4,7 +4,7 @@ import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, 
 import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
-import type { Line, Village } from '../../../commun/line.ts';
+import { partsOf, type Line, type Village } from '../../../commun/line.ts';
 import type { Place } from '../acts/act.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
@@ -25,7 +25,10 @@ export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites):
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
 /** Where the station of a halt at `s` stands: there, or a little before where the inn would hang in a roof or a tree. A village is never moved. */
-export const clearAt = (s: number): number => BLOCKED.find(([from, to]) => s > from && s < to)?.[0] ?? s;
+export function clearAt(line: Line, s: number): number {
+  const part = partsOf(line).findLast(part => part.s <= s)!, shift = part.s - part.from, blocked = BLOCKED[part.id]?.find(([from, to]) => s - shift > from && s - shift < to); // each table counts along its own line
+  return blocked ? blocked[0] + shift : s;
+}
 /** Metres from the halt to the axis of its station: what she takes to brake. */
 export const BEFORE = 9;
 
@@ -98,8 +101,8 @@ const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); ret
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
 const SHEET = { width: 512, height: 1024 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
-/** The boards of the villages: scene/village.ts hangs them. */
-export const ON_BOARD: Record<Words, Cut> = { nofly: [384, 384, 128, 128], step: [0, 512, 256, 170], floor0: [256, 512, 256, 170], floor1: [0, 682, 256, 170], floor2: [256, 682, 256, 170], floor3: [0, 852, 256, 170] };
+/** The boards of the villages, which scene/village.ts hangs, and that of scene/rucher.ts. */
+export const ON_BOARD: Record<Words, Cut> = { nofly: [384, 384, 128, 128], step: [0, 512, 256, 170], floor0: [256, 512, 256, 170], floor1: [0, 682, 256, 170], floor2: [256, 682, 256, 170], floor3: [0, 852, 256, 170], rucher: [256, 852, 256, 170] };
 export function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);

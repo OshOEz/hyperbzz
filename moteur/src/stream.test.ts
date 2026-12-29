@@ -163,6 +163,14 @@ test('after three failures a tile is given up, said once, and nothing waits for 
   assert.deepEqual([ordered.length, stream.pending, said.length], [3, 0, 1]);
   assert.match(String(said[0]), /tile a: 404/);
 });
+test('a tile given up is asked for again when the journey changes or the network is back', () => {
+  const { stream, ordered } = fakeStream(), { warn } = console;
+  console.warn = () => {};
+  try { for (let i = 0; i < 3; i++) { stream.update([NEAR], i * 6000); stream.answer({ ...NEAR, error: 'offline' }); stream.update([NEAR], i * 6000); } } finally { console.warn = warn; }
+  stream.update([NEAR], 60_000); assert.deepEqual([ordered.length, stream.pending], [3, 0]);
+  stream.retry(); assert.equal(stream.pending, 1);
+  stream.update([NEAR], 60_001); assert.equal(ordered.length, 4);
+});
 test('a tile that waits for its other level is not absent, and one given up stays so', async () => {
   const { stream, ordered, compiling } = fakeStream(), { warn } = console, says = () => [stream.pending, stream.absent, stream.complete];
   const fail = (wanted: Wanted, from: number) => { for (let i = 0; i < 3; i++) { stream.update([wanted], from + i * 6000); stream.answer({ ...wanted, error: '404' }); stream.update([wanted], from + i * 6000); } };
