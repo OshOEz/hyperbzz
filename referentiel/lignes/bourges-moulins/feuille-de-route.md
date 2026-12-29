@@ -3,7 +3,7 @@
 **L'idée** : les eaux calmes du milieu de la France. Un canal endormi, puis les étangs de la forêt de Tronçais, et à chaque halte les pierres des moines et des
 ducs, jusqu'au grand Allier.
 
-144,5 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+144,6 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 134°. `orleans-bourges` et `tours-bourges`, telles qu'elles étaient dessinées ce
   jour-là, y arrivent aux caps 126° et 123° : le virage est de 8° et de 11°.
@@ -21,31 +21,33 @@ ducs, jusqu'au grand Allier.
 | 39,3 | 47 | **Le ruisseau de l'Anguillerie**, vers l'amont, à travers la forêt, puis par sa clairière et son étang |
 | 47 | 54 | Le château de Meillant, la chapelle Saint-Sylvain, le village de La Celle |
 | 54 | 56 | Le bord du plateau boisé, et la descente sur le Cher |
-| 56 | 60 | **Le Cher**, vers l'amont : l'abbaye de Noirlac, le lac de Virlay |
+| 56 | 60 | La plaine du Cher, vers l'amont : l'abbaye de Noirlac, le lac de Virlay, puis la rivière elle-même, traversée deux fois |
 | 60 | 62,8 | Saint-Amand-Montrond, par la vieille ville |
 | 62,8 | 67 | **Le canal de Berry**, entre le coteau et le Cher : Drevant et son théâtre romain, jusqu'au pont-canal de la Tranchasse |
 | 67 | 70 | Ainay-le-Vieil, par le côté du château |
 | 70 | 80 | Le Cher traversé, les prés de Létélon, puis un chapelet d'étangs jusqu'à Braize |
 | 80 | 82 | **L'étang de Saint-Bonnet**, dans la forêt de Tronçais |
 | 82 | 89 | **La Sologne**, une petite rivière, vers l'amont : l'étang de Tronçais, la forêt, puis le vallon de la Moulière |
-| 89 | 95,4 | Le haut pays entre Tronçais et Cérilly, avec l'étang du Breux. Le passage sans rivière le plus long |
-| 95,4 | 103 | **Le ruisseau de l'Étang Neuf, puis celui de la Chaîne**, vers l'aval, par Theneuille |
+| 89 | 95,5 | Le haut pays entre Tronçais et Cérilly, avec l'étang du Breux. Un passage sans rivière à suivre |
+| 95,5 | 103 | **Le ruisseau de l'Étang Neuf, puis celui de la Chaîne**, vers l'aval, par Theneuille |
 | 103 | 105 | **La Bieudre**, vers l'aval |
 | 105 | 110,5 | Le bocage et le château de Pont Lung |
 | 110,5 | 118 | **La Burge**, vers l'aval : l'étang et la forteresse de Bourbon-l'Archambault |
 | 118 | 131,5 | Le bocage bourbonnais : l'Ours traversé, un grand tour de l'abbatiale de Saint-Menoux, puis Souvigny |
-| 131,5 | 141 | **La Queune**, vers l'aval, de méandre en méandre |
-| 141 | 144,5 | **L'Allier**, vers l'amont, entre les bancs de sable, jusqu'au pont Régemortes |
+| 131,5 | 141,5 | **La Queune**, vers l'aval, de méandre en méandre |
+| 141,5 | 144,6 | **L'Allier**, vers l'amont, entre les bancs de sable, jusqu'au pont Régemortes |
 
 Le contrôle compte comme suivis 63 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Le minimum est de 60 %. Le plus
-long passage tout droit fait 1,8 km.
+long passage tout droit fait 1,8 km. Quatre longs passages ne suivent aucun fil : du km 47,1 au km 62,4 (Meillant, Noirlac, Saint-Amand), du km 69 au km 82,1 (les étangs), du km 89,8 au km 95,5
+(le haut pays) et du km 118,8 au km 131,4 (Saint-Menoux) ; on y va de monument en monument, ou d'étang en étang.
 
 Deux traversées de ville sont déclarées, 6,7 km en tout : Bourges (km 0 à 3,8) et Saint-Amand-Montrond (km 58,4 à 61,3).
 
-**Évités** : l'autoroute A71, qui reste à l'ouest d'un bout à l'autre ; les zones d'activité de Bourges, de Saint-Amand et de Moulins ; l'antenne et les pylônes du
+**Évités** : l'autoroute A71, qui reste à l'ouest d'un bout à l'autre, à 1,9 km au plus près ; les zones d'activité de Bourges, de Saint-Amand et de Moulins ; l'antenne et les pylônes du
 Val d'Auron à Bourges ; les pylônes de Meillant, de Pont Lung et de Coulandon ; l'église Saint-Aoustrille, la tour de l'Horloge, les tours de Chambon et de Souvigny,
 qu'on longe sans les survoler.
-La ligne croise huit fois une ligne électrique, dont trois fois une ligne de 400 000 volts (km 28,8, 108,4 et 132,1) : elle passe entre deux pylônes.
+La ligne croise huit fois une ligne électrique, dont trois fois une ligne de 400 000 volts (km 28,8, 108,1 et 132,3) : elle passe entre deux pylônes. Le plus proche,
+au km 2, est à 64 m.
 
 ## Les lieux remarquables
 
@@ -76,27 +78,30 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 64,8 | Théâtre romain de Drevant | 60 m | L'arc de pierre du théâtre, contre le canal |
 | 67,5 | Pont-canal de la Tranchasse | 149 m | Le canal passait ici par-dessus le Cher |
 | 68,8 | Château d'Ainay-le-Vieil | 122 m | Le château rond, ses tours et ses douves, ses jardins |
-| 76,3 | Étang Roux | 203 m | Un des étangs du chapelet, au fond du vallon |
+| 75,8 | Étangs Roux | 52 m | Le plus grand étang du chapelet, au fond du vallon, traversé |
 | 78 | Église Saint-Antoine de Braize | 92 m | Le village à la lisière de Tronçais |
 | 80,8 | Étang de Saint-Bonnet | 41 m | Le grand étang de la forêt, traversé du nord au sud |
 | 88,6 | Étang du Rutin | 33 m | Un petit étang au bout du vallon |
-| 92,1 | Étang du Breux | 175 m | Un étang du haut pays |
-| 98 | Église Saint-Pierre de Theneuille | 210 m | Le village au creux de son vallon |
-| 107,6 | Château de Pont Lung | 114 m | Le château et sa chapelle, au bord du ruisseau |
-| 114,7 | Étang de Bourbon-l'Archambault | 210 m | L'étang au pied de la forteresse |
-| 115,2 | Forteresse des ducs, à Bourbon-l'Archambault | 140 m | Les trois tours du nord, sur leur rocher |
-| 123,7 | Abbatiale de Saint-Menoux | 224 m | L'abbatiale romane et son grand chevet |
-| 131,3 | Prieurale Saint-Pierre et Saint-Paul de Souvigny | 74 m | La grande prieurale des ducs et ses deux clochers |
-| 140,1 | Moulin de la Feuillée | 102 m | Le moulin sur la Queune |
-| 144,3 | Centre national du costume et de la scène, à Moulins | 281 m | L'ancienne caserne, sur la rive gauche de l'Allier |
-| 144,5 | Pont Régemortes | 151 m | Le pont à treize arches, sous les bancs de sable |
+| 92,2 | Étang du Breux | 17 m | Un petit étang du haut pays, contre un bois, survolé dans sa longueur |
+| 98,1 | Église Saint-Pierre de Theneuille | 210 m | Le village au creux de son vallon |
+| 107,7 | Château de Pont Lung | 117 m | Le château et sa chapelle, au bord du ruisseau |
+| 114,9 | Étang de Bourbon-l'Archambault | 210 m | L'étang au pied de la forteresse |
+| 115,4 | Forteresse des ducs, à Bourbon-l'Archambault | 140 m | Les trois tours du nord, sur leur rocher |
+| 123,9 | Abbatiale de Saint-Menoux | 226 m | L'abbatiale romane et son grand chevet |
+| 131,5 | Prieurale Saint-Pierre et Saint-Paul de Souvigny | 74 m | La grande prieurale des ducs et ses deux clochers |
+| 140,3 | Moulin de la Feuillée | 101 m | Le moulin sur la Queune, entre les arbres : on ne le voit qu'un instant |
+| 144,5 | Centre national du costume et de la scène, à Moulins | 281 m | L'ancienne caserne, sur la rive gauche de l'Allier |
+| 144,6 | Pont Régemortes | 151 m | Le pont à treize arches, au bout des bancs de sable |
 
 Une chose à voir n'est pas dans ce tableau, parce que l'IGN n'en fait pas un lac : **l'étang de Tronçais** (km 83,9), survolé dans sa longueur.
 
-**Laissés de côté** : l'étang de Pirot, à 5,8 km au nord-est de la ligne, et le château de Lévis à Lurcy-Lévis, à 12,5 km, deux détours trop longs ; l'étang de Goule, au
+**Laissés de côté** : l'étang de Pirot, à 4,8 km au nord-est de la ligne, et le château de Lévis à Lurcy-Lévis, à 12,5 km, deux détours trop longs ; l'étang de Goule, au
 bout de l'Auron, qui ferait manquer Meillant, Noirlac et Drevant ; le bourg de Bruère-Allichamps, à un peu plus de 1 km de La Celle ; la Cité de l'Or, au bout de la zone d'activité de
 Saint-Amand ; l'Yèvre et ses marais, au nord de Bourges, à l'opposé de la route ; le centre de Moulins, où entrera `moulins-roanne`. La route est à 1 km environ de la
 longueur permise : elle ne peut pas s'allonger.
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la tour sculptée de Meillant, les treize arches du pont Régemortes, l'ancienne porte sous la tour de
-l'Horloge de Dun, les douves d'Ainay-le-Vieil, la caserne du Centre du costume.
+Vérifiés le 2026-12-29 auprès de plusieurs sites du patrimoine et du tourisme : la tour sculptée de Meillant, les treize arches du pont Régemortes, l'ancienne porte sous la tour de l'Horloge de Dun, les
+douves d'Ainay-le-Vieil, les trois tours du nord de Bourbon-l'Archambault, le pont-canal de la Tranchasse au-dessus du Cher. Encore dits de mémoire, donc à vérifier avant de les écrire dans le jeu :
+la caserne du Centre du costume, l'âge et le style des églises, la nef sans transept de Bourges.
+
+Vus depuis la ligne : un calcul sur le relief et la hauteur des arbres et des toits, à la hauteur de vol prévue, trouve une vue dégagée sur chacun des lieux du tableau.
