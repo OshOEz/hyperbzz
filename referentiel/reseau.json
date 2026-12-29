@@ -108,14 +108,14 @@
   {"from":"Mulhouse","to":"Besançon","km":119.6,"state":"todo"},
   {"from":"Besançon","to":"Chalon-sur-Saône","km":107.3,"state":"todo"}]},
  {"number":6,"name":"La route de Marseille","legs":[
-  {"from":"Marseille","to":"Aix-en-Provence","km":28.0,"state":"todo"},
-  {"from":"Aix-en-Provence","to":"Manosque","km":45.4,"state":"todo"}]},
+  {"from":"Marseille","to":"Aix-en-Provence","km":47.9,"state":"reviewed"},
+  {"from":"Aix-en-Provence","to":"Manosque","km":58.5,"state":"reviewed"}]},
  {"number":7,"name":"La route de l’Azur","legs":[
   {"from":"Nice","to":"Grasse","km":29.6,"state":"todo"},
   {"from":"Grasse","to":"Castellane","km":41.0,"state":"todo"},
   {"from":"Castellane","to":"Valensole","km":44.4,"state":"todo"}]},
  {"number":8,"name":"La route des Alpes","legs":[
-  {"from":"Grenoble","to":"Sisteron","km":117.0,"state":"todo"},
+  {"from":"Grenoble","to":"Sisteron","km":164.1,"state":"reviewed"},
   {"from":"Sisteron","to":"Valensole","km":62.4,"state":"reviewed"}]},
  {"number":9,"name":"Le Nord","legs":[
   {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
@@ -148,7 +148,7 @@
   {"from":"Orléans","to":"Bourges","km":103.5,"state":"todo"}]},
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
-  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":113.4,"state":"todo"},
+  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":165.4,"state":"reviewed"},
   {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
   {"from":"La Rochelle","to":"Bordeaux","km":161.2,"state":"todo"}]},
