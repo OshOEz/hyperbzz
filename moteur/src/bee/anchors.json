@@ -9,7 +9,9 @@
     "handR": {"bone": "foreArmR", "tip": {"axis": 0, "way": -1}},
     "footL": {"bone": "footL", "tip": {"axis": 1, "way": -1, "side": 1}, "rotation": [0, 0, 7]},
     "footR": {"bone": "footR", "tip": {"axis": 1, "way": -1, "side": -1}, "rotation": [0, 0, -7], "mirror": true},
-    "underfoot": {"bone": "pelvis", "tip": {"axis": 1, "way": -1}}
+    "underfoot": {"bone": "pelvis", "tip": {"axis": 1, "way": -1}},
+    "ears": {"bone": "head", "middle": 0.2},
+    "stinger": {"bone": "abdomen", "tip": {"axis": 2, "way": -1}, "rotation": [-136, 0, 0]}
   },
   "items": {
     "acc-canotier": {"position": [-0.03, -0.2, -0.02], "rotation": [-8, 0, 9], "scale": [1.35, 1.35, 1.35], "wings": [0.05, 0, -0.06]},
@@ -36,6 +38,13 @@
     "acc-surf": {"position": [0, -0.307, 0.261], "rotation": [-17, 149, 0], "scale": [2.7, 2.7, 2.7]},
     "acc-beret": {"position": [-0.03, -0.3, 0], "rotation": [-10, 0, 17], "scale": [1.42, 1.42, 1.42], "wings": [0.05, 0, -0.06]},
     "acc-baguette": {"centred": true, "position": [-0.007, 0.284, 0.456], "rotation": [73.2, -15, 104.6], "scale": [1.55, 1.55, 1.55]},
-    "acc-bonnet-nuit": {"position": [0, -0.37, 0], "rotation": [-12, 165, 0], "scale": [1.42, 1.42, 1.42], "wings": [0.05, 0, -0.06]}
+    "acc-bonnet-nuit": {"position": [0, -0.37, 0], "rotation": [-12, 165, 0], "scale": [1.42, 1.42, 1.42], "wings": [0.05, 0, -0.06]},
+    "petanque-balls": {"centred": true, "position": [-0.22, -0.42, 0.15], "scale": [0.93, 0.93, 0.93]},
+    "lyon-candle": {"position": [0.24, -0.22, 0.15], "scale": [0.78, 0.78, 0.78]},
+    "school-bag": {"centred": true, "position": [0, 0.12, -0.33], "rotation": [-10, 180, 0], "scale": [0.9, 0.9, 0.9], "wings": [0.09, 0.02, -0.06]},
+    "sunscreen-nose": {"centred": true, "position": [0, -0.027, -0.104], "scale": [1.025, 1.025, 1.025]},
+    "cheek-bandage": {"centred": true, "position": [-0.454, -0.108, -0.358], "scale": [0.425, 0.425, 0.425]},
+    "wind-up-key": {"position": [0, 0.05, 0.05], "rotation": [-65, 35, 0], "scale": [0.76, 0.76, 0.76], "wings": [0.09, 0.02, -0.06]},
+    "stinger-cork": {"centred": true, "position": [0, 0.27, -0.03], "scale": [0.545, 0.545, 0.545]}
   }
 }

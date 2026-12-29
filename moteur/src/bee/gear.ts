@@ -119,7 +119,7 @@ export function itemSwatch(): Group {
 }
 
 /** Their shadow falls in hers: a draw call less for each (choix de l'agent). */
-const SHADELESS = ['face', 'neck', 'feet'];
+const SHADELESS = ['face', 'neck', 'feet', 'ears', 'stinger'];
 /** `prepare`: compiles what is about to show. To call while she is in her rest pose, before anything else is hung on her. */
 export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<void>) {
   const places = resolveAnchors(rig.model), worn = new Map<string, Object3D[]>(); // what is on its way has no mount yet

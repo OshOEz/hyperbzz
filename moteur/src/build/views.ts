@@ -23,7 +23,7 @@ import { cloudShape, treeShapes } from './trees.ts';
 export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], desktop: [[1280, 800]] };
 const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 /** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
-export const OUTFIT = { calls: 16, triangles: 20_080 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
+export const OUTFIT = { calls: 17, triangles: 21_026 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
 /** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
 export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
 const NEIGHBOUR = { calls: 2, triangles: 616 }; // scene/neighbours.ts, with her shadow
@@ -36,7 +36,7 @@ export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: 
 /** The same, with the little hive where it is drawn. */
 export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
-export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
+export const DRESSED = { act: { triangles: 13_018, calls: 11 }, rest: { triangles: 15_098, calls: 13 } };
 /** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
 export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 36 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 36 / 0.0065, high); return orbit.aim!; }));
 /** What a zoom multiplies the usual distance by: the usual view, then as near and as far as it goes. */
