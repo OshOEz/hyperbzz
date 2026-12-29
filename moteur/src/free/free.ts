@@ -5,8 +5,10 @@ import type { Plateau } from '../../../commun/plateau.ts';
 import { keepAwake } from '../awake.ts';
 import type { FreeMoment, GameScene } from '../scene/scene.ts';
 import { createFreePanel } from '../ui/free.ts';
+import type { Around } from './around.ts';
 import { createControls, goalAlong, type Controls } from './controls.ts';
-import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState } from './pilot.ts';
+import { RISES, rising } from './glide.ts';
+import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
 import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
 
 /** What it asks of a scene. */
@@ -21,9 +23,12 @@ export function startOf(plateau: Plateau, ahead = 0): PilotState {
   return createPilot(x - plateau.x + Math.sin(yaw) * ahead, z, plateau.y - y + Math.cos(yaw) * ahead, yaw);
 }
 
+const SLIDES = 8; // pixels: a finger that rests on the picture while she stands sends her off once it slides or lifts, alone: two of them zoom
+
 /** Fingers that land on the picture, not on a button. Two of them zoom (touch.ts): they fly her no more, until both have gone. Listens to the page: the canvas is replaced when the graphics card is lost. */
-function bindFingers(controls: () => Controls | null, landed: () => void): void {
-  const down = new Set<number>();
+function bindFingers(controls: () => Controls | null, landed: () => void, sends: () => void): void {
+  const down = new Set<number>(), from = { x: 0, y: 0 };
+  let pinched = false;
   const listen = (type: string, act: (controls: Controls, finger: { id: number; x: number; y: number }, event: PointerEvent) => void) => document.addEventListener(type, event => {
     const e = event as PointerEvent, now = controls();
     if (now) act(now, { id: e.pointerId, x: e.clientX, y: e.clientY }, e);
@@ -33,102 +38,142 @@ function bindFingers(controls: () => Controls | null, landed: () => void): void 
     (target as Element).setPointerCapture?.(finger.id); // a mouse that leaves the window still lets go
     if (isPrimary) down.clear(); // what the page has not seen lift
     down.add(finger.id);
-    if (down.size > 1) { for (const id of down) now.cancel({ ...finger, id }); return; }
+    pinched = down.size > 1;
+    if (pinched) { for (const id of down) now.cancel({ ...finger, id }); return; }
+    Object.assign(from, { x: finger.x, y: finger.y });
     now.down(finger); landed();
   });
-  listen('pointermove', (now, finger) => now.move(finger));
-  listen('pointerup', (now, finger) => { down.delete(finger.id); now.up(finger); });
+  listen('pointermove', (now, finger) => { now.move(finger); if (!pinched && down.has(finger.id) && Math.hypot(finger.x - from.x, finger.y - from.y) > SLIDES) sends(); });
+  listen('pointerup', (now, finger) => { const alone = down.delete(finger.id) && !pinched; now.up(finger); if (alone) sends(); });
   listen('pointercancel', (now, finger) => { down.delete(finger.id); now.cancel(finger); }); // the phone took the finger away: it gives no place
 }
 
 const ARROWS: Record<string, { turn: number; climb: number }> = { ArrowLeft: { turn: -1, climb: 0 }, ArrowRight: { turn: 1, climb: 0 }, ArrowUp: { turn: 0, climb: 1 }, ArrowDown: { turn: 0, climb: -1 } };
 
 export type Free = ReturnType<typeof createFree>;
-/** style.css reads `data-free` on the body, and leaves only the picture and the panel. `home`: false for the trial page, which has nowhere to go back to. */
-export function createFree(texts: Texts, plateau: Plateau, { ahead = 0, home = true } = {}) {
-  let on = false, cut = false, s = startOf(plateau, ahead), sleep: (() => void) | null = null;
+/**
+ * style.css reads `data-free` on the body while she is in the air, and leaves only the picture and the panel. `here`: where she may fly, see `rest`.
+ * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
+ */
+export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, awake: (() => void) | null = null;
   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
-  const below: Below = { floor: (x, z) => scene!.heightAt(plateau.x + x, plateau.y - z), w: plateau.w, d: plateau.d, speed: FREE.speed };
+  const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
+  /** A place of the map on the pilot's axes. */
+  const onAxes = ({ x, y, z }: Spot): Spot => ({ x: x - here!.x, y: z, z: here!.y - y });
+  const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d }); };
   const fresh = () => createControls(scheme, (px, py) => {
+    if (tops !== 'ready') return null; // nothing to aim at yet
     const { from, way } = scene!.aim(px, py);
-    return goalAlong({ x: from.x - plateau.x, y: from.y, z: from.z + plateau.y }, way, below);
+    return goalAlong({ x: from.x - here!.x, y: from.y, z: from.z + here!.y }, way, below);
   });
   let controls = fresh();
   const keys = new Set<string>();
+  settle();
 
-  const leave = () => {
-    if (!on || !home) return;
-    on = false; cut = true;
-    sleep?.();
-    panel.hidden = true;
+  /** She is home, or gone from here. `cuts`: she was elsewhere a picture ago. */
+  const rests = (cuts: boolean) => {
+    if (mode === 'rests') return;
+    mode = 'rests'; cut = cuts;
+    awake?.();
+    settle(); controls = fresh(); keys.clear();
+    panel.hidden = home;
     delete document.body.dataset.free;
-    document.querySelector<HTMLElement>('#plateau:not([hidden]), #vision')?.focus(); // the button that had it is gone
+    if (home) document.querySelector<HTMLElement>('#plateau:not([hidden]), #vision')?.focus(); // the button that had it is gone
+  };
+  const leave = () => { if (home) rests(true); };
+  /** Off she goes, from where she rests. */
+  const enter = () => {
+    if (!here || mode !== 'rests') return;
+    mode = here.off && !calm ? 'rises' : 'flies'; since = 0;
+    if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
+    if (here.off && calm) Object.assign(s!, onAxes(here.off));
+    awake = keepAwake();
+    panel.hidden = false;
+    document.body.dataset.free = '';
+    if (home) panel.querySelector<HTMLElement>('button')!.focus();
   };
   const { panel, show } = createFreePanel(texts, home ? leave : null);
 
-  bindFingers(() => (on && tops === 'ready' ? controls : null), () => { flown[scheme()].touches++; });
+  // Around a village a finger counts before the heights too: it is what sends her off.
+  const free = () => here && (here.off || (mode !== 'rests' && tops === 'ready')) && !document.querySelector('dialog[open]');
+  bindFingers(() => (free() ? controls : null), () => { flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
   document.addEventListener('keydown', event => {
-    const { key } = event as KeyboardEvent;
-    if (!on || document.querySelector('dialog[open]')) return; // Escape closes the sheet, not the flight
+    const { key, target } = event as KeyboardEvent;
+    if (!here || document.querySelector('dialog[open]')) return; // Escape closes the sheet, not the flight
+    if (mode === 'rests' && (!here.off || (target as Element | null)?.closest?.('input, textarea, select, [role=group]'))) return;
     if (key === 'Escape') leave();
     if (!Object.hasOwn(ARROWS, key)) return;
     event.preventDefault();
     if (!keys.size) controls = fresh(); // or she would go back to the place touched before
     keys.add(key);
+    enter();
   });
   document.addEventListener('keyup', event => { keys.delete((event as KeyboardEvent).key); });
   addEventListener('blur', () => keys.clear());
 
   /** She waits until everything under her is known: ground that comes too late would throw her into the air. */
   function load(): void {
-    const asked = scene!;
+    const asked = scene!, there = here!;
     tops = 'asked';
-    asked.openPlateau(plateau).then(() => {
-      if (scene !== asked) return;
+    asked.openPlateau(there).then(() => {
+      if (scene !== asked || here !== there) return;
       tops = 'ready';
-      s = { ...s, y: Math.max(s.y, below.floor(s.x, s.z) + CLEAR) };
-    }, error => { if (scene === asked) { console.warn(error); tops = 'failed'; failedFor = 0; } });
+      if (mode === 'flies') s = { ...s!, y: Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR) };
+    }, error => { if (scene === asked && here === there) { console.warn(error); tops = 'failed'; failedFor = 0; } });
   }
 
+  /** Her next place, by the hand of the player or along a curve. */
+  function step(dt: number): void {
+    since += dt;
+    if (mode === 'flies') {
+      const pressed = [...keys].map(key => ARROWS[key]);
+      s = pilot(s!, pressed.length ? { turn: pressed.reduce((sum, k) => sum + k.turn, 0), climb: pressed.reduce((sum, k) => sum + k.climb, 0) } : controls.order(s!), dt, below);
+      const count = flown[scheme()];
+      if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
+      return;
+    }
+    Object.assign(s!, rising(onAxes(here!.start), onAxes(here!.off!), since), { pace: FREE.speed * Math.min(1, since / RISES) });
+    if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
+  }
   return {
-    panel, leave,
-    get on() { return on; },
-    /** She flies, and no longer waits for the heights under her. */
-    get flying() { return on && tops === 'ready'; },
+    panel, leave, enter,
+    /** She is in the air: from the gesture that sends her off until she is home. What it costs will start and end there (conception, 4.4). */
+    get on() { return mode !== 'rests'; },
+    /** She answers to the player. */
+    get flying() { return mode === 'flies' && tops === 'ready'; },
     /** By scheme, since the page opened: fingers that landed, and seconds flown since the first of them. */
     flown,
-    /** Always from the end of the line (choix de l'agent). */
-    enter(): void {
-      if (on) return;
-      on = cut = true;
-      s = startOf(plateau, ahead); controls = fresh(); keys.clear();
-      sleep = keepAwake();
-      panel.hidden = false;
-      document.body.dataset.free = '';
-      if (home) panel.querySelector<HTMLElement>('button')!.focus();
+    /** Where she rests now, and may fly from: once a picture, the same object as long as it is the same place. Null: nowhere. Another place ends the flight. */
+    rest(there: Around | null): void {
+      if (there === here) return;
+      here = there; tops = 'none';
+      if (mode !== 'rests') rests(true); else settle();
     },
-    /** The picture to draw under the sky given, null when she does not fly freely. `seconds` since the last one. */
-    next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'>): FreeMoment | null {
-      if (!on) return null;
-      if (tops === 'ready') {
-        const dt = Math.min(seconds, LONGEST), pressed = [...keys].map(key => ARROWS[key]);
-        const order = pressed.length ? { turn: pressed.reduce((sum, k) => sum + k.turn, 0), climb: pressed.reduce((sum, k) => sum + k.climb, 0) } : controls.order(s);
-        s = pilot(s, order, dt, below);
-        const count = flown[scheme()];
-        if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
+    /** The picture to draw under the sky given; null when the page draws her itself. `seconds` since the last one. `night`: she sleeps on her ledge. */
+    next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'> & { night?: boolean }): FreeMoment | null {
+      if (!here || !s) return null;
+      const { night, ...air } = sky, { perch } = here;
+      if (mode !== 'rests' && tops === 'ready') step(Math.min(seconds, LONGEST));
+      if (mode === 'rests') {
+        if (!panel.hidden) show(tops === 'failed' ? 'free.failed' : 'free.perched', null);
+        if (!perch) return null;
+        const moment: FreeMoment = { ...air, pose: perch.pose, hovers: false, perched: perch.view, rest: night ? 'sleep' : 'perched', ...(cut && { cut }) };
+        cut = false;
+        return moment;
       }
-      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? 'free.loading' : s.back ? 'free.edge' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' ? controls.thumb() : null);
-      const moment: FreeMoment = { ...sky, pose: poseOf(s, plateau), hovers: tops !== 'ready' || s.pace < STILL, ...(cut && { cut }) };
+      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back ? 'free.edge' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(cut && { cut }) };
       cut = false;
       return moment;
     },
     /** True once, for the first picture after a free flight. */
-    back(): boolean { const was = cut && !on; if (was) cut = false; return was; },
-    /** After each picture, flying or not: which scene drew it. */
+    back(): boolean { const was = cut && mode === 'rests'; if (was) cut = false; return was; },
+    /** After each picture, flying or not: which scene drew it. The heights come while she rests, so that she answers at once. */
     drawn(by: Ground, seconds: number): void {
       if (by !== scene) { scene = by; tops = 'none'; }
-      if (on && (tops === 'none' || (tops === 'failed' && (failedFor += seconds) > RETRY))) load();
+      if (here && (mode !== 'rests' || here.off) && (tops === 'none' || (tops === 'failed' && (failedFor += seconds) > RETRY))) load();
     },
   };
 }

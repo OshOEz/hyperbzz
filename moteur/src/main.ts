@@ -3,8 +3,11 @@ import type { Sites } from '../../commun/kinds.ts';
 import { lineAsked, type Line, type Place, type Village } from '../../commun/line.ts';
 import { t } from '../../commun/i18n.ts';
 import type { Plateau } from '../../commun/plateau.ts';
+import type { TileIndex } from '../../commun/tile.ts';
 import { BEE_SPEED, JULY, LAST_KILOMETRES, createBench, julyNoon, type Director } from './bench.ts';
+import { DECORS } from './build/decor.ts';
 import { createFrameWatch } from './frames.ts';
+import { aroundPerch, type Around } from './free/around.ts';
 import { texts } from './language.ts';
 import { chooseLook, isForced, isTexture, keepTexture, onLook, visitLook } from './look.ts';
 import { keepOpen, watchOpening } from './opening.ts';
@@ -15,6 +18,7 @@ import { openGame } from './pages/game.ts';
 import { createTrial } from './pages/plateau.ts';
 import { createVisit } from './pages/village.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
+import { perchOf } from './scene/perch.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
 import { loading } from './start.ts';
 import { bindTouch } from './touch.ts';
@@ -132,12 +136,21 @@ try {
     const measure = createBench(texts, line, Number(query.get('depart') ?? 0), query.get('km')), sky = SKIES[query.get('ciel') ?? ''];
     return sky ? { ...measure, next: seconds => ({ ...measure.next(seconds), weather: sky.weather }) } : measure;
   };
+  /** Where the trial flight is: over the plateau, or around a village of ours, `&village=zinc`, by its style or its halt, on the line of `&ligne=`. */
+  const trialPlace = async (line: Line): Promise<Around> => {
+    const asked = query.get('village');
+    if (!asked) return readData<Plateau>('lignes/lyon-valensole/plateau.json');
+    const decor = DECORS.find(({ style, halt }) => asked === style || asked === halt), perch = decor && perchOf(decor), around = perch && aroundPerch(new Set(Object.keys((await readData<TileIndex>(`lignes/${line.id}/carreaux.json`)).tiles)), perch);
+    if (!around) throw new Error(`no free flight around ${asked} on ${line.id}`);
+    return around;
+  };
+  const trialSky = () => { const name = query.get('ciel') ?? '', sky = Object.hasOwn(SKIES, name) ? SKIES[name] : undefined; return sky && { ...sky, night: name === 'nuit' }; };
   // A private page may not get a query string, but it keeps a plain #name (choix de l'agent).
   const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') || query.has('ligne') ? 'vol' : '');
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (line) loading.arrived('line');
   if (!line) { const game = await openGame(texts, loading.arrived); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), await readData<Sites>('lignes/lyon-valensole/sites.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : page === 'village' ? await createVisit(query.get('nom'), query.get('ciel'), query.get('place'), readData) : wander(line));
+  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), await readData<Sites>('lignes/lyon-valensole/sites.json'), query) : page === 'plateau' ? createTrial(texts, await trialPlace(line), Number(query.get('depart') ?? 0), trialSky()) : page === 'village' ? await createVisit(query.get('nom'), query.get('ciel'), query.get('place'), readData) : wander(line));
 } catch (error) {
   console.error(error);
   loading.fail();

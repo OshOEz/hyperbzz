@@ -1,13 +1,14 @@
-// The trial page of the free flight, ?page=plateau: at once, on a fine day, whatever the season. It counts what each way of flying her was given.
+// The trial page of the free flight, ?page=plateau: at once, on a fine day, whatever the season, or under a sky of pages/ciels.ts. `&village=`: around a village of ours, from the ledge of its tower. It counts what each way of flying her was given.
 import { t, type Texts } from '../../../commun/i18n.ts';
-import type { Plateau } from '../../../commun/plateau.ts';
 import { FrameTimes, JULY, julyNoon, type Director } from '../bench.ts';
+import type { Weather } from '../../../commun/weather.ts';
+import type { Around } from '../free/around.ts';
 import { createFree } from '../free/free.ts';
 import { SCHEMES } from '../free/settings.ts';
 
 /** `ahead`: metres to skip at the start, for the captures. */
-export function createTrial(texts: Texts, plateau: Plateau, ahead: number): Director {
-  const free = createFree(texts, plateau, { ahead, home: false }), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+export function createTrial(texts: Texts, around: Around, ahead: number, sky: { t: number; weather: Weather; night?: boolean } = { t: julyNoon(), weather: JULY }): Director {
+  const free = createFree(texts, around, { ahead, home: false }), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const counts = free.panel.appendChild(document.createElement('div')), measures = free.panel.appendChild(document.createElement('details')), line = (parent: HTMLElement) => parent.appendChild(document.createElement('p'));
   const rows = SCHEMES.map(() => line(counts)), frames = line(measures), heaviest = line(measures); // folded: they would hide where she goes
   counts.className = 'flown';
@@ -15,10 +16,10 @@ export function createTrial(texts: Texts, plateau: Plateau, ahead: number): Dire
   document.body.dataset.view = 'vision';
   const times = new FrameTimes(), whole = (v: number) => Math.round(v).toLocaleString(document.documentElement.lang);
   let triangles = 0, drawCalls = 0, written = -Infinity;
-  free.enter();
+  if (around.off) free.panel.hidden = false; else free.enter();
 
   return {
-    next: seconds => free.next(seconds, { t: julyNoon(), weather: JULY })!,
+    next: seconds => free.next(seconds, sky)!,
     drawn(scene, seconds, info) {
       free.drawn(scene, seconds);
       if (free.flying && seconds && seconds < 1) { // the flight alone, not the wait before it
