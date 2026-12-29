@@ -81,7 +81,7 @@ aussi, sans qu'ils comptent, sous le Lion de Belfort (km 65,3), que l'IGN range 
 | 45,8 | Le Réservoir de Montreux | 89 m | Le plan d'eau à côté du canal |
 | 54,7 | Étang de Charmois | 27 m | L'étang à la lisière du Grand Bois |
 | 57,2 | Fort Ordener | 111 m | Les fossés du fort, au milieu des champs |
-| 59,6 | Étang du Proc | 73 m | L'étang, au pied des Hautes Perches |
+| 59,6 | Étang du Proc | 73 m | L'étang, près de l'ouvrage de Chèvremont |
 | 63,6 | Tour de la Miotte | 62 m | La tour sur sa crête, avec toute la ville en bas |
 | 65,1 | Cathédrale Saint-Christophe de Belfort | 71 m | La place et les toits de la vieille ville |
 | 65,3 | Château de Belfort, au-dessus du Lion | 88 m | Le château sur son rocher, le Lion contre la paroi |

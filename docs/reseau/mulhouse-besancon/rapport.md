@@ -73,7 +73,10 @@ Sept pics se voient. **Tous sont de vraies collines** :
 ligne, de 2,4 m au plus et sur 98 m en tout : km 30,06 à 30,11 (1,4 m), km 47,88 (1,8 m), km 63,06 (2,4 m), km 110,27 à 110,31 (0,6 m) et km 149,49 à 149,5 (0,5 m).
 L'abeille y traverse des feuilles. Défaut mineur : la fabrique vole au-dessus des arbres mesurés, pas de ceux que le moteur tire au sort.
 
-**Les virages.** Le plus fort est au km 22, au pied de Carspach : 67° en 100 m. Les suivants font 41° au plus (km 21,6 et 164,3).
+**Les virages.** Le plus fort est au km 22, au pied de Carspach : 67° en 100 m. Les suivants font 41° au plus (km 21,6 et 164,3), puis 40° au km 5,8.
+
+**Laissés de côté** : la vallée du Cusancin et la source Bleue, à 4 km du km 131 ; la source d'Arcier (472 m, km 160,2) ; le confluent du Doubs et de l'Allan, à Voujeaucourt ;
+les ruines du château de la Juive (513 m, km 167). Les forts de la Justice (95 m, km 63) et de la Miotte (111 m, km 63,5) sont longés.
 
 ## Ce qui est fabriqué
 
@@ -82,7 +85,7 @@ L'abeille y traverse des feuilles. Défaut mineur : la fabrique vole au-dessus d
 | Ligne | 1 732 points ; 238 communes, 174 reliefs, 238 bâtiments, 110 eaux |
 | Emplacements d'objets | 727 (406 berges, 49 toits, 272 arbres), au moins 101 demandés ; plus grand écart 1 906 m, à partir du km 27,1 |
 | Carreaux | 547 faits, 0 partagé avec `dev` ; 14 en commun avec `besancon-chalon`, identiques |
-| Carrés lointains | 98 faits, 0 partagé avec `dev` ; 41 en commun avec `besancon-chalon` et 11 avec `dijon-chalon`, identiques |
+| Carrés lointains | 98 faits, dont 2 sont depuis dans `dev`, identiques ; 41 en commun avec `besancon-chalon` et 11 avec `dijon-chalon`, identiques |
 | Poids ajouté | 45,4 Mo (44,3 de carreaux, 1,1 de lointain), soit **0,26 Mo par km** |
 | Carreau le plus lourd | `1024_6745`, à Mulhouse : 235 Ko |
 
@@ -99,7 +102,7 @@ détail en remplace un autre. **0 vue au-dessus** de 450 000 triangles ou de 150
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 367 220 | km 170,9, carreau `929_6685`, ordinateur et téléphone couché : le Doubs sous la citadelle, à l'entrée de Besançon |
-| Appels de dessin | 131 | km 0,3, carreau `1024_6747`, ordinateur : la vieille ville de Mulhouse |
+| Appels de dessin | 133 | km 0, carreau `1024_6747`, ordinateur : la vieille ville de Mulhouse |
 
 ## Ce qui se voit dans le jeu
 
