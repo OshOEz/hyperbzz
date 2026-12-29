@@ -71,7 +71,8 @@ au-dessus du sol est de 28 m, la plus petite de 5,5 m.
 | Durées | Non notées en entier. L'IGN a répondu plusieurs erreurs 400 passagères : la fabrique a été relancée |
 
 - **LiDAR HD partout**, sans aucun trou. Le détail est dans `sources.md`.
-- **Aucune altitude corrigée à la main.**
+- **Une altitude corrigée à la main**, de 90 cm, au bord est du carreau `1021_6801` : l'IGN en a rendu deux pour le même point. Les images et le budget datent d'avant ; le budget compte
+  les mêmes triangles.
 
 ## Le budget du moteur
 
@@ -176,7 +177,7 @@ face à l'est ou au sud-est :
 
 - `referentiel/SOURCES.md` : le paragraphe `strasbourg-mulhouse/`, depuis `referentiel/lignes/strasbourg-mulhouse/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 492 et + 43,
   moins ce que les routes voisines auront apporté d'ici là) ; et la ligne « `strasbourg-mulhouse/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées
-  depuis les carreaux par `outils/villages.mjs` ». Aucune ligne au tableau des corrections du relief.
+  depuis les carreaux par `outils/villages.mjs` ». Une ligne au tableau des corrections du relief : `1021_6801`, bord est, 60 m au sud du coin nord-est, 416,4 m avant, 415,5 m après.
 - `referentiel/reseau.json` : Strasbourg → Mulhouse, à passer à l'état fait ; 154,8 km tracés pour 101,4 inscrits.
 - `docs/passation.md` : l'état de la route.
 - Les traductions : les noms des lieux et des villages, si le jeu les affiche.

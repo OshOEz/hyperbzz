@@ -41,4 +41,11 @@ inchangés : les 7 carreaux sont ceux de `mulhouse-besancon`, autour de l'arriv�
 
 ## Corrections
 
-Aucune altitude corrigée à la main. La fabrique n'a annoncé aucun trou du relief sous la route.
+Une altitude est corrigée à la main, le 2026-12-29 : l'IGN en a rendu deux pour un même point, au bord commun de deux carreaux, tous deux de cette route. Le premier prend la
+valeur de son voisin de l'est, `1022_6801`, qui suit mieux la pente du bord (417,2 m juste au nord, 414,1 m juste au sud).
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `1021_6801` | bord est, 60 m au sud du coin nord-est | 416,4 m | 415,5 m |
+
+La fabrique n'a annoncé aucun trou du relief sous la route.
