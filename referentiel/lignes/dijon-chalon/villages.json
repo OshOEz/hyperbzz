@@ -1,0 +1,8 @@
+[
+  { "id": "dijon", "s": 0, "name": "Moutarde-au-Miel", "place": "Dijon", "kind": "clearing" },
+  { "id": "chambolle", "s": 19780, "name": "Clos-des-Butineuses", "place": "Chambolle-Musigny", "kind": "air" },
+  { "id": "beaune", "s": 44320, "name": "Vernis-de-Cire", "place": "Beaune", "kind": "roofs" },
+  { "id": "bragny", "s": 65600, "name": "Butte-au-Pollen", "place": "Bragny-sur-Saône", "kind": "canopy" },
+  { "id": "verjux", "s": 81000, "name": "Verjus-au-Miel", "place": "Verjux", "kind": "barge" },
+  { "id": "chalon", "s": 97985.1, "name": "Nectar-sur-Saône", "place": "Chalon-sur-Saône", "end": true }
+]

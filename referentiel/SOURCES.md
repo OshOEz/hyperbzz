@@ -259,3 +259,14 @@ joignent.
 | `905_6288` | bord est, 60 m au sud du coin nord-est | 206,0 m | 205,9 m |
 | `924_6308` | bord est, 580 m au sud du coin nord-est | 447,7 m | 448,1 m |
 | `595_6837` | bord est, 870 m au sud du coin nord-est | 126,1 m | 126,0 m |
+
+Hauteurs corrigées à la main, le 2026-12-29 : à Auxerre, la BD TOPO donne 40 à 49,5 m à cinq bâtiments bas, qui dominaient la cathédrale à l'arrivée. Chacun prend la
+hauteur médiane mesurée par le LiDAR HD sur son emprise, arrondie au demi-mètre.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `742_6744` | 742365, 6744231 | 40 m | 5,5 m |
+| `742_6744` | 742383, 6744220 | 42,5 m | 6,5 m |
+| `742_6744` | 742391, 6744214 | 49,5 m | 5 m |
+| `742_6744` | 742373, 6744227 | 44,5 m | 8 m |
+| `743_6743` | 743289, 6743603, l'entrepôt | 47,5 m | 10 m |

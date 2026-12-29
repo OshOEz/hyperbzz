@@ -1,0 +1,11 @@
+[
+  { "id": "besancon", "s": 0, "name": "Essaim-du-Doubs", "place": "Besançon", "kind": "stilts" },
+  { "id": "thoraise", "s": 15180, "name": "Voûte-aux-Pollens", "place": "Thoraise", "kind": "air" },
+  { "id": "arc-et-senans", "s": 38460, "name": "Saline-aux-Alvéoles", "place": "Arc-et-Senans", "kind": "clearing" },
+  { "id": "la-vieille-loye", "s": 56420, "name": "Bûcherons-de-Propolis", "place": "La Vieille-Loye", "kind": "canopy" },
+  { "id": "dole", "s": 71600, "name": "Tanneurs-de-Cire", "place": "Dole", "kind": "roofs" },
+  { "id": "peseux", "s": 91580, "name": "Graviers-du-Dard", "place": "Peseux", "kind": "barge" },
+  { "id": "pierre-de-bresse", "s": 110000, "name": "Douves-au-Miel", "place": "Pierre-de-Bresse", "kind": "roofs" },
+  { "id": "verdun-ciel", "s": 133740, "name": "Confluent-des-Butineuses", "place": "Verdun-Ciel", "kind": "barge" },
+  { "id": "chalon", "s": 158558.9, "name": "Nectar-sur-Saône", "place": "Chalon-sur-Saône", "end": true }
+]
