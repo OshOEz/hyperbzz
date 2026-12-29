@@ -6,6 +6,9 @@ qu'on peut défaire. Aucune question n'est ouverte. Les étapes 1 et 2 du travai
 Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetable, tiré de `ffe8d2b`. Le code de l'essai est gardé hors de git, sur la machine d'OshOEz : `fabrique/bruts/essai-lyon/` ; ses images :
 `fabrique/bruts/captures/essai-lyon/`. Fiche et plan mesuré de la photo : [01-confluence](../../villages/01-confluence.md). Lieux des autres villages : [lieux.md](../../villages/lieux.md).
 
+**Le fond de Lyon est le vrai (OshOEz, 2026-12-29).** On garde le Rhône à sa vraie largeur, 150 à 170 m, la vraie rive d'en face et la ville à l'horizon. On n'enlève que les bâtiments au pied du village. Cela remplace, partout dans ce
+document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés à la place de la ville ; les mesures de l'essai (sections 4 et 5) sont à refaire sans eux.
+
 ## 1. Ce que voit le joueur à Lyon
 | | Avant | Après |
 |---|---|---|
