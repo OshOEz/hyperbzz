@@ -1290,6 +1290,7 @@ if (options.page === 'rangee') {
     await holds('two bees', ['Lucie, peut partir *', 'Flo, peut partir']);
     expected = true; await click('#moment button'); await page.waitForSelector('dialog[open]'); await page.waitForTimeout(1000); await closeSheet(); expected = false; // the sheet of a stage she has not flown
     await leaveFor(); await ready(page);
+    await goTo(clock.t + 10_000); // the first object is 35 s ahead, and it shines 30 s before she passes
     await picture('en-vol', 'deck', 'Flo[^]*Une lueur');
     await click('#vision'); await picture('paysage', 'deck', 'Lucie', 3000); await click('#vision');
     await store.saveDraws(1, 1, caught((await store.hive(1)).draws, clock.t)); // or a second object shines the same day, and takes the place of « Voir Flo »
