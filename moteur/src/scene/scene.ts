@@ -49,8 +49,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
-/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest' | 'station'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; alone?: boolean; fov?: number };
+/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `under`: she comes in under the roof of an inn, so the view is not lifted over what the heights hold nearby, or it would look down through the eaves. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest' | 'station'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; under?: boolean; alone?: boolean; fov?: number };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -300,7 +300,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     const alone = free && moment.alone;
     if (free && moment.fov) { camera.zoom = Math.tan(camera.fov * Math.PI / 360) / Math.tan(moment.fov * Math.PI / 360); camera.updateProjectionMatrix(); }
     if (alone) { camera.position.copy(here); camera.rotation.set(pose.pitch, yawOf(pose), 0, 'YXZ'); }
-    else if (perched) follow(camera, pose, dt, ALONG, undefined, perched, back ?? perched.back); else if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
+    else if (perched) follow(camera, pose, dt, ALONG, undefined, perched, back ?? perched.back); else if (free) follow(camera, pose, dt, FREELY, moment.under ? undefined : buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
     const raised = lift + ((alone ? 0 : free && !perched ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? (paper && atInn(moment) ? UNDER_PAPER.share + UNDER_PAPER.more / innerHeight : LIFT) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();

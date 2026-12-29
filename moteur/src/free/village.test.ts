@@ -120,6 +120,15 @@ test('the key G says where home is, to who does not see the arrow', async () => 
   const { page, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(8); key('g');
   assert.match(page.body.textContent, /Tour \d+ m, derrière/);
 });
+test('at an inn she glides in from the front, and the view cuts to her chair as she sits', async () => {
+  const one = open({ ...village, perch: undefined, home: 'inn' }), { free, key, fly, ready } = one; await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  const pictures: (boolean | undefined)[] = [], next = free.next.bind(free);
+  free.next = (...all) => { const moment = next(...all); pictures.push(moment?.under); return moment; };
+  const { last, far } = turnBack(one);
+  assert.ok(pictures.filter(Boolean).length > 60 && pictures.slice(0, 200).every(under => !under), 'the view stays level while she comes in under the eaves, and only then');
+  assert.ok(!free.on && far < 0.6 && away(last.pose, start) < 0.1, `${far} m in one picture, ${away(last.pose, start)} m from the chair`);
+  assert.equal(free.back(), true);
+});
 test('Escape brings her home at once, with a cut; another place ends the flight', async () => {
   const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); fly(4); key('Escape');
   const [home] = fly(IMAGE); assert.deepEqual([free.on, home!.cut, home!.pose, 'free' in page.body.dataset], [false, true, perch.pose, false]);

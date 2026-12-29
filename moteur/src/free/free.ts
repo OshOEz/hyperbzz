@@ -7,8 +7,8 @@ import type { FreeMoment, GameScene } from '../scene/scene.ts';
 import { createFreePanel } from '../ui/free.ts';
 import { ceilingOf, type Around } from './around.ts';
 import { createControls, goalAlong, type Controls } from './controls.ts';
-import { LANDS, RISES, landing, rising } from './glide.ts';
-import { isHome, leftHome, wayHome } from './home.ts';
+import { RISES, landed, lasting, rising } from './glide.ts';
+import { comesIn, isHome, leftHome, wayHome } from './home.ts';
 import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
 import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
 
@@ -143,9 +143,10 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       const count = flown[scheme()];
       if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
       if (!here!.home) return;
-      const { home: to } = spots(), roof = below.floor(to.x, to.z) + CLEAR;
+      const { home: to, off } = spots(), roof = below.floor(to.x, to.z) + CLEAR;
       left ||= leftHome(s, to);
-      if (left && isHome(s, to, roof)) { if (calm) rests(true); else { mode = 'lands'; since = 0; from = s; } }
+      // At an inn without a clean way under its roof, the view cuts to her chair.
+      if (left && isHome(s, to, roof)) { if (calm || (here!.home === 'inn' && !comesIn(s, to, off))) rests(true); else { mode = 'lands'; since = 0; from = s; } }
       return;
     }
     const { home: to, off } = spots();
@@ -153,14 +154,14 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       Object.assign(s!, rising(to, off, since), { pace: FREE.speed * Math.min(1, since / RISES) });
       if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
     } else {
-      const k = Math.min(1, since / LANDS), end = startOf(here!).yaw, turn = Math.atan2(Math.sin(end - from.yaw), Math.cos(end - from.yaw));
-      s = { ...from, ...landing(from, to, off, since), yaw: from.yaw + turn * k * k * (3 - 2 * k), pitch: from.pitch * (1 - k), turn: from.turn * (1 - k), pace: 0, back: false, bump: Infinity }; // her bank goes out smoothly, and an edge she had met is forgotten
-      if (since >= LANDS) rests(false);
+      const inn = here!.home === 'inn', lasts = lasting(from, to, inn);
+      s = landed(from, to, off, startOf(here!).yaw, since, inn);
+      if (since >= lasts) rests(inn); // there the cut seats her as the page draws her
     }
   }
   /** The key G: where home is, for who does not see the arrow. */
   function where(): void {
-    const way = here!.home && wayHome(s!, spots().home, true), side = way && (Math.abs(way.angle) < Math.PI / 4 ? 'ahead' : Math.abs(way.angle) > 3 * Math.PI / 4 ? 'behind' : way.angle > 0 ? 'right' : 'left');
+    const way = here!.home && wayHome(s!, spots().home, true, here!.home === 'inn'), side = way && (Math.abs(way.angle) < Math.PI / 4 ? 'ahead' : Math.abs(way.angle) > 3 * Math.PI / 4 ? 'behind' : way.angle > 0 ? 'right' : 'left');
     if (way) tell([t(texts, `free.home.${here!.home}`, { metres: way.metres }), t(texts, `free.side.${side}`), ...over(way.higher)].join(', '));
   }
   /** Ten metres and more: under that the eye finds it. */
@@ -192,10 +193,10 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
         cut = false;
         return moment;
       }
-      const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown) : null;
+      const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown, here.home === 'inn') : null;
       shown = !!way;
       show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null, way && { angle: way.angle, at: t(texts, `free.home.${here.home}`, { metres: way.metres }), over: over(way.higher)[0] ?? '' });
-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(cut && { cut }) };
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(mode === 'lands' && here.home === 'inn' && { under: true }), ...(cut && { cut }) };
       cut = false;
       return moment;
     },
