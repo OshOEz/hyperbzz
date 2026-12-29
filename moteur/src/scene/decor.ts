@@ -57,12 +57,13 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps, tint }: Model) {
+  async function load({ file, lamps, tint, rubble = 1 }: Model) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint)) };
+    if (!geometry.hasAttribute('_ao')) geometry.setAttribute('_ao', new BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1)); // a file older than ombre.mjs
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble)) };
   }
   const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
@@ -132,7 +133,7 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
 export function decorSwatch(built: Built, land: Material): { group: Group; dispose(): void } {
   const picture = (srgb: boolean): Texture => Object.assign(new DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1), { ...(srgb && { colorSpace: SRGBColorSpace }), wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const map = picture(true), normalMap = picture(false), corners = Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0);
-  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
+  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('_ao', new BufferAttribute(new Float32Array(3), 1)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
   const piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: name === 'soil' ? undefined : new Float32Array(6), flow: /earth|soil/.test(name) ? undefined : new Float32Array(12) }), built, land));
   piece.setMatrixAt(0, new Matrix4());
   piece.castShadow = piece.receiveShadow = true;
