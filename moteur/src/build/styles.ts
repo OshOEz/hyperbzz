@@ -26,10 +26,10 @@ export const STYLES: Record<string, Style> = {
   zinc: {
     palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632' },
     pieces: {
-      auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, tint: [1.62, 1.43, 1.17, 0.05], lamps: [[-4.5, 1.35, 2.5, 1.6], [-2.9, 1.35, 2.5, 1.6], [-1.2, 1.35, 2.5, 1.6], [0.6, 1.35, 2.5, 1.6], [2.5, 1.35, 2.5, 1.6], [4.4, 1.35, 2.5, 1.6], [5.5, 1.35, 0, 1.6], [5.5, 1.35, -1.9, 1.6]] },
-      tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, tint: [1.9, 1.68, 1.33, 0], lamps: [[0, 11.4, 1, 1.9], [-2, 11.4, -1, 1.9], [0, 9, 1.6, 1.8], [-1.9, 9, -1, 1.5], [0, 1, 1.2, 1.4]] },
-      maison: { file: 'village-zinc-maison.glb', most: 2000, rubble: 0, tint: [1.62, 1.41, 1.18, 0], lamps: [[-2.7, 0.9, 0, 1.05], [2.7, 0.9, 0, 1.05]] },
-      orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, rubble: 0, tint: [1.12, 1.03, 0.92, 0], lamps: [[-3, 1.9, 3.1, 1.8], [0, 1.9, 3.1, 1.8], [3, 1.9, 3.1, 1.8]] },
+      auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, tint: [1.62, 1.43, 1.17, 0.05], lamps: [[-4.5, 1.35, 2.5, 2], [-2.9, 1.35, 2.5, 2], [-1.2, 1.35, 2.5, 2], [0.6, 1.35, 2.5, 2], [2.5, 1.35, 2.5, 2], [4.4, 1.35, 2.5, 2], [5.5, 1.35, 0, 2], [5.5, 1.35, -1.9, 2]] },
+      tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, tint: [1.7, 1.52, 1.22, 0], lamps: [[0, 11.4, 1, 2.1], [-2, 11.4, -1, 2.1], [0, 8.6, 1.6, 2.3], [-1.9, 8.6, -1, 2.1], [0, 1, 1.2, 2.2], [-1.6, 1, 0, 2]] },
+      maison: { file: 'village-zinc-maison.glb', most: 2000, rubble: 0, tint: [1.62, 1.41, 1.18, 0], lamps: [[-2.7, 0.9, 0, 1.4], [2.7, 0.9, 0, 1.4]] },
+      orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, rubble: 0, tint: [1.12, 1.03, 0.92, 0], lamps: [[-3, 1.9, 3.1, 2.1], [0, 1.9, 3.1, 2.1], [3, 1.9, 3.1, 2.1]] },
       pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
     },
   },

@@ -96,10 +96,10 @@ export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: R
   const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());
   rod(heap, at.clone().setY(at.y - 0.15), at.clone().lerp(heart, 0.62), h * 0.05, h * 0.036, 6, '#4f4130', { shade: 0.85 });
   core(heap, heart, new Vector3(wide * 0.8, h * 0.27, wide * 0.8), new Color(colours[0]), 0.1);
-  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 26, h * 0.27, colours, rnd, 'leaf', 0.2, round);
+  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 22, h * 0.28, colours, rnd, 'leaf', 0.2, round);
   for (let k = 0; k < 6; k++) { // no two lobes alike
     const a = turn + k * 1.05 + rnd() * 0.5, r = h * lerp(0.15, 0.22, rnd()), lobe = heart.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.18, 0.2, rnd()), Math.sin(a) * wide * 0.85));
-    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 8, h * 0.19, colours, rnd, 'leaf', 0.25, round);
+    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 6, h * 0.21, colours, rnd, 'leaf', 0.25, round);
   }
 }
 /** An oak of a wood, seen from above: its crown on a plain trunk, in about sixty triangles. */
