@@ -44,8 +44,8 @@ export function* piecesOfRucher(): Generator<Box> {
 const SPOTS = [[0.4, 1.1, 0], [-1, 1.4, 0.35], [1.75, 0.9, -0.3], [3.2, 1.3, -0.5], [-2.9, 1.5, 0.3]];
 const LOOP = { x: 1.4, y: 2.9, z: 0.3, radius: 1.5, seconds: 7 }; // metres, around a place over the deck
 const TALL = 1.35; // of a bee of the villages: these ones are as tall as the traveller
-/** Which object shows the most, and where it goes on a small bee: from her feet, in heights of hers. What goes on two feet, under them or on her sting stays in her bag (choix de l'agent). */
-const WORN: Record<string, [x: number, y: number, z: number]> = { head: [0, 0.98, 0.02], back: [0, 0.52, -0.2], torso: [0, 0.46, -0.02], neck: [0, 0.6, 0], face: [0, 0.76, 0.22], handR: [-0.17, 0.4, 0.16], handL: [0.17, 0.4, 0.16] };
+/** Which object shows the most, and where it goes on a small bee: from her feet, in heights of hers. What goes on both hands, on two feet, under them or on her sting stays in her bag (choix de l'agent). */
+const WORN: Record<string, [x: number, y: number, z: number]> = { head: [0, 0.98, 0.02], back: [0, 0.52, -0.2], torso: [0, 0.46, -0.02], waist: [0, 0.38, -0.02], neck: [0, 0.6, 0], face: [0, 0.76, 0.22], handR: [-0.17, 0.4, 0.16], handL: [0.17, 0.4, 0.16] };
 /** One of the bees there: what she wears, and the coat of her town. */
 export type Guest = { outfit: string[]; coat?: Coat };
 /** Her fur there: the lighter of her two colours, or her dark eyes would be lost in it (choix de l'agent). */

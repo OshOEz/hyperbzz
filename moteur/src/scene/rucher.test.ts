@@ -39,8 +39,8 @@ test('five bees who wear the heaviest objects cost what the budget counts, and a
   hive.dispose();
 });
 test('one object for each bee: her hat before what she holds, and nothing that has no model or no place on her', () => {
-  assert.deepEqual([shownOf(['acc-pot-miel', 'acc-bob']), shownOf(['zinc-roof-hat', 'acc-pot-miel']), shownOf(['acc-botte', 'acc-surf']), shownOf([])], ['acc-bob', 'acc-pot-miel', undefined, undefined]);
-  for (const { id, model, anchor } of accessories) assert.equal(!!shownOf([id]), !!model && !['feet', 'underfoot', 'stinger'].includes(anchor), id);
+  assert.deepEqual([shownOf(['acc-pot-miel', 'acc-bob']), shownOf(['fedora', 'acc-pot-miel']), shownOf(['acc-botte', 'acc-surf']), shownOf([])], ['acc-bob', 'acc-pot-miel', undefined, undefined]);
+  for (const { id, model, anchor } of accessories) assert.equal(!!shownOf([id]), !!model && !['hands', 'feet', 'underfoot', 'stinger'].includes(anchor), id);
 });
 test('each one has the lighter colour of her town, and honey without a town', () => {
   assert.deepEqual([furOf({ fur: '#f9de5f', bands: '#561823' }), furOf({ fur: '#4b2c1c', bands: '#d5aa39' }), furOf()].map(colour => colour.getHexString()), ['f9de5f', 'd5aa39', 'f2a52b']);
