@@ -58,7 +58,7 @@ function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
 /** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. `course`: about how high each one is, in metres. */
 function stones({ low }: Heaps, { height, rnd, palette }: Place, line: P[], high: number, course = 0.17): void {
   const courses = high < 0.4 ? 1 : Math.round(high / course), each = high / courses, thick = course > 0.25 ? 0.8 : courses > 1 ? 0.42 : 0.2 + high * 0.4, at = (x: number, z: number, up: number) => new Vector3(x, height(x, z) + up, z);
-  if (courses > 1) walk(line, () => 0.45, (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
+  if (courses > 1) walk(line, () => (course > 0.25 ? 0.9 : 0.45), (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
   for (let c = 0; c < courses; c++) walk(line, () => lerp(1.5, 3.9, rnd()) * course, (x, z, yaw, long) => {
     if (c && c === courses - 1 && rnd() < 0.14) return; // the top has lost a few
     const out = (rnd() - 0.5) * (rnd() < 0.125 ? 0.22 : 0.07), tall = each * lerp(0.92, 1.22, rnd());
@@ -127,7 +127,15 @@ const KINDS: Record<string, Draw> = {
   /* on the ground */
   yard(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), smooth(lineOf(item, place), true), 1.3); },
   /** The ground under trees: dry grass and dead leaves, that fade into the fields. */
-  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], -1), lineOf(item, place), 4); },
+  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], 0), lineOf(item, place), 4); },
+  /** The same on the fine ground of a village on levels, which takes its colour itself: no triangle more, and it holds on the slopes as far as the rock. */
+  heath(item, { soil: { position: p, color } }, place) {
+    const line = lineOf(item, place), edge = [...line, line[0]], dry = new Color(LEAVES.lawn[0]).toArray();
+    for (let i = 0, k = 0; i < p.length; i += 3, k += 4) if (spans([line], [1, 0], p[i + 2]).some(([a, b]) => p[i] > a && p[i] < b)) {
+      const t = Math.min(1, nearest([p[i], p[i + 2]], edge).far / 4);
+      for (let c = 0; c < 3; c++) color[k + c] = lerp(color[k + c], dry[c] * 255, t);
+    }
+  },
   /** Raked gravel: straight edges, that end at once. `court`: inside an outline. `alley`: `size` metres wide. */
   court(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), lineOf(item, place), 0.25); },
   alley(item, heaps, place) { wear(place.ground, heaps, lineOf(item, place), Math.max(0.05, (item.size ?? 1.2) / 2 - 0.1), 0.25, place.palette.earth); },
@@ -159,8 +167,8 @@ const KINDS: Record<string, Draw> = {
     });
     heaps.crowns.push({ foot: line, top: Math.max(...line.map(([x, z]) => ground.height(x, z))) + size });
   },
-  /** Dry stone, `size` metres high: under 0.4, a single course; from 1.4 on, what holds a terrace, of larger stones. */
-  wall(item, heaps, place) { const line = lineOf(item, place); if (item.size !== undefined && item.size >= 0.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6, item.size! >= 1.4 ? 0.27 : undefined); },
+  /** Dry stone, `size` metres high: under 0.4, a single course; from 1.4 on, what holds a terrace, of larger stones, at whose foot the ground is already darker. */
+  wall(item, heaps, place) { const line = lineOf(item, place); if (item.size! >= 0.4 && item.size! < 1.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6, item.size! >= 1.4 ? 0.36 : undefined); },
   /** The same, `size` metres high, under a flat coping. */
   parapet(item, heaps, place) {
     const { height, rnd, palette } = place, { size = 0.6 } = item, line = lineOf(item, place);
@@ -368,9 +376,9 @@ const KINDS: Record<string, Draw> = {
   /** A leafy tree that stands alone. */
   tree: each((at, h, { solid, crowns }, rnd) => { oak(solid, at, h, LEAVES.tree, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** Rows of vines along a line, one every metre or so, `size` metres high: a bare trunk under a clump of drooping shoots. */
-  vineyard(item, { solid }, place) {
+  vineyard(item, { low }, place) {
     const { height, rnd } = place, { size = 1.4 } = item;
-    walk(lineOf(item, place), () => lerp(0.75, 1.1, rnd()), (x, z, yaw) => vine(solid, new Vector3(x, height(x, z), z), size * lerp(0.82, 1.12, rnd()), yaw, LEAVES.vineyard, rnd));
+    walk(lineOf(item, place), () => lerp(0.75, 1.1, rnd()), (x, z, yaw) => vine(low, new Vector3(x, height(x, z), z), size * lerp(0.82, 1.12, rnd()), yaw, LEAVES.vineyard, rnd));
   },
   /** Dry grass. */
   tuft: each((at, h, { low }, rnd) => tuft(low, at, h, h * 1.1, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.75, 1, rnd())), rnd, 'leaf', 5)),
@@ -474,7 +482,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   // No earth holds on the cliffs of a village: it thins out where the ground falls within half a metre.
   if (ground.grid.finer) for (const { position: p, uv } of sheets.earth.heaps.values()) for (let i = 0; i < p.length; i += 3) {
     const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
-    uv[i / 3 * 2] *= uv[i / 3 * 2 + 1] < 0 ? 1 - smoothstep(0.6, 1.1, fall) : 1 - smoothstep(0.15, 0.5, fall); // below 0: undergrowth, that holds as far as the rock
+    uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
   }
   for (const { name, x, y, z, yaw, scale, sides: [wide, high, deep] } of pieces) { const c = Math.cos(yaw), s = Math.sin(yaw); for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * wide * c + b * deep * s, y + up * high, z + b * deep * c - a * wide * s, reach * scale * 1.6]); }
   for (const heap of [heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil]) bake(heap, heaps.lamps);

@@ -1,6 +1,6 @@
 # Les Trois Restanques (02-coteaux) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3 et 4 (le plan seulement) faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3, 4 et 5 faites le 2026-12-29 : **le village est posé à la halte de Gervans**, de jour et de nuit. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 446 930), km 74,4 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : Tour des Terrasses, d'après la pièce ; auberge, maison longue, cabanon et escalier refaits d'après la photo ; `village-coteaux-{auberge,tour,maison-longue,cabanon,escalier}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
@@ -260,89 +260,89 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge à deux niveaux : portail cintré, trois arcs aveugles, loggia à gauche, porche à droite | centre (383–915, 303–482) | jour | absent | fort | réutiliser | modèle `auberge`, une fois, angle avant gauche vers la vue | non | à faire |
-| 2 | Tour élancée, plateforme en saillie tournée vers le fleuve, escalier au pied | crête (425–523, 36–265) | jour | absent | fort | réutiliser | modèle `tour`, plateforme à droite | non | à faire |
+| 1 | Auberge à deux niveaux : portail cintré, trois arcs aveugles, loggia à gauche, porche à droite | centre (383–915, 303–482) | jour | absent | fort | réutiliser | modèle `auberge`, une fois, angle avant gauche vers la vue | non | fait |
+| 2 | Tour élancée, plateforme en saillie tournée vers le fleuve, escalier au pied | crête (425–523, 36–265) | jour | absent | fort | réutiliser | modèle `tour`, plateforme à droite | non | fait |
 | 3 | Seconde ouverture en haut de la tour, face gauche | (447–455, 45–60) | jour et nuit | absent | faible | code | cadre sombre de 0,5 × 0,8 m, `pane` la nuit | non | à faire |
-| 4 | Blocs éboulés et rocher au pied de la tour | (425–445, 230–262) | jour | absent | moyen | réutiliser | `rubble` et quelques `block` de 0,5 à 1 m, `bush` entre eux | non | à faire |
-| 5 | Maison longue, volet et porte, pignon à fente | gauche (66–265, 358–472) | jour | absent | fort | réutiliser | modèle `maison-longue`, une fois | non | à faire |
-| 6 | Quatre cabanons : crête, derrière l'auberge, à droite sur le fleuve, en bas à droite | (193–300, 167–237), (730–812, 273–322), (998–1 114, 428–506), (1 205–1 383, 590–710) | jour | absent | fort | réutiliser | modèle `cabanon`, quatre fois ; celui du bas élargi au pignon (`scale` 1 × 0,85 × 1,2) | non | à faire |
+| 4 | Blocs éboulés et rocher au pied de la tour | (425–445, 230–262) | jour | absent | moyen | réutiliser | `rubble` et quelques `block` de 0,5 à 1 m, `bush` entre eux | non | fait |
+| 5 | Maison longue, volet et porte, pignon à fente | gauche (66–265, 358–472) | jour | absent | fort | réutiliser | modèle `maison-longue`, une fois | non | fait |
+| 6 | Quatre cabanons : crête, derrière l'auberge, à droite sur le fleuve, en bas à droite | (193–300, 167–237), (730–812, 273–322), (998–1 114, 428–506), (1 205–1 383, 590–710) | jour | absent | fort | réutiliser | modèle `cabanon`, quatre fois ; celui du bas élargi au pignon (`scale` 1 × 0,85 × 1,2) | non | fait |
 | 7 | Porte cintrée du cabanon de derrière l'auberge | (793, 312) | jour | absent | faible | plus tard | la porte du modèle est droite ; invisible à cette distance | non | à faire |
-| 8 | Longs murs de pierre sèche, sept rangs, un peu courbes, couronnés de grosses pierres plates | voir « Les niveaux » | jour | absent | fort | réutiliser | terrain modelé, puis `wall` de 1 à 2,5 m contre chaque marche ; c'est la silhouette du village, la fiche PDF la nomme en premier | non | à faire |
-| 9 | Bastion arrondi au bout de la terrasse de l'auberge | (810–970, 465–520) | jour | absent | fort | réutiliser | genre `terrace` ou `wall` en arc de cercle | non | à faire |
-| 10 | Grande volée d'escalier en diagonale, mur à redans à droite | (770–1 055, 560–740) | jour | absent | fort | réutiliser | modèle `escalier`, une fois ; il coupe les murs des niveaux 2 et 3 | non | à faire |
-| 11 | Volée haute, six ou sept marches | (950–1 040, 515–555) | jour | absent | fort | réutiliser | modèle `escalier` enterré à moitié | non | à faire |
-| 12 | Volée basse tournante au pied du bastion ; cinq marches devant le portail | (945–990, 535–555) et (755–820, 482–505) | jour | absent | moyen | code | genre `stairs` prévu pour la Durance, volées de quatre et cinq marches | non | à faire |
-| 13 | Cour dallée claire de la maison longue à la loggia, qui passe devant le portail | (215–760, 465–482) | jour | absent | fort | réutiliser | genre `yard`, bande de 4 à 6 m | non | à faire |
-| 14 | Sentier pavé, de l'escalier au cabanon bas, et son esplanade | (1 040–1 240, 635–700), (1 290–1 380, 705–720) | jour | absent | moyen | réutiliser | genre `path`, 1 à 1,5 m, puis `yard` | non | à faire |
-| 15 | Toits de tuiles brunis, taches de mousse | partout | jour | absent | moyen | code | teinte par pièce dans la fiche de style | non | à faire |
+| 8 | Longs murs de pierre sèche, sept rangs, un peu courbes, couronnés de grosses pierres plates | voir « Les niveaux » | jour | absent | fort | réutiliser | terrain modelé, puis `wall` de 1 à 2,5 m contre chaque marche ; c'est la silhouette du village, la fiche PDF la nomme en premier | non | fait |
+| 9 | Bastion arrondi au bout de la terrasse de l'auberge | (810–970, 465–520) | jour | absent | fort | réutiliser | genre `terrace` ou `wall` en arc de cercle | non | fait |
+| 10 | Grande volée d'escalier en diagonale, mur à redans à droite | (770–1 055, 560–740) | jour | absent | fort | réutiliser | modèle `escalier`, une fois ; il coupe les murs des niveaux 2 et 3 | non | fait |
+| 11 | Volée haute, six ou sept marches | (950–1 040, 515–555) | jour | absent | fort | réutiliser | modèle `escalier` enterré à moitié | non | fait |
+| 12 | Volée basse tournante au pied du bastion ; cinq marches devant le portail | (945–990, 535–555) et (755–820, 482–505) | jour | absent | moyen | code | genre `stairs` prévu pour la Durance, volées de quatre et cinq marches | non | fait |
+| 13 | Cour dallée claire de la maison longue à la loggia, qui passe devant le portail | (215–760, 465–482) | jour | absent | fort | réutiliser | genre `yard`, bande de 4 à 6 m | non | fait |
+| 14 | Sentier pavé, de l'escalier au cabanon bas, et son esplanade | (1 040–1 240, 635–700), (1 290–1 380, 705–720) | jour | absent | moyen | réutiliser | genre `path`, 1 à 1,5 m, puis `yard` | non | fait |
+| 15 | Toits de tuiles brunis, taches de mousse | partout | jour | absent | moyen | code | teinte par pièce dans la fiche de style | non | partiel : pierre réchauffée, tuiles encore rouges |
 
 ### Ce qui vit autour des murs
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 16 | Fauteuils, canapé et table en osier sous la loggia | (430–590, 455–477) | jour et nuit | absent | fort | code | genre `wicker` : assise, dossier courbe et accoudoirs de 0,7 m, quatre fauteuils et une table basse | oui | à faire |
-| 17 | Grandes jarres et pots de terre cuite, une douzaine, le long de la façade et du bastion | (455, 465), (620–700, 465), (770–800, 470), (870–920, 460) | jour | absent | fort | réutiliser | genre `pot`, 0,3 à 0,8 m | non | à faire |
-| 18 | Arbustes en pot et massifs au pied de la façade | (610–870, 455–482) | jour | absent | moyen | réutiliser | `pot` avec `bush`, 0,4 à 1 m | non | à faire |
+| 16 | Fauteuils, canapé et table en osier sous la loggia | (430–590, 455–477) | jour et nuit | absent | fort | code | genre `wicker` : assise, dossier courbe et accoudoirs de 0,7 m, quatre fauteuils et une table basse | oui | partiel : une table, trois chaises et un banc, sans osier |
+| 17 | Grandes jarres et pots de terre cuite, une douzaine, le long de la façade et du bastion | (455, 465), (620–700, 465), (770–800, 470), (870–920, 460) | jour | absent | fort | réutiliser | genre `pot`, 0,3 à 0,8 m | non | fait |
+| 18 | Arbustes en pot et massifs au pied de la façade | (610–870, 455–482) | jour | absent | moyen | réutiliser | `pot` avec `bush`, 0,4 à 1 m | non | fait |
 | 19 | Plante suspendue et petite treille à l'angle de la loggia ; touffe accrochée près du portail | (605, 420), (630, 450), (775, 433) | jour | absent | faible | réutiliser | genre `vine`, 1,5 m ; un `bush` de 0,3 m au mur | non | à faire |
-| 20 | Pots, billot et pierres devant la maison longue ; buisson contre son mur | (165–210, 450), (270, 458) | jour | absent | moyen | réutiliser | trois `pot`, un `bush` de 0,9 m | non | à faire |
-| 21 | Buissons, pots et pierre de seuil au pied des cabanons de droite et du bas | (1 010–1 060, 490), (1 355–1 390, 690) | jour | absent | moyen | réutiliser | `bush` de 0,4 à 0,8 m, `pot` | non | à faire |
-| 22 | Grimpante jaune et fleurie sur le mur, à gauche du cabanon bas | (1 235–1 280, 640–690) | jour | absent | moyen | réutiliser | genre `vine`, 1,8 m, teinte paille | non | à faire |
-| 23 | Rosiers et massifs gris-rose au pied de l'escalier | (965–1 000, 660–690), (1 085–1 110, 625–660) | jour | absent | faible | réutiliser | `bed` et `bush`, teintes grises et roses | non | à faire |
-| 24 | Rochers dans l'oliveraie | (1 095–1 140, 650–665) | jour | absent | faible | réutiliser | genre `rubble` ou `cairn` | non | à faire |
+| 20 | Pots, billot et pierres devant la maison longue ; buisson contre son mur | (165–210, 450), (270, 458) | jour | absent | moyen | réutiliser | trois `pot`, un `bush` de 0,9 m | non | fait |
+| 21 | Buissons, pots et pierre de seuil au pied des cabanons de droite et du bas | (1 010–1 060, 490), (1 355–1 390, 690) | jour | absent | moyen | réutiliser | `bush` de 0,4 à 0,8 m, `pot` | non | fait |
+| 22 | Grimpante jaune et fleurie sur le mur, à gauche du cabanon bas | (1 235–1 280, 640–690) | jour | absent | moyen | réutiliser | genre `vine`, 1,8 m, teinte paille | non | fait |
+| 23 | Rosiers et massifs gris-rose au pied de l'escalier | (965–1 000, 660–690), (1 085–1 110, 625–660) | jour | absent | faible | réutiliser | `bed` et `bush`, teintes grises et roses | non | fait |
+| 24 | Rochers dans l'oliveraie | (1 095–1 140, 650–665) | jour | absent | faible | réutiliser | genre `rubble` ou `cairn` | non | fait |
 
 ### Vignes, vergers et arbres
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 25 | Vignes en rangs le long des terrasses : ceps bas à tronc nu, houppe de feuilles tombantes, un cep par mètre | niveaux 3, 4 et 6 | jour | absent | fort | code | genre `vineyard` : tronc de 0,5 m en `rod`, touffe de feuilles de 0,6 m, le long d'une `line` ; le code culture `VRC` ne donne aujourd'hui aucun rang de vigne à cette échelle, à vérifier | oui | à faire |
-| 26 | Vigne palissée du haut, piquets de bois clair tous les deux ceps | niveau 7 (40–650, 215–280) | jour | absent | moyen | code | option de `vineyard` : piquets de 1,3 m | non | à faire |
-| 27 | Vigne du bas à droite, quatre rangs serrés qui fuient vers le fleuve | (1 210–1 536, 705–850) | jour | absent | fort | code | `vineyard`, quatre lignes parallèles | non | à faire |
-| 28 | Oliviers gris-bleu : trois gros à l'avant, un groupe entre la maison longue et la loggia, un isolé au-dessus | (735, 645), (1 040, 630), (1 155, 600), (1 085, 715) ; (330, 410), (400, 445) ; (125, 270) | jour | absent | fort | réutiliser | genre `olive`, 2 à 4 m, une quinzaine | non | à faire |
-| 29 | Verger en fleurs blanches, houppes serrées, tout l'avant | (400–1 200, 670–864) | jour et nuit | absent | fort | réutiliser | genre `almond`, 2 à 3 m, une vingtaine en contrebas ; c'est le premier plan de la photo | non | à faire |
-| 30 | Un arbre blanc isolé à gauche, sur la terrasse 6 | (25, 280) | jour | absent | faible | réutiliser | `almond`, 2 m | non | à faire |
-| 31 | Buissons verts et jaunes mêlés au verger | (600–760, 690–850), (90–280, 590–680) | jour | absent | moyen | réutiliser | `bush` de 1 à 1,8 m | non | à faire |
-| 32 | Cyprès : deux à gauche de la tour, un à droite, cinq sur la pente du fleuve | (350, 190), (372, 190), (722, 262) ; (1 025, 390), (1 305, 520), (1 321, 517), (1 407, 555), (1 517, 670) | jour | absent | fort | réutiliser | genre `cypress`, 3 à 7 m | non | à faire |
-| 33 | Chênes et pins ronds sur la crête | (30, 160), (90, 175), (150, 168), (622, 247), (685, 265) | jour | absent | moyen | réutiliser | `olive` au vert plus sombre, 3 à 5 m | non | à faire |
-| 34 | Lande de la crête : buissons bruns, dorés et verts | (0–440, 170–240), (510–720, 235–300) | jour | absent | moyen | réutiliser | `bush` serrés, `tuft` | non | à faire |
-| 35 | Pente boisée qui descend au fleuve, oliviers et buissons | (1 110–1 536, 420–760) | jour | partiel : les vrais arbres du carreau, à vérifier | fort | réutiliser | arbres du moteur, `olive` et `bush` en complément | non | à faire |
-| 36 | Grand arbre gris qui ferme le bord gauche | (0–65, 310–460) | jour | absent | moyen | réutiliser | `olive`, 5 m | non | à faire |
+| 25 | Vignes en rangs le long des terrasses : ceps bas à tronc nu, houppe de feuilles tombantes, un cep par mètre | niveaux 3, 4 et 6 | jour | absent | fort | code | genre `vineyard` : tronc de 0,5 m en `rod`, touffe de feuilles de 0,6 m, le long d'une `line` ; le code culture `VRC` ne donne aujourd'hui aucun rang de vigne à cette échelle, à vérifier | oui | fait |
+| 26 | Vigne palissée du haut, piquets de bois clair tous les deux ceps | niveau 7 (40–650, 215–280) | jour | absent | moyen | code | option de `vineyard` : piquets de 1,3 m | non | fait |
+| 27 | Vigne du bas à droite, quatre rangs serrés qui fuient vers le fleuve | (1 210–1 536, 705–850) | jour | absent | fort | code | `vineyard`, quatre lignes parallèles | non | fait |
+| 28 | Oliviers gris-bleu : trois gros à l'avant, un groupe entre la maison longue et la loggia, un isolé au-dessus | (735, 645), (1 040, 630), (1 155, 600), (1 085, 715) ; (330, 410), (400, 445) ; (125, 270) | jour | absent | fort | réutiliser | genre `olive`, 2 à 4 m, une quinzaine | non | fait |
+| 29 | Verger en fleurs blanches, houppes serrées, tout l'avant | (400–1 200, 670–864) | jour et nuit | absent | fort | réutiliser | genre `almond`, 2 à 3 m, une vingtaine en contrebas ; c'est le premier plan de la photo | non | fait |
+| 30 | Un arbre blanc isolé à gauche, sur la terrasse 6 | (25, 280) | jour | absent | faible | réutiliser | `almond`, 2 m | non | fait |
+| 31 | Buissons verts et jaunes mêlés au verger | (600–760, 690–850), (90–280, 590–680) | jour | absent | moyen | réutiliser | `bush` de 1 à 1,8 m | non | fait |
+| 32 | Cyprès : deux à gauche de la tour, un à droite, cinq sur la pente du fleuve | (350, 190), (372, 190), (722, 262) ; (1 025, 390), (1 305, 520), (1 321, 517), (1 407, 555), (1 517, 670) | jour | absent | fort | réutiliser | genre `cypress`, 3 à 7 m | non | fait |
+| 33 | Chênes et pins ronds sur la crête | (30, 160), (90, 175), (150, 168), (622, 247), (685, 265) | jour | absent | moyen | réutiliser | `olive` au vert plus sombre, 3 à 5 m | non | fait |
+| 34 | Lande de la crête : buissons bruns, dorés et verts | (0–440, 170–240), (510–720, 235–300) | jour | absent | moyen | réutiliser | `bush` serrés, `tuft` | non | fait |
+| 35 | Pente boisée qui descend au fleuve, oliviers et buissons | (1 110–1 536, 420–760) | jour | partiel : les vrais arbres du carreau, à vérifier | fort | réutiliser | arbres du moteur, `olive` et `bush` en complément | non | fait |
+| 36 | Grand arbre gris qui ferme le bord gauche | (0–65, 310–460) | jour | absent | moyen | réutiliser | `olive`, 5 m | non | fait |
 | 37 | Herbes sèches et fleurs jaunes au pied des murs et entre les rangs | partout | jour | absent | moyen | réutiliser | `tuft`, touffes contre les murs | non | à faire |
 | 38 | Branche de fleurs blanches en très gros plan, boutons roses | coin avant gauche | jour et nuit | absent | faible | écarté | effet de l'appareil photo, collé à l'objectif ; le verger du n° 29 vient jusqu'au bord | non | écarté |
-| 39 | Deux vraies abeilles : une sur la fleur, une en vol | (330, 700), (543, 667) | jour | présent : l'abeille du joueur | faible | réutiliser | l'abeille du jeu tient ce rôle | non | à faire |
+| 39 | Deux vraies abeilles : une sur la fleur, une en vol | (330, 700), (543, 667) | jour | présent : l'abeille du joueur | faible | réutiliser | l'abeille du jeu tient ce rôle | non | fait |
 
 ### Le fleuve et le lointain
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 40 | Grand fleuve bleu, large, qui tourne vers la gauche au loin | (1 040–1 536, 355–590) | jour | partiel : le vrai Rhône, plus loin que sur la photo (`lieux.md`) | fort | réutiliser | matériau `water` ; élargir et rapprocher la rive au modelage si le lieu ne suffit pas | non | à faire |
-| 41 | Berge d'en face : quai bas, alignement d'arbres ronds | (1 180–1 536, 375–490) | jour | partiel | moyen | réutiliser | arbres du moteur en file, `path` clair | non | à faire |
-| 42 | Bourg ancien, murs roses et clocher | (1 320–1 536, 365–410) | jour | partiel : le vrai bâti | moyen | code | une vingtaine de blocs à toit rose, un clocher de 25 m, si le vrai lieu n'en a pas | oui | à faire |
-| 43 | Plaine en champs verts et blonds, haies | (1 000–1 536, 330–460) | jour | partiel : la vraie plaine | moyen | réutiliser | champs du carreau, `land.crops` en complément | non | à faire |
-| 44 | Collines bleues en trois plans | (815–1 536, 262–340) | jour | partiel : le vrai relief, à vérifier | fort | réutiliser | le lointain du moteur, brume bleue | non | à faire |
-| 45 | Lointaine boucle du fleuve et sa rive boisée, à gauche | (930–1 085, 355–400) | jour | partiel | faible | réutiliser | le terrain et l'eau du carreau | non | à faire |
-| 46 | Ciel bleu, nuages blancs dorés en bas | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | à faire |
+| 40 | Grand fleuve bleu, large, qui tourne vers la gauche au loin | (1 040–1 536, 355–590) | jour | partiel : le vrai Rhône, plus loin que sur la photo (`lieux.md`) | fort | réutiliser | matériau `water` ; élargir et rapprocher la rive au modelage si le lieu ne suffit pas | non | le vrai Rhône, bois de la rive ouverts : plus mince que sur la photo |
+| 41 | Berge d'en face : quai bas, alignement d'arbres ronds | (1 180–1 536, 375–490) | jour | partiel | moyen | réutiliser | arbres du moteur en file, `path` clair | non | le vrai lointain, gardé |
+| 42 | Bourg ancien, murs roses et clocher | (1 320–1 536, 365–410) | jour | partiel : le vrai bâti | moyen | code | une vingtaine de blocs à toit rose, un clocher de 25 m, si le vrai lieu n'en a pas | oui | le vrai bourg, sans clocher |
+| 43 | Plaine en champs verts et blonds, haies | (1 000–1 536, 330–460) | jour | partiel : la vraie plaine | moyen | réutiliser | champs du carreau, `land.crops` en complément | non | le vrai lointain, gardé |
+| 44 | Collines bleues en trois plans | (815–1 536, 262–340) | jour | partiel : le vrai relief, à vérifier | fort | réutiliser | le lointain du moteur, brume bleue | non | le vrai lointain, gardé |
+| 45 | Lointaine boucle du fleuve et sa rive boisée, à gauche | (930–1 085, 355–400) | jour | partiel | faible | réutiliser | le terrain et l'eau du carreau | non | le vrai lointain, gardé |
+| 46 | Ciel bleu, nuages blancs dorés en bas | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | fait |
 
 ### De nuit
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 47 | Phare de la tour : lampe vive dans l'ouverture du haut et faisceau doré vers la droite, au-dessus du fleuve | (487, 47), faisceau jusqu'à (840, 20) | nuit | absent | fort | code | une ampoule forte à y 14,7 ; un cône translucide additif de 25 à 30 m, qui s'éteint au bout ; le repère d'arrivée des abeilles | oui | à faire |
-| 48 | Lueur sous la plateforme et dans l'ouverture gauche | (450, 52), (492, 78) | nuit | absent | faible | réutiliser | un `bulbs`, un `pane` | non | à faire |
-| 49 | Deux projecteurs au pied de la tour, la pierre rugueuse éclairée d'en bas | (455, 235), (487, 245) | nuit | absent | fort | réutiliser | deux `lamp` au sol | non | à faire |
-| 50 | Loggia dorée : trois appliques, murs et meubles éclairés | (400–610, 390–477) | nuit | absent | fort | réutiliser | trois `bulbs` à 1,9 m sur les murs du fond et de côté, une lampe par baie, `spill` sur le sol ; la fiche PDF la nomme | non | à faire |
-| 51 | Fenêtres de l'auberge : une à gauche en haut, deux à droite en haut, deux à droite en bas, une petite près du portail | façade | nuit | absent | fort | réutiliser | `pane` ; le deuxième volet du haut reste fermé et sombre | non | à faire |
-| 52 | Trois arcs aveugles éclairés du dedans | (712–770, 360–393) | nuit | absent | fort | réutiliser | une petite ampoule derrière chaque appui, `lit` au fond | non | à faire |
-| 53 | Applique entre les fenêtres du bas ; lampes au pied du portail et du pilier de la loggia | (823, 433), (763, 470), (600, 475) | nuit | absent | moyen | réutiliser | une `bulbs`, deux `lamp` au sol | non | à faire |
-| 54 | Porche de droite éclairé | (870–915, 395–465) | nuit | absent | moyen | réutiliser | une `bulbs` sous le toit | non | à faire |
-| 55 | Maison longue : deux appliques, une lampe au coin du mur, seuil doré | (173, 412), (209, 410), (140, 462) | nuit | absent | fort | réutiliser | deux `bulbs`, une `lamp`, `spill` ; fenêtre et porte restent sombres | non | à faire |
-| 56 | Cabanons : deux appliques de part et d'autre de la porte, une au pignon des deux de gauche | les quatre | nuit | absent | fort | réutiliser | deux ou trois `bulbs` chacun, une lampe pour les deux de droite | non | à faire |
-| 57 | Balises au ras des murs : petites lampes posées sur le couronnement ou dans l'herbe, une vingtaine | murs des sept niveaux : (232–455, 262–285), (290, 360), (352, 363), (218, 537), (280, 620), (443, 613), (600, 603), (808, 575), (1 105–1 230, 540–555), (1 190, 763)… | nuit | absent | fort | réutiliser | genre `lamp`, une tous les 5 à 8 m ; c'est ce qui dessine les terrasses la nuit. Elles s'allument **du coteau vers l'aval**, dit la fiche PDF | non | à faire |
-| 58 | Escalier éclairé marche à marche | (840–1 000, 520–715) | nuit | absent | fort | réutiliser | six à huit `lamp` sur le côté des marches | non | à faire |
-| 59 | Lanternes au pied des oliviers et au bord du sentier | (942, 695), (1 040, 685) | nuit | absent | moyen | réutiliser | trois `lamp`, dont une sur piquet | non | à faire |
-| 60 | Lampes dans la vigne et le verger du bas | (1 050, 790), (1 360, 848) | nuit | absent | faible | réutiliser | deux `lamp` | non | à faire |
-| 61 | Bourg allumé, clocher en lumière | (1 320–1 536, 365–410) | nuit | partiel : les vraies fenêtres | moyen | réutiliser | matériau `building` ; une lampe au clocher du n° 42 | non | à faire |
+| 47 | Phare de la tour : lampe vive dans l'ouverture du haut et faisceau doré vers la droite, au-dessus du fleuve | (487, 47), faisceau jusqu'à (840, 20) | nuit | absent | fort | code | une ampoule forte à y 14,7 ; un cône translucide additif de 25 à 30 m, qui s'éteint au bout ; le repère d'arrivée des abeilles | oui | partiel : feu dans l'ouverture, sans faisceau |
+| 48 | Lueur sous la plateforme et dans l'ouverture gauche | (450, 52), (492, 78) | nuit | absent | faible | réutiliser | un `bulbs`, un `pane` | non | partiel : dessous de la plateforme éclairé |
+| 49 | Deux projecteurs au pied de la tour, la pierre rugueuse éclairée d'en bas | (455, 235), (487, 245) | nuit | absent | fort | réutiliser | deux `lamp` au sol | non | fait |
+| 50 | Loggia dorée : trois appliques, murs et meubles éclairés | (400–610, 390–477) | nuit | absent | fort | réutiliser | trois `bulbs` à 1,9 m sur les murs du fond et de côté, une lampe par baie, `spill` sur le sol ; la fiche PDF la nomme | non | fait |
+| 51 | Fenêtres de l'auberge : une à gauche en haut, deux à droite en haut, deux à droite en bas, une petite près du portail | façade | nuit | absent | fort | réutiliser | `pane` ; le deuxième volet du haut reste fermé et sombre | non | fait |
+| 52 | Trois arcs aveugles éclairés du dedans | (712–770, 360–393) | nuit | absent | fort | réutiliser | une petite ampoule derrière chaque appui, `lit` au fond | non | fait |
+| 53 | Applique entre les fenêtres du bas ; lampes au pied du portail et du pilier de la loggia | (823, 433), (763, 470), (600, 475) | nuit | absent | moyen | réutiliser | une `bulbs`, deux `lamp` au sol | non | fait |
+| 54 | Porche de droite éclairé | (870–915, 395–465) | nuit | absent | moyen | réutiliser | une `bulbs` sous le toit | non | fait |
+| 55 | Maison longue : deux appliques, une lampe au coin du mur, seuil doré | (173, 412), (209, 410), (140, 462) | nuit | absent | fort | réutiliser | deux `bulbs`, une `lamp`, `spill` ; fenêtre et porte restent sombres | non | fait |
+| 56 | Cabanons : deux appliques de part et d'autre de la porte, une au pignon des deux de gauche | les quatre | nuit | absent | fort | réutiliser | deux ou trois `bulbs` chacun, une lampe pour les deux de droite | non | fait |
+| 57 | Balises au ras des murs : petites lampes posées sur le couronnement ou dans l'herbe, une vingtaine | murs des sept niveaux : (232–455, 262–285), (290, 360), (352, 363), (218, 537), (280, 620), (443, 613), (600, 603), (808, 575), (1 105–1 230, 540–555), (1 190, 763)… | nuit | absent | fort | réutiliser | genre `lamp`, une tous les 5 à 8 m ; c'est ce qui dessine les terrasses la nuit. Elles s'allument **du coteau vers l'aval**, dit la fiche PDF | non | fait |
+| 58 | Escalier éclairé marche à marche | (840–1 000, 520–715) | nuit | absent | fort | réutiliser | six à huit `lamp` sur le côté des marches | non | fait |
+| 59 | Lanternes au pied des oliviers et au bord du sentier | (942, 695), (1 040, 685) | nuit | absent | moyen | réutiliser | trois `lamp`, dont une sur piquet | non | fait |
+| 60 | Lampes dans la vigne et le verger du bas | (1 050, 790), (1 360, 848) | nuit | absent | faible | réutiliser | deux `lamp` | non | fait |
+| 61 | Bourg allumé, clocher en lumière | (1 320–1 536, 365–410) | nuit | partiel : les vraies fenêtres | moyen | réutiliser | matériau `building` ; une lampe au clocher du n° 42 | non | le vrai bourg, tel quel |
 | 62 | Quai éclairé, longs reflets dorés dans le fleuve | (1 200–1 460, 390–490) | nuit | absent | fort | code | file de points sur la berge ; reflets en traînées verticales dans le matériau `water` | oui | à faire |
-| 63 | Points de lumière au fond de la vallée | (930–1 300, 340–370) | nuit | partiel | faible | réutiliser | matériau `building`, en place | non | à faire |
+| 63 | Points de lumière au fond de la vallée | (930–1 300, 340–370) | nuit | partiel | faible | réutiliser | matériau `building`, en place | non | fait |
 | 64 | Ciel bleu nuit, bandes de nuages | haut | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
 | 65 | Vignes et vergers qui bougent doucement au vent (fiche PDF) | n° 25 à 29 | jour et nuit | présent pour les arbres du jeu | moyen | réutiliser | le vent du moteur, étendu aux feuilles de `vineyard` | non | à faire |
 
