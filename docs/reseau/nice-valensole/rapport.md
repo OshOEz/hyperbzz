@@ -161,7 +161,7 @@ console.
 
 Les autres : le pont du Var (km 8,5), Villeneuve-Loubet (km 15,4), la plaine de Séranon (km 72,2), Castellane (km 93,9), le couloir Samson (km 112,2), la brèche Imbert (km 117,6), la Mescla (km 118),
 sept autres vues du canyon et du Verdon (km 122,6, 123,9, 124,6, 125,3, 127,1, 128,5 et 130,5), Riez (km 154,2) et l'arrivée (km 162,6). Dans le canyon, les parois montent maintenant plus haut que l'abeille
-sur toutes ces images. Celles de la colline du Château, du Haut-de-Cagnes, de Grasse, de la Siagne, de Clars et de Saint-Jean, prises avant le filtre, n'ont pas été refaites : la ligne n'y a pas bougé.
+sur presque toutes ces images. Celles de la colline du Château, du Haut-de-Cagnes, de Grasse, de la Siagne, de Clars et de Saint-Jean, prises avant le filtre, n'ont pas été refaites : la ligne n'y a pas bougé.
 
 Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
