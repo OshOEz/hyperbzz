@@ -9,7 +9,7 @@ import { DRESSED } from '../build/views.ts';
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
 
 /** The share of an item that may be under her skin, for each anchor: a hat holds her head, a pot only touches her hand. */
-const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, back: 0.27, handL: 0.15, handR: 0.17, feet: 0.15, underfoot: 0.08 };
+const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, back: 0.27, handL: 0.15, handR: 0.17, feet: 0.15, underfoot: 0.08, ears: 0.32, stinger: 0.05 };
 const { body, wings, dress, pose, worn } = await openBee(), ITEMS = (accessories as Accessory[]).filter(item => item.model);
 const on = (anchor: string) => ITEMS.filter(item => item.anchor === anchor).map(item => item.id);
 type Skin = { at: Vector3; way: Vector3 }[];
@@ -44,7 +44,7 @@ test('each item touches her, and does not sink into her', async () => {
 });
 
 test('the heaviest outfit draws what the budgets count, at the inn and in an act', async () => {
-  const cost = (hidden: string[]) => ['head', 'face', 'neck', 'torso', 'back', 'handL', 'handR', 'feet', 'underfoot'].filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
+  const cost = (hidden: string[]) => Object.keys(heaviest).filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
   const heaviest: Record<string, { triangles: number; calls: number }> = {};
   for (const { id, anchor } of ITEMS) {
     await dress([id]);
@@ -56,7 +56,15 @@ test('the heaviest outfit draws what the budgets count, at the inn and in an act
 test('shoes hide her feet, a jacket hides her chest', async () => {
   for (const id of on('feet')) { await dress([id]); pose(); under(0.05, bare(skin('footL', 'footR')), `${id}, share of the feet that shows`); }
   // Her neck shows over the collar, and her sides through the holes of the arms.
-  for (const id of on('torso')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
+  for (const id of on('torso').filter(id => id !== 'ladybug-brooch')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
+});
+
+test('what is stuck on her sting stays on it in every pose', async () => {
+  for (const id of on('stinger')) for (const [roll, rest] of [[0], [0.8], [-0.8], [0, 'arrived'], [0, 'coffee'], [0, 'sleep']] as const) {
+    await dress([id]); pose(2.025, roll, rest);
+    const item = triangles(worn()[0]), tip = skin('abdomen').map(p => p.at).filter(p => depth(item, p) < 0).length;
+    assert.ok(tip > 0, `${id}, roll ${roll}, ${rest}: her sting is out of it`);
+  }
 });
 
 test('her antennae come out of what she has on her head, and go back when she takes it off', async () => {

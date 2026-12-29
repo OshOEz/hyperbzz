@@ -316,5 +316,5 @@ test('whatever can be found may lie anywhere on the line', () => {
   const SOMEWHERE = ['france', 'seasons', 'weather', 'night', 'nature']; // the families that the rules tie to a place, a season, a sky or an hour
   assert.deepEqual(catalogue.filter(x => PILOTS.includes(x.id) && SOMEWHERE.includes(x.family)), []); // the day one is, the draw has to look at where she is
   assert.equal(new Set(catalogue.map(x => x.id)).size, 200);
-  assert.deepEqual([catalogue.filter(x => x.model).length, catalogue.filter(x => x.model && PILOTS.includes(x.id)).length], [25, 5]);
+  assert.deepEqual([catalogue.filter(x => x.model).length, catalogue.filter(x => x.model && PILOTS.includes(x.id)).length], [39, 5]);
 });
