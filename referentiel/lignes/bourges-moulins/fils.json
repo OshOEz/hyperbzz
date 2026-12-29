@@ -35,7 +35,7 @@
 {"name": "Théâtre romain de Drevant", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000083764271"},
 {"name": "Pont-canal de la Tranchasse", "layer": "construction_surfacique", "key": "CONSSURF0000000222817123"},
 {"name": "Château d'Ainay-le-Vieil", "layer": "zone_d_habitation", "key": "PAIHABIT0000000221476545"},
-{"name": "Étang Roux", "layer": "plan_d_eau", "key": "PLANDEAU0000002000768026"},
+{"name": "Étangs Roux", "layer": "plan_d_eau", "key": "PLANDEAU0000002000768027"},
 {"name": "Église Saint-Antoine de Braize", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000226419588"},
 {"name": "Étang de Saint-Bonnet", "layer": "plan_d_eau", "key": "PLANDEAU0000002000768040"},
 {"name": "Étang du Rutin", "layer": "plan_d_eau", "key": "PLANDEAU0000000105660961"},
