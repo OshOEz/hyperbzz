@@ -85,8 +85,8 @@ est de 24 m, la plus petite de 5,6 m.
 
 ## Le budget du moteur
 
-Mesuré le 2026-12-29 par `budget-ligne.mjs` au pas de 100 m, resserré autour des pires vues : 1 877 lieux, sur cinq tailles d'écran, puis 456 lieux pendant qu'un niveau de détail en
-remplace un autre. Le moteur n'a pas changé dans `dev` depuis. **100 vues au-dessus de 150 appels**, toutes en deux endroits ; **aucune au-dessus** de 450 000 triangles.
+Mesuré le 2026-12-30 par `budget-ligne.mjs` au pas de 100 m, resserré autour des pires vues, avec le moteur de `dev` du jour : 2 075 lieux, sur cinq tailles d'écran, puis 456 lieux pendant
+qu'un niveau de détail en remplace un autre. La mesure de la veille, avec le moteur d'avant, donnait les mêmes pires vues. **100 vues au-dessus de 150 appels**, toutes en deux endroits ; **aucune au-dessus** de 450 000 triangles.
 
 | Pire vue | Valeur | Où |
 |---|---|---|
@@ -100,7 +100,7 @@ remplace un autre. Le moteur n'a pas changé dans `dev` depuis. **100 vues au-de
 | km 29,235 à 29,265, la descente d'Agre | 30 m | 152 appels | 40 : 31 sur ordinateur, 9 sur téléphone couché |
 | km 107,249 à 107,269 | 20 m | 153 appels | 60 : 21 sur ordinateur, 39 sur téléphone couché |
 
-Sur un téléphone debout, rien ne dépasse : 134 appels au plus.
+Sur un téléphone debout, rien ne dépasse : 137 appels au plus, au km 66,3.
 
 ## Les gares
 
@@ -139,15 +139,15 @@ Les neuf vues de dessus (`--image`) ont été regardées : hors la rue de Montau
 
 ## Ce qui se voit dans le jeu
 
-Treize images prises au moteur le 2026-12-29 (km 0,4, 28,6, 34, 46,9, 51,2, 81,6, 95,3, 105,2, 107,25, 111,2, 121,8, 145,8 et 147), toutes regardées ; six sont ici. Aucun arbre dans l'eau,
-aucun trou dans le sol, aucun bâtiment flottant.
+Treize images prises au moteur le 2026-12-29 (km 0,4, 28,6, 34, 46,9, 51,2, 81,6, 95,3, 105,2, 107,25, 111,2, 121,8, 145,8 et 147), toutes regardées. Six ont été reprises le 2026-12-30
+avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Aucun arbre dans l'eau, aucun trou dans le sol, aucun bâtiment flottant, aucune erreur de console sur les six dernières.
 
 | Image | Ce qu'on voit |
 |---|---|
 | `km-034.jpg` (km 34) | La Garonne au pied d'Auvillar, les bois de l'à-pic à droite |
 | `km-047.jpg` (km 46,9) | Le grand lac du confluent et le coteau de Moissac au fond |
 | `km-051.jpg` (km 51,2) | Les toits de Moissac au pied de la colline |
-| `km-082.jpg` (km 81,6) | Montauban : la vieille ville sur sa hauteur, le pont Vieux au-dessus du Tarn |
+| `km-082.jpg` (km 81,6) | Montauban : la vieille ville sur sa hauteur, le Tarn et le pont Vieux à droite, une langue de terre plantée d'arbres au milieu |
 | `km-107.jpg` (km 107,25) | L'endroit qui demande le plus d'appels : le bois après Mas-Grenier |
 | `km-146.jpg` (km 145,8) | L'endroit le plus lourd en triangles : la Garonne, à l'entrée de Toulouse |
 
@@ -155,10 +155,10 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
-1. **Des rubans clairs sur l'eau** de la Garonne (`km-146.jpg`, et plus fins sur `km-034.jpg`) : l'axe du cours d'eau, dessiné à la surface. D'autres routes signalent le même défaut.
+1. **Des rubans clairs sur l'eau** de la Garonne et du Tarn (`km-034.jpg`, fins ; coin bas droit de `km-082.jpg`) : l'axe du cours d'eau, dessiné à la surface. D'autres routes signalent le même défaut.
 2. **Les monuments sont des immeubles à fenêtres** : ni l'abbatiale de Moissac, ni les arches du pont Vieux ne se reconnaissent.
 3. **Les villes de brique ne sont pas en brique** : les murs sont gris ou beiges.
-4. **Les bois lointains sont des blocs** à bords droits, tant qu'on n'est pas près.
+4. **Les bois lointains sont des blocs** à bords droits, tant qu'on n'est pas près (`km-047.jpg`, de l'autre côté du lac).
 
 ## Choix de l'agent
 
