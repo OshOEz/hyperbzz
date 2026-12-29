@@ -19,7 +19,7 @@ test('the rule alone gives back the sixteen kinds of the conception, and has not
 const chartres = ((open) => {
   const stops = [[0, 'chartres', 'Chartres'], [22_000, 'maintenon', 'Maintenon'], [45_000, 'rambouillet', 'Rambouillet'], [68_000, 'chevreuse', 'Chevreuse'], [92_000, 'versailles', 'Versailles']].map(([s, id, place]) => ({ id, s, name: `Essai-${id}`, place }));
   const { network, before, after } = around(open), { kinds } = choose(stationsOf({ ...open, villages: stops }), network, before, after);
-  const made = { ...open, villages: [...stops.map((stop, i) => ({ ...stop, kind: kinds[i] })), { id: 'paris', s: open.line.length, name: 'Essai-paris', place: 'Paris', end: true }] };
+  const made = { ...open, villages: [...stops.map((stop, i) => ({ ...stop, kind: kinds[i] })), { id: 'paris', s: open.line.length, name: 'Lutèce-en-Nectar', place: 'Paris', end: true }] };
   return { ...made, id: 'chartres-paris, with made-up villages', written: sheet(sitesOf(made)) };
 })(openLine('chartres-paris'));
 
@@ -133,6 +133,7 @@ test('the void: 5.5 m; the turn: 5 degrees; the edge: 900 m; the commune: 3 km',
   assert.deepEqual([901, 899].map(square), [false, true]);
   const commune = (away) => says({ ...lyon, places: [{ kind: 'commune', name: 'Vienne', at: 25_000 + away }] }, /^vienne: Vienne is not/);
   assert.deepEqual([2999, 3001].map(commune), [false, true]);
+  assert.equal(commune(-4500), false); // the last one passed: her town hall may be further
 });
 test('a village in the air is proposed only where it has room; --autour says where it has', () => {
   const open = openLine('chartres-paris'); assert.equal(open.airAt(66_040), null); assert.throws(() => siteAt(open, 66_040, 'air'), /does not allow air/);
