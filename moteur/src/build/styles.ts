@@ -5,14 +5,18 @@ import type { Triple } from './ground.ts';
 export type Lamp = [x: number, y: number, z: number, radius: number];
 /** What brings the colours of a model to those of the picture of its village: how much of each it keeps, once faded towards grey, from 0 to 1. */
 export type Tint = readonly [red: number, green: number, blue: number, grey: number];
-/** `file`: in moteur/public/modeles/, in metres, its foot at y = 0 and its front towards +z. At most LAMPS lamps (scene/materials.ts). `rubble`: how much its walls show rough stones, 1 when left out, 0 for cut stone. */
-export type Model = { file: string; lamps: Lamp[]; tint?: Tint; rubble?: number };
+/** `file`: in moteur/public/modeles/, in metres, its foot at y = 0 and its front towards +z. At most LAMPS lamps (scene/materials.ts). `rubble`: how much its walls show rough stones, 1 when left out, 0 for cut stone, whose courses `ashlar` draws, from 0 to 1. `metal`: the tint of what is as blue as it is red, a roof of zinc or a shutter, in the place of `tint`. */
+export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; rubble?: number; ashlar?: number };
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string];
 /** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. `leaf`: its bushes and its oaks, between two tones, `grass` its lawns, `verge` what grows by itself on ground with levels, `wheat` its ripe ears and what shows under them, those of a dry land when left out. */
 export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock; leaf?: readonly [dark: string, light: string]; grass?: string; verge?: string; wheat?: readonly [ear: string, floor: string] };
-export type Style = { palette: Palette; pieces: Record<string, Piece> };
+/** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. `woods`: how much of each colour the real trees and the grass around it keep, all of it further on: from afar, one wood goes into the other; `wheat`: the same for the ripe cereals. When left out, the land keeps its own, by night too. */
+export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string; woods?: Triple; wheat?: Triple };
+/** Measured on the picture of Valensole, for every village that says nothing (choix de l'agent). */
+export const LIGHT: Light = { earth: 1.3, glow: [0.16, 0.2, 0.42], moon: { pieces: [3.5, 4, 5.7], plants: [3.5, 4, 5.7], soil: [3.5, 4, 5.7] }, walls: 1, grey: 0, lamp: '#ffb347' };
+export type Style = { palette: Palette; pieces: Record<string, Piece>; light?: Light };
 
 export const STYLES: Record<string, Style> = {
   valensole: {
@@ -26,12 +30,13 @@ export const STYLES: Record<string, Style> = {
   },
   zinc: {
     palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632', rock: ['#5f5a54', '#8f8a84'] },
+    light: { earth: 0.28, glow: [0.33, 0.25, 0.18], moon: { pieces: [1.1, 2, 3.7], plants: [2.5, 3.7, 5.6], soil: [4.9, 4.4, 5.4] }, walls: 0.28, grey: 0.6, lamp: '#ff9636', woods: [0.8, 0.52, 0.35] },
     pieces: {
-      auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, tint: [1.62, 1.43, 1.17, 0.05], lamps: [[-4.5, 1.35, 2.5, 2], [-2.9, 1.35, 2.5, 2], [-1.2, 1.35, 2.5, 2], [0.6, 1.35, 2.5, 2], [2.5, 1.35, 2.5, 2], [4.4, 1.35, 2.5, 2], [5.5, 1.35, 0, 2], [5.5, 1.35, -1.9, 2]] },
-      tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, tint: [1.7, 1.52, 1.22, 0], lamps: [[0, 11.4, 1, 2.1], [-2, 11.4, -1, 2.1], [0, 8.6, 1.6, 2.3], [-1.9, 8.6, -1, 2.1], [0, 1, 1.2, 2.2], [-1.6, 1, 0, 2]] },
-      maison: { file: 'village-zinc-maison.glb', most: 2000, rubble: 0, tint: [1.62, 1.41, 1.18, 0], lamps: [[-2.7, 0.9, 0, 1.4], [2.7, 0.9, 0, 1.4]] },
-      orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, rubble: 0, tint: [1.12, 1.03, 0.92, 0], lamps: [[-3, 1.9, 3.1, 2.1], [0, 1.9, 3.1, 2.1], [3, 1.9, 3.1, 2.1]] },
-      pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
+      auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, ashlar: 1, tint: [1.8, 1.63, 1.36, 0.05], metal: [2.5, 2.25, 2.25, 0], lamps: [[-4.4, 1.2, 2.8, 1.8], [-2.1, 1.2, 3.3, 1.8], [-0.3, 1.2, 2.2, 2], [1.6, 1.2, 3.3, 1.8], [3.4, 1.2, 2.2, 2], [5, 1.2, 3, 1.8], [5.9, 1.2, 0.7, 1.8], [5.6, 1.2, -1.5, 1.8]] },
+      tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, ashlar: 1, tint: [2, 1.85, 1.55, 0], metal: [2.4, 2.8, 3.6, 0], lamps: [[0, 11.4, 1, 1.6], [-2, 11.4, -1, 1.6], [-1.4, 13.4, 1.1, 1.8], [0, 8.6, 1.6, 1.6], [-1.9, 8.6, -1, 1.6], [0, 5.4, 1.35, 1.7], [0, 0.8, 1.6, 1.7]] },
+      maison: { file: 'village-zinc-maison.glb', most: 2000, rubble: 0, ashlar: 1, tint: [1.5, 1.32, 1.06, 0], metal: [2.1, 2.05, 2.1, 0], lamps: [[-2.9, 0.9, 0, 0.8], [2.9, 0.9, 0, 0.8]] },
+      orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, rubble: 0, ashlar: 1, tint: [2.35, 2.05, 1.6, 0], metal: [1.65, 1.65, 1.65, 0], lamps: [[-3, 1.9, 3.1, 2.1], [0, 1.9, 3.1, 2.1], [3, 1.9, 3.1, 2.1]] },
+      pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], metal: [1.8, 2, 2.4, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
     },
   },
   tuffeau: {

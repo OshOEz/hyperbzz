@@ -51,7 +51,7 @@ const EDGE = 0.8; // metres left free at both ends of a row
 export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
   const heaps = new Map<string, { cell: Cell; matrices: number[]; data: number[] }>(), ex = new Vector3(), ey = new Vector3(), ez = new Vector3(), up = new Vector3(0, 1, 0), c = new Color();
   /** The field goes on in the next tile, or in the one that a village of ours has cut from it, half a metre further: no free end there. */
-  const goesOn = (field: Local['crops'][number], [x, z]: P, [u, v]: P) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6 || crops.some(one => one !== field && Math.abs(one.axis - field.axis) < 0.05 && one.code.slice(0, 3) === field.code.slice(0, 3) && spans(one.rings, [1, 0], z + v / 2).some(([a, b]) => x + u / 2 > a && x + u / 2 < b));
+  const goesOn = (field: Local['crops'][number], [x, z]: P, [u, v]: P) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6 || crops.some(one => one !== field && Math.abs(one.axis - field.axis) < 0.05 && one.code === field.code && spans(one.rings, [1, 0], z + v / 2).some(([a, b]) => x + u / 2 > a && x + u / 2 < b));
   for (const field of crops) {
     const { code, axis, rings } = field, look = cropOf(code).rows;
     if (!look) continue;

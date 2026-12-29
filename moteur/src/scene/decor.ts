@@ -7,7 +7,7 @@ import { tileOf, type Decor } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
 import { NEAR, REACH, around, awayFrom, ball, raiseTops, type Bounds } from '../build/decor.ts';
-import type { MeshData } from '../build/ground.ts';
+import { smoothstep, type MeshData } from '../build/ground.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
@@ -58,13 +58,13 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps, tint, rubble = 1 }: Model) {
+  async function load({ file, lamps, tint, metal, rubble = 1, ashlar }: Model) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
     if (!geometry.hasAttribute('_ao')) geometry.setAttribute('_ao', new BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1)); // a file older than ombre.mjs
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble)) };
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble, metal, ashlar)) };
   }
   const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
@@ -116,11 +116,13 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
       away = awayFrom(decor, at);
       if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
       if (!asked && away < REACH.load) { asked = coming = true; ask(); }
+      const shown = group.visible;
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, { grid: { x: kx, y: ky } }, stands); }
-      if (!group.visible) return;
+      if (!group.visible) return void (shown && built.light()); // the land takes its own colours back
       for (const mesh of group.children) if (mesh.name) mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0);
       settle(group, kx, ky);
+      built.light(STYLES[decor.style].light, group.position.x + decor.x - kx, group.position.z + ky - decor.y, smoothstep(REACH.draw, REACH.draw - 250, away));
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
     },
     /** Once the view is placed: only what may cast into it goes through the shadow map, as a tile (build/index.ts). */

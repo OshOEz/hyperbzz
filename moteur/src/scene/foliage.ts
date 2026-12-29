@@ -1,14 +1,14 @@
-// The picture of the sprigs that the cards of build/shapes.ts show, painted once by code: leaves, almond blossom, lavender, straw. Its alpha cuts them out.
+// The picture of the sprigs that the cards of build/shapes.ts show, painted once by code: leaves, almond blossom, lavender, straw, boughs. Its alpha cuts them out.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three/webgpu';
 import { lerp, mulberry32 } from '../build/ground.ts';
-import { SPRIGS } from '../build/shapes.ts';
+import { ROWS, SPRIGS } from '../build/shapes.ts';
 
 export const SIZE = 512;
 const CELL = SIZE / 2;
 type Dab = { x: number; y: number; long: number; thin: number; turn: number; colour: [number, number, number] };
-/** Four cells, two by two. A place without a leaf has the mean colour of its cell, or the mipmaps would darken the edges. */
+/** Cells two by two. A place without a leaf has the mean colour of its cell, or the mipmaps would darken the edges. */
 export function sprigTexture(): DataTexture {
-  const data = new Uint8Array(SIZE * SIZE * 4), rnd = mulberry32(29), between = (a: number, b: number) => lerp(a, b, rnd());
+  const data = new Uint8Array(SIZE * CELL * ROWS * 4), rnd = mulberry32(29), between = (a: number, b: number) => lerp(a, b, rnd());
   const hue = (hex: string, tone = 1): Dab['colour'] => { const c = new Color(hex); return c.convertLinearToSRGB().toArray().map(v => Math.min(255, v * tone * 255)) as Dab['colour']; };
   for (const [name, cell] of Object.entries(SPRIGS)) {
     const left = (cell % 2) * CELL, bottom = (cell >> 1) * CELL, sum = [0, 0, 0, 0];
@@ -51,9 +51,16 @@ export function sprigTexture(): DataTexture {
       line(x0, 2, x1, y1, 1.7, hue('#dfb06a', tone));
       for (let k = 0; k < 6; k++) dab({ x: x1 + (k % 2 ? 2 : -2), y: y1 - k * 5.5, long: 6, thin: 2.8, turn: Math.PI / 2 + (k % 2 ? -0.35 : 0.35), colour: hue('#f8d18c', tone) });
     }
+    if (name === 'bough') for (let k = 0; k < 13; k++) { // clumps, the lowest behind, each one dark at its foot
+      const a = k * 2.4 + rnd(), r = CELL * 0.31 * Math.sqrt(rnd()), wide = CELL * between(0.12, 0.17), x = CELL / 2 + Math.cos(a) * r, y = CELL * (0.2 + 0.56 * k / 12) + Math.sin(a) * CELL * 0.07;
+      for (let i = 0; i < 70; i++) {
+        const b = rnd() * 7, far = Math.sqrt(rnd()), up = Math.sin(b) * far, tone = lerp(0.42, 1.1, (up + 1) / 2) * between(0.8, 1.1);
+        dab({ x: x + Math.cos(b) * far * wide, y: y + up * wide * 0.8, long: between(5, 8.5), thin: between(2.8, 4.4), turn: rnd() * 7, colour: [235 * tone, 245 * tone, 205 * tone] });
+      }
+    }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (data[i + 3]) { for (let k = 0; k < 3; k++) sum[k] += data[i + k]; sum[3]++; } }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (!data[i + 3]) for (let k = 0; k < 3; k++) data[i + k] = sum[k] / sum[3]; }
   }
   for (let v = 0; v < 4; v++) data.fill(255, v * SIZE * 4, v * SIZE * 4 + 16); // FULL
-  return Object.assign(new DataTexture(data, SIZE, SIZE), { colorSpace: SRGBColorSpace, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  return Object.assign(new DataTexture(data, SIZE, CELL * ROWS), { colorSpace: SRGBColorSpace, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
 }
