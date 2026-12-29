@@ -3,9 +3,8 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose l'éperon de **Laissey**, dans une boucle du Doubs, à environ 15 km au nord-est de Besançon (section « Le lieu »)
-- **Bâtiments** (pièce, modèle, crédits) : auberge et pont refaits d'après la photo, tour et maison d'après les pièces ; `village-doubs-{auberge,tour,maison,pont}.glb`, vus sur leurs quatre côtés. **136 crédits dépensés**
-- **À faire en 3D** : la **maison haute** du hameau et la **terrasse en surplomb**. Leurs images sont prêtes (`maison-haute-opaque.png`, `terrasse-opaque.png`, dans les bruts), 60 crédits. Meshy est en pause, à la demande d'OshOEz
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
+- **Bâtiments** (pièce, modèle, crédits) : auberge et pont refaits d'après la photo, tour et maison d'après les pièces ; maison haute et terrasse en surplomb d'après deux images nouvelles ; `village-doubs-{auberge,tour,maison,pont,maison-haute,terrasse}.glb`, vus sur leurs quatre côtés. **196 crédits dépensés**
+- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf. Aucune 3D ne manque
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -16,9 +15,9 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | Tour | servie telle quelle | pied tranché bien à plat : elle se pose au sol | 30 |
 | Maison | servie telle quelle | entière, et proche de la maison du premier plan | 30 |
 | Pont | refait depuis la photo | sur la pièce, la chaussée est fermée aux deux bouts | 4 + 30 |
-| Maison haute du hameau | image nouvelle | la photo montre une seconde sorte de maison, à deux étages | 4, puis **30 à dépenser** |
-| Terrasse crénelée en surplomb, sur son arc | image nouvelle | absente des pièces, et c'est elle qui fait la silhouette de droite | 4, puis **30 à dépenser** |
-| **Total** | | | **136** |
+| Maison haute du hameau | image nouvelle | la photo montre une seconde sorte de maison, à deux étages | 4 + 30 |
+| Terrasse crénelée en surplomb, sur son arc | image nouvelle | absente des pièces, et c'est elle qui fait la silhouette de droite | 4 + 30 |
+| **Total** | | | **196** |
 
 ### Les modèles
 
@@ -28,6 +27,10 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | `village-doubs-tour.glb` | 4,69 × 18,00 × 4,68 m | 4 996 | 735 Ko | sur +Z, 1,6 à 1,7 m ; galerie ouverte vers y 13 |
 | `village-doubs-maison.glb` | 6,61 × 6,10 × 6,92 m | 3 000 | 752 Ko | sur +Z, sous la gouttière, 1,9 m environ |
 | `village-doubs-pont.glb` | 11,51 × 5,00 × 4,10 m | 2 998 | 697 Ko | aucune ; arc de 7,4 m d'ouverture |
+| `village-doubs-maison-haute.glb` | 10,61 × 8,50 × 8,31 m | 3 000 | 783 Ko | sur +Z, à gauche (x −2,8), 1,15 m environ |
+| `village-doubs-terrasse.glb` | 10,19 × 5,00 × 6,12 m | 3 000 | 662 Ko | aucune ; sol à y 4,2 environ, ouvert vers −X, consoles vers +X |
+
+**Le replat de la tour, où l'abeille se pose** : cette tour n'a pas de replat en saillie, ni sur la photo ni sur le modèle. Son seul sol plat en hauteur est celui de la galerie, à y 12,6, sous le toit, dans un carré de 2,8 m de côté, ouvert par les arcs des quatre faces. Se poser là, ou sur la terrasse crénelée au pied de la tour, reste à choisir (OshOEz).
 
 Aucun trou vu. Ce qui s'écarte encore de la photo :
 
@@ -35,6 +38,9 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 |---|---|---|
 | Maison | tuiles vernissées en grandes taches ; la photo a un damier de petites tuiles | moyen |
 | Maison | 25 à 35 % moins haute que celle de la photo, pour la même largeur | moyen |
+| Maison haute | porte de 1,15 m, plus basse que la règle de 1,6 m : l'agrandir ferait une maison de 12 m ; à cacher par une marche ou un arbre, comme sur la photo | moyen |
+| Maison haute | plus longue que celle de la photo (10,6 m contre 6 à 7) ; damier en taches | faible |
+| Terrasse | pierre plus brune que la photo ; à éclaircir à la pose avec `tint`. Un jour qui traversait le parapet a été bouché | faible |
 | Pont | chaussée plate ; sur la photo elle monte vers la cour | moyen |
 | Auberge | toit un peu plus rouge et plus vif que la photo (128-69-34 contre 147-100-69) ; laissé, les couleurs du damier sont justes | faible |
 
@@ -78,8 +84,8 @@ premier plan et son jardin rond. Derrière, à gauche, quatre maisons du hameau 
 | hameau, milieu (`maison`) | [−33,8 ; −25,5] | −2,1 | 71° | 6,6 × 6,1 × 6,9 | 5,8 × 7,3 × 6,3 | 6 |
 | hameau, droite (`maison`) | [−20,1 ; −17,7] | −1,3 | 87° | 6,6 × 6,1 × 6,9 | 6,5 × 6,1 × 6,6 | 6 |
 | hameau, bas (`maison`) | [−41,1 ; −18,1] | −6 | 64° | 6,6 × 6,1 × 6,9 | 5,6 × 5,8 × 6,4 | 5,5 |
-| maison haute, sans modèle | vers [−46 ; −34] | −0,3, supposé | — | — | — | à donner |
-| terrasse, sans modèle | de [7,3 ; 1,6] à [15,5 ; 6,5] puis [21,7 ; −0,4] | 0 | — | — | 9,6 m en façade, 9,3 m de côté | à donner |
+| maison haute (`maison-haute`) | vers [−46 ; −34] | −0,3, supposé | à donner | 10,6 × 8,5 × 8,3 | — | à donner |
+| terrasse (`terrasse`) | de [7,3 ; 1,6] à [15,5 ; 6,5] puis [21,7 ; −0,4] | 0 pour son sol, donc −4,2 | à donner | 10,2 × 5 × 6,1 | 9,6 m en façade, 9,3 m de côté | à donner |
 
 **Ce qui ne passe pas**, pour l'Architecte :
 
@@ -113,8 +119,8 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 1 | Auberge à trois portes en arc, grand toit vernissé, deux épis de faîtage | centre | jour | absent | fort | réutiliser | modèle `auberge` | non | à faire |
 | 2 | Tour carrée à galerie et toit vernissé | centre droit | jour | absent | fort | réutiliser | modèle `tour` | non | à faire |
 | 3 | Maison du premier plan, porte de bois, deux marches | gauche, en bas | jour | absent | fort | réutiliser | modèle `maison`, 7 à 7,5 m ; genre `step` | non | à faire |
-| 4 | Hameau : trois maisons basses et une maison haute, un bout de toit entre deux arbres | haut gauche | jour | absent | fort | réutiliser | `maison` trois fois ; la maison haute attend sa 3D (30 crédits), `maison` agrandie à 7,5 m d'ici là | oui | à faire |
-| 5 | Terrasse crénelée en surplomb, portée par un arc, au-dessus de la rivière | droite de la tour | jour | absent | fort | réutiliser | 3D à faire, image prête (30 crédits) ; d'ici là, `terrace` et `parapet` à créneaux, sans l'arc | oui | attend OshOEz |
+| 4 | Hameau : trois maisons basses et une maison haute, un bout de toit entre deux arbres | haut gauche | jour | absent | fort | réutiliser | modèles `maison` trois fois et `maison-haute` | non | à faire |
+| 5 | Terrasse crénelée en surplomb, portée par un arc, au-dessus de la rivière | droite de la tour | jour | absent | fort | réutiliser | modèle `terrasse` | non | à faire |
 | 6 | Pont de pierre à une arche | gauche | jour | absent | fort | réutiliser | modèle `pont` | non | à faire |
 | 7 | Éperon rocheux : sommet plat, flancs raides | centre | jour | absent | fort | code | relief modelé : plateau de 36 × 20 m, 10 m au-dessus de l'eau, flancs à 60° | oui | à faire |
 | 8 | Cour de gravier clair | devant l'auberge | jour | absent | fort | réutiliser | genre `yard`, contour du relevé | non | à faire |
@@ -150,12 +156,10 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
 |---|---|---|---|---|
-| 5 | Terrasse crénelée sur son arc | prête : `terrasse-opaque.png` | 30 | — |
-| 4 | Maison haute | prête : `maison-haute-opaque.png` | 30 | — |
 | 13 | Pilier de falaise calcaire | un bloc seul | 34 | Calanque, Durance |
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| — | rien n'est posé | — | 27 986 triangles prévus, sans la maison haute ni la terrasse |
+| — | rien n'est posé | — | 33 986 triangles prévus |

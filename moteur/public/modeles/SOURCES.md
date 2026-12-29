@@ -15,7 +15,7 @@
 | `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, ombre cuite par sommet, pointe de la tour retirée, moitié gauche du rocher abaissée sous la rampe | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -220,4 +220,17 @@ node batiment.mjs auberge.glb village-doubs-auberge.glb --triangles 8000 --heigh
 node batiment.mjs tour.glb    village-doubs-tour.glb    --triangles 5000 --height 18
 node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --height 6.1 --turn 270
 node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
+node batiment.mjs maison-haute.glb   village-doubs-maison-haute.glb --triangles 3000 --height 8.5
+node batiment.mjs terrasse-pleine.glb village-doubs-terrasse.glb    --triangles 3000 --height 5
+```
+
+`terrasse-pleine.glb` est le brut `terrasse.glb` dont un jour du parapet a été bouché ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], ids = [...prim.getIndices().getArray()];
+const left = -0.38, right = -0.18, low = 0.33, high = 0.42, n = prim.getAttribute('POSITION').getCount(), corners = [0.526, 0.45].flatMap((z, back) => [[left, low], [right, low], [right, high], [left, high]].map(([x, y]) => ({ POSITION: [x, y, z], NORMAL: [0, 0, back ? -1 : 1], TEXCOORD_0: [0.148 + (x + 0.38) * 0.285, 0.454 + (0.42 - y) * 0.27] }))); // the course under the opening, copied over it
+for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); if (!corners[0][name]) { prim.setAttribute(name, null); continue; } a.setArray(new Float32Array([...Array.from({ length: n }, (_, i) => a.getElement(i, [])), ...corners.map((c) => c[name])].flat())); }
+ids.push(...[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6].map((i) => n + i)); prim.getIndices().setArray(new Uint32Array(ids));
+await io.write(output, doc);
 ```
