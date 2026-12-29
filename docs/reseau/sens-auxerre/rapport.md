@@ -53,7 +53,7 @@ Regardé sur `controle.jpg`, et relu tous les 100 m sur la ligne. Le vol va de 7
 | | |
 |---|---|
 | Ligne | 796 points ; 80 passages de commune, 80 reliefs, 104 bâtiments, 47 eaux |
-| Emplacements d'objets | 281 (97 berges, 31 toits, 153 arbres), au moins 101 demandés |
+| Emplacements d'objets | 280 (108 berges, 32 toits, 140 arbres), au moins 101 demandés |
 | Carreaux | 259, tous faits ; **8 partagés** avec `dev`, 251 nouveaux |
 | Carrés lointains | 72, tous faits ; **40 partagés** avec `dev`, 32 nouveaux |
 | Poids ajouté | 13,9 Mo (13,6 de carreaux, 0,4 de lointain), soit **0,18 Mo par km** |
@@ -91,7 +91,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 1. **Les monuments sont des blocs.** L'abbatiale de Pontigny (km 60,9) est une longue boîte grise, sans fenêtre, au toit rose ; la cathédrale Saint-Étienne et l'abbaye Saint-Germain
    d'Auxerre (km 78,9 et 79,1) sont des masses grises. On reconnaît la silhouette de la ville, pas ses églises. D'autres routes signalent le même défaut.
 2. **Trois arbres poussent dans l'Yonne, contre le pont Saint-Nicolas de Joigny** (km 31,8, à droite sur `km-032.jpg`). Sans doute des reliefs du pont que le relevé prend pour
-   des arbres (non vérifié). Les arbres dans l'eau n'ont pas été comptés sur toute la route ; un filtre commun est prévu.
+   des arbres (non vérifié). Les images sont d'avant le filtre des faux arbres, arrivé depuis dans `dev` : il en retire 1 842 dans les carreaux proches de la ligne.
 3. **Des rubans clairs, en traits, sur l'Yonne** (km 31,6, 41,3 et 78,4) : l'axe du cours d'eau, dessiné sur la surface. Même défaut que sur les autres routes.
 4. **Un petit bois en forme de bâtiment vert**, sous l'abbaye d'Auxerre (`km-078.jpg`) : de loin, le moteur dessine un bois comme un bloc à parois droites.
 
