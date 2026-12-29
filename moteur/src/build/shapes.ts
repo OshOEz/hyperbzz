@@ -83,9 +83,9 @@ const CORE = new IcosahedronGeometry(1, 0), ROUND = new IcosahedronGeometry(1, 1
 
 /* ---------- what grows ---------- */
 type Leafy = { sprig: Sprig; large?: boolean; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
-/** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then twice as large. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
+/** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then larger. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
 function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
-  const cell = SPRIGS[sprig], flip = rnd() < 0.5, [edge, wide] = large ? [0.27, 0.46] : [0.03, 0.94];
+  const cell = SPRIGS[sprig], flip = rnd() < 0.5, [edge, wide] = large ? [0.14, 0.72] : [0.03, 0.94];
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + edge + wide * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + edge + wide * t) / 2 }; });
   for (const k of [0, 1, 2, 0, 2, 3]) { const { p, n, u, v, t } = corners[k]; corner(heap, p, n, u, v, colour, t ? high : low, sway[t]); }
 }
@@ -186,8 +186,8 @@ export function patch(heap: Heap, middle: Vector3, across: Vector3, up: Vector3,
 /** A melon plant, `h` metres high: large leaves that lie over one another, wider than high. */
 export function melonPlant(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const heart = at.clone().setY(at.y - h * 0.6), turn = rnd() * 7, round = from(heart, 0.6);
-  for (let i = 0; i < 6; i++) {
-    const a = turn + i * 2.4 + rnd() * 0.6, out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(1.5, 2.1, rnd()), lift = lerp(0.45, 0.95, rnd());
+  for (let i = 0; i < 7; i++) {
+    const a = turn + i * 2.4 + rnd() * 0.6, out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(1.3, 1.9, rnd()), lift = lerp(0.45, 0.95, rnd());
     card(heap, at.clone().addScaledVector(out, h * (i < 2 ? -0.35 : 0.15)), new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, Math.sin(lift), 0).addScaledVector(out, Math.cos(lift)).multiplyScalar(size * 0.95), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.4, high: 1, sway: [0, 0.12], round });
   }
 }
