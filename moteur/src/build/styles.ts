@@ -60,16 +60,17 @@ export const STYLES: Record<string, Style> = {
     },
   },
   comtat: {
-    palette: { earth: '#c2ae8c', track: '#8f7a5a', stone: ['#b79a70', '#e6d0aa'], tile: '#a8704c', shutter: '#5d6a48', door: '#6b4a2f', planks: '#5a3f28' },
+    palette: { earth: '#c2ae8c', track: '#8f7a5a', stone: ['#b79a70', '#e6d0aa'], tile: '#a8704c', shutter: '#5d6a48', door: '#6b4a2f', planks: '#5a3f28', grass: '#786e4c' },
+    light: { earth: 1, glow: [0.25, 0.23, 0.27], moon: { pieces: [2.4, 3.3, 5.5], plants: [2.3, 2.4, 3], soil: [1.9, 1.9, 2.4] }, walls: 0.5, grey: 0.4, lamp: '#ffa040', woods: [0.72, 0.5, 0.6], wheat: [0.85, 0.8, 0.9] },
     pieces: {
       auberge: { file: 'village-comtat-auberge.glb', most: 5000, rubble: 0, tint: [1.12, 1.02, 0.86, 0.05], lamps: [[-4.1, 1.2, 4, 2.2], [0, 1.2, 4.2, 2.2], [4.1, 1.2, 4, 2.2], [-2, 1.7, 5.5, 1.3], [2, 1.7, 5.5, 1.3], [-6, 0.4, 5.9, 1.8], [6.4, 0.5, 2, 2], [6.4, 0.5, -2.6, 2]] },
-      tour: { file: 'village-comtat-tour.glb', most: 2400, rubble: 0, tint: [1.24, 1.18, 1.07, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
+      tour: { file: 'village-comtat-tour.glb', most: 2400, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
       'maison-basse': { file: 'village-comtat-maison-basse.glb', most: 1200, rubble: 0, tint: [1.15, 1.02, 0.86, 0.05], lamps: [[1, 2, 2.2, 1.4], [-1.9, 1.4, 2.2, 1.2]] },
       'maison-pignon': { file: 'village-comtat-maison-pignon.glb', most: 1000, rubble: 0, tint: [1.12, 1.04, 0.84, 0.2], lamps: [[0.2, 1.9, 2, 1.4], [-3, 1.8, 0.2, 1.2]] },
       'maison-haute': { file: 'village-comtat-maison-haute.glb', most: 1200, rubble: 0, tint: [1.36, 1.27, 1.05, 0.25], lamps: [[-3.7, 1.9, 2.7, 1.5], [2.6, 1.9, 2.7, 1.5], [-1, 3.4, 2.7, 1.3], [-4.7, 1.9, 0.6, 1.4]] },
       'maison-rose': { file: 'village-comtat-maison-rose.glb', most: 1200, rubble: 0, tint: [1.26, 1.22, 1.08, 0.12], lamps: [[0, 2, 4.7, 1.7], [-3.9, 1.6, 0, 1.4], [3.9, 1.6, 0, 1.4]] },
-      mur: { file: 'village-comtat-mur.glb', most: 500, joins: true, rubble: 0, tint: [1.24, 1.18, 1.07, 0.2], lamps: [] },
-      tourelle: { file: 'village-comtat-tourelle.glb', most: 400, joins: true, rubble: 0, tint: [1.24, 1.18, 1.07, 0.2], lamps: [[-0.4, 0.5, 1.7, 2.4]] },
+      mur: { file: 'village-comtat-mur.glb', most: 500, joins: true, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [] },
+      tourelle: { file: 'village-comtat-tourelle.glb', most: 400, joins: true, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.4, 0.5, 1.7, 2.4]] },
     },
   },
 };
