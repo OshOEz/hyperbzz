@@ -7,7 +7,7 @@ import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
-import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
+import { DECORS, RADIUS, localAt, nearArrival, placed, raiseTops } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
@@ -127,4 +127,9 @@ test('Le Seuil des Blés lies over its picture: seen from where that was taken, 
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
   assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
+});
+
+test('the rows stay in fine cells around Le Seuil des Blés, which costs 45 000 triangles less from its yard, and not around a village in a forest, where draw calls are short', () => {
+  const at = (style: string, further = 0, rows = true) => { const { x, y } = DECORS.find(one => one.style === style)!; return nearArrival({ x: x + further, y }, { x: 0, z: 0 }, rows); };
+  assert.deepEqual([at('tuffeau'), at('tuffeau', 700), at('tuffeau', 0, false), at('zinc')], [true, false, false, false]);
 });

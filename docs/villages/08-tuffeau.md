@@ -1,10 +1,10 @@
 # Le Seuil des Blés (08-tuffeau) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en douze tours. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en quinze tours. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : `chartres-paris`, lisière de bois dans la plaine à blé, (594 760 ; 6 835 230), km 22,9, voie à 83 m, façade 230° ; **choix de l'agent**, voir « Le lieu ». Le village n'est pas une halte (`"halt": null`), il se voit en vol
+- **Ligne et lieu** : `chartres-paris`, commune de Villiers-le-Morhier, lisière de bois dans la plaine à blé, (594 760 ; 6 835 230), km 22,9, voie à 83 m, façade 230° ; **choix de l'agent**, voir « Le lieu ». Le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : auberge et tour depuis les pièces fournies ; maison, longue dépendance et rocher du belvédère refaits d'après la photo ; `village-tuffeau-{auberge,tour,maison,dependance,belvedere}.glb`, vus sur leurs quatre côtés. 158 crédits dépensés
-- **Dernière comparaison** : 2026-12-29, `--place=2,45.8,12,2.5,11.8 --ciel soleil@13` : coins des bâtiments à 6,1 px en moyenne sur 1 536, médiane 5,6, au pire 19,6 (la dépendance), 83 points
+- **Dernière comparaison** : 2026-12-29, `--place=2,45.8,12,2.5,11.8 --ciel soleil@13` : coins des bâtiments à 6,0 px en moyenne sur 1 536, au pire 19,7 (la dépendance), 83 points ; un essai de `build/decor.test.ts` refait la mesure et tient 8 et 24
 
 ## Les pièces
 
@@ -338,7 +338,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | 56 | Dépendance : cinq lanternes, une fenêtre, une au pignon, une à l'appentis | (246, 441), (298, 432), (346–355, 418), (408–417, 403), (319, 428), (186, 399), (176, 488) | nuit | présent | fort | réutiliser | cinq `bulbs`, deux `lamp`, trois `pane` | non | fait |
 | 57 | Maison : sept fenêtres, lanterne sur la porte, lanterne de l'annexe | (390–450, 520–605), (543, 533), (620, 570), (418, 589), (654, 564) | nuit | présent | fort | réutiliser | sept `pane`, deux `bulbs`, deux `lamp` | non | fait |
 | 58 | Lanternes des deux portails | (661, 650), (720, 640), (796, 520), (843, 508) | nuit | présent | fort | réutiliser | quatre `bulbs`, deux `lamp`, `spill` sur le seuil et la rampe | non | fait |
-| 59 | Trois bornes carrées de verre et de fer, sur les chemins | (538, 730), (799, 696), (996, 784) | nuit | halos seulement : la borne attend le genre `lantern`, en cours sur une autre branche | fort | code | borne de 0,5 m en quatre `rod` et un toit, `glow` dedans, `spill` autour | non | partiel |
+| 59 | Trois bornes carrées de verre et de fer, sur les chemins | (538, 730), (799, 696), (996, 784) | nuit | présent | fort | code | trois `lantern` | non | fait |
 | 60 | Spots au ras du sol, sous les arbres et les buissons | (892, 648), (1 022, 614), (720, 680), (640, 445), (865, 415), (1 215, 594) | nuit | présent | fort | réutiliser | genre `lamp` à 0,1 m du sol, une dizaine | non | fait |
 | 61 | Petites lampes dans le mur du potager et les parterres | (148, 535), (299, 591), (852, 462), (912, 472), (619, 462), (665, 505), (717, 510) | nuit | trois lampes seulement | moyen | réutiliser | une dizaine de `bulbs` | non | partiel |
 | 62 | Petit escalier du bout du chemin : deux lampes, marches dorées | (1 359, 550), (1 412, 543) | nuit | présent | moyen | réutiliser | deux `bulbs`, une `lamp` | non | fait |
@@ -522,14 +522,19 @@ Pour revoir la comparaison, depuis la racine, après `npm run build` :
 - **`land.thin`** : la part des arbres que gardent les vrais bois du carreau.
 - **`build/crops.ts`** : un rang ne s'arrête plus à la limite entre deux morceaux du même champ.
 
-Marches et lampes sont en `ashlar`, `sconces` et `lamp` : `stairs` et `lantern` s'écrivent sur une autre branche, à reprendre ici ensuite.
+- **`build/styles.ts`, `light`** : la lumière du village, le mécanisme des Pavillons de Zinc, plus `wheat`, la teinte du vrai blé autour ; la nuit, il prend la lune et le gris des plantes du village, sans quoi il reste orange.
+- **`build/crops.ts`, `build/decor.ts`** : à moins de 600 m d'un village vu en vol et posé au milieu des champs, les rangs restent en cellules de 62 m (`nearArrival`, `rows`), comme autour de Valensole. Seuls les plus proches gardent leur forme détaillée : 45 000 triangles de moins dans la pire vue, le même nombre d'appels. Pas autour de Zinc, en forêt, où les appels manquent.
+
+Les marches sont en `stairs`, les bornes des chemins en `lantern`.
 
 ### Ce qui reste, comparé à la photo
 
-- **Les champs** : le vrai blé, celui du moteur, est plus pâle et plus grossier que les trois champs du premier plan ; vu de la voie, la différence de grain se lit de part et d'autre des chemins. Ni haies droites (n° 43) ni prés à gauche (n° 46).
-- **La forêt** : arbres à facettes et troncs visibles, là où la photo a un rideau touffu.
-- **La nuit** : la lumière commune des villages est plus violette ; les murs sont moins chauds et les blés trop clairs. Ni lune ni étoiles de la photo, le ciel est commun.
-- **La maison** : deux lucarnes entières au lieu d'une et demie.
-- **Les buissons** : des boules plus régulières que les vrais.
-- **Le ciel** : sans nuages.
-- **Vus de derrière**, la tourelle, le raccord et le dos du rocher sont gris à l'ombre, là où l'auberge reste claire ; aucune photo ne montre ce côté.
+Du plus gros au plus petit. Aucun ne se règle par une teinte ou une place.
+
+1. **La forêt** : arbres à facettes et troncs visibles, là où la photo a un rideau touffu. Ce sont les arbres du moteur, communs à toute la ligne. La nuit, elle est plus sombre et moins bleue que la photo.
+2. **Le ciel** : sans nuages de jour ; violet et sans lune la nuit, là où la photo est bleue. Il est commun à toute la ligne, décision d'OshOEz.
+3. **Les champs** : le grain du vrai blé est plus gros que celui des trois champs du premier plan. Ni haies droites (n° 43) ni prés à gauche (n° 46).
+4. **La cour, la nuit** : plus sombre et plus grise que celle de la photo, que les lampes dorent en entier.
+5. **Les buissons** : des boules plus régulières que les vrais ; le potager a moins de feuilles.
+6. **La maison** : deux lucarnes entières au lieu d'une et demie.
+7. **Vus de derrière**, la tourelle, le raccord et le dos du rocher sont gris à l'ombre, là où l'auberge reste claire ; aucune photo ne montre ce côté.
