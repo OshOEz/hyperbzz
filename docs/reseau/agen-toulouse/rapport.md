@@ -53,7 +53,9 @@ est de 24 m, la plus petite de 5,6 m.
 
 - **Un seul grand sommet**, le coteau d'Agre (km 28,8) : du vrai relief. La descente qui suit est la plus haute de la route, 360 m à plus de 60 m du sol, **90 m au plus**, vers le km 29,2.
 - **Des dents de scie presque partout** : l'abeille monte par-dessus chaque bois et redescend sur l'eau. Les pointes de 16 à 24 m sont aux km 12, 13, 16,5, 30,4, 52,3, 53,4, 111,5, 114,5 et 143,7.
-- **Ces pointes suivent des arbres**, là où les carreaux ont été relus : de 30 à 48 m de haut. Au km 111,4, à Verdun, un groupe d'arbres de 45 à 48 m porte le vol à 52 m du sol. Aucune grue reconnue.
+- **Ces pointes suivent des arbres**, relues une à une dans le LiDAR : des groupes de 26 à 46 m de haut. Au km 111,4, à Verdun, le plus haut porte le vol à 52 m du sol. Aucune grue reconnue.
+- **Une seule reste sans explication sûre** : au km 143,7, au-dessus de la Garonne à Blagnac, le LiDAR voit quelque chose à 20 m au-dessus de l'eau sur 30 m de long, sans arbre dans les carreaux.
+  Sans doute le pont de la voie rapide. Le vol y monte de 19 m, sans marche.
 - **Aucune marche** : la pente ne dépasse jamais 15 m pour 100 m. Elle les atteint au km 29,2.
 - **Au-dessus des toits** : aucun toit traversé.
 - **Dans les arbres**, comptés au pas de 2 m, 162 m en tout. Je n'ai pas redessiné la route pour cela.
@@ -127,7 +129,7 @@ Ces distances ne comptent que les routes présentes dans les carreaux de la lign
 **Ce qui n'a pas tenu, ou se paie :**
 
 - **Un écart à la proposition de l'outil**, le seul permis : `roofs` à Montech au lieu de `clearing`, pour rester dans la fourchette.
-- **Pont-Vieux-au-Pollen déborde sur la rue** : son auberge et sa première maison sont en partie au-dessus d'une chaussée, à la lisière des arbres. L'auberge est à 2,6 m du sol au point le plus bas.
+- **Pont-Vieux-au-Pollen déborde sur la rue** : son auberge et sa première maison sont en partie au-dessus d'une chaussée, à la lisière des arbres. L'auberge est à 2,4 m du sol au point le plus bas.
 - **Labyrinthe-au-Nectar a une longue passerelle**, 30 m, au-dessus de l'eau et de la berge.
 - **À-Pic-au-Miel n'a que trois maisons** : un village en l'air en a toujours peu.
 - **La vue ne fait pas le tour partout** : à Agen et à Montech, un obstacle la borne.
@@ -171,7 +173,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 - **Le passage dans l'arbre du km 105,2** : à juger en volant. Le corriger demande de décaler le tracé et de refaire la ligne.
 - **La marche de 14,1 m à Toulouse** : à juger au passage d'une route à l'autre.
 - **Les dents de scie du vol**, de bois en rivière : à juger en volant, elles peuvent lasser.
-- **Les arbres de 45 à 48 m à Verdun** (km 111,4) sont grands pour des arbres de rivière. Sur l'image du km 111,2, ce sont des arbres ; la photo aérienne n'a pas été regardée.
+- **Les arbres de 45 à 46 m à Verdun** (km 111,4) sont grands pour des arbres de rivière. Sur l'image du km 111,2, ce sont des arbres ; la photo aérienne n'a pas été regardée.
 - **Le Tarn du km 56,3 au km 72,5** : 16,2 km sans lieu remarquable, le passage le plus vide.
 
 ## Ce qui n'est pas vérifié
