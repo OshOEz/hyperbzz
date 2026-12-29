@@ -46,6 +46,10 @@ class Spots(unittest.TestCase):
         self.assertEqual(found(relief=ridge, buildings=[roof(300, 545)]), [])
         self.assertEqual(found(woods=[({"height": 11}, [box(200, 510, 400, 530)])], buildings=[roof(300, 545)]), [])
 
+    def test_a_wood_hides_nothing_where_it_goes_over_the_water(self):
+        wood, river = ({"height": 11}, [box(200, 510, 400, 530)]), water(box(200, 501, 400, 539), "Intermittent")
+        self.assertEqual([len(found(woods=[wood], buildings=[roof(300, 545)], water_areas=more)) for more in ([], [river])], [0, 1])
+
     def test_a_roof_without_a_height_or_with_a_yard_in_its_middle_is_left_out(self):
         yard = ({"kind": "", "height": 6}, [box(290, 530, 310, 550), box(295, 535, 305, 545)])
         self.assertEqual(found(buildings=[roof(300, 540, height=0), yard]), [])

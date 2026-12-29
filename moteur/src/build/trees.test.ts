@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { Grid, decodeTile } from '../../../commun/tile.ts';
+import { Grid, decodeTile, type Tile } from '../../../commun/tile.ts';
 import { Ground, Sheet, localise, type Local } from './ground.ts';
-import { buildTile } from './index.ts';
+import { buildTile, buildTop } from './index.ts';
 import { canopy, realTrees, treeInstances, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
@@ -50,8 +50,16 @@ print(json.dumps([real_trees(decode(json.load(open(f"referentiel/carreaux/{key}.
     assert.deepEqual(said[i], kept.map(({ x, z, height }) => [x, 0 - z, height]), key); assert.ok(kept.length < local.trees.length - 50 && kept.length > 100, key);
   });
 });
+test('a tree of a wood or of a hedge keeps out of the water and off the bridges too, in the picture and in the tops', () => {
+  const box = (a: number, b: number, c: number, d: number) => [[a, b], [c, b], [c, d], [a, d]].map(([x, y]) => [939_000 + x, 6_309_000 + y] as [number, number]), wood = { kind: 'Forêt fermée de feuillus', height: 10, rings: [box(100, 400, 500, 600)] };
+  const bridge = { kind: 'Route à 1 chaussée', width: 6, level: 1, line: [[420, 300], [420, 700]].map(([x, y]) => [939_000 + x, 6_309_000 + y] as [number, number]) };
+  const tile: Tile = { sources: [], ground: flat.grid, buildings: [], streams: [], crops: [], trees: [], roads: [bridge], basins: [{ kind: '', permanent: false, rings: [box(200, 250, 300, 750)] }], hedges: [{ height: 8, trees: 40, line: [[939_100, 6_309_650], [939_500, 6_309_650]] }], woods: [{ ...wood, trees: 1600 }, { ...wood, rings: [box(100, 300, 500, 390)], trees: 60 }] };
+  const plants = buildTile(tile, 0).instances.filter(({ shape }) => shape !== 'shade').flatMap(({ matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => m[i * 16 + 12])), top = buildTop(tile);
+  assert.ok(plants.length > 1000 && plants.some(x => x > 200 && x < 204) && plants.every(x => !(x > 206 && x < 294) && !(x > 415 && x < 425)), String(plants.length));
+  for (const y of [350, 500, 650]) assert.ok(top.height(939_250, 6_309_000 + y) < 301 && top.height(939_150, 6_309_500) > 305);
+});
 test('a false tree is planted nowhere, and all the others stand as they did with it, crown for crown', () => {
   const tile = tileOf('690_6807'), dry = { ...tile, basins: [] }, planted = (of: typeof tile) => buildTile(of, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ shape, matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => [shape, ...m.subarray(i * 16, i * 16 + 16)].join()));
-  const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry));
-  assert.ok(there.every(one => all.has(one))); assert.equal(all.size - there.length, count(dry) - count(tile)); assert.ok(count(dry) - count(tile) > 100);
+  const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry)), lone = count(dry) - count(tile);
+  assert.ok(there.every(one => all.has(one))); assert.ok(lone > 100 && all.size - there.length > lone); // and those of its woods
 });

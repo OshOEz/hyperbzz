@@ -5,7 +5,7 @@ import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
 import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
 import { topOf } from './top.ts';
-import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
+import { canopy, stands, treeInstances, woodFloor, type Stand } from './trees.ts';
 
 export type { InstanceData, Shape } from './crops.ts';
 export type { Layer, MeshData } from './ground.ts';
@@ -27,8 +27,8 @@ function standing(tile: Tile) {
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
   roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
-  const { trees, closed } = stands(local, busy, rnd);
-  return { key, local, ground, solids, massing, sheet, rnd, trees: trees.filter(({ unreal }) => !unreal), closed, all: [...trees, ...closed] };
+  const { trees, closed } = stands(local, busy, rnd), real = (list: Stand[]) => list.filter(({ unreal }) => !unreal);
+  return { key, local, ground, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };
 }
 
 /** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */

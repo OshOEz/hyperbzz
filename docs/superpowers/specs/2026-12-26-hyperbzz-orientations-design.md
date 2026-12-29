@@ -443,7 +443,7 @@ téléphone :
 |---|---|
 | Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
 | Gable roof à faîte plafonné | Le faîte d'un toit à deux pentes monte à 5 m au plus au-dessus du mur : sur un bâtiment large, la pente se couche. Décidé par OshOEz le 2026-12-28, car l'abeille traversait les plus grands toits : l'IGN ne donne que la hauteur des murs, et le tracé ne connaît pas le toit |
-| Raster mask et érosion morphologique | Un arbre isolé ne se plante ni dans une surface d'eau, ni sur un pont, ni au-dessus de 42 m : le LiDAR y lit des bateaux, des câbles, des tabliers et des pylônes. L'eau et les ponts du carreau sont peints une fois sur une grille de 2 m, puis chaque arbre lit neuf cases. Accordé par OshOEz ; la règle et ses nombres sont sous ce tableau |
+| Raster mask et érosion morphologique | Aucun arbre ne se plante dans une surface d'eau ni sur un pont, et aucun arbre isolé au-dessus de 42 m : le LiDAR y lit des bateaux, des câbles, des tabliers et des pylônes, et un bois de la BD TOPO couvre sa rivière. L'eau et les ponts du carreau sont peints une fois sur une grille de 2 m, puis chaque arbre lit neuf cases. Accordé par OshOEz ; la règle et ses nombres sont sous ce tableau |
 | Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
 | Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
 | Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
@@ -465,7 +465,13 @@ téléphone :
   plus bas reste un arbre, et quelques vrais grands conifères disparaissent.
 
 `realTrees` (`moteur/src/build/trees.ts`) sert au proche, au lointain, au vol libre, aux villages et au budget ; `real_trees` (`fabrique/line.py`) aux emplacements d'objets.
-Un essai vérifie qu'elles gardent les mêmes arbres. Les arbres semés dans un bois ou une haie ne sont pas filtrés.
+Un essai vérifie qu'elles gardent les mêmes arbres.
+
+**Les arbres semés dans un bois ou une haie** suivent la même règle d'eau et de pont, pas celle de la hauteur, qui est une médiane (accordé par OshOEz le 2026-12-29). Le vol sous
+une cime dessinée passe de 342 à 12 m sur `grenoble-sisteron`, de 64 à 0 sur `marseille-manosque`, de 166 à 136 sur `amiens-paris` ; il reste à 84 m sur `annecy-grenoble`, où il est
+sur la terre ferme : le moteur donne aux arbres d'un bois jusqu'à 1,15 fois la médiane du bois entier, plus que les vrais arbres sous la ligne. Pour un emplacement d'objet, un bois ne cache
+plus rien au-dessus de l'eau. **Reste à faire** : à partir de 250 m, les facettes d'un bois fermé et le ruban d'une haie passent encore au-dessus de l'eau (de 0,3 à 2,4 % de
+la surface des bois fermés, selon la route), et disparaissent quand l'abeille approche.
 
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
 
