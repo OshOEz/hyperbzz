@@ -218,9 +218,9 @@ test('to read the panel writes nothing', async () => {
 });
 test('the coverage: each line that has tiles, by the towns at its ends, and what all of it weighs', async () => {
   const { call, signIn } = await setup(), told = JSON.parse((await call('GET /api/admin/coverage', undefined, await signIn())).text), one = told.lines.find(({ id }: { id: string }) => id === 'lyon-valensole');
-  assert.deepEqual([one.from, one.to, Math.round(one.km), one.tiles.length], ['Lyon', 'Valensole', 316, 1024]);
+  assert.deepEqual([one.from, one.to, Math.round(one.km), one.tiles.length], ['Lyon', 'Valensole', 316, 1037]);
   assert.ok(one.tiles.every((key: string) => /^\d+_\d+$/.test(key)));
-  assert.ok(told.tiles >= 1024 && told.far >= 178 && told.bytes > 80e6);
+  assert.ok(told.tiles >= 1037 && told.far >= 178 && told.bytes > 80e6);
 });
 test('two lines that share a tile count it once, and a folder without tiles is no line yet', () => {
   const data = join(root, 'referentiel'), write = (file: string, content: unknown) => { mkdirSync(join(data, file, '..'), { recursive: true }); writeFileSync(join(data, file), JSON.stringify(content)); };

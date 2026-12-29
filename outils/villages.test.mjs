@@ -10,9 +10,10 @@ import { allLines, around, aroundSaid, checksAt, faultsOf, halts, imageOf, openL
 const lyon = openLine('lyon-valensole'), kindsOf = ({ villages }) => halts(villages).map(({ kind }) => kind);
 const opened = allLines().filter(({ villages }) => villages).map(({ id }) => (id === lyon.id ? lyon : openLine(id)));
 
-test('the rule alone gives back the sixteen kinds of the conception, and has nothing to tell; one village stands apart, by hand', () => {
-  const kinds = ['clearing', 'air', 'canopy', 'barge', 'roofs', 'canopy', 'stilts', 'roofs', 'clearing', 'roofs', 'clearing', 'air', 'ledge', 'clearing', 'mast', 'roofs'];
-  assert.deepEqual(choose(stationsOf(lyon)), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => (lyon.villages[i].id === 'trois-chateaux' ? 'canopy' : kind))); // its clearing is a hole between trees: see the road book
+test('the kinds that the rule finds for the line, with nothing to tell; six villages stand apart, by hand', () => {
+  const kinds = ['clearing', 'air', 'canopy', 'clearing', 'air', 'canopy', 'barge', 'canopy', 'clearing', 'roofs', 'clearing', 'mast', 'stilts', 'ledge', 'canopy', 'roofs'];
+  const apart = { sarras: 'air', tain: 'clearing', loriol: 'stilts', montelimar: 'clearing', 'trois-chateaux': 'canopy', merindol: 'barge' }; // why: the road book
+  assert.deepEqual(choose(stationsOf(lyon)), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => apart[lyon.villages[i].id] ?? kind));
 });
 
 /** Five villages of another line, made up: what holds for the real ones must hold for the next ones too. Their kinds are those of the rule. */
@@ -73,8 +74,8 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ roussillon: { s: 51_000 } }), /^vienne: 26.0 km to roussillon/, /^sites.json is not up to date|^roussillon: .* does not allow/, /^roussillon: 51000 m: |^roussillon: Roussillon is not a commune/);
   refused(spoiled({ lyon: { s: 100 } }), /^lyon: the first station is at 100 m/); refused(spoiled({ valensole: { s: 317_000 } }), /^valensole: the end is at 317000 m/);
   refused(spoiled({ vienne: { place: 'Valence' } }), /^vienne: Valence is not a commune less than 3 km away/);
-  refused(spoiled({ valence: { kind: 'roofs' } }), /^roofs: twice in a row, at valence: move the station, or take another kind that holds there$/, /^sites.json is not up to date/);
-  refused(spoiled({ lyon: { kind: 'ledge' } }), /^lyon: 0 m: the ground does not allow ledge, but clearing, air/); refused(spoiled({ lyon: { kind: 'cave' } }), /^lyon: 0 m: the ground does not allow « cave », which is no kind/); refused(without('kind'), /^lyon: no kind/);
+  refused(spoiled({ montelimar: { kind: 'canopy' } }), /^canopy: twice in a row, at trois-chateaux: move the station, or take another kind that holds there$/, /^sites.json is not up to date/);
+  refused(spoiled({ lyon: { kind: 'ledge' } }), /^lyon: 0 m: the ground does not allow ledge, but clearing, stilts, barge/); refused(spoiled({ lyon: { kind: 'cave' } }), /^lyon: 0 m: the ground does not allow « cave », which is no kind/); refused(without('kind'), /^lyon: no kind/);
   refused(spoiled({ vienne: { name: 'Mont-Nectar' }, tain: { emblem: 'pots' } }), /^manosque: the name « Mont-Nectar » is already taken/, /^manosque: the emblem « pots » is already taken/);
   refused(spoiled({ vienne: { name: 'La Ruche', emblem: 'dragon', id: 'Vienne 2' } }), /begins with an article/, /no emblem is called « dragon »/, /an id is made of/);
   refused({ ...lyon, written: '{}\n' }, /^sites.json is not up to date: node outils\/villages.mjs lyon-valensole$/); refused(spoiled({ valensole: { end: undefined } }), /the last entry is the end/);
@@ -82,8 +83,8 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ tain: { end: true } }), /^tain: "end": true, but it is not the last entry/); refused(spoiled({ tain: { s: undefined } }), /has no « s »/); refused(spoiled({ tain: { id: undefined } }), /an id is made of/);
 });
 test('--controle: void, turn and edge; the last two are only noted at the first station', () => {
-  const low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + 2 }; } }; // Entraigues has 6 m of void
-  refused({ ...lyon, terrain: low }, /^entraigues: 4.0 m of void/);
+  const low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + 2 }; } }; // Orange has 6.5 m of void
+  refused({ ...lyon, terrain: low }, /^orange: 4.5 m of void/);
   refused({ ...lyon, tiles: new Set() }, /^vienne: 0 m to the edge/); assert.deepEqual(faultsOf({ ...lyon, tiles: new Set() }).notes, ['lyon: 0 m to the edge of the tiles, 900 at least']);
   const bent = { ...lyon.line, points: lyon.line.points.map((p) => (p.s <= 25_000 && p.s > 24_900 ? { ...p, heading: p.heading + 60 } : p)) };
   refused({ ...lyon, line: bent }, /^vienne: the line turns by/);
@@ -103,7 +104,7 @@ test('the line before and the line after count: the kinds on both sides of a nod
 });
 
 test('--options: a row for each station, and the balance; without kinds, it proposes them all the same', () => {
-  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +clearing +drop +2 m +clearing \(gangway 0, ride 29.5, 31 homes\)$/); assert.match(rows[16], /^The rule: 16 villages, low 44 %, between 44 %, in the air 13 %. In range.$/);
+  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +clearing +drop +6 m +clearing \(gangway 0, ride 10.5, 20 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 44 %, between 44 %, in the air 13 %. In range.$/);
   assert.match(optionsSaid(spoiled({ valence: { kind: 'clearing' } }))[5], /villages.json says clearing/);
 });
 test('how many villages a line wants', () => { assert.deepEqual([28_000, 44_000, 114_246, 156_490].map((length) => wantedOn(length).least), [1, 2, 5, 7]); });
@@ -125,7 +126,7 @@ test('the gap: 15 km and 25 are held, 14.999 and 25.001 are not; 30 when it is t
   assert.deepEqual([30_000, 30_001].map(alone), [false, true]);
 });
 test('the void: 5.5 m; the turn: 5 degrees; the edge: 900 m; the commune: 3 km', () => {
-  const { clear } = checksAt(lyon, 203_600), raised = (left) => says({ ...lyon, terrain: { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + clear - left }; } } }, /^entraigues: .* of void/);
+  const { clear } = checksAt(lyon, 186_400), raised = (left) => says({ ...lyon, terrain: { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + clear - left }; } } }, /^orange: .* of void/);
   assert.deepEqual([5.51, 5.49].map(raised), [false, true]);
   const bent = (degrees) => says({ ...lyon, line: { ...lyon.line, points: lyon.line.points.map((p) => (p.s >= 24_900 && p.s <= 25_100 ? { ...p, heading: 90 + (p.s === 25_100 ? degrees / 0.29 : 0) } : p)) } }, /^vienne: the line turns/);
   assert.deepEqual([4.9, 5.1].map(bent), [false, true]);
