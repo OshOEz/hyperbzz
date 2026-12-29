@@ -361,7 +361,7 @@ test('and so do its draw calls', () => {
 });
 test('and so do the heaviest views around the village, found by outils/budget-villages.mjs: triangles, then draw calls', () => {
   const west = 935_000, south = 6_309_000, keys = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${935 + i}_${6309 + j}`)), top = raiseVillages(joinTops(west, south, 3000, 3000, keys.map(key => buildTop(tileOf(key)))));
-  const views = [[936_989, 6_310_486, 240, 3], [936_509, 6_310_246, 80, 3], [936_619, 6_310_006, 60, 3], [936_499, 6_310_496, 170, 3], [936_985, 6_310_440, 258, 3]].map(([x, y, heading, up]) => {
+  const views = [[936_989, 6_310_486, 240, 3], [936_509, 6_310_246, 80, 3], [936_619, 6_310_006, 60, 3], [936_499, 6_310_496, 170, 3], [936_985, 6_310_440, 258, 3], [936_739, 6_310_496, 260, 3]].map(([x, y, heading, up]) => {
     const pose = { x, y, z: top.height(x, y) + up, heading, pitch: 0, bank: 0 }, screen = [1280, 800];
     return heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT });
   });
