@@ -71,8 +71,8 @@ au-dessus du sol est de 28 m, la plus petite de 5,5 m.
 | Durées | Non notées en entier. L'IGN a répondu plusieurs erreurs 400 passagères : la fabrique a été relancée |
 
 - **LiDAR HD partout**, sans aucun trou. Le détail est dans `sources.md`.
-- **Une altitude corrigée à la main**, de 90 cm, au bord est du carreau `1021_6801` : l'IGN en a rendu deux pour le même point. Les images et le budget datent d'avant ; le budget compte
-  les mêmes triangles.
+- **Une altitude corrigée à la main**, de 90 cm, au bord est du carreau `1021_6801` : l'IGN en a rendu deux pour le même point. Les images et le budget datent d'avant, et n'ont pas
+  été refaits pour ce seul point.
 
 ## Le budget du moteur
 
