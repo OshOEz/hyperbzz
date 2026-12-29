@@ -125,7 +125,7 @@ et les raisons sont dans `feuille-de-route.md`.
 | 40,1 | Essence-de-Pollen | Grasse | `roofs` |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | `canopy` |
 | 72,4 | Haute-Plaine-au-Miel | Séranon | `clearing` |
-| 94 | Roc-aux-Essaims | Castellane | `canopy` |
+| 94,1 | Roc-aux-Essaims | Castellane | `canopy` |
 | 113,2 | Canyon-au-Nectar | Rougon | `air` |
 | 133,4 | Turquoise-au-Miel | Aiguines | `barge` |
 | 148,4 | Colostre-en-Cire | Roumoules | `clearing` |
@@ -143,7 +143,9 @@ et les raisons sont dans `feuille-de-route.md`.
 - **Voisins** : aucune route n'arrive à Nice, aucune ne part de Valensole ; la règle « jamais deux fois de suite » n'a donc pas de voisin à regarder. Les noms ont
   été comparés à ceux de toutes les routes du réseau, y compris celles qui ne sont pas encore dans `dev`, le 2026-12-29. Qu'aucun lieu réel ne porte ces noms n'a
   pas été cherché.
-- **Trois villages sont lourds** : 292 pièces à Nectar-du-Loup, 308 à Essence-de-Pollen, 282 à Roc-aux-Essaims. Le moteur de `dev` s'arrête au-delà de 280 : il faut d'abord y porter le plafond de 320.
+- **À Roc-aux-Essaims, la gare a avancé de 100 m**, du mètre 94 040 au mètre 94 140. Une maison était sur le carreau voisin, que le jeu dessine simplifié sur ordinateur : elle pendait
+  au-dessus de la rivière. Tout le village est maintenant sur le carreau de la gare, à 66 m du bord au moins. Même sorte ; vu dans le jeu.
+- **Deux villages sont lourds** : 292 pièces à Nectar-du-Loup, 318 à Essence-de-Pollen, pour 320 au plus.
 - **Aucune sorte neuve proposée.**
 
 ## Ce qui se voit dans le jeu

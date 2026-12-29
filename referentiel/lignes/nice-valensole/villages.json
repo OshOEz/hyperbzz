@@ -4,7 +4,7 @@
   { "id": "grasse", "s": 40060, "name": "Essence-de-Pollen", "place": "Grasse", "kind": "roofs" },
   { "id": "saint-cezaire", "s": 56200, "name": "Foux-de-Propolis", "place": "Saint-Cézaire-sur-Siagne", "kind": "canopy" },
   { "id": "seranon", "s": 72440, "name": "Haute-Plaine-au-Miel", "place": "Séranon", "kind": "clearing" },
-  { "id": "castellane", "s": 94040, "name": "Roc-aux-Essaims", "place": "Castellane", "kind": "canopy" },
+  { "id": "castellane", "s": 94140, "name": "Roc-aux-Essaims", "place": "Castellane", "kind": "canopy" },
   { "id": "rougon", "s": 113160, "name": "Canyon-au-Nectar", "place": "Rougon", "kind": "air" },
   { "id": "aiguines", "s": 133420, "name": "Turquoise-au-Miel", "place": "Aiguines", "kind": "barge" },
   { "id": "roumoules", "s": 148440, "name": "Colostre-en-Cire", "place": "Roumoules", "kind": "clearing" },
