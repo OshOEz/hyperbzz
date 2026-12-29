@@ -134,11 +134,12 @@ Douze villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs 
   - Vézelay dans la pente nord, au km 53,2, sa première place : c'est un champ de blé, et le jeu y dessine des rangs plus hauts que les passerelles, qui disparaissaient dessous.
     L'outil refuse ces rangs à un village `clearing`, pas à un village `ledge` ;
   - des villages en pente (`ledge`) à Chastellux, à Gouloux et à Châtel-Moron : les pentes y sont boisées, et `planchers.mjs` met l'auberge et les maisons dans les arbres ;
-  - une gare au milieu du lac des Settons : l'abeille y est à 5,5 m de l'eau, trop bas pour un village. Il est donc sur la queue du lac.
+  - une gare au milieu du lac des Settons : l'abeille y est à 5,5 m de l'eau, trop bas pour un village. Il est donc sur la queue du lac ;
+  - la gare des Settons au km 111,74, sa première place : l'emblème était posé sur la passerelle du sentier. L'IGN n'en donne pas la largeur, donc l'outil ne la voit pas.
 - **Vues de dessus** : les douze regardées. Rien de mal posé. À Châtel-Moron, une haie basse passe à quelques mètres devant les maisons, et la ligne à 400 kV est 380 m derrière la gare.
 - **Pour les routes voisines** : le premier village est `barge`, après `air` (`sens-auxerre`) et `mast` (`troyes-auxerre`) ; le dernier est `clearing`, avant `stilts` (`chalon-lyon`).
 - **Sorte neuve proposée** : aucune.
-- **Vus dans le jeu** le 2026-12-29, les douze à l'arrêt ; Vézelay a changé de place après cela, et a été revu.
+- **Vus dans le jeu** le 2026-12-29, les douze à l'arrêt ; Vézelay et les Settons ont changé de place après cela, et ont été revus.
 - **Pas vérifié** : l'absence d'un lieu réel du même nom n'a pas été cherchée.
 
 ## Choix de l'agent
