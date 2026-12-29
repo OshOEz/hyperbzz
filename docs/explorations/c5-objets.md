@@ -17,8 +17,9 @@ Le jeu le charge comme ceux de Meshy. Formes et couleurs communes : `outils/form
 5. **Contrôler.** `node --test moteur/src/bee/*.test.ts outils/objets.test.mjs`. Ajoute 1 au compte des modèles à la fin de
    `serveur/find.test.ts`. Si l'objet est le plus lourd de son ancre, reporte `DRESSED` et `OUTFIT` dans `moteur/src/build/views.ts`.
 
-À savoir : l'ancre `stinger` a son axe y dans le prolongement du dard. L'ancre `ears` est au milieu de la tête, à hauteur des yeux ;
-aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra la connaître avec le premier.
+À savoir : l'ancre `stinger` a son axe y dans le prolongement du dard. L'ancre `ears` est au milieu de la tête, à hauteur des yeux :
+le cache-oreilles s'y pose sans la régler, son arceau derrière les antennes. `onFace` et `onTrunk` donnent un point de sa peau, sur la
+tête et sur le corps. Dans la main, ce qui doit se lire de dos se tourne de -151° autour de y : il fait alors face à la caméra du jeu.
 
 ## Les sept premiers
 
@@ -44,6 +45,18 @@ aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra
 | `tube-pass` | Mulhouse | 990 | 27,7 Ko | elle a poinçonné sa propre carte, trois fois |
 | `ladybug-brooch` | Nancy | 982 | 20,9 Ko | la miette du jour est posée sur la feuille |
 
+## Les sept suivants
+
+| Objet | Ville | Triangles | Poids | Le détail drôle (choix de l'agent) |
+|---|---|---|---|---|
+| `string-lights` | Strasbourg | 998 | 20,2 Ko | elle s'est emballée elle-même, avec un nœud de cadeau dans le dos |
+| `monocle` | Bordeaux | 816 | 17,3 Ko | une goutte de nectar tient le cordon derrière la tête |
+| `sticker-suitcase` | Lille | 999 | 25,0 Ko | une chaussette dépasse |
+| `pocket-guitar` | Rennes | 714 | 18,3 Ko | une corde a lâché et s'enroule |
+| `dandelion-parasol` | Angers | 976 | 31,3 Ko | elle vient d'éternuer : une aigrette s'en va ; la tige finit en crosse de parapluie |
+| `overalls` | Nîmes | 864 | 22,6 Ko | un bleu qui tire sur le mauve, et une poche tout à fait mauve |
+| `earmuffs` | Rouen | 958 | 18,4 Ko | une cloche pend au pompon |
+
 ## Choix de l'agent
 
 - Les boules pendent dans une sangle : posées dans la main, elles semblaient flotter.
@@ -57,12 +70,20 @@ aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra
 - La carte de contrôleuse est sur le ventre, le sifflet dans le dos : en vol on voit le sifflet et le cordon, au café la carte.
 - La manche à air part vers sa gauche, pour montrer ses rayures. Sa toile est une seule feuille, bordée d'un ourlet épais à chaque bout.
 - La couronne s'évase et descend sur le front : plus droite, elle touchait les antennes.
+- La tenue la plus lourde gagne un appel et 946 triangles, ceux du bouchon, puis un appel et 958 triangles, ceux du cache-oreilles.
+- Le monocle est sur l'œil droit et regarde un peu plus en avant que lui : son bord dépasse alors de la joue, vu de dos.
+- La guirlande passe sur les deux épaules et se croise dans le dos, au lieu d'une seule écharpe : de dos, on en voit deux fois plus.
+- La poche de la salopette est sur la hanche droite : au milieu du dos, l'abdomen la cacherait.
+- L'essai « une veste cache sa poitrine » ne porte plus que sur la famille des vêtements : une guirlande n'a rien à cacher.
 
 ## Ce qui n'est pas vérifié
 
 - De dos, la crème ne se voit pas, et le pansement ne montre que son bord. Aucun modèle n'y peut rien : la caméra est derrière.
 - Vus au banc, en rendu logiciel : ni sur un téléphone, ni dans le décor, ni la nuit.
-- Dans les virages les plus serrés, une aile peut effleurer la flamme, et une boule toucher la jambe sur une planche.
+- Dans les virages les plus serrés, une aile peut effleurer la flamme ou l'ombrelle, et une boule toucher la jambe sur une planche.
+- En vol, le pied gauche cache un coin de la valise. Quand elle boit, le bas du monocle entre un peu dans sa main et dans la tasse.
+- Le cache-oreilles sur la petite abeille du rucher : sa place dans `WORN` est calculée, elle n'a pas été regardée.
+- Le cache-oreilles avec un chapeau : l'arceau et le chapeau se croisent sans doute.
 - L'identité octet pour octet n'est éprouvée que sur une machine.
 - De dos, la carte de contrôleuse ne montre que son bord. Au café, vus de face, la broche et la manche à air sont cachées par l'abeille.
 - Le cerf-volant est l'objet qui s'écarte le plus de l'abeille : d'après l'angle de la caméra il tient dans un
