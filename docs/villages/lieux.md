@@ -82,7 +82,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
 | 11 Craie | falaises de Varengeville | Dieppe–Rouen, à construire | | | forte, non mesuré | | |
 | 13 Bocage | bocage de Segré | Rennes–Angers, à construire | | | moyenne à forte, non mesuré | | |
-| 12 Granit | côte de Porspoder | Brest–Rennes, à construire | | | forte, non mesuré | | |
+| 12 Granit | Les Rospects, au nord de la pointe Saint-Mathieu (124 853 ; 6 832 433) | Brest–Rennes, à construire | | | forte, mesuré sans carreau | | l'anse et la digue, plus bas que la vraie falaise |
 | 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
 | 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
 
@@ -228,7 +228,6 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 | 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
 | 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
 | 13 Bocage | petite rivière sous un pont, haies, prés plats, ardoise | **Segré**, vallée de l'Oudon (−0,87 ; 47,69) : bocage et pays d'ardoise | Asnières-sur-Vègre (−0,24 ; 47,89) : vrai pont ancien, mais loin des lignes prévues |
-| 12 Granit | côte de granit, anse, bruyère, deux phares en mer | **Porspoder** (−4,77 ; 48,51), le phare du Four au large | pointe Saint-Mathieu (−4,77 ; 48,33) |
 | 16 Volcan | lac rond au fond d'un cratère, crête nue, volcans à l'horizon | **Gour de Tazenat** (2,99 ; 45,98) ; ses bords sont boisés, à dégarnir | lac Pavin (2,89 ; 45,50) |
 | 20 Corse | éperon rocheux sur la mer, golfe avec une ville et un port à droite, montagnes derrière | **Crêtes de la Parata**, à l'ouest d'Ajaccio (8,63 ; 41,91) | Notre-Dame de la Serra, au-dessus de Calvi (8,73 ; 42,55), loin de la ligne prévue |
 

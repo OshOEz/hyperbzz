@@ -16,6 +16,7 @@
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-granit-*.glb`, 6 fichiers | Images de la maison et de la digue fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la tour, de la longère et de la maison à pignon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et ardoises recolorées, galerie de la tour resserrée, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -220,4 +221,33 @@ node batiment.mjs auberge.glb village-doubs-auberge.glb --triangles 8000 --heigh
 node batiment.mjs tour.glb    village-doubs-tour.glb    --triangles 5000 --height 18
 node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --height 6.1 --turn 270
 node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
+```
+
+Ceux de l'Anse des Brisants, avec les mêmes réglages ; `teinte.mjs` accorde d'abord la pierre de la maison et de la digue à celle de l'auberge :
+
+```
+node tuiles.mjs --slate longere.glb longere-ardoise.glb 72,75,84,0,1,0.55
+node teinte.mjs maison.glb maison-pierre.glb stone=118,110,98
+node teinte.mjs digue.glb  digue-pierre.glb  stone=124,116,106
+node batiment.mjs auberge.glb         village-granit-auberge.glb       --triangles 8000 --height 7.8
+node batiment.mjs tour-serree.glb     village-granit-tour.glb          --triangles 6000 --height 12
+node batiment.mjs longere-ardoise.glb village-granit-longere.glb       --triangles 4000 --height 6.2
+node batiment.mjs maison-pierre.glb   village-granit-maison.glb        --triangles 3000 --height 5.3
+node batiment.mjs maison-pignon.glb   village-granit-maison-pignon.glb --triangles 3000 --height 6.6
+node batiment.mjs digue-pierre.glb    village-granit-digue.glb         --triangles 1500 --height 3.2 --turn 180
+```
+
+`tour-serree.glb` est `tour.glb` dont la galerie, bien plus large que sur la photo, est ramenée de 3,4 à 2,9 m de rayon ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), p = doc.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION'), min = p.getMin([]), max = p.getMax([]), k = 12 / (max[1] - min[1]), all = Array.from({ length: p.getCount() }, (_, i) => p.getElement(i, []));
+const top = all.filter((v) => (v[1] - min[1]) * k > 9), mid = [0, 2].map((j) => (Math.min(...top.map((v) => v[j])) + Math.max(...top.map((v) => v[j]))) / 2); // the axle of the gallery
+let before = 0, after = 0;
+all.forEach((v, i) => { // metres, for a tower 12 m high: what goes beyond 1.6 m from the axle, over 7.4 m, comes back by a quarter
+  const x = v[0] - mid[0], z = v[2] - mid[1], r = Math.hypot(x, z) * k, up = Math.min(1, Math.max(0, ((v[1] - min[1]) * k - 7.4) / 0.4)), near = r > 1.6 ? 1.6 + (r - 1.6) * (1 - 0.25 * up) : r;
+  if (up === 1) { before = Math.max(before, r); after = Math.max(after, near); }
+  if (near !== r) p.setElement(i, [mid[0] + x * near / r, v[1], mid[1] + z * near / r]);
+});
+console.log(`rayon de la galerie : ${before.toFixed(2)} -> ${after.toFixed(2)} m`); await io.write(output, doc);
 ```
