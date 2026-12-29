@@ -143,7 +143,7 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   sur cinq écrans, et `node outils/budget-tour.mjs`, 144 vues tournées par lieu (tous les 10 degrés, à quatre hauteurs), tous les 20 m, sur trois écrans : une vingtaine de minutes. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
   Là où il reste moins de 9 000 triangles ou de 6 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
   - **Ce que le compte contient** : le zoom, de la distance habituelle, d'aussi près et d'aussi loin (9 m) qu'il va ; `node outils/budget-tour.mjs --recul 7` compte à une seule distance ; les ombres de l'heure la plus lourde (le vrai volume de la shadow map, toutes les demi-heures des deux solstices et d'un équinoxe,
-    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (25 appels et 28 790 triangles à eux
+    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (27 appels et 29 804 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
   - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
   - **Limite connue : le kilomètre 235,156.** Sur moins de 8 m de ligne, la vue tournée à un angle précis montait à 461 271 triangles, puis à 455 351 à 114 degrés une fois la tenue et la terrasse maigries. Recompté
@@ -324,7 +324,6 @@ production.
 | `serveur/database.ts` | Ouvre la base, l'une ou l'autre, prend le verrou, fait les transactions |
 | `serveur/store.ts` | La forme de la base (`VERSIONS`) et tout le SQL |
 | `serveur/database.fake.ts` | Pour les tests : un PGlite par fichier de tests, une base vide par test, et PGlite derrière un port pour essayer `pg` |
-| `serveur/importer.ts` | Reprend une fois l'ancien fichier SQLite. **À retirer quand la production est passée**, avec son test et son réglage |
 
 - **Lire puis écrire une ruchée passe par `store.withHive`** : une transaction qui tient la ligne de la ruchée. Deux demandes sur la
   même ruchée attendent leur tour ; sans elle, deux touchers rapides donneraient deux fois le même objet. Lire l'heure **dedans**, et
@@ -377,9 +376,9 @@ autre projet : le jeu y est un invité, derrière le frontal en place.
   question P4 reste ouverte.
 
 **Reste à faire à la main sur la plateforme**, par l'agent coordinateur : passer l'application en place à l'image de GitHub
-([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), puis à PostgreSQL : la base 17 et ses sauvegardes,
-`HYPERBZZ_DATABASE_URL`, et la reprise de l'ancien fichier (« Reprendre les données de SQLite »). Le volume `donnees` ne sert plus qu'à cette
-reprise : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
+([exploitation](exploitation.md), « Passer l'application en place à l'image de GitHub »), si ce n'est pas déjà fait. **PostgreSQL est en place** : le serveur refuse de démarrer sans lui en
+production, et le déploiement du 2026-12-28 est vert (déduit par l'agent, à confirmer par OshOEz). L'ancien fichier SQLite ne se reprend plus : `serveur/importer.ts` et son réglage sont retirés. Le volume `donnees` le garde
+encore : sa sortie de `docker-compose.yml` viendra après. Trois pièges : le nom du volume en place, à
 copier avant le premier déploiement ; ce qu'il faut relever avant de commencer, sans quoi le retour est impossible ; et `HYPERBZZ_FRONT`,
 dont les plages changent avec les réseaux.
 
@@ -504,7 +503,7 @@ jusqu'à la place prévue à son départ.
 |---|---|
 | `commun/dosage.ts`, `commun/villages.ts` | Les nombres à régler ; les villages, devant elle ou sous elle |
 | `commun/flight.ts` | La règle : `depart`, `advance`, et `energyAt`, la jauge d'un instant. Au repos, elle ne s'écrit jamais : un serveur éteint ne perd rien |
-| `serveur/world.ts` | `POST /api/depart` ; la reprise, à leur première lecture, des abeilles d'avant les villages |
+| `serveur/world.ts` | `POST /api/bees/<rang>/depart` ; la reprise, à leur première lecture, des abeilles d'avant les villages |
 | `moteur/src/net.ts` | La seule porte vers le serveur : une lecture par minute, une au retour sur la page, aucune quand elle est cachée |
 | `moteur/src/pages/game.ts` | Relie le serveur, la scène et les écrans |
 | `moteur/src/ui/bulletin.ts`, `halts.ts` | Le bulletin de l'auberge ; la liste des haltes sous la grande carte |
@@ -562,7 +561,7 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole une étape, ouvre la feuille et le carnet, rejoue un
   moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
   arrêtée, en WebGL 2 et en rendu logiciel.
-- **Les routes** : `GET /api/log` et `GET /api/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
+- **Les routes** : `GET /api/bees/<rang>/log` et `GET /api/bees/<rang>/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
   ruchées le montrent.
 - **La base passe en version 2** (3 depuis le lot 14, 4 depuis le lot 13) : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
 
@@ -937,7 +936,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours objet`. En vrai, le premier objet arrive une vingtaine de secondes à
   trois minutes après le premier départ, puis le temps d'atteindre un emplacement.
-- **Les routes** : `POST /api/presence`, `GET /api/finds`, `POST /api/finds/<n>`, `PUT /api/outfit`. Toutes demandent le cookie de la
+- **Les routes** : `GET /api/finds`, et sous `/api/bees/<rang>` : `POST …/presence`, `POST …/finds/<n>`, `PUT …/outfit`. Toutes demandent le cookie de la
   ruchée ; un test à deux ruchées le montre.
 - **La base passe en version 4** : tables `encounter` et `find`, colonnes `hive.outfit` et `bee.draws`. Une base de la version 3 est
   convertie par un test, copie comprise.
@@ -945,7 +944,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 | Fichier | Ce qu'il fait |
 |---|---|
 | `commun/draws.ts` | La règle des tirages, sans réseau ni base |
-| `referentiel/accessoires.json` | Les 200 : famille, ancre, modèle s'il existe, donné au départ ou non |
+| `referentiel/accessoires.json` | Les 200 : famille, ancre, modèle s'il existe |
 | `serveur/world.ts` | Choisit l'objet et l'emplacement, vérifie le toucher, garde la tenue |
 | `moteur/src/presence.ts` | Le signal du joueur, une fois par minute |
 | `moteur/src/scene/find.ts` | L'objet, sa lueur et son anneau |
@@ -954,7 +953,7 @@ paysage, la vue se tourne vers lui. Touché, il vole vers elle, son tampon s'aff
 
 **P3, choix de l'agent, à confirmer par OshOEz** : les 20 accessoires du lot 1 sont donnés, et les 5 pilotes du lot 0 sont à trouver
 (canotier, masque aux concombres, sac à dos, ordinateur, bottes). À trois par jour au plus, une ruchée assidue les a tous dès le deuxième jour ; ensuite, plus rien
-n'apparaît, jusqu'à ce que d'autres modèles existent. Pour changer d'avis : le champ `given` de `referentiel/accessoires.json`.
+n'apparaît, jusqu'à ce que d'autres modèles existent. **La collection y met fin** : le Sac est vide au départ, et le champ `given` n'existe plus. Une ruchée d'avant garde ses 20.
 
 **Choix de l'agent principal, à confirmer par OshOEz à l'essai 3 : un objet trouvé a toujours sa place sur la feuille d'étape.** La règle d'écart (10 km,
 20 minutes) ne vaut pas pour lui.
@@ -981,13 +980,14 @@ Autres choix de l'agent, à corriger au besoin :
 - sans geste depuis cinq minutes, aucun tirage, même quand des signaux se perdent : les règles, 8.5, passent avant le plan, pour qui deux minutes sans
   signal étaient une ouverture ;
 - s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
-- la limite de trois objets par jour vaut pour la ruchée : une sœur ne la remet pas à zéro ;
+- la limite vaut pour la ruchée, une sœur ne la remet pas à zéro. Elle était de trois objets par jour ; la collection la met à un (`OBJECTS_A_DAY`), et
+  seul l'objet attrapé compte (OshOEz, 2026-12-29). Tant qu'un objet attend une abeille, un tirage n'en pose pas d'autre dans la ruchée ;
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
   tous les emplacements de la ligne, de 5 à 60 km/h ;
 - la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
 - le casque audio prend la place du chapeau ; l'objet de la main droite disparaît pendant le café, celui de la main gauche sur la terrasse, où la table est de
   ce côté, et la planche quand elle se repose ;
-- une tenue vaut pour toute la ruchée, et habille aussi l'abeille des rejeux ;
+- une tenue habille aussi l'abeille des rejeux. Elle valait pour toute la ruchée ; depuis la collection, chaque abeille a la sienne ;
 - Sac à dos ouvert, elle montre son visage au-dessus de la feuille ;
 - au plateau, elle garde sa tenue ; pendant ce vol, le signal du joueur s'arrête, et rien n'apparaît sur le chemin de la sœur qui voyage : il ne le verrait
   pas ;
@@ -1102,7 +1102,7 @@ Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler libremen
   elle peut pas sortir. Comme il fait 9 degrés au lieu de 10 là-bas... On enlève les restrictions de température et de temps c'est contreproductif ». La nuit,
   et un ciel que le service météo n'a pas donné, ne la retiennent pas non plus (choix de l'agent) ; l'écran dit alors « Dehors, le temps
   est inconnu pour l'instant. Elle peut sortir. », sans valeur inventée (`skyKnown` dans l'état), et le décor est dessiné par temps calme, comme pendant le voyage.
-- **Côté serveur** : `POST /api/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
+- **Côté serveur** : `POST /api/bees/<rang>/out` répond 409 seulement si aucune abeille n'est arrivée, et retient l'heure de la première Sortie : colonne `out_at` de
   l'abeille. L'attente n'a jamais été dans la base : elle était recalculée à chaque demande, donc une abeille déjà arrivée sort sans migration. **Une page
   restée ouverte pendant la mise en ligne** applique encore, jusqu'à son rechargement, son ancienne règle de température, de pluie et de vent ; la nuit ne la
   retient plus, car le serveur lui dit toujours un soleil haut (`plateau.elevation`, 90, que la nouvelle page ne lit pas : **à retirer à la mise en ligne
@@ -1243,11 +1243,11 @@ Les pages sont privées, visibles d'OshOEz seul.
 ### Où est le travail
 
 - **Les villages sous les gares** : V1 (deux clairières) est sur `feat/village`, l'outil et la règle (V2) sur `feat/village-outil`. `feat/village-suite` réunit les deux, `feat/village-a`, `-b` et `-c` (les huit sortes) et `dev` (jusqu'à la PR #47) : **c'est elle qui compte**, les autres ne servent plus. Pas poussée.
-- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. Rien n'est construit, et rien ne commence avant la fin des chantiers en cours (section 1 du plan) ; trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
+- **La collection d'abeilles**, le nouveau but du jeu voulu par OshOEz le 2026-12-28 : [conception écrite](superpowers/specs/2026-12-28-collection-abeilles-design.md), sur `escouade/refonte-collection-abeilles`, validée par OshOEz. [Plan d'ensemble](superpowers/plans/2026-12-28-collection-abeilles.md) en sept couches, et [plan détaillé de la première](superpowers/plans/2026-12-28-collection-couche-1-joueur.md). Plan accepté par OshOEz le 2026-12-28 ; [nouvel ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md) transmis au chef de la cartographie le 2026-12-28. **La couche 1, le joueur, est construite** : plusieurs abeilles, cartes, niveaux, badges, Sac et tenue par abeille, routes `/api/player` et `/api/bees/<rang>/…`, et le jeu d'aujourd'hui tourne dessus. La mise à jour est répétée sur un vrai PostgreSQL 17 par `outils/repetition.mjs`, pas sur une copie de la production ([exploitation](exploitation.md), « La mise à jour de la collection »). **Les couches 2, 3 et 4 sont construites aussi** : [les écrans](superpowers/plans/2026-12-28-collection-couche-2-ecrans.md), [les trajets](superpowers/plans/2026-12-28-collection-couche-3-routes.md) et [la boucle](superpowers/plans/2026-12-28-collection-couche-4-boucle.md), avec le petit Rucher de cinq abeilles. **Neuf villes ont leur vrai trajet** : Lyon, Saint-Étienne, Marseille, Clermont-Ferrand, Montpellier, Nice, Dijon, Besançon et Limoges (`referentiel/trajets.json`). Une grande relecture des quatre couches est faite et ses corrections sont passées. Les coffres n'existent pas encore : ils viennent avec le lot 2 des villages. Chaque couche modifie la même entrée de `VERSIONS` et relance `outils/repetition.mjs`. **Rien ne va dans `dev` avant la couche 7** ; une PR par couche va vers `feat/collection`. Trois recherches sont faites : [raccords](explorations/c3-jonctions.md), [poids](explorations/c6-poids.md), [noms](explorations/c5-noms.md).
 - **Tout est dans `dev`** depuis le 2026-12-28, par `feat/ensemble` : les villages (lot 1), les animations de la gare (lot A), la jauge de nectar, avec ce que `dev` avait déjà jusqu'à la PR #44 (villes, réglages, panneau
   refait, réseau de routes, icône, poids sans limite, sortie libre, écran de chargement, autoradio, mer à 0 m et nœuds du réseau). `feat/animations` et `feat/villages-abeilles` y sont entières : elles ne servent plus.
   **Rien de cela n'est en production.** Le village au sol (les huit sortes) se construit à part, sur `feat/village-suite`. Une seule découpe par boîte (`inView`) et un seul compteur (`moteur/src/build/views.ts`).
-- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). **Son lecteur YouTube reste invisible** (PR #41) : OshOEz l'a tranché le 2026-12-28, en sachant que YouTube demande un lecteur visible et peut refuser de jouer ; ne pas le « corriger ». `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Pas vérifié : un vrai téléphone. Safari peut demander un second toucher, sur le lecteur, pour lancer le son ; hors de Chrome, la liste est celle de l'appareil.
+- **L'autoradio** (« Radio off », en haut) est dans `dev` (PR #40). **Son lecteur YouTube reste invisible** (PR #41) : OshOEz l'a tranché le 2026-12-28, en sachant que YouTube demande un lecteur visible et peut refuser de jouer ; ne pas le « corriger ». `moteur/src/ui/radio.ts` tient la liste des stations et crée au choix le lecteur officiel de YouTube ; `serveur/static.ts` n'autorise que ce cadre-là. Chaque station est l'identifiant d'un direct précis : si la chaîne en ouvre un autre, le changer dans `radio.ts`. Trois stations viennent de Lofi Girl, « Cyberpunk radio » de Neoncore FM. Safari et tous les navigateurs de l'iPhone exigent un second toucher, sur le lecteur, à chaque station : il se montre alors, et disparaît dès qu'il joue (choix de l'agent, 2026-12-29). Pas vérifié : un vrai téléphone. Hors de Chrome, la liste est celle de l'appareil.
 - **L'icône du jeu** (onglet du navigateur et écran d'accueil de l'iPhone) est posée depuis le 2026-12-28 : « Sa tête », le visage de l'abeille sur fond lavande. `node outils/icone.mjs` refait ses quatre fichiers dans `moteur/public/`, et le serveur sert maintenant les `.png`. **Provisoire : OshOEz veut la changer plus tard** (« c'est la moins pire ») ; les douze autres des treize propositions ne sont pas dans le dépôt. Pas vérifié : un vrai iPhone, Safari, l'onglet d'un navigateur avec écran.
 - La [PR #3](https://github.com/OshOEz/hyperbzz/pull/3) est fusionnée dans `dev` depuis le
   2026-12-26 (`a00dfa2`). La suite reste sur la branche `feat/e6-meshy` (choix de l'agent), en commits
@@ -1372,6 +1372,52 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
+
+**La collection est dans `dev`** depuis le 2026-12-29 : OshOEz l'a essayée (« c'est top ») et a demandé de l'y mettre, pour partir avec la prochaine mise en production. `main` attend toujours son oui explicite et la couche 7.
+Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont dans [À faire](a-faire.md).
+
+**Les villages 3D (`feat/villages-3d`, pas encore dans `dev`) se croisent avec la collection.** À faire sur leur branche, après y avoir fusionné `dev`. Mesuré le 2026-12-29, sur la ligne qu'ils ont redessinée (316 225 m) :
+
+1. **Les départs du nord sont coupés à Lyon** : le début de la ligne a bougé et `chalon-lyon` finit à 643 m du nouveau, pour 10 m permis. Neuf villes ne se chargent plus : Dijon, Besançon, Paris, Rouen, Amiens, Lille, Reims, Nancy et Mulhouse.
+2. **Quatre villes arrivent à 2,9 km du village d'arrivée** : Nice, Toulon, Grenoble et Annecy. Les fins de `nice-valensole`, `toulon-valensole` et `sisteron-valensole` sont à redessiner. Le petit Rucher (`RUCHER`, `moteur/src/scene/rucher.ts`) et le début du vol libre sont à déplacer avec elles.
+3. **Les mètres des raccords changent** dans `referentiel/trajets.json` : Avignon de 204 783,2 à 206 045,5 environ, Manosque de 301 600 à 302 888,8 environ, la fin partout de 317 804,8 à 316 225, et `version` monte pour chaque trajet qui passe par cette ligne.
+   À Manosque, le raccord tombe 1 669 m après la halte (301 220) : sans rien faire, Marseille et Aix-en-Provence perdent cette halte.
+4. **26 fichiers sont en conflit**, dont `scene.ts`, `main.ts`, `stream.ts`, `trees.ts` et `blocked.ts`, qui se recalcule par `node outils/auberges.mjs`.
+5. **Le budget** : leurs marges (1 661 triangles à Bédarrides, un appel de dessin à Valensole) sont mesurées sans la tenue la plus lourde de la collection ni le petit Rucher. À recompter ensemble.
+
+La migration des abeilles en chemin (« Changer le tracé de la ligne », [exploitation](exploitation.md)) ne sert que s'il y a des joueurs ce jour-là : le demander à OshOEz.
+
+**La partie d'essai** : `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ; les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Les réglages changent dans `commun/dosage.ts` seulement. Ce qui est fait et ce qui reste :
+
+1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), **validés par OshOEz** le 2026-12-29. **Les pelages et les objets sont construits**
+   et validés le même jour : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
+   et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées.
+   Les 13 badges se lisent à 32 pixels, et 200 dialogues tirés dans chaque langue n'ont aucun trou de texte (choix de l'agent : un seul passage relu par abeille). **La couche 5 est finie.** Le vrai téléphone attend la couche 7 ;
+   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur les 31 lignes le 2026-12-29, trouve sept passages au-dessus du budget (450 000 triangles, 150 appels de dessin), tous en large
+   (téléphone couché et ordinateur), de 6 % au plus. Aucun n'arrête la page.
+   - En triangles : Lille → Amiens, km 150,42 à 152,92 (478 093) ; Montpellier → Avignon, km 66,28 à 67,06, à Nîmes (470 834) ; Nice → Valensole, km 22,76 (452 338).
+   - En appels de dessin : Auxerre → Chalon, km 88,42 à 88,46 (154) et km 121,58 à 121,62 (157) ; Chalon → Lyon, km 69,64 (154) ; Toulon → Valensole, km 15,28 à 15,58 (155).
+   - Le vol libre sur le plateau tient partout : 439 203 triangles et 145 appels de dessin au plus.
+   - En vue tournée, `node outils/budget-tour.mjs --pas 400` (un sondage, pas un compte complet) trouve neuf lignes sur 31 avec des lieux au-dessus. Le pire en triangles est Lille → Amiens, vers le km 152,55 (500 468, 11 % de trop) ;
+     le pire en appels, Auxerre → Chalon, vers les km 88,46 et 121,6 (157). Les autres : Amiens → Paris, Grenoble → Sisteron, Limoges → Clermont-Ferrand, Marseille → Manosque, Montpellier → Avignon, Nice → Valensole et Toulon → Valensole ;
+2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
+   puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
+   - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
+     Amiens, Lille, Reims, Nancy et Mulhouse, dont Valdieu tient maintenant sous le plafond. La plus longue route est celle de Lille : 1 294 km et 68 villages avant Valensole, celui du départ compris. Le virage le plus serré à un raccord neuf est de 33°, pour 60° permis.
+     Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 23 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
+   - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (sa route `metz-nancy` est dans `dev` : elle peut s'ouvrir), Le Havre (`le-havre-rouen`), Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
+     ([l'ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)). Ajaccio vient après le lancement.
+   - **Nîmes et Aix-en-Provence partent en cours de ligne** : `from` de leur première partie est le mètre exact de leur village, et rien de ce qui est avant ne compte. Nîmes, 196,1 km et 9 haltes avant Valensole ; Aix-en-Provence, 73,8 km et 3 haltes, la route la plus courte.
+     À Nîmes, la poignée de la tyrolienne et une pièce sombre du village couvrent le bord gauche de la vue sur un téléphone, sans toucher l'abeille ; et le départ est dans le passage au-dessus du budget cité à la couche 5.
+   - **Les pelages** : l'écart de 15 n'est tenu qu'entre les treize premières villes (choix de l'agent). Parmi les 23 ouvertes, pour un joueur daltonien, Marseille et Aix-en-Provence sont à 12,7, pour un seuil de 12, et sept paires entre 14,4 et 14,9 : Lyon et Amiens, Montpellier et Rouen, Perpignan et Rouen, Reims et Dijon, Grenoble et
+     Mulhouse, Annecy et Nancy, Aix-en-Provence et Annecy.
+   - **Le calcul des auberges est plus long** : environ cinq minutes au lieu d'une, et `blocked.test.ts` le refait à chaque contrôle.
+
+   À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes des neuf premières villes, il signale deux villages, sans
+   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°. À Limoges, première auberge du trajet, un panneau cache le haut de la vue sur un téléphone. À Besançon, première auberge aussi, un panneau cache les maisons et la balayeuse, derrière l'abeille.
+   Le dessin des villages est à l'agent qui en a la charge : la collection les branche, elle ne les dessine pas ;
+   Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
+3. la couche 7, le lancement, **avec les 23 villes ouvertes** : OshOEz l'a décidé le 2026-12-29, sans attendre les douze routes qui manquent. D'abord son essai, puis les vrais téléphones, puis son oui pour la production (la répétition de la base, `node outils/repetition.mjs`, est verte le 2026-12-29 avec 23 villes ouvertes : 300 voyages, 127 529 vérifications ; à refaire avec la version alors en production) : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 

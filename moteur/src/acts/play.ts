@@ -17,6 +17,8 @@ export type Player = {
   start(act: Act, name: string | null, done?: () => void): void;
   /** The veil goes up, then the act is over, as if it had played. */
   skip(): void;
+  /** Another bee is on show: the last words were about the one before. */
+  hush(): void;
   /** At once: the hive is gone. */
   stop(): void;
   /** `real`: metres past the axis of the station, where she truly is. Null when it is the present's turn. */
@@ -67,6 +69,7 @@ export function createPlayer(texts: Texts): Player {
       show(0); button.hidden = false; document.body.dataset.act = '';
       button.focus();
     },
+    hush() { words.textContent = ''; },
     stop() { if (act) leave(true); },
     next(passed, real = 0) {
       if (!act) { if (since < VEIL) show(veilAt(since += passed)); return null; }

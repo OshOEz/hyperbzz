@@ -16,15 +16,15 @@ const network = reseau as unknown as Network;
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
   now: NOW,
-  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
+  server: { build: null, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
   counts: { total: 1, here: 0, flying: 0, resting: 1, arrived: 0, today: 1, week: 1 }, births: [], arrivals: [],
-  bees: [{ id: 1, pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', halt: null, s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
+  bees: [{ id: 1, hive: 1, town: 'lyon', pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', halt: null, s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
 };
 
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(first: Answer, map: Network | null = network) {
   const { page } = fakePage(), asked: string[] = [], next = { answer: first as Answer | null }, view = { hidden: false };
-  const { panel, look } = createPanel(fr, 'fr', { places: [], line: null, network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); if (path === 'admin/coverage') return { status: 500, body: { error: 'server' } }; if (path.startsWith('admin/bees/') && next.answer.status === 200) return { status: 404, body: { error: 'no-bee' } }; return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
+  const { panel, look } = createPanel(fr, 'fr', { journeys: new Map(), towns: [], network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); if (path === 'admin/coverage') return { status: 500, body: { error: 'server' } }; if (path.startsWith('admin/bees/') && next.answer.status === 200) return { status: 404, body: { error: 'no-bee' } }; return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
   const node = panel as unknown as ReturnType<typeof page.createElement>;
   return { page, node, asked, next, view, look, button: (text: string) => node.all('button').find(one => one.textContent === text)! };
 }
