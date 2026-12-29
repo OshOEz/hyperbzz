@@ -24,6 +24,16 @@ export const STYLES: Record<string, Style> = {
       sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.12, 1.04, 0.85, 0.24], lamps: [[-2.4, 1.8, 0, 2], [0.55, 1.27, -1.2, 2], [1.7, 1.24, -1.2, 2], [2.6, 1.73, 0.6, 2]] },
     },
   },
+  coteaux: {
+    palette: { earth: '#c9ac84', track: '#a08258', stone: ['#8d7350', '#dcc096'], tile: '#8f5a38', shutter: '#96683d', door: '#8a5a32', planks: '#523620', rock: ['#6b5a42', '#a48b67'] },
+    pieces: {
+      auberge: { file: 'village-coteaux-auberge.glb', most: 8000, lamps: [] },
+      tour: { file: 'village-coteaux-tour.glb', most: 4000, lamps: [] },
+      'maison-longue': { file: 'village-coteaux-maison-longue.glb', most: 2000, lamps: [] },
+      cabanon: { file: 'village-coteaux-cabanon.glb', most: 2000, lamps: [] },
+      escalier: { file: 'village-coteaux-escalier.glb', most: 3000, lamps: [] },
+    },
+  },
   zinc: {
     palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632', rock: ['#5f5a54', '#8f8a84'] },
     pieces: {
