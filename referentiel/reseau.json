@@ -84,7 +84,7 @@
  {"number":2,"name":"La Saône","legs":[
   {"from":"Paris","to":"Sens","km":156.5,"state":"reviewed"},
   {"from":"Sens","to":"Auxerre","km":79.5,"state":"reviewed"},
-  {"from":"Auxerre","to":"Chalon-sur-Saône","km":156.1,"state":"todo"},
+  {"from":"Auxerre","to":"Chalon-sur-Saône","km":229.5,"state":"reviewed"},
   {"from":"Chalon-sur-Saône","to":"Mâcon","km":95.5,"state":"reviewed"},
   {"from":"Mâcon","to":"Lyon","km":84.7,"state":"reviewed"}]},
  {"number":3,"name":"La Garonne et le Languedoc","legs":[
@@ -92,8 +92,8 @@
   {"from":"Agen","to":"Toulouse","km":98.6,"state":"todo"},
   {"from":"Toulouse","to":"Carcassonne","km":131.2,"state":"reviewed"},
   {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
-  {"from":"Narbonne","to":"Béziers","km":25.8,"state":"todo"},
-  {"from":"Béziers","to":"Montpellier","km":65.1,"state":"todo"},
+  {"from":"Narbonne","to":"Béziers","km":40.8,"state":"reviewed"},
+  {"from":"Béziers","to":"Montpellier","km":93.2,"state":"reviewed"},
   {"from":"Montpellier","to":"Nîmes","km":68.2,"state":"reviewed"},
   {"from":"Nîmes","to":"Avignon","km":64.9,"state":"reviewed"}]},
  {"number":4,"name":"La Loire","legs":[
@@ -134,7 +134,7 @@
   {"from":"Troyes","to":"Auxerre","km":107.2,"state":"reviewed"}]},
  {"number":14,"name":"La Lorraine","legs":[
   {"from":"Metz","to":"Nancy","km":49.8,"state":"todo"},
-  {"from":"Nancy","to":"Dijon","km":183.2,"state":"todo"},
+  {"from":"Nancy","to":"Dijon","km":276.0,"state":"reviewed"},
   {"from":"Dijon","to":"Chalon-sur-Saône","km":98.0,"state":"reviewed"}]},
  {"number":15,"name":"La Bretagne","legs":[
   {"from":"Brest","to":"Rennes","km":220.4,"state":"todo"},

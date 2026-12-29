@@ -288,7 +288,8 @@ Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Ce
 s'affiche derrière un petit égaliseur animé ; « Radio off », en tête de liste, coupe tout. La radio est toujours éteinte à
 l'ouverture, et rien n'est demandé à YouTube avant le choix. Le lecteur de YouTube joue **sans se voir** :
 tranché par OshOEz le 2026-12-28, en sachant que les règles de YouTube demandent un lecteur visible, de 200 × 200 px au moins,
-et qu'il peut donc refuser de jouer.
+et qu'il peut donc refuser de jouer. Seule exception (choix de l'agent, 2026-12-29) : quand le navigateur refuse le son sans un toucher
+sur le lecteur (Safari, et tous les navigateurs de l'iPhone), le lecteur se montre, puis disparaît dès qu'il joue.
 
 | Situation | Le bouton propose |
 |---|---|
