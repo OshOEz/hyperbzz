@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -36,6 +37,16 @@ test('the credits name Open-Meteo, with its link and its licence: nowhere else d
     assert.match(weather.textContent, /Open-Meteo\.com/); assert.equal(weather.href, 'https://open-meteo.com/');
     assert.deepEqual([licence.textContent, licence.href], ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']);
     for (const [channel, address] of [['Lofi Girl', 'https://www.youtube.com/@LofiGirl'], ['Neoncore FM', 'https://www.youtube.com/@NeoncoreFM']]) assert.equal(links.find(link => link.textContent === channel)?.href, address); // the sources of the radio
+  }
+});
+test('the licences of the two QR code tools travel with the game, word for word, and the credits link to them', () => {
+  for (const texts of [fr, en]) {
+    const { page } = fakePage(); createCredits(texts)();
+    const links = (page.body.all('a') as (FakeNode & { href?: string })[]).map(link => link.href);
+    for (const [name, file] of [['uqr', 'licences/uqr-MIT.txt'], ['jsqr', 'licences/jsQR-Apache-2.0.txt']]) {
+      assert.ok(links.includes(file), file);
+      assert.equal(readFileSync(new URL(`../../public/${file}`, import.meta.url), 'utf8'), readFileSync(new URL(`../../../node_modules/${name}/LICENSE`, import.meta.url), 'utf8'));
+    }
   }
 });
 /** Asks for a text that comes when the test says so. */

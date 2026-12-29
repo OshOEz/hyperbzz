@@ -88,7 +88,7 @@ function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void
 export function createDemo(texts: Texts, line: Line, places: Place[]): Director & { view(): View } {
   const language = document.documentElement.lang as Language;
   const whole = (v: number) => Math.round(v).toLocaleString(language);
-  const deck = createDeck(texts, language, line, places), buttons = createButtons(texts, createCredits(texts));
+  const deck = createDeck(texts, language, { line, places }), buttons = createButtons(texts, createCredits(texts));
   const page = document.createElement('section'), strip = document.createElement('div');
   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = strip) => parent.appendChild(document.createElement(tag));
   page.id = 'demo';

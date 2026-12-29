@@ -1,0 +1,14 @@
+[
+  { "id": "limoges", "s": 0, "name": "Émail-de-Pollen", "place": "Limoges", "kind": "barge" },
+  { "id": "saint-leonard", "s": 22380, "name": "Noble-Essaim", "place": "Saint-Léonard-de-Noblat", "kind": "roofs" },
+  { "id": "bujaleuf", "s": 40400, "name": "Escalier-de-Nectar", "place": "Bujaleuf", "kind": "stilts" },
+  { "id": "vassiviere", "s": 59720, "name": "Galerie-de-Cire", "place": "Beaumont-du-Lac", "kind": "canopy" },
+  { "id": "gioux", "s": 84680, "name": "Mille-Sources-de-Nectar", "place": "Gioux", "kind": "clearing" },
+  { "id": "aubusson", "s": 109680, "name": "Tapisserie-de-Pollen", "place": "Aubusson", "kind": "ledge" },
+  { "id": "crocq", "s": 129440, "name": "Jumelles-de-Propolis", "place": "Crocq", "kind": "clearing" },
+  { "id": "merinchal", "s": 144440, "name": "Farine-de-Pollen", "place": "Mérinchal", "kind": "canopy" },
+  { "id": "pontaumur", "s": 160100, "name": "Sioulet-des-Butineuses", "place": "Pontaumur", "kind": "roofs" },
+  { "id": "montfermy", "s": 181920, "name": "Anneau-des-Alvéoles", "place": "Montfermy", "kind": "clearing" },
+  { "id": "la-coquille", "s": 201300, "name": "Lave-de-Miel", "place": "Saint-Ours", "kind": "air" },
+  { "id": "clermont", "s": 218319.4, "name": "Cratère-au-Miel", "place": "Clermont-Ferrand", "end": true }
+]

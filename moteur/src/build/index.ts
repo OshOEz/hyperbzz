@@ -6,7 +6,7 @@ import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts
 import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
 import { landed } from './land.ts';
 import { topOf } from './top.ts';
-import { canopy, stands, treeInstances, woodFloor } from './trees.ts';
+import { canopy, stands, treeInstances, woodFloor, type Stand } from './trees.ts';
 
 export type { InstanceData, Shape } from './crops.ts';
 export type { Layer, MeshData } from './ground.ts';
@@ -23,12 +23,13 @@ const DENSE = 90; // trees of one shape in a cell (choix de l'agent)
 const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fewer draw calls (choix de l'agent)
 
 /** What stands on a tile: the same trees every time, in the picture and in its tops. */
-function standing(real: Tile) {
-  const tile = landed(real), key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
+function standing(raw: Tile) {
+  const tile = landed(raw), key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
   roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
-  return { key, local, ground, solids, massing, sheet, rnd, ...stands(local, busy, rnd) };
+  const { trees, closed } = stands(local, busy, rnd), real = (list: Stand[]) => list.filter(({ unreal }) => !unreal);
+  return { key, local, ground, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };
 }
 
 /** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */
@@ -38,7 +39,7 @@ export function buildTop(tile: Tile): Grid {
 }
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
-  const { key, local, ground, solids, massing, sheet, rnd, trees, closed } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
+  const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
 
@@ -65,7 +66,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   canopy(ground, local, trees, distant, false);
   return {
     key, level, meshes: [...near.nested(FAR_CELL, LOD.canopy, Infinity, { alone: true, distant }), ...sheet.recut(FAR_CELL, LIGHT).nested(FAR_CELL, LOD.canopy, plain ? LOD.road : Infinity, { alone: true }), ...farSheet.nested(FAR_CELL, LOD.road), ...water.nested(SIDE, 0), ...solids.recut(FAR_CELL, LIGHT).quartered(CROWDED, LOD.building), ...massing.nested(FAR_CELL, LOD.building)],
-    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd)],
+    instances: [...rows(ground, local.crops), ...treeInstances(ground, planted, rnd)],
   };
 }
 

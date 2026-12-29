@@ -96,7 +96,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
    **Compare aussi chaque pièce au même bâtiment sur la photo d'ambiance** : nombre de baies et d'étages, longueur, toit. Si elle s'en écarte nettement, refais-la de la même façon avant la 3D :
    34 crédits en tout, contre 64 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
-   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`. Un sixième nombre, le contraste, de 1,3 à 2, marque les rangs.
+   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`. Un sixième nombre, le contraste, de 1,3 à 2, marque les rangs. Pour les murs, le bois ou la roche, sur toutes les faces : `teinte.mjs`.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.

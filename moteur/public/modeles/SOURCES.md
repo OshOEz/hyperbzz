@@ -3,7 +3,8 @@
 | Fichier | Origine | Licence |
 |---|---|---|
 | `abeille-r3a-athlete-t3.glb` | « Générés avec Meshy, puis modifiés » : allégé, squelette maison de 16 os posé par le code du projet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `acc-*.texture.glb`, 62 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `cheek-bandage`, `dandelion-parasol`, `earmuffs`, `kite`, `ladybug-brooch`, `lyon-candle`, `monocle`, `overalls`, `paint-palette`, `paper-crown`, `petanque-balls`, `pocket-guitar`, `school-bag`, `snorkel`, `sticker-suitcase`, `stinger-cork`, `string-lights`, `sunscreen-nose`, `tube-pass`, `wind-up-key`, `windsock` (`.glb`) | Écrits par le projet : `node outils/objets.mjs` les refait à l'identique depuis `outils/objets/`. Rien ne vient de Meshy | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits, ombre des toits et des murs calculée par sommet, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-confluence-*.glb`, 8 fichiers | Images fournies par OshOEz, faites avec une IA, et, pour `maison-basse`, `maison-passage`, `maison-croupe` et `arche`, images refaites avec nano-banana-3 depuis la photo d'ambiance recadrée ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Posés dans le jeu, sauf `traboule` et `maison` | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ombre des toits et des murs calculée par sommet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -21,10 +22,14 @@
 | `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-craie-*.glb`, 5 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles de la tour, du pressoir, de la chaumière et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, chaumes recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-bocage-*.glb`, 6 fichiers | Images de l'auberge, de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de la maison longue, de la maison d'angle et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, ardoises recolorées, balcon de la tour étiré, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-granit-*.glb`, 6 fichiers | Images de la maison et de la digue fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la tour, de la longère et de la maison à pignon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et ardoises recolorées, galerie de la tour resserrée, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-volcan-*.glb`, 5 fichiers | Images de la tour et de l'enclos fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux maisons refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et bois recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-corse-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles, pierre et châtaignes recolorées, lit de châtaignes aplati, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
-L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
-(`acc-sac-a-dos`, et non son essai `-t3quad`). Les accessoires pèsent 1 086 Ko, 857 Ko compressés ; le jeu ne télécharge
+L'abeille est une copie de `explorations/assemblage/site/modeles/`, les 25 premiers accessoires de `explorations/e6-atelier/site/modeles/`
+(`acc-sac-a-dos`, et non son essai `-t3quad`). Les 37 de la collection, au nom anglais, ne sont qu'ici. Leur liste, leurs consignes et leurs tâches Meshy sont dans
+[consignes-collection.json](../../../explorations/e6-atelier/consignes-collection.json). Les accessoires pèsent 3 148 Ko, 2 336 Ko compressés ; le jeu ne télécharge
 que ceux qu'elle porte ou qu'elle trouve. La casquette et le pull aux couleurs de Nobori Partners n'y sont pas. Ni squelette ni animation de Meshy ici. L'histoire de
 chaque modèle est dans [MODELES.md](../../../explorations/MODELES.md).
 
@@ -322,4 +327,74 @@ node batiment.mjs maison-ardoise.glb        village-bocage-maison.glb        --t
 node batiment.mjs maison-longue-ardoise.glb village-bocage-maison-longue.glb --triangles 4000 --height 6.2
 node batiment.mjs maison-angle-ardoise.glb  village-bocage-maison-angle.glb  --triangles 4000 --height 6.8 --turn 270
 node batiment.mjs pont.glb                  village-bocage-pont.glb          --triangles 3000 --height 4
+```
+
+Ceux de l'Anse des Brisants, avec les mêmes réglages ; `teinte.mjs` accorde d'abord la pierre de la maison et de la digue à celle de l'auberge :
+
+```
+node tuiles.mjs --slate longere.glb longere-ardoise.glb 72,75,84,0,1,0.55
+node teinte.mjs maison.glb maison-pierre.glb stone=118,110,98
+node teinte.mjs digue.glb  digue-pierre.glb  stone=124,116,106
+node batiment.mjs auberge.glb         village-granit-auberge.glb       --triangles 8000 --height 7.8
+node batiment.mjs tour-serree.glb     village-granit-tour.glb          --triangles 6000 --height 12
+node batiment.mjs longere-ardoise.glb village-granit-longere.glb       --triangles 4000 --height 6.2
+node batiment.mjs maison-pierre.glb   village-granit-maison.glb        --triangles 3000 --height 5.3
+node batiment.mjs maison-pignon.glb   village-granit-maison-pignon.glb --triangles 3000 --height 6.6
+node batiment.mjs digue-pierre.glb    village-granit-digue.glb         --triangles 1500 --height 3.2 --turn 180
+```
+
+`tour-serree.glb` est `tour.glb` dont la galerie, bien plus large que sur la photo, est ramenée de 3,4 à 2,9 m de rayon ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), p = doc.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION'), min = p.getMin([]), max = p.getMax([]), k = 12 / (max[1] - min[1]), all = Array.from({ length: p.getCount() }, (_, i) => p.getElement(i, []));
+const top = all.filter((v) => (v[1] - min[1]) * k > 9), mid = [0, 2].map((j) => (Math.min(...top.map((v) => v[j])) + Math.max(...top.map((v) => v[j]))) / 2); // the axle of the gallery
+let before = 0, after = 0;
+all.forEach((v, i) => { // metres, for a tower 12 m high: what goes beyond 1.6 m from the axle, over 7.4 m, comes back by a quarter
+  const x = v[0] - mid[0], z = v[2] - mid[1], r = Math.hypot(x, z) * k, up = Math.min(1, Math.max(0, ((v[1] - min[1]) * k - 7.4) / 0.4)), near = r > 1.6 ? 1.6 + (r - 1.6) * (1 - 0.25 * up) : r;
+  if (up === 1) { before = Math.max(before, r); after = Math.max(after, near); }
+  if (near !== r) p.setElement(i, [mid[0] + x * near / r, v[1], mid[1] + z * near / r]);
+});
+console.log(`rayon de la galerie : ${before.toFixed(2)} -> ${after.toFixed(2)} m`); await io.write(output, doc);
+```
+
+Ceux de la Couronne de Basalte, avec les mêmes réglages ; `teinte.mjs` éclaircit d'abord le basalte, presque noir au sortir de Meshy, et baisse ses joints :
+
+```
+node teinte.mjs auberge.glb      auberge-pierre.glb      all=86,80,75,0.45
+node teinte.mjs tour.glb         tour-pierre.glb         all=90,84,79,0.6
+node teinte.mjs maison.glb       maison-pierre.glb       all=92,84,77,0.7 red=112,64,38,0.7
+node teinte.mjs maison-basse.glb maison-basse-pierre.glb all=100,90,80,0.8 red=112,64,38,0.7
+node teinte.mjs enclos.glb       enclos-pierre.glb       all=84,77,71,0.8
+node batiment.mjs auberge-pierre.glb      village-volcan-auberge.glb      --triangles 8000 --height 10.5 --turn 90
+node batiment.mjs tour-pierre.glb         village-volcan-tour.glb         --triangles 5000 --height 12
+node batiment.mjs maison-pierre.glb       village-volcan-maison.glb       --triangles 3500 --height 6.4
+node batiment.mjs maison-basse-pierre.glb village-volcan-maison-basse.glb --triangles 2500 --height 4.6
+node batiment.mjs enclos-pierre.glb       village-volcan-enclos.glb       --triangles 4000 --height 3.8
+```
+
+Ceux de la Crête des Châtaignes, avec les mêmes réglages :
+
+```
+node tuiles.mjs auberge.glb              auberge-tuiles.glb       192,126,84,0,1,0.8
+node teinte.mjs maison-tuiles.glb        maison-tuiles-pierre.glb stone=128,114,97
+node tuiles.mjs maison-tuiles-pierre.glb maison-tuiles-tuiles.glb 188,122,82,0,1,0.4
+node teinte.mjs sechoir-plat.glb         sechoir-chataignes.glb   red=140,88,55,0.4
+node batiment.mjs auberge-tuiles.glb       village-corse-auberge.glb       --triangles 8000 --height 8 --turn 180
+node batiment.mjs tour.glb                 village-corse-tour.glb          --triangles 6000 --height 13.4
+node batiment.mjs maison-tuiles-tuiles.glb village-corse-maison-tuiles.glb --triangles 4000 --height 6.8
+node batiment.mjs maison-lauzes.glb        village-corse-maison-lauzes.glb --triangles 3500 --height 6.2
+node batiment.mjs sechoir-chataignes.glb   village-corse-sechoir.glb       --triangles 5000 --height 3.6
+```
+
+`sechoir-plat.glb` est `sechoir.glb` dont le lit de châtaignes est aplati : en relief, il prenait tous les triangles et la simplification changeait les piquets en pointes. Ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import sharp from 'sharp';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), low = p.getMin([])[1], k = 3.6 / (p.getMax([])[1] - low);
+const { data, info: { width: w, height: h } } = await sharp(prim.getMaterial().getBaseColorTexture().getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true }), red = new Set(), key = (v) => v.map((c) => c.toFixed(5)).join();
+const all = Array.from({ length: p.getCount() }, (_, i) => p.getElement(i, []));
+all.forEach((v, i) => { const [a, b] = uv.getElement(i, []), j = (Math.min(h - 1, Math.floor(b * h)) * w + Math.min(w - 1, Math.floor(a * w))) * 3, y = (v[1] - low) * k; if (y > 1.7 && y < 2.3 && data[j] > 1.6 * data[j + 1]) red.add(key(v)); });
+all.forEach((v, i) => { if (red.has(key(v))) p.setElement(i, [v[0], low + (1.96 + ((v[1] - low) * k - 1.96) * 0.25) / k, v[2]]); }); // metres, for a dryer 3.6 m high
+console.log(`${red.size} points de châtaignes aplatis`); await io.write(output, doc);
 ```

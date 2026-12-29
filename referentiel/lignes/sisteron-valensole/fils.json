@@ -6,9 +6,7 @@
 {"name": "le ravin des Allemands", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002215484680"},
 {"name": "le torrent de Puimichel", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000795725"},
 {"name": "le Rancure", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000793136"},
-{"name": "le ravin du Vaudonnier", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000795734"},
-{"name": "le ravin de l'Algérie", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000795739"},
-{"name": "le ruisseau Notre-Dame", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000795743"}
+{"name": "le ravin du Vaudonnier", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000795734"}
 ],
 "landmarks": [
 {"name": "Citadelle de Sisteron", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000337480508"},
@@ -28,8 +26,6 @@
 {"name": "Château d'Entrevennes", "layer": "zone_d_habitation", "key": "PAIHABIT0000002200125004"},
 {"name": "Église Saint-Martin d'Entrevennes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000356741168"},
 {"name": "Chapelle Notre-Dame d'Entrevennes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037297016"},
-{"name": "Église Saint-Martin de Brunet", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000222562601"},
-{"name": "Chapelle Saint-Mayeul de Valensole", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000222562565"},
-{"name": "Église Saint-Blaise de Valensole", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000356741151"}
+{"name": "Église Saint-Martin de Brunet", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000222562601"}
 ],
 "towns": []}

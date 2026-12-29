@@ -22,7 +22,7 @@ export function wantedTiles(x: number, y: number, available: Set<string>, { full
 }
 
 export const RETRY = 5000; // milliseconds before a tile that failed is asked for again
-export const TRIES = 3; // failures in a row before a tile is given up until the page opens the scene again: the far relief stays there
+export const TRIES = 3; // failures in a row before a tile is given up until `retry`: the far relief stays there
 const ON_THEIR_WAY = 3; // tiles: one in the worker, one waiting for it, one being compiled. An order is never far behind the bee
 
 const CASTERS = 0.5; // casters whose shadow is prepared, per millisecond since the last picture (choix de l'agent): 8 a picture at 60 fps
@@ -99,6 +99,8 @@ export class TileStream<Built extends Wanted, Tile extends { wanted: Wanted }> {
     }
     return changed;
   }
+  /** Forgets every failure: what was given up is asked for again. */
+  retry(): void { this.failed.clear(); }
   /** Tiles being fetched, built or compiled, the oldest order first. */
   get preparing(): Wanted[] { return [...this.asked.values()]; }
   /** Tiles still to come at the level wanted, without those given up. Another level of them may be on show. */

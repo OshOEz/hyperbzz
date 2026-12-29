@@ -16,6 +16,8 @@ const LINES = new URL('../../../referentiel/lignes/', import.meta.url), ids = re
 const read = <T>(id: string, file: string, none: T): T => { const at = new URL(`${id}/${file}`, LINES); return existsSync(at) ? JSON.parse(readFileSync(at, 'utf8')) : none; };
 /** Metres from a place to the nearest edge of a zone. */
 const edge = ({ x, y, w, d }: Around, at: { x: number; y: number }) => Math.min(w / 2 - Math.abs(at.x - x), d / 2 - Math.abs(at.y - y));
+/** Metres to the edge that any place by a line has: fabrique/tile.py makes every tile within 1 km of it, and that disc holds a square of 707 m a side of her. At the end of a line there is no more than that. */
+const SURE = 700;
 
 for (const id of ids) test(`${id}: around every halt and every village she may fly, and nowhere is she near the edge when she takes off`, () => {
   const line = read<Line | null>(id, 'ligne.json', null), tiles = new Set(Object.keys(read<TileIndex>(id, 'carreaux.json', { tiles: {}, far: {} } as unknown as TileIndex).tiles)), sites = read<Sites>(id, 'sites.json', {});
@@ -24,7 +26,7 @@ for (const id of ids) test(`${id}: around every halt and every village she may f
     ...read<Decor[]>(id, 'decor.json', []).map(decor => { const perch = perchOf(decor); return [decor.style, perch && aroundPerch(tiles, perch)] as const; }),
   ];
   assert.deepEqual(places.filter(([, around]) => !around).map(([name]) => name), [], 'without a zone, or without a ledge');
-  for (const [name, around] of places) { const { start, off } = around!, least = Math.min(edge(around!, start), edge(around!, off!)); assert.ok(least > 800, `${name}: ${least} m`);
+  for (const [name, around] of places) { const { start, off } = around!, least = Math.min(edge(around!, start), edge(around!, off!)); assert.ok(least > SURE, `${name}: ${least} m`);
     const way = (start.heading - gridConvergence(start.x, start.y)) * Math.PI / 180, far = Math.hypot(off!.x - start.x, off!.y - start.y);
     assert.ok(Math.abs(start.x + far * Math.sin(way) - off!.x) < 0.01 && Math.abs(start.y + far * Math.cos(way) - off!.y) < 0.01, `${name}: she does not face where she takes off to`);
   }

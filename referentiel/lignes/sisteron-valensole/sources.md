@@ -8,16 +8,19 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau et des ravins, et des points de passage près des lieux remarquables ; ses virages de plus de 30 degrés sont adoucis | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `villages.json`, `sites.json` | Les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
 
 Les deux bouts sont les nœuds `sisteron` et `valensole` de `noeuds.json`, recopiés tels quels.
+
+La fin, depuis le km 53,5, a été redessinée le 2026-12-29 (choix de l'agent), pour rejoindre le nouveau bout de `lyon-valensole`. Les éditions sont les mêmes.
 
 ## Éditions et dates
 
 Toute la route est dans les Alpes-de-Haute-Provence (04).
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 191 carreaux.
-- **RGE ALTI**, 04, le 2024-02-02, dans les 191 carreaux.
-- **MNH LiDAR HD**, le 2025-04-02, dans les 191 carreaux. **Il manque en un seul endroit** : une bande de 737 m² au bord nord-ouest du carreau
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 193 carreaux.
+- **RGE ALTI**, 04, le 2024-02-02, dans les 193 carreaux.
+- **MNH LiDAR HD**, le 2025-04-02, dans les 193 carreaux. **Il manque en un seul endroit** : une bande de 737 m² au bord nord-ouest du carreau
   `936_6346` (0,07 % de sa surface), à 300 m environ à l'est du km 2,5. La hauteur des arbres et des toits y vient du **MNS corrélé**, une édition que
   le service ne date pas. Le vol n'en dépend pas.
 - **Relief lointain**, RGE ALTI. En plus du 04 : 13, le 2022-12-16 ; 05, 26 et 84, le 2024-01-15 ; 06 et 83, le 2024-02-02.
@@ -27,7 +30,8 @@ LiDAR HD du 2025-04-02 et portent tous des arbres ; aucun ne cite le MNS corrél
 
 ## Carreaux
 
-191 carreaux, dont 177 nouveaux, et 60 carrés lointains, dont 14 nouveaux. Les autres sont ceux de `lyon-valensole`, inchangés.
+193 carreaux et 61 carrés lointains. Ceux de Valensole sont partagés avec `lyon-valensole`, inchangés. La nouvelle fin en a fait huit, de `939_6311` à `941_6314`, et en a
+retiré huit que plus aucune ligne ne demande, de `941_6310` à `945_6314`.
 
 ## Corrections
 

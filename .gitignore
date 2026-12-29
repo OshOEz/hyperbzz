@@ -6,5 +6,6 @@ __pycache__/
 *.sqlite*
 base-locale*
 moteur/dist/
+moteur/dist-essai/
 fabrique/bruts/
 *.partial

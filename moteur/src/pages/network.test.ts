@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Coverage } from '../../../commun/api.ts';
+import type { Line } from '../../../commun/line.ts';
 import { stateOf, STATES, type Network } from '../../../commun/network.ts';
+import type { Town } from '../../../commun/towns.ts';
 import france from '../../../referentiel/france.json' with { type: 'json' };
 import index from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
 import ligne from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import reseau from '../../../referentiel/reseau.json' with { type: 'json' };
+import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { fakePage, type FakeNode } from '../ui/dom.fake.ts';
@@ -14,11 +17,12 @@ import { createCoverage, namesOf, squareOf } from './network.ts';
 import { createWords } from './words.ts';
 
 const network = reseau as unknown as Network, tiles = Object.keys(index.tiles), told: Coverage = { lines: [{ id: 'lyon-valensole', from: 'Lyon', to: 'Valensole', km: 316.2, tiles }], tiles: 1037, far: 178, bytes: 160e6 };
+const journeys = new Map([['lyon', { id: 'lyon', line: { ...ligne, version: 4 } as Line, places: [], spots: [], villages: [] }]]);
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(answer: Coverage | string = told, map: Network | null = network) {
   fakePage();
   let asked = 0;
-  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { places: [], line: null, network: map, france: france as Point[][], villages: [] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
+  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { journeys, towns: towns as Town[], network: map, france: france as Point[][], villages: [] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
   const paths = (name: string) => view.all('path').filter(one => one.attributes.class?.split(' ')[0] === name && one.attributes.d.length > 10);
   return { made, view, next, asked: () => asked, paths, roads: () => view.all('li').filter(({ className }) => className === 'road') };
 }
@@ -48,6 +52,12 @@ test('the kilometres of each state, and what the server says of the tiles once t
   assert.deepEqual(view.all('section').find(({ className }) => className === 'land')!.children.map(one => (one as FakeNode).tag), ['dl']); // the weight is told, not judged: neither a bar nor an alert
   made.opened(); await settle();
   assert.equal(asked(), 1); // it only changes with the version
+});
+test('the open towns, each with the length of its journey, or a word when it could not be read', () => {
+  const { view } = setup(), rows = view.all('li').filter(({ className }) => className === 'town').map(({ textContent }) => textContent.replace(/[\u202f\u00a0]/g, ' ')), open = towns.filter(town => town.open);
+  assert.equal(rows.length, open.length);
+  assert.ok(rows.includes('Lyon316 km, version 4') && rows.includes(`Saint-Étienne${fr['admin.journeyMissing']}`), rows.join());
+  assert.ok(view.textContent.includes(`Villes ouvertes : ${open.length} sur ${towns.length}`));
 });
 test('without the tiles, the page says so, and asks again the next time', async () => {
   const { made, view, next, asked } = setup('offline');

@@ -1,0 +1,13 @@
+[
+  { "id": "rouen", "s": 0, "name": "Cent-Clochers-de-Miel", "place": "Rouen", "kind": "clearing" },
+  { "id": "pont-de-l-arche", "s": 17260, "name": "Marée-de-Miel", "place": "Pont-de-l'Arche", "kind": "canopy" },
+  { "id": "ande", "s": 33560, "name": "Roue-à-Nectar", "place": "Andé", "kind": "stilts" },
+  { "id": "les-andelys", "s": 52840, "name": "Gaillard-Essaim", "place": "Les Andelys", "kind": "air" },
+  { "id": "vernon", "s": 76060, "name": "Tourelles-de-Cire", "place": "Vernon", "kind": "barge" },
+  { "id": "la-roche-guyon", "s": 92720, "name": "Boves-au-Miel", "place": "La Roche-Guyon", "kind": "clearing" },
+  { "id": "mantes", "s": 107840, "name": "Miel-la-Jolie", "place": "Mantes-la-Jolie", "kind": "stilts" },
+  { "id": "meulan", "s": 124340, "name": "Deux-Bras-de-Nectar", "place": "Meulan-en-Yvelines", "kind": "roofs" },
+  { "id": "poissy", "s": 139360, "name": "Villa-des-Butineuses", "place": "Poissy", "kind": "canopy" },
+  { "id": "rueil", "s": 158020, "name": "Roseraie-au-Pollen", "place": "Rueil-Malmaison", "kind": "roofs" },
+  { "id": "paris", "s": 174502.6, "name": "Lutèce-en-Nectar", "place": "Paris", "end": true }
+]
