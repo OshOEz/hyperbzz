@@ -14,8 +14,13 @@
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, ombre cuite par sommet, pointe de la tour retirée, moitié gauche du rocher abaissée sous la rampe | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-occitanie-*.glb`, 5 fichiers | Images de la tour, de la maison et de la porte fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison longue refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-craie-*.glb`, 5 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles de la tour, du pressoir, de la chaumière et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, chaumes recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-bocage-*.glb`, 6 fichiers | Images de l'auberge, de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de la maison longue, de la maison d'angle et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, ardoises recolorées, balcon de la tour étiré, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -207,11 +212,13 @@ node tuiles.mjs auberge.glb       auberge-tuiles.glb       212,146,98,0,1,1.3
 node tuiles.mjs maison-carree.glb maison-carree-tuiles.glb 218,152,102,0,1,1.3
 node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 208,141,92,0,1,1.3
 node tuiles.mjs distillerie.glb   distillerie-tuiles.glb   194,145,105,0,1,1.2
+node tuiles.mjs atelier.glb       atelier-tuiles.glb       212,146,98,0,1,1.3
 node batiment.mjs auberge-tuiles.glb       village-calanque-auberge.glb       --triangles 8000 --height 7
 node batiment.mjs tour.glb                 village-calanque-tour.glb          --triangles 4000 --height 13.3
 node batiment.mjs maison-carree-tuiles.glb village-calanque-maison-carree.glb --triangles 3000 --height 6
 node batiment.mjs maison-longue-tuiles.glb village-calanque-maison-longue.glb --triangles 3000 --height 5.2
 node batiment.mjs distillerie-tuiles.glb   village-calanque-distillerie.glb   --triangles 5000 --height 6.4
+node batiment.mjs atelier-tuiles.glb       village-calanque-atelier.glb       --triangles 3000 --height 5.5 --turn 90
 ```
 
 Ceux de la Boucle des Tuiles, avec les mêmes réglages :
@@ -221,4 +228,98 @@ node batiment.mjs auberge.glb village-doubs-auberge.glb --triangles 8000 --heigh
 node batiment.mjs tour.glb    village-doubs-tour.glb    --triangles 5000 --height 18
 node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --height 6.1 --turn 270
 node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
+node batiment.mjs maison-haute.glb   village-doubs-maison-haute.glb --triangles 3000 --height 8.5
+node batiment.mjs terrasse-pleine.glb village-doubs-terrasse.glb    --triangles 3000 --height 5
+```
+
+`terrasse-pleine.glb` est le brut `terrasse.glb` dont un jour du parapet a été bouché ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], ids = [...prim.getIndices().getArray()];
+const left = -0.38, right = -0.18, low = 0.33, high = 0.42, n = prim.getAttribute('POSITION').getCount(), corners = [0.526, 0.45].flatMap((z, back) => [[left, low], [right, low], [right, high], [left, high]].map(([x, y]) => ({ POSITION: [x, y, z], NORMAL: [0, 0, back ? -1 : 1], TEXCOORD_0: [0.148 + (x + 0.38) * 0.285, 0.454 + (0.42 - y) * 0.27] }))); // the course under the opening, copied over it
+for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); if (!corners[0][name]) { prim.setAttribute(name, null); continue; } a.setArray(new Float32Array([...Array.from({ length: n }, (_, i) => a.getElement(i, [])), ...corners.map((c) => c[name])].flat())); }
+ids.push(...[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6].map((i) => n + i)); prim.getIndices().setArray(new Uint32Array(ids));
+await io.write(output, doc);
+```
+
+Ceux des Caves du Grès Rose, avec les mêmes réglages :
+
+```
+node tuiles.mjs auberge.glb      auberge-tuiles.glb      158,92,58,0,1,1.4
+node tuiles.mjs manoir.glb       manoir-tuiles.glb       152,93,58,0,1,1.2
+node tuiles.mjs maison-haute.glb maison-haute-tuiles.glb 108,76,50,0,1,0.55
+node tuiles.mjs maison.glb       maison-tuiles.glb       104,66,50,0,1,1.4
+node tuiles.mjs --slate tour.glb tour-ardoise.glb        104,92,82,0,1,1.3
+node batiment.mjs auberge-tuiles.glb      village-vosges-auberge.glb      --triangles 8000 --height 9.5
+node batiment.mjs manoir-tuiles.glb       village-vosges-manoir.glb       --triangles 5000 --height 10
+node batiment.mjs maison-haute-tuiles.glb village-vosges-maison-haute.glb --triangles 4000 --height 10
+node batiment.mjs maison-tuiles.glb       village-vosges-maison.glb       --triangles 4000 --height 9
+node batiment.mjs tour-ardoise.glb        village-vosges-tour.glb         --triangles 6000 --height 15.5
+node batiment.mjs cave.glb                village-vosges-cave.glb         --triangles 1600 --height 3.2
+```
+
+Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison :
+
+```
+node tuiles.mjs auberge.glb      auberge-tuiles.glb      182,106,60,0,1,1.4
+node tuiles.mjs tour.glb         tour-tuiles.glb         178,102,58,0,1,1.3
+node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 182,106,60,0,1,1.4
+node tuiles.mjs maison.glb       maison-tuiles.glb       182,106,60,0,1,1.4
+node tuiles.mjs --brick maison-tuiles.glb maison-brique.glb 176,112,86,0,1,1.2
+node batiment.mjs auberge-tuiles.glb       village-occitanie-auberge.glb       --triangles 8000 --height 10
+node batiment.mjs tour-tuiles.glb          village-occitanie-tour.glb          --triangles 6000 --height 29.3
+node batiment.mjs maison-longue-tuiles.glb village-occitanie-maison-longue.glb --triangles 3000 --height 4.5
+node batiment.mjs maison-brique.glb        village-occitanie-maison.glb        --triangles 3000 --height 5.2
+node batiment.mjs porte.glb                village-occitanie-porte.glb         --triangles 4000 --height 8
+```
+
+Ceux des Marches de l'Estuaire, avec les mêmes réglages. `tuiles.mjs --paint` éclaircit les volets rouges, après les toits, avec la même valeur
+pour les cinq ; `replat.mjs` rétrécit la lanterne de la tour pour dégager la galerie où l'abeille se pose :
+
+```
+node tuiles.mjs auberge.glb       auberge-tuiles.glb       182,118,70,0,1,1.2
+node tuiles.mjs tour.glb          tour-tuiles.glb          176,116,76,0,1,1.2
+node tuiles.mjs maison.glb        maison-tuiles.glb        182,114,68,0,1,1.2
+node tuiles.mjs maison-haute.glb  maison-haute-tuiles.glb  178,112,74,0,1,1.2
+node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 180,114,68,0,1,1.2
+for m in auberge tour maison maison-haute maison-longue; do node tuiles.mjs --paint $m-tuiles.glb $m-teinte.glb 122,42,34,0,1; done
+node replat.mjs estuaire tour-teinte.glb tour-replat.glb
+node batiment.mjs auberge-teinte.glb       village-estuaire-auberge.glb       --triangles 8000 --height 10.4 --turn 90
+node batiment.mjs tour-replat.glb          village-estuaire-tour.glb          --triangles 5000 --height 15
+node batiment.mjs maison-teinte.glb        village-estuaire-maison.glb        --triangles 4000 --height 4.4
+node batiment.mjs maison-haute-teinte.glb  village-estuaire-maison-haute.glb  --triangles 4000 --height 7.2
+node batiment.mjs maison-longue-teinte.glb village-estuaire-maison-longue.glb --triangles 4000 --height 6.8
+```
+
+Ceux des Pommiers de Craie, avec les mêmes réglages ; `tuiles.mjs --thatch` prend aussi le chaume presque gris de la chaumière :
+
+```
+node tuiles.mjs auberge.glb  auberge-chaume.glb  142,107,71,0,1
+node tuiles.mjs pressoir.glb pressoir-chaume.glb 140,106,70,0,1
+node tuiles.mjs maison.glb   maison-chaume.glb   128,98,69,0,1
+node tuiles.mjs --thatch chaumiere.glb chaumiere-chaume.glb 140,112,82,0,1
+node batiment.mjs auberge-chaume.glb   village-craie-auberge.glb   --triangles 8000 --height 8.8
+node batiment.mjs tour.glb             village-craie-tour.glb      --triangles 5000 --height 14
+node batiment.mjs chaumiere-chaume.glb village-craie-chaumiere.glb --triangles 4000 --height 6
+node batiment.mjs maison-chaume.glb    village-craie-maison.glb    --triangles 4000 --height 6.2
+node batiment.mjs pressoir-chaume.glb  village-craie-pressoir.glb  --triangles 5000 --height 5
+```
+
+Ceux du Pont des Haies, avec les mêmes réglages. `tuiles.mjs --slate-walls` prend aussi les murs d'ardoise de la tour ; `replat.mjs` étire le balcon
+où l'abeille se pose :
+
+```
+node tuiles.mjs --slate auberge.glb      auberge-ardoise.glb      80,85,97,0,1,1.3
+node tuiles.mjs --slate maison.glb       maison-ardoise.glb       80,85,97,0,1,1.3
+node tuiles.mjs --slate maison-longue.glb maison-longue-ardoise.glb 80,85,97,0,1,0.9
+node tuiles.mjs --slate maison-angle.glb maison-angle-ardoise.glb 80,85,97,0,1,0.7
+node tuiles.mjs --slate-walls tour.glb   tour-ardoise.glb         96,102,114,0,1,1.2
+node replat.mjs bocage tour-ardoise.glb  tour-replat.glb
+node batiment.mjs auberge-ardoise.glb       village-bocage-auberge.glb       --triangles 8000 --height 10 --turn 270
+node batiment.mjs tour-replat.glb           village-bocage-tour.glb          --triangles 5000 --height 15
+node batiment.mjs maison-ardoise.glb        village-bocage-maison.glb        --triangles 4000 --height 7.2
+node batiment.mjs maison-longue-ardoise.glb village-bocage-maison-longue.glb --triangles 4000 --height 6.2
+node batiment.mjs maison-angle-ardoise.glb  village-bocage-maison-angle.glb  --triangles 4000 --height 6.8 --turn 270
+node batiment.mjs pont.glb                  village-bocage-pont.glb          --triangles 3000 --height 4
 ```

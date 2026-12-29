@@ -721,8 +721,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
-- **Trois villages préparés, étapes 1 et 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md). Quatorze bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
-  Trois modèles manquent, images prêtes, 90 crédits : l'atelier de la Calanque, la maison haute et la terrasse du Doubs. Prochaine action pour chacun : le plan, par un Architecte neuf.
+- **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
 ### La ligne passe par les vrais lieux des photos
@@ -747,6 +747,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Budget, vue tournée** : 424 932 triangles (km 283,375) et 144 appels au pire. Tout ajout remplace quelque chose.
 - **Autour du village, pour le vol libre du lot 2** : 435 847 triangles et 146 appels au pire (474 219 avant). La clé `crowd` de `land` coupe en quatre les groupes serrés de vrais arbres à moins de 600 m : seuls les plus proches gardent leur forme détaillée. Aucun arbre ne bouge ; le prix est en appels.
 - **Tranché par OshOEz le 2026-12-29** : assise, l'abeille a son village en face, ici comme au Comtat. La vue au repos tourne et descend (`faces` dans `sites.json`, écrit par `outils/villages.mjs` pour toute halte modelée) ; la gare n'a pas bougé.
+- **Les Pavillons de Zinc tiennent aussi en vol libre** : 442 803 triangles et 142 appels au pire (471 366 avant), avec `crowd` 60. La clé `crowdWithin` borne cette coupe à 260 m du village au lieu de 600 : sans elle, les appels montaient à 155.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 
