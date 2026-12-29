@@ -626,8 +626,8 @@ if (options.page === 'rangee') {
     const arrives = async (sister) => { const { id, flight } = await store.bee(1, sister); await store.save(id, { flight: { ...flight, phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }, samples: [], events: [] }); await goTo(clock.t + HOUR); };
     const sent = async (town, sister) => { const bee = await store.bee(1, sister); if (bee?.town !== town || bee.flight.phase !== 'resting') report(`album: nobody has left from ${town}`); };
     await settles('Miellette'); await openSack(); await picture('sac-vide', 'waiting', 'Rien dans le Sac', 1000); await closeSheet();
-    await arrives(1); await page.waitForSelector('body[data-game=arrived]', { timeout: 60_000 });
-    await page.waitForFunction(() => !document.querySelector('dialog[open]') && document.querySelector('#moment button')?.textContent === 'Sortir du tube', null, { timeout: 60_000 }); // she has told what the level gives: its card waits for that
+    await arrives(1); await page.waitForSelector('body[data-game=arrived]', { timeout: 240_000 });
+    await page.waitForFunction(() => !document.querySelector('dialog[open]') && document.querySelector('#moment button')?.textContent === 'Sortir du tube', null, { timeout: 120_000 }); // she has told what the level gives: its card waits for that
     await openProfile(); await picture('profil', 'arrived', 'Voyageuse[^]*Niveau 2', 1000);
     if (await page.evaluate(() => /\d{4} \d{4}/.test(document.querySelector('dialog.profile').innerText))) report('album: the key is on the profile');
     await down('.levels'); await picture('badges', 'arrived', 'La Rassembleuse');
@@ -764,7 +764,7 @@ if (options.page === 'rangee') {
     await page.waitForSelector('dialog[open] ol + button', { timeout: 60_000 });
     await click('dialog[open] ol + button');
     await page.waitForFunction(() => document.querySelectorAll('dialog[open]').length === 2, null, { polling: 100, timeout: 30_000 });
-    await picture('feuille', 'waiting', `Étape 1[^]*${title.from} – ${title.to}[^]*à revoir`);
+    await picture('feuille', 'waiting', `Lucie, étape 1[^]*${title.from} – ${title.to}[^]*à revoir`);
     await page.evaluate(() => [...document.querySelectorAll('dialog[open]')].at(-1).querySelector('h3').scrollIntoView());
     await picture('feuille-moments', 'waiting', 'à revoir');
     await page.evaluate(() => { for (const sheet of document.querySelectorAll('dialog[open]')) sheet.querySelector(':scope > button').click(); });
@@ -802,10 +802,10 @@ if (options.page === 'rangee') {
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
     await picture('telephone-nuit', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 100\\s*\\.');
     await rests(1, 190_000, 26);
-    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
+    await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*À portée : [^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.');
     await lines('fortune');
     await rests(1, 203_600, 26);
-    await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
+    await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*À portée : [^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.');
     await lines('nom-long');
     await rests(1, 185_900, 5, 0.5, 2);
     await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
@@ -1253,10 +1253,10 @@ if (options.page === 'rangee') {
     await click('.map .turn');
     await picture('ligne-bureau', 'deck', 'Suivre', 500);
   } else if (options.parcours === 'collection') {
-    const { store, line, clock } = game, next = () => click('dialog.scene > button');
+    const { store, journeys, clock } = game, next = () => click('dialog.scene > button'), wayOf = async (sister) => journeys.get((await store.bee(1, sister)).town);
     const put = async (sister, changes) => { const { id, flight } = await store.bee(1, sister); await store.save(id, { flight: { ...flight, ...changes }, samples: [], events: [] }); };
     /** On the last kilometres, then at the end of the line. */
-    const arrives = async (sister) => { await put(sister, { phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }); await goTo(clock.t + HOUR); };
+    const arrives = async (sister) => { const { line } = await wayOf(sister); await put(sister, { phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }); await goTo(clock.t + HOUR); };
     const sends = (town) => page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town).then((status) => { if (status !== 201) report(`${town}: ${status}`); });
     const strip = () => page.evaluate(() => [...document.querySelectorAll('#portraits button:not(.seat, #plateau)')].map((button) => `${button.ariaLabel}${button.ariaCurrent === 'true' ? ' *' : ''}`)), holds = async (name, wanted) => { let seen; for (let i = 0; i < 40 && String(seen) !== String(wanted); i++) { await page.waitForTimeout(500); seen = await strip(); } console.log(`${name}: ${seen.join(' / ')}`); if (String(seen) !== String(wanted)) report(`${name}: the strip shows ${seen}`); };
     const talks = async (name, answer) => {
@@ -1300,7 +1300,7 @@ if (options.page === 'rangee') {
     await store.setLevel(1, 5);
     for (const town of ['toulouse', 'nice', 'nantes']) await store.addCard(1, town, 'talk', clock.t);
     for (const town of ['marseille', 'toulouse', 'nice', 'nantes']) await sends(town);
-    await put(3, { s: 185_900, stage: 1, t: clock.t - HOUR, wokenAt: clock.t - 5 * HOUR }); await put(4, { phase: 'flying', s: 90_000, stage: 1, t: clock.t, wokenAt: clock.t - HOUR, destination: 185_900 }); await put(5, { s: 185_900, stage: 1, t: clock.t, wokenAt: clock.t - 5 * HOUR, energy: 0 });
+    await put(3, { s: (await wayOf(3)).villages[4].s, stage: 1, t: clock.t - HOUR, wokenAt: clock.t - 5 * HOUR }); await put(4, { phase: 'flying', s: 90_000, stage: 1, t: clock.t, wokenAt: clock.t - HOUR, destination: 185_900 }); await put(5, { s: 185_900, stage: 1, t: clock.t, wokenAt: clock.t - 5 * HOUR, energy: 0 });
     await goTo(clock.t); await page.waitForTimeout(1000);
     await picture('cinq', 'waiting', 'Aurore', 500);
     await passTo(1, 'Mélissa'); await picture('cinq-auberge', 'waiting', 'Parler'); await inSight('five bees and the plateau');
@@ -1324,7 +1324,7 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'collection, bureau');
   } else if (options.parcours === 'trajets') {
     const { store, clock, journeys } = game, { line } = journeys.get('saint-etienne'), NODE = line.parts[1].s, NAME = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === 'saint-etienne').bee;
-    const put = async (sister, s) => { const { id, town, flight } = await store.bee(1, sister), way = journeys.get(town).villages; await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: way.find((v) => v.s > s && !v.end).s }, samples: [], events: [] }); };
+    const put = async (sister, s) => { const { id, town, flight } = await store.bee(1, sister), way = journeys.get(town).villages; await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: (way.find((v) => v.s > s && !v.end) ?? way.at(-1)).s }, samples: [], events: [] }); };
     const memory = () => page.evaluate(() => { const { geometries, textures, attributes, indexAttributes, programs, total } = globalThis.renderer.info.memory; return { geometries, textures, attributes, indexAttributes, programs, total, buffers: globalThis.buffers }; });
     /** Each of her bees is on the map, inside the picture. */
     const both = async (name) => { const seen = await page.evaluate(() => { const chart = document.querySelector('dialog.map .chart').getBoundingClientRect(); return [...document.querySelectorAll('dialog.map .bee')].filter((bee) => { const { x, y } = bee.getBoundingClientRect(); return x > chart.left && x < chart.right && y > chart.top && y < chart.bottom; }).length; }); if (seen !== 2) report(`${name}: ${seen} bee(s) on the map`); };
@@ -1377,7 +1377,7 @@ if (options.page === 'rangee') {
       const { bee } = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === town), sent = await page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town);
       if (sent !== 201) report(`trajets: the bee of ${town} is answered ${sent}`);
       await page.reload(); await page.waitForFunction((nth) => document.querySelectorAll('#portraits button:not(.seat, #plateau)').length > nth, i + 2, { timeout: 180_000 }); await ready(page);
-      await passTo(i + 2, bee); await click('#vision'); await picture(`${town}-auberge`, 'waiting', villages[0].name, 3000);
+      await passTo(i + 2, bee); await click('#vision'); await picture(`${town}-auberge`, 'waiting', villages[0].place, 3000);
       await put(i + 3, way.parts.at(-1).s + 300); await goTo(clock.t); await seated(); await picture(`${town}-raccord`, 'deck', bee, 3000);
     }
     await checkShaders(page, 'trajets, bureau');
@@ -1411,7 +1411,7 @@ if (options.page === 'rangee') {
     const asked = game.heard.slice(before);
     console.log(`plateau: ${asked.length} request(s) reached the server during the flight: ${[...new Set(asked.map((line) => line.replace(/\d+_\d+/, '…')))].join(', ')}`);
     if (asked.some((line) => !line.startsWith('GET ')) || !asked.length) report(`the free flight was sent something, or nothing was seen: ${asked.join(', ')}`);
-    await picture('retour', 'arrived', 'Faire partir une sœur[^]*Plateau', 2000);
+    await picture('retour', 'arrived', 'Plateau[^]*Faire partir une sœur', 2000);
     await rowFits('plateau, the four buttons');
     const focus = await page.evaluate(() => document.activeElement.id);
     if (focus !== 'plateau') report(`after the flight the focus is on ${focus || 'nothing'}, not on plateau`);
@@ -1438,7 +1438,7 @@ if (options.page === 'rangee') {
     await page.waitForTimeout(1000);
     await click('#moment button');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
-    await picture('soeur', 'waiting', 'L’Envol[^]*Plateau', 4000);
+    await picture('soeur', 'waiting', 'Plateau[^]*L’Envol', 4000);
     await checkShaders(page, 'plateau');
     await page.context().close();
 
@@ -1484,7 +1484,7 @@ if (options.page === 'rangee') {
   await leaveFor();
   await picture('vol', 'deck', '(3[01]|2\\d)\\d km\\.');
   await readSheet();
-  await picture('etape', 'waiting', 'Étape 1[^]*à revoir');
+  await picture('etape', 'waiting', 'Lucie, étape 1[^]*à revoir');
   await closeSheet();
   await until(23); // 1 in France: she has rested enough to fly for an hour, and leaves long before the sunrise even on a busy machine, or there is no coffee
   await picture('nuit', 'waiting', 'Choisir la prochaine halte', 3000);

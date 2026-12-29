@@ -1379,6 +1379,9 @@ les 31 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd. Toulon, Grenoble et Annecy n'attendent plus que des
    villages, sur `toulon-valensole` et `sisteron-valensole`. Aix-en-Provence est sur la route de Marseille : la faire partir en cours de ligne demande un peu de code. Avec les autres villes, ajouter une borne par jour au frein météo (`serveur/weather.ts`) ;
+   À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes ouvertes, il signale deux villages, sans
+   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°.
+   Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
 3. la couche 7, le lancement, sur son oui : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
