@@ -41,6 +41,7 @@ Ceux de la Confluence des Arches, avec les mêmes réglages :
 node tuiles.mjs auberge.glb     tuiles/auberge.glb     112,72,50,0,1,1.7
 node tuiles.mjs maison.glb      tuiles/maison.glb      110,69,48,0,1,1.8
 node tuiles.mjs maison-basse.glb tuiles/maison-basse.glb 110,69,48,0,1,1.8
+node tuiles.mjs maison-passage.glb tuiles/maison-passage.glb 110,69,48,0,1,1.5
 
 node batiment.mjs auberge.glb        village-confluence-auberge.glb        --triangles 8000 --height 4.7
 node batiment.mjs tour.glb           village-confluence-tour.glb           --triangles 4000 --height 14
