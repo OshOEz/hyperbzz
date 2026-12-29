@@ -138,8 +138,8 @@ node tuiles.mjs --slate auberge.glb    auberge-ardoise.glb    82,86,96,0,1
 node tuiles.mjs --slate tour.glb       tour-ardoise.glb       82,86,96,0,1
 node tuiles.mjs --slate maison.glb     maison-ardoise.glb     82,86,96,0,1
 node tuiles.mjs --slate dependance.glb dependance-ardoise.glb 82,86,96,0,1
-node tuiles.mjs maison-ardoise.glb     maison-toits.glb       150,106,80,0,1
-node tuiles.mjs dependance-ardoise.glb dependance-toits.glb   150,106,80,0,1
+node tuiles.mjs maison-ardoise.glb     maison-toits.glb       112,84,68,0,1
+node tuiles.mjs dependance-ardoise.glb dependance-toits.glb   112,84,68,0,1
 node batiment.mjs auberge-ardoise.glb  village-tuffeau-auberge.glb    --triangles 4000 --height 8.1
 node batiment.mjs tour-nette.glb       village-tuffeau-tour.glb       --triangles 1900 --height 15
 node batiment.mjs maison-toits.glb     village-tuffeau-maison.glb     --triangles 1800 --height 6

@@ -17,9 +17,6 @@ type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour:
 const CROPS: Crop[] = [
   { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
   { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
-  { codes: ['BMU'], floor: '#e6a73a', contrast: 0.12, rows: { colour: '#efb344', width: 2.35, height: 0.95 } }, // around a village of ours, no codes of the RPG: ripe wheat, the same far behind it without its rows, and grass that nobody mows
-  { codes: ['BML'], floor: '#eaad3f', contrast: 0.2 },
-  { codes: ['HRB'], floor: '#8a8f4a', contrast: 0 },
   { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
   { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
@@ -53,15 +50,16 @@ export function fields(ground: Ground, crops: Local['crops'], sheet: Sheet): voi
 const EDGE = 0.8; // metres left free at both ends of a row
 export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
   const heaps = new Map<string, { cell: Cell; matrices: number[]; data: number[] }>(), ex = new Vector3(), ey = new Vector3(), ez = new Vector3(), up = new Vector3(0, 1, 0), c = new Color();
-  const onEdge = (x: number, z: number) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6; // the field goes on in the next tile: no free end there
-  for (const { code, axis, rings } of crops) {
-    const look = cropOf(code).rows;
+  /** The field goes on in the next tile, or in the one that a village of ours has cut from it, half a metre further: no free end there. */
+  const goesOn = (field: Local['crops'][number], [x, z]: P, [u, v]: P) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6 || crops.some(one => one !== field && Math.abs(one.axis - field.axis) < 0.05 && one.code.slice(0, 3) === field.code.slice(0, 3) && spans(one.rings, [1, 0], z + v / 2).some(([a, b]) => x + u / 2 > a && x + u / 2 < b));
+  for (const field of crops) {
+    const { code, axis, rings } = field, look = cropOf(code).rows;
     if (!look) continue;
     const { way: [ux, uz], side, run } = axisOf(ground, axis), sides = rings[0].map(([x, z]) => z * ux - x * uz);
     for (let k = Math.ceil((Math.min(...sides) + side) / ROW_STEP); k * ROW_STEP - side < Math.max(...sides); k++) {
       const v = k * ROW_STEP - side, at = (u: number): P => [u * ux - v * uz, u * uz + v * ux];
       for (const [a, b] of spans(rings, [ux, uz], v)) {
-        const from = onEdge(at(a)[0], at(a)[1]) ? a : a + EDGE, to = onEdge(at(b)[0], at(b)[1]) ? b : b - EDGE;
+        const from = goesOn(field, at(a), [-ux, -uz]) ? a : a + EDGE, to = goesOn(field, at(b), [ux, uz]) ? b : b - EDGE;
         for (let i = Math.floor((from + run) / SEGMENT); i * SEGMENT - run < to; i++) {
           const u0 = Math.max(from, i * SEGMENT - run), u1 = Math.min(to, (i + 1) * SEGMENT - run), long = u1 - u0;
           if (long < 0.3) continue;

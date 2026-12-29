@@ -9,8 +9,8 @@ export type Tint = readonly [red: number, green: number, blue: number, grey: num
 export type Model = { file: string; lamps: Lamp[]; tint?: Tint; rubble?: number };
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
-/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `leaf`: its bushes and its oaks, between two tones, `grass` its lawns, `verge` what grows by itself on ground with levels, `wheat` its ripe ears, those of a dry land when left out. */
-export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; leaf?: readonly [dark: string, light: string]; grass?: string; verge?: string; wheat?: string };
+/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `leaf`: its bushes and its oaks, between two tones, `grass` its lawns, `verge` what grows by itself on ground with levels, `wheat` its ripe ears and what shows under them, those of a dry land when left out. */
+export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; leaf?: readonly [dark: string, light: string]; grass?: string; verge?: string; wheat?: readonly [ear: string, floor: string] };
 export type Style = { palette: Palette; pieces: Record<string, Piece> };
 
 export const STYLES: Record<string, Style> = {
@@ -34,7 +34,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   tuffeau: {
-    palette: { earth: '#cdb494', track: '#b08f68', stone: ['#d8b78c', '#fbe6c8'], tile: '#4b4d55', shutter: '#af6e37', door: '#9a5d29', planks: '#8a5227', leaf: ['#4a5530', '#a9ad5e'], grass: '#666c38', verge: '#968a2a', wheat: '#fff3c4' },
+    palette: { earth: '#cdb494', track: '#b08f68', stone: ['#d8b78c', '#fbe6c8'], tile: '#4b4d55', shutter: '#af6e37', door: '#9a5d29', planks: '#8a5227', leaf: ['#4a5530', '#a9ad5e'], grass: '#666c38', verge: '#968a2a', wheat: ['#f6fae0', '#cfae66'] },
     pieces: {
       auberge: { file: 'village-tuffeau-auberge.glb', most: 8000, rubble: 0, tint: [1.12, 1.06, 1.0, 0], lamps: [[-0.62, 1.95, 1.7, 1.3], [0.62, 1.95, 1.7, 1.3], [-4.6, 0.4, 2.7, 1.8], [4.6, 0.4, 2.7, 1.8]] },
       tour: { file: 'village-tuffeau-tour.glb', most: 6000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-1.6, 0.8, 2.5, 2.4], [3.4, 5.8, 0.9, 1.6]] },

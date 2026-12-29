@@ -21,6 +21,13 @@ const facets = (color: ArrayLike<number>) => Array.from({ length: color.length /
 const field = (code: string): Local['crops'] => [{ code, axis: 0, rings: [[[100, -200], [200, -200], [200, -100], [100, -100]]] }];
 const far = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
 
+test('a field cut in two goes on as one: its rows have no gap where the parts meet, and one beside another crop ends there', () => {
+  const long = (crops: Local['crops']) => rows(flat, crops).reduce((sum, { matrices: m }) => { for (let i = 0; i < m.length; i += 16) sum += Math.hypot(m[i], m[i + 1], m[i + 2]); return sum; }, 0);
+  const half = (code: string, from: number): Local['crops'][number] => ({ code, axis: 0, rings: [[[from, -200], [from + 50, -200], [from + 50, -100], [from, -100]]] }), whole = long(field('BTH'));
+  assert.ok(Math.abs(long([half('BTH/001', 100), half('BTH', 150)]) - whole) < 0.01 * whole);
+  assert.ok(long([half('BTH', 100), half('LAV', 150)]) < 0.99 * whole);
+});
+
 // Both looks keep the same rules of colour.
 for (const [look, materials] of [['Poly', createMaterials()], ['Texture', createMaterials(true)]] as const) {
 test(`${look}: the lavender of Valensole is the same violet every day of the year, and never under the snow`, () => {

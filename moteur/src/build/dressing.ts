@@ -405,9 +405,9 @@ const KINDS: Record<string, Draw> = {
     field(item, heaps, place, '#b98a5a', size * 2.1, () => size * lerp(0.83, 1.08, rnd()), (x, z) => tuft(heaps.low, new Vector3(x, height(x, z), z), size * lerp(0.8, 1.15, rnd()), wide, lavender(rnd), rnd, 'lavender', 3, heaps.fine));
   },
   wheatField(item, heaps, place) {
-    const { height, rnd, palette } = place, { size = 0.9 } = item;
+    const { height, rnd, palette } = place, { size = 0.9 } = item, [ear, floor] = palette.wheat ?? ['#ffffff', '#cf9a58'];
     let n = 0;
-    field(item, heaps, place, palette.wheat ? '#b98a3e' : '#cf9a58', 0.5, () => lerp(0.45, 0.72, rnd()), (x, z) => { const a = x + (rnd() - 0.5) * 0.45, b = z + (rnd() - 0.5) * 0.45; straw((n++ % 3 ? heaps.fine : heaps.low), new Vector3(a, height(a, b), b), size * lerp(0.85, 1.15, rnd()), 1.15, new Color(palette.wheat ?? '#ffffff').multiplyScalar(lerp(0.82, 1, rnd())), rnd); });
+    field(item, heaps, place, floor, 0.5, () => lerp(0.45, 0.72, rnd()), (x, z) => { const a = x + (rnd() - 0.5) * 0.45, b = z + (rnd() - 0.5) * 0.45; straw((n++ % 3 ? heaps.fine : heaps.low), new Vector3(a, height(a, b), b), size * lerp(0.85, 1.15, rnd()), 1.15, new Color(ear).multiplyScalar(lerp(0.82, 1, rnd())), rnd); });
   },
 
   /* light */
@@ -448,7 +448,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     const way = line.map(to), edge = kind === 'yard' ? smooth(way, true) : way, up = kind === 'terrace' ? size : LIFT;
     return { up, under: kind === 'path' || kind === 'alley' ? (p: P) => nearest(p, way).far < size / 2 : ([x, z]: P) => spans([edge], [1, 0], z).some(([a, b]) => x > a && x < b) };
   });
-  soil(ground, sheets.soil, palette.verge);
+  soil(ground, sheets.soil, palette.verge ? { flat: palette.verge, steep: palette.stone[0] } : undefined);
   const laid = (x: number, z: number) => bare.reduce((most, { up, under }) => (up > most && under([x, z]) ? up : most), 0);
   const drawn = [heaps.solid, heaps.low, sheets.glow.at(x0, z0), heaps.fine, heaps.wood];
   items.forEach(({ item, piece, to, yaw, grow, times }, n) => {
