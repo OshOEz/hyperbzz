@@ -94,8 +94,8 @@
   {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
   {"from":"Narbonne","to":"Béziers","km":25.8,"state":"todo"},
   {"from":"Béziers","to":"Montpellier","km":65.1,"state":"todo"},
-  {"from":"Montpellier","to":"Nîmes","km":68.8,"state":"reviewed"},
-  {"from":"Nîmes","to":"Avignon","km":80.1,"state":"reviewed"}]},
+  {"from":"Montpellier","to":"Nîmes","km":68.2,"state":"reviewed"},
+  {"from":"Nîmes","to":"Avignon","km":64.9,"state":"reviewed"}]},
  {"number":4,"name":"La Loire","legs":[
   {"from":"Nantes","to":"Angers","km":84.9,"state":"todo"},
   {"from":"Angers","to":"Tours","km":98.2,"state":"todo"},
