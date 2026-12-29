@@ -58,7 +58,8 @@ Huit villages pour 156,5 km, tous les 15,1 à 24,6 km ; le tableau est dans la f
 - **Les voisins** : trois routes arrivent à Paris, `chartres-paris` par des pilotis, `rouen-paris` par des toits, `amiens-paris` par une corniche ; le premier village d'ici est une clairière. Le dernier est une
   barge ; le premier de `sens-auxerre` est sur les toits.
 - **Signalé, non refusé** : à Paris, la ligne tourne de 5,5° à la gare, pour 5 voulus. C'est le nœud, il ne bouge pas.
-- **Ce qui n'a pas tenu** : une gare au point de vue de Surville même (km 117,5), à moins de 15 km de Moret, où les toits ne tiennent qu'au km 103.
+- **Ce qui n'a pas tenu** : une gare au point de vue de Surville même (km 117,5), à moins de 15 km de Moret (km 103,02).
+- **Moret avancé de 20 m après la relecture** : la passerelle fait 20 m au lieu de 34.
 - **Vues de dessus, toutes regardées** : à Moret, la passerelle fait 34 m, au-dessus de l'eau et de la berge ; à Montereau, les maisons sont serrées entre des toits et des arbres, et la maison 5 est à l'écart ; à Seine-Port,
   trois maisons, la règle en l'air, à 35 m du sol ; la vue au repos passe 10,5 m au-dessus des cimes.
 - **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.

@@ -191,7 +191,7 @@ Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs
   les deux premiers points de la ligne montent de 30 cm, à la main (`sources.md`). Ni le tracé, ni les carreaux, ni le seuil n'ont été touchés.
 - **Signalé sans refus, à Annecy aussi** : 801 m jusqu'au bord des carreaux, au lieu de 900.
 - **Répartition** : en bas trois, entre deux trois, en l'air un ; six sortes différentes, `canopy` deux fois. Tout est dans la règle. Un seul écart à la proposition de l'outil : `canopy` au lieu de `ledge`, au monastère.
-- **Écarts** : de 15,0 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
+- **Écarts** : de 15,05 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
   ne dépasse le minimum que de 50 m.
 - **Les sept vues de dessus ont été regardées.** À Annecy, les maisons 1 et 2 sont au-dessus du chemin de la rive, et l'auberge déborde un peu sur l'eau. À
   Chambéry, les maisons 5 et 7 sont sous le tube, sur le même toit que l'auberge. Aux Échelles, il n'y a que quatre maisons, entre des arbres, et le trajet
@@ -200,7 +200,7 @@ Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs
   Aucune route n'arrive à Annecy.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
   la relecture a fait corriger celle de l'Abîme, qui est Gruffy et non Cusy.
-- **Deux villages déplacés après coup**, parce que des planchers étaient dans des arbres, ce que `--controle` ne voit pas. Le monastère, du km 106,36 au km 106,4, de `ledge` à `canopy` : l'auberge, les sept maisons et la cabine
+- **Deux villages déplacés après coup**, parce que des planchers étaient dans des arbres, ce que `--controle` ne voit pas. Le monastère, du km 106,36 au km 106,34, de `ledge` à `canopy` : l'auberge, les sept maisons et la cabine
   étaient dans la forêt. Leschaux, du km 18,24 au km 18,21, sans changer de sorte : la cabine touchait un arbre ; la vue au repos y gagne, de 0,8 à 1,2 m au-dessus du sol. Plus aucun plancher des sept villages n'est dans un arbre.
 - **Sorte neuve proposée** : aucune.
 

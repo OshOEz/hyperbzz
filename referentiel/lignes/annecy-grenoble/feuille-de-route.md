@@ -143,13 +143,13 @@ celles que propose `outils/villages.mjs --options`, sauf une, au monastère, dit
 | 53,9 | Radeau-de-Propolis | Tresserve | `barge` | `stilts` | Sur le lac du Bourget, au large du château de Bon Port ; la propolis est la colle des abeilles |
 | 69,3 | Duché-de-Miel | Chambéry | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits de la vieille ville, environ 150 m avant le château des ducs de Savoie |
 | 88,1 | Échelles-de-Cire | Saint-Christophe-sur-Guiers | `mast` | aucune | Au bord du Guiers Vif, au pied de la falaise du Grand Goulet, à l'entrée de la plaine des Échelles : on y descend de 109 m |
-| 106,4 | Cloître-aux-Alvéoles | Saint-Pierre-de-Chartreuse | `canopy` | `ledge` | Dans la cime des arbres de la pente, environ 500 m après le monastère : des cellules, comme dans une ruche |
+| 106,3 | Cloître-aux-Alvéoles | Saint-Pierre-de-Chartreuse | `canopy` | `ledge` | Dans la cime des arbres de la pente, un peu plus de 400 m après le monastère : des cellules, comme dans une ruche |
 | 129,2 | Trois-Massifs-de-Miel | Grenoble | arrivée | | Le pont Saint-Laurent ; premier village de `grenoble-sisteron` |
 
-Les écarts entre deux villages : 18,2 ; 15,1 ; 20,6 ; 15,4 ; 18,8 ; 18,3 ; 22,8 km.
+Les écarts entre deux villages : 18,2 ; 15,1 ; 20,6 ; 15,4 ; 18,8 ; 18,2 ; 22,9 km.
 
 **La sorte qui s'écarte de la proposition de l'outil** : au monastère, il propose `ledge`. Accrochés à la pente, l'auberge, les sept maisons et la cabine étaient dans la forêt, et aucune corniche libre n'a été
-trouvée du km 104,3 au km 109. Le village a avancé de 40 m, du km 106,36 au km 106,4, et il est monté dans les cimes.
+trouvée du km 104,3 au km 109. Le village a reculé de 20 m, du km 106,36 au km 106,34, et il est monté dans les cimes.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

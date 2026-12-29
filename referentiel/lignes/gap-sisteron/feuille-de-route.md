@@ -46,8 +46,7 @@ l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 | Obtenu | 67 % (2) | 33 % (1) | 0 % (0) | une fois | 3 |
 | Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
 
-Tallard (km 14,2) n'a pas de village : il est à moins de 15 km du départ. Châteaufort (km 45,4) non plus : sa cluse n'offre que de l'eau, et le premier village de `sisteron-valensole` est déjà
-sur pilotis.
+Tallard (km 14,2) n'a pas de village : il est à moins de 15 km du départ. Châteaufort (km 45,4) non plus : il serait à 26,8 km de Curbans, pour 25 au plus.
 
 ## Les lieux remarquables
 

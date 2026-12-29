@@ -53,7 +53,7 @@ l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 |---|---|---|---|---|---|
 | 0 | Rade-aux-Pollens | Toulon | barge | sur pilotis, en l'air | Le nœud : sur l'eau de la rade, le long du quai Cronstadt |
 | 21,6 | Gapeau-au-Nectar | Belgentier | sur les toits | clairière, dans les arbres, en corniche, en l'air | Sur les toits du bord du village, 200 m après l'église, le Gapeau à côté |
-| 46,6 | Cellules-de-Miel | La Celle | clairière | en l'air | Dans la plaine, 500 m avant l'abbaye de La Celle : une cellule de moine, une cellule de cire |
+| 46,6 | Cellules-de-Miel | La Celle | clairière | en l'air | Dans la plaine, 500 m avant l'abbaye de La Celle : une cellule d'abbaye, une cellule de cire |
 | 63,4 | Sourn-aux-Essaims | Châteauvert | en l'air | dans les arbres, en corniche | Suspendu au-dessus de l'Argens, dans le vallon Sourn : 109 m de dénivelé à 150 m à la ronde |
 | 85,9 | Guet-au-Pollen | Montmeyan | en corniche | clairière, en l'air | La pente sous le village, 120 m après la tour qui le domine |
 | 102,6 | Baie-au-Nectar | Esparron-de-Verdon | sur pilotis | barge, en l'air | Sur le lac, à l'entrée de la baie, 600 m après le château |
@@ -64,7 +64,7 @@ l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 | Obtenu | 50 % (3) | 33 % (2) | 17 % (1) | une fois | 6 |
 | Règle, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
 
-Brignoles (km 49,1) n'a pas de village : l'abbaye de La Celle, 2,5 km plus tôt, est à 25 km de Belgentier. Barjols et Gréoux n'en ont pas non plus : ils sont trop près de Châteauvert ou de l'arrivée.
+Brignoles (km 49,1) n'a pas de village : l'abbaye de La Celle, 2 km plus tôt, est à 25 km de Belgentier. Barjols et Gréoux n'en ont pas non plus : ils sont trop près de Châteauvert ou de l'arrivée.
 
 ## Les lieux remarquables
 

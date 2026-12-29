@@ -53,7 +53,7 @@ l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 | Obtenu | 67 % (2) | 33 % (1) | 0 % (0) | une fois | 3 |
 | Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
 
-Malijai (km 22,5) et Puimichel (km 38,1) n'ont pas de village : les Pénitents, à 24,5 km, et Entrevennes les encadrent, et trois villages suffisent.
+Malijai (km 22,5) et Puimichel (km 38,1) n'ont pas de village : le village des Pénitents, au km 24,5, et Entrevennes les encadrent, et trois villages suffisent.
 
 ## Les lieux remarquables
 
