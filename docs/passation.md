@@ -143,7 +143,7 @@ main sont dans [`referentiel/SOURCES.md`](../referentiel/SOURCES.md).
   sur cinq écrans, et `node outils/budget-tour.mjs`, 144 vues tournées par lieu (tous les 10 degrés, à quatre hauteurs), tous les 20 m, sur trois écrans : une vingtaine de minutes. `--de 85 --a 100` pour un tronçon, `--pas 5` pour regarder de plus près.
   Là où il reste moins de 9 000 triangles ou de 6 appels, elles comptent aussi les mètres d'à côté. Une troisième, `node outils/budget-plateau.mjs`, fait de même pour le vol libre.
   - **Ce que le compte contient** : le zoom, de la distance habituelle, d'aussi près et d'aussi loin (9 m) qu'il va ; `node outils/budget-tour.mjs --recul 7` compte à une seule distance ; les ombres de l'heure la plus lourde (le vrai volume de la shadow map, toutes les demi-heures des deux solstices et d'un équinoxe,
-    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (26 appels et 29 736 triangles à eux
+    lune comprise), la pluie et la neige ensemble, le tube, la terrasse qu'elle vient de quitter, la gare à côté (7 appels et 1 134 triangles, à 69 m d'un village au plus), un objet au bord du chemin et la tenue la plus lourde (27 appels et 29 804 triangles à eux
     tous ; un test les recompte sur les vrais modèles), et le moment où un carreau change de niveau de détail.
   - **Ce qu'il ne contient pas** : les vues entre deux pas de 20 m ou de 10 degrés (à cinq endroits serrés, un pas de 5 degrés ajoute au plus 3 000 triangles) ; les images par seconde ; et un modèle ajouté plus tard, que le test signalera s'il est plus lourd que les autres.
   - **Limite connue : le kilomètre 235,156.** Sur moins de 8 m de ligne, la vue tournée à un angle précis montait à 461 271 triangles, puis à 455 351 à 114 degrés une fois la tenue et la terrasse maigries. Recompté
@@ -1376,9 +1376,13 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 **Pour la collection : OshOEz joue.** Dans un clone à jour de `feat/collection`, `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ;
 les 26 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
 
-1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), à relire par OshOEz. **Les pelages et les objets sont construits**,
-   à montrer à OshOEz : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
-   et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées ;
+1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), **validés par OshOEz** le 2026-12-29. **Les pelages et les objets sont construits**
+   et validés le même jour : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
+   et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées.
+   Les 13 badges se lisent à 32 pixels, et 200 dialogues tirés dans chaque langue n'ont aucun trou de texte (choix de l'agent : un seul passage relu par abeille). **La couche 5 est finie.** Le vrai téléphone attend la couche 7 ;
+   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur toutes les lignes, trouve quatre passages au-dessus du budget, qui l'étaient déjà avant ces objets :
+   Lille → Amiens (km 151 à 153, 482 155 triangles, compté avant l'allègement de la tenue), Montpellier → Avignon (km 65,8 à 67,6, 474 896), Nice → Valensole (km 22,77, 456 400) et Chalon → Lyon
+   (km 69,64, 154 appels de dessin). Aucun n'arrête la page. Les lignes de Paris à Sens et les suivantes par ordre alphabétique n'ont pas encore été comptées ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd. Mulhouse n'attend plus que
    Valdieu (`mulhouse-besancon`), à déplacer par la cartographie : 324 boîtes, 320 au plus. Son trajet sera `mulhouse-besancon` jusqu'à 173003.3, puis celui de Besançon ; il manquera les noms

@@ -1,6 +1,6 @@
 # C5 — Les allures des 36 abeilles (recherche R5)
 
-Date : 2026-12-29. Statut : **construit, à montrer à OshOEz**. Tous les choix de couleurs, les motifs et les seuils sont des « choix de l'agent ».
+Date : 2026-12-29. Statut : **construit, les 36 pelages validés par OshOEz le 2026-12-29**. Tous les choix de couleurs, les motifs et les seuils sont des « choix de l'agent ».
 
 ## La réponse courte
 

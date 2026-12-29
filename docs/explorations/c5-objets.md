@@ -59,18 +59,20 @@ tête et sur le corps. Dans la main, ce qui doit se lire de dos se tourne de -15
 
 ## Choix de l'agent
 
+- **La guirlande reste telle quelle** : OshOEz l'a vue et gardée le 2026-12-29, nœud de cadeau compris. C'est le seul choix de cette liste qui soit le sien.
+
 - Les boules pendent dans une sangle : posées dans la main, elles semblaient flotter.
 - La crème déborde en deux traits sur les joues : c'est ce qui la distingue d'un nez.
 - Le pansement est sur la joue droite, du côté de la caméra du jeu. La clé penche pour montrer ses ailes à cette caméra.
 - L'ombre des objets d'oreilles et de dard se perd dans celle de l'abeille : un appel de dessin de moins pour chacun.
-- La tenue la plus lourde gagne un appel et 946 triangles, ceux du bouchon.
 - Le masque n'a pas de vitre : pleine, elle cacherait les yeux. Le tuba est du côté de la caméra du jeu et dépasse les antennes.
 - La broche est dans le haut du dos, entre les ailes, sur une feuille de nénuphar : c'est là que la caméra du jeu la voit. L'essai
   « a jacket hides her chest » ne la compte donc pas.
 - La carte de contrôleuse est sur le ventre, le sifflet dans le dos : en vol on voit le sifflet et le cordon, au café la carte.
 - La manche à air part vers sa gauche, pour montrer ses rayures. Sa toile est une seule feuille, bordée d'un ourlet épais à chaque bout.
 - La couronne s'évase et descend sur le front : plus droite, elle touchait les antennes.
-- La tenue la plus lourde gagne un appel et 946 triangles, ceux du bouchon, puis un appel et 958 triangles, ceux du cache-oreilles.
+- Avec les 58 objets de la couche 5, la tenue la plus lourde passait de 17 à 21 appels et de 21 026 à 25 156 triangles. Les objets du torse, du dos et de la main gauche ne projettent plus d'ombre :
+  18 appels et 21 094 triangles. Ceux de la tête, de la main droite et de la planche gardent la leur.
 - Le monocle est sur l'œil droit et regarde un peu plus en avant que lui : son bord dépasse alors de la joue, vu de dos.
 - La guirlande passe sur les deux épaules et se croise dans le dos, au lieu d'une seule écharpe : de dos, on en voit deux fois plus.
 - La poche de la salopette est sur la hanche droite : au milieu du dos, l'abdomen la cacherait.
