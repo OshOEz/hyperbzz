@@ -92,7 +92,7 @@ Dix images prises au moteur, toutes regardées ; six sont ici. Aucun trou dans l
 | `km-082.jpg` (km 82,3) | Chablis en bas du coteau des Clos |
 | `km-088.jpg` (km 88,2) | L'étang de Beine au fond de son vallon, et le village plus loin |
 | `km-105.jpg` (km 105,5) | L'endroit le plus lourd : Auxerre depuis les hauts de l'ouest |
-| `km-106.jpg` (km 106,1) | Le vieil Auxerre ; à gauche, les quatre fausses tours ; à droite, au loin, la cathédrale |
+| `km-106.jpg` (km 106,1) | Le vieil Auxerre ; au loin, la cathédrale. Image refaite après la correction des quatre fausses tours |
 
 Les quatre autres : les toits de Troyes (km 0,4), Buchères (km 8,2), l'étang des Bruyères (km 33,3), les bois du Serein avant Maligny (km 73,4). La page de mesure ne part pas plus
 près du bout que le km 106,1 : l'image demandée au km 106,7 est prise là.
@@ -100,9 +100,9 @@ près du bout que le km 106,1 : l'image demandée au km 106,7 est prise là.
 Les défauts :
 
 1. **Quatre fausses tours dans le vieil Auxerre** (km 106,3, à 80 m et plus à gauche de la ligne). La BD TOPO donne 40 à 49,5 m à quatre petits bâtiments que le LiDAR HD mesure entre 5 et 8 m. Elles
-   dominent l'arrivée : la cathédrale, plus loin, paraît moins haute qu'elles. **Et une fausse barre** : un entrepôt de 1,9 hectare à 390 m du nœud, donné pour 47,5 m et mesuré à 10 m. `sens-auxerre` arrive au même endroit.
-   **Rien n'est corrigé ici**, exprès : `sens-auxerre` apporte les deux mêmes carreaux, et une correction dans une seule branche les ferait diverger. À faire une fois les deux
-   routes dans `dev`, comme aux Mées pour `sisteron-valensole` :
+   dominaient l'arrivée : la cathédrale, plus loin, paraissait moins haute qu'elles. **Et une fausse barre** : un entrepôt de 1,9 hectare à 390 m du nœud, donné pour 47,5 m et mesuré à 10 m. `sens-auxerre` arrive au même endroit.
+   **Corrigé le 2026-12-29**, une fois les deux routes dans `dev` : chaque bâtiment a pris la hauteur du LiDAR HD (`referentiel/SOURCES.md`).
+   La ligne n'a pas été refaite. Les mesures :
 
    | Carreau | Milieu (Lambert-93) | Hauteur donnée | Médiane du LiDAR HD | Emprise |
    |---|---|---|---|---|
