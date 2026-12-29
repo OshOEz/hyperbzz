@@ -146,13 +146,16 @@ Sept villages d'abeilles et l'arrivée à Carcassonne, dans `villages.json` ; le
 - **Une gare déplacée de 100 m** : à 112 560 m, à Moussoulens, la vue au repos, tournée de 40 degrés, entrait de 5,6 m dans un arbre. `--controle` ne le voyait pas ; le test de
   `check.mjs` l'a refusé. À 112 660 m, elle reste à 1,5 m au moins au-dessus de tout. Les six autres gares passent le même test.
 - **Un village changé après la relecture** : en corniche, cinq maisons de Moussoulens étaient dans des arbres, ce que l'outil ne voit pas pour cette sorte. Aucune place libre pour une corniche
-  jusqu'au km 116,2. Il est maintenant dans une clairière, à la même gare, avec six maisons ; plus aucun plancher des sept villages n'est dans un arbre ni dans un toit.
+  jusqu'au km 116,2. Il est maintenant dans une clairière.
+- **La gare de Moussoulens a encore avancé de 20 m**, du mètre 112 660 au mètre 112 680. Vue dans le jeu, l'auberge était sous les arbres de la rive, sans une maison en face, avec l'eau
+  en pente derrière elle. L'auberge et les trois maisons dessinées sont maintenant dans le pré, de l'autre côté de la rivière, et se voient de l'arrêt ; une passerelle de 21 m mène à la
+  tour. Une quatrième maison, que le jeu ne dessine pas pour cette sorte, touche une cime sur 1 % de son plancher.
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Montgiscard, une maison est du côté du canal, au-dessus d'un arbre de la berge. À Naurouze, deux
   maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Saissac, le village en l'air n'a que trois maisons, au-dessus des toits du bourg.
 - **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `clearing` ; le
   premier de `carcassonne-narbonne`, lu dans son arbre, est un `canopy` : jamais
   deux fois la même sorte.
-- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du pont Neuf, de l'obélisque ou du château. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Vus dans le jeu**, à l'arrêt : les sept villages. **Pas vérifié** : ce qu'on y voit du pont Neuf, de l'obélisque ou du château. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Sorte neuve proposée** : aucune.
 
 ## Choix de l'agent
