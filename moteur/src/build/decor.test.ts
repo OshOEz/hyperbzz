@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Triangle, Vector3 } from 'three';
-import { spotAt, tileOf, type Item } from '../../../commun/decor.ts';
+import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
@@ -34,8 +34,8 @@ for (const decor of DECORS) {
 
   test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
-    const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
-    for (const { position: p } of Object.values(meshes)) for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
+    for (const [name, { position: p, uv }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
@@ -66,13 +66,19 @@ for (const decor of DECORS) {
     }
   });
 
-  test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, and '}she flies over the buildings`, () => {
+  test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, or on one of its levels, and '}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
-    const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), yard = at(spotAt(decor, [0, 10])), from = at(spotAt(decor, [6, 60]));
-    let s = createPilot(from.x, floor(from) + 20, from.z, 0);
-    const goal = { ...yard, y: floor(yard) + 1.5 };
-    for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
-    assert.ok(decor.halt === null || Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4, `${s.y - floor(s)} m over the ground`);
+    const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), from = at(spotAt(decor, [6, 60]));
+    const lands = (spot: Spot) => {
+      const yard = at(spotAt(decor, spot)), goal = { ...yard, y: floor(yard) + 1.5 };
+      let s = createPilot(from.x, floor(from) + 20, from.z, 0);
+      for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
+      return Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4;
+    };
+    // A village on levels has its open places where its picture shows them: in the middle of a yard, or of a level.
+    const middleOf = ({ at: [right, front] = [0, 0], turn = 0, line = [] }: Pick<Item, 'at' | 'turn' | 'line'>): Spot => { const a = turn * Math.PI / 180, [u, v] = [0, 1].map(k => line.reduce((sum, p) => sum + p[k]!, 0) / line.length); return [right + u * Math.cos(a) + v * Math.sin(a), front - u * Math.sin(a) + v * Math.cos(a)]; };
+    const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => kind === 'yard' && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
+    assert.ok(decor.halt === null || open.some(lands), `nowhere to come down, among ${open.length} places`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
 
@@ -80,7 +86,7 @@ for (const decor of DECORS) {
     /** The first piece alone, with one thing against it. `stands`: the corners of that thing from the foot of the piece, in the metres of its model. */
     const grown = (scale: number, thing: Item) => {
       const one = { ...decor, pieces: [{ ...decor.pieces[0], scale }], dressing: [{ ...thing, on: 0 }] }, [piece] = placed(one, ground, name => modelOf(style.pieces[name].file)), { meshes, crowns } = dress(one, ground, [piece]);
-      const { x, y, z, foot, top } = piece, corners = Object.values(meshes).flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2])));
+      const { x, y, z, foot, top } = piece, corners = Object.entries(meshes).flatMap(([name, { position: p }]) => name === 'soil' ? [] : Array.from({ length: p.length / 3 }, (_, i) => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2])));
       const wide = [0, 1].map(k => (Math.max(...foot.map(p => p[k])) - Math.min(...foot.map(p => p[k]))) / scale);
       return { piece, meshes, crowns, size: [...wide, (top - y) / scale], stands: corners.flatMap(p => p.sub(new Vector3(x, y, z)).divideScalar(scale).toArray()) };
     };
