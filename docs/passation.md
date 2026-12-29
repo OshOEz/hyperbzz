@@ -701,7 +701,7 @@ Le code : `moteur/src/scene/village.ts` (la tour, l'engin, les maisons), `neighb
 
 ### Les villages en 3D : Le Moulin des Lavandes, à Valensole
 
-**Construit sur `feat/villages-3d`, pas poussé** ([conception](superpowers/specs/2026-12-28-villages-3d-valensole-design.md), [fiche](villages/06-valensole.md)). Le premier des vingt villages dessinés par OshOEz, un
+**Dans `dev` depuis le 2026-12-30** ([conception](superpowers/specs/2026-12-28-villages-3d-valensole-design.md), [fiche](villages/06-valensole.md)). Le premier des vingt villages dessinés par OshOEz, un
 par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tube ». C'est un décor, pas une halte.
 
 - **La méthode est un skill** : `.claude/skills/creer-village/`. Inventaire de la photo, lieu, bâtiments par Meshy, mise en place, nuit, comparaison par un agent neuf, habillage. À suivre pour les dix-neuf autres.
@@ -713,13 +713,13 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Lyon et Les Balcons de la
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
-- **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)), sur `feat/villages-3d-coteaux`, pas poussé : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
+- **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)) : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
-- **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
+- **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
   Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
@@ -727,7 +727,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 ### La ligne passe par les vrais lieux des photos
 
-**Fait sur `feat/villages-3d-ligne` le 2026-12-29, pas poussé.** OshOEz : la photo gagne, « quitte à bouger les lieux de place ». Raisons, tableau des haltes et lieux : [lieux.md](villages/lieux.md), « Fait ».
+**Fait le 2026-12-29, dans `dev` depuis le 30.** OshOEz : la photo gagne, « quitte à bouger les lieux de place ». Raisons, tableau des haltes et lieux : [lieux.md](villages/lieux.md), « Fait ».
 
 - **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
 - **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Pas de falaise claire : OshOEz garde le vrai paysage.
@@ -742,7 +742,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 ### Les Balcons de la Durance, à Mirabeau
 
-**Construit sur `feat/villages-3d-durance` le 2026-12-29, pas poussé** ([fiche](villages/05-durance.md) : tours, écarts, halte). Première halte modelée, au vrai défilé de Mirabeau, devant la vraie Durance.
+**Construit le 2026-12-29, dans `dev` depuis le 30** ([fiche](villages/05-durance.md) : tours, écarts, halte). Première halte modelée, au vrai défilé de Mirabeau, devant la vraie Durance.
 
 - **Budget, vue tournée** : 424 932 triangles (km 283,375) et 144 appels au pire. Tout ajout remplace quelque chose.
 - **Autour du village, pour le vol libre du lot 2** : 435 847 triangles et 146 appels au pire (474 219 avant). La clé `crowd` de `land` coupe en quatre les groupes serrés de vrais arbres à moins de 600 m : seuls les plus proches gardent leur forme détaillée. Aucun arbre ne bouge ; le prix est en appels.
@@ -753,7 +753,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 ### La Cour du Nougat, à Malataverne
 
-**Construit sur `feat/villages-3d-montelimar` le 2026-12-29, pas poussé** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
+**Construit le 2026-12-29, dans `dev` depuis le 30** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
 
 - **Budget, vue tournée** : 403 138 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4 ; en vol libre autour du village, 0 vue sur 2 989 872 au-dessus du budget, jamais plus de 435 000 triangles et 137 appels. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
 - **Teinte des vrais arbres** : elle porte ici à 420 et 900 m (`light.reach`, facultatif), contre 150 et 520 m ailleurs.
@@ -1439,7 +1439,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 **La collection est dans `dev`** depuis le 2026-12-29 : OshOEz l'a essayée (« c'est top ») et a demandé de l'y mettre, pour partir avec la prochaine mise en production. `main` attend toujours son oui explicite et la couche 7.
 Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont dans [À faire](a-faire.md).
 
-**Les villages 3D et la collection sont réunis** sur `feat/villages-3d-dev`, le 2026-12-29, pas poussé. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
+**Les villages 3D et la collection sont réunis dans `dev`** depuis le 2026-12-30, à la demande d'OshOEz, qui a joué la réunion. **Avant `main`** : régler le dépassement de Lyon ci-dessous, et recaler les abeilles en chemin s'il y en a. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
 
 - **Lyon** : `chalon-lyon` et `roanne-lyon` finissent au nouveau départ de la ligne, sur le Rhône, par Bellecour et le pont de la Guillotière (écart 0,0 m, virage 49° pour 60° permis). Elles arrivent un mètre plus bas que le départ : la gare de Lyon n'a pas bougé.
 - **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), face au Moulin des Lavandes. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
@@ -1453,7 +1453,7 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
   - `crowd` (de 25 à 60) ne le règle pas : il ajoute de 2 à 11 appels. Il faut alléger le village ou ses grands chênes, ce qui se voit.
 - **Le reste tient**, tous villages 3D compris : au passage, 426 429 triangles et 143 appels en vue droite ; hors de Lyon, 443 113 et 148 en vue tournée, un lieu tous les 20 m ; assise, à toutes les haltes de Lyon–Valensole ; en vol libre, 448 609 et 148 autour de nos villages, 401 976 et 134 autour du petit Rucher.
   Au Moulin des Lavandes, la nouvelle tenue faisait 151 appels : les rangs des champs s'y regroupent un peu plus tôt (`THIN.arrival`, 450 au lieu de 400).
-**Prochaine action pour les villages 3D : alléger Lyon sous le budget en vue tournée.** La mise dans `dev` est faite par l'agent de la collection.
+**Prochaine action pour les villages 3D : alléger Lyon**, puis réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
 
 La migration des abeilles en chemin (« Changer le tracé de la ligne », [exploitation](exploitation.md)) ne sert que s'il y a des joueurs ce jour-là : le demander à OshOEz.
 
