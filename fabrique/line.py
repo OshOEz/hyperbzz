@@ -420,10 +420,11 @@ def spots(line, tiles):
                 for block in {(i, j) for xs, ys in [zip(*rings[0])] for i in range(int(min(xs) // BLOCK), int(max(xs) // BLOCK) + 1)
                               for j in range(int(min(ys) // BLOCK), int(max(ys) // BLOCK) + 1)}:
                     hiding.setdefault(block, []).append((rings, top, a["height"]))
+    holds = lru_cache(maxsize=8)(lambda key: footing(tiles[key]))  # a few at a time: the spots come along the line
     kept = []
     # choice of the agent: the first one in sight, 200 m after the last one. Nothing else leaves fewer gaps
     for spot in sorted((spot for key in tiles for spot in candidates(line, key, tiles[key])), key=lambda p: (p["s"], p["id"])):
-        if (not kept or spot["s"] - kept[-1]["s"] >= APART) and in_sight(line, spot, tiles, hiding):
+        if (not kept or spot["s"] - kept[-1]["s"] >= APART) and in_sight(line, spot, tiles, hiding, holds):
             kept.append(spot)
     return kept
 
@@ -465,11 +466,52 @@ def stands(key, tile):
         rings = shifted(key, rings)
         if a["height"] and inside(middle(rings[0]), rings):
             yield "roof", *middle(rings[0]), eave(key, tile, a, rings)
-    for x, y, tall in tile["trees"]:
+    for x, y, tall in real_trees(tile):
         x, y = key[0] * KM + x, key[1] * KM + y
         yield "tree", x, y, height(key, tile, x, y) + tall
     for x, y in banks([shifted(key, rings) for a, rings in tile["water_areas"] if a["persistence"] == "Permanent"], key):
         yield "bank", x, y, height(key, tile, x, y)
+
+
+TALLEST, LEAN, RAIL = 42, 4, 3  # see `realTrees` in moteur/src/build/trees.ts
+AROUND = (0, 0), (LEAN, 0), (-LEAN, 0), (0, LEAN), (0, -LEAN), (3, 3), (3, -3), (-3, 3), (-3, -3)
+
+
+def real_trees(tile):
+    """The lone trees of a decoded tile that the game plants, not what the LiDAR reads on the water, on a bridge or on a pylon."""
+    holds = footing(tile)
+    return [(x, y, tall) for x, y, tall in tile["trees"] if tall <= TALLEST and holds(x, y)]
+
+
+def footing(tile):
+    """Tells whether a tree may stand at a place of a decoded tile: neither in the water, away from the bank, nor on a bridge.
+    The same as `footing` in moteur/src/build/trees.ts, to the last tree, so with the same squares of 2 m and the same roundings: change both."""
+    n, water, bridge = KM // 2, 1, 2
+    cover = bytearray(n * n)  # rows from the north, as in the game
+
+    def fill(rings, what):
+        rings = [[(x, -y) for x, y in ring] for ring in rings]
+        rows = [min(n - 1, max(0, math.floor((z + KM) / 2))) for _, z in rings[0]]
+        for j in range(min(rows), max(rows) + 1):
+            side, cuts = (j + 0.5) * 2 - KM, []
+            for ring in rings:
+                for (x, z), (a, b) in zip(ring, ring[1:] + ring[:1]):
+                    if (z > side) != (b > side):
+                        cuts.append(x + (a - x) * ((z - side) / (z - side - (b - side))))
+            cells = [min(n, max(0, math.floor(cut / 2 + 0.5))) for cut in sorted(cuts)]
+            for left, right in zip(cells[::2], cells[1::2]):
+                cover[j * n + left:j * n + right] = bytes([what]) * (right - left)
+
+    for _, rings in tile["water_areas"]:
+        fill(rings, water)
+    for named, (line,) in tile["roads"]:
+        if named["level"].isdigit() and int(named["level"]):  # not a ford
+            for (a, b), (c, d) in zip(line, line[1:]):
+                k = ((named["width"] or 3) / 2 + RAIL) / math.sqrt((c - a) * (c - a) + (d - b) * (d - b))
+                x, y = (b - d) * k, (c - a) * k
+                fill([[(a + x, b + y), (c + x, d + y), (c - x, d - y), (a - x, b - y)]], bridge)
+    at = lambda x, y: cover[min(n - 1, max(0, math.floor((KM - y) / 2))) * n + min(n - 1, max(0, math.floor(x / 2)))]
+    return lambda x, y: at(x, y) != bridge and not all(at(x + a, y + b) for a, b in AROUND)
 
 
 def banks(waters, key):
@@ -489,7 +531,7 @@ def banks(waters, key):
                     yield dry[0]
 
 
-def in_sight(line, spot, tiles, hiding):
+def in_sight(line, spot, tiles, hiding, holds):
     """Nothing stands between her and the spot, metre by metre.
     shortcut: a lone tree or a hedge hides nothing; add their crowns here if a player cannot find an object behind them."""
     eye, end = position(line, spot["s"], "xyz"), (spot["x"], spot["y"], spot["z"])
@@ -502,5 +544,6 @@ def in_sight(line, spot, tiles, hiding):
             return False
         for rings, top, tall in hiding.get((int(x // BLOCK), int(y // BLOCK)), ()):
             if (ground + tall if top is None else top) > z and inside((x, y), rings):
-                return False
+                if top is not None or key not in tiles or holds(key)(x - key[0] * KM, y - key[1] * KM):  # a wood goes over its river, its trees do not
+                    return False
     return True
