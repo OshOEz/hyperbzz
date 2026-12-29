@@ -121,24 +121,24 @@ sont ; `sites.json`, calculé par `outils/villages.mjs`, porte la place de chaqu
 |---|---|---|---|---|---|
 | 0 | Miel-de-Robine | Narbonne | Sur les toits (`roofs`) | `clearing` | Le pont des Marchands porte des maisons au-dessus de la Robine : ici, on habite les toits |
 | 22,9 | Étang-de-Pollen | Capestang | Dans les cimes (`canopy`) | `clearing` | Un grand bouquet d'arbres à 300 m de la collégiale. L'étang asséché est derrière : l'eau est partie, les fleurs sont restées |
-| 40,2 | Miel-d’Orb | Béziers | Au pied d'un mât (`mast`) | aucune, à part l'air | La rive de l'Orb, 79 m sous la gare : la descente se fait face au Pont Vieux et à la cathédrale sur sa falaise |
+| 40 | Miel-d’Orb | Béziers | Sur les toits (`roofs`) | `clearing`, `canopy`, `air` | Le faubourg au bord de l'Orb, 160 m avant le Pont Vieux : la cathédrale est sur sa falaise, en face |
 | 58,8 | Croisée-des-Nectars | Vias | Sur pilotis (`stilts`) | `clearing`, `canopy` | Le canal du Midi, entre deux rangs d'arbres, 240 m avant l'endroit où le Libron le traverse |
 | 77,1 | Nacre-aux-Butineuses | Marseillan | Sur l'eau (`barge`) | `clearing`, `stilts` | L'étang de Thau, juste après le port de Marseillan ; les coquillages sont élevés au large |
 | 96 | Clair-de-Miel | Sète | En l'air (`air`) | `mast`, `roofs`, `canopy` | Le flanc du mont Saint-Clair, 55 m au-dessus des arbres d'un parc, plus de 60 m au-dessus de son sol : les canaux de Sète s'ouvrent droit devant, le port à droite |
 | 118,4 | Lido-aux-Essaims | Villeneuve-lès-Maguelone | Sur l'eau (`barge`) | `stilts` | L'eau plate au bord de la passerelle du Pilou, l'entrée de Maguelone, entre les étangs et la mer |
 | 134,0 | Arceaux-de-Cire | Montpellier | L'arrivée | | Le premier village de `montpellier-avignon` |
 
-Les écarts : 22,9, 17,2, 18,6, 18,3, 18,9, 22,4 et 15,5 km, pour 15 à 25 permis.
+Les écarts : 22,9, 17,1, 18,7, 18,3, 18,9, 22,4 et 15,5 km, pour 15 à 25 permis.
 
 **La répartition** (règle pour 4 à 7 villages) :
 
 | | Obtenu | Règle |
 |---|---|---|
-| En bas | 4 villages : un mât, un sur pilotis, deux sur l'eau | un au moins |
-| Entre deux | 2 villages : les toits, les cimes | un au moins |
+| En bas | 3 villages : un sur pilotis, deux sur l'eau | un au moins |
+| Entre deux | 3 villages : deux sur les toits, un dans les cimes | un au moins |
 | En l'air | 1 village | un au plus |
-| Une même sorte | `barge`, deux fois | deux fois au plus |
-| Sortes différentes | 6 | trois au moins |
+| Une même sorte | `barge` et `roofs`, deux fois | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |
 
 **L'écart pris sur la proposition de l'outil**, un seul : il proposait `clearing` à Narbonne. Les toits disent mieux le pont bâti de maisons, et la route a déjà quatre villages en bas.
 Le village d'avant est une barge en venant de Perpignan, une corniche (`ledge`) en venant de Carcassonne ; celui d'après, à Montpellier, est une clairière : aucune sorte ne se

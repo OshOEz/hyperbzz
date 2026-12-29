@@ -112,9 +112,10 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
 Sept villages et l'arrivée à Montpellier, dans `villages.json` ; leurs places, calculées, dans `sites.json` (3 Ko). Le tableau est dans la feuille de route.
 
-- **Répartition** : quatre en bas (57 %), deux entre deux (29 %), un en l'air (14 %) ; six sortes, `barge` deux fois. La règle pour quatre à sept villages est tenue.
-- **Un seul écart sur les sortes proposées par l'outil** : `roofs` au lieu de `clearing` à Narbonne, pour le pont des Marchands, bâti de maisons.
-- **Écarts** : 22,9, 17,2, 18,6, 18,3, 18,9, 22,4 et 15,5 km. Le dernier ne laisse que 530 m de jeu à la gare de Maguelone, vers l'avant.
+- **Répartition** : trois en bas (43 %), trois entre deux (43 %), un en l'air (14 %) ; cinq sortes, `barge` et `roofs` deux fois. La règle pour quatre à sept villages est tenue.
+- **Deux écarts sur les sortes proposées par l'outil** : `roofs` au lieu de `clearing` à Narbonne, pour le pont des Marchands, bâti de maisons ; `roofs` au lieu de `mast` à Béziers, car ce mât aurait été le
+  onzième du réseau, pour dix permis. Ce second village a reculé de 120 m, au km 40,04, après la relecture.
+- **Écarts** : 22,9, 17,1, 18,7, 18,3, 18,9, 22,4 et 15,5 km. Le dernier ne laisse que 530 m de jeu à la gare de Maguelone, vers l'avant.
 - **Les voisins** : on arrive de Perpignan par une `barge`, de Carcassonne par une `ledge` ; on repart de Montpellier par une `clearing`. Aucune sorte ne se répète.
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé, et aucun n'entre dans un arbre, un toit ou un autre plancher (le test du dépôt le dit aussi). À Narbonne, la
   passerelle fait 23 m, au-dessus d'une rue. À Sète, le village n'a que trois maisons, à plus de 60 m
