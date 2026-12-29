@@ -1280,7 +1280,7 @@ if (options.page === 'rangee') {
       if (!(gauge.top >= panel.top && reach.bottom > reach.top && reach.bottom <= button.top && button.bottom <= page.viewportSize().height)) report(`${name}: the nectar, how far it goes and the button are not all in sight`);
     };
     await settles('Miellette');
-    await rests(1, 185_900, 5);
+    await rests(1, (await wayOf(1)).villages.find(({ id }) => id === 'orange').s, 5);
     await picture('niveau', 'waiting', 'NIVEAU SUPÉRIEUR[^]*Voyageuse[^]*Quelqu’un l’apporte à Lucie, à Arc-en-Cire', 500);
     await click('dialog.scene .plain'); await page.waitForSelector('.passport img:not([hidden])'); await picture('niveau-passeport', 'waiting', 'Mon passeport', 500); await page.evaluate(() => [...document.querySelectorAll('dialog[open]')].find((sheet) => sheet.querySelector('.passport')).close()); await next();
     await picture('auberge', 'waiting', 'Parler', 500); await inSight('one bee and a seat');
