@@ -82,10 +82,10 @@ export const STYLES: Record<string, Style> = {
     },
   },
   beffroi: {
-    palette: { earth: '#b3a08f', track: '#8a7a68', stone: ['#9a8468', '#e0cbad'], tile: '#a0634a', shutter: '#39556a', door: '#335576', planks: '#5f5040', leaf: ['#55602e', '#c4cc6c'], grass: '#8a8440', verge: '#87823c' },
+    palette: { earth: '#b3a08f', track: '#8a7a68', stone: ['#998c78', '#e2d5bf'], tile: '#a0634a', shutter: '#39556a', door: '#335576', planks: '#5f5040', leaf: ['#55602e', '#c4cc6c'], grass: '#8a8440', verge: '#87823c' },
     light: { ...LIGHT, moon: { pieces: [3.2, 3.8, 5.6], plants: [2.2, 2.6, 3.6], soil: [2.6, 3, 4.6] }, walls: 0.55, grey: 0.35, lamp: '#ffa845', woods: [0.72, 0.64, 0.42], reach: [420, 1100] },
     pieces: {
-      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, tint: [1.85, 1.85, 1.65, 0.08], metal: [2.8, 2.7, 2.4, 0.35], lamps: [[-6.1, 2.4, 4.4, 1.9], [-3.7, 2.4, 4.4, 1.9], [-1.2, 2.4, 4.4, 1.9], [1.2, 2.4, 4.4, 1.9], [3.7, 2.4, 4.4, 1.9], [6.1, 2.4, 4.4, 1.9], [8.3, 3.2, 4.6, 1.4], [0, 3, 6.6, 1.6]] },
+      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, tint: [1.85, 1.85, 1.65, 0.08], metal: [2.8, 2.7, 2.4, 0.35], lamps: [[-6.1, 2.2, 3, 3], [-3.7, 2.2, 3, 3], [-1.2, 2.2, 3, 3], [1.2, 2.2, 3, 3], [3.7, 2.2, 3, 3], [6.1, 2.2, 3, 3], [8.3, 3.2, 4.6, 1.4], [0, 3, 6.6, 1.6]] },
       tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, tint: [1.75, 1.78, 1.6, 0.06], metal: [2.8, 2.6, 2.3, 0.35], lamps: [[0, 14.2, 1.3, 1.7], [1.3, 14.2, 0, 1.7], [0, 14.2, -1.3, 1.7], [-1.3, 14.2, 0, 1.7], [0, 10.2, 2.2, 1.4], [2.2, 10.2, 0, 1.4], [0, 10.2, -2.2, 1.4], [-2.2, 10.2, 0, 1.4]] },
       maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, tint: [1.45, 1.38, 1.18, 0.06], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[-1.8, 2.2, 2.5, 1.3], [1, 1.6, 2.2, 0.8]] },
       'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.45, 1.4, 1.2, 0.08], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[1.2, 2.3, 3.5, 1.3], [-2, 2.3, 2.6, 1.3], [4.6, 2.3, 3.4, 1.1]] },

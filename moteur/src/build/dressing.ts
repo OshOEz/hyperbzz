@@ -72,6 +72,15 @@ function stones({ low }: Heaps, { height, rnd, palette }: Place, line: P[], high
     block(low, at(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, c * each - (c ? 0 : 0.12)), [long * 1.04, tall + (c ? 0 : 0.12), thick * lerp(0.85, 1.12, rnd()) * Math.max(0.7, 1 - c * 0.05)], stoneOf(rnd, palette), rnd, { yaw: yaw + (rnd() - 0.5) * 0.2, roll: (rnd() - 0.5) * 0.1, rough: 0.24, worn: c === courses - 1, foot: c ? 0.8 : 0.5 });
   });
 }
+/** The face of a quay, from `p` to `q`, looking `out`: squared blocks with broken joints, two triangles each, over the wall that shows between them; the lowest are wet. */
+function quay({ low }: Heaps, { ground, rnd, palette }: Place, p: P, q: P, out: Vector3, high: number): void {
+  const courses = Math.round(high / 0.4), each = high / courses, turned = (q[1] - p[1]) * out.x - (q[0] - p[0]) * out.z > 0;
+  for (let c = 0; c < courses; c++) walk([p, q], () => lerp(0.5, 1.15, rnd()), (x, z, yaw, long) => {
+    const u = long / 2 - 0.02, foot = ground.height(x, z) + c * each, off = 0.17 + rnd() * 0.05, at = (k: number, y: number) => new Vector3(x + Math.cos(yaw) * k + out.x * off, y, z - Math.sin(yaw) * k + out.z * off);
+    const rim = [at(-u, foot), at(u, foot), at(u, foot + each - 0.035), at(-u, foot + each - 0.035)];
+    slab(low, turned ? rim : rim.reverse(), stoneOf(rnd, palette).multiplyScalar(c ? lerp(0.86, 1.06, rnd()) : 0.55), out);
+  });
+}
 /** Box cut square, with straight edges: a dark face, a lighter top, and leaves that break them. */
 function clipped(heap: Heap, { height, rnd }: Place, line: P[], high: number): void {
   const wide = clamp(high * 0.75, 0.22, 0.6), [dark, light] = LEAVES.box;
@@ -213,8 +222,9 @@ const KINDS: Record<string, Draw> = {
     fill(ground, [line], size, pen(heaps.earth, palette.earth, 0), () => [1]);
     for (const t of triangles([line])) slab(heaps.solid, t.map(([x, z]) => new Vector3(x, ground.height(x, z) + size - 0.15, z)), new Color(palette.earth)); // the earth is blended, and hides nothing of the water under it
     line.forEach((p, i) => {
-      const q = line[(i + 1) % line.length];
-      if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, size > 1.6 ? Math.max(0.45, size * 0.11) : 0.25); // a quay is of large blocks
+      const q = line[(i + 1) % line.length], out = new Vector3(q[1] - p[1], 0, p[0] - q[0]).multiplyScalar(way / lengthOf([p, q]));
+      if (front.dot(out) > 0.3 && size > 1.6) quay(heaps, place, p, q, out, size);
+      else if (front.dot(out) > 0.3) stones(heaps, low, [p, q], size, 0.25);
       walk([p, q], () => 99, (x, z, yaw, long) => block(heaps.solid, new Vector3(x, ground.height(x, z) - 0.2, z), [long, size + 0.2, 0.3], palette.stone[0], rnd, { yaw }));
     });
     const deep = line.map(p => p[1]), inside: P[] = []; // every 2 m: she flies over all of it, not over its corners alone

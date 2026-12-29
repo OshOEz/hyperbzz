@@ -266,80 +266,80 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Grande auberge à trois pignons et six arches | (418–785, 178–437) | jour | absent | fort | réutiliser | modèle `auberge`, une fois | non | à faire |
-| 2 | Beffroi carré, seul au milieu de la place | (865–965, 17–388) | jour | absent | fort | réutiliser | modèle `tour`, une fois, à droite de l'auberge et un peu derrière, une arête vers l'appareil | non | à faire |
-| 3 | Maison à porte bleue, au premier plan à gauche | (55–230, 358–710) | jour | absent | fort | réutiliser | modèle `maison`, une fois | non | à faire |
-| 4 | Maison derrière elle, pignon couvert de lierre, long toit d'ardoise ; bout d'une troisième à tuiles rouges | (0–130, 335–500), (0–50, 285–345) | jour | absent | fort | réutiliser | `maison` une ou deux fois, `maison-longue` pour le toit | non | à faire |
-| 5 | Petite maison à pignon contre l'auberge, lucarne sur le côté | (318–418, 275–405) | jour | absent | fort | réutiliser | `maison` ; sans la cheminée du pignon sur la photo | non | à faire |
-| 6 | Haute maison à pignon et deux longs toits, un de tuiles rouges, un d'ardoise | (225–410, 203–375) | jour | absent | fort | réutiliser | `maison` agrandie de moitié, `maison-longue` derrière | non | à faire |
-| 7 | Trois maisons mitoyennes à lucarnes, tout au fond | (110–240, 217–350) | jour | absent | moyen | réutiliser | `maison-longue` deux fois, en enfilade | non | à faire |
-| 8 | Rangée de la rive droite : trois pignons à gradins, tuiles orange, long toit d'ardoise, grosse cheminée | (1 357–1 536, 272–670) | jour | absent | fort | réutiliser | `maison-longue` deux fois, `maison` au bout, coupée par le bord de la photo | non | à faire |
-| 9 | Lierre et vigne sur les murs et les pignons | (30–130, 355–470), (175–225, 290–350), (1 378, 430–560) | jour | absent | moyen | réutiliser | genre `vine` | non | à faire |
-| 10 | Jardinières aux fenêtres de l'auberge et de la rive droite | (435–715, 345–355), (1 370–1 520) | jour | absent ; peintes dans la texture de l'auberge | moyen | réutiliser | `tuft` et `bush` de 0,2 m au pied des vitres | non | à faire |
+| 1 | Grande auberge à trois pignons et six arches | (418–785, 178–437) | jour | absent | fort | réutiliser | modèle `auberge`, une fois | non | fait |
+| 2 | Beffroi carré, seul au milieu de la place | (865–965, 17–388) | jour | absent | fort | réutiliser | modèle `tour`, une fois, à droite de l'auberge et un peu derrière, une arête vers l'appareil | non | fait |
+| 3 | Maison à porte bleue, au premier plan à gauche | (55–230, 358–710) | jour | absent | fort | réutiliser | modèle `maison`, une fois | non | fait |
+| 4 | Maison derrière elle, pignon couvert de lierre, long toit d'ardoise ; bout d'une troisième à tuiles rouges | (0–130, 335–500), (0–50, 285–345) | jour | absent | fort | réutiliser | `maison` une ou deux fois, `maison-longue` pour le toit | non | fait |
+| 5 | Petite maison à pignon contre l'auberge, lucarne sur le côté | (318–418, 275–405) | jour | absent | fort | réutiliser | `maison` ; sans la cheminée du pignon sur la photo | non | fait |
+| 6 | Haute maison à pignon et deux longs toits, un de tuiles rouges, un d'ardoise | (225–410, 203–375) | jour | absent | fort | réutiliser | `maison` agrandie de moitié, `maison-longue` derrière | non | fait |
+| 7 | Trois maisons mitoyennes à lucarnes, tout au fond | (110–240, 217–350) | jour | absent | moyen | réutiliser | `maison-longue` deux fois, en enfilade | non | fait |
+| 8 | Rangée de la rive droite : trois pignons à gradins, tuiles orange, long toit d'ardoise, grosse cheminée | (1 357–1 536, 272–670) | jour | absent | fort | réutiliser | `maison-longue` deux fois, `maison` au bout, coupée par le bord de la photo | non | fait |
+| 9 | Lierre et vigne sur les murs et les pignons | (30–130, 355–470), (175–225, 290–350), (1 378, 430–560) | jour | absent | moyen | réutiliser | genre `vine` | non | pas fait |
+| 10 | Jardinières aux fenêtres de l'auberge et de la rive droite | (435–715, 345–355), (1 370–1 520) | jour | absent ; peintes dans la texture de l'auberge | moyen | réutiliser | `tuft` et `bush` de 0,2 m au pied des vitres | non | pas fait : elles sont peintes sur la façade |
 
 ### L'écluse, l'eau et les quais
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 11 | Écluse : porte à deux panneaux, poutre, deux piles, marches | (762–1 057, 490–710) | jour | absent | fort | réutiliser | modèle `ecluse`, une fois, pied au niveau de l'eau | non | à faire |
-| 12 | Eau sombre, vert-bleu, ridée, qui reflète murs et maisons | bras A à E | jour et nuit | partiel : l'eau du moteur, là où le vrai lieu en a | fort | code | creuser les bras manquants et y mettre l'eau du moteur : le village n'a aujourd'hui aucun genre pour l'eau | oui | à faire |
-| 13 | Algues et mousse au pied des murs, nappes vertes en surface | (620–700, 640–660), (850–960, 660–700), (1 100–1 180, 740–800) | jour | absent | faible | code | aplats vert-jaune sur l'eau, teinte verte au bas des murs | non | à faire |
-| 14 | Filet d'écume sous la porte | (800–920, 645–690) | jour et nuit | absent | faible | code | un aplat blanc translucide, animé | oui | à faire |
-| 15 | Murs de quai en gros blocs à couronnement, un angle arrondi à gauche ; 2,2 m, 1,7 m à gauche | (330–762, 470–655), (510, 690–800), (1 000–1 260, 590–770), (950–1 040, 420–490) | jour | absent | fort | réutiliser | genre `wall`, du niveau de l'eau à la place | non | à faire |
-| 16 | Quais de bois : planches, pieux, lisse | (165–330, 380–475), (1 040–1 200, 345–430), (1 365–1 536, 610–700), (90–270, 780–864) | jour | absent | fort | code | genre à écrire : planches debout, un pieu tous les 1,5 m | oui | à faire |
-| 17 | Deux grands pieux et une petite vanne de bois, au tout premier plan | (270–357, 727–864) | jour | absent | fort | code | deux `rod` de 0,3 m et des planches | non | à faire |
-| 18 | Bollards de fonte noire, une quinzaine | (650, 542), (1 192, 590), (1 191, 655), (883, 485), (1 070, 380), plus petits le long du quai | jour | absent | fort | code | un cylindre à tête ronde, 0,4 à 0,7 m | non | à faire |
-| 19 | Deux barques de bois amarrées, bout à bout | (1 410–1 512, 635–715) | jour | absent | fort | code | genre à écrire : coque de 3 m environ, bancs, posée sur l'eau | oui | à faire |
-| 20 | Presqu'île de droite : dallage à motifs, puis herbe | (1 050–1 280, 565–680), (1 170–1 536, 690–864) | jour | absent | fort | réutiliser | `terrace` et `yard` au niveau de la place | non | à faire |
-| 21 | Plante d'eau retombante à l'angle du quai | (890–950, 455–510) | jour | absent | faible | réutiliser | `bush` de 1 m et `tuft` | non | à faire |
+| 11 | Écluse : porte à deux panneaux, poutre, deux piles, marches | (762–1 057, 490–710) | jour | absent | fort | réutiliser | modèle `ecluse`, une fois, pied au niveau de l'eau | non | fait |
+| 12 | Eau sombre, vert-bleu, ridée, qui reflète murs et maisons | bras A à E | jour et nuit | partiel : l'eau du moteur, là où le vrai lieu en a | fort | code | creuser les bras manquants et y mettre l'eau du moteur : le village n'a aujourd'hui aucun genre pour l'eau | oui | fait ; plus claire que la photo le jour, plus verte la nuit : le shader de l'eau est commun au jeu |
+| 13 | Algues et mousse au pied des murs, nappes vertes en surface | (620–700, 640–660), (850–960, 660–700), (1 100–1 180, 740–800) | jour | absent | faible | code | aplats vert-jaune sur l'eau, teinte verte au bas des murs | non | pas fait ; assise du bas mouillée, plus sombre |
+| 14 | Filet d'écume sous la porte | (800–920, 645–690) | jour et nuit | absent | faible | code | un aplat blanc translucide, animé | oui | pas fait |
+| 15 | Murs de quai en gros blocs à couronnement, un angle arrondi à gauche ; 2,2 m, 1,7 m à gauche | (330–762, 470–655), (510, 690–800), (1 000–1 260, 590–770), (950–1 040, 420–490) | jour | absent | fort | réutiliser | genre `wall`, du niveau de l'eau à la place | non | fait |
+| 16 | Quais de bois : planches, pieux, lisse | (165–330, 380–475), (1 040–1 200, 345–430), (1 365–1 536, 610–700), (90–270, 780–864) | jour | absent | fort | code | genre à écrire : planches debout, un pieu tous les 1,5 m | oui | fait |
+| 17 | Deux grands pieux et une petite vanne de bois, au tout premier plan | (270–357, 727–864) | jour | absent | fort | code | deux `rod` de 0,3 m et des planches | non | fait |
+| 18 | Bollards de fonte noire, une quinzaine | (650, 542), (1 192, 590), (1 191, 655), (883, 485), (1 070, 380), plus petits le long du quai | jour | absent | fort | code | un cylindre à tête ronde, 0,4 à 0,7 m | non | fait |
+| 19 | Deux barques de bois amarrées, bout à bout | (1 410–1 512, 635–715) | jour | absent | fort | code | genre à écrire : coque de 3 m environ, bancs, posée sur l'eau | oui | fait |
+| 20 | Presqu'île de droite : dallage à motifs, puis herbe | (1 050–1 280, 565–680), (1 170–1 536, 690–864) | jour | absent | fort | réutiliser | `terrace` et `yard` au niveau de la place | non | fait |
+| 21 | Plante d'eau retombante à l'angle du quai | (890–950, 455–510) | jour | absent | faible | réutiliser | `bush` de 1 m et `tuft` | non | fait |
 
 ### La place
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 22 | Pavés gris-bleu et bandes de pierre claire en losanges | (380–1 200, 370–590) | jour | absent | fort | code | genre `yard` pour le fond ; les bandes claires, une dizaine, en `path` étroits | oui | à faire |
-| 23 | Trottoir de dalles claires devant et à droite de l'auberge | (400–800, 400–450) | jour | absent | moyen | réutiliser | `yard` clair, 1,5 m de large | non | à faire |
-| 24 | Six tables et leurs bancs, une par arche | (445–710, 408–432) | jour et nuit | absent | fort | code | genre `table` et deux `bench` sous chaque arche | non | à faire |
-| 25 | Quatre bacs carrés de bois, fleuris | (392, 432), (531, 485), (692, 443), (981, 418) | jour | absent | fort | code | caisse de 0,8 m en `rod`, `bush` et fleurs roses | non | à faire |
-| 26 | Pots et tonnelets fleuris au pied de chaque pilier et du côté droit | (422–745, 425–440), (742–778, 385–435) | jour | absent | fort | réutiliser | genre `pot`, une douzaine, 0,4 à 0,6 m | non | à faire |
-| 27 | Deux îlots d'herbe ronds, un arbre, des pierres et des fleurs, de part et d'autre du beffroi | (770–865, 235–365), (955–1 050, 290–370) | jour | absent | fort | réutiliser | `yard` vert, arbres de 8 et 4,7 m, `bush`, `rubble` | non | à faire |
-| 28 | Sentiers de terre qui contournent les îlots | (830–880, 310–360), (1 030–1 090, 340–370) | jour | absent | moyen | réutiliser | genre `path` | non | à faire |
-| 29 | Petit appareil de fer au bord du quai, potence ou pompe | (1 010, 405) | jour | absent | faible | code | trois `rod`, 0,8 m | non | à faire |
+| 22 | Pavés gris-bleu et bandes de pierre claire en losanges | (380–1 200, 370–590) | jour | absent | fort | code | genre `yard` pour le fond ; les bandes claires, une dizaine, en `path` étroits | oui | fait |
+| 23 | Trottoir de dalles claires devant et à droite de l'auberge | (400–800, 400–450) | jour | absent | moyen | réutiliser | `yard` clair, 1,5 m de large | non | fait |
+| 24 | Six tables et leurs bancs, une par arche | (445–710, 408–432) | jour et nuit | absent | fort | code | genre `table` et deux `bench` sous chaque arche | non | fait |
+| 25 | Quatre bacs carrés de bois, fleuris | (392, 432), (531, 485), (692, 443), (981, 418) | jour | absent | fort | code | caisse de 0,8 m en `rod`, `bush` et fleurs roses | non | fait |
+| 26 | Pots et tonnelets fleuris au pied de chaque pilier et du côté droit | (422–745, 425–440), (742–778, 385–435) | jour | absent | fort | réutiliser | genre `pot`, une douzaine, 0,4 à 0,6 m | non | fait |
+| 27 | Deux îlots d'herbe ronds, un arbre, des pierres et des fleurs, de part et d'autre du beffroi | (770–865, 235–365), (955–1 050, 290–370) | jour | absent | fort | réutiliser | `yard` vert, arbres de 8 et 4,7 m, `bush`, `rubble` | non | fait |
+| 28 | Sentiers de terre qui contournent les îlots | (830–880, 310–360), (1 030–1 090, 340–370) | jour | absent | moyen | réutiliser | genre `path` | non | fait |
+| 29 | Petit appareil de fer au bord du quai, potence ou pompe | (1 010, 405) | jour | absent | faible | code | trois `rod`, 0,8 m | non | fait |
 
 ### La terrasse du treuil
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 30 | Terrasse de pierre, 3,5 m de haut, dessus de terre | (955–1 265, 270–355) | jour | absent | fort | réutiliser | genres `terrace` et `wall` | non | à faire |
-| 31 | Grand treuil de bois : deux chevalets, longue poutre, tambours et roues dentées | (1 022–1 163, 225–283) | jour | absent | fort | code | version simple en `rod` : deux poteaux de 4,6 m à 8,6 m l'un de l'autre, contrefiches, poutre de 13 m, deux tambours | oui | à faire |
-| 32 | Garde-corps de bois tout autour | (955–1 250, 263–300) | jour | absent | moyen | réutiliser | genre `fence`, 0,9 m | non | à faire |
-| 33 | Double volée de marches, muret au milieu | (1 022–1 095, 295–345) | jour | absent | fort | réutiliser | genre `litStairs` ; dix marches par volée sur la photo, 17 ou 18 pour rester praticable | non | à faire |
-| 34 | Estacade de bois et petites marches au bord du grand canal | (1 180–1 265, 295–370) | jour | absent | moyen | code | comme le n° 16, en plus haut, avec une rampe | oui | à faire |
+| 30 | Terrasse de pierre, 3,5 m de haut, dessus de terre | (955–1 265, 270–355) | jour | absent | fort | réutiliser | genres `terrace` et `wall` | non | fait |
+| 31 | Grand treuil de bois : deux chevalets, longue poutre, tambours et roues dentées | (1 022–1 163, 225–283) | jour | absent | fort | code | version simple en `rod` : deux poteaux de 4,6 m à 8,6 m l'un de l'autre, contrefiches, poutre de 13 m, deux tambours | oui | fait |
+| 32 | Garde-corps de bois tout autour | (955–1 250, 263–300) | jour | absent | moyen | réutiliser | genre `fence`, 0,9 m | non | fait |
+| 33 | Double volée de marches, muret au milieu | (1 022–1 095, 295–345) | jour | absent | fort | réutiliser | genre `litStairs` ; dix marches par volée sur la photo, 17 ou 18 pour rester praticable | non | fait |
+| 34 | Estacade de bois et petites marches au bord du grand canal | (1 180–1 265, 295–370) | jour | absent | moyen | code | comme le n° 16, en plus haut, avec une rampe | oui | fait |
 
 ### Les rives et les jardins
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 35 | Quai de gauche : dalles, losanges de pavés, bord arrondi | (0–510, 590–790) | jour | absent | fort | réutiliser | comme le n° 22 | non | à faire |
-| 36 | Jardinet clos : barrière basse, portillon, deux arbustes | (228–365, 515–690) | jour | absent | fort | réutiliser | `fence` de 0,8 m, `gate`, deux arbres de 2,5 m, haie en `bush` | non | à faire |
-| 37 | Bac de roses contre la maison, pots fleuris près de la porte | (10–85, 655–720), (165–230, 670–710) | jour | absent | fort | réutiliser | `bush` à fleurs roses, `pot` | non | à faire |
-| 38 | Arbre contre la maison, à gauche | (0–60, 505–665) | jour | absent | fort | réutiliser | arbre de 4 m | non | à faire |
-| 39 | Herbes hautes et fleurs, bas à gauche et bas à droite | (0–250, 730–864), (1 170–1 536, 680–864) | jour | absent | fort | réutiliser | `tuft` serrés, `bush`, fleurs blanches et jaunes ; le premier plan | non | à faire |
-| 40 | Arbuste isolé et massif blanc sur la presqu'île | (1 255–1 390, 560–740) | jour | absent | fort | réutiliser | arbre de 3,5 m, `bush` à fleurs blanches | non | à faire |
-| 41 | Haies et jardins au pied des maisons du fond, un arbre rond devant | (150–420, 340–425), (262–325, 275–375) | jour | absent | fort | réutiliser | une vingtaine de `bush`, un arbre de 5 m | non | à faire |
-| 42 | Chemin pavé du fond, puis chemin de terre vers les prés | (60–420, 300–420) | jour | absent | moyen | réutiliser | genre `path` | non | à faire |
-| 43 | Rive droite : chemin de halage, berge d'herbe, buissons, piquets | (1 160–1 450, 200–600) | jour | absent | fort | réutiliser | `path`, `bush`, `tuft` | non | à faire |
-| 44 | Massifs et pots devant les maisons de droite | (1 320–1 500, 455–650) | jour | absent | moyen | réutiliser | `bush`, `pot` | non | à faire |
+| 35 | Quai de gauche : dalles, losanges de pavés, bord arrondi | (0–510, 590–790) | jour | absent | fort | réutiliser | comme le n° 22 | non | fait |
+| 36 | Jardinet clos : barrière basse, portillon, deux arbustes | (228–365, 515–690) | jour | absent | fort | réutiliser | `fence` de 0,8 m, `gate`, deux arbres de 2,5 m, haie en `bush` | non | fait |
+| 37 | Bac de roses contre la maison, pots fleuris près de la porte | (10–85, 655–720), (165–230, 670–710) | jour | absent | fort | réutiliser | `bush` à fleurs roses, `pot` | non | fait |
+| 38 | Arbre contre la maison, à gauche | (0–60, 505–665) | jour | absent | fort | réutiliser | arbre de 4 m | non | fait |
+| 39 | Herbes hautes et fleurs, bas à gauche et bas à droite | (0–250, 730–864), (1 170–1 536, 680–864) | jour | absent | fort | réutiliser | `tuft` serrés, `bush`, fleurs blanches et jaunes ; le premier plan | non | fait |
+| 40 | Arbuste isolé et massif blanc sur la presqu'île | (1 255–1 390, 560–740) | jour | absent | fort | réutiliser | arbre de 3,5 m, `bush` à fleurs blanches | non | fait |
+| 41 | Haies et jardins au pied des maisons du fond, un arbre rond devant | (150–420, 340–425), (262–325, 275–375) | jour | absent | fort | réutiliser | une vingtaine de `bush`, un arbre de 5 m | non | fait |
+| 42 | Chemin pavé du fond, puis chemin de terre vers les prés | (60–420, 300–420) | jour | absent | moyen | réutiliser | genre `path` | non | fait |
+| 43 | Rive droite : chemin de halage, berge d'herbe, buissons, piquets | (1 160–1 450, 200–600) | jour | absent | fort | réutiliser | `path`, `bush`, `tuft` | non | fait |
+| 44 | Massifs et pots devant les maisons de droite | (1 320–1 500, 455–650) | jour | absent | moyen | réutiliser | `bush`, `pot` | non | fait |
 | 45 | Sentier et petite silhouette au bout de la terrasse | (1 297, 240) | jour | absent | faible | écarté | un promeneur : le village est peuplé d'abeilles ; le sentier suit le n° 28 | non | écarté |
 
 ### Le lointain
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 46 | Prés plats vert clair, haies en lignes | (0–1 536, 185–260) | jour | partiel : les vrais champs | fort | réutiliser | `land.crops` en herbe, haies en `bush` | non | à faire |
-| 47 | Grands arbres ronds derrière les maisons et l'auberge, cinq ou six | (0–480, 150–300) | jour | partiel : les vrais arbres | fort | réutiliser | arbres de 10 à 14 m | non | à faire |
-| 48 | Arbres alignés le long du grand canal, haie basse sur la berge | (1 165–1 440, 170–290) | jour | partiel | fort | réutiliser | arbres de 8 m tous les 12 m, `bush` | non | à faire |
-| 49 | Rideau de bois continu à l'horizon, bleui par la brume | (0–1 536, 160–195) | jour | partiel : à vérifier | fort | réutiliser | le lointain du moteur | non | à faire |
+| 46 | Prés plats vert clair, haies en lignes | (0–1 536, 185–260) | jour | partiel : les vrais champs | fort | réutiliser | `land.crops` en herbe, haies en `bush` | non | partiel : prés d'un seul ton, peu de haies |
+| 47 | Grands arbres ronds derrière les maisons et l'auberge, cinq ou six | (0–480, 150–300) | jour | partiel : les vrais arbres | fort | réutiliser | arbres de 10 à 14 m | non | fait |
+| 48 | Arbres alignés le long du grand canal, haie basse sur la berge | (1 165–1 440, 170–290) | jour | partiel | fort | réutiliser | arbres de 8 m tous les 12 m, `bush` | non | fait |
+| 49 | Rideau de bois continu à l'horizon, bleui par la brume | (0–1 536, 160–195) | jour | partiel : à vérifier | fort | réutiliser | le lointain du moteur | non | fait |
 | 50 | Pont ou digue au bout du canal | (1 395–1 465, 190–212) | jour | absent | faible | plus tard | invisible à cette distance dans le jeu ; à revoir si le vrai canal est masqué | non | à faire |
 | 51 | Ciel gris, nuages pommelés | tout le haut | jour | absent : ciel du jeu | moyen | écarté | le ciel est commun à toute la ligne, comme décidé par OshOEz pour la nuit le 2026-12-28 | non | écarté |
 
@@ -347,19 +347,19 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 52 | La porte de l'écluse coulisse (fiche PDF : « peut coulisser si elle est séparée ») | (840–930, 530–670) | jour et nuit | absent | faible | plus tard | séparer la porte par une boîte et non un plan : `batiment.mjs` ne sait pas le faire | non | à faire |
-| 53 | Deux lanternes sur les poteaux de l'écluse, une lueur derrière la pile gauche | (827, 492), (945, 518), (795, 517) | nuit | absent | fort | réutiliser | trois `bulbs`, deux `lamp` | non | à faire |
-| 54 | Chambre des cloches embrasée, galerie éclairée par-dessous | (875–955, 97–155), (867–965, 155–210) | nuit | absent | fort | réutiliser | deux `lamp` fortes à y 14, une sous la galerie, `glow` dans les baies | non | à faire |
-| 55 | Points de lumière sur les arêtes du toit et de la galerie, un à la pointe | (916, 10), (903–933, 43), (885–942, 68), (960, 100), (965, 157) | nuit | absent | moyen | réutiliser | une dizaine de `bulbs` | non | à faire |
-| 56 | Porche doré : une lanterne par arche, sept entre les arches | (450–740, 372–390) | nuit | absent | fort | réutiliser | treize `bulbs`, six `lamp`, `spill` sur le trottoir | non | à faire |
-| 57 | Fenêtres de l'auberge allumées : six à l'étage, trois aux pignons, une lucarne | (435–715, 310–350), (460–695, 250–282), (520, 232) | nuit | absent | fort | réutiliser | dix `pane` | non | à faire |
-| 58 | Lampe au coin droit de l'auberge | (768, 353) | nuit | absent | faible | réutiliser | `bulbs` | non | à faire |
-| 59 | Maison à porte bleue : lanterne à gauche de la porte, trois fenêtres, lampe du portillon | (93, 620), (155, 545), (190, 630), (152, 478), (346, 642) | nuit | absent | fort | réutiliser | deux `bulbs`, deux `lamp`, trois `pane`, `spill` | non | à faire |
-| 60 | Maisons du fond : cinq ou six appliques, une dizaine de fenêtres | (110–420, 285–395) | nuit | absent | fort | réutiliser | `bulbs`, `pane`, trois `lamp` | non | à faire |
-| 61 | Rive droite : cinq lanternes, quatre fenêtres | (1 353, 438), (1 408, 500), (1 440, 525), (1 492, 578), (1 525, 592) | nuit | absent | fort | réutiliser | `bulbs`, `pane`, trois `lamp` | non | à faire |
-| 62 | Terrasse : lampe sur chaque poteau du garde-corps, trois sur le treuil, marches éclairées | (960–1 250, 265–285), (1 047, 228), (1 085, 226), (1 140, 228), (1 030, 300) | nuit | absent | fort | réutiliser | une quinzaine de `bulbs`, deux `lamp` | non | à faire |
-| 63 | Balises le long du grand canal, sur les deux rives, jusqu'à l'horizon | (1 310–1 410, 195–240), (1 310–1 455, 190–415) | nuit | absent | fort | réutiliser | `bulbs` tous les 8 m, une vingtaine | non | à faire |
-| 64 | Longs reflets dorés dans les trois eaux | (220–300, 440–520), (440–740, 560–860), (800, 680–860), (945, 730–820), (1 020–1 330, 270–520), (1 400, 690–730) | nuit | à vérifier : le reflet des lampes sur l'eau du moteur | fort | code | si l'eau ne reflète pas les lampes : une traînée verticale en `glow` sous chaque lampe, ondulée. La fiche PDF y tient | oui | à faire |
+| 52 | La porte de l'écluse coulisse (fiche PDF : « peut coulisser si elle est séparée ») | (840–930, 530–670) | jour et nuit | absent | faible | plus tard | séparer la porte par une boîte et non un plan : `batiment.mjs` ne sait pas le faire | non | fait |
+| 53 | Deux lanternes sur les poteaux de l'écluse, une lueur derrière la pile gauche | (827, 492), (945, 518), (795, 517) | nuit | absent | fort | réutiliser | trois `bulbs`, deux `lamp` | non | fait |
+| 54 | Chambre des cloches embrasée, galerie éclairée par-dessous | (875–955, 97–155), (867–965, 155–210) | nuit | absent | fort | réutiliser | deux `lamp` fortes à y 14, une sous la galerie, `glow` dans les baies | non | fait |
+| 55 | Points de lumière sur les arêtes du toit et de la galerie, un à la pointe | (916, 10), (903–933, 43), (885–942, 68), (960, 100), (965, 157) | nuit | absent | moyen | réutiliser | une dizaine de `bulbs` | non | fait |
+| 56 | Porche doré : une lanterne par arche, sept entre les arches | (450–740, 372–390) | nuit | absent | fort | réutiliser | treize `bulbs`, six `lamp`, `spill` sur le trottoir | non | fait |
+| 57 | Fenêtres de l'auberge allumées : six à l'étage, trois aux pignons, une lucarne | (435–715, 310–350), (460–695, 250–282), (520, 232) | nuit | absent | fort | réutiliser | dix `pane` | non | fait |
+| 58 | Lampe au coin droit de l'auberge | (768, 353) | nuit | absent | faible | réutiliser | `bulbs` | non | fait |
+| 59 | Maison à porte bleue : lanterne à gauche de la porte, trois fenêtres, lampe du portillon | (93, 620), (155, 545), (190, 630), (152, 478), (346, 642) | nuit | absent | fort | réutiliser | deux `bulbs`, deux `lamp`, trois `pane`, `spill` | non | fait |
+| 60 | Maisons du fond : cinq ou six appliques, une dizaine de fenêtres | (110–420, 285–395) | nuit | absent | fort | réutiliser | `bulbs`, `pane`, trois `lamp` | non | fait |
+| 61 | Rive droite : cinq lanternes, quatre fenêtres | (1 353, 438), (1 408, 500), (1 440, 525), (1 492, 578), (1 525, 592) | nuit | absent | fort | réutiliser | `bulbs`, `pane`, trois `lamp` | non | fait |
+| 62 | Terrasse : lampe sur chaque poteau du garde-corps, trois sur le treuil, marches éclairées | (960–1 250, 265–285), (1 047, 228), (1 085, 226), (1 140, 228), (1 030, 300) | nuit | absent | fort | réutiliser | une quinzaine de `bulbs`, deux `lamp` | non | fait |
+| 63 | Balises le long du grand canal, sur les deux rives, jusqu'à l'horizon | (1 310–1 410, 195–240), (1 310–1 455, 190–415) | nuit | absent | fort | réutiliser | `bulbs` tous les 8 m, une vingtaine | non | fait |
+| 64 | Longs reflets dorés dans les trois eaux | (220–300, 440–520), (440–740, 560–860), (800, 680–860), (945, 730–820), (1 020–1 330, 270–520), (1 400, 690–730) | nuit | à vérifier : le reflet des lampes sur l'eau du moteur | fort | code | si l'eau ne reflète pas les lampes : une traînée verticale en `glow` sous chaque lampe, ondulée. La fiche PDF y tient | oui | fait |
 | 65 | Ciel bleu nuit, nuages lourds | tout le haut | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
 
 ## Les places
