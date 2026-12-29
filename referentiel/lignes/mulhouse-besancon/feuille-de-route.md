@@ -131,7 +131,7 @@ Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 15,
 |---|---|---|---|---|---|
 | 0 | Propolis-sur-Ill | Mulhouse | `clearing` | `roofs` | Le nœud : la place de la Réunion, un sol nu entre les maisons, au pied du temple |
 | 19,4 | Vieille-Église-au-Miel | Altkirch | `roofs` | `clearing`, `canopy`, `ledge` | Le bord de la vieille ville, juste après la tour Bloch. « Altkirch » veut dire « vieille église » |
-| 43 | Bief-au-Nectar | Valdieu-Lutran | `stilts` | aucune au sol | Le plus haut bief du canal : d'un côté l'eau va au Rhin, de l'autre au Rhône |
+| 42,9 | Bief-au-Nectar | Valdieu-Lutran | `stilts` | aucune au sol | Le plus haut bief du canal : d'un côté l'eau va au Rhin, de l'autre au Rhône |
 | 65,4 | Lion-de-Miel | Belfort | `ledge` | `clearing` | La pente au pied du château, juste après le Lion |
 | 87,9 | Sentinelle-du-Dard | Bavans | `canopy` | `clearing`, `ledge` | Les arbres du sommet, juste après le fort du Mont-Bart, avec le Doubs en bas |
 | 109,6 | Grande-Île-au-Nectar | L'Isle-sur-le-Doubs | `barge` | `stilts` | Le Doubs large et lent, à la sortie du bourg bâti autour de son île |

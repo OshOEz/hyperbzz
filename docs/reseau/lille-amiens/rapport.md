@@ -139,10 +139,11 @@ Huit villages d'abeilles et l'arrivée à Amiens, dans `villages.json` ; leurs p
 `referentiel/lignes/lille-amiens/feuille-de-route.md`. `node outils/villages.mjs lille-amiens --controle` : « 8 villages, every check holds ».
 
 - **Répartition** : en bas 50 %, entre deux 38 %, en l'air 13 %, sept sortes différentes, `clearing` deux fois. Tout est dans la fourchette. Les sortes
-  sont celles que l'outil propose, sans écart.
+  sont celles que l'outil propose, sauf un échange : il met maintenant la corniche à Harnes et l'air à Lorette ; l'inverse est gardé.
 - **Écarts** : de 17,5 à 22,4 km. À la première gare, ni le virage (0°) ni la zone de vol (969 m) n'a donné de note.
-- **Ce qui n'a pas tenu** : à Corbie, les pilotis ne tenaient pas au km 135,6 ; la gare est au km 135,94. À Lorette, la passerelle faisait 22 m au
-  km 55,1 ; elle en fait 4 au km 55,2. Rien d'autre n'a dû bouger, et le tracé n'a pas changé.
+- **Ce qui n'a pas tenu** : à Corbie, les pilotis ne tenaient pas au km 135,6 ; la gare est au km 135,94. À Lorette, la gare a bougé deux fois : au
+  km 55,1 la passerelle faisait 22 m ; au km 55,2, l'auberge et surtout la maison 1 étaient dans des arbres, ce que `--controle` ne voit pas. Elle est au km 56,16, sur l'autre pente de la même colline, première corniche libre
+  trouvée du km 54,2 au km 56,2. La passerelle y fait 13 m, la cabine descend de 50 m, et la vue au repos ne tourne que d'un côté. Le tracé n'a pas changé.
 - **Les huit vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. Deux remarques : à Aveluy, trois maisons sont de l'autre côté de
   l'Ancre, au-dessus du chemin et dans les arbres d'en face ; à Corbie, trois maisons et la place de l'emblème sont de l'autre côté du tube, sur la même eau.
 - **Pour les routes voisines** : le premier village d'`amiens-paris` ne doit pas être sur pilotis, puisque celui de Corbie l'est. Aucune route du réseau
