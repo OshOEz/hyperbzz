@@ -69,19 +69,19 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 410 à 846 m, 
 
 ## Les gares
 
-Trois villages pour 62,4 km, tous les 16,9 à 24,5 km ; le tableau est dans la feuille de route. `node outils/villages.mjs sisteron-valensole --controle` : « 3 villages, every check holds ».
+Trois villages pour 62,4 km, tous les 16,6 à 24,5 km ; le tableau est dans la feuille de route. `node outils/villages.mjs sisteron-valensole --controle` : « 3 villages, every check holds ».
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 67 % (2) | 33 % (1) | 0 % (0) | une fois | 3 |
+| Obtenu | 33 % (1) | 67 % (2) | 0 % (0) | une fois | 3 |
 | Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
 
-- **Les sortes** sont toutes celles que l'outil propose.
+- **Les sortes** : une s'écarte de la proposition de l'outil. À Entrevennes, le grand mât aurait été le onzième du réseau, pour dix permis ; le village est dans les arbres, au km 45,8. Place choisie après la relecture.
 - **Les voisins** : les deux routes qui arrivent à Sisteron finissent dans les arbres (`canopy`) ; le premier village d'ici est sur pilotis. À Valensole, les quatre arrivées finissent chacune par une autre
-  sorte : `lyon-valensole` sur les toits, `nice-valensole` en clairière, `toulon-valensole` sur pilotis, celle-ci par un grand mât.
+  sorte : `lyon-valensole` sur les toits, `nice-valensole` en clairière, `toulon-valensole` sur pilotis, celle-ci dans les arbres.
 - **Ce qui n'a pas tenu** : une gare au pied même des Pénitents. Du km 24,6 au km 24,8 aucune place libre n'a été trouvée, puis il n'y a qu'une clairière de quatre ou cinq maisons, et au-delà du km 25 l'écart avec Sisteron serait trop long. Aux Mées, il n'y a pas
   de place en l'air.
-- **Vues de dessus, toutes regardées** : aux Mées, la passerelle fait 16 m, au-dessus du canal. À Entrevennes, la cabine descend de 108 m : le plus long trajet de la route.
+- **Vues de dessus, toutes regardées** : aux Mées, la passerelle fait 16 m, au-dessus du canal.
 - **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.
 - **Pas vérifié** : les villages n'ont été vus que de dessus, pas dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Aucune sorte neuve** proposée, aucun emblème.
