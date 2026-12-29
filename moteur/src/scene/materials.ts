@@ -343,7 +343,7 @@ export function createBuilt() {
       const tone = smoothstep(0.2, 0.62, large.r.mul(0.6).add(small.r.mul(0.4)).add(patina.sub(0.5).mul(0.3))), cracks = large.a.mul(small.a.mul(0.3).add(0.7)).mul(ledge.mul(0.55).oneMinus());
       const stone = mix(dark, light, tone).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
       const slopes = (k: 0 | 1) => vec3(0, zy[k].b.sub(0.5), zy[k].g.sub(0.5)).mul(by.x).add(vec3(xz[k].g.sub(0.5), 0, xz[k].b.sub(0.5)).mul(by.y)).add(vec3(xy[k].g.sub(0.5), xy[k].b.sub(0.5), 0).mul(by.z));
-      material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone, air.moon.soil).mul(mix(vec3(1), vec3(0.5, 0.4, 0.3), U.night)), shown); // at night the picture keeps the light for what the lamps reach
+      material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone, air.moon.pieces).mul(mix(vec3(1), vec3(0.5, 0.4, 0.3), U.night)), shown); // at night the picture keeps the light for what the lamps reach
       material.normalNode = transformNormalToView(normalize(mix(facet, smooth.sub(slopes(0).mul(4.5)).sub(slopes(1).mul(2.2)).add(vec3(0, ledge.mul(-0.5), 0)), shown)));
       material.emissiveNode = bounced(stone, smooth).add(air.lamp.mul(U.night).mul(stone).mul(attribute<'float'>('light', 'float')).mul(2.4)).mul(shown);
       return material;
