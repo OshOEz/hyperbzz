@@ -165,4 +165,5 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 | Des places « à l'œil » : à Valensole, l'auberge un tiers trop petite et une maison tournée à l'envers, jamais relevées en trois tours de comparaison | Le plan de l'Architecte, et les tests qui vérifient les places contre le vrai terrain |
 | Juger sur une vue flatteuse | La vue au cadrage de la photo |
 | Un budget « tenu » mesuré tous les 50 m, dépassé entre deux points | Une grille fine autour du village, et de la marge |
+| Un budget « tenu » depuis la voie seulement, « l'abeille n'y va pas » | OshOEz, 2026-12-29 : vol libre dans tous les villages. Le budget tient aussi hors de la voie, sur la grille d'`outils/budget-villages.mjs`, et l'arrière des bâtiments se regarde |
 | La cuisson floue la pierre | `cuisson.mjs` reçoit la normal map d'origine : `batiment.mjs` le fait |

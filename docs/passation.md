@@ -729,7 +729,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
 - **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Pas de falaise claire : OshOEz garde le vrai paysage.
-- **Les Balcons de la Durance** sont posés à Mirabeau (paragraphe suivant). Les quatre autres villages ont leur lieu sur la ligne, pas encore leur décor.
+- **Les Balcons de la Durance** sont posés à Mirabeau et **La Cour du Nougat** à Malataverne (paragraphes suivants). Les trois autres villages ont leur lieu sur la ligne, pas encore leur décor.
 - **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
 - **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
 - **Le budget tient autour de Valensole** : 437 222 triangles au pire pour 450 000 (482 522 avant), et 149 appels de dessin pour 150, sur 2,99 millions de vues, puis tous les 4 m autour des pires. À moins de 600 m d'un village d'arrivée, les rangs et les bois
@@ -745,6 +745,15 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Budget, vue tournée** : 437 856 triangles (km 283,38) et 143 appels au pire, du km 281,9 au km 284. Tout ajout remplace quelque chose.
 - **À trancher par OshOEz** : assise à l'auberge, l'abeille regarde le défilé et a le village au-dessus d'elle. Le voir en face demanderait de déplacer la gare ou de choisir une autre sorte de halte.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
+- **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
+
+### La Cour du Nougat, à Malataverne
+
+**Construit sur `feat/villages-3d-montelimar` le 2026-12-29, pas poussé** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
+
+- **Budget, vue tournée** : 403 138 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4 ; en vol libre autour du village, 0 vue sur 2 989 872 au-dessus du budget, jamais plus de 435 000 triangles et 137 appels. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
+- **Teinte des vrais arbres** : elle porte ici à 420 et 900 m (`light.reach`, facultatif), contre 150 et 520 m ailleurs.
+- **Après tout changement de `line` ou de `levels`** : comme à Mirabeau ; `line` doit rester convexe, sinon des champs réels y restent.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 
 ### La page d'essai des animations
