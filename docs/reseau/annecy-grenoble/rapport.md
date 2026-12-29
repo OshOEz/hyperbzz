@@ -190,16 +190,18 @@ Sept villages d'abeilles et l'arrivée à Grenoble, dans `villages.json` ; leurs
 - **La première gare a demandé de relever le vol.** Il manquait 23 cm de vide au-dessus de la cime d'un arbre de 28,5 m, à 10,5 m à gauche et 5 m en avant. La gare ne peut pas glisser :
   les deux premiers points de la ligne montent de 30 cm, à la main (`sources.md`). Ni le tracé, ni les carreaux, ni le seuil n'ont été touchés.
 - **Signalé sans refus, à Annecy aussi** : 801 m jusqu'au bord des carreaux, au lieu de 900.
-- **Répartition** : en bas trois, entre deux trois, en l'air un ; sept sortes différentes. Tout est dans la règle. Les sortes sont celles que l'outil propose, sans écart.
-- **Écarts** : de 15,0 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
-  ne dépasse le minimum que de 20 m.
+- **Répartition** : en bas trois, entre deux trois, en l'air un ; six sortes différentes, `canopy` deux fois. Tout est dans la règle. Un seul écart à la proposition de l'outil : `canopy` au lieu de `ledge`, au monastère.
+- **Écarts** : de 15,05 à 22,9 km. Six villages suffisaient, mais le lac du Bourget n'avait alors aucun village sur l'eau. De Leschaux à l'Abîme, l'écart
+  ne dépasse le minimum que de 50 m.
 - **Les sept vues de dessus ont été regardées.** À Annecy, les maisons 1 et 2 sont au-dessus du chemin de la rive, et l'auberge déborde un peu sur l'eau. À
   Chambéry, les maisons 5 et 7 sont sous le tube, sur le même toit que l'auberge. Aux Échelles, il n'y a que quatre maisons, entre des arbres, et le trajet
-  jusqu'au sol fait 109 m. Au monastère, les planchers sont au ras de la pente, là où les carreaux dessinent des arbres serrés. Ailleurs, rien à dire.
-- **Pour la route voisine** : le premier village de `grenoble-sisteron` ne doit pas être accroché à une pente (`ledge`), puisque celui du monastère l'est.
+  jusqu'au sol fait 109 m. Au monastère, tout est dans les cimes. Ailleurs, rien à dire.
+- **Pour la route voisine** : le premier village de `grenoble-sisteron` ne doit pas être dans les arbres (`canopy`), puisque celui du monastère l'est. Il est sur pilotis.
   Aucune route n'arrive à Annecy.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu. La commune citée est celle dont l'IGN donne un point à moins de 3 km le long de la ligne ;
-  la relecture a fait corriger celle de l'Abîme, qui est Gruffy et non Cusy. Au monastère, cinq maisons sur sept sont sous les couronnes des arbres dessinés.
+  la relecture a fait corriger celle de l'Abîme, qui est Gruffy et non Cusy.
+- **Deux villages déplacés après coup**, parce que des planchers étaient dans des arbres, ce que `--controle` ne voit pas. Le monastère, du km 106,36 au km 106,34, de `ledge` à `canopy` : l'auberge, les sept maisons et la cabine
+  étaient dans la forêt. Leschaux, du km 18,24 au km 18,21, sans changer de sorte : la cabine touchait un arbre ; la vue au repos y gagne, de 0,8 à 1,2 m au-dessus du sol. Plus aucun plancher des sept villages n'est dans un arbre.
 - **Sorte neuve proposée** : aucune.
 
 ## Doutes

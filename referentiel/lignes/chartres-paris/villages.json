@@ -1,0 +1,8 @@
+[
+  { "id": "chartres", "s": 0, "name": "Blé-et-Pollen", "place": "Chartres", "kind": "clearing" },
+  { "id": "maintenon", "s": 19960, "name": "Piliers-de-Propolis", "place": "Maintenon", "kind": "roofs" },
+  { "id": "rambouillet", "s": 44320, "name": "Laiterie-de-Miel", "place": "Rambouillet", "kind": "barge" },
+  { "id": "chevreuse", "s": 66360, "name": "Haute-Vallée-de-Miel", "place": "Chevreuse", "kind": "air" },
+  { "id": "versailles", "s": 91040, "name": "Grandes-Eaux-de-Nectar", "place": "Versailles", "kind": "stilts" },
+  { "id": "paris", "s": 114246, "name": "Lutèce-en-Nectar", "place": "Paris", "end": true }
+]

@@ -16,7 +16,7 @@ def water(ring, persistence="Permanent"):
 
 
 def world(relief=FLAT, **layers):
-    return {"relief": relief, "buildings": [], "water_areas": [], "woods": [], "trees": []} | layers
+    return {"relief": relief, "buildings": [], "water_areas": [], "woods": [], "roads": [], "trees": []} | layers
 
 
 def found(z=112, tiles=None, **layers):
@@ -46,12 +46,23 @@ class Spots(unittest.TestCase):
         self.assertEqual(found(relief=ridge, buildings=[roof(300, 545)]), [])
         self.assertEqual(found(woods=[({"height": 11}, [box(200, 510, 400, 530)])], buildings=[roof(300, 545)]), [])
 
+    def test_a_wood_hides_nothing_where_it_goes_over_the_water(self):
+        wood, river = ({"height": 11}, [box(200, 510, 400, 530)]), water(box(200, 501, 400, 539), "Intermittent")
+        self.assertEqual([len(found(woods=[wood], buildings=[roof(300, 545)], water_areas=more)) for more in ([], [river])], [0, 1])
+
     def test_a_roof_without_a_height_or_with_a_yard_in_its_middle_is_left_out(self):
         yard = ({"kind": "", "height": 6}, [box(290, 530, 310, 550), box(295, 535, 305, 545)])
         self.assertEqual(found(buildings=[roof(300, 540, height=0), yard]), [])
 
     def test_a_lone_tree_is_a_spot_at_its_top(self):
         self.assertEqual(found(trees=[(600.5, 470.5, 9)]), [{"id": "tree-3600-7470", "s": 600.5, "x": 3600.5, "y": 7470.5, "z": 109, "kind": "tree"}])
+
+    def test_a_false_tree_is_no_spot(self):
+        lake, bridge = water(box(500, 520, 700, 600), "Intermittent"), ({"kind": "", "width": 6, "level": "1"}, [[(500, 540), (700, 540)]])
+        tree = lambda **more: len(found(trees=[(600.5, 540.5, 9)], **more))
+        self.assertEqual([tree(), tree(water_areas=[lake]), tree(roads=[bridge])], [1, 0, 0])
+        self.assertEqual(tree(roads=[({**bridge[0], "level": "Gué ou radier"}, bridge[1])]), 1)
+        self.assertEqual([len(found(z=160, trees=[(600.5, 540.5, tall)])) for tall in (42, 42.5)], [1, 0])
 
     def test_a_bank_is_on_the_dry_side_of_a_real_shore(self):
         # the river fills the south of the tile, in two pieces: neither their seam nor the edge of the tile is a shore

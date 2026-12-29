@@ -91,8 +91,8 @@ Huit villages pour 164,1 km, tous les 15,2 à 25 km ; le tableau est dans la feu
 | Obtenu | 50 % | 38 % | 13 % | 13 % | 8 |
 | Fourchette | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
 
-- **Les sortes** sont toutes celles que l'outil propose. Le premier village est sur pilotis ; le dernier d'`annecy-grenoble` est en corniche : pas deux fois la même de suite. Le dernier, à la Méouge, est **dans les
-  arbres** (`canopy`) : le premier de `sisteron-valensole`, qui n'a pas encore de villages, ne doit donc pas l'être.
+- **Les sortes** sont toutes celles que l'outil propose. Le premier village est sur pilotis ; le dernier d'`annecy-grenoble` est dans les arbres : pas deux fois la même de suite. Le dernier, à la Méouge, est **dans les
+  arbres** (`canopy`) : celui de `sisteron-valensole`, sur pilotis, ne l'est pas.
 - **Les communes** : la gare du Sautet est à Ambel, pas à Pellafol comme écrit d'abord.
 - **Signalé, non refusé** : à Grenoble, le bord des carreaux est à 743 m du village, pour 900 voulus. C'est le nœud, il ne bouge pas.
 - **Ce qui n'a pas tenu** : une gare au pont roman de la Méouge (km 146,4) et une au col du Festre (km 84,8). Aucun nom de commune ne se trouve à moins de 3 km le long de la ligne ; la première a reculé de 1,8 km, à Châteauneuf-de-Chabre.
