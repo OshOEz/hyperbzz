@@ -60,9 +60,11 @@ test(`${look}: the real wheat takes the colours of a village that asks for it, l
   on(JULY);
   const fieldAt = (code: string, away: number, card = STYLES.tuffeau.light!) => { light(card, away, 0, 1); return [colourAt(materials.sheet, { color: [...floorOf(code), 1], uv: [0, 0], position: [0, 0, 0] }), colourAt(materials.row, { color: [0.9, 0.9, 1, 1], instanceData: [...rows(flat, field(code))[0]?.data.slice(0, 4) ?? [1, 1, 1, 1]], position: [0, 0, 0] })]; };
   const [near, mid, gone, own] = [[100], [335], [600], [100, rest]].map(([away, card]) => fieldAt('BTH', away as number, card as typeof rest)), lavender = [fieldAt('LAV', 100), fieldAt('LAV', 100, rest)], meadow = [fieldAt('PTR', 100), fieldAt('PTR', 100, rest)];
+  U.night.value = 1; const [moonlit, dark] = [fieldAt('BTH', 100), fieldAt('BTH', 100, rest)]; U.night.value = 0;
   light(); // before any assertion: the other tests share these uniforms
   for (const k of [0, 1]) {
     assert.ok(far(near[k], own[k].map((v, i) => v * wheat![i])) < 1e-6 && mid[k][2] > near[k][2] && mid[k][2] < own[k][2], `${near[k]}; ${mid[k]}; ${own[k]}`);
+    assert.ok(far(dark[k], own[k]) < 1e-9 && moonlit[k][2] / moonlit[k][0] > 1.5 * near[k][2] / near[k][0], `at night, as grey as the wheat of the picture: ${moonlit[k]}; ${near[k]}`);
     for (const [a, b] of [[gone[k], own[k]], [lavender[0][k], lavender[1][k]], [meadow[0][k], meadow[1][k]]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
   }
 });

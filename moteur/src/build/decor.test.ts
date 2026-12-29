@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Triangle, Vector3 } from 'three';
+import { PerspectiveCamera, Triangle, Vector3 } from 'three';
 import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
+import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
 import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
@@ -112,4 +113,18 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   const over = Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + 1] - decor.land!.z - ((p[3 * i] - from[0]) * (to[0] - from[0]) + (p[3 * i + 2] - from[1]) * (to[1] - from[1])) / 36 * 3);
   assert.ok(Math.min(...over) > -0.4 && Math.max(...over) < 1.4 && Math.max(...over) > 0.95, `${Math.min(...over)} to ${Math.max(...over)} m`);
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
+});
+
+test('Le Seuil des Blés lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it', () => {
+  type Mark = { at: [number, number, number]; px: [number, number] };
+  const { buildings } = JSON.parse(readFileSync(new URL('../../../docs/villages/releves/08-tuffeau.json', import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
+  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const pieces = placed(decor, ground, name => modelOf(STYLES.tuffeau.pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [2, 45.8]), [a, b] = localAt(decor, ground, [0, 0]);
+  frame(camera, 1536, 864); // `--place=2,45.8,12,2.5,11.8`, as pages/village.ts reads it
+  camera.position.set(x, decor.land!.z + 12, z); camera.rotation.set(-11.8 * Math.PI / 180, Math.atan2(x - a, z - b) - 2.5 * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
+  const off = buildings.flatMap(({ name, points }) => {
+    const piece = pieces.find(one => one.name === name)!;
+    return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
+  }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
+  assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
 });

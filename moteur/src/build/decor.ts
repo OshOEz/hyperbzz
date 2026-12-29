@@ -17,8 +17,8 @@ export const RADIUS = { pieces: 23, dressing: 45 };
 /** Metres from a point to a village, for REACH and NEAR: to its middle, or to the circle as wide as its furthest building is past RADIUS.pieces, for one that is long. */
 export const awayFrom = ({ x, y, pieces }: Decor, at: { x: number; y: number }): number => Math.max(0, Math.hypot(at.x - x, at.y - y) - Math.max(0, ...pieces.map(({ at: [right, front] }) => Math.hypot(right, front) - RADIUS.pieces)));
 
-/** Whether a cell of a tile lies around the village of an arrival, `x` and `z` in the axes of the tile: what grows there is cut finer, since the village costs triangles, and no tube nor station takes draw calls. Along a line they would go over (choix de l'agent). */
-export const nearArrival = (tile: { x: number; y: number }, { x, z }: { x: number; z: number }): boolean => DECORS.some(decor => decor.halt === undefined && Math.hypot(tile.x + x - decor.x, tile.y - z - decor.y) < 600);
+/** Whether a cell of a tile lies around the village of an arrival, `x` and `z` in the axes of the tile: what grows there is cut finer, since the village costs triangles, and no tube nor station takes draw calls. Along a line they would go over, but for the rows around a village only seen in flight, `rows`, which leave calls (choix de l'agent). */
+export const nearArrival = (tile: { x: number; y: number }, { x, z }: { x: number; z: number }, rows = false): boolean => DECORS.some(decor => (decor.halt === undefined || (rows && decor.halt === null)) && Math.hypot(tile.x + x - decor.x, tile.y - z - decor.y) < 600);
 
 type Corner = { x: number; y: number; z: number };
 /** The bounding box of a model, a Box3 or what its file says. */
