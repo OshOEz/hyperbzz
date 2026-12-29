@@ -496,18 +496,45 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
   }
 }
 
+/** What of a line none of these outlines covers, but for scraps under a metre. */
+export function outsideOf(line: P[], shapes: P[][][]): P[][] {
+  const out: P[][] = [];
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!l) continue;
+    const way: P = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], start = p[0] * way[0] + p[1] * way[1], at = (u: number): P => [p[0] + way[0] * u, p[1] + way[1] * u];
+    const cut = (from: number, to: number) => { if (to - from <= 0) return; if (!from && out.at(-1)?.at(-1) === p) out.at(-1)!.push(to === l ? q : at(to)); else out.push([from ? at(from) : p, to === l ? q : at(to)]); };
+    let from = 0;
+    for (const [a, b] of shapes.flatMap(rings => spans(rings, way, p[1] * way[0] - p[0] * way[1])).sort((a, b) => a[0] - b[0])) { cut(from, Math.min(l, a - start)); from = Math.max(from, b - start); }
+    cut(from, l);
+  }
+  return out.filter(part => lengthOf(part) > 1);
+}
+/** The height of a basin whose bed is level but for its banks, on nine points out of ten; none on a slope. */
+function levelOf(ground: Ground, rings: P[][]): number | undefined {
+  const deep = rings[0].map(p => p[1]), beds: number[] = [];
+  for (let z = Math.ceil(Math.min(...deep) / 5) * 5; z < Math.max(...deep); z += 5) for (const [a, b] of spans(rings, [1, 0], z)) for (let x = Math.ceil(a / 5) * 5; x < b; x += 5) beds.push(ground.height(x, z));
+  const level = beds.sort((a, b) => a - b)[beds.length >> 1];
+  return beds.filter(bed => Math.abs(bed - level) < 0.15).length > 0.85 * beds.length ? level : undefined;
+}
 const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
 /** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
 export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
   const half = STREAM_WIDTH / 2, wet = waterPen(water);
+  const real = basins.filter(({ up }) => up === undefined).map(({ rings }) => rings);
   for (const { permanent, line } of streams) {
     const edge = permanent ? half + 1.6 : 1.6;
-    strip(ground, line, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
-    if (!permanent) continue;
     const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
-    strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
+    for (const part of outsideOf(line, real)) { // a basin hides the bed of what runs through it
+      strip(ground, part, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
+      if (permanent) strip(ground, part, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
+    }
   }
-  for (const { rings, up } of basins) if (up === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]); else for (const t of triangles(rings)) draw(ground.like({ height: () => up }), t.map(p => [...p, 0, 0, 1, 0]), 0, 0, wet);
+  for (const { rings, up } of basins) {
+    const level = up ?? levelOf(ground, rings);
+    if (level === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+    else for (const t of triangles(rings)) draw(ground.like({ height: () => level }), t.map(p => [...p, 0, 0, 1, 0]), 0, up === undefined ? 0.2 : 0, wet); // still water is flat: its outline alone is cut in triangles
+  }
 }
 
 /* ---------- a tile in local axes ---------- */

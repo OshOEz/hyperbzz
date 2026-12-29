@@ -154,6 +154,15 @@ test('water lies flat over its bed, around its islands, cut at the edge of each 
   }
   near(size, 706 * 66 - 40 * 20, 1);
 });
+test('still water is a few flat triangles on a level bed, and follows a slope; what flows into it stops at its edge', () => {
+  const pond = { kind: 'Lac', permanent: true, rings: [[[500_200, 6_500_200], [500_600, 6_500_200], [500_600, 6_500_600], [500_200, 6_500_600]]] as Point[][] }, stream = { permanent: true, line: [[500_100, 6_500_400], [500_300, 6_500_410], [500_500, 6_500_390], [500_700, 6_500_400]] as Point[] };
+  const wet = (slope: number, more: Partial<Tile>) => buildTile({ ...plain(slope), ...more } as Tile, 0).meshes.filter(({ layer }) => layer === 'water').flatMap(({ position }) => Array.from({ length: position.length / 9 }, (_, i) => position.subarray(i * 9, i * 9 + 9)));
+  const flat = wet(0, { basins: [pond] }), both = wet(0, { basins: [pond], streams: [stream as Tile['streams'][number]] });
+  assert.equal(flat.length, 2); for (const t of flat) for (const i of [1, 4, 7]) near(t[i], 100.2, 1e-3);
+  assert.ok(wet(0.05, { basins: [pond] }).length > 1000);
+  const middles = both.slice().map(t => (t[0] + t[3] + t[6]) / 3).filter(x => x > 202 && x < 598);
+  assert.equal(middles.length, 2); assert.ok(both.length > 20); // the pond alone is left there, with a bank of stream on each side
+});
 test('woods are planted where the picture shows them, shared between the tiles, and nothing real is left in the outline', () => {
   const decor = village({ woods: [{ line: box(450, 0, 200, 100), height: 12, trees: 300 }] }), mine = [500_000, 501_000].map(west => landed({ ...plain(0, west), trees: [{ x: 500_503, y: 6_500_497, height: 5 }, { x: west + 900, y: 6_500_900, height: 5 }] }, [decor]));
   assert.equal(mine.reduce((sum, { woods }) => sum + woods[0].trees, 0), 300);
