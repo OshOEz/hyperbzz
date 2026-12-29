@@ -377,7 +377,7 @@ décor défile. Un repère gagne `ride?: true`. Hors trajet, le seuil de 0,4 m r
 > | Contrôle | Seuil |
 > |---|---|
 > | Écart avec la suivante | 15 à 25 km ; jusqu'à 30 si la route n'a qu'un écart |
-> | Commune citée | à moins de 3 km le long de la ligne |
+> | Commune citée | à moins de 3 km le long de la ligne, ou la dernière passée avant la gare : la mairie d'une grande commune peut être plus loin (accordé par OshOEz le 2026-12-29) |
 > | Vide sous la gare, de 2 m à droite à 10,5 m à gauche | 5,5 m au moins |
 > | Virage, sur les 40 m autour | 5° au plus (signalé seulement à la première gare) |
 > | Zone de vol libre : du village au bord des carreaux présents | 900 m au moins (signalé seulement à la première gare) |

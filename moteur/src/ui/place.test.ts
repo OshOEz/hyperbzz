@@ -37,7 +37,7 @@ test('refused, too slow, or outside France: the list opens and says why', async 
   ] as const) {
     const { place, asked, locate, list, said, options } = setup([LYON, PARIS, LILLE]);
     locate.click(); await answer(asked[0]); await new Promise(setImmediate);
-    assert.deepEqual([said(), list.hidden, place.town, options()], [fr[`town.${why}`], false, '', [fr['town.pick'], 'Lille', 'Lyon, 3\u00a0jours environ']], why); // a closed town is not offered
+    assert.deepEqual([said(), list.hidden, place.town, options()], [fr[`town.${why}`], false, '', [fr['town.pick'], 'Lille, 13\u00a0jours environ', 'Lyon, 3\u00a0jours environ']], why); // a closed town is not offered
   }
 });
 test('a position that comes after the ten seconds still counts, unless a town was chosen meanwhile', async () => {

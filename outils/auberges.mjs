@@ -1,5 +1,5 @@
 // Looks for where no inn of fortune may hang: its floor, or the view at rest around it, would touch a roof or a tree. Writes moteur/src/scene/blocked.ts; and moteur/src/scene/cleared.ts, the trees that stand on her way in a village.
-//   node outils/auberges.mjs     under a minute. To run again when a journey, a line, its tiles, the place of the inn or the reach of the view change: or the way in a village change: moteur/src/scene/blocked.test.ts then fails.
+//   node outils/auberges.mjs     about five minutes. To run again when a journey, a line, its tiles, the place of the inn or the reach of the view change: or the way in a village change: moteur/src/scene/blocked.test.ts then fails.
 import { writeFileSync } from 'node:fs';
 import { FLOWN, cleared, stretches } from '../moteur/src/scene/room.fake.ts';
 
