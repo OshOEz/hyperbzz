@@ -111,4 +111,31 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 - Lafrançaise, sur sa hauteur : vue d'en bas, du km 64 au km 67.
 - La basilique Saint-Sernin et le Capitole : au nord-est du pont Neuf, au-delà du bout de la route. Y passer obligerait à revenir en arrière pour finir au bon cap.
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la brique des trois villes, le nom de « bastide » pour Grenade, les vergers de Saint-Nicolas-de-la-Grave.
+## Les villages d'abeilles
+
+Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées par `outils/villages.mjs` (choix de l'agent). L'arrivée reprend le premier village de `toulouse-carcassonne`.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Pruneau-au-Miel | Agen | `barge` | `stilts` | Le nœud, sur la Garonne, au pont-canal |
+| 18,4 | Garonne-en-Essaim | Saint-Nicolas-de-la-Balerme | `stilts` | `barge` | Sur le fleuve, juste avant le château Saint-Philippe |
+| 34,1 | À-Pic-au-Miel | Auvillar | `air` | `stilts`, `barge`, `canopy`, `ledge` | Suspendu devant l'à-pic du village perché, le fleuve à gauche |
+| 51,2 | Chasselas-au-Nectar | Moissac | `roofs` | `clearing` | Sur les toits de la vieille ville, 300 m avant l'abbatiale |
+| 66,3 | Tarn-en-Propolis | Lafrançaise | `barge` | `stilts` | Sur le Tarn, au pied de la hauteur de Lafrançaise |
+| 82,2 | Pont-Vieux-au-Pollen | Montauban | `canopy` | `roofs` | Dans les arbres sous la vieille ville, entre le pont Vieux et la cathédrale |
+| 97,5 | Pente-d’Eau-au-Miel | Montech | `roofs` | `clearing` | Sur un grand toit isolé de la plaine, 2 km après la pente d'eau |
+| 112,5 | Ramier-aux-Butineuses | Verdun-sur-Garonne | `stilts` | `barge`, `canopy` | Au bord du fleuve et de ses bois, après le bourg |
+| 127,9 | Labyrinthe-au-Nectar | Merville | `canopy` | `clearing`, `stilts`, `barge` | Dans les bois de la rive gauche, juste après le château Valentine |
+| 148,1 | Violette-Nectar | Toulouse | arrivée | | Le pont Neuf |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 44 % (4) | 44 % (4) | 11 % (1) | deux fois, 22 % | 5 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+- **Un seul écart à la proposition de l'outil** : à Montech, `roofs` au lieu de `clearing`. Avec la clairière, la route aurait 56 % de villages en bas et 33 % entre deux, hors de la fourchette.
+- **Neuf villages, pour six au moins** : un de plus à chaque ville de brique et au bord du fleuve. Les écarts vont de 15,0 à 20,2 km.
+- **Les voisins** : `toulouse-carcassonne` commence par des pilotis, et cette route finit dans les arbres. `bordeaux-agen`, pas encore pourvue, ne doit pas finir par une barge.
+
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la brique des trois villes, le nom de « bastide » pour Grenade, les vergers de Saint-Nicolas-de-la-Grave ; et ce que disent les noms
+des villages : le pruneau d'Agen, le chasselas de Moissac, le mot « ramier » pour les bois au bord de la Garonne, le labyrinthe de Merville, la violette de Toulouse.
