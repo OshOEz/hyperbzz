@@ -1,7 +1,7 @@
 [
   { "id": "mulhouse", "s": 0, "name": "Propolis-sur-Ill", "place": "Mulhouse", "kind": "clearing" },
   { "id": "altkirch", "s": 19360, "name": "Vieille-Église-au-Miel", "place": "Altkirch", "kind": "roofs" },
-  { "id": "valdieu", "s": 42960, "name": "Bief-au-Nectar", "place": "Valdieu-Lutran", "kind": "stilts" },
+  { "id": "valdieu", "s": 42940, "name": "Bief-au-Nectar", "place": "Valdieu-Lutran", "kind": "stilts" },
   { "id": "belfort", "s": 65380, "name": "Lion-de-Miel", "place": "Belfort", "kind": "ledge" },
   { "id": "mont-bart", "s": 87940, "name": "Sentinelle-du-Dard", "place": "Bavans", "kind": "canopy" },
   { "id": "l-isle-sur-le-doubs", "s": 109600, "name": "Grande-Île-au-Nectar", "place": "L'Isle-sur-le-Doubs", "kind": "barge" },

@@ -184,5 +184,4 @@ Les écarts entre deux villages : 18 ; 17 ; 16,9 ; 17,6 ; 16 ; 15,5 ; 18,6 ; 19,
 | Une même sorte | 20 %, `clearing` et `roofs` | 30 % au plus |
 | Sortes différentes | 7 | cinq au moins |
 
-`lille-amiens` finit sur pilotis, au km 135,9 : le premier village est donc au sol. `paris-sens` n'a pas encore de village : le sien ne devra pas être
-accroché à une pente (`ledge`).
+`lille-amiens` finit sur pilotis, au km 135,9 : le premier village est donc au sol. `paris-sens` commence au sol : pas deux fois la même sorte de suite.

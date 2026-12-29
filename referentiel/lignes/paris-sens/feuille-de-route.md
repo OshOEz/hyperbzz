@@ -46,6 +46,30 @@ Cinq traversées de ville sont déclarées, 22,1 km en tout : Paris, Ivry, Alfor
 Fontainebleau (km 83,6 à 85,8), Montereau (km 117,5 à 118,8), Sens (km 155,2 à 156,5). Après Choisy, la banlieue continue des deux côtés de l'eau
 jusqu'à Corbeil (km 36) : ce passage n'est pas déclaré comme ville, il est jugé comme le reste, sur le fil qu'il suit.
 
+## Les gares et les villages d'abeilles
+
+Huit villages, donc huit écarts, de 15,1 à 24,6 km. Sept sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Lutèce-en-Nectar | Paris | clairière | dans les arbres, en l'air | Le nœud : au sol du parvis de Notre-Dame |
+| 24,6 | Carpes-au-Miel | Draveil | barge | sur pilotis, en l'air | Au milieu de la fosse aux Carpes, l'étang de Draveil |
+| 43,6 | Pavillon-de-Cire | Seine-Port | en l'air | clairière, dans les arbres | Suspendu au bord du coteau, 60 m après le pavillon Bouret : la Seine en bas, 48 m de dénivelé à 150 m à la ronde |
+| 63,1 | Parterres-de-Pollen | Maincy | en corniche | clairière, sur pilotis, en l'air | Le talus au bout des jardins de Vaux-le-Vicomte, entre le bassin de la Poêle et un bassin rond, 300 m avant la statue d'Hercule |
+| 84,7 | Cire-la-Forêt | Fontainebleau | sur pilotis | clairière, en l'air | Sur le Grand Canal du parc, 1 km avant le château, la forêt tout autour |
+| 103 | Sucre-d’Orge-au-Miel | Moret-Loing-et-Orvanne | sur les toits | clairière, sur pilotis, en l'air | Sur un long toit au bord du Loing, 400 m après le donjon ; le sucre d'orge de Moret est cité de mémoire |
+| 118,1 | Belvédère-au-Nectar | Montereau-Fault-Yonne | dans les arbres | clairière, sur les toits, en corniche, en l'air | Dans les arbres du coteau de Surville, 600 m après le point de vue et 500 m avant le confluent de la Seine et de l'Yonne |
+| 139,9 | Flottage-de-Cire | Serbonnes | barge | clairière, sur pilotis, en l'air | Sur l'Yonne, 400 m avant le château de Serbonnes ; le bois descendait jadis la rivière en radeaux, cité de mémoire |
+| 156,5 | Pollen-sur-Yonne | Sens | le bout : on n'y dort pas | — | Le nœud : la place de la République, face à la cathédrale |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (4) | 38 % (3) | 13 % (1) | deux fois, 25 % | 7 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+Pont-sur-Yonne (km 144,4) n'a pas de village : il est à moins de 15 km de Sens.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La route passe

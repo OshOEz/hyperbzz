@@ -36,6 +36,27 @@ Valensole ne se découvre qu'au dernier moment, en sortant du ravin de Brunet.
 Le contrôle compte comme suivis 79 % de la route. Il y ajoute des passages proches d'un fil que ce tableau range « à côté », tant que le fil reste à
 moins de 400 m : la Durance devant Volonne, le canal sous les Pénitents. Le plus long tout droit fait 1,7 km. Aucune traversée de ville n'est déclarée.
 
+## Les gares et les villages d'abeilles
+
+Trois villages, donc trois écarts, de 16,6 à 24,5 km. Trois sortes différentes. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Cluse-du-Dard | Sisteron | sur pilotis | en corniche, dans les arbres, en l'air | Le nœud : sur la Durance, dans la cluse, au pont de la Baume |
+| 24,5 | Capuchons-de-Cire | Les Mées | en corniche | clairière | Sur la berge du canal E.D.F., 800 m avant les Pénitents, que l'on a devant soi : des rochers serrés comme des moines sous leur capuchon |
+| 45,8 | Vigie-au-Pollen | Entrevennes | dans les arbres | voir ci-dessous | Dans les arbres de la pente, 200 m avant l'éperon et son château |
+| 62,4 | Valensole | Valensole | le bout : on n'y dort pas | — | Le bout du réseau : la lavande du plateau |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 33 % (1) | 67 % (2) | 0 % (0) | une fois | 3 |
+| Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
+
+**Un écart à la proposition de l'outil** : au km 45,5, il propose un grand mât. Il aurait été le onzième du réseau, pour dix permis ; le village a avancé de 320 m, dans les arbres.
+
+Malijai (km 22,5) et Puimichel (km 38,1) n'ont pas de village : le village des Pénitents, au km 24,5, et Entrevennes les encadrent, et trois villages suffisent.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Le plus long passage sans lieu fait 10,1 km, entre Saint-Roch et Puimichel. « Ce qu'on
