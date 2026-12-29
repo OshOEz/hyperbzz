@@ -3,7 +3,7 @@
 **L'idée** : suivre l'eau que l'on a tenue, jusqu'à celle que l'on ne tient plus : un canal après l'autre, la route descend vers les étangs, puis va de
 lagune en lagune, la mer toujours proche et jamais atteinte.
 
-133,9 km, soit 1,58 fois le vol d'oiseau : 40,6 km de Narbonne à Béziers, 93,3 km de Béziers à Montpellier. Tout ce tracé est un choix de l'agent. Les
+134,0 km, soit 1,58 fois le vol d'oiseau : 40,6 km de Narbonne à Béziers, 93,4 km de Béziers à Montpellier. Tout ce tracé est un choix de l'agent. Les
 kilomètres se comptent le long de la ligne. C'est la route des canaux et des lagunes : tout y est plat, au ras de l'eau, sauf quatre belvédères,
 Ensérune, la cathédrale de Béziers, le volcan d'Agde et le mont Saint-Clair.
 
@@ -36,14 +36,14 @@ Ensérune, la cathédrale de Béziers, le volcan d'Agde et le mont Saint-Clair.
 | 111,5 | 121,2 | Les salins de Villeneuve, le Puech Delon, puis l'étang de l'Arnel et son île de l'Esclavon, Maguelone vue à 600 m. Pas de fil |
 | 121,2 | 130,8 | **Le Lez**, vers l'amont : Lattes et son port antique, Port Marianne |
 | 130,8 | 133,3 | Montpellier : Antigone, la place de la Comédie, le bord sud de la vieille ville, puis le demi-tour au-dessus des Arceaux |
-| 133,3 | 133,9 | Les arches de l'aqueduc Saint-Clément, vers l'est, jusqu'au Peyrou |
+| 133,3 | 134,0 | Les arches de l'aqueduc Saint-Clément, vers l'est, jusqu'au Peyrou |
 
 Le contrôle compte comme suivis les 75 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins, une coupure de
 100 m au plus étant pardonnée. Aucun tronçon ne dépasse 2 km tout droit : le plus long fait 1,9 km. L'étang de l'Arnel est traversé, pas suivi : il
 n'est pas déclaré.
 
 Cinq traversées de ville sont déclarées, 9,8 km en tout : Narbonne (km 0 à 1,2), Béziers (km 40,2 à 41,8), Agde (km 65,6 à 66,3), Sète (km 95,6 à 97,4),
-Montpellier (km 129,4 à 133,9).
+Montpellier (km 129,4 à 134,0).
 
 ## Les lieux remarquables
 
@@ -104,5 +104,37 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 | 131,9 | Chapelle des Pénitents Blancs, à Montpellier | 185 m | La vieille ville, après Antigone et la place de la Comédie |
 | 132,1 | Tour de la Babotte | 164 m | Une tour de l'ancienne enceinte, au bord sud de la vieille ville |
 | 132,2 | Église Saint-Roch, à Montpellier | 106 m | L'église au milieu des toits de la vieille ville |
-| 133,9 | Église Sainte-Eulalie, à Montpellier | 203 m | L'église au pied du Peyrou, au sud |
-| 133,9 | Arc de triomphe de Montpellier | 156 m | L'arc, droit devant, au bout du Peyrou : c'est la route suivante qui le passe |
+| 133,9 | Église Sainte-Eulalie, à Montpellier | 202 m | L'église au pied du Peyrou, au sud |
+| 134,0 | Arc de triomphe de Montpellier | 156 m | L'arc, droit devant, au bout du Peyrou : c'est la route suivante qui le passe |
+
+## Les villages d'abeilles
+
+Sept villages, et l'arrivée à Montpellier. Leurs places et leurs noms sont des choix de l'agent, sauf ceux des deux nœuds, fixés pour tout le réseau. `villages.json` dit où ils
+sont ; `sites.json`, calculé par `outils/villages.mjs`, porte la place de chaque plancher.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Miel-de-Robine | Narbonne | Sur les toits (`roofs`) | `clearing` | Le pont des Marchands porte des maisons au-dessus de la Robine : ici, on habite les toits |
+| 22,9 | Étang-de-Pollen | Capestang | Dans les cimes (`canopy`) | `clearing` | Un grand bouquet d'arbres à 300 m de la collégiale. L'étang asséché est derrière : l'eau est partie, les fleurs sont restées |
+| 40,2 | Miel-d’Orb | Béziers | Au pied d'un mât (`mast`) | aucune, à part l'air | La rive de l'Orb, 79 m sous la gare : la descente se fait face au Pont Vieux et à la cathédrale sur sa falaise |
+| 58,8 | Croisée-des-Nectars | Vias | Sur pilotis (`stilts`) | `clearing`, `canopy` | Le canal du Midi, entre deux rangs d'arbres, 240 m avant l'endroit où le Libron le traverse |
+| 77,1 | Nacre-de-Miel | Marseillan | Sur l'eau (`barge`) | `clearing`, `stilts` | L'étang de Thau, juste après le port de Marseillan ; les coquillages sont élevés au large |
+| 95,6 | Clair-de-Miel | Sète | En l'air (`air`) | `canopy`, `ledge` | Le mont Saint-Clair : le sol tombe de 107 m autour, la mer d'un côté, l'étang de l'autre |
+| 118,4 | Lido-aux-Essaims | Villeneuve-lès-Maguelone | Sur l'eau (`barge`) | `stilts` | L'eau plate au bord de la passerelle du Pilou, l'entrée de Maguelone, entre les étangs et la mer |
+| 134,0 | Arceaux-de-Cire | Montpellier | L'arrivée | | Le premier village de `montpellier-avignon` |
+
+Les écarts : 22,9, 17,2, 18,6, 18,3, 18,6, 22,8 et 15,5 km, pour 15 à 25 permis.
+
+**La répartition** (règle pour 4 à 7 villages) :
+
+| | Obtenu | Règle |
+|---|---|---|
+| En bas | 4 villages : un mât, un sur pilotis, deux sur l'eau | un au moins |
+| Entre deux | 2 villages : les toits, les cimes | un au moins |
+| En l'air | 1 village | un au plus |
+| Une même sorte | `barge`, deux fois | deux fois au plus |
+| Sortes différentes | 6 | trois au moins |
+
+**L'écart pris sur la proposition de l'outil**, un seul : il proposait `clearing` à Narbonne. Les toits disent mieux le pont bâti de maisons, et la route a déjà quatre villages en bas.
+Le village d'avant est une barge en venant de Perpignan, une corniche (`ledge`) en venant de Carcassonne ; celui d'après, à Montpellier, est une clairière : aucune sorte ne se
+répète d'une route à l'autre.
