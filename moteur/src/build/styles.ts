@@ -7,8 +7,8 @@ export type Lamp = [x: number, y: number, z: number, radius: number];
 export type Tint = readonly [red: number, green: number, blue: number, grey: number];
 /** `file`: in moteur/public/modeles/, in metres, its foot at y = 0 and its front towards +z. At most LAMPS lamps (scene/materials.ts). `rubble`: how much its walls show rough stones, 1 when left out, 0 for cut stone. */
 export type Model = { file: string; lamps: Lamp[]; tint?: Tint; rubble?: number };
-/** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
-export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
+/** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. `joins`: a length of rampart, that runs into the pieces beside it. */
+export type Piece = Model & { most: number; joins?: true; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string];
 /** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. */
 export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock };
@@ -32,6 +32,19 @@ export const STYLES: Record<string, Style> = {
       maison: { file: 'village-zinc-maison.glb', most: 2000, rubble: 0, tint: [1.62, 1.41, 1.18, 0], lamps: [[-2.7, 0.9, 0, 1.4], [2.7, 0.9, 0, 1.4]] },
       orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, rubble: 0, tint: [1.12, 1.03, 0.92, 0], lamps: [[-3, 1.9, 3.1, 2.1], [0, 1.9, 3.1, 2.1], [3, 1.9, 3.1, 2.1]] },
       pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
+    },
+  },
+  comtat: {
+    palette: { earth: '#d9b88e', track: '#a88461', stone: ['#b79a70', '#e6d0aa'], tile: '#b0714c', shutter: '#5d6a48', door: '#6b4a2f', planks: '#5a3f28' },
+    pieces: {
+      auberge: { file: 'village-comtat-auberge.glb', most: 8000, rubble: 0, tint: [1.12, 1.02, 0.86, 0.05], lamps: [[-4.1, 1.2, 4, 2.2], [0, 1.2, 4.2, 2.2], [4.1, 1.2, 4, 2.2], [-2, 1.7, 5.5, 1.3], [2, 1.7, 5.5, 1.3], [-6, 0.4, 5.9, 1.8], [6.4, 0.5, 2, 2], [6.4, 0.5, -2.6, 2]] },
+      tour: { file: 'village-comtat-tour.glb', most: 4000, rubble: 0, tint: [1.3, 1.18, 1, 0.1], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
+      'maison-basse': { file: 'village-comtat-maison-basse.glb', most: 2000, rubble: 0, tint: [1.15, 1.02, 0.86, 0.05], lamps: [[1, 2, 2.2, 1.4], [-1.9, 1.4, 2.2, 1.2]] },
+      'maison-pignon': { file: 'village-comtat-maison-pignon.glb', most: 1000, rubble: 0, tint: [1.2, 1.05, 0.86, 0.1], lamps: [[0.2, 1.9, 2, 1.4], [-3, 1.8, 0.2, 1.2]] },
+      'maison-haute': { file: 'village-comtat-maison-haute.glb', most: 1200, rubble: 0, tint: [1.4, 1.22, 0.95, 0.08], lamps: [[-3.7, 1.9, 2.7, 1.5], [2.6, 1.9, 2.7, 1.5], [-1, 3.4, 2.7, 1.3], [-4.7, 1.9, 0.6, 1.4]] },
+      'maison-rose': { file: 'village-comtat-maison-rose.glb', most: 1200, rubble: 0, tint: [1.28, 1.2, 1.05, 0], lamps: [[0, 2, 4.7, 1.7], [-3.9, 1.6, 0, 1.4], [3.9, 1.6, 0, 1.4]] },
+      mur: { file: 'village-comtat-mur.glb', most: 500, joins: true, rubble: 0, tint: [1.3, 1.18, 1, 0.1], lamps: [] },
+      tourelle: { file: 'village-comtat-tourelle.glb', most: 400, joins: true, rubble: 0, tint: [1.3, 1.18, 1, 0.1], lamps: [[-0.4, 0.5, 1.7, 2.4]] },
     },
   },
 };

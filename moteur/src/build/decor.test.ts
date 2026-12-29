@@ -49,7 +49,8 @@ for (const decor of DECORS) {
   });
 
   test(`${decor.style}: no building meets another`, () => {
-    for (const one of pieces) for (const other of pieces) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
+    const free = pieces.filter(({ name }) => !style.pieces[name].joins);
+    for (const one of free) for (const other of free) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
