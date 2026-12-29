@@ -33,9 +33,8 @@ Dans trois autres, autour du lac des Cammazes, aucun arbre n'est connu sur une p
 
 ## Carreaux
 
-407 carreaux, tous nouveaux : aucune ligne de `dev` ne passe par là. 87 carrés lointains, dont 66 nouveaux ; les 21 autres étaient déjà dans `dev`.
+407 carreaux, dont 397 nouveaux et 10 déjà apportés par `carcassonne-narbonne`. 87 carrés lointains, dont 45 nouveaux ; les 42 autres étaient déjà dans `dev`.
 
-Dix carreaux et 42 carrés lointains, autour de Carcassonne, sont aussi ceux de `carcassonne-narbonne` : les fichiers des deux branches sont identiques.
 
 ## Corrections
 

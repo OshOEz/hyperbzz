@@ -54,7 +54,7 @@ le ravin où la rigole fait demi-tour, aux Cammazes (km 83,2).
 | 0,6 | Église des Augustins | 36 m | L'ancien couvent, devenu musée |
 | 1 | Cathédrale Saint-Étienne | 7 m | La cathédrale, survolée |
 | 1,5 | Jardin du Grand Rond | 29 m | Le grand jardin rond, au bout des allées |
-| 2,2 | Musée Georges Labit | 64 m | Le musée dans son jardin, là où commence le canal |
+| 2,2 | Musée Georges Labit | 64 m | Le musée dans son jardin, là où l'on rejoint le canal |
 | 2,6 | Pont Mendès France | 2 m | Le pont sur le canal |
 | 4,1 | Passerelle Guy Serra | 1 m | La passerelle, avant Rangueil |
 | 8,2 | Pont de Mange-Pommes | 42 m | Le pont, à Ramonville |
@@ -112,7 +112,7 @@ le ravin où la rigole fait demi-tour, aux Cammazes (km 83,2).
 ## Les villages d'abeilles
 
 Sept villages, tous choisis par l'agent. Les noms de Toulouse et de Carcassonne sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
-`outils/villages.mjs --options`, sans aucun écart.
+`outils/villages.mjs --options`, sauf à Moussoulens : la corniche proposée mettait cinq maisons dans des arbres.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
@@ -122,18 +122,18 @@ Sept villages, tous choisis par l'agent. Les noms de Toulouse et de Carcassonne 
 | 62,4 | Rigole-de-Miel | Les Cassés | `canopy` | | À cheval sur la rigole, dans les arbres qui la bordent, 1,5 km après le château de Saint-Paulet |
 | 77,5 | Miroir-de-Nectar | Sorèze | `barge` | `stilts` | Au milieu du lac de Saint-Ferréol, le réservoir du canal |
 | 97,2 | Éperon-du-Dard | Saissac | `air` | `roofs`, `canopy`, `ledge` | Suspendu au-dessus de Saissac, 500 m avant le château sur son éperon : le sol tombe de 135 m autour |
-| 112,7 | Rougeanne-aux-Essaims | Moussoulens | `ledge` | `clearing`, `canopy` | Sur la pente, entre la route et un coude de la Rougeanne, 400 m après l'église de Moussoulens |
+| 112,7 | Rougeanne-aux-Essaims | Moussoulens | `clearing` | `canopy`, `ledge` | Dans un pré, entre la route et un coude de la Rougeanne, 400 m après l'église de Moussoulens |
 | 131,2 | Créneaux-de-Propolis | Carcassonne | arrivée | | Le pont Vieux, la Cité en face ; premier village de `carcassonne-narbonne` |
 
 Les écarts entre deux villages : 22,3 ; 25 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,6 km.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|
-| En bas (`stilts`, `clearing`, `barge`) | 3 villages, 43 % | un au moins |
-| Entre deux (`canopy` deux fois, `ledge`) | 3 villages, 43 % | un au moins |
+| En bas (`stilts`, `clearing` deux fois, `barge`) | 4 villages, 57 % | un au moins |
+| Entre deux (`canopy` deux fois) | 2 villages, 29 % | un au moins |
 | En l'air | 1 village, 14 % | un au plus |
-| Une même sorte | `canopy`, deux fois | deux fois au plus |
-| Sortes différentes | 6 | trois au moins |
+| Une même sorte | `clearing` et `canopy`, deux fois chacune | deux fois au plus |
+| Sortes différentes | 5 | trois au moins |
 
 ## Ce qui n'est pas lu dans l'IGN
 

@@ -53,7 +53,7 @@ deux tronçons y sont reportées par le décalage des lieux voisins, à 0,1 km p
 | `carcassonne` | cette route, cap 121 | `carcassonne-narbonne`, cap 155 | **33 degrés** : mineur |
 
 Aucune route n'arrive encore à Toulouse : Agen → Toulouse et Pau → Toulouse sont prévues dans `reseau.json`, pas dessinées. Le cap 155 est celui du tracé actuel de
-`carcassonne-narbonne`, qui n'est pas dans `dev`.
+`carcassonne-narbonne`, qui est dans `dev`. La ligne arrive 9,2 m plus bas que cette voisine ne part (124,5 m pour 133,7) ; aucune règle ne le limite.
 
 **Les virages.** Entre deux segments du tracé, le plus fort est de 28 degrés. Sur la ligne, dont les points sont à 100 m les uns des autres, 36 virages dépassent 45 degrés, presque tous
 le long de la rigole. Le plus fort : 107 degrés, au km 57,3, dans une épingle.
@@ -76,13 +76,12 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 |---|---|
 | Ligne | 1 314 points ; 142 passages de commune, 132 reliefs, 190 bâtiments, 59 eaux |
 | Emplacements d'objets | 444 (125 berges, 30 toits, 289 arbres) ; plus grand écart 3 935 m, à partir du km 97,8, au-dessus de la gorge de la Vernassonne |
-| Carreaux | 407, tous faits ; **aucun partagé** avec `dev` |
-| Carrés lointains | 87 : 66 nouveaux, 21 partagés avec `dev` |
-| Poids ajouté | 28,0 Mo (27,2 de carreaux, 0,8 de lointain), soit **0,21 Mo par km** |
+| Carreaux | 407 : 397 nouveaux, 10 partagés avec `carcassonne-narbonne` |
+| Carrés lointains | 87 : 45 nouveaux, 42 partagés avec `dev` |
+| Poids ajouté | 26,2 Mo, soit **0,20 Mo par km** |
 | Carreau le plus lourd | `574_6279`, à Toulouse : 277 Ko |
 
-- **En commun avec `carcassonne-narbonne`**, pas encore dans `dev` : 10 carreaux et 42 carrés lointains, identiques à l'octet dans les deux branches. La seconde fusionnée ne
-  les comptera plus.
+- **En commun avec `carcassonne-narbonne`**, déjà dans `dev` : 10 carreaux et 42 carrés lointains, identiques à l'octet.
 - **Une correction à la main** : un point du bord est de `615_6257`, 279,7 m porté à 280,5 m, l'altitude de son voisin, pour que les deux carreaux se joignent.
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans sept carreaux de la Montagne Noire. Autour du lac des Cammazes, trois carreaux ont une partie sans arbre connu (9 à
   16 %). Le détail est dans `referentiel/lignes/toulouse-carcassonne/sources.md`.
@@ -139,17 +138,18 @@ des Cammazes,
 Sept villages d'abeilles et l'arrivée à Carcassonne, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
 `referentiel/lignes/toulouse-carcassonne/feuille-de-route.md`. `node outils/villages.mjs toulouse-carcassonne --controle` : « 7 villages, every check holds », sans aucune note.
 
-- **Répartition** : trois villages en bas (43 %), trois entre deux (43 %), un en l'air (14 %) ; six sortes différentes, `canopy` deux fois. La règle pour quatre à sept villages est
-  tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 44 %, 42 % et 13 %.
+- **Répartition** : quatre villages en bas (57 %), deux entre deux (29 %), un en l'air (14 %) ; cinq sortes différentes, `clearing` et `canopy` deux fois chacune. La règle pour quatre à sept villages est
+  tenue. Les sortes sont celles que l'outil propose, sauf à Moussoulens. Avec cette ligne, le réseau de cet arbre est à 46 %, 40 % et 13 %.
 - **Écarts** : 22,3 ; 25,0 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,6 km. Le deuxième touche presque la limite haute (24 980 m), et trois autres la limite basse.
 - **Ce qui n'a pas tenu** : pas de gare aux lacs des Cammazes et du Lampy, à l'abbaye de Villelongue ni à Montolieu, tous à moins de 15 km de Saint-Ferréol ou de Saissac. Saissac a été
   préféré pour son éperon : le sol tombe de 135 m autour. À Naurouze, le village est 400 m avant l'obélisque, sur l'eau, et non à son pied : plus loin, l'écart dépasserait 25 km.
 - **Une gare déplacée de 100 m** : à 112 560 m, à Moussoulens, la vue au repos, tournée de 40 degrés, entrait de 5,6 m dans un arbre. `--controle` ne le voyait pas ; le test de
   `check.mjs` l'a refusé. À 112 660 m, elle reste à 1,5 m au moins au-dessus de tout. Les six autres gares passent le même test.
+- **Un village changé après la relecture** : en corniche, cinq maisons de Moussoulens étaient dans des arbres, ce que l'outil ne voit pas pour cette sorte. Aucune place libre pour une corniche
+  jusqu'au km 116,2. Il est maintenant dans une clairière, à la même gare, avec six maisons ; plus aucun plancher des sept villages n'est dans un arbre ni dans un toit.
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Montgiscard, une maison est du côté du canal, au-dessus d'un arbre de la berge. À Naurouze, deux
-  maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Moussoulens, la
-  passerelle, de 26 m, traverse la Rougeanne : c'est la plus longue de la route. À Saissac, le village en l'air n'a que trois maisons, au-dessus des toits du bourg.
-- **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `ledge` ; le
+  maisons sont sur l'autre rive que l'auberge, presque sous la ligne. Aux Cassés, le village est à cheval sur la rigole, et la passerelle ne fait que 2 m. À Saissac, le village en l'air n'a que trois maisons, au-dessus des toits du bourg.
+- **Pour les routes voisines** : les routes d'Agen et de Pau, à venir, ne devront pas finir par un `stilts`, la sorte de Toulouse. Le dernier village est un `clearing` ; le
   premier de `carcassonne-narbonne`, lu dans son arbre, est un `canopy` : jamais
   deux fois la même sorte.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu, ni ce qu'on y voit du pont Neuf, de l'obélisque ou du château. L'absence d'un lieu réel du même nom n'a pas été cherchée.
@@ -168,6 +168,8 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - **La rigole** (km 48,5 à 69,5) : ses méandres sont vrais, mais l'abeille y change de cap sans arrêt, et l'image penche avec elle. Au km 57,2, l'horizon est nettement incliné. Beau
   ou fatigant, à juger en volant, surtout pour qui a le mal des transports.
+- **L'autoroute A61** est à moins de 200 m pendant 6,2 km d'affilée le long du canal, 12,7 km en tout. L'église et la tour d'Avignonet sont manquées, à 900 m environ. Aux km 126
+  et 127, la ligne survole des hangars.
 - **Le canal** (km 2 à 47) : une heure et trois quarts de vol à 25 km/h entre deux rangs d'arbres, dont onze kilomètres sans lieu remarquable. Fidèle au canal, peut-être monotone.
 - **La Cité de Carcassonne** : la route s'arrête au pont Vieux, en face. Elle n'a pas été vue dans le jeu depuis là.
 
