@@ -102,6 +102,8 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `tree` | un arbre à feuilles, seul | 148 |
 | `post` | un piquet de bois | 18 |
 | `crate` | une caisse à claire-voie, de la largeur dite | 130 |
+| `silverOlive` | un olivier bas et argenté, sa couronne presque au ras du sol | 210 |
+| `goldenBush`, `goldenTree` | un buisson, ou un arbre rond, doré comme un genêt | 77 ; 240 |
 | `tuft` | une touffe d'herbe sèche | 12 |
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
