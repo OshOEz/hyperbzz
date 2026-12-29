@@ -61,6 +61,8 @@ Regardé sur `controle.jpg`, puis relu tous les 20 m sur le relief des carreaux.
 | Carreau le plus lourd | `888_6668`, à Dole : 210 Ko |
 
 - **LiDAR HD partout** : aucun carreau comblé par le MNS corrélé, aucun arbre inconnu, aucun trou du relief.
+- **Un point de relief corrigé à la main**, de 10 cm, au bord est du carreau `894_6664`, en forêt de Chaux : l'IGN avait rendu deux altitudes pour ce point, et le test des bords le
+  refusait. Le carreau n'est pas dans `dev` ; la correction est dans `sources.md`.
 - **L'IGN a refusé des demandes** (429, trop de requêtes) pendant la fabrication ; les carreaux manquants ont été finis ensuite, et tous sont là.
 
 ## Le budget du moteur
@@ -132,7 +134,7 @@ Huit villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs p
 - Tout le tracé, et d'abord le détour par la Loue, la saline et la forêt de Chaux, au lieu de suivre le Doubs de Besançon à Dole.
 - La crête du km 30 gardée telle quelle, comme point de vue.
 - Les places et les noms des villages, sauf ceux des deux nœuds.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre, ni un bâtiment corrigé à la main pour cacher les défauts ci-dessus.
 
 ## Doutes
 

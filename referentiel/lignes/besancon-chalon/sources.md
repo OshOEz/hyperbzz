@@ -32,7 +32,12 @@ près : 96 carreaux avec `dijon-chalon`, le long de la Saône, 14 avec `mulhouse
 
 ## Corrections
 
-Aucun carreau n'a été retouché à la main.
+Une correction de carreau faite à la main, le 2026-12-29 : pour un point partagé par deux carreaux, le service de l'IGN a donné une altitude différente d'une requête
+à l'autre. Le carreau de l'ouest prend celle de son voisin, pour que les bords se joignent.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `894_6664` | bord est, 30 m au sud du coin nord-est | 243,8 m | 243,7 m |
 
 Une altitude de vol relevée à la main, le 2026-12-29 : les deux premiers points de `ligne.json` (s = 0 et 100 m) passent de 253,28 à 253,57 m, l'altitude à laquelle
 `mulhouse-besancon` arrive au même nœud. Il manquait 20 cm aux 5,5 m de vide demandés sous la première gare, au-dessus d'un faux arbre de 8 m que le LiDAR voit sur l'eau, au pont Battant.
