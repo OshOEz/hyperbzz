@@ -4,7 +4,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 - **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 446 930), km 74,4 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : Tour des Terrasses, d'après la pièce ; auberge, maison longue, cabanon et escalier refaits d'après la photo ; `village-coteaux-{auberge,tour,maison-longue,cabanon,escalier}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
-- **Dernière comparaison** : aucune
+- **Dernière comparaison** : 2026-12-29, à l'œil, `--place 3.2,39.9,10,4.6,2.4 --ciel soleil@16 --ciel nuit`, par qui l'a construit
 
 ## Les pièces
 
@@ -72,7 +72,11 @@ Toutes les façades regardent +Z. Aucun trou vu.
 | Verger d'amandiers, oliviers, cyprès | vraies vignes sur 59 % du champ | n° 28 à 33, à planter |
 | Bord de la voie | voie courbée jusqu'au village ; Tain passe au km 74,4, Sarras au km 59,3 | fait, voir `lieux.md` |
 
-Non vérifié par l'Architecte : aucune mesure n'a été refaite sur les carreaux.
+Posé le 2026-12-29 (choix de l'agent) : `z` 168, façade à 15°.
+
+- **Gardés vrais** : le Rhône, l'autre rive et son bourg, les collines, la plaine. La fausse vallée, le lit du fleuve et la crête du plan (étages 2 à 4) ont été essayés sans : seule une butte à l'arrière, sous la tour, a été remise.
+- **Modelés** : le versant sous le village, les terrasses, les sentiers et la grande volée, dans un contour de 200 m sur 190 m.
+- **Retirés** : les vrais bois de trois contours (`cleared`), un sur la rive, qui cachaient le Rhône, un à gauche et un au nord, sous la ligne, pour le budget. Le sol, les champs et les maisons y restent vrais.
 
 1. **Un coteau raide qui monte vers la gauche et vers le fond**, coupé en terrasses : sept niveaux visibles (plus bas).
 2. **Un grand fleuve à droite**, bien plus bas, qui part du bord droit et s'enfonce vers le centre en tournant à gauche.
@@ -297,7 +301,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | 25 | Vignes en rangs le long des terrasses : ceps bas à tronc nu, houppe de feuilles tombantes, un cep par mètre | niveaux 3, 4 et 6 | jour | absent | fort | code | genre `vineyard` : tronc de 0,5 m en `rod`, touffe de feuilles de 0,6 m, le long d'une `line` ; le code culture `VRC` ne donne aujourd'hui aucun rang de vigne à cette échelle, à vérifier | oui | fait |
 | 26 | Vigne palissée du haut, piquets de bois clair tous les deux ceps | niveau 7 (40–650, 215–280) | jour | absent | moyen | code | option de `vineyard` : piquets de 1,3 m | non | fait |
 | 27 | Vigne du bas à droite, quatre rangs serrés qui fuient vers le fleuve | (1 210–1 536, 705–850) | jour | absent | fort | code | `vineyard`, quatre lignes parallèles | non | fait |
-| 28 | Oliviers gris-bleu : trois gros à l'avant, un groupe entre la maison longue et la loggia, un isolé au-dessus | (735, 645), (1 040, 630), (1 155, 600), (1 085, 715) ; (330, 410), (400, 445) ; (125, 270) | jour | absent | fort | réutiliser | genre `olive`, 2 à 4 m, une quinzaine | non | fait |
+| 28 | Oliviers gris-bleu : trois gros à l'avant, un groupe entre la maison longue et la loggia, un isolé au-dessus | (735, 645), (1 040, 630), (1 155, 600), (1 085, 715) ; (330, 410), (400, 445) ; (125, 270) | jour | absent | fort | réutiliser | genre `silverOlive`, 2 à 4 m, une quinzaine | non | fait |
 | 29 | Verger en fleurs blanches, houppes serrées, tout l'avant | (400–1 200, 670–864) | jour et nuit | absent | fort | réutiliser | genre `almond`, 2 à 3 m, une vingtaine en contrebas ; c'est le premier plan de la photo | non | fait |
 | 30 | Un arbre blanc isolé à gauche, sur la terrasse 6 | (25, 280) | jour | absent | faible | réutiliser | `almond`, 2 m | non | fait |
 | 31 | Buissons verts et jaunes mêlés au verger | (600–760, 690–850), (90–280, 590–680) | jour | absent | moyen | réutiliser | `bush` de 1 à 1,8 m | non | fait |
@@ -348,7 +352,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 ## Le bloc à coller
 
-Écrit le 2026-12-29 pour l'outil de relief (« Conception des haltes 3D ») ; tout est un **choix de l'agent**, à partir du plan. À coller dans `decor.json`, en ajoutant le lieu : `x`, `y`, `heading`, et `land.z`, l'altitude du niveau 0.
+Écrit le 2026-12-29 pour l'outil de relief (« Conception des haltes 3D ») ; tout est un **choix de l'agent**, à partir du plan. **Dépassé : ce que le jeu dessine est dans `decor.json`**, repris de ce bloc sans les étages 2 à 4. À coller dans `decor.json`, en ajoutant le lieu : `x`, `y`, `heading`, et `land.z`, l'altitude du niveau 0.
 
 - **Le dernier étage de la liste gagne** : garder l'ordre. `up` et le troisième nombre d'un `way` se comptent depuis le niveau 0.
 - Chaque étage passe **sous** ses bâtiments et sous l'étage suivant ; seul son bord visible suit la photo.
@@ -617,15 +621,34 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 ## Ce qui n'est pas vérifié
 
-- Le lieu définitif, son `z` et son cap : l'essai dans le moteur s'est fait à un lieu provisoire, de jour, sans habillage complet.
-- Le budget du village entier, la nuit et le téléphone.
+- Un vrai téléphone : fluidité et mémoire.
+- L'écart des bâtiments avec la photo en pixels : comparés à l'œil.
+- Une comparaison par un agent qui ne l'a pas construit.
 - Dans « Les éléments », les tailles et les nombres sont lus à l'œil ; ceux du plan et du relief les remplacent.
-- Les hauteurs du plan : voir la colonne « Sûr ? » du relief. Rien n'a été comparé aux vrais carreaux de Gervans.
+- Les hauteurs du plan : voir la colonne « Sûr ? » du relief.
 - La tour, le cabanon haut, celui de derrière, les niveaux 6 et 7 et la crête : direction mesurée, distance supposée.
-- Le rendu des vignes du moteur n'a pas été regardé ; le n° 25 suppose qu'il n'en a pas en rangs.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire et cinq bâtiments, le 2026-12-29 | | | |
+| 1 | terrain et bâtiments seuls | bloc du plan posé sans la fausse vallée ; bâtiments aux places de la photo | — |
+| 2 et 3 | murs, vignes et verger absents ou décalés | tout posé par lancer de rayon depuis les pixels de la photo ; genre `vineyard` | — |
+| 4 | crête et oliviers masqués, pierre grise et moellons doublés, herbe verte entre les murs | bois retirés (`cleared`), teinte miel, garrigue jusqu'à la roche | — |
+| 5 | la nuit : façades noires, terrasses éteintes | fenêtres, loggia, appliques, feu de la tour, volées et balises des murs | 522 021 et 134 appels, vue droite |
+| 6 | budget | gros murs à rangs de 0,36 m, vignes sans ombre portée, plants cachés retirés, bois ouverts au nord et à gauche, lande peinte sur le sol (`heath`) | 445 399 triangles au pire, vue tournée (km 74,4), et 138 appels |
+| 7 | oliviers trop verts, taillés en parasol | `silverOlive`, venu de la Durance | inchangé, à 3 000 triangles près |
+| 8 | depuis la ligne : une tache brune autour du village et un buisson géant devant le verger | lande fondue sur 14 m, buisson ramené à 2,6 m | inchangé |
+
+### Ce qui reste, comparé à la photo
+
+Du plus gros au plus petit. Aucun ne demande un autre modèle, sauf le mobilier d'osier.
+
+- **Le Rhône** : le vrai, plus loin et nettement plus mince que sur la photo ; pas de quai éclairé ni de reflets la nuit, pas de clocher au bourg d'en face.
+- **Les murs** : pierres plus grosses et plus bombées ; sur la photo, des assises fines. C'est le prix du budget.
+- **Le verger** : couronnes en boules serrées, un peu roses, mauves la nuit ; pas de branche en gros plan (n° 38, écarté).
+- **Les toits** : tuiles rouge brique, sans mousse.
+- **La tour** : pas de faisceau la nuit, il demande du code ; pas de seconde ouverture à gauche.
+- **La loggia** : table, chaises et banc, sans osier ; le portail reste plus sombre que sur la photo.
+- **Le fond à gauche** : la vraie colline, chauve et jaune, derrière la crête.
+- **Le ciel de nuit** : violet, commun à la ligne (décidé).

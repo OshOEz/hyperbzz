@@ -128,11 +128,11 @@ const KINDS: Record<string, Draw> = {
   yard(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), smooth(lineOf(item, place), true), 1.3); },
   /** The ground under trees: dry grass and dead leaves, that fade into the fields. */
   undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], 0), lineOf(item, place), 4); },
-  /** The same on the fine ground of a village on levels, which takes its colour itself: no triangle more, and it holds on the slopes as far as the rock. */
+  /** The same on the fine ground of a village on levels, which takes its colour itself: no triangle more, and it holds on the slopes as far as the rock. It fades over 14 metres, to be no dark patch seen from the line. */
   heath(item, { soil: { position: p, color } }, place) {
     const line = lineOf(item, place), edge = [...line, line[0]], dry = new Color(LEAVES.lawn[0]).toArray();
     for (let i = 0, k = 0; i < p.length; i += 3, k += 4) if (spans([line], [1, 0], p[i + 2]).some(([a, b]) => p[i] > a && p[i] < b)) {
-      const t = Math.min(1, nearest([p[i], p[i + 2]], edge).far / 4);
+      const t = Math.min(1, nearest([p[i], p[i + 2]], edge).far / 14);
       for (let c = 0; c < 3; c++) color[k + c] = lerp(color[k + c], dry[c] * 255, t);
     }
   },

@@ -101,7 +101,8 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `rock` | `spots` : un rocher par point, de la hauteur dite ; ou `line` et `size` : une file. Il est dans le maillage du sol fin : même matière que la falaise, aucun appel de plus, pas d'ombre portée | 19 sous 0,65 m ; 67 jusqu'à 1,8 m ; 144 au-delà |
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
 | `vineyard` | `line` : un rang ; `size` : la hauteur d'un cep. Un cep tous les 0,75 à 1,1 m, tronc nu et feuilles qui retombent. Les piquets d'une vigne palissée sont des `post` | 22 par cep |
-| `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, sept rangs au lieu de quinze | 10 par pierre |
+| `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, à rangs de 0,36 m ; pas de bande sombre à son pied | 10 par pierre |
+| `heath` | `line` : un contour. La lande sèche d'un village à niveaux, peinte sur son sol fin : elle tient sur les pentes jusqu'à la roche, là où `undergrowth` s'efface | aucun |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
 | `tree` | un arbre à feuilles, seul | 148 |
 | `post` | un piquet de bois | 18 |
