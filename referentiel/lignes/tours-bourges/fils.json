@@ -37,6 +37,7 @@
   {"name": "Château de l'Isle Thimé", "layer": "zone_d_habitation", "key": "PAIHABIT0000000225258412"},
   {"name": "Logis royal de Loches", "layer": "zone_d_habitation", "key": "PAIHABIT0000000252658506"},
   {"name": "Collégiale Saint-Ours de Loches", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000108749779"},
+  {"name": "Abbatiale de Beaulieu-lès-Loches", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000108749777"},
   {"name": "Étang du Pas aux Ânes", "layer": "plan_d_eau", "key": "PLANDEAU0000002000773353"},
   {"name": "Chapelle Saint-Jean du Liget", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000031058295"},
   {"name": "Chartreuse du Liget", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002010995609"},
