@@ -11,7 +11,7 @@ L'idée : passer du Rhin au Rhône par la porte basse qui s'ouvre entre les Vosg
 |---|---|---|
 | Longueur | 173,0 km, 1,52 fois le vol d'oiseau | 1,15 à 1,6 |
 | Plus long passage tout droit | 1 850 m | 2 000 m |
-| Part qui suit un fil | 82 % hors des villes (84 % en tout) | 60 % au moins |
+| Part qui suit un fil | 84 % hors des villes (82 % en tout) | 60 % au moins |
 | Traversées de ville | 8,9 km, soit 5,2 % : Mulhouse km 0 à 1,2 ; Belfort km 63,6 à 65,9 ; Montbéliard km 80,9 à 84,1 ; Besançon km 170,8 à 173 | 20 % |
 | Lieux remarquables | 65, en 57 endroits : un tous les 3 km | un tous les 15 km |
 | Plus long passage sans lieu | 11,6 km | 30 km |
@@ -117,7 +117,7 @@ Neuf images ont été prises et regardées ; six sont ici. Aucun trou dans le re
 Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
 1. **Le Lion de Belfort ne se voit pas.** Les carreaux ne portent pas les statues : la paroi est nue. C'est le lieu le plus connu de la route.
-2. **Les châteaux et les forts sont dessinés comme des immeubles à fenêtres** : celui de Belfort, sur l'image, est un bloc de sept étages au toit de tuiles.
+2. **Les châteaux et les forts sont dessinés comme des immeubles à fenêtres** : celui de Belfort, sur l'image, est un bloc de plusieurs étages au toit de tuiles.
 3. **Des rubans clairs et cassés sur l'eau** du canal et du Doubs : l'axe du cours d'eau, dessiné à la même hauteur que la surface. Ils se voient sur trois images.
    Plusieurs routes déjà faites signalent le même défaut.
 4. **L'eau remonte sur la rive** à Besançon : une bande de vagues, en pente, au bord du pré.
@@ -129,7 +129,7 @@ Huit villages d'abeilles et l'arrivée à Besançon, dans `villages.json` ; leur
 `referentiel/lignes/mulhouse-besancon/feuille-de-route.md`. `node outils/villages.mjs mulhouse-besancon --controle` : « 8 villages, every check holds », sans aucune note.
 
 - **Répartition** : quatre en bas (50 %), trois entre deux (38 %), un en l'air (13 %). **Les huit sortes y sont, une fois chacune.** La règle est tenue, et ce sont exactement
-  les sortes que l'outil propose. Avec cette route, le réseau de `dev` est à 47 % en bas, 40 % entre deux, 13 % en l'air.
+  les sortes que l'outil propose. Avec cette route, le réseau de `dev` est à 46 % en bas, 41 % entre deux, 14 % en l'air.
 - **Écarts** : 19,4 ; 23,6 ; 22,4 ; 22,6 ; 21,7 ; 25 ; 15,1 ; 23,3 km. Deux sont au bord : 24,96 km avant Baume-les-Dames, 15,14 km après.
 - **Communes** : chacune est celle dont le contour, dans la BD TOPO, contient le point de la gare. Le fort du Mont-Bart est à Bavans, pas à Bart.
 - **`planchers.mjs`** : aucun plancher dans une cime ou un toit, aucune vue au repos bouchée. La plus juste est à 0,9 m d'un obstacle, à Belfort et au Mont-Bart.

@@ -40,7 +40,7 @@ plus qu'à suivre la rivière jusqu'à la boucle de Besançon.
 | 156,3 | 157,1 | Le château de Vaire et son jardin |
 | 157,1 | 173 | **Le Doubs** : Roche-lez-Beaupré, Chalèze, la Malate, puis Besançon, sous la citadelle et dans la boucle |
 
-Le contrôle compte comme suivis les 82 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Le canal
+Le contrôle compte comme suivis les 84 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Le canal
 accompagne le Doubs sur presque toute la seconde moitié : les deux fils s'y recouvrent. Aucun tronçon ne dépasse 2 km tout droit ; le plus long fait 1,85 km.
 
 Quatre traversées de ville sont déclarées, 8,9 km en tout : Mulhouse (km 0 à 1,2), Belfort (km 63,6 à 65,9), Montbéliard (km 80,9 à 84,1), Besançon (km 170,8 à 173).
