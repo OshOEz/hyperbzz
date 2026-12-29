@@ -39,7 +39,7 @@ Aucune : aucun carreau n'a été retouché à la main.
 ## Ce que ces sources font de faux
 
 Le LiDAR HD donne une hauteur, pas une nature : des ponts, des bateaux et des cheminées sont devenus des arbres. 3 336 arbres isolés sur 168 187 sont dans une
-surface d'eau de la BD TOPO. **Au km 3,5, à Larrey, neuf « arbres » de 41 à 51,5 m se dressent à côté de la ligne** : la BD TOPO y a deux cheminées, à 40 et 45 m
+surface d'eau de la BD TOPO. **Au km 3,5, à Larrey, neuf « arbres » de 41 à 51,5 m se dressent à côté de la ligne** : la BD TOPO y a quatre cheminées, à 40 et 45 m
 de la ligne, et ce sont sans doute elles et leur fumée (non vérifié).
 
 Les carreaux gardent ces arbres tels quels. Le moteur et `emplacements.json` écartent ceux qui sont dans l'eau, sur un pont ou au-dessus de 42 m (règle commune à toutes les lignes).

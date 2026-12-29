@@ -135,7 +135,7 @@
  {"number":14,"name":"La Lorraine","legs":[
   {"from":"Metz","to":"Nancy","km":49.8,"state":"todo"},
   {"from":"Nancy","to":"Dijon","km":183.2,"state":"todo"},
-  {"from":"Dijon","to":"Chalon-sur-Saône","km":64.9,"state":"todo"}]},
+  {"from":"Dijon","to":"Chalon-sur-Saône","km":98.0,"state":"reviewed"}]},
  {"number":15,"name":"La Bretagne","legs":[
   {"from":"Brest","to":"Rennes","km":220.4,"state":"todo"},
   {"from":"Rennes","to":"Angers","km":116.0,"state":"todo"}]},

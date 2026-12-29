@@ -25,8 +25,8 @@ Beaune ; là naît la Bouzaise, qui mène à la Dheune, puis à la Saône, et l'
 | 45,2 | 61,2 | **La Bouzaise**, vers l'aval, qui naît à Beaune : Levernois, Combertault, Meursanges. L'autoroute passée, il n'y a plus que des prés |
 | 61,2 | 64,8 | **La Dheune**, vers l'aval, dans les prairies de Palleau ; ses boucles serrées sont coupées |
 | 64,8 | 67,6 | Le mont Bernizet, la seule butte entre les deux rivières |
-| 67,6 | 73,5 | **La Saône**, vers l'aval : les Îles Percées, puis Verdun-sur-le-Doubs et le confluent du Doubs |
-| 73,5 | 97 | **La Saône** : Chauvort, Gergy, Verjux, Allériot, Châtenoy-en-Bresse. Le fleuve va d'une courbe à l'autre, on va avec lui |
+| 67,6 | 73,2 | **La Saône**, vers l'aval : les Îles Percées, puis Verdun-sur-le-Doubs et le confluent du Doubs |
+| 73,2 | 97 | **La Saône** : Chauvort, Gergy, Verjux, Allériot, Châtenoy-en-Bresse. Le fleuve va d'une courbe à l'autre, on va avec lui |
 | 97 | 98 | Chalon-sur-Saône, par l'eau, du pont de Bourgogne au pont Saint-Laurent |
 
 Le contrôle compte comme suivis 61 % de la route, villes à part : la Vouge 3 %, la Bouzaise 18 %, la Dheune 3 %, la Saône 32 % de la longueur totale.
@@ -42,12 +42,15 @@ Quatre traversées de ville sont déclarées, 12,8 km en tout : Dijon, Chenôve 
   de Vougeot et le château de Gilly, qui étaient à ses moines.
 - **Le lac Kir et l'Ouche** : essayés, 3 km de plus, retirés pour garder la Vouge et rester sous 1,6 fois le vol d'oiseau.
 - **Savigny-lès-Beaune et le Rhoin** : même raison.
+- **Le sud de la Côte de Beaune**, Pommard à 3,3 km du km 44,8, puis Volnay et Meursault : un coteau n'est pas un fil, et la part des fils n'est qu'à 61 % pour 60.
+- **Vus de près sans être dans la liste** : Notre-Dame de Dijon, à 159 m du départ, Saint-Philibert (134 m, km 0,6), la Cité de la gastronomie et du vin (226 m, km 1,3), la tour du Doyenné, à 190 m de
+  l'arrivée. Au km 74,6, la Dheune, suivie plus haut, rejoint la Saône à 47 m de la ligne.
 - `auxerre-chalon` arrive par Le Creusot et Germolles, de l'ouest : les deux routes ne se rejoignent qu'à l'arrivée.
 
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Le tracé reste à plus de 35 m des clochers et des pylônes de la BD TOPO : à Beaune, il
-passe à l'est du beffroi et de l'église, pas au-dessus. Le confluent du Doubs (km 73,5) n'est pas dans la liste, l'IGN ne lui donne pas de nom.
+passe à l'est du beffroi et de l'église, pas au-dessus. Le confluent du Doubs (km 73,2) n'est pas dans la liste, l'IGN ne lui donne pas de nom.
 Le palais des Ducs est désigné par le musée des Beaux-Arts, qui l'occupe : c'est le nom que lui donne l'IGN.
 
 | Km | Lieu | Distance | Ce qu'on voit |
@@ -110,7 +113,7 @@ Cinq villages, tous choisis par l'agent. Les noms de Dijon et de Chalon sont ceu
 | 98 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
 
 Les écarts entre deux villages : 19,8 ; 24,5 ; 21,3 ; 15,4 ; 17 km. Cinq villages plutôt que quatre : la moyenne serait de 24,5 km, et aucune gare n'aurait
-plus de jeu. Il n'y en a pas au confluent du Doubs (km 73,5), le lieu le plus attendu : `besancon-chalon` y a déjà le sien, 1 km plus loin.
+plus de jeu. Il n'y en a pas au confluent du Doubs (km 73,2), le lieu le plus attendu : `besancon-chalon` y a déjà le sien, à 200 m.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

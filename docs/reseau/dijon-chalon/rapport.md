@@ -45,7 +45,7 @@ Regardé sur `controle.jpg`, puis relu contre le sol, les arbres et les toits de
 - **Aucune marche** : la pente ne dépasse jamais 15 m pour 100 m, la limite de la fabrique. Elle l'atteint en montant et en descendant ces trois hauteurs.
 - **Une plongée** : de 335 à 258 m entre les km 19,5 et 20,3, au-dessus du Clos de Vougeot. La plaine s'ouvre d'un coup.
 - **Au ras de l'eau** : du km 75,5 à la fin, elle reste à 5 ou 6 m de la Saône, sauf au-dessus des ponts.
-- **Aucun toit traversé.** Une cime est effleurée au km 40,2, à Chorey : un arbre à 1,5 m à gauche monte 2,6 m plus haut que le vol, sur une dizaine de mètres.
+- **Aucun toit traversé.** Une cime est traversée au km 40,2, à Chorey : un arbre à 1,5 m à gauche monte 2,7 m plus haut que le vol, sur 18 m.
 
 ## Ce qui est fabriqué
 
@@ -87,7 +87,7 @@ aucune erreur de console.
 | `km-020.jpg` (km 19,6) | Le bord du coteau : les vignes de Vougeot et la plaine d'un coup |
 | `km-044.jpg` (km 44,4) | Les toits de Beaune, à la hauteur des Hospices ; le plus d'appels de dessin |
 | `km-056.jpg` (km 56,1) | La Bouzaise au moulin Cailletet, entre les prés et les labours |
-| `km-073.jpg` (km 73,4) | La Saône à Verdun, juste avant le confluent du Doubs |
+| `km-073.jpg` (km 73,4) | La Saône à Verdun, 200 m après le confluent du Doubs |
 | `km-097.jpg` (km 96,9) | L'entrée de Chalon par le fleuve |
 
 Les défauts, tous hors de ce qu'une route a le droit de modifier :
@@ -96,7 +96,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 2. **Les Hospices de Beaune ressemblent à tous les immeubles** : toit de tuiles unies et rangées de fenêtres. Leurs tuiles vernissées ne se voient pas. De même pour les
    châteaux et les cathédrales.
 3. **Les vignes sont une étendue verte** vue de haut, sans rangs, et le bord des parcelles et des chemins est en dents de scie (`km-020.jpg`). La Côte y perd son dessin.
-4. **De faux arbres au km 3,5**, à Larrey : neuf « arbres » de 41 à 51,5 m, à côté de deux cheminées. L'abeille en traversait un. Le filtre les cache presque tous ; il en
+4. **De faux arbres au km 3,5**, à Larrey : neuf « arbres » de 41 à 51,5 m, à côté de quatre cheminées. L'abeille en traversait un. Le filtre les cache presque tous ; il en
    reste un de 41 m, à 22 m de la ligne.
 5. **Des arbres au bord de l'eau** : 3 336 arbres isolés sur 168 187 (2 %) sont dans une surface d'eau de la BD TOPO. Le filtre écarte 1 564 arbres en tout ; il garde exprès
    ceux qui sont tout près de la rive. Aucun ne se voit en pleine eau sur les images refaites.
@@ -118,7 +118,7 @@ Cinq villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs p
   dernier village d'ici, à Verjux, est une barge (`barge`), et `chalon-lyon` commence sur pilotis (`stilts`) : pas deux fois la même.
 - **Ce qui n'a pas tenu** : à la première gare, le bord des carreaux est à 835 m au lieu de 900. L'outil le note sans refuser, et les carreaux de `nancy-dijon` devraient combler
   cela (non vérifié).
-- **Pas de gare au confluent du Doubs** (km 73,5) : `besancon-chalon` y a déjà un village, à Verdun-Ciel. Le nôtre est 7 km plus loin, à Verjux.
+- **Pas de gare au confluent du Doubs** (km 73,2) : `besancon-chalon` y a déjà un village, à Verdun-Ciel. Le nôtre est 7 km plus loin, à Verjux.
 - **Les cinq vues de dessus ont été regardées**, et chaque plancher comparé aux cimes et aux toits : tout est au-dessus, de 0,15 m au moins. À Bragny, la
   passerelle fait 26 m, et des arbres limitent la vue de l'auberge (`turn`, de -110 à 80 degrés).
 - **Sorte neuve proposée** : aucune.
@@ -134,7 +134,8 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## Doutes
 
 - **La Saône du km 75,5 à la fin** : près d'une heure de vol à 5 m de l'eau, un seul lieu entre Verjux et Chalon, et peu d'emplacements d'objets. Calme ou monotone, à juger en volant.
-- **`besancon-chalon` descend la même Saône** depuis Verdun. Deux routes arrivent donc à Chalon par les mêmes 25 km : à l'agent principal de dire si c'est voulu.
+- **`besancon-chalon` descend la même Saône** depuis Verdun. Deux routes arrivent donc à Chalon par les mêmes 24,2 km, à moins de 150 m l'une de l'autre, du km 73 au km 98. L'agent
+  principal garde les deux tracés (choix de l'agent, 2026-12-29) : le Doubs et la Dheune mènent là, et rien ne l'interdit ; à revoir si OshOEz le veut.
 - **La cime du km 40,2** : trop petite pour redessiner la route.
 
 ## Ce qui n'est pas vérifié
