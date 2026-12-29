@@ -5,7 +5,7 @@
 | `abeille-r3a-athlete-t3.glb` | « Générés avec Meshy, puis modifiés » : allégé, squelette maison de 16 os posé par le code du projet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits, ombre des toits et des murs calculée par sommet, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-confluence-*.glb`, 8 fichiers | Images fournies par OshOEz, faites avec une IA, et, pour `maison-basse`, `maison-passage`, `maison-croupe` et `arche`, images refaites avec nano-banana-3 depuis la photo d'ambiance recadrée ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Posés dans le jeu, sauf `traboule` et `maison` | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ombre des toits et des murs calculée par sommet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 3 200 triangles au plus, mise en mètres, texture et relief recuits ; l'escalier n'est pas posé dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-comtat-*.glb`, 7 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des quatre maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -41,10 +41,19 @@ node batiment.mjs moulin.glb  village-valensole-ailes.glb   --triangles 2000 --h
 Ceux de la Confluence des Arches, avec les mêmes réglages :
 
 ```
-node batiment.mjs auberge.glb  village-confluence-auberge.glb  --triangles 8000 --height 4.7
-node batiment.mjs tour.glb     village-confluence-tour.glb     --triangles 4000 --height 14
-node batiment.mjs maison.glb   village-confluence-maison.glb   --triangles 2000 --height 4.6
-node batiment.mjs traboule.glb village-confluence-traboule.glb --triangles 3000 --height 3.2
+node tuiles.mjs auberge.glb     tuiles/auberge.glb     112,72,50,0,1,1.7
+node tuiles.mjs maison.glb      tuiles/maison.glb      110,69,48,0,1,1.8
+node tuiles.mjs maison-basse.glb tuiles/maison-basse.glb 110,69,48,0,1,1.8
+node tuiles.mjs maison-passage.glb tuiles/maison-passage.glb 110,69,48,0,1,1.5
+
+node batiment.mjs auberge.glb        village-confluence-auberge.glb        --triangles 8000 --height 4.7
+node batiment.mjs tour.glb           village-confluence-tour.glb           --triangles 4000 --height 14
+node batiment.mjs maison.glb         village-confluence-maison.glb         --triangles 2000 --height 4.6
+node batiment.mjs maison-basse.glb   village-confluence-maison-basse.glb   --triangles 2500 --height 5
+node batiment.mjs maison-passage.glb village-confluence-maison-passage.glb --triangles 3000 --height 5.4
+node batiment.mjs maison-croupe.glb  village-confluence-maison-croupe.glb  --triangles 3000 --height 7.5
+node batiment.mjs arche.glb          village-confluence-arche.glb          --triangles 2000 --height 3
+node batiment.mjs traboule.glb       village-confluence-traboule.glb       --triangles 3000 --height 3.2
 ```
 
 Ceux des Pavillons de Zinc, avec les mêmes réglages :

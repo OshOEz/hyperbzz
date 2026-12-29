@@ -28,6 +28,19 @@ export const STYLES: Record<string, Style> = {
       sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.12, 1.04, 0.85, 0.24], lamps: [[-2.4, 1.8, 0, 2], [0.55, 1.27, -1.2, 2], [1.7, 1.24, -1.2, 2], [2.6, 1.73, 0.6, 2]] },
     },
   },
+  confluence: {
+    palette: { earth: '#d8bfa2', track: '#9b8868', stone: ['#a88d68', '#d8c096'], tile: '#a45a35', shutter: '#5e3a22', door: '#6b3f21', planks: '#6b3f21', rock: ['#3d362e', '#a39685'], grass: '#786e4c', verge: '#a59a5c' },
+    light: { ...LIGHT, woods: [0.72, 0.48, 0.65] },
+    pieces: {
+      auberge: { file: 'village-confluence-auberge.glb', most: 8000, rubble: 0.25, tint: [1.06, 0.97, 0.82, 0.18], lamps: [[-1.15, 1.75, 2, 1.6], [1.15, 1.75, 2, 1.6], [-2.9, 1.1, 2.2, 1.3], [2.85, 1.1, 2.2, 1.3], [-4.4, 1.2, 0, 1.4]] },
+      tour: { file: 'village-confluence-tour.glb', most: 4000, rubble: 0.5, tint: [1.25, 1.1, 0.88, 0.1], lamps: [[0, 13, 0.3, 1.8], [0, 1.6, 0.6, 1.8]] },
+      maisonBasse: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.18, 1.1, 0.86, 0.38], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
+      maisonBasseClaire: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.28, 1.17, 0.87, 0.68], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
+      passage: { file: 'village-confluence-maison-passage.glb', most: 3000, rubble: 0, tint: [1.12, 1, 0.76, 0.05], lamps: [[0, 1.5, 0.8, 1.6], [0, 1.5, -0.8, 1.6], [0, 1.9, 1.75, 1.2], [0, 3.3, 1.75, 1]] },
+      croupe: { file: 'village-confluence-maison-croupe.glb', most: 3000, rubble: 0, tint: [1.15, 1.02, 0.82, 0.05], lamps: [[0.4, 2.3, 4, 1.4], [2.6, 3.4, 4, 1.4], [-2.8, 2.2, 2.6, 1.4], [-4.9, 2.4, 0, 1.6]] },
+      arche: { file: 'village-confluence-arche.glb', most: 2000, rubble: 0.3, tint: [1.12, 1, 0.8, 0.1], lamps: [[0, 1.2, 0.2, 2.2]] },
+    },
+  },
   durance: {
     palette: { earth: '#d8b98f', track: '#a88461', stone: ['#8c7f69', '#ebdfca'], tile: '#b17c50', shutter: '#36402b', door: '#6f471e', planks: '#6a4426', rock: ['#4d4438', '#ddd3c1'] },
     pieces: {

@@ -253,6 +253,11 @@ const KINDS: Record<string, Draw> = {
     for (const [right, front, h] of spots) one(on(right, front), h, rnd() * 7);
     if (line.length) walk(lineOf(item, place), () => size * lerp(0.75, 1.1, rnd()), (x, z, yaw) => one(new Vector3(x, height(x, z), z), size * lerp(0.7, 1.15, rnd()), yaw + (rnd() - 0.5) * 0.8));
   },
+  /** Long low rocks of the village, one after the other along the line, about `size` metres high and three times as long. */
+  ledge(item, { soil }, place) {
+    const { height, rnd } = place, { size = 1 } = item;
+    walk(lineOf(item, place), () => size * lerp(1.1, 2.4, rnd()), (x, z, yaw, long) => { const h = size * lerp(0.7, 1.15, rnd()); boulder(soil, new Vector3(x, height(x, z) + h * 0.3, z), new Vector3(long * 0.72, h * 0.7, h * lerp(0.75, 1.1, rnd())), yaw + (rnd() - 0.5) * 0.35, rnd); });
+  },
   stairs: flight(false),
   litStairs: flight(true),
   /** A stake driven in, `size` metres out of the ground. */
@@ -340,14 +345,14 @@ const KINDS: Record<string, Draw> = {
     for (const side of [-0.05, 0.08]) rod(solid, on(side, 0.05, -0.1), hung(side * 3, size * 0.8, 0.03), 0.035, 0.015, 4, '#5b4632');
     patch(solid, a, across, up, 24, 0.55, LEAVES.vine, rnd); patch(solid, a, across, up, 5, 0.4, LEAVES.pink, rnd, 'blossom');
   },
-  /** 0.6 × 0.9 m, its two shutters open, lit at night. */
-  window(_, heaps, place) {
-    const { low: solid, lamps } = heaps, { hung, yaw, rnd, palette } = place, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, rough = 0) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, rough });
+  /** 0.6 × 0.9 m, its two shutters open, lit at night, `size` metres over the foot of the piece. */
+  window({ size = 1.05 }, heaps, place) {
+    const { low: solid, lamps } = heaps, { yaw, rnd, palette } = place, sill = place.hung(0, size, 0).y - place.hung(0, 1.05, 0).y, hung: Place['hung'] = (right, up, front) => { const p = place.hung(right, up, front); return p.setY(p.y + sill); }, put = (right: number, up: number, front: number, w: number, h: number, d: number, colour: Color | string, rough = 0) => block(solid, hung(right, up, front), [w, h, d], colour, rnd, { yaw, rough });
     put(0, 1.05, 0.01, 0.6, 0.9, 0.03, PANE);
     put(0, 1.95, 0.03, 0.98, 0.19, 0.12, stoneOf(rnd, palette), 0.12); put(0, 0.94, 0.06, 0.94, 0.11, 0.2, stoneOf(rnd, palette), 0.12);
     for (const side of [-1, 1]) { for (const up of [1.05, 1.5]) put(side * 0.38, up, 0.03, 0.16, 0.44, 0.1, stoneOf(rnd, palette), 0.12); for (const k of [0, 1]) put(side * (0.55 + k * 0.16), 1.06, 0.08, 0.15, 0.88, 0.035, new Color(palette.shutter).multiplyScalar(lerp(0.85, 1.05, rnd()))); }
     put(0, 1.05, 0.03, 0.035, 0.9, 0.02, palette.shutter); put(0, 1.5, 0.03, 0.6, 0.035, 0.02, palette.shutter);
-    panes(heaps, place, [0, 1.05, 0.055], 0.6, 0.9, 2);
+    panes(heaps, { ...place, hung }, [0, 1.05, 0.055], 0.6, 0.9, 2);
     const { x, y, z } = hung(0, 1.5, 0.35); lamps.push([x, y, z, 1.5]);
   },
   /** The light between two shutters of a model, `size` metres tall, over its foot. */
@@ -461,6 +466,17 @@ const KINDS: Record<string, Draw> = {
       else if (kind < 0.65) bush(low, at, h * 0.8, LEAVES.bush, rnd);
       else if (kind < 0.86) tuft(low, at, h * 0.8, h, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.7, 1, rnd())), rnd, 'leaf', 5, fine);
       else tuft(fine, at, h * 0.75, h, new Color('#fff4e2'), rnd, 'blossom', 4);
+    }
+  },
+  /** Wild grass inside its outline, dry, about `size` metres high, with small bushes and a few white and pink flowers. */
+  meadow(item, { low, fine }, place) {
+    const { height, rnd } = place, size = item.size ?? 0.4;
+    for (const [x, z] of strewn(lineOf(item, place), 0.5, rnd)) {
+      const at = new Vector3(x, height(x, z) - 0.03, z), h = size * lerp(0.6, 1.3, rnd()), kind = rnd();
+      if (kind < 0.12) bush(low, at, h * 1.3, rnd() < 0.5 ? LEAVES.dusty : LEAVES.bush, rnd);
+      else if (kind < 0.52) tuft(low, at, h * 1.1, h, new Color(rnd() < 0.5 ? '#c8d0ff' : '#aebfe0') /* the picture of the straw is orange: a blue tint makes it pale */.multiplyScalar(lerp(0.7, 1, rnd())), rnd, 'straw', 4, fine);
+      else if (kind < 0.86) tuft(low, at, h, h * 1.4, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.6, 0.95, rnd())), rnd, 'leaf', 4, fine);
+      else tuft(low, at, h * 0.9, h * 0.7, new Color(['#fff4e2', '#ecc9d0', '#d8c4d6'][Math.floor(rnd() * 3)]), rnd, 'blossom', 3, fine);
     }
   },
   /** A bed of lavender alone. */

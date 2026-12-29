@@ -56,7 +56,8 @@ for (const decor of DECORS) {
   });
 
   test(`${decor.style}: no building meets another`, () => {
-    for (const one of pieces) for (const other of pieces) if (one !== other && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
+    const joined = decor.style === 'confluence' ? [3, 4, 5, 6, 7, 8] : []; // the houses around the passage of Lyon stand wall against wall, as on the picture
+    for (const [i, one] of pieces.entries()) for (const [k, other] of pieces.entries()) if (one !== other && !(joined.includes(i) && joined.includes(k)) && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
