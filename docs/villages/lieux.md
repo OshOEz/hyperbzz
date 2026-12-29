@@ -73,7 +73,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | lisière de bois dans la plaine à blé (594 750 ; 6 835 250), recalé par l’Architecte | `chartres-paris` 22,7 | 67 m | 210° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe, une clairière de prés |
-| 07 Zinc | forêt de l'étang de la Tour (620 015 ; 6 843 705) | `chartres-paris` 53,6 | 98 m | 180° | **forte** | aucune halte | la clairière et l'allée, à ouvrir dans le bois |
+| 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
@@ -200,6 +200,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **C. Le Doubs entre Laissey et Besançon, non mesuré** (Mulhouse–Besançon, à construire) : méandres, falaises et éperons, donc une ressemblance forte. **À attendre** plutôt que de poser ce village sur `paris-sens`.
 
 ## 07 Zinc
+
+**Posé en (619 575 ; 6 843 125)**, km 52,9, façade 195° (choix de l'agent, 2026-12-29) : le point A est dans une retenue d'eau et à 15 m du bord de son carreau.
 
 **La photo exige** : 1. une forêt de chênes sans fin, de tous côtés ; 2. un sol plat pour une allée de 100 m au moins ; 3. un horizon boisé, à peine ondulé ; 4. aucune autre maison.
 

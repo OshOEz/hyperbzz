@@ -13,8 +13,8 @@ export type High = [right: number, front: number, up: number];
 export type Item = { kind: string; at?: Spot; turn?: number; size?: number; line?: (Spot | High)[]; spots?: [right: number, front: number, size: number][]; rows?: number; on?: number; up?: number };
 /** One of decor.json, the villages of ours along a line. What there is and where, never how it is drawn: that is the card of its `style`, see moteur/src/build/styles.ts. */
 export type Decor = {
-  /** The halt it stands at, by its id in villages.json. Left out: the end of the line, which has one at most. */
-  halt?: string;
+  /** The halt it stands at, by its id in villages.json. Left out: the end of the line, which has one at most. null: at no halt, seen from the flight. */
+  halt?: string | null;
   /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
   style: string; x: number; y: number; heading: number;
   /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out, or one number for each side. `up`: metres over the `z` of its land, or over the ground where it has none. Left out: it stands on the ground. */

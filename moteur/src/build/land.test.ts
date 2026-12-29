@@ -15,16 +15,16 @@ const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
 
 for (const decor of DECORS) if (decor.land) {
-  const { z: level, line, crops } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
+  const { z: level, line, crops, woods = [] } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
   const inside = ([x, y]: Point | P, rings: Point[][] = [own]) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + 0.05 && x < b - 0.05);
   const { x, y } = tile.ground, spots: Point[] = [];
   for (let i = 5; i < SIDE; i += 10) for (let k = 5; k < SIDE; k += 10) spots.push([x + i, y + k]);
 
   test(`${decor.style}: its land is level, and nothing real is left on it`, () => {
-    const ground = new Ground(mine.ground), real = mine.crops.slice(0, mine.crops.length - crops.length);
+    const ground = new Ground(mine.ground), real = [...mine.crops.slice(0, mine.crops.length - crops.length), ...mine.woods.slice(0, mine.woods.length - woods.length)];
     for (const p of spots.filter(p => inside(p))) {
       assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little
-      for (const { rings } of [...real, ...mine.woods, ...mine.buildings]) assert.ok(!inside(p, rings), `${p}`);
+      for (const { rings } of [...real, ...mine.buildings]) assert.ok(!inside(p, rings), `${p}`);
     }
     assert.ok(mine.trees.every(({ x, y }) => !inside([x, y])));
     for (const { line } of [...mine.roads, ...mine.hedges]) for (let i = 1; i < line.length; i++) assert.ok(!inside([(line[i - 1][0] + line[i][0]) / 2, (line[i - 1][1] + line[i][1]) / 2]));
