@@ -8,7 +8,8 @@ import { origin, yawOf } from '../camera.ts';
 import { U } from './materials.ts';
 import { placeAt, type Halt } from './station.ts';
 
-const HONEY = '#f2a52b', INK = '#241a2e', APRON = '#e6e1f1', WING = '#c3d7f0', WOOD = '#ab7343', STRAW = '#ffd76a';
+export const HONEY = '#f2a52b';
+const INK = '#241a2e', APRON = '#e6e1f1', WING = '#c3d7f0', WOOD = '#ab7343', STRAW = '#ffd76a';
 type Limb = [x: number, y: number, z: number, share: number];
 const STILL: Limb = [0, 0, 0, 0], SHOULDERS: Limb = [0, 0.58, 0, 0.3], HANDS: Limb = [0, 0.5, 0.27, 1], BROW: Limb = [0, 0.92, 0.06, -1];
 

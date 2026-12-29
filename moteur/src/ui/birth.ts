@@ -33,7 +33,7 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 
 type Step = 'new' | 'number' | 'kept' | 'card' | 'passport';
 /** `towns`: all those of the collection. `outline`: of France, asked for with a position. `fail`: says over the game why a link did not open. */
-export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>, fail: (code: string | null) => void = () => {}): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null> } {
+export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>, fail: (code: string | null) => void = () => {}): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null>; readonly town: string } {
   const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline, () => { if (asking) asking.textContent = ''; });
   panel.className = 'sheet panel birth'; panel.hidden = true;
   let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null, before: Net['state'] = null, asking: HTMLElement | null = null; // `asking`: where the first screen says what went wrong. `leave`: closes the camera. `waiting`: the key of a link opened without network. `before`: the state of that moment
@@ -139,6 +139,8 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
 
   return {
     panel,
+    /** The town that is chosen, '' as long as none is. */
+    get town() { return place.town; },
     /** Opens when this browser has no hive. The questions close once there is a bee to show, what is shown waits for the player. True while it is there. */
     update() {
       if (net.hive === 'none' && step === null) { if (known) askNumber(); else askPseudo(); }

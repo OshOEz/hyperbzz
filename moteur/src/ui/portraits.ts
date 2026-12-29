@@ -2,9 +2,10 @@
 import type { Brief, Player } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { GUESTS } from '../../../commun/plateau.ts';
-import type { Town } from '../../../commun/towns.ts';
+import type { Coat, Town } from '../../../commun/towns.ts';
 import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import type { Net } from '../net.ts';
+import type { Guest } from '../scene/rucher.ts';
 import { adder } from './birth.ts';
 import { at, type Language } from './format.ts';
 
@@ -35,9 +36,11 @@ export const otherWaiting = ({ bees }: Player, shown: number | null): Brief | un
 export const inStrip = ({ bees, scenes }: Player, shown: number | null): Brief[] =>
   bees.filter(({ sister, phase, talk }) => phase !== 'arrived' || sister === shown || talk || scenes.some(scene => scene.sister === sister));
 
-/** The outfits of the bees at the little hive of Valensole: drawn among all those who have arrived, without the one on show. */
-export const guestsOf = ({ bees }: Player, shown: number | null, random = Math.random): string[][] =>
-  bees.filter(({ sister, phase }) => phase === 'arrived' && sister !== shown).map(({ outfit }) => ({ outfit, at: random() })).sort((a, b) => a.at - b.at).slice(0, GUESTS).map(({ outfit }) => outfit);
+/** The coat of the bees of a town, and none for a town newer than this page: she keeps the painted one. */
+export const coatOf = (town: string): Coat | undefined => TOWNS.get(town)?.coat;
+/** The bees at the little hive of Valensole: drawn among all those who have arrived, without the one on show. */
+export const guestsOf = ({ bees }: Player, shown: number | null, random = Math.random): Guest[] =>
+  bees.filter(({ sister, phase }) => phase === 'arrived' && sister !== shown).map(({ outfit, town }) => ({ outfit, coat: coatOf(town), at: random() })).sort((a, b) => a.at - b.at).slice(0, GUESTS).map(({ outfit, coat }) => ({ outfit, coat }));
 
 /** `pass`: shows the bee of this rank. `openAlbum`: what a free seat does, the next bee is chosen there. `ground`: the button of the plateau, at the end of the row: once it is open there are two seats, and so a strip. */
 export function createPortraits(texts: Texts, pass: (sister: number) => void, openAlbum: () => void, ground?: HTMLElement): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {

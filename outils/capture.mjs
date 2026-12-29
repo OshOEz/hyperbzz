@@ -4,6 +4,7 @@
 //   npm run build && node outils/capture.mjs --page rangee
 //   npm run build && node outils/capture.mjs --page chargement
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
+//   node outils/capture.mjs --page tenues --allure toutes | --allure lyon [--allure dijon]... [--angle dos]...
 //   npm run build && node outils/capture.mjs --parcours matin
 //   npm run build && node outils/capture.mjs --parcours soir
 //   npm run build && node outils/capture.mjs --parcours objet
@@ -37,6 +38,7 @@
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
 // an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
+// --allure puts the coats of towns on one contact sheet instead, allures.png, six to a row: « toutes » takes the 36, « aucune » the bee without a town. With --objet, each one wears the object of her town.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, the furthest halt in reach each time, the sheet of the first stage, a departure in the night, the coffee of the morning, arrival, sister (nobody comes out); then a bee born at night, who leaves at once.
@@ -73,7 +75,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -662,7 +664,8 @@ if (options.page === 'rangee') {
     const before = async (seconds) => { const glimmer = await signal(game.clock.t); await goTo(Math.round(glimmer.passesAt - seconds * 1000)); };
     const drawn = page.waitForResponse(/\/presence$/, { timeout: 120_000 });
     await settles('Miellette'); // a player from before the collection: she has the twenty that every hive was given, and the five that are left can be found
-    for (const { id, model } of game.accessories) if (model && !['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'].includes(id)) await game.store.addItem(1, id, 'given', 0);
+    const kept = ['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'], given = game.accessories.filter(({ id, model }) => model && !kept.includes(id)), toFind = `À trouver : ${game.accessories.length - given.length - 1}`; // she catches one
+    for (const { id } of given) await game.store.addItem(1, id, 'given', 0);
     await leaveFor('Gradins-Dorés');
     const { glimmer } = await (await drawn).json();
     console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
@@ -704,9 +707,9 @@ if (options.page === 'rangee') {
     console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
     if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
     await page.evaluate(() => document.querySelector('dialog[open] .go').click());
-    await picture('sac', 'deck', 'À trouver : 178', 2000);
+    await picture('sac', 'deck', toFind, 2000);
     await page.evaluate(() => document.querySelector('.missing').scrollIntoView());
-    await picture('a-trouver', 'deck', 'À trouver : 178');
+    await picture('a-trouver', 'deck', toFind);
     await page.evaluate(() => document.querySelector('dialog[open] h2').scrollIntoView());
     for (const name of ['Masque aux concombres', 'Béret', 'Écharpe', 'Bottes', 'Baskets']) await page.evaluate((name) => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes(name))?.click(), name); // the boots are not hers yet
     await page.waitForLoadState('networkidle');
@@ -720,12 +723,12 @@ if (options.page === 'rangee') {
     await page.waitForSelector('.trunk .item', { state: 'attached', timeout: 180_000 });
     await page.evaluate(() => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes('Béret')).click());
     await page.waitForLoadState('networkidle');
-    await picture('sac-paysage', 'deck', 'À trouver : 178', 3000);
+    await picture('sac-paysage', 'deck', toFind, 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await picture('paysage-sans-beret', 'deck', 'Tableau de vol', 4000);
     await click('#vision');
     await click('#trunk');
-    await picture('sac-tube', 'deck', 'À trouver : 178', 3000);
+    await picture('sac-tube', 'deck', toFind, 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await click('#logbook');
     await picture('carnet', 'deck', 'Elle trouve : Masque aux concombres');
@@ -1642,7 +1645,11 @@ if (options.page === 'rangee') {
   page.on('pageerror', (e) => report(e.stack ?? e.message));
   await page.goto(new URL('tenues.html?moteur=webgl', site).href);
   await page.waitForFunction(() => globalThis.sheet, null, { timeout: 180_000 });
-  for (const [name, list] of Object.entries(outfits)) {
+  if (options.allure) {
+    const towns = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')), asked = options.allure.includes('toutes') ? towns : options.allure.map((id) => (id === 'aucune' ? { name: 'sans ville', bee: 'Abeille' } : towns.find((town) => town.id === id)));
+    writeFileSync(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`, Buffer.from(await page.evaluate(([towns, size, angles]) => globalThis.coats(towns, size, angles), [asked.map((town) => ({ ...town, item: options.objet ? town.item : undefined })), asked.length <= 6 ? 420 : options.objet ? 300 : 230, options.angle]), 'base64'));
+    console.log(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`);
+  } else for (const [name, list] of Object.entries(outfits)) {
     const rows = list.flatMap((items) => poses.map((pose) => ({ label: [items.map((id) => id.replace('acc-', '')).join(' + '), ...(poses.length > 1 ? [pose] : [])].join(' · '), items, ...POSES[pose] })));
     for (let i = 0; i < rows.length; i += 6) { // six rows: what a phone can still read
       const file = `${to}${[name, ...(options.tenue || poses.length === 1 ? [] : [poses.join('-')]), ...(options.pres ? ['pres'] : []), ...(rows.length > 6 ? [i / 6 + 1] : [])].join('-')}.png`;

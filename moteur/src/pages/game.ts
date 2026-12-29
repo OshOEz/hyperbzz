@@ -16,6 +16,7 @@ import { takeKey } from '../key.ts';
 import { airAt, liveS, stateAt } from '../live.ts';
 import { createNet } from '../net.ts';
 import { createPresence } from '../presence.ts';
+import type { Guest } from '../scene/rucher.ts';
 import { haltOf } from '../scene/station.ts';
 import { Offline, readData, type GameScene, type Moment, type View } from '../scene/scene.ts';
 import { createArrival } from '../ui/arrival.ts';
@@ -34,7 +35,7 @@ import { createNews } from '../ui/notice.ts';
 import { writePassport } from '../ui/passport.ts';
 import type { Outline } from '../ui/place.ts';
 import { createProfile } from '../ui/profile.ts';
-import { createPass, createPortraits, guestsOf, nameOf, otherWaiting } from '../ui/portraits.ts';
+import { coatOf, createPass, createPortraits, guestsOf, nameOf, otherWaiting } from '../ui/portraits.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { createScenes } from '../ui/scenes.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
@@ -112,9 +113,9 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister), profile.openAlbum, buttons.ground);
   /** Her journey is asked for at once: it comes while the picture fades. */
   const passTo = (sister: number) => { const bee = net.player?.bees.find(bee => bee.sister === sister); if (bee) journeys.known(bee.town); passing.pass(sister); };
-  let visit = '', there: string[][] = [];
+  let visit = '', there: Guest[] = [];
   /** Who is at the little hive: drawn once for each visit, as she gets there or goes out over the plateau. */
-  const guests = (phase: string): string[][] => {
+  const guests = (phase: string): Guest[] => {
     const now = `${net.sister}/${phase}/${free.on}`;
     if (net.player && now !== visit) { visit = now; there = guestsOf(net.player, net.sister); }
     return there;
@@ -234,11 +235,11 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
           if (kept && !born && net.hive === 'open') passing.hide(); // she comes without a touch on her portrait: from the album, or by another screen
           if (passing.step && kept) return kept;
           const [{ lon, lat }] = road.line.points;
-          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }), station: haltOf(road.villages[0], sites) };
+          return { s: 0, t: localNow, weather: CALM, rest: restBy({ now: localNow, ...sunTimes(lon, lat, localNow) }), station: haltOf(road.villages[0], sites), coat: coatOf(net.state?.town || birth.town || road.id) };
         }
-        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow);
+        const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow), coat = coatOf(net.state!.town);
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
-        if (flown) return Object.assign(flown, { outfit, guests: guests(flight.phase) });
+        if (flown) return Object.assign(flown, { outfit, coat, guests: guests(flight.phase) });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (screen === 'waiting') bulletin.show(state, called());
@@ -253,8 +254,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next
         else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
         scenes.next(!!kept && !born && !past && !act && !passing.step && !document.querySelector('dialog[open]')); // once she has landed under the player's eyes. `kept`: not at the first picture, the loading screen still hides the page, and nothing there takes the focus
-        if (!past) kept = { ...drawn, cut: false, outfit };
-        return Object.assign(drawn, { outfit, guests: guests(flight.phase), dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)
+        if (!past) kept = { ...drawn, cut: false, outfit, coat };
+        return Object.assign(drawn, { outfit, coat, guests: guests(flight.phase), dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)
       },
     },
   };

@@ -21,8 +21,8 @@ test('one talk in ten has a rare card, and the thirteenth has one for sure', () 
   assert.equal(rareGift(TOWNS, { ...none, cards: new Set(['r']) }, 40, () => 0), null); // all of them are hers
 });
 
-test('the loot of the real catalogue: 23 objects today, and no pet object', () => {
+test('the loot of the real catalogue: 48 objects today, and no pet object', () => {
   const loot = lootOf(catalogue as Accessory[], villes as Town[]);
-  assert.equal(loot.length, 23);
+  assert.equal(loot.length, 48);
   assert.ok(!loot.includes('acc-lunettes-aviateur') && !loot.includes('acc-pot-miel'));
 });
