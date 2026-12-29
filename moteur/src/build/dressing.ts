@@ -145,8 +145,8 @@ const KINDS: Record<string, Draw> = {
     const { height, rnd, palette } = place, line = lineOf(item, place), half = (item.size ?? 0) / 2, tone = new Color(palette.earth);
     if (half) wear(place.ground, heaps, line, half - 0.1, 0.3, palette.track);
     for (const [x, z] of half ? strewnAlong(line, half, 0.36, rnd) : strewn(line, 0.6, rnd)) {
-      const wide = half ? lerp(0.2, 0.29, rnd()) : lerp(0.2, 0.38, rnd()), turn = rnd() * 7, paint = stoneOf(rnd, palette).lerp(tone, half ? 0.45 : 0.3), top = height(x, z) + 0.07; // under that, the earth would come over them
-      slab(heaps.low, Array.from({ length: 6 }, (_, k) => { const a = turn + (k + rnd() * 0.5) / 6 * 2 * Math.PI, r = wide * lerp(0.8, 1.2, rnd()), [u, v] = [x + Math.cos(a) * r, z - Math.sin(a) * r]; return new Vector3(u, Math.max(top, height(u, v) + 0.07), v); }), paint);
+      const wide = half ? lerp(0.2, 0.29, rnd()) : lerp(0.2, 0.38, rnd()), turn = rnd() * 7, paint = stoneOf(rnd, palette).lerp(tone, half ? 0.45 : 0.3), lift = half ? 0.07 : 0.11, top = height(x, z) + lift; // under that, the earth would come over them, sooner on a wide yard seen from afar
+      slab(heaps.low, Array.from({ length: 6 }, (_, k) => { const a = turn + (k + rnd() * 0.5) / 6 * 2 * Math.PI, r = wide * lerp(0.8, 1.2, rnd()), [u, v] = [x + Math.cos(a) * r, z - Math.sin(a) * r]; return new Vector3(u, Math.max(top, height(u, v) + lift), v); }), paint);
     }
   },
   /** The shadow under a roof or at the foot of walls, inside its outline and `size` metres around it. */

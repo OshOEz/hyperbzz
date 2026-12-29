@@ -29,10 +29,8 @@ export const STYLES: Record<string, Style> = {
     pieces: {
       auberge: { file: 'village-confluence-auberge.glb', most: 8000, rubble: 0.25, tint: [1.06, 0.97, 0.82, 0.18], lamps: [[-1.15, 1.75, 2, 1.6], [1.15, 1.75, 2, 1.6], [-2.9, 1.1, 2.2, 1.3], [2.85, 1.1, 2.2, 1.3], [-4.4, 1.2, 0, 1.4]] },
       tour: { file: 'village-confluence-tour.glb', most: 4000, rubble: 0.5, tint: [1.25, 1.1, 0.88, 0.1], lamps: [[0, 13, 0.3, 1.8], [0, 1.6, 0.6, 1.8]] },
-      maison: { file: 'village-confluence-maison.glb', most: 2000, rubble: 0, tint: [1.08, 0.96, 0.78, 0.12], lamps: [[0, 1.9, 1.35, 1.3], [0, 2.8, 1.35, 1.1]] },
       maisonBasse: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.18, 1.1, 0.86, 0.38], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
-      maisonBasseCreme: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.3, 1.24, 1, 0.8], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
-      maisonBasseOcre: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.24, 1.12, 0.74, 0.55], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
+      maisonBasseClaire: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.28, 1.17, 0.87, 0.68], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
       passage: { file: 'village-confluence-maison-passage.glb', most: 3000, rubble: 0, tint: [1.12, 1, 0.76, 0.05], lamps: [[0, 1.5, 0.8, 1.6], [0, 1.5, -0.8, 1.6], [0, 1.9, 1.75, 1.2], [0, 3.3, 1.75, 1]] },
       croupe: { file: 'village-confluence-maison-croupe.glb', most: 3000, rubble: 0, tint: [1.15, 1.02, 0.82, 0.05], lamps: [[0.4, 2.3, 4, 1.4], [2.6, 3.4, 4, 1.4], [-2.8, 2.2, 2.6, 1.4], [-4.9, 2.4, 0, 1.6]] },
       arche: { file: 'village-confluence-arche.glb', most: 2000, rubble: 0.3, tint: [1.12, 1, 0.8, 0.1], lamps: [[0, 1.2, 0.2, 2.2]] },

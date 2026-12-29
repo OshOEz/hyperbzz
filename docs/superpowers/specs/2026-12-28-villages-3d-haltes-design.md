@@ -103,6 +103,11 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `post` | un piquet de bois | 18 |
 | `crate` | une caisse à claire-voie, de la largeur dite | 130 |
 | `tuft` | une touffe d'herbe sèche | 12 |
+| `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
+| `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
+| `meadow` | un contour, `size` la hauteur : paille, feuilles grises, petits buissons, quelques fleurs pâles | selon la surface |
+
+La palette d'une fiche de style accepte `grass` : la teinte du sol fin sous le village, fondue vers la vraie herbe entre 30 et 44 m (**vertex colour blending**).
 
 **Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; Lyon a été dessiné dans l'essai, la Durance dans le vrai moteur. Le carreau ne perce nulle part le sol fin.
 
