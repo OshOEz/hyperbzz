@@ -23,4 +23,14 @@ export const STYLES: Record<string, Style> = {
       sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.2, 1.13, 0.98, 0.24], lamps: [[-1.4, 1.9, -1.4, 2.2], [1.4, 1.9, -1.4, 2.2], [0, 2.2, 0.4, 2.2]] },
     },
   },
+  zinc: {
+    palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632' },
+    pieces: {
+      auberge: { file: 'village-zinc-auberge.glb', most: 8000, tint: [1.8, 1.55, 1.24, 0.05], lamps: [[-4.5, 1.35, 2.5, 1.6], [-2.9, 1.35, 2.5, 1.6], [-1.2, 1.35, 2.5, 1.6], [0.6, 1.35, 2.5, 1.6], [2.5, 1.35, 2.5, 1.6], [4.4, 1.35, 2.5, 1.6], [5.5, 1.35, 0, 1.6], [5.5, 1.35, -1.9, 1.6]] },
+      tour: { file: 'village-zinc-tour.glb', most: 6000, tint: [2.2, 1.92, 1.5, 0], lamps: [[0, 11.4, 1, 2.2], [-2, 11.4, -1, 2.2], [0, 9, 1.6, 2.2], [-1.9, 9, -1, 1.8], [0, 2.2, 1.2, 1.4]] },
+      maison: { file: 'village-zinc-maison.glb', most: 2000, tint: [2, 1.7, 1.36, 0], lamps: [[-2.8, 1.2, 0, 1.4], [2.8, 1.2, 0, 1.4]] },
+      orangerie: { file: 'village-zinc-orangerie.glb', most: 5000, tint: [1.25, 1.13, 1.03, 0], lamps: [[-3, 1.9, 3.1, 1.8], [0, 1.9, 3.1, 1.8], [3, 1.9, 3.1, 1.8]] },
+      pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, tint: [1.9, 1.72, 1.45, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
+    },
+  },
 };
