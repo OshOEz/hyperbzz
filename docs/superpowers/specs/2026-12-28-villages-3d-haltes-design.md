@@ -58,6 +58,7 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 
 ```ts
 land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
+  drained?: true;                                                                       // l'eau vraie part aussi de `line`
   levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
   water?: { up: number; line: Spot[]; dry?: Spot[][] }[];                               // une eau plate, sa hauteur, et ses îles
@@ -68,11 +69,11 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|
 | **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
-| **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur |
+| **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
 | **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m du 0 du plan, un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près (quadtree). Chaque carré est coupé aux coins de ses voisins plus petits : aucune fente. Le carreau descend dessous par blocs de 20 m, 0,5 m sous le point le plus bas : il ne perce ni de près, ni au loin. Autour, le sol fin reprend les carrés du carreau. **À plus de 66 m du bord du carreau** : plus près, le sol fin s'arrête de ce côté |
 | **Loin** | Au-delà de 46 m, les étages à long `fade` agissent sur le relief du carreau : un coteau, un vallon, une île. Le relief lointain, hors des carreaux chargés, ne change pas |
-| **Roche** | La couleur du sol fin passe de l'herbe à la roche entre 45 et 90 % de pente, avec la matière du sol des carreaux. Au-delà de 46 m, le relief garde ses couleurs d'aujourd'hui |
+| **Roche** | Le sol fin passe de l'herbe à la roche dès 60 % de pente (choix de l'agent). Chaque sommet porte sa **distance à la roche** (distance field, par chamfer transform), une normale lissée et la part de ciel qu'il voit (ambient occlusion cuite) : le bord suit cette distance, brouillée par un bruit, et non plus les carrés. La matière est une texture calculée, sans fichier : blocs de 3 × 2 m, fissures et trous (Voronoï, normal mapping), lue de trois côtés (triplanar mapping) à deux échelles, en bancs horizontaux (stratification). **Sa couleur est dans la palette du style**, pas dans `land` : `rock: ['#b98f62', '#fff2da']`, le creux puis la face ; sans elle, un calcaire pâle. La nuit, elle s'éteint, sauf près des lampes. La terre des cours et des chemins s'amincit là où le sol tombe : elle ne coule plus sur les parois. Au-delà de 46 m, le relief garde ses couleurs d'aujourd'hui |
 | **Hauteur des pièces** | `up` compte **depuis `z`**, pas depuis le sol : c'est ce que rend `plan.mjs`, et Valensole donne le même résultat. Sans `up`, la pièce est posée sur le sol fin |
 | **Éléments de sol** | `Item.up`, même sens : un mur de soutènement, une cour, un arbre se posent à `z + up`. Un point de `line` peut porter sa hauteur, pour une volée |
 
@@ -90,6 +91,18 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | Eau posée (Lyon, 1,2 km de fleuve) | quelques dizaines : elle est plate (1 300 dans l'essai) |
 | Un arbre des bois du fond, ombres comprises, dans la pire vue | 15 |
 | Un bâtiment retiré | rend des triangles : à Lyon, 467 bâtiments sur 1 116 restent |
+
+**Les genres d'habillage communs aux villages à étages** (dans `build/dressing.ts`, choix de l'agent), comptés dans les blocs des fiches 01, 02, 03, 05, 08 et 10 :
+
+| Genre | Ce que dit l'élément | Triangles |
+|---|---|---|
+| `rock` | `spots` : un rocher par point, de la hauteur dite ; ou `line` et `size` : une file. Il est dans le maillage du sol fin : même matière que la falaise, aucun appel de plus, pas d'ombre portée | 19 sous 0,65 m ; 67 jusqu'à 1,8 m ; 144 au-delà |
+| `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
+| `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
+| `tree` | un arbre à feuilles, seul | 148 |
+| `post` | un piquet de bois | 18 |
+| `crate` | une caisse à claire-voie, de la largeur dite | 130 |
+| `tuft` | une touffe d'herbe sèche | 12 |
 
 **Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; Lyon a été dessiné dans l'essai, la Durance dans le vrai moteur. Le carreau ne perce nulle part le sol fin.
 
@@ -145,9 +158,9 @@ Lyon) ; « what the count adds » (la terrasse perd son chalet) ; « its buildin
 
 ## 8. Ce qui n'est pas vérifié
 - **La ligne** : l'altitude de vol des 5 premiers km est approchée dans l'essai ; ni la fabrique ni le contrôle des haltes n'ont tourné sur le nouveau tracé.
-- **`Item.up` et les volées** : vus sur une clôture, un muret et un chemin. Aucun genre « escalier » n'existe.
+- **`Item.up` et les volées** : vus sur une clôture, un muret, un chemin et les escaliers (`stairs`) de la Durance et des Coteaux, à l'essai.
 - **Coteaux, Montélimar** : relief calculé, jamais dessiné dans le jeu ; pour la Durance aussi, les contours qui manquent sont posés par l'agent, et le budget entier de ces villages n'est pas compté.
-- **Le sol fin** : aucune fente, ni au calcul (chaque arête a ses deux triangles) ni sur les images de près et à 600 m. Le bord entre l'herbe et la roche est en dents de scie, au pas des carrés. Sous un bois ou près d'un ruisseau, il n'a pas leur teinte.
+- **Le sol fin** : aucune fente, ni au calcul (chaque arête a ses deux triangles) ni sur les images de près et à 600 m. Le coût de la matière de la roche par image n'est pas mesuré. Sous un bois ou près d'un ruisseau, il n'a pas leur teinte.
 - **La tour de la Durance** et tout ce qui est à plus de 46 m du 0 du plan se posent sur le relief du carreau, à 5 ou 10 m près : leur donner un `up`.
 - La pluie et la neige ; WebGPU ; un vrai téléphone, où le calcul du sol sera plus long.
 - Le budget avec les futurs modèles et la prairie. À part Lyon, `budget-tour.mjs` dépasse déjà un peu sur `lille-amiens` et `paris-sens` : mesuré dans l'essai, sans lien avec ce village.

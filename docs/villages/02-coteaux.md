@@ -431,10 +431,9 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 - **Coût** : 14 486 triangles de sol fin, 14 072 sur un carreau plat. La rampe du versant couvre tout le cercle de 46 m : la forme du village ne dépend pas du vrai terrain.
 - **Bords d'étages projetés sur la photo** : ils tombent sur ceux de la photo.
 - **Essai dans une copie du moteur**, à un lieu provisoire : même composition que la photo.
-- **`decor.test.ts` refuse ce bloc en l'état**, pour trois raisons ; rien n'a été changé dans le moteur :
+- **`decor.test.ts` refuse ce bloc en l'état**, pour une raison :
   - toutes les pièces doivent tenir à moins de 23 m du centre (`RADIUS.pieces`) ; la tour va à 39,9 m, le cabanon haut et celui de derrière dépassent aussi ;
-  - l'abeille doit pouvoir se poser à `[0 ; 10]` : ici c'est le bord du long mur, et elle reste 9,4 m au-dessus du sol ;
-  - deux contrôles comptent le sol fin (`soil`) comme de l'habillage : « deux fois plus grande », et « sur son propre terrain », car ce sol déborde un peu du contour.
+  - réglé le 2026-12-29 : dans un village à étages, l'abeille se pose dans une cour ou sur un étage, et le sol fin n'est plus compté comme de l'habillage.
 
 **Ce qui s'écarte encore de la photo**
 
@@ -464,7 +463,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
 - « Distance supposée » : à hauteur d'œil ou plus haut, calculé hors de l'outil. Ces entrées ont `points3` : [droite, devant, hauteur du sol], puis la taille pour un arbre ou une lampe. La direction est juste, la distance à 10 m près.
-- Genres sans forme dans `build/dressing.ts`, ou à vérifier : `stairs`, `vineyard`, `wicker`, `oak`. Un `stairs` est la première ou la dernière marche d'une volée, pas un tracé.
+- Genres sans forme dans `build/dressing.ts`, ou à vérifier : `vineyard`, `wicker`, `oak`. **À réécrire avant de coller** : ici, un `stairs` est la première ou la dernière marche d'une volée ; le genre attend un seul élément par volée, `line` du pied à la tête, chaque point avec sa hauteur (`litStairs` si elle est éclairée).
 - Pour un mur de soutènement, `up` est la hauteur de son **dessus** : il descend de `size` à partir de là.
 - Pas de place au sol : n° 3, 7, 15, 19, 37 (partout au pied des murs), 38, 39, 41 à 48, 50 à 52, 54, 56, 61 à 65 ; n° 40 à 45 : directions dans « Le relief ».
 - Les pots et massifs de la façade ont été avancés de 2 à 3 m : sur la photo le pied de l'auberge est plus haut que là où le plan le met.

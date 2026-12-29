@@ -15,16 +15,17 @@ const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
 
 for (const decor of DECORS) if (decor.land) {
-  const { z: level, line, crops, woods = [] } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
+  const { z: level, line, crops, levels } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
   const inside = ([x, y]: Point | P, rings: Point[][] = [own]) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + 0.05 && x < b - 0.05);
   const { x, y } = tile.ground, spots: Point[] = [];
   for (let i = 5; i < SIDE; i += 10) for (let k = 5; k < SIDE; k += 10) spots.push([x + i, y + k]);
 
-  test(`${decor.style}: its land is level, and nothing real is left on it`, () => {
-    const ground = new Ground(mine.ground), real = [...mine.crops.slice(0, mine.crops.length - crops.length), ...mine.woods.slice(0, mine.woods.length - woods.length)];
+  test(`${decor.style}: its land is level, or shaped by its levels, and nothing real is left on it`, () => {
+    const woods = mine.woods.filter(({ rings: [ring] }) => !decor.land!.woods?.some(({ line }) => { const [x, y] = spotAt(decor, line[0]); return ring.some(p => Math.hypot(p[0] - x, p[1] - y) < 1e-6); }));
+    const ground = new Ground(mine.ground), real = mine.crops.slice(0, mine.crops.length - crops.length);
     for (const p of spots.filter(p => inside(p))) {
-      assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little
-      for (const { rings } of [...real, ...mine.buildings]) assert.ok(!inside(p, rings), `${p}`);
+      if (!levels) assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little
+      for (const { rings } of [...real, ...woods, ...mine.buildings]) assert.ok(!inside(p, rings), `${p}`);
     }
     assert.ok(mine.trees.every(({ x, y }) => !inside([x, y])));
     for (const { line } of [...mine.roads, ...mine.hedges]) for (let i = 1; i < line.length; i++) assert.ok(!inside([(line[i - 1][0] + line[i][0]) / 2, (line[i - 1][1] + line[i][1]) / 2]));
@@ -99,11 +100,37 @@ test('the fine ground has no crack between its squares of 0.5, 1, 2 and 4 m, and
   for (const { n, at } of edges.values()) if (n === 1) for (const [x, y, z] of at) near(y, real.height(x, z), 0.03, `an edge without its second triangle, at ${x} ${z}:`); else assert.equal(n, 2);
   assert.ok(count / 3 < 20_000, `${count / 3} triangles`);
 });
-test('the fine ground is of the colour of the tile where it is flat, and turns to rock over 45 %', () => {
-  const { position: p, color } = drapes(village({ levels: [{ up: 6, line: box(0, 0, 20, 20), fade: 6 }] })), reds: number[][] = [[], []];
-  for (let i = 0; i < p.length / 9; i++) { const y = [1, 4, 7].map(k => p[9 * i + k]), steep = Math.max(...y) - Math.min(...y) > 0.4; reds[steep ? 1 : 0].push(color[12 * i] / color[12 * i + 2]); } // red over blue
-  const [flat, steep] = reds.map(list => list.reduce((sum, v) => sum + v, 0) / list.length);
-  assert.ok(flat > 1.5 * steep, `${flat} and ${steep}`); // the rock is grey, the grass is not
+test('the fine ground knows how far its rock is: none on a gentle bank, 0 on a cliff, metre by metre around it, and darker at its foot', () => {
+  const [bank, cliff] = [40, 0.4].map(fade => drapes(village({ levels: [{ up: 6, line: box(0, 0, 20, 20), fade }] }))), spots = Array.from({ length: cliff.count }, (_, i) => { const [x, , z] = cliff.position.subarray(3 * i, 3 * i + 3), [far, sky] = cliff.uv!.subarray(2 * i, 2 * i + 2), [a, b] = [Math.abs(x - 503.3), Math.abs(z + 497.1)]; return { out: Math.max(a, b) - 10, aside: Math.min(a, b), far, sky, up: cliff.flow![4 * i + 1] }; });
+  assert.ok(bank.uv!.every((v, i) => i % 2 || v > 1.9), 'rock on a gentle bank');
+  for (const { out, far, aside, up } of spots) {
+    if (Math.abs(out) < 0.2 && aside < 8) assert.ok(far < 0.05 && up < 0.7, `${far} m from the rock, on it`);
+    if (out > 1 && out < 2 && aside < 8) near(far, out - 0.5, 0.6, 'how far the rock is:');
+    if (out > 4 || out < -4) near(far, 2, 1e-3);
+  }
+  const mean = (list: typeof spots) => list.reduce((sum, { sky }) => sum + sky, 0) / list.length;
+  assert.ok(mean(spots.filter(({ out }) => out > 0.6 && out < 1.1)) < 0.9 && mean(spots.filter(({ out }) => out > 4)) > 0.99);
+});
+test('the bare earth of a yard stops where the ground falls, and is whole elsewhere', () => {
+  const decor = village({ levels: [{ up: 6, line: box(0, 0, 20, 20), fade: 0.4 }] }, { dressing: [{ kind: 'yard', line: box(0, 0, 30, 10) }] }), { position: p, uv } = dress(decor, groundOf(plain(), [decor]), []).meshes.earth!;
+  const thick = (from: number, to: number) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => { const out = Math.abs(p[3 * i] - 503.3); return out > from && out < to && Math.abs(p[3 * i + 2] + 497.1) < 3; }).map(i => uv![2 * i]);
+  assert.ok(thick(9.95, 10.05).every(v => v === 0) && thick(0, 9).every(v => v === 1) && thick(11.2, 13).every(v => v === 1));
+});
+test('`drained` takes the real water from inside the outline, and only there', () => {
+  const pond = (x: number): Tile['basins'][number] => ({ kind: 'Lac', permanent: true, rings: [[[x, 6_500_480], [x + 10, 6_500_480], [x + 10, 6_500_490]]] }), tile: Tile = { ...plain(), streams: [{ line: [[500_300, 6_500_500], [500_700, 6_500_500]] } as Tile['streams'][number]], basins: [pond(500_500), pond(500_800)] };
+  const [kept, gone] = [undefined, true as const].map(drained => landed(tile, [village({ drained })])), long = ({ streams }: Tile) => streams.reduce((sum, { line }) => sum + Math.hypot(line.at(-1)![0] - line[0][0], line.at(-1)![1] - line[0][1]), 0);
+  assert.equal(kept.streams, tile.streams); assert.equal(kept.basins.length, 2);
+  near(long(gone), 200, 1); assert.deepEqual(gone.basins.map(({ rings }) => rings[0][0][0]), [500_800]);
+});
+test('a flight climbs step by step from its foot to its head, a boulder is as high as it says and shares the mesh of the ground, and both take the light of the lamps', () => {
+  const decor = village({ levels: undefined }), ground = groundOf(plain(), [decor]), of = (...dressing: Decor['dressing']) => dress({ ...decor, dressing }, ground, []).meshes, ups = (p: Float32Array) => [...p].filter((_, i) => i % 3 === 1);
+  const line: Decor['dressing'][number]['line'] = [[0, 0, 0], [6, 0, 3]], [dark, lit] = ['stairs', 'litStairs'].map(kind => of({ kind, size: 2, line }));
+  near(Math.max(...ups(dark.low!.position)), 103, 0.1); assert.equal(dark.low!.count / 3, 15 * 2 * 10); assert.equal(dark.glow, undefined);
+  const light = ({ flow }: { flow?: Float32Array }) => flow!.filter((_, i) => i % 4 === 3).reduce((sum, v) => sum + v, 0);
+  assert.ok(light(lit.low!) > 0 && light(dark.low!) === 0);
+  const alone = of({ kind: 'rock', spots: [[0, 0, 3]] }), beside = of({ kind: 'rock', spots: [[0, 0, 3]] }, { kind: 'lantern', spots: [[2.6, 0, 1]] });
+  near(Math.max(...ups(alone.soil!.position)), 103, 0.35); assert.ok(alone.soil!.uv!.every((v, i) => i % 2 || v === -1));
+  assert.ok(light(beside.soil!) > 0 && light(alone.soil!) === 0);
 });
 test('water lies flat over its bed, around its islands, cut at the edge of each tile, and none of the real one goes', () => {
   const decor = village({ levels: [{ up: -7, line: box(400, 0, 700, 60), fade: 4 }], water: [{ up: -5.6, line: box(400, 0, 706, 66), dry: [box(200, 0, 40, 20)] }] }), real = { kind: 'Lac', permanent: true, rings: [[[500_010, 6_500_010], [500_020, 6_500_010], [500_020, 6_500_020]] as Point[]] };
