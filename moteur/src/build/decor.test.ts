@@ -48,6 +48,12 @@ for (const decor of DECORS) {
     assert.deepEqual(wrong, []);
   });
 
+  if (ground.grid.finer) test(`${decor.style}: nothing is drawn of the bare earth and of the boulders where the cliff hides them`, () => {
+    const corners = (name: 'earth' | 'soil', seen: (at: number, uv: Float32Array, p: Float32Array) => boolean) => { const { uv, position: p } = meshes[name]!; return Array.from({ length: p.length / 9 }, (_, t) => [0, 1, 2].some(k => seen(3 * t + k, uv!, p))); };
+    const earth = corners('earth', (at, uv) => uv[2 * at] > 0.06), soil = corners('soil', (at, uv, p) => uv[2 * at] >= 0 || p[3 * at + 1] > ground.height(p[3 * at], p[3 * at + 2]) - 0.06);
+    assert.ok(earth.length > 1000 && soil.length > 1000); assert.ok(earth.every(Boolean)); assert.ok(soil.every(Boolean));
+  });
+
   test(`${decor.style}: no building meets another`, () => {
     const free = pieces.filter(({ name }) => !style.pieces[name].joins);
     for (const one of free) for (const other of free) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
@@ -103,7 +109,7 @@ for (const decor of DECORS) {
     near([...crown.foot[0], crown.top], [a, b, ground.height(a, b) + 6], 'a tree');
     const { position: p } = grown(2, { kind: 'spill', at: [2, 6], size: 2 }).meshes.glow!, far: number[] = [];
     for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
-    near([Math.max(...far)], [4], 'how far it goes');
+    near([Math.max(...far)], [4], 'how far it goes', ground.grid.finer ? 0.15 : undefined); // on small squares, one that is nearly covered is drawn whole: see `fill`
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }

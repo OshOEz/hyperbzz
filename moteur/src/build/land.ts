@@ -5,7 +5,7 @@ import { DECORS } from './decor.ts';
 import { Ground, SIDE, area, clamp, clip, lerp, nearest, signedArea, smoothstep, spans, type P } from './ground.ts';
 
 const SLOPE = 60; // metres around that land where the real relief comes back (choix de l'agent)
-const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.08, same: 0.02 }; // metres: how far from its middle the ground of a village is drawn finely, over how many it goes back to that of the tile, between two readings, the side of the largest square, how far a square may be from what it joins, and what nobody sees (choix de l'agent)
+const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.3, same: 0.02 }; // metres: how far from its middle the ground of a village is drawn finely, over how many it goes back to that of the tile, between two readings, the side of the largest square, how far a square may be from what it joins, and what nobody sees (choix de l'agent)
 const BLOCK = 20, UNDER = 0.5; // metres: the side of what goes down as one, that of a cell of the plainer relief (FAR_STEP), and how far under the fine ground it goes: nearer, the two would flicker from afar
 type Sides = ((p: P) => number)[];
 

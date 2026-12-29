@@ -710,11 +710,10 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les lignes qui finissent à moins de 3 km le montrent aussi : `sisteron-valensole` et `toulon-valensole` finissent maintenant à près de 3 km.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
-  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Aucune ne l'est encore : Lyon est l'étape 4.
-- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
-  encore ; Valensole n'a pas changé d'un octet. Essayé avec les treize terrasses de la Durance (`moteur/src/build/durance.fake.ts`).
-  Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux, qui ne sont pas dans
-  `decor.json` ; la clé `drained` retire l'eau vraie.
+  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Mirabeau est la première (Les Balcons de la Durance, plus bas) ; Lyon est l'étape 4.
+- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Les Balcons de la
+  Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
+  Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
@@ -732,13 +731,22 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
 - **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Pas de falaise claire : OshOEz garde le vrai paysage.
-- **Les cinq autres villages** ont leur lieu sur la ligne, pas encore leur décor.
+- **Les Balcons de la Durance** sont posés à Mirabeau (paragraphe suivant). Les quatre autres villages ont leur lieu sur la ligne, pas encore leur décor.
 - **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
 - **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
 - **Le budget tient autour de Valensole** : 437 222 triangles au pire pour 450 000 (482 522 avant), et 149 appels de dessin pour 150, sur 2,99 millions de vues, puis tous les 4 m autour des pires. À moins de 600 m d'un village d'arrivée, les rangs et les bois
   (conifères, grands feuillus) sont coupés en cellules plus petites : seul ce qui est proche garde sa forme détaillée. Rien n'est retiré. Étendu à toute la ligne, cela dépasserait 150 appels (165 au km 236, 153 près des Pavillons de Zinc) : d'où la limite (`nearArrival`, `build/decor.ts`).
 - **Fragile** : le relief du village coupe de vrais champs, et la coupe d'un champ en creux peut inventer un bout de champ. Après tout déplacement du village, même d'un mètre, relancer `moteur/src/build/land.test.ts`.
 - **Le nœud `lyon` a bougé** de 640 m : `roanne-lyon`, sur une autre branche, finit à l'ancien. `sisteron-valensole` et `toulon-valensole` finissent à l'ancienne arrivée de Valensole.
+
+### Les Balcons de la Durance, à Mirabeau
+
+**Construit sur `feat/villages-3d-durance` le 2026-12-29, pas poussé** ([fiche](villages/05-durance.md) : tours, écarts, halte). Première halte modelée, au vrai défilé de Mirabeau, devant la vraie Durance.
+
+- **Budget, vue tournée** : 437 856 triangles (km 283,38) et 143 appels au pire, du km 281,9 au km 284. Tout ajout remplace quelque chose.
+- **À trancher par OshOEz** : assise à l'auberge, l'abeille regarde le défilé et a le village au-dessus d'elle. Le voir en face demanderait de déplacer la gare ou de choisir une autre sorte de halte.
+- **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
+- **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 
 ### La page d'essai des animations
 

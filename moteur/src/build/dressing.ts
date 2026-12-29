@@ -15,7 +15,7 @@ type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -111,7 +111,7 @@ const each = (draw: (at: Vector3, size: number, heaps: Heaps, rnd: Rnd) => void)
 /** The green of one tree of a wood: from the grey one of the shade to the golden one of the sun. */
 const greenOf = (rnd: Rnd): [string, string] => { const t = rnd(); return [0, 1].map(k => `#${new Color(LEAVES.shade[k]).lerp(new Color(LEAVES.oak[k]), t).getHexString()}`) as [string, string]; };
 /** A tree of the orchards that she flies over. */
-const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
+const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number, low = false) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards, low }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
 
 /** A flight of steps as wide as `size`, from its foot to its head, each of two stones. `lit`: a lamp every fourth step, on one side then on the other. */
 const flight = (lit: boolean): Draw => (item, heaps, place) => {
@@ -379,6 +379,8 @@ const KINDS: Record<string, Draw> = {
 
   /* plants */
   bush: each((at, h, { solid }, rnd) => bush(solid, at, h, rnd() < 0.3 ? LEAVES.dusty : LEAVES.bush, rnd)),
+  /** The same, as gold as broom or mastic in the sun. */
+  goldenBush: each((at, h, { solid }, rnd) => bush(solid, at, h, LEAVES.golden, rnd)),
   /** Box cut square along a line, `size` metres high. */
   hedge(item, heaps, place) { clipped(item.size! < 0.4 ? heaps.low : heaps.solid, place, lineOf(item, place), item.size ?? 0.6); },
   /** A bed of a French garden: short grass inside a low edge of box, and small pale flowers. `size`: how high its edge is. */
@@ -403,6 +405,10 @@ const KINDS: Record<string, Draw> = {
   /** The bushes of a wood: the tall ones are young oaks, the small ones cast nothing. */
   shrub: each((at, h, { solid, low }, rnd) => (h < 1.6 ? bush(low, at, h, greenOf(rnd), rnd) : oak(solid, at.clone().setY(at.y - h * 0.18), h * 1.15, greenOf(rnd), rnd))),
   olive: orchard(LEAVES.olive, 'leaf', '#6d5c49', 8),
+  /** An olive tree of dry terraces: silver, and round from near its foot. */
+  silverOlive: orchard(LEAVES.silver, 'leaf', '#6d5c49', 6, true),
+  /** A mastic tree in the sun, the same shape in gold. */
+  goldenTree: orchard(LEAVES.golden, 'leaf', '#54432f', 8, true),
   /** A leafy tree that stands alone. */
   tree: each((at, h, { solid, crowns }, rnd) => { oak(solid, at, h, LEAVES.tree, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** Pines that the wind has laid over to the right of the village. */
@@ -521,13 +527,25 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     for (const crown of heaps.crowns.slice(crowns)) { crown.foot = crown.foot.map(([x, z]) => [grown(x, px), grown(z, pz)]); crown.top = grown(crown.top, py); }
   });
   // No earth holds on the cliffs of a village: it thins out where the ground falls within half a metre.
-  if (ground.grid.finer) for (const { position: p, uv } of sheets.earth.heaps.values()) for (let i = 0; i < p.length; i += 3) {
-    const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
-    uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
+  if (ground.grid.finer) {
+    for (const heap of sheets.earth.heaps.values()) {
+      const { position: p, uv } = heap;
+      for (let i = 0; i < p.length; i += 3) {
+        const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
+        uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
+      }
+      keep(heap, corner => uv[2 * corner] > 0.06);
+    }
+    for (const heap of sheets.soil.heaps.values()) { const { position: p, uv } = heap; keep(heap, corner => uv[2 * corner] >= 0 || p[3 * corner + 1] > ground.height(p[3 * corner], p[3 * corner + 2]) - 0.05); } // what a boulder has inside the cliff
   }
   for (const { name, x, y, z, yaw, scale, sides: [wide, high, deep] } of pieces) { const c = Math.cos(yaw), s = Math.sin(yaw); for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * wide * c + b * deep * s, y + up * high, z + b * deep * c - a * wide * s, reach * scale * 1.6]); }
   for (const heap of [heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil]) bake(heap, heaps.lamps);
   return { meshes: Object.fromEntries(Object.entries(sheets).filter(([, sheet]) => sheet.triangles).map(([name, sheet]) => [name, sheet.meshes()[0]])), crowns: heaps.crowns };
+}
+/** Leaves out the triangles without a single corner to be seen. */
+function keep(heap: Heap, seen: (corner: number) => boolean): void {
+  const n = heap.position.length / 9, shown = Array.from({ length: n }, (_, t) => [0, 1, 2].some(k => seen(3 * t + k)));
+  for (const name of ['position', 'color', 'uv', 'flow'] as const) { const size = heap[name].length / n; heap[name] = heap[name].filter((_, i) => shown[Math.floor(i / size)]); }
 }
 /** Light baking: how much of the lamps each corner gets, by its distance and by the way it faces. */
 function bake({ position: p, flow }: Heap, lamps: Lamp[]): void {
