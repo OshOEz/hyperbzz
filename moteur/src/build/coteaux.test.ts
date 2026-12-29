@@ -37,3 +37,12 @@ test('Les Trois Restanques: nothing is higher than her chair within 6.5 m of it,
   for (const [name, { position: p }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (p[i + 1] > chair.z && away(p[i], p[i + 2]) < 6.5) near.add(`${name}, ${away(p[i], p[i + 2]).toFixed(1)} m away, ${(p[i + 1] - chair.z).toFixed(1)} m over it`);
   assert.deepEqual([...near], []);
 });
+
+test('Les Trois Restanques: the heath only changes the colour of the fine ground, and only inside its outline', () => {
+  const bare = dress({ ...decor, dressing: [] }, ground, pieces).meshes.soil!, { line } = decor.dressing.find(({ kind }) => kind === 'heath')!, soil = dress({ ...decor, dressing: [{ kind: 'heath', line }] }, ground, pieces).meshes.soil!, [x, z] = localAt(decor, ground, [0, 0]);
+  assert.deepEqual(soil.position, bare.position);
+  const far = (i: number) => Math.hypot(soil.position[3 * i] - x, soil.position[3 * i + 2] - z), rgb = (i: number) => [...soil.color!.slice(4 * i, 4 * i + 3)], all = Array.from({ length: soil.position.length / 3 }, (_, i) => i);
+  const middle = all.filter(i => far(i) < 15), outside = all.filter(i => far(i) > 60); assert.ok(middle.length > 100 && outside.length > 100);
+  for (const i of middle) { assert.deepEqual(rgb(i), rgb(middle[0])); assert.ok(Math.min(...rgb(i)) > 10, `${rgb(i)}`); } // dry grass, neither black nor what was there
+  for (const i of outside) assert.deepEqual(rgb(i), [...bare.color!.slice(4 * i, 4 * i + 3)]);
+});
