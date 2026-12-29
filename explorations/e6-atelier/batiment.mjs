@@ -2,13 +2,14 @@
 // `--cut 2.1 --above 7 --keep front` keeps what is in front of that depth and above that height, in metres, and puts the origin on the axle cut there: the sails of a mill. `--keep back`: the rest.
 // `--mirror` swaps left and right, once turned: for a picture that shows the other side.
 // The result is in metres, stands on y = 0, is centred on x and z, and its front looks towards +Z.
-// Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file.
+// Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file. Each vertex says how much of the sky it sees, `_AO`: see ombre.mjs.
 import { parseArgs } from 'node:util';
 import { NodeIO, VertexLayout } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { prune, quantize, weld } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { bake } from './cuisson.mjs';
+import { occlusion } from './ombre.mjs';
 
 const { values, positionals: [input, output] } = parseArgs({ allowPositionals: true, options: { mirror: { type: 'boolean' }, ...Object.fromEntries(['triangles', 'height', 'turn', 'size', 'cut', 'above', 'keep'].map((name) => [name, { type: 'string' }])) } });
 const triangles = Number(values.triangles), height = Number(values.height), degrees = Number(values.turn ?? 0), SIZE = Number(values.size ?? 1024), cut = Number(values.cut), above = Number(values.above ?? 0), { keep } = values;
@@ -81,7 +82,10 @@ material.setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissive
 if (xmp) root.getAsset().extras = { ...root.getAsset().extras, provenance_xmp: xmp, transformed: 'simplified and re-encoded for Hyperbzz' };
 for (const mesh of root.listMeshes()) mesh.setExtras({});
 doc.createExtension(EXTTextureWebP).setRequired(true);
-await doc.transform(prune({ keepExtras: true }), weld(), quantize({ pattern: /^(NORMAL|TEXCOORD_0)$/, quantizeNormal: 10, quantizeTexcoord: 14 })); // positions stay in metres
+await doc.transform(prune({ keepExtras: true }), weld());
+const seen = occlusion({ indices: prim.getIndices().getArray(), position: prim.getAttribute('POSITION').getArray(), normal: prim.getAttribute('NORMAL').getArray() });
+prim.setAttribute('_AO', doc.createAccessor().setType('SCALAR').setArray(seen.map((v) => Math.round(v * 255) / 255)).setBuffer(root.listBuffers()[0]));
+await doc.transform(quantize({ pattern: /^(NORMAL|TEXCOORD_0)$/, quantizeNormal: 10, quantizeTexcoord: 14 })); // positions stay in metres
 for (const texture of root.listTextures()) texture.setImage(await sharp(texture.getImage()).resize(SIZE, SIZE, { fit: 'inside', withoutEnlargement: true })
   .webp({ quality: 82, smartSubsample: true }).toBuffer()).setMimeType('image/webp');
 const after = prim.getIndices().getCount() / 3;

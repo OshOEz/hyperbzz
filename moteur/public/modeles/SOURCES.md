@@ -4,7 +4,7 @@
 |---|---|---|
 | `abeille-r3a-athlete-t3.glb` | « Générés avec Meshy, puis modifiés » : allégé, squelette maison de 16 os posé par le code du projet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `acc-*.texture.glb`, 25 fichiers | « Générés avec Meshy, puis modifiés » : allégés à 1 600 triangles au plus, leur texture seule. Ni squelette, ni animation | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits, ombre des toits et des murs calculée par sommet, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -20,9 +20,14 @@ L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoi
 que ceux qu'elle porte ou qu'elle trouve. La casquette et le pull aux couleurs de Nobori Partners n'y sont pas. Ni squelette ni animation de Meshy ici. L'histoire de
 chaque modèle est dans [MODELES.md](../../../explorations/MODELES.md).
 
-Les bâtiments de Valensole sortent de `explorations/e6-atelier/batiment.mjs`, depuis des bruts hors du dépôt (géométrie `latest`, texture `meshy-7`, une image de jour chacun, 2026-12-28) :
+Les bâtiments de Valensole sortent de `explorations/e6-atelier/batiment.mjs`, depuis des bruts hors du dépôt (géométrie `latest`, texture `meshy-7`, une image de jour chacun, 2026-12-28) ; `tuiles.mjs` ramène d'abord leurs toits à la couleur de la photo, dans un dossier `tuiles/` à côté des bruts, d'où `batiment.mjs` les lit :
 
 ```
+node tuiles.mjs auberge.glb tuiles/auberge.glb 126,87,58,0,1,1.9
+node tuiles.mjs maison.glb  tuiles/maison.glb  169,117,80,0,1,2
+node tuiles.mjs sechoir.glb tuiles/sechoir.glb 160,122,81,0,1,1.8
+node tuiles.mjs moulin.glb  tuiles/moulin.glb  146,92,84,0,1,1.3
+
 node batiment.mjs maison.glb  village-valensole-maison.glb  --triangles 4000 --height 3.6 --turn 90
 node batiment.mjs auberge.glb village-valensole-auberge.glb --triangles 8000 --height 4.2
 node batiment.mjs sechoir.glb village-valensole-sechoir.glb --triangles 5000 --height 3.5 --mirror
