@@ -123,6 +123,10 @@ test('woods are planted where the picture shows them, shared between the tiles, 
   assert.deepEqual(mine.map(({ trees }) => trees.length), [1, 1]);
   assert.ok(buildTile(mine[0], 0).instances.length > 0);
 });
+test('a wood cut by the outline keeps as many trees to the hectare', () => {
+  const rings = [[[500_400, 6_500_300], [500_800, 6_500_300], [500_800, 6_500_700], [500_400, 6_500_700]] as Point[]], { woods } = landed({ ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 1600, rings }] }, [village({})]);
+  assert.ok(woods.length > 1); near(woods.reduce((sum, { trees }) => sum + trees, 0), 1600 * (1 - 200 * 200 / 400 ** 2), 5); // 200 m of its 400, both ways
+});
 test('far from the village the levels shape the relief of the tiles themselves, the same on both sides of an edge', () => {
   const decor = village({ levels: [{ up: 30, line: box(480, 0, 60, 60), fade: 100 }] }), [west, east] = [500_000, 501_000].map(x => landed(plain(0, x), [decor]).ground);
   assert.equal(east.finer, undefined); near(west.height(500_983, 6_500_497), 130, 0.5);

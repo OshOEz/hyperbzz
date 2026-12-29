@@ -9,6 +9,7 @@ const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.08, same: 0.02 }
 const BLOCK = 20, UNDER = 0.5; // metres: the side of what goes down as one, that of a cell of the plainer relief (FAR_STEP), and how far under the fine ground it goes: nearer, the two would flicker from afar
 type Sides = ((p: P) => number)[];
 
+const sizeOf = (rings: P[][]) => rings.reduce((sum, ring, i) => sum + (i ? -1 : 1) * area(ring), 0);
 /** What is left of a shape outside: what is beyond the first side, then beyond the second one, and so on. The shape itself when it does not come in. */
 function leftOf(rings: P[][], sides: Sides): P[][][] {
   const out: P[][][] = [], cut = (rings: P[][], side: Sides[number]) => rings.map(ring => clip(ring, side)).filter(ring => ring.length > 2 && area(ring) > 1);
@@ -110,7 +111,7 @@ export function landed(tile: Tile, decors: Decor[] = DECORS): Tile {
     tile = {
       ...tile, ground: levels ? carved(decor, tile.ground, shape) : new Grid(x, y, step, cols, z.map((v, k) => lerp(level, v, smoothstep(0, SLOPE, away([x + (k % cols) * step, north - Math.floor(k / cols) * step]))))),
       crops: [...shapes(tile.crops), ...crops.map(({ code, rows, line }) => ({ code, axis: ((90 - decor.heading - rows) % 180 + 180) % 180, rings: [lay(line)] }))],
-      woods: [...shapes(tile.woods), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: 'Bois', height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
+      woods: [...tile.woods.flatMap(wood => shapes([wood]).map(left => (left.rings === wood.rings ? wood : { ...left, trees: Math.round(wood.trees * sizeOf(left.rings) / sizeOf(wood.rings)) }))), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: 'Bois', height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
       basins: [...tile.basins, ...water.flatMap(({ up, line, dry = [] }) => onTile(line).map(ring => ({ kind: 'Plan d\'eau', permanent: true, up: level + up, rings: [ring, ...dry.flatMap(onTile)] })))], hedges: lines(tile.hedges), roads: lines(tile.roads),
       buildings: tile.buildings.filter(({ rings }) => !rings[0].some(inside)), trees: tile.trees.filter(({ x, y }) => !inside([x, y])),
     };
