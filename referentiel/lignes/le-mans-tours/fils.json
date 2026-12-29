@@ -53,7 +53,7 @@
   {"name": "Église Notre-Dame-des-Eaux de la Membrolle", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000031058186"},
   {"name": "Moulin de Mondoux", "layer": "zone_d_habitation", "key": "PAIHABIT0000000031122999"},
   {"name": "Moulin de Garot", "layer": "zone_d_habitation", "key": "PAIHABIT0000000031121484"},
-  {"name": "Château Palluau", "layer": "zone_d_habitation", "key": "PAIHABIT0000000258835442"},
+  {"name": "Moulin des Roches", "layer": "zone_d_habitation", "key": "PAIHABIT0000000031121534"},
   {"name": "Prieuré de Saint-Cosme", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000031058230"},
   {"name": "Église de Saint-Cyr-sur-Loire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000108840668"},
   {"name": "Île Simon", "layer": "detail_orographique", "key": "PAIOROGR0000000031056627"}
