@@ -56,10 +56,11 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 **Assise, elle a son village en face, à toutes les haltes modelées (OshOEz, 2026-12-29).** Lyon l'obtient par la place de sa chaise ; ailleurs, la voie ne passe pas dans l'axe de la photo. Un seul mécanisme, sans cas par village (le comment : choix de l'agent) :
 
 - **La règle** : `outils/villages.mjs` écrit `faces` dans `sites.json`, `[tour, inclinaison]` en degrés, pour toute halte qui a un village dans `decor.json`. Le tour met le milieu des bâtiments à côté d'elle (`aimAt`), dans les limites de `turn` ; sous 6°, il est nul : le village est déjà en face, et tourner n'ôterait que ce qui est à côté.
+  Si la tour sort alors du champ d'un téléphone droit, la vue tourne encore, degré par degré, jusqu'à ce qu'elle y entre (Les Trois Restanques, choix de l'agent).
   L'inclinaison descend juste assez pour que le plus haut toit tienne sous le bord de l'image ; jamais plus bas que son propre œil, comme pour le joueur.
 - **Ce qui tourne** : la vue seule. Ni la gare, ni la voie, ni sa chaise, ni sa table. Les sorties et les retours ne changent pas : à la fin de la sortie, la vue glisse du cadrage habituel jusqu'au village.
 - **Le joueur** tourne toujours la vue ; le bouton de recentrage ramène au village. Devant son miroir, la vue habituelle. Sous le bulletin de l'auberge, le tour reste mais pas l'inclinaison : son visage passerait derrière le bandeau sur les petits écrans.
-- **Aujourd'hui** : Lyon `[0, −10]`, Montélimar `[42, −4]`, Comtat `[88, −6]`, Durance `[−6, −14]`. Les douze autres haltes n'ont pas de `faces` : rien n'y change. À Lyon, la vue descend seulement : sur un téléphone, la tour, coupée avant, se voit en entier, et le Rhône reste à droite.
+- **Aujourd'hui** : Lyon `[0, −10]`, Montélimar `[42, −4]`, Coteaux `[15, −15]`, Comtat `[88, −6]`, Durance `[−6, −14]`. Les onze autres haltes n'ont pas de `faces` : rien n'y change. À Lyon, la vue descend seulement : sur un téléphone, la tour, coupée avant, se voit en entier, et le Rhône reste à droite.
 - **Après avoir déplacé une pièce** d'un village de halte : `node outils/villages.mjs <ligne>`. Un essai refuse un `sites.json` en retard, et un village hors du champ au repos.
 
 ## 4. Le terrain modelé
@@ -71,7 +72,8 @@ land?: { z: number; line: Spot[]; crops: […];                                 
   levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
   water?: { up: number; line: Spot[]; dry?: Spot[][] }[];                               // une eau plate, sa hauteur, et ses îles
-  woods?: { line: Spot[]; height: number; trees: number }[] }                           // les bois du fond
+  woods?: { line: Spot[]; height: number; trees: number }[];                            // les bois du fond
+  cleared?: Spot[][] }                                                                  // des contours sans creux où seuls les vrais bois partent
 ```
 
 | Besoin | Ce que fait le mécanisme |
@@ -80,6 +82,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
 | **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
+| **Vue ouverte** | **`cleared`** : loin de `line` aussi, les vrais bois partent de ces contours, et eux seuls : le vrai fleuve se voit alors depuis le coteau (Les Trois Restanques, choix de l'agent) |
 | **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m du 0 du plan, un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près (quadtree). Chaque carré est coupé aux coins de ses voisins plus petits : aucune fente. Le carreau descend dessous par blocs de 20 m, 0,5 m sous le point le plus bas : il ne perce ni de près, ni au loin. Autour, le sol fin reprend les carrés du carreau. **À plus de 66 m du bord du carreau** : plus près, le sol fin s'arrête de ce côté |
 | **Loin** | Au-delà de 46 m, les étages à long `fade` agissent sur le relief du carreau : un coteau, un vallon, une île. Le relief lointain, hors des carreaux chargés, ne change pas |
 | **Roche** | Le sol fin passe de l'herbe à la roche dès 60 % de pente (choix de l'agent). Chaque sommet porte sa **distance à la roche** (distance field, par chamfer transform), une normale lissée et la part de ciel qu'il voit (ambient occlusion cuite) : le bord suit cette distance, brouillée par un bruit, et non plus les carrés. La matière est une texture calculée, sans fichier : blocs de 3 × 2 m, fissures et trous (Voronoï, normal mapping), lue de trois côtés (triplanar mapping) à deux échelles, en bancs horizontaux (stratification). **Sa couleur est dans la palette du style**, pas dans `land` : `rock: ['#b98f62', '#fff2da']`, le creux puis la face ; sans elle, un calcaire pâle. La nuit, elle s'éteint, sauf près des lampes. La terre des cours et des chemins s'amincit là où le sol tombe : elle ne coule plus sur les parois. Au-delà de 46 m, le relief garde ses couleurs d'aujourd'hui |
@@ -107,6 +110,9 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|---|
 | `rock` | `spots` : un rocher par point, de la hauteur dite ; ou `line` et `size` : une file. Il est dans le maillage du sol fin : même matière que la falaise, aucun appel de plus, pas d'ombre portée | 19 sous 0,65 m ; 67 jusqu'à 1,8 m ; 144 au-delà |
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
+| `vineyard` | `line` : un rang ; `size` : la hauteur d'un cep. Un cep tous les 0,75 à 1,1 m, tronc nu et feuilles qui retombent. Les piquets d'une vigne palissée sont des `post` | 22 par cep |
+| `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, à rangs de 0,36 m ; ni bande sombre à son pied ni cœur sombre : la roche de la terrasse est derrière | 10 par pierre |
+| `heath` | `line` : un contour. La lande sèche d'un village à niveaux, peinte sur son sol fin : elle tient sur les pentes jusqu'à la roche, là où `undergrowth` s'efface | aucun |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
 | `tree` | un arbre à feuilles, seul | 148 |
 | `post` | un piquet de bois | 18 |

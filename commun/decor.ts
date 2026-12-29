@@ -28,13 +28,14 @@ export type Decor = {
    * `thin`: the share of their trees that the real woods of its tile keep, all of them when left out: what a village costs beside a forest.
    * `flat`: how many metres its fine ground may be off, 0.3 when left out: less where low steps stand on it.
    * `crowd`: how many real trees of one shape may stand together, within 600 m of it, before they are cut in four groups: the smaller, the fewer keep their near shape, for more draw calls. As everywhere when left out. `crowdWithin`: nearer than those 600 m, in metres, where the calls run short.
-   * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay.
+   * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay. `cleared`: outlines without a hollow, however far, where the real woods alone go, so that what is behind them is seen, as a river from its hillside.
    */
   land?: {
     z: number; line: Spot[]; drained?: true; crops: { code: string; rows: number; line: Spot[] }[];
     levels?: ({ up: number; line: Spot[]; fade: number } | { way: High[]; size: number; fade: number })[];
     water?: { up: number; line: Spot[]; dry?: Spot[][] }[];
     woods?: { line: Spot[]; height: number; trees: number }[];
+    cleared?: Spot[][];
     thin?: number;
     crowd?: number; crowdWithin?: number;
     flat?: number;

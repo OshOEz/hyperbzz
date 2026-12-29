@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { EMBLEMS, KINDS } from '../commun/kinds.ts';
 import { pointAt } from '../commun/line.ts';
 import { balance, balanceOfNetwork, BUILT, choose, dropAround, EMBLEM, HOME, hungSite, INN, LANDING, optionsAt, ROAD, ROW, siteOf, terrain, TREE, WATER } from '../commun/sites.ts';
@@ -22,7 +23,7 @@ import { buildTile } from '../moteur/src/build/index.ts';
 import { groundOf, landed } from '../moteur/src/build/land.ts';
 import { STYLES } from '../moteur/src/build/styles.ts';
 import { modelOf } from '../moteur/src/build/views.ts';
-import { ALONG, aimAt } from '../moteur/src/camera.ts';
+import { ALONG, aimAt, follow, frame, origin } from '../moteur/src/camera.ts';
 import { placeAt } from '../moteur/src/scene/station.ts';
 
 const DATA = new URL('../referentiel/', import.meta.url), JOIN = 50, OVER_ROOF = 0.2; // metres between two points that are the same node; and from a roof up to the planks over it
@@ -88,14 +89,19 @@ function raised({ terrain: ground, roofAt }, s, { inn, ride, homes, emblem, ...r
 }
 const SKYLINE = 0.15; // radians over her that the usual view shows, on a phone held upright, with a little sky
 const FACING = 6; // degrees: nearer than that, the village is before her already, and a turn would only take away what is beside it, as the Rhône at Lyon (choix de l'agent)
-/** Degrees, the view at rest that has the village of decor.json before her, in the middle of its buildings and low enough for the highest of them; undefined at a halt without one. Within what the site lets the view turn. */
+/** Degrees, the view at rest that has the village of decor.json before her, in the middle of its buildings and low enough for the highest of them, turned further when its tower would be out of the view of a phone held upright; undefined at a halt without one. Within what the site lets the view turn. */
 export function facesOf({ line, tiles, realOf }, id, s, site) {
   const decor = DECORS.find(({ halt }) => halt === id), key = decor && tileUnder(decor);
   if (!decor || !tiles.has(key)) return undefined;
   const ground = groundOf(realOf(key)), { x: west, y: north } = ground.grid, chair = placeAt(line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180], degrees = (radians) => Math.round(radians * 180 / Math.PI) || 0;
   const pieces = placed(decor, ground, (name) => modelOf(STYLES[decor.style].pieces[name].file)), middle = (axis) => pieces.reduce((sum, piece) => sum + piece[axis], 0) / pieces.length;
   const { turn } = aimAt(chair, { x: west + middle('x'), y: north - middle('z'), z: chair.z }), high = Math.max(...pieces.map(({ x, z, top }) => Math.atan2(top - chair.z, Math.hypot(west + x - chair.x, north - z - chair.y))));
-  return [Math.abs(degrees(turn)) < FACING ? 0 : Math.min(right, Math.max(left, degrees(turn))), Math.max(-Math.floor(ALONG.tilt * 180 / Math.PI), degrees(Math.min(0, SKYLINE - high)))];
+  const tilt = Math.max(-Math.floor(ALONG.tilt * 180 / Math.PI), degrees(Math.min(0, SKYLINE - high))), tower = pieces.find(({ name }) => name === 'tour'), phone = new PerspectiveCamera();
+  /** How far to the right of the middle the tower is, 1 being the edge of the picture. */
+  const off = (turned) => { frame(phone, 390, 844); follow(phone, chair, 0, ALONG, undefined, { turn: turned * Math.PI / 180, tilt: tilt * Math.PI / 180 }); phone.updateMatrixWorld(); return new Vector3(west + tower.x - origin.x, tower.y, origin.y - north + tower.z).project(phone).x; };
+  let turned = Math.abs(degrees(turn)) < FACING ? 0 : degrees(turn);
+  for (let more = 0; tower && more < 30 && Math.abs(off(turned)) > 0.9; more++) turned -= Math.sign(off(turned));
+  return [Math.min(right, Math.max(left, turned)), tilt];
 }
 /** The kinds that hold at a station, the air included. */
 const allowedAt = (open, s) => [...open.optionsAt(s).map(({ kind }) => kind), ...(open.airAt(s) ? ['air'] : [])];
