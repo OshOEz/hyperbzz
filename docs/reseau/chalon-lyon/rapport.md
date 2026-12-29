@@ -37,7 +37,7 @@ la Grosne 8 %, la Natouze et l'Ardières 3 % chacune, la Petite Grosne 2 %, la M
 À Lyon, c'est 1° de trop : **défaut mineur**, loin des 60°. Les trois routes qui arrivent à Chalon ne sont pas encore dans `dev` : leurs caps peuvent changer.
 
 **Les virages.** Entre deux segments du tracé, le plus fort est de 27,5°. Sur la ligne, plusieurs s'ajoutent : le cap tourne de 77° en 100 m au km 60,1 et de 66° au
-km 60,8, dans les méandres de la Grosne ; de 58° au km 37,2 ; ailleurs, de moins de 50°. Sur 1 km, le plus grand changement de cap est de 133°, au km 128,4, quand on quitte l'Ardières
+km 60,8, dans les méandres de la Grosne ; de 58° au km 37,2 ; ailleurs, de moins de 50°. Un crochet sans raison visible, sur la Saône, aux km 25,5 à 25,8 : 48° en 200 m, puis 16° en retour. Sur 1 km, le plus grand changement de cap est de 133°, au km 128,4, quand on quitte l'Ardières
 pour la Saône. Défaut mineur pour la Grosne, à juger en volant.
 
 **L'autoroute** est à moins de 200 m de la ligne sur 4 km en tout, en neuf croisements de moins de 1 km. La ligne ne la suit nulle part.
@@ -82,7 +82,7 @@ Avant le mont Cindre, le sol monte de 190 m en 700 m : l'abeille prend de la hau
 
 - **LiDAR HD** partout, sauf de petits trous sur la Saône comblés par le MNS corrélé : du km 17,6 au km 18,7, près de Gigny, dans trois carreaux ; un quatrième, près du
   km 4,6, ne touche pas la ligne. Aucun trou du relief, aucun arbre inconnu ; 9 carreaux de `dev` n'ont pas été regardés, faute de fichier brut.
-- **Le plus grand écart sans emplacement d'objet est de 9 226 m, à partir du km 8,3** : la Saône entre Chalon et Gigny, dont la ligne suit le milieu. Il était de 3 647 m avant le filtre des faux arbres.
+- **Le plus grand écart sans emplacement d'objet est de 9 226 m, à partir du km 8,3** : la Saône entre Chalon et Gigny, dont la ligne suit le milieu. Il était de 3 647 m avant le filtre des faux arbres. Le suivant fait 5,8 km, à partir du km 100,2.
 
 ## Le budget du moteur
 
@@ -136,7 +136,9 @@ Dix villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs plac
 
 - **Répartition** : cinq en bas (50 %), quatre entre deux (40 %), un en l'air (10 %), sept sortes différentes, aucune plus de deux fois. La règle est tenue. Avec cette route, le réseau est
   à 45 % en bas, 42 % entre deux, 13 % en l'air. Les écarts vont de 15,1 à 23,4 km.
-- **Une sorte s'écarte de ce que l'outil propose**, comme le cahier le permet : les toits au lieu d'une clairière à Saint-Bernard. Sans elle, il y avait 60 % de villages en bas.
+- **Cinq sortes ne sont pas celles que l'outil propose aujourd'hui** : sa proposition a changé avec le filtre des faux arbres et la nouvelle place de Solutré. Quatre échangent deux sortes d'eau du même
+  étage (Chalon et Montmerle sur pilotis, Varennes et Neuville sur barges) ; à Solutré, une corniche au lieu d'une clairière. Suivre l'outil mettrait 60 % des villages en bas, hors de la règle : les sortes sont gardées
+  (choix de l'agent).
 - **Le vide sous la gare de Chalon** : deux faux arbres, lus sur le pont Saint-Laurent, n'en laissaient que 5,3 m pour 5,5 demandés. Le filtre les retire, et `node outils/villages.mjs
   chalon-lyon --controle` dit « 10 villages, every check holds ».
 - **Solutré déplacé de 370 m**, du km 83,28 au km 83,65 : en corniche, une maison y était à 41 % dans une cime de 15 m, ce que l'outil ne voit pas pour cette sorte. À la nouvelle place, aucun

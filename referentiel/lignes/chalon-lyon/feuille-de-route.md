@@ -154,7 +154,7 @@ Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 18 ; 15,6 ; 15,6 ; 16,9 ;
 | Une même sorte | 20 % | 30 % au plus |
 | Sortes différentes | 7 | cinq au moins |
 
-**Une sorte n'est pas celle que propose l'outil** : à Saint-Bernard, il propose une clairière. La Saône impose déjà l'eau à quatre gares ; une clairière de plus aurait
-mis six villages sur dix en bas. Les toits du village tiennent mieux la règle, et la passerelle n'y fait que 3 m au lieu de 18.
+**Cinq sortes ne sont pas celles que propose l'outil** : Chalon, Varennes, Montmerle et Neuville échangent `stilts` et `barge`, deux sortes d'eau du même étage, et Solutré est
+en corniche plutôt qu'en clairière. La Saône impose déjà l'eau à quatre gares ; une clairière de plus aurait mis six villages sur dix en bas.
 
 Après Lyon, `lyon-valensole` commence par une clairière : aucune sorte ne se suit. Les trois routes qui arrivent à Chalon ne doivent pas finir par `stilts`.
