@@ -1374,25 +1374,28 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 ## Prochaine action
 
 **Pour la collection : OshOEz joue.** Dans un clone à jour de `feat/collection`, `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ;
-les 14 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
+les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
 
 1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), **validés par OshOEz** le 2026-12-29. **Les pelages et les objets sont construits**
    et validés le même jour : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
    et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées.
    Les 13 badges se lisent à 32 pixels, et 200 dialogues tirés dans chaque langue n'ont aucun trou de texte (choix de l'agent : un seul passage relu par abeille). **La couche 5 est finie.** Le vrai téléphone attend la couche 7 ;
-   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur toutes les lignes, trouve quatre passages au-dessus du budget, qui l'étaient déjà avant ces objets :
-   Lille → Amiens (km 151 à 153, 482 155 triangles, compté avant l'allègement de la tenue), Montpellier → Avignon (km 65,8 à 67,6, 474 896), Nice → Valensole (km 22,77, 456 400) et Chalon → Lyon
-   (km 69,64, 154 appels de dessin). Aucun n'arrête la page. Les lignes de Paris à Sens et les suivantes par ordre alphabétique n'ont pas encore été comptées ;
+   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur les 31 lignes le 2026-12-29, trouve sept passages au-dessus du budget (450 000 triangles, 150 appels de dessin), tous en large
+   (téléphone couché et ordinateur), de 6 % au plus. Aucun n'arrête la page.
+   - En triangles : Lille → Amiens, km 150,42 à 152,92 (478 093) ; Montpellier → Avignon, km 66,28 à 67,06, à Nîmes (470 834) ; Nice → Valensole, km 22,76 (452 338).
+   - En appels de dessin : Auxerre → Chalon, km 88,42 à 88,46 (154) et km 121,58 à 121,62 (157) ; Chalon → Lyon, km 69,64 (154) ; Toulon → Valensole, km 15,28 à 15,58 (155).
+   - Pas comptés : les vues tournées (`outils/budget-tour.mjs`) et le vol libre sur le plateau, depuis que la tenue la plus lourde a gagné un appel ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
-   - **21 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les douze du 2026-12-29 : Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
+   - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
      Amiens, Lille, Reims, Nancy et Mulhouse, dont Valdieu tient maintenant sous le plafond. La plus longue route est celle de Lille : 1 294 km et 68 villages avant Valensole, celui du départ compris. Le virage le plus serré à un raccord neuf est de 33°, pour 60° permis.
-     Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 21 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
+     Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 23 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
    - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (`metz-nancy`), Le Havre (`le-havre-rouen`), Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
      ([l'ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)). Ajaccio vient après le lancement.
-   - **2 villes sont en cours de ligne**, Nîmes sur `montpellier-avignon` et Aix-en-Provence sur `marseille-manosque` : les faire partir de là demande un peu de code.
-   - **Les pelages** : l'écart de 15 n'est tenu qu'entre les treize premières villes (choix de l'agent). Parmi les 21 ouvertes, six paires sont entre 14,4 et 14,8 pour un joueur daltonien : Lyon et Amiens, Montpellier et Rouen, Perpignan et Rouen, Reims et Dijon, Grenoble et
-     Mulhouse, Annecy et Nancy.
+   - **Nîmes et Aix-en-Provence partent en cours de ligne** : `from` de leur première partie est le mètre exact de leur village, et rien de ce qui est avant ne compte. Nîmes, 196,1 km et 9 haltes avant Valensole ; Aix-en-Provence, 73,8 km et 3 haltes, la route la plus courte.
+     À Nîmes, la poignée de la tyrolienne et une pièce sombre du village couvrent le bord gauche de la vue sur un téléphone, sans toucher l'abeille ; et le départ est dans le passage au-dessus du budget cité à la couche 5.
+   - **Les pelages** : l'écart de 15 n'est tenu qu'entre les treize premières villes (choix de l'agent). Parmi les 23 ouvertes, pour un joueur daltonien, Marseille et Aix-en-Provence sont à 12,7, pour un seuil de 12, et sept paires entre 14,4 et 14,9 : Lyon et Amiens, Montpellier et Rouen, Perpignan et Rouen, Reims et Dijon, Grenoble et
+     Mulhouse, Annecy et Nancy, Aix-en-Provence et Annecy.
    - **Le calcul des auberges est plus long** : environ cinq minutes au lieu d'une, et `blocked.test.ts` le refait à chaque contrôle.
 
    À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes des neuf premières villes, il signale deux villages, sans

@@ -1,6 +1,6 @@
 // What the maintainer's panel draws and does not ask the server's routes for: files of referentiel/.
 import { journeyOf, type Ground as Told, type Route } from '../../../commun/journey.ts';
-import type { Line, Place } from '../../../commun/line.ts';
+import type { Line, Place, Village } from '../../../commun/line.ts';
 import type { Ground } from './bees.ts';
 
 /** A file that cannot be read, or that is not there, is empty or null: the panel then shows the rest. */
@@ -15,8 +15,8 @@ export async function readGround(get: (path: string) => Promise<Response> = fetc
   const [routes, towns, network, france] = await Promise.all([read<Route[]>('trajets', []), read<Ground['towns']>('villes', []), read<Ground['network']>('reseau', null), read<Ground['france']>('france', [])]);
   const lines = new Map<string, Told>(), journeys: Ground['journeys'] = new Map();
   await Promise.all([...new Set(routes.flatMap(({ parts }) => parts.map(({ line }) => line)))].map(async id => {
-    const [line, places] = await Promise.all([read<Line | null>(`lignes/${id}/ligne`, null), read<Place[]>(`lignes/${id}/lieux`, [])]);
-    if (line) lines.set(id, { line, places, spots: [], villages: [] }); // the server names the halts
+    const [line, places, villages] = await Promise.all([read<Line | null>(`lignes/${id}/ligne`, null), read<Place[]>(`lignes/${id}/lieux`, []), read<Village[]>(`lignes/${id}/villages`, [])]);
+    if (line) lines.set(id, { line, places, spots: [], villages });
   }));
   for (const route of routes) {
     if (!route.parts.every(({ line }) => lines.has(line))) continue;
