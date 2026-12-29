@@ -70,6 +70,8 @@ export interface GameScene {
   readonly line: Line;
   /** Reads what another line needs, while the picture goes on with this one. Then the function it gives changes the line at once, and frees all that the other had. Before a cut, or the view would cross the country. */
   prepare(next: Line): Promise<() => void>;
+  /** The network is back: asks again for the tiles that were given up. Another line does it by itself. */
+  retry(): void;
   /** Loads the heights of all that a plateau holds: `heightAt` knows them once this resolves. To ask for again when it fails. */
   openPlateau(plateau: Plateau): Promise<void>;
   /** Altitude of the highest thing there, the ground, a roof or a crown, bridges apart. NaN before `openPlateau`. (x, y) in Lambert-93 metres. */
@@ -99,10 +101,13 @@ export interface GameScene {
 
 /** Address of a published file, next to the page. A private page is a new address at each publication: it does without the version (choix de l'agent). */
 const dataUrl = (path: string, version?: string): string => new URL(`referentiel/${path}${version && import.meta.env.MODE !== 'page' ? `?v=${version}` : ''}`, document.baseURI).href;
+/** The file did not come, or not whole: the network's fault. Missing or broken, it is the server's, and another error. */
+export class Offline extends Error {}
 export async function readData<T>(path: string, version?: string): Promise<T> {
-  const answer = await fetch(dataUrl(path, version));
+  const cut = (cause: unknown): never => { throw new Offline(path, { cause }); };
+  const answer = await fetch(dataUrl(path, version)).catch(cut);
   if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
-  return answer.json();
+  return JSON.parse(await answer.text().catch(cut));
 }
 
 /** The tiles and the far squares of a line, or of all those a journey is made of: a square is the same file for each of them. */
@@ -357,7 +362,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
         for (const { group } of far) { scene.add(group); watch(group); }
         compile(far[0].group); // before the old ones go: with the last mesh that uses it, the shader would go too. One block is enough, they share it
         for (const { group } of old) { group.removeFromParent(); for (const mesh of group.children as Mesh[]) { mesh.geometry.dispose(); mesh.dispose(); } } // as `free`; the tiles go with the next picture
-        settleAll(); dressedAt.set(NaN, NaN, NaN);
+        settleAll(); dressedAt.set(NaN, NaN, NaN); stream.retry();
       };
     },
     show(moment, asked, dt) {
@@ -419,6 +424,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       const from = camera.position.clone(), way = new Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(from).normalize();
       return { from: from.set(from.x + origin.x, from.y, from.z - origin.y), way };
     },
+    retry: () => stream.retry(),
     get news() { return news; },
     get pending() { return wanted.length ? stream.pending : available.size; },
     get absent() { return stream.absent; },

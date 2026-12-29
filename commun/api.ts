@@ -70,7 +70,8 @@ export type Told =
   | { kind: 'arrived'; sister: number; town: string; item: string | null; first: boolean }
   | { kind: 'level'; sister: number; stage: number; level: number; gift: Gift | null }
   | { kind: 'wheel'; sister: number; stage: number; gift: Gift | null };
-export type Scene = { id: number; t: number } & Told;
+/** `to`: of a level, the bee to whom someone at her inn has yet to hand the gift. Until she has heard it, or has left, `cards` and `items` do not have it. */
+export type Scene = { id: number; t: number; to?: number } & Told;
 
 /** What a stage was, written when she lands and never changed after (rules, section 6.4). `wind`: the mean along her way, km/h, positive when it pushed. */
 export type StageSheet = {

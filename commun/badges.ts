@@ -2,10 +2,11 @@
 import { BADGES } from './dosage.ts';
 import { isDay, type Sample } from './flight.ts';
 import { pointAt, type Line } from './line.ts';
+import { skyClass } from './moments.ts';
 import { HOUR } from './sun.ts';
 import { headwind } from './weather.ts';
 
-export type Tally = { hours: number; night: number; rain: number; tailwind: number }; // of flight; kilometres by night; hours in the rain; the best km/h in her back
+export type Tally = { hours: number; night: number; rain: number; tailwind: number }; // of flight; kilometres by night; hours under rain or storm; the best km/h in her back
 
 /** Of several stages: `tailwind` is the best one, the others add up. */
 export const addTallies = (tallies: Tally[]): Tally => tallies.reduce(
@@ -16,9 +17,9 @@ export const addTallies = (tallies: Tally[]): Tally => tallies.reduce(
 export function tallyOf(line: Line, samples: Sample[]): Tally {
   // Between two samples, the sun, the rain and the wind are those of the first.
   return addTallies(samples.slice(1).map(({ t, s }, i) => {
-    const from = samples[i], hours = (t - from.t) / HOUR;
+    const from = samples[i], hours = (t - from.t) / HOUR, sky = skyClass(from.weather.code); // as in the logbook: `precipitation` holds the snow too, and slides from a wet hour to a dry one
     return {
-      hours, night: isDay(line, from.s, from.t) ? 0 : (s - from.s) / 1000, rain: from.weather.precipitation > 0 ? hours : 0,
+      hours, night: isDay(line, from.s, from.t) ? 0 : (s - from.s) / 1000, rain: sky === 'rain' || sky === 'storm' ? hours : 0,
       tailwind: Math.max(0, -headwind(from.weather, pointAt(line, from.s).heading)),
     };
   }));

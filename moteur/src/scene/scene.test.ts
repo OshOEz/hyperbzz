@@ -381,3 +381,10 @@ test('the picture of the warm-up casts with every material that a tile casts wit
   assert.ok(warm.size > 2);
   assert.deepEqual(cold, []);
 });
+test('a file that does not come is the network’s fault only when the fetch itself fails', async t => {
+  const { Offline, readData } = await import('./scene.ts'), answers: Record<string, () => Response | Promise<Response>> = {
+    cut: () => Promise.reject(new TypeError('Failed to fetch')), half: () => new Response(new ReadableStream({ start(body) { body.error(new TypeError('network error')); } })), missing: () => new Response('', { status: 404 }), broken: () => new Response('{"id":'),
+  };
+  t.mock.method(globalThis, 'fetch', async (url: string) => answers[url.split('/').at(-1)!]());
+  for (const [file, offline] of [['cut', true], ['half', true], ['missing', false], ['broken', false]] as const) await assert.rejects(readData(file), (error: Error) => error instanceof Offline === offline, file);
+});

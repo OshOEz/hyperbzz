@@ -33,7 +33,7 @@ test('over her halt, until the server says that she has landed, she has no speed
 });
 test('at rest she has no speed, and the deck says at which inn', () => {
   const resting: Reading = { ...reading, speed: 0, flight: { ...flight, phase: 'resting' } };
-  assert.deepEqual(words(resting, 'Arc-en-Cire', HOUR), { sum: '', total: '0 km/h', left: '200', halt: 'À l’auberge : ⌂Arc-en-Cire', sun: 'Elle se repose', energy: '100\u00a0¤' });
+  assert.deepEqual(words(resting, 'Arc-en-Cire', HOUR), { sum: '', total: '0 km/h', left: '200', halt: 'À l’auberge\u00a0: ⌂Arc-en-Cire', sun: 'Elle se repose', energy: '100\u00a0¤' });
   assert.equal(words(resting, null).halt, 'Auberge de fortune');
 });
 test('arrived, the deck says when, in French time', () => {

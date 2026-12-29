@@ -39,7 +39,7 @@ export function createArrival(texts: Texts, lang: Language, road: { line: Line }
       if (sister.hidden === waits) sister.hidden = !waits;
       const count = days(tookOffAt ?? flight.t, flight.t);
       write('h2', since(texts, lang, flight.t, now));
-      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(road.line.length / 1000), days: count }));
+      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.floor(road.line.length / 1000), days: count }));
       write('.outside', waits ? outside(texts, skyKnown ? weather : null) : '');
     },
   };

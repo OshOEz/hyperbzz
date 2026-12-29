@@ -46,6 +46,12 @@ test('and at the first look after one that nobody saw: then it cuts. Never twice
   const { next } = open(); assert.equal(next(state())!.cut, true);
   const again = createStage(fr, { line }, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
 });
+test('the last words of an act are emptied when another bee is on show', () => {
+  const { stage, next, play } = open(), words = () => stage.box.querySelector('p')!.textContent;
+  next(flies({ stage: 2, wokenAt: NOW - 4 * HOUR }), S - 5); play(state());
+  assert.match(words(), /Boucle-d’Ambre/); next(state()); assert.match(words(), /Boucle-d’Ambre/);
+  next({ ...flies({ s: 9000 }), sister: 2 }); assert.equal(words(), '');
+});
 test('never for a birth, never at the end of the line, and never over something else: it waits, and plays once the picture is free', () => {
   assert.equal(open().next(state({ stage: 0, wokenAt: null })), null);
   assert.equal(open().next(state({ phase: 'arrived' })), null);
@@ -112,7 +118,7 @@ test('the act never touches the state: what is asked of the server is the same w
   const asked = async (way: 'played' | 'skipped' | 'none') => {
     const { page, stage, next, play } = open(), heard: string[] = [];
     let now = state();
-    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, phase: now.flight.phase, talk: false, landsAt: null }], scenes: [] } as unknown as Player : now }; });
+    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, town: 'lyon', phase: now.flight.phase, talk: false, landsAt: null }], scenes: [] } as unknown as Player : now }; });
     await net.refresh();
     const show = () => { if (way === 'none') return; next(net.state!); if (way === 'skipped') page.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })); play(net.state!, S + 60); };
     show();

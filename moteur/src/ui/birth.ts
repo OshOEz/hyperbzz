@@ -2,6 +2,7 @@
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Town } from '../../../commun/towns.ts';
 import { daysFrom } from '../journeys.ts';
+import { forgetKey } from '../key.ts';
 import type { Net } from '../net.ts';
 import { postmark } from './arrival.ts';
 import type { Language } from './format.ts';
@@ -33,9 +34,9 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 type Step = 'new' | 'number' | 'kept' | 'card' | 'passport';
 /** `towns`: all those of the collection. `outline`: of France, asked for with a position. `fail`: says over the game why a link did not open. */
 export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>, fail: (code: string | null) => void = () => {}): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null> } {
-  const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline);
+  const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline, () => { if (asking) asking.textContent = ''; });
   panel.className = 'sheet panel birth'; panel.hidden = true;
-  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null; // `leave`: closes the camera. `waiting`: the key of a link opened without network
+  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null, before: Net['state'] = null, asking: HTMLElement | null = null; // `asking`: where the first screen says what went wrong. `leave`: closes the camera. `waiting`: the key of a link opened without network. `before`: the state of that moment
 
   /** Starts a step: a clean sheet, and its title, which a screen reader reads. */
   const begin = (next: Step) => {
@@ -71,7 +72,7 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
   function askPseudo(): void {
     begin('new');
     add('p', say('new.note'));
-    ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; place.show(); return place.town ? bear(false) : 'no-town'; }, place.box); // the server counts the characters
+    asking = ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; place.show(); return place.town ? bear(false) : 'no-town'; }, place.box); // the server counts the characters
     link(say('new.other'), () => askNumber());
   }
   /** The camera, an image, or the 16 digits. `typed` and `code`: a link that did not open, and why. */
@@ -83,12 +84,17 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
     if (code) error.textContent = wrong(texts, code);
     link(say('number.other'), askPseudo);
   }
-  const reopen = async (key: string) => { waiting = null; return over(await net.open(key), 'kept.other', () => net.open(key, true)); };
+  async function reopen(key: string): Promise<string | null> {
+    waiting = null;
+    const code = await over(await net.open(key), 'kept.other', () => net.open(key, true));
+    if (code !== 'offline' && code !== 'too-many') forgetKey(); // neither says a word about the key
+    return code;
+  }
   async function openKey(key: string): Promise<string | null> {
     const code = await reopen(key);
+    if (code === 'offline') { waiting = key; before = net.state; }
     if (!code || net.hive === 'open') return code;
     askNumber(key, code);
-    if (code === 'offline') waiting = key;
     return null;
   }
 
@@ -137,7 +143,7 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
     update() {
       if (net.hive === 'none' && step === null) { if (known) askNumber(); else askPseudo(); }
       if (net.hive === 'open' && !known) { known = true; remember(); }
-      if ((net.state || net.outdated !== null) && (step === 'new' || step === 'number')) { const key = waiting; close(); if (key) openKey(key).then(fail); } // the network is back, and this phone had a hive: the link asks as any other
+      if ((net.state || net.outdated !== null) && (step === 'new' || step === 'number') || waiting && step === null && net.state && net.state !== before) { const key = waiting; close(); if (key) openKey(key).then(fail); } // the network is back, and this phone had a hive: the link asks as any other
       return step !== null;
     },
     /** The key of a link. Gives back the code of what went wrong when the page goes on with the hive it had; without one, the number is asked for again. */

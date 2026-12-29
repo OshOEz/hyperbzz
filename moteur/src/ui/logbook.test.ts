@@ -14,23 +14,24 @@ const rest = (t: number, days: number) => line('rest', t, { name: null, sample: 
 
 test('each line is a sentence, in both languages', () => {
   assert.deepEqual([line('wake'), line('wake', T, { stage: 2 }), line('department', T, { name: '26' }), line('city'), line('sky'), line('record'), line('landed'), line('arrived'), rest(T, 1), rest(T, 2)].map(x => lineWords(fr, 'fr', x)), [
-    'L’Envol : Orange', 'Elle part : Orange', 'Nouveau département : Drôme', 'Elle survole Orange', 'Le ciel change : orage', 'Record de vitesse : 52 km/h', 'Elle arrive à l’auberge : Orange', 'Elle arrive au bout de la ligne : Orange', 'Un jour de repos', '2 jours de repos']);
-  assert.deepEqual([fr, en].map(texts => lineWords(texts, 'fr', line('find', T, { name: 'acc-bob' }))), ['Elle trouve : Bob', 'She finds: Bucket hat']);
+    'L’Envol\u00a0: Orange', 'Elle part\u00a0: Orange', 'Nouveau département\u00a0: Drôme', 'Elle survole Orange', 'Le ciel change\u00a0: orage', 'Record de vitesse\u00a0: 52 km/h', 'Elle arrive à l’auberge\u00a0: Orange', 'Elle arrive au bout de la ligne\u00a0: Orange', 'Un jour de repos', '2 jours de repos']);
+  assert.deepEqual([fr, en].map(texts => lineWords(texts, 'fr', line('find', T, { name: 'acc-bob' }))), ['Elle trouve\u00a0: Bob', 'She finds: Bucket hat']);
   for (const kind of ['wake', 'city', 'sky', 'record', 'landed', 'arrived'] as const) assert.ok(lineWords(en, 'en', line(kind)));
   assert.equal(lineWords(fr, 'fr', line('wake', T, { name: null })), 'L’Envol'); // no commune there
   const won = (['level', 'card', 'item'] as const).map((kind, i) => line(kind, T, { name: ['2', 'le-havre', 'acc-bob'][i], sample: null }));
-  assert.deepEqual(won.map(x => lineWords(fr, 'fr', x)), ['Niveau supérieur : Voyageuse', 'Une carte d’identité : Marie, au Havre', 'Dans le Sac à dos : Bob']);
+  assert.deepEqual(won.map(x => lineWords(fr, 'fr', x)), ['Niveau supérieur\u00a0: Voyageuse', 'Une carte d’identité\u00a0: Marie, au Havre', 'Dans le Sac à dos\u00a0: Bob']);
   assert.deepEqual(won.map(x => lineWords(en, 'en', x)), ['Level up: Traveller', 'An identity card: Marie, in Le Havre', 'In the Backpack: Bucket hat']);
 });
 
 function written(lines: LogLine[]) {
   const { page } = fakePage(), shown: unknown[][] = [], sheets: number[] = [];
-  writeLogbook(fr, 'fr', page.body as never, lines, (...what) => { shown.push(what); }, stage => { sheets.push(stage); });
+  writeLogbook(fr, 'fr', page.body as never, 'Mélissa', lines, (...what) => { shown.push(what); }, stage => { sheets.push(stage); });
   return { page, shown, sheets, buttons: page.body.all('button').map(b => b.textContent.replaceAll('\u00a0', ' ')), days: page.body.all('h3').map(h => h.textContent) };
 }
 const twoDays = [line('wake'), line('city', T + HOUR), line('landed', T + 9 * HOUR), rest(T + DAY, 2), line('wake', T + 3 * DAY, { stage: 2 }), line('landed', T + 3 * DAY + HOUR, { stage: 2 })];
 test('the last day comes first, its lines in the order she flew them, with the way to its sheet once it is over', () => {
-  const { days, buttons } = written(twoDays);
+  const { page, days, buttons } = written(twoDays);
+  assert.equal(page.body.all('h2')[0].textContent, 'Carnet de bord\u00a0: Mélissa');
   assert.deepEqual(days, ['24 juin', '22 juin', '21 juin']);
   assert.deepEqual(buttons, ['6 h 04Elle part : Orange', '7 h 04Elle arrive à l’auberge : Orange', 'Feuille de l’étape 2', '6 h 04L’Envol : Orange', '7 h 04Elle survole Orange', '15 h 04Elle arrive à l’auberge : Orange', 'Feuille de l’étape 1']);
 });

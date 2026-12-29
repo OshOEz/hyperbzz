@@ -45,6 +45,15 @@ test('one read at a time, then one every minute, dated by the clock of the phone
   await tick(MINUTE - 1); assert.equal(asked.length, 2);
   await tick(1); assert.deepEqual([asked.length, last().route], [3, 'GET bees/1']); // the player is known
 });
+test('the first read of the page says so, once: the server then writes the cookie again', async () => {
+  for (const first of [ok(player(bee(1))), null]) {
+    const { net, asked, last, tick } = setup();
+    net.start(); assert.equal(last().route, 'GET player?opening');
+    await last().answer(first); if (first) await last().answer(ok(resting)); else await tick(2000);
+    net.readPlayer();
+    assert.deepEqual(asked.map(({ route }) => route).filter(route => route.includes('player')), ['GET player?opening', 'GET player', ...(first ? [] : ['GET player'])]);
+  }
+});
 test('the next read comes with the landing or the sunrise, and sooner when the server runs faster', () => {
   assert.equal(nextRead(resting), MINUTE);
   assert.equal(nextRead({ ...resting, now: resting.sunset - 10_000 }), MINUTE); // nothing changes for her when the sun sets
@@ -360,6 +369,35 @@ test('the player is read again when something has happened to one of her bees, a
   await last().answer(ok(player({ ...bee(1), talk: true, canLeave: true }, { ...bee(2), canLeave: true })));
   await tick(MINUTE); await last().answer(ok({ ...resting, talk: 'waits' }));
   assert.equal(reads(), 3);
+});
+test('the strip holds the bee on show: one that the player has not, or of another town, has it read again', async () => {
+  for (const bees of [[bee(2, 'flying')], [{ ...bee(1, 'flying'), town: 'saint-etienne' }]]) {
+    const { net, asked, last, opens } = setup();
+    await opens(flying);
+    net.readPlayer(); await last().answer(ok(player(...bees)));
+    net.refresh(); await last().answer(ok(flying));
+    assert.deepEqual(asked.slice(4).map(({ route }) => route), ['GET player'], bees[0].town);
+  }
+});
+test('a page that stays on show learns within ten minutes what another device did', async () => {
+  const { net, asked, last, tick, opens } = setup(), reads = () => asked.filter(({ route }) => route === 'GET player').length;
+  await opens(flying);
+  for (let i = 0; i < 10; i++) { assert.equal(reads(), 1, `${i} min`); await tick(MINUTE); await asked.findLast(({ route }) => route === 'GET bees/1')!.answer(ok(flying)); }
+  assert.equal(reads(), 2);
+  await asked.findLast(({ route }) => route === 'GET player')!.answer(ok(player(bee(1, 'flying'), bee(2, 'flying'))));
+  assert.equal(net.player!.bees.length, 2);
+  await tick(MINUTE); assert.deepEqual([reads(), last().route], [2, 'GET bees/1']);
+});
+test('another first town: the bee on show is read again, and once she has flown the code says so', async () => {
+  const { net, asked, last, opens } = setup(), there = { ...bee(1), town: 'saint-etienne', canLeave: true };
+  await opens(resting);
+  const moved = net.firstTown('saint-etienne'); assert.deepEqual([last().route, last().body], ['PUT first-town', { town: 'saint-etienne' }]);
+  await last().answer(ok({ refused: null, player: player(there) }));
+  assert.deepEqual([await moved, net.player!.bees[0].town, net.state, last().route], [null, 'saint-etienne', null, 'GET bees/1']); // nothing of the old town stays on show
+  await last().answer(ok({ ...resting, town: 'saint-etienne' }));
+  const reads = asked.length, late = net.firstTown('lyon'); await last().answer({ status: 409, body: { refused: 'too-late', player: player(there) } });
+  assert.deepEqual([await late, net.state!.town, asked.length], ['too-late', 'saint-etienne', reads + 1]);
+  const lost = net.firstTown('lyon'); await last().answer(null); assert.equal(await lost, 'offline');
 });
 test('a scene played does not come back, and is told again to a server that has not heard it', async () => {
   const { net, asked, last, opens } = setup(), scenes = [1, 2].map(id => ({ id, t: NOW, kind: 'wheel' as const, sister: 1, stage: 1, gift: null })), told = () => asked.filter(({ route }) => route === 'POST scenes/1/seen').length;

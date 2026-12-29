@@ -19,8 +19,8 @@ test('five levels and eight families, each with its drawing, its rank and the wa
   assert.equal(new Set(rows.map(row => row.innerHTML)).size, 13);
   assert.ok(said('Voyageuse').includes('Gagné') && said('Globe-butineuse').includes('À 1 500 km'));
   for (const [name, ...words] of [
-    ['La Rassembleuse', 'Pas encore gagné', 'Abeilles ramenées : 0 sur 5'], ['La Fouineuse', 'Pas encore gagné', ': 9 sur 10'], ['La Bavarde', 'Rang : Miel', ': 50 sur 200'],
-    ['La Pilier d’auberge', 'Rang : Gelée royale', ': 100. Rien au-dessus.'], ['La Noctambule', 'Rang : Miel', ': 1 234 sur 3 000'], ['La Décoiffée', 'Pas encore gagné', ': 19 sur 20'],
+    ['La Rassembleuse', 'Pas encore gagné', 'Abeilles ramenées\u00a0: 0 sur 5'], ['La Fouineuse', 'Pas encore gagné', ': 9 sur 10'], ['La Bavarde', 'Rang\u00a0: Miel', ': 50 sur 200'],
+    ['La Pilier d’auberge', 'Rang\u00a0: Gelée royale', ': 100. Rien au-dessus.'], ['La Noctambule', 'Rang\u00a0: Miel', ': 1 234 sur 3 000'], ['La Décoiffée', 'Pas encore gagné', ': 19 sur 20'],
   ]) for (const one of words) assert.ok(said(name).includes(one), `« ${one} » in « ${said(name)} »`);
   assert.equal(written(5, en).length, 13);
 });

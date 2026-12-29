@@ -28,20 +28,20 @@ test('the trunk shows what the player has, the last one first, the finds with th
   trunk.open(); await settle();
   assert.deepEqual(items().map(node => node.all('b')[0].textContent), ['Bottes de pluie', 'Béret', 'Bob']);
   assert.match(item('Bottes de pluie').textContent, /Trouvé à Montélimar, le 3 mai, sous la pluie/);
-  assert.match(page.body.textContent, /À trouver : 197/);
+  assert.match(page.body.textContent, /À trouver\u00a0: 197/);
   assert.ok(!page.body.textContent.includes('Canotier')); // not found: no name
   assert.equal(page.body.all('p').find(p => p.className === 'missing')!.innerHTML.match(/<svg/g)!.length, 197);
 });
 test('a player who has nothing yet, and one who has the object of a town, which has no model', async () => {
   const empty = setup([], null, []); empty.trunk.open(); await settle();
-  assert.deepEqual([empty.items().length, /À trouver : 200/.test(empty.page.body.textContent)], [0, true]);
+  assert.deepEqual([empty.items().length, /À trouver\u00a0: 200/.test(empty.page.body.textContent)], [0, true]);
   const pet = setup([], null, ['lyon-candle']); pet.trunk.open(); await settle();
   assert.deepEqual([pet.items().length, pet.item('Lumignon de Lyon').ariaPressed], [1, 'false']);
 });
 test('an object that this page does not know yet is left out, and the others show', async () => {
   const { page, trunk, items } = setup([], null, ['acc-bob', 'acc-of-tomorrow']);
   trunk.open(); await settle();
-  assert.deepEqual([items().length, /À trouver : 199/.test(page.body.textContent)], [1, true]);
+  assert.deepEqual([items().length, /À trouver\u00a0: 199/.test(page.body.textContent)], [1, true]);
 });
 test('a touch puts an item on in place of the one it replaces, another takes it off', async () => {
   const { trunk, asked, item } = setup();
@@ -84,7 +84,7 @@ test('the object of a bee on her first journey is hers: she can take it off and 
   const { page, trunk, asked, item } = setup([], null, [], null, bees());
   trunk.open(); await settle();
   assert.ok(page.body.textContent.includes(fr['trunk.empty']) && !page.body.textContent.includes(fr['trunk.hint']));
-  assert.match(page.body.textContent, /À trouver : 198/);
+  assert.match(page.body.textContent, /À trouver\u00a0: 198/);
   item('Chapeau toit de Paris').click(); await settle(); assert.deepEqual(asked, []);
   item('Lumignon').click(); await settle(); assert.deepEqual(asked, [['acc-bob', 'lyon-candle']]);
 });

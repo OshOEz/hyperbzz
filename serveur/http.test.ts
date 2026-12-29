@@ -72,6 +72,13 @@ test('a hive is created, and its cookie opens it', async () => {
   assert.deepEqual([state.status, state.body.pseudo, state.body.flight.phase], [200, 'Miellette', 'resting']);
   assert.deepEqual((await call('GET /api/secret', undefined, made.cookie)).body, { secret: made.body.secret });
 });
+test('the first read of a page writes the cookie for a year again, and no other one does', async () => {
+  const { call } = await setup(), { set, cookie } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' }), opening = await call('GET /api/player?opening', undefined, cookie);
+  assert.deepEqual([opening.status, opening.body.pseudo, opening.set], [200, 'Miellette', set]);
+  for (const route of ['GET /api/player', 'GET /api/bees/1', 'GET /api/secret']) assert.equal((await call(route, undefined, cookie)).set, null, route);
+  const nobody = await call('GET /api/player?opening');
+  assert.deepEqual([nobody.status, nobody.set], [401, null]);
+});
 test('without a cookie this server signed, nothing opens', async () => {
   const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' });
   for (const Cookie of ['', 'hive=', `hive=${secret}`, `hive=${secret}.${secretHash(secret, PEPPER)}`]) {

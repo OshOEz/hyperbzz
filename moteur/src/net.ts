@@ -7,7 +7,7 @@ export type Answer = { status: number; body: unknown };
 /** Fails when no answer comes. */
 export type Ask = (method: 'GET' | 'POST' | 'PUT', path: string, body?: object) => Promise<Answer>;
 
-const PATIENCE = 15_000, SOON = 2000; // milliseconds: before a silent server is given up, and between two reads at least (choix de l'agent)
+const PATIENCE = 15_000, SOON = 2000, STALE = 10 * MINUTE; // milliseconds: before a silent server is given up, between two reads at least, and before the player is read again though nothing happened here (choix de l'agent)
 
 export const request: Ask = async (method, path, body) => {
   const response = await fetch(`/api/${path}`, { method, headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(PATIENCE) });
@@ -20,15 +20,15 @@ export function nextRead({ now, pace, flight: { phase }, forecast, sunrise }: St
   return Math.max(SOON, Math.min(MINUTE, ...turns.filter(t => t > now).map(t => t - now + 1)) / pace);
 }
 
-/** Something has happened to one of her bees since the player was read: a departure, a landing, a word heard. */
-const behind = ({ now, sister, talk, flight: { phase } }: State, { bees }: Player): boolean =>
-  bees.some(bee => (bee.sister === sister ? bee.phase !== phase || bee.talk !== (talk === 'waits') : bee.landsAt !== null && bee.landsAt <= now));
+/** Something has happened to one of her bees since the player was read: a departure, a landing, a word heard; or she is not the one the player has. */
+const behind = ({ now, sister, town, talk, flight: { phase } }: State, { bees }: Player): boolean => bees.find(bee => bee.sister === sister)?.town !== town
+  || bees.some(bee => (bee.sister === sister ? bee.phase !== phase || bee.talk !== (talk === 'waits') : bee.landsAt !== null && bee.landsAt <= now));
 
 export type Net = ReturnType<typeof createNet>;
 /** `hidden`: nobody is looking at the page, so nothing is read. */
 export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   let state: State | null = null, receivedAt = 0, hive: 'unknown' | 'none' | 'open' = 'unknown', versions: Map<string, number> | null = null, outdated: { town: string; version: number } | null = null; // `versions`: of the journeys the page draws, by town
-  let player: Player | null = null, sister: number | null = null, met = 0; // `sister`: the rank of the bee on show, null until the player is known. `met`: as `held`, for the player
+  let player: Player | null = null, sister: number | null = null, met = 0, metAt = 0, playerPath = 'player'; // `sister`: the rank of the bee on show, null until the player is known. `met`: as `held`, for the player. `metAt`: when it came
   let glimmer: Glimmer | null = null, epoch = 0, dressing: Promise<unknown> = Promise.resolve(); // `epoch`: an answer about what waits for her counts only if it is still the same
   const seen = new Set<number>(); // the scenes this page has played: a player read meanwhile may still have them
   let failures = 0, sent = 0, held = 0, timer: ReturnType<typeof setTimeout> | undefined;
@@ -73,7 +73,7 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
   /** The same for the player. The first time, she says which bee to show: the last one on her way, or else the last one. */
   function meet(news: Player, order: number): void {
     if (order < met) return;
-    met = order; hive = 'open'; player = { ...news, scenes: news.scenes.filter(({ id }) => !seen.has(id)) };
+    met = order; metAt = Date.now(); hive = 'open'; player = { ...news, scenes: news.scenes.filter(({ id }) => !seen.has(id)) };
     for (const { id } of news.scenes) if (seen.has(id)) tellSeen(id); // the server has not heard it, or not yet: twice does no harm
     sister ??= (news.bees.findLast(bee => bee.phase !== 'arrived') ?? news.bees.at(-1)!).sister;
   }
@@ -91,16 +91,18 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     return failed(answer, order);
   }
   async function readPlayer(): Promise<string | null> {
-    const order = ++sent, answer = await call('GET', 'player');
+    const order = ++sent, path = playerPath;
+    playerPath = 'player';
+    const answer = await call('GET', path);
     if (answer?.status !== 200) return failed(answer, order);
     meet(answer.body as Player, order);
     return null;
   }
-  /** `canLeave` comes with time alone: no event tells it, so the player is read with the state while a bee rests without it. */
+  /** `canLeave` comes with time alone: no event tells it, so the player is read with the state while a bee rests without it. So is what another device did. */
   function plan(): void {
     clearTimeout(timer);
     if (hive === 'none' && !failures) return; // nothing to read until a hive opens
-    timer = setTimeout(() => { if (hidden()) return; if (!failures && player?.bees.some(bee => bee.phase === 'resting' && !bee.canLeave)) readPlayer(); refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
+    timer = setTimeout(() => { if (hidden()) return; if (!failures && player && (Date.now() - metAt >= STALE || player.bees.some(bee => bee.phase === 'resting' && !bee.canLeave))) readPlayer(); refresh(); }, failures ? Math.min(MINUTE, 1000 * 2 ** failures) : state ? nextRead(state) : MINUTE);
   }
   /** The same question about the same bee, asked while the first one waits for its answer, is the first one. */
   const once = (ask: (body?: object) => Promise<string | null>) => {
@@ -139,6 +141,8 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     },
     /** The answers below give null, or the code of what went wrong. */
     refresh, readPlayer,
+    /** The first read of the page, once, waited for before any birth or link: the server then writes the cookie for a year again. */
+    start(): Promise<string | null> { playerPath = 'player?opening'; return refresh(); },
     /** Shows another bee of the hive. */
     watch,
     /** Sends her to a village. Null too when she could not leave: the state says where she is. */
@@ -151,6 +155,15 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
       const told = answer.body as { sent: number | null; refused: SendRefusal | null; player: Player };
       meet(told.player, order);
       if (told.sent !== null && mine === epoch) watch(told.sent); // unless another hive has opened meanwhile, or the player looks at another bee
+      return told.refused;
+    },
+    /** Another town for the first bee, as long as she has never flown. Refused, nothing moves. */
+    async firstTown(town: string): Promise<string | null> {
+      const order = ++sent, mine = epoch, answer = await call('PUT', 'first-town', { town });
+      if (answer?.status !== 200 && answer?.status !== 409) return failed(answer, order);
+      const told = answer.body as { refused: string | null; player: Player };
+      meet(told.player, order);
+      if (!told.refused && mine === epoch) watch(sister!); // the state on show is that of the town she has left
       return told.refused;
     },
     /** The player is back, or the network is: reads at once, unless it has just been done. */

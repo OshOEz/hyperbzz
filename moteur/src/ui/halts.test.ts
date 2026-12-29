@@ -61,7 +61,7 @@ test('under the departure, a picked halt says that there is no way back; nothing
   const { halts, row, go } = list(), note = (halts.box as unknown as FakeNode).all('p')[0];
   assert.equal(note.hidden, true);
   row('Entre').click();
-  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour : un départ ne s’annule pas.', true]);
+  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour\u00a0: un départ ne s’annule pas.', true]);
   halts.pick(null); assert.equal(note.hidden, true);
 });
 test('other numbers keep the buttons, the pick and the focus; a halt that is gone is picked no more', () => {

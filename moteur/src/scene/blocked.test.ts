@@ -23,7 +23,7 @@ test('the station of a village stays where it is; that of an inn of fortune stan
   for (let s = 0; s < line.length; s += 7) assert.ok(clearAt(line, s) <= s && s - clearAt(line, s) <= 280, `${s}: ${clearAt(line, s)}`); // the tube takes her back over 300 m at most
 });
 test('on a journey each table counts along its own line, on both sides of the join', () => {
-  const routes = JSON.parse(readFileSync(new URL('../../../referentiel/trajets.json', import.meta.url), 'utf8')) as Route[], { line: joined } = journeyOf(routes.find(({ id }) => id === 'saint-etienne')!, FLOWN.toReversed().map(({ views, villages }) => ({ line: views.line, places: [{ s: 0, at: 0, kind: 'commune', name: 'a' }], spots: [], villages })));
+  const routes = JSON.parse(readFileSync(new URL('../../../referentiel/trajets.json', import.meta.url), 'utf8')) as Route[], route = routes.find(({ id }) => id === 'saint-etienne')!, { line: joined } = journeyOf(route, route.parts.map(({ line }) => FLOWN.find(({ views }) => views.line.id === line)!).map(({ views, villages }) => ({ line: views.line, places: [{ s: 0, at: 0, kind: 'commune', name: 'a' }], spots: [], villages })));
   const [, second] = partsOf(joined), [mine] = BLOCKED['saint-etienne-vienne'], hers = BLOCKED['lyon-valensole'].find(([from]) => from > second.from)!;
   assert.equal(clearAt(joined, mine[1] - 1), mine[0]);
   assert.equal(clearAt(joined, hers[1] - 1 - second.from + second.s), hers[0] - second.from + second.s);

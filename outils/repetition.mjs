@@ -128,16 +128,17 @@ async function compare(db, before, opened) {
       const { cookie, secret } = opened.find(hive => hive.id === id), { status, body: player } = await door.ask('GET player', cookie);
       if (!check(status === 200, own(`answers ${status}`))) continue;
       const arrivals = bees.filter(bee => bee.phase === 'arrived').length, level = levelOf(bees.reduce((sum, bee) => sum + (bee.phase === 'flying' ? bee.landed ?? 0 : bee.s), 0) / 1000, arrivals);
-      const gifts = level - 1 + arrivals, cards = Math.min(gifts, towns.filter(town => town.open).length - 1), had = await given(db, id);
+      const gifts = level - 1 + arrivals, cards = Math.min(gifts, towns.filter(town => town.open).length - 1), had = await given(db, id), kept = { cards: await store.cards(id), items: await store.items(id) }; // `kept`: the base, where a gift that someone at the inn has yet to hand over is hers already
       const owned = new Set([...had, ...found]), free = loot.filter(item => !owned.has(item)).length;
       const flightOf = ({ destination, ...bee }) => ({ ...bee, destination, ...(bee.phase === 'flying' && destination === null && { free: true, energy: 100 }) }); // from before the villages: a full gauge
       check(same(player.bees.map(bee => [bee.sister, bee.town, bee.phase, bee.km]), bees.map(bee => [bee.sister, 'lyon', bee.phase, bee.s / 1000])), own('the same bees, at the same kilometre'));
       check(same(player.bees.map(bee => bee.energy), bees.map(bee => energyAt(flightOf(bee), clock.t))), own('the same gauges'));
       check(player.bees.every(bee => same(bee.outfit, outfit)), own('the same outfit'));
       check(had.length === GIVEN && [...owned, ...outfit].every(item => player.items.includes(item)), own(`the ${GIVEN} objects of the start, all the finds, and all that she wears`));
-      check(player.items.length === owned.size + (arrivals ? 1 : 0) + Math.min(gifts - cards, free) && new Set(player.items).size === player.items.length, own('the objects that are due, and no more'));
+      check(kept.items.length === owned.size + (arrivals ? 1 : 0) + Math.min(gifts - cards, free) && new Set(kept.items).size === kept.items.length, own('the objects that are due, and no more'));
       check([player.level, player.seats, player.nextAt].join() === [level, seatsOf(level), LEVEL_KM[level] ?? null].join(), own(`level ${level}`));
-      check(player.cards.length === 1 + cards && player.cards[0].town === 'lyon' && player.cards[0].source === 'first', own('the card of Lyon, and those that are due'));
+      check(kept.cards.length === 1 + cards && player.cards[0].town === 'lyon' && player.cards[0].source === 'first', own('the card of Lyon, and those that are due'));
+      check(kept.cards.length + kept.items.length - player.cards.length - player.items.length === player.scenes.filter(scene => scene.to).length, own('nothing is left out but what waits at an inn'));
       check(same(Object.entries(Object.groupBy(player.scenes, scene => scene.kind)).map(([kind, all]) => `${kind} ${all.length}`).sort(), [['arrived', arrivals], ['level', level - 1], ['wheel', arrivals]].filter(([, n]) => n).map(([kind, n]) => `${kind} ${n}`)), own('a scene for each arrival, each level, each wheel'));
       check(same((await store.hive(id)).draws, hive.draws ?? { lastDraw: null, lastSeen: null, active: 0, empty: 0, today: 0, day: '' }), own('the same draws'));
       check(same((await door.ask('GET player', cookie)).body, player), own('nothing more the second time'));
@@ -242,7 +243,7 @@ async function races(name, { thrice, collector }) {
   await within(await copyOf(name), async db => {
     const clock = { t: Date.parse('2026-09-01T10:00:00Z') }, random = chance(seed), { store, world } = await start(db, clock, random, 'canicule', everywhere), away = player => player.bees.filter(bee => bee.phase !== 'arrived');
     const cards = towns.filter(town => town.id !== 'lyon').map(town => town.id);
-    for (const hive of [thrice, collector]) { const has = (await world.player(hive)).cards.map(card => card.town); for (const town of cards) if (!has.includes(town)) await store.addCard(hive, town, 'talk', clock.t); }
+    for (const hive of [thrice, collector]) { const has = (await store.cards(hive)).map(card => card.town); for (const town of cards) if (!has.includes(town)) await store.addCard(hive, town, 'talk', clock.t); }
     /** Sends them all at once: the ranks that left, and the refusals. */
     const send = async (hive, ids) => { const all = await Promise.all(ids.map(id => world.send(hive, id))); return [all.filter(x => x.sent).length, ...all.map(x => x.refused).filter(Boolean).sort()].join(' '); };
     check((await world.player(thrice)).seats === 2 && (await world.player(collector)).seats === 2, 'two hives with two places');
@@ -269,12 +270,12 @@ async function races(name, { thrice, collector }) {
 async function play(name, hive, part, wanted) {
   const random = chance(seed + part), among = list => list[Math.floor(random() * list.length)], clock = { t: Date.parse('2026-07-15T06:00:00Z') };
   await within(name, async db => {
-    const { world } = await start(db, clock, random, PARTS[part], everywhere), scenes = new Map(), talked = [];
+    const { store, world } = await start(db, clock, random, PARTS[part], everywhere), scenes = new Map(), talked = [];
     let last = null, step = 0, steps = 0, five = 0, full = 0, talks = 0, refusals = 0;
     const away = player => player.bees.filter(bee => bee.phase !== 'arrived'), arrived = player => player.bees.length - away(player).length, faultsBefore = faults.length;
     /** All that must hold at any instant. */
     async function look() {
-      const player = await world.player(hive), on = away(player), worn = on.flatMap(bee => bee.outfit), told = kind => [...scenes.values()].filter(scene => scene.kind === kind);
+      const shown = await world.player(hive), player = { ...shown, cards: await store.cards(hive), items: await store.items(hive) }, on = away(player), worn = on.flatMap(bee => bee.outfit), told = kind => [...scenes.values()].filter(scene => scene.kind === kind);
       const own = what => `part ${part} (${PARTS[part]}), step ${step}, ${new Date(clock.t).toISOString()}, seed ${seed}: ${what}`;
       for (const scene of player.scenes) scenes.set(scene.id, scene);
       const gifts = [...told('wheel'), ...told('level')].map(scene => scene.gift).concat(talked).filter(Boolean), cardsGiven = gifts.flatMap(gift => gift.card ?? []), itemsGiven = [...gifts.flatMap(gift => gift.item ?? []), ...told('arrived').flatMap(scene => scene.item ?? [])];
@@ -289,6 +290,7 @@ async function play(name, hive, part, wanted) {
       check(told('arrived').length === arrived(player) && told('wheel').length === arrived(player) && told('level').length === player.level - 1, own('an arrival or a level gives once'));
       check(new Set(cards).size === cards.length && same(cardsGiven.concat('lyon').sort(), cards.toSorted()), own('each card comes once, from a gift that was told'));
       check(new Set(itemsGiven).size === itemsGiven.length && itemsGiven.every(item => player.items.includes(item)) && new Set(player.items).size === player.items.length, own('each object comes once'));
+      check(player.cards.length + player.items.length - shown.cards.length - shown.items.length <= player.bees.filter(bee => bee.talk).length, own('more is left out than what waits at the inns'));
       quiet(own('the journal'));
       five += on.length === 5; full ||= cards.length === towns.length ? arrived(player) : 0; steps++;
       return last = player;
@@ -313,7 +315,7 @@ async function play(name, hive, part, wanted) {
         await world.wear(hive, among(on).sister, picked);
       }
       for (let more = random() < 0.5; more; more = random() < 0.6) {
-        const { bees, seats, cards } = await world.player(hive), town = among(random() < 0.9 ? cards.map(card => card.town) : towns.map(town => town.id)), busy = bees.filter(bee => bee.phase !== 'arrived');
+        const { bees, seats } = await world.player(hive), cards = await store.cards(hive), town = among(random() < 0.9 ? cards.map(card => card.town) : towns.map(town => town.id)), busy = bees.filter(bee => bee.phase !== 'arrived');
         const why = !cards.some(card => card.town === town) ? 'no-card' : busy.some(bee => bee.town === town) ? 'on-her-way' : busy.length >= seats ? 'full' : null, { refused, sent } = await world.send(hive, town);
         check(refused === why && !!sent === !why, `part ${part}, step ${step}, seed ${seed}: sent or refused as it should`); refusals += !!why;
       }
