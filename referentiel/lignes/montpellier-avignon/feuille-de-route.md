@@ -104,7 +104,7 @@ nom, les ponts de Sommières (km 41,6) et l'arrivée de la Durance dans le Rhôn
 | 88,2 | Chapelle Saint-Vérédème | 76 m | La chapelle au fond des gorges, sous les falaises |
 | 92,6 | Église Saint-Vincent de Collias | 288 m | Le village à la sortie des gorges |
 | 97,1 | Château Saint-Privat | 198 m | Le château dans son parc, à l'intérieur d'un méandre |
-| 98,6 | Pont du Gard | 0 m | Le pont romain, passé à l'aplomb, dans l'axe de la rivière |
+| 98,6 | Pont du Gard | 0 m | Le pont romain, croisé dans l'axe de la rivière, à 27 m au-dessus de l'eau : le vrai pont est plus haut |
 | 101,7 | Église Notre-Dame et Saint-Martin de Remoulins | 245 m | Le bourg au bord du Gardon |
 | 110,6 | Notre-Dame de Malpas, à Montfrin | 225 m | L'église au-dessus de Montfrin |
 | 110,9 | Château de Montfrin | 215 m | Le château, à côté de l'église : un seul lieu pour le contrôle |
