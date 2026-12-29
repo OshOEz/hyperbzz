@@ -72,13 +72,14 @@ export const STYLES: Record<string, Style> = {
     },
   },
   beffroi: {
-    palette: { earth: '#a89588', track: '#8a7a68', stone: ['#87735a', '#cbb596'], tile: '#a8603f', shutter: '#39556a', door: '#335576', planks: '#5f5040' },
+    palette: { earth: '#b3a08f', track: '#8a7a68', stone: ['#9a8468', '#e0cbad'], tile: '#8f5238', shutter: '#39556a', door: '#335576', planks: '#5f5040', leaf: ['#4d5a28', '#b9c266'], grass: '#8a8440', verge: '#87823c' },
+    light: { ...LIGHT, woods: [0.72, 0.64, 0.42], reach: [420, 1100] },
     pieces: {
-      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, lamps: [] },
-      tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, lamps: [] },
-      maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, lamps: [] },
-      'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, lamps: [] },
-      ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, lamps: [] },
+      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, tint: [1.6, 1.55, 1.4, 0.1], metal: [2.8, 2.8, 2.6, 0.3], lamps: [] },
+      tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, tint: [1.55, 1.55, 1.45, 0.1], metal: [2.6, 2.6, 2.4, 0.3], lamps: [] },
+      maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, tint: [1.35, 1.25, 1.1, 0.08], metal: [2.2, 2.3, 2.2, 0.2], lamps: [] },
+      'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.35, 1.25, 1.1, 0.08], metal: [2.2, 2.3, 2.2, 0.2], lamps: [] },
+      ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, tint: [1.5, 1.5, 1.5, 0.1], metal: [1.5, 1.5, 1.5, 0.1], lamps: [] },
     },
   },
   tuffeau: {

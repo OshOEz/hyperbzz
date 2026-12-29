@@ -14,6 +14,7 @@ type Place = { to(spot: Spot | High): P; on(right: number, front: number, up?: n
 type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
+const SETTS = ['#6d686e', '#a59a96'] as const;
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
 const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#42452b', '#b0b066'], shade: ['#3f4532', '#adb078'], box: ['#454c22', '#98933f'], lawn: ['#6e6638', '#7e742f'], cabbage: ['#4a6350', '#b4cdb0'], rust: ['#6b4a2a', '#c98a52'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
@@ -148,6 +149,14 @@ const KINDS: Record<string, Draw> = {
       }
     });
   },
+  /** Grey setts inside its outline, in rows with broken joints, `rows` degrees to the right of the front, over the earth that shows between them. */
+  setts(item, { low }, place) {
+    const { height, rnd } = place, { size = 0.45, rows = 0 } = item, line = lineOf(item, place), a = place.yaw - rows * Math.PI / 180, [ux, uz] = [Math.sin(a), Math.cos(a)], sides = line.map(([x, z]) => z * ux - x * uz), joint = 0.05;
+    for (let v = Math.min(...sides); v < Math.max(...sides); v += size) for (const [from, to] of spans([line], [ux, uz], v + size / 2)) for (let u = from, long = 0; u < to - 0.15; u += long) {
+      long = Math.min(size * lerp(0.7, 1.4, rnd()), to - u);
+      slab(low, [[u, v], [u, v + size - joint], [u + long - joint, v + size - joint], [u + long - joint, v]].map(([b, c]) => { const [x, z] = [b * ux - c * uz, b * uz + c * ux]; return new Vector3(x, height(x, z) - 0.05, z); }), new Color(SETTS[0]).lerp(new Color(SETTS[1]), rnd()));
+    }
+  },
   /** Raked gravel: straight edges, that end at once. `court`: inside an outline. `alley`: `size` metres wide. */
   court(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), lineOf(item, place), 0.25); },
   alley(item, heaps, place) { wear(place.ground, heaps, lineOf(item, place), Math.max(0.05, (item.size ?? 1.2) / 2 - 0.1), 0.25, place.palette.earth); },
@@ -186,7 +195,9 @@ const KINDS: Record<string, Draw> = {
       if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, size > 1.6 ? 0.45 : 0.25); // a quay is of large blocks
       walk([p, q], () => 99, (x, z, yaw, long) => block(heaps.solid, new Vector3(x, ground.height(x, z) - 0.2, z), [long, size + 0.2, 0.3], palette.stone[0], rnd, { yaw }));
     });
-    heaps.crowns.push({ foot: line, top: Math.max(...line.map(([x, z]) => ground.height(x, z))) + size });
+    const deep = line.map(p => p[1]), inside: P[] = []; // every 2 m: she flies over all of it, not over its corners alone
+    for (let z = Math.min(...deep) + 1; z < Math.max(...deep); z += 2) for (const [from, to] of spans([line], [1, 0], z)) for (let x = from + 1; x < to; x += 2) inside.push([x, z]);
+    heaps.crowns.push({ foot: [...line, ...inside], top: Math.max(...line.map(([x, z]) => ground.height(x, z))) + size });
   },
   /** Dry stone, `size` metres high: under 0.4, a single course. */
   wall(item, heaps, place) { const line = lineOf(item, place); if (item.size !== undefined && item.size >= 0.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6); },
@@ -258,10 +269,42 @@ const KINDS: Record<string, Draw> = {
     const { height, rnd } = place, { size = 1 } = item;
     walk(lineOf(item, place), () => size * lerp(1.1, 2.4, rnd()), (x, z, yaw, long) => { const h = size * lerp(0.7, 1.15, rnd()); boulder(soil, new Vector3(x, height(x, z) + h * 0.3, z), new Vector3(long * 0.72, h * 0.7, h * lerp(0.75, 1.1, rnd())), yaw + (rnd() - 0.5) * 0.35, rnd); });
   },
+  /** A quay of planks, that go down `size` metres from its line, on its left as one walks, and the stakes that hold them, one every two metres or so. On its spots, great stakes that stand alone, each as high as it says. */
+  piling(item, { solid, low }, place) {
+    const { height, rnd, on } = place, { size = 1.2 } = item, grey = () => new Color('#7f6f60').multiplyScalar(lerp(0.75, 1.15, rnd()));
+    const along = (step: () => number, out: number, box: (long: number) => [number, number, number], over: number, heap: Heap) => walk(lineOf(item, place), step, (x, z, yaw, long) => { const u = x + Math.sin(yaw) * out, v = z + Math.cos(yaw) * out; block(heap, new Vector3(u, height(x, z) - size, v), box(long).map((k, i) => (i === 1 ? k + over : k)) as [number, number, number], grey(), rnd, { yaw, foot: 0.45 }); });
+    for (const [right, front, h] of item.spots ?? []) block(solid, on(right, front), [0.32, h, 0.32], grey(), rnd, { yaw: place.yaw + rnd() * 0.3, rough: 0.06, worn: true, foot: 0.5 });
+    along(() => 0.4, 0.3, long => [long * 0.96, size, 0.08], -0.05 + rnd() * 0.02, low);
+    along(() => 2.1, 0.42, () => [0.26, size, 0.26], 0.3, solid);
+    along(() => 4, 0.36, long => [long, size, 0.05], -0.02, solid);
+  },
   stairs: flight(false),
   litStairs: flight(true),
   /** A stake driven in, `size` metres out of the ground. */
   post: each((at, h, { solid }, rnd) => block(solid, at.setY(at.y - 0.3), [0.1 + 0.04 * h, h + 0.3, 0.1 + 0.04 * h], new Color(GREY_WOOD).multiplyScalar(lerp(0.85, 1.2, rnd())), rnd, { yaw: rnd() * 7, pitch: (rnd() - 0.5) * 0.06, roll: (rnd() - 0.5) * 0.06, rough: 0.15, worn: true, foot: 0.6 })),
+  /** An iron post to moor boats, `size` metres high, under a round head. */
+  bollard: each((at, h, { solid }) => { for (const [from, to, a, b] of [[-0.1, 0.12, 0.34, 0.34], [0.12, 0.7, 0.2, 0.17], [0.7, 0.88, 0.17, 0.3], [0.88, 1, 0.3, 0.1]]) rod(solid, at.clone().setY(at.y + from * h), at.clone().setY(at.y + to * h), a * h, b * h, 8, '#3a3b40'); disc(solid, at.clone().setY(at.y + h * 0.99), 0.1 * h, '#3a3b40'); }),
+  /** A rowing boat on the water, from its bow to its stern. */
+  boat({ line = [] }, { solid }, { on, to, rnd }) {
+    const [bow, stern] = line, [[x0, z0], [x1, z1]] = [to(bow), to(stern)], long = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(z0 - z1, x1 - x0), wide = long * 0.28, foot = on(...(bow.slice(0, 2) as Spot)).lerp(on(...(stern.slice(0, 2) as Spot)), 0.5);
+    const board = (u: number, up: number, v: number, box: [number, number, number], turn = 0) => block(solid, foot.clone().add(new Vector3(Math.cos(yaw) * u + Math.sin(yaw) * v, up, Math.cos(yaw) * v - Math.sin(yaw) * u)), box, new Color(GREY_WOOD).multiplyScalar(lerp(0.9, 1.3, rnd())), rnd, { yaw: yaw + turn, foot: 0.5, under: up > 0.1 });
+    board(long * 0.08, 0.02, 0, [long * 0.76, 0.05, wide * 0.9]); board(long * 0.48, 0, 0, [0.06, 0.42, wide * 0.8]);
+    for (const side of [-1, 1]) { board(long * 0.14, 0, side * wide / 2, [long * 0.7, 0.42, 0.06], side * 0.06); board(-long * 0.35, 0, side * wide * 0.27, [long * 0.34, 0.5, 0.06], -side * Math.atan(wide * 0.5 / (long * 0.3))); }
+    for (const u of [-0.12, 0.12, 0.34]) board(long * u, 0.28, 0, [0.26, 0.05, wide]);
+  },
+  /** A great winch of beams, `size` metres high, between the two ends of its line: a trestle at each one, the beam that they carry, and the drums and the wheels under it. */
+  winch({ line = [], size = 4.6 }, { solid }, { on, to, rnd }) {
+    const [a, b] = line, [[x0, z0], [x1, z1]] = [to(a), to(b)], long = Math.hypot(x1 - x0, z1 - z0), [dx, dz] = [(x1 - x0) / long, (z1 - z0) / long], wood = () => new Color('#5d5046').multiplyScalar(lerp(0.85, 1.25, rnd()));
+    const at = (end: Spot | High, along: number, aside: number, up: number) => on(end[0], end[1], up).add(new Vector3(dx * along - dz * aside, 0, dz * along + dx * aside)), beam = (p: Vector3, q: Vector3, r = 0.2) => rod(solid, p, q, r, r, 4, wood());
+    for (const [end, out] of [[a, -1], [b, 1]] as [Spot, number][]) {
+      beam(at(end, 0, 0, -0.1), at(end, 0, 0, size), 0.26);
+      for (const side of [-1, 1]) { beam(at(end, 0, side * size * 0.4, -0.1), at(end, 0, side * 0.1, size * 0.86)); beam(at(end, side * size * 0.32, 0, -0.1), at(end, side * 0.1, 0, size * 0.72), 0.15); }
+      beam(at(end, 0, -size * 0.32, size * 0.16), at(end, 0, size * 0.32, size * 0.16), 0.15);
+      beam(at(end, out * size * 0.28, 0, size * 0.22), at(end, -out * size * 0.42, 0, size * 0.22), size * 0.11);
+      for (const k of [0.2, 0.36]) { const middle = at(end, -out * size * k, 0, size * 0.22), rim = 12; for (let i = 0; i < rim; i++) { const p = [i, i + 1].map(j => middle.clone().add(new Vector3(-dz * Math.cos(j / rim * 2 * Math.PI), Math.sin(j / rim * 2 * Math.PI), dx * Math.cos(j / rim * 2 * Math.PI)).multiplyScalar(size * 0.21))); beam(p[0], p[1], 0.09); if (i % 3 === 0) beam(middle, p[0], 0.06); } }
+    }
+    beam(at(a, -size * 0.45, 0, size), at(b, size * 0.45, 0, size), 0.24);
+  },
   /** An open crate, `size` metres wide, of three boards a side. */
   crate({ spots = [] }, { low }, { on, yaw, rnd }) {
     for (const [right, front, size] of spots) {
@@ -470,9 +513,10 @@ const KINDS: Record<string, Draw> = {
   },
   /** Wild grass inside its outline, dry, about `size` metres high, with small bushes and a few white and pink flowers. */
   meadow(item, { low, fine }, place) {
-    const { height, rnd } = place, size = item.size ?? 0.4;
+    const { height, rnd, palette } = place, size = item.size ?? 0.4;
     for (const [x, z] of strewn(lineOf(item, place), 0.5, rnd)) {
       const at = new Vector3(x, height(x, z) - 0.03, z), h = size * lerp(0.6, 1.3, rnd()), kind = rnd();
+      if (palette.leaf && kind < 0.86) { if (kind < 0.08) bush(low, at, h * 1.1, greenOf(rnd, palette), rnd); else if (kind < 0.3) tuft(low, at, h * 0.9, h, new Color(greenOf(rnd, palette)[1]), rnd, 'leaf', 4, fine); else tuft(low, at, h * 1.2, h * 1.1, new Color('#a8ff9c').multiplyScalar(lerp(0.55, 0.9, rnd())), rnd, 'straw', 5, fine); continue; } // a green land
       if (kind < 0.12) bush(low, at, h * 1.3, rnd() < 0.5 ? LEAVES.dusty : LEAVES.bush, rnd);
       else if (kind < 0.52) tuft(low, at, h * 1.1, h, new Color(rnd() < 0.5 ? '#c8d0ff' : '#aebfe0') /* the picture of the straw is orange: a blue tint makes it pale */.multiplyScalar(lerp(0.7, 1, rnd())), rnd, 'straw', 4, fine);
       else if (kind < 0.86) tuft(low, at, h, h * 1.4, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.6, 0.95, rnd())), rnd, 'leaf', 4, fine);
@@ -566,7 +610,9 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     for (const heap of sheets.earth.heaps.values()) {
       const { position: p, uv } = heap;
       for (let i = 0; i < p.length; i += 3) {
-        const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
+        const [x, z] = [p[i], p[i + 2]];
+        if (p[i + 1] > ground.height(x, z) + 0.5) continue; // the top of a terrace
+        const fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
         uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
       }
       keep(heap, corner => uv[2 * corner] > 0.06);

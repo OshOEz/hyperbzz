@@ -77,15 +77,17 @@ for (const decor of DECORS) {
   test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, or on one of its levels, and '}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
     const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), from = at(spotAt(decor, [6, 60]));
+    const decks = decor.dressing.filter(({ kind, on, up }) => kind === 'terrace' && on === undefined && up !== undefined).map(({ line = [], up = 0, size = 1.4 }) => ({ line: line.map(([right, front]) => localAt(decor, ground, [right, front])), y: (decor.land?.z ?? 0) + up + size })); // what she stands on where a terrace is built over the water
+    const stood = (p: { x: number; z: number }) => Math.max(floor(p), ...decks.filter(({ line }) => spans([line], [1, 0], p.z - SIDE / 2).some(([a, b]) => p.x + SIDE / 2 > a && p.x + SIDE / 2 < b)).map(({ y }) => y));
     const lands = (spot: Spot) => {
-      const yard = at(spotAt(decor, spot)), goal = { ...yard, y: floor(yard) + 1.5 };
+      const yard = at(spotAt(decor, spot)), goal = { ...yard, y: stood(yard) + 1.5 };
       let s = createPilot(from.x, floor(from) + 20, from.z, 0);
       for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
-      return Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4;
+      return Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - stood(s) < 4;
     };
-    // A village on levels has its open places where its picture shows them: in the middle of a yard, or of a level.
+    // A village on levels has its open places where its picture shows them: in the middle of a yard, paved or not, or of a level.
     const middleOf = ({ at: [right, front] = [0, 0], turn = 0, line = [] }: Pick<Item, 'at' | 'turn' | 'line'>): Spot => { const a = turn * Math.PI / 180, [u, v] = [0, 1].map(k => line.reduce((sum, p) => sum + p[k]!, 0) / line.length); return [right + u * Math.cos(a) + v * Math.sin(a), front - u * Math.sin(a) + v * Math.cos(a)]; };
-    const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => kind === 'yard' && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
+    const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => (kind === 'yard' || kind === 'setts') && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
     assert.ok(decor.halt === null || open.some(lands), `nowhere to come down, among ${open.length} places`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
