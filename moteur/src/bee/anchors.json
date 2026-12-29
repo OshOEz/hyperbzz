@@ -45,6 +45,13 @@
     "sunscreen-nose": {"centred": true, "position": [0, -0.027, -0.104], "scale": [1.025, 1.025, 1.025]},
     "cheek-bandage": {"centred": true, "position": [-0.454, -0.108, -0.358], "scale": [0.425, 0.425, 0.425]},
     "wind-up-key": {"position": [0, 0.05, 0.05], "rotation": [-65, 35, 0], "scale": [0.76, 0.76, 0.76], "wings": [0.09, 0.02, -0.06]},
-    "stinger-cork": {"centred": true, "position": [0, 0.27, -0.03], "scale": [0.545, 0.545, 0.545]}
+    "stinger-cork": {"centred": true, "position": [0, 0.27, -0.03], "scale": [0.545, 0.545, 0.545]},
+    "snorkel": {"centred": true, "position": [-0.142, 0.503, -0.499], "scale": [1.654, 1.654, 1.654], "wings": [0.05, 0, -0.06]},
+    "paint-palette": {"centred": true, "position": [0.12, 0.12, 0.05], "rotation": [-30, -155, 0], "scale": [1, 1, 1]},
+    "paper-crown": {"position": [-0.02, -0.43, 0], "rotation": [-11, 15, 6], "scale": [1.46, 1.46, 1.46], "wings": [0.05, 0, -0.06]},
+    "tube-pass": {"centred": true, "position": [0, -0.325, -0.132], "scale": [1.249, 1.249, 1.249], "wings": [0.1, 0.02, -0.06]},
+    "ladybug-brooch": {"centred": true, "position": [-0.078, -0.032, -0.494], "rotation": [-26, 190, 0], "scale": [0.731, 0.731, 0.731], "wings": [0.09, 0.02, -0.06]},
+    "windsock": {"centred": true, "position": [0.062, 0.536, 0.022], "scale": [1.352, 1.352, 1.352]},
+    "kite": {"centred": true, "position": [0.283, -0.171, -0.146], "rotation": [-20, -155, 0], "scale": [1.801, 1.801, 1.801]}
   }
 }

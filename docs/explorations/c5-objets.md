@@ -32,6 +32,18 @@ aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra
 | `wind-up-key` | Besançon | 920 | 21,8 Ko | arrêtée au milieu d'un tour |
 | `stinger-cork` | Reims | 946 | 23,2 Ko | la boucle du muselet reste à défaire |
 
+## Annecy, Aix, Tours, Perpignan, Caen, Mulhouse et Nancy
+
+| Objet | Ville | Triangles | Poids | Le détail drôle (choix de l'agent) |
+|---|---|---|---|---|
+| `snorkel` | Annecy | 999 | 26,1 Ko | la truite fâchée a plongé dans le tuba, sa queue en sort |
+| `paint-palette` | Aix-en-Provence | 926 | 25,3 Ko | la montagne est encore là, en peinture, avec une trace de patte |
+| `paper-crown` | Tours | 776 | 22,8 Ko | du ruban adhésif derrière, et une pointe pliée |
+| `windsock` | Perpignan | 774 | 17,4 Ko | un pansement sur la manche : « aïe » |
+| `kite` | Caen | 890 | 22,2 Ko | une lettre s'est prise dans la queue |
+| `tube-pass` | Mulhouse | 990 | 27,7 Ko | elle a poinçonné sa propre carte, trois fois |
+| `ladybug-brooch` | Nancy | 982 | 20,9 Ko | la miette du jour est posée sur la feuille |
+
 ## Choix de l'agent
 
 - Les boules pendent dans une sangle : posées dans la main, elles semblaient flotter.
@@ -39,6 +51,12 @@ aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra
 - Le pansement est sur la joue droite, du côté de la caméra du jeu. La clé penche pour montrer ses ailes à cette caméra.
 - L'ombre des objets d'oreilles et de dard se perd dans celle de l'abeille : un appel de dessin de moins pour chacun.
 - La tenue la plus lourde gagne un appel et 946 triangles, ceux du bouchon.
+- Le masque n'a pas de vitre : pleine, elle cacherait les yeux. Le tuba est du côté de la caméra du jeu et dépasse les antennes.
+- La broche est dans le haut du dos, entre les ailes, sur une feuille de nénuphar : c'est là que la caméra du jeu la voit. L'essai
+  « a jacket hides her chest » ne la compte donc pas.
+- La carte de contrôleuse est sur le ventre, le sifflet dans le dos : en vol on voit le sifflet et le cordon, au café la carte.
+- La manche à air part vers sa gauche, pour montrer ses rayures. Sa toile est une seule feuille, bordée d'un ourlet épais à chaque bout.
+- La couronne s'évase et descend sur le front : plus droite, elle touchait les antennes.
 
 ## Ce qui n'est pas vérifié
 
@@ -46,3 +64,6 @@ aucun objet ne l'éprouve encore, et `WORN` (`moteur/src/scene/rucher.ts`) devra
 - Vus au banc, en rendu logiciel : ni sur un téléphone, ni dans le décor, ni la nuit.
 - Dans les virages les plus serrés, une aile peut effleurer la flamme, et une boule toucher la jambe sur une planche.
 - L'identité octet pour octet n'est éprouvée que sur une machine.
+- De dos, la carte de contrôleuse ne montre que son bord. Au café, vus de face, la broche et la manche à air sont cachées par l'abeille.
+- Le cerf-volant est l'objet qui s'écarte le plus de l'abeille : d'après l'angle de la caméra il tient dans un
+  téléphone tenu droit, mais personne ne l'y a regardé.
