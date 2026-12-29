@@ -9,7 +9,7 @@ Ce qui est marqué **OshOEz** vient de lui, le 2026-12-28. Tout le reste est un 
 ## 0. La réponse courte
 
 1. **Le but du jeu devient une collection** : faire venir à Valensole des abeilles des quatre coins de la France. Chaque ville a la sienne, un personnage avec un nom, un métier et un objet.
-2. **36 abeilles** : 20 principales (villes de plus de 150 000 habitants, plus Ajaccio) et 16 rares (100 000 à 150 000 habitants), trouvées par chance. **35 au lancement** : Ajaccio arrive avec le jet-ski (OshOEz).
+2. **36 abeilles** : 20 principales (villes de plus de 150 000 habitants, plus Ajaccio) et 16 rares (100 000 à 150 000 habitants), trouvées par chance. **23 au lancement** : on n'attend pas les douze villes dont la route manque, elles s'ouvrent au fil de l'eau (OshOEz, 2026-12-29 ; c'était 35 le 2026-12-28). Ajaccio arrive avec le jet-ski (OshOEz).
 3. **La première part de la grande ville la plus proche du joueur.** Les autres s'ouvrent avec des cartes d'identité : à l'arrivée, à chaque niveau, en parlant et en explorant.
 4. **Cinq niveaux**, gagnés au kilomètre, donnent chacun une abeille de plus en même temps, jusqu'à cinq.
 5. **Le compte devient celui d'un joueur** : un pseudo, un sac vide au départ, une page profil, des badges, et un passeport à QR code qui sauve tout.
@@ -541,6 +541,7 @@ badges ; ce que montre la carte quand deux abeilles sont proches.
 | Question | Sa réponse | Recommandé |
 |---|---|---|
 | Combien de villes au lancement | Les 36 | oui |
+| Attendre les routes qui manquent (2026-12-29) | Non : on lance avec les 23 villes ouvertes, après son essai ; les autres suivent | oui |
 | Ajaccio en attendant le jet-ski | Elle arrive avec le jet-ski ; on lance sans elle, donc avec 35 | non : un ferry |
 | Les objets à trouver en route | 48, soit 25 de plus | non : 73 |
 | Ses abeilles à Valensole | Oui, une petite version : cinq abeilles, différentes à chaque visite | oui |
