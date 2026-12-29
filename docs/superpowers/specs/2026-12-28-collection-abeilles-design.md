@@ -556,6 +556,15 @@ badges ; ce que montre la carte quand deux abeilles sont proches.
 | La route Sens → Lyon | Le Mac mini, en priorité |
 | Où ranger les carreaux | Dans git |
 
+### Ses réponses sur le bilan des quatre couches (2026-12-29)
+
+| Question | Sa réponse |
+|---|---|
+| Le passeport scanné avec l'appareil photo | Garder le lien dans le QR code, même si la clé reste dans l'historique du navigateur |
+| L'objet du jour, vu mais pas attrapé | Ne compter que l'objet attrapé (section 5.7) |
+| La suite | Les textes et les conversations d'abord, puis les objets |
+| Les prochaines villes | Toulon, Grenoble et Annecy en priorité : [consigne](../plans/2026-12-29-villes-suivantes.md) |
+
 ## 20. Sources des recherches du 2026-12-28
 
 - Lecture de QR code dans Safari : <https://caniuse.com/mdn-api_barcodedetector>, <https://bugs.webkit.org/show_bug.cgi?id=281848>
