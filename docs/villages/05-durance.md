@@ -490,6 +490,7 @@ recopie pas, elle est ajoutée ici depuis le relevé. Les étages et les bâtime
 | 6 à 8 | la nuit : baies éteintes, façades noires, tour non éclairée | `pane` dans les baies et les fenêtres, lampes des modèles, lampes des terrasses, rive reboisée | — |
 | 9 et 10 | budget | terre et rochers cachés par la falaise retirés du dessin, sol fin moins découpé (`FINE.flat` 0,3 m), modèles allégés | 448 841 |
 | 11 et 12 | l'auberge de la halte n'avait plus d'arbres sous elle | rampe raccourcie, `line` resserrée, `sites.json` réécrit | 437 856 triangles (km 283,38) et 143 appels |
+| 13 | l'abeille frôlait l'avant-toit de l'auberge (0,43 m pour 0,45 m) | le palier est tout près de l'auberge : elle longe le mur plus loin avant de descendre (`roundInn`, dans `acts/act.ts`) | inchangé |
 
 ### La halte
 
