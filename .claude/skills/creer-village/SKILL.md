@@ -7,6 +7,8 @@ description: Use when créer, construire, habiller ou reprendre un village d'abe
 
 **La photo d'ambiance est la cible, pas les quatre pièces.** Un village fini, c'est ses bâtiments, ce qui les entoure, ce qui vit au milieu et sa nuit.
 **Quand la photo et le jeu se contredisent, la photo gagne** (OshOEz, 2026-12-28) : on change le terrain, l'eau, les champs et les objets du jeu autour du village, on n'enlève rien à la photo.
+**Quand on peut, on reste dans le vrai paysage** (OshOEz, 2026-12-29) : le fond lointain est celui du vrai lieu, choisi pour ressembler à la photo ; on ne modèle que ce qui manque près du village, raccordé sans couture au vrai terrain, vu de la voie
+compris. Le niveau de qualité à atteindre est celui de Valensole.
 Restent seulement la voie, la gare, l'engin qui descend l'abeille et sa table ; on les place et on les habille pour qu'ils gênent le moins la vue de la photo.
 Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/villages/<NN-nom>.md`, et chaque ligne y a un sort. Rien n'est écarté en silence.
 
@@ -25,9 +27,9 @@ L'artefact « Suivi des villages 3D » montre à OshOEz où en est chaque villag
 
 **Après chaque étape**, avant de commencer la suivante :
 
-1. Dans `villages-3d.json`, sur la ligne du village : `done` = dernière étape finie sans trou (une étape faite en avance s'écrit dans `note`) ; `doing: true` tant qu'une étape est en cours ; `waits: "…"` quand il ne reste que des étapes
+1. Dans `villages-3d.json`, sur la ligne du village : `done` = dernière étape finie sans trou (une étape faite en avance s'écrit dans `note`) ; `doing: true` tant qu'une étape est en cours ; `credits` = crédits Meshy dépensés pour ce village ; `waits: "…"` quand il ne reste que des étapes
    qui attendent une décision d'OshOEz, retiré dès qu'elle est prise ; à la fin de l'étape 2, `fixed: "site"` et le point exact du lieu (une halte garde `fixed: "halt"`).
-2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Les autres fichiers restent.
+2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Après une dépense Meshy, republie aussi `solde.json` (`{"left": …, "on": "29 décembre"}`, lu avec `get_balance`), écrit hors du dépôt. Les autres fichiers restent.
 3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; pour la page admin,
    copie-les dans `moteur/public/villages/` sous le nom `<NN-nom>-jour.webp` et `-nuit.webp`, sans `-jeu-`.
 4. Commite le JSON avec l'étape. La page elle-même est `suivi/index.html`, dans ce dossier.
