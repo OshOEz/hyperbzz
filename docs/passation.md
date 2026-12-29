@@ -1374,7 +1374,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 ## Prochaine action
 
 **Pour la collection : OshOEz joue.** Dans un clone à jour de `feat/collection`, `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ;
-les 14 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
+les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
 
 1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), **validés par OshOEz** le 2026-12-29. **Les pelages et les objets sont construits**
    et validés le même jour : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
@@ -1385,14 +1385,15 @@ les 14 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    (km 69,64, 154 appels de dessin). Aucun n'arrête la page. Les lignes de Paris à Sens et les suivantes par ordre alphabétique n'ont pas encore été comptées ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
-   - **21 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les douze du 2026-12-29 : Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
+   - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
      Amiens, Lille, Reims, Nancy et Mulhouse, dont Valdieu tient maintenant sous le plafond. La plus longue route est celle de Lille : 1 294 km et 68 villages avant Valensole, celui du départ compris. Le virage le plus serré à un raccord neuf est de 33°, pour 60° permis.
-     Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 21 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
+     Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 23 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
    - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (`metz-nancy`), Le Havre (`le-havre-rouen`), Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
      ([l'ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)). Ajaccio vient après le lancement.
-   - **2 villes sont en cours de ligne**, Nîmes sur `montpellier-avignon` et Aix-en-Provence sur `marseille-manosque` : les faire partir de là demande un peu de code.
-   - **Les pelages** : l'écart de 15 n'est tenu qu'entre les treize premières villes (choix de l'agent). Parmi les 21 ouvertes, six paires sont entre 14,4 et 14,8 pour un joueur daltonien : Lyon et Amiens, Montpellier et Rouen, Perpignan et Rouen, Reims et Dijon, Grenoble et
-     Mulhouse, Annecy et Nancy.
+   - **Nîmes et Aix-en-Provence partent en cours de ligne** : `from` de leur première partie est le mètre exact de leur village, et rien de ce qui est avant ne compte. Nîmes, 196,1 km et 9 haltes avant Valensole ; Aix-en-Provence, 73,8 km et 3 haltes, la route la plus courte.
+     À Nîmes, la poignée de la tyrolienne et une pièce sombre du village couvrent le bord gauche de la vue sur un téléphone, sans toucher l'abeille ; et le départ est dans le passage au-dessus du budget cité à la couche 5.
+   - **Les pelages** : l'écart de 15 n'est tenu qu'entre les treize premières villes (choix de l'agent). Parmi les 23 ouvertes, pour un joueur daltonien, Marseille et Aix-en-Provence sont à 12,7, pour un seuil de 12, et sept paires entre 14,4 et 14,9 : Lyon et Amiens, Montpellier et Rouen, Perpignan et Rouen, Reims et Dijon, Grenoble et
+     Mulhouse, Annecy et Nancy, Aix-en-Provence et Annecy.
    - **Le calcul des auberges est plus long** : environ cinq minutes au lieu d'une, et `blocked.test.ts` le refait à chaque contrôle.
 
    À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes des neuf premières villes, il signale deux villages, sans
