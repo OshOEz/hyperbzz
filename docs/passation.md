@@ -723,6 +723,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Trois autres le même jour : [Granit](villages/12-granit.md), [Volcan](villages/16-volcan.md), [Corse](villages/20-corse.md), seize bâtiments, replat de chaque tour mesuré ; rien n'est posé.
   Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
