@@ -11,9 +11,10 @@ const lyon = openLine('lyon-valensole'), kindsOf = ({ villages }) => halts(villa
 const opened = allLines().filter(({ villages }) => villages).map(({ id }) => (id === lyon.id ? lyon : openLine(id)));
 
 test('the kinds that the rule finds for the line, with nothing to tell; six villages stand apart, by hand', () => {
+  const stations = stationsOf(lyon).map((one) => (one.id === 'lyon' ? { ...one, options: one.options.filter(({ kind }) => kind === 'clearing') } : one)); // held: the ground there is shaped by its own village, for a clearing
   const kinds = ['clearing', 'air', 'canopy', 'clearing', 'air', 'canopy', 'barge', 'canopy', 'clearing', 'roofs', 'clearing', 'mast', 'stilts', 'ledge', 'canopy', 'roofs'];
   const apart = { sarras: 'air', tain: 'clearing', loriol: 'stilts', montelimar: 'clearing', 'trois-chateaux': 'canopy', merindol: 'barge' }; // why: the road book
-  assert.deepEqual(choose(stationsOf(lyon)), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => apart[lyon.villages[i].id] ?? kind));
+  assert.deepEqual(choose(stations), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => apart[lyon.villages[i].id] ?? kind));
 });
 
 /** Five villages of another line, made up: what holds for the real ones must hold for the next ones too. Their kinds are those of the rule. */
@@ -75,7 +76,7 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ lyon: { s: 100 } }), /^lyon: the first station is at 100 m/); refused(spoiled({ valensole: { s: 317_000 } }), /^valensole: the end is at 317000 m/);
   refused(spoiled({ vienne: { place: 'Valence' } }), /^vienne: Valence is not a commune less than 3 km away/);
   refused(spoiled({ montelimar: { kind: 'canopy' } }), /^canopy: twice in a row, at trois-chateaux: move the station, or take another kind that holds there$/, /^sites.json is not up to date/);
-  refused(spoiled({ lyon: { kind: 'ledge' } }), /^lyon: 0 m: the ground does not allow ledge, but clearing, stilts, barge/); refused(spoiled({ lyon: { kind: 'cave' } }), /^lyon: 0 m: the ground does not allow « cave », which is no kind/); refused(without('kind'), /^lyon: no kind/);
+  refused(spoiled({ lyon: { kind: 'canopy' } }), /^lyon: 0 m: the ground does not allow canopy, but clearing, stilts, barge, ledge/); refused(spoiled({ lyon: { kind: 'cave' } }), /^lyon: 0 m: the ground does not allow « cave », which is no kind/); refused(without('kind'), /^lyon: no kind/);
   refused(spoiled({ vienne: { name: 'Mont-Nectar' }, tain: { emblem: 'pots' } }), /^manosque: the name « Mont-Nectar » is already taken/, /^manosque: the emblem « pots » is already taken/);
   refused(spoiled({ vienne: { name: 'La Ruche', emblem: 'dragon', id: 'Vienne 2' } }), /begins with an article/, /no emblem is called « dragon »/, /an id is made of/);
   refused({ ...lyon, written: '{}\n' }, /^sites.json is not up to date: node outils\/villages.mjs lyon-valensole$/); refused(spoiled({ valensole: { end: undefined } }), /the last entry is the end/);
@@ -104,7 +105,7 @@ test('the line before and the line after count: the kinds on both sides of a nod
 });
 
 test('--options: a row for each station, and the balance; without kinds, it proposes them all the same', () => {
-  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +clearing +drop +6 m +clearing \(gangway 0, ride 10.5, 20 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 44 %, between 44 %, in the air 13 %. In range.$/);
+  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +ledge +drop +7 m +clearing \(gangway 0, ride 7.4, 17 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 38 %, between 50 %, in the air 13 %. In range.$/);
   assert.match(optionsSaid(spoiled({ valence: { kind: 'clearing' } }))[5], /villages.json says clearing/);
 });
 test('how many villages a line wants', () => { assert.deepEqual([28_000, 44_000, 114_246, 156_490].map((length) => wantedOn(length).least), [1, 2, 5, 7]); });

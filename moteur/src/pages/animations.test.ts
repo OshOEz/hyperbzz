@@ -14,7 +14,7 @@ import { haltOf } from '../scene/station.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
-const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon };
+const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true };
 function open(address = '', calm = false) {
   const { page } = fakePage(); Object.assign(globalThis, { matchMedia: () => ({ matches: calm }) });
   const director = createActs(fr, line, villages as Village[], sites, new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
