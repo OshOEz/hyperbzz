@@ -1385,7 +1385,7 @@ les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    - En triangles : Lille → Amiens, km 150,42 à 152,92 (478 093) ; Montpellier → Avignon, km 66,28 à 67,06, à Nîmes (470 834) ; Nice → Valensole, km 22,76 (452 338).
    - En appels de dessin : Auxerre → Chalon, km 88,42 à 88,46 (154) et km 121,58 à 121,62 (157) ; Chalon → Lyon, km 69,64 (154) ; Toulon → Valensole, km 15,28 à 15,58 (155).
    - Le vol libre sur le plateau tient partout : 439 203 triangles et 145 appels de dessin au plus.
-   - En vue tournée, `node outils/budget-tour.mjs --pas 400` (un sondage, pas un compte complet) trouve dix lignes sur 31 avec des lieux au-dessus. Le pire en triangles est Lille → Amiens, vers le km 152,55 (500 468, 11 % de trop) ;
+   - En vue tournée, `node outils/budget-tour.mjs --pas 400` (un sondage, pas un compte complet) trouve neuf lignes sur 31 avec des lieux au-dessus. Le pire en triangles est Lille → Amiens, vers le km 152,55 (500 468, 11 % de trop) ;
      le pire en appels, Auxerre → Chalon, vers les km 88,46 et 121,6 (157). Les autres : Amiens → Paris, Grenoble → Sisteron, Limoges → Clermont-Ferrand, Marseille → Manosque, Montpellier → Avignon, Nice → Valensole et Toulon → Valensole ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
