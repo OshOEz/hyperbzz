@@ -1381,7 +1381,7 @@ les 26 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd. Mulhouse n'attend plus que
    Valdieu (`mulhouse-besancon`), à déplacer par la cartographie : 324 boîtes, 320 au plus. Son trajet sera `mulhouse-besancon` jusqu'à 173003.3, puis celui de Besançon ; il manquera les noms
    des départements 68 et 90. Toulon, Grenoble et Annecy n'attendent plus que des
-   villages, sur `toulon-valensole` et `sisteron-valensole`. Aix-en-Provence est sur la route de Marseille : la faire partir en cours de ligne demande un peu de code. Avec les autres villes, ajouter une borne par jour au frein météo (`serveur/weather.ts`) ;
+   villages, sur `toulon-valensole` et `sisteron-valensole`. Aix-en-Provence est sur la route de Marseille : la faire partir en cours de ligne demande un peu de code ;
    À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes ouvertes, il signale deux villages, sans
    rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°.
    Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
