@@ -56,8 +56,9 @@ for (const decor of DECORS) {
   });
 
   test(`${decor.style}: no building meets another`, () => {
+    const apart = ({ name }: typeof pieces[number]) => !!style.pieces[name].joins; // a rampart closes on its towers
     const joined = decor.style === 'confluence' ? [3, 4, 5, 6, 7, 8] : []; // the houses around the passage of Lyon stand wall against wall, as on the picture
-    for (const [i, one] of pieces.entries()) for (const [k, other] of pieces.entries()) if (one !== other && !(joined.includes(i) && joined.includes(k)) && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
+    for (const [i, one] of pieces.entries()) for (const [k, other] of pieces.entries()) if (one !== other && !apart(one) && !apart(other) && !(joined.includes(i) && joined.includes(k)) && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
@@ -74,7 +75,7 @@ for (const decor of DECORS) {
     }
   });
 
-  test(`${decor.style}: ${decor.halt === null ? '' : 'she comes down in the yard, or on one of its levels, and '}she flies over the buildings`, () => {
+  test(`${decor.style}: ${decor.halt === undefined ? 'she comes down in the yard, or on one of its levels, and ' : ''}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
     const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), from = at(spotAt(decor, [6, 60]));
     const lands = (spot: Spot) => {
@@ -86,7 +87,8 @@ for (const decor of DECORS) {
     // A village on levels has its open places where its picture shows them: in the middle of a yard, or of a level.
     const middleOf = ({ at: [right, front] = [0, 0], turn = 0, line = [] }: Pick<Item, 'at' | 'turn' | 'line'>): Spot => { const a = turn * Math.PI / 180, [u, v] = [0, 1].map(k => line.reduce((sum, p) => sum + p[k]!, 0) / line.length); return [right + u * Math.cos(a) + v * Math.sin(a), front - u * Math.sin(a) + v * Math.cos(a)]; };
     const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => kind === 'yard' && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
-    assert.ok(decor.halt === null || open.some(lands), `nowhere to come down, among ${open.length} places`);
+    // Only the village of the arrival is flown over freely: at a halt, she comes down by the carrier.
+    assert.ok(decor.halt !== undefined || open.some(lands), `nowhere to come down, among ${open.length} places`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
   });
 

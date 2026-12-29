@@ -499,7 +499,11 @@ Au cadrage de la photo, 0,31 % des pixels changent de jour et 0,07 % de nuit (pl
 ### La halte
 
 La gare, au km 282,901, et le tracé n'ont pas bougé. L'auberge de la halte, calculée par `outils/villages.mjs` sur le terrain modelé, est passée de [−20,4 ; −50,45 ; −12,6] à [−3,4 ; −44,63 ; 4,4] (à droite, en haut, devant), et la vue au
-repos tourne de −130° à 170° au lieu d'un tour entier. **Conséquence** : assise, l'abeille voit le défilé et la Durance ; le village est au-dessus et derrière la passerelle. On le voit en entier pendant la sortie du tube, jusqu'à 8 s environ.
+repos tourne de −130° à 170° au lieu d'un tour entier. On voit aussi le village en entier pendant la sortie du tube, jusqu'à 8 s environ.
+
+**Assise, le village est en face d'elle (OshOEz, 2026-12-29).** Il était dans la bonne direction, mais au-dessus de l'image. La vue au repos descend maintenant de 14° et tourne de 6° vers la droite : `faces` dans `sites.json`, calculé pour toutes les
+haltes modelées ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3). On voit l'auberge, la tour du sommet, les maisons creusées et la falaise, de jour et de nuit. Le défilé et la Durance se voient en
+tournant la vue. **Ce qui reste** : la nacelle et son poteau passent devant une partie de l'auberge ; sur un téléphone droit, la maison la plus à gauche sort de l'image. Depuis sa chaise : 369 074 triangles et 128 appels au pire, 369 891 et 139 vue tournée.
 
 ### Ce qui reste, comparé à la photo
 

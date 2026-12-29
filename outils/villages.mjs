@@ -13,10 +13,17 @@ import { pointAt } from '../commun/line.ts';
 import { balance, balanceOfNetwork, BUILT, choose, dropAround, EMBLEM, HOME, hungSite, INN, LANDING, optionsAt, ROAD, ROW, siteOf, terrain, TREE, WATER } from '../commun/sites.ts';
 import { decodeTile, tileKey } from '../commun/tile.ts';
 import { edgeAround } from '../commun/zone.ts';
+import { tileOf as tileUnder } from '../commun/decor.ts';
+import { innOf } from '../moteur/src/acts/act.ts';
 import { shapeOf } from '../moteur/src/build/buildings.ts';
+import { DECORS, placed } from '../moteur/src/build/decor.ts';
 import { Ground, localise, spans } from '../moteur/src/build/ground.ts';
 import { buildTile } from '../moteur/src/build/index.ts';
-import { landed } from '../moteur/src/build/land.ts';
+import { groundOf, landed } from '../moteur/src/build/land.ts';
+import { STYLES } from '../moteur/src/build/styles.ts';
+import { modelOf } from '../moteur/src/build/views.ts';
+import { ALONG, aimAt } from '../moteur/src/camera.ts';
+import { placeAt } from '../moteur/src/scene/station.ts';
 
 const DATA = new URL('../referentiel/', import.meta.url), JOIN = 50, OVER_ROOF = 0.2; // metres between two points that are the same node; and from a roof up to the planks over it
 const at = (path) => new URL(path, DATA);
@@ -49,7 +56,7 @@ export function openLine(id) {
     const [i, j] = [x, y].map((v) => Math.floor(v / 1000)), at = [x - i * 1000, j * 1000 - y];
     return Math.max(-Infinity, ...roofsOf(tileKey(i, j)).filter(({ rings, box: [west, east, north, south] }) => at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south && spans(rings, [1, 0], at[1]).some(([from, to]) => at[0] >= from && at[0] <= to)).map(({ roof }) => roof(at)));
   };
-  return { id, line, tiles, roofAt, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), airAt: once((s) => hungSite(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
+  return { id, line, tiles, realOf, roofAt, terrain: ground, villages: read(`lignes/${id}/villages.json`), places: read(`lignes/${id}/lieux.json`), written: readText(`lignes/${id}/sites.json`), roadBook: readText(`lignes/${id}/feuille-de-route.md`), others: allLines().filter((one) => one.id !== id), optionsAt: once((s) => optionsAt(ground, s)), airAt: once((s) => hungSite(ground, s)), dropAt: once((s) => dropAround(ground, s)) };
 }
 
 /** The villages of a line where one sleeps: all but its end. */
@@ -79,11 +86,23 @@ function raised({ terrain: ground, roofAt }, s, { inn, ride, homes, emblem, ...r
   const floor = ({ at, air }, size) => { const by = lift(at, size); return { at: high(at, by), air: round(air + by) }; };
   return { inn: floor(inn, INN), ride: { ...ride, foot: high(ride.foot, lift(ride.foot, LANDING)) }, homes: homes.map((home) => floor(home, HOME)), emblem: floor(emblem, EMBLEM), ...rest };
 }
+const SKYLINE = 0.15; // radians over her that the usual view shows, on a phone held upright, with a little sky
+const FACING = 6; // degrees: nearer than that, the village is before her already, and a turn would only take away what is beside it, as the Rhône at Lyon (choix de l'agent)
+/** Degrees, the view at rest that has the village of decor.json before her, in the middle of its buildings and low enough for the highest of them; undefined at a halt without one. Within what the site lets the view turn. */
+export function facesOf({ line, tiles, realOf }, id, s, site) {
+  const decor = DECORS.find(({ halt }) => halt === id), key = decor && tileUnder(decor);
+  if (!decor || !tiles.has(key)) return undefined;
+  const ground = groundOf(realOf(key)), { x: west, y: north } = ground.grid, chair = placeAt(line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180], degrees = (radians) => Math.round(radians * 180 / Math.PI) || 0;
+  const pieces = placed(decor, ground, (name) => modelOf(STYLES[decor.style].pieces[name].file)), middle = (axis) => pieces.reduce((sum, piece) => sum + piece[axis], 0) / pieces.length;
+  const { turn } = aimAt(chair, { x: west + middle('x'), y: north - middle('z'), z: chair.z }), high = Math.max(...pieces.map(({ x, z, top }) => Math.atan2(top - chair.z, Math.hypot(west + x - chair.x, north - z - chair.y))));
+  return [Math.abs(degrees(turn)) < FACING ? 0 : Math.min(right, Math.max(left, degrees(turn))), Math.max(-Math.floor(ALONG.tilt * 180 / Math.PI), degrees(Math.min(0, SKYLINE - high)))];
+}
 /** The kinds that hold at a station, the air included. */
 const allowedAt = (open, s) => [...open.optionsAt(s).map(({ kind }) => kind), ...(open.airAt(s) ? ['air'] : [])];
 export const sitesOf = (open) => Object.fromEntries(halts(open.villages).map(({ id, s, kind }) => {
   if (!kind) throw new Error(`${id} has no kind: --options proposes one`);
-  return [id, siteAt(open, s, kind)];
+  const site = siteAt(open, s, kind), faces = facesOf(open, id, s, site);
+  return [id, faces ? { ...site, faces } : site];
 }));
 /** sites.json: one line a village. */
 export const sheet = (sites) => `{\n${Object.entries(sites).map(([id, site]) => `  ${JSON.stringify(id)}: ${JSON.stringify(site)}`).join(',\n')}\n}\n`;
