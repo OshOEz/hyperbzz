@@ -34,7 +34,7 @@
 | 85,5 | 94,2 | Wintzenheim, Wettolsheim, Eguisheim, puis le virage vers Colmar |
 | 94,2 | 97,3 | **La Lauch**, vers l'aval, jusque dans la vieille ville |
 | 97,3 | 99,8 | Colmar, vers le nord-est |
-| 99,8 | 105,8 | **Le canal de Colmar**, droit sur 3,7 km : la plus longue droite de la route |
+| 99,8 | 105,8 | **Le canal de Colmar**, droit sur près de 4 km : on le suit d'une berge à l'autre, en trois larges courbes |
 | 105,8 | 108,2 | Les champs de Muntzenheim |
 | 108,2 | 116,5 | **La rigole de Widensolen**, le canal creusé vers Neuf-Brisach |
 | 116,5 | 117,1 | Neuf-Brisach, d'un rempart à l'autre |
@@ -43,7 +43,7 @@
 | 139,5 | 151,1 | **L'Ill**, vers l'amont : Ensisheim, Ruelisheim, Illzach |
 | 151,1 | 154,8 | Mulhouse par **le Quatelbach** et **l'Ancienne Ill**, jusqu'à la vieille ville |
 
-Le contrôle compte 61 % de la route le long d'un fil, pour 60 % demandés. La marge est courte, et la raison est simple : entre Ottrott et Colmar, les
+Le contrôle compte 61 % de la route le long d'un fil, pour 60 % demandés. Aucun tronçon ne dépasse 2 km tout droit. La marge est courte, et la raison est simple : entre Ottrott et Colmar, les
 rivières sortent des Vosges vers l'est et la route les croise. C'est là que sont les châteaux.
 
 Deux traversées de ville sont déclarées, 6,5 km en tout : Colmar (km 96,9 à 100,3) et Mulhouse (km 151,6 à 154,7). Strasbourg ne l'est pas : on y suit l'Ill.
@@ -109,20 +109,20 @@ Haut-Koenigsbourg et à 630 m au Haut-Ribeaupierre ; la plaine est vers 200 m.
 | 97,5 | Ancien couvent des Unterlinden | 152 m | Le couvent, de l'autre côté de la vieille ville |
 | 98,5 | Église Saint-Léon de Colmar | 214 m | La sortie de Colmar vers le nord-est |
 | 100,3 | Passerelle Confluence | 33 m | La passerelle au croisement de l'Ill et du canal |
-| 105,2 | Pont-canal de la Blind | 50 m | Le canal passe au-dessus de la rivière |
+| 105,3 | Pont-canal de la Blind | 47 m | Le canal passe au-dessus de la rivière |
 | 110,4 | Église Saint-Nicolas de Widensolen | 185 m | Le village au bord de la rigole |
-| 116,8 | Citadelle de Neuf-Brisach | 14 m | L'étoile de Vauban, traversée de part en part |
-| 118,9 | Église Saint-Sébastien de Weckolsheim | 129 m | Le village au bord du canal |
+| 116,9 | Citadelle de Neuf-Brisach | 13 m | L'étoile de Vauban, traversée de part en part |
+| 118,9 | Église Saint-Sébastien de Weckolsheim | 130 m | Le village au bord du canal |
 | 121,9 | Moulin de Dessenheim | 199 m | Le moulin sur le canal Vauban |
 | 129,9 | Église Saint-Georges de Biltzheim | 121 m | Le village au bord de l'Ill |
 | 131,1 | Église Sainte-Agathe de Niederentzen | 80 m | Le village au bord de l'Ill |
 | 132,7 | Étang du Grienle | 16 m | L'étang entre l'Ill et le canal |
-| 139,8 | La Volière de l'Eiblen | 137 m | Le parc, avant Ensisheim |
-| 140,7 | Musée de la Régence, à Ensisheim | 66 m | Le palais à arcades, au milieu de la ville |
+| 139,8 | La Volière de l'Eiblen | 139 m | Le parc, avant Ensisheim |
+| 140,7 | Musée de la Régence, à Ensisheim | 65 m | Le palais à arcades, au milieu de la ville |
 | 150,5 | Les Jardins du Temps, à Illzach | 106 m | Les jardins, juste avant de quitter l'Ill |
 | 151,6 | Église Saint-Bernard de Mulhouse | 35 m | L'entrée dans Mulhouse |
 | 152,8 | Pont du Nouveau Bassin | 24 m | Le pont au bout du bassin |
-| 154,4 | Tour du Bollwerk | 65 m | La tour de l'ancienne enceinte |
+| 154,4 | Tour du Bollwerk | 66 m | La tour de l'ancienne enceinte |
 | 154,7 | Temple Saint-Étienne de Mulhouse | 15 m | Le temple, sur la place de l'arrivée |
 
 ## Les grands lieux laissés de côté
