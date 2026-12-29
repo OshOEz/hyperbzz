@@ -34,6 +34,7 @@ Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetabl
 **Retenu, au format de `lieux.md`** : 01 Confluence, rive gauche du Rhône (842 846 ; 6 518 767), carreau `842_6518`, `lyon-valensole` km 0, voie à 25 m, façade 21°, regard 201°, ressemblance **forte**. Dénivelé 5,2 m dans 17 m et
 6,5 m dans 45 m. Eau à 16 m, 5,6 m sous la place, 150 à 170 m de large ici. Trois bâtiments dans 45 m, dont un sous le village. À modeler d'abord : le promontoire, un Rhône plus large derrière, l'autre rive.
 
+- **Fait le 2026-12-29, 59 m plus au sud sur le même quai** : (842 820 ; 6 518 713), regard 201°, choix de l'agent. À la place ci-dessus, un immeuble de 20 m était dans la place de la gare. Voir [lieux.md](../../villages/lieux.md), « Fait ».
 - **Effet sur les écarts : aucun.** Lyon reste au km 0, donc Vienne garde 25 km et la liste de `lieux.md` ne change pas : 15 à 25 km partout.
 - **Comment** : les 50 premiers points de `ligne.json` deviennent une courbe de même longueur, qui rejoint l'ancien tracé au km 5 (pas de 99,92 à 100,06 m, 3,5° par 100 m au plus, 741 m d'écart au plus). Ne changent ni les
   distances, ni `villages.json`, ni l'énergie, ni le serveur ; une abeille en route avant le km 5 est seulement décalée de côté.

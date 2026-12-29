@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3, puis le plan de l'étape 4, faits le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 147,1, voie à 1 058 m, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
+- **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 148,1, voie courbée jusqu'au village, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : les quatre pièces refaites d'après la photo ; `village-montelimar-{auberge,tour,maison,four}.glb`, vus sur leurs quatre côtés. 136 crédits dépensés
 - **Dernière comparaison** : aucune
 
@@ -53,7 +53,7 @@ Meshy a rendu les tuiles trop rouges ou trop brunes. `tuiles.mjs` a ramené leur
 
 ## Le lieu
 
-**Retenu, choix de l'agent : le coteau de Malataverne**, (837 820 ; 6 376 780) en Lambert-93, km 147,1 de `lyon-valensole`, façade 285°, regard 105°. La halte de Montélimar avance de 9,2 km, Loriol passe à 122,1 et Valence à 97,1. Mesuré dans [lieux.md](lieux.md) : lavande et pré
+**Retenu, choix de l'agent : le coteau de Malataverne**, (837 820 ; 6 376 780) en Lambert-93, km 148,1 de `lyon-valensole`, façade 285°, regard 105°. La halte de Montélimar avance de 10,2 km, Loriol passe à 123,8 et Valence à 99,1. Mesuré dans [lieux.md](lieux.md) : lavande et pré
 dans 45 m, bois qui monte de 16 m à gauche, vallon 82 m plus bas à droite, colline bâtie à 4 km. L'Architecte n'a pas relu les carreaux. La lumière concorde : la photo est éclairée de la droite et de derrière l'appareil, soit le sud-ouest avec ce regard, un soleil de fin de journée.
 
 **Ce que la photo exige et que ce lieu n'a pas**, à modeler puisque la photo gagne :

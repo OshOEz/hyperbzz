@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3 et 4 (le plan seulement) faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 447 020), km 74,3 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
+- **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 446 930), km 74,4 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : Tour des Terrasses, d'après la pièce ; auberge, maison longue, cabanon et escalier refaits d'après la photo ; `village-coteaux-{auberge,tour,maison-longue,cabanon,escalier}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
 - **Dernière comparaison** : aucune
 
@@ -70,7 +70,7 @@ Toutes les façades regardent +Z. Aucun trou vu.
 | Autre rive : quai planté, plaine, bourg à clocher à 1,1 km | non décrite, un seul bâtiment dans le champ | n° 41 à 43, à construire |
 | Collines : la plus haute à 4° au-dessus de la plaine, les autres de 2 à 3° | +264 m à 9 km, soit 1,7° | plus de deux fois trop basses : les relever, ou les rapprocher |
 | Verger d'amandiers, oliviers, cyprès | vraies vignes sur 59 % du champ | n° 28 à 33, à planter |
-| Bord de la voie | voie à 869 m ; Tain passe au km 74,3, Sarras au km 59,2 | ligne à courber, conséquences dans `lieux.md` |
+| Bord de la voie | voie courbée jusqu'au village ; Tain passe au km 74,4, Sarras au km 59,3 | fait, voir `lieux.md` |
 
 Non vérifié par l'Architecte : aucune mesure n'a été refaite sur les carreaux.
 
