@@ -1,13 +1,13 @@
 [
   { "id": "amiens", "s": 0, "name": "Nef-d’Alvéoles", "place": "Amiens", "kind": "clearing" },
   { "id": "o-de-selle", "s": 18040, "name": "Ô-de-Nectar", "place": "Ô-de-Selle", "kind": "stilts" },
-  { "id": "catheux", "s": 35060, "name": "Meule-de-Cire", "place": "Catheux", "kind": "air" },
+  { "id": "catheux", "s": 35060, "name": "Meule-de-Cire", "place": "Fontaine-Bonneleau", "kind": "air" },
   { "id": "oudeuil", "s": 52000, "name": "Herperie-au-Miel", "place": "Oudeuil", "kind": "clearing" },
   { "id": "beauvais", "s": 69560, "name": "Chœur-d’Alvéoles", "place": "Beauvais", "kind": "mast" },
   { "id": "hermes", "s": 85600, "name": "Ruche-sur-Thérain", "place": "Hermes", "kind": "roofs" },
   { "id": "mello", "s": 101140, "name": "Collégiale-de-Propolis", "place": "Mello", "kind": "canopy" },
   { "id": "chantilly", "s": 119720, "name": "Crème-de-Nectar", "place": "Chantilly", "kind": "barge" },
   { "id": "luzarches", "s": 139240, "name": "Deux-Saints-de-Cire", "place": "Luzarches", "kind": "roofs" },
-  { "id": "stains", "s": 160700, "name": "Cascades-de-Miel", "place": "Stains", "kind": "ledge" },
+  { "id": "stains", "s": 160840, "name": "Cascades-de-Miel", "place": "Stains", "kind": "ledge" },
   { "id": "paris", "s": 177263.0, "name": "Lutèce-en-Nectar", "place": "Paris", "end": true }
 ]

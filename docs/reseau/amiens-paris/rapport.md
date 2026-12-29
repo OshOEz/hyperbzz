@@ -55,6 +55,9 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 38 m (km 1,4, 
   un peu plus de 4 degrés par seconde au plus. Aucun virage entre deux segments du tracé ne dépasse 28 degrés.
 - **Le passage refait**, km 166,3 à 167,2, est 25 m plus à droite et change l'altitude de 1,5 m au plus : ni pic, ni marche, ni plongée, et aucun arbre isolé
   touché sur toute la route.
+- **Des arbres de bois sur la ligne** : le moteur en sème sous le vol à six endroits, environ 160 m en tout. Les pires : km 59,56 à 59,62 (8,7 m sous la cime) et km 71,77 à 71,81
+  (8,1 m), où le feuillage remplit la vue. À régler dans le moteur.
+- **Deux toits passés de justesse** : 0,1 m au km 176,96 et 0,4 m au km 164,6. À regarder en vol.
 - **Pylônes** : cinq à moins de 40 m, entre les km 144,3 et 155,8 ; le plus près est à 5 m, au km 155,8, haut de 41 m, quand l'abeille vole à 18 m. Une
   antenne-relais de 37 m se tient à 11 m de la ligne, au km 109. Le jeu ne dessine ni les uns ni l'autre.
 
@@ -149,18 +152,19 @@ Dix villages d'abeilles et l'arrivée à Paris, dans `villages.json` ; leurs pla
 
 - **Répartition** : en bas 50 %, entre deux 40 %, en l'air 10 %, sept sortes différentes, `clearing` et `roofs` deux fois chacune. Tout est dans la fourchette. Les
   sortes sont celles que l'outil propose, sans écart.
-- **Écarts** : de 15,5 à 21,5 km. À la première gare, ni le virage (0,9°) ni la zone de vol (1 282 m) n'a donné de note.
+- **Écarts** : de 15,5 à 21,6 km. À la première gare, ni le virage (0,9°) ni la zone de vol (1 282 m) n'a donné de note.
 - **Ce qui n'a pas tenu** : rien n'a manqué aux contrôles, mais deux gares ont bougé pour de meilleures places. À Mello, les planchers étaient dépareillés au
-  km 100,68, dont un au ras de la berge ; au km 101,14, chacun a son arbre, 840 m après la collégiale au lieu de 380. À Luzarches, une maison était sous le tube
+  km 100,68, dont un au ras de la berge ; au km 101,14, ils sont dans les cimes, trois maisons dans la même couronne, 840 m après la collégiale au lieu de 380. À Luzarches, une maison était sous le tube
   au km 139,44 ; au km 139,24 les toits en portent dix-sept.
+- **Après la seconde relecture**, la gare de Stains a avancé de 140 m, au km 160,84 : une maison et le pied du trajet étaient dans un arbre, et l'outil ne le voit pas pour une
+  corniche. Plus aucun plancher n'y touche une cime. La gare du km 35,06 est à Fontaine-Bonneleau, 117 m avant Catheux.
 - **Les dix vues de dessus ont été regardées**. Trois remarques : à Amiens, deux maisons sont sous le tube ou de l'autre côté, au sol ; à Beauvais, un arbre
   sépare l'auberge des maisons ; à Luzarches, l'auberge et plusieurs maisons débordent des toits, à 5 ou 6 m du sol.
 - **Pour les routes voisines** : `lille-amiens` finit sur pilotis, le premier village d'ici est au sol. Le premier village de `paris-sens`, à venir, ne doit
   pas être accroché à une pente (`ledge`), puisque celui de Stains l'est ; ses `id`, `name` et `place` sont ceux de la dernière entrée.
 - **À reporter dans `SOURCES.md`** : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - **À reporter dans `reseau.json`** : Amiens → Paris, `state` à `reviewed` puis `online` à la mise en production, `km` à 177,3.
-- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, la page de mesure ne les montre pas. Que chaque gare soit dans les limites exactes de sa commune
-  n'a pas été contrôlé. La crème de Chantilly et le chœur sans nef de Beauvais, qui expliquent deux noms, viennent des connaissances générales de l'agent.
+- **Pas vérifié** : les villages n'ont pas été vus dans le jeu, la page de mesure ne les montre pas. La crème de Chantilly et le chœur sans nef de Beauvais, qui expliquent deux noms, viennent des connaissances générales de l'agent.
   L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Sorte neuve proposée** : aucune.
 

@@ -164,17 +164,17 @@ Dix villages, tous choisis par l'agent. Les noms d'Amiens et de Paris sont ceux 
 |---|---|---|---|---|---|
 | 0 | Nef-d’Alvéoles | Amiens | `clearing` | `roofs` | Au sol du parvis, la façade de la cathédrale dans le dos |
 | 18 | Ô-de-Nectar | Ô-de-Selle | `stilts` | `clearing`, `barge` | Au bord du plus grand étang de la vallée, juste après Notre-Dame de la Délivrance |
-| 35,1 | Meule-de-Cire | Catheux | `air` | `clearing`, `canopy` | Suspendu au-dessus de la jeune Selle, 60 m après le moulin de Catheux : la vallée se resserre et le sol varie de 27 m autour |
+| 35,1 | Meule-de-Cire | Fontaine-Bonneleau | `air` | `clearing`, `canopy` | Suspendu au-dessus de la jeune Selle, 60 m après le moulin de Catheux : la vallée se resserre et le sol varie de 27 m autour |
 | 52 | Herperie-au-Miel | Oudeuil | `clearing` | aucune | Dans le vallon du ruisseau de l'Herperie, 100 m après l'église d'Oudeuil |
 | 69,6 | Chœur-d’Alvéoles | Beauvais | `mast` | `roofs`, `canopy` | 260 m après la cathédrale : l'abeille est encore à 65 m du sol, le plus haut de la route. La cathédrale a un chœur et pas de nef ; Amiens, au départ, donne la nef |
 | 85,6 | Ruche-sur-Thérain | Hermes | `roofs` | `clearing` | Sur un toit plat, à l'entrée du bourg, 800 m avant son église |
-| 101,1 | Collégiale-de-Propolis | Mello | `canopy` | `clearing` | Dans les arbres du bord du Thérain, un plancher par couronne, 840 m après la collégiale |
+| 101,1 | Collégiale-de-Propolis | Mello | `canopy` | `clearing` | Dans les arbres du bord du Thérain, trois maisons dans une même couronne, 840 m après la collégiale |
 | 119,7 | Crème-de-Nectar | Chantilly | `barge` | `clearing`, `stilts`, `roofs` | Sur l'eau du château, au pied de ses murs ; le nom joue sur la crème de la ville |
 | 139,2 | Deux-Saints-de-Cire | Luzarches | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, 240 m après l'église Saint-Côme-Saint-Damien et ses deux saints |
-| 160,7 | Cascades-de-Miel | Stains | `ledge` | `clearing`, `canopy` | Accroché à la pente du parc Georges-Valbon, entre ses Cascades et le belvédère du lac |
+| 160,8 | Cascades-de-Miel | Stains | `ledge` | `clearing`, `canopy` | Accroché à la pente du parc Georges-Valbon, entre ses Cascades et le belvédère du lac |
 | 177,3 | Lutèce-en-Nectar | Paris | arrivée | | Le parvis de Notre-Dame ; premier village de `paris-sens` |
 
-Les écarts entre deux villages : 18 ; 17 ; 16,9 ; 17,6 ; 16 ; 15,5 ; 18,6 ; 19,5 ; 21,5 ; 16,6 km.
+Les écarts entre deux villages : 18 ; 17 ; 16,9 ; 17,6 ; 16 ; 15,5 ; 18,6 ; 19,5 ; 21,6 ; 16,4 km.
 
 | | Obtenu | Fourchette |
 |---|---|---|
