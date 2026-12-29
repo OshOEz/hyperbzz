@@ -2,12 +2,12 @@
 
 **L'idée** : descendre la Durance jusqu'aux Pénitents des Mées, puis passer derrière eux et finir de plateau en plateau, par les ravins, jusqu'à la
 lavande. La première moitié est une vallée large et claire. Aux Mées, on quitte la Durance pour un pays haut, vide, plissé de ravins, et le plateau de
-Valensole ne se découvre qu'au dernier moment, en sortant du ravin de Brunet.
+Valensole ne se découvre qu'au dernier moment, en montant de Brunet.
 
-62,4 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+62,2 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Depuis le km 53,5, il a été redessiné le 2026-12-29, pour finir au nouveau départ du vol libre, devant le Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout : il traverse le plateau au lieu de passer par la vieille ville. Le détour par elle aurait fait 1,67 fois le vol d'oiseau, au-delà de la limite de 1,6. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont de la Baume, sur la Durance, entre la citadelle de Sisteron et le rocher de la Baume. On part vers l'aval, au sud, la citadelle dans le dos.
-- **Arrivée** : le dernier point de `lyon-valensole`, à Valensole. Cette route-ci y arrive par le vallon du nord-est, après la vieille ville.
+- **Arrivée** : le dernier point de `lyon-valensole`, à Valensole. Cette route-ci y arrive par l'est, à travers le plateau ; la vieille ville reste au nord.
 
 ## Les tronçons
 
@@ -27,18 +27,15 @@ Valensole ne se découvre qu'au dernier moment, en sortant du ravin de Brunet.
 | 42,9 | 45,2 | **Le Rancure**, vers l'amont |
 | 45,2 | 47,9 | Entrevennes : l'éperon, le château, la plaine de Notre-Dame |
 | 47,9 | 52,2 | **Le ravin du Vaudonnier**, vers l'aval, dans la forêt |
-| 52,2 | 53,6 | La vallée de l'Asse, traversée d'un bord à l'autre, puis la montée sur Brunet |
-| 53,6 | 54,6 | **Le ravin de l'Algérie**, vers l'amont |
-| 54,6 | 59,3 | **Le plateau de Valensole**, sans fil : le Petit Logisson, la gorge du Canet, la Moutonne |
-| 59,3 | 61,8 | **Le ruisseau Notre-Dame**, vers l'aval, jusque dans Valensole |
-| 61,8 | 62,4 | Valensole : la chapelle, l'église, l'arrivée |
+| 52,2 | 53,5 | La vallée de l'Asse, traversée d'un bord à l'autre, puis la montée sur Brunet |
+| 53,5 | 62,2 | **Le plateau de Valensole**, sans fil : la montée au-dessus de Brunet, les bois et les champs, puis l'arrivée face au Moulin des Lavandes |
 
-Le contrôle compte comme suivis 79 % de la route. Il y ajoute des passages proches d'un fil que ce tableau range « à côté », tant que le fil reste à
-moins de 400 m : la Durance devant Volonne, le canal sous les Pénitents. Le plus long tout droit fait 1,7 km. Aucune traversée de ville n'est déclarée.
+Le contrôle compte comme suivis 69 % de la route. Il y ajoute des passages proches d'un fil que ce tableau range « à côté », tant que le fil reste à
+moins de 400 m : la Durance devant Volonne, le canal sous les Pénitents. Le plus long tout droit fait 1,85 km. Aucune traversée de ville n'est déclarée.
 
 ## Les gares et les villages d'abeilles
 
-Trois villages, donc trois écarts, de 16,6 à 24,5 km. Trois sortes différentes. Les places et les noms sont un choix de
+Trois villages, donc trois écarts, de 16,4 à 24,5 km. Trois sortes différentes. Les places et les noms sont un choix de
 l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
@@ -46,7 +43,7 @@ l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 | 0 | Cluse-du-Dard | Sisteron | sur pilotis | en corniche, dans les arbres, en l'air | Le nœud : sur la Durance, dans la cluse, au pont de la Baume |
 | 24,5 | Capuchons-de-Cire | Les Mées | en corniche | clairière | Sur la berge du canal E.D.F., 800 m avant les Pénitents, que l'on a devant soi : des rochers serrés comme des moines sous leur capuchon |
 | 45,8 | Vigie-au-Pollen | Entrevennes | dans les arbres | voir ci-dessous | Dans les arbres de la pente, 200 m avant l'éperon et son château |
-| 62,4 | Valensole | Valensole | le bout : on n'y dort pas | — | Le bout du réseau : la lavande du plateau |
+| 62,2 | Valensole | Valensole | le bout : on n'y dort pas | — | Le bout du réseau : la lavande du plateau |
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
@@ -82,8 +79,6 @@ voit » est lu sur la carte de l'IGN. Le départ, Volonne, les Pénitents, Puimi
 | 46 | Église Saint-Martin d'Entrevennes | 32 m | L'église à côté du château : un seul lieu pour le contrôle |
 | 47,2 | Chapelle Notre-Dame d'Entrevennes | 63 m | La chapelle dans sa petite plaine, avant les bois |
 | 53,1 | Église Saint-Martin de Brunet | 30 m | Le village au-dessus de l'Asse |
-| 61,9 | Chapelle Saint-Mayeul de Valensole | 59 m | L'entrée de la vieille ville |
-| 62 | Église Saint-Blaise de Valensole | 61 m | L'église au-dessus des toits, juste avant l'arrivée |
 
 La route passe aussi, sans qu'ils comptent :
 
