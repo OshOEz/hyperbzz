@@ -147,7 +147,7 @@
  {"number":18,"name":"L’Orléanais","legs":[
   {"from":"Orléans","to":"Bourges","km":103.5,"state":"todo"}]},
  {"number":19,"name":"L’Auvergne","legs":[
-  {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
+  {"from":"Limoges","to":"Clermont-Ferrand","km":218.3,"state":"reviewed"},
   {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":165.4,"state":"reviewed"},
   {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
