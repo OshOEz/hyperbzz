@@ -2,7 +2,7 @@
   { "id": "lille", "s": 0, "name": "Étoile-de-Cire", "place": "Lille", "kind": "clearing" },
   { "id": "don", "s": 17500, "name": "Péniche-au-Miel", "place": "Don", "kind": "barge" },
   { "id": "harnes", "s": 36300, "name": "Terril-de-Propolis", "place": "Harnes", "kind": "air" },
-  { "id": "lorette", "s": 55200, "name": "Lanterne-de-Miel", "place": "Ablain-Saint-Nazaire", "kind": "ledge" },
+  { "id": "lorette", "s": 56160, "name": "Lanterne-de-Miel", "place": "Ablain-Saint-Nazaire", "kind": "ledge" },
   { "id": "arras", "s": 73640, "name": "Beffroi-du-Bourdon", "place": "Arras", "kind": "roofs" },
   { "id": "bucquoy", "s": 95300, "name": "Partage-des-Miels", "place": "Bucquoy", "kind": "clearing" },
   { "id": "aveluy", "s": 113500, "name": "Essaim-sur-Ancre", "place": "Aveluy", "kind": "canopy" },
