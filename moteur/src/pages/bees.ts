@@ -2,28 +2,38 @@
 import type { AdminReport, BeeDetail, PanelBee } from '../../../commun/api.ts';
 import { FILTERS, type Filter } from '../../../commun/bees.ts';
 import { t } from '../../../commun/i18n.ts';
-import { pointAt, type Line, type Place } from '../../../commun/line.ts';
+import type { Journey } from '../../../commun/journey.ts';
+import { pointAt } from '../../../commun/line.ts';
 import { communeOver } from '../../../commun/moments.ts';
 import type { Network } from '../../../commun/network.ts';
+import type { Town } from '../../../commun/towns.ts';
 import { wrong } from '../ui/birth.ts';
 import { windSide } from '../ui/format.ts';
 import { boxOf, cluster, createAtlas, flat, lettering, pathOf, spot, type Point, type Scene } from './atlas.ts';
 import { drawer, make, SVG } from './draw.ts';
 import type { Words } from './words.ts';
 
-/** What the page draws and does not ask the server for, null or empty when it could not be read. `france`: its outline, closed rings of longitudes and latitudes. */
-export type Ground = { places: Place[]; line: Line | null; network: Network | null; france: Point[][] };
+/** What the page draws and does not ask the server for, null or empty when it could not be read. `journeys`: by town, without their spots. `france`: its outline, closed rings of longitudes and latitudes. */
+export type Ground = { journeys: Map<string, Journey>; towns: Town[]; network: Network | null; france: Point[][] };
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 export const matches = (pseudo: string, query: string): boolean => plain(pseudo).includes(plain(query));
 
+/** An open town whose journey could not be read, or no journey at all. */
+const isLacking = ({ journeys, towns }: Ground): boolean => !journeys.size || towns.some(({ id, open }) => open && !journeys.has(id));
+/** Her first name and her town; only the id of the town when nobody knows it. */
+const nameOf = ({ towns }: Ground, { town }: PanelBee): { bee: string; town: string } => { const known = towns.find(({ id }) => id === town); return { bee: known?.bee ?? '?', town: known?.name ?? town }; };
+const whoIs = ({ say }: Words, ground: Ground, bee: PanelBee) => say('who', { ...nameOf(ground, bee), sister: bee.sister });
+
 /** The village where she flies to or rests. An arrival is always at the end of the line. */
 const boundOf = ({ say }: Words, { phase, halt }: PanelBee) => (phase === 'resting' ? (halt ? say('inn', { name: halt }) : say('camp')) : phase === 'flying' && halt ? say('bound', { name: halt }) : '');
 /** The lines of a card: [what, value]. */
-export function factsOf(words: Words, { places, line }: Ground, bee: BeeDetail): [string, string][] {
-  const { texts, say, ago, when, figure } = words, { now, s, weather, visitAt, trace, finds } = bee, place = communeOver(places, s), km = Math.floor(s / 1000), item = (id: string) => texts[`item.${id}`] ?? id, nothing = say('nothing');
+export function factsOf(words: Words, ground: Ground, bee: BeeDetail): [string, string][] {
+  const { texts, say, ago, when, figure } = words, { now, s, weather, visitAt, trace, finds } = bee, { line, places = [] } = ground.journeys.get(bee.town) ?? {}, place = communeOver(places, s), km = Math.floor(s / 1000), item = (id: string) => texts[`item.${id}`] ?? id, nothing = say('nothing');
   const side = weather && line && windSide(weather, pointAt(line, s).heading), wind = side ? t(texts, `deck.wind.${side}`, side === 'none' ? {} : { speed: Math.round(weather.windSpeed) }) : say('airUnknown');
   return [
+    [say('bee'), whoIs(words, ground, bee)],
+    [say('hive'), say('hiveNo', { pseudo: bee.pseudo, hive: bee.hive })],
     [say('where'), place ? say('whereAt', { km, place }) : `km ${km}`],
     [say('speed'), say('speedAt', { speed: Math.round(bee.speed), wind })],
     [say('energy'), figure(bee.energy)],
@@ -57,25 +67,26 @@ type Mark = { bees: PanelBee[]; at: Point };
 
 /** `read`: the detail of a bee, or the code of what went wrong. */
 export function createBees(words: Words, ground: Ground, read: (id: number) => Promise<BeeDetail | string>) {
-  const { texts, say, ago, figure } = words, { places, line, network, france } = ground;
+  const { texts, say, ago, figure } = words, { journeys, network, france } = ground;
   const view = document.createElement('div'), strip = make(view, 'div', '', 'counters'), body = make(view, 'div', '', 'body');
   view.className = 'view';
   let report: AdminReport | null = null, filter: Filter = 'total', open: number | null = null, following = false, opener: HTMLElement | null = null, marks: Mark[] = [];
   let fill: ((detail: BeeDetail | string) => void) | null = null; // the card that is open
   const where = new Map<number, Point>(), rows = new Map<number, HTMLElement>();
 
-  // The towns under the line, the largest first, then the others of France, to know where one is.
-  const under = new Map<string, { name: string; at: Point; population: number }>(), communes = places.filter(({ kind }) => kind === 'commune');
-  if (line) for (const { name, at, population = 0 } of [...communes].sort((a, b) => b.population! - a.population!)) if (!under.has(name!)) under.set(name!, { name: name!, at: flat(pointAt(line, at)), population: at === line.length ? Infinity : population }); // its end is the end of the game
+  // The towns under the journeys, the largest first, then the others of France, to know where one is.
+  const under = new Map<string, { name: string; at: Point; population: number }>(), communes = new Map([...journeys].map(([town, { places }]) => [town, places.filter(({ kind }) => kind === 'commune')]));
+  for (const { line, name, at, population = 0 } of [...journeys].flatMap(([town, { line }]) => communes.get(town)!.map(place => ({ ...place, line }))).sort((a, b) => b.population! - a.population!)) if (!under.has(name!)) under.set(name!, { name: name!, at: flat(pointAt(line, at)), population: at === line.length ? Infinity : population }); // their end is the end of the game
   const towns = [...under.values()].sort((a, b) => b.population - a.population), cities = Object.entries(network?.towns ?? {}).filter(([name]) => !under.has(name)).map(([name, at]) => ({ name, at: spot(at) }));
 
   const atlas = createAtlas(texts, say('beesMap'), france, { draw, tap, moved() { follow(false); } }), { card } = atlas;
   body.append(atlas.stage);
-  const way = line ? line.points.map(flat) : [];
-  for (const name of ['way under', 'way over']) atlas.ground('path', '', { class: name, d: pathOf(way) });
+  // Each journey down to where it meets one already drawn: from there on they are the same to the end.
+  const drawn = new Set<string>(), ways = [...journeys.values()].map(({ line }) => { const way = line.points.map(flat), meets = way.findIndex(point => drawn.has(`${point}`)), own = meets < 0 ? way : way.slice(0, meets + 1); for (const point of own) drawn.add(`${point}`); return own; });
+  for (const name of ['way under', 'way over']) atlas.ground('path', '', { class: name, d: ways.map(pathOf).join('') });
   const trace = atlas.ground('path', '', { class: 'trace' });
-  if (line) atlas.offer(say('line'), showLine); else make(atlas.stage, 'p', say('lineMissing'), 'missing');
-  function showLine(): void { atlas.show(boxOf(way)); }
+  if (ways.length) atlas.offer(say('line'), () => atlas.show(boxOf(ways.flat())));
+  if (isLacking(ground)) make(atlas.stage, 'p', say('lineMissing'), 'missing');
 
   const side = make(body, 'section', '', 'side'), label = make(side, 'label', say('search')), field = label.appendChild(document.createElement('input')), shown = make(side, 'p', '', 'shown'), list = make(side, 'ul', '', 'rows'), capped = make(side, 'p', '', 'capped');
   field.type = 'search'; shown.setAttribute('role', 'status');
@@ -112,7 +123,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     sign(row, bee.phase, FILTERS.here(bee, now));
     make(row, 'strong', bee.pseudo);
     make(row, 'time', ago(now - Math.max(bee.since, bee.visitAt ?? 0)));
-    make(row, 'span', [say('row', { status: say(`one.${bee.phase}`), km: Math.floor(bee.s / 1000) }), boundOf(words, bee), communeOver(communes, bee.s)].filter(Boolean).join(', '));
+    make(row, 'span', [whoIs(words, ground, bee), say('row', { status: say(`one.${bee.phase}`), km: Math.floor(bee.s / 1000) }), boundOf(words, bee), communeOver(communes.get(bee.town) ?? [], bee.s)].filter(Boolean).join(', '));
     if (bee.id === open) row.setAttribute('aria-current', 'true');
     row.onclick = () => choose(bee.id);
     return row;
@@ -123,7 +134,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     const outside = ([x, y]: Point) => x < -20 || y < -20 || x > size.width + 20 || y > size.height + 20, others = seen.filter(({ id }) => id !== open && where.has(id)), mine = report.bees.find(({ id }) => id === open);
     marks = cluster(others.map(({ id }) => where.get(id)!), k, REACH).map(group => ({ bees: group.map(i => others[i]), at: at(where.get(others[group[0]].id)!) })).filter(mark => !outside(mark.at));
     const names = lettering(size, [...covered, ...marks.map(({ at: [x, y], bees }): [number, number, number, number] => { const r = bees.length > 1 ? 16 : 11; return [x - r, y - r, x + r, y + r]; })]);
-    names.along(way.filter((_, i) => i % 5 === 0).map(at));
+    for (const way of ways) names.along(way.filter((_, i) => i % 5 === 0).map(at));
     const dots = drawer(over('g', '', { class: 'dots' })), signs = drawer(over('g')), texts = drawer(over('g'));
     if (mine && where.has(mine.id)) { const point = at(where.get(mine.id)!); names.keep(point, 20); marks.push({ bees: [mine], at: point }); }
     /** A mark over a town hides its dot, not its name; over several, only the largest is named. */
@@ -135,7 +146,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     };
     const kinds: string[] = [], told = new Set<Mark>(), alone = marks.filter(({ bees }) => bees.length === 1);
     for (const { name, at: point, population } of towns) if (population >= CITY) town(name, at(point), 4, 17, 'town');
-    for (const { bees: [{ id, pseudo }], at: point } of alone) if (names.town(pseudo, point, id === open ? 21 : 12, 14, true)) kinds.push('pseudo');
+    for (const { bees: [bee], at: point } of alone) if (names.town(`${bee.pseudo}, ${nameOf(ground, bee).bee}`, point, bee.id === open ? 21 : 12, 14, true)) kinds.push('pseudo');
     for (const { name, at: point } of cities) town(name, at(point), 2.5, 14, 'city');
     for (const { name, at: point, population } of towns) if (population < CITY && (population >= TOWN ? k > 2.5 : k > 6)) town(name, at(point), 3, 14, 'town');
     names.names.forEach(({ text, x, y, anchor, size: px }, i) => texts('text', text, { x, y, 'text-anchor': anchor, class: kinds[i], 'font-size': px }));
@@ -147,7 +158,7 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
       const inside = drawer(over('g', '', { class: bee.id === open ? 'bee chosen' : 'bee', transform }));
       if (bee.id === open) inside('circle', '', { class: 'glow', r: 20 });
       if (here) inside('circle', '', { class: 'here', r: RING });
-      drawBee(inside, bee.phase, pointAt(line!, bee.s).heading);
+      drawBee(inside, bee.phase, pointAt(journeys.get(bee.town)!.line, bee.s).heading);
       return;
     }
     const inside = drawer(over('g', '', { class: 'group', transform })), r = 14;
@@ -195,20 +206,20 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     const bee = report?.bees.find(one => one.id === id);
     if (!bee) return;
     open = id; following = false; trace.setAttribute('d', '');
-    openCard(bee.pseudo);
+    openCard(`${bee.pseudo}, ${nameOf(ground, bee).bee}`);
     const head = make(card, 'div', '', 'head'), status = make(head, 'p', '', 'status'), button = make(head, 'button', say('follow'), 'follow'), error = make(card, 'p', '', 'error'), facts = make(card, 'dl');
     button.type = 'button';
     follow = on => { following = on; button.ariaPressed = String(on); };
     follow(false);
     button.onclick = () => { follow(!following); if (following) centre(); };
     let first = true;
-    const tell = (one: PanelBee, now: number) => { status.textContent = [say(one.phase === 'resting' ? 'rests' : 'statusSince', { status: say(`one.${one.phase}`), time: words.lasted(now - one.since) }), boundOf(words, one), one.sister > 1 ? say('sisterNo', { sister: one.sister }) : ''].filter(Boolean).join(', '); };
+    const tell = (one: PanelBee, now: number) => { status.textContent = [say(one.phase === 'resting' ? 'rests' : 'statusSince', { status: say(`one.${one.phase}`), time: words.lasted(now - one.since) }), boundOf(words, one)].filter(Boolean).join(', '); };
     tell(bee, report!.now);
     fill = detail => {
       error.textContent = typeof detail === 'string' ? wrong(texts, detail) : '';
       if (typeof detail !== 'string') {
         tell(detail, detail.now); words.facts(facts, factsOf(words, ground, detail));
-        const flown = line && detail.trace.length ? [flat(pointAt(line, detail.trace[0].s)), ...line.points.filter(({ s }) => s > detail.trace[0].s && s < detail.s).map(flat), flat(pointAt(line, detail.s))] : [];
+        const line = journeys.get(detail.town)?.line, flown = line && detail.trace.length ? [flat(pointAt(line, detail.trace[0].s)), ...line.points.filter(({ s }) => s > detail.trace[0].s && s < detail.s).map(flat), flat(pointAt(line, detail.s))] : [];
         trace.setAttribute('d', pathOf(flown));
         if (first && flown.length > 1) atlas.show(boxOf(flown), CLOSE); else if (first) centre();
       } else if (first) centre();
@@ -229,9 +240,9 @@ export function createBees(words: Words, ground: Ground, read: (id: number) => P
     show(news: AdminReport): void {
       const first = !report;
       report = news; where.clear();
-      if (line) for (const { id, s } of news.bees) where.set(id, flat(pointAt(line, s)));
+      for (const { id, town, s } of news.bees) { const line = journeys.get(town)?.line; if (line) where.set(id, flat(pointAt(line, s))); }
       update();
-      if (first && line) atlas.start(boxOf(way));
+      if (first && ways.length) atlas.start(boxOf(ways.flat()));
       if (open === null) return;
       if (following) centre();
       void ask(open);

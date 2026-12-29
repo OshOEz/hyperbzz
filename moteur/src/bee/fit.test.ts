@@ -9,7 +9,7 @@ import { DRESSED } from '../build/views.ts';
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
 
 /** The share of an item that may be under her skin, for each anchor: a hat holds her head, a pot only touches her hand. */
-const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, back: 0.27, handL: 0.15, handR: 0.17, feet: 0.15, underfoot: 0.08 };
+const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, waist: 0.3, back: 0.27, handL: 0.15, handR: 0.17, hands: 0.1, feet: 0.15, underfoot: 0.08, ears: 0.32, stinger: 0.05 };
 const { body, wings, dress, pose, worn } = await openBee(), ITEMS = (accessories as Accessory[]).filter(item => item.model);
 const on = (anchor: string) => ITEMS.filter(item => item.anchor === anchor).map(item => item.id);
 type Skin = { at: Vector3; way: Vector3 }[];
@@ -44,7 +44,7 @@ test('each item touches her, and does not sink into her', async () => {
 });
 
 test('the heaviest outfit draws what the budgets count, at the inn and in an act', async () => {
-  const cost = (hidden: string[]) => ['head', 'face', 'neck', 'torso', 'back', 'handL', 'handR', 'feet', 'underfoot'].filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
+  const cost = (hidden: string[]) => Object.keys(heaviest).filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
   const heaviest: Record<string, { triangles: number; calls: number }> = {};
   for (const { id, anchor } of ITEMS) {
     await dress([id]);
@@ -56,7 +56,15 @@ test('the heaviest outfit draws what the budgets count, at the inn and in an act
 test('shoes hide her feet, a jacket hides her chest', async () => {
   for (const id of on('feet')) { await dress([id]); pose(); under(0.05, bare(skin('footL', 'footR')), `${id}, share of the feet that shows`); }
   // Her neck shows over the collar, and her sides through the holes of the arms.
-  for (const id of on('torso')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
+  for (const { id } of ITEMS.filter(({ anchor, family }) => anchor === 'torso' && family === 'clothes')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
+});
+
+test('what is stuck on her sting stays on it in every pose', async () => {
+  for (const id of on('stinger')) for (const [roll, rest] of [[0], [0.8], [-0.8], [0, 'arrived'], [0, 'coffee'], [0, 'sleep']] as const) {
+    await dress([id]); pose(2.025, roll, rest);
+    const item = triangles(worn()[0]), tip = skin('abdomen').map(p => p.at).filter(p => depth(item, p) < 0).length;
+    assert.ok(tip > 0, `${id}, roll ${roll}, ${rest}: her sting is out of it`);
+  }
 });
 
 test('her antennae come out of what she has on her head, and go back when she takes it off', async () => {
@@ -76,11 +84,12 @@ test('her antennae come out of what she has on her head, and go back when she ta
 test('she stands on her board, barefoot or with shoes', async () => {
   for (const id of on('underfoot')) for (const shoes of ['', ...on('feet')]) {
     await dress([id, shoes].filter(Boolean)); pose();
+    // The rocket boots stand on the tips of their flames, that are too thin for these points.
     const items = worn(), deck = triangles(items.pop()!); // the board hangs on her pelvis, after her legs and what they wear
     const soles = shoes ? items.flatMap(mesh => samples(triangles(mesh), 200)) : skin('footL', 'footR').map(p => p.at);
     const depths = soles.map(p => depth(deck, p));
     under(0.04, -Math.min(...depths), `${id} and ${shoes || 'bare feet'}, metres into the board`);
-    under(0.005, Math.min(...depths), `${id} and ${shoes || 'bare feet'}, metres above the board`);
+    under(shoes === 'rocket-boots' ? 0.055 : 0.005, Math.min(...depths), `${id} and ${shoes || 'bare feet'}, metres above the board`);
   }
 });
 
@@ -113,9 +122,19 @@ test('her wings beat clear of what she wears', async () => {
 
 test('what she holds stays level in every pose', async () => {
   const up = () => new Vector3(0, 1, 0).applyQuaternion(worn()[0].getWorldQuaternion(new Quaternion()).invert()); // seen from the item
-  for (const id of [...on('handL'), ...on('handR')]) {
+  for (const id of [...on('handL'), ...on('handR').filter(id => id !== 'foam-hand')]) {
     await dress([id]); pose();
     const flying = up();
     for (const [roll, rest] of [[0.5], [-0.5], [0, 'arrived']] as const) { pose(2.025, roll, rest); under(0.001, flying.angleTo(up()), `${id}, radians it tips by`); }
   }
+});
+
+test('the foam hand is worn: it turns with her forearm, and what she holds next is level again', async () => {
+  const turn = () => { const arm = body.skeleton.bones.find(bone => bone.name === 'foreArmR')!; return arm.getWorldQuaternion(new Quaternion()).invert().multiply(worn()[0].getWorldQuaternion(new Quaternion())); };
+  await dress(['foam-hand']); pose();
+  const flying = turn();
+  for (const [roll, rest] of [[0.5], [-0.5], [0, 'sleep']] as const) { pose(2.025, roll, rest); under(0.001, flying.angleTo(turn()), 'radians it turns on her arm'); }
+  await dress(['boombox']); pose(2.025, 0.5);
+  const held = turn(); pose(2.025, 0, 'sleep');
+  assert.ok(held.angleTo(turn()) > 0.1);
 });

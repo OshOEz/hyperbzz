@@ -801,7 +801,8 @@ côté » (OshOEz). Le détail est un choix de l'agent.
 3. **Comment** : le bouton du moment signale « une lueur au bord du chemin ». En mode vision, le
    joueur touche l'objet quand l'abeille passe à côté. Il entre dans le Sac à dos, et rend 10 points
    d'énergie (section 8.3).
-4. **Combien** : trois par jour au plus (à régler). Le tout premier tirage d'une abeille donne
+4. **Combien** : trois par jour au plus (à régler). **Remplacé le 2026-12-29** ([collection](2026-12-28-collection-abeilles-design.md),
+   section 5.7) : un par jour et par joueur, et seul l'objet attrapé compte. Le tout premier tirage d'une abeille donne
    toujours un objet.
 5. **En l'absence du joueur** : aucun objet n'est posé. Il n'y a donc rien à manquer. Un objet vu
    et pas touché est perdu ; un autre viendra.

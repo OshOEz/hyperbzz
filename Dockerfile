@@ -4,18 +4,30 @@ WORKDIR /jeu
 COPY package.json package-lock.json ./
 # A platform may hand its NODE_ENV=production to the build: vite must come all the same.
 RUN npm ci --include=dev
-COPY . .
+# All that .dockerignore lets through but the tiles, which the page is built without: 350 MB fewer to keep and to send.
+COPY tsconfig.json ./
+COPY commun commun
+COPY serveur serveur
+COPY moteur moteur
+COPY traductions traductions
+COPY referentiel/*.* referentiel/
+COPY referentiel/lignes referentiel/lignes
 RUN npm run build
 
 # What outils/deployer.mjs sends, with the production dependencies alone: the driver of PostgreSQL. .dockerignore keeps the tests out,
 # and serveur/scenarios/ stays in the first stage: the page is built with one, the server refuses them in production.
 FROM node:22.24.0-slim
 WORKDIR /jeu
+# The tiles first, and tied to no other layer: they are sent again only when one of them changes.
+COPY --link referentiel/carreaux referentiel/carreaux
+COPY --link referentiel/lointain referentiel/lointain
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY commun commun
 COPY serveur/*.ts serveur/
-COPY referentiel referentiel
+# A new folder of referentiel/ is to be named here, and above if the page is built with it.
+COPY referentiel/*.* referentiel/
+COPY referentiel/lignes referentiel/lignes
 COPY --from=build /jeu/moteur/dist moteur/dist
 
 # The server writes no file: all that it keeps is in PostgreSQL. The code belongs to root, so it cannot change it.
