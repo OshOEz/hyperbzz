@@ -105,7 +105,7 @@
   {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
   {"from":"Strasbourg","to":"Mulhouse","km":101.4,"state":"todo"},
-  {"from":"Mulhouse","to":"Besançon","km":119.6,"state":"todo"},
+  {"from":"Mulhouse","to":"Besançon","km":173.0,"state":"reviewed"},
   {"from":"Besançon","to":"Chalon-sur-Saône","km":158.6,"state":"reviewed"}]},
  {"number":6,"name":"La route de Marseille","legs":[
   {"from":"Marseille","to":"Aix-en-Provence","km":47.9,"state":"reviewed"},
