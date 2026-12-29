@@ -45,7 +45,7 @@ Regardé sur `controle.jpg`, puis relu tous les 20 m sur le relief des carreaux.
   route, et le plus raide. La feuille de route parlait d'un « petit col » : corrigé. Quelques centaines de mètres au nord-est, la crête est plus basse, vers 340 m. Le tracé n'a pas été changé.
 - **Après la citadelle, une plongée** : de 391 à 289 m entre les km 2,4 et 3,2, jusqu'à l'eau du Doubs. L'abeille est à 118 m du sol au bord de la falaise. Voulue.
 - **Aucune marche** : la pente ne dépasse jamais 15 m pour 100 m.
-- **Les 25 derniers kilomètres sont plats** : du km 134 à Chalon, l'abeille suit la Saône à 178 m, 5,5 m au-dessus de l'eau. Elle vole à moins de 8 m du sol ou de l'eau sur 28 km en tout.
+- **Les 25 derniers kilomètres sont plats** : du km 134 à Chalon, l'abeille suit la Saône à 178 m, 5,5 m au-dessus de l'eau, sauf deux courts passages par la rive. Elle vole à moins de 8 m du sol ou de l'eau sur 28 km en tout.
 - **Aucun toit traversé**, d'après les toits que dessine le moteur, mètre par mètre.
 
 ## Ce qui est fabriqué
@@ -110,14 +110,14 @@ Huit villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs p
 `referentiel/lignes/besancon-chalon/feuille-de-route.md`. `node outils/villages.mjs besancon-chalon --controle` : « 8 villages, every check holds ».
 
 - **Répartition** : quatre en bas (50 %), trois entre deux (38 %), un en l'air (13 %) ; six sortes différentes, aucune plus de deux fois. Tout est dans la fourchette. Avec cette ligne, le
-  réseau de cet arbre est à 45 %, 42 % et 14 %.
+  réseau de cet arbre est à 46 %, 41 % et 13 %.
 - **Le premier village, à Besançon, est sur pilotis (`stilts`) ; le dernier, à Verdun, est une barge (`barge`).** Les sortes sont celles que l'outil propose, sans écart. Il propose les mêmes quand on
   ajoute `chalon-lyon` à l'arbre, le temps d'un essai : son premier village est sur pilotis, donc pas deux fois la même sorte de suite.
 - **Écarts** : de 15,2 à 24,8 km. Le dernier, de Verdun à Chalon, ne laisse que 180 m de jeu vers l'amont.
 - **La première gare a demandé de relever le vol.** Il manquait 20 cm aux 5,5 m de vide, au-dessus d'un faux arbre de 8 m que le LiDAR voit sur l'eau, au pont Battant. La gare ne peut pas glisser : les deux
   premiers points de `ligne.json` montent de 29 cm, à la main (253,28 à 253,57 m), comme à Annecy. C'est l'altitude où `mulhouse-besancon` arrive au même nœud : le raccord y gagne. Ni le tracé, ni les
   carreaux, ni le seuil n'ont été touchés.
-- **Ce qui n'a pas tenu** : pas de village accroché à une pente (`ledge`) à Dole, où l'outil le proposait au km 71,9. `planchers.mjs` y met des planchers dans les toits ou dans les cimes aux 17 places
+- **Ce qui n'a pas tenu** : pas de village accroché à une pente (`ledge`) à Dole, où l'outil le proposait au km 71,9. `planchers.mjs` y met des planchers dans les toits ou dans les cimes aux 18 places
   essayées entre les km 71,2 et 72. Le village est sur les toits, au km 71,6.
 - **`planchers.mjs`** : les huit villages sont libres, aucune ligne « INSIDE », et la vue au repos est dégagée partout. À Besançon et à Pierre-de-Bresse, le joueur ne peut pas la tourner de tous les côtés.
 - **Les huit vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Dole, à Pierre-de-Bresse et à La Vieille-Loye, une maison ou deux sont sous le tube. À Thoraise, le village en l'air
