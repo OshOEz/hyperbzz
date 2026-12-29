@@ -4,7 +4,7 @@ import {
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
   positionLocal, positionView, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
@@ -245,7 +245,7 @@ export function createMaterials(textured = false): Materials {
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
   const crown = grown(paint, varying(planted.w));
   tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1))));
-  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; }
+  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; tree.maskNode = real.treeMask; tree.maskShadowNode = bool(true); }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');
