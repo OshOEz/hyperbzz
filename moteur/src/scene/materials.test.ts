@@ -25,7 +25,7 @@ const far = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v
 test('a field cut in two goes on as one: its rows have no gap where the parts meet, and one beside another crop ends there', () => {
   const long = (crops: Local['crops']) => rows(flat, crops).reduce((sum, { matrices: m }) => { for (let i = 0; i < m.length; i += 16) sum += Math.hypot(m[i], m[i + 1], m[i + 2]); return sum; }, 0);
   const half = (code: string, from: number): Local['crops'][number] => ({ code, axis: 0, rings: [[[from, -200], [from + 50, -200], [from + 50, -100], [from, -100]]] }), whole = long(field('BTH'));
-  assert.ok(Math.abs(long([half('BTH/001', 100), half('BTH', 150)]) - whole) < 0.01 * whole);
+  assert.ok(Math.abs(long([half('BTH', 100), half('BTH', 150)]) - whole) < 0.01 * whole);
   assert.ok(long([half('BTH', 100), half('LAV', 150)]) < 0.99 * whole);
 });
 
@@ -54,6 +54,17 @@ test(`${look}: the real trees take the colours of a village that asks for it, al
   on(JULY); U.night.value = 1; light(); const dark = seen(); light(LIGHT, 0, 0, 1); const plain = seen(); U.night.value = 0; light(); const back = seen(); // before any assertion: the other tests share these uniforms
   assert.ok(near[1] < 0.7 * own[1] && mid[1] > near[1] && mid[1] < own[1], `${[near, mid, own]}`);
   for (const [a, b] of [[gone, own], [back, own], [autumn, near], [plain, dark]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
+});
+test(`${look}: the real wheat takes the colours of a village that asks for it, less and less with the distance, and neither the lavender nor the meadow does`, () => {
+  const { light } = createBuilt(), { wheat, ...rest } = STYLES.tuffeau.light!;
+  on(JULY);
+  const fieldAt = (code: string, away: number, card = STYLES.tuffeau.light!) => { light(card, away, 0, 1); return [colourAt(materials.sheet, { color: [...floorOf(code), 1], uv: [0, 0], position: [0, 0, 0] }), colourAt(materials.row, { color: [0.9, 0.9, 1, 1], instanceData: [...rows(flat, field(code))[0]?.data.slice(0, 4) ?? [1, 1, 1, 1]], position: [0, 0, 0] })]; };
+  const [near, mid, gone, own] = [[100], [335], [600], [100, rest]].map(([away, card]) => fieldAt('BTH', away as number, card as typeof rest)), lavender = [fieldAt('LAV', 100), fieldAt('LAV', 100, rest)], meadow = [fieldAt('PTR', 100), fieldAt('PTR', 100, rest)];
+  light(); // before any assertion: the other tests share these uniforms
+  for (const k of [0, 1]) {
+    assert.ok(far(near[k], own[k].map((v, i) => v * wheat![i])) < 1e-6 && mid[k][2] > near[k][2] && mid[k][2] < own[k][2], `${near[k]}; ${mid[k]}; ${own[k]}`);
+    for (const [a, b] of [[gone[k], own[k]], [lavender[0][k], lavender[1][k]], [meadow[0][k], meadow[1][k]]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
+  }
 });
 test(`${look}: the snow whitens what looks up, and not the walls`, () => {
   const point: Point = { color: [...floorOf('BTH'), 1] };
