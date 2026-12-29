@@ -4,7 +4,7 @@ import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
 import { SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, type Ground, type MeshData, type P } from './ground.ts';
-import { ball, block, boulder, bush, crown, cypress, disc, knob, oak, patch, rod, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
+import { ball, block, boulder, bush, crown, cypress, disc, knob, oak, patch, rod, slab, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `wood`: the crowns of a wood, too many to cast: each is darker below. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `fine`: the part of the `low` plants that goes first with the distance. `glow`: light, at night only. `soil`: the fine ground, and its boulders. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
@@ -53,6 +53,12 @@ function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
     const x = lerp(Math.min(...xs), Math.max(...xs), rnd()), z = lerp(Math.min(...zs), Math.max(...zs), rnd());
     if (spans([outline], [1, 0], z).some(([a, b]) => x > a && x < b) && out.every(([a, b]) => Math.hypot(a - x, b - z) > gap)) out.push([x, z]);
   }
+  return out;
+}
+/** The same up to `half` metres on both sides of a line. */
+function strewnAlong(line: P[], half: number, gap: number, rnd: Rnd): P[] {
+  const out: P[] = [];
+  walk(line, () => gap * gap / half * 0.62, (x, z, yaw) => { const side = (rnd() + rnd() - 1) * half * 0.9 + (rnd() - 0.5) * half * 0.8, p = [x + Math.sin(yaw) * side, z + Math.cos(yaw) * side]; if (out.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > gap)) out.push(p); });
   return out;
 }
 /** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. `course`: about how high each one is, in metres. */
@@ -134,6 +140,15 @@ const KINDS: Record<string, Draw> = {
   /** `size` metres wide. */
   path(item, heaps, place) { const line = smooth(lineOf(item, place), false), wide = item.size ?? 2.5; wear(place.ground, heaps, line, wide / 2 - 0.3, wide > 2 ? 0.8 : 0.5, place.palette.earth); if (wide > 2) ruts(place, heaps, line); },
   ruts(item, heaps, place) { ruts(place, heaps, smooth(lineOf(item, place), false)); },
+  /** Flat stones of all shapes, laid in the earth: along the line, `size` metres wide, or inside the outline when it says no `size`. Fewer towards the edge. */
+  paving(item, heaps, place) {
+    const { height, rnd, palette } = place, line = lineOf(item, place), half = (item.size ?? 0) / 2, tone = new Color(palette.earth);
+    if (half) wear(place.ground, heaps, line, half - 0.1, 0.3, palette.track);
+    for (const [x, z] of half ? strewnAlong(line, half, 0.36, rnd) : strewn(line, 0.6, rnd)) {
+      const wide = half ? lerp(0.2, 0.29, rnd()) : lerp(0.2, 0.38, rnd()), turn = rnd() * 7, paint = stoneOf(rnd, palette).lerp(tone, half ? 0.45 : 0.3), lift = half ? 0.07 : 0.11, top = height(x, z) + lift; // under that, the earth would come over them, sooner on a wide yard seen from afar
+      slab(heaps.low, Array.from({ length: 6 }, (_, k) => { const a = turn + (k + rnd() * 0.5) / 6 * 2 * Math.PI, r = wide * lerp(0.8, 1.2, rnd()), [u, v] = [x + Math.cos(a) * r, z - Math.sin(a) * r]; return new Vector3(u, Math.max(top, height(u, v) + lift), v); }), paint);
+    }
+  },
   /** The shadow under a roof or at the foot of walls, inside its outline and `size` metres around it. */
   shade(item, heaps, { ground, height, to }) { const line = (item.line ?? []).map(to), [x, z] = line[0]; lay(ground, dim(heaps), line, item.size ?? 0.6, height(x, z) - ground.height(x, z)); },
   /** Loose stones and low tufts, strewn along a line, one every `size` metres or so. */
@@ -236,6 +251,17 @@ const KINDS: Record<string, Draw> = {
         for (const side of [-0.15, 0.15]) { rod(low, at(near, side, 0), at(near, side, seat), 0.016, 0.016, 3, IRON); rod(low, at(far, side, 0), at(far + 0.05, side, seat * 2.05), 0.016, 0.016, 3, IRON); }
         disc(low, at((near + far) / 2, 0, seat), size * 0.24, '#5a4632'); rod(low, at(far + 0.05, -0.16, seat * 1.9), at(far + 0.05, 0.16, seat * 1.9), 0.035, 0.035, 3, IRON);
       }
+    }
+  },
+  /** A table of planks between two opposite corners, the front one last, `size` metres high, and the trays that cool on it: a sheet of nougat in a rim of pale wood. */
+  trays({ line = [], size = 0.75 }, { low }, { on, yaw, rnd }) {
+    const [[x0, back], [x1, front]] = line, wide = x1 - x0, deep = front - back, n = Math.max(1, Math.round(wide / 1.2)), piece = (right: number, up: number, ahead: number, box: [number, number, number], colour = GREY_WOOD) => block(low, on(right, ahead, up), box, new Color(colour).multiplyScalar(lerp(0.85, 1.15, rnd())), rnd, { yaw, foot: 0.8, under: up > 0 });
+    for (let k = 0; k < 4; k++) piece((x0 + x1) / 2, size - 0.06, lerp(back, front, (k + 0.5) / 4), [wide, 0.06, deep / 4 * 0.97]);
+    for (const right of [x0 + 0.08, x1 - 0.08]) for (const ahead of [back + 0.08, front - 0.08]) piece(right, 0, ahead, [0.09, size - 0.06, 0.09]);
+    for (let i = 0; i < n; i++) {
+      const middle = lerp(x0, x1, (i + 0.5) / n), w = wide / n * 0.86, d = deep * 0.8, ahead = (back + front) / 2;
+      piece(middle, size, ahead, [w, 0.05, d], '#d59a3e');
+      for (const side of [-1, 1]) { piece(middle, size, ahead + side * d / 2, [w + 0.06, 0.09, 0.05], '#a9845a'); piece(middle + side * w / 2, size, ahead, [0.05, 0.09, d], '#a9845a'); }
     }
   },
   /** An oil jar, `size` metres high. */
