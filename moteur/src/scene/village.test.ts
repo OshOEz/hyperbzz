@@ -17,6 +17,7 @@ import { landed } from '../build/land.ts';
 import { STYLES } from '../build/styles.ts';
 import { costOf, modelOf } from '../build/views.ts';
 import { origin } from '../camera.ts';
+import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
 import { haltOf, placeAt, villageAt } from './station.ts';
@@ -96,6 +97,11 @@ test('one draw call with its shadow, whatever the number of boxes', () => {
   for (const halt of REAL) { village.show(line, halt, 0); assert.equal(village.group.visible, true); }
   assert.deepEqual([meshes.filter(mesh => (mesh as InstancedMesh).isInstancedMesh).length, meshes[0].castShadow], [1, true]);
   village.show(line, { s: 63_300, name: null }, 0); assert.equal(village.group.visible, false); village.show(line, null, 0); assert.equal(village.group.visible, false);
+  village.dispose();
+});
+test('every village of every journey can be shown: one with too many boxes stops the page', async () => {
+  const { load, sites: all } = createJourneys(async <T>(path: string): Promise<T> => JSON.parse(readFileSync(new URL(`../../../referentiel/${path}`, import.meta.url), 'utf8'))), village = createVillage(new MeshBasicNodeMaterial());
+  for (const town of ROUTES.keys()) { const { line, villages } = await load(town); for (const stop of villages) if (!stop.end) { village.show(line, haltOf(stop, all), 0); assert.ok(village.group.visible, `${town}, ${stop.id}`); } }
   village.dispose();
 });
 test('each floor is where its own place of the line puts it, however the line turns', () => {

@@ -451,6 +451,8 @@ téléphone :
 | Technique | Usage dans le jeu |
 |---|---|
 | Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Gable roof à faîte plafonné | Le faîte d'un toit à deux pentes monte à 5 m au plus au-dessus du mur : sur un bâtiment large, la pente se couche. Décidé par OshOEz le 2026-12-28, car l'abeille traversait les plus grands toits : l'IGN ne donne que la hauteur des murs, et le tracé ne connaît pas le toit |
+| Raster mask et érosion morphologique | Aucun arbre ne se plante dans une surface d'eau ni sur un pont, et aucun arbre isolé au-dessus de 42 m : le LiDAR y lit des bateaux, des câbles, des tabliers et des pylônes, et un bois de la BD TOPO couvre sa rivière. L'eau et les ponts du carreau sont peints une fois sur une grille de 2 m, puis chaque arbre lit neuf cases. Accordé par OshOEz ; la règle et ses nombres sont sous ce tableau |
 | Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
 | Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |
 | Shadow caster culling | Un objet dont l'ombre, prolongée loin de la lumière, ne peut pas tomber dans la vue ne passe pas par la shadow map. Un groupe de bâtiments y passe par quarts |
@@ -459,6 +461,26 @@ téléphone :
 | Hidden surface removal | Un mur entièrement caché par la maison voisine n'est pas construit, ni les facettes à l'intérieur d'un nuage ou d'une couronne |
 | Frustum culling par boîte (AABB) | Une cellule est écartée d'après sa boîte, plus serrée que sa sphère, dans l'image comme dans la shadow map ; un nuage hors du champ n'est pas dessiné |
 | Static batching | Une cellule presque vide rejoint une cellule plus grande, et les carrés lointains de l'horizon se dessinent par blocs de 32 km : moins d'appels de dessin |
+
+**Les faux arbres**, nombres mesurés sur `lyon-valensole`, `paris-sens`, `annecy-grenoble`, `chalon-lyon` et `grenoble-sisteron`, tous choix de l'agent :
+
+- **4 m dans l'eau depuis la rive** : jusque-là, on compte de 10 à 36 arbres isolés par hectare, presque comme sur la berge, contre 0,4 à 4,5 à plus de 19 m. La baisse
+  est progressive : entre 4 et 8 m, de 5 à 11, quelques vrais arbres penchés partent aussi. Une eau intermittente compte aussi, car le moteur la remplit. Une île garde ses arbres ; un ruisseau,
+  large de 4 m, ne retire rien ;
+- **3 m au-delà de la chaussée d'un pont** (une route de niveau 1 ou plus) : trottoirs et garde-corps y font deux à trois fois plus d'« arbres » qu'à 5 m. Un sentier sans
+  largeur compte pour 3 m. **Les ponts de chemin de fer ne sont pas dans les carreaux** : seule l'eau dessous retire leurs faux arbres ;
+- **42 m de haut** : de 28 à 42 m, le nombre d'arbres est divisé par deux tous les 2 m ; à partir de là, il ne baisse presque plus. Sur neuf routes, 671 atteignent 42 m, là où
+  cette baisse en laisserait 220 environ : deux sur trois seraient faux. Un pylône
+  plus bas reste un arbre, et quelques vrais grands conifères disparaissent.
+
+`realTrees` (`moteur/src/build/trees.ts`) sert au proche, au lointain, au vol libre, aux villages et au budget ; `real_trees` (`fabrique/line.py`) aux emplacements d'objets.
+Un essai vérifie qu'elles gardent les mêmes arbres.
+
+**Les arbres semés dans un bois ou une haie** suivent la même règle d'eau et de pont, pas celle de la hauteur, qui est une médiane (choix de l'agent : l'accord d'OshOEz portait sur les arbres dans l'eau et sur les ponts, sans parler des bois). Le vol sous
+une cime dessinée passe de 342 à 12 m sur `grenoble-sisteron`, de 64 à 0 sur `marseille-manosque`, de 166 à 136 sur `amiens-paris` ; il reste à 84 m sur `annecy-grenoble`, où il est
+sur la terre ferme : le moteur donne aux arbres d'un bois jusqu'à 1,15 fois la médiane du bois entier, plus que les vrais arbres sous la ligne. Pour un emplacement d'objet, un bois ne cache
+plus rien au-dessus de l'eau. **Reste à faire** : à partir de 250 m, les facettes d'un bois fermé et le ruban d'une haie passent encore au-dessus de l'eau (de 0,3 à 2,4 % de
+la surface des bois fermés, selon la route), et disparaissent quand l'abeille approche.
 
 Techniques du tube, au lot 7 (choix de l'agent), pas encore mesurées sur un téléphone :
 

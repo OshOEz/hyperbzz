@@ -108,5 +108,5 @@ test('the page says after how long everything was there, without the time asleep
   picture({ pending: 0 }); // given up
   assert.doesNotMatch(says(), /Décor complet/);
   picture({ absent: 0, complete: true });
-  assert.match(says(), /Décor complet après : 6,0 s/);
+  assert.match(says(), /Décor complet après\u00a0: 6,0 s/);
 });

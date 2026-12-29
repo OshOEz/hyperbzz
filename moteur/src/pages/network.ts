@@ -21,7 +21,7 @@ export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point
   for (const name of main) letters.keep(place.get(name)!, DOT);
   for (const name of main) letters.town(name, place.get(name)!, DOT, large ? 16 : 13, true);
   for (const { number, legs } of routes) {
-    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
+    const free = letters.badge(legs.toSorted((a, b) => b.km - a.km).flatMap(({ from, to }) => { const [ax, ay] = place.get(from)!, [bx, by] = place.get(to)!; return [0.5, 0.35, 0.65, 0.42, 0.58, 0.27, 0.73].map((part): Point => [ax + (bx - ax) * part, ay + (by - ay) * part]); }), BADGE);
     if (free) badges.push({ number, at: free });
   }
   if (large) for (const name of place.keys()) if (!main.includes(name) && inside(name)) letters.town(name, place.get(name)!, DOT, 14);
@@ -29,7 +29,7 @@ export function namesOf({ towns, routes }: Network, at: (ground: Point) => Point
 }
 
 /** `read`: what the server knows of the tiles, or the code of what went wrong. */
-export function createCoverage(words: Words, { network, france }: Ground, read: () => Promise<Coverage | string>) {
+export function createCoverage(words: Words, { journeys, towns, network, france }: Ground, read: () => Promise<Coverage | string>) {
   const { texts, say, figure, weight } = words, routes = network?.routes ?? [], legs = routes.flatMap(route => route.legs), label = (state: State | 'underway') => say(`state.${state}`), sum = (some: Leg[]) => some.reduce((all, { km }) => all + km, 0), long = (km: number) => say('km', { km: figure(km) });
   const view = document.createElement('div'), figures = make(view, 'div', '', 'figures'), error = make(view, 'p', '', 'error'), body = make(view, 'div', '', 'body');
   view.className = 'view';
@@ -57,7 +57,10 @@ export function createCoverage(words: Words, { network, france }: Ground, read: 
   function titleOf({ number, name }: Route): string { return say('route', { number, name }); }
   function toldOf({ from, to, km, state }: Leg): string { return say('leg', { from, to, state: label(state), km: figure(km) }); }
 
-  const side = make(body, 'section', '', 'side'), list = make(side, 'ul', '', 'rows'), made = make(list, 'li', '', 'made');
+  const side = make(body, 'section', '', 'side'), list = make(side, 'ul', '', 'rows'), opened = make(list, 'li', '', 'made'), made = make(list, 'li', '', 'made');
+  const open = towns.filter(town => town.open);
+  make(opened, 'h3', say('openTowns', { count: open.length, total: towns.length })); const openList = make(opened, 'ul');
+  for (const { id, name } of open) { const row = make(openList, 'li', '', 'town'), line = journeys.get(id)?.line; make(row, 'strong', name); make(row, 'span', line ? say('journey', { km: figure(line.length / 1000), version: line.version }) : say('journeyMissing')); }
   make(made, 'h3', say('made')); const corridorsList = make(made, 'ul');
   const items = new Map(routes.map(route => {
     const item = make(list, 'li', '', 'road'), button = make(item, 'button', '', 'route');

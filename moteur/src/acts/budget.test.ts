@@ -90,7 +90,7 @@ test('she rests within the budget, whatever she wears, at every station, on ever
   assert.deepEqual(overs(FORTUNE.map(s => [String(s), at(s, usually, true)])), {});
 });
 /** Inns of fortune, every 3 km. */
-const FORTUNE = Array.from({ length: Math.floor(line.length / 3000) }, (_, i) => clearAt(i * 3000 + 1));
+const FORTUNE = Array.from({ length: Math.floor(line.length / 3000) }, (_, i) => clearAt(line, i * 3000 + 1));
 test('the rivers and the lakes near her are drawn, at every station, on every screen', () => {
   let shores = 0;
   for (const { id, s } of STATIONS) {
