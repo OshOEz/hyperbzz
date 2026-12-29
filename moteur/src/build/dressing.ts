@@ -127,7 +127,7 @@ const KINDS: Record<string, Draw> = {
   /* on the ground */
   yard(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), smooth(lineOf(item, place), true), 1.3); },
   /** The ground under trees: dry grass and dead leaves, that fade into the fields. */
-  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], 0), lineOf(item, place), 4); },
+  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], -1), lineOf(item, place), 4); },
   /** Raked gravel: straight edges, that end at once. `court`: inside an outline. `alley`: `size` metres wide. */
   court(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), lineOf(item, place), 0.25); },
   alley(item, heaps, place) { wear(place.ground, heaps, lineOf(item, place), Math.max(0.05, (item.size ?? 1.2) / 2 - 0.1), 0.25, place.palette.earth); },
@@ -474,7 +474,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   // No earth holds on the cliffs of a village: it thins out where the ground falls within half a metre.
   if (ground.grid.finer) for (const { position: p, uv } of sheets.earth.heaps.values()) for (let i = 0; i < p.length; i += 3) {
     const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
-    uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
+    uv[i / 3 * 2] *= uv[i / 3 * 2 + 1] < 0 ? 1 - smoothstep(0.6, 1.1, fall) : 1 - smoothstep(0.15, 0.5, fall); // below 0: undergrowth, that holds as far as the rock
   }
   for (const { name, x, y, z, yaw, scale, sides: [wide, high, deep] } of pieces) { const c = Math.cos(yaw), s = Math.sin(yaw); for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * wide * c + b * deep * s, y + up * high, z + b * deep * c - a * wide * s, reach * scale * 1.6]); }
   for (const heap of [heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil]) bake(heap, heaps.lamps);
