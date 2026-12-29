@@ -45,7 +45,7 @@ for (const id of lines) {
   test(`${id}: a village of ours stands at a halt that no other line has, each at its own, alone at the end, or at none`, () => {
     const at = listed<Decor>(id, 'decor.json').map(({ halt }) => halt).filter(halt => halt !== null);
     assert.equal(new Set(at).size, at.length);
-    for (const halt of at) if (halt) assert.deepEqual(lines.filter(one => listed<Village>(one, 'villages.json').some(village => village.id === halt)), [id], halt);
+    for (const halt of at) if (halt) assert.deepEqual(lines.filter(one => listed<Village>(one, 'villages.json').some(village => village.id === halt && !village.end)), [id], halt);
   });
 
   if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned beside the village of ours, or to the nearest lavender`, () => {
