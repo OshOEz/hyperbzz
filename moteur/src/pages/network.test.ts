@@ -16,13 +16,13 @@ import { boxOf, fit, flat, spot, type Point } from './atlas.ts';
 import { createCoverage, namesOf, squareOf } from './network.ts';
 import { createWords } from './words.ts';
 
-const network = reseau as unknown as Network, tiles = Object.keys(index.tiles), told: Coverage = { lines: [{ id: 'lyon-valensole', from: 'Lyon', to: 'Valensole', km: 317.8, tiles }], tiles: 1041, far: 179, bytes: 160e6 };
+const network = reseau as unknown as Network, tiles = Object.keys(index.tiles), told: Coverage = { lines: [{ id: 'lyon-valensole', from: 'Lyon', to: 'Valensole', km: 316.2, tiles }], tiles: 1037, far: 178, bytes: 160e6 };
 const journeys = new Map([['lyon', { id: 'lyon', line: { ...ligne, version: 4 } as Line, places: [], spots: [], villages: [] }]]);
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(answer: Coverage | string = told, map: Network | null = network) {
   fakePage();
   let asked = 0;
-  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { journeys, towns: towns as Town[], network: map, france: france as Point[][] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
+  const next = { answer }, made = createCoverage(createWords(fr, 'fr'), { journeys, towns: towns as Town[], network: map, france: france as Point[][], villages: [] }, async () => { asked++; return next.answer; }), view = made.view as unknown as FakeNode;
   const paths = (name: string) => view.all('path').filter(one => one.attributes.class?.split(' ')[0] === name && one.attributes.d.length > 10);
   return { made, view, next, asked: () => asked, paths, roads: () => view.all('li').filter(({ className }) => className === 'road') };
 }
@@ -48,7 +48,7 @@ test('the kilometres of each state, and what the server says of the tiles once t
   assert.deepEqual([asked(), paths('tiles').length], [0, 0]);
   made.opened(); await settle();
   assert.equal(paths('tiles').length, 1);
-  assert.ok(said().includes('1 041') && said().includes('179') && view.all('dd').some(({ textContent }) => /^160\sMo$/.test(textContent)) && said().includes('Lyon – Valensole'));
+  assert.ok(said().includes('1 037') && said().includes('178') && view.all('dd').some(({ textContent }) => /^160\sMo$/.test(textContent)) && said().includes('Lyon – Valensole'));
   assert.deepEqual(view.all('section').find(({ className }) => className === 'land')!.children.map(one => (one as FakeNode).tag), ['dl']); // the weight is told, not judged: neither a bar nor an alert
   made.opened(); await settle();
   assert.equal(asked(), 1); // it only changes with the version
@@ -56,7 +56,7 @@ test('the kilometres of each state, and what the server says of the tiles once t
 test('the open towns, each with the length of its journey, or a word when it could not be read', () => {
   const { view } = setup(), rows = view.all('li').filter(({ className }) => className === 'town').map(({ textContent }) => textContent.replace(/[\u202f\u00a0]/g, ' ')), open = towns.filter(town => town.open);
   assert.equal(rows.length, open.length);
-  assert.ok(rows.includes('Lyon318 km, version 4') && rows.includes(`Saint-Étienne${fr['admin.journeyMissing']}`), rows.join());
+  assert.ok(rows.includes('Lyon316 km, version 4') && rows.includes(`Saint-Étienne${fr['admin.journeyMissing']}`), rows.join());
   assert.ok(view.textContent.includes(`Villes ouvertes : ${open.length} sur ${towns.length}`));
 });
 test('without the tiles, the page says so, and asks again the next time', async () => {

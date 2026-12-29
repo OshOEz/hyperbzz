@@ -18,7 +18,7 @@ le monde fabriqué, voir si le serveur va bien.
 
 ## 2. Ce que le panneau contient
 
-Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l'adresse (`#abeilles`, `#cartographie`, `#serveur`).
+Quatre vues, par quatre onglets en tête de page. La vue ouverte se retient dans l'adresse (`#abeilles`, `#cartographie`, `#villages`, `#serveur`).
 
 ### 2.1 « Les abeilles » (la vue d'ouverture)
 
@@ -50,7 +50,15 @@ Trois vues, par trois onglets en tête de page. La vue ouverte se retient dans l
   référentiel publié, sans limite ni alerte (OshOEz, 2026-12-28).
 - **La liste des routes**, tronçon par tronçon : de, vers, kilomètres, état. Elle dit tout ce que la carte dessine.
 
-### 2.3 « Le serveur »
+### 2.3 « Les villages » (ajoutée le 2026-12-28)
+
+- **La carte** : les lieux des villages d'abeilles à faire en 3D (`referentiel/villages-3d.json`), avec une marque par état : fini, en
+  cours, bloqué, à faire. La forme le dit autant que la couleur.
+- **La liste**, à côté : chaque village, sa région, son état, et ses neuf étapes à déplier.
+- **La fiche** : ses lieux et leur degré de certitude, ses étapes, et le jeu de jour et de nuit une fois le village habillé (choix de l'agent : dès sept étapes).
+- Lecture seule. Ce qui bloque un village n'y est pas écrit : seulement « bloqué ».
+
+### 2.4 « Le serveur »
 
 - **L'état de santé**, en cartes : la version en ligne et depuis quand, la durée depuis le démarrage, la taille de la base, la
   dernière lecture de la météo, les clés refusées depuis une heure, la version de la ligne. Une carte passe en alerte, avec un mot

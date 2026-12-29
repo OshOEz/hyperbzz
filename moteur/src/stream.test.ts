@@ -22,12 +22,12 @@ test('never more than three full tiles, the nearest ones first', () => {
 });
 
 test('nearest first, and nothing beyond 2.5 km', () => {
-  const wanted = wantedTiles(939_900, 6_309_150, all);
+  const wanted = wantedTiles(936_900, 6_309_150, all);
   assert.deepEqual(wanted.slice(0, 4), [
-    { key: '939_6309', level: 0 }, { key: '940_6309', level: 0 }, { key: '939_6308', level: 0 }, { key: '940_6308', level: 1 },
+    { key: '936_6309', level: 0 }, { key: '937_6309', level: 0 }, { key: '936_6308', level: 0 }, { key: '937_6308', level: 1 },
   ]);
   assert.equal(new Set(wanted.map(w => w.key)).size, wanted.length);
-  assert.ok(!wanted.some(w => w.key === '942_6309') && wanted.some(w => w.key === '941_6309'));
+  assert.ok(!wanted.some(w => w.key === '939_6309') && wanted.some(w => w.key === '938_6309'));
 });
 
 test('lean, one full tile under the place, and none whose centre is out of its reach', () => {
@@ -39,8 +39,8 @@ test('lean, one full tile under the place, and none whose centre is out of its r
 });
 
 test('lean on an upright screen, the tiles that begin under 60 m from the place are whole too', () => {
-  const level = (x: number, upright: boolean) => wantedTiles(x, 6_309_500, all, leanLimits(true, upright)).find(({ key }) => key === '939_6309')!.level;
-  assert.deepEqual([level(940_050, true), level(940_070, true), level(940_050, false)], [0, 1, 1]);
+  const level = (x: number, upright: boolean) => wantedTiles(x, 6_309_500, all, leanLimits(true, upright)).find(({ key }) => key === '936_6309')!.level;
+  assert.deepEqual([level(937_050, true), level(937_070, true), level(937_050, false)], [0, 1, 1]);
 });
 
 test('a missing tile is skipped, not requested', () => {

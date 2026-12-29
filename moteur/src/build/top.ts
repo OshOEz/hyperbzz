@@ -9,7 +9,7 @@ const STEP = 4;
 const OVER = 60; // metres around a tile where what it holds may reach: a building is never cut at the edge. A multiple of STEP
 
 /** Tops of a tile and of 60 m around it, where only what sticks out of the tile is known: minus infinity elsewhere. */
-export function topOf(ground: Ground, buildings: Local['buildings'], trees: Stand[]): Grid {
+export function topOf(ground: Ground, { buildings, basins }: Pick<Local, 'buildings' | 'basins'>, trees: Stand[]): Grid {
   const cols = (SIDE + 2 * OVER) / STEP + 1, z = new Float32Array(cols * cols).fill(-Infinity);
   /** Raises every corner of the cells that a rectangle touches, in local axes: read between them, the grid is nowhere lower than it. */
   const raise = (west: number, east: number, north: number, south: number, y: number) => {
@@ -17,9 +17,11 @@ export function topOf(ground: Ground, buildings: Local['buildings'], trees: Stan
     for (let j = Math.max(0, Math.floor(at(north + SIDE))); j <= Math.min(last, Math.ceil(at(south + SIDE))); j++)
       for (let i = Math.max(0, Math.floor(at(west))); i <= Math.min(last, Math.ceil(at(east))); i++) z[j * cols + i] = Math.max(z[j * cols + i], y);
   };
-  const { step, cols: points, z: relief } = ground.grid;
+  const { step, cols: points, z: relief, finer } = ground.grid;
   for (let a = 0; a <= SIDE; a += STEP) for (let b = -SIDE; b <= 0; b += STEP) raise(a, a, b, b, ground.height(a, b));
   relief.forEach((y, k) => { const a = (k % points) * step, b = Math.floor(k / points) * step - SIDE; if (a % STEP || (b + SIDE) % STEP) raise(a, a, b, b, y); }); // its summits, between two of ours
+  finer?.grid.z.forEach((y, k) => { const { grid: { x, y: south, step, cols, rows } } = finer, u = k % cols, v = Math.floor(k / cols), a = x + u * step - ground.grid.x, b = ground.grid.y - south - (rows - 1 - v) * step; if (u && v && finer.sizes[(v - 1) * (cols - 1) + u - 1]) raise(a, a, b, b, y); }); // a cliff rises between two of ours
+  for (const { rings, up } of basins) if (up !== undefined) for (let b = 0.5 - SIDE; b < 0; b++) for (const [from, to] of spans(rings, [1, 0], b)) raise(from, to, b, b, up); // over its bed
   for (const building of buildings) {
     const { roof } = shapeOf(ground, building), { rings } = building, put = ([a, b]: number[]) => raise(a, a, b, b, roof([a, b]));
     for (const ring of rings) { ring.forEach(put); along([...ring, ring[0]], 1).forEach(put); }

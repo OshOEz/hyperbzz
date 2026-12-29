@@ -1,6 +1,7 @@
 // Opens the built site in a headless Chromium, takes pictures and fails on any console error.
 //   npm run build && node outils/capture.mjs [--page mesure [--ligne chartres-paris] [--tous-les 5km [--ecran telephone] | --km 19.8,92] | --page demo [--vue tunnel] [--vue vision] [--vue vision-tube]] [--perte-gpu | --veille | --webgpu]
 //   npm run build && node outils/capture.mjs --page ciels
+//   npm run build && node outils/capture.mjs --page village [--style valensole] [--place 0,40,10,0,8 [--ciel nuit]...]... [--ecran telephone]
 //   npm run build && node outils/capture.mjs --page rangee
 //   npm run build && node outils/capture.mjs --page chargement
 //   node outils/capture.mjs --page tenues [--tenue acc-bob+acc-echarpe]... [--pose virage]... [--angle face]... [--pres] [--vers apres]
@@ -31,6 +32,8 @@
 // of the landscape the day stands still until every tile is there: at ×30 she flies on faster than software rendering prepares them.
 // --page demo --vue <view> takes one picture of each view given, over the landscape, and says how long the switch to it took.
 // --page ciels takes one place under its ten skies, on a phone, then puts the ten pictures on one contact sheet, ciels.png, and looks at the windows of the village at night.
+// --page village looks at a village of ours, named by its style, without the bee: framed as the picture it is made after, by day, at night and under the snow, then from behind and from its yard.
+// --place takes other places: metres to its right, to its front and over its ground, then degrees that the view turns away from its middle, and that it looks down; a sixth number is the angle of the lens, for a picture taken from afar. --ciel: under which skies, by their names in moteur/src/pages/ciels.ts.
 // --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
 // at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
 // --page chargement follows the loading screen: every cell in its turn, then a script, a line and a bee that are missing, and a file that hangs for 20 s. Each time the game must open in the end.
@@ -75,7 +78,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, ciel: { type: 'string', multiple: true }, style: { type: 'string' }, place: { type: 'string', multiple: true }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -96,7 +99,7 @@ if (options.parcours === 'animations') SCREENS.telephone.deviceScaleFactor = 1;
 if (['reglages', 'collection'].includes(options.parcours)) SCREENS.telephone.viewport = { width: 360, height: 740 };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/');
 mkdirSync(folder, { recursive: true });
-if (options.ecran && !(every && options.ecran in SCREENS)) throw new Error(`--ecran wants ${Object.keys(SCREENS).join(' or ')}, and --tous-les`);
+if (options.ecran && !((every || options.page === 'village') && options.ecran in SCREENS)) throw new Error(`--ecran wants ${Object.keys(SCREENS).join(' or ')}, and --tous-les or --page village`);
 if (options.url && options.parcours) throw new Error('--parcours plays on a fast server of its own: not with --url');
 const OPENED = ['album', 'collection'].includes(options.parcours); // these open every town but Ajaccio
 if (options.parcours && !JOURNEYS.includes(options.parcours)) throw new Error(`--parcours wants ${JOURNEYS.join(', ')}`);
@@ -567,7 +570,7 @@ if (options.page === 'rangee') {
     await closeSheet(); await click('#logbook'); await page.waitForSelector('dialog[open] .entry', { timeout: 180_000 }); await told('carnet', 'waiting', says('logbook.landed')); await closeSheet();
     await goTo(started + 8 * HOUR); await seated(); await told('nuit', 'waiting', says('moment.depart')); // 23 h in France
     await openChoice(); await told('nuit-choix', 'waiting', says('halts.pick')); await click('dialog.map .close');
-    for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 203_600, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 185_900, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
+    for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 201_423, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 186_400, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
     await checkShaders(page, 'route');
   } else if (options.parcours === 'passeport') {
     const HERE = { longitude: 4.8512, latitude: 45.7603 }, sent = [], hear = () => page.on('request', (asked) => sent.push([asked.url(), asked.postData() ?? '', JSON.stringify(asked.headers())])), kept = `${folder}passeport-image.png`;
@@ -801,7 +804,7 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'soir');
   } else if (options.parcours === 'auberge') {
     await settles('Miellette');
-    await rests(1, 185_900, 5);
+    await rests(1, 186_400, 5);
     await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64\\s*\\. Plein dans 3\\sh\\s36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
     await lines('telephone-jour');
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
@@ -809,17 +812,17 @@ if (options.page === 'rangee') {
     await rests(1, 190_000, 26);
     await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*À portée : [^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.');
     await lines('fortune');
-    await rests(1, 203_600, 26);
+    await rests(1, 201_423, 26);
     await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*À portée : [^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.');
     await lines('nom-long');
-    await rests(1, 185_900, 5, 0.5, 2);
+    await rests(1, 186_400, 5, 0.5, 2);
     await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
     await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();
     page = await open('bureau');
     await settles('Butineuse');
-    await rests(2, 185_900, 5);
+    await rests(2, 186_400, 5);
     await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64');
     await checkShaders(page, 'auberge, bureau');
   } else if (options.parcours === 'animations') {
@@ -1146,7 +1149,7 @@ if (options.page === 'rangee') {
       if (picked.join() !== String(at.nth) || !free) report(`${name}: a touch on halt ${at.nth} of the map picks ${picked.join() || 'nothing'}`);
     };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
-    await settles('Miellette'); await rests(1, 185_900, 5);
+    await settles('Miellette'); await rests(1, 186_400, 5);
     expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 180_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
     await closeSheet(); await page.waitForTimeout(500);
     if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
@@ -1166,7 +1169,7 @@ if (options.page === 'rangee') {
     if (status !== 409) report(`a departure out of reach is answered ${status}`);
     await picture('choix-refus', 'waiting', 'Elle n’a pas pu partir\\.', 1500); await tidy('choix-refus');
     await escape();
-    await rests(1, 185_900, 5, 0.5, 2);
+    await rests(1, 186_400, 5, 0.5, 2);
     await goTo(started + 9 * HOUR); await seated(); // midnight in France
     await click('#minimap');
     await picture('choix-nuit', 'waiting', '97\\s*de nectar[^]*Choisis une halte', 1500); await tidy('choix-nuit');
@@ -1178,14 +1181,14 @@ if (options.page === 'rangee') {
     await page.keyboard.press('Shift+Tab'); await onto(/^Entre-deux/); await page.keyboard.press('Enter'); await onto(/^Partir vers Entre/); await page.keyboard.press('Enter');
     await picture('depart', 'deck', 'Tableau de vol', 4000);
     const gone = (await store.bee(1)).flight;
-    if (gone.phase !== 'flying' || gone.destination !== 203_600 || await page.evaluate(() => document.querySelector('dialog.map').open)) report(`by the keyboard she did not leave: ${JSON.stringify(gone)}`);
+    if (gone.phase !== 'flying' || gone.destination !== 201_423 || await page.evaluate(() => document.querySelector('dialog.map').open)) report(`by the keyboard she did not leave: ${JSON.stringify(gone)}`);
     await checkShaders(page, 'carte, choix');
     await page.context().close();
 
     clock.t = noon; page = await open('telephone');
     await takeOff(); await past(2);
     await click('#vision');
-    await fly(2, 131_000);
+    await fly(2, 132_000);
     await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
     await click('#minimap');
     await picture('suivre', 'deck', 'Montélimar, dans \\d', 500); await covers('suivre');
@@ -1277,7 +1280,7 @@ if (options.page === 'rangee') {
       if (!(gauge.top >= panel.top && reach.bottom > reach.top && reach.bottom <= button.top && button.bottom <= page.viewportSize().height)) report(`${name}: the nectar, how far it goes and the button are not all in sight`);
     };
     await settles('Miellette');
-    await rests(1, 185_900, 5);
+    await rests(1, (await wayOf(1)).villages.find(({ id }) => id === 'orange').s, 5);
     await picture('niveau', 'waiting', 'NIVEAU SUPÉRIEUR[^]*Voyageuse[^]*Quelqu’un l’apporte à Lucie, à Arc-en-Cire', 500);
     await click('dialog.scene .plain'); await page.waitForSelector('.passport img:not([hidden])'); await picture('niveau-passeport', 'waiting', 'Mon passeport', 500); await page.evaluate(() => [...document.querySelectorAll('dialog[open]')].find((sheet) => sheet.querySelector('.passport')).close()); await next();
     await picture('auberge', 'waiting', 'Parler', 500); await inSight('one bee and a seat');
@@ -1287,6 +1290,7 @@ if (options.page === 'rangee') {
     await holds('two bees', ['Lucie, peut partir *', 'Flo, peut partir']);
     expected = true; await click('#moment button'); await page.waitForSelector('dialog[open]'); await page.waitForTimeout(1000); await closeSheet(); expected = false; // the sheet of a stage she has not flown
     await leaveFor(); await ready(page);
+    await goTo(clock.t + 10_000); // the first object is 35 s ahead, and it shines 30 s before she passes
     await picture('en-vol', 'deck', 'Flo[^]*Une lueur');
     await click('#vision'); await picture('paysage', 'deck', 'Lucie', 3000); await click('#vision');
     await store.saveDraws(1, 1, caught((await store.hive(1)).draws, clock.t)); // or a second object shines the same day, and takes the place of « Voir Flo »
@@ -1416,6 +1420,7 @@ if (options.page === 'rangee') {
     await page.waitForSelector('body[data-free]', { timeout: 180_000 });
     const before = game.heard.length;
     await said(page, 'Pose le pouce');
+    await picture('premiere', 'arrived', 'Pose le pouce'); // what she sees first, untouched
     const touch = await fingers(page);
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 610);
     await page.waitForTimeout(8000);
@@ -1478,8 +1483,8 @@ if (options.page === 'rangee') {
       if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
       await page.context().close();
     }
-    // The line where she turns back is 2,371 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
-    const edge = await open('telephone', { depart: 2350 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    // The line where she turns back is 2,531 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2510 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
     if (await said(edge, 'elle fait demi-tour')) {
@@ -1640,6 +1645,20 @@ if (options.page === 'rangee') {
   await village.evaluate(() => document.querySelectorAll('#skies button')[9].click());
   await village.waitForTimeout(4000);
   await village.screenshot({ path: `${folder}ciels-fenetres.png`, timeout: 120_000 });
+} else if (options.page === 'village') {
+  // From where the picture that a village is made after was taken, then from behind and from its yard: metres to its right, to its front and up, degrees turned away from its middle and looking down.
+  const PLACES = { photo: '-4,45.2,7.3,-5.1,7.4', arriere: '-10,-44,14,0,13', cour: '0,17,2.4,0,2' }, style = options.style ?? 'valensole';
+  if (!options.ecran) SCREENS.bureau.viewport = { width: 1536, height: 864 }; // that of the picture
+  const views = options.place?.flatMap((place) => (options.ciel ?? ['soleil']).map((ciel) => [`place-${place.replaceAll(',', '_')}`, place, ciel]))
+    ?? [['photo', 'soleil'], ['photo', 'nuit'], ['photo', 'neige-au-sol'], ['arriere', 'soleil'], ['cour', 'soleil'], ['cour', 'nuit']].map(([name, ciel]) => [name, PLACES[name], ciel]);
+  for (const [name, place, ciel] of views) {
+    const page = await open(options.ecran ?? 'bureau', { nom: style, ciel, place }), file = `village-${style}-${name}-${ciel}${options.ecran ? `-${options.ecran}` : ''}`;
+    await checkShaders(page, file); // those of its models and of what dresses it too
+    if (await colours(page) < 8) report(`${file}: the picture is empty`);
+    await page.screenshot({ path: `${folder}${file}.png`, timeout: 120_000 });
+    console.log(file);
+    await page.context().close();
+  }
 } else if (bench) {
   const POSES = { croisiere: {}, 'aile-haut': { seconds: 2.025 }, 'aile-bas': { seconds: 2.075 }, virage: { roll: 0.5 }, 'virage-droite': { roll: -0.5 }, surplace: { rest: 'arrived' }, cafe: { rest: 'coffee', seconds: 0 }, 'cafe-bu': { rest: 'coffee', seconds: 9 }, sommeil: { rest: 'sleep' } };
   const catalogue = JSON.parse(readFileSync(path('../referentiel/accessoires.json'), 'utf8')).filter((item) => item.model), poses = options.pose ?? ['croisiere'], to = path(`../fabrique/bruts/accessoires/${options.vers}/`);

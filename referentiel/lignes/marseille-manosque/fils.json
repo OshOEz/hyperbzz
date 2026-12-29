@@ -50,8 +50,7 @@
 {"name": "Église de Saint-Paul-lès-Durance", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000040208998"},
 {"name": "Viaduc de la Durance", "layer": "construction_surfacique", "key": "CONSSURF0000000037898970"},
 {"name": "Barrage de Cadarache", "layer": "construction_lineaire", "key": "CONSLINE0000000037896760"},
-{"name": "Chapelle Saint-Brice de Corbières", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037297103"},
-{"name": "Église Notre-Dame de Romigier", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000356741066"}
+{"name": "Chapelle Saint-Brice de Corbières", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000037297103"}
 ],
 "towns": [
 ["Notre-Dame de la Garde", "Église de l'Estaque"],

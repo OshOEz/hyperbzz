@@ -8,5 +8,5 @@
   { "id": "rougon", "s": 113160, "name": "Canyon-au-Nectar", "place": "Rougon", "kind": "air" },
   { "id": "aiguines", "s": 133420, "name": "Turquoise-au-Miel", "place": "Aiguines", "kind": "barge" },
   { "id": "roumoules", "s": 148440, "name": "Colostre-en-Cire", "place": "Roumoules", "kind": "clearing" },
-  { "id": "valensole", "s": 163644.5, "name": "Valensole", "place": "Valensole", "end": true }
+  { "id": "valensole", "s": 166626.6, "name": "Valensole", "place": "Valensole", "end": true }
 ]
