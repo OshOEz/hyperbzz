@@ -36,4 +36,13 @@ arbres de 20 m : le vol n'y descend pas plus bas.
 
 ## Corrections
 
-Aucune à la main : aucun carreau n'a été retouché, et la fabrique n'a annoncé ni trou ni fissure du relief.
+Trois, à la main, le 2026-12-29 : pour trois points partagés par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau de l'ouest ou du sud prend celle de
+son voisin, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `784_6886` | bord est, 370 m au sud du coin nord-est | 105,1 m | 105,0 m |
+| `804_6864` | bord nord, 460 m à l'est du coin | 85,0 m | 84,9 m |
+| `806_6803` | bord nord, 140 m à l'est du coin | 145,7 m | 145,9 m |
+
+La fabrique n'a annoncé ni trou ni fissure du relief.

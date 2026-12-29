@@ -50,6 +50,8 @@ Le vol va de 81 à 321 m d'altitude, avec environ 2 050 m de montée en tout. L'
 
 Avec `troyes-auxerre`, pas encore dans `dev`, elle partage 9 carreaux et 42 carrés lointains, identiques octet par octet dans les deux branches.
 
+Trois altitudes ont été corrigées à la main, de 0,1 ou 0,2 m, pour que deux carreaux voisins se joignent : `784_6886`, `804_6864` et `806_6803`.
+
 Le LiDAR HD manque dans 39 carreaux, surtout sur les lacs, comblés par le MNS corrélé. **Du km 122,7 au km 125,5, dans la plaine de Brienne, aucun des deux n'a de donnée : aucun
 arbre n'y est connu.** Le détail est dans `referentiel/lignes/reims-troyes/sources.md`.
 
