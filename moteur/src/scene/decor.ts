@@ -7,7 +7,7 @@ import { tileOf, type Decor } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
 import { NEAR, REACH, around, awayFrom, ball, raiseTops, type Bounds } from '../build/decor.ts';
-import type { MeshData } from '../build/ground.ts';
+import { smoothstep, type MeshData } from '../build/ground.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
@@ -114,12 +114,13 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
       away = awayFrom(decor, at);
       if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
       if (!asked && away < REACH.load) { asked = coming = true; ask(); }
+      const shown = group.visible;
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, { grid: { x: kx, y: ky } }, stands); }
-      if (!group.visible) return;
-      built.light(STYLES[decor.style].light);
+      if (!group.visible) return void (shown && built.light()); // the land takes its own colours back
       for (const mesh of group.children) if (mesh.name) mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0);
       settle(group, kx, ky);
+      built.light(STYLES[decor.style].light, group.position.x + decor.x - kx, group.position.z + ky - decor.y, smoothstep(REACH.draw, REACH.draw - 250, away));
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
     },
     /** Once the view is placed: only what may cast into it goes through the shadow map, as a tile (build/index.ts). */

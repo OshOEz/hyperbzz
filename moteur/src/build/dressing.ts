@@ -109,14 +109,6 @@ const lineOf = ({ line = [] }: Item, { to }: Place): P[] => line.map(to);
 const each = (draw: (at: Vector3, size: number, heaps: Heaps, rnd: Rnd) => void): Draw => ({ spots = [] }, heaps, { on, rnd }) => { for (const [right, front, size] of spots) draw(on(right, front), size, heaps, rnd); };
 /** The green of one tree of a wood: from the grey one of the shade to the golden one of the sun. */
 const greenOf = (rnd: Rnd): [string, string] => { const t = rnd(); return [0, 1].map(k => `#${new Color(LEAVES.shade[k]).lerp(new Color(LEAVES.oak[k]), t).getHexString()}`) as [string, string]; };
-/** What fills a wood, see `grove`. `greens`: those of one tree. */
-function wooded(item: Item, { wood, crowns }: Heaps, place: Place, greens: (rnd: Rnd) => [string, string]): void {
-  const { height, rnd } = place, { size = 5 } = item, line = lineOf(item, place), pitch = size * 0.92, zs = line.map(p => p[1]);
-  for (let z = Math.min(...zs) + pitch / 2, odd = 0; z < Math.max(...zs); z += pitch * 0.87, odd = 0.5 - odd) for (const [a, b] of spans([line], [1, 0], z)) for (let x = a + pitch * (0.3 + odd); x < b; x += pitch) {
-    const u = x + (rnd() - 0.5) * pitch * 0.5, v = z + (rnd() - 0.5) * pitch * 0.5, h = size * lerp(0.72, 1.2, rnd()), foot = new Vector3(u, height(u, v), v);
-    crown(wood, foot, h, greens(rnd), rnd); if (h > 3.5) crowns.push({ foot: [[u, v]], top: foot.y + h });
-  }
-}
 /** A tree of the orchards that she flies over. */
 const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
 
@@ -337,9 +329,13 @@ const KINDS: Record<string, Draw> = {
     for (const [x, z] of strewn(line, few ? 0.62 : 0.9, rnd)) if (nearest([x, z], [...line, line[0]]).far > 0.3) tuftOf(x, z);
   },
   /** A wood inside an outline, seen from above: the crowns of oaks about `size` metres high, that touch one another. */
-  grove(item, heaps, place) { wooded(item, heaps, place, greenOf); },
-  /** The edge of that wood, in the greens of the trees of the land around it: from the road, one wood goes into the other. */
-  fringe(item, heaps, place) { wooded(item, heaps, place, rnd => ['#56703a', rnd() < 0.5 ? '#c0cc78' : '#a8c46e']); },
+  grove(item, { wood, crowns }, place) {
+    const { height, rnd } = place, { size = 5 } = item, line = lineOf(item, place), pitch = size * 0.92, zs = line.map(p => p[1]);
+    for (let z = Math.min(...zs) + pitch / 2, odd = 0; z < Math.max(...zs); z += pitch * 0.87, odd = 0.5 - odd) for (const [a, b] of spans([line], [1, 0], z)) for (let x = a + pitch * (0.3 + odd); x < b; x += pitch) {
+      const u = x + (rnd() - 0.5) * pitch * 0.5, v = z + (rnd() - 0.5) * pitch * 0.5, h = size * lerp(0.72, 1.2, rnd()), foot = new Vector3(u, height(u, v), v);
+      crown(wood, foot, h, greenOf(rnd), rnd); if (h > 3.5) crowns.push({ foot: [[u, v]], top: foot.y + h });
+    }
+  },
   oak: each((at, h, { solid, crowns }, rnd) => { oak(solid, at, h, greenOf(rnd), rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** The bushes of a wood: the tall ones are young oaks, the small ones cast nothing. */
   shrub: each((at, h, { solid, low }, rnd) => (h < 1.6 ? thicket(low, at, h, greenOf(rnd), rnd) : oak(solid, at.clone().setY(at.y - h * 0.18), h * 1.15, greenOf(rnd), rnd))),

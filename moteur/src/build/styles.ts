@@ -11,10 +11,10 @@ export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; ru
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
 /** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. */
 export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string };
-/** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. */
-export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string };
+/** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. `woods`: how much of each colour the real trees and the grass around it keep, all of it further on: from afar, one wood goes into the other. */
+export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string; woods: Triple };
 /** Measured on the picture of Valensole, for every village that says nothing (choix de l'agent). */
-export const LIGHT: Light = { earth: 1.3, glow: [0.16, 0.2, 0.42], moon: { pieces: [3.5, 4, 5.7], plants: [3.5, 4, 5.7], soil: [3.5, 4, 5.7] }, walls: 1, grey: 0, lamp: '#ffb347' };
+export const LIGHT: Light = { earth: 1.3, glow: [0.16, 0.2, 0.42], moon: { pieces: [3.5, 4, 5.7], plants: [3.5, 4, 5.7], soil: [3.5, 4, 5.7] }, walls: 1, grey: 0, lamp: '#ffb347', woods: [1, 1, 1] };
 export type Style = { palette: Palette; pieces: Record<string, Piece>; light?: Light };
 
 export const STYLES: Record<string, Style> = {
@@ -29,7 +29,7 @@ export const STYLES: Record<string, Style> = {
   },
   zinc: {
     palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632' },
-    light: { earth: 0.28, glow: [0.33, 0.25, 0.18], moon: { pieces: [1.1, 2, 3.7], plants: [2.5, 3.7, 5.6], soil: [4.9, 4.4, 5.4] }, walls: 0.28, grey: 0.6, lamp: '#ff9636' },
+    light: { earth: 0.28, glow: [0.33, 0.25, 0.18], moon: { pieces: [1.1, 2, 3.7], plants: [2.5, 3.7, 5.6], soil: [4.9, 4.4, 5.4] }, walls: 0.28, grey: 0.6, lamp: '#ff9636', woods: [0.8, 0.52, 0.35] },
     pieces: {
       auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, ashlar: 1, tint: [1.8, 1.63, 1.36, 0.05], metal: [2.5, 2.25, 2.25, 0], lamps: [[-4.4, 1.2, 2.8, 1.8], [-2.1, 1.2, 3.3, 1.8], [-0.3, 1.2, 2.2, 2], [1.6, 1.2, 3.3, 1.8], [3.4, 1.2, 2.2, 2], [5, 1.2, 3, 1.8], [5.9, 1.2, 0.7, 1.8], [5.6, 1.2, -1.5, 1.8]] },
       tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, ashlar: 1, tint: [2, 1.85, 1.55, 0], metal: [2.4, 2.8, 3.6, 0], lamps: [[0, 11.4, 1, 1.6], [-2, 11.4, -1, 1.6], [-1.4, 13.4, 1.1, 1.8], [0, 8.6, 1.6, 1.6], [-1.9, 8.6, -1, 1.6], [0, 5.4, 1.35, 1.7], [0, 0.8, 1.6, 1.7]] },

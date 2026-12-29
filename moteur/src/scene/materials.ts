@@ -156,6 +156,19 @@ const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
   return c.mul(mix(float(1), float(0.62), smoothstep(edge, edge.add(0.08), texture(noise, positionWorld.xz.sub(U.shade.xy).div(1500)).r).mul(U.shade.z)));
 };
 
+const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
+/** The light of the village of ours in sight, see Light in build/styles.ts. `around`: where its middle is, x and z, and how much the land around takes after it, 0 to 1. */
+const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), around: uniform(new Vector3()) };
+/** Purkinje shift: at night, colours go before light does. */
+const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
+const WOODS = { full: 150, none: 520, moon: 0.65 }; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
+/** Radial colour grading: what is green around a village goes from the colours of its picture, by day and by moonlight, to those of the land. `c`: with its season; `painted`: without, as its own plants, that keep their leaves. */
+const joined = (c: Vec3, painted: Vec3, own: Vec3): Vec3 => {
+  const near = smoothstep(WOODS.none, WOODS.full, distance(positionWorld.xz, air.around.xy)).mul(air.around.z).mul(leafy(painted));
+  const dyed = own.mul(mix(vec3(dot(air.woods, LUMINANCE)), air.woods, leafy(own))); // bare earth is dimmed as much, and keeps its hue
+  return mix(c, faded(dyed).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night)), near);
+};
+
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
 /** `textured`: the look, Texture or Poly: the same materials and meshes with other surfaces, see surfaces.ts. Poly holds nothing of them. */
 export function createMaterials(textured = false): Materials {
@@ -164,7 +177,7 @@ export function createMaterials(textured = false): Materials {
   const cloudShadow = cloudsOver(noise);
 
   const ground = lambert(), crop = grown(paint, habit);
-  ground.colorNode = cloudShadow(snowed(real ? real.ground(crop, habit) : crop));
+  ground.colorNode = cloudShadow(snowed(joined(real ? real.ground(crop, habit) : crop, paint, real ? real.ground(paint, habit) : paint)));
 
   const far = lambert(), worldXZ = positionLocal.xz.add(modelPosition.xz), afar = distance(U.eye.xz, worldXZ);
   far.colorNode = cloudShadow(snowed(real ? real.far(crop) : crop));
@@ -205,7 +218,7 @@ export function createMaterials(textured = false): Materials {
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
   const crown = grown(paint, varying(planted.w));
-  tree.colorNode = cloudShadow(snowed((real ? real.tree(crown) : crown).mul(varying(shake).abs().mul(2).add(1))));
+  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1))));
   if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
@@ -245,14 +258,15 @@ export function createMaterials(textured = false): Materials {
 export const LAMPS = 8;
 const COURSE = 0.36, BLOCK = 0.8, JOINT = 0.02; // metres: a stone of a wall of cut stone (choix de l'agent)
 const HALO = 1.6, BOUNCE = 0.01; // of the radius of a lamp: how far the stone around it is golden; and what all the lamps of a village give back to its walls (choix de l'agent)
-const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
 export function createBuilt() {
-  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), clouds = cloudsOver(noise), air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)) };
+  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
-  const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
-  const light = ({ earth, glow, moon, walls, grey, lamp }: Light = LIGHT): void => { air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]); };
+  const light = ({ earth, glow, moon, walls, grey, lamp, woods }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
+    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; air.woods.value.set(...woods); air.around.value.set(x, z, share);
+    for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]);
+  };
   light();
   /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
   const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3): Vec3 => {
@@ -277,7 +291,7 @@ export function createBuilt() {
     return c.mul(mix(float(1), courses, upright.mul(stone).mul(cut))).mul(mix(vec3(1), pow(vec3(tone), vec3(1.35, 1.55, 1.95)), upright.mul(stone).mul(most).mul(U.night.mul(-0.5).add(1)))); // a dark stone is a more golden one; half as much at night, when the toe of the tone mapping doubles it
   };
   return {
-    /** Lights all that is drawn as this village wants it: two villages are never in one picture (REACH, build/decor.ts). */
+    /** Lights all that is drawn as this village wants it, and the land around `x` and `z` by `share`: two villages are never in one picture (REACH, build/decor.ts). */
     light,
     /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `stone`: 1 for a building, 0 for what is all wood. `metal` and `ashlar`: see Model. Smooth normals, unlike the rest of the land. */
     model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0], stone = 1, metal = tint, ashlar = 0): MeshLambertNodeMaterial {
