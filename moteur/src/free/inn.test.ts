@@ -12,6 +12,10 @@ import { FREELY, follow, yawOf, type Pose } from '../camera.ts';
 import { haltOf, placeAt } from '../scene/station.ts';
 import { createTerrace } from '../scene/terrace.ts';
 import { aroundHalt } from './around.ts';
+import fr from '../../../traductions/fr.json' with { type: 'json' };
+import { CALM } from '../../../commun/weather.ts';
+import { fakePage } from '../ui/dom.fake.ts';
+import { createFree, type Ground } from './free.ts';
 import { landed, lasting } from './glide.ts';
 import { comesIn, wayHome } from './home.ts';
 import { createPilot, poseOf } from './pilot.ts';
@@ -64,4 +68,25 @@ test('at an inn the arrow stays while it is more than 10 m under her, however ne
   assert.equal(wayHome(over, home, false, true)?.higher, -15);
   assert.equal(wayHome(nearly, home, true, true), null);
   assert.equal(wayHome(over, home, true), null); // a tower: as before
+});
+test('off from an inn the view cuts to before it, and never looks through the chalet, near or far', async () => {
+  for (const [calm, ground] of [[false, inn.start.z - 5], [false, inn.start.z + 6], [true, inn.start.z - 5]] as const) {
+    fakePage();
+    let come = () => {};
+    const scene: Ground = { openPlateau: () => new Promise(done => { come = done; }), heightAt: () => ground, aim: () => ({ from: {} as Vector3, way: {} as Vector3 }) };
+    const free = createFree(fr, inn, { calm }), picture = () => { const moment = free.next(1 / 60, { t: 0, weather: CALM }); free.drawn(scene, 1 / 60); return moment; };
+    picture(); come(); await new Promise(done => setImmediate(done)); picture();
+    free.enter();
+    const moments = Array.from({ length: 120 }, () => picture()!);
+    assert.equal(moments[0]!.cut, true);
+    for (const back of [2.6, 5.2, 9]) { // as near and as far as a zoom goes
+      const camera = new PerspectiveCamera(60, 390 / 844);
+      moments.forEach(({ pose }, i) => {
+        follow(camera, pose, i ? 1 / 60 : 0, FREELY, undefined, undefined, back);
+        const bee = new Vector3(pose.x, pose.z, -pose.y), name = `calm ${calm}, ground ${(ground - inn.start.z).toFixed(0)} m, ${back} m, picture ${i}`;
+        assert.ok(!hits(bee) && !hits(camera.position), `${name}: through the chalet`);
+        assert.ok(!hides(camera.position, bee), `${name}: the inn hides her`);
+      });
+    }
+  }
 });

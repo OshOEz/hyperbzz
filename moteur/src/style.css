@@ -355,7 +355,7 @@ body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .ra
 #free button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 #free p { margin: 0; line-height: 1.25; }
 #free > div:first-child > p { flex-basis: 100%; }
-#free p:empty, #free .keys { display: none; }
+#free p:empty:not(.unseen), #free .keys { display: none; } /* an empty live region hidden would not tell its first words */
 @media (hover: hover) and (pointer: fine) { #free .keys { display: block; } }
 #free > div:has(~ .flown) { border-bottom: 0; }
 #free > .flown { padding-top: 0; border-bottom: 0; }

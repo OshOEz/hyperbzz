@@ -7,7 +7,7 @@ import type { FreeMoment, GameScene } from '../scene/scene.ts';
 import { createFreePanel } from '../ui/free.ts';
 import { ceilingOf, type Around } from './around.ts';
 import { createControls, goalAlong, type Controls } from './controls.ts';
-import { RISES, landed, lasting, rising } from './glide.ts';
+import { RISES, before, landed, lasting, rising } from './glide.ts';
 import { comesIn, isHome, leftHome, wayHome } from './home.ts';
 import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
 import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
@@ -91,9 +91,11 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
   /** Off she goes, from where she rests. */
   const enter = () => {
     if (!here || mode !== 'rests') return;
-    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0; left = shown = false;
+    const inn = here.home === 'inn';
+    mode = here.off && !calm && !inn ? 'rises' : 'flies'; since = met = 0; left = shown = false;
     if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
-    if (here.off && calm) Object.assign(s!, onAxes(here.off));
+    if (here.off && (calm || inn)) { const { home: from, off } = spots(); Object.assign(s!, inn ? before(from, off) : off); }
+    if (inn && tops === 'ready') s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); // a cut: the ground does not come to her
     awake = keepAwake();
     panel.hidden = false;
     document.body.dataset.free = '';

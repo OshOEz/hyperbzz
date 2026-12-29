@@ -9,6 +9,12 @@ const along = (a: Spot, by: Spot, b: Spot, t: number): Spot => { const [p, q, r]
 
 /** `seconds` after she left `home` for `off`. */
 export const rising = (home: Spot, off: Spot, seconds: number): Spot => along(home, { ...home, y: home.y + HOP }, off, smooth(Math.min(1, seconds / RISES)));
+const OUT_INN = 11; // metres before the chair: from there, even zoomed out to 9 m, the view behind her is past the eaves
+/** Where she is in the air at once as she leaves an inn: under its roof no view can follow her out, since it would cross the chalet behind her. */
+export function before(home: Spot, off: Spot): Spot {
+  const k = OUT_INN / (Math.hypot(off.x - home.x, off.z - home.z) || 1);
+  return { x: home.x + (off.x - home.x) * k, y: off.y, z: home.z + (off.z - home.z) * k };
+}
 /** `seconds` after she turned in, from `s`: she comes in from the side of `off`. At an inn, a cubic whose two middle points are `off`, before the chair: she ends level, under the eaves. */
 export function landing(s: Spot, home: Spot, off: Spot, seconds: number, inn = false): Spot {
   if (inn) {

@@ -32,7 +32,7 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
   stick.style.width = stick.style.height = `${2 * FREE.reach}px`;
   return {
     panel,
-    tell(text) { asked.textContent = text; },
+    tell(text) { asked.textContent = ''; setTimeout(() => { asked.textContent = text; }, 100); }, // emptied first, or the same words asked again are not told
     /** Once a picture. `said`: the key of what the page has to say. */
     show(said, thumb, way = null) {
       const text = said ? t(texts, said) : '';

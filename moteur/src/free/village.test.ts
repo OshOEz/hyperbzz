@@ -1,5 +1,6 @@
 // The free flight around a village: posed, off, at the edge, home. On a flat land with one tower, and the real perch of a village.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test, { beforeEach } from 'node:test';
 import type { Vector3 } from 'three';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -117,8 +118,14 @@ test('who asks for less motion is home at once, on her ledge', async () => {
   turnBack(one); assert.deepEqual([free.on, fly(IMAGE)[0]!.pose], [false, perch.pose]);
 });
 test('the key G says where home is, to who does not see the arrow', async () => {
-  const { page, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(8); key('g');
-  assert.match(page.body.textContent, /Tour \d+ m, derrière/);
+  const { page, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(8);
+  for (const press of [1, 2]) { // the same words asked again must be told again: the region empties, then fills
+    key('g'); assert.doesNotMatch(page.body.textContent, /derrière/, `${press}`);
+    await new Promise(done => setTimeout(done, 150)); assert.match(page.body.textContent, /Tour \d+ m, derrière/, `${press}`);
+  }
+  // and an empty region stays in the accessibility tree, or the first words are not told
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('#free p:empty:not(.unseen)') && !/#free p:empty\s*[,{]/.test(css));
 });
 test('at an inn she glides in from the front, and the view cuts to her chair as she sits', async () => {
   const one = open({ ...village, perch: undefined, home: 'inn' }), { free, key, fly, ready } = one; await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
