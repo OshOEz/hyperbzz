@@ -30,7 +30,7 @@ test('it stands near the end of the line, where the free flight starts, over its
 });
 test('five bees who wear the heaviest objects cost what the budget counts, and an empty hive keeps its boards', async () => {
   await openBee(); // reads the models from the disk
-  const heavy = ['acc-echarpe', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-doudoune', 'acc-casque-velo'], hive = createRucher(paper, async () => {}, false), five = heavy.map(id => [id]);
+  const heavy = ['acc-echarpe', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-doudoune', 'acc-casque-velo'], hive = createRucher(paper, async () => {}, false), five = heavy.map(id => ({ outfit: [id] }));
   hive.show(five, true); await settle();
   const { calls, triangles } = cost(hive.group);
   assert.equal(calls, RUCHER_COST.calls); assert.ok(triangles <= RUCHER_COST.triangles && triangles > RUCHER_COST.triangles - 500, `${triangles} triangles`);
