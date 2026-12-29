@@ -3,7 +3,7 @@
 import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
-import { SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
+import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
 import { ball, block, boulder, bush, cloth, crown, cypress, disc, fruit, knob, melonPlant, oak, patch, rod, slab, straw, thicket, tree, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
@@ -29,7 +29,7 @@ function lay(ground: Ground, use: ReturnType<typeof pen>, outline: P[], soft: nu
 const dim = ({ earth }: Heaps) => pen(earth, '#2a1606', 0.85);
 /** A worn ribbon along a way: `half` metres to each side, then `soft` ones where it fades. */
 function wear(ground: Ground, { earth }: Heaps, line: P[], half: number, soft: number, colour: string, most = 1): void {
-  strip(ground, line, [-half - soft, -half, half, half + soft], 0, k => [k % 3 ? most : 0], LIFT, pen(earth, colour, 0));
+  strip(ground, line, [-half - soft, -half, half, half + soft], 0, k => [k % 3 ? most : 0], LIFT, pen(earth, colour, 0), EVEN);
 }
 const smooth = (line: P[], closed: boolean): P[] => { const points = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal').getPoints(line.length * 3).map(({ x, z }) => [x, z]); return closed ? points.slice(1) : points; };
 const ruts = ({ ground, palette }: Place, heaps: Heaps, line: P[]) => { for (const side of [-0.55, 0.55]) wear(ground, heaps, line.map(([x, z], i) => { const [a, b] = line[Math.max(i - 1, 0)], [c, d] = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(c - a, d - b); return [x - (d - b) / l * side, z + (c - a) / l * side]; }), 0.04, 0.34, palette.track, 0.5); };

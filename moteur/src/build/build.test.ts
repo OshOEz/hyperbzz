@@ -163,10 +163,10 @@ test('a wall that a neighbour hides is not drawn, one that shows is', () => {
   assert.equal(apart, 2 * alone);
   assert.ok(row < apart - 3 && step < apart && step > row, `${alone} alone, ${row} in a row, ${step} beside a taller one`);
 });
-test('250 m away the roads of a tile full of them are a sixth of the triangles, and lie on the ground', () => {
+test('250 m away the roads of a tile full of them are a third lighter still, and lie on the ground', () => {
   for (const key of TOWNS) {
     const { ground: grid, ...tile } = tileOf(key), ground = new Ground(grid), sheets = buildTile({ ...tile, ground: grid, crops: [], streams: [] }, 0).meshes.filter(m => m.layer === 'sheet'), [near, far] = [nearest(sheets), seenFrom(sheets, -250)];
-    assert.ok(near.length && far.length && weight(far) < weight(near) / 6, `${key}: ${weight(far)} for ${weight(near)}`);
+    assert.ok(near.length && far.length && weight(far) < weight(near) / 1.5, `${key}: ${weight(far)} for ${weight(near)}`);
     let off = 0;
     for (const p of far.map(cornersOf)) for (let i = 0; i < p.length; i += 9) {
       const [x, y, z] = [0, 1, 2].map(k => (p[i + k] + p[i + 3 + k] + p[i + 6 + k]) / 3), above = y - ground.height(x, z);
