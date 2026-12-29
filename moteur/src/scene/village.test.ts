@@ -4,20 +4,28 @@ import test from 'node:test';
 import { Matrix4, MeshBasicNodeMaterial, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import { EMBLEMS, KINDS, type Site, type Sites } from '../../../commun/kinds.ts';
 import type { Village } from '../../../commun/line.ts';
+import { tileOf } from '../../../commun/decor.ts';
+import { decodeTile } from '../../../commun/tile.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
-import { costOf } from '../build/views.ts';
+import { innOf } from '../acts/act.ts';
+import { DECORS, placed } from '../build/decor.ts';
+import { dress } from '../build/dressing.ts';
+import { Ground } from '../build/ground.ts';
+import { landed } from '../build/land.ts';
+import { STYLES } from '../build/styles.ts';
+import { costOf, modelOf } from '../build/views.ts';
 import { origin } from '../camera.ts';
 import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
 import { haltOf, placeAt, villageAt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
-import { SIXTEEN, away, holdsTo } from './village.fake.ts';
+import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
 import { createVillage, piecesOf } from './village.ts';
 
-const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'villelaure');
+const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
 holdsTo('clearing');
 test('every kind is drawn, and there is a village under each of the sixteen stations; none without a kind or a site', () => {
@@ -25,7 +33,30 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
   assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
   const [lyon] = villages as Village[];
   assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
-  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon });
+  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true });
+});
+test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
+  const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
+  assert.ok(DECORS.some(({ halt }) => !halt));
+  DECORS.push(own);
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+});
+test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
+  for (const decor of DECORS.filter(({ halt }) => halt)) {
+    const halt = haltOf((villages as Village[]).find(({ id }) => id === decor.halt)!, sites), chair = placeAt(line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
+    const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();
+    for (const [name, { position: p }] of Object.entries(dress(decor, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (p[i + 1] > chair.z && away(p[i], p[i + 2]) < 6.5) near.add(`${name}, ${away(p[i], p[i + 2]).toFixed(1)} m, ${(p[i + 1] - chair.z).toFixed(1)} m over it`);
+    assert.deepEqual([...near], [], decor.style);
+    for (const { name, foot } of pieces) for (const [x, z] of foot) assert.ok(away(x, z) >= 6.5, `${decor.style}: ${name}`);
+  }
+});
+test('a modelled halt keeps its carrier, its pot, its ropes and its boards; nothing stands any more where its homes and its emblem were', () => {
+  for (const village of SIXTEEN) {
+    const { id, site, kind } = village, whole = piecesOf(village), bare = piecesOf(modelledOf(village));
+    for (const part of ['carrier', 'pot', 'ropes', 'boards'] as const) assert.deepEqual(bare[part], whole[part], `${id}: ${part}`);
+    assert.deepEqual(bare.site.homes, []);
+    for (const { at: [x, up, ahead] } of [...site.homes, site.emblem]) { const left = bare.still.find(([bx, by, bz]) => Math.hypot(bx - x, bz + ahead) < 1.3 && by > up + (kind === 'barge' ? 1 : -0.1) && by < up + 3.6); assert.ok(!left, `${id}: ${left}`); } // a boat keeps its deck and its rail
+  }
 });
 test('a kind that slides starts at the edge of the platform, wherever its site puts the top of the way; nothing else moves', () => {
   for (const village of villages as Village[]) if (village.kind) {
@@ -122,7 +153,7 @@ test('what it adds is what the budget counts, and stays small', () => {
     for (const root of [village.group, neighbours.group]) root.traverseVisible(object => { const { geometry, castShadow, count = 1 } = object as InstancedMesh; if (!geometry) return; const times = castShadow ? 2 : 1; calls += times; triangles += times * count * (geometry.index ?? geometry.attributes.position).count / 3; });
     return { calls, triangles };
   };
-  for (const halt of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready)) { const counted = costOf(halt), real = cost(halt); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${halt.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${halt.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
+  for (const one of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready).flatMap(halt => [halt, modelledOf(halt)])) { const counted = costOf(one), real = cost(one); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${one.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${one.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
   assert.deepEqual(costOf({ s: 0, name: null }), { calls: 0, triangles: 0 }); assert.equal(costOf(REAL[0], 280).triangles - costOf(REAL[0], 0).triangles, 280 * 24);
   village.dispose(); neighbours.dispose();
 });

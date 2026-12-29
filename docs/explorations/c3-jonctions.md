@@ -13,7 +13,7 @@ Mission R3 du [plan de la collection](../superpowers/plans/2026-12-28-collection
 1. **Le point d'entrée.** `from` est le point de la ligne rejointe le plus proche du nœud, **sauf si un village est à moins de 100 m : alors `from` est le `s` du village**. Il faut moins de 10 m entre ce point et la fin de la ligne qui arrive ; sinon, refus.
 2. **Un seul point au nœud.** Le dernier point de la ligne qui arrive est remplacé par `pointAt(ligne rejointe, from)`. Deux points au même `s` sont interdits.
 3. **L'altitude.** `zN` est la plus haute des deux altitudes au nœud. Puis, pour chaque point des deux lignes : `z = max(z, zN − 0,15 × d)`.
-4. **Le cap.** Prendre le premier point à 100 m ou plus de `N`, de chaque côté. Entre ces deux points, le cap va de l'un à l'autre en proportion des mètres, par le plus court chemin. Les positions ne bougent pas.
+4. **Le cap.** Prendre le premier point à 100 m ou plus de `N`, de chaque côté. Entre ces deux points, le cap va de l'un à l'autre en proportion des mètres, par le plus court chemin. Les positions ne bougent pas. **Si une halte est au nœud, le cap a fini de tourner 200 m avant elle** (2026-12-29, choix de l'agent) : elle garde le cap de sa propre ligne, donc sa gare, son auberge et la vue assise vers le village.
 5. **Le virage permis : 60° au plus** entre la direction d'arrivée et la direction de départ, chacune prise entre le nœud et ces mêmes points. Au-delà, l'essai de `trajets.json` refuse, et c'est le tracé qui se corrige (section 3).
 6. **Les mètres** sont arrondis à 0,1, partout par la même fonction : le jeu compare `village.s` et `line.length` avec `===`.
 
@@ -32,6 +32,9 @@ la ligne est coupée là, rien de ce qui est avant ne compte, et tous les mètre
 | **Lyon** | 0, à 0 m | 198,7 m ; 31 m | départ / + 1 % | 170° | **2 à 5 m** depuis Mâcon ; **5 à 29 m** depuis Roanne | Environ 10° et 50° |
 | **Sisteron** | **Sur aucune ligne présente** : la plus proche passe à 39 km | Sol du pont : 460 m | — | — | Estimé : le plus souvent moins de 17 m, 30 m au pire | Environ 5° depuis Grenoble, 20° depuis Gap |
 | **Paris**, le seul vrai raccord | `paris-sens`, 0, à 0 m | 72,2 m à l'arrivée, 58,9 m au départ ; sol à 35 m | 0 % / 0 % | 101° à l'arrivée, 166° au départ | **13,3 m, mesuré** | **66°, mesuré** ; aucun des 36 trajets n'y passe |
+
+**Depuis le tracé 2 de `lyon-valensole` (2026-12-29), les `from` ont changé** ; le tableau ci-dessus décrit le tracé 1. Lyon : 0, les deux lignes du nord finissent au nouveau départ. Vienne : 26 085,9. Avignon : 206 045,5. Manosque : 301 220, la halte, où
+`marseille-manosque` finit maintenant (choix de l'agent).
 
 Paris est mesuré entre deux vraies lignes. **Ailleurs, l'altitude de la ligne qui arrive est calculée** : la formule de la fabrique, sur le vrai sol, pour des arrivées droites tous les 15°. Le virage est estimé à vol d'oiseau entre villes : un vrai tracé suit une vallée et arrive autrement.
 

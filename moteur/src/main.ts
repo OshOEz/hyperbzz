@@ -13,6 +13,7 @@ import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
 import { PLATEAU, openGame } from './pages/game.ts';
 import { createTrial } from './pages/plateau.ts';
+import { createVisit } from './pages/village.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
 import { key, loading } from './start.ts';
@@ -138,7 +139,7 @@ try {
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (line) loading.arrived('line');
   if (!line) { const game = await openGame(texts, loading.arrived, key); await play(game.road, game.director); } // the server says which bee, and so which line
-  else await play({ line }, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>(`lignes/${line.id}/villages.json`), await readData<Sites>(`lignes/${line.id}/sites.json`), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>(PLATEAU), Number(query.get('depart') ?? 0)) : wander(line));
+  else await play({ line }, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>(`lignes/${line.id}/villages.json`), await readData<Sites>(`lignes/${line.id}/sites.json`), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>(PLATEAU), Number(query.get('depart') ?? 0)) : page === 'village' ? await createVisit(query.get('nom'), query.get('ciel'), query.get('place'), readData) : wander(line));
 } catch (error) {
   console.error(error);
   loading.fail();

@@ -3,6 +3,7 @@
 import {
   Frustum, Group, Matrix4, Mesh, NeutralToneMapping, PerspectiveCamera, Quaternion, Raycaster, Scene, Vector2, Vector3, type Material, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
+import { tileOf } from '../../../commun/decor.ts';
 import type { Site } from '../../../commun/kinds.ts';
 import { gridConvergence, partsOf, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
@@ -14,17 +15,19 @@ import { AXIS, CHAIR, INN, innOf, type Place, type Staged } from '../acts/act.ts
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
+import { DECORS } from '../build/decor.ts';
 import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
-import { openTile, type Answer, type Order } from '../worker.ts';
+import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
+import { createDecor, decorSwatch } from './decor.ts';
 import { farBlock, farBlocks } from './far.ts';
 import { createFind, type Waiting } from './find.ts';
 import { LOOKS } from './kinds/index.ts';
-import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
+import { U, aerialPerspective, createBuilt, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
 import { RUCHER, createRucher, seesRucher, type Guest } from './rucher.ts';
@@ -49,8 +52,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; coat?: Coat; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: Guest[] };
-/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'guests'> & { pose: Pose; hovers: boolean };
+/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'guests'> & { pose: Pose; hovers: boolean; alone?: boolean; fov?: number };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -93,7 +96,7 @@ export interface GameScene {
   readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
   readonly news: News;
-  /** Tiles still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
+  /** Tiles and villages still to come, tiles of which nothing is on show, and whether every tile is there: see `TileStream`. */
   readonly pending: number; readonly absent: number; readonly complete: boolean;
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
@@ -228,19 +231,20 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   // `compileAsync` leaves out the shadow map, where each mesh needs objects of its own on the graphics card. So before a tile is shown its
   // casters go through the shadow map a few at a time: on a layer that the picture does not see, and with nothing to draw.
   const backstage = new Group();
-  let casting: { meshes: Mesh[]; done: () => void } | null = null, drawnAt = 0, interval = 0; // milliseconds
+  const casting: { meshes: Mesh[]; done: () => void }[] = []; // one after the other: a tile, a village
+  let drawnAt = 0, interval = 0; // milliseconds
   scene.add(backstage);
   const cast = (root: Object3D) => new Promise<void>(done => {
     const meshes = (root.children as Mesh[]).filter(mesh => mesh.castShadow);
-    if (meshes.length) casting = { meshes, done }; else done(); // level 1 casts no shadow
+    if (meshes.length) casting.push({ meshes, done }); else done(); // level 1 casts no shadow
   });
   const draw = (now: number) => {
-    const batch = (casting?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
+    const batch = (casting[0]?.meshes.splice(0, castersAt(now - drawnAt, interval)) ?? []).map(mesh => ({ mesh, group: mesh.parent!, count: mesh.count }));
     for (const { mesh } of batch) { Object.assign(mesh, { count: 0, frustumCulled: false }).layers.set(SHADOW.layer); backstage.add(mesh); }
     interval = now - drawnAt; drawnAt = now;
     renderer.render(scene, camera);
     for (const { mesh, group, count } of batch) { Object.assign(mesh, { count, frustumCulled: true }).layers.set(0); group.add(mesh); }
-    if (casting && !casting.meshes.length) { casting.done(); casting = null; }
+    if (casting[0] && !casting[0].meshes.length) casting.shift()!.done();
   };
   let available = new Set(Object.keys(index.tiles));
   const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
@@ -255,6 +259,13 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const settle = (group: Group, x: number, y: number) => group.position.set(x - origin.x, 0, origin.y - y);
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
+
+  const near = DECORS.filter(decor => available.has(tileOf(decor))), built = near.length ? createBuilt() : null, hamlets = near.map(decor => createDecor(decor, {
+    settle, built: built!, calm, land: materials.ground,
+    dress: async boxes => (await ask({ key: tileOf(decor), level: 'dress', url: urlOf(tileOf(decor)), decor, boxes }) as { dressed: Dressed }).dressed,
+    async prepare(root) { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, // one at a time: each sends its pictures to the graphics card
+  }));
+  for (const { group } of hamlets) scene.add(group);
 
   const heightAt = (x: number, y: number) => top?.height(x, y) ?? NaN;
   /** How far the view is under what stands there, and 1 m above it. */
@@ -293,13 +304,13 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     U.clock.value += dt;
 
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-    bee.group.position.copy(here);
+    bee.group.position.copy(here); bee.group.visible = !(free && moment.alone);
     const hive = looks && rest === 'arrived' && !staged && !dressing ? aimAt(pose, RUCHER) : undefined; // where she lives now: the view goes there, and she keeps her face to it
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += around((rest ? SEATED + (hive?.turn ?? 0) : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride); // her cup waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated ? 1 : 0;
     village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
@@ -310,15 +321,19 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     orbit.shows(glow?.id); // she can touch it for less than a minute
     low = seated?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
     turns = seated?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
+    const faces = dressing ? undefined : seated?.site?.faces; // at her mirror she faces the view; under the bulletin the tilt stays, or her face would go up behind the band
     const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
-    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : hive, upright = innerWidth < innerHeight;
+    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : hive ?? (faces && { turn: faces[0] * Math.PI / 180, tilt: paper ? 0 : faces[1] * Math.PI / 180 }), upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
-    if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? !paper ? LIFT : atInn(moment) ? (moment.strip ? UNDER_STRIP.share - UNDER_STRIP.less / innerHeight : UNDER_PAPER.share + UNDER_PAPER.more / innerHeight) : LIFT - (moment.strip ? UNDER_STRIP.end / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
+    const alone = free && moment.alone;
+    if (free && moment.fov) { camera.zoom = Math.tan(camera.fov * Math.PI / 360) / Math.tan(moment.fov * Math.PI / 360); camera.updateProjectionMatrix(); }
+    if (alone) { camera.position.copy(here); camera.rotation.set(pose.pitch, yawOf(pose), 0, 'YXZ'); }
+    else if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
+    const raised = lift + ((alone ? 0 : free ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? !paper ? LIFT : atInn(moment) ? (moment.strip ? UNDER_STRIP.share - UNDER_STRIP.less / innerHeight : UNDER_PAPER.share + UNDER_PAPER.more / innerHeight) : LIFT - (moment.strip ? UNDER_STRIP.end / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -331,8 +346,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
-  const warm = raise(specks(), materials, shapes), swatch = itemSwatch();
-  warm.group.add(swatch);
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), speck = built && decorSwatch(built, materials.ground); // no model waits on another line
+  warm.group.add(swatch); if (speck) warm.group.add(speck.group);
   set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, kind: 'clearing', site: NEARBY } }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
@@ -344,14 +359,15 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   backstage.add(Object.assign(warm.meshes[0][1], { count: 0, frustumCulled: false }));
   for (const root of [sky.group, bee.group, ...far.map(f => f.group)]) watch(root);
   // Opened last: nobody would close the worker of a scene whose warm-up failed.
-  const tops = new Map<string, { resolve(top: Grid): void; reject(error: Error): void }>();
+  const asked = new Map<string, { resolve(answer: Answer): void; reject(error: Error): void }>(); // what is not a tile of the stream
   const workshop = openWorkshop(answer => {
     const { order: { key, level } } = answer;
-    if (level !== 'top') stream.answer('built' in answer ? answer.built : { key, level, error: 'error' in answer ? answer.error : '' });
-    else if ('top' in answer) { const { x, y, step, cols, z } = answer.top; tops.get(key)?.resolve(new Grid(x, y, step, cols, z)); }
-    else tops.get(key)?.reject(new Error('error' in answer ? answer.error : ''));
+    if (level === 0 || level === 1) stream.answer('built' in answer ? answer.built : { key, level, error: 'error' in answer ? answer.error : '' });
+    else if ('error' in answer) asked.get(`${key}/${level}`)?.reject(new Error(answer.error));
+    else asked.get(`${key}/${level}`)?.resolve(answer);
   });
-  const topOf = (key: string) => new Promise<Grid>((resolve, reject) => { tops.set(key, { resolve, reject }); workshop.order({ key, level: 'top', url: urlOf(key) }); });
+  const ask = (order: Order) => new Promise<Answer>((resolve, reject) => { asked.set(`${order.key}/${order.level}`, { resolve, reject }); workshop.order(order); });
+  const topOf = async (key: string) => { const { x, y, step, cols, z } = (await ask({ key, level: 'top', url: urlOf(key) }) as { top: Grid }).top; return new Grid(x, y, step, cols, z); };
 
   return {
     get line() { return line; },
@@ -379,6 +395,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       rucher.show(moment.guests ?? NOBODY, outside && seesRucher(pose));
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.group.visible = outside;
+      for (const hamlet of hamlets) hamlet.show(pose, outside, top, dt);
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
@@ -391,6 +408,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       }
       frustum.setFromProjectionMatrix(projected.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
       for (const f of far) f.look(frustum);
+      for (const hamlet of hamlets) hamlet.look(frustum, sky.shadows);
       for (const { group, meshes, plants } of held.values()) {
         group.visible = outside;
         eye.copy(camera.position).sub(group.position);
@@ -427,14 +445,16 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     },
     retry: () => stream.retry(),
     get news() { return news; },
-    get pending() { return wanted.length ? stream.pending : available.size; },
+    get pending() { return (wanted.length ? stream.pending : available.size) + hamlets.filter(({ pending }) => pending).length; },
     get absent() { return stream.absent; },
     get complete() { return stream.complete; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
-      free(warm); disposeItem(swatch);
+      free(warm); disposeItem(swatch); speck?.dispose();
+      for (const hamlet of hamlets) hamlet.dispose();
+      built?.dispose();
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
