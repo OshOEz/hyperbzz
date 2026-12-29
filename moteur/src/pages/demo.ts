@@ -21,7 +21,7 @@ const MAP_SPEED = 4800; // outside the last kilometres, where there is only the 
 const LANDSCAPE_SPEED = 30; // while she flies over the landscape
 const REST_SPEED = 4000; // once she has arrived, until dusk
 // Choix de l'agent: the longest day, and a night in the village of Cavaillon, from where a full gauge reaches Valensole. The wind is the one of 18 December, at the same hours: it grows until noon.
-const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 224_000;
+const NOON = Date.UTC(2026, 5, 21, 12), RECORDED = Date.UTC(2026, 11, 18, 12), START = 225_200;
 const DUSK = 1.5 * HOUR; // after sunset, before the other day starts (choix de l'agent)
 
 /** A stretch of the day, in milliseconds since 1970, and how many times faster than real it is shown. */

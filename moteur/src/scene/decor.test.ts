@@ -33,7 +33,7 @@ test('a village that does not come is asked for again as a tile is: three times,
   village.dispose();
 });
 const dress = async (pieces: Extract<Parameters<typeof openTile>[0], { level: 'dress' }>['pieces']): Promise<Dressed> => {
-  const answer = await (await import('../worker.ts')).openTile({ key: '939_6308', level: 'dress', url: tileAt('939_6308').href, decor, pieces });
+  const answer = await (await import('../worker.ts')).openTile({ key: tileOf(decor), level: 'dress', url: tileAt(tileOf(decor)).href, decor, pieces });
   assert.ok('dressed' in answer, JSON.stringify(answer)); return answer.dressed;
 };
 const read = async (key: string): Promise<RawTile> => JSON.parse(await readFile(tileAt(key), 'utf8'));

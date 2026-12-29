@@ -25,8 +25,8 @@ test('each one has a name of its own, and stands on a commune of the line, less 
 });
 
 test('where she is, and what is ahead', () => {
-  assert.equal(villageAt(villages, 185_900)!.id, 'orange'); assert.equal(villageAt(villages, 185_901), null);
-  assert.deepEqual(villagesAhead(villages, 281_000).map(v => v.id), ['manosque', 'valensole']); // not the one she is at
+  assert.equal(villageAt(villages, 186_400)!.id, 'orange'); assert.equal(villageAt(villages, 186_401), null);
+  assert.deepEqual(villagesAhead(villages, 282_901).map(v => v.id), ['manosque', 'valensole']); // not the one she is at
   assert.deepEqual(villagesAhead(villages, line.length), []);
 });
 

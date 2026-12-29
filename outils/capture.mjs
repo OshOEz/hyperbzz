@@ -539,7 +539,7 @@ if (options.page === 'rangee') {
     await closeSheet(); await click('#logbook'); await page.waitForSelector('dialog[open] .entry', { timeout: 60_000 }); await told('carnet', 'waiting', says('logbook.landed')); await closeSheet();
     await goTo(started + 8 * HOUR); await seated(); await told('nuit', 'waiting', says('moment.depart')); // 23 h in France
     await openChoice(); await told('nuit-choix', 'waiting', says('halts.pick')); await click('dialog.map .close');
-    for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 203_600, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 185_900, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
+    for (const [name, text, ...where] of [['nom-long', says('bulletin.coffee'), 201_423, 26], ['fortune', says('bulletin.camp'), 190_000, 26], ['sans-portee', says('bulletin.reachNone').split('\\s')[0], 186_400, 5, 0.5, 2]]) { await rests(1, ...where); await told(name, 'waiting', text); await lines(name); }
     await checkShaders(page, 'route');
   } else if (options.parcours === 'objet') {
     const target = () => page.evaluate(() => { const { x, y, width, height } = document.querySelector('#find').getBoundingClientRect(); return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: Math.round(width), height: Math.round(height) }; });
@@ -682,7 +682,7 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'soir');
   } else if (options.parcours === 'auberge') {
     await settles('Miellette');
-    await rests(1, 185_900, 5);
+    await rests(1, 186_400, 5);
     await picture('telephone-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64\\s*\\. Plein dans 3\\sh\\s36\\.[^]*À portée : 3 haltes, jusqu’à Rive-Bourdonnante\\.');
     await lines('telephone-jour');
     await goTo(started + 8 * HOUR); await seated(); // 23 h in France
@@ -690,17 +690,17 @@ if (options.page === 'rangee') {
     await rests(1, 190_000, 26);
     await picture('fortune', 'waiting', 'Auberge de fortune, au bord de la ligne\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
     await lines('fortune');
-    await rests(1, 203_600, 26);
+    await rests(1, 201_423, 26);
     await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.[^]*À portée : ');
     await lines('nom-long');
-    await rests(1, 185_900, 5, 0.5, 2);
+    await rests(1, 186_400, 5, 0.5, 2);
     await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
     await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();
     page = await open('bureau');
     await settles('Butineuse');
-    await rests(2, 185_900, 5);
+    await rests(2, 186_400, 5);
     await picture('bureau-jour', 'waiting', 'À l’auberge : Arc-en-Cire\\.[^]*Nectar 64');
     await checkShaders(page, 'auberge, bureau');
   } else if (options.parcours === 'animations') {
@@ -1026,7 +1026,7 @@ if (options.page === 'rangee') {
       if (picked.join() !== String(at.nth) || !free) report(`${name}: a touch on halt ${at.nth} of the map picks ${picked.join() || 'nothing'}`);
     };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
-    await settles('Miellette'); await rests(1, 185_900, 5);
+    await settles('Miellette'); await rests(1, 186_400, 5);
     expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 60_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
     await closeSheet(); await page.waitForTimeout(500);
     if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
@@ -1046,7 +1046,7 @@ if (options.page === 'rangee') {
     if (status !== 409) report(`a departure out of reach is answered ${status}`);
     await picture('choix-refus', 'waiting', 'Elle n’a pas pu partir\\.', 1500); await tidy('choix-refus');
     await escape();
-    await rests(1, 185_900, 5, 0.5, 2);
+    await rests(1, 186_400, 5, 0.5, 2);
     await goTo(started + 9 * HOUR); await seated(); // midnight in France
     await click('#minimap');
     await picture('choix-nuit', 'waiting', '97\\s*de nectar[^]*Choisis une halte', 1500); await tidy('choix-nuit');
@@ -1058,14 +1058,14 @@ if (options.page === 'rangee') {
     await page.keyboard.press('Shift+Tab'); await onto(/^Entre-deux/); await page.keyboard.press('Enter'); await onto(/^Partir vers Entre/); await page.keyboard.press('Enter');
     await picture('depart', 'deck', 'Tableau de vol', 4000);
     const gone = (await store.bee(1)).flight;
-    if (gone.phase !== 'flying' || gone.destination !== 203_600 || await page.evaluate(() => document.querySelector('dialog.map').open)) report(`by the keyboard she did not leave: ${JSON.stringify(gone)}`);
+    if (gone.phase !== 'flying' || gone.destination !== 201_423 || await page.evaluate(() => document.querySelector('dialog.map').open)) report(`by the keyboard she did not leave: ${JSON.stringify(gone)}`);
     await checkShaders(page, 'carte, choix');
     await page.context().close();
 
     clock.t = noon; page = await open('telephone');
     await takeOff(); await past(2);
     await click('#vision');
-    await fly(2, 131_000);
+    await fly(2, 132_000);
     await picture('paysage', 'deck', 'Tableau de vol'); await alone('paysage');
     await click('#minimap');
     await picture('suivre', 'deck', 'Montélimar, dans \\d', 500); await covers('suivre');
