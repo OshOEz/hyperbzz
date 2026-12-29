@@ -6,7 +6,7 @@ plus qu'à suivre la rivière jusqu'à la boucle de Besançon.
 
 173 km, soit 1,52 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
-- **Départ** : la place de la Réunion, à Mulhouse, au cap 228°. `strasbourg-mulhouse`, qui n'est pas encore dessinée, doit y arriver entre 198° et 258°.
+- **Départ** : la place de la Réunion, à Mulhouse, au cap 228°. `strasbourg-mulhouse` y arrive au cap 242° dans son dessin du jour : le virage est de 15°.
 - **Arrivée** : le pont Battant, à Besançon, par le Doubs, vers l'aval, au cap 221°. `besancon-chalon` en repart au cap 222° : le virage est de 1°.
   Il se prend dans la boucle de la rivière, sur les deux kilomètres qui précèdent. La citadelle n'est que longée, vue d'en bas : la route suivante la survole.
 
@@ -43,7 +43,7 @@ plus qu'à suivre la rivière jusqu'à la boucle de Besançon.
 Le contrôle compte comme suivis les 82 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Le canal
 accompagne le Doubs sur presque toute la seconde moitié : les deux fils s'y recouvrent. Aucun tronçon ne dépasse 2 km tout droit ; le plus long fait 1,85 km.
 
-Quatre traversées de ville sont déclarées, 8,9 km en tout : Mulhouse (km 0 à 1,2), Belfort (km 63,6 à 65,9), Montbéliard (km 80,9 à 84,2), Besançon (km 170,9 à 173).
+Quatre traversées de ville sont déclarées, 8,9 km en tout : Mulhouse (km 0 à 1,2), Belfort (km 63,6 à 65,9), Montbéliard (km 80,9 à 84,1), Besançon (km 170,8 à 173).
 
 La ligne passe à 38 m au moins des pylônes, des antennes et des immeubles de plus de 40 m que porte la BD TOPO : deux immeubles et un clocher de
 Mulhouse, les antennes du fort Lachaux et du Mont-Bart sont contournés. Elle passe à 7 m d'un immeuble de 26 m à Mulhouse (km 0,6), et croise plus de
@@ -91,33 +91,61 @@ aussi, sans qu'ils comptent, sous le Lion de Belfort (km 65,3), que l'IGN range 
 | 72,7 | Viaduc de la Savoureuse | 266 m | Le viaduc du train rapide, au travers de toute la vallée |
 | 79,6 | Étang des Graviers | 65 m | L'étang, avant de monter à la crête |
 | 80,9 | Fort Lachaux | 80 m | Le fort sur la crête, la grande usine de Sochaux d'un côté |
-| 83,2 | Château de Montbéliard | 121 m | Les deux grosses tours au-dessus de l'eau |
-| 83,4 | Parc du Près-la-Rose | 183 m | Le parc entre la rivière et le canal |
-| 84,2 | Temple Saint-Georges de Montbéliard | 146 m | Le centre de Montbéliard, vu de l'Allan |
-| 87,1 | Chapelle Saint-Paul de Bart | 84 m | Le pied du Mont-Bart |
+| 83,2 | Château de Montbéliard | 87 m | Les deux grosses tours au-dessus de l'eau |
+| 83,5 | Parc du Près-la-Rose | 218 m | Le parc entre la rivière et le canal |
+| 84,1 | Temple Saint-Georges de Montbéliard | 146 m | Le centre de Montbéliard, vu de l'Allan |
+| 87,1 | Chapelle Saint-Paul de Bart | 83 m | Le pied du Mont-Bart |
 | 87,9 | Fort du Mont-Bart | 61 m | Le fort au sommet, et le Doubs qui arrive en bas |
 | 95 | Église Saint-Jean de Colombier-Fontaine | 94 m | Le bourg au bord du Doubs |
 | 103,1 | Le Vieux Moulin de Blussangeaux | 46 m | Le moulin dans la boucle |
-| 108,5 | Parc de la Grande Île, à L'Isle-sur-le-Doubs | 84 m | L'île au milieu de la rivière |
+| 108,5 | Parc de la Grande Île, à L'Isle-sur-le-Doubs | 85 m | L'île au milieu de la rivière |
 | 108,8 | Église de L'Isle-sur-le-Doubs | 58 m | Le bourg et ses bras d'eau |
-| 111,9 | Église Saint-Léger de Rang | 43 m | Le village, au débouché du petit col |
+| 111,9 | Église Saint-Léger de Rang | 40 m | Le village, au débouché du petit col |
 | 117,9 | Motte de Jules César | 195 m | La motte sur l'autre rive |
-| 119,7 | Château de Clerval | 111 m | Le château au bord de l'eau, à la porte entre les deux montagnes |
+| 119,6 | Château de Clerval | 111 m | Le château au bord de l'eau, à la porte entre les deux montagnes |
 | 120,9 | Chapelle du Reposoir | 194 m | La chapelle au pied de la côte |
 | 123,7 | Église Saint-Pierre de Roche-lès-Clerval | 149 m | Le village dans le grand tournant |
-| 135,4 | Point de vue de la Vierge du Choléra | 147 m | Le point de vue au-dessus de Baume |
-| 135,6 | Abbatiale des Bénédictines de Baume-les-Dames | 18 m | L'ancienne abbatiale, au milieu des toits |
+| 135,3 | Point de vue de la Vierge du Choléra | 147 m | Le point de vue au-dessus de Baume |
+| 135,6 | Abbatiale des Bénédictines de Baume-les-Dames | 19 m | L'ancienne abbatiale, au milieu des toits |
 | 139,3 | Source de Baumerousse | 84 m | Le pied de la falaise, au ras de l'eau |
-| 140,3 | Belvédère du Saut de Gamache | 175 m | Le belvédère au bord du plateau, vu d'en bas |
-| 145,6 | Source de Briseux | 139 m | Le coteau d'Ougney |
+| 140,3 | Belvédère du Saut de Gamache | 176 m | Le belvédère au bord du plateau, vu d'en bas |
+| 145,6 | Source de Briseux | 138 m | Le coteau d'Ougney |
 | 149,5 | Chapelle Notre-Dame d'Aigremont | 2 m | La chapelle seule sur sa montagne, le Doubs plus de 200 m en dessous |
 | 152,2 | Église Saint-Martin de Deluz | 222 m | Le village au bord du canal |
 | 156,8 | Château de Vaire-le-Grand | 12 m | Le château et son jardin à la française, traversés |
 | 162,3 | Église de Chalèze | 87 m | Le village au pied de la côte |
-| 170,9 | Citadelle de Besançon (Musée comtois) | 247 m | La citadelle tout en haut de sa falaise, vue du Doubs |
+| 170,8 | Citadelle de Besançon (Musée comtois) | 247 m | La citadelle tout en haut de sa falaise, vue du Doubs |
 | 171,2 | Passerelle de Chardonnet | 19 m | L'entrée dans la boucle |
 | 171,6 | Cité des Arts | 65 m | Le grand toit au bord de l'eau |
 | 171,7 | Pont de Brégille | 39 m | Les premiers quais |
-| 172,3 | Pont de la République | 14 m | La rivière tourne vers l'ouest, la promenade Micaud à droite |
-| 172,9 | Musée des Beaux-Arts de Besançon | 118 m | La vieille ville sur la rive gauche |
+| 172,3 | Pont de la République | 13 m | La rivière tourne vers l'ouest, la promenade Micaud à droite |
+| 172,8 | Musée des Beaux-Arts de Besançon | 118 m | La vieille ville sur la rive gauche |
 | 173 | Pont Battant | 7 m | L'arrivée, entre les quais de pierre |
+
+## Les gares
+
+Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 15,1 à 25 km. Tout est un choix de l'agent ; les sortes sont celles que
+`node outils/villages.mjs mulhouse-besancon --options` propose, sans écart.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Propolis-sur-Ill | Mulhouse | `clearing` | `roofs` | Le nœud : la place de la Réunion, un sol nu entre les maisons, au pied du temple |
+| 19,4 | Vieille-Église-au-Miel | Altkirch | `roofs` | `clearing`, `canopy`, `ledge` | Le bord de la vieille ville, juste après la tour Bloch. « Altkirch » veut dire « vieille église » |
+| 43 | Bief-au-Nectar | Valdieu-Lutran | `stilts` | aucune au sol | Le plus haut bief du canal : d'un côté l'eau va au Rhin, de l'autre au Rhône |
+| 65,4 | Lion-de-Miel | Belfort | `ledge` | `clearing` | La pente au pied du château, juste après le Lion |
+| 87,9 | Sentinelle-du-Dard | Bavans | `canopy` | `clearing`, `ledge` | Les arbres du sommet, juste après le fort du Mont-Bart, avec le Doubs en bas |
+| 109,6 | Grande-Île-au-Nectar | L'Isle-sur-le-Doubs | `barge` | `stilts` | Le Doubs large et lent, à la sortie du bourg bâti autour de son île |
+| 134,6 | Abbesses-de-Cire | Baume-les-Dames | `mast` | aucune au sol | Le pré au bord du Doubs, 71 m sous la ligne qui monte vers le point de vue et l'abbatiale. Des abbesses nobles ont donné son nom à la ville |
+| 149,7 | Aigre-Mont-au-Miel | Laissey | `air` | aucune au sol | 200 m après la chapelle d'Aigremont : le sol tombe de 130 m alentour, et le Doubs est au fond |
+| 173 | Essaim-du-Doubs | Besançon | arrivée | | Le pont Battant ; premier village de `besancon-chalon`, sur pilotis |
+
+| Étage | Obtenu | Fourchette | |
+|---|---|---|---|
+| En bas (`clearing`, `stilts`, `barge`, `mast`) | 4 sur 8, 50 % | 35 à 50 % | tenue |
+| Entre deux (`roofs`, `ledge`, `canopy`) | 3 sur 8, 38 % | 35 à 55 % | tenue |
+| En l'air (`air`) | 1 sur 8, 13 % | 5 à 15 % | tenue |
+| Une même sorte | 1 fois, 13 % | 30 % au plus | tenue |
+| Sortes différentes | 8, toutes | cinq au moins | tenue |
+
+Deux gares voisines étaient trop serrées : entre Baume-les-Dames et Aigremont, il n'y a que 15,1 km, tout juste au-dessus du minimum. La montagne
+d'Aigremont le valait. Montbéliard et Clerval n'ont pas de village : le premier est trop près du Mont-Bart, le second de L'Isle-sur-le-Doubs.
