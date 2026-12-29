@@ -735,7 +735,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
 - **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
 - **Le budget tient autour de Valensole** : 437 222 triangles au pire pour 450 000 (482 522 avant), et 149 appels de dessin pour 150, sur 2,99 millions de vues, puis tous les 4 m autour des pires. À moins de 600 m d'un village d'arrivée, les rangs et les bois
-  (conifères, grands feuillus) sont coupés en cellules plus petites : seul ce qui est proche garde sa forme détaillée. Rien n'est retiré. Étendu à toute la ligne, cela dépasserait 150 appels (165 au km 236, 153 près des Pavillons de Zinc) : d'où la limite (`nearArrival`, `build/decor.ts`).
+  (conifères, grands feuillus) sont coupés en cellules plus petites : seul ce qui est proche garde sa forme détaillée. Rien n'est retiré. Étendu à toute la ligne, cela dépasserait 150 appels (165 au km 236, 153 près des Pavillons de Zinc) : d'où la limite (`nearArrival`, `build/decor.ts`). Seule exception, pour les rangs : un village vu en vol posé au milieu des champs, comme Le Seuil des Blés, où il reste des appels.
+- **Le Seuil des Blés** est posé près de Villiers-le-Morhier, au km 22,9 de `chartres-paris` : [sa fiche](villages/08-tuffeau.md). Au pire 435 814 triangles et 139 appels. Reste à le montrer à OshOEz à côté de la photo, et l'essai sur téléphone.
 - **Fragile** : le relief du village coupe de vrais champs, et la coupe d'un champ en creux peut inventer un bout de champ. Après tout déplacement du village, même d'un mètre, relancer `moteur/src/build/land.test.ts`.
 - **Le nœud `lyon` a bougé** de 640 m : `roanne-lyon`, sur une autre branche, finit à l'ancien. `sisteron-valensole` et `toulon-valensole` finissent à l'ancienne arrivée de Valensole.
 
