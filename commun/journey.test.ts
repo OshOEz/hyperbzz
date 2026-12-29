@@ -59,7 +59,7 @@ test('what is told along the way: nothing twice, nothing from behind the join, t
 test('she may leave from a village in the middle of a line: nothing of what is before counts', () => {
   const whole = grounds.get('montpellier-avignon')!, START = 65_840, { line, places, spots, villages } = joinLines([{ ...whole, from: START, to: null }]), { s: _, ...first } = pointAt(whole.line, START);
   assert.deepEqual([line.length, line.points[0], line.points[1].s, line.points.at(-1)!.s, line.parts], [83_070.9, { ...first, s: 0 }, 60, 83_070.9, [{ id: 'montpellier-avignon', s: 0, from: START }]]);
-  assert.deepEqual(villages.map(({ id, s }) => [id, s]), [['nimes', 0], ['saint-nicolas', 15_560], ['pont-du-gard', 32_320], ['vallabregues', 47_800], ['rocher-des-doms', 67_040], ['avignon', 83_070.9]]);
+  assert.deepEqual(villages.map(({ id, s }) => [id, s]), [['nimes', 0], ['saint-nicolas', 15_560], ['pont-du-gard', 32_320], ['vallabregues', 47_800], ['rocher-des-doms', 67_094], ['avignon', 83_070.9]]);
   assert.deepEqual([communeAt(places, 0).name, places[0].s, places[0].at], ['Nîmes', 0, 2978.3]);
   assert.deepEqual([places, spots].map(list => list.filter(({ s }) => s < 0 || s > line.length)), [[], []]);
   assert.deepEqual([places.length, spots.length], [whole.places.filter(p => p.s >= START).length + 1, whole.spots.filter(p => p.s >= START).length]);

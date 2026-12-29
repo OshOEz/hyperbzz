@@ -120,11 +120,13 @@ cette ligne, le réseau de cet arbre est à 44 %, 42 % et 14 %. Les écarts vont
 - **Pas de village au cœur de Nîmes** : entre Sommières (km 41,7) et les gorges (km 81,4), les écarts de 15 à 25 km ne laissent que les km 64,3 à 66,4, et le budget est dépassé dès le
   km 66,27. Le village est donc dans la garrigue habitée, 1,4 km avant le temple de Diane.
 - **Au Mazet-au-Miel, le budget est juste** : 448 000 triangles au plus autour de la gare, 2 000 sous la limite.
-- **À Conclave-de-Propolis**, les maisons 1 et 3 touchent presque un grand bâtiment de 29,5 m, et la gare est 51 m au-dessus du village.
+- **À Conclave-de-Propolis, la gare a avancé de 54 m**, du mètre 132 880 au mètre 132 934. Vue dans le jeu, l'auberge était plantée dans un grand bâtiment de 29,5 m : il passe d'un
+  carreau à l'autre, et l'outil ne lit un bâtiment que dans le carreau où il est rangé. Même sorte ; plus aucun plancher n'est dans un bâtiment ni sous une cime, et quatre maisons sont en
+  face de l'auberge. La gare est 49 m au-dessus du village, à 155 m de la route à quatre voies du quai.
 - À Arches-au-Pollen, la rue passe sous la ligne même, et la passerelle fait 15 m.
 - **Pour la route voisine** : le dernier village de `narbonne-montpellier` est une barge, le premier d'ici une clairière : aucune sorte ne se suit.
 
-Les huit vues de dessus (`--image`) ont été regardées : aucun plancher n'a l'air mal posé. Aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
+Les huit vues de dessus (`--image`) ont été regardées : aucun plancher n'a l'air mal posé. Les huit villages ont ensuite été vus dans le jeu. Aucune sorte neuve proposée, aucun emblème.
 
 ## Ce qui se voit dans le jeu
 
