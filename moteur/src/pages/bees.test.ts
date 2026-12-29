@@ -123,10 +123,10 @@ test('three states: at rest, since when and at which inn; in flight, to which vi
   assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
 });
 test('two bees of one hive on two journeys: each one is on her own, under her own name', async () => {
-  const s = 30_000, pair = [bee(1, 'Éloïse', { s, hive: 7 }), bee(2, 'Éloïse', { s, hive: 7, town: 'saint-etienne', sister: 2 })], { rows, card, all } = setup(pair), { bee: name } = towns.find(({ id }) => id === 'saint-etienne')!;
+  const s = 30_000, pair = [bee(1, 'Éloïse', { s, hive: 7 }), bee(2, 'Éloïse', { s, hive: 7, town: 'saint-etienne', sister: 2 })], { rows, card, all } = setup(pair, { ...ground, journeys: new Map(['lyon', 'saint-etienne'].map(id => [id, journeys.get(id)!])) }), { bee: name } = towns.find(({ id }) => id === 'saint-etienne')!;
   assert.match(rows()[1].textContent, new RegExp(`${name} \\(Saint-Étienne\\), sœur n° 2`));
   const at = all('div', 'stage')[0].all('g').filter(one => one.attributes.class === 'bee').map(one => one.attributes.transform);
-  assert.ok(at.length === 2 && at[0] !== at[1], at.join()); // the same metre, two places
+  assert.ok(at.length === 2 && at[0] !== at[1], at.join()); // the same metre, two places; with every journey the map opens on more of France, and they are one mark
   rows()[1].click(); await settle();
   assert.ok(card().textContent.includes(`Éloïse, ${name}`) && card().textContent.includes('Éloïse, n° 7'));
   assert.ok(card().textContent.includes(communeOver(journeys.get('saint-etienne')!.places, s)!));
