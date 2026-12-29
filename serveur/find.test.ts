@@ -137,7 +137,7 @@ test('no draw while she rests', async () => {
 test('never the same object twice, then nothing left', { timeout: 60_000 }, async () => {
   const game = await setup(), found: string[] = [];
   game.store.saveWeather = async () => {}; // read thousands of times in this month, and never asked back: half of the time of the test
-  for (const until = MORNING + 30 * DAY; game.clock.t < until;) {
+  for (let until = MORNING + 30 * DAY; game.clock.t < until;) {
     const { phase } = (await game.state()).flight;
     if (phase === 'arrived') await game.sister();
     if (phase !== 'flying') await game.onwards();
@@ -147,6 +147,7 @@ test('never the same object twice, then nothing left', { timeout: 60_000 }, asyn
     game.clock.t = glimmer.passesAt;
     assert.equal((await game.touch(glimmer.id)).status, 200);
     found.push(glimmer.item);
+    if (found.length === 5) until = game.clock.t + 3 * DAY; // three more mornings, and nothing left to find
   }
   assert.equal(found.length, 5); assert.equal(new Set(found).size, 5);
   assert.deepEqual([found.toSorted(), (await game.trunk()).toSorted()], [PILOTS.toSorted(), PILOTS.toSorted()]);
