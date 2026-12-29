@@ -83,7 +83,7 @@
   {"from":"Manosque","to":"Valensole","km":17.2,"state":"online"}]},
  {"number":2,"name":"La Saône","legs":[
   {"from":"Paris","to":"Sens","km":156.5,"state":"reviewed"},
-  {"from":"Sens","to":"Auxerre","km":52.1,"state":"todo"},
+  {"from":"Sens","to":"Auxerre","km":79.5,"state":"reviewed"},
   {"from":"Auxerre","to":"Chalon-sur-Saône","km":156.1,"state":"todo"},
   {"from":"Chalon-sur-Saône","to":"Mâcon","km":55.8,"state":"todo"},
   {"from":"Mâcon","to":"Lyon","km":62.5,"state":"todo"}]},
