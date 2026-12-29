@@ -90,3 +90,79 @@ Aucun.
 - Les décalages proposés supposent la même altitude de vol ; la fabrique la recalculera. Les virages et le tout droit du nouveau tracé ne sont pas contrôlés.
 - Le budget n'est recompté que sur dix kilomètres, choisis d'après les pires vues du rapport.
 - Les distances données avec « environ » partent de positions de mémoire, pas de l'IGN.
+
+# Seconde relecture
+
+**Approuvée.** Aucun défaut critique, aucun important, cinq mineurs. Le défaut important de la première relecture est corrigé, mesure à l'appui. Les dix villages sont bons.
+
+Relue le 2026-12-29, sur le diff `origin/dev...HEAD`, au commit `3c558f97`.
+
+## Le défaut important : corrigé
+
+Toits recomptés mètre par mètre sur toute la route, avec `shapeOf` du moteur, dont le faîte est maintenant plafonné à 5 m au-dessus des murs :
+
+| Km | Avant | Maintenant |
+|---|---|---|
+| 162,77, un immeuble de Saint-Denis | 1,1 m sous le toit | 0,9 m sous le toit, pendant 3 m : gardé, et le rapport le dit. La première relecture l'acceptait |
+| 164,5, la Maison d'éducation de la Légion d'honneur | 11,2 m | dégagé, de 0,4 m au plus près (km 164,597) |
+| 166,75, le bâtiment d'Aubervilliers | 4,6 m | dégagé : la ligne passe 26 m plus à droite |
+| 174,48, les Arts et Métiers ; 176,18, le Louvre ; 177,17, l'Hôtel-Dieu | 5,5 m ; 2,2 m ; 7,0 m | dégagés de 2 m au moins |
+| 176,96, le tribunal de commerce | 3,4 m | dégagé, de 0,1 m au plus près |
+
+**Le passage refait, km 166,2 à 167,2** : 26,5 m d'écart au plus avec l'ancienne ligne, 1,5 m en altitude au plus. Aucun carreau absent, aucune marche (6 cm par mètre au plus), 5,7 m au-dessus
+du décor au moins, 4,3 m au-dessus des toits jusqu'à 4 m de part et d'autre. Images des km 166,7 et 166,9 regardées : ni trou, ni mur. Ailleurs, la ligne n'a pas bougé, et aucun lieu n'est perdu.
+
+## Les gares et les villages, lus en entier
+
+- `villages.mjs --controle` : « 10 villages, every check holds ». Jamais deux fois la même sorte de suite, ni avec `lille-amiens`, qui finit sur pilotis.
+- **Les noms** sont uniques dans toutes les branches présentes sur cette machine, sans personne vivante ni marque. Amiens est identique au bout de `lille-amiens`, Paris au bout de `rouen-paris`.
+- **Les communes**, demandées à l'API des communes au point exact de chaque gare : dix sur onze sont justes, arrivée comprise. Reste Catheux, au mineur 2.
+- **Les dix vues de dessus**, refaites et regardées : aucun plancher dans un autre, ni dans un mur. Les trois remarques du rapport (Amiens, Beauvais, Luzarches) sont justes. Reste Mello, au mineur 3.
+
+## Le reste
+
+- **Les nœuds** (`raccords.py`) : 4° à Amiens (230 puis 233), 0° à Paris (166 puis 166). Sous 30°, et le rapport les dit.
+- **`make.py trace`** : code 0, aucun reproche, sortie identique à celle du traceur, et les nombres du rapport sont les siens.
+- **Les images** : les sept captures, `carte.jpg` et `controle.jpg` sont postérieures à la ligne refaite, et leurs panneaux portent les bons kilomètres. 1,4 Mo de documents pour 1,5.
+- **Le budget** : le journal du traceur, postérieur à la ligne et aux villages, donne bien 399 540 triangles (km 172,4) et 138 appels (km 69,5), sans dépassement.
+- **Le poids** : 548 carreaux et 17 carrés lointains ajoutés, 38,6 Mo. Aucun carreau de la route ne manque, aucun n'est en trop.
+- **Le diff** : 586 fichiers, tous ajoutés, tous dans les dossiers permis. Ni moteur, ni fabrique, ni fichier commun. Aucun chemin personnel ni nom de machine dans les textes.
+
+## Critiques
+
+Aucun.
+
+## Importants
+
+Aucun.
+
+## Mineurs
+
+1. **L'abeille entre dans des arbres dessinés à six endroits, environ 160 m en tout**, et ni le rapport ni la première relecture ne le disent : seuls les arbres isolés y étaient comptés. Les images des km 59,52
+   et 71,74 le montrent : le feuillage remplit la vue.
+
+   | Km | Sous la cime de | Pendant |
+   |---|---|---|
+   | 26,79 | 1,3 m | 9 m |
+   | **59,56 à 59,62**, avant les étangs de Milly | **8,7 m** | 69 m, 10 s |
+   | 71,75 | 3,7 m | 7 m |
+   | **71,77 à 71,81**, à la sortie de Beauvais | **8,1 m** | 38 m, 5 s |
+   | 98,05 à 98,09 | 0,7 m | 31 m |
+   | 113,63 | 3,8 m | 9 m |
+
+   Ce sont des arbres de bois, que le moteur sème à des places tirées au sort, et non les arbres relevés. Même défaut, classé mineur, sur `grenoble-sisteron` (336 m) et `annecy-grenoble` (92 m). Rien à redessiner ici :
+   l'écrire dans le rapport, et le régler dans le moteur pour tout le réseau. La hauteur est comptée comme un cylindre : la cime réelle, arrondie, est un peu plus basse au bord.
+2. **Km 35,06, Meule-de-Cire : la gare est dans la commune de Fontaine-Bonneleau**, pas dans celle de Catheux, où la ligne entre 117 m plus loin (km 35,177). La règle des 3 km est tenue, et le moulin de Catheux est à côté.
+   À dire dans la feuille de route. À Mello, la gare est bien dans la commune, mais à moins de 35 m de Cires-lès-Mello.
+3. **Km 101,14, Collégiale-de-Propolis** : « chacun a son arbre » (rapport) et « un plancher par couronne » (feuille de route) sont inexacts. Sur la vue de dessus, les maisons 5, 6 et 7 partagent une même couronne, et la maison 4 est
+   au bord de la sienne, à 6,5 m au-dessus du point le plus bas. Le village tient ; c'est la phrase à corriger.
+4. **Deux toits sont dégagés de justesse** : 0,1 m au km 176,96 et 0,4 m au km 164,597. « Plus traversés » est vrai pour la ligne, mais le corps de l'abeille peut les effleurer. À ajouter au rapport, et à regarder en vol.
+5. **Les mineurs de la première relecture restent**, et le rapport les dit : les virages serrés, Montataire, les monuments écrasés, les arbres dans l'eau et les rubans clairs.
+
+## Ce qui n'est pas vérifié
+
+- `node outils/check.mjs` n'a pas été relancé : le journal du traceur, du 2026-12-29, dit vert. Il est lancé de toute façon avant la poussée.
+- Le budget n'a pas été recompté : seul le journal a été lu.
+- La hauteur de la ligne au-dessus du LiDAR n'a pas été remesurée aux six endroits du mineur 1.
+- « Aucune meilleure place à 80 m » pour le toit du km 162,77 : c'est le traceur qui le dit.
+- Les villages n'ont pas été vus dans le jeu, ni l'arrivée après le km 176,4. Aucun lieu réel du même nom n'a été cherché.
