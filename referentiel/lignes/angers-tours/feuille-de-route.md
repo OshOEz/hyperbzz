@@ -114,7 +114,7 @@ Le plus long passage sans lieu déclaré fait 11,2 km, d'Azay-le-Rideau à la pi
 - Les flèches de la cathédrale d'Angers, passées à 100 m ; les clochers de Blaison, de Gennes, du Thoureil et de Cunault, passés par le côté.
 - La centrale nucléaire d'Avoine, à plus de 5 km : c'est pour cela qu'on coupe de Chinon à Ussé au lieu de suivre la Loire.
 - La forêt de Chinon et la forêt de Fontevraud, contournées. Il reste un bois de 700 m vers le km 61, et l'orée de la Grande Forêt au km 64,5.
-- L'autoroute A85, croisée une seule fois, au km 120,5, à l'écart de son échangeur ; les deux rocades d'Angers et de Tours, croisées une fois chacune.
+- L'autoroute A85, croisée une seule fois, au km 120,9, à l'écart de son échangeur ; les deux rocades d'Angers et de Tours, croisées une fois chacune.
 
 Des lignes à haute tension passent au-dessus du tracé, près de Trélazé, de Turquant, de Montsoreau, de Candes et de Saint-Genouph : les pylônes sont évités, les câbles ne se
 contournent pas.
