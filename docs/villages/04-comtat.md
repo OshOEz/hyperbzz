@@ -28,14 +28,14 @@ Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 créd
 
 | Modèle | Triangles, limite dans `styles.ts` | Fois dans le village |
 |---|---|---|
-| `village-comtat-auberge.glb` | 4 000 | 1 |
-| `village-comtat-tour.glb` | 1 992 (2 000) | 2 |
-| `village-comtat-maison-basse.glb` | 1 200 | 1 |
-| `village-comtat-maison-pignon.glb` | 1 000 | 6 |
-| `village-comtat-maison-haute.glb` | 1 200 | 5 |
-| `village-comtat-maison-rose.glb` | 1 200 | 1 |
-| `village-comtat-mur.glb` : 9 m de mur crénelé | 500 | 34 |
-| `village-comtat-tourelle.glb` : la tour ronde | 400 | 9 |
+| `village-comtat-auberge.glb` | 3 000 | 1 |
+| `village-comtat-tour.glb` | 1 496 (1 500) | 2 |
+| `village-comtat-maison-basse.glb` | 900 | 1 |
+| `village-comtat-maison-pignon.glb` | 700 | 6 |
+| `village-comtat-maison-haute.glb` | 798 (800) | 5 |
+| `village-comtat-maison-rose.glb` | 998 (1 000) | 1 |
+| `village-comtat-mur.glb` : 9 m de mur crénelé | 460 | 30 |
+| `village-comtat-tourelle.glb` : la tour ronde | 320 | 13 |
 
 Ces nombres sont plus bas que ceux du premier passage (2 000 à 8 000) : choix de l'agent, pour tenir le budget. Mêmes images, mêmes tailles.
 
@@ -327,7 +327,7 @@ Elles sont dans `referentiel/lignes/lyon-valensole/decor.json` (halte `entraigue
 
 **Assise, le village est en face d'elle (OshOEz, 2026-12-29).** Il était à 90° sur sa gauche. La vue au repos tourne maintenant de 88° et descend de 6° : `faces` dans `sites.json`, calculé pour toutes les haltes modelées
 ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3). On voit le rempart, la Tour de la Porte entière et sa porte, au-dessus des melons ; sur ordinateur, la seconde tour aussi. La gare, la voie, sa chaise et
-sa table n'ont pas bougé : on la voit donc de profil, tasse à la main. Vue de jour et de nuit au téléphone, de jour sur ordinateur (images de synthèse). Depuis sa chaise : 366 851 triangles et 131 appels au pire, 417 700 et 139 vue tournée.
+sa table n'ont pas bougé : on la voit donc de profil, tasse à la main. Vue de jour et de nuit au téléphone, de jour sur ordinateur (images de synthèse). Depuis sa chaise : 348 963 triangles et 131 appels au pire, 403 324 et 139 vue tournée.
 
 ## Ce qui n'est pas vérifié
 
@@ -346,3 +346,10 @@ sa table n'ont pas bougé : on la voit donc de profil, tasse à la main. Vue de 
 | 5 | fenêtres de droite de l'auberge et meurtrières éteintes | route et sentier lisibles sur l'herbe sèche, cour éclairée | 446 991 triangles et 138 appels au pire |
 | 6 | 0 fort hors de l'arrière-plan ; partiels : voir les états | fenêtres et meurtrières allumées | petits buissons sans ombre ; en vue tournée, 446 322 triangles et 141 appels au pire, km 201,35 et 201,49 |
 | 7, après la fusion de Zinc et de Tuffeau | la prairie autour, plus verte que la photo : `woods` n'agit que sur les arbres et l'herbe, pas sur le sol des champs | lumière et teintes propres au village : murs moins clairs le jour, nuit presque aux teintes de la photo, arbres d'alentour assourdis | auberge à 4 000, tours à 2 000, melons moins serrés ; en vue tournée, 440 823 triangles et 140 appels au pire, km 201,34 et 201,36 |
+| 8, pour le vol libre (OshOEz, 2026-12-29 : dans tous les villages) | à l'arrière : quatre bouts de mur étirés, aux créneaux en pointes ; un cyprès et un olivier au travers du rempart | quatre tours rondes à leur place ; cyprès et olivier écartés du mur ; tout est fermé, vu de derrière, des côtés et de la cour | tous les modèles allégés. Vol libre : 448 339 triangles au pire (466 227 avant), jamais plus de 135 appels. Vue tournée : 429 239 et 140 |
+
+**Le vol libre laisse 1 661 triangles de marge**, compté sur la grille de `outils/budget-villages.mjs` (2 989 872 vues). Le pire est à 400 m au sud-est, vers le nord-ouest : le pays seul y pèse déjà 357 441 triangles, et chaque bâtiment compte double, par
+son ombre. Sous 460 triangles, les créneaux du mur se déchirent.
+
+**La prairie reste plus verte que la photo** : ce sont les vrais champs de melons du carreau, peints de la teinte commune des prairies. `grass` ne colore que les sols posés par le village, et `verge` le sol fin, que seul un village à `levels` possède.
+Essayé le 2026-12-29 (`verge`, et le champ propre au village en herbe sèche) : aucune teinte de la prairie ne change. La changer demande une teinte des prairies par village, dans le code commun.

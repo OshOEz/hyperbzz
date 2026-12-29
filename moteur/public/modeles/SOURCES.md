@@ -79,14 +79,14 @@ node batiment.mjs escalier.glb village-durance-escalier.glb --triangles 3000 --h
 Ceux de l'Enclos du Mistral, avec les mêmes réglages :
 
 ```
-node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 4000 --height 6
-node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 1200 --height 4
-node batiment.mjs maison-pignon.glb village-comtat-maison-pignon.glb --triangles 1000 --height 4
-node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 1200 --height 7 --turn 270
-node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 1200 --height 6.9 --turn 270
-node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 2000 --height 9.7
-node batiment.mjs rempart.glb      village-comtat-mur.glb          --triangles 500 --height 4.6 --cut=-2.35 --keep right
-node batiment.mjs rempart.glb      village-comtat-tourelle.glb     --triangles 400 --height 4.6 --cut=-2.85 --keep left --size 512
+node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 3000 --height 6
+node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 900 --height 4
+node batiment.mjs maison-pignon.glb village-comtat-maison-pignon.glb --triangles 700 --height 4
+node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 800 --height 7 --turn 270
+node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 1000 --height 6.9 --turn 270
+node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 1500 --height 9.7
+node batiment.mjs rempart.glb      village-comtat-mur.glb          --triangles 460 --height 4.6 --cut=-2.35 --keep right
+node batiment.mjs rempart.glb      village-comtat-tourelle.glb     --triangles 320 --height 4.6 --cut=-2.85 --keep left --size 512
 ```
 
 Ceux des Trois Restanques, avec les mêmes réglages :
