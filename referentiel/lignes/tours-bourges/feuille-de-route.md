@@ -40,7 +40,7 @@ Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 dé
 | 207 | 208,4 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
 
 Le contrôle compte comme suivis 76 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins (le minimum est de 60 %). Le ruisseau
-de Mesvres est trop court pour compter : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1850 m. Aucun virage ne dépasse 30°.
+de Mesvres est trop court pour compter : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1,85. Aucun virage ne dépasse 30°.
 
 Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,5 à 208,3). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
 

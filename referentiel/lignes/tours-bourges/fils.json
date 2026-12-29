@@ -1,6 +1,6 @@
 {"threads": [
   {"name": "la Loire", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000808543"},
-  {"name": "la Pilette", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000856928"},
+  {"name": "le Pilette", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000856928"},
   {"name": "le ruisseau d'Orfeuil", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000856853"},
   {"name": "l'Indrois", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000856946"},
   {"name": "l'Indre", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000857273"},
