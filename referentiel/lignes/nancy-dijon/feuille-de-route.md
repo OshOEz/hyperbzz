@@ -83,7 +83,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 62,4 | Église de Beuvezin | 50 m | Le village dans son vallon |
 | 63,9 | Chapelle Notre-Dame de Ferrières | 70 m | La chapelle, au-dessus de Maconcourt |
 | 69,3 | Château de Dommartin-sur-Vraine | 11 m | Le château et ses tours, à l'arrivée sur la Vraine |
-| 75,4 | Pont de la Pêche, à Removille | 4 m | La Vraine vient de se jeter dans le Vair |
+| 75,4 | Pont de la Pêche, à Removille | 4 m | Le pont sur la Vraine, 300 m avant qu'elle ne se jette dans le Vair |
 | 81,4 | Château du Châtelet | 20 m | Le château sur son éperon, au-dessus d'un méandre |
 | 85 | Château d'Autigny-la-Tour | 3 m | Le château et son parc, dans une boucle du Vair |
 | 88 | Chapelle Sainte-Épéothe, à Soulosse | 218 m | La chapelle, entre deux méandres |
@@ -141,7 +141,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 272,6 | Église Saint-Apollinaire | 188 m | Le village rattrapé par la ville |
 | 274,6 | Château de Montmusard | 152 m | Ce qui reste du grand château, dans Dijon |
 | 275,7 | Église Saint-Michel de Dijon | 154 m | La façade et ses deux tours, à gauche |
-| 275,9 | Église Notre-Dame de Dijon | 132 m | L'église au toit vernissé, derrière le palais |
+| 275,9 | Église Notre-Dame de Dijon | 132 m | L'église derrière le palais ; le toit à losanges vernissés est celui de l'hôtel voisin |
+
+**Laissés de côté** : le château d'Arcelot, à 300 m environ de la ligne vers le km 263, vu de loin ; le château de Bourlémont, à 1,1 km du km 104 ; le château du Pailly, à 4,3 km du km 195.
+La route est à 3,5 km de la longueur permise et à un point de la part qui doit suivre un fil : elle ne peut pas y aller.
 
 ## Les villages d'abeilles
 
@@ -153,7 +156,7 @@ commune est celle où la gare est posée.
 | 0 | Grilles-d’Alvéoles | Nancy | `clearing` | `roofs` | Sur la place Stanislas même, le grand sol nu entre les façades |
 | 25 | Deux-Eaux-de-Miel | Flavigny-sur-Moselle | `stilts` | `clearing`, `canopy` | Sur la Moselle, 270 m après le pont-canal : une eau passe par-dessus l'autre |
 | 48,8 | Fer-à-Cheval-au-Miel | Saxon-Sion | `air` | `mast` | Suspendu au-dessus de la plaine, 320 m après la basilique de Sion, au départ de la crête en fer à cheval ; le sol tombe de 52 m autour |
-| 73,8 | Vraine-au-Miel | Balléville | `canopy` | `clearing` | Dans la rangée d'arbres du bord de la Vraine, 1,6 km avant le pont de la Pêche |
+| 73,3 | Vraine-au-Miel | Balléville | `canopy` | `clearing` | Dans les arbres des deux rives de la Vraine, 2,1 km avant le pont de la Pêche et à 435 m de l'autoroute A31, que la ligne croise ensuite |
 | 98 | Voix-des-Butineuses | Domrémy-la-Pucelle | `roofs` | `clearing` | Sur les toits du village, 130 m après l'église et la maison natale. Le nom fait penser aux voix de Domrémy |
 | 117,3 | Cachette-au-Nectar | Bazoilles-sur-Meuse | `stilts` | `clearing` | Sur la Meuse, juste avant le château : c'est par ici qu'elle se perd sous terre pour ressortir au km 112 |
 | 132,9 | Bourg-Perché-de-Cire | Bourmont-entre-Meuse-et-Mouzon | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits du bourg perché, 100 m après l'église ; le sol tombe de 70 m autour |
@@ -165,7 +168,7 @@ commune est celle où la gare est posée.
 | 251,3 | Dame-de-Miel | Beire-le-Châtel | `canopy` | | Dans les arbres, 580 m avant le milieu de l'étang de Dame Alix |
 | 276 | Moutarde-au-Miel | Dijon | arrivée | | La place de la Libération ; premier village de `dijon-chalon` |
 
-Les écarts entre deux villages : 25 ; 23,9 ; 25 ; 24,2 ; 19,3 ; 15,6 ; 16,7 ; 15 ; 23 ; 18,8 ; 21,9 ; 23 ; 24,7 km. Douze villages auraient suffi ; le treizième permet de donner un village
+Les écarts entre deux villages : 25 ; 23,9 ; 24,5 ; 24,7 ; 19,3 ; 15,6 ; 16,7 ; 15 ; 23 ; 18,8 ; 21,9 ; 23 ; 24,7 km. Douze villages auraient suffi ; le treizième permet de donner un village
 à Domrémy, à Bourmont et au Point Triple.
 
 **Un seul écart à la proposition de l'outil**, à Bourmont : il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente. `roofs` y tient, et va

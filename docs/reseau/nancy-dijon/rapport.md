@@ -1,7 +1,7 @@
 # Rapport de `nancy-dijon`
 
 La route est faite : ligne, 855 carreaux, 134 carrés lointains, treize villages, documents. `make.py trace` ne reproche rien, les deux nœuds sont bien pris, aucun toit n'est
-traversé et aucune vue ne dépasse le budget du moteur. Elle n'est pas relue. Ce que l'agent principal doit savoir :
+traversé et aucune vue ne dépasse le budget du moteur. Elle est relue : un village était à 18 m de l'autoroute A31, il a été avancé de 480 m. Ce que l'agent principal doit savoir :
 
 1. **Deux mesures sont près de leur limite** : la route fait 1,58 fois le vol d'oiseau pour 1,6 permis, et suit ses fils sur 61 % pour 60 demandés. Toute retouche du tracé doit les revoir.
 2. **La ligne passe sous la cime dessinée des arbres en dix endroits**, 314 m en tout ; le pire est au km 154,2, 5 m sous la cime.
@@ -92,7 +92,7 @@ remplace un autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 347 826 | km 241,1, carreau `875_6713`, ordinateur et téléphone couché : un bois après Fontaine-Française |
-| Appels de dessin | 124 | km 13, carreau `943_6841`, ordinateur et téléphone couché : Saint-Nicolas-de-Port |
+| Appels de dessin | 133 | km 0, carreau `934_6848` : Nancy, au départ (compté par le relecteur) |
 | Triangles, pendant un changement de niveau | 305 096 | km 273,4, carreau `856_6694` : l'entrée de Dijon |
 | Appels, pendant un changement de niveau | 124 | km 26,1, carreau `935_6834`, ordinateur : Flavigny |
 
@@ -105,7 +105,7 @@ Treize villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille
 | 0 | Grilles-d’Alvéoles, à Nancy | `clearing` | 176 |
 | 25 | Deux-Eaux-de-Miel, à Flavigny-sur-Moselle | `stilts` | 258 |
 | 48,8 | Fer-à-Cheval-au-Miel, à Saxon-Sion | `air` | 170 |
-| 73,8 | Vraine-au-Miel, à Balléville | `canopy` | 211 |
+| 73,3 | Vraine-au-Miel, à Balléville | `canopy` | 296 |
 | 98 | Voix-des-Butineuses, à Domrémy-la-Pucelle | `roofs` | 257 |
 | 117,3 | Cachette-au-Nectar, à Bazoilles-sur-Meuse | `stilts` | 256 |
 | 132,9 | Bourg-Perché-de-Cire, à Bourmont-entre-Meuse-et-Mouzon | `roofs` | 260 |
@@ -120,7 +120,7 @@ Treize villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille
 **Répartition** : 46 % en bas, 46 % entre deux, 8 % en l'air, sept sortes différentes, la même trois fois au plus. Dans la fourchette partout. L'essai du réseau (« the network
 balances ») passe avec cette route.
 
-`planchers.mjs` : aucun plancher dans un arbre ni dans un toit, la vue au repos est toujours à 1,1 m ou plus du premier obstacle, et aucun village ne dépasse 280 pièces pour 320 permises.
+`planchers.mjs` : aucun plancher dans un arbre ni dans un toit, la vue au repos est toujours à 1,1 m ou plus du premier obstacle, et aucun village ne dépasse 296 pièces pour 320 permises.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
@@ -128,9 +128,10 @@ balances ») passe avec cette route.
 - **Un écart à la proposition de l'outil**, le seul permis : `roofs` à Bourmont au lieu de `ledge`. L'outil propose `ledge` sur toute la butte, mais `planchers.mjs` y trouve les planchers
   dans les arbres, aux seize places essayées. De même au Point Triple et à Sion. À l'agent principal de dire si `--controle` doit refuser ce cas.
 - **À Langres, `ledge` ne tient qu'à peu de places** : ailleurs, les planchers sont dans les arbres ou la vue est bouchée. La gare ne peut pas glisser librement.
-- **Vraine-au-Miel et Fer-à-Cheval-au-Miel n'ont que trois maisons** : la rangée d'arbres est mince, et un village en l'air en a toujours peu.
+- **Fer-à-Cheval-au-Miel n'a que trois maisons** : un village en l'air en a toujours peu.
+- **Vraine-au-Miel était à 18 m de l'autoroute A31.** Déplacé après la relecture, il est à 435 m, au-dessus de la Vraine, avec sept maisons au lieu de trois. Sa nouvelle place a été vue de dessus.
 - **Le trajet est long à Bourmont**, 52 m : le bourg est loin sous la gare.
-- **Trois écarts sont à la limite**, sans marge : 24 960 et 24 980 m pour 25 000 permis, et 15 040 m pour 15 000 demandés. Ces gares ne peuvent pas glisser seules.
+- **Deux écarts sont à la limite**, sans marge : 24 960 m pour 25 000 permis, et 15 040 m pour 15 000 demandés. Ces gares ne peuvent pas glisser seules.
 - La source de la Bèze, Haroué et Neufchâteau n'ont pas de village : ils tombent trop près d'un autre.
 
 Les treize vues de dessus (`--image`) ont été regardées : rien de mal posé. Aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
@@ -171,6 +172,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
 ## Ce qui n'est pas vérifié
 
+- La nouvelle place de Vraine-au-Miel n'a pas été relue par un autre agent.
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
 - L'arrivée elle-même : la dernière image est au km 275, à 1 km du bout. La place de la Libération n'a pas été vue.
 - Les arbres dans l'eau n'ont pas été comptés sur toute la route, seulement cherchés sur les images. Les fosses et les pics du relief loin de la ligne n'ont pas été cherchés.
