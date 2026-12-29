@@ -28,8 +28,8 @@ Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 créd
 
 | Modèle | Triangles, limite dans `styles.ts` | Fois dans le village |
 |---|---|---|
-| `village-comtat-auberge.glb` | 5 000 | 1 |
-| `village-comtat-tour.glb` | 2 396 (2 400) | 2 |
+| `village-comtat-auberge.glb` | 4 000 | 1 |
+| `village-comtat-tour.glb` | 1 992 (2 000) | 2 |
 | `village-comtat-maison-basse.glb` | 1 200 | 1 |
 | `village-comtat-maison-pignon.glb` | 1 000 | 6 |
 | `village-comtat-maison-haute.glb` | 1 200 | 5 |
@@ -345,3 +345,4 @@ sa table n'ont pas bougé : on la voit donc de profil, tasse à la main. Vue de 
 | 4 | les mêmes | auberge et tours allégées, murs moins jaunes | 460 999 au pire : trop |
 | 5 | fenêtres de droite de l'auberge et meurtrières éteintes | route et sentier lisibles sur l'herbe sèche, cour éclairée | 446 991 triangles et 138 appels au pire |
 | 6 | 0 fort hors de l'arrière-plan ; partiels : voir les états | fenêtres et meurtrières allumées | petits buissons sans ombre ; en vue tournée, 446 322 triangles et 141 appels au pire, km 201,35 et 201,49 |
+| 7, après la fusion de Zinc et de Tuffeau | la prairie autour, plus verte que la photo : `woods` n'agit que sur les arbres et l'herbe, pas sur le sol des champs | lumière et teintes propres au village : murs moins clairs le jour, nuit presque aux teintes de la photo, arbres d'alentour assourdis | auberge à 4 000, tours à 2 000, melons moins serrés ; en vue tournée, 440 823 triangles et 140 appels au pire, km 201,34 et 201,36 |
