@@ -19,7 +19,8 @@ L'idée : remonter l'Yonne, la quitter à Bonnard pour le Serein jusqu'à l'abba
 | Lieux remarquables | 40, en 33 endroits : un tous les 2,4 km | un tous les 15 km |
 | Plus long passage sans lieu | 10,4 km, du pont de Salcy (km 3,3) au plan d'eau de Villeneuve-sur-Yonne (km 13,7) | 30 km |
 
-Les fils : l'Yonne 46 %, le Serein 19 %, la dérivation de Joigny 6 %. Entre deux segments du tracé, le plus fort virage est de 27,5 degrés.
+Les fils : l'Yonne 46 %, le Serein 19 %, la dérivation de Joigny 6 %. Entre deux segments du tracé, le plus fort virage est de 27,5 degrés. Sur la ligne, deux virages se suivent près du moulin
+Baudoin, 30 puis 42 degrés en 200 m (km 53,7 à 53,9), et un autre fait 31 degrés autour de Pontigny (km 61,1).
 
 La route couvre un seul tronçon du réseau, Sens → Auxerre : du km 0 au km 79,5. Joigny, au km 31,8, est un point nommé du tracé.
 
@@ -43,6 +44,9 @@ Regardé sur `controle.jpg`, et relu tous les 100 m sur la ligne. Le vol va de 7
   Auxerre, de 221 à 161 m entre les km 75,6 et 76. La montée au Fey (km 23,6 à 24,2) atteint la même pente.
 - **Au départ, 137 m d'altitude** : la cathédrale de Sens tient l'abeille à une soixantaine de mètres au-dessus de la place, puis elle redescend.
 - **Aucun toit traversé** : contrôlé par `toits.mjs` à la fabrication.
+- **Trois passages dans des arbres de bois**, trouvés à la relecture : km 13,09 à 13,13 (42 m, jusqu'à 14,9 m sous la cime), km 26,37 à 26,53 (56 m, jusqu'à 9,3 m), près de
+  Villecien, et km 57,23 (12 m, 1,9 m). Le moteur plante la hauteur médiane partout dans un bois ; le relevé, lui, ne voit presque rien sous la ligne au km 26,4.
+  Si la ligne est refaite un jour : 20 à 30 m à gauche au km 13,1, 60 m à droite au km 26,4, 10 m à droite au km 57,2.
 
 ## Ce qui est fabriqué
 
@@ -67,7 +71,7 @@ Mesuré par `budget-ligne.mjs` au pas de 100 m : 795 lieux, sur cinq tailles d'�
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 348 713 | km 41,3, carreau `737_6761`, ordinateur : les bois au bord de l'Yonne, après le pont de Charmoy |
-| Appels de dessin | 124 | km 0,3, carreau `721_6788`, ordinateur, et km 0,4, téléphone couché : le vieux Sens |
+| Appels de dessin | 127 | km 0, carreau `721_6788`, ordinateur et téléphone couché : le vieux Sens |
 
 ## Ce qui se voit dans le jeu
 
@@ -120,6 +124,8 @@ Quatre villages d'abeilles et l'arrivée à Auxerre, dans `villages.json` ; leur
 - Le départ de Sens au ras de l'angle sud de la cathédrale, pour tenir la règle du virage au nœud.
 - Les villages, leurs lieux et leurs noms, sauf ceux de Sens et d'Auxerre, fixés pour tout le réseau.
 - Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main.
+
+`node outils/check.mjs` est vert.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 

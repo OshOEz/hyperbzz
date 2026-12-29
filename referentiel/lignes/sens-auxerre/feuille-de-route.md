@@ -115,6 +115,7 @@ Joigny, toutes au fond de la vallée, et plus aucune sur les hauteurs.
 - **Chablis** : 20 km de plus, bien au-delà de 1,6 fois le vol d'oiseau. Le Serein est quitté à Pontigny.
 - **La forêt d'Othe** : aucune rivière trouvée qui puisse servir de fil, et Joigny serait perdu. On en voit la lisière depuis le château du Fey.
 - **L'Yonne de Bonnard à Auxerre** : le trajet le plus court, mais sans Pontigny ni l'arrivée par les hauteurs.
+- **Le canal de Bourgogne** : il s'ouvre sur l'Yonne à Migennes, à environ 1 km de la ligne vers le km 40. La longueur est presque au plafond, le détour ne tient pas.
 
 ## À savoir pour la fabrication
 
