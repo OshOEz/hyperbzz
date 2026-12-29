@@ -178,3 +178,82 @@ Relu le 2026-12-28 : seulement ce qui a changé entre `851f4f0` et `2358311`.
 Toujours pas vérifié : aucun tracé ni aucun vol n'a été essayé depuis ces nœuds.
 
 **Verdict final du second lot : approuvée**
+
+# Les deux nœuds de la Saône
+
+Relu le 2026-12-28 : `auxerre` et `chalon`, posés par le commit `9a51e71`. Objets de l'IGN redemandés par leur clé, distances refaites par un programme à
+part, LiDAR HD et relief relus, puis plan et photo aérienne de l'IGN regardés (440 m de côté).
+
+## Critique
+
+Aucun.
+
+## Important
+
+Aucun.
+
+## Mineur
+
+Aucun point à bouger, aucun texte `place` à changer.
+
+1. **Rapport, doutes** : les distances aux cathédrales (460 m et 220 m) et à la statue (15 m) sont comptées jusqu'au centre de l'objet, alors que les
+   colonnes « Objet » et « Bâti » le sont jusqu'au bord. Jusqu'au bord : 418 m, 184 m et 13 m. À préciser, au choix.
+
+## Ce que l'IGN dit
+
+| | `auxerre` | `chalon` |
+|---|---|---|
+| Point | 3.57819, 47.79574 | 4.85877, 46.78052 |
+| Objet | `CONSLINE0000000041795770`, « Pont Paul Bert », en service | `CONSLINE0000000034999887`, « Pont Saint-Laurent », en service |
+| Distance à la ligne du pont | 0,3 m | 0,1 m |
+| Distance aux deux bouts du pont | 49,3 m et 48,9 m | 52,6 m et 53,2 m |
+| Commune | Auxerre | Chalon-sur-Saône |
+| Bâtiment le plus proche | 57,0 m | 71,6 m |
+| Axe de la rivière | l'Yonne, 0,2 m | la Saône, 14,2 m |
+| LiDAR HD, hauteur au point | 5,1 m | 10,7 m |
+| LiDAR HD, le plus haut à moins de 16 m | 5,4 m | 11,3 m |
+| LiDAR HD, le plus haut à moins de 30 m | 5,4 m | 11,3 m |
+| Altitude du tablier, puis de l'eau (LiDAR HD) | 102,1 m, puis 97,0 m | 183,8 m, puis 173,0 m |
+| Végétation la plus proche (BD TOPO) | 66 m | 175 m |
+| Relief, 9 carreaux autour | 9 acceptés | 9 acceptés |
+
+- **Hauteur au point** : c'est le tablier du pont, rien d'autre. À moins de 30 m, ni arbre, ni toit, ni mât. La statue de Paul Bert ne dépasse pas le tablier dans le
+  LiDAR. Aucun pylône à moins de 300 m, aucune ligne électrique à moins de 1 km.
+- **Photo et plan** : les deux points sont sur la chaussée, au milieu de la rivière.
+
+## Les textes `place`
+
+- **`auxerre`**, juste. Le pont est sur l'Yonne. L'Yonne coule du sud-est au nord-ouest (sens et altitudes des tronçons de l'IGN : 96,8 m au pont, 96,3 m 760 m
+  plus bas), et la cathédrale est au nord-ouest : le pont est bien en amont.
+- **`chalon`**, juste. Le pont va du quai des Messageries, au bout de la rue du Pont et du quartier de la cathédrale, au quartier Saint-Laurent. Celui-ci est
+  bien une île, entre la Saône et le bras de la Genise. L'IGN écrit « Saint-Laurent » ; « île » vient de la forme des eaux.
+
+## Les nœuds et leurs routes
+
+- **`sens-auxerre`** : l'Yonne mène au point, en passant d'abord sous la cathédrale, qui domine la rive gauche.
+- **`troyes-auxerre`** : arrive du nord-est, par la rive droite ; le pont en part. Rien à contourner.
+- **`auxerre-chalon`** : l'Yonne et le canal du Nivernais (à 236 m) ouvrent le sud. À l'arrivée, le pont touche la rive droite, d'où viennent le Morvan et
+  le canal du Centre, qui passe à 2,5 km.
+- **`chalon-lyon`** : la Saône part du point, vers l'aval. Le bras de la Genise la rejoint 330 m plus bas : le début du tracé doit suivre la Saône.
+- **`dijon-chalon`** : arrive du nord, par la rive droite.
+- **`besancon-chalon`** : arrive de l'est, par la Saône d'amont ou la rive gauche, sans reprendre le chemin de la route de Lyon.
+
+Les deux lieux conviennent donc aux six routes.
+
+## Le fichier et le diff
+
+- Sans les deux lignes nouvelles, `noeuds.json` est identique à l'octet à celui d'`origin/dev` (`de49706`). 57 clés, sans doublon. Les deux lignes sont en
+  tête, après l'accolade ; mêmes champs que les autres, 5 décimales.
+- Le diff ne touche que `noeuds.json` et `rapport.md`. Le rapport donne les mêmes points, clés, textes et mesures que ci-dessus, à 0,1 m près pour le LiDAR.
+  Aucun nom de personne vivante, aucun chemin personnel, aucun nom de machine.
+
+## Ce qui n'est pas vérifié
+
+- Aucun tracé ni aucun vol n'a été essayé depuis ces deux nœuds : que le lieu convienne aux routes est un jugement sur carte.
+- `outils/check.mjs` n'a pas été lancé.
+
+## Verdict
+
+Les deux points sont bons et peuvent être poussés tels quels.
+
+**approuvée**

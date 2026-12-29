@@ -82,16 +82,16 @@
   {"from":"Cavaillon","to":"Manosque","km":62.7,"state":"online"},
   {"from":"Manosque","to":"Valensole","km":17.2,"state":"online"}]},
  {"number":2,"name":"La Saône","legs":[
-  {"from":"Paris","to":"Sens","km":156.5,"state":"built"},
-  {"from":"Sens","to":"Auxerre","km":52.1,"state":"todo"},
+  {"from":"Paris","to":"Sens","km":156.5,"state":"reviewed"},
+  {"from":"Sens","to":"Auxerre","km":79.5,"state":"reviewed"},
   {"from":"Auxerre","to":"Chalon-sur-Saône","km":156.1,"state":"todo"},
-  {"from":"Chalon-sur-Saône","to":"Mâcon","km":55.8,"state":"todo"},
-  {"from":"Mâcon","to":"Lyon","km":62.5,"state":"todo"}]},
+  {"from":"Chalon-sur-Saône","to":"Mâcon","km":95.5,"state":"reviewed"},
+  {"from":"Mâcon","to":"Lyon","km":84.7,"state":"reviewed"}]},
  {"number":3,"name":"La Garonne et le Languedoc","legs":[
   {"from":"Bordeaux","to":"Agen","km":124.1,"state":"todo"},
   {"from":"Agen","to":"Toulouse","km":98.6,"state":"todo"},
-  {"from":"Toulouse","to":"Carcassonne","km":89.7,"state":"todo"},
-  {"from":"Carcassonne","to":"Narbonne","km":55.5,"state":"todo"},
+  {"from":"Toulouse","to":"Carcassonne","km":131.2,"state":"reviewed"},
+  {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
   {"from":"Narbonne","to":"Béziers","km":25.8,"state":"todo"},
   {"from":"Béziers","to":"Montpellier","km":65.1,"state":"todo"},
   {"from":"Montpellier","to":"Nîmes","km":48.0,"state":"todo"},
@@ -102,27 +102,27 @@
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
   {"from":"Bourges","to":"Moulins","km":95.8,"state":"todo"},
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
-  {"from":"Roanne","to":"Lyon","km":69.3,"state":"todo"}]},
+  {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
   {"from":"Strasbourg","to":"Mulhouse","km":101.4,"state":"todo"},
   {"from":"Mulhouse","to":"Besançon","km":119.6,"state":"todo"},
   {"from":"Besançon","to":"Chalon-sur-Saône","km":107.3,"state":"todo"}]},
  {"number":6,"name":"La route de Marseille","legs":[
-  {"from":"Marseille","to":"Aix-en-Provence","km":28.0,"state":"todo"},
-  {"from":"Aix-en-Provence","to":"Manosque","km":45.4,"state":"todo"}]},
+  {"from":"Marseille","to":"Aix-en-Provence","km":47.9,"state":"reviewed"},
+  {"from":"Aix-en-Provence","to":"Manosque","km":58.5,"state":"reviewed"}]},
  {"number":7,"name":"La route de l’Azur","legs":[
   {"from":"Nice","to":"Grasse","km":29.6,"state":"todo"},
   {"from":"Grasse","to":"Castellane","km":41.0,"state":"todo"},
   {"from":"Castellane","to":"Valensole","km":44.4,"state":"todo"}]},
  {"number":8,"name":"La route des Alpes","legs":[
-  {"from":"Grenoble","to":"Sisteron","km":117.0,"state":"todo"},
-  {"from":"Sisteron","to":"Valensole","km":41.9,"state":"todo"}]},
+  {"from":"Grenoble","to":"Sisteron","km":164.1,"state":"reviewed"},
+  {"from":"Sisteron","to":"Valensole","km":62.4,"state":"reviewed"}]},
  {"number":9,"name":"Le Nord","legs":[
-  {"from":"Lille","to":"Amiens","km":103.6,"state":"todo"},
-  {"from":"Amiens","to":"Paris","km":121.2,"state":"todo"}]},
+  {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
+  {"from":"Amiens","to":"Paris","km":177.3,"state":"reviewed"}]},
  {"number":10,"name":"La Seine","legs":[
   {"from":"Le Havre","to":"Rouen","km":75.5,"state":"todo"},
-  {"from":"Rouen","to":"Paris","km":117.7,"state":"todo"}]},
+  {"from":"Rouen","to":"Paris","km":174.5,"state":"reviewed"}]},
  {"number":11,"name":"La côte d’Albâtre","legs":[
   {"from":"Dieppe","to":"Rouen","km":56.0,"state":"todo"}]},
  {"number":12,"name":"La route de Chartres","legs":[
@@ -148,23 +148,23 @@
   {"from":"Orléans","to":"Bourges","km":103.5,"state":"todo"}]},
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
-  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":113.4,"state":"todo"},
-  {"from":"Saint-Étienne","to":"Vienne","km":41.2,"state":"todo"}]},
+  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":165.4,"state":"reviewed"},
+  {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
   {"from":"La Rochelle","to":"Bordeaux","km":161.2,"state":"todo"}]},
  {"number":21,"name":"Les Pyrénées","legs":[
   {"from":"Bayonne","to":"Pau","km":96.5,"state":"todo"},
   {"from":"Pau","to":"Toulouse","km":158.0,"state":"todo"}]},
  {"number":22,"name":"Le Roussillon","legs":[
-  {"from":"Perpignan","to":"Narbonne","km":57.3,"state":"todo"}]},
+  {"from":"Perpignan","to":"Narbonne","km":82.1,"state":"reviewed"}]},
  {"number":23,"name":"Le Var","legs":[
-  {"from":"Toulon","to":"Brignoles","km":35.1,"state":"todo"},
-  {"from":"Brignoles","to":"Valensole","km":50.6,"state":"todo"}]},
+  {"from":"Toulon","to":"Brignoles","km":49.1,"state":"reviewed"},
+  {"from":"Brignoles","to":"Valensole","km":75.2,"state":"reviewed"}]},
  {"number":24,"name":"La Savoie","legs":[
-  {"from":"Annecy","to":"Chambéry","km":42.4,"state":"todo"},
-  {"from":"Chambéry","to":"Grenoble","km":46.9,"state":"todo"}]},
+  {"from":"Annecy","to":"Chambéry","km":68.9,"state":"reviewed"},
+  {"from":"Chambéry","to":"Grenoble","km":60.3,"state":"reviewed"}]},
  {"number":25,"name":"Le Gapençais","legs":[
-  {"from":"Gap","to":"Sisteron","km":44.0,"state":"todo"}]},
+  {"from":"Gap","to":"Sisteron","km":61.9,"state":"reviewed"}]},
  {"number":26,"name":"La Corse","legs":[
   {"from":"Ajaccio","to":"Bastia","km":110.2,"state":"todo"},
   {"from":"Bastia","to":"Nice","km":218.8,"state":"todo"}]}
