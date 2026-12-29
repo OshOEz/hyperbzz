@@ -48,4 +48,14 @@ export const STYLES: Record<string, Style> = {
       pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], metal: [1.8, 2, 2.4, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
     },
   },
+  beffroi: {
+    palette: { earth: '#a89588', track: '#8a7a68', stone: ['#87735a', '#cbb596'], tile: '#a8603f', shutter: '#39556a', door: '#335576', planks: '#5f5040' },
+    pieces: {
+      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, lamps: [] },
+      tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, lamps: [] },
+      maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, lamps: [] },
+      'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, lamps: [] },
+      ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, lamps: [] },
+    },
+  },
 };

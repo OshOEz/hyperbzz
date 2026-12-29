@@ -154,7 +154,7 @@ const KINDS: Record<string, Draw> = {
     fill(ground, [line], size, pen(heaps.earth, palette.earth, 0), () => [1]);
     line.forEach((p, i) => {
       const q = line[(i + 1) % line.length];
-      if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, 0.25);
+      if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, size > 1.6 ? 0.45 : 0.25); // a quay is of large blocks
       walk([p, q], () => 99, (x, z, yaw, long) => block(heaps.solid, new Vector3(x, ground.height(x, z) - 0.2, z), [long, size + 0.2, 0.3], palette.stone[0], rnd, { yaw }));
     });
     heaps.crowns.push({ foot: line, top: Math.max(...line.map(([x, z]) => ground.height(x, z))) + size });
