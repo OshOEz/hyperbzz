@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PerspectiveCamera, Triangle, Vector3 } from 'three';
+import { PerspectiveCamera, Ray, Triangle, Vector3 } from 'three';
 import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
@@ -124,18 +124,33 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
-test('Le Seuil des Blés lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it', () => {
+for (const [name, style, file, [right, front, up, look, down]] of [['Le Seuil des Blés', 'tuffeau', '08-tuffeau', [2, 45.8, 12, 2.5, 11.8]], ['L’Écluse du Beffroi', 'beffroi', '10-beffroi', [0.3, 45.4, 11.4, 0.4, 12.2]]] as [string, string, string, number[]][]) test(`${name} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
-  const { buildings } = JSON.parse(readFileSync(new URL('../../../docs/villages/releves/08-tuffeau.json', import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
-  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
-  const pieces = placed(decor, ground, name => modelOf(STYLES.tuffeau.pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [2, 45.8]), [a, b] = localAt(decor, ground, [0, 0]);
-  frame(camera, 1536, 864); // `--place=2,45.8,12,2.5,11.8`, as pages/village.ts reads it
-  camera.position.set(x, decor.land!.z + 12, z); camera.rotation.set(-11.8 * Math.PI / 180, Math.atan2(x - a, z - b) - 2.5 * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
-  const off = buildings.flatMap(({ name, points }) => {
-    const piece = pieces.find(one => one.name === name)!;
+  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${file}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
+  const decor = DECORS.find(one => one.style === style)!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const pieces = placed(decor, ground, name => modelOf(STYLES[style].pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [right, front]), [a, b] = localAt(decor, ground, [0, 0]);
+  frame(camera, 1536, 864); // `--place=`, as pages/village.ts reads it
+  camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - look * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
+  const off = buildings.filter(({ model }, i) => buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue').flatMap(({ name, model, points }) => { // the first of each model is the nearest; that long house has its foot hidden
+    const piece = pieces.find(one => STYLES[style].pieces[one.name].file === `${model}.glb`)!;
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
   assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
+});
+
+test('the quays of L’Écluse du Beffroi stand whole over their canals: water on three sides, no hole in the paving', () => {
+  const decor = DECORS.find(({ style }) => style === 'beffroi')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z0 = decor.land!.z;
+  const { position: p, uv } = dress(decor, ground, placed(decor, ground, name => modelOf(STYLES.beffroi.pieces[name].file))).meshes.earth!;
+  for (const spot of [[-8, 1], [-4, 4], [3, -12], [10.5, 16.5]] as Spot[]) { const [x, z] = localAt(decor, ground, spot); assert.ok(Array.from({ length: p.length / 3 }, (_, i) => i).some(i => Math.hypot(p[3 * i] - x, p[3 * i + 2] - z) < 0.6 && Math.abs(p[3 * i + 1] - z0 - 0.12) < 0.05 && uv![2 * i] === 1), `a hole at ${spot}`); }
+  for (const spot of [[-9, 12], [2, 30], [14, -3], [22, -15], [17.6, 14.5]] as Spot[]) assert.ok(ground.height(...localAt(decor, ground, spot)) < z0 - 2, `no water at ${spot}`);
+});
+
+test('the bells of L’Écluse du Beffroi leave her a level floor to come down on, a metre around them and open to the sides', () => {
+  const faces = facesOf('village-beffroi-tour.glb'), at = new Vector3();
+  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) {
+    const ups = faces.flatMap(({ a, b, c }) => { const hit = new Ray(new Vector3(x, 30, z), new Vector3(0, -1, 0)).intersectTriangle(a, b, c, false, at); return hit ? [hit.y] : []; });
+    assert.ok(ups.some(y => Math.abs(y - 13) < 0.15), `no floor at ${[x, z]}`); assert.ok(!ups.some(y => y > 13.2 && y < 15), `something stands at ${[x, z]}: ${ups}`);
+  }
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {

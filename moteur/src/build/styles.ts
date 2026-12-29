@@ -79,6 +79,8 @@ export const STYLES: Record<string, Style> = {
       tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, tint: [1.75, 1.78, 1.6, 0.06], metal: [2.8, 2.6, 2.3, 0.35], lamps: [[0, 14.2, 1.3, 1.7], [1.3, 14.2, 0, 1.7], [0, 14.2, -1.3, 1.7], [-1.3, 14.2, 0, 1.7], [0, 10.2, 2.2, 1.4], [2.2, 10.2, 0, 1.4], [0, 10.2, -2.2, 1.4], [-2.2, 10.2, 0, 1.4]] },
       maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, tint: [1.45, 1.38, 1.18, 0.06], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[-1.8, 2.2, 2.5, 1.3], [1, 1.6, 2.2, 0.8]] },
       'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.45, 1.4, 1.2, 0.08], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[1.2, 2.3, 3.5, 1.3], [-2, 2.3, 2.6, 1.3], [4.6, 2.3, 3.4, 1.1]] },
+      // the same under tiles: its metal, the slates, turned to their orange
+      'maison-tuiles': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.45, 1.4, 1.2, 0.08], metal: [7, 2.4, 1, 0.1], lamps: [[1.2, 2.3, 3.5, 1.3], [-2, 2.3, 2.6, 1.3], [4.6, 2.3, 3.4, 1.1]] },
       ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, tint: [1.5, 1.5, 1.5, 0.1], metal: [1.5, 1.5, 1.5, 0.1], lamps: [[-2.4, 3.6, 1.6, 1.3], [2.1, 3.6, 1.5, 1.3]] },
     },
   },
