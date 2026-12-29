@@ -160,7 +160,10 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
       const { hive } = await player(request);
       return { status: 200, body: { ...await world.state(hive, (await store.bee(hive))!.sister), lineVersion: -1 } }; // no line has this version: the page says that the game is being updated
     }],
-    ['GET /api/player', async request => ({ status: 200, body: await world.player((await player(request)).hive) })],
+    ['GET /api/player', async request => {
+      const { secret, hive } = await player(request), opening = request.url!.endsWith('?opening');
+      return { status: 200, body: await world.player(hive), ...(opening && { cookie: hiveCookie(secret) }) }; // a year more for whoever plays. Only on the read that a page waits for before any birth or link: a later one, answered late, would put the old hive back
+    }],
     ['PUT /api/first-town', async request => {
       const { hive } = await player(request), { town } = await readJson(request), answer = await world.firstTown(hive, town);
       return { status: answer.refused ? 409 : 200, body: answer };

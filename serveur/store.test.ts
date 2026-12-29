@@ -290,6 +290,6 @@ test('a stage is counted once, for its hive', async () => {
   const store = await fresh(), hive = await store.addHive('hash', 'Miellette', lyon, 1, newborn), other = await store.addHive('other', 'Miellette', lyon, 1, newborn), bee = (await beeOf(store, hive)).id, tally = { hours: 1 / 3, night: 2.5, rain: 0, tailwind: 31 };
   await store.addBee(hive, { town: 'brest', outfit: [] }, 1, newborn);
   const second = (await beeOf(store, hive, 2)).id;
-  await store.addTally(second, 1, tally); await store.addTally(bee, 2, tally); await store.addTally(bee, 1, tally); await store.addTally(bee, 1, { ...tally, hours: 9 });
-  assert.deepEqual([await store.tallies(hive), await store.tallies(other)], [[{ bee, stage: 1, ...tally }, { bee, stage: 2, ...tally }, { bee: second, stage: 1, ...tally }], []]);
+  await store.addTally(second, 1, tally, 'vienne'); await store.addTally(bee, 2, tally, null); await store.addTally(bee, 1, tally, 'orange'); await store.addTally(bee, 1, { ...tally, hours: 9 }, 'vienne');
+  assert.deepEqual([await store.tallies(hive), await store.tallies(other)], [[{ bee, stage: 1, village: 'orange', ...tally }, { bee, stage: 2, village: null, ...tally }, { bee: second, stage: 1, village: 'vienne', ...tally }], []]);
 });

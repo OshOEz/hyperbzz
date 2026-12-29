@@ -23,13 +23,13 @@ const accessories = ['hat', 'bag', 'pet-b', 'pet-c', 'pot', 'pet-d', 'pet-r', 'p
 
 /** A hive in calm air, whose first bee comes from `from`, on a line of `km`. The draws take the first of what is left, unless told otherwise. */
 async function setup({ km = 232, from = 'a', random = () => 0, weather = CALM, every = 20, level = 1 }: { km?: number; from?: string; random?: () => number; weather?: Weather; every?: number; level?: number } = {}) {
-  const line = straight(km * 1000), villages = villagesEvery(line, every * 1000), clock = { t: MORNING }, store = await openStore(await freshDatabase());
+  const line = straight(km * 1000), villages = villagesEvery(line, every * 1000), clock = { t: MORNING }, db = await freshDatabase(), store = await openStore(db);
   const source = async (cell: string) => ({ cell, start: Math.floor(MORNING / HOUR - 240) * HOUR, hours: Array<Weather>(240 + 24 * 60).fill(weather) });
   const world = await createWorld({ store, source, now: () => clock.t, random, journeys: sameWay(towns, line, villages), towns, accessories }), hive = (await world.create('hash', 'Miellette', from))!;
   await store.setLevel(hive, level);
   const idOf = async (sister: number) => (await store.bee(hive, sister))!.id;
   return {
-    line, clock, store, world, hive, idOf,
+    line, clock, db, store, world, hive, idOf,
     settle: (landed: { bee: number; stage: number } | null = null) => store.withHive(hive, held => settle(held, hive, clock.t, { towns, loot: lootOf(accessories, towns), random }, landed)),
     /** Her flight as it is, with these changes: no event, and nothing given. */
     async put(sister: number, flight: Partial<Flight>) { await store.save(await idOf(sister), { flight: { ...(await store.bee(hive, sister))!.flight, ...flight }, samples: [], events: [] }); },
@@ -231,15 +231,15 @@ test('a scene that was seen does not come back', async () => {
   assert.deepEqual((await world.player(hive)).scenes, scenes.slice(1));
 });
 test('the badges of a hive that has flown before they existed', async () => {
-  const { world, store, hive, clock, line, fly, add, idOf } = await setup({ weather: { ...CALM, precipitation: 1, windSpeed: 10, windFrom: 337 }, level: 5 });
+  const { world, db, store, hive, clock, line, fly, add, idOf } = await setup({ weather: { ...CALM, code: 61, windSpeed: 10, windFrom: 337 }, level: 5 });
   await add('b');
   await fly(1, 'v2'); clock.t += 16 * HOUR; await fly(1, 'v4'); clock.t += HOUR; await fly(2, 'v3'); // the second stage by night
   await world.depart(hive, 1, 'v6'); clock.t += HOUR / 2;
-  assert.deepEqual(await store.tallies(hive), []);
+  await db.query('DELETE FROM tally'); // as the migration leaves it: today a stage is counted when she lands
   const player = await world.player(hive), [one, two] = [await store.journey(await idOf(1)), await store.journey(await idOf(2))], [, second, third] = one.events.filter(({ kind }) => kind === 'wake').map(({ t }) => t);
   const expected = [
-    { bee: await idOf(1), stage: 1, ...tallyOf(line, one.samples.filter(({ t }) => t < second)) }, { bee: await idOf(1), stage: 2, ...tallyOf(line, one.samples.filter(({ t }) => t >= second && t < third)) },
-    { bee: await idOf(2), stage: 1, ...tallyOf(line, two.samples) }];
+    { bee: await idOf(1), stage: 1, village: 'v2', ...tallyOf(line, one.samples.filter(({ t }) => t < second)) }, { bee: await idOf(1), stage: 2, village: 'v4', ...tallyOf(line, one.samples.filter(({ t }) => t >= second && t < third)) },
+    { bee: await idOf(2), stage: 1, village: 'v3', ...tallyOf(line, two.samples) }];
   assert.deepEqual(await store.tallies(hive), expected); // the stage she flies is not over
   const sum = (key: 'hours' | 'night') => expected.reduce((all, tally) => all + tally[key], 0), value = (id: string) => player.badges.find(badge => badge.id === id)!.value;
   assert.ok(sum('night') > 0 && Math.abs(player.hours - 140 / 35) < 0.01, `${sum('night')} ${player.hours}`);

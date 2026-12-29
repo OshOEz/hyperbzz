@@ -47,13 +47,27 @@ test('one hive, two bees on two journeys: each one flies hers, up to Valensole',
     const stop = stops.findLast(stop => stop.inReach);
     clock.t = stop ? (await world.depart(hive, sister, stop.id))!.state.forecast.landsAt : Math.max(now, Math.min(...stops.map(stop => stop.readyAt ?? Infinity))) + MINUTE;
   }
-  const { bees, badges, villages } = await world.player(hive), landed = await store.landings(hive);
+  const { bees, badges, villages } = await world.player(hive), landed = (await store.tallies(hive)).map(({ village }) => village);
   assert.deepEqual(bees.map(({ phase, km, halt }) => [phase, km, halt]), [['arrived', LOIRE.line.length / 1000, 'Valensole'], ['arrived', LYON.line.length / 1000, 'Valensole']]);
-  const ids = new Set(landed.map(({ town, s }) => journeys.get(town)!.villages.find(village => village.s === s)!.id));
-  assert.ok(ids.size < landed.length, `${landed.length} landings`); // Valensole at least is on both
+  const ids = new Set(landed);
+  assert.ok(ids.size < landed.length && !landed.includes(null), `${landed.length} landings`); // Valensole at least is on both
   assert.deepEqual([villages, badges.find(badge => badge.id === 'gatherer')!.value], [ids.size, 2]);
   const log = (await world.log(hive, 1))!;
   assert.deepEqual([log[0].name, log.find(({ kind }) => kind === 'arrived')!.name, log.filter(({ kind, name }) => kind === 'city' && name === 'Lyon')], ['Puits-de-Propolis', 'Valensole', []]);
+});
+test('a journey is corrected later: the villages where she landed stay visited, and the rank they gave stays won', async () => {
+  const { clock, store, open } = await setup(), world = await open(), hive = (await world.create('hash', 'Miellette', 'lyon'))!, stops = (await world.state(hive, 1))!.stops.slice(0, 10), { id } = (await store.bee(hive))!;
+  for (const [i, stop] of stops.entries()) { // ten short stages, the first step of the badge
+    await store.save(id, { flight: { ...(await store.bee(hive))!.flight, energy: 100 }, samples: [], events: [] });
+    clock.t = (await world.depart(hive, 1, stop.id))!.state.forecast.landsAt;
+    if (i < 9) await world.state(hive, 1); else await world.tick(); // the last one lands while nobody looks
+  }
+  await store.save(id, { flight: { ...(await store.bee(hive))!.flight, phase: 'arrived', s: LYON.line.length }, samples: [], events: [] });
+  const moved = { ...LYON, line: { ...LYON.line, version: 2 }, villages: LYON.villages.map(village => ({ ...village, s: village.s + 2000 })) }, later = await open(new Map(journeys).set('lyon', moved));
+  const { villages, badges } = await later.player(hive), { value, rank } = badges.find(badge => badge.id === 'regular')!;
+  assert.deepEqual([villages, value, rank], [10, 10, 1]);
+  assert.equal((await later.send(hive, 'saint-etienne')).sent, 2); // the levels gave her card
+  assert.equal((await later.state(hive, 2))!.stops.find(stop => stop.id === 'roussillon')!.visited, true);
 });
 test('in flight the weather is read up to the next halt and a little more; the rest of the way, when she lands', async () => {
   const { clock, asked, open, store } = await setup(), world = await open(), hive = (await world.create('hash', 'Miellette', 'saint-etienne'))!, { id, flight } = (await store.bee(hive))!;
