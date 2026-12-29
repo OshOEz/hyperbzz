@@ -8,7 +8,7 @@ source de la Loue n'est pas sur la route.
 
 158,6 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
-- **Départ** : le pont Battant, à Besançon. On part vers l'aval, dans le sens du Doubs, au cap 222° : `mulhouse-besancon`, qui n'est pas encore dessinée, doit y arriver entre 192° et 252°.
+- **Départ** : le pont Battant, à Besançon. On part vers l'aval, dans le sens du Doubs, au cap 222° : `mulhouse-besancon` y arrive au cap 221° : le virage est de 1°.
 - **Arrivée** : le pont Saint-Laurent, à Chalon-sur-Saône, par la Saône, au cap 251°. `chalon-lyon` en repart au cap 232° : le virage est de 19°.
 
 ## Les tronçons
@@ -19,7 +19,7 @@ source de la Loue n'est pas sur la route.
 | 3,6 | 15 | **Le Doubs**, vers l'aval, dans sa vallée entre les collines à forts : Velotte, Beure, Avanne. La boucle de Rancenay est coupée à son col (km 8,9 à 10,1) |
 | 15 | 16,7 | Le col de Thoraise, là où le canal passe en tunnel : on coupe la boucle de Montferrand |
 | 16,7 | 24,3 | **Le Doubs** : Torpes, Boussières, Abbans-Dessous, jusqu'au coude d'Osselle |
-| 24,3 | 35,2 | Le passage d'une rivière à l'autre : Villars-Saint-Georges, Fourg, un petit col entre deux bois, puis le vallon de Liesle. Le plus long passage sans eau avant la forêt |
+| 24,3 | 35,2 | Le passage d'une rivière à l'autre : Villars-Saint-Georges, Fourg, la crête boisée au-dessus du village, puis le vallon de Liesle. On monte de 150 m en 1,2 km jusqu'au point le plus haut de la route, 439 m au km 30, d'où l'on voit les deux vallées ; on redescend aussitôt. Le plus long passage sans eau avant la forêt |
 | 35,2 | 36,4 | **La Loue**, au sommet de sa boucle, jusqu'au château de Roche |
 | 36,4 | 39,8 | Senans, la saline royale et Arc |
 | 39,8 | 43,4 | **La Loue**, vers l'aval, d'un méandre à l'autre |
@@ -69,7 +69,7 @@ aussi, sans qu'ils comptent, le confluent de la Loue et du Doubs (km 83,4) et ce
 | 20,8 | Prieuré de Lieu-Dieu, à Abbans-Dessous | 155 m | L'ancien prieuré au bord des prés |
 | 23,3 | Pont de Reculoz | 19 m | Le pont avant Osselle, les gravières à droite ; les grottes d'Osselle sont dans la colline d'en face |
 | 25,2 | Église de Villars-Saint-Georges | 91 m | Le premier village après le Doubs |
-| 29 | Église de Fourg | 102 m | Le village avant le petit col, entre deux bois |
+| 29 | Église de Fourg | 102 m | Le village au pied de la crête boisée |
 | 33,3 | Église Saint-Étienne de Liesle | 120 m | Le bourg dans son vallon, avant la Loue |
 | 35,5 | Moulin de Larnaude, sur la Loue | 87 m | La Loue, au sommet de sa boucle |
 | 36,3 | Château de Roche | 123 m | Le château au bord de l'eau |
@@ -109,3 +109,33 @@ aussi, sans qu'ils comptent, le confluent de la Loue et du Doubs (km 83,4) et ce
 | 158,5 | Cathédrale Saint-Vincent de Chalon | 201 m | Les deux tours, au-dessus du quai |
 | 158,6 | Tour du Doyenné | 190 m | La tour, à la pointe de l'île Saint-Laurent |
 | 158,6 | Pont Saint-Laurent | 51 m | L'arrivée |
+
+## Les villages d'abeilles
+
+Huit gares, donc huit villages, et l'arrivée à Chalon. Les noms sont inventés (choix de l'agent), sauf ceux des deux nœuds, déjà fixés pour tout le réseau. Une
+gare est à côté de son lieu, jamais dessus.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Essaim-du-Doubs | Besançon | `stilts` | `clearing`, `air` | Le départ, sur le Doubs, au pont Battant, entre les quais de pierre |
+| 15,2 | Voûte-aux-Pollens | Thoraise | `air` | `stilts`, `barge`, `canopy` | Suspendu à 50 m au-dessus du Doubs, face à la colline où le canal passe en tunnel : d'où la voûte |
+| 38,5 | Saline-aux-Alvéoles | Arc-et-Senans | `clearing` | `roofs`, `canopy`, `air` | Un terrain nu, 300 m après la saline royale et son demi-cercle |
+| 56,4 | Bûcherons-de-Propolis | La Vieille-Loye | `canopy` | `air` | Dans les cimes de la forêt de Chaux, 220 m après les maisons des bûcherons, les Baraques du 14 |
+| 71,6 | Tanneurs-de-Cire | Dole | `roofs` | `clearing`, `ledge`, `air` | Sur les toits du vieux Dole, au-dessus du canal des Tanneurs, 100 m après la collégiale |
+| 91,6 | Graviers-du-Dard | Peseux | `barge` | `stilts`, `air` | Sur le Doubs large et libre, juste avant les bancs de graviers de l'île de Pic à Poc |
+| 110 | Douves-au-Miel | Pierre-de-Bresse | `roofs` | `clearing`, `air` | Sur les toits du bourg, 400 m après le château et ses douves |
+| 133,7 | Confluent-des-Butineuses | Verdun-Ciel | `barge` | `clearing`, `stilts`, `air` | Sur l'eau de Verdun, 250 m avant que le Doubs se donne à la Saône |
+| 158,6 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent, où commence `chalon-lyon` |
+
+**La répartition**, pour huit villages :
+
+| | Obtenu | Fourchette |
+|---|---|---|
+| En bas | 50 % (quatre) | 35 à 50 % |
+| Entre deux | 38 % (trois) | 35 à 55 % |
+| En l'air | 13 % (un) | 5 à 15 % |
+| Une même sorte | 25 % (`roofs` et `barge`, deux fois chacune) | 30 % au plus |
+| Sortes différentes | six | cinq au moins |
+
+Les sortes sont celles que l'outil propose, sans écart. Les distances d'une gare à la suivante : 15,2 ; 23,3 ; 18 ; 15,2 ; 20 ; 18,4 ; 23,7 ; 24,8 km.
+`chalon-lyon` commence par `stilts` : le dernier village d'ici est une barge, deux sortes différentes.
