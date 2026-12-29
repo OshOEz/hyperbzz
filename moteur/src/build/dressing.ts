@@ -368,7 +368,7 @@ const KINDS: Record<string, Draw> = {
   shrub: each((at, h, { solid, low }, rnd) => (h < 1.6 ? bush(low, at, h, greenOf(rnd), rnd) : oak(solid, at.clone().setY(at.y - h * 0.18), h * 1.15, greenOf(rnd), rnd))),
   olive: orchard(LEAVES.olive, 'leaf', '#6d5c49', 8),
   /** An olive tree of dry terraces: silver, and round from near its foot. */
-  silverOlive: orchard(LEAVES.silver, 'leaf', '#6d5c49', 8, true),
+  silverOlive: orchard(LEAVES.silver, 'leaf', '#6d5c49', 6, true),
   /** A mastic tree in the sun, the same shape in gold. */
   goldenTree: orchard(LEAVES.golden, 'leaf', '#54432f', 8, true),
   /** A leafy tree that stands alone. */
@@ -473,13 +473,25 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     for (const crown of heaps.crowns.slice(crowns)) { crown.foot = crown.foot.map(([x, z]) => [grown(x, px), grown(z, pz)]); crown.top = grown(crown.top, py); }
   });
   // No earth holds on the cliffs of a village: it thins out where the ground falls within half a metre.
-  if (ground.grid.finer) for (const { position: p, uv } of sheets.earth.heaps.values()) for (let i = 0; i < p.length; i += 3) {
-    const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
-    uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
+  if (ground.grid.finer) {
+    for (const heap of sheets.earth.heaps.values()) {
+      const { position: p, uv } = heap;
+      for (let i = 0; i < p.length; i += 3) {
+        const [x, z] = [p[i], p[i + 2]], fall = Math.hypot(ground.height(x + 0.5, z) - ground.height(x - 0.5, z), ground.height(x, z + 0.5) - ground.height(x, z - 0.5));
+        uv[i / 3 * 2] *= 1 - smoothstep(0.15, 0.5, fall);
+      }
+      keep(heap, corner => uv[2 * corner] > 0.06);
+    }
+    for (const heap of sheets.soil.heaps.values()) { const { position: p, uv } = heap; keep(heap, corner => uv[2 * corner] >= 0 || p[3 * corner + 1] > ground.height(p[3 * corner], p[3 * corner + 2]) - 0.05); } // what a boulder has inside the cliff
   }
   for (const { name, x, y, z, yaw, scale, sides: [wide, high, deep] } of pieces) { const c = Math.cos(yaw), s = Math.sin(yaw); for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * wide * c + b * deep * s, y + up * high, z + b * deep * c - a * wide * s, reach * scale * 1.6]); }
   for (const heap of [heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil]) bake(heap, heaps.lamps);
   return { meshes: Object.fromEntries(Object.entries(sheets).filter(([, sheet]) => sheet.triangles).map(([name, sheet]) => [name, sheet.meshes()[0]])), crowns: heaps.crowns };
+}
+/** Leaves out the triangles without a single corner to be seen. */
+function keep(heap: Heap, seen: (corner: number) => boolean): void {
+  const n = heap.position.length / 9, shown = Array.from({ length: n }, (_, t) => [0, 1, 2].some(k => seen(3 * t + k)));
+  for (const name of ['position', 'color', 'uv', 'flow'] as const) { const size = heap[name].length / n; heap[name] = heap[name].filter((_, i) => shown[Math.floor(i / size)]); }
 }
 /** Light baking: how much of the lamps each corner gets, by its distance and by the way it faces. */
 function bake({ position: p, flow }: Heap, lamps: Lamp[]): void {
