@@ -6,7 +6,7 @@ prés inondables d'Angers.
 174,1 km, soit 1,58 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la place du Parlement-de-Bretagne à Rennes, vers le sud-est, au cap 127°. `brest-rennes` y arrive au cap 130° : le virage est de **3°**.
-- **Arrivée** : le pont de Verdun à Angers, au cap 101°, le château devant soi à droite. `angers-tours` repart au cap 103° : le virage est de **2°**. On arrive
+- **Arrivée** : le pont de Verdun à Angers, au cap 101°. Le château est droit devant au km 173,4, à 770 m, puis passe à droite : à l'arrivée, il est à 370 m, plein travers. `angers-tours` repart au cap 103° : le virage est de **2°**. On arrive
   du nord par la Sarthe et la Maine, puis un arc de 450 m de rayon au-dessus de la Doutre remet la route dans ce sens.
 
 ## Les tronçons
@@ -14,13 +14,13 @@ prés inondables d'Angers.
 | De | À | Le fil suivi |
 |---|---|---|
 | 0 | 2,7 | Rennes : la place du Parlement, le palais Saint-Georges, puis la Vilaine |
-| 2,7 | 39 | **La Vilaine**, vers l'amont, en coupant ses plus petits méandres : Cesson, Acigné, Châteaubourg, jusqu'au pied du château de Vitré |
+| 2,7 | 39 | **La Vilaine**, vers l'amont, en coupant ses méandres (580 m d'écart au plus, au km 8,2) : Cesson, Acigné, Châteaubourg, jusqu'au pied du château de Vitré |
 | 39 | 43,4 | Vitré, puis les champs au-dessus du lac |
 | 43,4 | 46,9 | **La Valière**, vers l'aval, par son lac, jusqu'aux Rochers |
 | 46,9 | 53 | **Le ruisseau du Hill**, puis **le ruisseau de l'Ébouel** : l'étang d'Ardouin, Argentré-du-Plessis |
 | 53 | 59,3 | Le bois et le village du Pinel, puis le plateau |
 | 59,3 | 62,4 | **La Seiche**, vers l'aval, jusque sous le bourg d'Availles |
-| 62,4 | 72,1 | La Guerche-de-Bretagne, la corne est de sa forêt, et la limite de la Bretagne vers le km 71,5 |
+| 62,4 | 72,1 | La Guerche-de-Bretagne, la corne est de sa forêt, et la limite de la Bretagne au km 71,4 |
 | 72,1 | 86,4 | **Le ruisseau de l'Usure**, vers l'aval : Brains-sur-les-Marches, Saint-Michel-de-la-Roë, l'étang de la Rincerie |
 | 86,4 | 92,2 | Les champs, puis Craon et le parc de son château |
 | 92,2 | 96,4 | **Le ruisseau de Denazé**, vers l'amont |
@@ -46,11 +46,11 @@ chemin restent à moins de 30 m de la ligne ; l'IGN n'en donne pas la hauteur.
 
 **À surveiller à la fabrication** :
 
-- la ligne survole des bois sur plus de 300 m d'une traite aux Rochers (km 46,3 à 46,8), au Pinel (53 à 53,9), à la corne de la forêt de La Guerche (70,1 à 71,4), à Bréon et
-  aux Rouillères (106 à 107,5), au bord de la Chardonnière (112,7 à 113,1), de la Mayenne (141,1 à 141,5), à Montriou (153 à 153,6) et avant le Plessis-Bourré (156,3 à 156,9). La fabrique
+- la ligne survole des bois sur plus de 300 m d'une traite avant Acigné (km 9,5 à 9,8), aux Rochers (46,2 à 46,7), au Pinel (53 à 53,9), à la corne de la forêt de La Guerche (70,1 à 71,4), à Bréon et
+  aux Rouillères (106 à 107,5), au bord de la Chardonnière (112,7 à 113,1), de la Mayenne (dans la boucle de Ménil, 123 à 123,4, puis 141,1 à 141,4), à Montriou (153 à 153,6), avant le Plessis-Bourré (156,3 à 156,9) et au bord de la Sarthe (164,4 à 164,8). La fabrique
   fait voler l'abeille 5,5 m au-dessus du plus haut point mesuré, arbres compris : elle y monte avec les cimes, elle ne passe pas dessous ;
 - deux éoliennes de 150 m au km 80,7, à 350 et 510 m de la ligne, avant l'étang de la Rincerie ;
-- une carrière à ciel ouvert à Chenillé-Changé (km 133,2), à 500 m à l'est de la ligne : le relief de l'IGN y descend à 12,6 m sous le niveau de la mer. La photo aérienne montre
+- une carrière à ciel ouvert à Chenillé-Changé (km 133,2), à 500 m au sud-est de la ligne : le relief de l'IGN y descend à 12,6 m sous le niveau de la mer. La photo aérienne montre
   bien la fosse : ce n'est pas un trou des données.
 
 ## Les lieux remarquables
@@ -132,4 +132,5 @@ Le plus long passage sans lieu déclaré fait 17,1 km, de La Guerche à la Rince
 - l'étang Saint-Nicolas, à 2 km : pour y entrer par le haut, il faut 3 km de banlieue et croiser l'A11 ;
 - la cathédrale d'Angers et la tour Saint-Aubin, sur l'autre rive : `angers-tours` y passe.
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la couleur du Plessis-Bourré, les remparts de Vitré.
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la couleur du Plessis-Bourré, les remparts, la ville close et les vieux toits de Vitré, la
+« vieille ville » de Château-Gontier, la vieille frontière de Bretagne.
