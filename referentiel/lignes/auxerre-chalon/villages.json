@@ -10,6 +10,6 @@
   { "id": "autun", "s": 154280, "name": "Tympan-de-Cire", "place": "Autun", "kind": "roofs" },
   { "id": "broye", "s": 169300, "name": "Papeterie-de-Cire", "place": "Broye", "kind": "canopy" },
   { "id": "le-creusot", "s": 184640, "name": "Pilon-au-Pollen", "place": "Le Creusot", "kind": "roofs" },
-  { "id": "chatel-moron", "s": 206900, "name": "Coteau-des-Essaims", "place": "Châtel-Moron", "kind": "clearing" },
+  { "id": "chatel-moron", "s": 207060, "name": "Coteau-des-Essaims", "place": "Châtel-Moron", "kind": "clearing" },
   { "id": "chalon", "s": 229460.3, "name": "Nectar-sur-Saône", "place": "Chalon-sur-Saône", "end": true }
 ]

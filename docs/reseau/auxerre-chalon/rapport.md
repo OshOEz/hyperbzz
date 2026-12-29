@@ -130,7 +130,7 @@ Douze villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs 
 - **Un seul écart à la proposition de l'outil**, à Gouloux : `canopy` au lieu de `ledge`.
 - **Ce qui n'a pas tenu** : aucun village en pente (`ledge`). À Chastellux, à Gouloux et à Châtel-Moron, les pentes sont boisées, et `planchers.mjs` y met l'auberge et les maisons
   dans les arbres, alors que `--options` les propose. Pas de gare au milieu du lac des Settons : l'abeille y est à 5,5 m de l'eau, trop bas pour un village. Il est donc sur la queue du lac.
-- **Vues de dessus** : les douze regardées. Rien de mal posé. À Châtel-Moron, la gare a été reculée de 160 m, pour l'éloigner de la ligne à 400 kV et d'une haie.
+- **Vues de dessus** : les douze regardées. Rien de mal posé. À Châtel-Moron, une haie basse passe à quelques mètres devant les maisons, et la ligne à 400 kV est 380 m derrière la gare.
 - **Pour les routes voisines** : le premier village est `barge`, après `air` (`sens-auxerre`) et `mast` (`troyes-auxerre`) ; le dernier est `clearing`, avant `stilts` (`chalon-lyon`).
 - **Sorte neuve proposée** : aucune.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
@@ -146,7 +146,7 @@ Douze villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs 
 ## Doutes
 
 - **La forêt est longue** : du km 77 au km 136, à part le plateau de Montsauche et les Settons, l'image est surtout une mer de cimes. À juger en volant.
-- **229,5 km, soit neuf heures de vol à 25 km/h** : la plus longue route du réseau à ce jour, pour 156,1 km inscrits.
+- **229,5 km, soit neuf heures de vol à 25 km/h** : la troisième du réseau, après Lyon → Valensole et Nancy → Dijon, pour 156,1 km inscrits.
 - **Les Settons au ras de l'eau** : c'est beau sur l'image, mais l'abeille y est très bas pendant sept minutes.
 
 ## Ce qui n'est pas vérifié

@@ -160,10 +160,10 @@ Douze villages, tous choisis par l'agent. Les noms d'Auxerre et de Chalon sont c
 | 154,3 | Tympan-de-Cire | Autun | `roofs` | `clearing`, `canopy` | Les toits de la vieille ville, 400 m avant la cathédrale et son tympan |
 | 169,3 | Papeterie-de-Cire | Broye | `canopy` | `clearing` | Les arbres d'un méandre, dans le vallon où finit le ruisseau de la Papeterie |
 | 184,6 | Pilon-au-Pollen | Le Creusot | `roofs` | `clearing` | Les toits au pied du marteau-pilon |
-| 206,9 | Coteau-des-Essaims | Châtel-Moron | `clearing` | | Un pré en haut de la côte chalonnaise, avant de basculer vers la Saône |
+| 207,1 | Coteau-des-Essaims | Châtel-Moron | `clearing` | | Un pré en haut de la côte chalonnaise, avant de basculer vers la Saône |
 | 229,5 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
 
-Les écarts entre deux villages : 18,8 ; 17,5 ; 18,1 ; 17,1 ; 24,8 ; 15,4 ; 21,8 ; 20,8 ; 15 ; 15,3 ; 22,3 ; 22,6 km.
+Les écarts entre deux villages : 18,8 ; 17,5 ; 18,1 ; 17,1 ; 24,8 ; 15,4 ; 21,8 ; 20,8 ; 15 ; 15,3 ; 22,4 ; 22,4 km.
 
 Les sortes sont celles que propose `outils/villages.mjs --options`, sauf une. **À Gouloux, `canopy` au lieu de `ledge`** : la pente y est couverte de bois, et
 cinq places essayées sur le versant mettaient l'auberge et les maisons dans les arbres. En haut des arbres, tout est libre.
