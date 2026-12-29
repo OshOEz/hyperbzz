@@ -76,3 +76,72 @@ elle part 125 m au-dessus de Rouen. Le tracé lui-même est beau, et les mesures
 - La route n'a pas été volée. Le détour par Gaillon est estimé, pas dessiné.
 
 **À corriger.**
+
+# Seconde relecture
+
+**Approuvée.** Faite le 2026-12-29 sur la route refaite. Les deux défauts importants sont corrigés, mesure à l'appui ; aucun critique, aucun important ; il reste
+des mineurs. Le tableau et les kilomètres du dessus sont ceux de l'ancienne route : ajouter 0,3 km après Rouen.
+
+## Les défauts de la première relecture
+
+| Défaut | Aujourd'hui | Mesure refaite |
+|---|---|---|
+| Important 1 : six toits traversés | **Corrigé** | Mètre par mètre sur les 174,5 km, avec `shapeOf` du moteur de cette branche, sur l'axe et à 3 m de chaque côté : **0 toit traversé**. Un seul passage à moins de 3 m d'un toit : 1,8 m, du km 149,37 au km 149,38. Le plafond de 5 m au faîte est dans `dev` : la route a le droit de compter dessus |
+| Important 2 : départ à 125 m au-dessus de Rouen | **Corrigé** | 32 m au-dessus du sol au nœud, 27 à 32 m jusqu'au km 0,8, 38 m au km 0,9. Aucun mur plus haut que l'abeille à moins de 12 m d'elle. Saint-Ouen est à 101 m |
+| Mineurs 5, 6, 7 et 9 | **Corrigés** | Relus dans la feuille de route |
+| Mineur 8 : les gares | **Corrigé** | Voir plus bas |
+
+**Le passage refait**, km 0 à 1,64 : ni trou, ni carreau absent, ni marche (1,1 m de relief au plus d'un mètre au suivant, au km 1,5), ni vol dans les arbres (5,5 m du
+décor au plus bas, km 0,7), pente de 15 % au plus. La cathédrale, Saint-Maclou et Saint-Ouen y sont : aucun lieu manqué. Après le km 1,64, la ligne est l'ancienne, en
+plan comme en altitude (moins de 1 m et de 0,5 m d'écart).
+
+**Le nœud de Paris** : arrivée à 184°, `paris-sens` repart à 166°, soit **18°**, sous les 30° voulus. Le rapport le dit. À Rouen, départ à 32° ; aucune route n'y arrive encore.
+
+## Les gares et les villages, relus en entier
+
+- `villages.mjs rouen-paris --controle` : « 10 villages, every check holds ». Écarts de 15,0 à 23,2 km ; 50 % en bas, 40 % entre deux, 10 % en l'air, sept sortes,
+  jamais deux fois la même de suite.
+- **Communes** : chacun des onze points a été demandé à la BD TOPO de l'IGN ; il est dans la commune citée, onze fois sur onze.
+- **Noms** : uniques parmi tous les villages écrits, `dev` et routes en cours comprises ; ni personne, ni marque. Le bout, `Lutèce-en-Nectar`, est le même que
+  celui d'`amiens-paris`, comme il se doit.
+- **Les dix vues de dessus**, regardées : aucun plancher sur une route, aucun sur une rive pour les trois villages sur l'eau. Rouen tient sur le parvis entre deux
+  arbres ; Poissy est le moins net, voir le mineur 4.
+
+## Les défauts
+
+**Critiques** : aucun. **Importants** : aucun.
+
+**Mineurs** :
+
+1. **Un passage haut, km 1,04 à 1,66** : plus de 60 m du sol sur 620 m, 104 m au plus. Il tient à la pente de 15 % avant la côte Sainte-Catherine. Dit dans le rapport,
+   comme les neuf autres, retrouvés aux mêmes kilomètres (le plus haut : 116 m, km 3,92 à 4,38).
+2. **Les sortes ne sont plus « celles que l'outil propose »**. La proposition dépend des villages déjà au réseau, et `dev` en a reçu depuis. Aujourd'hui `--options` échange
+   `stilts` et `barge` à Andé (km 33,6), Vernon (km 76,1) et Mantes (km 107,8). Le terrain permet les deux partout et la répartition est la même : garder les sortes, et
+   dire dans le rapport et la feuille de route à quelle date la proposition a été lue.
+3. **Virages** : ils sont plus forts mesurés d'un segment de 100 m au suivant que par le cap inscrit dans la ligne, que lit le rapport : 19 dépassent 30°, dont 55,7° au
+   km 140,6 et 53,2° au km 152,9 (44° et 49° dans le rapport). La ligne n'a pas changé là. À regarder en vol.
+4. **Poissy, km 139,3** : la plate-forme est au-dessus d'un grand bâtiment, la passerelle fait 24 m, et l'auberge et plusieurs maisons sont dans des cimes. La règle de `ledge` le
+   permet ; à regarder dans le jeu.
+5. **Deux images prises avant que tout soit chargé** : « temps avec des carreaux manquants » vaut 9,5 % sur `km-124.jpg` et 25,7 % sur `km-168.jpg`. Rien ne manque à
+   l'œil ; le rapport ne le dit pas.
+6. **`referentiel/reseau.json`** : la ligne de ce tronçon n'est pas mise à jour ; le rapport donne l'état et 174,5 km. À écrire avec la PR.
+7. **Au ras des bois** : inchangé, 2,6 m sous la hauteur médiane au km 24,08 à 24,13, 1,6 m au km 161,55, 0,2 m au km 12,53. Aucun arbre isolé touché.
+8. **La marche de 10 m au nœud de Paris** : inchangée, dite dans le rapport.
+
+## Le rapport, les images, le diff
+
+- **Les nombres** retrouvés : `make.py trace` sans reproche, 174,5 km, 1 747 points, 83 lieux, 593 emplacements (414, 113, 66) et 2 282 m d'écart au plus, 581 carreaux dont 562 neufs,
+  99 carrés lointains dont 38, 46,5 Mo, 303 Ko pour le plus lourd, 2 147 m de montée, 5,7 m du sol au plus bas (km 115,3).
+- **Les images** : les six du dossier sont de la route actuelle, leur kilomètre s'y lit (sur 174,5) ; `carte.jpg` et `controle.jpg` montrent le nouveau départ. Les vues des km 0,1,
+  1,5 et 173,1 ont aussi été regardées : ni trou, ni marche.
+- **Le diff avec `origin/dev`** ne fait qu'ajouter : le dossier de la route, celui de ses documents, 562 carreaux, 38 carrés lointains. Aucun fichier commun, aucun chemin personnel ; `docs/` fait 1,3 Mo.
+- **`node outils/check.mjs`** : vert, 7 342 fichiers.
+
+## Ce qui n'est pas vérifié
+
+- Le budget n'a pas été recompté : ses nombres sont ceux du journal de la mesure, faite après la ligne actuelle (0 vue au-dessus, 419 075 triangles, 121 appels).
+- L'arrivée au parvis est mesurée, pas vue. Les villages n'ont pas été vus dans le jeu, et la route n'a pas été volée.
+- Les noms des villages n'ont pas été comparés aux vrais lieux-dits.
+- Le compte des arbres dans l'eau et les fausses cimes du km 112 sont repris du rapport.
+
+**Approuvée.**
