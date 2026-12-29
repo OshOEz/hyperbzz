@@ -1380,9 +1380,11 @@ les 14 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    et validés le même jour : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
    et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées.
    Les 13 badges se lisent à 32 pixels, et 200 dialogues tirés dans chaque langue n'ont aucun trou de texte (choix de l'agent : un seul passage relu par abeille). **La couche 5 est finie.** Le vrai téléphone attend la couche 7 ;
-   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur toutes les lignes, trouve quatre passages au-dessus du budget, qui l'étaient déjà avant ces objets :
-   Lille → Amiens (km 151 à 153, 482 155 triangles, compté avant l'allègement de la tenue), Montpellier → Avignon (km 65,8 à 67,6, 474 896), Nice → Valensole (km 22,77, 456 400) et Chalon → Lyon
-   (km 69,64, 154 appels de dessin). Aucun n'arrête la page. Les lignes de Paris à Sens et les suivantes par ordre alphabétique n'ont pas encore été comptées ;
+   **Reste, dans le décor** : `node outils/budget.mjs`, lancé sur les 31 lignes le 2026-12-29, trouve sept passages au-dessus du budget (450 000 triangles, 150 appels de dessin), tous en large
+   (téléphone couché et ordinateur), de 6 % au plus. Aucun n'arrête la page.
+   - En triangles : Lille → Amiens, km 150,42 à 152,92 (478 093) ; Montpellier → Avignon, km 66,28 à 67,06, à Nîmes (470 834) ; Nice → Valensole, km 22,76 (452 338).
+   - En appels de dessin : Auxerre → Chalon, km 88,42 à 88,46 (154) et km 121,58 à 121,62 (157) ; Chalon → Lyon, km 69,64 (154) ; Toulon → Valensole, km 15,28 à 15,58 (155).
+   - Pas comptés : les vues tournées (`outils/budget-tour.mjs`) et le vol libre sur le plateau, depuis que la tenue la plus lourde a gagné un appel ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
    - **21 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les douze du 2026-12-29 : Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
