@@ -17,6 +17,9 @@ type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour:
 const CROPS: Crop[] = [
   { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
   { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
+  { codes: ['BMU'], floor: '#e6a73a', contrast: 0.12, rows: { colour: '#efb344', width: 2.35, height: 0.95 } }, // around a village of ours, no codes of the RPG: ripe wheat, the same far behind it without its rows, and grass that nobody mows
+  { codes: ['BML'], floor: '#eaad3f', contrast: 0.2 },
+  { codes: ['HRB'], floor: '#8a8f4a', contrast: 0 },
   { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
   { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },

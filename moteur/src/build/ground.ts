@@ -388,8 +388,8 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
   }
 }
 
-/** The finer relief around a village, one colour per facet, rock where it is steep. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
-export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet): void {
+/** The finer relief around a village, one colour per facet, that of its `grass` or that of bare ground, with rock where it is steep. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
+export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet, grass?: string): void {
   if (!finer) return;
   const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, n = cols - 1, c = new Color(), left = x - west, back = south - y - (rows - 1) * s;
   const sizeAt = (i: number, j: number) => (i >= 0 && j >= 0 && i < n && j < rows - 1 ? sizes[j * n + i] : 0), at = (i: number, j: number): P => [left + i * s, h[j * cols + i], back + j * s];
@@ -400,7 +400,7 @@ export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Shee
     const nw = at(i, j), ne = at(i + size, j), sw = at(i, j + size), se = at(i + size, j + size), slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * size * s), heap = sheet.at(nw[0], nw[2]);
     // Of each facet: its right angle, then one of its short edges and the other one, from there.
     ([[ne, [...across(j, j - 1).reverse(), nw], [...down(i + size, i + size), se]], [sw, [...across(j + size, j + size), se], [...down(i, i - 1).reverse(), nw]]] as [P, P[], P[]][]).forEach(([corner, one, other], half) => {
-      bare(c, slope, nw[1]).lerp(ROCK, smoothstep(STEEP, 2 * STEEP, slope)).multiplyScalar(shade(2 * (j * n + i) + half));
+      (grass ? c.set(grass) : bare(c, slope, nw[1]).lerp(ROCK, smoothstep(STEEP, 2 * STEEP, slope))).multiplyScalar(shade(2 * (j * n + i) + half));
       const end = other.at(-1)!, facets = [...other.map((p, k) => [one[0], p, k ? other[k - 1] : corner]), ...one.slice(1).map((p, k) => [end, one[k], p])];
       for (const facet of facets) for (const p of facet) put(heap, p[0], p[1], p[2], c);
     });

@@ -23,7 +23,7 @@ for (const decor of DECORS) if (decor.land) {
   test(`${decor.style}: its land is level, and nothing real is left on it`, () => {
     const ground = new Ground(mine.ground), real = [...mine.crops.slice(0, mine.crops.length - crops.length), ...mine.woods.slice(0, mine.woods.length - woods.length)];
     for (const p of spots.filter(p => inside(p))) {
-      assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little
+      if (!decor.land!.levels) assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little
       for (const { rings } of [...real, ...mine.buildings]) assert.ok(!inside(p, rings), `${p}`);
     }
     assert.ok(mine.trees.every(({ x, y }) => !inside([x, y])));

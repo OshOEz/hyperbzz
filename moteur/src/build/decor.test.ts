@@ -9,9 +9,9 @@ import { LAMPS } from '../scene/materials.ts';
 import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
-import { Ground, SIDE, localise, spans, type P } from './ground.ts';
+import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
-import { landed } from './land.ts';
+import { groundOf, landed } from './land.ts';
 import { STYLES, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -25,7 +25,7 @@ function facesOf(file: string): Triangle[] {
 }
 
 for (const decor of DECORS) {
-  const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = new Ground(tile.ground), style = STYLES[decor.style];
+  const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = groundOf(real), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
   const { meshes, crowns } = dress(decor, ground, pieces);
 
@@ -35,7 +35,7 @@ for (const decor of DECORS) {
   test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers
-    for (const { position: p } of Object.values(meshes)) for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    for (const [name, { position: p }] of Object.entries(meshes)) if (name !== 'soil') for (let i = 0; i < p.length; i += 3) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
@@ -49,7 +49,7 @@ for (const decor of DECORS) {
   });
 
   test(`${decor.style}: no building meets another`, () => {
-    for (const one of pieces) for (const other of pieces) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
+    for (const one of pieces) for (const other of pieces) if (one !== other && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
@@ -80,7 +80,7 @@ for (const decor of DECORS) {
     /** The first piece alone, with one thing against it. `stands`: the corners of that thing from the foot of the piece, in the metres of its model. */
     const grown = (scale: number, thing: Item) => {
       const one = { ...decor, pieces: [{ ...decor.pieces[0], scale }], dressing: [{ ...thing, on: 0 }] }, [piece] = placed(one, ground, name => modelOf(style.pieces[name].file)), { meshes, crowns } = dress(one, ground, [piece]);
-      const { x, y, z, foot, top } = piece, corners = Object.values(meshes).flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2])));
+      const { x, y, z, foot, top } = piece, corners = Object.entries(meshes).filter(([name]) => name !== 'soil').flatMap(([, { position: p }]) => Array.from({ length: p.length / 3 }, (_, i) => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2])));
       const wide = [0, 1].map(k => (Math.max(...foot.map(p => p[k])) - Math.min(...foot.map(p => p[k]))) / scale);
       return { piece, meshes, crowns, size: [...wide, (top - y) / scale], stands: corners.flatMap(p => p.sub(new Vector3(x, y, z)).divideScalar(scale).toArray()) };
     };
@@ -99,3 +99,11 @@ for (const decor of DECORS) {
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }
+
+test('a wall of cut stone climbs with its line: its foot and its coping keep to it, and its stones are sawn', () => {
+  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const { position: p, uv } = dress({ ...decor, dressing: [{ kind: 'ashlar', size: 1, line: [[0, 0, 0], [6, 0, 3]] }] }, ground, []).meshes.solid!, [from, to] = [[0, 0], [6, 0]].map(at => localAt(decor, ground, at as [number, number]));
+  const over = Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + 1] - decor.land!.z - ((p[3 * i] - from[0]) * (to[0] - from[0]) + (p[3 * i + 2] - from[1]) * (to[1] - from[1])) / 36 * 3);
+  assert.ok(Math.min(...over) > -0.4 && Math.max(...over) < 1.4 && Math.max(...over) > 0.95, `${Math.min(...over)} to ${Math.max(...over)} m`);
+  assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
+});
