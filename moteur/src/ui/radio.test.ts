@@ -16,3 +16,14 @@ test('nothing is asked of YouTube before a station is chosen, one plays at a tim
   assert.deepEqual(choose('cyberpunk'), ['mQahxfypquE']);
   assert.deepEqual([choose('off'), playing.hidden], [[], true]);
 });
+
+test('the player shows only while the browser waits for a touch on it, and hears no other window', () => {
+  const { page } = fakePage(), box = createRadio(fr) as unknown as FakeNode, [dial] = box.all('select'), [playing] = box.all('span'), frame = {};
+  dial.value = 'lofi'; dial.onchange!();
+  const [player] = box.all('iframe'); Object.assign(player, { contentWindow: frame });
+  const hear = (event: string, info: unknown = null, source: object = frame) => { page.dispatchEvent(Object.assign(new Event('message'), { source, data: JSON.stringify({ event, info }) })); return [player.className, playing.hidden]; };
+  assert.deepEqual(hear('onAutoplayBlocked', null, {}), ['', false]);
+  assert.deepEqual(hear('onAutoplayBlocked'), ['blocked', true]);
+  assert.deepEqual(hear('onStateChange', 3), ['blocked', true]); // it loads
+  assert.deepEqual(hear('onStateChange', 1), ['', false]);
+});
