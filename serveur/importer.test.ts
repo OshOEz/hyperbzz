@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test, { after } from 'node:test';
 import { FRESH } from '../commun/draws.ts';
 import type { Flight } from '../commun/flight.ts';
+import line from '../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import { villagesEvery } from '../commun/villages.fake.ts';
 import { CALM } from '../commun/weather.ts';
 import { freshDatabase, wire } from './database.fake.ts';
@@ -163,7 +164,7 @@ test('no file, another version, a server still on it, or a row that cannot pass:
 });
 test('the server copies the file as it starts, says how much, and does not start when it cannot', async () => {
   const MAIN = join(import.meta.dirname, 'main.ts'), { file, db: old } = sqlite('main'), base = await wire();
-  old.close();
+  old.prepare('UPDATE bee SET line_version = ?').run(line.version); old.close(); // on the line of the disk, or the server refuses to start: serveur/http.test.ts
   const env = { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DATABASE_URL: base.url };
   const start = (HYPERBZZ_IMPORT_SQLITE: string) => new Promise<string>((done, fail) => {
     const server = execFile(process.execPath, [MAIN], { cwd: folder, env: { ...env, HYPERBZZ_IMPORT_SQLITE }, timeout: 30_000 }, () => done(said));
