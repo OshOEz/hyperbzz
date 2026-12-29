@@ -13,7 +13,7 @@ import { boxOf, cluster, createAtlas, flat, lettering, pathOf, spot, type Point,
 import { drawer, make, SVG } from './draw.ts';
 import type { Words } from './words.ts';
 
-/** What the page draws and does not ask the server for, null or empty when it could not be read. `journeys`: by town, without their spots and their villages. `france`: its outline, closed rings of longitudes and latitudes. */
+/** What the page draws and does not ask the server for, null or empty when it could not be read. `journeys`: by town, without their spots. `france`: its outline, closed rings of longitudes and latitudes. */
 export type Ground = { journeys: Map<string, Journey>; towns: Town[]; network: Network | null; france: Point[][] };
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();

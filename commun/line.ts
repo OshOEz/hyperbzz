@@ -2,7 +2,7 @@
 import type { Emblem, Kind } from './kinds.ts';
 
 export type LinePoint = { s: number; x: number; y: number; z: number; lon: number; lat: number; heading: number };
-/** `parts`: only on lines joined by journey.ts. From metre `s` of the whole she is on line `id`, which she joined at its metre `from`. */
+/** `parts`: only on lines cut or joined by journey.ts. From metre `s` of the whole she is on line `id`, which she joined at its metre `from`. */
 export type Line = { id: string; version: number; length: number; points: LinePoint[]; parts?: { id: string; s: number; from: number }[] };
 /** The published lines that a line is made of, in order: itself, unless it was joined. */
 export const partsOf = ({ id, parts }: Line): NonNullable<Line['parts']> => parts ?? [{ id, s: 0, from: 0 }];

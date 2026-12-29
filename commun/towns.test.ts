@@ -61,8 +61,8 @@ test('each town has a coat, told from every other one in the view of the game, b
   }
 });
 
-test('until the other lines are flown, bees leave from twenty-one towns only', () => {
-  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['paris', 'marseille', 'lyon', 'toulouse', 'nice', 'montpellier', 'lille', 'toulon', 'reims', 'saint-etienne', 'dijon', 'grenoble', 'clermont-ferrand', 'amiens', 'annecy', 'limoges', 'perpignan', 'besancon', 'rouen', 'mulhouse', 'nancy']); // each line that enters the game changes this list
+test('until the other lines are flown, bees leave from twenty-three towns only', () => {
+  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['paris', 'marseille', 'lyon', 'toulouse', 'nice', 'montpellier', 'lille', 'toulon', 'reims', 'saint-etienne', 'dijon', 'grenoble', 'nimes', 'aix-en-provence', 'clermont-ferrand', 'amiens', 'annecy', 'limoges', 'perpignan', 'besancon', 'rouen', 'mulhouse', 'nancy']); // each line that enters the game changes this list
 });
 
 test('the nearest open town: a closed one is never given', () => {
