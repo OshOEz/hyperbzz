@@ -169,10 +169,10 @@ async function main(file, folder) {
   const rms = (list) => (list.length ? round(Math.sqrt(list.reduce((s, m) => s + m.miss ** 2, 0) / list.length)) : null);
   const metresFrom = (up) => (px) => { const at = groundAt(camera, px, up); if (!at) throw new Error(`pixel [${px}] : rien à cette hauteur (${round(up)} m) ne peut y être vu, l'œil est à ${round(camera.up)} m`); return at.map((v) => round(v)); };
   const ground = (survey.ground ?? []).map((item) => {
-    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind, ...(up && { up: round(up) }) }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
+    const { kind, note, sure = 'seen', line, spots, tall, wide, rows, size, up: above = 0 } = known(item, 'ground'), up = above * k, metres = metresFrom(up), out = { kind, ...(up && { up: round(up, 2) }) }, all = [...(line ?? []), ...(spots ?? []).map(([x, y]) => [x, y])];
     if (tall) { metres(tall); out.size = round(tallAt(camera, tall, up)); } else if (wide) out.size = round(Math.hypot(...[0, 1].map((j) => groundAt(camera, wide[0], up)[j] - groundAt(camera, wide[1], up)[j]))); else if (size !== undefined) out.size = size;
     if (rows) { const [a, b] = rows.map((px) => groundAt(camera, px, up)); out.rows = (Math.round(Math.atan2(a[0] - b[0], b[1] - a[1]) / RAD) + 180) % 180; }
-    if (line) out.line = line.map(([x, y, level]) => (level === undefined ? metres([x, y]) : [...metresFrom(level * k)([x, y]), round(level * k)]));
+    if (line) out.line = line.map(([x, y, level]) => (level === undefined ? metres([x, y]) : [...metresFrom(level * k)([x, y]), round(level * k, 2)]));
     if (spots) out.spots = spots.map(([x, foot, top]) => [...metres([x, foot]), top === undefined ? size ?? 1 : round(tallAt(camera, [x, foot, top], up))]);
     // What one pixel is worth in depth, where it is worth the most: how far the plan may be off.
     const doubt = Math.max(...all.map(([x, y]) => { const [a, b] = [groundAt(camera, [x, y], up), groundAt(camera, [x, y - 1], up)]; return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity; }));
