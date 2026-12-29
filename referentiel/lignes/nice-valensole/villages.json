@@ -1,6 +1,6 @@
 [
   { "id": "nice", "s": 0, "name": "Galets-de-Miel", "place": "Nice", "kind": "canopy" },
-  { "id": "roquefort-les-pins", "s": 20000, "name": "Nectar-du-Loup", "place": "Roquefort-les-Pins", "kind": "stilts" },
+  { "id": "roquefort-les-pins", "s": 18110, "name": "Nectar-du-Loup", "place": "Roquefort-les-Pins", "kind": "stilts" },
   { "id": "grasse", "s": 40060, "name": "Essence-de-Pollen", "place": "Grasse", "kind": "roofs" },
   { "id": "saint-cezaire", "s": 56200, "name": "Foux-de-Propolis", "place": "Saint-Cézaire-sur-Siagne", "kind": "canopy" },
   { "id": "seranon", "s": 72440, "name": "Haute-Plaine-au-Miel", "place": "Séranon", "kind": "clearing" },

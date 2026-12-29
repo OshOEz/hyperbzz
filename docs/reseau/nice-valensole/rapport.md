@@ -121,7 +121,7 @@ et les raisons sont dans `feuille-de-route.md`.
 | Km | Nom | Commune | Sorte |
 |---|---|---|---|
 | 0 | Galets-de-Miel | Nice | `canopy` |
-| 20 | Nectar-du-Loup | Roquefort-les-Pins | `stilts` |
+| 18,1 | Nectar-du-Loup | Roquefort-les-Pins | `stilts` |
 | 40,1 | Essence-de-Pollen | Grasse | `roofs` |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | `canopy` |
 | 72,4 | Haute-Plaine-au-Miel | Séranon | `clearing` |
@@ -139,13 +139,16 @@ et les raisons sont dans `feuille-de-route.md`.
 - **Plus aucun plancher dans un arbre ni dans un toit**, vérifié place par place aux neuf villages. À Séranon, la corniche du km 73,7 en avait ; la gare est passée dans un pré du km 72,4, 200 m après
   Notre-Dame de Gratemoine. Moustiers n'a pas de gare, à 6 km du lac ; Gourdon non plus, trop près de Grasse.
 - **Les neuf vues de dessus ont été regardées** : aucun plancher mal posé. Les moins fournis sont Essence-de-Pollen (3 maisons, avec une passerelle de 30 m), Canyon-au-Nectar (3) et
-  Galets-de-Miel (5). À Nectar-du-Loup, des maisons sont juste sous le tube, 37 m plus bas.
+  Galets-de-Miel (5). À Nectar-du-Loup, des maisons sont presque sous le tube, 40 m plus bas.
 - **Voisins** : aucune route n'arrive à Nice, aucune ne part de Valensole ; la règle « jamais deux fois de suite » n'a donc pas de voisin à regarder. Les noms ont
   été comparés à ceux de toutes les routes du réseau, y compris celles qui ne sont pas encore dans `dev`, le 2026-12-29. Qu'aucun lieu réel ne porte ces noms n'a
   pas été cherché.
+- **À Nectar-du-Loup, la gare a reculé de 1,9 km**, du mètre 20 000 au mètre 18 110. La tour de l'ascenseur était à 8 m du quai, sans rien entre les deux : le moteur ne dessine pas de
+  passerelle pour un village sur pilotis. Et à l'arrêt, une seule maison se voyait. Entre les mètres 15 060 et 25 060, regardés tous les 20 m, les pilotis ne tiennent qu'à ces deux endroits. Ici, la tour
+  touche le quai, et quatre maisons se voient depuis l'auberge, la vue tournant tout autour. Même sorte ; vu dans le jeu.
 - **À Roc-aux-Essaims, la gare a avancé de 100 m**, du mètre 94 040 au mètre 94 140. Une maison était sur le carreau voisin, que le jeu dessine simplifié sur ordinateur : elle pendait
   au-dessus de la rivière. Tout le village est maintenant sur le carreau de la gare, à 66 m du bord au moins. Même sorte ; vu dans le jeu.
-- **Deux villages sont lourds** : 292 pièces à Nectar-du-Loup, 318 à Essence-de-Pollen, pour 320 au plus.
+- **Deux villages sont lourds** : 281 pièces à Nectar-du-Loup, 318 à Essence-de-Pollen, pour 320 au plus.
 - **Aucune sorte neuve proposée.**
 
 ## Ce qui se voit dans le jeu
