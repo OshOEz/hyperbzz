@@ -106,7 +106,7 @@ test('a halt that is picked and has no room for its name lends its place to no o
     without++;
     for (const { name, tx, ty, anchor } of names) {
       const wide = name.length * 8 + 22, left = tx - { start: 0, middle: wide / 2, end: wide }[anchor];
-      assert.ok(Math.hypot(Math.max(left - x, 0, x - left - wide), Math.max(Math.abs(ty - y) - 9, 0)) > 30, `${from.name}, ${w} px: ${name} beside ${picked.name}`);
+      assert.ok(Math.hypot(Math.max(left - x, 0, x - left - wide), Math.max(Math.abs(ty - y) - 9, 0)) > 20, `${from.name}, ${w} px: ${name} beside ${picked.name}`); // its own name would be 17 away; Valensole and Mont-Nectar are 16 px apart there
     }
   }
   assert.ok(without > 0);

@@ -1,13 +1,68 @@
 # Les vrais lieux qui ressemblent aux photos
 
 Pour chaque village d'abeilles, sauf La Confluence des Arches, le vrai lieu le plus proche de sa photo d'ambiance de jour. OshOEz (2026-12-28) : la photo passe avant le lieu actuel, une halte peut
-bouger. **Tous les lieux ci-dessous sont des choix de l'agent**, à corriger au besoin ; rien n'est encore déplacé dans les données.
+bouger. **Tous les lieux ci-dessous sont des choix de l'agent**, à corriger au besoin. Ceux de Lyon–Valensole sont dans les données depuis le 2026-12-29 ; les autres pas encore.
 
 **Comment c'est mesuré.** Les carreaux IGN des lignes construites, lus avec le décodeur du moteur ; un point tous les 20 à 50 m, à 2 km de la voie au plus, 48 directions de regard par point, une note par exigence de la photo ; puis une
 image sommaire du relief et des champs pour les finalistes. Coordonnées en Lambert-93 ; « façade » et « regard » : 0° au nord, 90° à l'est ; « voie » : distance au point le plus proche de la ligne. Les cultures sont celles du registre parcellaire, qui change
 chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : proposé de mémoire, sans carreau.
 
+## Fait : le tracé de Lyon → Valensole (2026-12-29)
+
+La ligne passe maintenant par les vrais lieux des six premiers villages. **Tout ce qui suit est un choix de l'agent.** Longueur : 316 225 m (317 805 avant), `version` 2 de `trace.json`, 1 037 carreaux (1 041 avant) et 178 carrés lointains.
+
+| Halte (`id`) | Km avant | Km après | Sorte avant → après | Lieu retenu |
+|---|---|---|---|---|
+| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 820 ; 6 518 713), regard 201° |
+| `vienne` | 25,0 | 25,0 | lampion | Vienne |
+| `roussillon` | 44,1 | 44,1 | cime | Roussillon |
+| `sarras` | 63,3 | 59,3 | péniche → lampion | Andancette |
+| `tain` | 78,3 | 74,408 | toits → clairière | **02**, vignes de Gervans (844 340 ; 6 446 930), regard 195° |
+| `valence` | 96,1 | 99,12 | cime | Portes-lès-Valence |
+| `loriol` | 114,1 | 123,799 | pilotis | Saulce-sur-Rhône |
+| `montelimar` | 137,9 | 148,115 | toits → clairière | **03**, coteau de Malataverne (837 820 ; 6 376 780), regard 105° |
+| `trois-chateaux` | 162,2 | 163,397 | cime | Saint-Paul-Trois-Châteaux |
+| `orange` | 185,9 | 186,4 | toits | Orange |
+| `entraigues` | 203,6 | 201,423 | clairière | **04**, melons de Bédarrides (853 463 ; 6 327 912), regard 37° |
+| `cavaillon` | 224,0 | 225,2 | lampion → grand mât | Cavaillon |
+| `merindol` | 242,0 | 243,262 | vire → péniche | Mérindol |
+| `villelaure` | 262,3 | 263,885 | clairière → vire | Villelaure |
+| `mirabeau` | 281,0 | 282,901 | grand mât → cime | **05**, défilé de Mirabeau (915 100 ; 6 291 340), regard 30° |
+| `manosque` | 301,6 | 301,22 | toits | Manosque |
+| `valensole` | 317,805 | 316,225 | l'arrivée | **06**, bord ouest du plateau (936 729 ; 6 310 156), regard 345° |
+
+Écarts entre haltes : 15,0 à 25,0 km.
+
+**Comment la voie passe.** La vue au repos est au point où la photo est prise ; la chaise est toujours à gauche de la voie. La voie doit donc faire un angle de 34 à 146° avec le regard, sinon le tube traverse le champ de la photo. C'est cet angle, plus que la distance, qui coûte des mètres :
+
+| Lieu | Courbe entre les km (anciens) | Longueur ajoutée |
+|---|---|---|
+| Lyon | 0 à 5, redessinés | 0 m |
+| 02 Gervans | 70 à 80,5 | + 984 m |
+| 03 Malataverne | 134,5 à 152,5 | + 213 m |
+| 04 Bédarrides | 196 à 205 | + 65 m |
+| 05 Mirabeau | 278,5 à 284,5 | + 16 m |
+| 06 Valensole | la fin | − 2 860 m |
+
+Hors de ces courbes, la voie n'a pas bougé d'un mètre ; du km 5 au km 70, son kilométrage non plus.
+
+**Les seconds lieux écartés** : 02 B demande la même courbe en S, sans vignes ; 03 B n'a pas de pente et met le tube dans le champ ; 04 B n'économise que 65 m ; 05 et 06 : A est près de la ligne et ressemble le plus.
+
+**À 66 m au moins du bord du carreau**, pour que le relief modelé tienne dans un seul :
+
+- **Gervans** est à 90 m au sud du point mesuré plus bas, donc à 70 m du bord. Mieux qu'à 50 m au nord : 57 vignes sur 60 points dans 45 m, bâtiment le plus proche à 159 m, Rhône à 645 m et 59 à 63 m plus bas ;
+- les cinq autres étaient déjà à plus de 66 m, ou y sont.
+
+**Lyon** est à 59 m de la [conception des haltes](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), plus au sud sur le même quai : là-bas, un immeuble de 20 m était dans la place de la gare.
+
+**Valensole** est à 100 m du point mesuré plus bas : au premier point, les vrais rangs de lavande et le village faisaient ensemble 511 000 triangles au pire.
+
+**À confirmer par OshOEz : le grand mât quitte Mirabeau**, où il l'avait choisi, pour Cavaillon (trajet de 93 m). Au point de vue de la photo, le mât dessiné heurte le versant ; il ne tient qu'une trentaine de mètres plus tôt, vers le km 282,871. La photo a
+été préférée. Le remettre à Mirabeau demande : la halte 30 m plus tôt, Cavaillon en lampion, Andancette en cime, Roussillon en clairière (non essayé).
+
 ## Synthèse
+
+Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'ancien tracé, avant le déplacement.
 
 | Village | Lieu retenu | Ligne, km | Voie | Façade | Ressemblance | Halte | À modeler d'abord |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +74,9 @@ chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : p
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | lisière de bois dans la plaine à blé (594 750 ; 6 835 250), recalé par l’Architecte | `chartres-paris` 22,7 | 67 m | 210° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe, une clairière de prés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
+| 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
+| 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
+| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
@@ -28,7 +86,7 @@ chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : p
 | 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
 | 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
 
-**L'écart entre haltes tient.** Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
+**L'écart entre haltes tient** (calcul fait avant de courber la ligne ; les vrais kilomètres sont dans « Fait »). Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
 Orange 185,2 ; Entraigues 200,2 ; Cavaillon 224 ; Mérindol 242 ; Villelaure 262,3 ; Mirabeau 281,7 ; Manosque 299,8 ; Valensole 314,8. Tous les écarts vont de 15 à 25 km, comme l'essai de `commun/villages.test.ts` le demande ; cinq sont à 15 ou 15,1 km et trois à 25 : il ne reste presque aucune marge.
 
 **La voie, elle, ne passe pas toujours à côté.** Une halte est posée à quelques dizaines de mètres de la voie, et la cabine descend à la verticale. Quand la colonne « voie » dépasse 50 m, il faut courber la ligne jusqu'au village : sa longueur change, donc
@@ -123,7 +181,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
 - **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
-- **C. Lac d'Annecy, vers Talloires, non mesuré** (Annecy–Chambéry, à construire) : lac large, versant boisé, hautes parois. Probablement plus ressemblant que A et B ; aucun glacier n'y est en vue.
+- **C. Roc de Chère, lac d'Annecy (947 625 ; 6 531 975)**, 5 km environ au sud de la halte d'Annecy, regard vers 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Annecy–Chambéry, à construire). Lac à 13 m, 18 m plus bas ; versant raide à
+  gauche ; sommets de 2 224 à 2 351 m à 7,7 km, 12,9° ; aucun bâtiment à moins de 1 097 m. **C'est le lieu à viser** (choix de l'agent) ; il manque la neige et le glacier. Comparé au lac du Chambon et à Serre-Ponçon dans la fiche [17-alpes](17-alpes.md).
 - **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
 
 ## 19 Calanque
@@ -134,7 +193,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
-- **C. Calanque de Sormiou, non mesuré** : la photo même, avec la vraie mer. Marseille–Aix-en-Provence, à construire, devrait partir de là. **C'est le lieu à viser** ; A n'est bon que si le village vient avant cette route.
+- **C. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)**, 10 km environ au sud de Marseille, regard vers 90 à 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Marseille–Aix-en-Provence, à construire). Sol de 15 à 45 m, mer à 30 m environ, roche blanche à
+  gauche, mer ouverte à droite et au fond, aucun bâtiment à moins de 628 m. **C'est le lieu à viser** (choix de l'agent) ; pente de 45 à 100 %, les terrasses sont à tailler. A n'est bon que si le village vient avant cette route. Autres pointes comparées dans la fiche [19-calanque](19-calanque.md).
 
 ## 09 Doubs
 
@@ -142,7 +202,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Le Doubs entre Laissey et Besançon, non mesuré** (Mulhouse–Besançon, à construire) : méandres, falaises et éperons, donc une ressemblance forte. **À attendre** plutôt que de poser ce village sur `paris-sens`.
+- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
+  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 
@@ -172,8 +233,8 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 
 ## Ce qui n'est pas vérifié
 
-- Aucun lieu n'a été regardé dans le moteur ni sur une photo aérienne : seulement les chiffres et une vue sommaire faite des mêmes carreaux. Budget de triangles, ombres et soleil sur la façade : non regardés.
+- Valensole seul a été regardé dans le moteur ; les autres lieux ni là, ni sur une photo aérienne : seulement les chiffres et une vue sommaire faite des mêmes carreaux. Budget de triangles, ombres et soleil sur la façade : non regardés.
 - L'écart exact au cadrage de la photo : l'angle de vue horizontal a été pris à 60° pour toutes.
 - De un à trois carreaux manquent à moins de 1 km autour de 02 A, 03 A et B, 04 A, 06 A à C, 08 A et 17 A : le relief lointain y remplace le détail.
-- Les courbes à donner à la voie, leurs pentes, les longueurs nouvelles et leur effet sur les abeilles en route.
+- Pour les lignes autres que Lyon–Valensole : les courbes à donner à la voie, leurs pentes et les longueurs nouvelles.
 - Un nom de lieu est celui de la commune la plus proche sur la ligne ou du paysage voisin ; il n'a pas été contrôlé sur une carte.

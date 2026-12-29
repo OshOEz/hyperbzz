@@ -318,7 +318,7 @@ pied est caché, ou le tracé complète ce que la photo montre. Les bâtiments s
 "20 suite du muret à gauche du portail (vu)": {"kind":"wall","size":0.5,"line":[[-4,79.5],[-4.7,80.3],[-5.5,81.5],[-6.3,82.2]]},
 "20 retour du muret vers la cour (vu)": {"kind":"wall","size":0.6,"line":[[2,72.4],[1,71.4],[0.4,70.8]]},
 "21 deux piliers à boule (supposé)": {"kind":"gatePillar","spots":[[-4,79.5,1.2],[-3.1,78.7,1.2]]},
-"23 rochers (vu)": {"kind":"rock","spots":[[8.4,74,0.7],[8.4,59,0.7]]},
+"23 rochers (vu)": {"kind":"rock","up":-0.4,"spots":[[8.4,74,1],[8.4,59,1]]},
 "24 jarre sombre (vu)": {"kind":"jar","spots":[[-0.3,63.7,0.5]]},
 "6 pavillon suspendu 1 (supposé)": {"kind":"pavilion","up":5.1,"spots":[[-21.4,61.5,1.9]]},
 "6 pavillon suspendu 2 (supposé)": {"kind":"pavilion","up":10.3,"spots":[[-13.8,50.5,2]]},

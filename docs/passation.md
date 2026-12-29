@@ -707,18 +707,36 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **La méthode est un skill** : `.claude/skills/creer-village/`. Inventaire de la photo, lieu, bâtiments par Meshy, mise en place, nuit, comparaison par un agent neuf, habillage. À suivre pour les dix-neuf autres.
 - **Où est quoi** : les places dans `referentiel/lignes/lyon-valensole/decor.json` ; les lampes et les modèles dans `moteur/src/build/styles.ts` ; les formes de l'habillage dans `dressing.ts` et `shapes.ts` ; le
-  dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les autres lignes qui arrivent là montrent le même village.
+  dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les lignes qui finissent à moins de 3 km le montrent aussi : `sisteron-valensole` et `toulon-valensole` finissent maintenant à près de 3 km.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
   maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Aucune ne l'est encore : Lyon est l'étape 4.
 - **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
   encore ; Valensole n'a pas changé d'un octet. Essayé avec les treize terrasses de la Durance (`moteur/src/build/durance.fake.ts`).
+  Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux, qui ne sont pas dans
+  `decor.json` ; la clé `drained` retire l'eau vraie.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
-- **Le budget est presque plein** : 444 913 triangles sur 450 000 au pire près du village, sur ordinateur, soit 5 087 de marge, mesurés sur une grille fine jusqu'à 420 m (`outils/budget-villages.mjs`). Tout ajout y remplace quelque chose.
+- **Le budget est dépassé au nouveau lieu** (« La ligne passe par les vrais lieux des photos », plus bas) ; à l'ancien, il restait 5 087 triangles. Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
+- **Trois villages préparés, étapes 1 et 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md). Quatorze bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Trois modèles manquent, images prêtes, 90 crédits : l'atelier de la Calanque, la maison haute et la terrasse du Doubs. Prochaine action pour chacun : le plan, par un Architecte neuf.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
+
+### La ligne passe par les vrais lieux des photos
+
+**Fait sur `feat/villages-3d-ligne` le 2026-12-29, pas poussé.** OshOEz : la photo gagne, « quitte à bouger les lieux de place ». Raisons, tableau des haltes et lieux : [lieux.md](villages/lieux.md), « Fait ».
+
+- **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
+- **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Il manque la falaise claire.
+- **Les cinq autres villages** ont leur lieu sur la ligne, pas encore leur décor.
+- **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
+- **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
+- **Le budget est dépassé autour de Valensole** : 482 522 triangles au pire pour 450 000, dans 721 vues comptées sur 2,39 millions (0,03 %), appels de dessin tenus. La cause : les vrais rangs de lavande proches, plus le village.
+  Deux essais de `build.test.ts` le disent en `todo` ; un troisième refuse que cela empire. À alléger : les rangs proches de lavande (niveau de détail), ou le village.
+- **Fragile** : le relief du village coupe de vrais champs, et la coupe d'un champ en creux peut inventer un bout de champ. Après tout déplacement du village, même d'un mètre, relancer `moteur/src/build/land.test.ts`.
+- **Le nœud `lyon` a bougé** de 640 m : `roanne-lyon`, sur une autre branche, finit à l'ancien. `sisteron-valensole` et `toulon-valensole` finissent à l'ancienne arrivée de Valensole.
 
 ### La page d'essai des animations
 
@@ -1394,6 +1412,8 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 60 Mo de JSON (estimations). Mesuré au lot 6 : 3 h 54 et 88 Mo.
 
 ## Prochaine action
+
+**Le tracé 2 de Lyon–Valensole attend une migration** (« La ligne passe par les vrais lieux », plus haut) : sans elle, le serveur refuse de démarrer dès qu'une abeille est en chemin.
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 

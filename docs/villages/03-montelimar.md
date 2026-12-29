@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3, puis le plan de l'étape 4, faits le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 147,1, voie à 1 058 m, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
+- **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 148,1, voie courbée jusqu'au village, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : les quatre pièces refaites d'après la photo ; `village-montelimar-{auberge,tour,maison,four}.glb`, vus sur leurs quatre côtés. 136 crédits dépensés
 - **Dernière comparaison** : aucune
 
@@ -53,7 +53,7 @@ Meshy a rendu les tuiles trop rouges ou trop brunes. `tuiles.mjs` a ramené leur
 
 ## Le lieu
 
-**Retenu, choix de l'agent : le coteau de Malataverne**, (837 820 ; 6 376 780) en Lambert-93, km 147,1 de `lyon-valensole`, façade 285°, regard 105°. La halte de Montélimar avance de 9,2 km, Loriol passe à 122,1 et Valence à 97,1. Mesuré dans [lieux.md](lieux.md) : lavande et pré
+**Retenu, choix de l'agent : le coteau de Malataverne**, (837 820 ; 6 376 780) en Lambert-93, km 148,1 de `lyon-valensole`, façade 285°, regard 105°. La halte de Montélimar avance de 10,2 km, Loriol passe à 123,8 et Valence à 99,1. Mesuré dans [lieux.md](lieux.md) : lavande et pré
 dans 45 m, bois qui monte de 16 m à gauche, vallon 82 m plus bas à droite, colline bâtie à 4 km. L'Architecte n'a pas relu les carreaux. La lumière concorde : la photo est éclairée de la droite et de derrière l'appareil, soit le sud-ouest avec ce regard, un soleil de fin de journée.
 
 **Ce que la photo exige et que ce lieu n'a pas**, à modeler puisque la photo gagne :
@@ -298,7 +298,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
 - Pour un muret (n° 9, 10, 11, 13), `up` est la hauteur de son **dessus** : il descend de `size` à partir de là. Pour le n° 14 et tout le reste, c'est la hauteur du pied. Les tables du n° 17 sont données par le contour de leur plateau, à 0,75 m.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `block`, `table`, `crates`, `tuft`, `rock`. `annex` existe, mais il s'adosse à une pièce et ne prend pas de contour : celui du n° 5 est une place, pas une forme.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `block`, `table`, `crates` (prendre `crate`). `annex` existe, mais il s'adosse à une pièce et ne prend pas de contour : celui du n° 5 est une place, pas une forme.
 - Au-delà de 45 m, ou à plus de 1 m par pixel (n° 40) : seuls l'ordre et la direction comptent.
 - Pas de place au sol : n° 6, 29, 39, 41 à 44 (voir « Le relief »), 55 à 57. Les lumières se posent sur les modèles (n° 45 à 51) ou au pied des plantes du bloc : n° 52, les cyprès 3 à 9 ; n° 53, les n° 32, 31, 33, 34 et 13.
 

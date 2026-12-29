@@ -127,12 +127,12 @@ test('after the act the focus goes to what can be done next', () => {
   play(state()); assert.equal(page.activeElement, nav);
 });
 
-const at = (id: 'lyon' | 'villelaure', flight: Partial<Flight> = {}, over: Partial<State> = {}) => { const [s, name, place] = id === 'lyon' ? [0, 'Traboule-Miel', 'Lyon'] as const : [262_300, 'Château-Propolis', 'Villelaure'] as const; return state({ s, ...flight }, { halt: { id, s, name, place, kind: 'clearing' }, ...over }); };
-test('she lands at Villelaure and rides down; she leaves Lyon and rides up', () => {
-  const { next, play } = open(), landed = at('villelaure', { stage: 15 }), first = next(landed)!; let last = first;
-  assert.deepEqual([first.station.site, first.station.kind, first.staged.lift], [sites.villelaure, 'clearing', 0]);
+const at = (id: 'lyon' | 'entraigues', flight: Partial<Flight> = {}, over: Partial<State> = {}) => { const [s, name, place] = id === 'lyon' ? [0, 'Traboule-Miel', 'Lyon'] as const : [201_423, 'Entre-deux-Nectars', 'Bédarrides'] as const; return state({ s, ...flight }, { halt: { id, s, name, place, kind: 'clearing' }, ...over }); };
+test('she lands at Bédarrides and rides down; she leaves Lyon and rides up', () => {
+  const { next, play } = open(), landed = at('entraigues', { stage: 15 }), first = next(landed)!; let last = first;
+  assert.deepEqual([first.station.site, first.station.kind, first.staged.lift], [sites.entraigues, 'clearing', 0]);
   for (let picture: typeof last | null = first; picture; picture = next(landed)) last = picture;
-  assert.ok(Math.hypot(...last.staged.place.map((v, axis) => v - innOf(sites.villelaure)[axis])) < 0.2 && last.staged.lift === 1, `${last.staged.place}`);
+  assert.ok(Math.hypot(...last.staged.place.map((v, axis) => v - innOf(sites.entraigues)[axis])) < 0.2 && last.staged.lift === 1, `${last.staged.place}`);
   play(landed); // nothing more
   const other = open(), born = at('lyon', { stage: 0, wokenAt: null }, { coffee: true }), away = state({ phase: 'flying', s: 0, t: NOW, stage: 1, wokenAt: NOW, destination: 80_000 }, { speed: 25, halt: null });
   assert.equal(other.next(born), null); // nobody arrives at Lyon
@@ -150,9 +150,9 @@ test('under each of the sixteen stations she lands down in the village and sits 
 });
 test('only a clearing has a gag: the board that forbids to fly plays nothing on another tower', () => { assert.deepEqual(Object.entries(GAGS).flatMap(([kind, gag]) => (gag === undefined ? [] : [kind])), ['clearing']); });
 test('the first arrival of all is long, the next one at a new kind is its own, and only then is it met', () => {
-  const { next, play } = open(), long = (flight: Partial<Flight>) => { const now = at('villelaure', flight); next(now); return play(now) / 10; }, end = (version: 'long' | 'first' | 'short') => exitOf(version, sites.villelaure, 'clearing').at(-1)!.at;
+  const { next, play } = open(), long = (flight: Partial<Flight>) => { const now = at('entraigues', flight); next(now); return play(now) / 10; }, end = (version: 'long' | 'first' | 'short') => exitOf(version, sites.entraigues, 'clearing').at(-1)!.at;
   for (const [i, version] of (['long', 'first', 'short'] as const).entries()) { const lasts = long({ stage: i + 1, wokenAt: NOW - (9 - i) * HOUR }); assert.ok(Math.abs(lasts - end(version)) < 0.3, `${version}: ${lasts} s, not ${end(version)}`); }
 });
 test('the tube still takes her to where she truly is, though the way back is longer', () => {
-  for (const version of ['long', 'wink', 'short', 'quick'] as const) for (const site of [sites.lyon, sites.villelaure]) { const real = 60 / 3.6 * (withCup(joinOf(version, site)).at(-1)!.at) - BEFORE; assert.ok(real > 0 && real < 300, `${version}: ${real} m`); }
+  for (const version of ['long', 'wink', 'short', 'quick'] as const) for (const site of [sites.lyon, sites.entraigues]) { const real = 60 / 3.6 * (withCup(joinOf(version, site)).at(-1)!.at) - BEFORE; assert.ok(real > 0 && real < 300, `${version}: ${real} m`); }
 });

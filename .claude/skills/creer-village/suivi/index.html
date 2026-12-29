@@ -23,7 +23,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(
 #view img{display:block;width:100%}
 #view figcaption{position:absolute;left:12px;bottom:12px;background:#211a3dd9;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
 .corner{position:absolute;z-index:1;top:12px;display:flex;gap:6px}.corner.l{left:12px}.corner.r{right:12px}
-@media(min-width:600px){#view.both{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .act{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 14px;font-weight:600}
 .act[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:light-dark(#fff,#15112a)}
 #list{overflow-anchor:none;display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
@@ -57,6 +56,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"▾";margin
 <section>
 <h1>Villages 3D</h1>
 <p class="soft" id="sum">Chargement…</p>
+<p class="soft" id="spent"></p>
 <p class="soft">Numérote les villages à construire ensuite : 1 passe en premier. Efface le numéro pour le retirer.</p>
 <p id="saved" role="status">Chargement de l’ordre…</p>
 <ul id="list"></ul>
@@ -82,7 +82,10 @@ const villages = await json('villages.json').catch(e => { $('sum').textContent =
 const byId = new Map(villages.map(v => [v.id, v]));
 const state = v => v.waits ? 'x' : v.done === 9 ? 'y' : v.doing || v.done ? 'n' : 'r';
 const LABEL = { x: 'bloqué', y: 'fini', n: 'en cours', r: 'à faire' };
-let chosen = null, night = false, both = false, order = [], ready = false, ref = null;
+// Credits spent on Meshy, village by village; what is left is in its own file, which never goes in the public repository.
+const left = await json('solde.json').catch(() => null), credits = n => `${n.toLocaleString('fr-FR')} crédit${n > 1 ? 's' : ''}`;
+$('spent').textContent = `Meshy : ${credits(villages.reduce((sum, v) => sum + (v.credits ?? 0), 0))} dépensés${left ? `, ${credits(left.left)} restants le ${left.on}` : ''}.`;
+let chosen = null, night = false, both = true, order = [], ready = false, ref = null;
 
 const count = s => villages.filter(v => state(v) === s).length;
 $('sum').textContent = `${count('y')} fini, ${count('n')} en cours, ${count('r')} à faire${count('x') ? `, ${count('x')} bloqué` : ''}.`;
@@ -91,17 +94,17 @@ $('list').innerHTML = villages.map(v => {
   const s = state(v), step = i => i < v.done ? 'y' : i === v.done && s === 'x' ? 'x' : i === v.done && s === 'n' ? 'n' : 'r', word = { y: 'fait', n: 'en cours', x: 'bloqué', r: 'à faire' }, sign = { y: '✓', n: '•', x: '!', r: '' };
   return `<li id="li-${esc(v.id)}"><div class="top"><button type="button" class="pick" data-id="${esc(v.id)}"><img loading="lazy" alt="" src="img/${esc(v.id)}-jour.webp"><span><strong>${esc(v.name)}</strong><span class="soft">${esc(v.region)}</span></span></button>
   ${s === 'y' ? '<span class="num">construit</span>' : `<label class="num">Ordre<input id="n-${esc(v.id)}" data-n="${esc(v.id)}" inputmode="numeric" placeholder=" " autocomplete="off" disabled aria-label="Numéro d’ordre de ${esc(v.name)}"></label>`}</div>
-  <details><summary><span class="bar" aria-hidden="true">${STEPS.map((_, i) => `<i class="${step(i)}"></i>`).join('')}</span><span>${v.done} étape${v.done > 1 ? 's' : ''} sur 9, ${LABEL[s]}</span></summary>
+  <details><summary><span class="bar" aria-hidden="true">${STEPS.map((_, i) => `<i class="${step(i)}"></i>`).join('')}</span><span>${v.done} étape${v.done > 1 ? 's' : ''} sur 9, ${LABEL[s]}${v.credits ? `, ${credits(v.credits)}` : ''}</span></summary>
   ${v.waits ? `<p class="stop" style="padding:0 12px 8px">En attente : ${esc(v.waits)}</p>` : ''}
   <ol class="steps">${STEPS.map(([name, when], i) => `<li class="${step(i)}"><b aria-hidden="true">${sign[step(i)]}</b><span>${name}<small>${when}</small></span><em>${word[step(i)]}</em></li>`).join('')}</ol></details></li>`;
 }).join('');
 
 function show() {
-  const v = byId.get(chosen), built = v.done >= 7, mode = night ? 'nuit' : 'jour', goal = `<figure><img src="img/${esc(v.id)}-${mode}.webp" alt="Photo objectif du village, de ${mode}"><figcaption>Objectif${built ? '' : ', pas encore construit'}</figcaption></figure>`;
+  const v = byId.get(chosen), built = v.done >= 7 || v.trial, mode = night ? 'nuit' : 'jour', goal = `<figure><img src="img/${esc(v.id)}-${mode}.webp" alt="Photo objectif du village, de ${mode}"><figcaption>Photo objectif${built ? '' : ', pas encore construit'}</figcaption></figure>`;
   $('view').className = built && both ? 'both' : '';
   $('view').innerHTML = `<div class="corner l"><button type="button" class="act" id="mode">${night ? 'Voir le jour' : 'Voir la nuit'}</button></div>
-  ${built ? `<div class="corner r"><button type="button" class="act" id="goal" aria-pressed="${both}">Objectif</button></div><figure><img src="img/${esc(v.id)}-jeu-${mode}.webp" alt="Le village dans le jeu, de ${mode}"><figcaption>Dans le jeu</figcaption></figure>${both ? goal : ''}` : goal}`;
-  $('name').textContent = v.name; $('about').textContent = `${v.region}, ${LABEL[state(v)]}. ${v.note ?? ''}`;
+  ${built ? `<div class="corner r"><button type="button" class="act" id="goal" aria-pressed="${both}">${both ? 'Cacher la photo' : 'Voir la photo'}</button></div><figure><img src="img/${esc(v.id)}-jeu-${mode}.webp" alt="Le village dans le jeu, de ${mode}"><figcaption>${v.done >= 7 ? 'Dans le jeu' : 'Essai, pas encore dans le jeu'}</figcaption></figure>${both ? goal : ''}` : goal}`;
+  $('name').textContent = v.name; $('about').textContent = `${v.region}, ${LABEL[state(v)]}${v.credits ? `, ${credits(v.credits)} Meshy` : ''}. ${v.note ?? ''}`;
 }
 
 function choose(id, move) {
