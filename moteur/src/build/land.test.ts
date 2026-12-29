@@ -21,7 +21,7 @@ for (const decor of DECORS) if (decor.land) {
   for (let i = 5; i < SIDE; i += 10) for (let k = 5; k < SIDE; k += 10) spots.push([x + i, y + k]);
 
   test(`${decor.style}: its land is level, or shaped by its levels, and nothing real is left on it`, () => {
-    const woods = mine.woods.filter(({ rings: [ring] }) => !decor.land!.woods?.some(({ line }) => { const [x, y] = spotAt(decor, line[0]); return ring.some(p => Math.hypot(p[0] - x, p[1] - y) < 1e-6); }));
+    const { woods } = landed(tile, [{ ...decor, land: { ...decor.land!, woods: [] } }]); // what is left of the real ones: its own may lose any corner at the edge of the tile
     const ground = new Ground(mine.ground), real = mine.crops.slice(0, mine.crops.length - crops.length);
     for (const p of spots.filter(p => inside(p))) {
       if (!levels) assert.ok(Math.abs(ground.height(p[0] - x, y - p[1]) - level) < 1.5, `${p}: ${ground.height(p[0] - x, y - p[1])} m`); // the readings are 5 m apart or more: its edge leans a little

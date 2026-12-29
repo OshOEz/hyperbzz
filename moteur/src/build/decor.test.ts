@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Triangle, Vector3 } from 'three';
+import { PerspectiveCamera, Triangle, Vector3 } from 'three';
 import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
+import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
-import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
+import { DECORS, RADIUS, localAt, nearArrival, placed, raiseTops } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
-import { Ground, SIDE, localise, spans, type P } from './ground.ts';
+import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
-import { landed } from './land.ts';
+import { groundOf, landed } from './land.ts';
 import { STYLES, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -25,7 +26,7 @@ function facesOf(file: string): Triangle[] {
 }
 
 for (const decor of DECORS) {
-  const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = new Ground(tile.ground), style = STYLES[decor.style];
+  const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = groundOf(real), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
   const { meshes, crowns } = dress(decor, ground, pieces);
 
@@ -55,7 +56,7 @@ for (const decor of DECORS) {
   });
 
   test(`${decor.style}: no building meets another`, () => {
-    for (const one of pieces) for (const other of pieces) if (one !== other) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up
+    for (const one of pieces) for (const other of pieces) if (one !== other && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
@@ -111,3 +112,36 @@ for (const decor of DECORS) {
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }
+
+test('a wall of cut stone climbs with its line: its foot and its coping keep to it, and its stones are sawn', () => {
+  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const { position: p, uv } = dress({ ...decor, dressing: [{ kind: 'ashlar', size: 1, line: [[0, 0, 0], [6, 0, 3]] }] }, ground, []).meshes.solid!, [from, to] = [[0, 0], [6, 0]].map(at => localAt(decor, ground, at as [number, number]));
+  const over = Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + 1] - decor.land!.z - ((p[3 * i] - from[0]) * (to[0] - from[0]) + (p[3 * i + 2] - from[1]) * (to[1] - from[1])) / 36 * 3);
+  assert.ok(Math.min(...over) > -0.4 && Math.max(...over) < 1.4 && Math.max(...over) > 0.95, `${Math.min(...over)} to ${Math.max(...over)} m`);
+  assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
+});
+
+test('Le Seuil des Blés lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it', () => {
+  type Mark = { at: [number, number, number]; px: [number, number] };
+  const { buildings } = JSON.parse(readFileSync(new URL('../../../docs/villages/releves/08-tuffeau.json', import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
+  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const pieces = placed(decor, ground, name => modelOf(STYLES.tuffeau.pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [2, 45.8]), [a, b] = localAt(decor, ground, [0, 0]);
+  frame(camera, 1536, 864); // `--place=2,45.8,12,2.5,11.8`, as pages/village.ts reads it
+  camera.position.set(x, decor.land!.z + 12, z); camera.rotation.set(-11.8 * Math.PI / 180, Math.atan2(x - a, z - b) - 2.5 * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
+  const off = buildings.flatMap(({ name, points }) => {
+    const piece = pieces.find(one => one.name === name)!;
+    return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
+  }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
+  assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
+});
+
+test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {
+  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), [from, to] = decor.dressing.find(({ kind }) => kind === 'stairs')!.line!;
+  const [right, front, up] = [0, 1, 2].map(k => (from[k]! + to[k]!) / 2), over = decor.land!.z + up - ground.height(...localAt(decor, ground, [right, front]));
+  assert.ok(over > 0.1, `the middle of the flight is ${over} m over the ground`);
+});
+
+test('the rows stay in fine cells around Le Seuil des Blés, which costs 45 000 triangles less from its yard, and not around a village in a forest, where draw calls are short', () => {
+  const at = (style: string, further = 0, rows = true) => { const { x, y } = DECORS.find(one => one.style === style)!; return nearArrival({ x: x + further, y }, { x: 0, z: 0 }, rows); };
+  assert.deepEqual([at('tuffeau'), at('tuffeau', 700), at('tuffeau', 0, false), at('zinc')], [true, false, false, false]);
+});
