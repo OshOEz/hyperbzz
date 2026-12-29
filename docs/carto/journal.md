@@ -149,3 +149,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 00:50 — limoges-clermont fabriquée (218,3 km). limoges-clermont : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-29 00:50 — limoges-clermont refabriquée, zéro toit traversé. marseille-manosque : villages relus et approuvés, PR vers `dev` puis production. Filtre des arbres commencé (`feat/arbres-eau`).
 - 2026-12-29 00:55 — clermont-saint-etienne en ligne (PR #78). Treize routes en ligne.
+- 2026-12-29 01:16 — grenoble-sisteron en ligne. Quatorze routes en ligne. amiens-paris : approuvée, village de Stains avancé de 140 m hors d'un arbre, PR vers `dev` puis production. L'IGN a refusé auxerre-chalon et nancy-dijon (429, trop de requêtes) : reprise dans 25 minutes, une seule fabrication à la fois. Un village en ligne, La Chartreuse (annecy-grenoble), est dans une forêt : à déplacer.
