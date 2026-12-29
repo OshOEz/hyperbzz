@@ -1,10 +1,10 @@
 # Le Seuil des Blés (08-tuffeau) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3 et 4 faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en quinze tours. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : lisière de bois de `chartres-paris`, km 22,7, façade 210° : proposé par l'Architecte, choix de l'agent, à la place du lieu A de [lieux.md](lieux.md). Il n'y a encore aucune halte sur cette ligne
+- **Ligne et lieu** : `chartres-paris`, commune de Villiers-le-Morhier, lisière de bois dans la plaine à blé, (594 760 ; 6 835 230), km 22,9, voie à 83 m, façade 230° ; **choix de l'agent**, voir « Le lieu ». Le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : auberge et tour depuis les pièces fournies ; maison, longue dépendance et rocher du belvédère refaits d'après la photo ; `village-tuffeau-{auberge,tour,maison,dependance,belvedere}.glb`, vus sur leurs quatre côtés. 158 crédits dépensés
-- **Dernière comparaison** : aucune
+- **Dernière comparaison** : 2026-12-29, `--place=2,45.8,12,2.5,11.8 --ciel soleil@13` : coins des bâtiments à 6,0 px en moyenne sur 1 536, au pire 19,7 (la dépendance), 83 points ; un essai de `build/decor.test.ts` refait la mesure et tient 8 et 24
 
 ## Les pièces
 
@@ -76,6 +76,17 @@ L'ardoise sortait presque noire. `tuiles.mjs --slate`, option écrite pour ce vi
 | Rocher | la rampe n'est pas dans le modèle | fort | n° 20 et 21 |
 
 ## Le lieu : ce que la photo exige
+
+**Posé en (594 760 ; 6 835 230), façade 230°, à 83 m de la voie, choix de l'agent.** C'est le lieu proposé plus bas, décalé de 22 m et tourné de 20° : la vraie forêt tombe derrière et à gauche comme sur la photo, un vrai chemin passe devant, et le carreau garde 66 m au moins de chaque côté.
+
+OshOEz, le 2026-12-29 : rester dans le vrai paysage quand on peut. Donc :
+
+- **Gardés tels quels** : le grand champ de blé où le village est posé, sa forêt, ses autres champs et son relief, sauf la cour et ses abords, mis à plat.
+- **Modelés** : le rocher, la rampe, la cour, l'enceinte, les deux chemins, et trois champs de blé serré au premier plan.
+- **Raccord** : le blé de `land.crops` a le code et l'axe du vrai champ (`BTH`, 74,3°) ; ses rangs traversent la limite sans s'arrêter.
+- **`land.thin` : 0,65.** Les vrais bois de ce carreau gardent 65 % de leurs arbres, pour tenir le budget.
+
+La clairière de prés et le second bois du tableau ne sont donc pas ouverts. Ce qui suit est l'étude d'avant la pose.
 
 **Proposé, choix de l'agent : une lisière de bois dans la plaine à blé**, `[0 ; 0]` du plan en (594 750 ; 6 835 250) en Lambert-93, km 22,7 de `chartres-paris`, voie à 67 m, façade 210°, regard 30°. Il remplace le lieu A de `lieux.md`, 8,7 km plus au sud. Relu sur les carreaux IGN, depuis l'œil de la photo.
 
@@ -239,78 +250,78 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Grande auberge à deux pavillons, trois lucarnes, trois cheminées | (515–893, 188–448) | jour | absent | fort | réutiliser | modèle `auberge`, une fois | non | à faire |
-| 2 | Tour à flèche et son balcon, sur la butte | (1 097–1 258, 70–407) | jour | absent | fort | réutiliser | modèle `tour`, une fois, sur le dessus du rocher | non | à faire |
-| 3 | Maison du devant, à deux cheminées, annexe en retour | (342–675, 415–640) | jour | absent | fort | réutiliser | modèle `maison`, une fois, façade vers le blé de gauche, pignon vers l'appareil | non | à faire |
-| 4 | Longue dépendance et son appentis | (105–480, 335–510) | jour | absent | fort | réutiliser | modèle `dependance`, une fois | non | à faire |
-| 5 | Raccord entre dépendance et auberge : toit bas raide, cheminée, deux petites fenêtres | (470–518, 283–400) | jour | absent | moyen | code | genres `annex` et `chimney`, contre le pavillon gauche | non | à faire |
-| 6 | Flèche d'une tourelle derrière l'auberge | (700–730, 150–213) | jour | absent | moyen | code | un cône d'ardoise à quatre pans de 1,5 m, un `rod` | oui | à faire |
-| 7 | Pointe de fer de la tour, au-dessus de la boule | (1 150, 55–75) | jour | absent | moyen | réutiliser | un `rod` de 1 m, 3 cm d'épaisseur | non | à faire |
+| 1 | Grande auberge à deux pavillons, trois lucarnes, trois cheminées | (515–893, 188–448) | jour | présent | fort | réutiliser | modèle `auberge`, une fois | non | fait |
+| 2 | Tour à flèche et son balcon, sur la butte | (1 097–1 258, 70–407) | jour | présent | fort | réutiliser | modèle `tour`, une fois, sur le dessus du rocher | non | fait |
+| 3 | Maison du devant, à deux cheminées, annexe en retour | (342–675, 415–640) | jour | présent | fort | réutiliser | modèle `maison`, une fois, façade vers le blé de gauche, pignon vers l'appareil | non | fait |
+| 4 | Longue dépendance et son appentis | (105–480, 335–510) | jour | présent | fort | réutiliser | modèle `dependance`, une fois | non | fait |
+| 5 | Raccord entre dépendance et auberge : toit bas raide, cheminée, deux petites fenêtres | (470–518, 283–400) | jour | présent | moyen | code | genres `annex` et `chimney`, contre le pavillon gauche | non | fait |
+| 6 | Flèche d'une tourelle derrière l'auberge | (700–730, 150–213) | jour | présent | moyen | code | un cône d'ardoise à quatre pans de 1,5 m, un `rod` | oui | fait |
+| 7 | Pointe de fer de la tour, au-dessus de la boule | (1 150, 55–75) | jour | présent | moyen | réutiliser | un `rod` de 1 m, 3 cm d'épaisseur | non | fait |
 | 8 | Grenier à grain de l'archive | nulle part sur la photo | — | absent | faible | écarté | la photo ne le montre pas ; dans la fiche PDF seulement | non | écarté |
 
 ### La cour et ses jardins
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 9 | Cour de sable clair, d'un seul tenant de la dépendance à l'auberge | (270–400, 455–500), (560–880, 420–525) | jour | absent | fort | réutiliser | genre `yard`, beige rosé, sur un étage de `levels` | non | à faire |
-| 10 | Perron de six marches et ses bordures fleuries | (708–785, 400–440) | jour | absent | fort | réutiliser | genre `step`, trois de plus, `tuft` et `bush` de 0,5 m des deux côtés | non | à faire |
-| 11 | Plates-bandes au pied de l'auberge, bordure de pierre | (590–690, 425–455), (800–890, 390–420) | jour | absent | fort | réutiliser | `bush` de 0,5 à 1 m, `tuft` jaunes et roux, `wall` de 0,1 m | non | à faire |
-| 12 | Parterres carrés à murets, gazon et boules de buis | (793–1 000, 418–478) | jour | absent | fort | code | `wall` de 0,5 m, `yard` vert, buis en boule : `bush` rond et serré | non | à faire |
-| 13 | Arbre à fleurs blanches et arbre rond dans les parterres | (880–937, 395–452), (935–997, 362–442) | jour | absent | fort | réutiliser | arbres de 2,5 et 3,5 m, fleurs blanches sur le premier | non | à faire |
-| 14 | Grand arbre derrière le pavillon droit | (890–935, 310–390) | jour | absent | moyen | réutiliser | arbre de 4 m | non | à faire |
-| 15 | Six cyprès : deux derrière l'annexe, un devant le raccord, deux derrière la dépendance, un près de la rampe | (690, 485), (774, 492), (483, 375), (199, 345), (473, 310), (1 022, 385) | jour | absent | fort | réutiliser | genre `cypress`, 2 à 3,5 m | non | à faire |
-| 16 | Gros buisson clair à l'angle gauche de l'auberge | (490–568, 398–455) | jour | absent | fort | réutiliser | `bush` de 2 m, vert-jaune | non | à faire |
-| 17 | Bosquet sombre, buis et pilier isolé derrière la maison | (565–625, 448–500), (635–660, 475–500) | jour | absent | moyen | réutiliser | `bush`, pilier du n° 26 | non | à faire |
-| 18 | Marches, herbe et buissons au pied de la dépendance | (245–400, 440–490) | jour | absent | moyen | réutiliser | `yard` vert étroit, une douzaine de `bush` et `tuft` | non | à faire |
-| 19 | Petite table ou caisse de bois contre la dépendance | (308–338, 456–476) | jour et nuit | absent | faible | réutiliser | genre `bench`, ou caisse de 0,6 m | non | à faire |
+| 9 | Cour de sable clair, d'un seul tenant de la dépendance à l'auberge | (270–400, 455–500), (560–880, 420–525) | jour | présent | fort | réutiliser | genre `yard`, beige rosé, sur un étage de `levels` | non | fait |
+| 10 | Perron de six marches et ses bordures fleuries | (708–785, 400–440) | jour | présent | fort | réutiliser | genre `step`, trois de plus, `tuft` et `bush` de 0,5 m des deux côtés | non | fait |
+| 11 | Plates-bandes au pied de l'auberge, bordure de pierre | (590–690, 425–455), (800–890, 390–420) | jour | présent | fort | réutiliser | `bush` de 0,5 à 1 m, `tuft` jaunes et roux, `wall` de 0,1 m | non | fait |
+| 12 | Parterres carrés à murets, gazon et boules de buis | (793–1 000, 418–478) | jour | présent | fort | code | `wall` de 0,5 m, `yard` vert, buis en boule : `bush` rond et serré | non | fait |
+| 13 | Arbre à fleurs blanches et arbre rond dans les parterres | (880–937, 395–452), (935–997, 362–442) | jour | présent | fort | réutiliser | arbres de 2,5 et 3,5 m, fleurs blanches sur le premier | non | fait |
+| 14 | Grand arbre derrière le pavillon droit | (890–935, 310–390) | jour | présent | moyen | réutiliser | arbre de 4 m | non | fait |
+| 15 | Six cyprès : deux derrière l'annexe, un devant le raccord, deux derrière la dépendance, un près de la rampe | (690, 485), (774, 492), (483, 375), (199, 345), (473, 310), (1 022, 385) | jour | présent | fort | réutiliser | genre `cypress`, 2 à 3,5 m | non | fait |
+| 16 | Gros buisson clair à l'angle gauche de l'auberge | (490–568, 398–455) | jour | présent | fort | réutiliser | `bush` de 2 m, vert-jaune | non | fait |
+| 17 | Bosquet sombre, buis et pilier isolé derrière la maison | (565–625, 448–500), (635–660, 475–500) | jour | présent | moyen | réutiliser | `bush`, pilier du n° 26 | non | fait |
+| 18 | Marches, herbe et buissons au pied de la dépendance | (245–400, 440–490) | jour | présent | moyen | réutiliser | `yard` vert étroit, une douzaine de `bush` et `tuft` | non | fait |
+| 19 | Petite table ou caisse de bois contre la dépendance | (308–338, 456–476) | jour et nuit | présent | faible | réutiliser | genre `bench`, ou caisse de 0,6 m | non | fait |
 
 ### La rampe et la butte
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 20 | Rampe pavée de tuffeau, du portail bas jusqu'à la tour | (705–1 145, 405–625) | jour | absent | fort | code | `land.levels` : un `way` montant de 4,55 m sur 20 m, 2,8 m de large ; pavés clairs en `path` à écrire | oui | à faire |
-| 21 | Mur de la rampe côté chemin, à couronnement plat, qui monte avec elle | (705–1 145, 420–670) | jour | absent | fort | code | `wall` en gros blocs taillés, points de `line` à hauteur : la pierre sèche actuelle est trop rustique | oui | à faire |
-| 22 | Falaise de tuffeau sous la rampe, blocs taillés puis roche nue | (880–1 300, 455–600) | jour | absent | fort | réutiliser | modèle `belvedere` au bout ; entre lui et le chemin, `fade` de 0,3 m et la couleur de roche du sol | non | à faire |
-| 23 | Terrasse de bois en porte-à-faux : garde-corps de fer, cinq ou six piliers de pierre | (1 160–1 360, 383–445) | jour | absent | fort | réutiliser | dans le modèle ; garde-corps en `rod` noirs au-dessus des parapets | non | à faire |
-| 24 | Lierre et buissons qui retombent de la butte | (900–1 230, 420–540) | jour | absent | fort | réutiliser | genre `vine` et `bush` à flanc, une dizaine | non | à faire |
-| 25 | Trois arbres et une haie de buissons au pied de la rampe | (858–920, 580–645), (960–1 050, 520–615), (1 130–1 215, 455–575), (750–850, 620–680) | jour | absent | fort | réutiliser | arbres de 2,5, 3,5 et 4,5 m, une douzaine de `bush` | non | à faire |
+| 20 | Rampe pavée de tuffeau, du portail bas jusqu'à la tour | (705–1 145, 405–625) | jour | présent | fort | code | `land.levels` : un `way` montant de 4,55 m sur 20 m, 2,8 m de large ; pavés clairs en `path` à écrire | oui | fait |
+| 21 | Mur de la rampe côté chemin, à couronnement plat, qui monte avec elle | (705–1 145, 420–670) | jour | présent | fort | code | `wall` en gros blocs taillés, points de `line` à hauteur : la pierre sèche actuelle est trop rustique | oui | fait |
+| 22 | Falaise de tuffeau sous la rampe, blocs taillés puis roche nue | (880–1 300, 455–600) | jour | présent | fort | réutiliser | modèle `belvedere` au bout ; entre lui et le chemin, `fade` de 0,3 m et la couleur de roche du sol | non | fait |
+| 23 | Terrasse de bois en porte-à-faux : garde-corps de fer, cinq ou six piliers de pierre | (1 160–1 360, 383–445) | jour | présent | fort | réutiliser | dans le modèle ; garde-corps en `rod` noirs au-dessus des parapets | non | fait |
+| 24 | Lierre et buissons qui retombent de la butte | (900–1 230, 420–540) | jour | présent : buissons à flanc, sans lierre | fort | réutiliser | genre `vine` et `bush` à flanc, une dizaine | non | partiel |
+| 25 | Trois arbres et une haie de buissons au pied de la rampe | (858–920, 580–645), (960–1 050, 520–615), (1 130–1 215, 455–575), (750–850, 620–680) | jour | présent | fort | réutiliser | arbres de 2,5, 3,5 et 4,5 m, une douzaine de `bush` | non | fait |
 
 ### L'enceinte et le potager
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 26 | Piliers carrés à chapeau plat, une dizaine | (638–730, 612–695), (570, 678), (788–845, 485–550), (908, 478), (1 005, 432), (1 070, 395), (612, 467) | jour | absent | fort | code | bloc de 0,6 × 0,6 × 1,8 m et dalle de 0,8 m : genre `post` à écrire | non | à faire |
-| 27 | Portail bas à deux battants de chêne, seuil de pierre | (665–703, 625–690) | jour | absent | fort | réutiliser | genre `gate`, plein, 1,6 m | non | à faire |
-| 28 | Portail haut, qui ouvre la cour sur la rampe | (800–828, 498–550) | jour | absent | fort | réutiliser | genre `gate`, plein, 1,6 m | non | à faire |
-| 29 | Mur de clôture en pierre taillée, du portail bas à l'appentis | (100–560, 495–700) | jour | absent | fort | code | comme le n° 21, 1 m de haut, couronné | oui | à faire |
-| 30 | Mur entre cour et rampe, à redans | (672–1 100, 400–575) | jour | absent | fort | code | comme le n° 21, 1,2 m | oui | à faire |
-| 31 | Mur bas au fond à droite, derrière les parterres | (890–1 100, 383–415) | jour | absent | moyen | réutiliser | genre `wall`, 0,8 m | non | à faire |
-| 32 | Potager : choux bleutés, salades, feuilles rousses, en carrés | (160–340, 505–570) | jour | absent | fort | réutiliser | genre `bed` aux couleurs de légumes : touffes de 0,3 m, bleu-vert et roux | non | à faire |
-| 33 | Mur de lierre entre potager et cour, tas de bois | (212–345, 480–545), (195–230, 495–515) | jour | absent | moyen | réutiliser | `wall`, `vine`, quelques `rod` couchés | non | à faire |
-| 34 | Jardinet de la maison : gazon, arbre rond, fleurs roses | (530–680, 560–655) | jour | absent | fort | réutiliser | `yard` vert, arbre de 2,5 m, `bush` | non | à faire |
-| 35 | Arbres autour de l'appentis | (55–130, 375–500), (130–168, 490–520) | jour | absent | fort | réutiliser | trois arbres de 2 à 4 m | non | à faire |
-| 36 | Haie sauvage au pied du mur, tout le long du blé | (40–560, 500–720), (590–640, 660–712) | jour | absent | fort | réutiliser | une trentaine de `bush` et `tuft`, 0,3 à 1 m | non | à faire |
+| 26 | Piliers carrés à chapeau plat, une dizaine | (638–730, 612–695), (570, 678), (788–845, 485–550), (908, 478), (1 005, 432), (1 070, 395), (612, 467) | jour | présent | fort | code | bloc de 0,6 × 0,6 × 1,8 m et dalle de 0,8 m : genre `post` à écrire | non | fait |
+| 27 | Portail bas à deux battants de chêne, seuil de pierre | (665–703, 625–690) | jour | présent | fort | réutiliser | genre `gate`, plein, 1,6 m | non | fait |
+| 28 | Portail haut, qui ouvre la cour sur la rampe | (800–828, 498–550) | jour | présent | fort | réutiliser | genre `gate`, plein, 1,6 m | non | fait |
+| 29 | Mur de clôture en pierre taillée, du portail bas à l'appentis | (100–560, 495–700) | jour | présent | fort | code | comme le n° 21, 1 m de haut, couronné | oui | fait |
+| 30 | Mur entre cour et rampe, à redans | (672–1 100, 400–575) | jour | présent | fort | code | comme le n° 21, 1,2 m | oui | fait |
+| 31 | Mur bas au fond à droite, derrière les parterres | (890–1 100, 383–415) | jour | présent | moyen | réutiliser | genre `wall`, 0,8 m | non | fait |
+| 32 | Potager : choux bleutés, salades, feuilles rousses, en carrés | (160–340, 505–570) | jour | présent | fort | réutiliser | genre `bed` aux couleurs de légumes : touffes de 0,3 m, bleu-vert et roux | non | fait |
+| 33 | Mur de lierre entre potager et cour, tas de bois | (212–345, 480–545), (195–230, 495–515) | jour | mur et lierre ; pas de tas de bois | moyen | réutiliser | `wall`, `vine`, quelques `rod` couchés | non | partiel |
+| 34 | Jardinet de la maison : gazon, arbre rond, fleurs roses | (530–680, 560–655) | jour | présent | fort | réutiliser | `yard` vert, arbre de 2,5 m, `bush` | non | fait |
+| 35 | Arbres autour de l'appentis | (55–130, 375–500), (130–168, 490–520) | jour | présent | fort | réutiliser | trois arbres de 2 à 4 m | non | fait |
+| 36 | Haie sauvage au pied du mur, tout le long du blé | (40–560, 500–720), (590–640, 660–712) | jour | présent | fort | réutiliser | une trentaine de `bush` et `tuft`, 0,3 à 1 m | non | fait |
 
 ### Le blé et les chemins
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 37 | Trois grands champs de blé mûr au premier plan, tranche droite, sillons visibles | (0–505, 510–840), (110–1 060, 735–864), (865–1 536, 580–864) | jour et nuit | absent | fort | réutiliser | genre `wheatField`, 0,9 m ; la nappe sans trou est demandée dans la fiche de Valensole, n° 55 | non | à faire |
-| 38 | Chemin de terre à deux ornières, d'un bord à l'autre | (0–1 420, 565–864) | jour | absent | fort | réutiliser | genres `path` et `ruts`, herbe entre les deux et sur les bords | non | à faire |
-| 39 | Second chemin, du portail bas vers l'avant droit ; carrefour de terre claire | (690–870, 690–740), (780–1 160, 720–864) | jour | absent | fort | réutiliser | `path`, `ruts`, `yard` au carrefour | non | à faire |
-| 40 | Haie basse le long du second chemin, buissons isolés | (745–1 100, 715–864), (455–500, 700–740) | jour | absent | fort | réutiliser | une vingtaine de `bush`, 0,5 à 1 m | non | à faire |
-| 41 | Petit escalier de pierre au bout du chemin, sous la terrasse, et ses buissons | (1 385–1 425, 543–573), (1 295–1 536, 500–590) | jour | absent | moyen | réutiliser | quatre `step`, une dizaine de `bush` | non | à faire |
-| 42 | Blé derrière le village, sur toute la largeur | (0–520, 305–440), (890–1 536, 273–550) | jour | partiel : les vrais champs | fort | réutiliser | `land.crops` en blé | non | à faire |
-| 43 | Deux haies droites dans ces champs, à droite | (905–1 536, 315–385) | jour | absent | moyen | réutiliser | `bush` de 1,5 m, tous les 2 m | non | à faire |
-| 44 | Le blé ondule (fiche PDF) | tous les champs | jour et nuit | à vérifier | moyen | réutiliser | le vent du moteur sur les rangs | non | à faire |
+| 37 | Trois grands champs de blé mûr au premier plan, tranche droite, sillons visibles | (0–505, 510–840), (110–1 060, 735–864), (865–1 536, 580–864) | jour et nuit | présent | fort | réutiliser | genre `wheatField`, 0,9 m ; la nappe sans trou est demandée dans la fiche de Valensole, n° 55 | non | fait |
+| 38 | Chemin de terre à deux ornières, d'un bord à l'autre | (0–1 420, 565–864) | jour | présent | fort | réutiliser | genres `path` et `ruts`, herbe entre les deux et sur les bords | non | fait |
+| 39 | Second chemin, du portail bas vers l'avant droit ; carrefour de terre claire | (690–870, 690–740), (780–1 160, 720–864) | jour | présent | fort | réutiliser | `path`, `ruts`, `yard` au carrefour | non | fait |
+| 40 | Haie basse le long du second chemin, buissons isolés | (745–1 100, 715–864), (455–500, 700–740) | jour | présent | fort | réutiliser | une vingtaine de `bush`, 0,5 à 1 m | non | fait |
+| 41 | Petit escalier de pierre au bout du chemin, sous la terrasse, et ses buissons | (1 385–1 425, 543–573), (1 295–1 536, 500–590) | jour | présent | moyen | réutiliser | quatre `step`, une dizaine de `bush` | non | fait |
+| 42 | Blé derrière le village, sur toute la largeur | (0–520, 305–440), (890–1 536, 273–550) | jour | présent : le vrai champ, prolongé jusqu'aux murs | fort | réutiliser | `land.crops` en blé | non | fait |
+| 43 | Deux haies droites dans ces champs, à droite | (905–1 536, 315–385) | jour | absent | moyen | réutiliser | `bush` de 1,5 m, tous les 2 m | non | plus tard |
+| 44 | Le blé ondule (fiche PDF) | tous les champs | jour et nuit | pas vérifié | moyen | réutiliser | le vent du moteur sur les rangs | non | à vérifier |
 
 ### Le lointain
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 45 | Rideau de forêt continu, arbres ronds | (0–1 536, 195–330) | jour | partiel : à vérifier au lieu choisi | fort | réutiliser | `land.woods`, complété par les vrais bois | non | à faire |
-| 46 | Prés verts et grands arbres isolés, derrière à gauche | (40–540, 260–305) | jour | partiel | moyen | réutiliser | `land.crops` en herbe, deux arbres de 6 à 7 m | non | à faire |
-| 47 | Collines basses et bleues à l'horizon | (0–1 536, 185–210) | jour | partiel : à vérifier | moyen | réutiliser | le lointain du moteur | non | à faire |
+| 45 | Rideau de forêt continu, arbres ronds | (0–1 536, 195–330) | jour | présent : la vraie forêt, feuillage à facettes du moteur | fort | réutiliser | `land.woods`, complété par les vrais bois | non | fait |
+| 46 | Prés verts et grands arbres isolés, derrière à gauche | (40–540, 260–305) | jour | absent : le vrai champ de blé est gardé | moyen | réutiliser | `land.crops` en herbe, deux arbres de 6 à 7 m | non | plus tard |
+| 47 | Collines basses et bleues à l'horizon | (0–1 536, 185–210) | jour | présent : le lointain du moteur | moyen | réutiliser | le lointain du moteur | non | fait |
 | 48 | Ciel bleu, quelques nuages allongés | tout le haut | jour | absent : ciel du jeu | moyen | écarté | le ciel est commun à toute la ligne, comme décidé par OshOEz pour la nuit le 2026-12-28 | non | écarté |
 | 49 | Étoiles dorées et pointillés blancs dans le ciel : le « couloir aérien » de la fiche PDF | (460, 143), (961, 143), (1 150, 39), (1 418, 200) | jour | absent | moyen | plus tard | un dessin posé sur la photo, pas un objet ; la voie du jeu tient ce rôle. À montrer à OshOEz | non | à faire |
 
@@ -318,19 +329,19 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 50 | Fenêtres de l'auberge : quatre au rez, cinq à l'étage, trois lucarnes ; deux de plus sur le côté gauche | (540–870, 270–410) | nuit | absent | fort | réutiliser | quatorze `pane` | non | à faire |
-| 51 | Deux lanternes de part et d'autre de la porte de l'auberge | (727, 377), (765, 370) | nuit | absent | fort | réutiliser | deux `bulbs`, une `lamp`, `spill` sur le perron | non | à faire |
-| 52 | Points de lumière au bout des flèches de l'auberge ; celui de la tour, bien plus fort, en étoile | (601, 188), (716, 156), (830, 187), (1 150, 38) | nuit | absent | fort | réutiliser | trois `bulbs`, un gros pour la tour avec `lamp` | non | à faire |
-| 53 | Tour : deux fenêtres hautes, une au milieu, lucarne, porte vitrée | (1 126–1 170, 158–210), (1 126, 286), (1 127, 375) | nuit | absent | fort | réutiliser | quatre `pane`, `lit` pour la porte | non | à faire |
-| 54 | Lanterne sur le parapet du balcon | (1 242, 292) | nuit | absent | moyen | réutiliser | `bulbs`, `lamp` | non | à faire |
-| 55 | Cinq lampes sur les piliers et la rambarde de la terrasse, plancher éclairé | (1 226, 407), (1 248, 380), (1 291, 417), (1 322, 399), (1 352, 398) | nuit | absent | fort | réutiliser | cinq `bulbs`, deux `lamp`, `spill` | non | à faire |
-| 56 | Dépendance : cinq lanternes, une fenêtre, une au pignon, une à l'appentis | (246, 441), (298, 432), (346–355, 418), (408–417, 403), (319, 428), (186, 399), (176, 488) | nuit | absent | fort | réutiliser | cinq `bulbs`, deux `lamp`, trois `pane` | non | à faire |
-| 57 | Maison : sept fenêtres, lanterne sur la porte, lanterne de l'annexe | (390–450, 520–605), (543, 533), (620, 570), (418, 589), (654, 564) | nuit | absent | fort | réutiliser | sept `pane`, deux `bulbs`, deux `lamp` | non | à faire |
-| 58 | Lanternes des deux portails | (661, 650), (720, 640), (796, 520), (843, 508) | nuit | absent | fort | réutiliser | quatre `bulbs`, deux `lamp`, `spill` sur le seuil et la rampe | non | à faire |
-| 59 | Trois bornes carrées de verre et de fer, sur les chemins | (538, 730), (799, 696), (996, 784) | nuit | absent | fort | code | borne de 0,5 m en quatre `rod` et un toit, `glow` dedans, `spill` autour | non | à faire |
-| 60 | Spots au ras du sol, sous les arbres et les buissons | (892, 648), (1 022, 614), (720, 680), (640, 445), (865, 415), (1 215, 594) | nuit | absent | fort | réutiliser | genre `lamp` à 0,1 m du sol, une dizaine | non | à faire |
-| 61 | Petites lampes dans le mur du potager et les parterres | (148, 535), (299, 591), (852, 462), (912, 472), (619, 462), (665, 505), (717, 510) | nuit | absent | moyen | réutiliser | une dizaine de `bulbs` | non | à faire |
-| 62 | Petit escalier du bout du chemin : deux lampes, marches dorées | (1 359, 550), (1 412, 543) | nuit | absent | moyen | réutiliser | deux `bulbs`, une `lamp` | non | à faire |
+| 50 | Fenêtres de l'auberge : quatre au rez, cinq à l'étage, trois lucarnes ; deux de plus sur le côté gauche | (540–870, 270–410) | nuit | présent | fort | réutiliser | quatorze `pane` | non | fait |
+| 51 | Deux lanternes de part et d'autre de la porte de l'auberge | (727, 377), (765, 370) | nuit | présent | fort | réutiliser | deux `bulbs`, une `lamp`, `spill` sur le perron | non | fait |
+| 52 | Points de lumière au bout des flèches de l'auberge ; celui de la tour, bien plus fort, en étoile | (601, 188), (716, 156), (830, 187), (1 150, 38) | nuit | présent | fort | réutiliser | trois `bulbs`, un gros pour la tour avec `lamp` | non | fait |
+| 53 | Tour : deux fenêtres hautes, une au milieu, lucarne, porte vitrée | (1 126–1 170, 158–210), (1 126, 286), (1 127, 375) | nuit | présent | fort | réutiliser | quatre `pane`, `lit` pour la porte | non | fait |
+| 54 | Lanterne sur le parapet du balcon | (1 242, 292) | nuit | présent | moyen | réutiliser | `bulbs`, `lamp` | non | fait |
+| 55 | Cinq lampes sur les piliers et la rambarde de la terrasse, plancher éclairé | (1 226, 407), (1 248, 380), (1 291, 417), (1 322, 399), (1 352, 398) | nuit | présent | fort | réutiliser | cinq `bulbs`, deux `lamp`, `spill` | non | fait |
+| 56 | Dépendance : cinq lanternes, une fenêtre, une au pignon, une à l'appentis | (246, 441), (298, 432), (346–355, 418), (408–417, 403), (319, 428), (186, 399), (176, 488) | nuit | présent | fort | réutiliser | cinq `bulbs`, deux `lamp`, trois `pane` | non | fait |
+| 57 | Maison : sept fenêtres, lanterne sur la porte, lanterne de l'annexe | (390–450, 520–605), (543, 533), (620, 570), (418, 589), (654, 564) | nuit | présent | fort | réutiliser | sept `pane`, deux `bulbs`, deux `lamp` | non | fait |
+| 58 | Lanternes des deux portails | (661, 650), (720, 640), (796, 520), (843, 508) | nuit | présent | fort | réutiliser | quatre `bulbs`, deux `lamp`, `spill` sur le seuil et la rampe | non | fait |
+| 59 | Trois bornes carrées de verre et de fer, sur les chemins | (538, 730), (799, 696), (996, 784) | nuit | présent | fort | code | trois `lantern` | non | fait |
+| 60 | Spots au ras du sol, sous les arbres et les buissons | (892, 648), (1 022, 614), (720, 680), (640, 445), (865, 415), (1 215, 594) | nuit | présent | fort | réutiliser | genre `lamp` à 0,1 m du sol, une dizaine | non | fait |
+| 61 | Petites lampes dans le mur du potager et les parterres | (148, 535), (299, 591), (852, 462), (912, 472), (619, 462), (665, 505), (717, 510) | nuit | trois lampes seulement | moyen | réutiliser | une dizaine de `bulbs` | non | partiel |
+| 62 | Petit escalier du bout du chemin : deux lampes, marches dorées | (1 359, 550), (1 412, 543) | nuit | présent | moyen | réutiliser | deux `bulbs`, une `lamp` | non | fait |
 | 63 | Pleine lune à droite de la tour, blé gris-brun sous la lune | (1 291, 57), tous les champs | nuit | absent | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne. Le clair de lune sur les champs suit la fiche de Valensole, n° 45 | non | écarté |
 
 ## Les places
@@ -478,15 +489,57 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 ## Ce qui n'est pas vérifié
 
-- Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
-- Le niveau des champs de derrière et de gauche, l'arrière de l'auberge et la place de sa flèche, l'arrière de la butte : supposés.
-- L'abaissement de la moitié gauche du rocher est calculé, pas essayé ; ni l'arrivée de la rampe contre lui.
-- Le lieu a été relu sur les carreaux, en blé, bois, relief et bâtiments, mais jamais regardé dans le moteur ; les hauteurs des bois sont celles de l'IGN. Le soleil du jeu n'y a pas été comparé à celui de la photo.
-- La voie qui traverse le ciel de la vue : sa place est calculée, son effet n'a pas été vu.
-- Le budget du sol fin, du blé et des murs n'est pas compté.
+- La fluidité sur un vrai téléphone : seuls les triangles et les appels sont comptés.
+- Le passage en vol en continu : le village n'a été vu que sur des images fixes.
+- La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 10 h à 14 h, la nuit et la neige au sol ont été regardés.
+- Le vol libre n'est compté que sur une grille lâche, fine seulement autour des pires vues.
+- Ce que la photo cache reste supposé : l'arrière de l'auberge et la place de sa flèche, l'arrière de la butte, les champs de derrière.
+- Le vent sur le blé (n° 44).
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire, cinq bâtiments et plan, le 2026-12-29 | | | |
+| 1 à 6, 2026-12-29 | tout absent ; puis pierre trop brune, sol vert menthe, talus gris, vue tournée à 484 000 triangles | lieu, étages du sol, rampe, cinq bâtiments recuits avec leur ombre, pierre de taille, blés, lumières ; bas-côtés et roche aux couleurs du style, sol allégé | trop, vue tournée |
+| 7 et 8 | la neige et l'arrière, jamais regardés ; flèche de derrière sans appui | tourelle sous la flèche | non noté |
+| 9 | vu de la voie, un disque de blé étranger au vrai champ | blé de raccord au code et à l'axe du vrai champ, vraie forêt gardée | non noté |
+| 10 et 11 | rangs coupés à la limite, budget de la vue tournée | rangs sans coupure, vrais bois à 70 %, faîtages de terre cuite | 350 263 et 118 ; vue tournée : 441 496 et 133 ; en vol libre : 457 087, trop |
+| 12 | budget dépassé en vol libre, blé doré collé au vrai champ derrière la terrasse | ce champ rendu au vrai blé, éboulis ôtés, un quart des choux en moins, blocs de mur de 1,45 m, vrais bois à 65 % | 350 229 et 118 ; vue tournée : 441 510 et 133 ; en vol libre : 449 421 et 135 au plus |
+| 13 à 15 | la nuit : blé du premier plan mauve, vrai blé orange ; forêt gris-bleu de jour ; 446 632 triangles en vol libre | vrai blé sous la lune et le gris du village, plantes et forêt reteintées, lampe de la tour réduite ; rangs en cellules fines ; après la fusion de la Durance, sol fin réglé à 8 cm (`land.flat`), sans quoi les marches du portail étaient enterrées | 304 540 et 121 ; vue tournée : 396 691 et 139 ; en vol libre : 435 814 et 139 au plus |
+
+Budget du dernier tour, pour 450 000 triangles et 150 appels permis :
+
+- **Dans l'axe du vol**, sur les cinq écrans, du km 21,5 au km 24,5, tous les 50 m : 304 540 triangles et 121 appels au plus.
+- **Vue tournée** autour d'elle, du km 21,9 au km 23,9, tous les 100 m : 396 691 triangles (km 23) et 139 appels (km 22,9) au plus.
+- **En vol libre**, sur ordinateur, à 3 et 8 m au-dessus de ce qui se dresse, jusqu'à 470 m : 435 814 triangles et 139 appels au plus, à 240 m au nord. Compté tous les 20 m et 15°, puis tous les 5 m et 5° autour des trois vues les plus lourdes et de celle qui a le plus d'appels. Une vue un peu plus lourde peut se cacher entre deux points de la grille.
+
+Marge : 14 000 triangles et 11 appels.
+
+Écart des coins, par bâtiment : auberge 4,2 px, belvédère 4,8, maison 6,0, tour 6,5, dépendance 9,5.
+
+Pour revoir la comparaison, depuis la racine, après `npm run build` :
+`node outils/capture.mjs --page village --style tuffeau --ligne chartres-paris --place=2,45.8,12,2.5,11.8 --ciel soleil@13 --ciel nuit`
+
+### Genres et options ajoutés
+
+- **`build/dressing.ts`** : `flags` (dallage), `ashlar` (mur de pierre de taille à couronnement, qui peut monter), `pier` (pilier à chapeau plat), `deck` (plancher), `lodge` (petit corps à toit d'ardoise), `spire` (flèche), `tilled` (terre bêchée), `cabbage` (choux) ; `undergrowth` prend une taille.
+- **`build/styles.ts`** : la palette peut porter `leaf`, `grass`, `verge` et `wheat`.
+- **`land.thin`** : la part des arbres que gardent les vrais bois du carreau. **`land.flat`** : l'écart permis au sol fin, 30 cm sans lui ; 8 ici, pour les marches basses.
+- **`build/crops.ts`** : un rang ne s'arrête plus à la limite entre deux morceaux du même champ.
+
+- **`build/styles.ts`, `light`** : la lumière du village, le mécanisme des Pavillons de Zinc, plus `wheat`, la teinte du vrai blé autour ; la nuit, il prend la lune et le gris des plantes du village, sans quoi il reste orange.
+- **`build/crops.ts`, `build/decor.ts`** : à moins de 600 m d'un village vu en vol et posé au milieu des champs, les rangs restent en cellules de 62 m (`nearArrival`, `rows`), comme autour de Valensole. Seuls les plus proches gardent leur forme détaillée : 45 000 triangles de moins dans la pire vue, le même nombre d'appels. Pas autour de Zinc, en forêt, où les appels manquent.
+
+Les marches sont en `stairs`, les bornes des chemins en `lantern`.
+
+### Ce qui reste, comparé à la photo
+
+Du plus gros au plus petit. Aucun ne se règle par une teinte ou une place.
+
+1. **La forêt** : arbres à facettes et troncs visibles, là où la photo a un rideau touffu. Ce sont les arbres du moteur, communs à toute la ligne. La nuit, elle est plus sombre et moins bleue que la photo.
+2. **Le ciel** : sans nuages de jour ; violet et sans lune la nuit, là où la photo est bleue. Il est commun à toute la ligne, décision d'OshOEz.
+3. **Les champs** : le grain du vrai blé est plus gros que celui des trois champs du premier plan. Ni haies droites (n° 43) ni prés à gauche (n° 46).
+4. **La cour, la nuit** : plus sombre et plus grise que celle de la photo, que les lampes dorent en entier.
+5. **Les buissons** : des boules plus régulières que les vrais ; le potager a moins de feuilles.
+6. **La maison** : deux lucarnes entières au lieu d'une et demie.
+7. **Vus de derrière**, la tourelle, le raccord et le dos du rocher sont gris à l'ombre, là où l'auberge reste claire ; aucune photo ne montre ce côté.
