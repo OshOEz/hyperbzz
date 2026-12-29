@@ -62,7 +62,7 @@ Regardé sur `controle.jpg`, puis relu tous les 20 m sur le relief des carreaux.
 
 - **LiDAR HD partout** : aucun carreau comblé par le MNS corrélé, aucun arbre inconnu, aucun trou du relief.
 - **Un point de relief corrigé à la main**, de 10 cm, au bord est du carreau `894_6664`, en forêt de Chaux : l'IGN avait rendu deux altitudes pour ce point, et le test des bords le
-  refusait. Le carreau n'est pas dans `dev` ; la correction est dans `sources.md`.
+  refusait. Le carreau n'est pas dans `dev` ; la correction est dans `sources.md`, et son empreinte est à jour dans `carreaux.json`.
 - **L'IGN a refusé des demandes** (429, trop de requêtes) pendant la fabrication ; les carreaux manquants ont été finis ensuite, et tous sont là.
 
 ## Le budget du moteur
