@@ -4,6 +4,7 @@ import test from 'node:test';
 import { decodeTile, type Tile } from '../../../commun/tile.ts';
 import { Ground, SIDE, mulberry32 } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
+import { groundOf } from './land.ts';
 import { joinTops } from './top.ts';
 
 const tileOf = (key: string): Tile => decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${key}.json`, import.meta.url), 'utf8')));
@@ -26,7 +27,7 @@ test('nothing that is drawn stands above the tops: walls, roofs, trees, not even
   assert.ok(roofs > 10_000 && trees > 1000 && beyond > 10, `${roofs} ${trees} ${beyond}`);
 });
 test('the ground is hardly ever above the tops, and a bare field is at its own height', () => {
-  const ground = new Ground(village.ground), rnd = mulberry32(7), gaps: number[] = [];
+  const ground = groundOf(village), rnd = mulberry32(7), gaps: number[] = [];
   for (let i = 0; i < 20_000; i++) {
     const x = rnd() * SIDE, z = -rnd() * SIDE, gap = top.height(939_000 + x, 6_308_000 - z) - ground.height(x, z);
     assert.ok(gap > -0.4, `${x} ${z}: ${-gap} m under the ground`); // she keeps 0.4 m at least, see pilot.ts

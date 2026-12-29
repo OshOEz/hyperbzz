@@ -5,5 +5,5 @@
   { "id": "chateauvert", "s": 63440, "name": "Sourn-aux-Essaims", "place": "Châteauvert", "kind": "air" },
   { "id": "montmeyan", "s": 85920, "name": "Guet-au-Pollen", "place": "Montmeyan", "kind": "ledge" },
   { "id": "esparron", "s": 102600, "name": "Baie-au-Nectar", "place": "Esparron-de-Verdon", "kind": "stilts" },
-  { "id": "valensole", "s": 124273.3, "name": "Valensole", "place": "Valensole", "end": true }
+  { "id": "valensole", "s": 127233.6, "name": "Valensole", "place": "Valensole", "end": true }
 ]

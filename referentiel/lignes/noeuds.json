@@ -38,7 +38,7 @@
 "grenoble": {"name": "Grenoble", "place": "le pont Saint-Laurent, sur l'Isère, au pied de la Bastille", "point": [5.72914, 45.19439]},
 "le-havre": {"name": "Le Havre", "place": "l'esplanade du musée d'Art moderne André-Malraux, face à l'entrée du port", "point": [0.10164, 49.48521]},
 "lille": {"name": "Lille", "place": "la place du Général-de-Gaulle, la Grand'Place", "point": [3.06323, 50.63719]},
-"manosque": {"name": "Manosque", "place": "le point « Manosque » de la ligne lyon-valensole", "point": [5.78232, 43.83374]},
+"manosque": {"name": "Manosque", "place": "la halte « Manosque » de la ligne lyon-valensole, au sud de la ville", "point": [5.7732732, 43.8204164]},
 "marseille": {"name": "Marseille", "place": "le quai des Belges, au fond du Vieux-Port", "point": [5.37443, 43.29531]},
 "montpellier": {"name": "Montpellier", "place": "la promenade royale du Peyrou, devant l'aqueduc Saint-Clément", "point": [3.87048, 43.61129]},
 "narbonne": {"name": "Narbonne", "place": "la place de l'Hôtel-de-Ville, devant le palais des Archevêques", "point": [3.00424, 43.18377]},
@@ -54,6 +54,6 @@
 "chartres": {"name": "Chartres", "place": "le parvis de la cathédrale Notre-Dame, devant le portail royal", "point": [1.48682, 48.44714]},
 "paris": {"name": "Paris", "place": "le point zéro des routes de France, sur le parvis de Notre-Dame", "point": [2.34847, 48.85346]},
 "sens": {"name": "Sens", "place": "la place de la République, devant la cathédrale Saint-Étienne, dans l'axe de la nef", "point": [3.28278, 48.19796]},
-"lyon": {"name": "Lyon", "place": "le premier point de la ligne lyon-valensole", "point": [4.832, 45.7578]},
-"valensole": {"name": "Valensole", "place": "le dernier point de la ligne lyon-valensole", "point": [5.98, 43.84]}
+"lyon": {"name": "Lyon", "place": "le premier point de la ligne lyon-valensole, sur la rive gauche du Rhône", "point": [4.8373746, 45.7533523]},
+"valensole": {"name": "Valensole", "place": "le dernier point de la ligne lyon-valensole, au bord ouest du plateau, à 3,4 km du bourg", "point": [5.9450914, 43.8467019]}
 }
