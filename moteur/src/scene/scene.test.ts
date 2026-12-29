@@ -171,7 +171,7 @@ test('on a boat she, her inn, the village and its neighbour roll as one, only on
   assert.equal(lean(picture(scene, {}, 0).inn), 0); for (let i = 0; i < 100; i++) assert.equal(lean(picture(scene, {}).inn), 0); // `scene` was opened with less motion
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
-  const s = 186_001;
+  const s = 185_971;
   show({ s, rest: 'coffee' }); assert.ok(clearAt(line, s) < s); stands(things().inn, placeAt(line, clearAt(line, s), INN)); stands(things().bee, placeAt(line, clearAt(line, s), INN));
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {

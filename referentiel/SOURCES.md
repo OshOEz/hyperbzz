@@ -280,3 +280,13 @@ hauteur médiane mesurée par le LiDAR HD sur son emprise, arrondie au demi-mèt
 | `742_6744` | 742391, 6744214 | 49,5 m | 5 m |
 | `742_6744` | 742373, 6744227 | 44,5 m | 8 m |
 | `743_6743` | 743289, 6743603, l'entrepôt | 47,5 m | 10 m |
+
+De même, le même jour, sur `lyon-valensole` : la BD TOPO donne à ces quatre bâtiments une hauteur que le LiDAR HD dément. Aux gradins d'Orange, l'abeille traversait un
+toit qui n'existe pas ; le mur de scène, à côté, garde ses 36,5 m, qui sont justes.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `844_6339` | 844722, 6339066, les gradins du théâtre antique d'Orange | 36,5 m | 1,5 m |
+| `839_6397` | 839800, 6397335, une usine | 75,5 m | 6 m |
+| `846_6493` | 846421, 6493975, à Vienne, près de la ligne | 26 m | 12 m |
+| `846_6493` | 846664, 6493447, le théâtre antique de Vienne | 33,5 m | 0,5 m |
