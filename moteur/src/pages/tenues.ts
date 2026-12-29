@@ -74,16 +74,17 @@ async function sheet(rows: Row[], size: number, close = false, angles = Object.k
 }
 /** The coats of towns, six to a row: the view of the game, then her face. A town without a coat shows the painted one, and one with an `item` that has a model wears it. */
 async function coats(towns: (Pick<Town, 'name' | 'bee'> & { coat?: Coat; item?: string })[], size: number, angles: (keyof typeof ANGLES)[] = ['jeu', 'face']): Promise<string> {
-  const across = Math.min(6, towns.length), wide = size * 0.86, band = 34, tall = size + band, cell = wide * angles.length, paper = Object.assign(document.createElement('canvas'), { width: across * cell, height: Math.ceil(towns.length / across) * tall }), ink = paper.getContext('2d')!;
+  const dressed = towns.some(({ item }) => item), across = Math.min(6, towns.length), wide = dressed ? size : size * 0.86, band = 34, tall = size + band, cell = wide * angles.length, paper = Object.assign(document.createElement('canvas'), { width: across * cell, height: Math.ceil(towns.length / across) * tall }), ink = paper.getContext('2d')!;
   renderer.setPixelRatio(1); renderer.setSize(size, size, false);
   terrace.group.visible = false;
   ink.fillStyle = '#ffffff'; ink.fillRect(0, 0, paper.width, paper.height);
   ink.fillStyle = '#20242c'; ink.font = 'bold 19px sans-serif'; ink.textAlign = 'center'; ink.textBaseline = 'middle';
+  const center = dressed ? CENTRE.clone().add(new Vector3(0, 0.06, 0)) : CENTRE, radius = WHOLE * (dressed ? 1.1 : 0.9); // room for a chimney and for a kite
   for (const [i, { name, bee: called, coat, item }] of towns.entries()) {
     const left = i % across * cell, top = Math.floor(i / across) * tall;
     await dress(called, item && anchorOf(item) ? [item] : [], coat);
     bee.update(2.025, 0, 0, 0.3);
-    for (const [j, angle] of angles.entries()) { look(angle, CENTRE, WHOLE * 0.9); ink.drawImage(canvas, (size - wide) / 2, 0, wide, size, left + j * wide, top, wide, size); }
+    for (const [j, angle] of angles.entries()) { look(angle, center, radius); ink.drawImage(canvas, (size - wide) / 2, 0, wide, size, left + j * wide, top, wide, size); }
     ink.fillText(`${called}, ${name}`, left + cell / 2, top + size + band / 2);
   }
   return paper.toDataURL('image/png').split(',')[1];

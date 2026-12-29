@@ -1376,8 +1376,9 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 **Pour la collection : OshOEz joue.** Dans un clone à jour de `feat/collection`, `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ;
 les 26 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
 
-1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), à relire par OshOEz. Restent les objets
-   (deux objets fétiches sur 36 ont un modèle). **Les allures sont construites**, à montrer à OshOEz : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`. Meshy est à rebrancher ;
+1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), à relire par OshOEz. **Les pelages et les objets sont construits**,
+   à montrer à OshOEz : [les 36 pelages](explorations/c5-allures.md), clé `coat` de `villes.json`, et 83 modèles : l'objet fétiche des 35 villes du lancement ([21 écrits par le code](explorations/c5-objets.md), le reste par Meshy)
+   et 48 objets de butin. Ajaccio attend son objet. `node outils/capture.mjs --page tenues --allure toutes --objet` rend les 36 abeilles habillées ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd. Mulhouse n'attend plus que
    Valdieu (`mulhouse-besancon`), à déplacer par la cartographie : 324 boîtes, 320 au plus. Son trajet sera `mulhouse-besancon` jusqu'à 173003.3, puis celui de Besançon ; il manquera les noms

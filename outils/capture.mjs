@@ -1646,7 +1646,7 @@ if (options.page === 'rangee') {
   await page.waitForFunction(() => globalThis.sheet, null, { timeout: 180_000 });
   if (options.allure) {
     const towns = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')), asked = options.allure.includes('toutes') ? towns : options.allure.map((id) => (id === 'aucune' ? { name: 'sans ville', bee: 'Abeille' } : towns.find((town) => town.id === id)));
-    writeFileSync(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`, Buffer.from(await page.evaluate(([towns, size, angles]) => globalThis.coats(towns, size, angles), [asked.map((town) => ({ ...town, item: options.objet ? town.item : undefined })), asked.length > 6 ? 230 : 420, options.angle]), 'base64'));
+    writeFileSync(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`, Buffer.from(await page.evaluate(([towns, size, angles]) => globalThis.coats(towns, size, angles), [asked.map((town) => ({ ...town, item: options.objet ? town.item : undefined })), asked.length <= 6 ? 420 : options.objet ? 300 : 230, options.angle]), 'base64'));
     console.log(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`);
   } else for (const [name, list] of Object.entries(outfits)) {
     const rows = list.flatMap((items) => poses.map((pose) => ({ label: [items.map((id) => id.replace('acc-', '')).join(' + '), ...(poses.length > 1 ? [pose] : [])].join(' · '), items, ...POSES[pose] })));
