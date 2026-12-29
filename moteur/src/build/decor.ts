@@ -7,12 +7,14 @@ import type { Ground, MeshData, P, Triple } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
 export const DECORS = [...lyonValensole] as Decor[];
-/** Metres from her to the middle of a village: its models are asked for, then drawn, and freed once she is further than `free`. */
+/** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
-export const NEAR = { earth: 420, solid: REACH.draw, low: 200, fine: 90, glow: 420, soil: REACH.draw, shade: 100 };
-/** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
+export const NEAR = { earth: 420, solid: REACH.draw, wood: REACH.draw, low: 200, fine: 90, glow: 420, soil: REACH.draw, shade: 100 };
+/** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. A village with a land of its own goes as far as that land. */
 export const RADIUS = { pieces: 23, dressing: 45 };
+/** Metres from a point to a village, for REACH and NEAR: to its middle, or to the circle as wide as its furthest building is past RADIUS.pieces, for one that is long. */
+export const awayFrom = ({ x, y, pieces }: Decor, at: { x: number; y: number }): number => Math.max(0, Math.hypot(at.x - x, at.y - y) - Math.max(0, ...pieces.map(({ at: [right, front] }) => Math.hypot(right, front) - RADIUS.pieces)));
 
 type Corner = { x: number; y: number; z: number };
 /** The bounding box of a model, a Box3 or what its file says. */

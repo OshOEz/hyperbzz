@@ -6,7 +6,7 @@ import {
 import { tileOf, type Decor } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
-import { NEAR, REACH, around, ball, raiseTops, type Bounds } from '../build/decor.ts';
+import { NEAR, REACH, around, awayFrom, ball, raiseTops, type Bounds } from '../build/decor.ts';
 import type { MeshData } from '../build/ground.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
@@ -41,6 +41,7 @@ function geometryOf({ position, color, uv, flow }: Pick<MeshData, 'position' | '
 const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built, land: Material) => Mesh> = {
   earth: (geometry, { earth }) => Object.assign(new Mesh(geometry, earth), { receiveShadow: true, renderOrder: -1 }), // under all else that is blended: the pollen, the rain
   solid: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { castShadow: true, receiveShadow: true }),
+  wood: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   low: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   fine: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   glow: (geometry, { glow }) => new Mesh(geometry, glow),
@@ -109,7 +110,7 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
     get pending() { return coming; },
     /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. */
     show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number): void {
-      away = Math.hypot(at.x - decor.x, at.y - decor.y);
+      away = awayFrom(decor, at);
       if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
       if (!asked && away < REACH.load) { asked = coming = true; ask(); }
       group.visible = !!stands && outside && away < REACH.draw;
