@@ -1,11 +1,11 @@
 # Les Pavillons de Zinc (07-zinc) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en onze tours ; tous les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en onze tours, puis comparé et corrigé par un autre agent en six tours ; tous les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 575 ; 6 843 125), km 52,9, voie à 97 m, façade 195° ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Orangerie, Pavillon suspendu (quatre fois). `village-zinc-{auberge,tour,maison,orangerie,pavillon}.glb`, vus sur leurs quatre côtés (6,3 m, 15 m, 4,3 m, 6,8 m et 2,4 m de haut).
   242 crédits : 132 le 2026-12-28, puis 110 le 2026-12-29 pour refaire la maison et l'orangerie et faire le pavillon, depuis la photo
-- **Dernière comparaison** : 2026-12-29, `--place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@10` : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
+- **Dernière comparaison** : 2026-12-29, `--place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@8` et `nuit` ; le soleil de 8 h vient de l'avant droit comme sur la photo, celui de 10 h éclaire la façade de face. Places inchangées depuis le tour 11 : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
 
 ## Les pièces
 
@@ -187,8 +187,8 @@ La photo gagne sur le vrai terrain (OshOEz, 2026-12-28) : aucune ligne n'attend 
 | 9 | Allées secondaires : entre les parterres, devant les maisons, vers la tour, sentiers de forêt | partout | jour | présentes | moyen | réutiliser | genre `alley`, nouveau : gravier sans ornière ; les traverses à 0,6 m | non | fait |
 | 10 | Double rang d'arbres taillés en boule, sept cimes vues à gauche, huit à droite | bords de l'allée | jour | seize par côté | fort | réutiliser | genre `oak`, nouveau, de 3,5 m, un tous les 6 m | non | fait |
 | 11 | Hautes haies taillées au carré, autour des jardins des maisons et de l'orangerie | centre et fond | jour | présentes | fort | code | genre `hedge`, nouveau, hauteur du relevé × 1,3 | non | fait |
-| 12 | Parterres à la française : bordures de buis basses, gazon, fleurs blanches et gris-vert | devant l'auberge, devant l'orangerie | jour | présents ; gazon moins fourni que sur la photo | fort | code | genre `parterre`, nouveau, avec sa broderie quand il est grand | oui | fait |
-| 13 | Forêt de grands chênes serrés, tout autour | tout le pourtour | jour | présente dans tout le cadre | fort | réutiliser | genres `undergrowth` et `grove`, nouveaux : des couronnes de chêne qui ne portent pas d'ombre ; autour, de vrais bois du moteur par `land.woods` | non | fait |
+| 12 | Parterres à la française : bordures de buis basses, gazon, fleurs blanches et gris-vert | devant l'auberge, devant l'orangerie | jour | présents ; bande de fleurs blanches et de feuilles grises au milieu, boules de buis ; fleurs moins denses que sur la photo | fort | code | genre `parterre`, nouveau, avec sa broderie quand il est grand | oui | fait |
+| 13 | Forêt de grands chênes serrés, tout autour | tout le pourtour | jour | présente dans tout le cadre | fort | réutiliser | genres `undergrowth` et `grove`, nouveaux : des couronnes de chêne en rameaux dressés, sans ombre portée ; autour, de vrais bois du moteur par `land.woods` | non | fait |
 | 14 | Tables rondes de terrasse et leurs chaises : huit lisibles, une sous chaque arche sauf la quatrième, qui est l'entrée | sous et devant les arcades | jour | présentes ; les chaises se lisent, les plateaux moins | moyen | code | genre `table`, nouveau | oui | fait |
 | 15 | Pots de terre cuite à boule de buis, dix de 0,6 m et trois petits ; quatre orangers en boule sur tige | pied de l'auberge ; devant l'orangerie | jour | présents | moyen | réutiliser | genre `boxPot`, nouveau | non | fait |
 | 16 | Ifs et cyprès en cône, six grands et une dizaine de petits | angles de la cour, jardins, côtés de l'orangerie | jour | présents | moyen | réutiliser | genre `yew`, nouveau : plus trapu que `cypress` | non | fait |
@@ -209,11 +209,11 @@ La photo gagne sur le vrai terrain (OshOEz, 2026-12-28) : aucune ligne n'attend 
 |---|---|---|---|---|---|---|---|---|---|
 | 27 | Neuf lanternes pendues dans les arches, voûtes orangées | auberge | nuit | présentes, huit lampes au plus | fort | réutiliser | `bulbs` pour les neuf. Huit lampes au plus par bâtiment : une lampe pour deux arches dans la fiche de style | non | fait |
 | 28 | Nappe de lumière sur le gravier, devant les arcades | cour | nuit | présente | fort | réutiliser | genre `spill`, une nappe par groupe d'arches | non | fait |
-| 29 | Petites appliques sur les piles des arches et à l'étage | auberge, façade | nuit | absent | moyen | réutiliser | `bulbs`, une dizaine, sans lampe | non | à reprendre : au-delà des huit lampes, des `bulbs` seuls ne se liraient pas à cette taille |
+| 29 | Petites appliques sur les piles des arches et à l'étage | auberge, façade | nuit | présentes, huit points de lumière | moyen | réutiliser | `bulbs` de 0,055 m, sans lampe | non | fait |
 | 30 | Fenêtres de l'étage et lucarnes allumées ; les deux lucarnes de gauche éteintes | auberge | nuit | présentes, sauf les deux lucarnes de gauche | fort | réutiliser | genres `lit` et `pane` sur la pièce 01 | non | fait |
 | 31 | Maisons : deux fenêtres et une lucarne allumées par petit côté | les six maisons | nuit | présentes, pareilles sur les six | fort | réutiliser | `pane` sur la pièce 03, pas les mêmes d'une copie à l'autre | non | fait |
 | 32 | Orangerie allumée de l'intérieur, trois baies dorées | fond | nuit | présente | fort | réutiliser | genre `bay`, nouveau : une grande vitre cintrée allumée | non | fait |
-| 33 | Lanternon de la tour, le point le plus vif de l'image, comme un phare | sommet de la tour | nuit | présent, moins vif que sur la photo | fort | réutiliser | une lampe forte, une grosse ampoule `bulbs` (`size`), dont le halo suffit ; pas de rayons d'objectif | non | fait |
+| 33 | Lanternon de la tour, le point le plus vif de l'image, comme un phare | sommet de la tour | nuit | présent ; le mur du lanternon est plus clair que sur la photo, et le point de lumière s'en détache moins | fort | réutiliser | une lampe forte, une grosse ampoule `bulbs` (`size`), dont le halo suffit ; pas de rayons d'objectif | non | fait |
 | 34 | Fentes de la tour allumées, dessous de la plateforme éclairé | tour | nuit | présentes | moyen | réutiliser | `pane` dans les ouvertures ; deux lampes sous l'encorbellement | non | fait |
 | 35 | Pavillons suspendus : vitres dorées, rang d'ampoules sous le plateau | les quatre | nuit | présents | fort | réutiliser | `bulbs` en cercle et une lampe par pavillon | non | fait |
 | 36 | Balises au ras du sol, des deux côtés de l'allée | allée | nuit | présentes | fort | réutiliser | genre `lamp`, huit par côté, face à face, une paire tous les 8 à 16 m, au bord de l'allée | non | fait |
@@ -354,7 +354,7 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 
 - La fluidité sur un vrai téléphone : seuls les triangles et les appels sont comptés.
 - Le passage en vol en continu : le village n'a été vu que sur des images fixes, dont une de jour et une de nuit à la hauteur de la voie (km 52,82).
-- La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 10 h, la nuit et la neige au sol ont été regardés.
+- La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 8 h et de 10 h, la nuit et la neige au sol ont été regardés. Le passage des vrais arbres d'une couleur à l'autre n'a pas été vu en automne, de jour.
 - Les places du premier sondage n'ont été regardées ni sur une photo aérienne, ni dans le moteur ; les arbres comptés sont ceux des carreaux, pas ceux que le moteur plante dans les bois.
 - La distance des pavillons et des maisons, la hauteur des masses du premier plan (pieds cachés).
 
@@ -371,16 +371,44 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 | 8 | verts tous pareils, buissons en brosse | deux verts mêlés par arbre, jeunes chênes, gravier plus gris, lampes des maisons et de la tour resserrées | 440 855 et 129 |
 | 9 et 10, après la lumière commune des villages | murs trop clairs et plats, nuit trop dorée puis trop blanche | cinq modèles recuits avec leur ombre, pierre de taille sans moellons (`rubble: 0`), teintes et lampes recalées, un peu de bleu dans les verts | 439 784 et 129 ; vue tournée : 465 965, trop |
 | 11 | budget dépassé quand le joueur tourne la vue | bois du village resserré sur le champ de la photo, vrais bois plus clairsemés, moins de feuilles par chêne | 432 375 et 129 ; vue tournée : 438 852 et 129 |
+| 12, comparateur | nuit : murs presque blancs, forêt verte ; jour : murs à l'ombre trop clairs, toits gris | lumière propre au village (`light` de la fiche de style), teinte à part pour le zinc (`metal`), assises de pierre (`ashlar`) | non compté |
+| 13 | feuillage en brosse, terre claire et dents de scie vues de la voie | rameaux dressés (`bough`), sous-bois à bord fondu, sol de bois sur tout le terrain, lisière aux verts du vrai bois | 418 748 et 118, compte rapide |
+| 14 | parterres vides, lampes trop jaunes | bande de fleurs, boules de buis, appliques, lampes orange | non compté |
+| 15 | chênes trop bruns, forêt de nuit trop claire, orangerie sombre | verts, lune et teinte recalés | 418 729 et 129 ; vue tournée : 436 945 et 128 |
+| 16 | face droite de la tour sombre ; deux verts différents vus de la voie | une lampe contre le fût ; les vrais arbres et l'herbe prennent les couleurs du village jusqu'à 150 m, puis de moins en moins jusqu'à 520 m (`woods`) | non compté |
+| 17 | vrais arbres lie-de-vin la nuit, plaques de terre orange | teinte prise avant la saison, terre seulement assombrie ; la lisière du tour 13 est retirée | 417 123 et 129 ; vue tournée : 437 288 et 128 |
 
-Budget du dernier tour : `countLine` du km 51 au km 55, tous les 10 m, sur les cinq écrans : 432 375 triangles au plus (km 52,82), 129 appels au plus (km 54,1, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,5 au km 53,3 : 438 852 et 129 au plus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
-La marge est de 11 000 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+Budget du dernier tour : `countLine` du km 50 au km 56, tous les 50 m, sur les cinq écrans : 417 123 triangles au plus (km 52,85), 129 appels au plus (km 54,45, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,3 au km 53,6, tous les 25 m : 437 288 (km 52,82) et 128 au plus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
+La marge est de 12 700 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+
+### Photo, avant, après
+
+Couleurs moyennes par zone, avant le tour 12 et après le tour 17 ; le jour, avant à 10 h, après à 8 h.
+
+| Zone | Nuit : photo, avant, après | Jour : photo, avant, après |
+|---|---|---|
+| Auberge, étage à droite | `#b68264`, `#a48982`, `#c07744` | `#f8dfbb`, `#f8cfa4`, `#f8cc9f` |
+| Auberge, piles des arches ; étage à gauche, à l'ombre | `#c17732`, `#bb9899`, `#cb7c51` | `#b59c7f`, `#f2c697`, `#c8a88c` |
+| Mur de la première maison de droite | `#614c45`, `#c49a8e`, `#6b4f37` | `#928165`, `#e8c7a1`, `#9e8b7a` |
+| Toit de la première maison de gauche | `#24365d`, `#696582`, `#484659` | `#7e818b`, `#baaa99`, `#888893` |
+| Tour, face droite | `#c7916e`, `#a08378`, `#db854a` | `#ebd2af`, `#f1ca9b`, `#ddba93` |
+| Lanternon | `#d09865`, `#f6b580`, `#fabc88` | `#b19c81`, `#b99b78`, `#9a8672` |
+| Forêt, à gauche | `#141e21`, `#161d09`, `#0e212b` | `#504f28`, `#464b22`, `#5a5920` |
+| Forêt, au fond | `#0e1c29`, `#1a200c`, `#0d202c` | `#626038`, `#515739`, `#525836` |
+
+Vu de la voie, bois du village puis vrais arbres proches : `#5b5e2b` et `#626323` le jour (les vrais étaient `#6a894d`), `#0d202b` et `#0d1f2a` la nuit (`#11080d`).
+
+### Essayé, puis retiré
+
+- **Une lisière aux verts du vrai bois** (genre `fringe`, tour 13) : une fois les vrais arbres teints, elle était la seule bande trop verte. Un bois ordinaire la remplace.
+- **Teindre l'herbe et la terre du même facteur** (tour 17) : les plaques de terre nue viraient à l'orange. La terre est assombrie sans changer de teinte.
+- **Teindre après la saison** (tour 16) : en automne et la nuit, les vrais arbres restaient lie-de-vin à côté de chênes verts.
+- **Deux lampes à 3 m de la tour** (tour 12) : presque sans effet, et refusées par le test des lampes.
 
 ### Ce qui reste, comparé à la photo
 
-- **La nuit** : les murs sont plus blancs et la forêt moins bleue que sur la photo ; le lanternon de la tour n'éblouit pas ; pas de lune dans le cadre, le ciel est commun.
-- **Le jour** : l'appareil des murs se voit moins ; leur côté à l'ombre est un peu trop clair, environ 15 %.
-- **Les feuilles** : des cartes plus grandes que les vraies ; de tout près, les couronnes se lisent en brosse.
-- **Les parterres** : gazon plus plat et moins planté.
-- **Les toits des maisons** : plus gris que bleus, parce que la teinte qui réchauffe le mur touche tout le modèle.
-- **Le bord du cadre, en haut** : un liseré de la forêt lointaine du moteur, plus verte que nos chênes.
-- **Vu de la voie** : le bois du village est plus sombre que la vraie forêt le jour et plus clair la nuit, et une bande de terre claire les sépare ; aucune photo ne montre cet endroit.
+- **Moyen, la nuit** : le mur du lanternon est trop clair, `#fabc88` pour `#d09865` ; le sous-bois reste brun rouge là où la photo est vert sombre ; pas de lune dans le cadre, le ciel est commun.
+- **Moyen, le jour** : le sous-bois est lisse, sans touffes ni ombres ; les murs de l'orangerie sont un peu sombres et gris ; les troncs et les branches des grands chênes ne se voient guère.
+- **Moyen, vu de la voie** : les vrais arbres gardent leurs grosses facettes à côté des rameaux du village. Leur couleur ne s'en distingue plus, leur forme si ; aucune photo ne montre cet endroit.
+- **Faible** : des plaques de terre grise dans l'herbe des vrais bois, de jour ; un pan sombre et droit derrière le bois, vu de loin : la canopée lointaine du moteur ; le socle de la tour est trop clair la nuit.
+- **L'automne et l'hiver** : autour du village, les vrais arbres gardent leurs feuilles, comme ses chênes, jusqu'à 150 m, puis rejoignent la saison ; choix de l'agent, à revoir si les villages prennent un jour les saisons.
