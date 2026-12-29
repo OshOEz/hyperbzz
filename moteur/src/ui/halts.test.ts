@@ -61,7 +61,7 @@ test('under the departure, a picked halt says that there is no way back; nothing
   const { halts, row, go } = list(), note = (halts.box as unknown as FakeNode).all('p')[0];
   assert.equal(note.hidden, true);
   row('Entre').click();
-  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour : un départ ne s’annule pas.', true]);
+  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour\u00a0: un départ ne s’annule pas.', true]);
   halts.pick(null); assert.equal(note.hidden, true);
 });
 test('other numbers keep the buttons, the pick and the focus; a halt that is gone is picked no more', () => {
@@ -86,11 +86,12 @@ test('a refusal under the focus gives it to the halt that is picked, and takes i
   assert.ok(page.activeElement === row('Valensole'));
 });
 test('after a departure: she flies there, elsewhere, or not at all', () => {
-  const state = (phase: string, halt: Stop | null) => ({ flight: { phase }, halt }) as State;
-  assert.equal(departed(null, state('flying', near), 'entraigues'), null);
-  assert.equal(departed(null, state('flying', far), 'entraigues'), 'elsewhere'); // another tab was faster
-  assert.equal(departed(null, state('flying', null), 'entraigues'), null); // no name to give
-  assert.deepEqual([departed(null, state('resting', near), 'cavaillon'), departed('offline', state('resting', near), 'cavaillon'), departed('offline', null, 'cavaillon')], ['not-left', 'offline', 'offline']);
+  const state = (phase: string, halt: Stop | null) => ({ sister: 1, flight: { phase }, halt }) as State;
+  assert.equal(departed(null, state('flying', near), 'entraigues', 1), null);
+  assert.equal(departed(null, state('flying', far), 'entraigues', 1), 'elsewhere'); // another tab was faster
+  assert.equal(departed(null, state('flying', null), 'entraigues', 1), null); // no name to give
+  assert.deepEqual([departed(null, state('resting', near), 'cavaillon', 1), departed('offline', state('resting', near), 'cavaillon', 1), departed('offline', null, 'cavaillon', 1)], ['not-left', 'offline', 'offline']);
+  assert.deepEqual([departed(null, state('resting', near), 'cavaillon', 2), departed(null, null, 'cavaillon', 2), departed('offline', null, 'cavaillon', 2)], [null, null, 'offline']); // another bee is on show: her state says nothing of the one who left
 });
 test('picked from elsewhere, a halt comes into view in the list', () => {
   const { page, halts, row, pressed } = list();
