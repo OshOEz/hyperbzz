@@ -1,5 +1,6 @@
 {"threads": [
   {"name": "la Vilaine", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000866869"},
+  {"name": "la Valière", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000870023"},
   {"name": "le ruisseau du Hill", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000870049"},
   {"name": "le ruisseau de l'Ébouel", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000870016"},
   {"name": "la Seiche", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000871446"},
@@ -9,8 +10,7 @@
   {"name": "la Chardonnière", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000867310"},
   {"name": "la Mayenne", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000851861"},
   {"name": "le Grez", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000855507"},
-  {"name": "la Sarthe", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000848792"},
-  {"name": "la Maine", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000855547"}
+  {"name": "la Sarthe", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000848792"}
 ],
 "landmarks": [
   {"name": "Église Saint-Germain de Rennes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000046890060"},
@@ -31,6 +31,7 @@
   {"name": "Château de Vitré", "layer": "zone_d_habitation", "key": "PAIHABIT0000002008935594"},
   {"name": "Église Notre-Dame de Vitré", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000046890035"},
   {"name": "Tour de la Bridolle, à Vitré", "layer": "zone_d_habitation", "key": "PAIHABIT0000002012834490"},
+  {"name": "Plan d'eau de la Valière", "layer": "plan_d_eau", "key": "PLANDEAU0000002000771092"},
   {"name": "Château des Rochers", "layer": "zone_d_habitation", "key": "PAIHABIT0000000046973538"},
   {"name": "Étang de Beuvron", "layer": "plan_d_eau", "key": "PLANDEAU0000002000771102"},
   {"name": "Étang d'Ardouin", "layer": "plan_d_eau", "key": "PLANDEAU0000002000771101"},
@@ -70,8 +71,7 @@
   {"name": "Château du Plessis-Bourré", "layer": "zone_d_habitation", "key": "PAIHABIT0000000011251629"},
   {"name": "Île d'Amour", "layer": "detail_orographique", "key": "PAIOROGR0000000244219863"},
   {"name": "Pont Jean-Moulin, à Angers", "layer": "construction_lineaire", "key": "CONSLINE0000000011237580"},
-  {"name": "Musée Jean-Lurçat, dans l'ancien hôpital Saint-Jean", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011164822"},
-  {"name": "Monastère des Bénédictines du Calvaire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011163723"},
+  {"name": "Église Sainte-Thérèse d'Angers", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011163719"},
   {"name": "Église de la Trinité d'Angers", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000011163746"},
   {"name": "Pont de Verdun, à Angers", "layer": "construction_lineaire", "key": "CONSLINE0000000011237821"}
 ],
