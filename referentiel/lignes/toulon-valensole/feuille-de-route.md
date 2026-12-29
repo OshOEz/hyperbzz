@@ -44,6 +44,28 @@ Deux traversées de ville sont déclarées, 6 km en tout : Toulon (km 0,2 à 5,5
 
 La baie d'Esparron est un aller-retour voulu, de 2 km environ : on entre dans le bras du lac jusque sous le château, puis on revient au Verdon.
 
+## Les gares et les villages d'abeilles
+
+Six villages, donc six écarts, de 16,7 à 25 km. Six sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Rade-aux-Pollens | Toulon | barge | sur pilotis, en l'air | Le nœud : sur l'eau de la rade, le long du quai Cronstadt |
+| 21,6 | Gapeau-au-Nectar | Belgentier | sur les toits | clairière, dans les arbres, en corniche, en l'air | Sur les toits du bord du village, 200 m après l'église, le Gapeau à côté |
+| 46,6 | Cellules-de-Miel | La Celle | clairière | en l'air | Dans la plaine, 500 m avant l'abbaye de La Celle : une cellule de moine, une cellule de cire |
+| 63,4 | Sourn-aux-Essaims | Châteauvert | en l'air | dans les arbres, en corniche | Suspendu au-dessus de l'Argens, dans le vallon Sourn : 109 m de dénivelé à 150 m à la ronde |
+| 85,9 | Guet-au-Pollen | Montmeyan | en corniche | clairière, en l'air | La pente sous le village, 120 m après la tour qui le domine |
+| 102,6 | Baie-au-Nectar | Esparron-de-Verdon | sur pilotis | barge, en l'air | Sur le lac, à l'entrée de la baie, 600 m après le château |
+| 124,3 | Valensole | Valensole | le bout : on n'y dort pas | — | Le bout du réseau : la lavande du plateau |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (3) | 33 % (2) | 17 % (1) | une fois | 6 |
+| Règle, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
+
+Brignoles (km 49,1) n'a pas de village : l'abbaye de La Celle, 2,5 km plus tôt, est à 25 km de Belgentier. Barjols et Gréoux n'en ont pas non plus : ils sont trop près de Châteauvert ou de l'arrivée.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La route passe
