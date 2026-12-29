@@ -719,8 +719,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
-- **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : premier village à une halte de la ligne. **Pas encore vu par OshOEz, ni essayé sur un
-  téléphone.** Il est entre 3 000 et 6 000 triangles sous la limite : tout ajout remplace quelque chose. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
+- **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
+  téléphone.** Il reste 3 678 triangles et 9 appels de dessin de marge au pire, en vue tournée : tout ajout remplace quelque chose. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Trois villages préparés, étapes 1 et 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md). Quatorze bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
   Trois modèles manquent, images prêtes, 90 crédits : l'atelier de la Calanque, la maison haute et la terrasse du Doubs. Prochaine action pour chacun : le plan, par un Architecte neuf.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.

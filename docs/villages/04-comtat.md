@@ -327,6 +327,7 @@ Elles sont dans `referentiel/lignes/lyon-valensole/decor.json` (halte `entraigue
 
 - Le lieu n'est mesuré que dans 45 m ; l'emprise du plan en demande 75. Le sens du mistral vient de la culture générale, pas des carreaux.
 - Les distances de huit maisons, de la seconde tour et de tout le rempart du fond : leur pied est caché, elles tiennent à la taille supposée de chaque pièce. Si l'horizon était à 185 au lieu de 157, la maison du fond reculerait de 4 m et la Tour de la Porte avancerait d'autant.
+- **À la halte, l'abeille s'assied dos au canal, le village à 90° sur le côté** : le joueur doit tourner la vue pour voir le rempart et la porte. Vu dans la version longue de l'arrivée, de jour, au téléphone (image de synthèse, pas un vrai appareil) ; pas vue de nuit.
 - Rien n'a été vu sur un téléphone, ni sous la neige, ni par mauvais temps.
 - Le dos du village et la vue depuis la cour n'ont pas été regardés de près.
 
@@ -338,4 +339,4 @@ Elles sont dans `referentiel/lignes/lyon-valensole/decor.json` (halte `entraigue
 | 2 et 3 | route et sentier encore invisibles, melons anguleux | teintes, melons, couloir de lumière, sol au pied du mur | 470 124 au pire : trop |
 | 4 | les mêmes | auberge et tours allégées, murs moins jaunes | 460 999 au pire : trop |
 | 5 | fenêtres de droite de l'auberge et meurtrières éteintes | route et sentier lisibles sur l'herbe sèche, cour éclairée | 446 991 triangles et 138 appels au pire |
-| 6 | 0 fort hors de l'arrière-plan ; partiels : voir les états | fenêtres et meurtrières allumées | @@BUDGET@@ |
+| 6 | 0 fort hors de l'arrière-plan ; partiels : voir les états | fenêtres et meurtrières allumées | petits buissons sans ombre ; en vue tournée, 446 322 triangles et 141 appels au pire, km 201,35 et 201,49 |
