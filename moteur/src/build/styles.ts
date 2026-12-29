@@ -9,8 +9,9 @@ export type Tint = readonly [red: number, green: number, blue: number, grey: num
 export type Model = { file: string; lamps: Lamp[]; tint?: Tint; rubble?: number };
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
-/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. */
-export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string };
+export type Rock = readonly [hollow: string, face: string];
+/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. */
+export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock };
 export type Style = { palette: Palette; pieces: Record<string, Piece> };
 
 export const STYLES: Record<string, Style> = {
@@ -24,7 +25,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   zinc: {
-    palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632' },
+    palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632', rock: ['#5f5a54', '#8f8a84'] },
     pieces: {
       auberge: { file: 'village-zinc-auberge.glb', most: 8000, rubble: 0, tint: [1.62, 1.43, 1.17, 0.05], lamps: [[-4.5, 1.35, 2.5, 2], [-2.9, 1.35, 2.5, 2], [-1.2, 1.35, 2.5, 2], [0.6, 1.35, 2.5, 2], [2.5, 1.35, 2.5, 2], [4.4, 1.35, 2.5, 2], [5.5, 1.35, 0, 2], [5.5, 1.35, -1.9, 2]] },
       tour: { file: 'village-zinc-tour.glb', most: 6000, rubble: 0, tint: [1.7, 1.52, 1.22, 0], lamps: [[0, 11.4, 1, 2.1], [-2, 11.4, -1, 2.1], [0, 8.6, 1.6, 2.3], [-1.9, 8.6, -1, 2.1], [0, 1, 1.2, 2.2], [-1.6, 1, 0, 2]] },

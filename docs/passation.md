@@ -713,6 +713,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Aucune ne l'est encore : Lyon est l'étape 4.
 - **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
   encore ; Valensole n'a pas changé d'un octet. Essayé avec les treize terrasses de la Durance (`moteur/src/build/durance.fake.ts`).
+  Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux, qui ne sont pas dans
+  `decor.json` ; la clé `drained` retire l'eau vraie.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.

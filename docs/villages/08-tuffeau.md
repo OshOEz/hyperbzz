@@ -351,7 +351,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo ; les étages 1 à 4 et 6 le sont parce qu'ils se ferment sous les bâtiments.
 - Dans une `line`, un troisième nombre est la hauteur de ce point.
 - Pour un mur « dessus », `up` ou le troisième nombre est la hauteur du **dessus** : il descend de `size` à partir de là. « Son pied » : il monte.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `cliff`, `deck`, `post`, `tree`, `stairs`, `woodpile`, `crate`, `house`, `spire`, `lantern`, `hedge`, `woods`.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `cliff`, `deck`, `woodpile`, `house`, `spire`, `hedge`, `woods`. `post` est un piquet de bois : les piliers de pierre de ce village attendent le leur.
 - Pas de place au sol : n° 7, 8, 44, 47 à 58, 62 et 63. Les lumières se posent sur les modèles.
 
 ```json

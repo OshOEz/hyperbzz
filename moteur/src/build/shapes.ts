@@ -45,6 +45,30 @@ export function rod(heap: Heap, a: Vector3, b: Vector3, ra: number, rb: number, 
   const around = Array.from({ length: sides + 1 }, (_, i) => { const t = i / sides * 2 * Math.PI; return side.clone().multiplyScalar(Math.cos(t)).addScaledVector(other, Math.sin(t)); });
   for (let i = 0; i < sides; i++) for (const [k, end] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) corner(heap, (end ? b : a).clone().addScaledVector(around[k], end ? rb : ra), around[k], FULL, FULL, paint, shade, sway[end]);
 }
+const BOULDERS = [0, 1, 2].map(detail => new IcosahedronGeometry(1, detail)); // 20, 80 and 180 triangles
+/** A boulder for the heap of the ground, whose material makes it rock (`soil` in scene/materials.ts): a rounded block cut by a few planes, that goes straight down into the ground, `size` its half sides. What it has under its foot is left out. */
+export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number, rnd: Rnd): void {
+  const p = BOULDERS[size.y < 0.4 ? 0 : size.y < 1.1 ? 1 : 2].getAttribute('position'), square = (v: number) => Math.sign(v) * Math.abs(v) ** 0.7, nameOf = (v: Vector3) => v.toArray().map(k => k.toFixed(2)).join();
+  const cuts = Array.from({ length: 9 }, () => ({ way: new Vector3(rnd() - 0.5, (rnd() - 0.4) * 0.8, rnd() - 0.5).normalize(), at: lerp(0.62, 0.95, rnd()) })), points = new Map<string, { at: Vector3; normal: Vector3 }>();
+  const corners = Array.from({ length: p.count }, (_, i) => {
+    const n = new Vector3().fromBufferAttribute(p, i), name = nameOf(n), known = points.get(name);
+    if (known) return known;
+    const at = new Vector3(square(n.x), square(n.y), square(n.z)), point = { at, normal: new Vector3() };
+    for (const cut of cuts) at.addScaledVector(cut.way, -0.9 * Math.max(0, at.dot(cut.way) - cut.at));
+    if (n.y < 0) { const out = Math.max(0.3, Math.hypot(at.x, at.z)); at.set(at.x / out, at.y * 1.7, at.z / out); }
+    at.multiplyScalar(lerp(0.96, 1.04, rnd())).multiply(size).applyAxisAngle(UP, yaw);
+    points.set(name, point); return point;
+  });
+  const faces = Array.from({ length: p.count / 3 }, (_, f) => corners.slice(3 * f, 3 * f + 3));
+  for (const [a, b, c] of faces) { const flat = b.at.clone().sub(a.at).cross(c.at.clone().sub(a.at)); for (const { normal } of [a, b, c]) normal.add(flat); }
+  for (const { normal } of points.values()) normal.normalize();
+  for (const face of faces) if (face.some(({ at }) => at.y > -0.8 * size.y)) for (const { at, normal: round } of face) {
+    const normal = face[1].at.clone().sub(face[0].at).cross(face[2].at.clone().sub(face[0].at)).normalize().add(round).normalize();
+    put(heap, middle.x + at.x, middle.y + at.y, middle.z + at.z, WHITE);
+    heap.uv.push(-1, lerp(0.45, 1, clamp((at.y / size.y + 0.8) / 1.1, 0, 1))); heap.flow.push(normal.x, normal.y, normal.z, 0);
+  }
+}
+const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** A round flat top. */
 export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
   const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
@@ -109,13 +133,10 @@ export function crown(heap: Heap, at: Vector3, h: number, colours: Palette, rnd:
   core(heap, middle, new Vector3(wide * 0.8, h * 0.3, wide * 0.8), new Color(dark), 0.1);
   leafage(heap, middle, new Vector3(wide, h * 0.38, wide), 14, h * 0.38, [dark, dry], rnd, 'leaf', 0.15, round);
 }
-/** A stone as nature leaves it, or a ball of stone: `rough` 0. */
-export function boulder(heap: Heap, middle: Vector3, size: Vector3, colour: Color | string, rnd: Rnd, rough: number): void {
-  const p = (rough ? CORE : ROUND).getAttribute('position'), paint = new Color(colour), moved = new Map<string, Vector3>();
-  for (let i = 0; i < p.count; i++) {
-    const n = new Vector3().fromBufferAttribute(p, i), key = n.toArray().map(v => v.toFixed(2)).join(), at = moved.get(key) ?? n.clone().multiplyScalar(1 + (rnd() - 0.5) * 2 * rough).multiply(size).add(middle);
-    moved.set(key, at); corner(heap, at, n, FULL, FULL, paint, 0.8 + 0.2 * n.y);
-  }
+/** A ball of stone, on a pillar. */
+export function knob(heap: Heap, middle: Vector3, r: number, colour: string | Color): void {
+  const p = ROUND.getAttribute('position'), paint = new Color(colour);
+  for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiplyScalar(r).add(middle), n, FULL, FULL, paint, 0.8 + 0.2 * n.y); }
 }
 /** A tree of the orchards: a short trunk that forks low, and sprigs around the end of each branch, so that the sky shows between them. */
 export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark, cards }: { colours: Palette; sprig: Sprig; bark: string; cards: number }, rnd: Rnd): void {

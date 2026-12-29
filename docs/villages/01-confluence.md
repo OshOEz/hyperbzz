@@ -4,6 +4,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 - **Ligne et lieu** : halte de Lyon (`lyon`, « Traboule-Miel »), première gare de Lyon–Valensole, sur la rive gauche du Rhône (842 820 ; 6 518 713), regard 201°, choix de l'agent, voir [lieux.md](lieux.md). « Le lieu », plus bas, mesure l'ancienne place, Bellecour. Le même village est prévu à Vienne (`villages-3d.json`)
 - **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, Maison de traboule (à répéter), Passage voûté (à répéter) ; `village-confluence-{auberge,tour,maison,traboule}.glb`, faits et vus sur leurs quatre côtés (8,6 × 4,7 m, 14 m, 4,6 m et 3,2 m de haut). 120 crédits dépensés
+- **Fond** : le vrai Rhône et la ville à l'horizon, pas le grand fleuve sauvage de la photo ; seuls les bâtiments au pied du village sont enlevés (OshOEz, 2026-12-29)
 - **Dernière comparaison** : aucune ; l'état du jeu est lu dans le code et les données, pas sur une vue
 
 ## Les pièces
@@ -238,7 +239,7 @@ Ce que la photo impose, vu de l'avant :
 Tirées du plan (relevé du 2026-12-28), en mètres : [droite, devant], les axes de `decor.json` ; dans `spots`, le troisième nombre est la hauteur. Le premier mot de chaque nom est le numéro de l'élément.
 « Supposé » : le pied est caché, ou le tracé complète ce que la photo montre. Les bâtiments sont dans « Le plan ». Rien n'est comparé aux vrais arbres ni au sentier de Lyon, et rien ne s'applique avant les réponses aux questions 1 à 4.
 
-- Genres sans forme dans `build/dressing.ts` : `paving`, `arch`, `chamber`, `house`, `jar`, `tree`, `meadow`, `rock`, `lantern`.
+- Genres sans forme dans `build/dressing.ts` : `paving`, `arch`, `chamber`, `house`, `jar`, `meadow`.
 - Pour `arch`, `size` est l'épaisseur ; pour `chamber` et `house`, la hauteur du sol à la gouttière.
 - `33` est tracé au pied supposé de l'échine : la photo n'en montre que la crête, et d'autres rochers coupés par le bord bas.
 - Pas de place au sol pour les n° 8, 18 à 23, 44, 50, 51, 53 à 55, 57, 59 et 60, posés sur les bâtiments ; ni pour les n° 35, 36, 39 à 43, 61 à 63, écartés ou lointains.

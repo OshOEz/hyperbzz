@@ -386,10 +386,10 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 - **Coût** : 15 401 triangles de sol fin, 14 326 sur un carreau plat. La rampe du versant couvre tout le cercle de 46 m : la forme du village ne dépend pas du vrai terrain.
 - **Bords d'étages projetés sur la photo** : ils tombent sur ceux de la photo.
 - **Essai dans une copie du moteur**, à un lieu provisoire : même composition que la photo.
-- **`decor.test.ts` refuse ce bloc en l'état**, pour trois raisons ; rien n'a été changé dans le moteur :
+- **`decor.test.ts` refuse ce bloc en l'état**, pour une raison :
   - toutes les pièces doivent tenir à moins de 23 m du centre (`RADIUS.pieces`) ; la tour va à 33,9 m ;
-  - l'abeille doit pouvoir se poser à `[0 ; 10]` : ici c'est le pied de l'oliveraie, étroit et en pente, et elle reste 11,8 m au-dessus du sol ;
-  - deux contrôles comptent le sol fin (`soil`) comme de l'habillage : « deux fois plus grande », et « sur son propre terrain », car ce sol déborde un peu du contour.
+  - réglé le 2026-12-29 : dans un village à étages, l'abeille se pose dans une cour ou sur un étage, et le sol fin n'est plus compté comme de l'habillage ;
+  - au lieu provisoire de l'essai, `land.test.ts` refuse aussi un bois réel mal recoupé par `line` (1 106 m² dessinés pour 856) : à revoir au lieu définitif.
 
 **Ce qui s'écarte encore de la photo**
 
@@ -417,7 +417,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 recopie pas, elle est ajoutée ici depuis le relevé. Les étages et les bâtiments sont dans « Le bloc à coller » ; les contours lus sur la photo restent dans le relevé.
 
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo. « Distance supposée » : au-dessus de l'œil, calculé hors de l'outil ; la direction est juste, la distance ne l'est qu'à 10 m près.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `stairs`, `annex`, `golden`, `grass`, `rock`, `pine`. Un `stairs` est la première ou la dernière marche d'une volée, pas un tracé, sauf la volée 6.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `annex`, `golden`, `grass` (prendre `tuft`), `pine`. **À réécrire avant de coller** : ici, un `stairs` est la première ou la dernière marche d'une volée, sauf la volée 6 ; le genre attend un seul élément par volée, `line` du pied à la tête, chaque point avec sa hauteur (`litStairs` si elle est éclairée, comme sur la photo de nuit). Roche mesurée sur la photo : palette `rock: ['#b98f62', '#fff2da']`.
 - Pour un mur de soutènement (n° 18 et 19), `up` est la hauteur de son **dessus** : il descend de `size` à partir de là. Pour tout le reste, c'est la hauteur du pied.
 - Pas de place au sol : n° 3, 5, 8 (deux faces seulement), 13, 30, 35 à 39, 41 à 45, 49 à 53 ; n° 15, 16, 31 à 34 : directions dans « Le relief ».
 

@@ -30,7 +30,7 @@ L'artefact « Suivi des villages 3D » montre à OshOEz où en est chaque villag
 1. Dans `villages-3d.json`, sur la ligne du village : `done` = dernière étape finie sans trou (une étape faite en avance s'écrit dans `note`) ; `doing: true` tant qu'une étape est en cours ; `credits` = crédits Meshy dépensés pour ce village ; `waits: "…"` quand il ne reste que des étapes
    qui attendent une décision d'OshOEz, retiré dès qu'elle est prise ; à la fin de l'étape 2, `fixed: "site"` et le point exact du lieu (une halte garde `fixed: "halt"`).
 2. Republie : `get_artifact` donne la version, puis `publish_files` avec le seul fichier `villages.json` (chemin : `referentiel/villages-3d.json`). Après une dépense Meshy, republie aussi `solde.json` (`{"left": …, "on": "29 décembre"}`, lu avec `get_balance`), écrit hors du dépôt. Les autres fichiers restent.
-3. À partir de l'étape 7, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; pour la page admin,
+3. Dès le premier essai au cadrage de la photo (`trial: true` dans le JSON), puis à chaque tour, republie aussi les images du jeu au cadrage de la photo, en WebP de 1 280 px : `img/<NN-nom>-jeu-jour.webp` et `-nuit.webp` ; pour la page admin,
    copie-les dans `moteur/public/villages/` sous le nom `<NN-nom>-jour.webp` et `-nuit.webp`, sans `-jeu-`.
 4. Commite le JSON avec l'étape. La page elle-même est `suivi/index.html`, dans ce dossier.
 
@@ -106,6 +106,8 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, maison 4 000 ; textures de 1 024 px.
 
+Haltes en bois (gare, ruches, chalet) : 320 pièces par village au plus, 420 pour le grand mât (`CAP`, `moteur/src/scene/village.ts`). Au-delà, la partie s'arrête à l'arrivée. Les bâtiments 3D n'y comptent pas.
+
 ### 4. Placer : le plan de l'Architecte d'abord
 
 1. Donne à un agent neuf `architecte.md` et ce que sa première ligne demande. Il mesure la photo et rend un plan en mètres. Aucune place ne se décide avant, ni à l'œil.
@@ -113,7 +115,7 @@ Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, ma
 3. Règle les points de « Ce qui ne passe pas ». Ordre à garder quand tout ne tient pas : qui cache qui, les vides, les angles, puis les distances. Un écart au plan s'écrit dans la fiche avec sa raison.
 4. Recopie places, angles et tracés dans `decor.json`, puis prends la vue au cadrage `place` du plan et compare-la à `overlay.png`.
    - `scale` prend un nombre, ou trois : largeur, hauteur, profondeur. `up` donne sa hauteur, comptée depuis le `z` de `land`, le 0 du plan ; sans `up`, elle est posée sur le sol. Un élément d'habillage prend `up` aussi, et un point de `line` peut porter sa hauteur (`[droite, devant, haut]`), pour une volée ou un mur qui monte.
-   - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`. S'il a plusieurs hauteurs : `levels` (étages et rampes, le dernier gagne), `water`, `woods` ; format et coûts en section 4 de `docs/superpowers/specs/2026-12-28-villages-3d-haltes-design.md`.
+   - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste, sauf avec `drained: true`) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`. S'il a plusieurs hauteurs : `levels` (étages et rampes, le dernier gagne), `water`, `woods`, et la couleur de la roche, `rock`, dans la palette du style ; format et coûts en section 4 de `docs/superpowers/specs/2026-12-28-villages-3d-haltes-design.md`.
    - `on` fait grandir l'objet avec sa pièce : pose sans `on` ce qui garde sa taille (banc, pots, charrette).
    - `tint`, dans la fiche de style, rapproche un modèle des couleurs de la photo. L'heure compte autant : essaie `soleil@6` à `soleil@9`.
 

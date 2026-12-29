@@ -3,7 +3,7 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites, plan de l'Architecte fait le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 201,4, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
-- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 208 crédits dépensés ; `maison-pignon` attend sa 3D
+- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; quatre maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-pignon,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 238 crédits dépensés
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -18,8 +18,8 @@ Ouvertes de jour et de nuit, bords mesurés au pixel (images de 1 024 px). Aucun
 | 04 Tronçon de rempart | 75 %, 55 % : le bout du mur, voulu | tour presque droite et crénelée, deux niches carrées ; sur la photo la tour est un cône tronqué sans créneaux et le mur est nu | refaite, `rempart-opaque.png` | 4 + 30 |
 | Maison haute, en pierre, deux étages | — | la photo en montre quatre | faite, `maison-haute-opaque.png` | 4 + 30 |
 | Maison basse, en pierre, un étage | — | la photo en montre sept ou huit | faite, `maison-basse-opaque.png` | 4 + 30 |
-| Maison basse à pignon | — | six des sept maisons basses en ont un ; une seule cheminée, comme sur la plupart | faite, `maison-pignon-opaque.png` ; pas encore de modèle | 4, et 30 à venir |
-| **Total** | | | | **208 dépensés**, 30 à venir |
+| Maison basse à pignon | — | six des sept maisons basses en ont un ; une seule cheminée, comme sur la plupart | faite, `maison-pignon-opaque.png` | 4 + 30 |
+| **Total** | | | | **238 dépensés** |
 
 Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 crédits au lieu de 12), depuis la photo recadrée. La première tour sortait trop trapue (1,6 fois sa largeur au lieu de 2). Le détourage avait rendu un mur et un volet de la maison rose
 à moitié transparents ; leur couleur a été remise par calcul.
@@ -30,6 +30,7 @@ Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 créd
 |---|---|---|---|---|
 | `village-comtat-auberge.glb` | 13,59 × 6,00 × 11,90 m | 8 000 (8 000) | 877 Ko | arches de 2,1 m |
 | `village-comtat-maison-basse.glb` | 8,30 × 4,00 × 4,52 m | 2 000 (2 000) | 590 Ko | 1,75 m |
+| `village-comtat-maison-pignon.glb` | 6,20 × 4,00 × 4,31 m | 1 998 (2 000) | 537 Ko | 1,6 m |
 | `village-comtat-maison-haute.glb` | 10,28 × 7,00 × 5,88 m | 1 992 (2 000) | 467 Ko | 1,6 m |
 | `village-comtat-maison-rose.glb` | 8,54 × 6,90 × 9,64 m | 1 998 (2 000) | 467 Ko | 1,6 m |
 | `village-comtat-tour.glb` | 3,43 × 9,70 × 3,47 m, plateforme comprise | 4 000 (4 000) | 658 Ko | 1,9 m |
@@ -175,7 +176,7 @@ Propositions de l'Architecte, choix de l'agent ; les chiffres du plan ne sont pa
 | **Seconde tour et maison voisine se traversent** de 0,1 m | Avancer la tour sur sa ligne de vue, image inchangée : [−15,1 ; −14], `scale` 1,23, 11,9 m. La maison voisine passe alors à 1, porte de 1,6 m, en [−9,6 ; −21,8] : 2,8 m entre elles, et 1,4 m avec la maison à l'auvent |
 | **La maison de l'est touche le rempart**, supposé, à [24,7 ; −30,7] | L'avancer sur sa ligne de vue : [23,6 ; −25,3], `scale` 0,91, porte de 1,6 m |
 | **Le pignon droit de `maison-haute` a des fenêtres peintes**, à tourner vers le rempart selon la fiche ; trois maisons sur cinq (verte, fond, derrière l'auberge) le montrent à l'appareil | Le garder : elles sont à 92 m et plus. Si l'abeille s'en approche, deux genres `window` à volets par pignon |
-| **`maison-basse` a un toit à quatre pans** ; six maisons sur sept ont un pignon sur la photo | Celles de devant, de gauche et de la porte se voient de près : c'est la pièce à refaire en premier (« Plus tard, par Meshy »). Les autres : laisser |
+| **`maison-basse` a un toit à quatre pans** ; six maisons sur sept ont un pignon sur la photo | Réglé : `maison-pignon` (6,2 × 4 × 4,3 m) remplace `maison-basse` à la pose pour ces six maisons ; leurs `scale` du plan sont à recalculer |
 | **Le toit bas ocre du n° 21 n'est pas une treille** : on y voit des rangs de tuiles, avec des plantes au bord | Un `annex` de tuiles ocre de 4,5 × 2,5 m, à 1,8 m de haut |
 | **Décision écrite** : `sites.json` place à Entraigues une auberge et sept maisons, 18 m sous le tube, avec un mât (`ride`) ; la photo a une enceinte, deux tours, une auberge et treize maisons, et aucun engin | La photo gagne. Le pied de l'engin et sa table peuvent se cacher dans l'enceinte, derrière l'auberge, autour de [10 ; −40] ; le mât dépassera des toits. À trancher à l'étape du lieu |
 
@@ -228,7 +229,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | 10 | Maison rose, pignon vers la droite, volets verts, chaînes d'angle | gauche (302–488, 350–468) | jour | absent | fort | réutiliser | modèle `maison-rose`, une fois | non | à faire |
 | 11 | Quatre maisons de pierre à deux étages | (255–360), (370–520), (580–683), (630–745) | jour | absent | fort | réutiliser | modèle `maison-haute`, quatre fois, tailles de 0,8 à 1 ; toit plus vert, brun ou rouge selon la maison | non | à faire |
 | 12 | Maison basse à toit rouge à quatre pans, porte sur la cour | devant la seconde tour (480–633, 325–410) | jour | absent | fort | réutiliser | modèle `maison-basse` | non | à faire |
-| 13 | Six ou sept autres maisons basses, à pignon | (135–285 et son annexe), (545–720), (780–905), (965–1 085), (975–1 040), (1 195–1 330), (1 200–1 290) | jour | absent | fort | réutiliser | modèle `maison-basse`, tailles de 0,7 à 1, tournées différemment ; le toit à quatre pans tient lieu de pignon | oui | à faire |
+| 13 | Six ou sept autres maisons basses, à pignon | (135–285 et son annexe), (545–720), (780–905), (965–1 085), (975–1 040), (1 195–1 330), (1 200–1 290) | jour | absent | fort | réutiliser | modèle `maison-pignon`, tailles de 0,7 à 1, tournées différemment | oui | à faire |
 | 14 | Toits de couleurs mêlées : rouges au centre, ocre et vert mousse sur les bords | partout | jour | absent | moyen | code | teinte par pièce dans la fiche de style | non | à faire |
 | 15 | Petit auvent de tuiles, en arc, sur une porte | maison haute du centre gauche | jour | absent | faible | réutiliser | déjà dans le modèle `maison-haute` | non | à faire |
 | 64 | **Vu par l'Architecte, absent de l'inventaire** : un toit brun rouge derrière la seconde tour ; un appentis de tuiles entre l'auberge et la maison de l'est, un autre au pied de la Tour de la Porte ; deux bouts de toit rouge entre la maison rose et le rempart | (580–626, 263–281) ; (1 015–1 050, 325–346) ; (1 197–1 226, 436–462) ; (318–384, 440–466) | jour | absent | faible | réutiliser | genre `annex`, bords de toit dans « Les places » | non | à faire |
@@ -375,7 +376,6 @@ la photo montre. Les bâtiments et les tronçons du modèle `rempart` sont dans 
 
 | N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
 |---|---|---|---|---|
-| 13 | Maison basse à pignon | **prête** : `maison-pignon-opaque.png`, faite et regardée (4 crédits) ; reste la 3D, refusée par le contrôle automatique le 2026-12-29 | 30 | la plupart des villages du Sud |
 | 36 | Pin couché par le vent | recadrage du pin (205) | 34 | villages de bord de mer |
 
 ## Ce qui n'est pas vérifié
