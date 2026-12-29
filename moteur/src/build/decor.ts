@@ -10,7 +10,7 @@ export const DECORS = [...lyonValensole] as Decor[];
 /** Metres from her to the middle of a village: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
-export const NEAR = { earth: 420, solid: REACH.draw, low: 200, fine: 90, glow: 420, soil: REACH.draw, shade: 100 };
+export const NEAR = { earth: 470, solid: REACH.draw, low: 200, fine: 90, glow: 470, soil: REACH.draw, shade: 100 };
 /** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
 export const RADIUS = { pieces: 23, dressing: 45 };
 
