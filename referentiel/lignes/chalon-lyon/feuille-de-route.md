@@ -136,7 +136,7 @@ Dix villages, tous choisis par l'agent. Les noms de Chalon et de Lyon sont ceux 
 | 21,7 | Ormaie-de-Miel | Ormes | `canopy` | `air` | Dans les arbres de la rive gauche, 240 m après l'église d'Ormes |
 | 42,2 | Rempart-au-Miel | Martailly-lès-Brancion | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du château de Brancion, là où le versant tombe de 66 m |
 | 65,7 | Abbatiale-de-Cire | Cluny | `roofs` | `clearing`, `canopy`, `air` | Sur les toits de la vieille ville, entre l'abbaye (260 m avant) et le clocher Saint-Marcel |
-| 83,3 | Proue-de-Miel | Solutré-Pouilly | `ledge` | `air` | Accroché à la pente, juste sous la roche de Solutré, dressée comme une proue au-dessus des vignes |
+| 83,7 | Proue-de-Miel | Solutré-Pouilly | `ledge` | `clearing` | Accroché à la pente, 370 m après la roche de Solutré, dressée comme une proue au-dessus des vignes |
 | 99,3 | Gravière-au-Nectar | Varennes-lès-Mâcon | `barge` | `stilts`, `air` | Sur le lac de la gravière du château de Varennes, à côté de la Saône |
 | 114,9 | Grappe-de-Miel | Fleurie | `mast` | `ledge`, `air` | Dans les vignes, 61 m sous la ligne, 640 m avant la colline de la Madone : le grand mât de la route. Une grappe de raisin, une grappe d'abeilles |
 | 131,8 | Île-aux-Alvéoles | Montmerle-sur-Saône | `stilts` | `barge`, `air` | Sur la Saône, entre la grande île et la chapelle des Minimes |
@@ -144,7 +144,7 @@ Dix villages, tous choisis par l'agent. Les noms de Chalon et de Lyon sont ceux 
 | 164,2 | Neuve-Alvéole | Neuville-sur-Saône | `barge` | `stilts`, `air` | Sur l'eau, 200 m après le pont de Neuville, là où la vallée se resserre |
 | 180,2 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
 
-Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 17,6 ; 16 ; 15,6 ; 16,9 ; 17,3 ; 15,1 ; 16 km.
+Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 18 ; 15,6 ; 15,6 ; 16,9 ; 17,3 ; 15,1 ; 16 km.
 
 | | Obtenu | Pour 8 villages et plus |
 |---|---|---|

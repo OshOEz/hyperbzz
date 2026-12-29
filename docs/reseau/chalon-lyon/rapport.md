@@ -3,9 +3,8 @@
 La route est faite : ligne, 580 carreaux, 102 carrés lointains, dix villages, documents. `make.py trace` ne reproche rien, aucune vue ne dépasse le budget du moteur, et
 aucune faute de tracé n'a été vue.
 
-**Un contrôle reste rouge, et la route n'a pas le droit de le corriger seule : le vide sous la gare de Chalon, 5,3 m pour 5,5 demandés.** `outils/villages.mjs --controle` le
-refuse, donc `outils/check.mjs` aussi. C'est le seul reproche du
-contrôle du dépôt, `dev` repris. La cause est un faux arbre lu sur le pont Saint-Laurent. À trancher par l'agent principal : voir « Les gares ».
+Le filtre des faux arbres est arrivé dans `dev` après la fabrication : il a ouvert le vide sous la gare de Chalon, et refait les emplacements d'objets et les places des
+villages. Les images sont d'avant lui.
 
 L'idée : la Saône, la plus lente des rivières, et ce qu'elle cache derrière ses coteaux. La route la quitte deux fois, pour la pierre (Tournus, Brancion, Cluny,
 Solutré), puis pour la vigne (le Beaujolais).
@@ -75,7 +74,7 @@ Avant le mont Cindre, le sol monte de 190 m en 700 m : l'abeille prend de la hau
 | | |
 |---|---|
 | Ligne | 1 804 points ; 190 passages de commune, 181 reliefs, 352 bâtiments, 73 eaux |
-| Emplacements d'objets | 541 (105 berges, 64 toits, 372 arbres), au moins 101 demandés |
+| Emplacements d'objets | 489 (114 berges, 61 toits, 314 arbres), au moins 101 demandés |
 | Carreaux | 580 : 569 faits, 11 partagés avec `dev` |
 | Carrés lointains | 102 : 46 faits, 56 partagés avec `dev` |
 | Poids ajouté | 39 Mo (38,5 de carreaux, 0,5 de lointain), soit **0,22 Mo par km** |
@@ -83,7 +82,7 @@ Avant le mont Cindre, le sol monte de 190 m en 700 m : l'abeille prend de la hau
 
 - **LiDAR HD** partout, sauf de petits trous sur la Saône comblés par le MNS corrélé : du km 17,6 au km 18,7, près de Gigny, dans trois carreaux ; un quatrième, près du
   km 4,6, ne touche pas la ligne. Aucun trou du relief, aucun arbre inconnu ; 9 carreaux de `dev` n'ont pas été regardés, faute de fichier brut.
-- **Le plus grand écart sans emplacement d'objet est de 3 647 m, à partir du km 144,6** : la Saône entre le pont de Frans et Saint-Bernard, dont la ligne suit le milieu.
+- **Le plus grand écart sans emplacement d'objet est de 9 226 m, à partir du km 8,3** : la Saône entre Chalon et Gigny, dont la ligne suit le milieu. Il était de 3 647 m avant le filtre des faux arbres.
 
 ## Le budget du moteur
 
@@ -111,10 +110,10 @@ de console.
 
 Les défauts, tous hors de ce qu'une route a le droit de modifier, et déjà signalés par d'autres :
 
-1. **Des arbres sur les ponts, au milieu de l'eau.** Le LiDAR donne le tablier comme une hauteur, la fabrique y lit des arbres. En dix-sept endroits, huit ou plus sont à moins de 200 m
+1. **Des arbres sur les ponts, au milieu de l'eau**, avant le filtre, qui les retire. Le LiDAR donne le tablier comme une hauteur, la fabrique y lit des arbres. En dix-sept endroits, huit ou plus sont à moins de 200 m
    de la ligne : km 0,6 ; 3,7 ; 12,2 ; 17,2 ; 95,1 ; 96 ; 102,8 ; 129,7 ; 142,7 ; 143,3 ; 144,6 ; 159,6 ; 164 ; 176,5 ; 177,1 ; 179 ; 179,5. Au pont de Thorey (km 17,2), ils barrent la
    Saône comme une haie.
-2. **Des arbres dans l'eau**, ailleurs : 21 774 des 467 687 arbres isolés (4,7 %) sont dans une eau permanente de la BD TOPO, la plupart le long des rives.
+2. **Des arbres dans l'eau**, ailleurs, retirés aussi au-delà de 4 m de la rive : 21 774 des 467 687 arbres isolés (4,7 %) sont dans une eau permanente de la BD TOPO, la plupart le long des rives.
 3. **Des rubans clairs sur l'eau** de la Saône : l'axe du cours d'eau, dessiné à la même hauteur que la surface. Ils sont là sur toutes les images de la rivière, donc sur près de
    la moitié de la route : c'est le défaut qu'on voit le plus.
 4. **Les ponts sont posés sur l'eau**, sans tablier (km 0,6, 17,2, 178,4 et 179,5).
@@ -138,14 +137,10 @@ Dix villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs plac
 - **Répartition** : cinq en bas (50 %), quatre entre deux (40 %), un en l'air (10 %), sept sortes différentes, aucune plus de deux fois. La règle est tenue. Avec cette route, le réseau est
   à 45 % en bas, 42 % entre deux, 13 % en l'air. Les écarts vont de 15,1 à 23,4 km.
 - **Une sorte s'écarte de ce que l'outil propose**, comme le cahier le permet : les toits au lieu d'une clairière à Saint-Bernard. Sans elle, il y avait 60 % de villages en bas.
-- **Ce qui n'a pas tenu : le vide sous la gare de Chalon.** Le contrôle dit « chalon: 5.3 m of void under the station, 5.5 at least », et c'est sa seule phrase.
-  - Le nœud est sur le tablier du pont Saint-Laurent, 11 m au-dessus de l'eau. La fabrique y a lu deux arbres, de 11 et 11,5 m, plantés dans la Saône, à 8 et 9 m à gauche de la gare.
-  - Le vol passe 5,5 m au-dessus du LiDAR ; les hauteurs des arbres sont arrondies au demi-mètre dans le carreau. Il manque donc 0,2 m.
-  - Sans les arbres posés sur l'eau, le même calcul donne **16,8 m** de vide. Vingt mètres plus loin aussi. Un virage trop fort ou une zone trop petite est seulement signalé à la première
-    gare ; le vide, lui, est refusé.
-  - Rien de permis à la route ne le corrige : la gare reste au premier point, le tracé ne bouge pas pour une gare, le seuil non plus.
-  - **Deux sorties, au choix de l'agent principal** : le filtre des arbres sur les ponts, déjà accordé, puis relancer `node outils/villages.mjs chalon-lyon` et le contrôle ; ou faire du vide
-    une simple note à la première gare, comme les deux autres mesures. La première est la bonne : elle efface aussi les faux arbres.
+- **Le vide sous la gare de Chalon** : deux faux arbres, lus sur le pont Saint-Laurent, n'en laissaient que 5,3 m pour 5,5 demandés. Le filtre les retire, et `node outils/villages.mjs
+  chalon-lyon --controle` dit « 10 villages, every check holds ».
+- **Solutré déplacé de 370 m**, du km 83,28 au km 83,65 : en corniche, une maison y était à 41 % dans une cime de 15 m, ce que l'outil ne voit pas pour cette sorte. À la nouvelle place, aucun
+  plancher n'est dans un arbre ni dans un toit, et la vue au repos passe 0,7 m au-dessus de tout, tout le tour. Les neuf autres villages sont libres aussi.
 - **Les dix vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À noter : à Ormes, une maison a 13,5 m de vide au-dessous quand les autres en ont 0,3 à 4,2 ; à Fleurie, une
   maison est sous le tube, 61 m plus bas ; à Brancion, le village en l'air n'a que trois maisons.
 - **Cluny** : la gare est 260 m après l'abbaye, et non avant. Avant elle, l'outil préférait une clairière, et la route aurait eu trop de villages en bas.
@@ -156,7 +151,7 @@ Dix villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs plac
 
 ## Doutes
 
-- **Le vide sous la gare de Chalon**, tant qu'il n'est pas tranché : la route ne peut pas partir en PR avec un contrôle rouge.
+- **9,2 km sans emplacement d'objet**, du km 8,3 au km 17,5, à voir en volant : la ligne suit le milieu de la Saône, et ce que le jeu y prenait pour des arbres n'en était pas.
 - **Beaucoup d'eau** : 46 % de la route sur la Saône, qui descend à peine. Les deux détours sont là pour cela ; seul un vol entier dira s'ils suffisent, surtout du km 129 au km 168.
 - **Le survol à 155 m**, au km 169,6 : belle vue, ou village perdu en dessous.
 - **La roche de Solutré ne compte pas** comme lieu remarquable : l'IGN en fait une crête. Le contrôle ne connaît que le parc archéologique, à son pied.
@@ -175,6 +170,6 @@ Dix villages d'abeilles et l'arrivée à Lyon, dans `villages.json` ; leurs plac
 - `referentiel/SOURCES.md` : le paragraphe `chalon-lyon/`, depuis `referentiel/lignes/chalon-lyon/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 569 et + 46, moins ce que les
   routes voisines auront déjà apporté).
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
-- `referentiel/reseau.json`, à l'état fait une fois le contrôle vert : Chalon-sur-Saône → Mâcon, 95,2 km pour 55,8 inscrits ; Mâcon → Lyon, 85 km pour 62,5.
-- `docs/passation.md` : l'état de la route et le vide sous la gare de Chalon.
+- `referentiel/reseau.json`, à l'état fait : Chalon-sur-Saône → Mâcon, 95,2 km pour 55,8 inscrits ; Mâcon → Lyon, 85 km pour 62,5.
+- `docs/passation.md` : l'état de la route.
 - Les traductions : les noms des lieux, si le jeu les affiche.
