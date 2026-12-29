@@ -1,0 +1,111 @@
+# Moulins → Roanne
+
+**L'idée** : la route des eaux lentes. On quitte l'Allier par les étangs de la Sologne bourbonnaise, on descend la Besbre de château en château jusqu'à la
+Loire, on passe le fleuve à côté du bateau qui le passe aussi, sur le pont-canal de Digoin, puis on remonte vers Roanne sous les clochers romans du Brionnais.
+
+131,8 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+
+- **Départ** : le pont Régemortes, sur l'Allier, au cap 141°, vers l'amont. `bourges-moulins` y arrive au cap 136° dans son état du jour : le virage est de 5°.
+- **Arrivée** : le pont du Coteau, sur la Loire, au cap 209°, en remontant le fleuve. `roanne-lyon` repart au cap 212° : le virage est de 3°. Rien n'est ajouté pour
+  tourner.
+
+## Les tronçons
+
+| De | À | Le fil suivi |
+|---|---|---|
+| 0 | 4,6 | **L'Allier**, vers l'amont, d'une rive à l'autre, entre les bancs de sable |
+| 4,6 | 11 | Toulon-sur-Allier, entre le château du Colombier et l'église, puis les étangs des Thévenards, le long du ruisseau de Toulon |
+| 11 | 29,4 | La Sologne bourbonnaise, d'étang en étang : Montèche, les Barreaux, la Brosse, Chapeau et son château, le Seu, Migeoux. Pas de fil assez long |
+| 29,4 | 32 | **Le Charnay**, un ruisseau qui descend vers la Besbre : les châteaux de Beauvoir et de Thoury |
+| 32 | 43,9 | **La Besbre**, vers l'aval, dans ses méandres : Dompierre-sur-Besbre, puis l'abbaye de Sept-Fons |
+| 43,9 | 45,7 | **La Loire**, rencontrée pour la première fois, dans la plaine où la Besbre la rejoint |
+| 45,7 | 53,6 | **Le canal latéral à la Loire**, passé d'une berge à l'autre, de Diou à Pierrefitte-sur-Loire |
+| 53,6 | 55,9 | Les champs, du canal au fleuve |
+| 55,9 | 60,4 | **La Loire**, vers l'amont, dans une grande courbe, jusqu'à Coulanges |
+| 60,4 | 67 | **Le canal latéral à la Loire**, par le pont-canal de la Vouzance, jusqu'au pont-canal de Digoin, où l'on franchit la Loire |
+| 67 | 69,5 | **Le canal du Centre**, dans Digoin |
+| 69,5 | 79,7 | **La Bourbince** et le canal du Centre, côte à côte, jusqu'à la basilique de Paray-le-Monial |
+| 79,7 | 84,8 | On tourne vers le sud, puis **le ruisseau des Vernays** et la longue nappe des étangs des Moines |
+| 84,8 | 92,5 | Les prés du Charolais, à la lisière des bois : l'étang de la Loge, Versaugues. Pas de fil |
+| 92,5 | 98 | **L'Arconce**, vers l'amont, de méandre en méandre, sous Anzy-le-Duc |
+| 98 | 109,7 | Les collines du Brionnais : la chapelle de la Touche, **le ruisseau de Baugy** (km 99,7 à 102,2), Semur sur sa hauteur, puis la descente sur Iguerande |
+| 109,7 | 116,8 | **La Loire**, vers l'amont, d'une rive à l'autre, jusqu'à Briennon |
+| 116,8 | 124,5 | **Le canal de Roanne à Digoin**, par l'écluse de Cornillon |
+| 124,5 | 127,1 | **La Loire**, dans la boucle de Mably |
+| 127,1 | 128,9 | **Le canal de Roanne à Digoin**, entre les gravières et le parc de Mâtel |
+| 128,9 | 131,8 | **La Loire**, vers l'amont, entre Roanne et le Coteau, jusqu'au pont |
+
+Le contrôle compte comme suivis 63 % de la route, où un même fil reste à moins de 400 m pendant 2 km au moins. Le minimum est de 60 % : la marge est mince,
+à cause de la Sologne bourbonnaise, où l'eau est en étangs et non en rivières. La plus longue droite fait 1,9 km, à Digoin. Aucune traversée de ville n'est
+déclarée : à Digoin, à Paray et à Roanne, un fil traverse la ville.
+
+## Les lieux remarquables
+
+La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. Quand l'IGN ne donne pas
+de nom à une église, celui du tableau est fait avec le nom du village.
+
+| Km | Lieu | Distance | Ce qu'on voit |
+|---|---|---|---|
+| 0 | Pont Régemortes, à Moulins | 148 m | Le long pont de pierre sur l'Allier, la ville sur l'autre rive |
+| 0,9 | Maison du Val d'Allier | 235 m | La rivière et ses bancs de sable, au bord de la ville |
+| 6,2 | Château du Colombier | 38 m | Le château, à l'entrée de Toulon-sur-Allier |
+| 6,3 | Église Sainte-Marthe de Toulon-sur-Allier | 219 m | Le village au-dessus de la vallée |
+| 14,3 | Étang de Montèche | 238 m | Le premier des grands étangs dans les bois |
+| 16,1 | Étang des Barreaux | 75 m | Un chapelet de quatre étangs |
+| 18,7 | Étang de la Brosse | 62 m | Un étang à la sortie du bois |
+| 20,2 | Château de la Cour, à Chapeau | 146 m | Le château et ses tours, le village et son église derrière |
+| 25,9 | Étang du Seu | 229 m | Un étang au milieu des prés |
+| 28,6 | Étang Migeoux | 105 m | Un étang, avant la vallée de la Besbre |
+| 30,8 | Château de Beauvoir | 165 m | Le château et ses jardins, au-dessus de la Besbre |
+| 31,7 | Église de Saint-Pourçain-sur-Besbre | 127 m | Le village, entre deux châteaux |
+| 32,3 | Château de Thoury | 170 m | Le petit château fort, entier dans son enceinte |
+| 37,8 | Aire des Percières, à Dompierre-sur-Besbre | 115 m | Le parc au bord de la Besbre, avec le bourg à gauche |
+| 42,2 | Abbaye de Sept-Fons | 245 m | Les grands toits de l'abbaye, dans la plaine |
+| 45,5 | Église de Diou | 95 m | Le village entre le canal et la Loire |
+| 52,6 | Église Saint-Rémy de Pierrefitte-sur-Loire | 135 m | Le village au bord du canal et de son plan d'eau |
+| 62,7 | Pont-canal sur la Vouzance | 62 m | Le canal passe par-dessus une petite rivière |
+| 66,9 | Pont-canal de Digoin | 79 m | Les arches de pierre, l'eau par-dessus l'eau, les bateaux au-dessus de la Loire |
+| 67,2 | Église de Digoin | 285 m | La ville au bord du fleuve |
+| 70,1 | Pont-canal sur la Bourbince | 142 m | Un petit pont-canal, à la sortie de Digoin |
+| 79,3 | Pont Saint-Roch, à Paray-le-Monial | 262 m | Le pont sur le canal du Centre |
+| 79,7 | Basilique du Sacré-Cœur de Paray-le-Monial | 121 m | La grande église romane et ses clochers, au bord de la Bourbince |
+| 83,3 | Étangs des Moines | 37 m | Une longue nappe d'eau entre les bois, suivie du nord au sud |
+| 88,4 | Étang de la Loge | 200 m | Un étang à la lisière |
+| 90,9 | Église de Versaugues | 90 m | Le village au-dessus de l'Arconce |
+| 95,8 | Moulin des Deux Ponts | 99 m | Le moulin dans la vallée de l'Arconce |
+| 96,3 | Église d'Anzy-le-Duc | 158 m | L'église romane et son haut clocher à huit pans |
+| 100 | Chapelle Notre-Dame de la Touche | 59 m | La chapelle au pied de la forêt des Charmays |
+| 103,2 | Collégiale Saint-Hilaire de Semur-en-Brionnais | 105 m | Le village de pierre dorée, sur sa hauteur, sa collégiale et son vieux château |
+| 104,9 | Étang Potain | 85 m | Un étang dans les prés, sous Semur |
+| 109,6 | Église d'Iguerande | 264 m | L'église sur sa butte, la Loire en bas |
+| 117,2 | Église de Briennon | 208 m | Le village au bord du canal |
+| 117,3 | Péniche-musée, à Briennon | 194 m | Une péniche à quai, dans le port |
+| 121,5 | Pont Matherat | 40 m | Un pont sur le canal |
+| 122,5 | Pont de l'écluse de Cornillon | 1 m | L'écluse, sous l'abeille |
+| 127,3 | Pont Vadon | 20 m | Un pont sur le canal, au bord des gravières |
+| 131,3 | Jardin du Port, à Roanne | 232 m | Le port de Roanne, où le canal commence |
+| 131,8 | Pont du Coteau | 8 m | Le pont sur la Loire, où part la route de Lyon |
+
+Écrit de mémoire, donc à vérifier avant de le dire dans le jeu : les tours du château de la Cour, l'enceinte de Thoury, les pans du clocher d'Anzy, la pierre dorée de Semur.
+
+## Ce que le tracé évite
+
+- **Les pylônes** : la ligne électrique qui suit la Bourbince avant Paray (on y passe sur le canal du Centre, du km 76 au km 78), les deux grands pylônes de Mably
+  (km 124), ceux qui franchissent la Loire à Roanne (km 129). Aucun n'est à moins de 45 m de la ligne.
+- **Les clochers** : Versaugues à 90 m, Semur à 105 m, Paray à 121 m, Anzy à 158 m. On passe à côté, jamais dessus. La cheminée de Digoin est à 60 m au moins.
+- **Les autoroutes** : l'A79 est coupée deux fois, vers les km 11 et 41, la N7 vers les km 6 et 130, la N79 vers le km 76. Aucune n'est longée.
+- **Les usines** : l'arsenal et la zone de Mably sont laissés de l'autre côté du canal, à droite. À Digoin, on passe au bord des faïenceries (km 68 à 69) : le canal y passe aussi.
+- **Les bois** : entre Paray et Versaugues, on passe à l'ouest, dans les prés. Il en reste du km 10 au km 19, autour des étangs, et vers les km 84 et 85.
+
+## Laissés de côté
+
+- **La cathédrale de Moulins**, à 850 m au nord-est du départ : le cap fixé au nœud part au sud-est. Elle revient à la route qui arrive de Bourges.
+- **Lapalisse et Jaligny** : la haute Besbre demande 25 km de plus au moins, et la route est déjà à 1,59 fois le vol d'oiseau, pour 1,6 permis.
+- **L'abbaye de Charlieu**, à 5,5 km à l'est du km 116, et **l'abbaye de la Bénisson-Dieu**, à 3 km à l'ouest du km 118, pour la même raison.
+- **Marcigny**, à 2,8 km à l'ouest du km 100 : entre la collégiale de Semur et la tour de Marcigny, on a gardé la collégiale.
+- **L'église de Montceaux-l'Étoile**, à 900 m à l'ouest du km 93 : l'atteindre ajoute un kilomètre.
+- **La Loire de Digoin à Marcigny** : la suivre raccourcirait la route, mais lui ferait perdre Paray, Anzy et Semur.
+
+## Les villages d'abeilles
+
+Pas encore posés.

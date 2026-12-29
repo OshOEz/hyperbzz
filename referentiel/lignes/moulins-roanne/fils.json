@@ -12,6 +12,7 @@
   {"name": "le canal de Roanne à Digoin", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000808496"}
 ],
 "landmarks": [
+  {"name": "Pont Régemortes, à Moulins", "layer": "construction_lineaire", "key": "CONSLINE0000000105717809"},
   {"name": "Maison du Val d'Allier, à Moulins", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000298224801"},
   {"name": "Château du Colombier, à Toulon-sur-Allier", "layer": "zone_d_habitation", "key": "PAIHABIT0000000228189743"},
   {"name": "Église Sainte-Marthe de Toulon-sur-Allier", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200113616"},
