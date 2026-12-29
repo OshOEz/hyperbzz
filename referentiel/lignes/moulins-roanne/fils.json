@@ -47,7 +47,6 @@
   {"name": "Péniche-musée, à Briennon", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000353044227"},
   {"name": "Pont Matherat", "layer": "construction_lineaire", "key": "CONSLINE0000000012024399"},
   {"name": "Pont de l'écluse de Cornillon", "layer": "construction_lineaire", "key": "CONSLINE0000000012024427"},
-  {"name": "Pont de Mably", "layer": "construction_lineaire", "key": "CONSLINE0000000012024475"},
   {"name": "Pont Vadon", "layer": "construction_lineaire", "key": "CONSLINE0000000012024512"},
   {"name": "Jardin du Port, à Roanne", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000088875150"},
   {"name": "Pont du Coteau", "layer": "construction_surfacique", "key": "CONSSURF0000002207382912"}
