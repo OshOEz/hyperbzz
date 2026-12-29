@@ -90,8 +90,9 @@ route passe aussi, sans qu'ils comptent, la source de la Mogne (300 m, km 24,7) 
 
 ## Ce que le tracé évite
 
-Contrôlé dans la BD TOPO : aucun pylône, aucune antenne, aucun clocher et aucun bâtiment de plus de 25 m à moins de 30 m de la ligne, sauf au départ, où la
-cathédrale de Troyes (64 m de haut) est à 26 m du nœud, qui ne bouge pas. Les lignes électriques sont franchies, jamais longées : onze fois
+Contrôlé dans la BD TOPO : aucun pylône, aucune antenne et aucun clocher à moins de 30 m de la ligne, sauf au départ, où la cathédrale de Troyes (64 m de haut)
+est à 26 m du nœud, qui ne bouge pas. Cinq immeubles de plus de 28 m sont à moins de 30 m, et l'abeille passe au-dessus : deux à Troyes (29 et 35,5 m, km 0,8
+et 1,5), et les trois tours des hauts d'Auxerre (40,5 à 44,5 m, km 104,65 à 104,85). Aucun toit n'est traversé. Les lignes électriques sont franchies, jamais longées : onze fois
 en 63 kV, six en 225 kV, une en 400 kV. De Chéu à Ligny, la route est passée par la Montagne Blanche pour laisser à l'est une ligne qui suit la
 départementale.
 
