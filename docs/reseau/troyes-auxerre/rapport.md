@@ -20,7 +20,7 @@ L'idée : aller d'une petite rivière à l'autre, de la craie aux vignes, par la
 | Part qui suit un fil, hors des villes | 62 % | 60 % au moins |
 | Traversées de ville | 7,7 km, soit 7,1 % : Troyes (km 0 à 4), Auxerre (km 103,5 à 107,2) | 20 % |
 | Lieux remarquables | 40, en 35 endroits : un tous les 3,1 km | un tous les 15 km |
-| Plus long passage sans lieu | 12,4 km, de Ligny-le-Châtel en remontant au pont-canal de Saint-Florentin | 30 km |
+| Plus long passage sans lieu | 12,4 km, du pont-canal de Saint-Florentin (km 57,8) à Ligny-le-Châtel (km 70,2) | 30 km |
 
 Les fils : l'Armance 22 %, la Mogne 14 %, le Serein 11 %, l'Hozain 6 %, le ruisseau de Beine 4 %, la Seine 3 %. Le ru des Prés du Bois ne compte pas : il n'est jamais suivi sur 2 km.
 
@@ -44,7 +44,7 @@ Regardé sur `controle.jpg` et mesuré tous les 10 m. Le vol va de 110 à 281 m,
 5,5 m, au km 40,6.
 
 - **Aucun pic de grue ou d'antenne.** Le plus net, au km 104,7, est vrai : trois tours d'habitation des hauts d'Auxerre, de 40 à 44 m, que le LiDAR confirme. La ligne passe à moins
-  d'un mètre de l'une d'elles, 5 m au-dessus de son toit. Elle redescend ensuite à 55 m du sol.
+  d'un mètre de l'une d'elles, 5 m au-dessus de son toit. Juste après, elle est à 55 m au-dessus du décor, qui descend plus vite qu'elle.
 - **Aucune marche** : la pente ne dépasse jamais 15 m pour 100 m, la limite de la fabrique. Elle est atteinte à la montée des Preuses (km 80), à la descente sur Chablis
   (km 82,4 à 82,9), avant Venoy (km 95,7) et après les tours d'Auxerre (km 104,9).
 - **Un passage haut** : 70 m au-dessus du décor au km 82,6, sous les Clos. Le coteau tombe plus vite que le vol : c'est la plus belle vue de la route (`km-082.jpg`). Ailleurs, la
@@ -92,7 +92,7 @@ Dix images prises au moteur, toutes regardées ; six sont ici. Aucun trou dans l
 | `km-082.jpg` (km 82,3) | Chablis en bas du coteau des Clos |
 | `km-088.jpg` (km 88,2) | L'étang de Beine au fond de son vallon, et le village plus loin |
 | `km-105.jpg` (km 105,5) | L'endroit le plus lourd : Auxerre depuis les hauts de l'ouest |
-| `km-106.jpg` (km 106,1) | Le vieil Auxerre ; à gauche, les quatre fausses tours |
+| `km-106.jpg` (km 106,1) | Le vieil Auxerre ; à gauche, les quatre fausses tours ; à droite, au loin, la cathédrale |
 
 Les quatre autres : les toits de Troyes (km 0,4), Buchères (km 8,2), l'étang des Bruyères (km 33,3), les bois du Serein avant Maligny (km 73,4). La page de mesure ne part pas plus
 près du bout que le km 106,1 : l'image demandée au km 106,7 est prise là.
@@ -100,7 +100,7 @@ près du bout que le km 106,1 : l'image demandée au km 106,7 est prise là.
 Les défauts :
 
 1. **Quatre fausses tours dans le vieil Auxerre** (km 106,3, à 80 m et plus à gauche de la ligne). La BD TOPO donne 40 à 49,5 m à quatre petits bâtiments que le LiDAR HD mesure entre 5 et 8 m. Elles
-   cachent la cathédrale à l'arrivée. **Et une fausse barre** : un entrepôt de 1,9 hectare à 390 m du nœud, donné pour 47,5 m et mesuré à 10 m. `sens-auxerre` arrive au même endroit.
+   dominent l'arrivée : la cathédrale, plus loin, paraît moins haute qu'elles. **Et une fausse barre** : un entrepôt de 1,9 hectare à 390 m du nœud, donné pour 47,5 m et mesuré à 10 m. `sens-auxerre` arrive au même endroit.
    **Rien n'est corrigé ici**, exprès : `sens-auxerre` apporte les deux mêmes carreaux, et une correction dans une seule branche les ferait diverger. À faire une fois les deux
    routes dans `dev`, comme aux Mées pour `sisteron-valensole` :
 
