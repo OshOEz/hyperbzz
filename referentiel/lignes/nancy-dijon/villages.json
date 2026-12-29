@@ -1,0 +1,16 @@
+[
+  { "id": "nancy", "s": 0, "name": "Grilles-d’Alvéoles", "place": "Nancy", "kind": "clearing" },
+  { "id": "flavigny", "s": 24960, "name": "Deux-Eaux-de-Miel", "place": "Flavigny-sur-Moselle", "kind": "stilts" },
+  { "id": "sion", "s": 48820, "name": "Fer-à-Cheval-au-Miel", "place": "Saxon-Sion", "kind": "air" },
+  { "id": "balleville", "s": 73320, "name": "Vraine-au-Miel", "place": "Balléville", "kind": "canopy" },
+  { "id": "domremy", "s": 97980, "name": "Voix-des-Butineuses", "place": "Domrémy-la-Pucelle", "kind": "roofs" },
+  { "id": "bazoilles", "s": 117260, "name": "Cachette-au-Nectar", "place": "Bazoilles-sur-Meuse", "kind": "stilts" },
+  { "id": "bourmont", "s": 132860, "name": "Bourg-Perché-de-Cire", "place": "Bourmont-entre-Meuse-et-Mouzon", "kind": "roofs" },
+  { "id": "lenizeul", "s": 149560, "name": "Pont-Bleu-au-Miel", "place": "Val-de-Meuse", "kind": "clearing" },
+  { "id": "point-triple", "s": 164600, "name": "Trois-Mers-de-Nectar", "place": "Val-de-Meuse", "kind": "canopy" },
+  { "id": "langres", "s": 187560, "name": "Coutellerie-du-Dard", "place": "Langres", "kind": "ledge" },
+  { "id": "villegusien", "s": 206400, "name": "Ponton-aux-Alvéoles", "place": "Villegusien-le-Lac", "kind": "barge" },
+  { "id": "romagne", "s": 228320, "name": "Commanderie-de-Propolis", "place": "Saint-Maurice-sur-Vingeanne", "kind": "clearing" },
+  { "id": "dame-alix", "s": 251320, "name": "Dame-de-Miel", "place": "Beire-le-Châtel", "kind": "canopy" },
+  { "id": "dijon", "s": 276002.3, "name": "Moutarde-au-Miel", "place": "Dijon", "end": true }
+]
