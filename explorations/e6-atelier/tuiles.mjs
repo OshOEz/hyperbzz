@@ -2,13 +2,14 @@
 // r,g,b: the mean colour wanted. from,to: the part of the width where that roof is, 0 at the left and 1 at the right. contrast: how far each tile goes from that mean, 1 when left out (contrast stretch). Meshy brings red tiles out too red and too dark.
 // Only what looks up and is redder than stone changes: walls, doors and bricks stay as they are.
 // --slate, first: the slates instead, what looks up and is no warmer than grey; Meshy brings them out almost black.
+// --brick, first: the brick walls instead, what stands upright and is redder than stone.
 // --slate-walls: the slates of the walls as well, but not their pale stones. --thatch: grey-brown thatch. --paint: red woodwork, shutters and doors, whichever way it looks; after the tiles, or it takes them too.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 
 const mode = process.argv[2].startsWith('--') ? process.argv[2] : '', [input, output, ...roofs] = process.argv.slice(mode ? 3 : 2);
-const wanted = { '': (r, g) => r > 1.3 * g, '--slate': (r, g, b) => r <= 1.05 * b, '--slate-walls': (r, g, b) => r <= 1.05 * b && g < 100, '--thatch': (r, g) => r > 1.08 * g, '--paint': (r, g) => r > 2.2 * g }[mode], anyWay = mode === '--slate-walls' || mode === '--paint';
+const wanted = { '': (r, g) => r > 1.3 * g, '--slate': (r, g, b) => r <= 1.05 * b, '--slate-walls': (r, g, b) => r <= 1.05 * b && g < 100, '--thatch': (r, g) => r > 1.08 * g, '--paint': (r, g) => r > 2.2 * g, '--brick': (r, g) => r > 1.3 * g }[mode], anyWay = mode === '--slate-walls' || mode === '--paint';
 if (!wanted || !roofs.length || roofs.some((roof) => ![5, 6].includes(roof.split(',').length) || roof.split(',').some((v) => v === '' || Number.isNaN(Number(v))))) throw new Error('arguments : voir le début du fichier');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], texture = prim.getMaterial().getBaseColorTexture();
 const p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), ids = prim.getIndices().getArray(), { data, info: { width: w, height: h } } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -18,7 +19,7 @@ for (const roof of roofs) {
   for (let t = 0; t < ids.length; t += 3) {
     const [A, B, C] = [0, 1, 2].map((k) => p.getElement(ids[t + k], [])), [a, c, d] = [0, 1, 2].map((k) => uv.getElement(ids[t + k], []).map((v, j) => v * (j ? h : w)));
     const U = B.map((v, j) => v - A[j]), V = C.map((v, j) => v - A[j]), N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], x = ((A[0] + B[0] + C[0]) / 3 - left) / wide;
-    if ((!anyWay && N[1] < 0.2 * Math.hypot(...N)) || x < from || x > to) continue; // tiles look up
+    if ((mode === '--brick' ? Math.abs(N[1]) > 0.2 * Math.hypot(...N) : !anyWay && N[1] < 0.2 * Math.hypot(...N)) || x < from || x > to) continue; // tiles look up, walls look sideways
     const area = (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]), low = (j) => Math.max(0, Math.floor(Math.min(a[j], c[j], d[j])) - 1), high = (j, m) => Math.min(m - 1, Math.ceil(Math.max(a[j], c[j], d[j])) + 1), e = -2 / Math.sqrt(Math.abs(area) + 1);
     for (let y = low(1); y <= high(1, h); y++) for (let X = low(0); X <= high(0, w); X++) {
       const s = ((X - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (y - a[1])) / area, q = ((c[0] - a[0]) * (y - a[1]) - (X - a[0]) * (c[1] - a[1])) / area, i = y * w + X;

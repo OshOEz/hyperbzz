@@ -3,9 +3,8 @@
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose le flanc sud du **bec de Sormiou**, à environ 10 km au sud de Marseille (section « Le lieu »)
-- **Bâtiments** (pièce, modèle, crédits) : auberge, deux maisons et distillerie refaites d'après la photo, tour d'après la pièce ; `village-calanque-{auberge,tour,maison-carree,maison-longue,distillerie}.glb`, vus sur leurs quatre côtés. **170 crédits dépensés**
-- **À faire en 3D** : l'**atelier**. Son image est prête (`atelier-fenetre.png`, dans les bruts), 30 crédits. Meshy est en pause, à la demande d'OshOEz
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
+- **Bâtiments** (pièce, modèle, crédits) : auberge, deux maisons et distillerie refaites d'après la photo, tour et atelier d'après les pièces ; `village-calanque-{auberge,tour,maison-carree,maison-longue,distillerie,atelier}.glb`, vus sur leurs quatre côtés. **200 crédits dépensés**
+- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf. Aucune 3D ne manque
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -16,8 +15,8 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | Tour | servie telle quelle | entière, et fidèle à la photo de jour | 30 |
 | Maisons abricot, carrée et longue | refaites, les deux sur une seule image | la pièce n'avait qu'un niveau, sans porte ; la photo montre deux maisons différentes | 4 + 30 + 30 |
 | Distillerie et son alambic | image nouvelle | absente des pièces ; bâtiment en L, alambic de cuivre et trois cuves | 4 + 30 |
-| Atelier | pièce gardée, pierre dorée et fenêtre bleue reprises à la main | deux essais d'image non retenus : trame de points, puis cheminée déplacée | 4 + 4, puis **30 à dépenser** |
-| **Total** | | | **170** |
+| Atelier | pièce gardée, pierre dorée et fenêtre bleue reprises à la main | deux essais d'image non retenus : trame de points, puis cheminée déplacée | 4 + 4 + 30 |
+| **Total** | | | **200** |
 
 ### Les modèles
 
@@ -28,6 +27,9 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | `village-calanque-maison-carree.glb` | 6,91 × 6,00 × 5,55 m | 2 984 | 667 Ko | sur +Z, au milieu ; une autre, plus petite, sur +X et −X, sous une fenêtre à volets ouverts |
 | `village-calanque-maison-longue.glb` | 4,73 × 5,20 × 5,57 m | 3 000 | 609 Ko | sur +Z, sous le pignon, 1,8 m environ |
 | `village-calanque-distillerie.glb` | 15,48 × 6,40 × 9,97 m | 4 980 | 796 Ko | dans l'angle du L, derrière l'alambic (x 0,3, z 2,1) |
+| `village-calanque-atelier.glb` | 7,33 × 5,50 × 7,28 m | 2 998 | 783 Ko | sur +Z, au milieu, en arc, 2,5 m ; fenêtre bleue et cheminée sur +X |
+
+**Le replat de la tour, où l'abeille se pose** : la plateforme carrée, à y 9,5, tout autour du sommet de pierre ; 1,2 à 1,3 m de large sur chaque face, plate, sans toit au-dessus, bordée d'un parapet de 1 m. Point de pose proposé, côté porte : (0 ; 9,5 ; 1,6), devant elle +Z.
 
 Aucun trou vu. Ce qui s'écarte encore de la photo :
 
@@ -37,6 +39,7 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 | Auberge | volets vert très sombre ; gris-bleu sur la photo | moyen |
 | Maison longue | une file de tuiles faîtières en biais sur le pan droit, cheminée percée ; tourner ce pan vers le fond | faible |
 | Maison carrée | les ouvertures sont répétées en miroir de l'autre côté | faible |
+| Atelier | tuiles ramenées de 157-99-53 à 212-146-98, comme l'auberge ; faîtage plus court que sur la photo | faible |
 | Tour | la photo de nuit lui donne une lanterne vitrée, celle de jour un sommet de pierre : le jour gagne, la lampe se fera par le code | faible |
 | Distillerie | le bec de l'alambic part vers l'arrière, comme sur la photo, mais plus court | faible |
 
@@ -79,7 +82,7 @@ distillerie, tout en haut ; celui de droite, en deux volées, jusqu'à la tour, 
 | maison carrée | [−22,6 ; −14,3] | 6,8 | −36° | 6,9 × 6 × 5,5 | 6,8 × 6,3 × 5 | 5,9 |
 | distillerie | [−4,5 ; −19,5] | 10,7 | 53° | 15,5 × 6,4 × 10 | 18,8 × 5,8 × 9,3 | 6,4 |
 | tour | [24,9 ; −14,6] | 7 | −65°, porte supposée côté escalier | 4,8 × 13,3 × 4,8 | 4,1 × 13,3 × 4,3 | 12,3 |
-| atelier, sans modèle | coin avant vers [8,3 ; −9,8] | 7, supposé | — | — | mur de 3,9 m au coin | 5 à 5,5, à vérifier |
+| atelier (`atelier`) | coin avant vers [8,3 ; −9,8] | 7, supposé | à donner | 7,3 × 5,5 × 7,3 | mur de 3,9 m au coin | 5 à 5,5, à vérifier |
 
 **Ce qui ne passe pas**, pour l'Architecte :
 
@@ -112,7 +115,7 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 1 | Auberge à trois arches et toit à quatre pans | centre | jour | absent | fort | réutiliser | modèle `auberge` | non | à faire |
 | 2 | Tour blanche à plateforme, seule sur le cap | droite | jour | absent | fort | réutiliser | modèle `tour` | non | à faire |
 | 3 | Distillerie en L, alambic de cuivre et cuves | haut, au centre | jour | absent | fort | réutiliser | modèle `distillerie` | non | à faire |
-| 4 | Atelier voûté de pierre dorée, porte en arc, haute cheminée carrée | haut, à droite du centre | jour | absent | fort | réutiliser | 3D à faire, image prête (30 crédits) ; d'ici là, `maison-longue` sans volets ne lui ressemble pas : laisser vide | oui | attend OshOEz |
+| 4 | Atelier voûté de pierre dorée, porte en arc, haute cheminée carrée | haut, à droite du centre | jour | absent | fort | réutiliser | modèle `atelier` | non | à faire |
 | 5 | Maison abricot carrée, à étage | haut gauche | jour | absent | fort | réutiliser | modèle `maison-carree` | non | à faire |
 | 6 | Maison abricot longue, à pignon | gauche | jour | absent | fort | réutiliser | modèle `maison-longue` | non | à faire |
 | 7 | Tables et chaises sous les arches, une table à droite | auberge | jour et nuit | absent | moyen | réutiliser | genre `table`, une par arche, une dehors | non | à faire |
@@ -153,11 +156,10 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
 |---|---|---|---|---|
-| 4 | Atelier voûté | prête : `atelier-fenetre.png` | 30 | — |
 | 15 | Gros bloc de calcaire blanc, vertical | un bloc seul | 34 | Doubs, Durance |
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| — | rien n'est posé | — | 22 964 triangles prévus, sans l'atelier |
+| — | rien n'est posé | — | 25 962 triangles prévus |

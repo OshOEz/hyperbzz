@@ -132,6 +132,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **A. (853 463 ; 6 327 912)**, km 200,2, voie à 545 m, façade 217°, regard 37°. **Un vrai champ de melons de 6,4 ha** : il couvre les 45 m et 39 % du champ de la photo. Dénivelé 0,1 m dans 45 m. Le Ventoux est à droite de l'image, +1 697 m à 33 km, 3°. Aucun
   bâtiment dans 45 m, le plus proche à 169 m ; quelques fermes au loin. Halte Entraigues : de 203,6 à 200,2 ; Orange au km 185,2 au plus (−0,7). Le village 04 passe donc à la halte d'Entraigues.
 - **B. (856 375 ; 6 320 975)**, km 207,7, voie à 61 m, façade 202°, regard 22°. Blé dur, dénivelé 0,3 m, Ventoux à +1 513 m et 2,6°, maisons à 150 m. Seule Entraigues bouge (+4,1 km), écarts tenus. À prendre si l'on ne veut pas courber la voie.
+- **Posé en A le 2026-12-29** : le milieu dans `decor.json` est (853 456 ; 6 327 901), à 13 m du point mesuré, dans le même champ. Voir la [fiche](04-comtat.md).
 - **Manque** : l'étang, le rocher, les pins couchés par le vent. À Cavaillon et à Mérindol, le Luberon est trop proche et trop bâti pour cette image.
 
 ## 02 Coteaux
