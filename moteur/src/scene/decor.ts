@@ -57,13 +57,13 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps, tint, rubble = 1 }: Model) {
+  async function load({ file, lamps, tint, metal, rubble = 1, ashlar }: Model) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
     if (!geometry.hasAttribute('_ao')) geometry.setAttribute('_ao', new BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1)); // a file older than ombre.mjs
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble)) };
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble, metal, ashlar)) };
   }
   const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
@@ -117,6 +117,7 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, { grid: { x: kx, y: ky } }, stands); }
       if (!group.visible) return;
+      built.light(STYLES[decor.style].light);
       for (const mesh of group.children) if (mesh.name) mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0);
       settle(group, kx, ky);
       if (!calm && dt) { angle = (angle + dt * SPIN * spinOf(U.windForce.value)) % (2 * Math.PI); turnSails(); }
