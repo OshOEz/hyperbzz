@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`.
 
-- **Ligne et lieu** : arrivée de Lyon–Valensole, (939 378 ; 6 308 808) en Lambert-93
+- **Ligne et lieu** : arrivée de Lyon–Valensole, bord ouest du plateau, (936 729 ; 6 310 156) en Lambert-93, cap 165°, depuis le 2026-12-29 ; (939 378 ; 6 308 808) avant. Choix de l'agent, voir [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, moulin et ses ailes, maison (deux fois), séchoir ; 4 × 30 crédits, et 20 pour un essai écarté
 - **Dernière comparaison** : 2026-12-29, tour 6, par l'agent qui a corrigé la lumière et les matières, zones mesurées au pixel sur la photo et sur le jeu, au cadrage du plan : `node outils/capture.mjs --page village --style valensole --place=-4,45.2,7.3,-5.1,7.4 --ciel soleil@7`
 
@@ -68,7 +68,7 @@ Le sol suit le plan : cour, deux chemins, ornières, muret, barrière, portail, 
 
 | Élément | Écart | Pourquoi |
 |---|---|---|
-| Falaise et collines bleues | absentes ; à leur place, le plateau et le vrai bourg | dépend du lieu du village, cherché à part |
+| Falaise et collines bleues | collines et vallée présentes au nouveau lieu, plus basses et plus pâles que sur la photo ; falaise absente | modeler la falaise |
 | Horizon | 285 px dans le jeu, 230 sur la photo | la caméra du plan ; il change avec le relief lointain |
 | Lavande en très gros plan, à gauche | des rangs de 0,6 m au sol, pas de brins devant l'appareil | effet d'objectif ; des brins de 2 m seraient faux pour l'abeille |
 | Auberge | voûte en saillie autour de la porte, ni trou ni bande lisse | c'est le modèle : à refaire par Meshy si OshOEz le veut |
@@ -135,7 +135,7 @@ Couleurs de la photo : zone nue, milieu de journée. « Modèle » : couleur moy
 | 21 | Auvent, fenêtre à volets lavande et table de la maison de droite | droite, derrière | jour | présent : auvent, banc, fenêtre à volets bruns sur le long mur | moyen | plus tard | version simple maintenant, dans `solid`, repère de la maison de droite : auvent de tuiles `#b5673c` 2 × 1,3 m contre le flanc droit (x 2,25), de 2,1 à 1,7 m de haut, sur deux piliers de pierre de 0,25 m ; un banc dessous | oui | fait |
 | 22 | Petites fenêtres de l'auberge, sur la façade et le côté droit | auberge | jour et nuit | présent : une en façade, deux à droite, volets ouverts, vitre chaude la nuit | moyen | plus tard | version simple maintenant, dans `solid` : cadre de pierre, deux volets ouverts, carreau `#3d4258` de 0,6 × 0,9 m à y = 1,5. Repère de l'auberge : façade (−2,1 ; z 4,43) ; côté droit x 6,06, z 2,1 et −1,8. La nuit, une vitre chaude par fenêtre (n° 25) | oui | simple fait, Meshy plus tard |
 | 23 | Contreforts de pierre | angles de l'auberge | jour | présent à l'angle droit, mais lisse ; il manque celui qui est détaché du mur, à gauche | faible | réutiliser | relevé « 23 contrefort » : à gauche, [−16,2 ; −5,6], 1,3 m de large, 1,6 de haut ; à droite, [−1 ; 2,3], 1,6 × 1,7 m. Pile inclinée de `block` en cinq assises. **+150 triangles** ; en dernier | non | à faire (vu au tour 5) |
-| 24 | Falaise claire et grandes collines bleues | arrière-plan | jour | absent : le vrai plateau, et le vrai bourg sur la crête | fort | plus tard | avec le déplacement du village (`lieux.md`) ; voir « Ce que le fond doit montrer » | non | attend le déplacement |
+| 24 | Falaise claire et grandes collines bleues | arrière-plan | jour | partiel : collines et vallée depuis le déplacement ; pas de falaise claire | fort | code | falaise à modeler ; voir « Ce que le fond doit montrer » | non | à faire |
 | 25 | Fenêtres et porte ronde chaudes, appliques de part et d'autre | auberge | nuit | présent : appliques, vitres et portes-fenêtres chaudes, volets ouverts la nuit, lumière au sol. La porte ronde luit un peu trop uniformément | fort | code | vitres du genre `glow` (n° 29) : par volet, un panneau de 0,55 × 1,5 m entre deux battants ouverts, à (±3,6 ; y 1,25 ; z 4,5) ; les trois fenêtres du n° 22 ; une nappe au sol de 1,8 m devant la porte, à (0 ; z 5,4). Dans `styles.ts`, une applique de plus en (−4,9 ; 2 ; 4,45), et retirer les deux lampes des volets | non | fait |
 | 26 | Séchoir éclairé de l'intérieur, lumière qui coule devant | séchoir | nuit | présent : quatre ampoules sous la rive, le sol est éclairé jusque sous le toit | fort | code | `bulbs` et `spill` aux places du relevé, lampes de `styles.ts` au même endroit | non | fait (tour 6) |
 | 27 | Porte basse éclairée au pied du moulin | moulin | nuit | présent | fort | code | la lampe reste en (0 ; 2,2 ; 2,5) ; la porte vient avec le n° 34 ; une ampoule `glow` au-dessus d'elle et une nappe de 1,6 m au sol | non | fait |

@@ -106,6 +106,8 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
 
 Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, maison 4 000 ; textures de 1 024 px.
 
+Haltes en bois (gare, ruches, chalet) : 320 pièces par village au plus, 420 pour le grand mât (`CAP`, `moteur/src/scene/village.ts`). Au-delà, la partie s'arrête à l'arrivée. Les bâtiments 3D n'y comptent pas.
+
 ### 4. Placer : le plan de l'Architecte d'abord
 
 1. Donne à un agent neuf `architecte.md` et ce que sa première ligne demande. Il mesure la photo et rend un plan en mètres. Aucune place ne se décide avant, ni à l'œil.

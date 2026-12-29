@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-28, étape 4 (le plan) le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, à choisir à l'étape 2 entre Mirabeau, Mérindol et Manosque. L'agent recommande **Mirabeau** (section « Le lieu »)
+- **Ligne et lieu** : halte de `lyon-valensole`, **défilé de Mirabeau** (915 100 ; 6 291 340), km 282,9, regard 30° ; choix de l'agent, voir [lieux.md](lieux.md). La section « Le lieu » compare les haltes à leur ancienne place
 - **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon et maison bâtie, refaites d'après la photo ; Tour de l'Éperon, Maison sous Roche, Escalier de Falaise, d'après les pièces ; `village-durance-{auberge,maison,tour,troglodyte,escalier}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
 - **Dernière comparaison** : aucune
 

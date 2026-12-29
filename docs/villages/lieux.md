@@ -1,13 +1,68 @@
 # Les vrais lieux qui ressemblent aux photos
 
 Pour chaque village d'abeilles, sauf La Confluence des Arches, le vrai lieu le plus proche de sa photo d'ambiance de jour. OshOEz (2026-12-28) : la photo passe avant le lieu actuel, une halte peut
-bouger. **Tous les lieux ci-dessous sont des choix de l'agent**, à corriger au besoin ; rien n'est encore déplacé dans les données.
+bouger. **Tous les lieux ci-dessous sont des choix de l'agent**, à corriger au besoin. Ceux de Lyon–Valensole sont dans les données depuis le 2026-12-29 ; les autres pas encore.
 
 **Comment c'est mesuré.** Les carreaux IGN des lignes construites, lus avec le décodeur du moteur ; un point tous les 20 à 50 m, à 2 km de la voie au plus, 48 directions de regard par point, une note par exigence de la photo ; puis une
 image sommaire du relief et des champs pour les finalistes. Coordonnées en Lambert-93 ; « façade » et « regard » : 0° au nord, 90° à l'est ; « voie » : distance au point le plus proche de la ligne. Les cultures sont celles du registre parcellaire, qui change
 chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : proposé de mémoire, sans carreau.
 
+## Fait : le tracé de Lyon → Valensole (2026-12-29)
+
+La ligne passe maintenant par les vrais lieux des six premiers villages. **Tout ce qui suit est un choix de l'agent.** Longueur : 316 225 m (317 805 avant), `version` 2 de `trace.json`, 1 037 carreaux (1 041 avant) et 178 carrés lointains.
+
+| Halte (`id`) | Km avant | Km après | Sorte avant → après | Lieu retenu |
+|---|---|---|---|---|
+| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 820 ; 6 518 713), regard 201° |
+| `vienne` | 25,0 | 25,0 | lampion | Vienne |
+| `roussillon` | 44,1 | 44,1 | cime | Roussillon |
+| `sarras` | 63,3 | 59,3 | péniche → lampion | Andancette |
+| `tain` | 78,3 | 74,408 | toits → clairière | **02**, vignes de Gervans (844 340 ; 6 446 930), regard 195° |
+| `valence` | 96,1 | 99,12 | cime | Portes-lès-Valence |
+| `loriol` | 114,1 | 123,799 | pilotis | Saulce-sur-Rhône |
+| `montelimar` | 137,9 | 148,115 | toits → clairière | **03**, coteau de Malataverne (837 820 ; 6 376 780), regard 105° |
+| `trois-chateaux` | 162,2 | 163,397 | cime | Saint-Paul-Trois-Châteaux |
+| `orange` | 185,9 | 186,4 | toits | Orange |
+| `entraigues` | 203,6 | 201,423 | clairière | **04**, melons de Bédarrides (853 463 ; 6 327 912), regard 37° |
+| `cavaillon` | 224,0 | 225,2 | lampion → grand mât | Cavaillon |
+| `merindol` | 242,0 | 243,262 | vire → péniche | Mérindol |
+| `villelaure` | 262,3 | 263,885 | clairière → vire | Villelaure |
+| `mirabeau` | 281,0 | 282,901 | grand mât → cime | **05**, défilé de Mirabeau (915 100 ; 6 291 340), regard 30° |
+| `manosque` | 301,6 | 301,22 | toits | Manosque |
+| `valensole` | 317,805 | 316,225 | l'arrivée | **06**, bord ouest du plateau (936 729 ; 6 310 156), regard 345° |
+
+Écarts entre haltes : 15,0 à 25,0 km.
+
+**Comment la voie passe.** La vue au repos est au point où la photo est prise ; la chaise est toujours à gauche de la voie. La voie doit donc faire un angle de 34 à 146° avec le regard, sinon le tube traverse le champ de la photo. C'est cet angle, plus que la distance, qui coûte des mètres :
+
+| Lieu | Courbe entre les km (anciens) | Longueur ajoutée |
+|---|---|---|
+| Lyon | 0 à 5, redessinés | 0 m |
+| 02 Gervans | 70 à 80,5 | + 984 m |
+| 03 Malataverne | 134,5 à 152,5 | + 213 m |
+| 04 Bédarrides | 196 à 205 | + 65 m |
+| 05 Mirabeau | 278,5 à 284,5 | + 16 m |
+| 06 Valensole | la fin | − 2 860 m |
+
+Hors de ces courbes, la voie n'a pas bougé d'un mètre ; du km 5 au km 70, son kilométrage non plus.
+
+**Les seconds lieux écartés** : 02 B demande la même courbe en S, sans vignes ; 03 B n'a pas de pente et met le tube dans le champ ; 04 B n'économise que 65 m ; 05 et 06 : A est près de la ligne et ressemble le plus.
+
+**À 66 m au moins du bord du carreau**, pour que le relief modelé tienne dans un seul :
+
+- **Gervans** est à 90 m au sud du point mesuré plus bas, donc à 70 m du bord. Mieux qu'à 50 m au nord : 57 vignes sur 60 points dans 45 m, bâtiment le plus proche à 159 m, Rhône à 645 m et 59 à 63 m plus bas ;
+- les cinq autres étaient déjà à plus de 66 m, ou y sont.
+
+**Lyon** est à 59 m de la [conception des haltes](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), plus au sud sur le même quai : là-bas, un immeuble de 20 m était dans la place de la gare.
+
+**Valensole** est à 100 m du point mesuré plus bas : au premier point, les vrais rangs de lavande et le village faisaient ensemble 511 000 triangles au pire.
+
+**À confirmer par OshOEz : le grand mât quitte Mirabeau**, où il l'avait choisi, pour Cavaillon (trajet de 93 m). Au point de vue de la photo, le mât dessiné heurte le versant ; il ne tient qu'une trentaine de mètres plus tôt, vers le km 282,871. La photo a
+été préférée. Le remettre à Mirabeau demande : la halte 30 m plus tôt, Cavaillon en lampion, Andancette en cime, Roussillon en clairière (non essayé).
+
 ## Synthèse
+
+Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'ancien tracé, avant le déplacement.
 
 | Village | Lieu retenu | Ligne, km | Voie | Façade | Ressemblance | Halte | À modeler d'abord |
 |---|---|---|---|---|---|---|---|
@@ -28,7 +83,7 @@ chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : p
 | 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
 | 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
 
-**L'écart entre haltes tient.** Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
+**L'écart entre haltes tient** (calcul fait avant de courber la ligne ; les vrais kilomètres sont dans « Fait »). Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
 Orange 185,2 ; Entraigues 200,2 ; Cavaillon 224 ; Mérindol 242 ; Villelaure 262,3 ; Mirabeau 281,7 ; Manosque 299,8 ; Valensole 314,8. Tous les écarts vont de 15 à 25 km, comme l'essai de `commun/villages.test.ts` le demande ; cinq sont à 15 ou 15,1 km et trois à 25 : il ne reste presque aucune marge.
 
 **La voie, elle, ne passe pas toujours à côté.** Une halte est posée à quelques dizaines de mètres de la voie, et la cabine descend à la verticale. Quand la colonne « voie » dépasse 50 m, il faut courber la ligne jusqu'au village : sa longueur change, donc
@@ -172,8 +227,8 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 
 ## Ce qui n'est pas vérifié
 
-- Aucun lieu n'a été regardé dans le moteur ni sur une photo aérienne : seulement les chiffres et une vue sommaire faite des mêmes carreaux. Budget de triangles, ombres et soleil sur la façade : non regardés.
+- Valensole seul a été regardé dans le moteur ; les autres lieux ni là, ni sur une photo aérienne : seulement les chiffres et une vue sommaire faite des mêmes carreaux. Budget de triangles, ombres et soleil sur la façade : non regardés.
 - L'écart exact au cadrage de la photo : l'angle de vue horizontal a été pris à 60° pour toutes.
 - De un à trois carreaux manquent à moins de 1 km autour de 02 A, 03 A et B, 04 A, 06 A à C, 08 A et 17 A : le relief lointain y remplace le détail.
-- Les courbes à donner à la voie, leurs pentes, les longueurs nouvelles et leur effet sur les abeilles en route.
+- Pour les lignes autres que Lyon–Valensole : les courbes à donner à la voie, leurs pentes et les longueurs nouvelles.
 - Un nom de lieu est celui de la commune la plus proche sur la ligne ou du paysage voisin ; il n'a pas été contrôlé sur une carte.
