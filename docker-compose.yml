@@ -11,7 +11,6 @@ services:
     environment:
       HYPERBZZ_PEPPER: ${HYPERBZZ_PEPPER:?}
       HYPERBZZ_DATABASE_URL: ${HYPERBZZ_DATABASE_URL:?}
-      HYPERBZZ_IMPORT_SQLITE: ${HYPERBZZ_IMPORT_SQLITE:-} # once, to carry the old file over
       HYPERBZZ_VOLUME: ${HYPERBZZ_VOLUME:?} # the game does not read it: without this line, a missing name would only fail once the old container is gone
       HYPERBZZ_ADMIN: ${HYPERBZZ_ADMIN:-}
       HYPERBZZ_FRONT: ${HYPERBZZ_FRONT:-}
@@ -20,6 +19,6 @@ services:
       - donnees:/donnees
 
 volumes:
-  donnees: # the SQLite file of before PostgreSQL, for the import alone: never created by a deployment, so a wrong name stops it instead of starting an empty game
+  donnees: # the SQLite file of before PostgreSQL, which nothing reads any more: never created by a deployment, so a wrong name stops it instead of starting an empty game
     external: true
     name: ${HYPERBZZ_VOLUME} # no « :? »: Coolify refuses the whole file

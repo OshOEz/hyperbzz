@@ -22,14 +22,19 @@ const YEAR = 'public, max-age=31536000, immutable', ASK = 'no-cache'; // the sec
 const compress = promisify(brotliCompress);
 /** `packed`: null when brotli has nothing to gain. */
 type Known = { print: string; packed: Buffer | null };
+/** The tiles, near and far: there are thousands, and most of them are seen by few. */
+const TILE = /^\/referentiel\/(carreaux|lointain)\//;
+const TILES_KEPT = 128 * 2 ** 20; // bytes, once compressed: a quarter of the 512 MB of the container (docs/exploitation.md)
 export type Site = (request: IncomingMessage) => Promise<{ status: number; headers: OutgoingHttpHeaders; body?: Buffer } | null>;
 
 /**
- * `folders`: where the files under each address are. Each file is compressed once, the first time it is asked for, and stays in memory
- * until the server stops: an update starts it again, so nothing old remains (choix de l'agent). About 25 MB for the whole line.
+ * `folders`: where the files under each address are. Each file is compressed the first time it is asked for, and stays in memory
+ * until the server stops: an update starts it again, so nothing old remains (choix de l'agent). Only the tiles go out before, the least recently
+ * asked for first, past `limit` bytes.
  */
-export function openSite(folders: Record<string, string>): Site {
-  const files = new Map<string, string>(), known = new Map<string, Promise<Known>>();
+export function openSite(folders: Record<string, string>, limit = TILES_KEPT): Site {
+  const files = new Map<string, string>(), known = new Map<string, Promise<Known>>(), tiles = new Map<string, number>(); // the last: the bytes of each tile kept, the least recently asked for first
+  let held = 0;
   for (const [address, folder] of Object.entries(folders)) {
     if (!existsSync(folder)) { note(`${folder} is not there: nothing to serve under ${address}`); continue; }
     for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
@@ -44,11 +49,20 @@ export function openSite(folders: Record<string, string>): Site {
     return { print: createHash('sha1').update(content).digest('hex').slice(0, 10), packed }; // as fabrique/make.py names the tiles
   }
 
+  /** This tile has just been asked for: it will be the last one to go out. */
+  function keep(file: string, bytes: number): void {
+    held += bytes - (tiles.get(file) ?? 0);
+    tiles.delete(file); tiles.set(file, bytes);
+    for (const [old, size] of tiles) { if (held <= limit) break; tiles.delete(old); known.delete(old); held -= size; }
+  }
+
   return async request => {
     const [path, query] = request.url!.split('?', 2), file = files.get(path === '/' ? '/index.html' : path);
     if (!file || (request.method !== 'GET' && request.method !== 'HEAD')) return null;
     if (!known.has(file)) known.set(file, learn(file).catch(error => { known.delete(file); throw error; }));
-    const { print, packed } = await known.get(file)!, etag = `W/"${print}"`;
+    const { print, packed } = await known.get(file)!;
+    if (TILE.test(path)) keep(file, packed?.length ?? 0);
+    const etag = `W/"${print}"`;
     // The fingerprint is compared: during an update, an old file asked for under its new address would stay wrong for a year.
     const forever = path.startsWith('/assets/') || new URLSearchParams(query).get('v') === print; // vite writes the fingerprint in the names of assets/
     const headers: OutgoingHttpHeaders = { 'Content-Type': TYPES[extname(file)], 'Cache-Control': forever ? YEAR : ASK, ETag: etag, Vary: 'Accept-Encoding', 'Content-Security-Policy': POLICY, 'Referrer-Policy': 'no-referrer' };

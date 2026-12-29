@@ -4,12 +4,12 @@
 Las, la petite rivière de Toulon, puis l'on passe d'une vallée à la suivante, Gapeau, Caramy, Argens, Eau Salée, Verdon, jusqu'au
 ruisseau Notre-Dame, qui mène au pied de Valensole et de sa lavande.
 
-124,3 km, soit 1,55 fois le vol d'oiseau : 49,1 km de Toulon à Brignoles, 75,2 km de Brignoles à Valensole. Tout ce tracé est un choix de
+127,2 km, soit 1,58 fois le vol d'oiseau : 49,1 km de Toulon à Brignoles, 78,1 km de Brignoles à Valensole. Tout ce tracé est un choix de
 l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le quai Cronstadt, sur la rade de Toulon. On part aussitôt vers la terre ; aucune côte n'est longée.
 - **Étape** : la vieille ville de Brignoles, à côté du palais des comtes de Provence (km 49,1).
-- **Arrivée** : le dernier point de `lyon-valensole`. Celle-ci arrive de l'ouest, par Manosque ; la nôtre arrive du sud.
+- **Arrivée** : le dernier point de `lyon-valensole`. Celle-ci arrive de l'ouest, par Manosque ; la nôtre arrive du sud, passe la vieille ville, puis revient vers l'ouest.
 
 ## Les tronçons
 
@@ -35,14 +35,37 @@ l'agent. Les kilomètres se comptent le long de la ligne.
 | 92,3 | 110,4 | **Le Verdon**, vers l'aval : les basses gorges, le lac d'Esparron avec un aller-retour dans la baie du château, le barrage de Gréoux |
 | 110,4 | 112,5 | Gréoux-les-Bains, au pied du château des Templiers |
 | 112,5 | 122,8 | **Le ruisseau Notre-Dame**, vers l'amont, entre deux bords du plateau |
-| 122,8 | 124,3 | Valensole par le sud : le clos de Villeneuve, l'église, puis le nœud |
+| 122,8 | 123,9 | Valensole par le sud : le clos de Villeneuve, puis l'église |
+| 123,9 | 127,2 | Le plateau, vers l'ouest, jusqu'à l'arrivée avec le Moulin des Lavandes à main droite. Redessiné le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, au sud du Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout |
 
-Le contrôle compte comme suivis les 68 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Les onze fils
+Le contrôle compte comme suivis les 66 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. Les onze fils
 déclarés comptent tous. La plus longue droite fait 1,85 km : aucune exception n'est demandée.
 
 Deux traversées de ville sont déclarées, 6 km en tout : Toulon (km 0,2 à 5,5) et Brignoles (km 49 à 49,7).
 
 La baie d'Esparron est un aller-retour voulu, de 2 km environ : on entre dans le bras du lac jusque sous le château, puis on revient au Verdon.
+
+## Les gares et les villages d'abeilles
+
+Six villages, donc six écarts, de 16,7 à 25 km. Six sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Rade-aux-Pollens | Toulon | barge | sur pilotis, en l'air | Le nœud : sur l'eau de la rade, le long du quai Cronstadt |
+| 21,6 | Gapeau-au-Nectar | Belgentier | sur les toits | clairière, dans les arbres, en corniche, en l'air | Sur les toits du bord du village, 200 m après l'église, le Gapeau à côté |
+| 46,6 | Cellules-de-Miel | La Celle | clairière | en l'air | Dans la plaine, 500 m avant l'abbaye de La Celle : une cellule d'abbaye, une cellule de cire |
+| 63,4 | Sourn-aux-Essaims | Châteauvert | en l'air | dans les arbres, en corniche | Suspendu au-dessus de l'Argens, dans le vallon Sourn : 109 m de dénivelé à 150 m à la ronde |
+| 85,9 | Guet-au-Pollen | Montmeyan | en corniche | clairière, en l'air | La pente sous le village, 120 m après la tour qui le domine |
+| 102,6 | Baie-au-Nectar | Esparron-de-Verdon | sur pilotis | barge, en l'air | Sur le lac, à l'entrée de la baie, 600 m après le château |
+| 127,2 | Valensole | Valensole | le bout : on n'y dort pas | — | Le bout du réseau : la lavande du plateau |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (3) | 33 % (2) | 17 % (1) | une fois | 6 |
+| Règle, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
+
+Brignoles (km 49,1) n'a pas de village : l'abbaye de La Celle, 2 km plus tôt, est à 25 km de Belgentier. Barjols et Gréoux n'en ont pas non plus : ils sont trop près de Châteauvert ou de l'arrivée.
 
 ## Les lieux remarquables
 
@@ -91,4 +114,4 @@ aussi, sans qu'ils comptent, le long du vallon Sourn, entre Correns et Châteauv
 | 112,8 | Château Laval | 177 m | Le château, à l'entrée du vallon de Notre-Dame |
 | 115 | Source de la Bouscole | 135 m | La source, au bord du vallon |
 | 123,3 | Clos de Villeneuve | 29 m | Le jardin, à l'entrée de Valensole |
-| 123,9 | Église Saint-Blaise | 137 m | L'église de Valensole, juste avant l'arrivée |
+| 123,9 | Église Saint-Blaise | 139 m | L'église de Valensole, avant le plateau |

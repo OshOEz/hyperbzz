@@ -1,0 +1,11 @@
+[
+  { "id": "reims", "s": 0, "name": "Bulles-de-Nectar", "place": "Reims", "kind": "clearing" },
+  { "id": "trepail", "s": 21720, "name": "Cuvée-des-Alvéoles", "place": "Trépail", "kind": "mast" },
+  { "id": "chalons", "s": 46700, "name": "Jard-aux-Pollens", "place": "Châlons-en-Champagne", "kind": "canopy" },
+  { "id": "ablancourt", "s": 68140, "name": "Marne-en-Miel", "place": "Ablancourt", "kind": "barge" },
+  { "id": "norrois", "s": 86120, "name": "Peupliers-de-Propolis", "place": "Norrois", "kind": "stilts" },
+  { "id": "chatillon-sur-broue", "s": 102860, "name": "Torchis-de-Miel", "place": "Châtillon-sur-Broué", "kind": "roofs" },
+  { "id": "brienne", "s": 127780, "name": "Castel-aux-Essaims", "place": "Brienne-le-Château", "kind": "air" },
+  { "id": "geraudot", "s": 149700, "name": "Anse-au-Nectar", "place": "Géraudot", "kind": "canopy" },
+  { "id": "troyes", "s": 169240.9, "name": "Vitrail-de-Cire", "place": "Troyes", "end": true }
+]

@@ -1,7 +1,7 @@
 // Trees: their shapes, where they stand, and the canopy that stands for them far away.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
+import { Cover, SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Ground, type Local, type Sheet } from './ground.ts';
 import { crowdAt, nearArrival } from './decor.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
@@ -136,13 +136,28 @@ export function cloudShape(): BufferGeometry {
 }
 
 /* ---------- where they stand ---------- */
-export type Stand = { shape: Tree; x: number; z: number; height: number };
+export type Stand = { shape: Tree; x: number; z: number; height: number; unreal?: boolean };
 export const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
 
-/** Real single trees; trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. */
-export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
-  const out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
-  for (const { x, z, height } of trees) out.push({ shape: pick(LEAFY), x, z, height }); // the species is unknown
+const TALLEST = 42, LEAN = 4, RAIL = 3; // metres, measured on five lines (choix de l'agent): above, most are pylons; into the water, a crown still leans from the bank; beside the roadway of a bridge, lamps and railings are still read as trees
+const AROUND = [[0, 0], [LEAN, 0], [-LEAN, 0], [0, LEAN], [0, -LEAN], [3, 3], [3, -3], [-3, 3], [-3, -3]];
+/** Whether a tree may stand at a place: neither in the water, away from the bank, nor on a bridge. The same as `footing` in fabrique/line.py, to the last square: change both. */
+function footing({ basins, roads }: Pick<Local, 'basins' | 'roads'>): (x: number, z: number) => boolean {
+  const WATER = 1, BRIDGE = 2, cover = new Cover();
+  for (const { rings } of basins) cover.fill(rings, WATER);
+  for (const { width, level, line } of roads) if (level > 0) for (let i = 1; i < line.length; i++) {
+    const [[a, b], [c, d]] = [line[i - 1], line[i]], long = Math.sqrt((c - a) * (c - a) + (d - b) * (d - b)), k = ((width || 3) / 2 + RAIL) / long, x = (d - b) * k, z = (a - c) * k; // a path has no width: 3 m
+    cover.fill([[[a + x, b + z], [c + x, d + z], [c - x, d - z], [a - x, b - z]]], BRIDGE);
+  }
+  return (x, z) => cover.at(x, z) !== BRIDGE && !AROUND.every(([a, b]) => cover.at(x + a, z + b));
+}
+/** Which lone trees are real: the LiDAR also reads as trees what stands on the water, on a bridge or on a pylon. The same as `real_trees` in fabrique/line.py, to the last tree. */
+export const realTrees = (local: Pick<Local, 'trees' | 'basins' | 'roads'>, holds = footing(local)): boolean[] => local.trees.map(({ x, z, height }) => height <= TALLEST && holds(x, z));
+
+/** Single trees, and trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. The `unreal` ones too, as a wood of the BD TOPO goes over its river: nobody shows them, but they take their random numbers, or a village 400 m away would get other crowns, and other places for its homes. */
+export function stands(local: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
+  const { trees, woods, hedges } = local, holds = footing(local), real = realTrees(local, holds), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
+  trees.forEach((tree, i) => out.push({ shape: pick(LEAFY), ...tree, unreal: !real[i] })); // the species is unknown
   for (const { kind, rings, height, trees: count } of woods) {
     if (!count) continue;
     const { mix } = woodOf(kind), list = isClosed(rings, count) ? closed : out, pitch = Math.sqrt((area(rings[0]) - rings.slice(1).reduce((sum, r) => sum + area(r), 0)) / count);
@@ -150,13 +165,13 @@ export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => 
     const angle = rnd() * 3.14, [ux, uz] = [Math.cos(angle), Math.sin(angle)], sides = rings[0].map(([x, z]) => z * ux - x * uz), last = Math.max(...sides);
     for (let v = Math.min(...sides) + rnd() * pitch; v < last; v += pitch) for (const [a, b] of spans(rings, [ux, uz], v)) for (let u = a + rnd() * pitch; u < b; u += pitch) {
       const p = u + (rnd() - 0.5) * 0.7 * pitch, q = v + (rnd() - 0.5) * 0.7 * pitch, x = p * ux - q * uz, z = p * uz + q * ux;
-      if (!busy.at(x, z)) list.push({ shape: pick(mix), x, z, height: height * lerp(0.75, 1.15, rnd()) });
+      if (!busy.at(x, z)) list.push({ shape: pick(mix), x, z, height: height * lerp(0.75, 1.15, rnd()), unreal: !holds(x, z) });
     }
   }
   for (const { line, height, trees: count } of hedges) { // a continuous foot of shrubs, and the counted trees at even steps
     const free = ([x, z]: number[]) => !busy.at(x, z);
-    for (const [x, z] of along(line, 2.4).filter(free)) out.push({ shape: 'shrub', x, z, height: clamp(height * 0.35, 1.6, 3.4) * lerp(0.8, 1.2, rnd()) });
-    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(LEAFY), x, z, height: height * lerp(0.8, 1.15, rnd()) });
+    for (const [x, z] of along(line, 2.4).filter(free)) out.push({ shape: 'shrub', x, z, height: clamp(height * 0.35, 1.6, 3.4) * lerp(0.8, 1.2, rnd()), unreal: !holds(x, z) });
+    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(LEAFY), x, z, height: height * lerp(0.8, 1.15, rnd()), unreal: !holds(x, z) });
   }
   return { trees: out, closed };
 }
@@ -179,7 +194,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > ((nearArrival(ground.grid, cell) ? BESIDE : MANY)[shape] ?? MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
   const groups = [...heaps.values()].flatMap(({ shape, cell, list }) => {
-    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })), whole = shape === 'shrub' || list.length <= crowdAt(ground.grid, cell); // their looks are drawn before the cut, which then moves none
+    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), whole = shape === 'shrub' || grown.length <= crowdAt(ground.grid, cell); // their looks are drawn before the cut, which then moves none
     return [...Map.groupBy(grown, ({ x, z }) => { const { x: right, z: down } = cellAt(x, z, cell.half); return whole ? '' : `${right}|${down}`; }).values()].map(list => ({ shape, cell: whole ? cell : cellAt(list[0].x, list[0].z, cell.half), list }));
   });
   return withShades(groups.map(({ shape, cell, list }) => {

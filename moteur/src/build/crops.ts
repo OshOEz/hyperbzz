@@ -10,7 +10,7 @@ export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Trip
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
-const THIN = { usual: 800, arrival: 400 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival, or one seen in flight, stay fine
+const THIN = { usual: 800, arrival: 450 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival, or one seen in flight, stay fine
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };

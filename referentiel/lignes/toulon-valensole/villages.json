@@ -1,0 +1,9 @@
+[
+  { "id": "toulon", "s": 0, "name": "Rade-aux-Pollens", "place": "Toulon", "kind": "barge" },
+  { "id": "belgentier", "s": 21600, "name": "Gapeau-au-Nectar", "place": "Belgentier", "kind": "roofs" },
+  { "id": "la-celle", "s": 46600, "name": "Cellules-de-Miel", "place": "La Celle", "kind": "clearing" },
+  { "id": "chateauvert", "s": 63440, "name": "Sourn-aux-Essaims", "place": "Châteauvert", "kind": "air" },
+  { "id": "montmeyan", "s": 85920, "name": "Guet-au-Pollen", "place": "Montmeyan", "kind": "ledge" },
+  { "id": "esparron", "s": 102600, "name": "Baie-au-Nectar", "place": "Esparron-de-Verdon", "kind": "stilts" },
+  { "id": "valensole", "s": 127233.6, "name": "Valensole", "place": "Valensole", "end": true }
+]
