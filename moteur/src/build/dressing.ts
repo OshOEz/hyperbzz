@@ -133,7 +133,7 @@ const KINDS: Record<string, Draw> = {
   /* on the ground */
   yard(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), smooth(lineOf(item, place), true), 1.3); },
   /** The ground under trees: dry grass and dead leaves, that fade into the fields. */
-  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, LEAVES.lawn[0], 0), lineOf(item, place), 9); },
+  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.undergrowth ?? LEAVES.lawn[0], 0), lineOf(item, place), 9); },
   /** Raked gravel: straight edges, that end at once. `court`: inside an outline. `alley`: `size` metres wide. */
   court(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), lineOf(item, place), 0.25); },
   alley(item, heaps, place) { wear(place.ground, heaps, lineOf(item, place), Math.max(0.05, (item.size ?? 1.2) / 2 - 0.1), 0.25, place.palette.earth); },

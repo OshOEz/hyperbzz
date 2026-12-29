@@ -10,8 +10,8 @@ export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; ru
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string];
-/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. `grass`: that of its fine ground; left out, the real one. */
-export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock; grass?: string };
+/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. `grass`: that of its fine ground; left out, the real one. `undergrowth`: that of its short dry grass; left out, that of a wood. */
+export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock; grass?: string; undergrowth?: string };
 /** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. `woods`: how much of each colour the real trees and the grass around it keep, all of it further on: from afar, one wood goes into the other. When left out, the land keeps its own, by night too. */
 export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string; woods?: Triple };
 /** Measured on the picture of Valensole, for every village that says nothing (choix de l'agent). */
@@ -29,7 +29,8 @@ export const STYLES: Record<string, Style> = {
     },
   },
   confluence: {
-    palette: { earth: '#d8bfa2', track: '#9b8868', stone: ['#a88d68', '#d8c096'], tile: '#a45a35', shutter: '#5e3a22', door: '#6b3f21', planks: '#6b3f21', rock: ['#3d362e', '#a39685'], grass: '#a59a5c' },
+    palette: { earth: '#d8bfa2', track: '#9b8868', stone: ['#a88d68', '#d8c096'], tile: '#a45a35', shutter: '#5e3a22', door: '#6b3f21', planks: '#6b3f21', rock: ['#3d362e', '#a39685'], grass: '#a59a5c', undergrowth: '#786e4c' },
+    light: { ...LIGHT, woods: [0.72, 0.48, 0.65] },
     pieces: {
       auberge: { file: 'village-confluence-auberge.glb', most: 8000, rubble: 0.25, tint: [1.06, 0.97, 0.82, 0.18], lamps: [[-1.15, 1.75, 2, 1.6], [1.15, 1.75, 2, 1.6], [-2.9, 1.1, 2.2, 1.3], [2.85, 1.1, 2.2, 1.3], [-4.4, 1.2, 0, 1.4]] },
       tour: { file: 'village-confluence-tour.glb', most: 4000, rubble: 0.5, tint: [1.25, 1.1, 0.88, 0.1], lamps: [[0, 13, 0.3, 1.8], [0, 1.6, 0.6, 1.8]] },
