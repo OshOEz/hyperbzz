@@ -117,6 +117,9 @@ test('with a site she rests at its inn, on the ground, seen from no lower than s
   scene.zoom(9); show(rest, 0.02); near(away(seat), 6);
   const stays = () => { const boxes = things().inn.children[0] as InstancedMesh, at = new Matrix4(); let none = 0; for (let i = 0; i < boxes.count; i++) { boxes.getMatrixAt(i, at); if (!at.elements[0] && !at.elements[5]) none++; } return none; };
   assert.equal(stays(), 2); // it stands: nothing holds it from above
+  const { length } = things().inn.children.filter(({ visible }) => visible), feet = () => (things().rest as Object3D[])[1].position.y, floor = feet();
+  show({ ...rest, station: { ...rest.station, modelled: true } }); assert.ok(stays() > 2); assert.equal(things().inn.children.filter(({ visible }) => visible).length, length - 1); near(floor - feet(), site.homes[0].air); // no chalet, and the neighbour on the ground
+  show(rest); assert.equal(stays(), 2);
   show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
   show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
 });
