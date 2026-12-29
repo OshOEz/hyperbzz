@@ -1,6 +1,7 @@
 {"threads": [
   {"name": "l'Authion", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000855435"},
   {"name": "la Loire", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000808543"},
+  {"name": "la Loire, bras du sud", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000811403"},
   {"name": "l'Arceau, le vallon de Fontevraud", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000858279"},
   {"name": "la Vienne", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000863855"},
   {"name": "l'Indre", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000857273"},
