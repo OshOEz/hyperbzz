@@ -14,8 +14,8 @@ export function isInFrance(outline: Outline, lon: number, lat: number): boolean 
   return [[0, 0], [COAST, 0], [-COAST, 0], [0, COAST], [0, -COAST]].some(([x, y]) => inside(lon + x, lat + y));
 }
 
-/** `outline`: asked for with the position, never before. `show` opens the list. `town`: an id, '' as long as none is chosen. */
-export function createPlace(texts: Texts, towns: Town[], outline: () => Promise<Outline>): { box: HTMLElement; readonly town: string; show(): void } {
+/** `outline`: asked for with the position, never before. `picked`: a town has just been chosen. `show` opens the list. `town`: an id, '' as long as none is chosen. */
+export function createPlace(texts: Texts, towns: Town[], outline: () => Promise<Outline>, picked = () => {}): { box: HTMLElement; readonly town: string; show(): void } {
   const box = document.createElement('fieldset'), add = adder(box), say = (key: string, values?: Record<string, string>) => t(texts, `town.${key}`, values), open = towns.filter(town => town.open).toSorted((a, b) => a.name.localeCompare(b.name, 'fr'));
   add('legend', say('label'));
   const locate = add('button', say('locate')), byHand = add('button', say('choose')), list = add('select'), said = add('p', open.length === 1 ? say('only', { town: open[0].name }) : '');
@@ -28,7 +28,7 @@ export function createPlace(texts: Texts, towns: Town[], outline: () => Promise<
   list.value = open.length === 1 ? open[0].id : '';
 
   let chosen = false; // by hand: a position that comes late does not change it
-  list.onchange = () => { chosen = true; said.textContent = ''; };
+  list.onchange = () => { chosen = true; said.textContent = ''; picked(); };
   const show = () => { list.hidden = false; byHand.hidden = true; };
   const end = (sentence: string) => { locate.ariaBusy = 'false'; if (!chosen) said.textContent = sentence; show(); };
   byHand.onclick = () => { show(); list.focus(); };
@@ -46,7 +46,7 @@ export function createPlace(texts: Texts, towns: Town[], outline: () => Promise<
         clearTimeout(slow);
         const { id, name } = nearestTown(open, longitude, latitude);
         if (!chosen) list.value = id;
-        end(say('found', { town: name }));
+        end(say('found', { town: name })); picked();
       } catch { none('refused'); }
     }, ({ code }) => none(code === 3 ? 'slow' : 'refused'), { timeout: PATIENCE });
   };

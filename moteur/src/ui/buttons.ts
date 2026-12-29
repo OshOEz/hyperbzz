@@ -15,11 +15,11 @@ const BAG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.500 6V5a3.
 const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="disc" cx="16" cy="16" r="14" /><path d="M13 9c0-3-1-4-3-5M19 9c0-3 1-4 3-5" /><circle class="face" cx="16" cy="17.500" r="8.500" /><path d="M9 21.500c5 2.500 9 2.500 14 0M13 15.500v2.500M19 15.500v2.500" /></svg>';
 
 /**
- * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`, `openProfile`: absent where there is no server to ask. `plateau` shows or hides the button of the plateau.
+ * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`, `openProfile`: absent where there is no server to ask. `plateau` shows or hides the button of the plateau, `ground`, which the game puts among the portraits.
  * The row reads from the right: the button of the view, then the bag, at the same place in both views; what is proper to one view comes before them (OshOEz, 2026-12-27).
  * style.css reads `data-view` on the body to show what goes with each view.
  */
-export function createButtons(texts: Texts, openCredits: () => void, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void): { readonly view: View; toggle(): void; plateau(open: boolean): void } {
+export function createButtons(texts: Texts, openCredits: () => void, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void): { readonly view: View; readonly ground?: HTMLElement; toggle(): void; plateau(open: boolean): void } {
   const nav = document.body.appendChild(document.createElement('nav'));
   const add = (id: string, act: () => void) => {
     const button = nav.appendChild(document.createElement('button'));
@@ -51,5 +51,5 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
     wall.setAttribute('aria-checked', String(tube));
   };
   draw();
-  return { toggle, plateau(open) { if (open !== landed) { landed = open; draw(); } }, get view() { return outside ? (tube ? 'vision-tube' : 'vision') : 'tunnel'; } };
+  return { toggle, ground, plateau(open) { if (open !== landed) { landed = open; draw(); } }, get view() { return outside ? (tube ? 'vision-tube' : 'vision') : 'tunnel'; } };
 }

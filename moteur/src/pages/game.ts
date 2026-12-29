@@ -68,18 +68,20 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   const replay = createReplay(texts, road, sites), journal = createSheet(texts), page = createSheet(texts); // the logbook, and the sheet of a stage over it: neither closes when the moment changes, they tell the past
   const read = createRead(), show: Show = (...what) => { page.close(); journal.close(); replay.play(...what); };
   const sorry = (body: HTMLElement, code: string) => { body.appendChild(document.createElement('p')).textContent = wrong(texts, code); };
+  /** The bee on show, as on her portrait. */
+  const called = () => nameOf(net.state?.town ?? '', net.player?.bees.find(({ sister }) => sister === net.sister)?.nth);
   const openStage = (stage: number) => page.load(net.sheet(stage), (body, found) => {
     const flight = net.state?.flight, answer = answered(found, stage, flight);
-    if (typeof found !== 'string') writeSheet(texts, lang, road.line.length, body, found, show); else sorry(body, answer.wrong!);
+    if (typeof found !== 'string') writeSheet(texts, lang, road.line.length, body, called(), found, show); else sorry(body, answer.wrong!);
     if (answer.read) read.add(flight!.wokenAt); // from the logbook too. A stage that has no sheet must not keep her from the choice
   });
   const openLogbook = () => journal.load(net.log(), (body, lines) => {
-    if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
+    if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, called(), lines, show, openStage);
   });
   const deck = createDeck(texts, lang, road), trunk = createTrunk(texts, lang, net);
   const outline = () => readData<Outline>('france.json'), credits = createCredits(texts), profile = createProfile(texts, lang, net, towns as Town[], credits, outline);
   const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, profile.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
-  const birth = createBirth(texts, lang, net, towns as Town[], outline, code => fail(code)), talk = createTalk(texts, lang, net), scenes = createScenes(texts, lang, net);
+  const birth = createBirth(texts, lang, net, towns as Town[], outline, code => fail(code)), talk = createTalk(texts, lang, net, profile.openCard), scenes = createScenes(texts, lang, net);
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }
     adder(body)('h2', say('passport.title')); writePassport(texts, body, { ...net.player, secret });
@@ -107,7 +109,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   };
   let kept: Moment | null = null; // the last picture of the present: without it, the page would show the start of the line meanwhile
   const fade = Object.assign(document.createElement('div'), { id: 'fade' });
-  const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister), profile.openAlbum);
+  const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister), profile.openAlbum, buttons.ground);
   /** Her journey is asked for at once: it comes while the picture fades. */
   const passTo = (sister: number) => { const bee = net.player?.bees.find(bee => bee.sister === sister); if (bee) journeys.known(bee.town); passing.pass(sister); };
   let visit = '', there: string[][] = [];
@@ -239,7 +241,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         if (flown) return Object.assign(flown, { outfit, guests: guests(flight.phase) });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
-        if (screen === 'waiting') bulletin.show(state);
+        if (screen === 'waiting') bulletin.show(state, called());
         if (screen === 'arrived') arrival.show(state, action !== 'sister' && !state.plateau?.outAt);
         const label = action === 'depart' && !offer ? '' : null; // without her halts, no departure is offered
         moment.show(label ?? (!action || (['vision', 'glimmer', 'other'].includes(action) && buttons.view !== 'tunnel') ? '' : action === 'depart' && !flight.stage ? say('moment.takeoff') : say(`moment.${action}`, action === 'other' ? { name: nameOf(other!.town, other!.nth) } : {})), busy, action === 'talk');
@@ -250,7 +252,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         };
         if (past) map.show({ ...reading, flight: { ...flight, phase: phaseOf(past.rest), s: past.s, t: state.now }, landsAt: state.now }, null, localNow, null); // where that was, and nothing of what came next
         else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
-        scenes.next(!born && !past && !act && !passing.step && !document.querySelector('dialog[open]')); // once she has landed under the player's eyes
+        scenes.next(!!kept && !born && !past && !act && !passing.step && !document.querySelector('dialog[open]')); // once she has landed under the player's eyes. `kept`: not at the first picture, the loading screen still hides the page, and nothing there takes the focus
         if (!past) kept = { ...drawn, cut: false, outfit };
         return Object.assign(drawn, { outfit, guests: guests(flight.phase), dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)
       },

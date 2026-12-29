@@ -218,31 +218,35 @@ export async function createWorld({ store, source, now, pace = 1, random, journe
     }
   }
   /** What the profile adds up, and the badges it makes. */
-  async function countsOf(held: Held, hive: number, bees: Bee[]): Promise<{ hours: number; villages: number; badges: Badge[] }> {
+  async function countsOf(held: Held, hive: number, bees: Bee[], items: number): Promise<{ hours: number; villages: number; badges: Badge[] }> {
     const { hours, night, rain, tailwind } = addTallies(await held.tallies(hive)), seen = (await visitedBy(held, hive)).size;
     const regions = (of: Town[]) => new Set(of.map(town => town.region)).size;
     const brought = towns.filter(town => bees.some(bee => bee.town === town.id && bee.flight.phase === 'arrived'));
     const badges = badgesOf({
-      gatherer: brought.length, digger: (await held.items(hive)).length, chatter: await held.talks(hive), regular: seen,
+      gatherer: brought.length, digger: items, chatter: await held.talks(hive), regular: seen,
       nightowl: night, soaked: rain, windswept: tailwind, tour: regions(brought),
     }, { gatherer: openTowns.length, tour: regions(openTowns) });
     return { hours, villages: seen, badges };
   }
+  const idOf = (gift: Gift): string => ('card' in gift ? gift.card : gift.item);
   /** The bees have been caught up at `t`. */
   async function playerOf(held: Held, hive: number, t: number): Promise<Player> {
-    const { pseudo, level } = await held.hive(hive), bees = await held.bees(hive), briefs: Brief[] = [];
+    const { pseudo, level } = await held.hive(hive), bees = await held.bees(hive), briefs: Brief[] = [], brought = new Map<string, number>(); // `brought`: the gifts that someone has yet to hand over, and to which bee
     await tried(held, 'tally', hive, () => countStages(held, hive, bees));
     for (const bee of bees) {
-      const { sister, town, outfit, flight } = bee, { line, villages } = wayOf(town);
+      const { sister, town, outfit, flight } = bee, { line, villages } = wayOf(town), waits = await talkOf(held, bee) === 'waits', gift = waits && (await held.talk(bee.id, flight.stage))?.gift;
+      if (gift) brought.set(idOf(gift), sister);
       briefs.push({
         sister, town, nth: bees.filter(bee => bee.town === town && bee.sister <= sister).length, phase: flight.phase, km: flight.s / 1000,
         halt: villageAt(villages, flight.destination ?? flight.s)?.name ?? null, landsAt: flight.phase === 'flying' ? forecast(line, flight, lookup, t + WIND_HOURS * HOUR).landsAt : null,
-        energy: energyAt(flight, t), outfit, arrivedAt: flight.phase === 'arrived' ? flight.t : null, talk: await talkOf(held, bee) === 'waits', canLeave: canLeave(line, villages, flight, t),
+        energy: energyAt(flight, t), outfit, arrivedAt: flight.phase === 'arrived' ? flight.t : null, talk: waits, canLeave: canLeave(line, villages, flight, t),
       });
     }
+    const items = (await held.items(hive)).filter(item => !brought.has(item));
     return {
       now: t, pace, pseudo, level, km: bees.reduce((sum, { flight }) => sum + flight.s, 0) / 1000, nextAt: LEVEL_KM[level] ?? null, seats: seatsOf(level), bees: briefs,
-      cards: await held.cards(hive), items: await held.items(hive), scenes: await held.scenes(hive), ...await countsOf(held, hive, bees), canMove: neverFlew(bees),
+      cards: (await held.cards(hive)).filter(({ town }) => !brought.has(town)), items, scenes: (await held.scenes(hive)).map(scene => (scene.kind === 'level' && scene.gift ? { ...scene, to: brought.get(idOf(scene.gift)) } : scene)),
+      ...await countsOf(held, hive, bees, items.length), canMove: neverFlew(bees),
     };
   }
   const neverFlew = (bees: Bee[]): boolean => bees.length === 1 && bees[0].flight.stage === 0;

@@ -17,7 +17,7 @@ export const stationOf = ({ flight: { s }, halt }: State, sites: Sites, line: Li
 /** `road.line`: read at each use, another bee flies another one. */
 export function createStage(texts: Texts, road: { line: Line }, sites: Sites, calm = matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const player = createPlayer(texts), seen = createSeen();
-  let station: Halt = { s: 0, name: null }, flown: number | null = null, live = false; // the `wokenAt` of the flight that the act dresses, null until its first picture; `live`: a picture ago she flew, with nothing over her
+  let station: Halt = { s: 0, name: null }, flown: number | null = null, live = false, shown: number | null = null; // `flown`: the `wokenAt` of the flight that the act dresses, null until its first picture; `live`: a picture ago she flew, with nothing over her; `shown`: the rank of the bee of the last picture
   const start = (at: Halt, act: Omit<Act, 'stills'>, then: string) => {
     station = at;
     player.start({ ...act, stills: calm }, at.name, () => document.querySelector<HTMLElement>(then)?.focus()); // the button that had the focus is gone
@@ -36,6 +36,7 @@ export function createStage(texts: Texts, road: { line: Line }, sites: Sites, ca
     },
     /** `s`: where she truly is. `idle`: neither a birth, a replay, the free flight, nor a sheet of paper over the picture. Null when it is the present's turn. */
     next(state: State, s: number, idle: boolean, seconds: number): (Picture & { station: Halt }) | null {
+      if (state.sister !== shown) { shown = state.sister; player.hush(); }
       const { flight } = state, lands = seen.lands(flight, state.now);
       if (player.on && flight.wokenAt !== (flown ??= flight.wokenAt)) player.stop(); // another screen has sent her away
       if (player.on && !idle) player.skip();

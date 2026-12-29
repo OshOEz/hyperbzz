@@ -18,14 +18,14 @@ export function talkWords(texts: Texts, lang: Language, { level, sister, stage, 
   return [`${say(`hello.${level}`)} ${say(arrived ? 'reason.terminus' : `reason.${nth(REASONS, 2)}`)}`, news, ...(first ? [say('first')] : [])];
 }
 
-export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'talk'>): { open(): void; readonly owed: boolean } {
+/** `openCard`: opens the identity card of a town, from where its bee leaves. */
+export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'talk'>, openCard: (town: string) => void): { open(): void; readonly owed: boolean } {
   const sheet = createSheet(texts, 'talk'), say = (key: string, values?: Record<string, string>) => t(texts, `talk.${key}`, values);
   let asked = ''; // the last talk whose words have not been shown: the server gives it again
   const nameTalk = ({ sister, flight }: State) => `${sister}/${flight.stage}`;
-  /** Both answers lead there. */
-  const give = (town: string, about: string | null) => sheet.read(body => {
+  const give = (town: string, about: string) => sheet.read(body => {
     const add = adder(body);
-    if (about) add('p', about);
+    add('p', about);
     writeCard(texts, lang, body, town);
     add('p', say('got')).className = 'stub';
   });
@@ -47,7 +47,7 @@ export function createTalk(texts: Texts, lang: Language, net: Pick<Net, 'state' 
         const answer = (words: string, act: () => void, kind = 'go') => { const button = add('button', words); button.className = kind; button.onclick = act; };
         if (gift && 'card' in gift && TOWNS.has(gift.card)) {
           const name = nameOf(gift.card);
-          answer(say('go'), () => give(gift.card, null));
+          answer(say('go'), () => { sheet.close(); openCard(gift.card); });
           answer(say('who', { name }), () => give(gift.card, say('about', { name })), 'ask');
         } else answer(say(gift ? 'thanks' : 'bye'), sheet.close);
       });

@@ -10,6 +10,7 @@ import { drawLevel } from './badges.ts';
 import { adder, wrong } from './birth.ts';
 import { createSheet } from './credits.ts';
 import type { Language } from './format.ts';
+import { SEA } from './identity.ts';
 import { DOUBLE } from './moment.ts';
 import { writePassport } from './passport.ts';
 import { TOWNS, nameOf, whereOf, writeCard } from './portraits.ts';
@@ -26,24 +27,24 @@ export function giftWords(texts: Texts, lang: Language, gift: Gift | null): stri
 export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'saw' | 'secret'>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): { next(idle: boolean): void } {
   const sheet = createSheet(texts, 'scene', 'scene.next'), passport = createSheet(texts), // over the scene, which waits under it
     say = (key: string, values?: Record<string, string | number>) => t(texts, `scene.${key}`, values), count = new Intl.NumberFormat(lang);
-  let playing = false, turned = 0, promised = '', settle: (() => void) | null = null; // `promised`: the landing whose gift someone will hand over. `settle`: ends the wheel that turns. `turned`: the wheel that was closed before its end
+  let playing = false, turned = 0, settle: (() => void) | null = null; // `settle`: ends the wheel that turns. `turned`: the wheel that was closed before its end
 
   function arrived(body: HTMLElement, { bees }: Player, { sister, town, item, first, t: at }: Scene & { kind: 'arrived' }): void {
     const add = adder(body), name = nameOf(town, bees.find(bee => bee.sister === sister)?.nth);
     add('h2', say('arrived', { name }));
     writeCard(texts, lang, body, town, name, postmark('card-arc', say('stamp').toUpperCase(), at, lang));
     add('p', item ? say('item', { item: t(texts, `item.${item}`) }) : first ? '' : say('sister')).className = item ? 'stub' : '';
+    add('p', say('plateau'));
   }
-  function level(body: HTMLElement, { bees }: Player, { sister, stage, level, gift }: Scene & { kind: 'level' }): void {
-    const add = adder(body), landing = `${sister}/${stage}`, handed = bees.find(bee => bee.sister === sister)?.talk && promised !== landing; // of two levels at one landing, she tells the first
-    if (handed) promised = landing;
+  function level(body: HTMLElement, { bees }: Player, { level, gift, to }: Scene & { kind: 'level' }): void {
+    const add = adder(body), waits = bees.find(({ sister, phase, halt }) => sister === to && (phase === 'arrived' || halt)), where = waits?.phase === 'arrived' ? say('terminus') : t(texts, 'town.at', { name: waits?.halt ?? '' }); // `waits`: she to whom it is brought. At an inn of fortune there is no name to say
     add('h2', say('level')).className = 'shout';
     add('div').innerHTML = drawLevel(level, true, true);
     add('h3', levelName(texts, level)); add('p', say('rank', { level }));
     const row = adder(add('dl')), next = LEVEL_KM[level];
     for (const [key, words] of [
       ['unlocked', say('seats', { count: seatsOf(level) })], ['after', next === undefined ? say('last') : say('nextAt', { name: levelName(texts, level + 1), km: count.format(next) })],
-      ...(gift ? [['gift', handed ? say('handed') : giftWords(texts, lang, gift)]] : []),
+      ...(gift ? [['gift', waits ? say('handed', { name: nameOf(waits.town, waits.nth), where }) : giftWords(texts, lang, gift)]] : []),
     ]) { row('dt', say(key)); row('dd', words); }
     const link = add('button', say('passport')); // its level has just changed
     link.className = 'plain'; link.onclick = () => passport.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret, code]) => { // together: another tab may have opened another hive
@@ -54,7 +55,7 @@ export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'playe
   }
   /** `still`: the result alone. */
   function wheel(body: HTMLElement, { id, gift }: Scene & { kind: 'wheel' }, still: boolean): void {
-    const add = adder(body), names = [...TOWNS.values()].filter(({ tier }) => tier === 'main').map(({ name }) => name), last = gift && 'card' in gift ? TOWNS.get(gift.card)?.name ?? '?' : gift ? t(texts, `item.${gift.item}`) : '…';
+    const add = adder(body), names = [...TOWNS.values()].filter(({ id, tier }) => tier === 'main' && id !== SEA).map(({ name }) => name), last = gift && 'card' in gift ? TOWNS.get(gift.card)?.name ?? '?' : gift ? t(texts, `item.${gift.item}`) : '…';
     add('h2', say('wheel'));
     const reel = add('div'), list = adder(adder(reel)('ul')), result = add('div');
     reel.className = 'reel'; reel.setAttribute('aria-hidden', 'true'); // its end is said below

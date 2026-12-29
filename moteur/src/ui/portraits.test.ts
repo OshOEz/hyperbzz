@@ -32,12 +32,19 @@ test('one button for each bee, which says why she waits, and the seats left; a t
   show(null, null); assert.equal(node.hidden, true);
   show(player([bee(1, { canLeave: true })], 1), 1); assert.equal(node.hidden, true); // nowhere to go
   show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', talk: true, canLeave: true })], 3), 1);
-  assert.deepEqual([node.hidden, buttons()], [false, [['Mélissa, en vol', '', 'true'], ['Flo, on l’appelle', 'waits', 'false'], ['libre : ouvrir l’album', 'seat', undefined]]]);
+  assert.deepEqual([node.hidden, buttons()], [false, [['Mélissa, en vol', '', 'true'], ['Flo, on l’appelle', 'waits', 'false'], ['libre\u00a0: ouvrir l’album', 'seat', undefined]]]);
   const [, flo, seat] = node.all('button');
   seat.click(); assert.deepEqual([albums, passed], [1, []]); // a free seat: the next bee is chosen in the album
   flo.focus(); flo.click();
   show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', canLeave: true })], 3), 2);
   assert.deepEqual([passed, buttons()[1], page.activeElement === flo, node.all('button')[1] === flo], [[2], ['Flo, peut partir', 'waits', 'true'], true, true]);
+});
+test('the button of the plateau ends the row, and keeps the focus when the strip is written again', () => {
+  const { page } = fakePage(), ground = page.createElement('button'), { bar, show } = createPortraits(fr, () => {}, () => {}, ground as never), last = () => (bar as unknown as FakeNode).all('button').at(-1);
+  assert.equal(last(), ground); // before the first player too: the free flight finds it there
+  show(player([bee(1, { phase: 'arrived' })], 2), 1); ground.focus();
+  show(player([bee(1, { phase: 'arrived' }), bee(2)], 2), 1);
+  assert.deepEqual([last() === ground, page.activeElement === ground, bar.hidden], [true, true, false]);
 });
 test('without network a portrait changes nothing; when it goes during the change, the picture stays and she can go back', () => {
   mock.timers.enable({ apis: ['setTimeout'] });

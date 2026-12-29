@@ -23,9 +23,10 @@ export function lineWords(texts: Texts, lang: Language, { kind, stage, name, sam
   return name ? say('at', { what, name }) : what;
 }
 
-export function writeLogbook(texts: Texts, lang: Language, body: HTMLElement, lines: LogLine[], show: Show, openSheet: (stage: number) => void): void {
+/** `name`: of the bee. */
+export function writeLogbook(texts: Texts, lang: Language, body: HTMLElement, name: string, lines: LogLine[], show: Show, openSheet: (stage: number) => void): void {
   const add = adder(body), say = (key: string, values?: Record<string, string | number>) => t(texts, `logbook.${key}`, values);
-  add('h2', t(texts, 'logbook.title'));
+  add('h2', t(texts, 'logbook.title', { name }));
   add('p', say(lines.length ? 'hint' : 'empty'));
   for (const day of Object.values(Object.groupBy(lines, line => dayOf(line.t))).reverse() as LogLine[][]) {
     const title = calendarDay(day[0].t, lang);

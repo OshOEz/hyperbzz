@@ -22,8 +22,8 @@ const player = (more: Partial<Player> = {}): Player => ({
 function setup(mine: Player | null = player(), refusal: string | null = null, read: () => Player | null = () => mine) {
   const { page } = fakePage(), sent: string[] = [], gone = async (town: string) => { sent.push(town); return refusal; }, net = { player: mine, readPlayer: async () => { net.player = read(); return net.player ? null : 'offline'; }, secret: async () => SECRET, send: gone, firstTown: gone };
   let credits = 0;
-  const { open, openAlbum } = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }, async () => []), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
-  return { page, open: async () => { open(); await settle(); }, openAlbum: async () => { openAlbum(); await settle(); }, sent, sheet, text, credits: () => credits, touch: (words: string) => sheet().all('button').find(button => button.textContent.includes(words))!.click(), cells: () => sheet().all('button').filter(button => button.className.startsWith('cell')) };
+  const { open, openAlbum, openCard } = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }, async () => []), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
+  return { page, open: async () => { open(); await settle(); }, openAlbum: async () => { openAlbum(); await settle(); }, openCard: async (id: string) => { openCard(id); await settle(); }, sent, sheet, text, credits: () => credits, touch: (words: string) => sheet().all('button').find(button => button.textContent.includes(words))!.click(), cells: () => sheet().all('button').filter(button => button.className.startsWith('cell')) };
 }
 
 test('the five standings of a town, and a closed one stays unknown whatever the card', () => {
@@ -37,7 +37,7 @@ test('the bar stops when it is full, and says that the level waits at the next v
   const at = (level: number, km: number, nextAt: number | null) => { const { share, words } = progressOf(fr, 'fr', { level, km, nextAt }); return [share, words.replaceAll('\u202f', ' ')]; };
   assert.deepEqual(at(1, 25, 100), [0.25, 'Encore 75 km avant « Voyageuse ».']);
   assert.deepEqual(at(1, 99.5, 100)[1], 'Encore 1 km avant « Voyageuse ».');
-  assert.deepEqual(at(2, 1800, 1500), [1, 'C’est gagné : « Globe-butineuse » au prochain village.']);
+  assert.deepEqual(at(2, 1800, 1500), [1, 'C’est gagné\u00a0: « Globe-butineuse » au prochain village.']);
   assert.deepEqual(at(5, 20_000, null), [1, fr['profile.last']]);
 });
 test('the profile tells the level and the totals, never the key, which is on the passport only', async () => {
@@ -66,9 +66,10 @@ test('« Changer de ville » is there until she leaves, with the list of the bir
   await all.open(); all.touch(fr['profile.move']);
   assert.ok(all.text().includes(fr['town.locate']) && all.text().includes('Paris'));
   all.touch(fr['profile.moveHere']); await settle(); assert.ok(all.text().includes(fr['error.no-town']) && !all.sent.length);
+  all.sheet().all('select')[0].value = 'paris'; all.sheet().all('select')[0].onchange!(); assert.ok(!all.text().includes(fr['error.no-town']));
   choose(all, 'paris'); all.touch(fr['profile.moveHere']); await settle(); assert.deepEqual([all.sent, all.sheet().open], [['paris'], false]); // once, and the game shows her
   const late = setup(born, 'too-late'); await late.open(); late.touch(fr['profile.move']); choose(late, 'paris'); await settle();
-  assert.deepEqual([late.sheet().open, late.text().includes(fr['error.too-late']), late.sheet().all('select').length], [true, true, 0]);
+  assert.deepEqual([late.sheet().open, late.sheet().textContent.includes(fr['error.too-late']), late.sheet().all('select').length], [true, true, 0]);
 });
 test('the album has 36 cells whose standing is a word, and a touch on one opens her card, in the same sheet, with a way back to it', async () => {
   const { open, text, touch, cells, page } = setup();
@@ -87,6 +88,12 @@ test('the album opens at once too, with its way back to the profile', async () =
   const { openAlbum, cells, touch, text } = setup();
   await openAlbum(); assert.equal(cells().length, 36);
   touch('Retour au profil'); assert.ok(text().includes('Encore 680 km'));
+});
+test('a card just received has a class of its own, not the one of the cards of the talk; it opens at once too, from the talk', async () => {
+  const { openAlbum, openCard, cells, sheet, text, touch, sent } = setup();
+  await openAlbum(); assert.equal(cells().find(cell => cell.textContent.includes('Élodie'))!.className, 'cell received');
+  await openCard('nantes'); assert.deepEqual([sheet().all('div').some(({ className }) => className === 'identity received'), text().includes('Élodie')], [true, true]);
+  touch('Faire partir'); await settle(); assert.deepEqual(sent, ['nantes']);
 });
 test('« Faire partir » sends her and closes the sheet, once however many touches; refused, it says why', async () => {
   const gone = setup(); await gone.open(); gone.touch('Album'); gone.touch('Élodie');

@@ -39,11 +39,12 @@ export const inStrip = ({ bees, scenes }: Player, shown: number | null): Brief[]
 export const guestsOf = ({ bees }: Player, shown: number | null, random = Math.random): string[][] =>
   bees.filter(({ sister, phase }) => phase === 'arrived' && sister !== shown).map(({ outfit }) => ({ outfit, at: random() })).sort((a, b) => a.at - b.at).slice(0, GUESTS).map(({ outfit }) => outfit);
 
-/** `pass`: shows the bee of this rank. `openAlbum`: what a free seat does, the next bee is chosen there. */
-export function createPortraits(texts: Texts, pass: (sister: number) => void, openAlbum: () => void): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {
+/** `pass`: shows the bee of this rank. `openAlbum`: what a free seat does, the next bee is chosen there. `ground`: the button of the plateau, at the end of the row: once it is open there are two seats, and so a strip. */
+export function createPortraits(texts: Texts, pass: (sister: number) => void, openAlbum: () => void, ground?: HTMLElement): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {
   const bar = document.createElement('div'), buttons = new Map<number, HTMLButtonElement>(), say = (key: string) => t(texts, `bees.${key}`);
   let drawn = '';
   bar.id = 'portraits'; bar.hidden = true;
+  if (ground) bar.append(ground);
   bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', say('label'));
   function portrait({ sister, town, nth, ...bee }: Brief, shown: boolean): HTMLElement {
     const known = buttons.get(sister), button = known ?? document.createElement('button'), add = adder(button), name = nameOf(town, nth), why = waitsFor(bee), state = say(why ?? bee.phase);
@@ -70,9 +71,9 @@ export function createPortraits(texts: Texts, pass: (sister: number) => void, op
       const wanted = JSON.stringify([shown, free, bees.map(({ sister, town, phase, talk, canLeave }) => [sister, town, phase, talk, canLeave])]);
       if (wanted === drawn) return;
       drawn = wanted;
-      const held = document.activeElement as HTMLElement | null, had = [...buttons.values()].some(button => button === held);
+      const held = document.activeElement as HTMLElement | null, had = [...buttons.values(), ground].some(button => button && button === held);
       bar.hidden = bees.length + free < 2;
-      bar.replaceChildren(...bees.map(bee => portrait(bee, bee.sister === shown)), ...Array.from({ length: free }, seat));
+      bar.replaceChildren(...bees.map(bee => portrait(bee, bee.sister === shown)), ...Array.from({ length: free }, seat), ...(ground ? [ground] : []));
       if (had) held!.focus(); // moved in the page, it has lost it
     },
   };

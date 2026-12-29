@@ -21,8 +21,8 @@ export function progressOf(texts: Texts, lang: Language, { level, km, nextAt }: 
   return left <= 0 ? { share: 1, words: t(texts, 'profile.won', { name }) } : { share: km / nextAt, words: t(texts, 'profile.next', { name, left: count.format(Math.ceil(left)) }) };
 }
 
-/** Gives what opens the profile, or its album at once. `openCredits`: from here too, where the row of the buttons has no room for them. `outline`: of France, as for a birth. */
-export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'secret' | 'send' | 'firstTown'>, towns: Town[], openCredits: () => void, outline: () => Promise<Outline>): { open(): void; openAlbum(): void } {
+/** Gives what opens the profile, or its album at once, or the card of a town. `openCredits`: from here too, where the row of the buttons has no room for them. `outline`: of France, as for a birth. */
+export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'secret' | 'send' | 'firstTown'>, towns: Town[], openCredits: () => void, outline: () => Promise<Outline>): { open(): void; openAlbum(): void; openCard(town: string): void } {
   const sheet = createSheet(texts, 'profile'), say = (key: string, values?: Record<string, string | number>) => t(texts, `profile.${key}`, values), count = new Intl.NumberFormat(lang);
   /** Starts a page of the sheet: the way back, and its title, which a screen reader reads. */
   function begin(body: HTMLElement, title: string, back?: { to: string; act(): void }): ReturnType<typeof adder> {
@@ -75,7 +75,7 @@ export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'play
   }
   /** Another town for the first bee, until she leaves: the choice of the birth, again. */
   function move(body: HTMLElement): void {
-    const add = begin(body, say('move'), toHome), place = createPlace(texts, towns, outline);
+    const add = begin(body, say('move'), toHome), place = createPlace(texts, towns, outline, () => { said.textContent = ''; });
     body.append(place.box);
     const go = add('button', say('moveHere')), said = add('p');
     go.className = 'go'; said.className = 'said'; said.setAttribute('role', 'status');
@@ -95,5 +95,5 @@ export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'play
     if (secret && player && !code) writePassport(texts, body, { ...player, secret }); else add('p', wrong(texts, 'offline'));
   });
   const opens = (page: (body: HTMLElement) => void) => () => { sheet.load(net.readPlayer(), body => page(body)); };
-  return { open: opens(home), openAlbum: opens(album) };
+  return { open: opens(home), openAlbum: opens(album), openCard: id => { const town = towns.find(town => town.id === id); if (town) opens(body => identity(body, town))(); } };
 }

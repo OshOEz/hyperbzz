@@ -7,9 +7,9 @@ import { createScenes } from './scenes.ts';
 
 const T = Date.parse('2026-06-21T12:00Z'), by = { sister: 1, stage: 3 };
 const ARRIVED: Scene = { id: 4, t: T, kind: 'arrived', sister: 1, town: 'marseille', item: 'acc-bob', first: true }, LEVEL: Scene = { id: 5, t: T, kind: 'level', ...by, level: 2, gift: { card: 'paris' } }, WHEEL: Scene = { id: 6, t: T, kind: 'wheel', ...by, gift: { card: 'le-havre' } };
-function setup(scenes: Scene[], { calm = true, talk = false } = {}) {
+function setup(scenes: Scene[], { calm = true, phase = 'resting' } = {}) {
   const { page } = fakePage(), seen: number[] = [], net = {
-    player: { bees: [{ sister: 1, town: 'marseille', nth: 1, talk }], scenes, pseudo: 'Miellette', level: 2 } as unknown as Player | null,
+    player: { bees: [{ sister: 1, town: 'marseille', nth: 1, phase, halt: 'Rive-Bourdonnante' }, { sister: 2, town: 'lyon', nth: 2 }], scenes, pseudo: 'Miellette', level: 2 } as unknown as Player | null,
     secret: async () => '0123456789012345', readPlayer: async () => null as string | null,
     saw(id: number) { seen.push(id); net.player = { ...net.player!, scenes: net.player!.scenes.filter(scene => scene.id !== id) }; },
   };
@@ -21,12 +21,12 @@ test('the scenes play in the order of the server, one at a time, each one seen a
   const { sheet, seen, next, words, leave } = setup([ARRIVED, LEVEL, WHEEL]);
   next(false); assert.equal(sheet.open, false); // something else holds the screen
   next(true); next(true);
-  assert.match(words(), /^Mélissa est arrivée !.*Mélissa.*à Marseille.*Dans le Sac à dos : Bob/); assert.deepEqual(seen, []);
+  assert.match(words(), /^Mélissa est arrivée !.*Mélissa.*à Marseille.*Dans le Sac à dos : Bob.*Tu la retrouveras au Plateau\./); assert.deepEqual(seen, []);
   leave(); assert.deepEqual([sheet.open, seen], [false, [4]]);
   next(true);
-  assert.match(words(), /^Niveau supérieur !.*Voyageuse.*Niveau 2.*2 abeilles en même temps.*Globe-butineuse, à 1 500 km.*La carte de Flo, à Paris/);
+  assert.match(words(), /^Niveau supérieur !.*Voyageuse.*Niveau 2.*2 abeilles en même temps.*Globe-butineuse, à 1 500 km.*Sa carte : Flo, à Paris/);
   leave(); next(true);
-  assert.match(words(), /La carte de Marie, au Havre/);
+  assert.match(words(), /Sa carte : Marie, au Havre/);
   leave(); next(true);
   assert.deepEqual([sheet.open, seen], [false, [4, 5, 6]]);
 });
@@ -38,10 +38,14 @@ test('a level offers the passport, over the scene, which is still there afterwar
   passport.close(); leave(); next(true);
   assert.deepEqual([sheet.open, seen, link()], [true, [5], undefined]);
 });
-test('a card that someone will hand over is not told before; of two levels at once she has the first', () => {
-  const { next, words, leave } = setup([LEVEL, { ...LEVEL, id: 7, level: 5 }], { talk: true });
-  next(true); assert.match(words(), /Quelqu’un ici te l’apporte/); assert.doesNotMatch(words(), /Flo/);
-  leave(); next(true); assert.match(words(), /Légende de la ligne.*Il n’y a rien au-dessus.*La carte de Flo/);
+test('a card that someone will hand over is not told before: the scene says to whom it is brought, and where', () => {
+  const { next, words, leave } = setup([{ ...LEVEL, sister: 2, to: 1 }, { ...LEVEL, id: 7, level: 5 }]);
+  next(true); assert.match(words(), /Quelqu’un l’apporte à Mélissa, à Rive-Bourdonnante\./); assert.doesNotMatch(words(), /Flo/);
+  leave(); next(true); assert.match(words(), /Légende de la ligne.*Il n’y a rien au-dessus.*Sa carte : Flo/);
+  const end = setup([{ ...LEVEL, to: 1 }], { phase: 'arrived' }); end.next(true); assert.match(end.words(), /à Mélissa, au Terminus\./);
+});
+test('the wheel never goes by Ajaccio, whose bee it cannot give', () => {
+  for (const id of [0, 7, 14]) { const { sheet, next } = setup([{ ...WHEEL, id }]); next(true); assert.ok(!sheet.all('li').some(({ textContent }) => textContent === 'Ajaccio')); }
 });
 test('a sister who arrives brings no object, and a wheel may have nothing left', () => {
   const { next, words, leave } = setup([{ ...ARRIVED, item: null, first: false }, { ...WHEEL, gift: null }]);
@@ -50,13 +54,13 @@ test('a sister who arrives brings no object, and a wheel may have nothing left',
 });
 test('the wheel ends by itself, or at a touch; closed while it turns, it still says what it gave', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
-  const won = /La carte de Marie/, one = setup([WHEEL], { calm: false });
+  const won = /Sa carte : Marie/, one = setup([WHEEL], { calm: false });
   one.next(true); assert.doesNotMatch(one.words(), won);
   mock.timers.tick(2000); assert.match(one.words(), won);
   const two = setup([WHEEL], { calm: false });
   two.next(true); (two.sheet.children[0] as typeof two.sheet).click();
   assert.deepEqual([two.sheet.open, won.test(two.words())], [true, true]);
-  mock.timers.tick(2000); assert.equal(two.words().match(/La carte de Marie/g)!.length, 1);
+  mock.timers.tick(2000); assert.equal(two.words().match(/Sa carte : Marie/g)!.length, 1);
   const three = setup([WHEEL], { calm: false });
   three.next(true); three.leave();
   three.next(false); assert.deepEqual([three.sheet.open, three.seen], [false, []]); // it does not come back over what holds the screen

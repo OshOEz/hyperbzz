@@ -13,22 +13,22 @@ type Asked = { ok(at: { coords: { longitude: number; latitude: number } }): void
 
 function setup(towns: Town[]) {
   fakePage();
-  const asked: Asked[] = [], place = createPlace(fr, towns, async () => outline), box = place.box as unknown as FakeNode, [locate, byHand] = box.all('button'), [list] = box.all('select');
+  const asked: Asked[] = [], picked: string[] = [], place = createPlace(fr, towns, async () => outline, () => { picked.push(place.town); }), box = place.box as unknown as FakeNode, [locate, byHand] = box.all('button'), [list] = box.all('select');
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok: Asked['ok'], no: Asked['no']) => asked.push({ ok, no }) } });
-  return { place, asked, locate, byHand, list, said: () => box.querySelector('p')!.textContent, options: () => list.all('option').map(node => node.textContent), here: async (longitude: number, latitude: number) => { await asked.at(-1)!.ok({ coords: { longitude, latitude } }); } };
+  return { picked, place, asked, locate, byHand, list, said: () => box.querySelector('p')!.textContent, options: () => list.all('option').map(node => node.textContent), here: async (longitude: number, latitude: number) => { await asked.at(-1)!.ok({ coords: { longitude, latitude } }); } };
 }
 beforeEach(() => mock.timers.enable({ apis: ['setTimeout'] }));
 afterEach(() => mock.timers.reset());
 
 test('the position is asked for after a touch only, and gives the closest open town, which can still be changed', async () => {
-  const { place, asked, locate, list, said, here } = setup([LYON, PARIS, LILLE]);
+  const { picked, place, asked, locate, list, said, here } = setup([LYON, PARIS, LILLE]);
   assert.deepEqual([asked.length, place.town, list.hidden], [0, '', true]);
   locate.click(); locate.click();
   assert.equal(asked.length, 1);
   await here(2.35, 48.85); // in Paris, which is closed
   assert.deepEqual([place.town, said(), list.hidden], ['lille', fr['town.found'].replace('{town}', 'Lille'), false]);
   list.value = 'lyon'; list.onchange!();
-  assert.deepEqual([place.town, said()], ['lyon', '']);
+  assert.deepEqual([place.town, said(), picked], ['lyon', '', ['lille', 'lyon']]);
 });
 test('refused, too slow, or outside France: the list opens and says why', async () => {
   for (const [why, answer] of [

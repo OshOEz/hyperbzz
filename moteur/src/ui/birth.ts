@@ -34,9 +34,9 @@ export function writeNumber(texts: Texts, parent: HTMLElement, secret: string): 
 type Step = 'new' | 'number' | 'kept' | 'card' | 'passport';
 /** `towns`: all those of the collection. `outline`: of France, asked for with a position. `fail`: says over the game why a link did not open. */
 export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[], outline: () => Promise<Outline>, fail: (code: string | null) => void = () => {}): { panel: HTMLElement; update(): boolean; open(key: string): Promise<string | null> } {
-  const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline);
+  const panel = document.createElement('section'), add = adder(panel), say = (key: string, values?: Record<string, string>) => t(texts, `birth.${key}`, values), place = createPlace(texts, towns, outline, () => { if (asking) asking.textContent = ''; });
   panel.className = 'sheet panel birth'; panel.hidden = true;
-  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null, before: Net['state'] = null; // `leave`: closes the camera. `waiting`: the key of a link opened without network. `before`: the state of that moment
+  let step: Step | null = null, pseudo = '', busy = false, known = knew(), leave = () => {}, waiting: string | null = null, before: Net['state'] = null, asking: HTMLElement | null = null; // `asking`: where the first screen says what went wrong. `leave`: closes the camera. `waiting`: the key of a link opened without network. `before`: the state of that moment
 
   /** Starts a step: a clean sheet, and its title, which a screen reader reads. */
   const begin = (next: Step) => {
@@ -72,7 +72,7 @@ export function createBirth(texts: Texts, lang: Language, net: Net, towns: Town[
   function askPseudo(): void {
     begin('new');
     add('p', say('new.note'));
-    ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; place.show(); return place.town ? bear(false) : 'no-town'; }, place.box); // the server counts the characters
+    asking = ask('new', { value: pseudo, maxLength: 60, enterKeyHint: 'go' }, async typed => { pseudo = typed; place.show(); return place.town ? bear(false) : 'no-town'; }, place.box); // the server counts the characters
     link(say('new.other'), () => askNumber());
   }
   /** The camera, an image, or the 16 digits. `typed` and `code`: a link that did not open, and why. */
