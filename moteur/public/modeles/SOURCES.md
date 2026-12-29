@@ -16,6 +16,7 @@
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -235,4 +236,20 @@ const left = -0.38, right = -0.18, low = 0.33, high = 0.42, n = prim.getAttribut
 for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); if (!corners[0][name]) { prim.setAttribute(name, null); continue; } a.setArray(new Float32Array([...Array.from({ length: n }, (_, i) => a.getElement(i, [])), ...corners.map((c) => c[name])].flat())); }
 ids.push(...[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6].map((i) => n + i)); prim.getIndices().setArray(new Uint32Array(ids));
 await io.write(output, doc);
+```
+
+Ceux des Caves du Grès Rose, avec les mêmes réglages :
+
+```
+node tuiles.mjs auberge.glb      auberge-tuiles.glb      158,92,58,0,1,1.4
+node tuiles.mjs manoir.glb       manoir-tuiles.glb       152,93,58,0,1,1.2
+node tuiles.mjs maison-haute.glb maison-haute-tuiles.glb 108,76,50,0,1,0.55
+node tuiles.mjs maison.glb       maison-tuiles.glb       104,66,50,0,1,1.4
+node tuiles.mjs --slate tour.glb tour-ardoise.glb        104,92,82,0,1,1.3
+node batiment.mjs auberge-tuiles.glb      village-vosges-auberge.glb      --triangles 8000 --height 9.5
+node batiment.mjs manoir-tuiles.glb       village-vosges-manoir.glb       --triangles 5000 --height 10
+node batiment.mjs maison-haute-tuiles.glb village-vosges-maison-haute.glb --triangles 4000 --height 10
+node batiment.mjs maison-tuiles.glb       village-vosges-maison.glb       --triangles 4000 --height 9
+node batiment.mjs tour-ardoise.glb        village-vosges-tour.glb         --triangles 6000 --height 15.5
+node batiment.mjs cave.glb                village-vosges-cave.glb         --triangles 1600 --height 3.2
 ```
