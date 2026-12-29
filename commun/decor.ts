@@ -25,6 +25,8 @@ export type Decor = {
    * for the dressing, by the codes of the real ones, `rows` as for an item. They never lie over one another.
    * With `levels`, `z` is only the 0 of all the heights, and `line` says what is emptied. Each level is laid over those before it, the last one wins: flat inside its `line`, or `size` metres wide along a `way` that climbs from point
    * to point. It joins what is already there over `fade` metres: 0.3 for a cliff, 2 for a bank, 25 for a hill. `water`: still, `up` metres over `z`, over a level that is its bed; `dry`: its islands. `woods`: how many trees, and how tall.
+   * `thin`: the share of their trees that the real woods of its tile keep, all of them when left out: what a village costs beside a forest.
+   * `flat`: how many metres its fine ground may be off, 0.3 when left out: less where low steps stand on it.
    * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay. `cleared`: outlines without a hollow, however far, where the real woods alone go, so that what is behind them is seen, as a river from its hillside.
    */
   land?: {
@@ -33,6 +35,8 @@ export type Decor = {
     water?: { up: number; line: Spot[]; dry?: Spot[][] }[];
     woods?: { line: Spot[]; height: number; trees: number }[];
     cleared?: Spot[][];
+    thin?: number;
+    flat?: number;
   };
 };
 

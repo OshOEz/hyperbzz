@@ -6,11 +6,13 @@ import { clamp, lerp, put, type Sheet, type Triple } from './ground.ts';
 /** Triangles on their way. uv: in the picture of the sprigs. flow: the normal, then the light of the lamps. The alpha of a colour: how much the wind moves it. */
 export type Heap = ReturnType<Sheet['at']>;
 export type Rnd = () => number;
-/** The cells of the picture of the sprigs, two by two. */
-export const SPRIGS = { leaf: 0, blossom: 1, lavender: 2, straw: 3 } as const;
+/** The cells of the picture of the sprigs, two by two, `ROWS` high. `bough`: clumps of small leaves, lit from above; its cards stand up, and one seen edge-on is not drawn (scene/materials.ts). */
+export const SPRIGS = { leaf: 0, blossom: 1, lavender: 2, straw: 3, bough: 4 } as const, ROWS = 3;
 type Sprig = keyof typeof SPRIGS;
 /** A white and full place of that picture, for all that is not a leaf. */
 export const FULL = 2 / 512;
+/** Added to `u`: a stone cut smooth, whose own grain hardly shows (scene/materials.ts). */
+const CUT = 1;
 type Palette = readonly [dark: string, light: string];
 
 const mixed = (a: string, b: string, t: number) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t)));
@@ -24,14 +26,14 @@ const tint = new Color();
 /* ---------- what is built ---------- */
 // The corners of each side of a box, turned outwards; each corner is x + 2y + 4z. The bottom comes last.
 const SIDES = [[2, 6, 7, 3], [4, 5, 7, 6], [1, 0, 2, 3], [5, 1, 3, 7], [0, 4, 6, 2], [0, 1, 5, 4]];
-type Cut = { yaw?: number; pitch?: number; roll?: number; rough?: number; worn?: boolean; under?: boolean; foot?: number };
-/** A box on its foot. `rough`: how far its corners go in, for a stone cut by hand, whose edges are then rounded by their normals. `worn`: its top edges are gone too. `foot`: how light its bottom is. `under`: with its bottom. */
-export function block(heap: Heap, at: Vector3, [w, h, d]: Triple, colour: Color | string, rnd: Rnd, { yaw = 0, pitch = 0, roll = 0, rough = 0, worn = false, under = false, foot = 1 }: Cut = {}): void {
+type Cut = { yaw?: number; pitch?: number; roll?: number; rough?: number; worn?: boolean; under?: boolean; foot?: number; cut?: boolean };
+/** A box on its foot. `rough`: how far its corners go in, for a stone cut by hand, whose edges are then rounded by their normals. `worn`: its top edges are gone too. `foot`: how light its bottom is. `under`: with its bottom. `cut`: sawn smooth. */
+export function block(heap: Heap, at: Vector3, [w, h, d]: Triple, colour: Color | string, rnd: Rnd, { yaw = 0, pitch = 0, roll = 0, rough = 0, worn = false, under = false, foot = 1, cut = false }: Cut = {}): void {
   const turn = new Matrix4().compose(at, new Quaternion().setFromEuler(new Euler(pitch, yaw, roll, 'YXZ')), new Vector3(1, 1, 1)), middle = new Vector3(0, h / 2, 0).applyMatrix4(turn), paint = new Color(colour);
   const corners = Array.from({ length: 8 }, (_, i) => new Vector3((i & 1 ? 0.5 : -0.5) * w * (1 - rough * rnd()), (i & 2 ? h * (1 - 0.6 * rough * rnd()) : 0), (i & 4 ? 0.5 : -0.5) * d * (1 - rough * rnd())).applyMatrix4(turn));
   const quad = (all: Vector3[], light: (k: number) => number) => {
     const flat = all[1].clone().sub(all[0]).cross(all[3].clone().sub(all[0])).normalize(), tone = 1 + (rnd() - 0.5) * 0.1;
-    for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, all[k], rough ? flat.clone().multiplyScalar(0.8).add(all[k].clone().sub(middle).normalize()).normalize() : flat, FULL, FULL, paint, light(k) * tone);
+    for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, all[k], rough ? flat.clone().multiplyScalar(0.8).add(all[k].clone().sub(middle).normalize()).normalize() : flat, FULL + (cut ? CUT : 0), FULL, paint, light(k) * tone);
   };
   const foots = corners.map((_, i) => corners[i & 5]), tops = corners.map((_, i) => corners[i | 2]), rings = [foots, tops]; // from below, each point under its corner
   if (worn) rings.splice(1, 1, foots.map((p, i) => p.clone().lerp(tops[i], 0.62)), tops.map(p => p.clone().lerp(new Vector3(middle.x, p.y, middle.z), 0.2 + 0.12 * rnd())));
@@ -69,6 +71,8 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
   }
 }
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
+/** A flat stone, from its rim in turn, seen from above. */
+export function slab(heap: Heap, rim: Vector3[], colour: Color): void { for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, UP, FULL, FULL, colour, 1); }
 /** A round flat top. */
 export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
   const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
@@ -86,7 +90,7 @@ type Leafy = { sprig: Sprig; low?: number; high?: number; sway?: [number, number
 /** A card that stands on the middle of its foot. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
 function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
   const cell = SPRIGS[sprig], flip = rnd() < 0.5;
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + 0.03 + 0.94 * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + 0.03 + 0.94 * t) / 2 }; });
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + 0.03 + 0.94 * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + 0.03 + 0.94 * t) / ROWS }; });
   for (const k of [0, 1, 2, 0, 2, 3]) { const { p, n, u, v, t } = corners[k]; corner(heap, p, n, u, v, colour, t ? high : low, sway[t]); }
 }
 const from = (middle: Vector3, lift = 0.35) => (p: Vector3) => p.clone().sub(middle).normalize().add(new Vector3(0, lift, 0)).normalize();
@@ -98,6 +102,15 @@ function leafage(heap: Heap, middle: Vector3, reach: Vector3, count: number, siz
     const across = new Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(out).normalize(), up = out.clone().cross(across).addScaledVector(out, (rnd() - 0.3) * 0.9).normalize(); // it lies on the plant, half raised
     const p = middle.clone().add(out.multiply(reach).multiplyScalar(lerp(0.6, 0.95, rnd()))), seen = lerp(sprig === 'blossom' ? 0.86 : 0.6, 1, (y + 0.45) / 1.45);
     card(heap, p.addScaledVector(up, -long / 2), across.multiplyScalar(long), up.multiplyScalar(long), mixed(dark, light, (y + 0.45) / 1.45 + (rnd() - 0.5) * 0.5), rnd, { sprig, low: seen, high: seen, sway: [sway, sway], round });
+  }
+}
+/** The boughs of a crown: `count` clumps of leaves about `size` metres wide, all upright, on an ellipsoid. */
+function boughs(heap: Heap, middle: Vector3, reach: Vector3, count: number, size: number, [dark, light]: Palette, rnd: Rnd, sway: number, round: (p: Vector3) => Vector3): void {
+  const turn = rnd() * 7;
+  for (let i = 0; i < count; i++) {
+    const y = lerp(-0.7, 0.95, (i + rnd()) / count), a = turn + i * 2.4 + rnd() * 0.6, flat = Math.sqrt(1 - y * y), long = size * lerp(0.8, 1.25, rnd()), b = a + (rnd() - 0.5) * 1.2, seen = (y + 0.7) / 1.65;
+    const up = new Vector3(-Math.cos(a) * y * 0.6, 1, -Math.sin(a) * y * 0.6).normalize().multiplyScalar(long), p = middle.clone().add(new Vector3(Math.cos(a) * flat, y, Math.sin(a) * flat).multiply(reach).multiplyScalar(lerp(0.6, 0.85, rnd())));
+    card(heap, p.addScaledVector(up, -0.5), new Vector3(-Math.sin(b), 0, Math.cos(b)).multiplyScalar(long * 1.15), up, mixed(dark, light, seen + (rnd() - 0.5) * 0.5), rnd, { sprig: 'bough', low: lerp(0.62, 1, seen), high: lerp(0.7, 1, seen), sway: [sway, sway], round });
   }
 }
 /** A round bush, `h` metres tall. */
@@ -125,19 +138,25 @@ export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: P
 export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());
   rod(heap, at.clone().setY(at.y - 0.15), at.clone().lerp(heart, 0.62), h * 0.05, h * 0.036, 6, '#4f4130', { shade: 0.85 });
-  core(heap, heart, new Vector3(wide * 0.8, h * 0.27, wide * 0.8), new Color(colours[0]), 0.1);
-  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 22, h * 0.28, colours, rnd, 'leaf', 0.2, round);
+  core(heap, heart, new Vector3(wide * 0.66, h * 0.22, wide * 0.66), new Color(colours[0]), 0.1);
+  boughs(heap, heart, new Vector3(wide, h * 0.38, wide), 22, h * 0.36, colours, rnd, 0.2, round);
   for (let k = 0; k < 6; k++) { // no two lobes alike
     const a = turn + k * 1.05 + rnd() * 0.5, r = h * lerp(0.15, 0.22, rnd()), lobe = heart.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.18, 0.2, rnd()), Math.sin(a) * wide * 0.85));
-    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 6, h * 0.21, colours, rnd, 'leaf', 0.25, round);
+    boughs(heap, lobe, new Vector3(r, r * 0.8, r), 6, h * 0.27, colours, rnd, 0.25, round);
   }
 }
 /** An oak of a wood, seen from above: its crown on a plain trunk, in about sixty triangles. */
 export function crown(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const wide = h * lerp(0.42, 0.56, rnd()), middle = at.clone().add(new Vector3(0, h * 0.62, 0)), round = from(middle, 0.3), [dark, light] = colours, dry = mixed(light, '#b8963c', rnd() * 0.25).getStyle();
   rod(heap, at.clone().setY(at.y - 0.2), middle, h * 0.045, h * 0.03, 3, '#4f4130', { shade: 0.7 });
-  core(heap, middle, new Vector3(wide * 0.8, h * 0.3, wide * 0.8), new Color(dark), 0.1);
-  leafage(heap, middle, new Vector3(wide, h * 0.38, wide), 14, h * 0.38, [dark, dry], rnd, 'leaf', 0.15, round);
+  core(heap, middle, new Vector3(wide * 0.66, h * 0.24, wide * 0.66), new Color(dark), 0.1);
+  boughs(heap, middle, new Vector3(wide, h * 0.4, wide), 14, h * 0.48, [dark, dry], rnd, 0.15, round);
+}
+/** A low bush of a wood, seen from above: its boughs alone, on the ground. */
+export function thicket(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const wide = h * lerp(0.5, 0.7, rnd()), middle = at.clone().add(new Vector3(0, h * 0.4, 0));
+  core(heap, middle, new Vector3(wide * 0.6, h * 0.3, wide * 0.6), new Color(colours[0]), 0.1);
+  boughs(heap, middle, new Vector3(wide, h * 0.5, wide), 11, h * 0.7, colours, rnd, 0.15, from(middle, 0.3));
 }
 /** A ball of stone, on a pillar. */
 export function knob(heap: Heap, middle: Vector3, r: number, colour: string | Color): void {

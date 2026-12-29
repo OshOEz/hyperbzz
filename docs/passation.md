@@ -710,8 +710,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les lignes qui finissent à moins de 3 km le montrent aussi : `sisteron-valensole` et `toulon-valensole` finissent maintenant à près de 3 km.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
-  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Mirabeau est la première (Les Balcons de la Durance, plus bas) ; Lyon est l'étape 4.
-- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Les Balcons de la
+  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Deux le sont : Lyon ([fiche](villages/01-confluence.md) : ses écarts et son budget) et Mirabeau (Les Balcons de la Durance, plus bas).
+- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Lyon et Les Balcons de la
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
 - **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)), sur `feat/villages-3d-coteaux`, pas poussé : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
@@ -730,11 +730,12 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
 - **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Pas de falaise claire : OshOEz garde le vrai paysage.
-- **Les Balcons de la Durance** sont posés à Mirabeau (paragraphe suivant). Les quatre autres villages ont leur lieu sur la ligne, pas encore leur décor.
+- **Les Balcons de la Durance** sont posés à Mirabeau et **La Cour du Nougat** à Malataverne (paragraphes suivants). Les trois autres villages ont leur lieu sur la ligne, pas encore leur décor.
 - **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
 - **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
 - **Le budget tient autour de Valensole** : 437 222 triangles au pire pour 450 000 (482 522 avant), et 149 appels de dessin pour 150, sur 2,99 millions de vues, puis tous les 4 m autour des pires. À moins de 600 m d'un village d'arrivée, les rangs et les bois
-  (conifères, grands feuillus) sont coupés en cellules plus petites : seul ce qui est proche garde sa forme détaillée. Rien n'est retiré. Étendu à toute la ligne, cela dépasserait 150 appels (165 au km 236, 153 près des Pavillons de Zinc) : d'où la limite (`nearArrival`, `build/decor.ts`).
+  (conifères, grands feuillus) sont coupés en cellules plus petites : seul ce qui est proche garde sa forme détaillée. Rien n'est retiré. Étendu à toute la ligne, cela dépasserait 150 appels (165 au km 236, 153 près des Pavillons de Zinc) : d'où la limite (`nearArrival`, `build/decor.ts`). Seule exception, pour les rangs : un village vu en vol posé au milieu des champs, comme Le Seuil des Blés, où il reste des appels.
+- **Le Seuil des Blés** est posé près de Villiers-le-Morhier, au km 22,9 de `chartres-paris` : [sa fiche](villages/08-tuffeau.md). Au pire 435 814 triangles et 139 appels. Reste à le montrer à OshOEz à côté de la photo, et l'essai sur téléphone.
 - **Fragile** : le relief du village coupe de vrais champs, et la coupe d'un champ en creux peut inventer un bout de champ. Après tout déplacement du village, même d'un mètre, relancer `moteur/src/build/land.test.ts`.
 - **Le nœud `lyon` a bougé** de 640 m : `roanne-lyon`, sur une autre branche, finit à l'ancien. `sisteron-valensole` et `toulon-valensole` finissent à l'ancienne arrivée de Valensole.
 
@@ -745,6 +746,15 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Budget, vue tournée** : 437 856 triangles (km 283,38) et 143 appels au pire, du km 281,9 au km 284. Tout ajout remplace quelque chose.
 - **À trancher par OshOEz** : assise à l'auberge, l'abeille regarde le défilé et a le village au-dessus d'elle. Le voir en face demanderait de déplacer la gare ou de choisir une autre sorte de halte.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
+- **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
+
+### La Cour du Nougat, à Malataverne
+
+**Construit sur `feat/villages-3d-montelimar` le 2026-12-29, pas poussé** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
+
+- **Budget, vue tournée** : 403 138 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4 ; en vol libre autour du village, 0 vue sur 2 989 872 au-dessus du budget, jamais plus de 435 000 triangles et 137 appels. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
+- **Teinte des vrais arbres** : elle porte ici à 420 et 900 m (`light.reach`, facultatif), contre 150 et 520 m ailleurs.
+- **Après tout changement de `line` ou de `levels`** : comme à Mirabeau ; `line` doit rester convexe, sinon des champs réels y restent.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 
 ### La page d'essai des animations

@@ -10,7 +10,7 @@ export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Trip
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
-const THIN = { usual: 800, arrival: 400 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival stay fine
+const THIN = { usual: 800, arrival: 400 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival, or one seen in flight, stay fine
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };
@@ -51,19 +51,22 @@ export function fields(ground: Ground, crops: Local['crops'], sheet: Sheet): voi
 const EDGE = 0.8; // metres left free at both ends of a row
 export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
   const heaps = new Map<string, { cell: Cell; matrices: number[]; data: number[] }>(), ex = new Vector3(), ey = new Vector3(), ez = new Vector3(), up = new Vector3(0, 1, 0), c = new Color();
-  const onEdge = (x: number, z: number) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6; // the field goes on in the next tile: no free end there
-  for (const { code, axis, rings } of crops) {
-    const look = cropOf(code).rows;
+  /** The field goes on in the next tile, or in the one that a village of ours has cut from it, half a metre further: no free end there. */
+  const goesOn = (field: Local['crops'][number], [x, z]: P, [u, v]: P) => Math.min(x, SIDE - x, -z, z + SIDE) < 0.6 || crops.some(one => one !== field && Math.abs(one.axis - field.axis) < 0.05 && one.code === field.code && spans(one.rings, [1, 0], z + v / 2).some(([a, b]) => x + u / 2 > a && x + u / 2 < b));
+  for (const field of crops) {
+    const { code, axis, rings } = field, look = cropOf(code).rows;
     if (!look) continue;
     const { way: [ux, uz], side, run } = axisOf(ground, axis), sides = rings[0].map(([x, z]) => z * ux - x * uz);
     for (let k = Math.ceil((Math.min(...sides) + side) / ROW_STEP); k * ROW_STEP - side < Math.max(...sides); k++) {
       const v = k * ROW_STEP - side, at = (u: number): P => [u * ux - v * uz, u * uz + v * ux];
       for (const [a, b] of spans(rings, [ux, uz], v)) {
-        const from = onEdge(at(a)[0], at(a)[1]) ? a : a + EDGE, to = onEdge(at(b)[0], at(b)[1]) ? b : b - EDGE;
+        const from = goesOn(field, at(a), [-ux, -uz]) ? a : a + EDGE, to = goesOn(field, at(b), [ux, uz]) ? b : b - EDGE;
         for (let i = Math.floor((from + run) / SEGMENT); i * SEGMENT - run < to; i++) {
           const u0 = Math.max(from, i * SEGMENT - run), u1 = Math.min(to, (i + 1) * SEGMENT - run), long = u1 - u0;
           if (long < 0.3) continue;
-          const [x, z] = at((u0 + u1) / 2), [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
+          const [x, z] = at((u0 + u1) / 2);
+          if (x < 0 || x >= SIDE || z > 0 || z <= -SIDE) continue; // a field of a village of ours may go on over the next tile, that draws its own part
+          const [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
           ex.set(x1 - x0, ground.height(x1, z1) - ground.height(x0, z0), z1 - z0).normalize();
           ez.crossVectors(ex, up).normalize(); ey.crossVectors(ez, ex);
           const cell = cellAt(x, z, ROW_CELL), key = `${cell.x}|${cell.z}`;
@@ -78,7 +81,7 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
       }
     }
   }
-  for (const [key, { cell, matrices, data }] of [...heaps]) if (data.length < (nearArrival(ground.grid, cell) ? THIN.arrival : THIN.usual) * 4) {
+  for (const [key, { cell, matrices, data }] of [...heaps]) if (data.length < (nearArrival(ground.grid, cell, true) ? THIN.arrival : THIN.usual) * 4) {
     const wide = cellAt(cell.x, cell.z, INSTANCE_CELL), name = `${wide.x}|${wide.z}|wide`, to = heaps.get(name) ?? { cell: wide, matrices: [], data: [] };
     heaps.delete(key); heaps.set(name, to);
     for (const v of matrices) to.matrices.push(v);
