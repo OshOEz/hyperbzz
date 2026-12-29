@@ -47,6 +47,7 @@
 {"name": "Abbatiale de Saint-Menoux", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000226124515"},
 {"name": "Prieurale Saint-Pierre et Saint-Paul de Souvigny", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000105661616"},
 {"name": "Moulin de la Feuillée", "layer": "zone_d_habitation", "key": "PAIHABIT0000000105725966"},
+{"name": "Centre national du costume et de la scène, à Moulins", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000211721090"},
 {"name": "Pont Régemortes", "layer": "construction_lineaire", "key": "CONSLINE0000000105717809"}
 ],
 "towns": [
