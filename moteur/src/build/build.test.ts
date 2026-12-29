@@ -306,9 +306,7 @@ test('and when the view is turned around her, where it is the heaviest', () => {
     [VIEWS.desktop[0], VIEWS.phone[2]].map(screen => ({ km, screen: screen.join(' × '), ...drawnZoomed(poseAt(line, km * 1000), screen, { held, aims: AROUND }) }))))).filter(overBudget);
   assert.deepEqual(over, []);
 });
-/** The arrival is among real lavender since the line ends west of the plateau: the budget waits for lighter near rows, or a lighter village (OshOEz to choose). */
-const OVER = 'the lavender around the village goes over by up to 7 % (outils/budget-plateau.mjs)', KNOWN = 483_000;
-test('and in the free flight, over the heaviest places of the plateau', { todo: OVER }, () => {
+test('and in the free flight, over the heaviest places of the plateau', () => {
   const top = joinTops(936_000, 6_309_000, 1000, 2000, [0, 1].map(j => buildTop(tileOf(`936_${6309 + j}`)))), screen = VIEWS.desktop[0];
   const over = [[936_875, 6_309_875, 300], [936_875, 6_310_125, 285]].map(([x, y, heading]) => { const pose = { x, y, z: top.height(x, y) + 8, heading, pitch: 0, bank: 0 }; return { x, y, ...heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT }) }; }).filter(overBudget);
   assert.deepEqual(over, []);
@@ -352,19 +350,15 @@ test('and so do its draw calls', () => {
   const views = mostOf('calls');
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
 });
-const aroundVillage = () => {
+test('and so do the heaviest views around the village, found by outils/budget-villages.mjs: triangles, then draw calls', () => {
   const west = 935_000, south = 6_309_000, keys = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${935 + i}_${6309 + j}`)), top = raiseVillages(joinTops(west, south, 3000, 3000, keys.map(key => buildTop(tileOf(key)))));
-  return [[936_619, 6_310_006, 60, 3], [936_499, 6_310_496, 170, 3], [936_619, 6_310_006, 35, 3], [936_739, 6_310_006, 35, 3]].map(([x, y, heading, up]) => {
+  const views = [[936_989, 6_310_486, 240, 3], [936_509, 6_310_246, 80, 3], [936_619, 6_310_006, 60, 3], [936_499, 6_310_496, 170, 3], [936_985, 6_310_440, 258, 3]].map(([x, y, heading, up]) => {
     const pose = { x, y, z: top.height(x, y) + up, heading, pitch: 0, bank: 0 }, screen = [1280, 800];
     return heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT });
   });
-};
-test('the heaviest views around the village, found by outils/budget-villages.mjs, keep their draw calls and get no heavier than known', () => {
-  const views = aroundVillage(), triangles = views.map(view => view.triangles);
-  assert.ok(Math.min(...triangles) > 420_000, 'the village is counted');
-  assert.ok(Math.max(...triangles) <= KNOWN && views.every(({ calls }) => calls <= BUDGET.drawCalls), String(Math.max(...triangles)));
+  assert.ok(Math.max(...views.map(({ triangles }) => triangles)) > 420_000, 'the village is counted');
+  assert.deepEqual(views.filter(overBudget), []);
 });
-test('and they stay in budget', { todo: OVER }, () => assert.deepEqual(aroundVillage().filter(overBudget), []));
 test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
   const PREPARED = 2000; // milliseconds from an order to its tile
   const ordered: { at: number; tile: Wanted }[] = [], stream = new TileStream<Wanted, { wanted: Wanted }>({ order: tile => ordered.push({ at: clock, tile }), raise: tile => ({ wanted: tile }), compile: async () => {}, show() {}, free() {} });

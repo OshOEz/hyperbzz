@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
+import { nearArrival } from './decor.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
@@ -159,7 +160,7 @@ export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => 
 const isClosed = (rings: number[][][], count: number) => area(rings[0]) / count < 200; // square metres per tree: beyond, one sees between them
 
 const FEW = 30; // trees of one shape: a cell with fewer gives them to a cell twice as wide, for fewer draw calls (choix de l'agent)
-const MANY = { fruit: 230, others: 170 }; // trees of one shape: a cell with more is cut in four, to leave out what is beside the view and what is not near. A fruit tree is lighter (choix de l'agent)
+const MANY: Partial<Record<Tree, number>> & { others: number } = { fruit: 230, others: 170 }, BESIDE = { ...MANY, conifer: 80, broadleafWide: 90 }; // trees of one shape: a cell with more is cut in four, to leave out what is beside the view and what is not near. A fruit tree is lighter; `BESIDE`: around the village of an arrival, where the two heaviest are cut sooner (choix de l'agent)
 type Heap = { shape: Tree; cell: Cell; list: Stand[] };
 export function treeInstances(ground: Ground, list: Stand[], rnd: () => number): InstanceData[] {
   const heaps = new Map<string, Heap>();
@@ -173,7 +174,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
     gather(tree.shape === 'broadleaf' && hash(wide.x, wide.z) < 0.5 ? 'broadleafWide' : tree.shape, cell, [tree]); // one broad-leaved shape per cell, and per larger cell: fewer draw calls
   }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
-  for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > (shape === 'fruit' ? MANY.fruit : MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
+  for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > ((nearArrival(ground.grid, cell) ? BESIDE : MANY)[shape] ?? MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
   return withShades([...heaps.values()].map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;

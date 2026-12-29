@@ -8,11 +8,14 @@
 | `village-confluence-*.glb`, 8 fichiers | Images fournies par OshOEz, faites avec une IA, et, pour `maison-basse`, `maison-passage`, `maison-croupe` et `arche`, images refaites avec nano-banana-3 depuis la photo d'ambiance recadrée ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Posés dans le jeu, sauf `traboule` et `maison` | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ombre des toits et des murs calculée par sommet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-comtat-*.glb`, 6 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des trois maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-comtat-*.glb`, 7 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des quatre maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, pointe de la tour retirée. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -78,6 +81,7 @@ Ceux de l'Enclos du Mistral, avec les mêmes réglages :
 ```
 node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 8000 --height 6
 node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 2000 --height 4
+node batiment.mjs maison-pignon.glb village-comtat-maison-pignon.glb --triangles 2000 --height 4
 node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 2000 --height 7 --turn 270
 node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 2000 --height 6.9 --turn 270
 node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 4000 --height 9.7
@@ -166,4 +170,40 @@ for (let t = 0; t < ids.length; t += 3) if (![0, 1, 2].some((j) => p.getElement(
 const old = new Map(), used = kept.map((i) => { if (!old.has(i)) old.set(i, old.size); return old.get(i); }); // batiment.mjs measures every vertex, used or not
 for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); a.setArray(new Float32Array([...old.keys()].flatMap((i) => a.getElement(i, [])))).setNormalized(false); }
 console.log(`${(ids.length - kept.length) / 3} triangles retirés`); prim.getIndices().setArray(new Uint32Array(used)); await io.write(output, doc);
+```
+
+Ceux du Départ des Cimes, avec les mêmes réglages ; `tuiles.mjs --slate` ramène d'abord les lauzes à la couleur de la photo :
+
+```
+node tuiles.mjs --slate auberge.glb auberge-ardoise.glb 104,102,100,0,1,1.3
+node tuiles.mjs --slate tour.glb    tour-ardoise.glb    106,104,104,0,1,1.3
+node tuiles.mjs --slate hangar.glb  hangar-ardoise.glb  118,113,109,0,1,1.3
+node batiment.mjs auberge-ardoise.glb village-alpes-auberge.glb     --triangles 8000 --height 8.9
+node batiment.mjs tour-ardoise.glb    village-alpes-tour.glb        --triangles 6000 --height 12
+node batiment.mjs hangar-ardoise.glb  village-alpes-hangar.glb      --triangles 4000 --height 5.6
+node batiment.mjs chalet-bas.glb      village-alpes-chalet-bas.glb  --triangles 3000 --height 5.8
+node batiment.mjs chalet-long.glb     village-alpes-chalet-long.glb --triangles 3000 --height 6.3
+```
+
+Ceux des Terrasses du Parfum, avec les mêmes réglages :
+
+```
+node tuiles.mjs auberge.glb       auberge-tuiles.glb       212,146,98,0,1,1.3
+node tuiles.mjs maison-carree.glb maison-carree-tuiles.glb 218,152,102,0,1,1.3
+node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 208,141,92,0,1,1.3
+node tuiles.mjs distillerie.glb   distillerie-tuiles.glb   194,145,105,0,1,1.2
+node batiment.mjs auberge-tuiles.glb       village-calanque-auberge.glb       --triangles 8000 --height 7
+node batiment.mjs tour.glb                 village-calanque-tour.glb          --triangles 4000 --height 13.3
+node batiment.mjs maison-carree-tuiles.glb village-calanque-maison-carree.glb --triangles 3000 --height 6
+node batiment.mjs maison-longue-tuiles.glb village-calanque-maison-longue.glb --triangles 3000 --height 5.2
+node batiment.mjs distillerie-tuiles.glb   village-calanque-distillerie.glb   --triangles 5000 --height 6.4
+```
+
+Ceux de la Boucle des Tuiles, avec les mêmes réglages :
+
+```
+node batiment.mjs auberge.glb village-doubs-auberge.glb --triangles 8000 --height 10
+node batiment.mjs tour.glb    village-doubs-tour.glb    --triangles 5000 --height 18
+node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --height 6.1 --turn 270
+node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
 ```

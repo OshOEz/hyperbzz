@@ -4,7 +4,7 @@ import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
 import { SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, type Ground, type MeshData, type P } from './ground.ts';
-import { ball, block, boulder, bush, crown, cypress, disc, lump, oak, patch, rod, slab, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
+import { ball, block, boulder, bush, crown, cypress, disc, knob, oak, patch, rod, slab, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `wood`: the crowns of a wood, too many to cast: each is darker below. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `fine`: the part of the `low` plants that goes first with the distance. `glow`: light, at night only. `soil`: the fine ground, and its boulders. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
@@ -15,7 +15,7 @@ type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], pink: ['#c0557d', '#f0a9c0'], tree: ['#333f1e', '#8a9450'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -186,7 +186,7 @@ const KINDS: Record<string, Draw> = {
   pillar({ spots = [] }, { solid }, { on, yaw, rnd, palette }) {
     for (const [right, front, size] of spots) {
       const tone = palette.stone[1], wide = size * 0.36; block(solid, on(right, front, -0.1), [wide, size * 0.72 + 0.1, wide], tone, rnd, { yaw, rough: 0.03, foot: 0.7 });
-      block(solid, on(right, front, size * 0.72), [wide * 1.4, size * 0.09, wide * 1.4], tone, rnd, { yaw, under: true }); lump(solid, on(right, front, size * 0.9), new Vector3(1, 1, 1).multiplyScalar(size * 0.12), tone, rnd, 0);
+      block(solid, on(right, front, size * 0.72), [wide * 1.4, size * 0.09, wide * 1.4], tone, rnd, { yaw, under: true }); knob(solid, on(right, front, size * 0.9), size * 0.12, tone);
     }
   },
   /** Iron bars between the two points of its line, `size` metres high. */
@@ -260,8 +260,6 @@ const KINDS: Record<string, Draw> = {
   },
   /** An oil jar, `size` metres high. */
   jar({ spots = [] }, { low }, { on }) { for (const [right, front, size] of spots) [[0, 0.16], [0.35, 0.34], [0.65, 0.33], [0.88, 0.17], [1, 0.21]].reduce(([a, r], [b, q]) => { rod(low, on(right, front, a * size), on(right, front, b * size), r * size, q * size, 8, '#5d4a3b'); return [b, q]; }); },
-  /** Rocks half in the ground, each `size` metres high. */
-  fieldstone({ spots = [] }, { solid }, { on, rnd }) { for (const [right, front, size] of spots) lump(solid, on(right, front, size * 0.3), new Vector3(size * 1.1, size * 0.7, size * 0.85), '#a29a8c', rnd, 0.22); },
   /** A ball of box in a pot, `size` metres high in all: on a stem when it is taller than a metre. */
   boxPot({ spots = [] }, { low }, { on, rnd }) { for (const [right, front, size] of spots) { const pot = Math.min(size * 0.45, 0.5); rod(low, on(right, front), on(right, front, pot * 0.9), pot * 0.38, pot * 0.55, 8, CLAY); rod(low, on(right, front, pot * 0.86), on(right, front, pot), pot * 0.6, pot * 0.6, 8, '#b5643a'); if (size > 1) rod(low, on(right, front, pot), on(right, front, size * 0.6), 0.05, 0.04, 5, '#54432f'); ball(low, on(right, front, size * 0.73), size * 0.29, LEAVES.box, rnd); } },
   /** `size` metres long, its back to the wall. */

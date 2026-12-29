@@ -1,0 +1,51 @@
+{
+ "picture": "../../../explorations/e6-atelier/bruts/villages/17-alpes/ambiance/17-alpes-jour.png",
+ "horizon": 445,
+ "middle": [770, 455],
+ "buildings": [
+  {"name":"auberge","model":"village-alpes-auberge","up":0,"marks":{"foot-front-left":[436,464],"foot-front-right":[672,464],"foot-back-left":[203,450],"roof-front-left":[408,250],"roof-front-right":[727,297],"roof-back-left":[165,283]},"points":[{"at":[0,8.36,5.74],"px":[576,146]},{"at":[0,8.36,-5.74],"px":[345,190],"check":true}]},
+  {"name":"tour","model":"village-alpes-tour","up":7.3,"marks":{"foot-front-right":[797,310],"foot-back-right":[834,314]},"points":[{"at":[-1.5,12,0.76],"px":[796,71]},{"at":[3.33,7.73,1.77],"px":[838,134]},{"at":[3.32,7.69,-2.62],"px":[892,148],"check":true},{"at":[-3.28,9.97,2.59],"px":[753,111]}]},
+  {"name":"hangar","model":"village-alpes-hangar","up":-6.8,"marks":{"foot-back-right":[1138,678]},"points":[{"at":[-2.41,5.6,2.81],"px":[881,498]},{"at":[-2.41,5.59,-5.16],"px":[1033,517],"check":true},{"at":[2.47,3.5,2.8],"px":[1018,572]},{"at":[2.47,3.5,-5.16],"px":[1142,572]},{"at":[2.2,0,2.45],"px":[1017,705]},{"at":[-1.6,0.4,4.76],"px":[800,702],"check":true},{"at":[1.6,0.4,4.76],"px":[918,712],"check":true}]},
+  {"name":"chalet-est","model":"village-alpes-chalet-bas","up":5.5,"marks":{"roof-front-left":[702,268],"roof-front-right":[793,287],"foot-front-left":[693,344],"foot-front-right":[771,348]},"points":[{"at":[0,5.27,3.47],"px":[747,239],"check":true}],"note":"derrière l’auberge"},
+  {"name":"chalet-haut","model":"village-alpes-chalet-bas","up":3.6,"marks":{"roof-front-left":[930,333],"roof-back-left":[828,332],"foot-front-left":[933,388],"foot-front-right":[1003,385]},"checks":{"roof-front-right":[1019,340],"foot-back-left":[862,375]},"points":[{"at":[0,5.27,3.47],"px":[980,293]}]},
+  {"name":"chalet-devant","model":"village-alpes-chalet-bas","up":-2.1,"marks":{"roof-front-left":[843,427],"roof-front-right":[952,432],"foot-front-left":[822,501],"foot-front-right":[929,498]},"points":[{"at":[0,5.27,3.47],"px":[893,383],"check":true},{"at":[0,5.27,-3.47],"px":[800,393]}],"note":"au-dessus du hangar, avec un appentis à gauche"},
+  {"name":"chalet-droit","model":"village-alpes-chalet-long","up":-1.3,"marks":{"roof-front-left":[1122,405],"roof-front-right":[1187,408],"foot-front-left":[1121,477],"foot-front-right":[1171,475]},"checks":{"roof-back-left":[1018,402]},"points":[{"at":[-4.8,5.6,0.1],"px":[1065,375]}]},
+  {"name":"chalet-gauche","model":"village-alpes-chalet-long","up":17.8,"marks":{"roof-front-left":[147,147],"roof-front-right":[267,164],"foot-front-right":[252,220]},"checks":{"roof-back-left":[88,160]},"points":[{"at":[-4.8,5.8,0.1],"px":[112,122]},{"at":[4.8,5.8,0.1],"px":[234,142],"check":true}]}
+ ],
+ "ground": [
+  {"kind":"water","note":"3 ligne de rive, de gauche à droite","up":-6.8,"line":[[0,828],[60,815],[130,812],[210,798],[310,786],[430,770],[520,756],[570,745],[650,730],[725,722],[800,708],[918,714],[1017,705],[1138,678],[1215,650],[1200,622],[1265,619],[1320,611],[1400,603]]},
+  {"kind":"wall","note":"7 mur du quai, sous le sentier du bas","up":-6.8,"line":[[628,716],[690,710],[780,704],[880,692]],"tall":[690,710,626]},
+  {"kind":"wall","note":"7 mur du quai à droite du hangar","up":-6.8,"line":[[1140,672],[1196,632]],"tall":[1160,655,595]},
+  {"kind":"wall","note":"6 grand mur sous la terrasse de l’auberge, vu de tout près de la hauteur de l’œil","up":-0.45,"sure":"guessed","line":[[295,485],[425,484],[640,484],[800,484]],"size":2.7},
+  {"kind":"path","note":"9 sentier du bas, derrière sa clôture","up":-4.5,"line":[[600,612],[690,617],[780,606],[830,606]],"wide":[[700,602],[700,622]]},
+  {"kind":"fence","note":"10 clôture du sentier du bas","up":-4.5,"line":[[622,626],[690,626],[745,620],[822,614]],"tall":[690,626,592]},
+  {"kind":"fence","note":"10 clôture du quai à droite du hangar","up":-4.4,"line":[[1122,596],[1183,592]],"tall":[1155,594,570]},
+  {"kind":"stairs","note":"8 escalier du quai à la terrasse, pied","up":-4.5,"line":[[806,604],[850,604]]},
+  {"kind":"stairs","note":"8 escalier du quai à la terrasse, tête","up":-1,"sure":"guessed","line":[[797,494],[825,494]]},
+  {"kind":"stairs","note":"8 escalier vers le chalet du haut, pied","up":-1.8,"line":[[988,482],[1020,482]]},
+  {"kind":"stairs","note":"8 escalier vers le chalet du haut, tête","up":3.5,"line":[[915,386],[935,384]]},
+  {"kind":"path","note":"9 sentier entre le chalet de devant et l’escalier du haut","up":-2.1,"sure":"guessed","line":[[930,510],[960,500],[995,486]],"wide":[[940,502],[978,502]]},
+  {"kind":"bench","note":"11 banc du sentier du bas","up":-4.3,"spots":[[688,602,585]]},
+  {"kind":"bench","note":"11 banc à droite du chalet de devant","up":-1.9,"sure":"guessed","spots":[[952,478,455]]},
+  {"kind":"rock","note":"4 gros blocs de la rive","up":-6.8,"spots":[[140,812,727],[265,772,620],[340,775,640],[480,765,705],[650,731,676],[590,700,560],[1160,658,626],[1245,619,600],[1370,604,565]]},
+  {"kind":"rock","note":"4 blocs moyens de la rive","up":-6.8,"spots":[[345,788,752],[488,728,675],[540,725,672],[585,737,690],[20,820,755],[1205,652,638]]},
+  {"kind":"fir","note":"12 grand sapin devant le chalet de droite","up":-3,"sure":"guessed","spots":[[1055,530,385]]},
+  {"kind":"fir","note":"12 sapins de la pointe droite","up":-4,"sure":"guessed","spots":[[1322,545,455],[1288,535,435]]},
+  {"kind":"lamp","note":"24 sentier du bas","up":-4.5,"spots":[[672,622,597],[728,620,598]]},
+  {"kind":"lamp","note":"24 escalier du quai","up":-3,"sure":"guessed","spots":[[830,560,543]]},
+  {"kind":"lamp","note":"24 bout de la clôture du quai","up":-4.4,"spots":[[1177,592,567]]}
+ ],
+ "colours": [
+  {"name":"toit de l’auberge","zone":[[300,240],[420,205],[520,175],[430,235]]},
+  {"name":"toit du hangar","zone":[[930,512],[1025,525],[1110,562],[1030,562]]},
+  {"name":"bois de l’auberge, ombre","zone":[[225,310],[390,290],[390,355],[225,375]]},
+  {"name":"bois du chalet gauche, soleil","zone":[[152,155],[245,167],[245,192],[152,183]]},
+  {"name":"pierre de l’auberge, ombre","zone":[[215,395],[420,385],[420,455],[215,440]]},
+  {"name":"pierre du hangar, soleil","zone":[[1020,632],[1120,625],[1125,672],[1020,695]]},
+  {"name":"bois de la rampe","zone":[[905,645],[975,645],[930,690],[860,690]]},
+  {"name":"roche au soleil","zone":[[210,660],[260,640],[320,720],[240,750]]},
+  {"name":"eau près de la rive","zone":[[600,780],[760,760],[760,850],[600,850]]},
+  {"name":"eau du large","zone":[[1400,620],[1530,620],[1530,760],[1400,700]]},
+  {"name":"herbe jaune","zone":[[230,560],[350,560],[380,600],[250,600]]}
+ ]
+}

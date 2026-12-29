@@ -66,7 +66,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 
 | Village | Lieu retenu | Ligne, km | Voie | Façade | Ressemblance | Halte | À modeler d'abord |
 |---|---|---|---|---|---|---|---|
-| 06 Valensole | bord ouest du plateau (936 700 ; 6 310 060) | `lyon-valensole` 314,8 | 597 m | 165° | **forte** | l'arrivée recule de 3 km ; Manosque −1,8 km | la falaise claire de gauche |
+| 06 Valensole | bord ouest du plateau (936 700 ; 6 310 060) | `lyon-valensole` 314,8 | 597 m | 165° | **forte** | l'arrivée recule de 3 km ; Manosque −1,8 km | rien : le vrai paysage est gardé |
 | 05 Durance | défilé de Mirabeau (915 100 ; 6 291 340) | `lyon-valensole` 281,7 | 111 m | 210° | **forte** | Mirabeau +0,7 km | une Durance plus large, les terrasses, la barre rocheuse |
 | 04 Comtat | champ de melons de Bédarrides (853 463 ; 6 327 912) | `lyon-valensole` 200,2 | 545 m | 217° | **forte** | Entraigues −3,4 km ; Orange −0,7 km | l'enceinte, l'étang et le rocher du fond |
 | 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
@@ -74,6 +74,9 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | lisière de bois dans la plaine à blé (594 750 ; 6 835 250), recalé par l’Architecte | `chartres-paris` 22,7 | 67 m | 210° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe, une clairière de prés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
+| 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
+| 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
+| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
@@ -111,7 +114,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **C est le repli** : dans la zone de vol libre actuelle, à 2,2 km de la sortie du tube, sans toucher à la ligne ; mais la vallée y est moins profonde et la lavande presque hors champ.
 - **Ce que A demande** : finir la ligne au km 314,8 ; Manosque au km 299,8 au plus ; recentrer la zone de 5 × 5 km de `plateau.json`, dont le bord ouest passe 300 m trop à l'est (douze carreaux à fabriquer) ; ramener là les arrivées de
   `sisteron-valensole` et de `toulon-valensole`, pas encore en service ; prévoir les abeilles déjà arrivées. Garder la fin actuelle et ne déplacer que le village le mettrait à 3 km de la sortie du tube : il n'y serait plus en vue.
-- **À modeler** : une vraie falaise claire de 40 à 60 m sur le talus de gauche, le bois à éclaircir au bord, les bandes de blé et de lavande de devant, les amandiers.
+- **À modeler** (la falaise claire et le bois du bord sont laissés tels quels : OshOEz garde le vrai paysage, 2026-12-29) : les bandes de blé et de lavande de devant, les amandiers.
 
 ## 05 Durance
 
@@ -178,7 +181,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
 - **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
-- **C. Lac d'Annecy, vers Talloires, non mesuré** (Annecy–Chambéry, à construire) : lac large, versant boisé, hautes parois. Probablement plus ressemblant que A et B ; aucun glacier n'y est en vue.
+- **C. Roc de Chère, lac d'Annecy (947 625 ; 6 531 975)**, 5 km environ au sud de la halte d'Annecy, regard vers 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Annecy–Chambéry, à construire). Lac à 13 m, 18 m plus bas ; versant raide à
+  gauche ; sommets de 2 224 à 2 351 m à 7,7 km, 12,9° ; aucun bâtiment à moins de 1 097 m. **C'est le lieu à viser** (choix de l'agent) ; il manque la neige et le glacier. Comparé au lac du Chambon et à Serre-Ponçon dans la fiche [17-alpes](17-alpes.md).
 - **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
 
 ## 19 Calanque
@@ -189,7 +193,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
-- **C. Calanque de Sormiou, non mesuré** : la photo même, avec la vraie mer. Marseille–Aix-en-Provence, à construire, devrait partir de là. **C'est le lieu à viser** ; A n'est bon que si le village vient avant cette route.
+- **C. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)**, 10 km environ au sud de Marseille, regard vers 90 à 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Marseille–Aix-en-Provence, à construire). Sol de 15 à 45 m, mer à 30 m environ, roche blanche à
+  gauche, mer ouverte à droite et au fond, aucun bâtiment à moins de 628 m. **C'est le lieu à viser** (choix de l'agent) ; pente de 45 à 100 %, les terrasses sont à tailler. A n'est bon que si le village vient avant cette route. Autres pointes comparées dans la fiche [19-calanque](19-calanque.md).
 
 ## 09 Doubs
 
@@ -197,7 +202,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Le Doubs entre Laissey et Besançon, non mesuré** (Mulhouse–Besançon, à construire) : méandres, falaises et éperons, donc une ressemblance forte. **À attendre** plutôt que de poser ce village sur `paris-sens`.
+- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
+  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 
