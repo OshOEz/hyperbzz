@@ -330,7 +330,8 @@ Remesurée après la fusion de Valensole, des Alpes, de la Calanque et du Doubs 
 Du plus visible au moins visible :
 
 - **Le fond** : la ville et un pont là où la photo a un fleuve en Y et des collines boisées. Décidé par OshOEz. Les arbres du jeu, vert clair et à grosses facettes, jurent avec ceux du village ; ils sont communs à toutes les lignes.
+- **Entre l'auberge et la tour** : le bâtiment bas à deux portes rondes (n° 16) ne se voit pas au cadrage de la photo ; on y voit l'herbe du fond.
 - **Le premier plan** : ni trèfles flous, ni herbes hautes ; les buissons sont en boules et le sol se voit entre eux.
 - **Les rochers** : lisses et beiges, sans lichen ni fentes ; bruns la nuit, bleutés sur la photo.
 - **Les maisons** : la même maison dix fois. L'enduit rose est marbré, plus que sur la photo ; pas de volets ; la porte de la façade est plus petite.
-- **La nuit** : les murs de l'auberge et de la haute maison sont plus clairs, le ciel est violet (commun, conservé), l'eau n'a pas de reflets de lampes.
+- **La nuit** : les murs de l'auberge et de la haute maison sont plus clairs, le ciel est violet (commun, conservé), l'eau n'a pas de reflets de lampes, et la guirlande de la tour (n° 60) n'est pas faite.
