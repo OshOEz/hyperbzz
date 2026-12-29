@@ -67,7 +67,7 @@ Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-
 | `lieux.json` | Communes, eau, dénivelé par kilomètre, bâtiments hauts ou remarquables | ADMIN EXPRESS, BD TOPO, RGE ALTI |
 | `carreaux.json` | La liste des carreaux qui existent le long de la ligne et sur le plateau, avec l'empreinte de chaque fichier | Aucune |
 | `plateau.json` | Le terrain du vol libre : son centre et sa taille, et la Sortie, au bout de la ligne, tournée vers la parcelle de lavande la plus proche. `heading` depuis le nord géographique. Fait par `make.py plateau` | `ligne.json` ; RPG |
-| `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux` | BD TOPO, MNH LiDAR HD, RGE ALTI |
+| `emplacements.json` | Où un objet peut attendre l'abeille : un toit, un arbre isolé ou une berge, tiré des carreaux par `make.py carreaux`, ou sans rien télécharger par `make.py emplacements` | BD TOPO, MNH LiDAR HD, RGE ALTI |
 | `relief.json` | Les courbes de niveau de la carte du jeu, à moins de 48 km de la ligne : l'altitude, un point en hectomètres Lambert-93, puis des écarts. Tiré de `lointain/` par `make.py relief`, sans téléchargement : une moyenne par kilomètre, sept altitudes de 200 à 2 400 m, les courbes de moins de 8 km écartées (choix de l'agent) | RGE ALTI |
 | `villages.json` | Les villages abeilles, inventés pour Hyperbzz, posés sur de vrais lieux ; le dernier est le bout de la ligne | `lieux.json` |
 | `sites.json` | Les places d'un village sous sa gare : l'auberge, l'engin qui descend, les maisons, l'emblème, en mètres depuis la gare. Calculées depuis les carreaux par `node outils/villages.mjs <ligne>`, jamais écrites à la main : à relancer quand un carreau ou la plantation des arbres change | BD TOPO, RGE ALTI, MNH LiDAR HD, RPG |
@@ -94,7 +94,8 @@ Transformations :
 - un emplacement est entre 15 et 60 m de la ligne, un tous les 200 m au plus, visible au moment où l'abeille passe au plus
   près : ni un toit, ni un bois, ni le sol ne le cache (choix de l'agent : le premier visible est pris, et les arbres isolés
   ne cachent rien). `z` est l'égout du toit (la hauteur que donne la BD TOPO), la cime de l'arbre ou le sol de la berge. Une
-  berge est à 2 m du bord, au sec, le long d'une surface d'eau permanente.
+  berge est à 2 m du bord, au sec, le long d'une surface d'eau permanente ;
+- un arbre isolé dans l'eau, sur un pont ou de plus de 42 m n'est pas un emplacement : le moteur ne le plante pas non plus. Il reste dans le carreau.
 
 ## `lignes/noeuds.json` et `lignes/chartres-paris/`
 
@@ -225,7 +226,7 @@ Limites connues :
   lointains, dont le format n'a que le relief, la mer est encore un sol nu à 0 m. La fabrique n'y peut rien ;
 - une jetée que le relief ne voit pas est sous l'eau (les digues du Havre et de Toulon) ;
 - dans l'arsenal de Toulon (`938_6228`), le relief de l'IGN est flouté, jusqu'à -14,9 m : la mer y couvre aussi les quais entre les bassins de radoub ;
-- les grues, les phares et les parapets sur les quais et les digues restent des arbres isolés ;
+- les grues, les phares et les parapets sur les quais et les digues restent des arbres isolés, sauf au-dessus de 42 m ;
 - au bord d'un bassin que la BD TOPO donne, l'eau suit le tracé de la BD TOPO et peut monter sur le quai, comme pour toute eau de l'intérieur ;
 - les bassins des ports sont dans une commune et gardent l'altitude de l'IGN : vers -4 m à Dieppe, -3 m au Havre, à côté d'une mer à 0 m ;
 - un trou à la fois à moins de 5 km de la côte et de l'autre côté d'une frontière (Menton, Hendaye) passerait pour la mer : aucun cas.
