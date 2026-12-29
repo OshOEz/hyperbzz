@@ -64,12 +64,20 @@ test('at the edge the page says where the map ends, once in a flight, and never 
   for (let i = 0; i < 60 * 100; i++) { const [now] = fly(IMAGE), says = told(); if (now!.bump === 0) bumps++; if (says && !before) times++; before = says; }
   assert.ok(bumps > 1 && times === 1, `${bumps} times at the edge, said ${times}`);
 });
-test('a place without a margin of its own, as the plateau, never says where the map ends, even if she meets the edge', async () => {
+test('a slanting way along a side: she meets it once, and the page says so for four seconds', async () => {
+  choose('drag');
+  const side: Around = { ...village, x: start.x + 180, y: start.y + 700, w: 400, d: 3000 }, { page, key, fly, ready } = open(side); // she leaves 22° west of north, the west edge 20 m off
+  await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  let bumps = 0, told = 0;
+  for (let i = 0; i < 60 * 30; i++) { const [now] = fly(IMAGE); if (now!.bump === 0) bumps++; if (page.body.textContent.includes(fr['free.map'])) told++; }
+  assert.ok(bumps === 1 && Math.abs(told / 60 - 4) < 0.1, `${bumps} times at the edge, told ${told / 60} s`);
+});
+test('a place without a margin of its own, as the plateau, never says where the map ends, even where she cannot turn in time', async () => {
   const bare: Around = { ...village, margin: undefined, x: start.x, y: start.y - 193, w: 400, d: 400 }, { page, key, fly, ready } = open(bare); // the north edge is 7 m before her: no room to turn
   await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
   let bumps = 0, told = false;
   for (let i = 0; i < 60 * 15; i++) { const [now] = fly(IMAGE); if (now!.bump === 0) bumps++; told ||= page.body.textContent.includes(fr['free.map']); }
-  assert.ok(bumps > 0 && !told, `${bumps} times at the edge, told: ${told}`);
+  assert.ok(bumps === 0 && !told, `${bumps} times at the edge, told: ${told}`);
 });
 test('over a station she may climb above it, on the next flight too', async () => {
   const high: Around = { ...village, axis: { x: start.x + 100, y: start.y, z: TOP + 110 } }, { key, fly, ready } = open(high); await ready();

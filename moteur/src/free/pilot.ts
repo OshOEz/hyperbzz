@@ -13,7 +13,7 @@ export type Order = { turn: number; climb: number } | { yaw: number; pitch: numb
  * `floor` is the altitude of the ground, a roof or a crown. It is asked up to 9 m past the edge by the pilot, 260 m along a finger's ray.
  * A number that is not finite means « not known yet »: she keeps her altitude over it, and a finger points neither at it nor through it.
  * `w` and `d` the plateau from west to east and from north to south; `speed` in m/s.
- * `margin`: metres, MARGIN when left out. Under 9 she meets the edge before she has turned. `ceiling`: metres above the ground, CEILING when left out.
+ * `margin`: metres, MARGIN when left out; given, she bumps into the edge as into a pane, and under 9 she does before she has turned. `ceiling`: metres above the ground, CEILING when left out.
  */
 export type Below = { floor(x: number, z: number): number; w: number; d: number; speed: number; margin?: number; ceiling?: number };
 
@@ -28,8 +28,8 @@ const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt), wrap = (a: 
 export const createPilot = (x: number, y: number, z: number, yaw: number): PilotState => ({ x, y, z, yaw, pitch: 0, turn: 0, pace: 0, back: false, bump: Infinity });
 
 /** Her next state, `dt` seconds later. */
-export function pilot(before: PilotState, order: Order, dt: number, { floor, w, d, speed, margin = MARGIN, ceiling = CEILING }: Below): PilotState {
-  const s = { ...before };
+export function pilot(before: PilotState, order: Order, dt: number, { floor, w, d, speed, margin: pane, ceiling = CEILING }: Below): PilotState {
+  const s = { ...before }, margin = pane ?? MARGIN; // a place with a margin of its own ends in a pane; over the plateau she slides along the edge
   let turn = 0, climb = 0, pace = speed;
   if ('goal' in order) {
     const g = order.goal ?? s, dx = g.x - s.x, dz = g.z - s.z, flat = Math.hypot(dx, dz), dist = Math.hypot(flat, g.y - s.y);
@@ -63,7 +63,7 @@ export function pilot(before: PilotState, order: Order, dt: number, { floor, w, 
   s.x = clamp(x, 5 - w / 2, w / 2 - 5);
   s.z = clamp(z, 5 - d / 2, d / 2 - 5);
   s.bump += dt;
-  if ((x !== s.x || z !== s.z) && s.bump > 1) { s.bump = 0; s.pace = RECOIL; } // as a bee against a window
+  if (pane !== undefined && (x !== s.x || z !== s.z) && s.bump > 1) { s.bump = 0; s.pace = RECOIL; s.back = !('goal' in order); } // as a bee against a window: she turns round, however slanting her way
   const ground = floor(s.x, s.z);
   if (!Number.isFinite(ground)) return s;
   s.y += Math.sin(s.pitch) * s.pace * dt;

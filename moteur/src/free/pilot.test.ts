@@ -258,3 +258,17 @@ test('the ceiling is that of the place, 70 m where it says nothing', () => {
   const top = (ceiling?: number) => { let s = createPilot(0, 110, 0, 0); for (let i = 0; i < 60 * 30; i++) s = pilot(s, { turn: 0.5, climb: 1 }, 1 / 60, { floor: () => 100, w: 5000, d: 5000, speed: 9, ceiling }); return s.y; };
   assert.deepEqual([top(), top(110)], [170, 210]);
 });
+
+test('a slanting heading held along a side: in a village she meets it once and leaves it, over the plateau she slides along it, never bumping', () => {
+  const held = (size: number, margin?: number) => {
+    const x = size * 0.46, z = 12 - size / 2; // 12 m from the north edge, her heading 55° off the way to the middle, and a little outward
+    let s = createPilot(x, 110, z, Math.atan2(-x, -z) - 55 * Math.PI / 180), bumps = 0;
+    const controls = createControls(() => 'drag', () => null); // the heading wanted stays, and follows a U-turn
+    for (let i = 0; i < 60 * 40; i++) { const { bump } = s; s = pilot(s, controls.order(s), 1 / 60, { floor: () => 100, w: size, d: size, speed: 9, margin }); if (s.bump < bump) bumps++; }
+    return { bumps, gone: s.z + size / 2, x: s.x };
+  };
+  const village = held(3000, 6);
+  assert.ok(village.bumps === 1 && village.gone > 100, JSON.stringify(village));
+  const plateau = held(5000);
+  assert.deepEqual([plateau.bumps, Math.round(plateau.x), Math.round(plateau.gone)], [0, 1973, 102]); // where she was before there was any bumping
+});
