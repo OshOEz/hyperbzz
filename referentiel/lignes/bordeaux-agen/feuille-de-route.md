@@ -47,7 +47,7 @@ ville n'est déclarée : à Bordeaux comme à Marmande, on suit le fleuve.
 
 ## Ce que le tracé évite
 
-- **Les clochers et les flèches** : on passe à 300 m de la flèche Saint-Michel à Bordeaux, à 94 m de la basilique de Verdelais, à 192 m de l'église de
+- **Les clochers et les flèches** : on passe à 300 m de la flèche Saint-Michel à Bordeaux, à 93 m de la basilique de Verdelais, à 191 m de l'église de
   Saint-Macaire, à 109 m de l'église de Sérignac.
 - **Les pylônes** : ceux des lignes à haute tension de Bruch et de Sérignac sont contournés. À Saint-Macaire (km 58,9), la voie ferrée est franchie entre deux
   poteaux, à 20 m du plus proche : il y en a un tous les 60 m.
@@ -89,7 +89,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 57,3 | Domaine de Malagar, à Saint-Maixant | 64 m | La maison et ses vignes, la vallée devant soi |
 | 59,7 | Église Saint-Sauveur de Saint-Macaire | 191 m | La cité médiévale sur son rocher, au bord du fleuve |
 | 65,4 | Pont Gustave-Eiffel, à Castets | 35 m | Le pont de fer sur la Garonne |
-| 65,5 | Château du Hamel, à Castets | 98 m | Le château au-dessus de la Garonne ; l'écluse où commence le canal est à 700 m |
+| 65,5 | Château du Hamel, à Castets | 98 m | Le château au-dessus de la Garonne ; le canal commence 800 m plus loin |
 | 75,9 | Château des Quat'Sos, à La Réole | 187 m | La forteresse au bord de la ville haute |
 | 76 | Église du prieuré de La Réole | 219 m | L'ancien prieuré, grande façade au-dessus de l'eau |
 | 76,6 | Pont du Rouergue, à La Réole | 50 m | Le pont suspendu |
