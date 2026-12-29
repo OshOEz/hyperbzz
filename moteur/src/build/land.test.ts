@@ -16,7 +16,7 @@ const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring =
 
 for (const decor of DECORS) if (decor.land) {
   const { z: level, line, crops, levels, cleared = [] } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
-  const inside = ([x, y]: Point | P, rings: Point[][] = [own]) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + 0.05 && x < b - 0.05);
+  const inside = ([x, y]: Point | P, rings: Point[][] = [own], edge = 0.05) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + edge && x < b - edge);
   const { x, y } = tile.ground, spots: Point[] = [];
   for (let i = 5; i < SIDE; i += 10) for (let k = 5; k < SIDE; k += 10) spots.push([x + i, y + k]);
 
@@ -32,9 +32,12 @@ for (const decor of DECORS) if (decor.land) {
   });
   test(`${decor.style}: around its land each field, wood and height is the real one`, () => {
     for (const kind of ['crops', 'woods'] as const) {
-      const codes = (list: { rings: Point[][] }[], p: Point) => list.filter(({ rings }) => inside(p, rings)).length;
+      const covers = (list: { rings: Point[][] }[], p: Point, edge?: number) => list.some(({ rings }) => inside(p, rings, edge));
       const outlines = [own, ...(kind === 'woods' ? cleared.map(line => line.map(spot => spotAt(decor, spot) as Point)) : [])];
-      for (const p of spots) if (![-2, 0, 2].some(e => [-2, 0, 2].some(n => outlines.some(one => inside([p[0] + e, p[1] + n], [one]))))) assert.equal(codes(kind === 'crops' ? mine.crops.slice(0, mine.crops.length - crops.length) : mine.woods, p) > 0, codes(tile[kind], p) > 0, `${kind} at ${p}`);
+      for (const p of spots) if (![-2, 0, 2].some(e => [-2, 0, 2].some(n => outlines.some(one => inside([p[0] + e, p[1] + n], [one]))))) {
+        const left = kind === 'crops' ? mine.crops.slice(0, mine.crops.length - crops.length) : mine.woods;
+        assert.ok((!covers(tile[kind], p) || covers(left, p, -0.05)) && (!covers(left, p) || covers(tile[kind], p, -0.05)), `${kind} at ${p}`); // within 5 cm of a cut it is on both sides
+      }
       for (const { rings } of mine[kind]) if (!tile[kind].some(one => one.rings === rings)) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 0.02 * sizeOf(rings) + 2, `${kind}: ${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
     }
     assert.ok(mine.ground.z.some((v, i) => v === tile.ground.z[i]));
