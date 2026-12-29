@@ -34,9 +34,9 @@ La route couvre trois tronçons de `reseau.json` :
 
 La règle : moins de 30° entre le cap d'arrivée d'une route et celui dont repart la suivante, 60° au plus, caps mesurés sur 100 m.
 
-- **`nice`** : la route en part au cap 73° (est-nord-est), vers la vieille ville. Aucune route n'y arrive aujourd'hui. La Corse (Bastia → Nice) devra y
-  arriver entre les caps 43° et 103°, donc par l'ouest ou le sud-ouest, alors qu'elle vient du sud-est : c'est à prévoir dans son dessin.
-- **`valensole`** : elle y arrive au cap **292°** (ouest-nord-ouest). Rien n'en repart : pas d'écart à mesurer, donc ni défaut important, ni mineur.
+- **`nice`** : la route en part au cap 69° (est-nord-est), vers la vieille ville. Aucune route n'y arrive aujourd'hui. La Corse (Bastia → Nice) devra y
+  arriver entre les caps 39° et 99°, donc par l'ouest ou le sud-ouest, alors qu'elle vient du sud-est : c'est à prévoir dans son dessin.
+- **`valensole`** : elle y arrive au cap **290°** (ouest-nord-ouest). Rien n'en repart : pas d'écart à mesurer, donc ni défaut important, ni mineur.
   `raccords.py` ne rend aucune ligne pour cette route.
 
 Les autres arrivées à Valensole, sur les 100 derniers mètres : `sisteron-valensole` au cap 314°, `toulon-valensole` au cap 340°, `lyon-valensole` au cap 100°.
@@ -52,7 +52,7 @@ tout. L'abeille est en médiane à 35 m du sol, et à 32 m de ce qui est juste s
 - **Aucune marche** : la pente du vol ne dépasse jamais 15 m pour 100 m, la limite de la fabrique.
 - **Deux cimes touchées, au km 15,33 et au km 15,44**, au bord du Loup : l'abeille y passe 0,8 et 0,7 m sous le haut d'un arbre de 24 à 25 m, sur 5 m chaque fois. Le premier est à 5,9 m
   de la ligne, elle n'en effleure que le bord ; le second est à 1,8 m. Au km 24,6, une autre passe à moins de 2 m sous elle. La ligne n'a pas bougé là depuis la relecture. La hauteur est comptée comme un
-  cylindre : au bord, la cime réelle est plus basse. Même cause que sur d'autres routes, où c'est noté mineur : la taille des arbres que le moteur dessine. Partout ailleurs, 1,8 m au moins.
+  cylindre : au bord, la cime réelle est plus basse : avec la forme exacte des arbres, elle n'entre dans aucun des deux, à 6 cm près pour le second. Au km 127,15, elle passe à 1 m d'un arbre de 41,5 m. Même cause que sur d'autres routes, où c'est noté mineur : la taille des arbres que le moteur dessine. Partout ailleurs, 1,8 m au moins.
 - **Les grandes plongées et montées** passent loin du décor, là où le sol change plus vite que cette pente :
 
 | Km | Lieu | Hauteur la plus grande au-dessus de ce qui est sous elle |
@@ -69,7 +69,7 @@ tout. L'abeille est en médiane à 35 m du sol, et à 32 m de ce qui est juste s
 
 ### Dans le Grand Canyon
 
-Le tracé a été décalé de 40 m au plus aux trois passages que la relecture citait. Hauteur de l'abeille au-dessus du point le plus bas à moins de 50 m d'elle, mesurée tous les 5 m
+Le tracé a été décalé de 45 m au plus aux trois passages que la relecture citait. Hauteur de l'abeille au-dessus du point le plus bas à moins de 50 m d'elle, mesurée tous les 5 m
 sur la ligne fabriquée :
 
 | Km | Passage | Médiane | Au plus haut | Part à plus de 100 m | À plus de 60 m |
@@ -81,8 +81,8 @@ sur la ligne fabriquée :
 
 La promesse du calcul, 49 m en médiane, est tenue. Avant, le même bas du canyon était volé à 158 m, et à plus de 100 m sur 99 % du passage.
 
-**Ce qui reste haut** : du km 124,5 au km 125,5, l'abeille est entre 100 et 124 m au-dessus de l'eau ; du km 123,8 au km 126,8, presque toujours à plus de 60 m. Le Styx et la voûte
-d'Émeraude se voient donc encore d'en haut. Le canyon y est trop serré pour la bande de 20 m que la fabrique doit survoler, même décalée de 40 m.
+**Ce qui reste haut** : du km 124,5 au km 125,5, l'abeille est à 107 m au-dessus de l'eau en médiane, 124 m au plus ; du km 123,8 au km 126,8, presque toujours à plus de 60 m. Le Styx et la voûte
+d'Émeraude se voient donc encore d'en haut. Le canyon y est trop serré pour la bande de 20 m que la fabrique doit survoler, même décalée de 45 m.
 
 ## Ce qui est fabriqué
 
@@ -143,6 +143,7 @@ et les raisons sont dans `feuille-de-route.md`.
 - **Voisins** : aucune route n'arrive à Nice, aucune ne part de Valensole ; la règle « jamais deux fois de suite » n'a donc pas de voisin à regarder. Les noms ont
   été comparés à ceux de toutes les routes du réseau, y compris celles qui ne sont pas encore dans `dev`, le 2026-12-29. Qu'aucun lieu réel ne porte ces noms n'a
   pas été cherché.
+- **Trois villages sont lourds** : 292 pièces à Nectar-du-Loup, 308 à Essence-de-Pollen, 282 à Roc-aux-Essaims. Le moteur de `dev` s'arrête au-delà de 280 : il faut d'abord y porter le plafond de 320.
 - **Aucune sorte neuve proposée.**
 
 ## Ce qui se voit dans le jeu
@@ -181,7 +182,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
   Grand Canyon pris par le fond, le Maïre et Moustiers plutôt que la rive sud du lac.
 - Le tour de la colline du Château au départ, qui fait repasser à 200 m du point de départ.
 - Nice et Grasse non déclarées comme villes.
-- Le décalage de 40 m au plus dans le Grand Canyon, et le kilomètre qui reste haut, accepté tel quel.
+- Le décalage de 45 m au plus dans le Grand Canyon, et le kilomètre qui reste haut, accepté tel quel.
 - Les gares, leurs sortes et leurs noms, sauf les deux nœuds ; trois villages dans les arbres plutôt que des maisons plantées dans des cimes.
 - Ni un arbre, ni un bâtiment, ni un carreau enlevé pour cacher les défauts.
 
