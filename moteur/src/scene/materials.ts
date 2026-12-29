@@ -11,7 +11,7 @@ import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
-import type { Lamp, Tint } from '../build/styles.ts';
+import type { Lamp, Rock, Tint } from '../build/styles.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
 
@@ -88,22 +88,40 @@ function noiseTexture(size = 128): DataTexture {
   return map;
 }
 
-/** A wall of rubble, 4 m a side and tileable: flat Voronoi cells, bent, each stone of its own tone, its joints here dark, there filled. Red alone, 0.5 on average, so that from afar the wall keeps its colour. */
-function rubbleTexture(noise: DataTexture, size = 512, wide = 13, high = 21): DataTexture {
-  const rnd = mulberry32(11), stones = Array.from({ length: wide * high }, () => ({ x: rnd(), y: rnd() * 0.7 + 0.15, tone: 0.68 + 0.64 * rnd() })), tones = new Float32Array(size * size);
-  const grain = (x: number, y: number) => noise.image.data![(((y & 127) << 7) + (x & 127)) * 4] / 255 - 0.5;
+const grainOf = (noise: DataTexture) => (x: number, y: number) => noise.image.data![(((y & 127) << 7) + (x & 127)) * 4] / 255 - 0.5;
+const stony = (data: Uint8Array, size: number): DataTexture => Object.assign(new DataTexture(data, size, size), { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+/** Flat Voronoi cells, bent: for each point, the tone of its stone, and how far the joint is. Tileable. */
+function cells(noise: DataTexture, size: number, wide: number, high: number, bend: number, use: (x: number, y: number, tone: number, joint: number) => void): void {
+  const rnd = mulberry32(11), stones = Array.from({ length: wide * high }, () => ({ x: rnd(), y: rnd() * 0.7 + 0.15, tone: 0.68 + 0.64 * rnd() })), grain = grainOf(noise);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const a = x / size * wide + grain(x >> 2, y >> 2) * 1.1, b = y / size * high + grain((x >> 2) + 50, (y >> 2) + 90) * 1.1, i = Math.floor(a), j = Math.floor(b);
+    const a = x / size * wide + grain(x >> 2, y >> 2) * bend, b = y / size * high + grain((x >> 2) + 50, (y >> 2) + 90) * bend, i = Math.floor(a), j = Math.floor(b);
     let near = 9, next = 9, tone = 1;
     for (let v = j - 1; v <= j + 1; v++) for (let u = i - 1; u <= i + 1; u++) {
       const stone = stones[((v + high) % high) * wide + (u + wide) % wide], far = Math.hypot(u + stone.x - a, v + stone.y - b);
       if (far < near) { next = near; near = far; tone = stone.tone; } else if (far < next) next = far;
     }
-    tones[y * size + x] = (tone + grain(x, y) * 0.5) * lerp(clamp(0.75 + grain((x >> 1) + 20, y >> 1) * 1.6, 0.4, 1), 1, ease(0, 0.25, next - near));
+    use(x, y, tone, next - near);
   }
+}
+/** A wall of rubble, 4 m a side: each stone of its own tone, its joints here dark, there filled. Red alone, 0.5 on average, so that from afar the wall keeps its colour. */
+function rubbleTexture(noise: DataTexture, size = 512): DataTexture {
+  const tones = new Float32Array(size * size), grain = grainOf(noise);
+  cells(noise, size, 13, 21, 1.1, (x, y, tone, joint) => { tones[y * size + x] = (tone + grain(x, y) * 0.5) * lerp(clamp(0.75 + grain((x >> 1) + 20, y >> 1) * 1.6, 0.4, 1), 1, ease(0, 0.25, joint)); });
   const mean = tones.reduce((sum, v) => sum + v, 0) / tones.length, data = new Uint8Array(size * size * 4);
   tones.forEach((v, i) => data.set([Math.min(255, v / mean * 127.5), 0, 0, 255], i * 4));
-  return Object.assign(new DataTexture(data, size, size), { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  return stony(data, size);
+}
+/** The face of a cliff, 12 m a side: blocks of about 3 × 2 m, swollen between cracks that open and close, and pitted. Red is its height, green and blue its slopes, alpha 0 in the cracks. */
+function rockTexture(noise: DataTexture, size = 512): DataTexture {
+  const height = new Float32Array(size * size), open = new Float32Array(size * size), grain = grainOf(noise), at = (x: number, y: number) => height[((y + size) % size) * size + (x + size) % size];
+  cells(noise, size, 4, 6, 0.4, (x, y, tone, joint) => {
+    const k = y * size + x, crack = clamp(0.5 + grain(x >> 2, (y >> 2) + 40) * 3.5, 0, 1), pit = ease(0.12, 0.3, grain(x + 70, y)) * ease(-0.05, 0.15, grain((x >> 2) + 90, y >> 2)); // they close here and there, and the holes gather
+    open[k] = lerp(1 - crack, 1, ease(0, 0.12, joint + grain(x, y) * 0.06)) * (1 - 0.6 * pit);
+    height[k] = clamp(0.22 * tone + 0.5 * lerp(1, Math.sqrt(clamp(joint / 0.6, 0, 1)), 0.4 + 0.6 * crack) + grain(x >> 1, y >> 1) * 0.28 + grain(x * 2 + 30, y * 2) * 0.12 - 0.12 * pit, 0, 1);
+  });
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) data.set([at(x, y) * 255, clamp(128 + (at(x + 1, y) - at(x - 1, y)) * 700, 0, 255), clamp(128 + (at(x, y + 1) - at(x, y - 1)) * 700, 0, 255), open[y * size + x] * 255], (y * size + x) * 4);
+  return stony(data, size);
 }
 
 const skyColour = (dir: Vec3): Vec3 => {
@@ -247,9 +265,10 @@ const HALO = 1.6, BOUNCE = 0.01; // of the radius of a lamp: how far the stone a
 const EARTHLIGHT = 1.3, MOONLIT_EARTH = vec3(0.16, 0.2, 0.42);
 /** Moonlight: how many times more of each colour of the night's light, moon and sky, a village sends back than the land around, so that the darkest channel outlives the toe of the tone mapping. Measured on the picture of Valensole. */
 const MOON = vec3(3.5, 4, 5.7);
+const LIMESTONE: Rock = ['#8a6f52', '#d9ccb4'];
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
 export function createBuilt() {
-  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), clouds = cloudsOver(noise), outdoors = (c: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), MOON, U.night));
+  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise), outdoors = (c: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), MOON, U.night));
   /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
   const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3): Vec3 => {
     const list = uniformArray(Array.from({ length: LAMPS }, (_, i) => { const [x, y, z, r] = lamps[i] ?? [0, -1e6, 0, 1]; return new Vector4(x, y, z, 1 / r); }), 'vec4');
@@ -268,13 +287,33 @@ export function createBuilt() {
     const tone = mix(texture(rubble, p.zy).r, texture(rubble, p.xy).r, smoothstep(-0.1, 0.1, side.z.sub(side.x))).mul(2);
     return c.mul(mix(vec3(1), pow(vec3(tone), vec3(1.35, 1.55, 1.95)), upright.mul(stone).mul(most).mul(U.night.mul(-0.5).add(1)))); // a dark stone is a more golden one; half as much at night, when the toe of the tone mapping doubles it
   };
+  /** What the bare earth throws back on what stands on it. */
+  const bounced = (albedo: Vec3, normal: Vec3): Vec3 => albedo.mul(U.sunGlow.mul(max(U.sunDir.y, 0)).mul(EARTHLIGHT).add(MOONLIT_EARTH.mul(U.night))).mul(normal.y.oneMinus().div(2));
   return {
     /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `stone`: 1 for a building, 0 for what is all wood. Smooth normals, unlike the rest of the land. */
     model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0], stone = 1): MeshLambertNodeMaterial {
       const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, by = uniform(new Vector4(...tint)), albedo = mix(own, vec3(dot(own, vec3(0.2126, 0.7152, 0.0722))), by.w).mul(by.xyz); // a uniform: written in the shader, each tint would be one more to compile
       const seen = walled(albedo, uniform(stone)).toVar(), open = attribute<'float'>('_ao', 'float');
       material.colorNode = outdoors(seen).mul(open);
-      material.emissiveNode = lit(seen, lamps, normalGeometry).add(seen.mul(open).mul(U.sunGlow.mul(max(U.sunDir.y, 0)).mul(EARTHLIGHT).add(MOONLIT_EARTH.mul(U.night))).mul(normalGeometry.y.oneMinus().div(2)));
+      material.emissiveNode = lit(seen, lamps, normalGeometry).add(bounced(seen.mul(open), normalGeometry));
+      return material;
+    },
+    /**
+     * The finer ground of a village: that of the tiles, `land`, and rock. uv.x: how far the rock is, in metres, over which a noise blends them (macro variation), below 0 for a boulder; uv.y: how much of the sky it sees (baked ambient
+     * occlusion). The rock is that of `rockTexture` from three sides (triplanar mapping), at two scales, in level beds that follow the altitude (stratification), lit by the slopes of that picture over smooth normals.
+     */
+    soil(land: Material, [hollow, face]: Rock = LIMESTONE): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ flatShading: true }), p = positionLocal, smooth = normalize(attribute<'vec3'>('normal', 'vec3')), facet = normalWorldGeometry, dark = uniform(new Color(hollow)), light = uniform(new Color(face));
+      const sharp = smooth.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => [texture(rock, way.div(12)), texture(rock, way.div(3.1).add(0.37))]);
+      const mixed = (k: 0 | 1) => zy[k].mul(by.x).add(xz[k].mul(by.y)).add(xy[k].mul(by.z)), [large, small] = [mixed(0), mixed(1)];
+      const soft = texture(noise, p.xz.div(26)).r, wander = texture(noise, p.xz.div(7)).r.mul(0.6).add(texture(noise, p.xz.div(1.9)).r.mul(0.4)), patina = texture(noise, vec2(p.x.add(p.z).div(31), p.y.div(17))).r;
+      const bed = fract(p.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
+      const tone = smoothstep(0.2, 0.62, large.r.mul(0.6).add(small.r.mul(0.4)).add(patina.sub(0.5).mul(0.3))), cracks = large.a.mul(small.a.mul(0.3).add(0.7)).mul(ledge.mul(0.55).oneMinus());
+      const stone = mix(dark, light, tone).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
+      const slopes = (k: 0 | 1) => vec3(0, zy[k].b.sub(0.5), zy[k].g.sub(0.5)).mul(by.x).add(vec3(xz[k].g.sub(0.5), 0, xz[k].b.sub(0.5)).mul(by.y)).add(vec3(xy[k].g.sub(0.5), xy[k].b.sub(0.5), 0).mul(by.z));
+      material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone).mul(mix(vec3(1), vec3(0.5, 0.4, 0.3), U.night)), shown); // at night the picture keeps the light for what the lamps reach
+      material.normalNode = transformNormalToView(normalize(mix(facet, smooth.sub(slopes(0).mul(4.5)).sub(slopes(1).mul(2.2)).add(vec3(0, ledge.mul(-0.5), 0)), shown)));
+      material.emissiveNode = bounced(stone, smooth).add(color('#ffb347').mul(U.night).mul(stone).mul(attribute<'float'>('light', 'float')).mul(2.4)).mul(shown);
       return material;
     },
     /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. uv.y: over 0, a shadow of that strength, whose edge is soft (baked ambient occlusion). */
@@ -305,6 +344,6 @@ export function createBuilt() {
       material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
       return material;
     })(),
-    dispose() { for (const thing of [noise, sprigs, rubble, this.earth, this.dressed, this.glow]) thing.dispose(); },
+    dispose() { for (const thing of [noise, sprigs, rubble, rock, this.earth, this.dressed, this.glow]) thing.dispose(); },
   };
 }

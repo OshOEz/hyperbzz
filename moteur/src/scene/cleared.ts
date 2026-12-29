@@ -1,3 +1,3 @@
 // Written by outils/auberges.mjs, from the tiles and the villages of the line: do not edit.
 /** The trees that are not drawn, tile by tile: they stand on her way from the foot of a carrier to her chair. Metres from the south-west corner of the tile, east then south. */
-export const CLEARED: Record<string, [x: number, z: number][]> = {"877_6296":[[972.5,-477.5]],"914_6290":[[552.6361083984375,-942.3392333984375]]};
+export const CLEARED: Record<string, [x: number, z: number][]> = {"844_6339":[[323.5,-732.5]],"897_6292":[[896.2734985351562,-40.329532623291016]]};

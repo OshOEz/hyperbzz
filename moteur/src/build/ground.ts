@@ -327,7 +327,8 @@ const DRY = new Color('#d9cb72').lerp(new Color('#adc25e'), 0.5), SCRUB = new Co
 /** Colour of bare ground, from its slope and altitude. */
 export const bare = (out: Color, slope: number, altitude: number) =>
   out.copy(DRY).lerp(SCRUB, smoothstep(0.08, 0.3, slope)).lerp(CLAY, smoothstep(0.5, 0.75, slope) * 0.6).lerp(ROCK, smoothstep(1300, 2000, altitude));
-const STEEP = 0.45; // the slope from which the finer relief of a village turns to rock, all of it at twice that (choix de l'agent)
+/** The rock of a village: the slope from which it shows, the one from which nothing else does, how far around it, in metres, the ground still knows it is near, and how far a hollow looks for what hides its sky (choix de l'agent). */
+const STEEP = 0.6, SHEER = 1.1, NEARBY = 2, AROUND = 1.5;
 /** One brightness per facet of the relief, shared by everything drawn on it. */
 const shade = (facet: number) => 0.94 + mulberry32(facet * 7919 + 3)() * 0.12;
 
@@ -388,11 +389,33 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
   }
 }
 
-/** The finer relief around a village, one colour per facet, that of bare ground, or `own`, with rock where it is steep. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
-export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet, own?: { flat: string; steep: string }): void {
+/**
+ * For each point of the finer relief of a village: which way it faces, smoothed over a metre, how far the rock is, in metres (a distance field, by a chamfer transform), and how much of the sky it sees (baked ambient occlusion).
+ * The edge of the rock then follows that distance, and no longer the squares.
+ */
+function rocky({ grid: { step: s, cols, rows, z: h }, sizes }: NonNullable<Grid['finer']>) {
+  const n = cols - 1, far = new Float32Array(h.length).fill(NEARBY), at = (i: number, j: number) => h[clamp(j, 0, rows - 1) * cols + clamp(i, 0, n)];
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
+    if (!sizes[j * n + i]) continue;
+    const k = j * cols + i, slope = Math.hypot(h[k + 1] - h[k] + h[k + cols + 1] - h[k + cols], h[k + cols] - h[k] + h[k + cols + 1] - h[k + 1]) / (2 * s), here = slope < STEEP ? NEARBY : 1 - smoothstep(STEEP, SHEER, slope);
+    for (const m of [k, k + 1, k + cols, k + cols + 1]) far[m] = Math.min(far[m], here);
+  }
+  const read = (i: number, j: number) => (i < 0 || j < 0 || i > n || j >= rows ? Infinity : far[j * cols + i]), aslant = s * Math.SQRT2;
+  const pass = (i: number, j: number, d: 1 | -1) => { far[j * cols + i] = Math.min(read(i, j), read(i + d, j) + s, read(i, j + d) + s, read(i - 1, j + d) + aslant, read(i + 1, j + d) + aslant); };
+  for (let k = 0; k < far.length; k++) pass(k % cols, Math.floor(k / cols), -1);
+  for (let k = far.length - 1; k >= 0; k--) pass(k % cols, Math.floor(k / cols), 1);
+  const reach = Math.round(AROUND / s), ring = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]].map(way => way.map(v => Math.round(v * reach)));
+  return {
+    far: (i: number, j: number) => far[j * cols + i],
+    normal(i: number, j: number): Triple { const row = (v: number) => at(i + 1, j + v) - at(i - 1, j + v), column = (u: number) => at(i + u, j + 1) - at(i + u, j - 1), x = -(row(-1) + 2 * row(0) + row(1)) / (8 * s), z = -(column(-1) + 2 * column(0) + column(1)) / (8 * s), l = Math.hypot(x, 1, z); return [x / l, 1 / l, z / l]; },
+    sky: (i: number, j: number) => 1 - 0.6 * clamp(ring.reduce((sum, [u, v]) => sum + Math.max(0, at(i + u, j + v) - at(i, j)), 0) / 8 / AROUND, 0, 1),
+  };
+}
+/** The finer relief around a village, one colour per facet, that of bare ground, or `verge`. uv: how far the rock is, in metres, and how much of the sky is seen; flow: which way the rock faces, see `soil` in scene/materials.ts. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
+export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet, verge?: string): void {
   if (!finer) return;
-  const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, n = cols - 1, c = new Color(), steep = new Color(own?.steep), left = x - west, back = south - y - (rows - 1) * s;
-  const sizeAt = (i: number, j: number) => (i >= 0 && j >= 0 && i < n && j < rows - 1 ? sizes[j * n + i] : 0), at = (i: number, j: number): P => [left + i * s, h[j * cols + i], back + j * s];
+  const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, { far, normal, sky } = rocky(finer), n = cols - 1, c = new Color(), left = x - west, back = south - y - (rows - 1) * s;
+  const sizeAt = (i: number, j: number) => (i >= 0 && j >= 0 && i < n && j < rows - 1 ? sizes[j * n + i] : 0), at = (i: number, j: number): P => [left + i * s, h[j * cols + i], back + j * s, i, j];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
     const size = sizeAt(i, j);
     if (!size || i % size || j % size) continue;
@@ -400,9 +423,9 @@ export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Shee
     const nw = at(i, j), ne = at(i + size, j), sw = at(i, j + size), se = at(i + size, j + size), slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * size * s), heap = sheet.at(nw[0], nw[2]);
     // Of each facet: its right angle, then one of its short edges and the other one, from there.
     ([[ne, [...across(j, j - 1).reverse(), nw], [...down(i + size, i + size), se]], [sw, [...across(j + size, j + size), se], [...down(i, i - 1).reverse(), nw]]] as [P, P[], P[]][]).forEach(([corner, one, other], half) => {
-      (own ? c.set(own.flat) : bare(c, slope, nw[1])).lerp(own ? steep : ROCK, smoothstep(STEEP, 2 * STEEP, slope)).multiplyScalar(shade(2 * (j * n + i) + half));
+      (verge ? c.set(verge) : bare(c, slope > SHEER ? 0 : slope, nw[1])).multiplyScalar(shade(2 * (j * n + i) + half)); // the grass that goes over the edge of the rock is not greener there
       const end = other.at(-1)!, facets = [...other.map((p, k) => [one[0], p, k ? other[k - 1] : corner]), ...one.slice(1).map((p, k) => [end, one[k], p])];
-      for (const facet of facets) for (const p of facet) put(heap, p[0], p[1], p[2], c);
+      for (const facet of facets) for (const p of facet) { put(heap, p[0], p[1], p[2], c); heap.uv.push(far(p[3], p[4]), sky(p[3], p[4])); heap.flow.push(...normal(p[3], p[4]), 0); }
     });
   }
 }

@@ -50,6 +50,8 @@ Les quatre pièces de Valensole : **Auberge du Plateau**, **Tour-Moulin**, **Mai
 
 ## 4. Le lieu
 
+> **Remplacé le 2026-12-29** : le centre est (936 729 ; 6 310 156), au bord ouest du plateau, et la ligne finit à 445 m de là. Raisons dans [lieux.md](../../villages/lieux.md), « Fait ».
+
 **Centre : (939 378 ; 6 308 808)** en Lambert-93, au bord nord du champ de lavande le plus proche du bout de la ligne.
 
 | Mesure, dans un cercle de 17 m de rayon | Valeur |

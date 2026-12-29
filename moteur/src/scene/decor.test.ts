@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { before } from 'node:test';
 import { InstancedMesh, Matrix4, MeshBasicNodeMaterial, type Material } from 'three/webgpu';
-import type { Decor } from '../../../commun/decor.ts';
+import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { DECORS, REACH } from '../build/decor.ts';
 import { RETRY, TRIES } from '../stream.ts';
 import type { Dressed } from '../worker.ts';
@@ -34,7 +34,7 @@ test('a village that does not come is asked for again as a tile is: three times,
   village.dispose();
 });
 const dressOf = (decor: Decor): Steps['dress'] => async (boxes): Promise<Dressed> => {
-  const answer = await (await import('../worker.ts')).openTile({ key: '939_6308', level: 'dress', url: tileAt('939_6308').href, decor, boxes });
+  const answer = await (await import('../worker.ts')).openTile({ key: tileOf(decor), level: 'dress', url: tileAt(tileOf(decor)).href, decor, boxes });
   assert.ok('dressed' in answer, JSON.stringify(answer)); return answer.dressed;
 };
 test('a village that comes shows from 900 m, what is flat and what is low from closer, its lights at night only, and its sails stand still for who wants calm', async () => {

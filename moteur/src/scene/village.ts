@@ -15,7 +15,7 @@ import { WOOD, joinery, setBox, type Box } from './terrace.ts';
 /** Metres of a board. */
 export const BOARD = { width: 1.15, height: 0.8 };
 /** Boxes at most: a great mast is a village by itself. */
-export const CAP = { mast: 420, other: 280 };
+export const CAP = { mast: 420, other: 320 };
 /** Metres from the middle of a floor to what holds its corners: left, right, ahead, behind. */
 export const CORNERS = { inn: [-1.8, 1.5, -3.15, 1.35], home: [-1.5, 1.5, -1.5, 1.5], emblem: [-1.2, 1.2, -1.2, 1.2] } satisfies Record<string, Parameters<Look['under']>[1]>;
 

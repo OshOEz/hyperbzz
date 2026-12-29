@@ -313,7 +313,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | 30 | Terrasse de pierre, 3,5 m de haut, dessus de terre | (955–1 265, 270–355) | jour | absent | fort | réutiliser | genres `terrace` et `wall` | non | à faire |
 | 31 | Grand treuil de bois : deux chevalets, longue poutre, tambours et roues dentées | (1 022–1 163, 225–283) | jour | absent | fort | code | version simple en `rod` : deux poteaux de 4,6 m à 8,6 m l'un de l'autre, contrefiches, poutre de 13 m, deux tambours | oui | à faire |
 | 32 | Garde-corps de bois tout autour | (955–1 250, 263–300) | jour | absent | moyen | réutiliser | genre `fence`, 0,9 m | non | à faire |
-| 33 | Double volée de marches, muret au milieu | (1 022–1 095, 295–345) | jour | absent | fort | réutiliser | genre `step` ; dix marches par volée sur la photo, 17 pour rester praticable | non | à faire |
+| 33 | Double volée de marches, muret au milieu | (1 022–1 095, 295–345) | jour | absent | fort | réutiliser | genre `litStairs` ; dix marches par volée sur la photo, 17 ou 18 pour rester praticable | non | à faire |
 | 34 | Estacade de bois et petites marches au bord du grand canal | (1 180–1 265, 295–370) | jour | absent | moyen | code | comme le n° 16, en plus haut, avec une rampe | oui | à faire |
 
 ### Les rives et les jardins
@@ -380,7 +380,8 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - « Vu » : lu sur la photo, sur un sol à la hauteur `up`. « Supposé » : le pied est caché, ou le tracé complète la photo.
 - Dans une `line`, un troisième nombre est la hauteur de ce point. Pour `water`, il marque un bord de quai qui cache la ligne d'eau : l'eau reste à −2,2.
 - Pour un quai ou un mur « dessus », `up` est la hauteur du **dessus** : il descend de `size` à partir de là.
-- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `water`, `quay`, `woodQuay`, `post`, `boat`, `bollard`, `band`, `table`, `planter`, `tree`, `stairs`, `winch`, `crane`, `house`.
+- Genres sans forme dans `build/dressing.ts` à ce jour : `level`, `water`, `quay`, `woodQuay`, `boat`, `bollard`, `band`, `table`, `planter`, `winch`, `crane`, `house`.
+- Une volée est un seul élément, du pied à la tête, chaque point avec sa hauteur. Au n° 33, les têtes sont celles de la photo ; les pieds sont avancés à 4,7 m, d'équerre sur le mur de la terrasse, pour 17 à 18 marches au lieu d'une pente de 60° (choix de l'agent, jamais vu en jeu). `litStairs` : la nuit, les marches sont éclairées (n° 62).
 - La hauteur des bacs, des pots et des tables compte leurs fleurs ou leurs dossiers. Les six tables sont au premier tiers du porche, une par arche.
 - Au-delà de 45 m, l'erreur vaut 1 à 2 m par pixel ; pour le grand canal après 150 m, l'eau E et les arbres n° 47 et 48, seuls l'ordre et la direction comptent.
 - Pas de place au sol : n° 9, 10, 13, 14, 46, 49 à 65. Les lumières se posent sur les modèles.
@@ -460,9 +461,8 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 "32 garde-corps côté place, à gauche (vu)": {"kind":"fence","up":3.55,"line":[[15.9,-46.7],[17,-43.9],[18.9,-42.2],[20.4,-39.7]]},
 "32 garde-corps côté canal (vu)": {"kind":"fence","up":3.55,"line":[[35.1,-43.9],[37.5,-46.7],[42.4,-53.8]]},
 "32 garde-corps du fond (vu)": {"kind":"fence","up":3.55,"line":[[43.3,-56],[40.6,-58.4],[37.8,-60.8],[32.3,-59.6],[28.5,-57.2],[26.7,-57.2],[19.4,-49.6],[15.9,-46.7]]},
-"33 volée de gauche, de son pied à la terrasse (vu)": {"kind":"stairs","size":2,"line":[[21,-40.9,0],[21.1,-38.9,3.6]]},
-"33 volée de droite, de son pied à la terrasse (vu)": {"kind":"stairs","size":2,"line":[[22.5,-39.2,0],[22.7,-36.6,3.6]]},
-"33 pied des deux volées (vu)": {"kind":"stairs","line":[[20.3,-40.9],[21.6,-40.3],[23.4,-38.6]]},
+"33 volée de gauche, du pied à la tête (tête vue, pied avancé)": {"kind":"litStairs","size":2,"line":[[17.5,-35.8,0],[21.1,-38.9,3.6]]},
+"33 volée de droite, du pied à la tête (tête vue, pied avancé)": {"kind":"litStairs","size":2,"line":[[19.1,-33.5,0],[22.7,-36.6,3.6]]},
 "34 estacade, poutre haute (vu)": {"kind":"woodQuay","up":1.25,"size":3.3,"line":[[33,-42],[34.6,-40.7],[39.7,-46.9]]},
 "34 pieux de l’estacade (vu)": {"kind":"post","up":-2.19,"spots":[[34.5,-39.6,4.1],[38.2,-45.2,4.4],[41.1,-49.7,3.7]]},
 "34 cinq marches entre le quai et l’estacade (vu)": {"kind":"step","line":[[32.4,-40.9],[34,-48.5]]},

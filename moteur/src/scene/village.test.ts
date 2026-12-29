@@ -16,7 +16,7 @@ import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
 import { createVillage, piecesOf } from './village.ts';
 
-const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'villelaure');
+const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
 holdsTo('clearing');
 test('every kind is drawn, and there is a village under each of the sixteen stations; none without a kind or a site', () => {
