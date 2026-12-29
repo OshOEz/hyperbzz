@@ -131,7 +131,7 @@
   {"from":"Versailles","to":"Paris","km":25.1,"state":"reviewed"}]},
  {"number":13,"name":"La Champagne","legs":[
   {"from":"Reims","to":"Troyes","km":112.2,"state":"todo"},
-  {"from":"Troyes","to":"Auxerre","km":70.5,"state":"todo"}]},
+  {"from":"Troyes","to":"Auxerre","km":107.2,"state":"reviewed"}]},
  {"number":14,"name":"La Lorraine","legs":[
   {"from":"Metz","to":"Nancy","km":49.8,"state":"todo"},
   {"from":"Nancy","to":"Dijon","km":183.2,"state":"todo"},
