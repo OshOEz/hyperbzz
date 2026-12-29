@@ -1,6 +1,6 @@
 # Les Pavillons de Zinc (07-zinc) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en huit tours ; tous les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en onze tours ; tous les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 575 ; 6 843 125), km 52,9, voie à 97 m, façade 195° ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Orangerie, Pavillon suspendu (quatre fois). `village-zinc-{auberge,tour,maison,orangerie,pavillon}.glb`, vus sur leurs quatre côtés (6,3 m, 15 m, 4,3 m, 6,8 m et 2,4 m de haut).
@@ -353,7 +353,7 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 ## Ce qui n'est pas vérifié
 
 - La fluidité sur un vrai téléphone : seuls les triangles et les appels sont comptés.
-- Le passage en vol en continu : le village n'a été vu que sur des images fixes, dont deux depuis la hauteur de la voie.
+- Le passage en vol en continu : le village n'a été vu que sur des images fixes, dont une de jour et une de nuit à la hauteur de la voie (km 52,82).
 - La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 10 h, la nuit et la neige au sol ont été regardés.
 - Les places du premier sondage n'ont été regardées ni sur une photo aérienne, ni dans le moteur ; les arbres comptés sont ceux des carreaux, pas ceux que le moteur plante dans les bois.
 - La distance des pavillons et des maisons, la hauteur des masses du premier plan (pieds cachés).
@@ -369,14 +369,18 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 | 6 | avant droit vide, sable trop clair | buissons, rocaille, teintes | 434 503 et 123 |
 | 7 | vu de la voie, une plaque brune nue autour du bois | sous-bois au plus près des arbres, vrais bois jusqu'au bord, pavillon recuit | 427 745 et 123 |
 | 8 | verts tous pareils, buissons en brosse | deux verts mêlés par arbre, jeunes chênes, gravier plus gris, lampes des maisons et de la tour resserrées | 440 855 et 129 |
+| 9 et 10, après la lumière commune des villages | murs trop clairs et plats, nuit trop dorée puis trop blanche | cinq modèles recuits avec leur ombre, pierre de taille sans moellons (`rubble: 0`), teintes et lampes recalées, un peu de bleu dans les verts | 439 784 et 129 ; vue tournée : 465 965, trop |
+| 11 | budget dépassé quand le joueur tourne la vue | bois du village resserré sur le champ de la photo, vrais bois plus clairsemés, moins de feuilles par chêne | 432 375 et 129 ; vue tournée : 438 852 et 129 |
 
-Budget du dernier tour : `countLine` du km 51 au km 55, tous les 10 m, sur les cinq écrans : 440 855 triangles au plus (km 52,68), 129 appels au plus (km 54,1, hors du village), aucun lieu au-dessus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
-La marge est de 9 000 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+Budget du dernier tour : `countLine` du km 51 au km 55, tous les 10 m, sur les cinq écrans : 432 375 triangles au plus (km 52,82), 129 appels au plus (km 54,1, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,5 au km 53,3 : 438 852 et 129 au plus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
+La marge est de 11 000 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
 
 ### Ce qui reste, comparé à la photo
 
-- **La nuit** : la photo baigne dans une lune bleue, le jeu dans un noir chaud ; les toits y perdent leur bleu et la forêt ses formes. C'est la lumière commune de la nuit, traitée à part.
+- **La nuit** : les murs sont plus blancs et la forêt moins bleue que sur la photo ; le lanternon de la tour n'éblouit pas ; pas de lune dans le cadre, le ciel est commun.
+- **Le jour** : l'appareil des murs se voit moins ; leur côté à l'ombre est un peu trop clair, environ 15 %.
 - **Les feuilles** : des cartes plus grandes que les vraies ; de tout près, les couronnes se lisent en brosse.
 - **Les parterres** : gazon plus plat et moins planté.
 - **Les toits des maisons** : plus gris que bleus, parce que la teinte qui réchauffe le mur touche tout le modèle.
-- **Le bord du cadre, en haut** : un liseré de la forêt lointaine du moteur, plus verte que nos chênes. Vu de la voie, le bois du village est aussi plus sombre que la vraie forêt.
+- **Le bord du cadre, en haut** : un liseré de la forêt lointaine du moteur, plus verte que nos chênes.
+- **Vu de la voie** : le bois du village est plus sombre que la vraie forêt le jour et plus clair la nuit, et une bande de terre claire les sépare ; aucune photo ne montre cet endroit.
