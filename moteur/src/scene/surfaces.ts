@@ -2,7 +2,7 @@
 // Nearly all of it multiplies by a grey, whose mean is 1: from afar a surface melts into its own colour, and what is violet, green or russet stays so.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, type Node } from 'three/webgpu';
 import {
-  cos, dot, float, floor, fract, fwidth, max, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, sin, smoothstep, step, texture, transformNormalToView,
+  attribute, cameraPosition, cos, dot, float, floor, fract, fwidth, max, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
   uv, varying, vec2, vec3,
 } from 'three/tsl';
 import { SEGMENT } from '../build/crops.ts';
@@ -75,9 +75,17 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const p = positionGeometry, own = varying(fract(planted.w.mul(97.3)));
   const rowGrain = lit(grain(vec2(p.x.mul(SEGMENT / 1.2).add(own), p.y.mul(0.95).add(step(0, p.z).mul(0.37)).add(own.mul(3)))).a);
   // Trees: the shape at its size and turned as its instance is, in metres from the foot; each facet takes the plane it faces.
-  const turn = planted.y, size = planted.x, stood = varying(vec3(p.x.mul(cos(turn)).add(p.z.mul(sin(turn))), p.y, p.z.mul(cos(turn)).sub(p.x.mul(sin(turn)))).mul(size)), faces = facet.abs();
-  const plane = mix(mix(stood.xy, stood.zy, step(faces.z, faces.x)), stood.xz, step(max(faces.x, faces.z), faces.y));
-  const leaves = texture(grains, plane.div(2.6)).b.mul(2);
+  const turn = planted.y, size = planted.x, spun = (v: Vec3): Vec3 => vec3(v.x.mul(cos(turn)).add(v.z.mul(sin(turn))), v.y, v.z.mul(cos(turn)).sub(v.x.mul(sin(turn)))), stood = varying(spun(p).mul(size)), faces = facet.abs();
+  const sideways = step(faces.z, faces.x), upward = step(max(faces.x, faces.z), faces.y), plane = mix(mix(stood.xy, stood.zy, sideways), stood.xz, upward);
+  const leaves = texture(grains, plane.div(5)).b.mul(2);
+  // Procedural normal mapping: boughs of about 1 m, whose height and slopes are those of the noise.
+  const tuft = texture(noise, plane.div(10)), slope = tuft.yz.sub(0.5), bulge = mix(mix(vec3(slope, 0), vec3(0, slope.y, slope.x), sideways), vec3(slope.x, 0, slope.y), upward);
+  // Spherical normals: each blob of leaves is lit as the ball it stands for, and a little as the whole tree. `leaf`: 0 for wood, that has no ball.
+  const crown = attribute<'vec4'>('crown', 'vec4'), ball = varying(spun(crown.xyz)), even = varying(crown.w), leaf = step(0.01, dot(ball, ball));
+  const whole = normalize(stood.sub(vec3(0, varying(size).mul(0.55), 0)));
+  const lobed = normalize(mix(facet, normalize(normalize(ball.add(1e-4)).add(whole.mul(0.7))).sub(bulge.mul(1.1)), leaf)); // 1e-4: nothing has no direction
+  // How far from the middle of the ball the ray of the eye goes by, squared, over the edge of its leaves.
+  const along = dot(ball, normalize(cameraPosition.sub(positionWorld))), rim = tuft.x.mul(0.45).add(leaves.mul(0.16)).add(0.5);
 
   /* ----- buildings: their patterns follow uv, in metres of the building itself (see build/buildings.ts). The picture gives the normal of a facet with a small error, which a distance to the corner of the tile would turn into noise. ----- */
   const wide = uv().x, high = uv().y, tiled = step(high, -75), uphill = normalize(facet.xz.add(vec2(1e-4, 0)));
@@ -99,10 +107,14 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     foot: (from: Float): Float => smoothstep(0.02, 0.24, from).mul(-0.55).add(1),
     /** Baked ambient occlusion at the foot, flower heads above. */
     row: (c: Vec3): Vec3 => calm(c, 0.78).mul(rowGrain).mul(smoothstep(0, 0.75, p.y).mul(0.55).add(0.42)),
-    tree: (c: Vec3): Vec3 => calm(c).mul(mix(float(1), leaves, 0.85)),
+    tree: (c: Vec3): Vec3 => calm(c).mul(even).mul(mix(float(1), leaves, 0.85)).mul(mix(float(1), smoothstep(0.25, 0.72, tuft.x).mul(0.95).add(0.52), leaf)),
+    /** How much it faces up, for the snow. */
+    treeUp: lobed.y,
+    /** Silhouette clipping: the ball is cut out of its facets, with leaves at its edge. */
+    treeMask: dot(ball, ball).sub(along.mul(along)).lessThan(rim.mul(rim)),
     /** Normal transfer: a ridge and a crown are lit as round things, not facet by facet. */
     rowNormal: transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs())))),
-    treeNormal: transformNormalToView(normalize(facet.mul(0.55).add(normalize(stood.sub(vec3(0, varying(size).mul(0.6), 0)))))),
+    treeNormal: transformNormalToView(lobed),
     /** Canal tiles on the roofs that have some, render on the rest. */
     wall: (c: Vec3): Vec3 => calm(c, 0.8).mul(mix(plaster, canal.mul(clump.mul(0.5).add(0.75)), tiled)),
     wallNormal: transformNormalToView(normalize(facet.add(vec3(uphill.y.negate(), 0, uphill.x).mul(sin(round).mul(-0.5).mul(tiled).mul(near))))),

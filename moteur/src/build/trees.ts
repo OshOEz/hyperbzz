@@ -29,23 +29,26 @@ const woodOf = (kind: string): Wood => WOODS[kind] ?? { floor: '#5f8240', mix: L
 export const woodFloor = (kind: string) => new Color(woodOf(kind).floor);
 
 /* ---------- shapes, 1 m tall ---------- */
+const lightness = ({ r, g, b }: Color) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/** Paints facet by facet. `crown`, which Texture alone reads: where a corner is from the middle of its blob of leaves, whose radius is 1, or 0 for wood; then what makes the paint of its facet a gradient without steps. */
 function paint(geometry: BufferGeometry, colour: (y: number, luck: number) => Color, vary: number, seed: number): BufferGeometry {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry, rnd = mulberry32(seed), p = g.getAttribute('position'), out = new Uint8Array(p.count * 4);
+  const g = geometry.index ? geometry.toNonIndexed() : geometry, rnd = mulberry32(seed), p = g.getAttribute('position'), out = new Uint8Array(p.count * 4), leaves = g.getAttribute('crown'), crown = leaves ?? new BufferAttribute(Float32Array.from({ length: p.count * 4 }, (_, i) => Number(i % 4 === 3)), 4);
   for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
   for (let i = 0; i < p.count; i += 3) {
     const c = colour((p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, rnd()).multiplyScalar(1 + (rnd() - 0.5) * 2 * vary);
-    for (let k = i; k < i + 3; k++) out.set([c.r, c.g, c.b, 1].map(v => Math.min(255, v * 255)), k * 4);
+    for (let k = i; k < i + 3; k++) { out.set([c.r, c.g, c.b, 1].map(v => Math.min(255, v * 255)), k * 4); if (leaves) crown.setW(k, lightness(colour(p.getY(k), 0.5)) / lightness(c)); }
   }
-  return g.setAttribute('color', new BufferAttribute(out, 4, true));
+  return g.setAttribute('color', new BufferAttribute(out, 4, true)).setAttribute('crown', crown);
 }
 type Triple = [number, number, number];
 function blob(r: number, detail: number, jitter: number, seed: number, at: Triple, squash: Triple, g: BufferGeometry = new IcosahedronGeometry(1, detail)): BufferGeometry {
-  const p = g.getAttribute('position');
+  const p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
   for (let i = 0; i < p.count; i++) { // the shift is hashed from the direction, so shared corners stay joined
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = r * (1 + (hash(Math.round(x * 50) * 512 + Math.round(y * 50), Math.round(z * 50) + seed * 512) - 0.5) * 2 * jitter);
     p.setXYZ(i, x * k * squash[0] + at[0], y * k * squash[1] + at[1], z * k * squash[2] + at[2]);
+    crown.set([x, y, z, 0].map(v => v * k / r), i * 4);
   }
-  return g;
+  return g.setAttribute('crown', new BufferAttribute(crown, 4));
 }
 function stick(a: Vector3, b: Vector3, ra: number, rb: number, sides: number): BufferGeometry {
   const d = b.clone().sub(a), g = new CylinderGeometry(rb, ra, d.length(), sides, 1, true);
@@ -60,10 +63,10 @@ type Core = { at: Triple; squash: Triple; r: number };
 const coreOf = (r: number, detail: number, jitter: number, at: Triple, squash: Triple): Core => ({ at, squash, r: r * (1 - jitter) * (detail ? 0.9 : 0.79) });
 /** The same without the triangles that lie inside a blob: nobody sees them (hidden surface removal). */
 function hollow(g: BufferGeometry, cores: Core[]): BufferGeometry {
-  const p = g.getAttribute('position'), color = g.getAttribute('color'), kept: number[] = [];
+  const p = g.getAttribute('position'), color = g.getAttribute('color'), crown = g.getAttribute('crown'), kept: number[] = [];
   for (let i = 0; i < p.count; i += 3) if (!cores.some(({ at, squash, r }) => [i, i + 1, i + 2].every(k => Math.hypot((p.getX(k) - at[0]) / squash[0], (p.getY(k) - at[1]) / squash[1], (p.getZ(k) - at[2]) / squash[2]) < r))) kept.push(i, i + 1, i + 2);
   const take = <T extends Float32Array | Uint8Array>(from: ArrayLike<number>, size: number, to: T): T => { kept.forEach((k, i) => { for (let n = 0; n < size; n++) to[i * size + n] = from[k * size + n]; }); return to; };
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(take(p.array, 3, new Float32Array(kept.length * 3)), 3)).setAttribute('color', new BufferAttribute(take(color.array, 4, new Uint8Array(kept.length * 4)), 4, true));
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(take(p.array, 3, new Float32Array(kept.length * 3)), 3)).setAttribute('color', new BufferAttribute(take(color.array, 4, new Uint8Array(kept.length * 4)), 4, true)).setAttribute('crown', new BufferAttribute(take(crown.array, 4, new Float32Array(kept.length * 4)), 4));
 }
 
 /** Fractal tree: recursive branching, one blob of leaves per last twig. */

@@ -1250,6 +1250,12 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
+**Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
+arrondies, feuillues et découpées par le shader ([lexique](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 7.1), partout et sans réglage par
+village ; ni triangle, ni appel de dessin, ni texture de plus ; Poly ne change pas. Sur une puce Apple M4 Pro, avec quatre fois les pixels du jeu, l'image coûte 0 à
+1 % de plus sans la découpe, 6 à 10 % avec elle là où les arbres remplissent la vue, à 1 % près (`moteur=webgl`). **Jamais mesuré sur un téléphone.** La découpe tient dans `maskNode` et `maskShadowNode` de l'arbre
+(`moteur/src/scene/materials.ts`) : les ôter la retire seule. Restent à facettes : au-delà de 250 m, les pyramides et les bois fermés.
+
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
 

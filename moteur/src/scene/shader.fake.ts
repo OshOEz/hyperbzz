@@ -3,7 +3,7 @@ import { normalWorldGeometry, positionWorld } from 'three/tsl';
 import type { DataTexture, Node } from 'three/webgpu';
 
 /** The point: its vertex attributes by name, the four numbers of its instance, and its normal in world axes. `position`: where it stands, for textures that are really read. */
-export type Point = { position?: number[]; color: number[]; uv?: number[]; instanceData?: number[]; normal?: number[]; limb?: number[] };
+export type Point = { position?: number[]; color: number[]; uv?: number[]; instanceData?: number[]; normal?: number[]; limb?: number[]; crown?: number[] };
 type Any = Record<string, any>;
 const typeOf = (node: Any): string => (node.constructor as Any).type;
 
@@ -25,7 +25,7 @@ function texel(map: DataTexture, [u, v]: number[]): number[] {
 /** Without a position, textures give a middling grey and everything stands at the origin. */
 export function colourAt(material: object, point: Point): number[] {
   const known = new Map<unknown, number[]>([[normalWorldGeometry, point.normal ?? [0, 1, 0]], [positionWorld, point.position ?? [0, 0, 0]]]);
-  const given: Record<string, number[] | undefined> = { color: point.color, uv: point.uv ?? [0, 0], instanceData: point.instanceData, limb: point.limb, position: point.position ?? [0, 0, 0] };
+  const given: Record<string, number[] | undefined> = { color: point.color, uv: point.uv ?? [0, 0], instanceData: point.instanceData, limb: point.limb, crown: point.crown ?? [0, 0, 0, 1], position: point.position ?? [0, 0, 0] };
   const work = (node: Any): number[] => {
     if (node.isConstNode || (node.isUniformNode && !node.isTextureNode)) return numbers(node.value);
     if (node.isTextureNode) return point.position ? texel(node.value, of(node.uvNode)) : [0.5, 0.5, 0.5, 0.5];
