@@ -6,6 +6,7 @@ export const PALETTE = {
   honey: '#f7b02c', cream: '#fff0cf', brown: '#4a2f22', lavender: '#9a6cc4', sky: '#74c0e8', coral: '#ee4f3e', leaf: '#6fae3f', // the accessories'
   white: '#ffffff', milk: '#dfe6f2', pink: '#f79a9c', rose: '#e0676f', lilac: '#c39be3', violet: '#7d50a8', flame: '#ffe27a', navy: '#3f86b8',
   steel: '#93a1af', shade: '#4d5966', brass: '#ecc64f', bronze: '#b07a24', cork: '#e2bd8c', bark: '#bb8a58',
+  teal: '#2f9f9a', denim: '#5a78c8', indigo: '#3f559c',
 };
 const NAMES = Object.keys(PALETTE);
 
@@ -73,3 +74,14 @@ export function spread([left, up], turn, outline, thick, { sides = 20 } = {}) {
 }
 /** The edge of a rounded strip, for `spread`. */
 export const strip = (long, wide) => (angle) => [Math.cos(angle), Math.sin(angle)].map((k, i) => (i ? wide : long) / 2 * Math.sign(k) * Math.sqrt(Math.abs(k)));
+
+/** How far the skin of her body is from its middle at a height, in the axes of the anchor `torso`. Measured on the model, without her abdomen. */
+const TRUNK = [[-0.7, 0.12], [-0.6, 0.215], [-0.5, 0.3], [-0.4, 0.345], [-0.3, 0.38], [-0.2, 0.4], [-0.1, 0.408], [0, 0.39], [0.1, 0.34], [0.2, 0.27], [0.3, 0.2]];
+/** A point of her body in the axes of the anchor `torso`: degrees to her left from the front, height, and how far above her skin. */
+export function onTrunk(left, y, above = 0) {
+  const a = left * Math.PI / 180, i = Math.max(1, TRUNK.findIndex(([high]) => high >= y)), [[low, r], [high, s]] = [TRUNK[i - 1], TRUNK[i]], radius = r + (s - r) * (y - low) / (high - low) + above;
+  return [radius * Math.sin(a), y, radius * Math.cos(a)];
+}
+
+/** Ways that point all around, evenly spread over a ball, from the top to the bottom. */
+export const allAround = (count) => Array.from({ length: count }, (_, i) => { const y = 1 - (2 * i + 1) / count, turn = i * 2.39996; return new Vector3(Math.sqrt(1 - y * y) * Math.cos(turn), y, Math.sqrt(1 - y * y) * Math.sin(turn)); });
