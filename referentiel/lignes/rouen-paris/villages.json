@@ -7,7 +7,7 @@
   { "id": "la-roche-guyon", "s": 92720, "name": "Boves-au-Miel", "place": "La Roche-Guyon", "kind": "clearing" },
   { "id": "mantes", "s": 107840, "name": "Miel-la-Jolie", "place": "Mantes-la-Jolie", "kind": "stilts" },
   { "id": "meulan", "s": 124340, "name": "Deux-Bras-de-Nectar", "place": "Meulan-en-Yvelines", "kind": "roofs" },
-  { "id": "poissy", "s": 139340, "name": "Villa-des-Butineuses", "place": "Poissy", "kind": "ledge" },
-  { "id": "rueil", "s": 157900, "name": "Roseraie-au-Pollen", "place": "Rueil-Malmaison", "kind": "canopy" },
+  { "id": "poissy", "s": 139360, "name": "Villa-des-Butineuses", "place": "Poissy", "kind": "canopy" },
+  { "id": "rueil", "s": 158020, "name": "Roseraie-au-Pollen", "place": "Rueil-Malmaison", "kind": "roofs" },
   { "id": "paris", "s": 174502.6, "name": "Lutèce-en-Nectar", "place": "Paris", "end": true }
 ]

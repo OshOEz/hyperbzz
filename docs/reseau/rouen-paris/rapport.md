@@ -22,7 +22,7 @@ Restent, tous mineurs :
   350 m à 60 à 66 m aux km 52,8, 105,5, 150,9, 170,6 à 170,9 et 174,2. Même cause, ou un monument à franchir.
 - **Au ras des bois** : sous la hauteur médiane du bois inscrite dans le carreau, de 2,7 m au km 24,1 (50 m de long), de 1,6 m au km 161,6 (15 m) et de 0,2 m au
   km 12,5 (10 m). Mesuré par la relecture ; la ligne n'a pas changé là. Aucun arbre isolé n'est traversé.
-- **Douze virages de plus de 30° à 100 m**, dont 49° au km 152,8, avant l'aqueduc de Louveciennes, et 44° au km 140,6, à la sortie de Poissy.
+- **Dix-neuf virages de plus de 30° d'un segment de 100 m au suivant**, dont 55,7° au km 140,6, à la sortie de Poissy, et 53,2° au km 152,9, avant l'aqueduc de Louveciennes.
 - **La marche de 10 m au nœud de Paris** : cette route finit à 68,8 m d'altitude, `paris-sens` part à 58,9 m.
 
 ## Les mesures du contrôle (`make.py trace`)
@@ -64,18 +64,20 @@ montée en tout, pente de 15 % au plus. La hauteur médiane est de 21 m au-dessu
 
 **Dix villages et le bout** : `node outils/villages.mjs rouen-paris --controle` répond « 10 villages, every check holds ». Le tableau, avec les raisons, est dans la feuille de route.
 
-| Km | 0 | 17,3 | 33,6 | 52,8 | 76,1 | 92,7 | 107,8 | 124,3 | 139,3 | 157,9 | 174,5 |
+| Km | 0 | 17,3 | 33,6 | 52,8 | 76,1 | 92,7 | 107,8 | 124,3 | 139,4 | 158 | 174,5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Commune | Rouen | Pont-de-l'Arche | Andé | Les Andelys | Vernon | La Roche-Guyon | Mantes-la-Jolie | Meulan-en-Yvelines | Poissy | Rueil-Malmaison | Paris |
-| Sorte | `clearing` | `canopy` | `stilts` | `air` | `barge` | `clearing` | `stilts` | `roofs` | `ledge` | `canopy` | bout |
+| Sorte | `clearing` | `canopy` | `stilts` | `air` | `barge` | `clearing` | `stilts` | `roofs` | `canopy` | `roofs` | bout |
 
-- **Répartition** : 50 % en bas (35 à 50), 40 % entre deux (35 à 55), 10 % en l'air (5 à 15), sept sortes, aucune plus de deux fois. Dans la fourchette, sans phrase
-  d'écart. Les écarts vont de 15 à 23,2 km. Les dix sortes sont celles que l'outil propose. Aucune sorte neuve n'est demandée.
+- **Répartition** : 50 % en bas (35 à 50), 40 % entre deux (35 à 55), 10 % en l'air (5 à 15), six sortes, aucune plus de deux fois. Dans la fourchette, sans phrase
+  d'écart. Les écarts vont de 15 à 23,2 km. Cinq sortes s'écartent de la proposition de l'outil, et la feuille de route dit pourquoi. Aucune sorte neuve n'est demandée.
 - **Trois gares ont été glissées**, parce que le contrôle ne voit pas tout. À Andé, l'auberge était dans la cime d'un arbre que les données posent sur l'eau : `villages.test.mjs`
   l'a refusée, la vue de dessus ne la montrait pas ; la gare est 60 m plus loin. À Mantes, la première place mettait l'auberge sur une route. À Pont-de-l'Arche, la vue au repos
-  rasait un arbre. Les planchers et la vue au repos des dix villages ont ensuite été mesurés comme le fait ce test : tout est dégagé.
+  rasait un arbre. Après la seconde relecture, deux villages ont encore changé : à
+  Poissy, l'auberge et six maisons de la corniche étaient dans des arbres de 15 m, que l'outil ne voit pas pour cette sorte ; le village est maintenant dans les cimes, 20 m plus loin, et celui de Rueil
+  passe sur les toits de la Malmaison. Les planchers des dix villages ont été comparés un par un aux arbres et aux toits : tout est dégagé.
 - **Ce qui reste juste** : à La Roche-Guyon, un pré est la seule sorte possible ; à Meulan et aux Andelys, les planchers sont serrés, et le village en l'air n'a que trois maisons.
-- **Pour les voisines** : les villages de `paris-sens` ne sont pas posés ; son premier ne doit pas être `canopy`. Celui de Rouen est `clearing`.
+- **Pour les voisines** : les villages de `paris-sens` ne sont pas posés ; son premier ne doit pas être `roofs`. Celui de Rouen est `clearing`.
 - **À reporter dans `referentiel/SOURCES.md`** : « `rouen-paris/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par
   `outils/villages.mjs` ».
 - **À reporter dans `referentiel/reseau.json`** : l'état fait, et 174,5 km.
