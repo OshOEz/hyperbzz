@@ -715,6 +715,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
 - **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)), sur `feat/villages-3d-coteaux`, pas poussé : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
+- **L'Écluse du Beffroi est posée à la halte de Don**, sur `lille-amiens` ([fiche](villages/10-beffroi.md)), sur `feat/villages-3d-beffroi`, pas poussé : place, écluse, quais, quatre bras d'eau et nuit au cadrage de la photo, avec le vrai canal de la Deûle. La
+  halte passe du km 17,5 au km 19,6. Écarts et budget dans la fiche.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.

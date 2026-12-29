@@ -129,7 +129,7 @@ Huit villages, tous choisis par l'agent. Les noms de Lille et d'Amiens sont ceux
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Étoile-de-Cire | Lille | `clearing` | `roofs` | Au sol de la Grand'Place, la colonne de la Déesse juste derrière |
-| 17,5 | Péniche-au-Miel | Don | `barge` | `clearing`, `stilts` | Sur le canal de la Deûle lui-même, au milieu de l'archipel de Don |
+| 19,6 | Péniche-au-Miel | Don | `barge` | `clearing`, `stilts` | Sur le canal de la Deûle lui-même, au milieu de l'archipel de Don |
 | 36,3 | Terril-de-Propolis | Harnes | `air` | `clearing`, `canopy`, `ledge` | Suspendu au flanc du terril, juste après l'étang du Brochet : le sol tombe de 49 m autour |
 | 55,2 | Lanterne-de-Miel | Ablain-Saint-Nazaire | `ledge` | `clearing` | Accroché à la pente de Lorette, 700 m avant la basilique et sa tour-lanterne ; la place est sur la commune de Souchez, la basilique sur celle d'Ablain |
 | 73,6 | Beffroi-du-Bourdon | Arras | `roofs` | `clearing` | Sur les toits, 340 m après le beffroi ; le bourdon est une grosse cloche, et une cousine de l'abeille |
@@ -138,7 +138,7 @@ Huit villages, tous choisis par l'agent. Les noms de Lille et d'Amiens sont ceux
 | 135,9 | Tablette-de-Cire | Corbie | `stilts` | `clearing` | Sur la Somme canalisée, 800 m après l'abbatiale ; les copistes du Moyen Âge prenaient leurs notes sur des tablettes de cire |
 | 153,7 | Nef-d’Alvéoles | Amiens | arrivée | | Le parvis de la cathédrale ; premier village d'`amiens-paris` |
 
-Les écarts entre deux villages : 17,5 ; 18,8 ; 18,9 ; 18,4 ; 21,7 ; 18,2 ; 22,4 ; 17,7 km.
+Les écarts entre deux villages : 19,6 ; 16,7 ; 18,9 ; 18,4 ; 21,7 ; 18,2 ; 22,4 ; 17,7 km.
 
 | | Obtenu | Fourchette |
 |---|---|---|

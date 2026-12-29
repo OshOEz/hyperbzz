@@ -1,10 +1,10 @@
 # L'Écluse du Beffroi (10-beffroi) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1, 3 et 4 faites le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, de jour et de nuit, en sept tours ; il reste la comparaison par un agent neuf et l'essai sur téléphone. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lille-amiens`, km 19,6, au milieu du canal de la Deûle, regard 6° : proposé par l'Architecte, choix de l'agent. C'est le lieu A de [lieux.md](lieux.md), tourné de 9° et décalé de 34 m
+- **Ligne et lieu** : halte de `lille-amiens`, km 19,6, au milieu du canal de la Deûle, regard 6°, `[0 ; 0]` en (692 421 ; 7 048 070) : choix de l'agent. C'est le lieu A de [lieux.md](lieux.md), tourné de 9° et décalé de 41 m ; la halte de Don passe du km 17,5 au km 19,6
 - **Bâtiments** (pièce, modèle, crédits) : les quatre pièces refaites d'après la photo, plus une seconde maison ; `village-beffroi-{auberge,tour,maison,maison-longue,ecluse}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
-- **Dernière comparaison** : aucune
+- **Dernière comparaison** : tour 7, le 2026-12-29, par l'agent qui l'a construit. `node outils/capture.mjs --page village --ligne lille-amiens --style beffroi --place=0.3,45.4,11.4,0.4,12.2 --ciel couvert --ciel nuit`
 
 ## Les pièces
 
@@ -28,7 +28,7 @@ Le détourage avait mangé les six fenêtres de l'auberge et le fond du porche :
 
 | Modèle | Largeur × hauteur × profondeur | Triangles (limite) | Poids | Porte |
 |---|---|---|---|---|
-| `village-beffroi-auberge.glb` | 15,98 × 12,00 × 11,96 m | 7 998 (8 000) | 972 Ko | 1,6 m, sous la quatrième arche |
+| `village-beffroi-auberge.glb` | 15,98 × 12,00 × 11,96 m | 7 998 (8 000) | 951 Ko | 1,6 m, sous la quatrième arche |
 | `village-beffroi-tour.glb` | 4,41 × 21,00 × 4,44 m | 3 996 (4 000) | 663 Ko | aucune, comme sur la photo |
 | `village-beffroi-maison.glb` | 4,55 × 8,00 × 4,19 m | 2 000 (2 000) | 628 Ko | 1,6 m, imposte en plus |
 | `village-beffroi-maison-longue.glb` | 11,58 × 9,40 × 6,46 m | 1 994 (2 000) | 612 Ko | 1,6 m, imposte en plus |
@@ -41,6 +41,14 @@ Toutes les façades regardent +Z. Les hauteurs se tiennent entre elles comme sur
 - **Maison** : façade à z 2 ; porte à x −0,8 ; fenêtre du bas à x 1, y 1,5 ; fenêtre de l'étage à x 0, y 3,7 ; petite fenêtre à y 5,3. Lucarne et fenêtre sur le côté gauche. Dos et côté droit nus.
 - **Maison longue** : mur à z 2,2, avancée à z 3,1 et x 1,4 à 4,4 ; porte à x 2,9 ; quatre fenêtres à x −3,8 et −0,2, y 1,4 et 4 ; fenêtre de l'avancée à y 4. Six fenêtres au dos, pignons nus.
 - **Écluse** : porte à z 0,4, de x −2,1 à 1,8 ; pile gauche jusqu'à z 1,9 ; pile droite jusqu'à z 1,6, marches à droite. Le niveau 0 est l'eau, pas le quai.
+
+**Le replat de la tour** (où l'abeille se pose en arrivant) : le **plancher du clocher**, à **y 13,0**, sous le toit.
+
+- Place : 2,6 × 2,6 m, ouverte sur ses quatre côtés, 2,4 m sous le toit. Une cloche occupe le milieu, de y 13,5 à 14,5 et de 0,5 m de rayon : se poser à 1 m de l'axe.
+- Point proposé : **[0 ; 13,0 ; 1,0]** dans le repère du modèle. La tour est posée en [9,1 ; −23,1], tournée de −42°, à l'échelle 1 : le plancher est donc à 13,0 m au-dessus de la place, à 35,0 m d'altitude.
+- La galerie de pierre, à y 12,5, dépasse de 0,4 m seulement : trop étroite. Un essai garde le plancher libre et de niveau.
+
+**Le porche de l'auberge** est vraiment ouvert dans le modèle, sur 4,4 m : il semblait muré parce que son fond était aussi clair que la façade. Sa texture a été assombrie à la main en allant vers le fond (0,46 au plus loin, 69 452 pixels), sans un triangle ni un crédit de plus : **choix de l'agent**. La nuit, ses six lampes sont passées à l'intérieur, à z 3.
 
 Aucun toit n'a été recoloré : l'ardoise n'est pas de la tuile, et `tuiles.mjs` ne touche que le rouge. Moyennes comparées, en RVB, sur la photo puis sur la texture : brique de l'auberge 134-89-65 et 144-88-58, ardoise 66-68-74 et 55-61-69, pierre 171-146-121 et 169-150-129 ; brique du beffroi 134-89-65 et 120-74-55.
 
@@ -63,7 +71,7 @@ Aucun toit n'a été recoloré : l'ardoise n'est pas de la tuile, et `tuiles.mjs
 
 ## Le lieu : ce que la photo exige
 
-**Proposé, choix de l'agent : une île dans le canal de la Deûle**, `[0 ; 0]` du plan en (692 397 ; 7 048 038) en Lambert-93, km 19,6 de `lille-amiens`, façade 186°, regard 6°. C'est le lieu A de `lieux.md` à 34 m près, tourné de 9°. Relu sur les carreaux IGN, à 5 m près.
+**Proposé, choix de l'agent : une île dans le canal de la Deûle**, `[0 ; 0]` du plan en (692 397 ; 7 048 038) en Lambert-93, puis glissé de 40 m le long du canal vers le nord-est en le posant, à (692 421 ; 7 048 070) (choix de l'agent), km 19,6 de `lille-amiens`, façade 186°, regard 6°. C'est le lieu A de `lieux.md` à 34 m près, tourné de 9°. Relu sur les carreaux IGN, à 5 m près.
 
 **Pourquoi tourner et glisser vers l'eau.** Sur la langue de terre, au regard de 15°, le canal passe à gauche du village et finit à 22° à droite de l'axe. Sur la photo il passe à droite et finit à 31°. Au regard de 6°, le village posé sur l'eau, la Deûle tombe sur cette ligne : elle occupe 24 à 30° à 400 m de l'œil, 29 à 32° à 800 m, 29 à 31° à 2 km. Une perspective d'eau de 2 km se fabrique mal ; c'est donc elle qu'il faut prendre au terrain.
 
@@ -74,7 +82,7 @@ Aucun toit n'a été recoloré : l'ardoise n'est pas de la tuile, et `tuiles.mjs
 | D, petit bras, 3 à 4 m | un étang de 40 m, derrière la langue et non devant | creuser le bras le long des maisons ; l'étang reste, caché par elles |
 | B, bassin devant | la Deûle, 55 m de large, en eau partout sous l'appareil photo | rien, sinon la presqu'île et le quai de gauche |
 | A, bras de gauche, 11 à 13 m, qui part à 40° à gauche | la Deûle sur les 20 premiers mètres, puis un bois | creuser 35 m de bras et ouvrir le bois pour les maisons du fond |
-| E, eau du fond, derrière le beffroi | rien : un bois et des champs | creuser une nappe de 70 m de large, à 155 m de l'appareil |
+| E, eau du fond, derrière le beffroi | rien : un bois et des champs | creusée, 30 m de large, à 155 m de l'appareil ; de la photo on n'en voit presque rien |
 | Prés plats, haies, rideau de bois | horizon à 0°, champs à gauche au-delà de 130 m, bois de part et d'autre du canal | éclaircir le bois sur 150 m derrière le village, prairie à la place |
 | Ni ville ni route | aucun bâtiment à moins de 426 m | rien |
 
@@ -206,8 +214,8 @@ Hauteurs en mètres au-dessus de la place (0) ; axes [droite ; devant]. Les cont
 
 | Étage | Hauteur | Comment | Sûr ? |
 |---|---|---|---|
-| Lit des canaux | −2,4 | eau 0,2 m au-dessus, règle de `land.water` | choisi |
-| **Eau**, les cinq bras | **−2,2** | mur de quai vu à la pointe et à la presqu'île : 2,1 à 2,2 m | mesuré, à 0,1 près devant |
+| Lit des canaux | −3,4 | sous l'eau, et sous les quais, que l'eau perçait sinon | choisi |
+| **Eau**, les cinq bras | **−2,0** ; −2,2 sur la photo | la hauteur de la vraie Deûle, pour un raccord sans marche ; mur de quai vu à la pointe et à la presqu'île : 2,1 à 2,2 m | mesuré, à 0,1 près devant |
 | Rive droite, quai et chemin de halage | −1,45 | 0,65 à 0,75 m au-dessus de l'eau, en deux points ; les maisons retrouvent alors leur échelle à 3 % près | mesuré, à 0,2 près |
 | Herbe de la presqu'île, au premier plan | −1,8 | bordure de pierre au ras du bras D ; talus de 0 à −1,8 au pied du mur, vers [13 ; 20] | supposé, à 0,3 près |
 | Chemin et maisons du fond | de 0 à **−0,9** | le quai de bois ne montre que 1,2 m au bout : une rampe (`way`) de 32 m | mesuré, à 0,3 près |
@@ -505,7 +513,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 |---|---|---|
 | Échelle | Tranché par l'Architecte : beffroi de 21 m, auberge de 12 m ; ils dépassent les 10 à 16 m des tours des autres villages | Voir « La taille du beffroi » |
 | Taille | La place, les deux rives et les maisons vont à 75 m du centre | La photo a le droit de dépasser |
-| Budget | Onze modèles posés : 31 000 triangles, avant le sol fin, l'eau et l'habillage | Cinq maisons en volumes ; `fond-trois` ensuite |
+| Budget | Treize modèles posés : 34 970 triangles, sur 100 000 environ pour le village entier | voir « Le budget » |
 | Textures | La maison a de grosses briques, l'auberge et la maison longue de petites | Ne pas agrandir la maison de plus de moitié |
 
 ## Plus tard, par Meshy
@@ -517,14 +525,47 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 
 ## Ce qui n'est pas vérifié
 
-- Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
+- Un vrai téléphone : fluidité et mémoire.
+- Une comparaison par un agent qui ne l'a pas construit.
 - La distance des maisons du fond et de droite, dont le pied est caché : à 10 % près.
-- Le lieu a été relu sur les carreaux, en eau, bois et bâtiments, mais jamais regardé dans le moteur ; ni la descente de la cabine, ni le bord droit du cadre, où passe la voie, n'ont été essayés.
-- Le budget du sol fin et de l'eau creusée n'est pas compté.
-- Le reflet des lampes sur l'eau du moteur n'a pas été essayé.
+- La descente de la cabine est tenue par les essais de la halte, pas regardée image par image.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire, cinq bâtiments et plan, le 2026-12-29 | | | |
+| 1 | tout | bâtiments, étages, canaux et quais aux places du plan | — |
+| 2 | place nue, aucun treuil ni barque | pavés et bandes claires, quais de bois, treuil, barques, bollards, arbres, massifs ; halte au km 19,6 | — |
+| 3 à 5 | nuit éteinte, eau sans reflets, pavés trop lâches | lampes, vitres, longs reflets sur l'eau ; pavés serrés ; briques et ardoises aux teintes de la photo | 512 737 et 135 |
+| 6 et 7 | porche qui semble muré, quais bruns en trop gros blocs, eau qui perçait les terrasses, maison du fond aux murs nus | porche assombri dans sa texture ; quais en pierres de 0,4 m, grises à beiges ; canal en une seule nappe plate ; labours de gauche remplacés par des prés ; maison du fond sous tuiles | compte après la dernière fusion |
+
+### Le budget
+
+Compté après la dernière fusion.
+
+Ce qui a été retiré ou allégé pour y arriver, choix de l'agent :
+
+- **les labours et les rangs de blé** à gauche et derrière, jusqu'à 430 m : la photo montre des prés ; 14 000 triangles de rangs et une partie des champs ;
+- **les blocs en relief des quais** : des faces de pierre à deux triangles, 12 600 de moins ; de près, le bord du mur est droit ;
+- **l'eau drapée de la Deûle** : le même canal, au même contour et à la même hauteur, en une seule nappe plate entre le village et 330 m ; 15 000 de moins de derrière ;
+- **les ruisseaux et fossés** de cette zone, cachés depuis la photo (`drained`) ;
+- **les vrais bois** de la tuile du village, hors du cadre de la photo : 30 % d'arbres en moins (`thin` 0,7), en groupes plus petits à moins de 600 m (`crowd` 75) ;
+- **les routes, chemins et ruisseaux** de toute la carte : là où le sol est régulier à 8 cm près, deux triangles d'un bout à l'autre au lieu d'un pavage.
+
+### Le vrai paysage et ce qui est modelé
+
+- **Gardé** : la Deûle, son tracé droit jusqu'à l'horizon, son niveau ; l'étang et le bois de la rive droite, le relief, l'horizon, la voie.
+- **Modelé** : la place, la presqu'île et l'écluse ; le bras de gauche, le petit bras de droite et l'eau du fond ; la rive gauche ; la langue de terre, abaissée de 1,45 m ; la terrasse du treuil.
+- **Vidé** (`line`) : champs, arbres isolés et haies, de la voie à 620 m derrière.
+
+### Genres ajoutés à `dressing.ts`, choix de l'agent
+
+`setts` (petits pavés), `piling` (quai de planches et de pieux), `bollard`, `boat`, `winch`, `gleam` (reflet étiré d'une lampe sur l'eau). `terrace` a un dessus plein, et au-delà de 1,6 m sa face est en pierres appareillées. Aucun appel Meshy n'a été nécessaire.
+
+### Ce qui reste, comparé à la photo, du plus visible au moins visible
+
+1. **L'eau** : plus claire et plus ridée le jour, sans reflet des murs ; vert sombre au premier plan la nuit, au lieu de bleu. Son shader est commun à tout le jeu.
+2. **Le ciel** : violet la nuit, sans nuages le jour. Commun à la ligne, décidé par OshOEz.
+3. **Le fond** : prés d'un seul ton, peu de haies ; bois de l'horizon en blocs à facettes, plus proches et plus sombres ; à gauche, les arbres font un rideau, là où la photo les espace.
+4. **Les maisons** : deux modèles pour neuf maisons, sans lierre ni jardinières ; brique un peu plus rouge et plus contrastée.
+5. **Les pavés**, plus gros que sur la photo ; les tables du porche, à peine visibles dans l'ombre.
