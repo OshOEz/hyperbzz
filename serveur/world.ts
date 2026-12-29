@@ -2,7 +2,7 @@
 import type { Accessory, Brief, Find, Glimmer, LogLine, Player, SendRefusal, StageSheet, State } from '../commun/api.ts';
 import { addTallies, badgesOf, tallyOf, type Badge } from '../commun/badges.ts';
 import { FIND, GAUGE, LEVEL_KM, WEATHER_AHEAD } from '../commun/dosage.ts';
-import { LATE, canTouch, draw, passesAt, pickSpot } from '../commun/draws.ts';
+import { LATE, canTouch, caught, draw, passesAt, pickSpot } from '../commun/draws.ts';
 import { advance, depart, energyAt, forecast, hasCoffee, type Flight, type WeatherLookup } from '../commun/flight.ts';
 import { lootOf, rareGift, type Gift } from '../commun/gifts.ts';
 import type { Journey } from '../commun/journey.ts';
@@ -345,9 +345,11 @@ export async function createWorld({ store, source, now, pace = 1, random, journe
       else {
         const owned = new Set(await held.items(hive)), left = loot.filter(item => !owned.has(item));
         const item = left[Math.floor(random() * left.length)], { landsAt } = forecast(line, flight, lookup, t + WIND_HOURS * HOUR);
-        const met = item === undefined ? null : pickSpot(spots, flight.s, speedOf(bee), flight.t, t - flight.t + delay, landsAt - LATE); // she is still in the air when it leaves her reach
+        let waits = false; // one at a time for the hive, whichever bee it waits for: two could be caught on the same day
+        for (const other of await held.bees(hive)) waits ||= !!glimmerOf(await held.encounters(other.id), other, t);
+        const met = item === undefined || waits ? null : pickSpot(spots, flight.s, speedOf(bee), flight.t, t - flight.t + delay, landsAt - LATE); // she is still in the air when it leaves her reach
         if (met) await held.saveDraws(hive, id, state, { t, kind: 'object', item, spot: met.spot.id });
-        else await held.saveDraws(hive, id, { ...state, empty: draws.empty + 1, today: state.today - 1, lastDraw: item && draws.lastDraw === null ? null : t }); // the first object waits for the first spot (choix de l'agent)
+        else await held.saveDraws(hive, id, { ...state, empty: draws.empty + 1, lastDraw: item && draws.lastDraw === null ? null : t }); // the first object waits for the first spot (choix de l'agent)
       }
       const glimmer = glimmerOf(await held.encounters(id), bee, t);
       return glimmer && !(await held.finds(hive)).some(find => find.item === glimmer.item) ? glimmer : null; // come by another way since it was drawn, it still waits: she takes its stamp
@@ -364,6 +366,7 @@ export async function createWorld({ store, source, now, pace = 1, random, journe
         const { flight } = bee, { line, places } = wayOf(bee.town), { lon, lat } = pointAt(line, flight.s), { item, spot } = glimmer;
         const speed = speedOf(bee), find: Find = { t, s: flight.s + (t - flight.t) * speed / 3600, speed, weather: lookup(cellOf(lon, lat), flight.t), item, place: communeOver(places, spot.s) };
         await held.addFind(hive, bee.id, find, FIND);
+        await held.saveDraws(hive, bee.id, caught((await held.hive(hive)).draws, t));
         return { given: true, find };
       });
     },

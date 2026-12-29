@@ -980,7 +980,8 @@ Autres choix de l'agent, à corriger au besoin :
 - sans geste depuis cinq minutes, aucun tirage, même quand des signaux se perdent : les règles, 8.5, passent avant le plan, pour qui deux minutes sans
   signal étaient une ouverture ;
 - s'il n'y a pas d'emplacement avant qu'elle se pose, le tout premier objet n'est pas perdu : il attend le tirage suivant ;
-- la limite vaut pour la ruchée, une sœur ne la remet pas à zéro. Elle était de trois objets par jour ; la collection la met à un (`OBJECTS_A_DAY`) ;
+- la limite vaut pour la ruchée, une sœur ne la remet pas à zéro. Elle était de trois objets par jour ; la collection la met à un (`OBJECTS_A_DAY`), et
+  seul l'objet attrapé compte (OshOEz, 2026-12-29). Tant qu'un objet attend une abeille, un tirage n'en pose pas d'autre dans la ruchée ;
 - **la vue tourne vers l'objet** et se penche : à 390 px de large, un objet sur deux n'entrait jamais dans l'image. Un test le vérifie sur
   tous les emplacements de la ligne, de 5 à 60 km/h ;
 - la zone à toucher est un vrai bouton, posé sur l'image, de 56 px au moins : le clavier et le lecteur d'écran le trouvent aussi ;
