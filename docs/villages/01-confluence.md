@@ -320,11 +320,13 @@ Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
 | 3 | deux immeubles géants à gauche, arche gauche cachée, prairie en boules | immeubles retirés et arbres remis, rochers plus petits, `ledge`, `paving` et `meadow`, chênes et oliviers | non compté |
 | 4, puis la nuit | paille orange, dalles perdues sur un lit brun, façades trop éclairées la nuit | paille pâle, lit clair, rose moins vif, deux lampes par maison au lieu de quatre | 395 058 et 140 ; vue tournée : 418 511 et 153, trop |
 | 5, puis la vue depuis sa chaise | cour sans dalles, sol nu devant la terrasse, 153 appels | dalles relevées dans la cour, prairie devant la terrasse, une teinte et un modèle de moins | vue tournée : 426 354 et 149 |
-| 6, après la fusion de Zinc et de la Durance | vrais arbres vert clair, en boules à facettes, lie-de-vin la nuit | vrais bois et herbe aux verts de la photo, jour et nuit, jusqu'à 150 m puis de moins en moins jusqu'à 520 m (`light.woods`) ; douze chênes en rameaux devant le premier rang ; sous-bois sec gardé (`undergrowth` de la palette) | vue tournée : 417 027 et 149 |
+| 6, après la fusion de Zinc et de la Durance | vrais arbres vert clair, en boules à facettes, lie-de-vin la nuit | vrais bois et herbe aux verts de la photo, jour et nuit, jusqu'à 150 m puis de moins en moins jusqu'à 520 m (`light.woods`) ; douze chênes en rameaux devant le premier rang ; sous-bois sec gardé (`grass` de la palette, et `verge` pour le sol fin) | vue tournée : 417 027 et 149 |
 
-Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 417 027 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 3 millions de vues : 434 360 et 132 au plus.
+Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 417 027 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 2 989 872 vues (grille de `outils/budget-villages.mjs`) : jamais plus de 435 000 triangles ni de 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. Mesuré après la fusion du Seuil des Blés.
 Le genre `grove` donnait le même rang d'arbres, mais avec un appel de plus, 150 en tout : les chênes (`oak`) vont dans un maillage qui existe déjà.
 **Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
+
+Sol fin : `land.flat` reste à 0,3 m. Le village n'a pas de marches, et cette tolérance n'ajoute pas plus de 12 cm de sol au pied d'une maison.
 
 ### Ce qui reste, comparé à la photo
 
