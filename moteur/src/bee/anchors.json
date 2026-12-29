@@ -45,6 +45,13 @@
     "sunscreen-nose": {"centred": true, "position": [0, -0.027, -0.104], "scale": [1.025, 1.025, 1.025]},
     "cheek-bandage": {"centred": true, "position": [-0.454, -0.108, -0.358], "scale": [0.425, 0.425, 0.425]},
     "wind-up-key": {"position": [0, 0.05, 0.05], "rotation": [-65, 35, 0], "scale": [0.76, 0.76, 0.76], "wings": [0.09, 0.02, -0.06]},
-    "stinger-cork": {"centred": true, "position": [0, 0.27, -0.03], "scale": [0.545, 0.545, 0.545]}
+    "stinger-cork": {"centred": true, "position": [0, 0.27, -0.03], "scale": [0.545, 0.545, 0.545]},
+    "string-lights": {"centred": true, "position": [-0.027, -0.038, 0.007], "scale": [1.248, 1.248, 1.248], "wings": [0.1, 0.02, -0.06]},
+    "monocle": {"centred": true, "position": [-0.384, 0.051, -0.415], "scale": [0.972, 0.972, 0.972], "wings": [0.1, 0, -0.08]},
+    "sticker-suitcase": {"centred": true, "position": [0.135, -0.356, -0.102], "rotation": [0, -151, 0], "scale": [1.066, 1.066, 1.066]},
+    "pocket-guitar": {"centred": true, "position": [0.131, 0.021, -0.428], "rotation": [0, -151, 35], "scale": [1.181, 1.181, 1.181]},
+    "dandelion-parasol": {"centred": true, "position": [-0.339, 0.429, 0.072], "rotation": [0, 0, 46], "scale": [1.934, 1.934, 1.934]},
+    "overalls": {"centred": true, "position": [-0.033, -0.164, -0.006], "scale": [1.021, 1.021, 1.021], "wings": [0.05, 0, -0.03]},
+    "earmuffs": {"centred": true, "position": [-0.016, 0.144, 0.057], "scale": [1.781, 1.781, 1.781], "wings": [0.09, 0, -0.09]}
   }
 }

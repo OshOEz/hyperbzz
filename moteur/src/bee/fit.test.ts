@@ -56,7 +56,7 @@ test('the heaviest outfit draws what the budgets count, at the inn and in an act
 test('shoes hide her feet, a jacket hides her chest', async () => {
   for (const id of on('feet')) { await dress([id]); pose(); under(0.05, bare(skin('footL', 'footR')), `${id}, share of the feet that shows`); }
   // Her neck shows over the collar, and her sides through the holes of the arms.
-  for (const id of on('torso')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
+  for (const { id } of ITEMS.filter(({ anchor, family }) => anchor === 'torso' && family === 'clothes')) { await dress([id]); pose(); under(0.45, bare(skin('torso').filter(({ way }) => way.z > 0.3)), `${id}, share of the chest that shows`); }
 });
 
 test('what is stuck on her sting stays on it in every pose', async () => {
