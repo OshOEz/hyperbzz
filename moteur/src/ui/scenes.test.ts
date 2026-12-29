@@ -10,7 +10,7 @@ const ARRIVED: Scene = { id: 4, t: T, kind: 'arrived', sister: 1, town: 'marseil
 function setup(scenes: Scene[], { calm = true, talk = false } = {}) {
   const { page } = fakePage(), seen: number[] = [], net = {
     player: { bees: [{ sister: 1, town: 'marseille', nth: 1, talk }], scenes, pseudo: 'Miellette', level: 2 } as unknown as Player | null,
-    secret: async () => '0123456789012345',
+    secret: async () => '0123456789012345', readPlayer: async () => null as string | null,
     saw(id: number) { seen.push(id); net.player = { ...net.player!, scenes: net.player!.scenes.filter(scene => scene.id !== id) }; },
   };
   const { next } = createScenes(fr, 'fr', net, calm), [sheet, passport] = page.body.all('dialog');
@@ -64,4 +64,13 @@ test('the wheel ends by itself, or at a touch; closed while it turns, it still s
   assert.deepEqual([three.sheet.open, won.test(three.words()), three.seen], [true, true, []]);
   three.leave(); assert.deepEqual([three.sheet.open, three.seen], [false, [6]]);
   mock.timers.reset();
+});
+test('the passport of a level: the name and the key are read together, and never one without the other', async () => {
+  const { sheet, passport, next, net } = setup([LEVEL]), settle = () => new Promise(done => setImmediate(done)), touch = () => sheet.all('button').find(({ className }) => className === 'plain')!.click();
+  next(true);
+  net.readPlayer = async () => { net.player = { ...net.player!, pseudo: 'Butineuse' }; return null; }; // another tab has opened another hive
+  touch(); await settle(); assert.ok(passport.textContent.includes('0123 4567') && passport.querySelector('img') !== null);
+  assert.match((passport.querySelector('img') as unknown as { alt: string }).alt, /Butineuse/);
+  net.readPlayer = async () => 'offline';
+  touch(); await settle(); assert.deepEqual([passport.textContent.includes(fr['error.offline']), passport.textContent.includes('0123')], [true, false]);
 });

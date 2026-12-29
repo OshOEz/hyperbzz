@@ -52,7 +52,7 @@
 // --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped,
 // the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
 // --parcours passeport is born on a phone that gives its position, saves the passport, and is born on a desktop that refuses it; there a link with the key of the first hive shows the one it would replace, and a new phone
-// opens the first hive again from the image alone. It checks that neither the position nor, in an address, the key is ever sent.
+// opens the first hive again from the image alone. It checks that neither the position nor, in an address, the key is ever sent. The first bee changes town before she leaves; an image without network blames the network; and a link whose page fails to load opens the hive after a reload.
 // --parcours album opens nearly every town, on the server and in the page: an empty bag, an arrival, the profile and its badges, the album, a sister sent from her card, another bee sent, and the bag with what
 // the sister wears, taken after a yes; then the same screens on a desktop. It fails when a card sends nobody, and when the key is on the profile.
 // --parcours collection plays a hive of several bees, on a phone 360 px wide then on a desktop, with every town open: a level won at an inn, the talk and its card, a second bee, from one portrait to the other, an arrival and its scenes, a page loaded again where none comes back, then five bees. The other journeys pass every scene and every talk.
@@ -571,7 +571,7 @@ if (options.page === 'rangee') {
       await page.waitForSelector('.birth input', { timeout: 120_000 }); await picture(`${name}-pseudo`, 'birth', 'Me localiser', 3000);
       await page.evaluate((pseudo) => { document.querySelector('.birth input').value = pseudo; document.querySelector('.birth fieldset button').click(); }, pseudo);
       await picture(`${name}-ville`, 'birth', sentence);
-      await page.evaluate(() => document.querySelector('.birth form').requestSubmit());
+      await page.evaluate(() => { document.querySelector('.birth select').value ||= 'lyon'; document.querySelector('.birth form').requestSubmit(); }); // refused, the list waits for a choice
       await page.waitForSelector('.identity'); await picture(`${name}-carte`, 'birth', 'Lucie[^]*Lyon[^]*Lumignon');
       await click('.birth .go'); await page.waitForSelector('.passport img:not([hidden])'); await picture(`${name}-passeport`, 'birth', 'Enregistrer l’image');
     };
@@ -584,6 +584,9 @@ if (options.page === 'rangee') {
     await click('.passport .go'); await (await saved).saveAs(kept);
     await click('.birth .done'); await page.waitForSelector('body[data-game=waiting]', { timeout: 60_000 });
     await click('.bulletin .plain'); await page.waitForSelector('dialog[open] .passport img:not([hidden])'); await picture('telephone-mon-passeport', 'waiting', 'Mon passeport');
+    await click('dialog[open] > button'); await click('#profile'); await picture('telephone-profil', 'waiting', 'Changer de ville');
+    await page.evaluate(() => [...document.querySelectorAll('dialog.profile .plain')].find((button) => button.textContent === 'Changer de ville').click()); await click('dialog.profile fieldset .plain'); await picture('telephone-changer-de-ville', 'waiting', 'Partir de cette ville');
+    await page.evaluate(() => { document.querySelector('dialog.profile select').value = 'saint-etienne'; document.querySelector('dialog.profile .go').click(); }); await picture('telephone-autre-ville', 'waiting', 'Puits-de-Propolis', 3000);
     await page.context().close();
 
     page = await open('bureau'); hear(); // no permission: the browser refuses
@@ -601,10 +604,16 @@ if (options.page === 'rangee') {
     page = await open('telephone'); hear();
     await page.waitForSelector('.birth form ~ .plain', { timeout: 120_000 }); await click('.birth form ~ .plain'); await picture('telephone-rouvrir', 'birth', 'Importer l’image');
     await page.setInputFiles('.birth input[type=file]', { name: 'autre.png', mimeType: 'image/png', buffer: readFileSync(path('../moteur/public/apple-touch-icon.png')) }); await picture('telephone-autre-image', 'birth', 'Aucun QR code');
+    expected = true; await page.route('**/assets/jsQR-*.js', (route) => route.abort('aborted')); await page.setInputFiles('.birth input[type=file]', kept); await picture('telephone-sans-reseau', 'birth', 'Pas de réseau. Réessaie'); await page.unroute('**/assets/jsQR-*.js'); expected = false;
     await page.setInputFiles('.birth input[type=file]', kept); await picture('telephone-rouverte', 'waiting', 'Ruchée de Miellette', 3000);
     await page.context().close();
 
     page = await open('bureau', undefined, options.page, false, {}); await page.waitForSelector('.birth form ~ .plain', { timeout: 120_000 }); await click('.birth form ~ .plain'); await picture('bureau-rouvrir', 'birth', 'Importer l’image');
+    hear(); expected = true; await page.route('**/assets/main-*.js', (route) => route.abort('aborted')); await page.goto('about:blank'); await page.goto(`${site}#bzz=${secret}`); // the engine is cut: the page fails with the key in hand
+    await page.waitForSelector('#loading[data-state=failed]', { timeout: 60_000 }); if (await page.evaluate(() => location.hash)) report('passeport: the key stays in the address of a page that failed');
+    await page.unroute('**/assets/main-*.js'); await click('#loading button'); await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 }); expected = false;
+    await picture('bureau-lien-repris', 'waiting', 'Ruchée de Miellette', 3000);
+    if (await page.evaluate(() => sessionStorage.length)) report('passeport: the key stays in the tab once the hive is open');
     if (sent.some((asked) => asked.some((text) => /4\.85|45\.76/.test(text)))) report('passeport: the position was sent');
     if (sent.some(([url, , headers]) => (url + headers).includes(secret))) report('passeport: the key was sent in an address or a header');
     console.log(`passeport: ${sent.length} requests read, ${sent.filter(([, body]) => body.includes(secret)).length} with the key in its body`);

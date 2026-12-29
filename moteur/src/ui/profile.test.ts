@@ -19,10 +19,10 @@ const player = (more: Partial<Player> = {}): Player => ({
   bees: [bee(1, 'lyon', 'arrived'), bee(2, 'paris', 'flying'), bee(3, 'marseille', 'arrived'), bee(4, 'marseille', 'resting', 2)],
   cards: ['lyon', 'paris', 'marseille', 'nantes', 'rennes', 'manon'].map(town => ({ town, source: 'arrival', t: 0 })), ...more,
 });
-function setup(mine: Player | null = player(), refusal: string | null = null) {
-  const { page } = fakePage(), sent: string[] = [], net = { player: mine, readPlayer: async () => (mine ? null : 'offline'), secret: async () => SECRET, async send(town: string) { sent.push(town); return refusal; } };
+function setup(mine: Player | null = player(), refusal: string | null = null, read: () => Player | null = () => mine) {
+  const { page } = fakePage(), sent: string[] = [], gone = async (town: string) => { sent.push(town); return refusal; }, net = { player: mine, readPlayer: async () => { net.player = read(); return net.player ? null : 'offline'; }, secret: async () => SECRET, send: gone, firstTown: gone };
   let credits = 0;
-  const { open, openAlbum } = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
+  const { open, openAlbum } = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }, async () => []), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
   return { page, open: async () => { open(); await settle(); }, openAlbum: async () => { openAlbum(); await settle(); }, sent, sheet, text, credits: () => credits, touch: (words: string) => sheet().all('button').find(button => button.textContent.includes(words))!.click(), cells: () => sheet().all('button').filter(button => button.className.startsWith('cell')) };
 }
 
@@ -50,6 +50,25 @@ test('the profile tells the level and the totals, never the key, which is on the
   assert.ok(text().includes('0123 4567 8901 2345'));
   touch('Retour au profil');
   assert.ok(text().includes('Encore 680 km') && !text().includes('0123'));
+});
+test('the passport reads the name with the key: another tab may have opened another hive', async () => {
+  let now: Player | null = player();
+  const { open, touch, sheet, text } = setup(player(), null, () => now), alt = () => (sheet().querySelector('img') as unknown as { alt: string } | null)?.alt;
+  await open(); now = player({ pseudo: 'Butineuse' });
+  touch('Mon passeport'); await settle(); assert.match(alt()!, /Butineuse/);
+  touch('Retour au profil'); now = null;
+  touch('Mon passeport'); await settle(); assert.ok(text().includes(fr['error.offline']) && !text().includes('0123'));
+});
+test('« Changer de ville » is there until she leaves, with the list of the birth, and says why it is refused', async () => {
+  const born = player({ canMove: true, bees: [bee(1, 'lyon', 'resting')] }), has = (all: ReturnType<typeof setup>) => all.sheet().all('button').some(button => button.textContent === fr['profile.move']);
+  const gone = setup(); await gone.open(); assert.equal(has(gone), false);
+  const all = setup(born), choose = (of: typeof all, town: string) => { of.sheet().all('select')[0].value = town; of.touch(fr['profile.moveHere']); };
+  await all.open(); all.touch(fr['profile.move']);
+  assert.ok(all.text().includes(fr['town.locate']) && all.text().includes('Paris'));
+  all.touch(fr['profile.moveHere']); await settle(); assert.ok(all.text().includes(fr['error.no-town']) && !all.sent.length);
+  choose(all, 'paris'); all.touch(fr['profile.moveHere']); await settle(); assert.deepEqual([all.sent, all.sheet().open], [['paris'], false]); // once, and the game shows her
+  const late = setup(born, 'too-late'); await late.open(); late.touch(fr['profile.move']); choose(late, 'paris'); await settle();
+  assert.deepEqual([late.sheet().open, late.text().includes(fr['error.too-late']), late.sheet().all('select').length], [true, true, 0]);
 });
 test('the album has 36 cells whose standing is a word, and a touch on one opens her card, in the same sheet, with a way back to it', async () => {
   const { open, text, touch, cells, page } = setup();

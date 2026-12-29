@@ -11,6 +11,8 @@ const TOWNS: Town[] = [{ id: 'paris', name: 'Paris', bee: 'Flo', item: 'zinc-roo
 const SECRET = '0123456789012345', SPACED = '0123 4567 8901 2345', NOBODY: Answer = { status: 401, body: { error: 'no-hive' } };
 /** The birth screen on the real `net.ts`, before a server that answers only when it is told to. */
 async function setup(first: Answer | null = NOBODY) {
+  const kept = new Map<string, string>(); // in the tab: see key.ts
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { removeItem: (name: string) => kept.delete(name) } });
   const { page, storage } = fakePage(), asked: { route: string; body?: object; answer(a: Answer | null): Promise<void> }[] = [];
   const settle = () => new Promise<void>(done => setImmediate(done)), said: (string | null)[] = [];
   const net = createNet((method, path, body) => new Promise((give, lose) => { asked.push({ route: `${method} ${path}`, body, async answer(a) { if (a) give(a); else lose(new TypeError('no network')); await settle(); birth.update(); } }); }), () => false);
@@ -19,7 +21,9 @@ async function setup(first: Answer | null = NOBODY) {
   const button = (text: string) => panel.all('button').find(node => node.textContent === text)!;
   const type = (text: string) => { panel.all('input').at(-1)!.value = text; panel.all('form')[0].submit(); };
   return {
-    net, birth, panel, asked, said, page, storage, button, last: () => asked.at(-1)!, routes: () => asked.map(({ route }) => route),
+    net, birth, panel, asked, said, page, keeps: () => kept.size > 0,
+    /** A link of a passport, as `takeKey` reads it. */
+    link: (key: string) => { kept.set('bzz.key', key); return birth.open(key); }, storage, button, last: () => asked.at(-1)!, routes: () => asked.map(({ route }) => route),
     shown: () => (panel.hidden ? '' : panel.textContent),
     /** A pseudo, and a town of the list. */
     bear: (pseudo: string, town = 'paris') => { panel.all('select')[0].value = town; type(pseudo); },
@@ -99,11 +103,11 @@ test('that this device has a hive is written once, not at each picture', async (
 });
 /** The page of a player whose bee is on show, then a link with the key of another hive. */
 async function linked(answer: Answer) {
-  const all = await setup(), { net, asked, birth, last } = all;
+  const all = await setup(), { net, asked, birth, last, link } = all;
   all.button(fr['birth.new.other']).click(); all.type(SECRET);
   await last().answer({ status: 204, body: null }); await last().answer({ status: 200, body: mine }); await last().answer({ status: 200, body: state });
   assert.deepEqual([birth.update(), net.state], [false, state]);
-  const opened = birth.open('1111222233334444');
+  const opened = link('1111222233334444');
   await last().answer(answer);
   return { ...all, opened, asked };
 }
@@ -120,8 +124,8 @@ test('a link never takes the place of a collection by itself: its passport is sh
   }
 });
 test('a link that opens nothing: the game goes on, and a phone without a hive is asked for the number', async () => {
-  const { birth, opened, shown } = await linked({ status: 401, body: { error: 'unknown-secret' } });
-  assert.deepEqual([await opened, birth.update(), shown()], ['unknown-secret', false, '']);
+  const { birth, opened, shown, keeps } = await linked({ status: 401, body: { error: 'unknown-secret' } });
+  assert.deepEqual([await opened, birth.update(), shown(), keeps()], ['unknown-secret', false, '', false]);
   const fresh = await setup(), tried = fresh.birth.open('12');
   await fresh.last().answer({ status: 400, body: { error: 'bad-secret' } });
   assert.equal(await tried, null);
@@ -155,4 +159,24 @@ test('a link opened without network, on a phone that has a hive: when the networ
     if (words) assert.deepEqual([shown(), said], ['', [words]]);
     else { await showsOther(asked); await settle(); assert.ok(shown().includes(fr['birth.kept.title'])); }
   }
+});
+test('the key of a link stays in the tab until the server has said yes or no', async () => {
+  for (const [answer, stays] of [[{ status: 204, body: null }, false], [{ status: 401, body: { error: 'unknown-secret' } }, false], [{ status: 429, body: { error: 'too-many' } }, true], [null, true]] as [Answer | null, boolean][]) {
+    const { link, last, keeps, settle } = await setup();
+    link('1111222233334444'); assert.equal(keeps(), true);
+    await last().answer(answer); await settle();
+    assert.equal(keeps(), stays, `${answer?.status}`);
+  }
+});
+test('a link on a phone that has a hive, when its number cannot be read: it waits, and asks again with the next state', async () => {
+  const { birth, asked, last, net, said, shown, opened, routes, keeps, settle } = await linked({ status: 409, body: { error: 'has-hive' } }), [secret, player] = asked.slice(-2), sessions = () => routes().filter(route => route === 'POST session').length;
+  await secret.answer(null); await player.answer({ status: 200, body: mine });
+  assert.deepEqual([await opened, shown(), sessions(), keeps()], ['offline', '', 2, true]); // the game says that there is no network
+  for (let i = 0; i < 60; i++) birth.update();
+  assert.equal(sessions(), 2); // not at each picture
+  net.refresh(); await last().answer({ status: 200, body: { ...state } });
+  assert.deepEqual([sessions(), last().body], [3, { secret: '1111222233334444', replace: false }]);
+  await last().answer({ status: 409, body: { error: 'has-hive' } }); await showsOther(asked); await settle();
+  assert.ok(birth.update() && shown().includes(fr['birth.kept.title']) && !keeps());
+  assert.deepEqual(said, [null]);
 });
