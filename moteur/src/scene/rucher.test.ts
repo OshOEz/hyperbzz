@@ -39,8 +39,8 @@ test('five bees who wear the heaviest objects cost what the budget counts, and a
   hive.dispose();
 });
 test('one object for each bee: her hat before what she holds, and nothing that has no model or no place on her', () => {
-  assert.deepEqual([shownOf(['acc-pot-miel', 'acc-bob']), shownOf(['zinc-roof-hat', 'acc-pot-miel']), shownOf(['acc-botte', 'acc-surf']), shownOf([])], ['acc-bob', 'acc-pot-miel', undefined, undefined]);
-  for (const { id, model, anchor } of accessories) assert.equal(!!shownOf([id]), !!model && !['feet', 'underfoot', 'stinger'].includes(anchor), id);
+  assert.deepEqual([shownOf(['acc-pot-miel', 'acc-bob']), shownOf(['fedora', 'acc-pot-miel']), shownOf(['acc-botte', 'acc-surf']), shownOf([])], ['acc-bob', 'acc-pot-miel', undefined, undefined]);
+  for (const { id, model, anchor } of accessories) assert.equal(!!shownOf([id]), !!model && !['hands', 'feet', 'underfoot', 'stinger'].includes(anchor), id);
 });
 test('they stand apart on the deck and move; one flies over their heads', () => {
   const places = (clock: number, flies: boolean) => Array.from({ length: GUESTS }, (_, i) => new Vector3().setFromMatrixPosition(guestAt(i, clock, flies && !i)));

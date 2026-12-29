@@ -9,7 +9,7 @@ import { DRESSED } from '../build/views.ts';
 import { depth, openBee, samples, triangles } from './bee.fake.ts';
 
 /** The share of an item that may be under her skin, for each anchor: a hat holds her head, a pot only touches her hand. */
-const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, back: 0.27, handL: 0.15, handR: 0.17, feet: 0.15, underfoot: 0.08 };
+const UNDER_SKIN: Record<string, number> = { head: 0.32, face: 0.32, neck: 0.42, torso: 0.32, waist: 0.18, back: 0.27, handL: 0.15, handR: 0.17, feet: 0.15, underfoot: 0.08 };
 const { body, wings, dress, pose, worn } = await openBee(), ITEMS = (accessories as Accessory[]).filter(item => item.model);
 const on = (anchor: string) => ITEMS.filter(item => item.anchor === anchor).map(item => item.id);
 type Skin = { at: Vector3; way: Vector3 }[];
@@ -44,7 +44,7 @@ test('each item touches her, and does not sink into her', async () => {
 });
 
 test('the heaviest outfit draws what the budgets count, at the inn and in an act', async () => {
-  const cost = (hidden: string[]) => ['head', 'face', 'neck', 'torso', 'back', 'handL', 'handR', 'feet', 'underfoot'].filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
+  const cost = (hidden: string[]) => ['head', 'face', 'neck', 'torso', 'waist', 'back', 'handL', 'handR', 'feet', 'underfoot'].filter(anchor => !hidden.includes(anchor)).map(anchor => heaviest[anchor]).reduce((sum, item) => ({ triangles: sum.triangles + item.triangles, calls: sum.calls + item.calls }), { triangles: 0, calls: 0 });
   const heaviest: Record<string, { triangles: number; calls: number }> = {};
   for (const { id, anchor } of ITEMS) {
     await dress([id]);

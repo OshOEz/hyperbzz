@@ -294,6 +294,7 @@ le solde lu n'est pas expliqué.
 | Exo en corps entier : concepts F1 et F2, 2 images | 18 |
 | Exo en corps entier : F1 en 3D | 20 |
 | **Total de l'après-midi** | **336** |
+| Collection, pilote, le 2026-12-29 : 9 images et 6 modèles 3D | 126 |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
@@ -301,8 +302,9 @@ le solde lu n'est pas expliqué.
   du matin, pack compris.
 - **Dernier solde lu, après l'Exo en corps entier : 1 594 crédits.** Il tombe juste : 1 930 moins les
   336 de l'après-midi.
-- **Le serveur Meshy est déconnecté depuis le changement de compte** : aucune génération n'est possible
-  tant qu'il n'est pas rebranché ; OshOEz le fera plus tard.
+- **Meshy est rebranché, et le compte rechargé par OshOEz (2026-12-29).** Solde lu avant le pilote de la
+  collection : 1 674 crédits ; après : 1 274. Le pilote en a dépensé 126 ; le reste vient sans doute de
+  l'agent des villages, sur le même compte.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
@@ -966,6 +968,29 @@ OshOEz a choisi le concept F1 parmi deux images, puis validé le modèle à 1,5 
 - **Une peau soudée du cou aux pieds**, découpée par le champ `cuts` sur les joints noirs. De 0,9 à
   2,2 % des arêtes changent de plus de 35 % selon la pose ([squelette](../../explorations/e6-squelette.md),
   section 4).
+
+### Collection : le pilote (2026-12-29)
+
+Les objets fétiches des villes, à partir du lot 2 du catalogue. Pour cette collection, OshOEz a donné
+les crédits d'avance : l'agent juge lui-même chaque image avant sa 3D. Mêmes réglages que le lot 1 :
+`nano-banana-3`, `meshy-t2.5` à 1 000 faces, `meshy-n1`. Neuf images et six modèles, 126 crédits. Les
+consignes et les tâches des images sont dans
+[`consignes-collection.json`](../../../explorations/e6-atelier/consignes-collection.json).
+
+| Objet | Ville | Tâche 3D | Triangles | Poids allégé | Essais : images, 3D | Remarque |
+|---|---|---|---|---|---|---|
+| `captain-cap` | Toulon | `01a2c106-0a82-73b2-9255-3cdc0ed9f56a` | 1 001 | 45 Ko | 1, 1 | La calotte crème est restée opaque |
+| `snow-goggles` | Grenoble | `01a2c108-80e2-716c-bfa4-95df6188b3ba` | 1 016 | 38 Ko | 2, 1 | La sangle fait le tour de la tête : on la voit de dos |
+| `zinc-roof-hat` | Paris | `01a2c10b-769b-7677-9e2f-7781c5f1048d` | 1 012 | 47 Ko | 3, 2 | Une lucarne sur chaque pente, pour la vue de dos |
+| `tool-belt` | Saint-Étienne | `01a2c106-101f-7393-b38b-c732f3fa01d6` | 1 012 | 51 Ko | 1, 1 | Tournée de 70° : une poche derrière, une devant ; le marteau est seul dans la sienne |
+| `firefighter-helmet` | Clermont-Ferrand | `01a2c108-8d63-706b-a56d-3b882721a4da` | 1 048 | 41 Ko | 2, 1 | Un petit volcan sur l'écusson |
+
+- **Le détourage troue le bleu ciel** des grandes surfaces lisses, comme il avait troué le crème : un verre se
+  demande opaque, d'une couleur foncée.
+- **Ce qui dit le métier doit se voir de dos.** Le premier toit de Paris, juste de face, y ressemblait à une
+  cloche : c'est la seule 3D refaite.
+- Deux ancres de plus (choix de l'agent) : `waist`, au milieu du corps, sur le bassin ; et `hands`, une paire
+  comme `feet`, dont `gear.ts` pose le second en miroir (`fistL` et `fistR`). Aucun objet ne porte encore `hands`.
 
 ### Rendu métallique des armures
 
