@@ -144,17 +144,17 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Galets-de-Miel | Nice | arbres (`canopy`) | `clearing` | Le départ, sur la place Masséna : cinq maisons dans les arbres de la place, à deux pas des galets de la plage |
-| 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
+| 18,1 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `canopy`, `ledge` | Le Loup, 400 m après la passerelle de la Luona, là où il descend de 5 m le long du village ; Roquefort commence 800 m plus loin |
 | 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
 | 72,4 | Haute-Plaine-au-Miel | Séranon | clairière (`clearing`) | `air` | Un pré de la plaine perchée, 200 m après Notre-Dame de Gratemoine, sous la montagne de Lachens |
-| 94 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 250 m avant le Roc : on voit la chapelle là-haut |
+| 94,1 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 150 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
 | 133,4 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
 | 148,4 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
 | 163,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 20 ; 20,1 ; 16,1 ; 16,2 ; 21,6 ; 19,1 ; 20,3 ; 15 et 15,2 km, tous entre 15 et 25.
+Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 20,3 ; 15 et 15,2 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|
