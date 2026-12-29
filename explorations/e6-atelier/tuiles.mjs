@@ -1,17 +1,18 @@
-// Gives the tiles of a raw building the colour of its picture, before batiment.mjs: node tuiles.mjs <raw.glb> <out.glb> <r,g,b,from,to>...
-// r,g,b: the mean colour wanted. from,to: the part of the width where that roof is, 0 at the left and 1 at the right. Meshy brings red tiles out too red and too dark.
+// Gives the tiles of a raw building the colour of its picture, before batiment.mjs: node tuiles.mjs <raw.glb> <out.glb> <r,g,b,from,to[,contrast]>...
+// r,g,b: the mean colour wanted. from,to: the part of the width where that roof is, 0 at the left and 1 at the right. contrast: how far each tile goes from that mean, 1 when left out (contrast stretch). Meshy brings red tiles out too red and too dark.
 // Only what looks up and is redder than stone changes: walls, doors and bricks stay as they are.
+// --slate, first: the slates instead, what looks up and is no warmer than grey; Meshy brings them out almost black.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 
-const [input, output, ...roofs] = process.argv.slice(2);
-if (!roofs.length || roofs.some((roof) => roof.split(',').length !== 5 || roof.split(',').some((v) => v === '' || Number.isNaN(Number(v))))) throw new Error('arguments : voir le début du fichier');
+const slate = process.argv[2] === '--slate', [input, output, ...roofs] = process.argv.slice(slate ? 3 : 2);
+if (!roofs.length || roofs.some((roof) => ![5, 6].includes(roof.split(',').length) || roof.split(',').some((v) => v === '' || Number.isNaN(Number(v))))) throw new Error('arguments : voir le début du fichier');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], texture = prim.getMaterial().getBaseColorTexture();
 const p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), ids = prim.getIndices().getArray(), { data, info: { width: w, height: h } } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const left = p.getMin([])[0], wide = p.getMax([])[0] - left;
 for (const roof of roofs) {
-  const [r, g, b, from, to] = roof.split(',').map(Number), want = [r, g, b], tiles = new Uint8Array(w * h), sum = [0, 0, 0]; let n = 0;
+  const [r, g, b, from, to, contrast = 1] = roof.split(',').map(Number), want = [r, g, b], tiles = new Uint8Array(w * h), sum = [0, 0, 0]; let n = 0;
   for (let t = 0; t < ids.length; t += 3) {
     const [A, B, C] = [0, 1, 2].map((k) => p.getElement(ids[t + k], [])), [a, c, d] = [0, 1, 2].map((k) => uv.getElement(ids[t + k], []).map((v, j) => v * (j ? h : w)));
     const U = B.map((v, j) => v - A[j]), V = C.map((v, j) => v - A[j]), N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], x = ((A[0] + B[0] + C[0]) / 3 - left) / wide;
@@ -19,13 +20,13 @@ for (const roof of roofs) {
     const area = (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]), low = (j) => Math.max(0, Math.floor(Math.min(a[j], c[j], d[j])) - 1), high = (j, m) => Math.min(m - 1, Math.ceil(Math.max(a[j], c[j], d[j])) + 1), e = -2 / Math.sqrt(Math.abs(area) + 1);
     for (let y = low(1); y <= high(1, h); y++) for (let X = low(0); X <= high(0, w); X++) {
       const s = ((X - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (y - a[1])) / area, q = ((c[0] - a[0]) * (y - a[1]) - (X - a[0]) * (c[1] - a[1])) / area, i = y * w + X;
-      if (s >= e && q >= e && s + q <= 1 - e && data[i * 3] > 1.3 * data[i * 3 + 1]) tiles[i] = 1;
+      if (s >= e && q >= e && s + q <= 1 - e && (slate ? data[i * 3] <= 1.05 * data[i * 3 + 2] : data[i * 3] > 1.3 * data[i * 3 + 1])) tiles[i] = 1;
     }
   }
   tiles.forEach((on, i) => { if (on) { n++; sum.forEach((_, j) => sum[j] += data[i * 3 + j]); } });
   if (!n) throw new Error('aucune tuile à cet endroit');
   const gain = want.map((v, j) => v * n / sum[j]);
-  tiles.forEach((on, i) => { if (on) gain.forEach((k, j) => { data[i * 3 + j] = Math.min(255, data[i * 3 + j] * k); }); });
+  tiles.forEach((on, i) => { if (on) gain.forEach((k, j) => { data[i * 3 + j] = Math.max(0, Math.min(255, want[j] + (data[i * 3 + j] * k - want[j]) * contrast)); }); });
   console.log(`${input} : tuiles ${sum.map((v) => Math.round(v / n))} -> ${want}, ${(n / w / h * 100).toFixed(1)} % de la texture`);
 }
 const { xmp } = await sharp(texture.getImage()).metadata(); let image = sharp(data, { raw: { width: w, height: h, channels: 3 } }).png(); if (xmp) image = image.withXmp(xmp.toString('utf8'));

@@ -88,6 +88,24 @@ function noiseTexture(size = 128): DataTexture {
   return map;
 }
 
+/** A wall of rubble, 4 m a side and tileable: flat Voronoi cells, bent, each stone of its own tone, its joints here dark, there filled. Red alone, 0.5 on average, so that from afar the wall keeps its colour. */
+function rubbleTexture(noise: DataTexture, size = 512, wide = 13, high = 21): DataTexture {
+  const rnd = mulberry32(11), stones = Array.from({ length: wide * high }, () => ({ x: rnd(), y: rnd() * 0.7 + 0.15, tone: 0.68 + 0.64 * rnd() })), tones = new Float32Array(size * size);
+  const grain = (x: number, y: number) => noise.image.data![(((y & 127) << 7) + (x & 127)) * 4] / 255 - 0.5;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const a = x / size * wide + grain(x >> 2, y >> 2) * 1.1, b = y / size * high + grain((x >> 2) + 50, (y >> 2) + 90) * 1.1, i = Math.floor(a), j = Math.floor(b);
+    let near = 9, next = 9, tone = 1;
+    for (let v = j - 1; v <= j + 1; v++) for (let u = i - 1; u <= i + 1; u++) {
+      const stone = stones[((v + high) % high) * wide + (u + wide) % wide], far = Math.hypot(u + stone.x - a, v + stone.y - b);
+      if (far < near) { next = near; near = far; tone = stone.tone; } else if (far < next) next = far;
+    }
+    tones[y * size + x] = (tone + grain(x, y) * 0.5) * lerp(clamp(0.75 + grain((x >> 1) + 20, y >> 1) * 1.6, 0.4, 1), 1, ease(0, 0.25, next - near));
+  }
+  const mean = tones.reduce((sum, v) => sum + v, 0) / tones.length, data = new Uint8Array(size * size * 4);
+  tones.forEach((v, i) => data.set([Math.min(255, v / mean * 127.5), 0, 0, 255], i * 4));
+  return Object.assign(new DataTexture(data, size, size), { wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+}
+
 const skyColour = (dir: Vec3): Vec3 => {
   const toSun = max(dot(dir, U.sunDir), 0);
   return mix(U.horizon, U.zenith, pow(max(dir.y, 0), 0.42)).add(U.sunGlow.mul(pow(toSun, 6).mul(0.16).add(pow(toSun, 60).mul(0.4)))).add(vec3(0.2, 0.2, 0.27).mul(U.flash));
@@ -224,10 +242,14 @@ export function createMaterials(textured = false): Materials {
 
 /** Lamps of one material, at most: every piece has the same shader, compiled once. */
 export const LAMPS = 8;
-const HALO = 1.6, BOUNCE = 0.05; // of the radius of a lamp: how far the stone around it is golden; and what all the lamps of a village give back to its walls (choix de l'agent)
+const HALO = 1.6, BOUNCE = 0.01; // of the radius of a lamp: how far the stone around it is golden; and what all the lamps of a village give back to its walls (choix de l'agent)
+/** Diffuse interreflection: how much of the sun, then of the moon, the bare earth throws back on the walls around it (choix de l'agent). */
+const EARTHLIGHT = 1.3, MOONLIT_EARTH = vec3(0.16, 0.2, 0.42);
+/** Moonlight: how many times more of each colour of the night's light, moon and sky, a village sends back than the land around, so that the darkest channel outlives the toe of the tone mapping. Measured on the picture of Valensole. */
+const MOON = vec3(3.5, 4, 5.7);
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
 export function createBuilt() {
-  const noise = noiseTexture(), sprigs = sprigTexture(), cloudShadow = cloudsOver(noise);
+  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), clouds = cloudsOver(noise), outdoors = (c: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), MOON, U.night));
   /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
   const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3): Vec3 => {
     const list = uniformArray(Array.from({ length: LAMPS }, (_, i) => { const [x, y, z, r] = lamps[i] ?? [0, -1e6, 0, 1]; return new Vector4(x, y, z, 1 / r); }), 'vec4');
@@ -240,20 +262,28 @@ export function createBuilt() {
     const dark = smoothstep(0.13, 0.03, dot(albedo, vec3(0.2126, 0.7152, 0.0722)));
     return color('#ffb347').mul(U.night).mul(albedo.mul(light).mul(2.4).add(min(core, 1).mul(dark).mul(0.75)));
   };
+  /** Triplanar detail mapping: the stones of a wall, finer than its own picture. Only on what stands upright, light, and less red than tiles. */
+  const walled = (c: Vec3, most: Node<'float'>): Vec3 => {
+    const side = normalGeometry.abs(), p = positionGeometry.div(4), upright = smoothstep(0.75, 0.5, side.y), stone = smoothstep(0.08, 0.2, dot(c, vec3(0.2126, 0.7152, 0.0722))).mul(smoothstep(2.3, 1.9, c.r.div(max(c.g, 0.01))));
+    const tone = mix(texture(rubble, p.zy).r, texture(rubble, p.xy).r, smoothstep(-0.1, 0.1, side.z.sub(side.x))).mul(2);
+    return c.mul(mix(vec3(1), pow(vec3(tone), vec3(1.35, 1.55, 1.95)), upright.mul(stone).mul(most).mul(U.night.mul(-0.5).add(1)))); // a dark stone is a more golden one; half as much at night, when the toe of the tone mapping doubles it
+  };
   return {
-    /** `map` and `normalMap`: those of the model. Smooth normals, unlike the rest of the land. */
-    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0]): MeshLambertNodeMaterial {
+    /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `stone`: 1 for a building, 0 for what is all wood. Smooth normals, unlike the rest of the land. */
+    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0], stone = 1): MeshLambertNodeMaterial {
       const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, by = uniform(new Vector4(...tint)), albedo = mix(own, vec3(dot(own, vec3(0.2126, 0.7152, 0.0722))), by.w).mul(by.xyz); // a uniform: written in the shader, each tint would be one more to compile
-      material.colorNode = cloudShadow(snowed(albedo));
-      material.emissiveNode = lit(albedo, lamps, normalGeometry);
+      const seen = walled(albedo, uniform(stone)).toVar(), open = attribute<'float'>('_ao', 'float');
+      material.colorNode = outdoors(seen).mul(open);
+      material.emissiveNode = lit(seen, lamps, normalGeometry).add(seen.mul(open).mul(U.sunGlow.mul(max(U.sunDir.y, 0)).mul(EARTHLIGHT).add(MOONLIT_EARTH.mul(U.night))).mul(normalGeometry.y.oneMinus().div(2)));
       return material;
     },
-    /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. */
+    /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. uv.y: over 0, a shadow of that strength, whose edge is soft (baked ambient occlusion). */
     earth: (() => {
       const material = new MeshLambertNodeMaterial({ flatShading: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), here = positionLocal.xz, grain = (metres: number) => texture(noise, here.div(metres)).r;
       const pebbles = smoothstep(0.6, 0.68, grain(1.7)).mul(0.2), worn = grain(23).mul(0.55).add(grain(4.3).mul(0.55)).add(grain(0.9).mul(0.6)).add(0.17); // macro variation, down to the gravel
-      material.colorNode = cloudShadow(snowed(vertexColor().rgb.mul(worn.add(pebbles))));
-      material.opacityNode = smoothstep(0.1, 0.45, uv().x.mul(1.6).sub(grain(3.1).mul(0.6).add(grain(0.8).mul(0.4))));
+      const soil = vertexColor().rgb.mul(worn.add(pebbles)), shadow = step(0.01, uv().y);
+      material.colorNode = mix(outdoors(soil), soil, shadow); // neither snow nor moon on a shadow
+      material.opacityNode = mix(smoothstep(0.1, 0.45, uv().x.mul(1.6).sub(grain(3.1).mul(0.6).add(grain(0.8).mul(0.4)))), uv().x.mul(uv().x).mul(uv().y), shadow);
       return material;
     })(),
     /** Stones, planks and plants: their own normals, their sprigs cut out of one picture, and the light of the lamps carried by their corners (baked vertex lighting). */
@@ -261,20 +291,20 @@ export function createBuilt() {
       const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, picture = texture(sprigs), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y)).mul(SIZE);
       const sharp = normalGeometry.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => texture(noise, way.div(1.1))); // triplanar mapping: the grain runs straight on every side
       const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(grain.mul(1.4).add(0.3));
-      material.colorNode = cloudShadow(snowed(albedo));
+      material.colorNode = outdoors(albedo);
       material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)); // the mipmaps thin the leaves out: from afar they would vanish
       material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(0.9)))); // the same on both sides of a leaf; pitted by the slopes of the noise
       material.emissiveNode = color('#ffb347').mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
       material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;
     })(),
-    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
+    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
     glow: (() => {
       const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
       material.positionNode = positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz);
-      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
+      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
       return material;
     })(),
-    dispose() { for (const thing of [noise, sprigs, this.earth, this.dressed, this.glow]) thing.dispose(); },
+    dispose() { for (const thing of [noise, sprigs, rubble, this.earth, this.dressed, this.glow]) thing.dispose(); },
   };
 }

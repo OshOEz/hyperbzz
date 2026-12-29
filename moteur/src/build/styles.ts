@@ -17,10 +17,10 @@ export const STYLES: Record<string, Style> = {
   valensole: {
     palette: { earth: '#dfbb8d', track: '#a88461', stone: ['#b08f5e', '#dcc592'], tile: '#b8693f', shutter: '#91705c', door: '#6f70b4', planks: '#6a4426' },
     pieces: {
-      auberge: { file: 'village-valensole-auberge.glb', most: 8000, tint: [1.62, 1.56, 1.2, 0.12], lamps: [[0, 1.1, 3.6, 1.5], [-1.9, 1.9, 4.4, 2.5], [1.9, 1.9, 4.4, 2.5], [-4.9, 2, 4.45, 2], [6.1, 2, -0.4, 2.2]] },
-      moulin: { file: 'village-valensole-moulin.glb', most: 6000, tint: [0.94, 0.85, 0.62, 0.15], lamps: [[0, 2.6, 2.5, 2.4], [0, 5, 2.2, 4], [3.2, 10.9, -0.4, 1.8]], spins: { file: 'village-valensole-ailes.glb', hub: [-2.45, 12.1, 1.5], turn: -38, lamps: [] } },
-      maison: { file: 'village-valensole-maison.glb', most: 4000, tint: [1.05, 0.93, 0.72, 0.26], lamps: [[-1.5, 1.9, 2.3, 1.7], [1, 1.7, 2.15, 0.6]] },
-      sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.2, 1.13, 0.98, 0.24], lamps: [[-1.4, 1.9, -1.4, 2.2], [1.4, 1.9, -1.4, 2.2], [0, 2.2, 0.4, 2.2]] },
+      auberge: { file: 'village-valensole-auberge.glb', most: 8000, tint: [1.24, 1.15, 1.05, 0.18], lamps: [[0, 1.1, 3.6, 1.5], [-4.8, 1.75, 4.6, 1.1], [-1.26, 1.8, 4.6, 1.1], [1.4, 1.8, 4.6, 1.1], [2.3, 1.85, 4.6, 1.1], [6.1, 1.6, 1.2, 1.3], [6.1, 1.6, -2.8, 1.3]] },
+      moulin: { file: 'village-valensole-moulin.glb', most: 6000, tint: [0.74, 0.68, 0.52, 0.15], lamps: [[0, 2.6, 2.5, 1.8], [-2.5, 1.7, 1.5, 1.6], [3.2, 9.6, 0.6, 1.8]], spins: { file: 'village-valensole-ailes.glb', hub: [-2.45, 12.1, 1.5], turn: -38, lamps: [] } },
+      maison: { file: 'village-valensole-maison.glb', most: 4000, tint: [0.82, 0.75, 0.56, 0.26], lamps: [[-1.75, 1.9, 2.4, 1.3], [1.2, 1.6, 2.4, 0.8], [-2.4, 1.67, 0.43, 1.3]] },
+      sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.12, 1.04, 0.85, 0.24], lamps: [[-2.4, 1.8, 0, 2], [0.55, 1.27, -1.2, 2], [1.7, 1.24, -1.2, 2], [2.6, 1.73, 0.6, 2]] },
     },
   },
 };

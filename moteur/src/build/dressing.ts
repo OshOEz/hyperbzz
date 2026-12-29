@@ -19,12 +19,13 @@ const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], ol
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
-/** Bare earth inside an outline, which fades over `soft` metres around it. */
-function lay(ground: Ground, { earth }: Heaps, outline: P[], colour: string, soft: number): void {
-  const use = pen(earth, colour, 0);
-  fill(ground, [outline], LIFT, use, () => [1]);
-  strip(ground, [...outline, outline[0], outline[1]], signedArea(outline) > 0 ? [-soft, 0] : [0, soft], 0, k => [(signedArea(outline) > 0) === (k > 0) ? 1 : 0], LIFT, use);
+/** Bare earth inside an outline, or a shadow, which fades over `soft` metres around it. */
+function lay(ground: Ground, use: ReturnType<typeof pen>, outline: P[], soft: number, lift = LIFT): void {
+  fill(ground, [outline], lift, use, () => [1]);
+  strip(ground, [...outline, outline[0], outline[1]], signedArea(outline) > 0 ? [-soft, 0] : [0, soft], 0, k => [(signedArea(outline) > 0) === (k > 0) ? 1 : 0], lift, use);
 }
+/** What a roof or a wall takes of the light of the sky, on the ground: see `earth` in scene/materials.ts. */
+const dim = ({ earth }: Heaps) => pen(earth, '#2a1606', 0.85);
 /** A worn ribbon along a way: `half` metres to each side, then `soft` ones where it fades. */
 function wear(ground: Ground, { earth }: Heaps, line: P[], half: number, soft: number, colour: string, most = 1): void {
   strip(ground, line, [-half - soft, -half, half, half + soft], 0, k => [k % 3 ? most : 0], LIFT, pen(earth, colour, 0));
@@ -74,9 +75,9 @@ function shine({ glow }: Heaps, corners: Vector3[], colour: string, strength: nu
   for (const k of [0, 1, 2, 0, 2, 3]) { const p = corners[k]; put(heap, p.x, p.y, p.z, COLOUR.set(colour).multiplyScalar(strength)); heap.uv.push(uv[k][0], uv[k][1]); heap.flow.push(off[k][0], off[k][1], 0, 0); }
 }
 const AROUND = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-/** A bulb and its halo, turned to the eye. */
-function bulb(heaps: Heaps, p: Vector3, size: number, reach: number): void {
-  for (const [r, colour, strength] of [[size * 4.5, WARM, 0.5], [size, PALE, 1]] as const) shine(heaps, [p, p, p, p], colour, strength, AROUND, AROUND.map(([a, b]) => [a * r, b * r]));
+/** A bulb and its halo, `wide` times as large, turned to the eye. */
+function bulb(heaps: Heaps, p: Vector3, size: number, reach: number, wide = 2.5): void {
+  for (const [r, colour, strength] of [[size * wide, WARM, 0.5], [size, PALE, 1]] as const) shine(heaps, [p, p, p, p], colour, strength, AROUND, AROUND.map(([a, b]) => [a * r, b * r]));
   if (reach) heaps.lamps.push([p.x, p.y, p.z, reach]);
 }
 /** The light of a lamp on the ground, draped on the relief. */
@@ -101,17 +102,20 @@ const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', 
 
 const KINDS: Record<string, Draw> = {
   /* on the ground */
-  yard(item, heaps, place) { lay(place.ground, heaps, smooth(lineOf(item, place), true), place.palette.earth, 1.3); },
+  yard(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.earth, 0), smooth(lineOf(item, place), true), 1.3); },
   /** `size` metres wide. */
   path(item, heaps, place) { const line = smooth(lineOf(item, place), false), wide = item.size ?? 2.5; wear(place.ground, heaps, line, wide / 2 - 0.3, wide > 2 ? 0.8 : 0.5, place.palette.earth); if (wide > 2) ruts(place, heaps, line); },
   ruts(item, heaps, place) { ruts(place, heaps, smooth(lineOf(item, place), false)); },
-  /** Loose stones and low tufts, strewn along a line. */
+  /** The shadow under a roof or at the foot of walls, inside its outline and `size` metres around it. */
+  shade(item, heaps, { ground, height, to }) { const line = (item.line ?? []).map(to), [x, z] = line[0]; lay(ground, dim(heaps), line, item.size ?? 0.6, height(x, z) - ground.height(x, z)); },
+  /** Loose stones and low tufts, strewn along a line, one every `size` metres or so. */
   rubble(item, { fine: low }, place) {
     const { height, rnd, palette } = place;
-    walk(lineOf(item, place), () => lerp(0.7, 2.1, rnd()), (x, z) => {
+    const every = item.size ?? 1.4;
+    walk(lineOf(item, place), () => every * lerp(0.5, 1.5, rnd()), (x, z) => {
       const a = x + (rnd() - 0.5) * 1.5, b = z + (rnd() - 0.5) * 1.5, at = new Vector3(a, height(a, b) - 0.03, b);
       if (rnd() < 0.55) { const size = lerp(0.1, 0.34, rnd() ** 2); block(low, at, [size, size * 0.6, size * 0.8], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.35, foot: 0.6 }); }
-      else tuft(low, at, lerp(0.2, 0.42, rnd()), 0.45, new Color(LEAVES.dusty[0]).lerp(new Color(LEAVES.dusty[1]), rnd()), rnd, 'leaf', 5);
+      else tuft(low, at, lerp(0.2, 0.42, rnd()), 0.45, new Color(rnd() < 0.5 ? LEAVES.dusty[0] : '#a58c4e').lerp(new Color(LEAVES.dusty[1]), rnd()), rnd, 'leaf', 5);
     });
   },
 
@@ -128,7 +132,7 @@ const KINDS: Record<string, Draw> = {
     heaps.crowns.push({ foot: line, top: Math.max(...line.map(([x, z]) => ground.height(x, z))) + size });
   },
   /** Dry stone, `size` metres high: under 0.4, a single course. */
-  wall(item, heaps, place) { stones(heaps, place, lineOf(item, place), item.size ?? 0.6); },
+  wall(item, heaps, place) { const line = lineOf(item, place); if (item.size !== undefined && item.size >= 0.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6); },
   fence(item, { solid }, place) {
     const { height, rnd } = place, line = lineOf(item, place), high = item.size ?? 1, post = (x: number, z: number, yaw: number) => block(solid, new Vector3(x, height(x, z) - 0.2, z), [0.12, high + 0.2 + rnd() * 0.08, 0.12], WOOD, rnd, { yaw, pitch: (rnd() - 0.5) * 0.08, roll: (rnd() - 0.5) * 0.08, rough: 0.12, foot: 0.7 });
     walk(line, () => lengthOf(line) / Math.ceil(lengthOf(line) / 1.6), (x, z, yaw, long) => {
@@ -177,9 +181,19 @@ const KINDS: Record<string, Draw> = {
     }
     rod(solid, on(0.1, -0.66, 0.42), on(0.1, 0.66, 0.42), 0.05, 0.05, 5, GREY_WOOD);
   },
-  /** Bunches of lavender that dry on a table: its spots, `size` metres from the foot of the piece. */
-  bunches({ spots = [] }, { low }, { hung, rnd }) {
-    for (const [right, front, up] of spots) { const c = hung(right, up, front), across = hung(right + 0.6, up, front).sub(c), deep = hung(right, up, front - 0.75).sub(c); patch(low, c, across, deep, 4, 0.72, ['#6f5a66', '#a88fa2'], rnd, 'lavender'); }
+  /** A drying rack, `size` metres high, between two opposite corners, the front one last: boards on legs, under a carpet of bunches laid with their heads to the front. */
+  rack(item, { low }, { on, hung, yaw, rnd }) {
+    const [[x0, back], [x1, front]] = item.line!, up = item.size ?? 0.7, x = (x0 + x1) / 2, wide = on(x1, front).distanceTo(on(x0, front)), deep = on(x, back).distanceTo(on(x, front)), n = Math.ceil(wide / 1.2);
+    block(low, hung(x, up - 0.07, (back + front) / 2), [wide, 0.07, deep], GREY_WOOD, rnd, { yaw });
+    for (let i = 0; i <= n; i++) block(low, on(lerp(x0 + 0.05, x1 - 0.05, i / n), front - 0.08), [0.08, hung(x, up - 0.07, front).y - on(x, front).y, 0.08], WOOD, rnd, { yaw });
+    const middle = hung(x, up, (back + front) / 2), across = hung(x1, up, front).sub(hung(x0, up, front)), way = hung(x, up, front).sub(hung(x, up, back));
+    for (const [sprig, colours] of [['lavender', ['#6b4a34', '#b0907c']], ['straw', ['#5c4026', '#a07c50']]] as const) patch(low, middle, way.clone().multiplyScalar(0.85), across, Math.round(wide * deep * 4.5), 0.55, colours, rnd, sprig);
+  },
+  /** A beam under the edge of a roof, along its line, its top `size` metres over the foot of the piece, and the ends of the rafters over it. */
+  beam(item, { low }, { hung, yaw, rnd }) {
+    const [[x0, z], [x1]] = item.line!, up = item.size ?? 2.3, a = hung(x0, up, z), wide = hung(x1, up, z).distanceTo(a), n = Math.round(wide / 0.5), wood = () => new Color('#a5713f').multiplyScalar(lerp(0.8, 1.1, rnd()));
+    block(low, hung((x0 + x1) / 2, up, z).add(new Vector3(0, -0.2, 0)), [wide, 0.2, 0.2], wood(), rnd, { yaw, under: true });
+    for (let i = 0; i < n; i++) block(low, hung(lerp(x0, x1, (i + 0.5) / n), up, z + 0.12), [0.09, 0.1, 0.4], wood(), rnd, { yaw, under: true });
   },
   /** Leaves that climb a wall, `size` metres high. */
   vine({ size = 2.4 }, { low: solid }, { on, hung, rnd }) {
@@ -253,6 +267,8 @@ const KINDS: Record<string, Draw> = {
       else tuft(fine, at, h * 0.75, h, new Color('#fff4e2'), rnd, 'blossom', 4);
     }
   },
+  /** A bed of lavender alone. */
+  lavenderBed(item, { low, fine }, place) { const { height, rnd } = place, size = item.size ?? 0.7; for (const [x, z] of strewn(lineOf(item, place), 0.62, rnd)) { const h = size * lerp(0.75, 1.15, rnd()); tuft(low, new Vector3(x, height(x, z), z), h, h * 1.15, lavender(rnd), rnd, 'lavender', 5, fine); } },
   /** Rows of round tufts, `size` metres high, `rows` degrees to the right of the front. */
   lavenderField(item, heaps, place) {
     const { height, rnd } = place;
@@ -268,17 +284,19 @@ const KINDS: Record<string, Draw> = {
   /* light */
   /** On the ground: a bulb, and what it lights around it, `size` metres far. */
   lamp({ spots = [] }, heaps, place) { const { to, on, grow } = place; for (const [right, front, size] of spots) { bulb(heaps, on(right, front, 0.22 * grow), 0.07 * grow, size * grow * 1.3); pool(heaps, place, to([right, front]), size * grow, 0.5); } },
+  /** Lanterns on a wall, a bulb under a hood: each so many metres over the foot of the piece. The light on that wall is a lamp of its model: build/styles.ts. */
+  sconces({ spots = [] }, heaps, { hung, yaw, rnd }) { for (const [right, front, up] of spots) { bulb(heaps, hung(right, up, front), 0.13, 1.3, 3); block(heaps.low, hung(right, up + 0.13, front - 0.08), [0.13, 0.05, 0.3], '#1c1712', rnd, { yaw }); } },
   /** The light that falls out of a door, `size` metres far: the further, the fainter. */
   spill({ size = 2 }, heaps, place) { pool(heaps, place, place.to([0, 0]), size * place.grow, Math.min(0.42, 1.2 / size)); },
   /** Bulbs on a wire, each so many metres over the foot of the piece. */
   bulbs({ spots = [], size = 0.05 }, heaps, { hung }) { for (const [right, front, up] of spots) bulb(heaps, hung(right, up, front), size, size * 18); },
 };
 /** What is draped on the relief as it is: when it stands against a piece, its line and its light grow with that piece, not how wide a path is nor how tall a plant. All else grows whole. */
-const FLAT = /^(yard|path|ruts|lamp|spill)$|Field$/;
+const FLAT = /^(yard|path|ruts|shade|lamp|spill)$|Field$/;
 /** The ground of a field, then what grows along its rows, every `step()` metres. */
 function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number, step: () => number, plant: (x: number, z: number) => void): void {
   const outline = lineOf(item, place), a = place.yaw - (item.rows ?? 0) * Math.PI / 180, [ux, uz] = [Math.sin(a), Math.cos(a)], sides = outline.map(([x, z]) => z * ux - x * uz);
-  lay(place.ground, heaps, outline, soil, 0.5);
+  lay(place.ground, pen(heaps.earth, soil, 0), outline, 0.5);
   for (let v = Math.min(...sides) + gap * 0.6; v < Math.max(...sides); v += gap) for (const [from, to] of spans([outline], [ux, uz], v)) for (let u = from + 0.4; u < to - 0.3; u += step()) { const off = v + (place.rnd() - 0.5) * 0.14; plant(u * ux - off * uz, u * uz + off * ux); }
 }
 
