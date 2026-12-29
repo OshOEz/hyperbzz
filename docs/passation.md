@@ -720,6 +720,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
 - **Trois villages préparés, étapes 1 et 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md). Quatorze bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Trois autres le même jour : [Granit](villages/12-granit.md), [Volcan](villages/16-volcan.md), [Corse](villages/20-corse.md), seize bâtiments, replat de chaque tour mesuré.
   Trois modèles manquent, images prêtes, 90 crédits : l'atelier de la Calanque, la maison haute et la terrasse du Doubs. Prochaine action pour chacun : le plan, par un Architecte neuf.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 

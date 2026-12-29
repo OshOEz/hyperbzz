@@ -18,6 +18,7 @@
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-granit-*.glb`, 6 fichiers | Images de la maison et de la digue fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la tour, de la longère et de la maison à pignon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et ardoises recolorées, galerie de la tour resserrée, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-volcan-*.glb`, 5 fichiers | Images de la tour et de l'enclos fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux maisons refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, pierre et bois recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-corse-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles, pierre et châtaignes recolorées, lit de châtaignes aplati, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -266,4 +267,30 @@ node batiment.mjs tour-pierre.glb         village-volcan-tour.glb         --tria
 node batiment.mjs maison-pierre.glb       village-volcan-maison.glb       --triangles 3500 --height 6.4
 node batiment.mjs maison-basse-pierre.glb village-volcan-maison-basse.glb --triangles 2500 --height 4.6
 node batiment.mjs enclos-pierre.glb       village-volcan-enclos.glb       --triangles 4000 --height 3.8
+```
+
+Ceux de la Crête des Châtaignes, avec les mêmes réglages :
+
+```
+node tuiles.mjs auberge.glb              auberge-tuiles.glb       192,126,84,0,1,0.8
+node teinte.mjs maison-tuiles.glb        maison-tuiles-pierre.glb stone=128,114,97
+node tuiles.mjs maison-tuiles-pierre.glb maison-tuiles-tuiles.glb 188,122,82,0,1,0.4
+node teinte.mjs sechoir-plat.glb         sechoir-chataignes.glb   red=140,88,55,0.4
+node batiment.mjs auberge-tuiles.glb       village-corse-auberge.glb       --triangles 8000 --height 8 --turn 180
+node batiment.mjs tour.glb                 village-corse-tour.glb          --triangles 6000 --height 13.4
+node batiment.mjs maison-tuiles-tuiles.glb village-corse-maison-tuiles.glb --triangles 4000 --height 6.8
+node batiment.mjs maison-lauzes.glb        village-corse-maison-lauzes.glb --triangles 3500 --height 6.2
+node batiment.mjs sechoir-chataignes.glb   village-corse-sechoir.glb       --triangles 5000 --height 3.6
+```
+
+`sechoir-plat.glb` est `sechoir.glb` dont le lit de châtaignes est aplati : en relief, il prenait tous les triangles et la simplification changeait les piquets en pointes. Ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import sharp from 'sharp';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), low = p.getMin([])[1], k = 3.6 / (p.getMax([])[1] - low);
+const { data, info: { width: w, height: h } } = await sharp(prim.getMaterial().getBaseColorTexture().getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true }), red = new Set(), key = (v) => v.map((c) => c.toFixed(5)).join();
+const all = Array.from({ length: p.getCount() }, (_, i) => p.getElement(i, []));
+all.forEach((v, i) => { const [a, b] = uv.getElement(i, []), j = (Math.min(h - 1, Math.floor(b * h)) * w + Math.min(w - 1, Math.floor(a * w))) * 3, y = (v[1] - low) * k; if (y > 1.7 && y < 2.3 && data[j] > 1.6 * data[j + 1]) red.add(key(v)); });
+all.forEach((v, i) => { if (red.has(key(v))) p.setElement(i, [v[0], low + (1.96 + ((v[1] - low) * k - 1.96) * 0.25) / k, v[2]]); }); // metres, for a dryer 3.6 m high
+console.log(`${red.size} points de châtaignes aplatis`); await io.write(output, doc);
 ```
