@@ -322,6 +322,7 @@ Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
 | 5, puis la vue depuis sa chaise | cour sans dalles, sol nu devant la terrasse, 153 appels | dalles relevées dans la cour, prairie devant la terrasse, une teinte et un modèle de moins | vue tournée : 426 354 et 149 |
 
 Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 426 354 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 3 millions de vues : 434 360 et 132 au plus.
+Remesurée après la fusion de Valensole, des Alpes, de la Calanque et du Doubs : mêmes chiffres, et même image de jour et de nuit, au vent et aux vagues près.
 **Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
 
 ### Ce qui reste, comparé à la photo
