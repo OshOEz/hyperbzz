@@ -9,6 +9,7 @@ import { BUDGET } from '../budget.ts';
 import { ALONG, FREELY, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
 import { farBlocks, farDressed, farParts, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
+import { RUCHER_COST, seesRucher } from '../scene/rucher.ts';
 import { haltOf, type Halt } from '../scene/station.ts';
 import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
@@ -32,6 +33,8 @@ export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: 
   const { still, loose, carrier, pot, ropes, boards } = piecesOf(halt), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
   return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 };
 }
+/** The same, with the little hive where it is drawn. */
+export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
 export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
 /** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
@@ -75,7 +78,7 @@ export function openViews(id: string) {
   const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
   const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) });
   const halts = known<Village[]>('villages.json', []).map(village => ({ ...pointAt(line, village.s), adds: total(EXTRAS, STATION, costOf(haltOf(village, sites))) }));
-  const beside = ({ x, y }: Pose) => { const halt = halts.find(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND); return halt?.adds ?? EXTRAS; };
+  const beside = ({ x, y }: Pose) => { const halt = halts.find(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND); return withRucher({ x, y }, halt?.adds ?? EXTRAS); };
   const sunsAt = (pose: Pose) => (sunny?.pose === pose ? sunny : sunny = { pose, suns: sunsOver(pose) }).suns;
 
   /**

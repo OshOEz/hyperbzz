@@ -26,6 +26,7 @@ import { LOOKS } from './kinds/index.ts';
 import { U, aerialPerspective, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
 import { createPrecipitation } from './precipitation.ts';
+import { RUCHER, createRucher, seesRucher } from './rucher.ts';
 import { seasonOf } from './season.ts';
 import { SHADOW, createSky } from './sky.ts';
 import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
@@ -43,11 +44,12 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `station`: the one to show. Without it she still rests at one, unnamed, at `s` or a little before, see `clearAt`.
  * `staged`: an act places her from its station, and frames her; `rest` is then what follows it.
  * `outfit`: what she wears, ids of the catalogue. `dressing`: the trunk is open, so she shows her front, above it. `waiting`: what can be touched by the road.
+ * `guests`: the outfits of the arrived bees who are at the little hive, the same list as long as they are the same.
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
-export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean };
+export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: string[][] };
 /** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut'> & { pose: Pose; hovers: boolean };
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'guests'> & { pose: Pose; hovers: boolean };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -154,15 +156,17 @@ function specks(): BuiltTile {
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
 const UNDER_PAPER = { share: 0.166, more: 109 }; // of the height of the screen, and pixels: half of what the bulletin of the inn takes more than the band, and a little more where the line climbs over a village. Her face and her cup stand in what is left between the two, even where a phone shows 664 px (choix de l'agent)
 const DRESSING = 0.27; // the same, over the open trunk
-const UNDER_STRIP = { inn: 20, end: 72 }; // pixels down on an upright screen, where the portraits take the top of the picture (`strip`): her cup stays above the bulletin (choix de l'agent)
+const UNDER_STRIP = { share: 0.46, less: 195, end: 72 }; // the same lift where the portraits take the top of the screen (`strip`): style.css keeps a third of its height for the picture, whatever the bulletin takes. `end`: pixels down, where there is none (choix de l'agent)
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
+const HIVE_LIFT = 0.16; // the same on a wide screen, once she has arrived: the bees of the little hive stand clear of the button of the moment (choix de l'agent)
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
 const LEFT_BEHIND = 60; // metres past the axis of a station: the view has gone past it, and it may go
 const AROUND = 4.4; // metres: nothing of the terrace is as far from her, so no nearer view may go through its wall or its eaves while she waits there (choix de l'agent)
 const WITHIN = 6; // metres: in a village the view goes no further from her, the tower is at 8 (choix de l'agent)
 const SWAYS = { grows: 2, stops: 0.4 }; // seconds: a boat begins to roll once she sits, and lies still before she leaves her chair (choix de l'agent)
-const NAKED: string[] = [];
+const NAKED: string[] = [], NOBODY: string[][] = [];
 const SEATED = 0.3; // radians: how far a waiting bee turns from straight back, towards the view, which stays behind her
+const around = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle)); // the short way round
 const atInn = (moment: Moment | FreeMoment): boolean => !('pose' in moment) && (moment.rest === 'coffee' || moment.rest === 'sleep');
 /** `textured`: the look of the landscape, Texture or Poly, for as long as the scene lives. `signs`: the words of the station. `arrived`: told of each thing once it is there. */
 export async function createScene(renderer: WebGPURenderer, first: Line, textured: boolean, signs: Signs, arrived: Arrived = () => {}): Promise<GameScene> {
@@ -185,10 +189,11 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const station = createStation(signs); // the same
   const village = createVillage(station.paper); // the same
   const neighbours = createNeighbours(); // the same
+  const rucher = createRucher(station.paper, root => compile(root)); // the same
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
   bee.carry(terrace.cup);
-  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group, neighbours.group);
+  scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group, neighbours.group, rucher.group);
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
 
@@ -283,7 +288,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
 
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
     bee.group.position.copy(here);
-    if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+    const hive = looks && rest === 'arrived' && !staged && !dressing ? aimAt(pose, RUCHER) : undefined; // where she lives now: the view goes there, and she keeps her face to it
+    if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += around((rest ? SEATED + (hive?.turn ?? 0) : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
@@ -299,14 +305,14 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     low = seated?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
     turns = seated?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
     const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
-    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : hive, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? (paper && atInn(moment) ? UNDER_PAPER.share + UNDER_PAPER.more / innerHeight : LIFT) - (paper && !free && moment.strip ? UNDER_STRIP[atInn(moment) ? 'inn' : 'end'] / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
+    const raised = lift + ((free ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? !paper ? LIFT : atInn(moment) ? (moment.strip ? UNDER_STRIP.share - UNDER_STRIP.less / innerHeight : UNDER_PAPER.share + UNDER_PAPER.more / innerHeight) : LIFT - (moment.strip ? UNDER_STRIP.end / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);
@@ -364,6 +370,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
+      rucher.show(moment.guests ?? NOBODY, outside && seesRucher(pose));
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.group.visible = outside;
       const lean = acting || atInn(moment);
@@ -424,7 +431,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); neighbours.dispose(); find.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); neighbours.dispose(); rucher.dispose(); find.dispose();
     },
   };
 }

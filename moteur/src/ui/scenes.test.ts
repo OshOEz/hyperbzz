@@ -9,11 +9,12 @@ const T = Date.parse('2026-06-21T12:00Z'), by = { sister: 1, stage: 3 };
 const ARRIVED: Scene = { id: 4, t: T, kind: 'arrived', sister: 1, town: 'marseille', item: 'acc-bob', first: true }, LEVEL: Scene = { id: 5, t: T, kind: 'level', ...by, level: 2, gift: { card: 'paris' } }, WHEEL: Scene = { id: 6, t: T, kind: 'wheel', ...by, gift: { card: 'le-havre' } };
 function setup(scenes: Scene[], { calm = true, talk = false } = {}) {
   const { page } = fakePage(), seen: number[] = [], net = {
-    player: { bees: [{ sister: 1, town: 'marseille', nth: 1, talk }], scenes } as unknown as Player | null,
+    player: { bees: [{ sister: 1, town: 'marseille', nth: 1, talk }], scenes, pseudo: 'Miellette', level: 2 } as unknown as Player | null,
+    secret: async () => '0123456789012345',
     saw(id: number) { seen.push(id); net.player = { ...net.player!, scenes: net.player!.scenes.filter(scene => scene.id !== id) }; },
   };
-  const { next } = createScenes(fr, 'fr', net, calm), [sheet] = page.body.all('dialog');
-  return { sheet, seen, next, net, words: () => sheet.textContent.replaceAll(/[\u00a0\u202f]/g, ' '), leave: () => (sheet.children[1] as typeof sheet).click() };
+  const { next } = createScenes(fr, 'fr', net, calm), [sheet, passport] = page.body.all('dialog');
+  return { sheet, passport, seen, next, net, words: () => sheet.textContent.replaceAll(/[\u00a0\u202f]/g, ' '), leave: () => (sheet.children[1] as typeof sheet).click() };
 }
 
 test('the scenes play in the order of the server, one at a time, each one seen as it closes', () => {
@@ -28,6 +29,14 @@ test('the scenes play in the order of the server, one at a time, each one seen a
   assert.match(words(), /La carte de Marie, au Havre/);
   leave(); next(true);
   assert.deepEqual([sheet.open, seen], [false, [4, 5, 6]]);
+});
+test('a level offers the passport, over the scene, which is still there afterwards; no other scene does', async () => {
+  const { sheet, passport, seen, next, leave } = setup([LEVEL, WHEEL]), link = () => sheet.all('button').find(({ textContent }) => textContent === fr['scene.passport']);
+  next(true); link()!.click(); (sheet.children[0] as typeof sheet).click(); // the touch goes on to the sheet
+  await new Promise(done => setImmediate(done));
+  assert.deepEqual([sheet.open, passport.open, passport.textContent.includes('0123 4567'), seen], [true, true, true, []]);
+  passport.close(); leave(); next(true);
+  assert.deepEqual([sheet.open, seen, link()], [true, [5], undefined]);
 });
 test('a card that someone will hand over is not told before; of two levels at once she has the first', () => {
   const { next, words, leave } = setup([LEVEL, { ...LEVEL, id: 7, level: 5 }], { talk: true });

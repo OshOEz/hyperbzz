@@ -80,7 +80,7 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3') }, loading.arrived), opening.failed]);
+    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3'), rucher: t(texts, 'station.rucher') }, loading.arrived), opening.failed]);
     unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
