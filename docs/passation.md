@@ -751,7 +751,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 **Construit sur `feat/villages-3d-montelimar` le 2026-12-29, pas poussé** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
 
-- **Budget, vue tournée** : 399 081 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
+- **Budget, vue tournée** : 403 138 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4 ; en vol libre autour du village, 0 vue sur 2 989 872 au-dessus du budget, jamais plus de 435 000 triangles et 137 appels. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
+- **Teinte des vrais arbres** : elle porte ici à 420 et 900 m (`light.reach`, facultatif), contre 150 et 520 m ailleurs.
 - **Après tout changement de `line` ou de `levels`** : comme à Mirabeau ; `line` doit rester convexe, sinon des champs réels y restent.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 

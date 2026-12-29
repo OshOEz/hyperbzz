@@ -1,6 +1,6 @@
 # La Cour du Nougat (03-montelimar) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. **Posé dans le jeu le 2026-12-29, en huit tours** ; ce que le jeu dessine est dans `decor.json`. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. **Posé dans le jeu le 2026-12-29, en neuf tours** ; ce que le jeu dessine est dans `decor.json`. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 148,1, voie courbée jusqu'au village, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : les quatre pièces refaites d'après la photo ; `village-montelimar-{auberge,tour,maison,four}.glb`, vus sur leurs quatre côtés. 136 crédits dépensés
@@ -260,7 +260,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 42 | Vallée de champs blonds, bandes de lavande, haies et bosquets | (985–1 536, 180–480) | jour | partiel : la vraie vallée | fort | réutiliser | champs du carreau, `land.crops` en complément : blé et lavande | non | partiel : champs et bosquets clairs, sans haies ; les vrais arbres au loin sont d'un vert pastel |
+| 42 | Vallée de champs blonds, bandes de lavande, haies et bosquets | (985–1 536, 180–480) | jour | partiel : la vraie vallée | fort | réutiliser | champs du carreau, `land.crops` en complément : blé et lavande | non | partiel : arbres olive et champs dorés jusqu'à 420 m, puis de moins en moins jusqu'à 900 m (`woods`, `reach`) ; sans haies |
 | 43 | Village perché et son clocher, sur une colline ronde | (1 350–1 465, 88–115) | jour et nuit | partiel : une colline bâtie à 4 km, selon `lieux.md` | fort | code | si le vrai lieu ne suffit pas : une trentaine de blocs roses serrés et un clocher sur la colline | oui | pas fait : la vraie colline est là, sans village lisible |
 | 44 | Collines : longue crête boisée à barre de roche claire, montagnes bleues derrière | (90–760, 85–160), (985–1 536, 85–110) | jour | partiel : le vrai relief, à vérifier | fort | réutiliser | le lointain du moteur, brume bleue | non | fait : le vrai relief |
 
@@ -269,7 +269,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
 | 45 | Petite flamme sur la cheminée du four, jours de la cheminée éclairés | (1 275, 455), (1 240–1 305, 480) | nuit | absent | fort | code | une flamme de 0,4 m en `glow`, deux `pane` | non | partiel : une ampoule, pas de flamme |
-| 46 | Foyer du four visible par la porte, braises et flammes ; il « pulse doucement » (fiche PDF) | (1 095, 620) | jour : éteint ; nuit | absent | fort | code | `glow` orange de 0,6 m devant la porte du modèle, intensité lente entre 0,8 et 1, une `lamp` et un `spill` sur le dallage | oui | fait, sans pulsation ; plus jaune qu'orange |
+| 46 | Foyer du four visible par la porte, braises et flammes ; il « pulse doucement » (fiche PDF) | (1 095, 620) | jour : éteint ; nuit | absent | fort | code | `glow` orange de 0,6 m devant la porte du modèle, intensité lente entre 0,8 et 1, une `lamp` et un `spill` sur le dallage | oui | fait, sans pulsation ; orange, le cœur de la porte encore jaune |
 | 47 | Trois arches dorées du dedans : trois appliques au fond, deux dehors | (445–725, 365–465) ; appliques (497, 407), (577, 403), (683, 393), (737, 406) | nuit | absent | fort | réutiliser | trois `bulbs` à 1,9 m sur le mur du fond, une à droite de la troisième arche ; une lampe par arche ; `spill` sur le seuil | non | fait |
 | 48 | Fenêtres allumées de l'auberge : celle de l'aile, celle du mur de droite, une sur le pignon gauche | (306, 435), (819, 358), (130, 428) | nuit | absent | fort | réutiliser | trois `pane` ; le second volet du pignon reste fermé | non | fait |
 | 49 | Appliques de l'aile et du mur de droite | (146, 432), (260, 442), (797, 368) | nuit | absent | fort | réutiliser | trois `bulbs`, une lampe à l'angle de l'aile | non | fait |
@@ -277,7 +277,7 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 | 51 | Maison : applique près du volet, applique au pignon, porte éclairée, seuil doré | (833, 467), (1 025, 478), (925, 500) | nuit | absent | fort | réutiliser | deux `bulbs`, `lit` devant la porte, `spill` | non | fait |
 | 52 | Cyprès éclairés d'en bas, sept des neuf | (1 115, 355), (1 165, 380), (1 228, 400), (1 293, 432), (1 372, 465), (1 477, 520) | nuit | absent | fort | réutiliser | six `lamp` au pied, à demi cachées | non | fait ; la lueur monte peu sur les troncs |
 | 53 | Lueurs au pied de l'olivier, des arbustes et des plates-bandes | (45, 385), (390, 480), (525, 585), (1 375, 640), (260, 490) | nuit | absent | moyen | réutiliser | cinq `lamp` faibles | non | fait |
-| 54 | Lumière chaude sur la cour devant les arches, bleue ailleurs | (430–760, 455–520) | nuit | absent | moyen | réutiliser | `spill` large et faible | non | partiel : la cour entière reste claire |
+| 54 | Lumière chaude sur la cour devant les arches, bleue ailleurs | (430–760, 455–520) | nuit | absent | moyen | réutiliser | `spill` large et faible | non | fait : lueur aux arches et au four, dalles sombres ailleurs |
 | 55 | Village perché allumé, hameaux dans la vallée et sur la crête de gauche | (1 350–1 465, 95–130), (1 215–1 250, 200), (1 310–1 360, 180), (300–430, 145), (520–550, 90–105) | nuit | partiel : les vraies fenêtres | fort | réutiliser | matériau `building` ; quelques points sur les blocs du n° 43 | non | pas fait |
 | 56 | Balises allumées vers le sud à l'ouverture du couloir d'envol (fiche PDF ; la photo n'en montre pas) | — | nuit | absent | faible | plus tard | dépend du départ des abeilles, commun à toutes les haltes | non | à faire |
 | 57 | Pleine lune, ciel bleu nuit | (1 346, 40) | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
@@ -399,13 +399,18 @@ Triangles et appels : au pire, vue tournée, du km 147 au km 149,4 (`outils/budg
 | 1 | tout | cinq bâtiments aux places du plan, étages de la cour, de la terrasse et de la garrigue, vallon ouvert derrière ; dallage, murets, cyprès, lavande, tables, lampes | — |
 | 2 et 3 | murs jaunes et trop contrastés, herbe verte, coteau vide | `tint` et `rubble` des quatre modèles, chaume (`JAC`) et herbe sèche, une soixantaine d'arbres sur le coteau, bosquets devant la coupe des vrais bois | — |
 | 4 et 5 | bords de la cour en dents de rocher, dalles invisibles | murets avancés et montés devant les bords des étages, second lit de dalles, cailloutis et touffes de la garrigue, terrasse dégagée | 412 039 et **153** |
-| 6 à 8 | trois appels de trop | `line` étendue jusqu'à la voie : les derniers bouts de vrais bois et de verger du champ en sortent, et avec eux leurs meshes ; dix-huit arbres sur ce champ ; halte recalculée | **399 081 (km 148,30) et 145 (km 148,14)** |
+| 6 à 8 | trois appels de trop | `line` étendue jusqu'à la voie : les derniers bouts de vrais bois et de verger du champ en sortent, et avec eux leurs meshes ; dix-huit arbres sur ce champ ; halte recalculée | 399 081 (km 148,30) et 145 (km 148,14) |
+| 9 | plaine vert pastel, vrais arbres lie-de-vin la nuit, pierre blanche la nuit, terre rose | `light` propre au village : lune, rebond, lampes orange, teinte des vrais arbres ; terre et feuillages blonds, huit plaques de paille ; un étage à −0,4 sous la tour et les deux maisons de derrière, qui étaient enterrées de 0,4 m ; terrasse du four élargie | **403 138 (km 148,30) et 145 (km 148,14)** |
+
+**Vol libre autour du village** : 2 989 872 vues sur ordinateur, la grille d'`outils/budget-villages.mjs` limitée à ce village (tous les 10 m et 5°, à 3 et 8 m de haut). Aucune ne dépasse le budget : jamais plus de 435 000 triangles, 137 appels au pire.
 
 ### Le vrai paysage et ce qui est modelé
 
 - **Gardé** : les montagnes et les collines du fond, le relief et les bois au-delà de 460 m, la voie, les bois et les champs de l'autre côté de la voie.
 - **Modelé** : la cour, sa terrasse et la garrigue ; le vallon, qui descend de 3 m à 112 m jusqu'à 16 m à 420 m, là où le vrai coteau monte de 16 à 20 m et bouchait la vue ; le coteau de gauche, ramené à +9 m.
 - **Vidé** (`line`) : champs, arbres et maisons réels, du champ de la voie jusqu'à 460 m derrière le village.
+- **Teinte des vrais arbres** : `light.reach` vaut 420 et 900 m ici, contre 150 et 520 ailleurs : la photo regarde par-dessus une plaine, et les vrais bois commencent à 460 m. Champ facultatif ajouté à `Light`, **choix de l'agent**.
+- **Tolérance du sol, `land.flat`** : pas réglée. Le sol passe sous les marches et au ras des seuils ; ce qui était enterré venait des étages.
 - **Pas de talus de lavande sous l'appareil photo** : le terrain y est libre pour la halte. La lavande du premier plan est au pied de la garrigue.
 
 ### La halte
@@ -414,8 +419,9 @@ L'auberge de la halte, calculée par `outils/villages.mjs` sur le terrain model�
 
 ### Ce qui reste, comparé à la photo
 
-- **La plaine** : arbres vert pastel et champs d'un seul ton, vides entre les bosquets ; la photo a des dizaines de bosquets olive. La teinte des vrais arbres et du sol de `feat/villages-3d-zinc-tour2` y répondrait.
-- **La nuit** : pierre plus blanche, sol plus clair, lueurs plus courtes ; four plus jaune. Le ciel est commun à la ligne.
+- **La plaine** : champs d'un seul ton, vides entre les bosquets ; la photo a des dizaines de bosquets. Au-delà, les collines réelles restent vert d'eau et un bois vu en bloc vert sombre : la teinte ne les atteint pas.
+- **La nuit** : murs un peu plus orange, tuiles plus rouges, feuillages plus noirs que sur la photo. Le ciel est commun à la ligne.
 - **Le village perché** et ses lumières : absents.
-- **La garrigue** : terre plus rose et plus unie, arbustes en boules pleines ; la photo a de la paille dorée et des tiges.
+- **L'arrière et le vallon**, regardés sur huit vues de jour : rien d'ouvert, de troué ni de flottant. Au bout du vallon, vers 350 m et plus, le contour de `line` laisse au sol quelques éclats plats de sous-bois sombre et une bande d'herbe verte.
+- **La garrigue** : terre blonde, un peu plus jaune que la photo ; arbustes en boules pleines, sans tiges.
 - **Les claies de nougat** et les marches : à peine lisibles ; une pile de claies demande un modèle (n° 21).
