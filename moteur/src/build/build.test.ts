@@ -200,7 +200,7 @@ test('from afar a square metre of the ground is drawn once, whatever the distanc
   }
 });
 test('a single tree is three triangles at level 1, as high as the tree, and trees that touch are one crown', () => {
-  const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
+  const alone = { ...tileOf('849_6428'), woods: [], hedges: [], basins: [], roads: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
   const [more, squares] = [weight(seenFrom(planted, -5000)) - weight(seenFrom(bare, -5000)), new Set(alone.trees.map(({ x, y }) => `${Math.floor((x - alone.ground.x) / 12)}|${Math.floor((alone.ground.y - y) / 12)}`)).size];
   assert.equal(more, 3 * squares);
   assert.ok(squares < alone.trees.length);
