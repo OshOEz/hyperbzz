@@ -49,22 +49,22 @@ export function drawWind(texts: Texts, { wind48, sunrise, sunset }: State): stri
   return `${columns.join('')}<path d="M0 ${AXIS}H${48 * COLUMN}" /><text class="side" y="12">${legend('bulletin.push', 1)}</text><text class="side" y="${bottom + 32}">${legend('bulletin.brake', -1)}</text>`;
 }
 
-/** `openNumber`: shows the secret number of the hive again. */
-export function createBulletin(texts: Texts, lang: Language, openNumber: () => void): { panel: HTMLElement; show(state: State): void } {
+/** `openPassport`: shows the passport of the hive again. `name`: of the bee, as on her portrait. */
+export function createBulletin(texts: Texts, lang: Language, openPassport: () => void): { panel: HTMLElement; show(state: State, name: string): void } {
   const panel = document.createElement('section'), say = (key: string, values?: Record<string, string | number>) => t(texts, `bulletin.${key}`, values);
   panel.className = 'sheet panel bulletin';
-  panel.innerHTML = '<h2></h2><button class="plain"></button><p class="where"></p><p class="points"></p><p class="coffee"></p><h3></h3><svg class="wind" role="img"></svg><p class="reach"></p>';
-  const [title, hive, where, gauge, coffee, wind, strip, reach] = [...panel.children] as HTMLElement[], write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
+  panel.innerHTML = '<h2></h2><button class="plain"></button><p class="where"></p><p class="points"></p><p class="reach"></p><p class="coffee"></p><h3></h3><svg class="wind" role="img"></svg>';
+  const [title, hive, where, gauge, reach, coffee, wind, strip] = [...panel.children] as HTMLElement[], write = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
   title.textContent = say('title'); wind.textContent = say('wind');
-  hive.onclick = openNumber;
+  hive.onclick = openPassport;
   const meter = createMeter(t(texts, 'nectar.name')), said = t(texts, 'nectar.said');
-  coffee.before(meter.box);
+  reach.before(meter.box); // then what the nectar is worth, seen without scrolling: the wind may wait
   let drawn: State['wind48'] | null = null;
   return {
     panel,
-    show(state) {
-      const { pseudo, sister, wind48 } = state, words = innWords(texts, state), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
-      write(hive, say(sister > 1 ? 'sister' : 'hive', { pseudo, sister }));
+    show(state, name) {
+      const { pseudo, wind48 } = state, words = innWords(texts, state), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
+      write(hive, say('hive', { name, pseudo }));
       writeText(where, words.where); writeText(gauge, words.gauge); writeText(coffee, words.coffee, said); writeText(reach, words.reach);
       meter.show(Math.floor(energyAt(state.flight, state.now)));
       if (drawn === wind48) return;

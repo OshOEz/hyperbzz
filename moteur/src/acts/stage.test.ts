@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { State } from '../../../commun/api.ts';
+import type { Player, State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Sites } from '../../../commun/kinds.ts';
+import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import { CALM } from '../../../commun/weather.ts';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
@@ -21,14 +22,14 @@ import { createStage, stationOf } from './stage.ts';
 const sites = known as unknown as Sites, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' }; // without a kind: a station with no village under it
 /** At noon, two hours after she landed there. */
 const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State => ({
-  now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
+  now: NOW, pseudo: 'Miellette', sister: 1, town: 'lyon', talk: null, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
   forecast: { landsAt: NOW - 2 * HOUR, landsS: S }, plateau: null, wind48: [], ...over,
   flight: { phase: 'resting', s: S, t: NOW - 2 * HOUR, stage: 2, wokenAt: NOW - 4 * HOUR, destination: null, free: false, energy: 60, ...flight },
 });
 const flies = (flight: Partial<Flight> = {}) => state({ phase: 'flying', t: NOW, stage: 3, wokenAt: NOW, destination: 80_000, ...flight }, { speed: 25 });
 /** A stage over a landscape that is all there. `play`: pictures at 10 per second until the act is over, and their number. */
 function open(calm = false) {
-  const { page } = fakePage(), stage = createStage(fr, sites, calm);
+  const { page } = fakePage(), stage = createStage(fr, { line }, sites, calm);
   const next = (now: State, s = now.flight.s, idle = true, seconds = 0.1) => { const picture = stage.next(now, s, idle, seconds); stage.drawn(0); return picture; };
   const play = (now: State, s?: number) => { for (let i = 0; i < 300; i++) if (!next(now, s)) return i; throw new Error('it never ends'); };
   return { page, stage, next, play };
@@ -43,7 +44,13 @@ test('an arrival plays when she lands under the eyes of the player, from the ver
 });
 test('and at the first look after one that nobody saw: then it cuts. Never twice, even in a page loaded again in its middle', () => {
   const { next } = open(); assert.equal(next(state())!.cut, true);
-  const again = createStage(fr, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
+  const again = createStage(fr, { line }, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
+});
+test('the last words of an act are emptied when another bee is on show', () => {
+  const { stage, next, play } = open(), words = () => stage.box.querySelector('p')!.textContent;
+  next(flies({ stage: 2, wokenAt: NOW - 4 * HOUR }), S - 5); play(state());
+  assert.match(words(), /Boucle-d’Ambre/); next(state()); assert.match(words(), /Boucle-d’Ambre/);
+  next({ ...flies({ s: 9000 }), sister: 2 }); assert.equal(words(), '');
 });
 test('never for a birth, never at the end of the line, and never over something else: it waits, and plays once the picture is free', () => {
   assert.equal(open().next(state({ stage: 0, wokenAt: null })), null);
@@ -90,8 +97,8 @@ test('at night the veil is dark', () => {
   const day = open(); day.next(state()); assert.equal(day.stage.veil.className, '');
 });
 test('an inn of fortune has no name, stands clear of the roofs, and the tube counts from there', () => {
-  const [from, to] = BLOCKED.reduce((most, one) => (one[1] - one[0] > most[1] - most[0] ? one : most)), s = to - 1, lost = state({ s }, { halt: null }), { stage, next, play } = open();
-  assert.ok(s - from > 200); assert.deepEqual(stationOf(lost, sites), { s: from, name: null });
+  const [from, to] = BLOCKED['lyon-valensole'].reduce((most, one) => (one[1] - one[0] > most[1] - most[0] ? one : most)), s = to - 1, lost = state({ s }, { halt: null }), { stage, next, play } = open();
+  assert.ok(s - from > 200); assert.deepEqual(stationOf(lost, sites, line), { s: from, name: null });
   next(flies({ stage: 2, wokenAt: lost.flight.wokenAt }), s); assert.equal(next(lost)!.cut, true); // not where she flew a picture ago
   play(lost);
   stage.leaving(lost)();
@@ -111,7 +118,7 @@ test('the act never touches the state: what is asked of the server is the same w
   const asked = async (way: 'played' | 'skipped' | 'none') => {
     const { page, stage, next, play } = open(), heard: string[] = [];
     let now = state();
-    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'depart') now = flies(); return { status: 200, body: now }; });
+    const net = createNet(async (method, path, body) => { heard.push(`${method} ${path} ${JSON.stringify(body ?? null)}`); if (path === 'bees/1/depart') now = flies(); return { status: 200, body: path === 'player' ? { bees: [{ sister: 1, town: 'lyon', phase: now.flight.phase, talk: false, landsAt: null }], scenes: [] } as unknown as Player : now }; });
     await net.refresh();
     const show = () => { if (way === 'none') return; next(net.state!); if (way === 'skipped') page.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })); play(net.state!, S + 60); };
     show();
@@ -120,7 +127,7 @@ test('the act never touches the state: what is asked of the server is the same w
     await net.refresh(); return heard;
   };
   const without = await asked('none');
-  assert.equal(without.length, 3); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
+  assert.equal(without.length, 5); assert.deepEqual([await asked('played'), await asked('skipped')], [without, without]);
 });
 test('after the act the focus goes to what can be done next', () => {
   const { page, play } = open(), nav = page.body.appendChild(page.createElement('button')); nav.id = 'vision';

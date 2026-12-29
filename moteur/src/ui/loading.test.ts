@@ -88,4 +88,6 @@ test('before any script: no word in the page, for the name is drawn, and a way o
   assert.equal(said.trim(), '');
   assert.ok(html.indexOf('id="loading"') < html.indexOf('<script'));
   assert.match(css, /animation: late 0s 20s forwards/);
+  assert.doesNotMatch(box, /<a\b/); // a link here would open the page without the key that is after the #: the browser's own reload keeps it
+  for (const [texts, words] of [[fr, /recharge la page/], [en, /reload the page/]] as const) assert.match(texts['loading.late'], words);
 });

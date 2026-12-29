@@ -23,6 +23,14 @@ test('the row ends with the bag and the button of the view, in both views, and t
   toggle(); assert.deepEqual(row(), ['tube', 'trunk', 'vision']);
   assert.deepEqual(nav.all('button').at(-1)!.all('span').map(name => name.textContent), ['Vision', 'Tableau de vol']);
 });
+test('the profile has its medallion on the card, with its name for a screen reader, and none in the demonstration', () => {
+  const { page } = fakePage(); let opened = 0;
+  const { toggle } = createButtons(fr, () => {}, undefined, undefined, undefined, () => { opened++; }), button = page.body.all('button').find(b => b.id === 'profile')!;
+  button.click(); assert.deepEqual([opened, button.ariaLabel, button.hidden], [1, 'Mon profil', false]);
+  toggle(); assert.equal(button.hidden, true); // the landscape
+  const { page: demo } = fakePage(); createButtons(fr, () => {});
+  assert.ok(!demo.body.all('button').some(b => b.id === 'profile'));
+});
 test('the bag is drawn, and keeps its name where the row has no room for the word', () => {
   const { page } = fakePage(); createButtons(fr, () => {}, () => {}, () => {});
   const bag = page.body.all('button').find(b => b.id === 'trunk')!;

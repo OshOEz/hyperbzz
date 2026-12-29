@@ -46,6 +46,16 @@ de chaque tronçon. Il se corrige à la main, dans la PR qui fait avancer un tro
 édition 2026, téléchargées le 2026-12-27 et réunies, tracé simplifié à 1,5 km, îles de moins de 60 km² écartées (choix de l'agent). Un
 port peut donc tomber juste à côté du trait.
 
+## `villes.json`
+
+Les 36 villes de la collection. Seuils : plus de 150 000 habitants pour `main`, de 100 000 à 150 000 pour `rare` ; Ajaccio est dans `main` par choix. Population municipale lue
+sur `geo.api.gouv.fr` le 2026-12-28, coordonnées reprises de `reseau.json`.
+
+## `trajets.json`
+
+Le trajet de chaque ville ouverte, de la ville à Valensole : ses lignes bout à bout, avec le mètre où l'on entre sur chacune et celui où on la quitte, et sa version. `commun/journey.ts` les
+assemble, d'après la règle de [c3-jonctions.md](../docs/explorations/c3-jonctions.md). `from` se calcule : le point le plus proche de la fin de la ligne d'avant, ou le village à moins de 100 m. Un essai le vérifie.
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.
@@ -270,3 +280,13 @@ hauteur médiane mesurée par le LiDAR HD sur son emprise, arrondie au demi-mèt
 | `742_6744` | 742391, 6744214 | 49,5 m | 5 m |
 | `742_6744` | 742373, 6744227 | 44,5 m | 8 m |
 | `743_6743` | 743289, 6743603, l'entrepôt | 47,5 m | 10 m |
+
+De même, le même jour, sur `lyon-valensole` : la BD TOPO donne à ces quatre bâtiments une hauteur que le LiDAR HD dément. Aux gradins d'Orange, l'abeille traversait un
+toit qui n'existe pas ; le mur de scène, à côté, garde ses 36,5 m, qui sont justes.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `844_6339` | 844722, 6339066, les gradins du théâtre antique d'Orange | 36,5 m | 1,5 m |
+| `839_6397` | 839800, 6397335, une usine | 75,5 m | 6 m |
+| `846_6493` | 846421, 6493975, à Vienne, près de la ligne | 26 m | 12 m |
+| `846_6493` | 846664, 6493447, le théâtre antique de Vienne | 33,5 m | 0,5 m |

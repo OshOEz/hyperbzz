@@ -288,7 +288,8 @@ Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Ce
 s'affiche derrière un petit égaliseur animé ; « Radio off », en tête de liste, coupe tout. La radio est toujours éteinte à
 l'ouverture, et rien n'est demandé à YouTube avant le choix. Le lecteur de YouTube joue **sans se voir** :
 tranché par OshOEz le 2026-12-28, en sachant que les règles de YouTube demandent un lecteur visible, de 200 × 200 px au moins,
-et qu'il peut donc refuser de jouer.
+et qu'il peut donc refuser de jouer. Seule exception (choix de l'agent, 2026-12-29) : quand le navigateur refuse le son sans un toucher
+sur le lecteur (Safari, et tous les navigateurs de l'iPhone), le lecteur se montre, puis disparaît dès qu'il joue.
 
 | Situation | Le bouton propose |
 |---|---|
@@ -800,7 +801,8 @@ côté » (OshOEz). Le détail est un choix de l'agent.
 3. **Comment** : le bouton du moment signale « une lueur au bord du chemin ». En mode vision, le
    joueur touche l'objet quand l'abeille passe à côté. Il entre dans le Sac à dos, et rend 10 points
    d'énergie (section 8.3).
-4. **Combien** : trois par jour au plus (à régler). Le tout premier tirage d'une abeille donne
+4. **Combien** : trois par jour au plus (à régler). **Remplacé le 2026-12-29** ([collection](2026-12-28-collection-abeilles-design.md),
+   section 5.7) : un par jour et par joueur, et seul l'objet attrapé compte. Le tout premier tirage d'une abeille donne
    toujours un objet.
 5. **En l'absence du joueur** : aucun objet n'est posé. Il n'y a donc rien à manquer. Un objet vu
    et pas touché est perdu ; un autre viendra.

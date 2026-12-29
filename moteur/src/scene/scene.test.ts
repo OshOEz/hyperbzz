@@ -15,6 +15,7 @@ import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
 import { seasonOf } from './season.ts';
+import { createJourneys } from '../journeys.ts';
 import { DOOR, clearAt, placeAt } from './station.ts';
 import { RINGS } from './tunnel.ts';
 import { LOOKS } from './kinds/index.ts';
@@ -24,7 +25,7 @@ import { leanLimits, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien', rucher: 'Le petit Rucher' };
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {
@@ -170,8 +171,8 @@ test('on a boat she, her inn, the village and its neighbour roll as one, only on
   assert.equal(lean(picture(scene, {}, 0).inn), 0); for (let i = 0; i < 100; i++) assert.equal(lean(picture(scene, {}).inn), 0); // `scene` was opened with less motion
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
-  const s = 186_001;
-  show({ s, rest: 'coffee' }); assert.ok(clearAt(s) < s); stands(things().inn, placeAt(line, clearAt(s), INN)); stands(things().bee, placeAt(line, clearAt(s), INN));
+  const s = 185_971;
+  show({ s, rest: 'coffee' }); assert.ok(clearAt(line, s) < s); stands(things().inn, placeAt(line, clearAt(line, s), INN)); stands(things().bee, placeAt(line, clearAt(line, s), INN));
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {
   const pose = poseAt(line, line.length), free = () => scene.show({ t: T, weather: CALM, pose, hovers: false }, 'tunnel', 0.02);
@@ -196,6 +197,17 @@ test('at rest the card shows the landscape through the tube; in flight it shows 
   for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
   const seen = (rest: 'sleep' | undefined, view: 'tunnel' | 'vision') => { other.show({ ...moment, rest }, view, 0); const { tube, rest: land } = things(); return [tube.visible, land.filter(o => o.visible).length > 5]; }; // tiles and relief
   assert.deepEqual([seen('sleep', 'tunnel'), seen(undefined, 'tunnel'), seen('sleep', 'vision')], [[true, true], [true, false], [false, true]]);
+});
+test('another bee flies another journey in the same scene: its own ground around her, and nothing left of the one before', async t => {
+  published = true; t.after(() => { published = false; });
+  const { load } = createJourneys(async path => (await fetch(new URL(`referentiel/${path}`, document.baseURI).href)).json()), { line: journey } = await load('saint-etienne');
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS);
+  t.after(() => other.dispose());
+  const count = async (s: number) => { for (other.show({ s, t: T, weather: CALM }, 'vision', 0); other.pending; other.show({ s, t: T, weather: CALM }, 'vision', 0)) await new Promise(done => setTimeout(done, 5)); return drawn.children.length; };
+  const before = await count(1000);
+  (await other.prepare(journey))(); assert.equal(other.line, journey);
+  await count(1000); assert.ok(other.complete && other.absent === 0); stands(things().bee, poseAt(journey, 1000));
+  (await other.prepare(line))(); assert.equal(await count(1000), before);
 });
 test('the inn stays behind her until she is 60 m away, and a cut takes it at once', () => {
   const inn = (metres: number, dt = 0.02) => { show({ s: S + metres }, dt); return things().inn.visible; };
@@ -368,4 +380,11 @@ test('the picture of the warm-up casts with every material that a tile casts wit
   other.dispose();
   assert.ok(warm.size > 2);
   assert.deepEqual(cold, []);
+});
+test('a file that does not come is the network’s fault only when the fetch itself fails', async t => {
+  const { Offline, readData } = await import('./scene.ts'), answers: Record<string, () => Response | Promise<Response>> = {
+    cut: () => Promise.reject(new TypeError('Failed to fetch')), half: () => new Response(new ReadableStream({ start(body) { body.error(new TypeError('network error')); } })), missing: () => new Response('', { status: 404 }), broken: () => new Response('{"id":'),
+  };
+  t.mock.method(globalThis, 'fetch', async (url: string) => answers[url.split('/').at(-1)!]());
+  for (const [file, offline] of [['cut', true], ['half', true], ['missing', false], ['broken', false]] as const) await assert.rejects(readData(file), (error: Error) => error instanceof Offline === offline, file);
 });

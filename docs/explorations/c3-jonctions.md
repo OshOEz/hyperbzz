@@ -17,6 +17,9 @@ Mission R3 du [plan de la collection](../superpowers/plans/2026-12-28-collection
 5. **Le virage permis : 60° au plus** entre la direction d'arrivée et la direction de départ, chacune prise entre le nœud et ces mêmes points. Au-delà, l'essai de `trajets.json` refuse, et c'est le tracé qui se corrige (section 3).
 6. **Les mètres** sont arrondis à 0,1, partout par la même fonction : le jeu compare `village.s` et `line.length` avec `===`.
 
+**Un trajet peut aussi partir en cours de ligne** (2026-12-29, Nîmes et Aix-en-Provence) : `from` de sa première partie est alors le mètre exact d'un village, sinon le trajet est refusé, car l'abeille partirait sans auberge ;
+la ligne est coupée là, rien de ce qui est avant ne compte, et tous les mètres repartent de 0.
+
 **Pourquoi la hauteur de sécurité tient toujours** : aucun point ne descend. **Pourquoi la pente tient toujours** : chaque ligne est déjà sous 15 %, la rampe aussi, et le maximum des deux aussi.
 
 ### Par nœud

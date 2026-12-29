@@ -37,7 +37,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 /* The page of a view: the picture behind, the band and the strip at the top, the sheet at the bottom. `data-view` comes from ui/buttons.ts. */
 body[data-view] { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font: 500 1.0625rem/1.2 var(--labels); }
 body[data-view] :is(button, a) { color: var(--ink); font: inherit; touch-action: manipulation; }
-body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, .radio, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
+body[data-view] > :is(nav, #free, #notice, #news, #moment, #recentre, #portraits, .radio, #minimap) { touch-action: pan-x pan-y; } /* a pinch that misses the picture does not enlarge the page */
 body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: 0 0 0 3px var(--paper); }
 .band, .sheet, #demo div, #demo svg, dialog.paper { color: var(--ink); background: var(--paper); }
 .band, .sheet, #demo, nav { position: relative; z-index: 1; box-sizing: border-box; }
@@ -134,14 +134,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   nav #trunk { width: 2.75rem; padding: 0; }
   #trunk span { display: none; }
 }
-@media (max-width: 22rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* the narrowest rows: its name takes two lines */
-/* A sixth button, the plateau: where the row is full it stands above it, with the credits, and what lies on the row rises. */
-@media (max-width: 25rem), (min-width: 44rem) and (max-height: 30rem) {
-  body[data-view=tunnel]:has(nav #plateau:not([hidden])) { --row: 5.8rem; }
-  nav:has(#plateau:not([hidden])) :is(#credits, #plateau) { position: absolute; bottom: 3.05rem; }
-  nav #plateau { right: 0; }
-  nav:has(#plateau:not([hidden])) #credits { left: 0; }
-}
+@media (max-width: 27.5rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* a phone: its name takes two lines */
+@media (max-width: 22rem), (min-width: 44rem) and (max-height: 30rem) { body:not([data-game=none], [data-game=birth]) nav:has(#profile) #credits { display: none; } } /* the narrowest rows: they open from the profile */
 :is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
 .gear svg { display: block; width: 100%; fill: var(--lavender); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .gear circle { fill: var(--paper); }
@@ -176,8 +170,9 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   #radio option:checked { background: var(--honey); }
   #radio option:is(:hover, :focus-visible):not(:checked) { background: var(--contour); }
 }
-/* The player is wanted for its sound only. It stays full-size and rendered (so the stream, started by the click on a station, keeps playing) but invisible and untouchable. */
-#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); opacity: 0; pointer-events: none; }
+/* The player is wanted for its sound only. It stays full-size and rendered (so the stream, started by the click on a station, keeps playing) but invisible and untouchable, unless the browser waits for a touch on it (ui/radio.ts). */
+#player { position: absolute; top: 0; right: 0; box-sizing: content-box; width: 200px; height: 200px; border: var(--line); border-radius: 4px; background: var(--ink); }
+#player:not(.blocked) { opacity: 0; pointer-events: none; }
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
 @media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
   body[data-view]::before { content: ""; flex: none; height: var(--radio); }
@@ -262,6 +257,8 @@ body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, 
 .chart path { fill: none; stroke: var(--ink); stroke-linejoin: round; }
 .chart .fade { stroke: #fff; stroke-linecap: round; }
 .chart .relief { stroke: var(--contour); }
+.chart .beside { stroke: var(--ink-soft); stroke-width: 2; }
+#minimap .beside { stroke-width: 1.5; }
 .chart .behind { stroke: var(--lavender); stroke-width: 3; }
 .chart .edge { stroke-width: 8; }
 .chart .way { stroke: var(--honey); stroke-width: 5; }
@@ -278,6 +275,8 @@ body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, 
 .chart .stage { font: 700 13px var(--labels); text-anchor: middle; }
 .chart .north { fill: var(--honey); stroke-width: 1.2; }
 .chart .bee { fill: var(--honey); stroke-width: 2; }
+.chart .other { fill: var(--paper); }
+.chart .whose { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; font: 700 14px var(--labels); text-anchor: middle; }
 dialog.map { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
 dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .map p { margin: 0; }
@@ -297,7 +296,7 @@ dialog.map[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; 
 .map .said:not(:empty) { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 
 /* The choice of the next halt: the picture takes a finger, and the list scrolls so that the departure is always seen. */
-.choice .chart { pointer-events: auto; touch-action: manipulation; }
+dialog.map .chart { pointer-events: auto; touch-action: manipulation; }
 .choice .foot { display: flex; flex-direction: column; box-sizing: border-box; height: min(25rem, 54dvh); }
 .halts { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; min-height: 0; margin-bottom: 0.5rem; }
 .halts .list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border: var(--line); border-radius: 4px; }
@@ -390,12 +389,13 @@ body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-
 #news { margin: 0; }
 #news:not(:empty) { position: relative; z-index: 1; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
 [data-view=vision] #news:not(:empty), body:is([data-game=none], [data-game=birth]) #news:not(:empty) { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
-body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook) { display: none; }
+body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook, nav #profile, nav #trunk) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
 body:not([data-game=deck])[data-game] .margin { z-index: 2; } /* the sheet that holds it makes no layer any more */
 .panel { display: block; padding: 0.7rem var(--right) calc(var(--bottom) + var(--row) + 0.65rem) var(--left); max-height: calc(100dvh - 1rem); overflow: auto; overscroll-behavior: contain; }
 .panel.birth:not([hidden]) { display: block; } /* in the landscape too */
+.panel.birth { padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 0.65rem) solid transparent; } /* it scrolls above the buttons, which stand on its border */
 body:not([data-game=waiting]) .bulletin, body:not([data-game=arrived]) .arrival { display: none; }
 .panel :is(h2, h3, p) { margin: 0; }
 .panel h2 { font-size: 1.625rem; line-height: 1.1; }
@@ -417,15 +417,40 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 
 .birth { margin-top: auto; }
 .birth label { display: block; margin-top: 0.6rem; font-weight: 700; }
-.birth input { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: #fff; color: var(--ink); font: 700 1.375rem var(--labels); }
+:is(.birth, .profile) :is(input, select) { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; margin: 0.2rem 0 0.6rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: #fff; color: var(--ink); font: 700 1.375rem var(--labels); }
 .birth h2:focus { outline: none; } /* the focus goes there for a screen reader, nothing to press */
-.birth input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-.birth button.go { display: block; width: 100%; }
+:is(.birth, .profile) :is(input, select):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.birth button:is(.go, .done) { display: block; width: 100%; }
 .birth button.plain { display: block; margin-top: 0.4rem; }
-.birth button.go:not(:first-child) { margin-top: 0.6rem; }
+.birth button:is(.go, .done):not(:first-child) { margin-top: 0.6rem; }
 .birth [role=alert]:not(:empty) { margin-top: 0.4rem; padding-left: 0.6rem; border-left: 4px solid var(--ink); font-weight: 700; }
+:is(.birth, .profile) fieldset { margin: 0; padding: 0; border: 0; } /* the town (ui/place.ts), here and in the profile */
+:is(.birth, .profile) legend { padding: 0 0 0.3rem; font-weight: 700; }
+.birth fieldset p:not(:empty) { margin-top: 0.4rem; }
+.birth small, .profile fieldset small { display: block; margin-top: 0.2rem; color: var(--ink-soft); font-size: 1rem; }
+.birth video { display: block; width: 100%; max-height: 40dvh; margin-top: 0.5rem; border: var(--line); border-radius: 4px; object-fit: cover; box-sizing: border-box; }
+.birth h2 ~ p + button { margin: 0.5rem 0.5rem 0 0; }
+.identity { margin: 0.6rem 0 0.8rem; padding: 0.7rem 0.9rem 0.8rem; border: var(--line); border-radius: 4px; background: #fff; overflow: hidden; } /* the first card (ui/birth.ts) */
+.identity > :is(b, i) { display: block; }
+.identity b { font-size: 2.125rem; line-height: 1.1; }
+.identity i { font: italic 700 1.375rem/1.2 var(--places); }
+.identity p { margin-top: 0.5rem !important; }
+
+/* The passport (ui/passport.ts), on a sheet or in the birth. */
+.passport img { display: block; width: min(100%, 17rem); aspect-ratio: 1080 / 1500; margin: 0.6rem auto; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--ink); }
+.passport .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.passport .acts button { flex: 1 0 auto; width: auto; margin: 0 !important; white-space: nowrap; }
+.passport .acts .go { min-height: 3.25rem; background: var(--honey); font-size: 1.25rem; }
+.passport [role=status]:not(:empty) { margin: 0.4rem 0 !important; }
 .number + button, dialog.paper .number + button { margin: 0 0 0.5rem; }
-.number { margin: 0.4rem 0 0.5rem !important; font: 700 2.125rem/1.1 var(--labels) !important; font-variant-numeric: tabular-nums !important; user-select: all; }
+.number { margin: 0.4rem 0 0.5rem !important; font: 700 min(2.125rem, 8.4vw)/1.1 var(--labels) !important; white-space: nowrap; font-variant-numeric: tabular-nums !important; user-select: all; }
+
+@media (max-width: 43.99rem) and (max-height: 56rem) and (orientation: portrait) { /* a phone at the birth: the way forward is seen at once. The number and « Copier » share a line, and the image gives way, more when two answers come under it */
+  .birth .number { display: inline-block; margin: 0 0.8rem 0 0 !important; font-size: 1.375rem !important; }
+  .birth .number + button { margin-top: 0.5rem; }
+  .birth .passport img { width: min(100%, 17rem, (100dvh - 25rem) * 0.72); }
+  .birth .passport:has(~ .plain) img { width: min(100%, 17rem, (100dvh - 32rem) * 0.72); }
+}
 
 .bulletin { grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; }
 [data-game=waiting] .bulletin { display: grid; }
@@ -438,12 +463,81 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 .wind .night { fill: #2b1d4a26; stroke: none; }
 .wind .push { fill: var(--honey); }
 .wind .brake { fill: var(--lavender); }
-.arrival { min-height: 6.5rem; }
 .postmark { float: right; width: 9rem; margin: 0 0 0 0.5rem; rotate: -8deg; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; }
 .postmark text { fill: var(--ink-soft); stroke: none; font: 700 10.5px var(--labels); letter-spacing: 0.08em; text-anchor: middle; }
 .postmark .arc { stroke: none; }
 .arrival .outside:not(:empty) { margin-top: 0.4rem; }
 .stub { display: inline-block; margin-top: 0.6rem !important; padding: 0.3rem 0.8rem; border: var(--line); border-style: dashed solid; background: var(--honey); font-weight: 700; }
+
+/* Someone wants to talk: a bubble over the button. */
+#moment.hail::before { content: "!" / ""; position: absolute; z-index: 1; top: -1.5rem; left: 50%; box-sizing: border-box; width: 2.1rem; height: 2.1rem; border: var(--line); border-radius: 50% 50% 50% 0.2rem; background: #fff; color: var(--ink); font: 700 1.5rem/1.9rem var(--labels); text-align: center; pointer-events: none; animation: hail 1.4s ease-in-out infinite alternate; }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment.hail::before { top: 0.6rem; left: 1rem; } /* the button is wide, and there are words above it */
+@keyframes hail { to { translate: 0 -0.35rem; } }
+
+/* Her bees (ui/portraits.ts), at the top of both views. The one on show has a thick line and the colour of honey, the one that waits a « ! » and its reason. */
+#portraits { position: relative; z-index: 1; flex: none; display: flex; gap: 0.3rem; box-sizing: border-box; padding: calc(0.3rem + env(safe-area-inset-top)) var(--right) 0.3rem var(--left); overflow-x: auto; scrollbar-width: none; color: var(--ink); }
+[data-view=tunnel] #portraits { border-bottom: var(--line); background: var(--paper); }
+#portraits > * { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; box-sizing: border-box; min-width: 3rem; max-width: 5rem; min-height: 2.75rem; padding: 0.15rem 0; border: var(--line); border-color: transparent; border-radius: 4px; background: none; font-size: 0.875rem; line-height: 1; white-space: nowrap; }
+[data-view=vision] #portraits > button { background: var(--paper); border-color: var(--ink); }
+#portraits > button[aria-current=true] { border-color: var(--ink); background: var(--honey); box-shadow: inset 0 0 0 1px var(--ink); }
+#portraits small { margin-top: 0.1rem; font-size: 0.75rem; }
+#portraits .waits::after { content: "!" / ""; position: absolute; top: 0.1rem; left: calc(50% + 0.6rem); width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 0.9375rem/1.1rem var(--labels); text-align: center; }
+#portraits #plateau { position: sticky; right: 0; z-index: 1; border-color: var(--ink); background: var(--paper); font-weight: 700; } /* five bees and it: whatever goes past the edge, it stays */
+#portraits .seat { align-content: center; font-weight: 500; }
+#portraits .seat::before { content: ""; width: 1.7rem; height: 1.7rem; border: 1.5px dashed var(--ink); border-radius: 50%; }
+[data-view=vision] #portraits .seat { border-color: transparent; background: #e6e1f1b3; }
+#portraits:not([hidden]) ~ :is(.band, #news:not(:empty)) { padding-top: 0.5rem !important; } /* the strip has the edge of the screen */
+#portraits:not([hidden]) ~ #minimap { margin-top: 0.4rem; }
+.medal { width: 2rem; height: 2rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.medal .face { fill: var(--honey); }
+.medal .feeler { fill: none; }
+.medal text { fill: var(--ink); stroke: none; font: 700 19px var(--labels); text-anchor: middle; dominant-baseline: central; }
+[aria-current=true] .medal .face { fill: #fff; }
+/* From one bee to another (pages/game.ts). The strip stays over it. */
+#fade { position: fixed; z-index: 4; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+[data-pass] #fade { opacity: 1; pointer-events: auto; }
+[data-pass] #portraits { z-index: 5; }
+
+/* An identity card (ui/portraits.ts), the talk at the inn, and the scenes. */
+.card { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.9rem; margin: 0.9rem 0 0.4rem; padding: 0.7rem 0.9rem; border: var(--line); border-radius: 6px; background: #fff; text-align: left; }
+.card .medal { grid-row: 1 / 4; width: 5rem; height: 5rem; }
+.card small { align-self: end; color: var(--ink-soft); font-size: 1rem; }
+.card b { font-size: 1.75rem; line-height: 1; }
+.card i { align-self: start; font: italic 700 1.25rem/1.2 var(--places); }
+.card .postmark { position: absolute; right: 0.2rem; bottom: 0.1rem; float: none; width: 8.5rem; margin: 0; }
+dialog.talk { margin: auto auto 0.5rem; }
+dialog.paper.talk p { font-size: 1.1875rem; }
+dialog.paper.talk p + p { margin-top: 0.6rem; }
+dialog.paper.talk div > button { width: 100%; min-height: 3rem; margin: 0.9rem 0 0; }
+dialog.paper.talk div > button.ask { margin-top: 0.5rem; }
+dialog.paper.scene { text-align: center; }
+dialog.scene > button { align-self: stretch !important; min-height: 3.25rem !important; background: var(--honey) !important; font-size: 1.375rem; }
+.scene .shout { font-size: min(2rem, 7.6vw); text-transform: uppercase; white-space: nowrap; }
+.scene .shout::before { content: "✦ " / ""; }
+.scene .shout::after { content: " ✦" / ""; }
+.scene .plain { margin: 0.3rem auto 0 !important; padding: 0; border: 0; background: none; font-size: 1.0625rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.scene .badge { display: block; width: 7.5rem; margin: 0.8rem auto 0; rotate: -6deg; overflow: visible; }
+dialog.scene h3 { margin-top: 0.5rem; font-size: 1.75rem; line-height: 1.05; }
+dialog.scene dl { grid-template-columns: auto 1fr; padding: 0.7rem 0; border: solid var(--lavender); border-width: 1px 0; text-align: left; }
+dialog.scene dd { text-align: left; }
+.reel { height: 3.5rem; margin: 0.9rem 0 0; overflow: hidden; border: var(--line); border-radius: 6px; background: #fff; }
+.reel ul { margin: 0; padding: 0; list-style: none; translate: 0 calc(3.5rem - 100%); animation: reel 2s cubic-bezier(0.1, 0.6, 0.2, 1); }
+dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.5rem var(--places); text-overflow: ellipsis; white-space: nowrap; }
+@keyframes reel { from { translate: 0 0; } }
+.reel.still ul { animation: none; }
+.reel.still { background: var(--honey); }
+.result { min-height: 10.5rem; } /* the card has its place before it comes: the button does not move under the finger */
+@media (max-width: 43.99rem) { .card { overflow: hidden; } .card .postmark { right: -2.6rem; } } /* a stamp half off the card, clear of the name */
+@media (max-width: 43.99rem) and (max-height: 47rem) { /* the line of the radio stays between « Above » and the compass, under the portraits */
+  body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]):has(#portraits:not([hidden]))::before { height: 0; }
+  body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]):has(#portraits:not([hidden])) .station { top: calc(4.75rem + env(safe-area-inset-top)); }
+}
+@media (max-width: 43.99rem) and (max-height: 47rem) { #portraits .medal, #portraits .seat::before { width: 1.5rem; height: 1.5rem; } }
+@media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border */
+  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 4.45rem) solid transparent; }
+  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #news { margin-bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }
 
 /* What waits by the road: the ring is in the picture, and this is the finger's side of it (pages/game.ts puts it there at each picture). */
 #find { position: fixed; z-index: 1; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -451,7 +545,7 @@ body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one
 /* The trunk: low, so that she is seen dressing above it. */
 dialog.trunk { margin: auto auto 0.5rem; max-height: 58dvh; }
 dialog.trunk::backdrop { background: none; }
-body:has(dialog.trunk[open]) :is(.band, #recentre, #minimap) { opacity: 0; } /* it would cut her hat */
+body:has(dialog.trunk[open]) :is(#portraits, .band, #recentre, #minimap) { opacity: 0; } /* it would cut her hat */
 .trunk ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 dialog.trunk li { border: 0; line-height: 1.15; }
 dialog.trunk .item { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; column-gap: 0.5rem; width: 100%; height: 100%; min-height: 3.25rem; margin: 0; padding: 0.3rem 0.5rem; text-align: left; font-size: 1.0625rem; }
@@ -463,9 +557,92 @@ dialog.trunk .missing { display: grid; grid-template-columns: repeat(auto-fill, 
 .trunk .missing svg { fill: var(--contour); stroke: var(--lavender); stroke-width: 1; }
 dialog.paper div > button.go { margin: 0.8rem 0 0; background: var(--honey); }
 
+/* What one wears that another has: the question takes the whole row. */
+.trunk .item small:empty { display: none; }
+.trunk .for { font-weight: 700; }
+dialog.trunk li.asking { grid-column: 1 / -1; }
+dialog.trunk .asking .item { height: auto; }
+.asking p { margin: 0.4rem 0; }
+dialog.trunk .asking div button { margin: 0 0.5rem 0.4rem 0; }
+
+/* The bee in her medallion, as on the button of the profile. */
+.medal { width: 2rem; height: 2rem; fill: #fff; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.medal .face { fill: var(--honey); }
+.medal .feeler { fill: none; }
+.medal text { fill: var(--ink); stroke: none; font: 700 19px var(--labels); text-anchor: middle; dominant-baseline: central; }
+#profile .disc { fill: var(--paper); }
+#profile path { fill: none; stroke-linecap: round; }
+#profile .face { fill: var(--honey); }
+
+/* The profile (ui/profile.ts), and the pages that open from it in the same sheet. */
+dialog.profile { width: min(34rem, 100vw - 2rem); }
+.profile h2:focus { outline: none; }
+dialog.profile .back { margin: -0.6rem 0 0.2rem; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+dialog.profile .back::before { content: "← " / ""; }
+dialog.profile .plain { margin: 0.6rem 0 0; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.profile fieldset { margin-top: 0.8rem; }
+dialog.profile fieldset button { display: block; margin: 0 0 0.4rem; }
+dialog.profile fieldset .plain { margin-top: 0.4rem; }
+.profile ul { margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.rank { display: grid; grid-template-columns: auto 1fr; column-gap: 3rem; align-items: center; margin-top: 0.5rem; }
+.rank .badge { grid-row: 1 / 3; width: 5rem; height: 5rem; overflow: visible; }
+.rank b { align-self: end; font-size: 1.625rem; line-height: 1.05; }
+.rank span { align-self: start; font-size: 1.125rem; }
+.bar { height: 0.9rem; margin-top: 0.7rem; box-sizing: border-box; border: var(--line); border-radius: 4px; background: #fff; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--honey); border-right: var(--line); }
+dialog.profile .way { font-weight: 700; font-variant-numeric: tabular-nums; }
+.profile div > .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+dialog.profile .acts > button { flex: 1; min-height: 3.25rem; margin: 0 !important; font-size: 1.1875rem; white-space: nowrap; }
+.badge { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.badge .teeth { fill: none; stroke-width: 1.4; stroke-dasharray: 0.1 3.4; }
+.badge .waves { fill: none; stroke: var(--ink-soft); }
+.badge :is(.mark, circle) { fill: var(--ink); stroke: none; }
+.badge .cut { fill: none; stroke: #fff; stroke-width: 1.8; }
+.badge.ink-0 .cell { fill: none; stroke: var(--ink-soft); stroke-dasharray: 5 3; }
+.badge.ink-0 .teeth { stroke: none; }
+.badge.ink-0 :is(.mark, .cut) { fill: none; stroke: var(--ink-soft); stroke-width: 1.4; }
+.badge.ink-1 .cell { fill: var(--contour); }
+.badge.ink-2 .cell { fill: var(--honey); }
+.badge.ink-3 .cell { fill: var(--ink); }
+.badge.ink-3 .teeth { stroke: var(--paper); }
+.badge.ink-3 :is(.mark, circle) { fill: var(--honey); }
+.badge.ink-3 .cut { stroke: var(--ink); }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
+dialog.profile li { border: 0; line-height: 1.15; }
+.levels li { display: grid; justify-items: center; align-content: start; text-align: center; }
+.levels .badge { width: 3.75rem; max-width: 100%; aspect-ratio: 1; }
+.levels b { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.05; }
+.profile small { color: var(--ink-soft); font-size: 0.9375rem; font-weight: 500; }
+.levels small { font-size: 0.875rem; }
+.families { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.6rem 0.8rem; }
+.families li { display: grid; grid-template-columns: 3.5rem 1fr; align-content: center; column-gap: 0.6rem; }
+.families .badge { grid-row: 1 / 4; align-self: center; width: 3.5rem; }
+.families span { font-size: 1rem; }
+
+/* The album: a word says how each town stands, the frame and the ink only repeat it. */
+.profile h3 + p { color: var(--ink-soft); }
+.profile ul:has(button) { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; }
+dialog.profile .cell { display: grid; justify-items: center; align-content: start; width: 100%; height: 100%; margin: 0; padding: 0.4rem 0.25rem; background: #fff; font-size: 1.125rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.cell .medal { width: 3rem; height: 3rem; }
+.cell i { font: italic 700 1rem/1.15 var(--places); }
+.cell small { margin-top: 0.2rem; line-height: 1.1; }
+dialog.profile .cell.unknown { border-style: dashed; background: none; font-size: 0.9375rem; }
+.unknown .medal { fill: var(--contour); stroke: var(--lavender); }
+.unknown .medal .face { fill: var(--contour); }
+.unknown .medal text { fill: var(--ink-soft); }
+dialog.profile .cell:is(.away, .sister) { background: var(--honey); }
+.cell:is(.away, .sister) :is(small, .face) { color: var(--ink); fill: #fff; }
+dialog.profile .cell:is(.arrived, .sister) { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--ink); }
+.profile .identity .medal { float: right; width: 5.5rem; height: 5.5rem; }
+.profile .identity.unknown { background: none; border-style: dashed; }
+.profile .identity small { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.5rem; border: var(--line); border-radius: 4px; color: var(--ink); font-size: 1rem; font-weight: 700; }
+.profile .said:not(:empty) { margin-top: 0.8rem; padding-left: 0.6rem; border-left: 4px solid var(--ink); font-weight: 700; }
+dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.25rem; }
+
 /* A wide screen keeps its middle for the bee: the deck becomes a column on the left. */
 @media (min-width: 44rem) {
-  .band, .sheet, #demo div, #news, #replay { width: min(26rem, 40vw); border-right: var(--line); }
+  .band, .sheet, #demo div, #news, #replay, #portraits { width: min(26rem, 40vw); border-right: var(--line); }
+  [data-view=vision] #portraits { border: 0; }
   [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
