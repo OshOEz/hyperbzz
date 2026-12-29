@@ -7,7 +7,7 @@ d'or du Sauternais, la hauteur où le Lot la rejoint, et l'Albret, ses moulins e
 
 - **Départ** : la place de la Bourse à Bordeaux, au bord de la Garonne, vers le sud-est, au cap 140° à 100 m du nœud. Aucune route n'arrive encore ici.
 - **Arrivée** : le pont-canal d'Agen, au cap 141° sur les 100 derniers mètres. `agen-toulouse` repart au cap 134° : le virage est de **7°**. On descend du
-  nord-ouest, d'une large courbe depuis la Garonne, sans rien ajouter pour tourner.
+  nord-ouest, au-dessus de la Garonne et dans son dernier coude, sans rien ajouter pour tourner.
 
 ## Les tronçons
 
@@ -32,7 +32,7 @@ d'or du Sauternais, la hauteur où le Lot la rejoint, et l'Albret, ses moulins e
 | 98,8 | 113,3 | **La Garonne** : Taillebourg, le Mas-d'Agenais, Lagruère |
 | 113,3 | 114,8 | La plaine, au lieu de la boucle de Fauillet |
 | 114,8 | 127 | **La Garonne** : Tonneins sur sa falaise, Monheurt, jusqu'au pied du pech de Berre |
-| 127 | 133,8 | Le pech de Berre, passé par le haut, au-dessus du confluent du Lot et de la Garonne ; puis le Lot franchi, Aiguillon, Saint-Léger |
+| 127 | 133,8 | Le pech de Berre, passé par le haut, au-dessus du confluent du Lot et de la Garonne ; puis le Lot franchi, Aiguillon, et la Garonne franchie à Saint-Léger |
 | 133,8 | 137,4 | **La Baïse**, vers l'amont, dans ses petits méandres, jusqu'à Buzet |
 | 137,4 | 149,2 | Les collines de l'Albret, par un vallon puis par une crête : Buzet, Xaintrailles, le musée de l'Abeille, Barbaste. Un passage sans rivière |
 | 149,2 | 155,9 | **La Baïse**, vers l'amont : Séguinot, Bournac, Nérac |
@@ -47,12 +47,13 @@ ville n'est déclarée : à Bordeaux comme à Marmande, on suit le fleuve.
 
 ## Ce que le tracé évite
 
-- **Les clochers et les flèches** : on passe à 300 m de la flèche Saint-Michel à Bordeaux, à 93 m de la basilique de Verdelais, à 191 m de l'église de
+- **Les clochers et les flèches** : on passe à 350 m de la flèche Saint-Michel à Bordeaux, à 93 m de la basilique de Verdelais, à 191 m de l'église de
   Saint-Macaire, à 109 m de l'église de Sérignac.
 - **Les pylônes** : ceux des lignes à haute tension de Bruch et de Sérignac sont contournés. À Saint-Macaire (km 58,9), la voie ferrée est franchie entre deux
   poteaux, à 20 m du plus proche : il y en a un tous les 60 m.
-- **Les autoroutes** : l'A62 est croisée quatre fois (vers les km 41, 49, 138 et 168), jamais suivie. La rocade de Bordeaux est croisée au pont d'Arcins.
-- **Les zones industrielles** : Bègles et Tartifume sont laissés sur la rive gauche, Langon, Marmande-nord et l'aéroport d'Agen restent de côté.
+- **Les autoroutes** : l'A62 est croisée quatre fois (vers les km 41, 49, 138 et 168), jamais suivie de près : entre les km 170 et 174, elle court
+  à 450 m ou plus, au sud du canal. La rocade de Bordeaux est croisée au pont d'Arcins.
+- **Les zones industrielles** : Bègles et Tartifume sont laissés sur la rive gauche, comme l'usine du Passage (km 183,8) ; Langon, Marmande-nord et l'aéroport d'Agen restent de côté.
 
 ## Les lieux remarquables
 
@@ -71,8 +72,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 11,8 | Château Grimont, à Quinsac | 257 m | Les premières vignes du coteau |
 | 12,6 | Château Montaigne, à Quinsac | 130 m | Au bord du bras de l'île de la Lande |
 | 19,5 | Château le Pacha, à Beautiran | 152 m | Le tournant du fleuve |
-| 20,8 | Tour Dupport du Roy, à Portets | 218 m | Une tour au bord de l'eau |
-| 21,8 | Île de Renon | 297 m | L'île, avant le port de Langoiran |
+| 20,8 | Tour Dupport du Roy, à Portets | 218 m | Une petite tour seule dans un champ, à une cinquantaine de mètres de la rive |
+| 21,8 | Île de Renon | 297 m | Une langue de vignes, avant le port de Langoiran. Malgré son nom, elle touche aujourd'hui la rive gauche |
 | 24,7 | Château de Langoiran | 213 m | La forteresse en ruine et son donjon, au-dessus de la route du fleuve |
 | 25,4 | Église Notre-Dame de Lestiac | 221 m | Le village au pied du coteau |
 | 29,7 | Château Chavat, à Podensac | 198 m | Le château et son parc, sur la rive gauche |
@@ -89,7 +90,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 57,3 | Domaine de Malagar, à Saint-Maixant | 64 m | La maison et ses vignes, la vallée devant soi |
 | 59,7 | Église Saint-Sauveur de Saint-Macaire | 191 m | La cité médiévale sur son rocher, au bord du fleuve |
 | 65,4 | Pont Gustave-Eiffel, à Castets | 35 m | Le pont de fer sur la Garonne |
-| 65,5 | Château du Hamel, à Castets | 98 m | Le château au-dessus de la Garonne ; le canal commence 800 m plus loin |
+| 65,5 | Château du Hamel, à Castets | 98 m | Le château au-dessus de la Garonne ; le canal commence juste après, à l'écluse |
 | 75,9 | Château des Quat'Sos, à La Réole | 187 m | La forteresse au bord de la ville haute |
 | 76 | Église du prieuré de La Réole | 219 m | L'ancien prieuré, grande façade au-dessus de l'eau |
 | 76,6 | Pont du Rouergue, à La Réole | 50 m | Le pont suspendu |
@@ -104,17 +105,17 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 117,6 | Pont de Tonneins | 22 m | Le pont sur la Garonne |
 | 118 | Église Notre-Dame de Tonneins | 243 m | La ville au bord de sa falaise |
 | 119,1 | Jardin des Sensations, à Tonneins | 161 m | Le jardin, dans le coude du fleuve |
-| 128,1 | Pech de Berre | 82 m | La butte la plus haute de la vallée |
+| 128,1 | Pech de Berre | 82 m | La butte entre le Lot et la Garonne : le sol monte à 160 m sous la ligne, contre 30 m au bord de l'eau |
 | 128,3 | Table d'orientation du pech de Berre | 77 m | Le Lot et la Garonne se rejoignent en bas. Le plus grand point de vue de la route |
 | 130,9 | Château Lunac, à Aiguillon | 54 m | L'entrée dans la petite ville, le Lot derrière soi |
 | 131,1 | Château ducal d'Aiguillon | 48 m | Le grand château au milieu des toits |
 | 136,7 | Château du Coustet | 173 m | La Baïse et le canal côte à côte, avant Buzet |
-| 138,3 | Château de Buzet-sur-Baïse | 110 m | Le château sur son coteau de vignes |
+| 138,3 | Château de Buzet-sur-Baïse | 110 m | Le château dans son bois, sur le coteau |
 | 144,1 | Château de Xaintrailles | 128 m | Le château et son donjon, sur la crête, la forêt des Landes d'un côté |
 | 145,3 | Musée de l'Abeille, à Xaintrailles | 30 m | Le musée des abeilles, au milieu des champs |
 | 148,4 | Château du Grava | 65 m | La descente vers Barbaste |
 | 149 | Pont roman de Barbaste | 100 m | Le vieux pont sur la Gélise |
-| 149 | Moulin des Tours de Barbaste | 38 m | Le moulin fortifié et ses quatre tours, au bord de la Gélise |
+| 149 | Moulin des Tours de Barbaste | 38 m | Le moulin fortifié et ses quatre tours, au bord de la Gélise. La distance est celle du point de l'IGN : le moulin lui-même est à une centaine de mètres, contre le pont roman |
 | 151,1 | Château de Séguinot | 82 m | Un domaine au-dessus de la Baïse |
 | 152,1 | Château de Lagrange-Monrepos | 98 m | Un domaine au-dessus de la Baïse |
 | 152,5 | Château de Bournac | 67 m | Un domaine au-dessus de la Baïse |
@@ -124,7 +125,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 155,7 | Parc de la Garenne, à Nérac | 200 m | Les grands arbres le long de la Baïse |
 | 164,1 | Moulin de Berguefave, à Espiens | 10 m | L'arrivée sur l'Auvignon |
 | 172,1 | Pont de la Madone, à Montesquieu | 107 m | Un petit pont sur le canal |
-| 174,1 | Église Notre-Dame de Sérignac | 109 m | Le village et son clocher tors |
+| 174,1 | Église Notre-Dame de Sérignac | 109 m | Le village et son clocher tors, reconstruit au XXe siècle |
 | 182 | Pont de Camélat | 45 m | Le nouveau pont sur la Garonne, avant Agen |
 | 184,6 | Pont-canal d'Agen | 13 m | Le canal passe par-dessus la Garonne, sur ses arches de pierre |
 
@@ -136,13 +137,16 @@ Le plus long passage sans lieu remarquable fait 11,9 km, de Marmande au Mas-d'Ag
   et sa zone industrielle. Sainte-Croix-du-Mont, Verdelais et Malagar le remplacent.
 - **Le château de la Brède** : à 7,7 km du fleuve, au-delà de l'autoroute.
 - **Le château de Benauge** : à 5,2 km de Cadillac, dans l'Entre-deux-Mers.
-- **Vianne** et ses remparts : à 3 km. Le musée de l'Abeille et Xaintrailles sont sur l'autre versant, il fallait choisir.
+- **Vianne** et ses remparts : à 3,9 km. Le musée de l'Abeille et Xaintrailles sont sur l'autre versant, il fallait choisir.
 - **Le canal par Damazan** : 8 km plus court, mais presque droit, et sans le confluent du Lot.
 - **La cathédrale Saint-André de Bordeaux et le centre d'Agen** : à 750 m et à 1,1 km de la ligne, vus de loin.
 
-La route est à 2,4 km de la longueur permise (1,6 fois le vol d'oiseau, soit 187 km) : elle ne peut aller vers aucun d'eux sans abandonner autre chose.
+La route est à 2,5 km de la longueur permise (1,6 fois le vol d'oiseau, soit 187 km) : elle ne peut aller vers aucun d'eux sans abandonner autre chose.
 
 ## Dit de mémoire
 
-À vérifier avant de l'écrire dans le jeu : le clocher tors de Sérignac, les quatre tours du moulin de Barbaste, les deux tours rondes de Malle, les murs crénelés de
-Lafaurie-Peyraguey, le pont suspendu de La Réole, l'aile qui reste du château de Nérac, la falaise de Tonneins, les peupliers de la Garonne, les bateaux qui remontaient le fleuve.
+À vérifier avant de l'écrire dans le jeu : les quatre tours du moulin de Barbaste, les deux tours rondes de Malle, les murs crénelés de
+Lafaurie-Peyraguey, la falaise de Tonneins, les peupliers de la Garonne, les bateaux qui remontaient le fleuve, le pont Simone-Veil dit le plus récent, le pont de Camélat dit nouveau, le donjon de Langoiran et celui de Xaintrailles.
+
+Retrouvés dans une encyclopédie en ligne à la relecture : le clocher tors de Sérignac (détruit en 1922, puis reconstruit), le pont suspendu de La Réole, l'aile
+qui reste du château de Nérac.
