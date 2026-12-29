@@ -35,3 +35,8 @@ test('around Les Balcons de la Durance a dense group of trees is cut in four, an
   assert.deepEqual([here.length, away.length], [4, 1]);
   assert.deepEqual(looks(here), looks(away));
 });
+test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on', () => {
+  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, trees = Array.from({ length: land!.crowd! + 1 }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
+  const groups = (east: number) => treeInstances(new Ground(new Grid(x - 187.5 + east, y - 187.5, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer').length;
+  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(groups), [4, 4, 1]);
+});
