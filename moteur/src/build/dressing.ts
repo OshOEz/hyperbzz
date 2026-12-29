@@ -15,7 +15,7 @@ type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'], vineyard: ['#3b4a1d', '#9aa04c'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'], vineyard: ['#4a5524', '#b3b25a'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -57,12 +57,12 @@ function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
 }
 /** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. `course`: about how high each one is, in metres. */
 function stones({ low }: Heaps, { height, rnd, palette }: Place, line: P[], high: number, course = 0.17): void {
-  const courses = high < 0.4 ? 1 : Math.round(high / course), each = high / courses, thick = course > 0.25 ? 0.68 : courses > 1 ? 0.42 : 0.2 + high * 0.4, at = (x: number, z: number, up: number) => new Vector3(x, height(x, z) + up, z);
+  const courses = high < 0.4 ? 1 : Math.round(high / course), each = high / courses, thick = course > 0.25 ? 0.8 : courses > 1 ? 0.42 : 0.2 + high * 0.4, at = (x: number, z: number, up: number) => new Vector3(x, height(x, z) + up, z);
   if (courses > 1) walk(line, () => 0.45, (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
   for (let c = 0; c < courses; c++) walk(line, () => lerp(1.5, 3.9, rnd()) * course, (x, z, yaw, long) => {
     if (c && c === courses - 1 && rnd() < 0.14) return; // the top has lost a few
     const out = (rnd() - 0.5) * (rnd() < 0.125 ? 0.22 : 0.07), tall = each * lerp(0.92, 1.22, rnd());
-    block(low, at(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, c * each - (c ? 0 : 0.12)), [long * 1.04, tall + (c ? 0 : 0.12), thick * lerp(0.85, 1.12, rnd()) * (1 - c * 0.05)], stoneOf(rnd, palette), rnd, { yaw: yaw + (rnd() - 0.5) * 0.2, roll: (rnd() - 0.5) * 0.1, rough: 0.24, worn: c === courses - 1, foot: c ? 0.8 : 0.5 });
+    block(low, at(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, c * each - (c ? 0 : 0.12)), [long * 1.04, tall + (c ? 0 : 0.12), thick * lerp(0.85, 1.12, rnd()) * Math.max(0.7, 1 - c * 0.05)], stoneOf(rnd, palette), rnd, { yaw: yaw + (rnd() - 0.5) * 0.2, roll: (rnd() - 0.5) * 0.1, rough: 0.24, worn: c === courses - 1, foot: c ? 0.8 : 0.5 });
   });
 }
 /** Box cut square, with straight edges: a dark face, a lighter top, and leaves that break them. */
@@ -370,7 +370,7 @@ const KINDS: Record<string, Draw> = {
   /** Rows of vines along a line, one every metre or so, `size` metres high: a bare trunk under a clump of drooping shoots. */
   vineyard(item, { solid }, place) {
     const { height, rnd } = place, { size = 1.4 } = item;
-    walk(lineOf(item, place), () => lerp(0.85, 1.15, rnd()), (x, z, yaw) => vine(solid, new Vector3(x, height(x, z), z), size * lerp(0.82, 1.12, rnd()), yaw, LEAVES.vineyard, rnd));
+    walk(lineOf(item, place), () => lerp(0.75, 1.1, rnd()), (x, z, yaw) => vine(solid, new Vector3(x, height(x, z), z), size * lerp(0.82, 1.12, rnd()), yaw, LEAVES.vineyard, rnd));
   },
   /** Dry grass. */
   tuft: each((at, h, { low }, rnd) => tuft(low, at, h, h * 1.1, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.75, 1, rnd())), rnd, 'leaf', 5)),
