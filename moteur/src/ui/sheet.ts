@@ -37,14 +37,14 @@ export function momentWords(texts: Texts, { slot, kind, nature, s, speed, weathe
   return t(texts, `sheet.${key}`, { speed: Math.round(speed), sky: t(texts, `sky.${skyOf(weather.code)}`) });
 }
 
-/** The kilometres are rounded up, as the choice of the halt does (`stopWords`). */
-export function writeSheet(texts: Texts, lang: Language, length: number, body: HTMLElement, sheet: StageSheet, show: Show): void {
+/** `name`: of the bee. The kilometres are rounded up, as the choice of the halt does (`stopWords`). */
+export function writeSheet(texts: Texts, lang: Language, length: number, body: HTMLElement, name: string, sheet: StageSheet, show: Show): void {
   const { title: { stage, from, to }, km, hours, wokenAt, average, max, wind, finds, moments } = sheet, add = adder(body);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0'), day = calendarDay(wokenAt, lang);
   const stamp = add('div');
   stamp.setAttribute('aria-hidden', 'true'); // the title and the day are written beside it
   stamp.innerHTML = postmark('sheet-arc', say('sheet.title', { stage }).toUpperCase(), wokenAt, lang);
-  add('h2', say('sheet.title', { stage }));
+  add('h2', say('sheet.of', { name, stage }));
   const towns = [...new Set([from, to].filter(name => name !== null))];
   if (towns.length) add('p', towns.join(' – ')).className = 'towns';
   add('p', day);

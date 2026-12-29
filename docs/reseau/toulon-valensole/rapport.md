@@ -74,6 +74,28 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 32 à 604 m, 2
   les images montrent pourtant des arbres autour de la ligne : les vides sont des morceaux de carreaux, pas toute la vue. Le détail est dans `sources.md`.
 - **La rade** : sept carreaux refaits avec la surface `Mer` ; quatre portent la mer ou un bassin.
 
+## Les gares
+
+Six villages pour 124,3 km, tous les 16,7 à 25 km ; le tableau est dans la feuille de route. `node outils/villages.mjs toulon-valensole --controle` : « 6 villages, every check holds ».
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (3) | 33 % (2) | 17 % (1) | une fois | 6 |
+| Règle, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
+
+- **Les sortes** sont toutes celles que l'outil propose.
+- **Les voisins** : aucune route n'arrive à Toulon. À Valensole, les quatre arrivées finissent chacune par une autre sorte : `lyon-valensole` sur les toits, `nice-valensole` en clairière,
+  `sisteron-valensole` par un grand mât, celle-ci sur pilotis.
+- **Au plus juste** : de Belgentier à La Celle, l'écart fait 25 km tout rond, la limite. La gare de Belgentier est après l'église et non devant : au km 21,38, une maison était sur le toit d'un grand bâtiment que la ligne survole,
+  sans doute l'église.
+- **La vue au repos la plus basse** est à Montmeyan : 0,8 m au-dessus du sol.
+- **Vues de dessus, toutes regardées** : à Montmeyan, la passerelle fait 24 m ; à Châteauvert, trois maisons, la règle en l'air ; à Belgentier, les maisons 4 et 6 débordent de leur toit.
+- **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.
+- **Pas vérifié** : les villages n'ont été vus que de dessus, pas dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Aucune sorte neuve** proposée, aucun emblème.
+- **La ligne pour `SOURCES.md`** : « `toulon-valensole/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
+- **Pour `reseau.json`** : Toulon → Brignoles (49,1 km) et Brignoles → Valensole (75,2 km), état et kilomètres inchangés.
+
 ## Le budget du moteur
 
 Mesuré par `budget-ligne.mjs` au pas de 100 m : 1 639 lieux sur cinq tailles d'écran, puis 450 lieux pendant qu'un niveau de détail en remplace un autre. La

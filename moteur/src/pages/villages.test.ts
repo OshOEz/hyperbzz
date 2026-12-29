@@ -12,7 +12,7 @@ import { createWords } from './words.ts';
 
 const real = hamlets as Village3d[], one = (id: string, more: Partial<Village3d>): Village3d => ({ id, name: `Le ${id}`, region: 'Ici', places: [{ name: 'Tours', at: [0.689, 47.391] }], done: 0, ...more });
 function setup(villages = real) {
-  const { page } = fakePage(), made = createVillages(createWords(fr, 'fr'), { places: [], line: null, network: null, france: france as Point[][], villages }), view = made.view as unknown as FakeNode;
+  const { page } = fakePage(), made = createVillages(createWords(fr, 'fr'), { journeys: new Map(), towns: [], network: null, france: france as Point[][], villages }), view = made.view as unknown as FakeNode;
   const [card] = view.all('section').filter(({ className }) => className === 'card'), [map] = view.all('div').find(({ className }) => className === 'stage')!.all('svg');
   return { page, made, view, card, map, rows: view.all('li').filter(({ className }) => className === 'road'), hamlets: () => map.all('g').filter(({ attributes }) => attributes.transform && attributes.class !== 'ground') };
 }

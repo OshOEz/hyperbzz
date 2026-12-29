@@ -7,7 +7,7 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import type { LogLine, State, Stop } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
-import type { Place, Village } from '../../../commun/line.ts';
+import type { Line, Place, Village } from '../../../commun/line.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Reading } from '../live.ts';
 import { fakePage } from './dom.fake.ts';
@@ -24,13 +24,13 @@ const mockLater = (act: () => void) => { const { now } = performance, later = no
 
 /** The map, once the page has shown it: `button` on the landscape, and the screen it opens. */
 function shown(facts: Partial<Flight> = {}, ahead: Ahead = { halt: 'Trois-Alvéoles', landsS: 163_397 }, { texts = fr as Record<string, string>, relief = async () => [[200, 8000, 65000, 10, 0, 0, 10]], log = async (): Promise<LogLine[] | string> => [landed(1, 60_000)] } = {}) {
-  const { page } = fakePage(), asked = { relief: 0, log: 0 }, left: string[] = [];
-  const map = createMap(texts, texts === fr ? 'fr' : 'en', line, places as Place[], { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); });
+  const { page } = fakePage(), asked = { relief: 0, log: 0 }, left: string[] = [], passed: number[] = [];
+  const map = createMap(texts, texts === fr ? 'fr' : 'en', { line, places: places as Place[] }, { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); }, sister => { passed.push(sister); });
   page.body.append(map.button as never);
   const [button, dialog] = [page.body.all('button').find(b => b.id === 'minimap')!, page.body.all('dialog')[0]], [turn, close] = dialog.all('button').slice(-2);
   const say = () => dialog.all('p').filter(p => p.className !== 'said' && p.id !== 'no-return').map(p => p.textContent.replaceAll('\u00a0', ' ')), names = (node = dialog) => node.all('text').map(text => text.textContent);
   const show = (more: Partial<Flight> = facts, next = ahead, offer: Offer | null = null) => map.show(reading(more), next, T, offer);
-  return { left, page, map, button, dialog, turn, close, say, names, show, asked };
+  return { left, passed, page, map, button, dialog, turn, close, say, names, show, asked };
 }
 
 test('the small map has its name for a screen reader, and asks for nothing before the landscape is seen', () => {
@@ -209,6 +209,18 @@ test('a click on the picture picks the halt under it, and the list shows it', ()
   assert.deepEqual([halts()[2].ariaPressed, page.shown === halts()[2], go().textContent], ['true', true, 'Partir vers Rive-Bourdonnante']);
   mockLater(() => show({}, undefined, null)); picture.click(at); // in flight a touch on it does nothing
   assert.equal(dialog.all('button').length, 3);
+});
+test('the other bees are on the map with their names; a touch on one closes it and passes to her, and the whole map holds them all', () => {
+  const west: Line = { ...line, id: 'west', points: line.points.slice(0, 200).map(p => ({ ...p, x: p.x - 60_000 })) }, others = [{ sister: 2, name: 'Garance', line: west, s: 5000 }];
+  const { map, button, dialog, turn, passed } = shown(), show = () => map.show(reading({}), null, T, null, others), picture = dialog.all('svg').find(node => node.attributes.class === 'chart')!;
+  const her = () => { const [x, y] = dialog.all('path').find(p => p.attributes.class === 'bee other')!.attributes.transform.match(/-?[\d.]+/g)!.map(Number); return { x, y }; };
+  show(); button.click();
+  assert.equal(turn.textContent, fr['map.all']); assert.ok(her().x < 0 || her().x > 390); // far from the one on show
+  turn.click(); const { x, y } = her();
+  assert.ok(x > 0 && x < 390 && y > 0 && y < 600 && dialog.all('text').some(text => text.textContent === 'Garance'));
+  assert.ok(dialog.all('path').find(p => p.attributes.class === 'beside')!.attributes.d.startsWith('M'));
+  picture.click({ clientX: x + 100, clientY: y }); assert.deepEqual([passed, dialog.open], [[], true]);
+  picture.click({ clientX: x + 6, clientY: y - 6 }); assert.deepEqual([passed, dialog.open], [[2], false]);
 });
 test('what goes wrong is said on the map, which covers the news of the page, in a place that never leaves it, and only while she chooses', () => {
   const { map, dialog, choose, show } = choosing(), said = dialog.all('p').find(p => p.className === 'said')!;

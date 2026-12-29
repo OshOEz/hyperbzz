@@ -1,0 +1,13 @@
+[
+  { "id": "chalon", "s": 0, "name": "Nectar-sur-Saône", "place": "Chalon-sur-Saône", "kind": "stilts" },
+  { "id": "ormes", "s": 21740, "name": "Ormaie-de-Miel", "place": "Ormes", "kind": "canopy" },
+  { "id": "brancion", "s": 42220, "name": "Rempart-au-Miel", "place": "Martailly-lès-Brancion", "kind": "air" },
+  { "id": "cluny", "s": 65660, "name": "Abbatiale-de-Cire", "place": "Cluny", "kind": "roofs" },
+  { "id": "solutre", "s": 83650, "name": "Proue-de-Miel", "place": "Solutré-Pouilly", "kind": "ledge" },
+  { "id": "varennes", "s": 99280, "name": "Gravière-au-Nectar", "place": "Varennes-lès-Mâcon", "kind": "barge" },
+  { "id": "fleurie", "s": 114860, "name": "Grappe-de-Miel", "place": "Fleurie", "kind": "mast" },
+  { "id": "montmerle", "s": 131760, "name": "Île-aux-Alvéoles", "place": "Montmerle-sur-Saône", "kind": "stilts" },
+  { "id": "saint-bernard", "s": 149060, "name": "Méandre-de-Cire", "place": "Saint-Bernard", "kind": "roofs" },
+  { "id": "neuville", "s": 164200, "name": "Neuve-Alvéole", "place": "Neuville-sur-Saône", "kind": "barge" },
+  { "id": "lyon", "s": 181033.7, "name": "Traboule-Miel", "place": "Lyon", "end": true }
+]

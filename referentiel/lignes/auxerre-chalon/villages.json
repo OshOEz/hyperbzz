@@ -1,0 +1,15 @@
+[
+  { "id": "auxerre", "s": 0, "name": "Horloge-de-Cire", "place": "Auxerre", "kind": "barge" },
+  { "id": "cravant", "s": 18780, "name": "Cure-de-Miel", "place": "Deux Rivières", "kind": "stilts" },
+  { "id": "saint-more", "s": 36240, "name": "Grotte-aux-Alvéoles", "place": "Saint-Moré", "kind": "clearing" },
+  { "id": "vezelay", "s": 53180, "name": "Colline-aux-Essaims", "place": "Vézelay", "kind": "ledge" },
+  { "id": "chastellux", "s": 71780, "name": "Forteresse-de-Propolis", "place": "Chastellux-sur-Cure", "kind": "air" },
+  { "id": "gouloux", "s": 96320, "name": "Saut-du-Dard", "place": "Gouloux", "kind": "canopy" },
+  { "id": "settons", "s": 111740, "name": "Morvan-sur-Miel", "place": "Moux-en-Morvan", "kind": "barge" },
+  { "id": "la-boulaye", "s": 133560, "name": "Boulaie-au-Pollen", "place": "La Petite-Verrière", "kind": "canopy" },
+  { "id": "autun", "s": 154320, "name": "Tympan-de-Cire", "place": "Autun", "kind": "roofs" },
+  { "id": "broye", "s": 169380, "name": "Papeterie-aux-Butineuses", "place": "Broye", "kind": "clearing" },
+  { "id": "le-creusot", "s": 184680, "name": "Pilon-au-Pollen", "place": "Le Creusot", "kind": "roofs" },
+  { "id": "chatel-moron", "s": 207080, "name": "Coteau-des-Essaims", "place": "Châtel-Moron", "kind": "clearing" },
+  { "id": "chalon", "s": 229501.4, "name": "Nectar-sur-Saône", "place": "Chalon-sur-Saône", "end": true }
+]
